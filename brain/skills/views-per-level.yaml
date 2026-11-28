@@ -12,100 +12,203 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Gives every level its working plans: a floor plan, a reflected ceiling
-  plan or both, named the way the modeller says, on the view template they
-  name, held to a scope box, and - where one plan is too big for a sheet -
-  split into dependent views, one per scope box. It is the job after the
-  levels exist and before anything is drawn on a sheet; the sheets are the
-  drawing-set method's.
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool and its status named on
+# every step, verify, report, the rules. Every rule the method held before is
+# under the step it belongs to, its numbered steps 0 to 7 keep their numbers,
+# and the purpose is a literal block, so it is served line for line as written
+# here.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written
+  (2026-11-28); the list of uses served after this method gives each one's
+  status now, and that list wins. A read goes through revit_read, a change
+  through revit_change, a view put on screen through revit_show, and a
+  picture through revit_view_image. revit_levels and revit_views are Heron
+  tools, not capabilities. "-> no Heron tool yet:" is a step Heron cannot do
+  - it says what the modeller does by hand, or what is asked. A DRAFT read
+  runs and its answer says DRAFT: use it, and confirm what matters another
+  way. A DRAFT change is refused by revit_change, and so is a card whose
+  proof is older than its code (D-117); the refusal is the answer.
 
-  The status in brackets after each capability is what that capability's own
-  fragment.yaml said on 2026-11-11. The list of capabilities after this method
-  is read from the library every time it is served: where the two differ, the
-  list is right and this text is out of date. A read runs while its card is
-  DRAFT and says so. A change does not: revit_change refuses a DRAFT, and a
-  card whose proof is older than its code (D-117).
+  ASK TO KEEP. Whether Revit asks Keep or Discard before it keeps a change is
+  the owner's switch, OFF as installed (D-138): off, each change is kept at
+  once as one entry in Revit's undo list. revit_health says which way it is
+  set for that Revit; say which it will be before the first change. It is
+  never turned from a chat.
 
-  0. A FILE TO GO BACK TO. REPORT_OPEN_DOCUMENTS (DRAFT) says whether the
-     model has a file and when it was last saved; one that was never saved is
-     said to the modeller ONCE before step 3. Heron cannot save the model it
-     works in (OPEN-QUESTIONS Q-69).
-  1. WHAT IS THERE - READ. revit_levels for the levels by name; FIND_VIEWS
-     (PROVEN, version 3) with viewType Floor Plan, then Reflected Ceiling
-     Plan, for the plans each level already has - a level made through the
-     API has none; SELECT_VIEW_TEMPLATES (PROVEN) with usage=all for the
-     templates by name; SELECT_SCOPE_BOXES (PROVEN, version 2) for the scope
-     boxes by name. A plan a level already has is not made again.
+  A STEP KEEPS ONLY WHAT THE CALL BEFORE IT LEFT. expect_from names the one
+  call that ran last, so each find below is run straight before the change
+  that uses it, and again for the next one.
+
+
+  1. OBJECTIVE
+
+  Give every level its working plans: a floor plan, a reflected ceiling plan
+  or both, named the way the modeller says, on the view template they name,
+  held to a scope box, and - where one plan is too big for a sheet - split
+  into dependent views, one per scope box. Then read every view back and
+  look at one.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  It is the job after the levels exist and before anything is drawn on a
+  sheet. Not this method:
+    * Sheets, and the views on them: drawing-set.
+    * The levels themselves: project-setup.
+    * Sections, elevations and 3D views per level.
+    * Renaming many views in one go: a separate change.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. A FILE TO GO BACK TO.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT): whether the model has a file and when
+        it was last saved. A DRAFT read: it runs and says DRAFT, so the
+        file's time in File Explorer, or the chat's own file tools, confirms
+        it.
+     * One that was never saved is said to the modeller ONCE before step 3.
+       They save it - Ctrl+S - or, on their word and with the Publish switch
+       on, Heron does:
+       -> SAVE_DOCUMENT (PROVEN), to its own file, or - never saved yet - as
+          the full path the modeller types; Heron never picks a name. A save
+          cannot be undone; its proof saved another open document, so the
+          file's time is read back after it.
+  1. WHAT IS THERE - READ.
+     * revit_levels for the levels by name.
+     -> FIND_VIEWS (PROVEN) with viewType Floor Plan, then Reflected Ceiling
+        Plan, for the plans each level already has - a level made through
+        the API has none.
+     -> SELECT_VIEW_TEMPLATES (PROVEN) with usage=all for the templates by
+        name.
+     -> SELECT_SCOPE_BOXES (PROVEN) for the scope boxes by name.
+     * A plan a level already has is not made again.
   2. ASK WHAT IS WANTED, ONCE (D-33): which levels; floor plan, ceiling plan
      or both; what each view is called; which view template; which scope
      box; and whether dependents are wanted, with which scope box and name
-     for each. None is assumed - no naming scheme and no template is Heron's.
-  3. THE PLANS. CREATE_PLAN_VIEW (PROVEN), one call for each level and each
-     kind: levelId the level by its name, planKind floor or ceiling - asked
-     for, never guessed: a reflected ceiling plan looks upward - and the
-     viewName. Each call is one entry in Revit's undo list, and `refused`
-     says why a plan was not made.
+     for each.
+     -> no Heron tool yet: the modeller's answers. None is assumed - no
+        naming scheme and no template is Heron's.
+     * A SCOPE BOX MUST ALREADY BE DRAWN. Revit gives add-ins no way to
+       create one on any release Heron supports.
+       -> no Heron tool yet: the modeller draws each box once - View > Scope
+          Box, in a plan - and names it; from then on step 6 puts it on as
+          many views as the job needs. Resizing one is the modeller's too.
+
+  STAGE 1 - THE PLANS AND THEIR TEMPLATE
+  3. THE PLANS.
+     -> CREATE_PLAN_VIEW (PROVEN), one call for each level and each kind:
+        levelId the level by its name, planKind floor or ceiling - asked
+        for, never guessed: a reflected ceiling plan looks upward - and the
+        viewName. Each call is one entry in Revit's undo list, and `refused`
+        says why a plan was not made.
   4. THE VIEW TEMPLATE, before any dependent is made: a dependent follows
-     its parent. APPLY_VIEW_TEMPLATE (PROVEN) with views the new plans, each
-     by its name - "FloorPlan: Level 1" when a ceiling plan shares the name -
-     and templateId the template by its name. A TEMPLATE LOCKS WHAT IT
-     CONTROLS: overrides made by hand on those views are overruled, so it
-     goes on before anybody works in them. Floor plans and ceiling plans
-     normally take different templates - one call for each. With no template
-     wanted, SET_VIEW_PROPERTIES (PROVEN, version 4) sets the scale and the
-     detail level the modeller gives instead.
+     its parent.
+     -> APPLY_VIEW_TEMPLATE (PROVEN) with views the new plans, each by its
+        name - "FloorPlan: Level 1" when a ceiling plan shares the name - and
+        templateId the template by its name.
+     * A TEMPLATE LOCKS WHAT IT CONTROLS: overrides made by hand on those
+       views are overruled, so it goes on before anybody works in them.
+     * Floor plans and ceiling plans normally take different templates - one
+       call for each.
+     * With no template wanted:
+       -> SET_VIEW_PROPERTIES (PROVEN) sets the scale and the detail level
+          the modeller gives instead.
+
+  STAGE 2 - DEPENDENTS AND SCOPE BOXES
   5. DEPENDENT VIEWS, when asked for - BEFORE any scope box goes on, step 6
-     says why. For each parent plan and each part: FIND_VIEWS narrowed to
-     that ONE plan by nameContains, then DUPLICATE_VIEWS (PROVEN, version 3)
-     with duplicateOption=AsDependent and newName the name the modeller gave
-     that part, expect_from naming the find. One parent a call: newName is
-     applied only when one view is copied. THE FIND MUST BRING BACK ONE: a
-     name that is also the start of a dependent already made - "Level 1"
-     and "Level 1 - East" - brings back both, so its count is read before
-     the duplicate is asked for. `notDuplicated` names a view Revit will not
-     make a dependent of.
+     says why. For each parent plan and each part:
+     -> FIND_VIEWS (PROVEN) narrowed to that ONE plan by nameContains, then
+     -> DUPLICATE_VIEWS (PROVEN) with duplicateOption=AsDependent and
+        newName the name the modeller gave that part, expect_from naming the
+        find.
+     * One parent a call: newName is applied only when one view is copied.
+     * THE FIND MUST BRING BACK ONE: a name that is also the start of a
+       dependent already made - "Level 1" and "Level 1 - East" - brings back
+       both, so its count is read before the duplicate is asked for.
+     * `notDuplicated` names a view Revit will not make a dependent of.
   6. THE SCOPE BOXES, LAST, AND NEVER ON A PARENT AND ITS DEPENDENTS BOTH.
-     ASSIGN_SCOPE_BOX_TO_VIEW (PROVEN) with views and scopeBoxName exactly
-     as step 1 listed it; an empty name takes a scope box off. A plan with
-     NO dependents takes the one scope box that holds every level. A plan
-     WITH dependents takes none itself - it keeps the whole floor - and each
-     dependent takes its own. A parent that already holds one has it taken
-     off first, on the modeller's word. WHY THIS ORDER, AND WHAT IS NOT
-     KNOWN: Revit is reported to make a dependent's Scope Box read-only
-     while its parent holds one. That is
-     not measured here - no Revit was reachable - and this order does not
-     depend on it: a parent holding none cannot lock its dependents. If the
-     card still refuses a dependent with "the scope box is read-only here,
-     usually because a view template controls it", the cause may be the
-     PARENT's scope box and not a template: say both to the modeller, and do
-     not change a template on that sentence alone.
-     A SCOPE BOX MUST ALREADY BE DRAWN - see NOT HERE.
-  7. THE CHECK, and it is the proof - the calls not failing is not.
-     FIND_VIEWS again for the plans by level and by type, and with
-     withoutTemplate for any plan no template holds; revit_views for a view
-     on no sheet and what governs each; READ_MODEL_WARNINGS (PROVEN) for
-     anything the views added. OPEN_VIEW (PROVEN) puts one on screen for the
-     modeller to look at.
+     -> ASSIGN_SCOPE_BOX_TO_VIEW (PROVEN) with views and scopeBoxName
+        exactly as step 1 listed it; an empty name takes a scope box off.
+     * A plan with NO dependents takes the one scope box that holds every
+       level. A plan WITH dependents takes none itself - it keeps the whole
+       floor - and each dependent takes its own. A parent that already holds
+       one has it taken off first, on the modeller's word.
+     * WHY THIS ORDER, AND WHAT IS NOT KNOWN: Revit is reported to make a
+       dependent's Scope Box read-only while its parent holds one. That is
+       not measured here - no Revit was reachable - and this order does not
+       depend on it: a parent holding none cannot lock its dependents. If
+       the card still refuses a dependent with "the scope box is read-only
+       here, usually because a view template controls it", the cause may be
+       the PARENT's scope box and not a template: say both to the modeller,
+       and do not change a template on that sentence alone.
 
-  WORKSHARED MODELS. A view or a view template another person owns is
-  skipped and named, never taken (Constitution Article 12): a level left
-  without its plan, its template or its scope box for that reason is said.
-  Nothing here synchronises with central (Article 10).
+  STAGE 3 - VERIFY - THE CHECK IS THE PROOF
+  7. THE CHECK - the calls not failing is not.
+     -> FIND_VIEWS (PROVEN) again for the plans by level and by type, and
+        with withoutTemplate for any plan no template holds.
+     * revit_views for a view on no sheet and what governs each.
+     -> READ_MODEL_WARNINGS (PROVEN) for anything the views added.
+     * revit_view_image of one plan and one dependent, and LOOK: the crop
+       held to its scope box, the template's look on it.
+     -> OPEN_VIEW (PROVEN) through revit_show puts one on screen for the
+        modeller to look at.
 
-  TWO CHATS ON ONE REVIT. expect_from with "where" -
-  expect_from="find-views where nameContains=Level 1" - refuses a find the
-  other chat left. Read the model before repeating a change whose answer
-  never came: a plan or a dependent made twice is two views.
 
-  NOT HERE, AND SAID RATHER THAN WORKED ROUND. DRAWING A SCOPE BOX: Revit
-  gives add-ins no way to create one on any release Heron supports, so each
-  box is drawn once by the modeller - View > Scope Box, in a plan - and
-  named; from then on step 6 puts it on as many views as the job
-  needs. Resizing one is the modeller's too. Matchlines and view references
-  between dependents: nothing in the library draws them. Renaming many
-  views in one go is a separate change. Sections, elevations and 3D views
-  per level are not this method.
+  4. REPORT TO THE MODELLER
+
+  After each stage, one or two lines in Revit words: what was made, what was
+  read back, what is left. The final report: the plans made per level and
+  kind, with their names; the template on each, or the scale and detail
+  level set; the dependents and their scope boxes; every view not made or
+  not changed, and why; the warnings added; and what was looked at. A step
+  skipped, or done by hand - a scope box drawn - is named with who did it or
+  why. End with COMPLETED only when every view asked for was read back with
+  its template and scope box; otherwise PARTIALLY COMPLETED or FAILED, with
+  the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Never assume a level, a kind of plan, a name, a template or a scope box
+      (D-33).
+    * Never put a scope box on a parent and its dependents both.
+    * Never change a view template from this method.
+    * WORKSHARED MODELS. A view or a view template another person owns is
+      skipped and named, never taken (Constitution Article 12): a level left
+      without its plan, its template or its scope box for that reason is
+      said. Nothing here synchronises with central (Article 10).
+    * TWO CHATS ON ONE REVIT. expect_from with "where" -
+      expect_from="find-views where nameContains=Level 1" - refuses a find
+      the other chat left. Read the model before repeating a change whose
+      answer never came: a plan or a dependent made twice is two views.
+    * NOT HERE, AND SAID RATHER THAN WORKED ROUND. Drawing or resizing a
+      scope box (step 2). Matchlines and view references between
+      dependents: nothing in the library draws them.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. A level's plans are done when they
+  are read back with their template and scope box and one has been looked
+  at.
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME (the
+# owner's choice, 2026-11-28, as family-creation's). Whole, with the list of
+# uses, it is over 12,000 characters, so heron_method serves a summary first -
+# everything here that is not a stage - and each stage when asked by its
+# `stage`. Each entry names the purpose line its part starts at, exactly as
+# written; heron_skill.validate refuses a line missing, written twice or out
+# of order.
+stages:
+  - {stage: "0", starts: "STAGE 0 - INFORMATION GATE"}
+  - {stage: "1", starts: "STAGE 1 - THE PLANS AND THEIR TEMPLATE"}
+  - {stage: "2", starts: "STAGE 2 - DEPENDENTS AND SCOPE BOXES"}
+  - {stage: "3", starts: "STAGE 3 - VERIFY - THE CHECK IS THE PROOF"}
+  - {starts: "4. REPORT TO THE MODELLER"}
 
 # WRITTEN FOR THIS METHOD on 2026-11-11, from the words of the brief it was
 # asked for in - "views per level - plans per level, view template,
@@ -127,16 +230,12 @@ utterances:
   - create floor plans and ceiling plans with the view template
   - make dependent views of each plan with the scope boxes
 
-# CAPABILITIES, never fragment ids - in the order the purpose gives.
+# CAPABILITIES, never fragment ids - in the order the purpose gives. The last
+# two came with the owner's standard (2026-11-28), and `not-offered-by` below
+# keeps a request from naming this method through them.
 needs:
   # Step 0's check that the model has a file to go back to.
   - REPORT_OPEN_DOCUMENTS
-  # FIND_VIEWS - step 1's read, step 5's find and step 7's read-back - is
-  # left off on purpose, as update-general-notes leaves off its read: a
-  # lookup names a method whose needs hold one of its answers. Measured
-  # 2026-11-11 on the model backend, with it here: the owner's "In these
-  # sheets, how many floor plan views are there?" - a count - was offered
-  # this method FIRST, through it alone. PROVEN, version 3, that day.
   - SELECT_VIEW_TEMPLATES
   - SELECT_SCOPE_BOXES
   - CREATE_PLAN_VIEW
@@ -151,6 +250,23 @@ needs:
   - READ_MODEL_WARNINGS
   # Only to put one plan on screen for the modeller - step 7. EXECUTE.
   - OPEN_VIEW
+  # FIND_VIEWS - step 1's read, step 5's find and step 7's read-back - was
+  # left off this list on purpose until 2026-11-28, as update-general-notes
+  # left off its read: a lookup names a method whose needs hold one of its
+  # answers. Measured 2026-11-11 on the model backend, with it here: the
+  # owner's "In these sheets, how many floor plan views are there?" - a
+  # count - was offered this method FIRST, through it alone. In the list
+  # since, held back by `not-offered-by`.
+  - FIND_VIEWS
+  # Step 0's save, only when the modeller asks for it. PUBLISH.
+  - SAVE_DOCUMENT
+
+# Needs above that a request never offers this method through
+# (heron_skill.methods_for). Still served with the method, with its status.
+# They were not in `needs` before 2026-11-28, so routing is as it was.
+not-offered-by:
+  - FIND_VIEWS
+  - SAVE_DOCUMENT
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).
@@ -161,7 +277,7 @@ preconditions:
   - the view template named is already in the model
   - the owner has Changes on - a refusal that names the switch is the answer
   - on a workshared model, what the modeller cannot edit is skipped and named - nothing is checked out or synchronised for them (Articles 10 and 12)
-  - the model has a file and has been saved before step 3
+  - the model has a file and has been saved before step 3 - by the modeller, or by SAVE_DOCUMENT on their word with the Publish switch on
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
@@ -169,6 +285,9 @@ note: >
   WRITTEN 2026-11-11 IN A CLOUD SESSION, NOT RUN. No Revit was reachable. No
   new capability: every step names one the library already has, and on the
   day it was written only REPORT_OPEN_DOCUMENTS among them was DRAFT.
+  Rebuilt on 2026-11-28 on the owner's standard for job methods, with the
+  capability and its status under every step; the model in front can be
+  saved by SAVE_DOCUMENT since its version 3 (D-171).
 
   The order - plans, then the template, then the dependents, then the scope
   boxes - was changed on review the day it was written: the first draft put
