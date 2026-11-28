@@ -126,7 +126,9 @@ purpose: |
 
   STAGE 2 - THE MODEL THIS ONE FOLLOWS
   When there is one - before coordinates, levels and grids, because all
-  three are taken from it.
+  three are taken from it. A stand-alone project follows no model: it
+  leaves this stage and Stage 3's first half (coordinates from the link)
+  out, and sets its coordinates by hand if at all.
   1. Link it - origin to origin, unless the modeller says the two files
      already share coordinates.
      -> LINK_FILES (DRAFT, version 3) - paths, and placement origin or

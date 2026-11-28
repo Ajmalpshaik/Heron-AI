@@ -70,6 +70,12 @@ purpose: |
      a layout (none, fixed distance, maximum or minimum spacing) and a
      spacing in millimetres. A direction nobody mentioned is left alone.
      -> SET_CURTAIN_WALL_GRID (PROVEN, version 4).
+     * NEVER BY A PARAMETER NAME. Every one of these settings shares its
+       name with another - Layout, Spacing, Interior Type, Border 1 Type and
+       Border 2 Type each appear once under the vertical heading and once
+       under the horizontal one - so writing them by name reaches one at
+       random (FRAGMENT-ISSUES 5b-203). Steps 4 and 5 reach each one by
+       Revit's own id for it; no parameter write stands in for them.
   5. The mullions, on the type - the interior, border 1 and border 2 mullion
      each way, each named by its type ("Rectangular Mullion : 50 x 150mm"),
      or none.
@@ -126,8 +132,9 @@ purpose: |
 
   ALWAYS read the type first and say how many walls use it; copy the type
   when only one wall should change; read the lines back off the wall.
-  NEVER choose a curtain wall type or a mullion type, assume a spacing, or
-  draw a curved curtain wall as short straight walls. A change is taken
+  NEVER choose a curtain wall type or a mullion type, assume a spacing,
+  write a grid or mullion setting by its parameter name, or draw a curved
+  curtain wall as short straight walls. A change is taken
   back with Revit's own Undo, never with a second change.
 
   MODEL -> VERIFY -> REPORT -> CONTINUE.

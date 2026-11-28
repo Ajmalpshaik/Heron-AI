@@ -131,6 +131,11 @@ purpose: |
      to the ONE type of that diameter; anything else is asked. Hooks by angle
      and style (standard, or stirrup/tie).
      -> no Heron tool yet: the chat matches and asks.
+     * A structural spec names bars its own way - T16, H16, 16M, #5, Y16 -
+       and a Revit model names its bar types its own way; the two meet only
+       where a person says they do. The placing tools and the check take
+       exactly the matched type and refuse anything else with the list.
+       That refusal is the design, not a gap - never work round it.
      * No rebar shapes at all - an architectural template - stops the job:
        Revit builds a bar's shape from the shapes already there, so the
        structural shapes must be loaded first, by the modeller.
