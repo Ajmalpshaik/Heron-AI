@@ -1483,3 +1483,37 @@ No option is recommended here: the session that found this was asked to record t
 **Nothing is changed until this is answered.** Until then the method keeps your rule for every family, as today. **Not checked:** how other modellers' offices colour reference planes; whether any other method (for example the mass-family one) carries the rule - a search of `brain/skills/` for *Secondary References* found only `family-creation.yaml`; which of #1503's stages would change under each option.
 
 ---
+
+### 🟡 Q-103 — Every Heron job method names the card's status beside each step, except three that a test forbids it in. One rule for all 51: change the test, or take the status out of the other 48? *(asked 2026-11-28, from the method rewrite)*
+
+**Where it comes from.** The rewrite of 2026-11-28 put every job method on your standard, whose model is [`family-creation`](../../brain/skills/family-creation.yaml): every numbered step is followed by `-> CAPABILITY (STATUS)`, so a chat reads at the step whether the tool is PROVEN (it runs through `revit_change`) or DRAFT (it is refused until proved, D-117). The other 48 methods do that, and `tests/test_skills.py` section 9 checks every `(PROVEN)` they type against that card's own `heron-status:`. Three methods do **not**: [`annotate-a-view`](../../brain/skills/annotate-a-view.yaml), [`system-colours`](../../brain/skills/system-colours.yaml) and [`hvac-spaces-and-zones`](../../brain/skills/hvac-spaces-and-zones.yaml), because `tests/test_brain_reachable.py` (near lines 1068 to 1115 on main `259654990`) fails any of the three whose steps type a status in brackets - its message is *"no step types a card's status in brackets - the list served after the method carries it"*, a check from before the standard. The sessions that rewrote them said so in their pull requests ([#1537](https://github.com/Ajmalpshaik/Heron-AI/pull/1537) for the second and third - *"the claim is kept; the other 11 type (STATUS) as the standard asks"* - and [#1539](https://github.com/Ajmalpshaik/Heron-AI/pull/1539) for the first) and kept the test as it was. Nothing is broken today: the list `heron_method` serves after each method carries every status, for all three. **The split is a difference between methods that a chat and a modeller meet.**
+
+**Why it is asked.** Your standard (*"a Heron tool named on every step"*) did not say whether the status goes in the step's own line. The test says it should not, for these three, and its reason - a status typed into text goes stale when a card is proved or sent back - is the same for all 51; section 9 is what catches a stale one in the other 48.
+
+**The question, in a modeller's words: should every method show each tool's status in its steps, or should none of them?**
+
+- **(a) Show it everywhere.** The test's check is taken out for the three (or changed to hold a typed status to its card, as section 9 does), and the three get `(STATUS)` on their steps. One shape for all 51, as your standard reads. **Cost:** three more methods whose steps can go stale and are held to the card by a test.
+- **(b) Show it nowhere in the steps.** The 48 lose `(STATUS)` from every step and section 9's check of it goes; the list after the method is the one place. **Cost:** a rewrite of 48 methods that were just made to your standard, and the status is no longer where a chat reads the step.
+- **(c) Leave it as it is** - three methods without it, 48 with. **Cost:** two shapes, and the next method written has to be told which it is.
+
+No option is recommended here: the session that found this was asked to record the choices, not to pick one.
+
+**Nothing is changed until this is answered.** **Not checked:** how the three read to a chat without the status (the served list carries it; nothing was run in a chat); whether any other test pins the absence of a typed status for another method; the test's own history, beyond its message.
+
+---
+
+### 🟡 Q-104 — One of the methods' own sentences, *"check the GFA and FAR of this massing against the brief"*, uses two abbreviations. Spell them out, keep them, or give both? *(asked 2026-11-28, from the final sweep)*
+
+**Where it comes from.** [`massing-study`](../../brain/skills/massing-study.yaml) lists, among the sentences that should offer it, *"check the GFA and FAR of this massing against the brief"* (line 302 on main `259654990`). On 2026-11-28 you decided Heron gets **no** glossary of site words or abbreviations - *"this is not for me only, this is for everyone"* - and that the host cleans a request into plain words before Heron searches; that decision is recorded in [row 5b-2076](../fragment-issues/row-5b-2076.md) as the reason for its first and second sentences being *recorded, not fixed*. It says nothing about the words of a method's own sentences. The final-sweep session ([#1541](https://github.com/Ajmalpshaik/Heron-AI/pull/1541)) spelled both out in the method's Stage 4 (*gross floor area (GFA)*, *floor area ratio (FAR, the plot ratio)*) and **left the sentence as it was**, because rewording a sentence moves what the search finds for it. A scan run for this question over the 234 own sentences of the 51 methods finds 17 that hold an all-capitals word: `CAD` (four, in `cad-to-mep`, one with `MEP`), `MEP` (one more, in `mep-grayout`), `HVAC` (three, in `hvac-spaces-and-zones`), `IFC` (three), `PDF` and `DWG` (two, in `issue-drawing-package`), `CSV`, `BIM` (two, in `scan-to-bim`) and this one's `GFA` and `FAR`. The others are file formats and the names of the trades or the job; this is the only one that abbreviates a measured quantity. Run today on `main` (`heron_brain.lookup`, Revit 2020, a scratch store, lexical): this sentence's first card is `CHECK_REBAR_AGAINST_SPEC`, and it names `massing-study` and `reinforce-concrete`.
+
+**The question, in a modeller's words: when a method's own sentence says GFA and FAR, should Heron say gross floor area and floor area ratio instead?**
+
+- **(a) Spell them out in the sentence** - *"check the gross floor area and floor area ratio of this massing against the brief"* - and measure the routing before and after. **Cost:** the words moved, in a direction nobody has measured; a modeller who types GFA is then reached only by the host's cleaning.
+- **(b) Keep GFA and FAR** - they are the words an architect or an MEP modeller types, and the host's cleaning already turns a stray abbreviation into plain words. **Cost:** a method sentence with the one kind of word your 2026-11-28 decision keeps out of Heron.
+- **(c) Both** - the abbreviated sentence stays and a spelled-out one is added beside it. **Cost:** one more sentence to carry for the method, and the same question for any other sentence that abbreviates.
+
+No option is recommended here: the session that found this was asked to record the choices, not to pick one.
+
+**Nothing is changed until this is answered.** **Not checked:** the routing under (a) or (c) - no sentence was reworded; whether the host's cleaning turns *GFA* and *FAR* into plain words (that is the host's, not seen here); the 17 other all-capitals sentences' own routing; any sentence on a card, not a method.
+
+---
