@@ -157,9 +157,9 @@ purpose: |
      * It reads the plan's own tags and never stacks a second on a door
        already tagged there, so no find of the untagged ones is needed in
        front of it.
-     * A door that is a curtain panel is tagged too, at the centre of its
-       extent (row 5b-454) - when a Curtain Panel Tags family is loaded;
-       notTaggedWhy says so when none is.
+     * A door that is a curtain panel is tagged too, with the door tag, at
+       the centre of its extent - Revit gives it no location (row 5b-454,
+       fixed and signed 2026-10-13).
   8. DIMENSIONS, on each plan.
      -> DIMENSION_ROOMS (PROVEN) on that level's rooms with
         measureTo=inside, and
