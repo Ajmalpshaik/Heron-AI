@@ -12,123 +12,206 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Makes the sheets a sheet register lists - an Excel .xlsx or a .csv - with
-  their numbers, names and title block, and fills Drawn By, Checked By, an
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool and its status named on
+# every step, verify, report, the rules. Every rule the method held before is
+# under the step it belongs to, its numbered steps 0 to 6 keep their numbers,
+# and the purpose is a literal block, so it is served line for line as written
+# here. CREATE_SHEETS is PROVEN at version 6 (its proof of 2026-11-26), so the
+# command-line preview and the try-once this method gave while it was DRAFT
+# are now one short note at the end of the stages: heron_sheet_list prints
+# the commands itself whenever the card is not PROVEN.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written
+  (2026-11-28); the list of uses served after this method gives each one's
+  status now, and that list wins. A read goes through revit_read, a change
+  through revit_change. heron_sheet_list, revit_families, revit_sheets and
+  revit_view_image are Heron tools, not capabilities. "-> no Heron tool
+  yet:" is a step Heron cannot do - it says what the modeller does by hand,
+  or what is asked. A DRAFT change is refused by revit_change (D-117); the
+  refusal is the answer for that step, and nothing here is tried round it.
+
+
+  1. OBJECTIVE
+
+  Make the sheets a sheet register lists - an Excel .xlsx or a .csv - with
+  their numbers, names and title block, and fill Drawn By, Checked By, an
   issue date and every other column that names a sheet parameter, in ONE
   call and ONE undo. The owner's words, docs/48 section 5 item 7: "Sheets
   from Excel - read the sheet list from a spreadsheet, preview, create". The
   file is read by heron_sheet_list, in Python, and touches no model; the
-  sheets are made by CREATE_SHEETS, with its `sheets` table.
+  sheets are made by CREATE_SHEETS, with its `sheets` table - the card
+  CREATE_SHEETS_FROM_TABLE was merged into on 2026-11-21 (the owner's
+  "merge: yes", issue #1080, D-193).
 
-  Every tool of this method is DRAFT or PROVEN as the list after it says.
-  The sheets were made by CREATE_SHEETS_FROM_TABLE until 2026-11-21, when it
-  was merged into CREATE_SHEETS as its version 4 (the owner's "merge: yes",
-  issue #1080, D-193) and retired. CREATE_SHEETS - version 5 since
-  2026-11-21 - is DRAFT until its proving runs on the owner's PC
-  (NEEDS-CHECKING Group OZ, then Group PE's PE3), so TODAY NO CHAT
-  TOOL RUNS IT, a preview included: revit_read refuses anything above ANALYZE
-  and this card is MODIFY, and revit_change refuses a DRAFT before anything is
-  sent (D-117). Steps 3 and 5 say what runs it now: the preview from the
-  command line, rolled back, and the creation as its one try-once. Once it is
-  PROVEN again, revit_change runs both.
 
-  0. THE FILE - NOTHING IN REVIT. heron_sheet_list with the path the modeller
-     gives (and `sheet` when the register is not the workbook's first sheet,
-     `header_row` when a title sits above the table). The first row is the
-     headers; each row after it is one sheet. A column headed Sheet Number is
-     required; Sheet Name and Title Block are optional; every other column
-     names a sheet parameter. Only .xlsx, .xlsm, .csv and .tsv are opened; an
-     old .xls, or anything else, is refused - ask the modeller to save it as
-     .xlsx or CSV UTF-8. Never read the file another way and never
-     retype what it says: the tool hands back the exact `sheets=` value.
+  2. WHEN TO USE - AND WHEN NOT
 
+  Use it when the sheet list is in a spreadsheet on the modeller's PC. Not
+  this method:
+    * A few sheets typed in the chat: CREATE_SHEETS with its numbers and
+      names, inside the drawing-set method.
+    * Views and schedules on the sheets, tags and dimensions: drawing-set.
+    * Printing or exporting the sheets: issue-drawing-package.
+    * Values written back onto sheets that already exist: not this method -
+      a sheet already in the register is skipped, never changed.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE - THE FILE, NOTHING IN REVIT
+  0. READ THE FILE.
+     -> heron_sheet_list, a Heron tool and not a capability, with the path
+        the modeller gives (and `sheet` when the register is not the
+        workbook's first sheet, `header_row` when a title sits above the
+        table). It never touches the model.
+     * The first row is the headers; each row after it is one sheet. A
+       column headed Sheet Number is required; Sheet Name and Title Block are
+       optional; every other column names a sheet parameter.
+     * Only .xlsx, .xlsm, .csv and .tsv are opened; an old .xls, or anything
+       else, is refused - ask the modeller to save it as .xlsx or CSV UTF-8.
+     * Never read the file another way and never retype what it says: the
+       tool hands back the exact `sheets=` value.
   1. THE FILE'S PROBLEMS - ASK, NEVER GUESS (D-33, D-34). Read out what the
      tool lists: a row with no number (not passed), a number on two rows
      (NEITHER passed - which is meant is the modeller's to say), a cell with
      a line break (made one line), an Excel error cell (left empty), a value
      under a column with no header or a header used twice (not passed), a
-     Sheet Number Excel shows through a number format such as 000 (not passed
-     - the modeller types it as text in Excel), hidden or filtered rows, and
-     which workbook sheet was read when there are several. A fix is made IN THE FILE by the
-     modeller and step 0 is run again - the value is never edited by hand.
-     When the file has no Title Block column, or a row leaves it empty, ASK
-     which title block - revit_families lists the title block families and
-     types loaded, written Family: Type; there is no default, and the word
-     none (sheets with no title block) only when the modeller says it.
+     Sheet Number Excel shows through a number format such as 000 (not
+     passed - the modeller types it as text in Excel), hidden or filtered
+     rows, and which workbook sheet was read when there are several.
+     -> no Heron tool yet: a fix is made IN THE FILE by the modeller and
+        step 0 is run again - the value is never edited by hand.
+     * When the file has no Title Block column, or a row leaves it empty,
+       ASK which title block - revit_families lists the title block families
+       and types loaded, written Family: Type; there is no default, and the
+       word none (sheets with no title block) only when the modeller says it.
 
-  2. WHAT IS ALREADY THERE - READ, NOTHING CHANGED. FIND_SHEETS through
-     revit_read with the `sheetNumbers=` the tool gives: the sheets it
-     returns are already in the register and will be SKIPPED, not changed;
-     its notFound are the numbers still free. Say which, in one line.
-
-  3. PREVIEW - NOTHING KEPT. CREATE_SHEETS with the tool's `sheets=` value,
-     `titleBlockName` when it is needed, and previewOnly true: it makes
-     every sheet and TAKES EACH ONE BACK, so the preview is the run itself.
-     Never pass `numbers`, `names`, `numberSuffix` or `namePrefix` beside
-     `sheets` - given any of them with a table, the card makes nothing. WHILE IT IS DRAFT - as it is now - the preview is run on the modeller's PC
-     from the command line, which runs the card and ROLLS IT BACK - nothing
-     can be kept without --apply, and --apply is refused for a DRAFT (D-117).
-     heron_sheet_list prints that command, quoted for PowerShell, in the
-     Heron folder - up to 30,000 characters, as a Windows command line holds
-     no more; above that it prints none and the modeller splits the file:
-       python mcp/client/heron_bridge_client.py fragment create-sheets
-         --set 'sheets=...' --write --set previewOnly=true --set 'titleBlockName=...'
-     Say so to the modeller and let them run it, or run it only where they
-     have asked for exactly that; never send it through another tool. ONCE
-     PROVEN, it is revit_change with previewOnly=true. Read back to the
-     modeller: `preview` - each row "would be made" with its title block and
-     values, or why not; numberTaken (already in the register, not made);
-     notCreated (no number, a number twice, Revit refusing a number or a name
-     in its own words, or why the whole table was refused); titleBlockProblem
-     (a title block not found); columnsMatched (where each column goes - the sheet's
-     own parameter, or the title block instance's); columnsUnmatched;
-     columnsNotWritten (read-only, on the title block TYPE, two parameters
-     sharing the name); valuesNotSet (a tick box given a word, a number Revit
-     would not read).
-
+  STAGE 1 - WHAT IS THERE, AND THE PREVIEW
+  2. WHAT IS ALREADY THERE - READ, NOTHING CHANGED.
+     -> FIND_SHEETS (PROVEN) through revit_read with the `sheetNumbers=` the
+        tool gives: the sheets it returns are already in the register and
+        will be SKIPPED, not changed; its notFound are the numbers still
+        free. Say which, in one line.
+  3. PREVIEW - NOTHING KEPT.
+     -> CREATE_SHEETS (PROVEN) through revit_change with the tool's
+        `sheets=` value, `titleBlockName` when it is needed, and
+        previewOnly=true: it makes every sheet and TAKES EACH ONE BACK, so
+        the preview is the run itself.
+     * Never pass `numbers`, `names`, `numberSuffix` or `namePrefix` beside
+       `sheets` - given any of them with a table, the card makes nothing.
+     * Read back to the modeller: `preview` - each row "would be made" with
+       its title block and values, or why not; numberTaken (already in the
+       register, not made); notCreated (no number, a number twice, Revit
+       refusing a number or a name in its own words, or why the whole table
+       was refused); titleBlockProblem (a title block not found);
+       columnsMatched (where each column goes - the sheet's own parameter,
+       or the title block instance's); columnsUnmatched; columnsNotWritten
+       (read-only, on the title block TYPE, two parameters sharing the
+       name); valuesNotSet (a tick box given a word, a number Revit would
+       not read).
   4. THE COLUMNS THAT MATCH NOTHING - ASK, NEVER GUESS (D-33, D-34). For
      each column in columnsUnmatched say plainly that it will NOT be
-     written, and ask: is it a sheet parameter worded differently ("Discipln"
-     for Discipline, "Drawn" for Drawn By)? Then the modeller renames the
-     header in the file and steps 0 and 3 run again - never matched by
-     likeness. Is it a project parameter not bound to Sheets? Binding one is
-     ADD_PROJECT_PARAMETER, a separate change of its own, only when the
-     modeller asks - heron_lookup says whether that card may run today, and
-     it makes a NEW parameter or a NEW shared parameter file only when the
-     modeller asked for one in words. Or should it be left out? Then it is
-     listed and not written, and that is the answer. A column in columnsNotWritten as a
-     title block TYPE parameter is never written from a row - it would change
-     every sheet on that type; say so.
+     written, and ask which of three it is:
+     * A sheet parameter worded differently ("Discipln" for Discipline,
+       "Drawn" for Drawn By)?
+       -> no Heron tool yet: the modeller renames the header in the file,
+          and steps 0 and 3 run again - never matched by likeness.
+     * A project parameter not bound to Sheets? Binding one is a separate
+       change of its own, only when the modeller asks:
+       -> ADD_PROJECT_PARAMETER (PROVEN), an Admin change - the owner's
+          Admin switch too. heron_lookup says whether it may run today; it
+          makes a NEW parameter or a NEW shared parameter file only when the
+          modeller asked for one in words.
+     * Left out? Then it is listed and not written, and that is the answer.
+     * A column in columnsNotWritten as a title block TYPE parameter is
+       never written from a row - it would change every sheet on that type;
+       say so.
 
-  5. CREATE. The same values without previewOnly - one call, one undo. WHILE
-     DRAFT - as it is now - this is the card's ONE run on the saved model in
-     front through try-once (D-119), and only when the modeller asks for it
-     in the chat:
-       python mcp/client/heron_bridge_client.py try-once create-sheets
-         --set 'sheets=...' --set 'titleBlockName=...'
-     once per version; Revit asks Keep or Discard. ONCE PROVEN, revit_change.
-     Then say what came back in Revit words: how many sheets were made and
-     values set; the rows not made and why (a number already used, Revit's
-     words for a number or name it refused - that row was taken back alone);
-     the values not set; the columns not written. A failure Revit raises only
-     as the call is kept undoes the WHOLE call - one undo, nothing kept - and
-     its words are the answer; say them, never retry round them.
+  STAGE 2 - CREATE, AND VERIFY
+  5. CREATE - one call, one undo.
+     * Before it, revit_health for Ask to Keep: through revit_change, Revit
+       asks Keep or Discard only while the owner's Ask to Keep is on - it is
+       OFF as installed (D-138), and with it off the sheets are KEPT AT
+       ONCE, one undo entry. revit_health says which way it is set for that
+       Revit (built, not yet run in Revit - Group NP): check it, and say
+       which it will be; where its line says that Revit's Heron does not
+       say, or could not be read, ask the modeller.
+     -> CREATE_SHEETS (PROVEN) through revit_change: the same values as
+        step 3, without previewOnly.
+     * Then say what came back, in Revit words: how many sheets were made
+       and values set; the rows not made and why (a number already used,
+       Revit's words for a number or name it refused - that row was taken
+       back alone); the values not set; the columns not written.
+     * A failure Revit raises only as the call is kept undoes the WHOLE
+       call - one undo, nothing kept - and its words are the answer; say
+       them, never retry round them.
+  6. KEEP OR DISCARD, THEN LOOK.
+     * While Revit's Keep or Discard box is open, no chat tool reaches
+       Revit - the modeller looks in the Project Browser's Sheets, where the
+       new sheets are, and chooses. After Discard there is nothing to check.
+     * After Keep - or at once, with Ask to Keep off - revit_sheets lists
+       every sheet with its title block: each new number is there, and none
+       the file did not list.
+     * revit_view_image of one new sheet, and LOOK: the title block drawn,
+       its labels showing Drawn By and Checked By. The modeller opens one
+       sheet to see the same.
 
-  6. KEEP OR DISCARD, THEN LOOK. The box is certain only for the DRAFT's
-     try-once (D-119). Once the card is PROVEN and runs through
-     revit_change, Revit asks only while the owner's Ask to Keep is on - it
-     is OFF as installed (D-138), and with it off the sheets are KEPT AT
-     ONCE, one undo entry. revit_health says which way it is set for that
-     Revit (built, not yet run in Revit - Group NP): check it, and say
-     which it will be, before step 5; where its line says that Revit's
-     Heron does not say, or could not be read, ask the modeller. While
-     Revit's Keep or Discard box is open,
-     no chat tool reaches Revit - the modeller looks in the Project
-     Browser's Sheets, where the new sheets are, and chooses. After Keep,
-     revit_sheets lists every sheet with its title block, and the modeller
-     opens one sheet to see the title block drawn and its labels showing
-     Drawn By and Checked By. After Discard there is nothing to check.
+  IF CREATE_SHEETS IS EVER DRAFT AGAIN - the list served after this method
+  says - revit_change refuses steps 3 and 5 (D-117), and heron_sheet_list
+  says so and prints what runs them instead: the preview from the command
+  line on the modeller's PC, rolled back, and the creation as the card's ONE
+  try-once on the saved model in front, behind Revit's Keep or Discard box
+  (D-119), only when the modeller asks for it in the chat. A command line
+  holds about 30,000 characters; a file longer than that is split. The
+  modeller runs it; it is never sent through another tool.
+
+
+  4. REPORT TO THE MODELLER
+
+  After each stage, one or two lines in Revit words: what was read, what is
+  left, what the modeller must answer. The final report: the file and the
+  workbook sheet read; the sheets made, with their title block; the sheets
+  skipped as already there; the rows not made and why; the columns written,
+  the ones not written and why; the values not set; and what was looked at
+  on a sheet. A step skipped, or done by hand, is named with who did it or
+  why. End with COMPLETED only when every row the modeller settled was made
+  or skipped as already there, and revit_sheets read them back; otherwise
+  PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Never guess a sheet number, a title block or what a column means -
+      each problem is the modeller's (D-33, D-34).
+    * Never edit a value by hand: the fix is made in the file, and the file
+      read again.
+    * Never change a sheet that is already there: it is skipped and named.
+    * Never write a title block TYPE parameter from a row.
+    * Never retry round a refusal or a failure Revit raised: its words are
+      the answer.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. The preview is the run, taken
+  back; the sheets are done when revit_sheets reads them back and one has
+  been looked at.
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME (the
+# owner's choice, 2026-11-28, as family-creation's). Whole, with the list of
+# uses, it is over 12,000 characters, so heron_method serves a summary first -
+# everything here that is not a stage - and each stage when asked by its
+# `stage`. Each entry names the purpose line its part starts at, exactly as
+# written; heron_skill.validate refuses a line missing, written twice or out
+# of order.
+stages:
+  - {stage: "0", starts: "STAGE 0 - INFORMATION GATE - THE FILE, NOTHING IN REVIT"}
+  - {stage: "1", starts: "STAGE 1 - WHAT IS THERE, AND THE PREVIEW"}
+  - {stage: "2", starts: "STAGE 2 - CREATE, AND VERIFY"}
+  - {starts: "4. REPORT TO THE MODELLER"}
 
 # The owner's own words: docs/48 section 5 item 7 and its section 2 row, and
 # the request the modeller is to make (the owner's brief of 2026-11-09).
@@ -137,35 +220,48 @@ utterances:
   - read the sheet list from a spreadsheet, preview, create
   - make the sheets from this Excel
 
-# CAPABILITIES, never fragment ids. heron_sheet_list, revit_families and
-# revit_sheets are Heron tools of their own, not capabilities, so they are
-# named in the method above and not here. ADD_PROJECT_PARAMETER is a separate
-# change the modeller may ask for at step 4, not a step of this method.
+# CAPABILITIES, never fragment ids. heron_sheet_list, revit_families,
+# revit_sheets and revit_view_image are Heron tools of their own, not
+# capabilities, so they are named in the method above and not here.
 needs:
   - FIND_SHEETS
   # CREATE_SHEETS_FROM_TABLE until 2026-11-21, when it was merged into
   # CREATE_SHEETS version 4 (D-193) - the same table, as its `sheets` input.
   - CREATE_SHEETS
+  # A separate change the modeller may ask for at step 4, not a step of this
+  # method - in this list since 2026-11-28 so its status is served beside the
+  # method, and held back by `not-offered-by` so it offers nothing.
+  - ADD_PROJECT_PARAMETER
+
+# Needs above that a request never offers this method through
+# (heron_skill.methods_for). Still served with the method, with its status.
+# It was not in `needs` before 2026-11-28, so routing is as it was.
+not-offered-by:
+  - ADD_PROJECT_PARAMETER
 
 preconditions:
   - the sheet register is an .xlsx or a .csv on the modeller's own PC, with the headers on one row and one sheet per row below it
   - every problem heron_sheet_list listed in the file - no number, a number twice - has been put to the modeller and settled by them, never guessed
   - "the title block is in the file or named by the modeller as 'Family: Type' - never assumed (D-33)"
   - every column that matches no sheet parameter has been put to the modeller - renamed in the file, bound by a separate change, or left out on their word
-  - while CREATE_SHEETS is DRAFT - as it is since version 4, and at version 5, 2026-11-21 - the model is saved and in front for its one try-once
+  - the owner has Changes on - a refusal that names the switch is the answer - and the model in front is the one the sheets go in
+  - should CREATE_SHEETS be DRAFT again, the model is saved and in front for its one try-once (D-119)
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
   WRITTEN 2026-11-09 IN A CLOUD SESSION; its card, CREATE_SHEETS_FROM_TABLE,
   was signed PROVEN on 2026-11-13 and merged into CREATE_SHEETS version 4 on
-  2026-11-21 (issue #1080, D-193), which is DRAFT until NEEDS-CHECKING Group
-  OZ. docs/48 section 5 item 7. What follows is why the job was built as one
-  card in the first place.
+  2026-11-21 (issue #1080, D-193). CREATE_SHEETS was signed PROVEN again at
+  version 6 on 2026-11-26, and this method was rebuilt on the owner's
+  standard on 2026-11-28 with revit_change as the door for the preview and
+  the creation. docs/48 section 5 item 7. What follows is why the job was
+  built as one card in the first place.
   One card, CREATE_SHEETS_FROM_TABLE, rather than CREATE_SHEETS and
   then SET_PARAMETER_VALUES_BY_ID keyed by Sheet Number - both PROVEN when
-  this was written (SET_PARAMETER_VALUES_BY_ID is DRAFT at version 10 since
-  2026-11-20, row 5b-1526), but two calls and two entries in the undo list, and CREATE_SHEETS' number and
-  name lists cross as comma-separated values that drop an empty name and
-  split a name with a comma in it - FRAGMENT-ISSUES row 5b-1486.
-  NEEDS-CHECKING Group MY, and Group OZ since the merge of 2026-11-21 (D-193).
+  this was written, and SET_PARAMETER_VALUES_BY_ID PROVEN at version 11 on
+  2026-11-28 - but two calls and two entries in the undo list, and
+  CREATE_SHEETS' number and name lists cross as comma-separated values that
+  drop an empty name and split a name with a comma in it - FRAGMENT-ISSUES
+  row 5b-1486. NEEDS-CHECKING Group MY, and Group OZ since the merge of
+  2026-11-21 (D-193).

@@ -830,9 +830,14 @@ def main():
                 # first step moved with it - the fact this checks changed.
                 "1. FILTER_ELEMENTS_BY_CATEGORY", "2. READ_ELEMENT_PARAMETERS",
                 "4. EDIT_TEXT_VALUES, field=Text")]
+            # Since 2026-11-28 the read and the two pickers are in its list
+            # too, held back by `not-offered-by` (the owner's standard: every
+            # capability a step uses is served with its status) - the order
+            # collect, read, edit is what is held.
             check(notes is not None
-                  and [u["capability"] for u in notes["uses"]]
-                  == ["FILTER_ELEMENTS_BY_CATEGORY", "EDIT_TEXT_VALUES"]
+                  and [u["capability"] for u in notes["uses"]][:3]
+                  == ["FILTER_ELEMENTS_BY_CATEGORY", "READ_ELEMENT_PARAMETERS",
+                      "EDIT_TEXT_VALUES"]
                   and min(at) >= 0 and at == sorted(at),
                   "the general notes method collects the notes, reads them, "
                   "then edits - in that order %s" % at)
