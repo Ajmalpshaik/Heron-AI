@@ -26,19 +26,18 @@ purpose: |
 
   HOW TO READ IT. family-creation's rules hold here wherever they fit; this
   method says what a tag does differently and POINTS to a shared stage -
-  heron_method(job="family-creation", stage="13") serves its Stage 13 -
-  rather than copying it. "-> CAPABILITY (STATUS)" is the Heron capability
-  for the step and its card's status on 2026-11-28; the list served after
-  this method gives each one's status now, and it wins - except
-  SAVE_DOCUMENT, CREATE_LINE_STYLE, REPORT_FAMILY_FORMS,
-  READ_ELEMENT_PARAMETERS and FILTER_ELEMENTS_BY_CATEGORY, left out of that
-  list so this method is not offered beside ordinary
-  project requests: heron_resolve gives theirs. "-> no Heron tool yet:" is
-  done by hand, or asked. revit_change refuses a DRAFT that changes the model
-  (D-117); a DRAFT read runs and says DRAFT, so confirm what matters another
-  way. Each Heron change is one undo entry. The method itself is DRAFT until
-  it has been run on a real family with a negative case (D-30): its proof is
-  NEEDS-CHECKING Group IJ.
+  heron_method(job="family-creation", stage="13") serves its Stage 13 - rather
+  than copying it. "-> CAPABILITY (STATUS)" is the Heron capability for the
+  step and its card's status on 2026-11-28; the list served after this method
+  gives each one's status now, and it wins - except SAVE_DOCUMENT,
+  CREATE_LINE_STYLE, REPORT_FAMILY_FORMS, READ_ELEMENT_PARAMETERS and
+  FILTER_ELEMENTS_BY_CATEGORY, left out of that list so this method is not
+  offered beside ordinary project requests: heron_resolve gives theirs. "-> no
+  Heron tool yet:" is done by hand, or asked. revit_change refuses a DRAFT
+  that changes the model (D-117); a DRAFT read runs and says DRAFT, so confirm
+  what matters another way. Each Heron change is one undo entry. The method
+  itself is DRAFT until it has been run on a real family with a negative case
+  (D-30): its proof is NEEDS-CHECKING Group IJ.
 
 
   1. OBJECTIVE

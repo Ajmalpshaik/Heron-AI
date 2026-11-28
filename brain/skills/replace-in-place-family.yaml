@@ -396,10 +396,11 @@ purpose: |
 
   STAGE 10 - DELETE THE OLD ONES, LAST, ON THE MODELLER'S YES
   On the modeller's yes for that one delete, with everything that goes with
-  them named (Constitution 7). 2026-10-15: the first delete of 13 old
-  openings silently took 33 tags and dimensions with them; 2026-11-23 (row 5b-1990), on Revit 2020, 36 were
-  named, the delete took 62 and cut 26 more dimensions - version 1 of the
-  dependencies card never read a dimension outside Revit's own list.
+  them named (Constitution 7). 2026-10-15: the first delete of 13 old openings
+  silently took 33 tags and dimensions with them; 2026-11-23 (row 5b-1990), on
+  Revit 2020, 36 were named, the delete took 62 and cut 26 more dimensions -
+  version 1 of the dependencies card never read a dimension outside Revit's
+  own list.
   1. Read what goes, again, fresh.
      -> REPORT_ELEMENT_DEPENDENCIES (DRAFT, a read) on the old ones: it runs
         and says DRAFT, and item 3's count is the check on it.

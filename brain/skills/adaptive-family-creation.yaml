@@ -27,15 +27,15 @@ purpose: |
   method says what an adaptive component does differently and POINTS to a
   shared stage - heron_method(job="family-creation", stage="13") serves its
   Stage 13 - rather than copying it. "-> CAPABILITY (STATUS)" is the Heron
-  capability for the step and its card's status on 2026-11-28; the list
-  served after this method gives each one's status now, and it wins - except
+  capability for the step and its card's status on 2026-11-28; the list served
+  after this method gives each one's status now, and it wins - except
   CREATE_FAMILY_DOCUMENT, ACTIVATE_DOCUMENT, SAVE_DOCUMENT,
   REPORT_OPEN_DOCUMENTS and PLACE_ADAPTIVE_COMPONENTS, left out of that list
   so this method is not offered beside ordinary requests: heron_resolve gives
-  theirs. FLEX_FAMILY is named only as the test this family does not take. "-> no Heron tool yet:" is done by hand, or asked. revit_change
-  refuses a DRAFT that changes the model (D-117); a DRAFT read runs and says
-  DRAFT, so confirm what matters another way. Each Heron change is one undo
-  entry.
+  theirs. FLEX_FAMILY is named only as the test this family does not take. "->
+  no Heron tool yet:" is done by hand, or asked. revit_change refuses a DRAFT
+  that changes the model (D-117); a DRAFT read runs and says DRAFT, so confirm
+  what matters another way. Each Heron change is one undo entry.
 
 
   1. OBJECTIVE

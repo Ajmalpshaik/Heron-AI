@@ -50,8 +50,8 @@ purpose: |
   grid, then read their coverage back. The count and spacing come from the
   tool heron_hvac's diffuser_layout calculation on the room's airflow and the
   throw or coverage the modeller confirms for this request - every design
-  value asked, never filled in (D-33) -
-  and diffuser_select where the modeller asks which terminal.
+  value asked, never filled in (D-33) - and diffuser_select where the modeller
+  asks which terminal.
 
 
   2. WHEN TO USE - AND WHEN NOT

@@ -93,13 +93,12 @@ purpose: |
      * WHILE THE CARD IS DRAFT, revit_change refuses it (D-117) - and it is
        HELD at DRAFT on purpose by the owner's decision (its card's
        proof-held: his tolerance decision, and FRAGMENT-ISSUES 5b-187, where
-       on Revit 2024 it lifted terminals onto the duct and made no tap).
-       Its one run on a saved model is the bridge client's try-once, only
-       when the
-       modeller asks for exactly that, and it stays only if they press Keep
-       in Revit (D-119, D-121) - never on a model a job depends on before it
-       is proved. Otherwise the modeller draws the branches by hand, and
-       Stage 2 fits them. Say which, and wait for the modeller's word.
+       on Revit 2024 it lifted terminals onto the duct and made no tap). Its
+       one run on a saved model is the bridge client's try-once, only when the
+       modeller asks for exactly that, and it stays only if they press Keep in
+       Revit (D-119, D-121) - never on a model a job depends on before it is
+       proved. Otherwise the modeller draws the branches by hand, and Stage 2
+       fits them. Say which, and wait for the modeller's word.
 
   STAGE 2 - FIT THE JOINTS
   2. Make the elbow at each riser and the tap or tee on the main.
