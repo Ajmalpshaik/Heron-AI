@@ -15,114 +15,261 @@ source: OFFICIAL
 # works inside. The other changes are MODIFY.
 risk: ADMIN
 
-purpose: >
-  Takes a project that has just been started from the office template and
-  gives it what every later job stands on: Project Information filled in,
-  the model it follows linked and pinned, its coordinates taken from that
-  link or set by hand, its levels and grids, and its worksets. Every value
-  is the modeller's - a name, a height, a bay, a workset - and none is a
-  default. A project that needs only some of this takes those steps, in
-  this order.
+# THE SHAPE OF THIS METHOD (2026-11-28). It follows the owner's standard for
+# a Heron job method - the one family-creation carries: objective, when to
+# use it, an information gate, stages with a Heron tool named after every
+# step, verification, a report after each stage and a final COMPLETED /
+# PARTIALLY COMPLETED / FAILED, and the always / never rules. Every rule of
+# the nine-step method this replaced is kept under the step it belongs to;
+# the pull request lists each, and the few a card proved wrong. The purpose
+# is a literal block, so it is served line for line.
+purpose: |
+  HERON AI - SET UP A PROJECT. A job method on the owner's standard (Ajmal
+  PS, 2026-11-28), with the Heron tool for every step under it.
 
-  The status in brackets after each capability is what that capability's own
-  fragment.yaml said on 2026-11-11. The list of capabilities after this method
-  is read from the library every time it is served: where the two differ, the
-  list is right and this text is out of date. A read runs while its card is
-  DRAFT and says so. A change does not: revit_change refuses a DRAFT, and a
-  card whose proof is older than its code (D-117); step 3 says what that
-  leaves.
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written;
+  the list of uses served after this method gives each one's status now, and
+  that list wins. A change goes through revit_change, a read through
+  revit_read. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. A DRAFT capability that
+  CHANGES the model is refused by revit_change until it is proved, and so is
+  a card whose proof is older than its code (D-117); the step says what to
+  do meanwhile. A DRAFT READ is not refused: revit_read runs it and says
+  DRAFT, so confirm what matters another way. Every Heron change is one
+  entry in Revit's undo list.
 
-  TWO SWITCHES, AND BOTH THE OWNER'S. Every change needs Changes on in Heron's
-  Settings; steps 4 and 7 need the Admin switch as well (D-106). A refusal
-  that names a switch is the answer - tell the modeller and stop. Coordinates,
-  worksets and anything touching a linked model are each asked about before
-  they are sent, for that one operation (Constitution Article 7).
+  TWO SWITCHES, AND BOTH THE OWNER'S. Every change needs Changes on in
+  Heron's Settings; coordinates and worksets need the Admin switch as well,
+  and a save the Publish switch (D-106). A refusal that names a switch is
+  the answer - tell the modeller and stop. Coordinates, worksets and anything
+  touching a linked model are each asked about before they are sent, for
+  that one operation (Constitution Article 7).
 
-  0. THE PROJECT ITSELF IS THE MODELLER'S TO START - see NOT HERE.
-     REPORT_OPEN_DOCUMENTS (DRAFT) says whether the model in front has a file
-     and when it was last saved. Ask ONCE for it to be saved under its own
-     name before step 2: Heron cannot save the model it works in
-     (OPEN-QUESTIONS Q-69).
-  1. WHAT THE TEMPLATE BROUGHT - READ. REPORT_PROJECT_INFORMATION (PROVEN),
-     revit_levels for the levels and grids already there, LIST_WORKSETS
-     (PROVEN) - which also says whether the model is workshared at all -
-     LIST_LINKED_MODELS (DRAFT since its version 2 of
-     2026-11-20, a read, so it runs and says so) and REPORT_LOCATION (PROVEN, version 5).
-     What is already right is left alone and said.
-  2. PROJECT INFORMATION. SET_PROJECT_INFORMATION (PROVEN, version 2) with
-     the values the modeller gives, each by its exact name as step 1 listed
-     it - project name and number, client, address, status, issue date. A
-     name that matches nothing is refused and nothing at all is changed.
-  3. THE MODEL THIS ONE FOLLOWS, when there is one - before coordinates,
-     levels and grids, because all three are taken from it. TODAY THE
-     MODELLER LINKS IT, with Revit's own Insert > Link Revit - origin to
-     origin, unless they say the two files already share coordinates. The
-     capability built for it is LINK_FILES (DRAFT, version 3) - paths, and
-     placement origin or shared - and while it is DRAFT revit_change refuses
-     it (D-117). Its try-once is not a step of this method: a version is
-     kept ONCE, on one model, and a second run - the next project - is
-     refused; that one run is the card's proof (D-119, D-120), its author's
-     to start (D-122). Once it is PROVEN it goes through revit_change, after
-     the modeller's yes for that one link (Article 7). Either way,
-     LIST_LINKED_MODELS again: the link is there and LOADED. Then, when the
-     modeller wants it pinned, SET_PIN_STATE (PROVEN) with pinned=true,
-     expect_from="list-linked-models".
-  4. COORDINATES - ONE OF TWO, AND THE MODELLER SAYS WHICH. From the link:
-     CHECK_LINK_COORDINATES (DRAFT, version 2) first, with the toleranceMm they give.
-     It can only be asked once the link is in: it says whether each loaded
-     link sits where its own shared coordinates say - a link sitting in the
-     wrong place hands over the wrong system. Then
-     ACQUIRE_COORDINATES (PROVEN, ADMIN) with linkInstance the link by its
-     name. No element moves; where everything is SAID to be changes, and its
-     `before` and `after` are both read out. Or by hand: SET_PROJECT_LOCATION
-     (PROVEN, ADMIN) with the latitude, longitude, time zone and true north
-     the modeller gives; a setting left out is left alone. Then
-     REPORT_LOCATION for the site, the base point and the survey point as
-     they now read.
-  5. LEVELS. CREATE_LEVELS (DRAFT, version 3) with elevations in
-     millimetres (D-71) and names, in one call. A name already taken is
-     skipped and the rest are made (D-207) - read `skipped` out to the
-     modeller, each name and the level that holds it. To match the linked model,
-     revit_levels and REPORT_LEVEL_ELEVATIONS (DRAFT, a read) with
-     includeLinks give its levels to read the heights from - typed by the
-     host, never guessed. A LEVEL MADE THIS WAY COMES WITH NO PLAN VIEW: the
-     plans are the views-per-level method, the job after this one.
-  6. GRIDS. CREATE_GRIDS (its version and its proof are on its card) from
-     an origin and the bay dimensions each way - GAPS, not positions: four
-     gaps make five grids -
-     with the first letter and the first number, or as lines between points
-     with gridNames. Then LIST_GRIDS (PROVEN, version 4), which reads the
-     names in drawing order and the spacing between neighbours back; with
-     includeLinks it reads the linked model's grids to set out against. When
-     the modeller wants levels and grids pinned, FILTER_ELEMENTS_BY_CATEGORY
-     (PROVEN) with category=Levels, then category=Grids, each followed by
-     SET_PIN_STATE with pinned=true, expect_from naming that filter.
-  7. WORKSETS, only on a model LIST_WORKSETS says is workshared.
-     CREATE_WORKSET (PROVEN, ADMIN) with worksetNames exactly as the project
-     names them - a workset is seen by everybody on the job, so the names
-     are read back to the modeller before the call. One already there is
-     reported, never made twice. On a model that is not workshared it makes
-     nothing and says so - see NOT HERE.
-  8. THE CHECK, and it is the proof - the calls not failing is not. Step 1's
-     reads again, each beside what was asked for: Project Information,
-     revit_levels and LIST_GRIDS, LIST_WORKSETS, LIST_LINKED_MODELS with
-     CHECK_LINK_COORDINATES, REPORT_LOCATION; and READ_MODEL_WARNINGS
-     (PROVEN) for anything the set-up added. Every change is one entry in
-     Revit's undo list.
+  STEPS OTHER METHODS NAME. Before 2026-11-28 this method had steps 0 to 8:
+  step 0 is Stage 0 items 1 and 2; step 1 is Stage 0 item 3; step 2 is
+  Stage 1; step 3 is Stage 2; step 4 is Stage 3; steps 5 and 6 are Stage 4;
+  step 7 is Stage 5; step 8 is Stage 6.
 
-  NOT HERE, AND SAID RATHER THAN WORKED ROUND. Starting the project from a
-  template: nothing in the library makes a new project document - the
-  modeller does File > New > Project. Enabling worksharing and saving the
-  central file: turning a model into a central one changes how everybody
-  works, CREATE_WORKSET never does it as a side effect, and no capability
-  does it at all - Collaborate > Worksets is the modeller's. Linking the
-  model by Heron: a gap until LINK_FILES is proved, step 3. Copy/Monitor:
-  levels and grids made in steps 5 and 6 are this model's own and do not
-  watch the linked model's. Publishing coordinates INTO a link changes the
-  other team's file; PUBLISH_COORDINATES (DRAFT, ADMIN) is a separate change
-  the modeller asks for by name. Project units, transferring project
-  standards and loading families are separate changes with cards of their
-  own. Nothing here synchronises with central (Article 10).
+
+  1. OBJECTIVE
+
+  A project just started from the office template, given what every later
+  job stands on: Project Information filled in, the model it follows linked
+  and pinned, its coordinates taken from that link or set by hand, its
+  levels and grids, and its worksets - each read back beside what was asked
+  for. Every value is the modeller's - a name, a height, a bay, a workset -
+  and none is a default. A project that needs only some of this takes those
+  stages, in this order.
+
+
+  2. WHEN TO USE IT - AND WHEN NOT
+
+  Use it for a new project, or one whose set-up is being put right.
+  Not for:
+    * A level's plan views - the views-per-level method, the job after this
+      one: a level made here comes with no plan view.
+    * The building on those levels - the building-shell method.
+    * NOT HERE, AND SAID RATHER THAN WORKED ROUND: enabling worksharing and
+      saving the central file - turning a model into a central one changes
+      how everybody works, CREATE_WORKSET never does it as a side effect, and
+      no capability does it at all; Collaborate > Worksets is the modeller's.
+      Copy/Monitor: levels and grids made here are this model's own and do
+      not watch the linked model's. Publishing coordinates INTO a link
+      changes the other team's file; PUBLISH_COORDINATES (DRAFT, Admin) is a
+      separate change the modeller asks for by name. Project units,
+      transferring project standards and loading families are separate
+      changes with cards of their own. Nothing here synchronises with
+      central (Article 10).
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION, AND A FILE TO GO BACK TO
+  1. The project itself, from the office template.
+     -> no Heron tool needed when the modeller has started it - File > New
+        > Project. On the modeller's word CREATE_FAMILY_DOCUMENT (PROVEN,
+        Admin) makes a project from the .rte template they NAME, saved to the
+        .rvt path they NAME - its proof ran a family template, and the .rte
+        to .rvt project route is not in it (its card), so the file is
+        checked on disk; then ACTIVATE_DOCUMENT (PROVEN) with that path and
+        revit_use_this_model. Heron never picks a template or a path.
+  2. Check the model has a file and when it was last saved.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
+        DRAFT; confirm another way - Date modified in File Explorer.
+     * Ask ONCE for it to be saved under its own name before Stage 1: the
+       modeller's Ctrl+S, or on their word SAVE_DOCUMENT (PROVEN, Publish) -
+       saveAsPath the full .rvt path they type for a model never saved. A
+       save cannot be undone.
+  3. WHAT THE TEMPLATE BROUGHT - READ. What is already right is left alone
+     and said.
+     -> REPORT_PROJECT_INFORMATION (PROVEN); revit_levels for the levels and
+        grids already there; LIST_WORKSETS (PROVEN) - which also says whether
+        the model is workshared at all; LIST_LINKED_MODELS (PROVEN, version
+        3); REPORT_LOCATION (PROVEN, version 5).
+  4. Collect every value, asked for once: Project Information, the file to
+     link and how it is placed, where the coordinates come from, each
+     level's name and height, the grid's bays and names, each workset's name.
+     -> no Heron tool yet: asked in the chat. Every length in millimetres
+        (D-71); none assumed (D-33).
+  Report: what the template brought, the values agreed, the file.
+
+  STAGE 1 - PROJECT INFORMATION
+  1. The values the modeller gives, each by its exact name as Stage 0 item 3
+     listed it - project name and number, client, address, status, issue
+     date.
+     -> SET_PROJECT_INFORMATION (PROVEN, version 2).
+     * A name that matches nothing is refused and nothing at all is changed.
+  2. Verify.
+     -> REPORT_PROJECT_INFORMATION (PROVEN), each value beside what was asked.
+  Report: each value written.
+
+  STAGE 2 - THE MODEL THIS ONE FOLLOWS
+  When there is one - before coordinates, levels and grids, because all
+  three are taken from it.
+  1. Link it - origin to origin, unless the modeller says the two files
+     already share coordinates.
+     -> LINK_FILES (DRAFT, version 3) - paths, and placement origin or
+        shared: revit_change refuses it while it is DRAFT (D-117). Meanwhile
+        the modeller links it with Revit's own Insert > Link Revit.
+     * Its try-once is not a step of this method: a version is kept ONCE, on
+       one model, and a second run - the next project - is refused; that one
+       run is the card's proof (D-119, D-120), its author's to start (D-122).
+       Once it is PROVEN it goes through revit_change, after the modeller's
+       yes for that one link (Article 7).
+  2. Verify: the link is there and LOADED.
+     -> LIST_LINKED_MODELS (PROVEN).
+  3. Pin it, when the modeller wants it pinned.
+     -> SET_PIN_STATE (PROVEN) with pinned=true,
+        expect_from="list-linked-models".
+  Report: the link, loaded, pinned or not.
+
+  STAGE 3 - COORDINATES
+  ONE OF TWO, AND THE MODELLER SAYS WHICH.
+  1. FROM THE LINK. First check it sits where its own shared coordinates
+     say - a link sitting in the wrong place hands over the wrong system. It
+     can only be asked once the link is in.
+     -> CHECK_LINK_COORDINATES (DRAFT, version 2), a read: it runs and says
+        DRAFT, with the toleranceMm the modeller gives.
+  2. Then take them from it.
+     -> ACQUIRE_COORDINATES (PROVEN, Admin) with linkInstance the link by
+        its name. No element moves; where everything is SAID to be changes,
+        and its `before` and `after` are both read out.
+  3. OR BY HAND: the latitude, longitude, time zone and true north the
+     modeller gives; a setting left out is left alone.
+     -> SET_PROJECT_LOCATION (PROVEN, Admin).
+  4. Verify: the site, the base point and the survey point as they now read.
+     -> REPORT_LOCATION (PROVEN).
+  Report: where the coordinates came from, before and after.
+
+  STAGE 4 - LEVELS AND GRIDS
+  1. Levels, with elevations in millimetres (D-71) and names, in one call.
+     -> CREATE_LEVELS (PROVEN, version 3).
+     * A name already taken is skipped and the rest are made (D-207) - read
+       `skipped` out to the modeller, each name and the level that holds it.
+     * To match the linked model, its levels give the heights to read from -
+       typed by the host, never guessed: revit_levels and
+       REPORT_LEVEL_ELEVATIONS (DRAFT, a read - it runs and says DRAFT) with
+       includeLinks.
+     * A LEVEL MADE THIS WAY COMES WITH NO PLAN VIEW: the plans are the
+       views-per-level method, the job after this one.
+  2. Grids, from an origin and the bay dimensions each way - GAPS, not
+     positions: four gaps make five grids - with the first letter and the
+     first number, or as lines between points with gridNames.
+     -> CREATE_GRIDS (its version and its proof are on its card).
+  3. Verify: the grid names in drawing order and the spacing between
+     neighbours read back; with includeLinks, the linked model's grids to set
+     out against.
+     -> LIST_GRIDS (PROVEN, version 4).
+  4. Pin the levels and grids, when the modeller wants them pinned.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Levels, then
+        category=Grids, each followed by SET_PIN_STATE (PROVEN) with
+        pinned=true, expect_from naming that filter.
+  Report: levels and grids made, each beside what was asked; any skipped.
+
+  STAGE 5 - WORKSETS
+  Only on a model LIST_WORKSETS says is workshared.
+  1. The worksets, with names exactly as the project names them - a workset
+     is seen by everybody on the job, so the names are read back to the
+     modeller before the call.
+     -> CREATE_WORKSET (PROVEN, Admin) with worksetNames.
+     * One already there is reported, never made twice.
+     * On a model that is not workshared it makes nothing and says so - see
+       section 2.
+  2. Verify.
+     -> LIST_WORKSETS (PROVEN).
+  Report: worksets made, and the ones already there.
+
+  STAGE 6 - VERIFICATION: THE CHECK
+  The check is the proof - the calls not failing is not.
+  1. Stage 0 item 3's reads again, each beside what was asked for.
+     -> REPORT_PROJECT_INFORMATION (PROVEN); revit_levels and LIST_GRIDS
+        (PROVEN); LIST_WORKSETS (PROVEN); LIST_LINKED_MODELS (PROVEN) with
+        CHECK_LINK_COORDINATES (DRAFT, a read); REPORT_LOCATION (PROVEN).
+  2. Anything the set-up added that Revit warns about.
+     -> READ_MODEL_WARNINGS (PROVEN).
+  3. The save, checked by the file's time (Stage 0 item 2).
+  Report: the final report below.
+
+
+  4. RULES FOR THIS JOB
+
+  Heron must always:
+    * Take the linked model before coordinates, and coordinates before
+      levels and grids.
+    * Read back the names of worksets before they are made.
+    * Ask the modeller's yes for each link, coordinate change and workset
+      change, for that one operation.
+    * Read `skipped` and every refusal out.
+  Heron must never:
+    * Assume a name, a height, a bay, a workset or a coordinate.
+    * Link a model through a DRAFT capability's try-once.
+    * Make a model workshared, or synchronise with central.
+    * Publish coordinates into a link unasked.
+  And Heron's own: a refusal that names a switch is the answer, never worked
+  round; a change is taken back with Revit's own Undo, never with a second
+  change.
+
+
+  5. COMMUNICATION WITH THE MODELLER
+
+  Short, plain, in Revit words. After every stage, report what was
+  completed, what was verified and what remains. When an operation fails or
+  is refused, say exactly what and stop the stages that hang off it.
+  Final report:
+    1. The model and its file, and the last save checked.
+    2. Project Information.
+    3. The link, loaded and pinned.
+    4. Coordinates, where they came from, before and after.
+    5. Levels and grids, each beside what was asked.
+    6. Worksets.
+    7. Warnings Revit raised.
+    8. Every step done by hand or skipped, with who did it or why.
+  Only report COMPLETED when every part asked for is read back. Otherwise
+  PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE
+  Everybody on the job works inside this set-up, so nothing in it is a guess.
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME, as
+# family-creation is served (the owner's choice, 2026-11-28): a summary
+# first - everything here that is not a stage - and each stage when asked by
+# its `stage`. Each entry names the purpose line its part starts at, exactly
+# as written; heron_skill.validate refuses a line missing, written twice or
+# out of order, so a heading reworded above has to be reworded here too.
+stages:
+  - {starts: "3. STAGES"}
+  - {stage: "0", starts: "STAGE 0 - INFORMATION, AND A FILE TO GO BACK TO"}
+  - {stage: "1", starts: "STAGE 1 - PROJECT INFORMATION"}
+  - {stage: "2", starts: "STAGE 2 - THE MODEL THIS ONE FOLLOWS"}
+  - {stage: "3", starts: "STAGE 3 - COORDINATES"}
+  - {stage: "4", starts: "STAGE 4 - LEVELS AND GRIDS"}
+  - {stage: "5", starts: "STAGE 5 - WORKSETS"}
+  - {stage: "6", starts: "STAGE 6 - VERIFICATION: THE CHECK"}
+  - {starts: "4. RULES FOR THIS JOB"}
 
 # FROM THE BRIEF THIS METHOD WAS ASKED FOR IN (2026-11-11): "set up a new
 # project" is its words as they stood. The other two were written for this
@@ -146,49 +293,67 @@ utterances:
   - set up the project with its levels, grids and worksets
   - project set-up with levels, grids, worksets, coordinates and project information
 
-# CAPABILITIES, never fragment ids - in the order the purpose gives.
-#
-# THREE READS THE METHOD NAMES ARE LEFT OFF, ON PURPOSE, as
-# update-general-notes leaves off its read: a lookup names a method whose
-# needs hold one of its answers. Measured 2026-11-11, the model backend, with
-# all three here: REPORT_OPEN_DOCUMENTS (step 0) put this ADMIN set-up beside
-# "what projects are open" and "how many projects do I have open";
-# REPORT_LEVEL_ELEVATIONS (step 5, only to read a link's level heights) put
-# it beside twelve of that card's own questions - "list the levels", "how
-# many levels", "what elevation is each level at"; and LIST_GRIDS (step 6's
-# read-back) put it FIRST beside the owner's "Add the diffusers at 2100 in a
-# 2 x 4 grid". The first two were DRAFT that day and LIST_GRIDS PROVEN; the
-# method's text says so where it names them.
+# CAPABILITIES, never fragment ids - in the order the stages use them.
 needs:
   - REPORT_PROJECT_INFORMATION
   - LIST_WORKSETS
   - LIST_LINKED_MODELS
   - REPORT_LOCATION
   - SET_PROJECT_INFORMATION
-  # Only when the project follows another model - step 3. DRAFT: no chat
+  # Only when the project follows another model - Stage 2. DRAFT: no chat
   # tool keeps its change, and the modeller links by hand until it is proved.
   # Named here so the list served with the method shows the day it is.
   - LINK_FILES
   # Only when the modeller wants the link, the levels or the grids pinned.
   - SET_PIN_STATE
   - CHECK_LINK_COORDINATES
-  # ADMIN. Step 4, from the link -
+  # ADMIN. Stage 3, from the link -
   - ACQUIRE_COORDINATES
   # - or by hand. ADMIN.
   - SET_PROJECT_LOCATION
   - CREATE_LEVELS
   - CREATE_GRIDS
-  # Only to hand the levels and grids to SET_PIN_STATE - step 6.
+  # Only to hand the levels and grids to SET_PIN_STATE - Stage 4.
   - FILTER_ELEMENTS_BY_CATEGORY
-  # ADMIN. Only on a workshared model - step 7.
+  # ADMIN. Only on a workshared model - Stage 5.
   - CREATE_WORKSET
   # The check. Never skipped.
   - READ_MODEL_WARNINGS
+  # BACK 2026-11-28 WITH `not-offered-by` (row 5b-2090). These three reads
+  # were left off on purpose: a lookup names a method whose needs hold one of
+  # its answers. Measured 2026-11-11, the model backend, with all three here:
+  # REPORT_OPEN_DOCUMENTS (Stage 0) put this ADMIN set-up beside "what
+  # projects are open" and "how many projects do I have open";
+  # REPORT_LEVEL_ELEVATIONS (Stage 4, only to read a link's level heights)
+  # put it beside twelve of that card's own questions - "list the levels",
+  # "how many levels", "what elevation is each level at"; and LIST_GRIDS
+  # (Stage 4's read-back) put it FIRST beside the owner's "Add the diffusers
+  # at 2100 in a 2 x 4 grid". They are in `needs` now, so their status is
+  # served with the method, and under `not-offered-by`, so none of them
+  # offers it. With them, the project from a template, its window, and the
+  # save on the modeller's word (D-171), each used along the way.
+  - REPORT_OPEN_DOCUMENTS
+  - REPORT_LEVEL_ELEVATIONS
+  - LIST_GRIDS
+  - CREATE_FAMILY_DOCUMENT
+  - ACTIVATE_DOCUMENT
+  - SAVE_DOCUMENT
+
+# Needs above that a request never offers this method through - each is a
+# tool a stage uses along the way, not what a set-up request asks for
+# (heron_skill.methods_for). Still served with the method, with its status.
+not-offered-by:
+  - REPORT_OPEN_DOCUMENTS
+  - REPORT_LEVEL_ELEVATIONS
+  - LIST_GRIDS
+  - CREATE_FAMILY_DOCUMENT
+  - ACTIVATE_DOCUMENT
+  - SAVE_DOCUMENT
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).
 preconditions:
-  - a project, not a family, is open in front - started by the modeller from the office template - and it is the model the modeller means
+  - a project, not a family, is open in front - started by the modeller from the office template, or made by Heron on the modeller's word from the .rte template and .rvt path they name - and it is the model the modeller means
   - every value is the modeller's - Project Information, the file to link and how it is placed, where the coordinates come from, each level's name and height, the grid's bays and names, each workset's name - and none is assumed (D-33)
   - every length is in millimetres (D-71)
   - the owner has Changes on, and the Admin switch on for coordinates and worksets - a refusal that names a switch is the answer (D-106)
@@ -204,14 +369,17 @@ note: >
   names were DRAFT: LINK_FILES, the one change among them, and the reads
   REPORT_OPEN_DOCUMENTS and REPORT_LEVEL_ELEVATIONS - the last with a proof
   older than its code. So Heron does not link the model today: the first
-  draft of this method sent step 3 through try-once, which keeps one run a
+  draft of this method sent the link through try-once, which keeps one run a
   version and so cannot serve a second project. Corrected the same day, on
-  review.
+  review. Heron could not save the model it works in then (OPEN-QUESTIONS
+  Q-69); since SAVE_DOCUMENT version 3 (D-171) it can, on the modeller's word.
 
   The order - the linked model before coordinates, coordinates before levels
   and grids, worksets after them - is how a discipline model is normally set
   up against an architect's; it has not been measured on a model here, and a
-  stand-alone project leaves steps 3 and 4's first half out.
+  stand-alone project leaves Stage 2 and Stage 3's first half out.
 
-  DRAFT until the whole order has been run on a saved scratch project and
-  read back; no NEEDS-CHECKING group holds that run yet.
+  Rebuilt on 2026-11-28 on the owner's standard for a job method, with the
+  Heron capability and its status under every step. DRAFT until the whole
+  order has been run on a saved scratch project and read back; no
+  NEEDS-CHECKING group holds that run yet.
