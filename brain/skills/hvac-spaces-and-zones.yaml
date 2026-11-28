@@ -12,26 +12,52 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Sets an MEP model up for its load and airflow work when the architecture is
-  a link: the link is made Room Bounding, an MEP space is made over each of
-  the architect's rooms with that room's number and name, each space is
-  given its top, the spaces are grouped into HVAC zones, and the spaces are
-  tagged on their plans - then everything is read back. It is run again
-  when the architect's rooms change, to rename what moved and list the
-  spaces left with no room under them. The loads themselves are the
-  space-airflow method (heron_method) and the tool revit_building_loads;
-  this is the job before them. Rooms in the model's OWN walls are the
-  room-setup method.
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its numbered steps 0 to 8 keep their numbers and
+# every rule, grouped under stage headings, and step 9 is the report. The
+# purpose is a literal block, so it is served line for line as written here.
+#
+# ONE DEPARTURE FROM THE STANDARD'S SHAPE, ON PURPOSE: no status is typed
+# beside a capability here. tests/test_brain_reachable.py holds this method to
+# that (a status typed in brackets goes stale the day a card is signed or sent
+# back), and the list served after the method carries each one's status. Where
+# a step's card is a DRAFT change, the step says what is done WHILE it is.
+#
+# CORRECTED THAT DAY, each against its card or the server: step 0 said Heron
+# cannot save the model it works in (OPEN-QUESTIONS Q-69) - SAVE_DOCUMENT
+# version 3 does, on the modeller's word, and Q-69 was answered 2026-11-16;
+# and the paragraph before the steps said revit_change with dry_run=true runs
+# step 4's card and counts its spaces - a DRAFT change is refused before
+# anything is sent, dry run or not (revit_change's unproven_refusal is asked
+# either way), so that holds only once the card is PROVEN.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY" after a step is the Heron capability that
+  does it. A read goes through revit_read, a change through revit_change, and
+  a picture through revit_view_image; revit_rooms, revit_levels, revit_phases
+  and revit_health are tools too, not capabilities, and each only reads.
+  "-> no Heron tool yet:" is a step Heron cannot do - it says what the
+  modeller does by hand, or what is asked.
 
   NO STATUS IS TYPED BESIDE A CAPABILITY HERE. Each one's status is in the
   list served after this method, read from the library every time it is
   served. A read runs while its card is DRAFT and says so. A change does not:
   revit_change refuses a DRAFT, and a card whose proof is older than its code
-  (D-117). A refusal that names the status is the answer for that step;
-  nothing here is tried round it. Steps 1 and 8 use reads the list does not
-  carry - LIST_LINKED_MODELS, REPORT_AREA_VOLUME_COMPUTATIONS and
-  REPORT_ROOM_SPACE_DATA; heron_resolve gives each one's status.
+  (D-117) - with dry_run=true too. A refusal that names the status is the
+  answer for that step; nothing here is tried round it. Where a step's card
+  is a DRAFT change, its own lines say what is done WHILE it is. Steps 1 and
+  8 use reads the list does not carry - LIST_LINKED_MODELS,
+  REPORT_AREA_VOLUME_COMPUTATIONS and REPORT_ROOM_SPACE_DATA - steps 5, 7 and
+  8 use FILTER_ELEMENTS_BY_CATEGORY, and step 0 SAVE_DOCUMENT; heron_resolve
+  gives each one's status.
+
+  THE MODEL. Every change goes to the MEP model this chat is pinned to -
+  never the one that happens to be in front; revit_use_this_model moves the
+  chat. Each change call is ONE entry in Revit's undo list, named after it,
+  and Revit's Undo takes it back - never a second change to reverse the
+  first. The job is many calls, so many entries: the saved file of step 0 is
+  the copy to go back to as a whole.
 
   WHETHER REVIT ASKS BEFORE IT KEEPS A CHANGE IS THE OWNER'S SWITCH, Ask to
   Keep, AND IT IS OFF ON A PC AS INSTALLED (D-138). revit_health says which
@@ -50,191 +76,309 @@ purpose: >
   Say which of these it will be. It is the owner's switch and is never
   turned from a chat. STEP 4'S CARD HAS NO REPORT-ONLY RUN OF ITS OWN: with
   Ask to Keep off, every space it makes is in the model the moment the call
-  answers. revit_change with dry_run=true runs it and rolls it back, and its
-  answer counts the spaces it would have made (D-155; built, not run in
-  Revit - Group NT). That count is for the chat: it is not the modeller's
-  yes, and the kept call is a second run with counts of its own. A modeller
-  who wants to LOOK first turns Ask to Keep on, or runs it on a saved
-  scratch copy.
+  answers. Once the card is PROVEN, revit_change with dry_run=true runs it
+  and rolls it back, and its answer counts the spaces it would have made
+  (D-155; built, not run in Revit - Group NT); while it is DRAFT that run is
+  refused like any other. That count is for the chat: it is not the
+  modeller's yes, and the kept call is a second run with counts of its own.
+  A modeller who wants to LOOK first turns Ask to Keep on, or runs it on a
+  saved scratch copy.
 
   A STEP KEEPS ONLY WHAT THE CALL BEFORE IT LEFT. expect_from names the one
   call that ran last, and a call sent without it forgets what was found. So
   each find below is run straight before the call that uses it, and run
   again for the next one.
 
-  0. A FILE TO GO BACK TO. REPORT_OPEN_DOCUMENTS says whether the model has a
-     file and when it was last saved; one that was never saved is said to
-     the modeller ONCE before step 3. Heron cannot save the model it works
-     in (OPEN-QUESTIONS Q-69).
-  1. WHAT IS THERE - READ, NOTHING CHANGED. LIST_LINKED_MODELS for the links
-     by name and whether each is loaded - one row for each linked FILE, with
-     how many times it is placed: notLoaded names the ones that are not, and
-     a link that is not loaded gives no rooms - loading it is the
-     modeller's. revit_rooms for the spaces this model already holds, the
-     unplaced and the not enclosed counted apart; revit_levels for the
-     levels by name; revit_phases for the phases by their exact names.
+
+  1. OBJECTIVE
+
+  Set an MEP model up for its load and airflow work when the architecture is
+  a link: the link is made Room Bounding, an MEP space is made over each of
+  the architect's rooms with that room's number and name, each space is
+  given its top, the spaces are grouped into HVAC zones, and the spaces are
+  tagged on their plans - then everything is read back.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it to set the spaces and zones up from the architect's linked rooms,
+  and again when the architect's rooms change (section 4).
+  Not this method:
+    * The loads themselves: the space-airflow method (heron_method) and the
+      tool revit_building_loads; this is the job before them.
+    * Rooms in the model's OWN walls: the room-setup method.
+    * Colouring the spaces by zone: APPLY_COLOR_FILL_SCHEME, another job.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. A FILE TO GO BACK TO.
+     -> REPORT_OPEN_DOCUMENTS, a read: whether the model has a file and
+        when it was last saved. While it is DRAFT its answer says so -
+        confirm a save another way, by the file's time in File Explorer.
+     * One that was never saved, or not since the last change, is said to
+       the modeller ONCE before step 3, and the save is theirs: they press
+       Save in Revit, or ask for it and SAVE_DOCUMENT saves it - Publish
+       risk, behind the owner's Publish switch, and it cannot be undone.
+       Nothing is saved unasked (Article 10).
+  1. WHAT IS THERE - READ, NOTHING CHANGED.
+     -> LIST_LINKED_MODELS for the links by name and whether each is loaded
+        - one row for each linked FILE, with how many times it is placed:
+        notLoaded names the ones that are not, and a link that is not loaded
+        gives no rooms - loading it is the modeller's.
+     -> revit_rooms for the spaces this model already holds, the unplaced
+        and the not enclosed counted apart; revit_levels for the levels by
+        name; revit_phases for the phases by their exact names.
   2. ASK WHAT IS WANTED, ONCE (D-33). Which link holds the architect's rooms,
      by the name step 1 printed. Which phase the spaces are made in. Whether
      a space whose number or name differs from its room is to be renamed -
      asked again at step 4, with the list in front of them. Where each
-     level's spaces stop at the top - the level above
-     and an offset from it in millimetres. Which spaces go in which zone and
-     what each zone is called - that is the engineer's, never worked out
-     from the plan. The space tag type, and which plans are tagged. None is
-     assumed.
-  3. ROOM BOUNDING, FIRST. SET_LINK_ROOM_BOUNDING with linkName the link and
-     roomBounding=on; pathType is left out, so no path is touched. IT IS THE
-     LINK TYPE'S OWN SETTING AND IT TOUCHES A LINKED MODEL: every placed copy
-     of that link changes with it, so the modeller is asked for THIS change
-     by name before the call, and it is made only on that yes (Constitution
-     Article 7). An EMPTY linkName is every Revit link in the model - never
-     sent unless every link is what the modeller said. It answers `changed`,
-     alreadyThat for a link already set so, and `refused` and `report` for
-     what it left alone and why.
-     WHY FIRST: a space made where nothing bounds it has no area, and step 4
-     still makes it and still counts it (FRAGMENT-ISSUES row 5b-1125).
-  4. THE SPACES - ONE CALL, ONE UNDO, EVERY LEVEL. SYNC_SPACES_WITH_LINKED_ROOMS
-     with linkName the link, phaseName the phase - EMPTY for the model's last
-     phase - and updateNames=false. With one link loaded an empty linkName
-     takes it; with several, an empty one is refused and names them. A LINK
-     PLACED TWICE IS TWO LOADED LINKS TO THIS CARD: the file's name alone
-     then answers to both and the call is refused. Step 1 prints the file
-     once and cannot tell the copies apart; the refusal prints each placed
-     copy's whole name - "Arch.rvt : 2 : location ..." - so ask the modeller
-     which copy holds the rooms they mean and send that whole name.
-     For each placed, enclosed room in the link: no space at its point here,
-     one is MADE with the room's number and name; a space there whose number
-     or name differs is only REPORTED, in a line that says DIFFERS; one that
-     matches is counted. There is no way to ask it for the report alone -
-     the missing spaces are made on every run.
-     RENAMING IS A SECOND CALL, ON ITS OWN YES. updateNames=true rewrites the
-     number and name of every space that differs, in one go - a bulk
-     parameter write (Constitution Article 7). So the first call is always
-     false; its DIFFERS lines are read out to the modeller, each space with
-     what it is called now and what it would become; and only on their yes
-     for that rename is the call sent again with updateNames=true. With no
-     DIFFERS line there is no second call.
-     WHAT IT GOES BY: the level at the room's own HEIGHT in this model, to
-     within 10 mm, never the level's name - a room with no level here at its
-     height is named in notPlaced and put nowhere. A room the architect has
-     not placed, or that is not enclosed, is passed over with no line. Only
-     the number and the name come across: a new space's top is Revit's own
-     default, which is why step 5 follows.
-     READ THE ANSWER OUT: `created`, `noArea`, `renamed`, alreadyMatching,
-     notPlaced with each reason, and `report`, room by room. Since version 2
-     of the card (row 5b-1125) a space made with no area is in `noArea`, NOT
-     in `created`. A LINE THAT SAYS A SPACE READS BACK WITH NO AREA - or any
-     id in `noArea` - STOPS THE JOB HERE: that space is in the model
-     and bounded by nothing. Say so, take the call back with Revit's Undo -
-     one entry - and go back to step 3 and to what the link shows before
-     trying again. No zone is made on spaces with no area.
-     `orphans` are spaces here with no linked room under them - the room was
-     deleted or moved in the architect's model. They are listed and NEVER
-     deleted: a space carries loads and tags. Deleting one is a delete, the
-     modeller's own, on a yes for that space (Article 7).
-     THE PHASE (card version 3, rows 5b-1589 and 5b-1655): the card now
-     looks for the spaces already there, and reads the link's rooms, in the
-     phase asked - in the link, the phase of the same name, else the link's
-     last, and findings says which. It reads each new space's phase back: on
-     Revit 2020 spaces asked for in "Existing" were made in "New
-     Construction" (NR9, cause not found). A FIRST LINE OF FINDINGS SAYING
-     SPACES WERE MADE IN ANOTHER PHASE - or any id in `wrongPhase` - STOPS
-     THE JOB HERE: say so, take the call back with Revit's Undo, and ask the
-     modeller what to do; no zone is made on those spaces. Not yet run in
-     Revit with the version 3 code - NEEDS-CHECKING Group OR.
+     level's spaces stop at the top - the level above and an offset from it
+     in millimetres. Which spaces go in which zone and what each zone is
+     called - that is the engineer's, never worked out from the plan. The
+     space tag type, and which plans are tagged. None is assumed.
+     -> no Heron tool yet: these are the modeller's answers.
+     * Before the first change, revit_health for Ask to Keep (above), and
+       say which way it is set.
+
+  STAGE 1 - ROOM BOUNDING, FIRST
+  3. ROOM BOUNDING, FIRST.
+     -> SET_LINK_ROOM_BOUNDING with linkName the link and roomBounding=on;
+        pathType is left out, so no path is touched.
+     * IT IS THE LINK TYPE'S OWN SETTING AND IT TOUCHES A LINKED MODEL: every
+       placed copy of that link changes with it, so the modeller is asked
+       for THIS change by name before the call, and it is made only on that
+       yes (Constitution Article 7). An EMPTY linkName is every Revit link in
+       the model - never sent unless every link is what the modeller said.
+       It answers `changed`, alreadyThat for a link already set so, and
+       `refused` and `report` for what it left alone and why.
+     * WHY FIRST: a space made where nothing bounds it has no area, and step
+       4 still makes it and still counts it (FRAGMENT-ISSUES row 5b-1125).
+     * WHILE ITS CARD IS DRAFT, revit_change refuses it.
+       -> no Heron tool yet, meanwhile: the modeller ticks Room Bounding in
+          that link's Type Properties in Revit, and says when it is done;
+          the bridge client's try-once runs the card once on a saved model
+          only when the modeller asks for exactly that (D-119, D-121).
+
+  STAGE 2 - THE SPACES
+  4. THE SPACES - ONE CALL, ONE UNDO, EVERY LEVEL.
+     -> SYNC_SPACES_WITH_LINKED_ROOMS with linkName the link, phaseName the
+        phase - EMPTY for the model's last phase - and updateNames=false.
+     * With one link loaded an empty linkName takes it; with several, an
+       empty one is refused and names them. A LINK PLACED TWICE IS TWO
+       LOADED LINKS TO THIS CARD: the file's name alone then answers to both
+       and the call is refused. Step 1 prints the file once and cannot tell
+       the copies apart; the refusal prints each placed copy's whole name -
+       "Arch.rvt : 2 : location ..." - so ask the modeller which copy holds
+       the rooms they mean and send that whole name.
+     * For each placed, enclosed room in the link: no space at its point
+       here, one is MADE with the room's number and name; a space there
+       whose number or name differs is only REPORTED, in a line that says
+       DIFFERS; one that matches is counted. There is no way to ask it for
+       the report alone - the missing spaces are made on every run.
+     * RENAMING IS A SECOND CALL, ON ITS OWN YES. updateNames=true rewrites
+       the number and name of every space that differs, in one go - a bulk
+       parameter write (Constitution Article 7). So the first call is always
+       false; its DIFFERS lines are read out to the modeller, each space with
+       what it is called now and what it would become; and only on their yes
+       for that rename is the call sent again with updateNames=true. With no
+       DIFFERS line there is no second call.
+     * WHAT IT GOES BY: the level at the room's own HEIGHT in this model, to
+       within 10 mm, never the level's name - a room with no level here at
+       its height is named in notPlaced and put nowhere. A room the architect
+       has not placed, or that is not enclosed, is passed over with no line.
+       Only the number and the name come across: a new space's top is
+       Revit's own default, which is why step 5 follows.
+     * READ THE ANSWER OUT: `created`, `noArea`, `renamed`, alreadyMatching,
+       notPlaced with each reason, and `report`, room by room. Since version
+       2 of the card (row 5b-1125) a space made with no area is in `noArea`,
+       NOT in `created`. A LINE THAT SAYS A SPACE READS BACK WITH NO AREA - or
+       any id in `noArea` - STOPS THE JOB HERE: that space is in the model
+       and bounded by nothing. Say so, take the call back with Revit's Undo -
+       one entry - and go back to step 3 and to what the link shows before
+       trying again. No zone is made on spaces with no area.
+     * `orphans` are spaces here with no linked room under them - the room
+       was deleted or moved in the architect's model. They are listed and
+       NEVER deleted: a space carries loads and tags. Deleting one is a
+       delete, the modeller's own, on a yes for that space (Article 7).
+     * THE PHASE (card version 3, rows 5b-1589 and 5b-1655): the card looks
+       for the spaces already there, and reads the link's rooms, in the
+       phase asked - in the link, the phase of the same name, else the
+       link's last, and findings says which. It reads each new space's phase
+       back: on Revit 2020 spaces asked for in "Existing" were made in "New
+       Construction" (NR9, cause not found). A FIRST LINE OF FINDINGS SAYING
+       SPACES WERE MADE IN ANOTHER PHASE - or any id in `wrongPhase` - STOPS
+       THE JOB HERE: say so, take the call back with Revit's Undo, and ask
+       the modeller what to do; no zone is made on those spaces. Not yet run
+       in Revit with the version 3 code - NEEDS-CHECKING Group OR.
+     * WHILE ITS CARD IS DRAFT, revit_change refuses it, dry run included.
+       -> no Heron tool yet, meanwhile: the modeller places the spaces in
+          Revit - Analyze > Spaces & Zones > Space, Place Spaces
+          Automatically - and gives them their numbers and names; or the
+          bridge client's try-once runs the card once on a saved copy, only
+          when the modeller asks for exactly that, and it stays only if they
+          press Keep (D-119, D-121). Steps 5 to 8 then run on what is there.
+
+  STAGE 3 - EACH SPACE'S TOP
   5. WHERE EACH SPACE STOPS AT THE TOP, one level at a time.
-     FILTER_ELEMENTS_BY_CATEGORY with category=Spaces and levelId that
-     level; its count is said to the modeller with the top those spaces
-     would get, and their yes for THAT write comes before the next call - it
-     rewrites two parameters on every space of the level, a bulk parameter
-     write (Article 7). Then the filter again and, straight after it,
-     SET_ROOM_LIMITS with upperLevel the level the modeller gave and
-     limitOffset in millimetres from it - negative is below it, -300 for the
-     underside of a 300 mm slab - expect_from naming the filter. It answers
-     `changed`, alreadyRight, topBelowFloor for a top that would sit at or
-     under the space's own floor, and `refused`. A space's HEIGHT is what
-     this sets: a top left at Revit's default is a wrong height that reads
-     like a right one. Heron's own loads are worked out from a space's area
-     and its height, not from the volume Revit shows for it (FRAGMENT-ISSUES
-     row 5b-327) - step 8 says when that volume reads nothing at all.
-  6. THE ZONES, one call for each zone. CREATE_HVAC_ZONE with zoneName,
-     `level` and `phase` by name - the phase step 4 made the spaces in: a
-     zone and its spaces must share one - and that zone's spaces: the ones
-     the modeller has selected in Revit, or a whole level's - step 5's
-     filter run again, then expect_from naming it. It answers `zone` and
-     `added`.
-     IT ALWAYS MAKES A NEW ZONE - it never adds to one that is there. A
-     zoneName another zone already has, in any capitals, is REFUSED before
-     anything is made: no zone, no space moved, and `refused` names the zone
-     that has the name (version 2, row 5b-1654). Say so to the modeller and
-     ask for another name; spaces go into a zone that is already there in
-     Revit, by hand. A space Revit turned away is a line in `refused` too,
-     with Revit's reason - a phase that is not the zone's is the usual one.
-     So `refused` IS READ OUT EVERY TIME, whole, however the call ended.
-     movedFromAnotherZone IS READ OUT EVERY TIME: a space belongs to one
-     zone only, and Revit takes it out of the zone it was in without asking.
-     A new zone's AREA reads zero until Revit works it out - it is never
-     passed on as a figure. ON REVIT 2027 THE CARD MAKES NO ZONE: that
-     release took the calls away, the answer says so in plain words, and
-     the zones are made by the modeller in Revit.
-  7. TAG THE SPACES, one plan at a time. FILTER_ELEMENTS_BY_CATEGORY with
-     category=Spaces and levelId the plan's level, then TAG_ELEMENTS_IN_VIEW
-     with view that plan, expect_from naming the filter. A space takes a
-     SPACE tag: tagTypeId the type the modeller named, or left out for the
-     project's default space tag - with neither, no tag is placed; it is
-     never the first one loaded. Only in a plan of the space's own level:
-     unplaced, notEnclosed and otherLevel name the rest, and `findings` says
-     when Space Tags are switched off in that view - placed and not shown.
-     A zone tag is the same call with category=HVAC Zones and a zone tag
-     type.
+     -> FILTER_ELEMENTS_BY_CATEGORY with category=Spaces and levelId that
+        level; its count is said to the modeller with the top those spaces
+        would get, and their yes for THAT write comes before the next call -
+        it rewrites two parameters on every space of the level, a bulk
+        parameter write (Article 7).
+     -> Then the filter again and, straight after it, SET_ROOM_LIMITS with
+        upperLevel the level the modeller gave and limitOffset in
+        millimetres from it - negative is below it, -300 for the underside
+        of a 300 mm slab - expect_from naming the filter. It answers
+        `changed`, alreadyRight, topBelowFloor for a top that would sit at
+        or under the space's own floor, and `refused`.
+     * A space's HEIGHT is what this sets: a top left at Revit's default is a
+       wrong height that reads like a right one. Heron's own loads are
+       worked out from a space's area and its height, not from the volume
+       Revit shows for it (FRAGMENT-ISSUES row 5b-327) - step 8 says when
+       that volume reads nothing at all.
+
+  STAGE 4 - THE ZONES
+  6. THE ZONES, one call for each zone.
+     -> CREATE_HVAC_ZONE with zoneName, `level` and `phase` by name - the
+        phase step 4 made the spaces in: a zone and its spaces must share
+        one - and that zone's spaces: the ones the modeller has selected in
+        Revit, or a whole level's - step 5's filter run again, then
+        expect_from naming it. It answers `zone` and `added`.
+     * IT ALWAYS MAKES A NEW ZONE - it never adds to one that is there. A
+       zoneName another zone already has, in any capitals, is REFUSED before
+       anything is made: no zone, no space moved, and `refused` names the
+       zone that has the name (version 2, row 5b-1654). Say so to the
+       modeller and ask for another name; spaces go into a zone that is
+       already there in Revit, by hand. A space Revit turned away is a line
+       in `refused` too, with Revit's reason - a phase that is not the
+       zone's is the usual one. So `refused` IS READ OUT EVERY TIME, whole,
+       however the call ended.
+     * movedFromAnotherZone IS READ OUT EVERY TIME: a space belongs to one
+       zone only, and Revit takes it out of the zone it was in without
+       asking.
+     * A new zone's AREA reads zero until Revit works it out - it is never
+       passed on as a figure.
+     * ON REVIT 2027 THE CARD MAKES NO ZONE: that release took the calls
+       away, the answer says so in plain words, and the zones are made by
+       the modeller in Revit.
+
+  STAGE 5 - TAG THE SPACES
+  7. TAG THE SPACES, one plan at a time.
+     -> FILTER_ELEMENTS_BY_CATEGORY with category=Spaces and levelId the
+        plan's level, then TAG_ELEMENTS_IN_VIEW with view that plan,
+        expect_from naming the filter.
+     * A space takes a SPACE tag: tagTypeId the type the modeller named, or
+       left out for the project's default space tag - with neither, no tag
+       is placed; it is never the first one loaded. Only in a plan of the
+       space's own level: unplaced, notEnclosed and otherLevel name the
+       rest, and `findings` says when Space Tags are switched off in that
+       view - placed and not shown.
+     * A zone tag is the same call with category=HVAC Zones and a zone tag
+       type.
+
+  STAGE 6 - VERIFY, AND REPORT
   8. THE CHECK, and it is the proof - the calls not failing is not.
-     THE PROJECT'S SETTING FIRST: REPORT_AREA_VOLUME_COMPUTATIONS answers
-     volumeComputation in the dialog's own words, "Areas only" or "Areas and
-     Volumes", with placedSpaces and spacesWithVolume beside it. On "Areas
-     only" EVERY space reads no volume, and that is the setting, not the
-     spaces (rows 5b-327 and 5b-336, the second still open). READ THE
-     SETTING, NEVER ASSUME IT: no template is known to start on either -
-     Revit 2020's own metric mechanical template starts on "Areas and
-     Volumes" (row 5b-1653), and other templates and releases were not
-     read. Say which it is before any volume is read out. Changing it is the modeller's: by hand in Architecture > Room
-     & Area > Area and Volume Computations, or SET_AREA_VOLUME_COMPUTATIONS,
-     a change of its own behind the owner's Admin switch (D-106).
-     Then FILTER_ELEMENTS_BY_CATEGORY with category=Spaces and
-     REPORT_ROOM_SPACE_DATA with expect_from naming it: every space's number,
-     name, level, area and volume; `unplaced` and `unenclosed` named apart;
-     volumeNotComputed for a space with an area and no volume. Its
-     volumeComputationOff IS NOT THE ANSWER HERE: it counts ROOMS only, and
-     a services model with no rooms of its own leaves it false whatever the
-     setting. revit_rooms for the count against the rooms step 4 reported.
-     A space with no area, a space with no volume while the setting is
-     "Areas and Volumes", or a count that does not agree, is said to the
-     modeller before anybody works a load out from it.
+     -> THE PROJECT'S SETTING FIRST: REPORT_AREA_VOLUME_COMPUTATIONS answers
+        volumeComputation in the dialog's own words, "Areas only" or "Areas
+        and Volumes", with placedSpaces and spacesWithVolume beside it.
+     * On "Areas only" EVERY space reads no volume, and that is the setting,
+       not the spaces (rows 5b-327 and 5b-336, the second still open). READ
+       THE SETTING, NEVER ASSUME IT: no template is known to start on either
+       - Revit 2020's own metric mechanical template starts on "Areas and
+       Volumes" (row 5b-1653), and other templates and releases were not
+       read. Say which it is before any volume is read out. Changing it is
+       the modeller's: by hand in Architecture > Room & Area > Area and
+       Volume Computations, or SET_AREA_VOLUME_COMPUTATIONS, a change of its
+       own behind the owner's Admin switch (D-106).
+     -> Then FILTER_ELEMENTS_BY_CATEGORY with category=Spaces and
+        REPORT_ROOM_SPACE_DATA with expect_from naming it: every space's
+        number, name, level, area and volume; `unplaced` and `unenclosed`
+        named apart; volumeNotComputed for a space with an area and no
+        volume.
+     * Its volumeComputationOff IS NOT THE ANSWER HERE: it counts ROOMS
+       only, and a services model with no rooms of its own leaves it false
+       whatever the setting.
+     -> revit_rooms for the count against the rooms step 4 reported.
+     * A space with no area, a space with no volume while the setting is
+       "Areas and Volumes", or a count that does not agree, is said to the
+       modeller before anybody works a load out from it.
+     -> revit_view_image of one tagged plan, and LOOK: a tag in every space,
+        none on top of another.
 
-  WHEN THE ARCHITECT'S MODEL CHANGES. The link is reloaded by the modeller.
-  Then step 4 again, as it is written: new rooms get spaces, changed
-  numbers and names are reported and renamed only on the modeller's yes,
-  and `orphans` lists what lost its room. Steps 5, 7 and 8 for the new
-  spaces. A NEW SPACE IS NOT PUT INTO A ZONE THAT IS ALREADY THERE BY THIS
-  METHOD: step 6 only ever makes a new zone. The modeller adds the space to
-  its zone in Revit, or says that a new zone is what is wanted.
+  9. SAY WHAT WAS DONE, in Revit words.
+     -> no Heron tool yet: the report is the chat's, from the answers above.
 
-  WORKSHARED MODELS. A link type, a space or a view another person owns is
-  skipped and named, never taken (Article 12). Nothing here synchronises
-  with central, and nothing here reloads a link (Articles 7 and 10).
 
-  TWO CHATS ON ONE REVIT. expect_from with "where" -
-  expect_from="filter-elements-by-category where category=Spaces" - refuses
-  a find the other chat left. Read revit_rooms before repeating step 4 when
-  its answer never came: it may have happened.
+  4. WHEN THE ARCHITECT'S MODEL CHANGES
 
-  NOT HERE, AND SAID RATHER THAN WORKED ROUND. The loads and the airflow:
-  the space-airflow method and revit_building_loads. Spaces where the
-  architect placed NO rooms - a plant room nobody numbered: PLACE_ROOMS
-  fills an enclosed area with a space, a call of its own, and gives it no
-  name. Copying a room's height, occupancy or any other parameter onto its
-  space: only number and name come across. Deleting an orphan space. Zones
-  on Revit 2027. Colouring the spaces by zone is APPLY_COLOR_FILL_SCHEME,
-  another job. Loading or reloading the link.
+  The link is reloaded by the modeller. Then step 4 again, as it is written:
+  new rooms get spaces, changed numbers and names are reported and renamed
+  only on the modeller's yes, and `orphans` lists what lost its room. Steps
+  5, 7 and 8 for the new spaces. A NEW SPACE IS NOT PUT INTO A ZONE THAT IS
+  ALREADY THERE BY THIS METHOD: step 6 only ever makes a new zone. The
+  modeller adds the space to its zone in Revit, or says that a new zone is
+  what is wanted.
+
+
+  5. REPORT TO THE MODELLER
+
+  After each stage, one or two lines: what was done, what was read back,
+  what is left. The final report: the link and its Room Bounding, how many
+  spaces were made, matched, renamed and not placed (with each reason), the
+  orphans, each level's top, the zones made and every `refused` line, the
+  plans tagged, the volume setting, and every space with no area or no
+  volume. What the modeller checks in Revit: a plan with its space tags, a
+  space's Properties (its top and volume), and the zones in the System
+  Browser. A step skipped, or done by hand, is named with who did it or
+  why. End with COMPLETED only when step 8 read every space back with its
+  area and volume; otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  6. ALWAYS / NEVER
+
+    * WORKSHARED MODELS. A link type, a space or a view another person owns
+      is skipped and named, never taken (Article 12). Nothing here
+      synchronises with central, and nothing here reloads a link (Articles 7
+      and 10).
+    * TWO CHATS ON ONE REVIT. expect_from with "where" -
+      expect_from="filter-elements-by-category where category=Spaces" -
+      refuses a find the other chat left. Read revit_rooms before repeating
+      step 4 when its answer never came: it may have happened.
+    * NOT HERE, AND SAID RATHER THAN WORKED ROUND. The loads and the
+      airflow: the space-airflow method and revit_building_loads. Spaces
+      where the architect placed NO rooms - a plant room nobody numbered:
+      PLACE_ROOMS fills an enclosed area with a space, a call of its own, and
+      gives it no name. Copying a room's height, occupancy or any other
+      parameter onto its space: only number and name come across. Deleting
+      an orphan space. Zones on Revit 2027. Colouring the spaces by zone is
+      APPLY_COLOR_FILL_SCHEME, another job. Loading or reloading the link.
+    * Never assume the link, the phase, the tops, the zones or the tag type.
+
+
+  7. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. The spaces are ready for loads when
+  every one reads back with its area and its volume - the calls not failing
+  is not the check.
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME (the
+# owner's choice, 2026-11-28, as family-creation's). Whole, with the list of
+# uses, it is well over 12,000 characters, so heron_method serves a summary
+# first - everything here that is not a stage - and each stage when asked by
+# its `stage`. Each entry names the purpose line its part starts at, exactly
+# as written; heron_skill.validate refuses a line missing, written twice or
+# out of order.
+stages:
+  - {stage: "0", starts: "STAGE 0 - INFORMATION GATE"}
+  - {stage: "1", starts: "STAGE 1 - ROOM BOUNDING, FIRST"}
+  - {stage: "2", starts: "STAGE 2 - THE SPACES"}
+  - {stage: "3", starts: "STAGE 3 - EACH SPACE'S TOP"}
+  - {stage: "4", starts: "STAGE 4 - THE ZONES"}
+  - {stage: "5", starts: "STAGE 5 - TAG THE SPACES"}
+  - {stage: "6", starts: "STAGE 6 - VERIFY, AND REPORT"}
+  - {starts: "4. WHEN THE ARCHITECT'S MODEL CHANGES"}
 
 # WRITTEN FOR THIS METHOD on 2026-11-12, from the words of the brief it was
 # asked for in - "spaces and zones for HVAC from linked rooms, then loads".
@@ -335,6 +479,12 @@ note: >
   so step 3 is kept before step 4 is sent, and step 4 stops on that line.
   And the phase: carried through its lookups and read back since version 3
   (rows 5b-1589 and 5b-1655), not yet run in Revit - Group OR.
+
+  REWRITTEN 2026-11-28 on the owner's standard for a job method: the same
+  steps 0 to 8 under stage headings, each with its capability named after it,
+  what is done by hand while a step's card is a DRAFT change, a picture of a
+  tagged plan, and step 9, the report. Two sentences were corrected - see the
+  comment above the purpose.
 
   DRAFT until the whole order has been run on a saved scratch copy with a
   real architect's link, and the spaces read back with their areas and
