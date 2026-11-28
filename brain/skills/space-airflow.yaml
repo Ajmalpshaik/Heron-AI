@@ -19,35 +19,147 @@ risk: MODIFY
 # brain-side calculation is reached through the MCP tool revit_building_loads,
 # which the steps below name in words - the capability it reads with,
 # REPORT_SPACE_ENVELOPE, is what `needs` lists.
-purpose: >
-  Works out every Space's heating and cooling load and supply airflow from the
-  model itself, shows it for review, and on the modeller's word writes the
-  loads and airflows into the Spaces and their diffusers. Every design value is
-  a per-request input - never a remembered default - and every one the
+#
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its three steps are Stages 1 to 3, every rule
+# kept, and the note's units rule, which heron_method never served, is in it.
+# The purpose named REPORT_SPACE_AIRFLOW, merged into READ_SPACE_LOADS on
+# 2026-11-01; it names READ_SPACE_LOADS alone now.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a change through revit_change.
+  revit_building_loads and heron_companion are tools, not capabilities:
+  revit_building_loads reads and calculates and changes nothing; the
+  Companion's Loads panel is where the modeller reviews and presses
+  Finalize. "-> no Heron tool yet:" is a step Heron cannot do - it says what
+  the modeller does by hand, or what is asked. A DRAFT capability that
+  CHANGES the model is refused (D-117); a DRAFT read runs and says DRAFT.
+
+  THE MODEL. Every change goes to the model the chat is pinned to - never
+  the one that happens to be in front; revit_use_this_model moves the chat.
+  Finalize writes TWO entries in Revit's undo list - the loads and airflows,
+  then the diffusers' flows - and Revit's Undo takes each back, never a
+  second change. Whether Revit asks Keep or Discard first is the owner's Ask
+  to Keep switch, off as installed (D-138): revit_health says which way it
+  is set. Say which it will be before Finalize.
+
+
+  1. OBJECTIVE
+
+  Work out every Space's heating and cooling load and supply airflow from the
+  model itself, show it for review, and on the modeller's word write the
+  loads and airflows into the Spaces and their diffusers. Every design value
+  is a per-request input - never a remembered default - and every one the
   modeller has not given is asked, with a standard's figure offered, never
   filled in (D-33).
+  A load here is a peak estimate from published methods, not an hourly
+  simulation like HAP; the engineer of record approves every value.
 
-  1. READ, CHECK, ASK, CALCULATE - the tool revit_building_loads. It reads
-     every Space's walls, roofs, floors and windows with REPORT_SPACE_ENVELOPE
-     (nothing in the model changes), lists what is wrong with the model - a
-     Space not enclosed, a window type with no SHGC, no site location - and,
-     while any design value is missing, answers with the questions and
-     calculates nothing. Put those questions to the modeller.
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when the modeller asks how much air a room needs, to calculate the
+  air for spaces, or to set the supply air flow.
+  Not this method:
+    * Making the Spaces from the architect's linked rooms, their tops and
+      the zones: the hvac-spaces-and-zones method - the job before this one.
+    * One number worked out with no model - "size this duct for 800 L/s":
+      the tool heron_hvac.
+    * Placing the diffusers: the terminal-layout method.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know before anything is calculated: the project's design values - the
+     outdoor and indoor conditions, people, lights and equipment per Space
+     type, the ventilation standard - every one asked, with a standard's
+     figure offered, never filled in (D-33). The modeller speaks in mm and
+     in air changes; Revit stores internal units: the conversion is
+     explicit both ways, and the reply is in the modeller's units.
+     -> no Heron tool yet: these are the modeller's answers; Stage 1's tool
+        lists every one still missing.
+     * Spaces exist and are bounded - an unbounded Space has no volume to
+       work from.
+     * The model's site location is set, and its window and wall types carry
+       U and SHGC.
+     * The model has a file and was saved before Finalize.
+
+  STAGE 1 - READ, CHECK, ASK, CALCULATE
+  1. -> revit_building_loads. It reads every Space's walls, roofs, floors
+     and windows with REPORT_SPACE_ENVELOPE (PROVEN) - nothing in the model
+     changes - lists what is wrong with the model - a Space not enclosed, a
+     window type with no SHGC, no site location - and, while any design
+     value is missing, answers with the questions and calculates nothing.
+     Put those questions to the modeller. With the walls in a linked model,
+     include_links on the modeller's word (D-59).
+
+  STAGE 2 - REVIEW
   2. REVIEW in the Heron Companion's Loads panel: inputs per Space type,
      results per Space, zone and building block loads beside the sum of
      peaks. The modeller changes people, lights and equipment there and
      presses Recalculate - nothing in Revit changes. Report writes the load
      calculation sheet (HTML, PDF, CSV).
-  3. FINALIZE, on the modeller's click in the panel - never from the chat:
-     Design Cooling Load, Design Heating Load and Specified Supply Airflow on
-     each calculated Space through SET_PARAMETER_VALUES_BY_ID (refused whole if
-     any Space changed since it was read), then each Space's flow split across
-     its diffusers through SET_AIR_TERMINAL_FLOW. Two undo entries. Then
-     READ_SPACE_LOADS reads back what Revit holds - loads, and the typed and
-     actual airflow (REPORT_SPACE_AIRFLOW until it was merged in, 2026-11-01).
+     -> heron_companion opens the page; the review and the presses are the
+        modeller's.
 
-  A load here is a peak estimate from published methods, not an hourly
-  simulation like HAP; the engineer of record approves every value.
+  STAGE 3 - FINALIZE, ON THE MODELLER'S CLICK
+  3. FINALIZE, on the modeller's click in the panel - never from the chat:
+     -> SET_PARAMETER_VALUES_BY_ID (PROVEN) writes Design Cooling Load,
+        Design Heating Load and Specified Supply Airflow on each calculated
+        Space - refused whole if any Space changed since it was read.
+     -> SET_AIR_TERMINAL_FLOW (PROVEN) then splits each Space's flow across
+        its diffusers.
+     * The values Finalize writes are in the model's own display units - W
+       or Btu/h, L/s or CFM - read from the take-off, and a unit Heron does
+       not convert to refuses the write.
+
+  STAGE 4 - VERIFY
+  4. Read back what Revit holds.
+     -> READ_SPACE_LOADS (PROVEN): each Space's loads, and the typed and
+        actual airflow - and for each figure whether Revit calculated it or
+        somebody typed it in, which is the difference between a design
+        figure and a guess.
+     -> FILTER_ELEMENTS_BY_ID (PROVEN) and READ_ELEMENT_PARAMETERS (PROVEN)
+        on the diffusers, for each one's flow as written.
+     * A Space whose figures do not read back as written is said before
+       anybody sizes a duct from it.
+
+  STAGE 5 - REPORT
+  5. Say what was done, in Revit words.
+     -> no Heron tool yet: the report is the chat's, from the answers above.
+
+
+  4. REPORT TO THE MODELLER
+
+  After each stage, one line: what was done, what was read back. The final
+  report: how many Spaces were calculated and which were not and why, the
+  building's peak loads, the airflows written, the diffusers given a flow,
+  every figure that did not read back, and that a load here is a peak
+  estimate the engineer of record approves. What the modeller checks in
+  Revit: a Space's properties and a diffuser's flow. A step skipped, or done
+  by hand, is named with who did it or why. End with COMPLETED only when the
+  values are written and read back; otherwise PARTIALLY COMPLETED or FAILED,
+  with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always ask every design value - a standard's figure is offered, never
+      filled in.
+    * Never Finalize from the chat - it is the modeller's click in the panel.
+    * Never call a load an hourly simulation - it is a peak estimate.
+    * Never write a value in a unit Heron does not convert to.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. An airflow is set when Revit reads it
+  back as written - the calculation not failing is not the check.
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
@@ -92,8 +204,10 @@ preconditions:
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
-  Ajmal speaks in mm and in air changes; Revit stores internal units. The
-  conversion is explicit both ways, and the reply is in his units. The values
-  Finalize writes are in the model's own display units - W or Btu/h, L/s or
-  CFM - read from the take-off, and a unit Heron does not convert to refuses
-  the write.
+  Rewritten 2026-11-28 on the owner's standard for a job method. The rule this
+  note held - the modeller speaks in mm and in air changes, Revit stores
+  internal units, the conversion is explicit both ways and the reply is in his
+  units; the values Finalize writes are in the model's own display units, and
+  a unit Heron does not convert to refuses the write - is in the purpose now,
+  because heron_method serves the purpose and not this note. DRAFT until the
+  whole job has been run on a real model with a negative case (D-30).
