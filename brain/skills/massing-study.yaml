@@ -12,119 +12,288 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Takes a scheme from a block on a site to numbers the brief can be checked
+# THE SHAPE OF THIS METHOD (2026-11-28). It follows the owner's standard for
+# a Heron job method - the one family-creation carries: objective, when to
+# use it, an information gate, stages with a Heron tool named after every
+# step, verification, a report after each stage and a final COMPLETED /
+# PARTIALLY COMPLETED / FAILED, and the always / never rules. Every rule of
+# the twelve-step method this replaced is kept under the step it belongs
+# to; the pull request lists each, and the few a card proved wrong. The
+# purpose is a literal block, so it is served line for line.
+purpose: |
+  HERON AI - RUN A MASSING STUDY. A job method on the owner's standard
+  (Ajmal PS, 2026-11-28), with the Heron tool for every step under it.
+
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written;
+  the list of uses served after this method gives each one's status now, and
+  that list wins. A change goes through revit_change, a read through
+  revit_read, and a picture through revit_view_image, which is a tool and
+  not a capability. "-> no Heron tool yet:" is a step Heron cannot do - it
+  says what the modeller does by hand, or what is asked. A DRAFT capability
+  that CHANGES the model is refused by revit_change until it is proved
+  (D-117); the step says what to do meanwhile. A DRAFT READ is not refused:
+  revit_read runs it and says DRAFT, so confirm what matters another way. A
+  capability of Admin or Publish risk also needs that switch on, with
+  Changes. Every Heron change is one entry in Revit's undo list.
+
+  THE ORDER IS NOT A PREFERENCE: each stage reads what the one before made.
+
+  STEPS OTHER METHODS NAME. Before 2026-11-28 this method had steps 0 to 12:
+  step 0 is Stage 0 items 1 and 2; step 1 is Stage 0 item 3; step 2 is Stage
+  1; steps 3 and 4 are Stage 2; steps 5 to 7 are Stage 3; steps 8 to 10 are
+  Stage 4; step 11 is Stage 5; step 12 is Stage 6.
+
+
+  1. OBJECTIVE
+
+  A scheme taken from a block on a site to numbers the brief can be checked
   against, and then to a building: conceptual masses on the project's
   levels, mass floors on them, a Usage on every mass floor, the gross floor
   area by level and by use, the plot ratio and site coverage - and, once the
   scheme is agreed, walls and curtain systems on the mass faces and slabs on
-  the mass floors. The order is not a preference: each step reads what the
-  one before made.
+  the mass floors. Every number is read back off the model and said beside
+  the brief's; none is a statement that the scheme complies.
 
-  The status in brackets after each capability is what that capability's
-  own fragment.yaml said on 2026-10-28. The list after this method is read
-  from the library every time it is served: where the two differ, the list
-  is right and this text is out of date.
 
-  WHAT HERON CANNOT DO, said before anything is built: an IN-PLACE mass -
-  Revit's API makes no in-place family on any release, so a scheme Heron
-  builds is a LOADED mass family; FLOOR BY FACE and ROOF BY FACE - no API on
-  any release, read 2026-10-28; and a mass family's size driven by type
-  parameters - a form the conceptual tools make is a fixed shape, changed by
-  making it again and reloading.
+  2. WHEN TO USE IT - AND WHEN NOT
 
-  0. SAVE IT FIRST (BUILDING-SHELL step 0): REPORT_OPEN_DOCUMENTS (DRAFT)
-     says whether the model has a file; ask once for Ctrl+S, in the Revit
-     window, if it has none. CHECK THE UNITS: REPORT_PROJECT_UNITS (DRAFT),
-     and SET_PROJECT_UNITS (PROVEN) offered when the model reads imperial
-     and the modeller works in millimetres and square metres.
-  1. THE BRIEF, IN ONE TABLE, before step 2: the site area in m2 (or "the
+  Use it for blocks on a site whose areas and plot ratio are to be read, and
+  for turning the agreed blocks into walls, glazing and slabs.
+  Not for:
+    * The mass family itself - its forms are the mass-family-creation
+      method: heron_method(job="mass-family-creation").
+    * A building put up from a plan, with no masses - the building-shell
+      method.
+    * A facade pattern on a mass face - the facade method, route B or C.
+  WHAT HERON CANNOT DO, said before anything is built:
+    * An IN-PLACE mass - Revit's API makes no in-place family on any
+      release, so a scheme Heron builds is a LOADED mass family.
+    * FLOOR BY FACE and ROOF BY FACE - no API on any release, read
+      2026-10-28.
+    * A mass family's size driven by type parameters - a form the
+      conceptual tools make is a fixed shape, changed by making it again and
+      reloading.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION, UNITS, AND A FILE TO GO BACK TO
+  1. Check the model has a file.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
+        DRAFT; confirm another way - Date modified in File Explorer.
+     * One with no file: ask ONCE for it to be saved - the modeller's Ctrl+S
+       after a click inside the Revit window, or on their word SAVE_DOCUMENT
+       (PROVEN, Publish) with saveAsPath the full .rvt path they type. The
+       building-shell method's Stage 0 item 4 says how a save is checked.
+  2. Check the units.
+     -> REPORT_PROJECT_UNITS (DRAFT): runs and says DRAFT, so the modeller
+        confirms it in Manage, Project Units; SET_PROJECT_UNITS (PROVEN,
+        Admin) offered when the model reads imperial and the modeller works
+        in millimetres and square metres.
+  3. THE BRIEF, IN ONE TABLE, before Stage 1: the site area in m2 (or "the
      property lines"), the storey count and floor-to-floor height, each
      block's footprint and height, and the use of each band of floors -
-     retail, office, residential. A size is the modeller's only once they
-     say yes; a picture gives shape, never size (D-33). The plot ratio or
-     coverage a local authority allows is the modeller's to give, never
-     Heron's to assume.
-  2. CREATE_LEVELS (DRAFT since version 3, D-207) - every level the mass floors will be cut at,
-     the ground and each storey, BEFORE any mass floor. A mass floor is a
-     level crossing a mass, so a level added later is a floor missed. Levels
-     at the roof, a parapet or a plant deck are levels too; whether each
-     counts in the gross floor area is step 5's question.
-  3. THE MASSES - one loaded mass family per block, built by the
-     MASS-FAMILY-CREATION method, then LOAD_FAMILY (DRAFT again, version 4) into the project
-     and PLACE_FAMILY_INSTANCES (merged 2026-11-01) at each block's insertion
-     point on the ground level. Masses already in the model - in-place or loaded
-     - are used as they are.
-  4. REPORT_MASSES - every mass with its base, top and height. Check each
-     block against the brief table before going on; a mass 200 mm off a
-     level misses a mass floor.
-  5. CREATE_MASS_FLOORS (PROVEN) with REPORT_MASSES' elements through
-     expect_from, levelNames empty for every level each mass reaches. A level
-     on the TOP face of a mass still gets a mass floor element - measured on
-     Revit 2020, 2026-11-01, FRAGMENT-ISSUES 5b-1353 - but REPORT_MASSES
-     reads it EMPTY, 0 m2, and no total counts it; Autodesk Help says no
-     mass floor is made there, and which is right on other releases is not
-     measured. Say it in the count. A level the study should NOT count -
-     a plant deck, a parapet - is taken off with REMOVE_MASS_FLOORS, naming
-     it; that is a change the modeller says yes to (Article 7).
-  6. SET_MASS_FLOOR_USAGE - "Level 1=Retail; Level 2..Level 6=Office; Level
-     7..Level 20=Residential", the bands from step 1's table. The words are
-     the modeller's; Heron keeps no list of uses.
-  7. JOIN WHERE BLOCKS MEET: REPORT_MASSES names every pair of masses that
-     overlap and are NOT joined, with the volume they share - both count it
-     in volume and floor area until they are joined (Autodesk Help, joining
-     mass instances). JOIN_GEOMETRY (PROVEN at version 4 on 2026-11-16, read 2026-11-21; it was DRAFT at version 2, after the merge of 2026-11-01, and a DRAFT's kept change is refused, D-117) joins each pair named, then
-     REPORT_MASSES again: the finding gone and the total smaller.
-  8. THE NUMBERS: REPORT_MASSES with siteArea - the m2 from step 1, or
-     "property lines" - gives gross floor area by level and by Usage, the
-     plot ratio (FAR) and site coverage. Say each against the brief: "FAR
-     3.42 against 3.5 allowed" is a comparison of the values checked, never
-     a statement that the scheme complies - that is the authority's.
-  9. A SCHEDULE THAT STAYS LIVE, when asked: CREATE_SCHEDULE (PROVEN) of
-     the Mass Floor category with Mass : Family and Type, Level, Usage,
-     Floor Area, Floor Perimeter, Exterior Surface Area and Floor Volume;
-     SET_SCHEDULE_SORT_GROUP (PROVEN) by Usage then Level, and
-     SET_SCHEDULE_APPEARANCE with calculateTotals on Floor Area
-     (SET_SCHEDULE_FIELD_TOTALS was merged into it at version 4,
-     2026-11-01). That a Mass Floor schedule is made this way is owed in
-     NEEDS-CHECKING Group JO.
-  10. REVISE AND READ AGAIN: a block changed in its family is reloaded with
-     LOAD_FAMILY reload=true; the mass floors follow the new shape. Run
-     step 8 again after every change - a number reported before a change
-     is not a number about the scheme now.
-  11. FROM MASS TO BUILDING, only once the modeller says the scheme is
-     agreed:
-     a. CREATE_WALLS_BY_FACE with a wall type - Wall by Face on every side
-        face, Finish Face: Exterior on the mass face unless the modeller
-        says otherwise. A glazed block is CREATE_CURTAIN_SYSTEM (DRAFT
-        again at version 2 since 2026-11-24 - version 1 was proved in Group
-        JM; version 2 waits on Group QK, and a DRAFT's kept change is refused,
-        D-117) with a curtain system type instead - its upright faces, "top"
-        for a glazed roof, "sloped" for a folded block's tilted faces, face
-        numbers from its reply, or "all but top and underside"; a face that
-        already carries a curtain system is refused, never glazed twice - and its grid and mullions are
-        SET_CURTAIN_WALL_GRID on that curtain system type, Grid 1 and Grid 2
-        (Group JP proved the grid and the mullion setters on 2026-11-01; the
-        mullions were merged into the grid setter that day, version 4). Both
-        stay tied to the faces; after the mass changes, Update to Face by
-        hand.
-     b. SLABS: REPORT_MASSES with withOutlines gives each mass floor's
-        outline in the writing CREATE_FLOOR (version 3 since 2026-11-01)
-        takes - one CREATE_FLOOR per outline, on its level. A slab made
-        this way does NOT follow the mass; say so. An outline with a hole -
-        a courtyard, an atrium - is the outside edge only: CREATE_OPENING
-        (its status is in the list served after this method; while it is
-        not PROVEN there, a kept change from it is refused, D-117) cuts the
-        hole after, from the inner edge the modeller confirms.
-     c. ROOF: CREATE_FLOOR with a roof type on the top outline (CREATE_ROOF,
-        PROVEN, until it was merged in on 2026-11-01), or Roof by Face by
-        hand - no API makes one.
-     d. HIDE THE MASSES, never delete them while walls hang on their faces:
-        SET_CATEGORY_VISIBILITY (PROVEN) turns Mass off in the views that
-        are drawings.
-  12. COUNT AGAINST THE BRIEF at the end: masses, mass floors per mass,
-     gross floor area by use, walls and curtain systems made, slabs made -
-     each read back, each against the step 1 table.
+     retail, office, residential.
+     -> no Heron tool yet: asked in the chat, once.
+     * A size is the modeller's only once they say yes; a picture gives
+       shape, never size (D-33).
+     * The plot ratio or coverage a local authority allows is the
+       modeller's to give, never Heron's to assume.
+  4. Check what is already there.
+     -> REPORT_MASSES (PROVEN, version 2): every mass already in the model.
+        Masses already in the model - in-place or loaded - are used as they
+        are.
+  Report: the brief table as agreed, the units, the file, the masses found.
+
+  STAGE 1 - LEVELS
+  1. Every level the mass floors will be cut at, the ground and each
+     storey, BEFORE any mass floor. A mass floor is a level crossing a mass,
+     so a level added later is a floor missed.
+     -> CREATE_LEVELS (PROVEN, version 3).
+     * A name already taken is skipped and the rest are made (D-207); read
+       `skipped` out.
+     * Levels at the roof, a parapet or a plant deck are levels too; whether
+       each counts in the gross floor area is Stage 3's question.
+  2. Verify: the levels against the brief's storeys and heights.
+     -> revit_levels.
+  Report: levels made, each height beside the brief's.
+
+  STAGE 2 - THE MASSES
+  1. One loaded mass family per block.
+     -> the mass-family-creation method builds each one:
+        heron_method(job="mass-family-creation").
+  2. Into the project, and placed at each block's insertion point on the
+     ground level.
+     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES
+        (PROVEN).
+     * LOAD_FAMILY refuses a family open with unsaved work: a load reads the
+       file, so the mass family is saved first.
+  3. Verify: every mass with its base, top and height, each block against
+     the brief table before going on - a mass 200 mm off a level misses a
+     mass floor.
+     -> REPORT_MASSES (PROVEN); revit_view_image of the 3D view.
+  Report: masses placed, each against the brief.
+
+  STAGE 3 - MASS FLOORS, USAGE AND JOINS
+  1. Mass floors on every level each mass reaches.
+     -> CREATE_MASS_FLOORS (PROVEN) with REPORT_MASSES' elements through
+        expect_from, levelNames empty.
+     * A level on the TOP face of a mass still gets a mass floor element -
+       measured on Revit 2020, 2026-11-01, FRAGMENT-ISSUES 5b-1353 - but
+       REPORT_MASSES reads it EMPTY, 0 m2, and no total counts it; Autodesk
+       Help says no mass floor is made there, and which is right on other
+       releases is not measured. Say it in the count.
+  2. A level the study should NOT count - a plant deck, a parapet - taken
+     off, naming it; a change the modeller says yes to (Article 7).
+     -> REMOVE_MASS_FLOORS (PROVEN).
+  3. The Usage on every mass floor, by bands from Stage 0's table - "Level
+     1=Retail; Level 2..Level 6=Office; Level 7..Level 20=Residential". The
+     words are the modeller's; Heron keeps no list of uses.
+     -> SET_MASS_FLOOR_USAGE (PROVEN).
+  4. JOIN WHERE BLOCKS MEET. Every pair of masses that overlap and are NOT
+     joined, with the volume they share - both count it in volume and floor
+     area until they are joined (Autodesk Help, joining mass instances).
+     -> REPORT_MASSES (PROVEN) names each pair; JOIN_GEOMETRY (PROVEN,
+        version 4) joins each pair named.
+  5. Verify: REPORT_MASSES again - the overlap finding gone and the total
+     smaller.
+  Report: mass floors per mass, the levels taken off, the Usage bands, the
+  pairs joined.
+
+  STAGE 4 - THE NUMBERS
+  1. Gross floor area by level and by Usage, the plot ratio (FAR) and site
+     coverage.
+     -> REPORT_MASSES (PROVEN) with siteArea - the m2 from Stage 0, or
+        "property lines".
+     * Say each against the brief: "FAR 3.42 against 3.5 allowed" is a
+       comparison of the values checked, never a statement that the scheme
+       complies - that is the authority's.
+  2. A SCHEDULE THAT STAYS LIVE, when asked: the Mass Floor category with
+     Mass : Family and Type, Level, Usage, Floor Area, Floor Perimeter,
+     Exterior Surface Area and Floor Volume; sorted by Usage then Level, and
+     a total on Floor Area.
+     -> CREATE_SCHEDULE (PROVEN), then SET_SCHEDULE_SORT_GROUP (PROVEN), then
+        SET_SCHEDULE_APPEARANCE (PROVEN, version 5) with calculateTotals on
+        Floor Area.
+     * That a Mass Floor schedule is made this way is owed in NEEDS-CHECKING
+       Group JO.
+  3. REVISE AND READ AGAIN: a block changed in its family is reloaded; the
+     mass floors follow the new shape.
+     -> LOAD_FAMILY (PROVEN) reload=true - a reload is asked for, never
+        assumed (Article 7).
+     * Run item 1 again after every change - a number reported before a
+       change is not a number about the scheme now.
+  Report: the areas by level and by use, the plot ratio and coverage, each
+  beside the brief.
+
+  STAGE 5 - FROM MASS TO BUILDING
+  Only once the modeller says the scheme is agreed.
+  1. Walls on every side face - Wall by Face, Finish Face: Exterior on the
+     mass face unless the modeller says otherwise.
+     -> CREATE_WALLS_BY_FACE (PROVEN) with a wall type.
+  2. A glazed block: a curtain system instead - its upright faces, "top" for
+     a glazed roof, "sloped" for a folded block's tilted faces, face numbers
+     from its reply, or "all but top and underside".
+     -> CREATE_CURTAIN_SYSTEM (DRAFT, version 2) with a curtain system type:
+        revit_change refuses it while it is DRAFT - version 1 was proved in
+        Group JM; version 2 waits on Group QK. Meanwhile the modeller uses
+        Revit's own Curtain System by Face on those faces.
+     * A face that already carries a curtain system is refused, never glazed
+       twice.
+  3. Its grid and mullions, on that curtain system type, Grid 1 and Grid 2.
+     -> SET_CURTAIN_WALL_GRID (PROVEN, version 4). Group JP proved the grid
+        and the mullion setters on 2026-11-01; the mullions were merged into
+        the grid setter that day.
+     * Both walls and curtain systems stay tied to the faces; after the mass
+       changes, Update to Face is done by hand.
+  4. SLABS: each mass floor's outline, one slab per outline, on its level.
+     -> REPORT_MASSES (PROVEN) with withOutlines gives each outline in the
+        writing CREATE_FLOOR takes; CREATE_FLOOR (PROVEN, version 4).
+     * A slab made this way does NOT follow the mass; say so.
+     * An outline with a hole - a courtyard, an atrium - is the outside edge
+       only: CREATE_OPENING (PROVEN, version 4) cuts the hole after, from the
+       inner edge the modeller confirms.
+  5. ROOF on the top outline.
+     -> CREATE_FLOOR (PROVEN) with a roof type; or Roof by Face by hand - no
+        API makes one.
+  6. HIDE THE MASSES, never delete them while walls hang on their faces.
+     -> SET_CATEGORY_VISIBILITY (PROVEN) turns Mass off in the views that are
+        drawings.
+  Report: walls, curtain systems, slabs and roof made, and what was done by
+  hand.
+
+  STAGE 6 - VERIFICATION: COUNT AGAINST THE BRIEF
+  1. Masses, mass floors per mass, gross floor area by use, walls and
+     curtain systems made, slabs made - each read back, each against Stage
+     0's table.
+     -> REPORT_MASSES (PROVEN); FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then
+        COUNT_ELEMENTS (PROVEN) for the walls, curtain systems and floors.
+  2. Look at it.
+     -> revit_view_image of the 3D view.
+  Report: the final report below.
+
+
+  4. RULES FOR THIS JOB
+
+  Heron must always:
+    * Make every level before any mass floor.
+    * Check each mass against the brief before its floors are made.
+    * Join overlapping masses before the numbers are read.
+    * Read the numbers again after every change to the scheme.
+    * Say a number beside the brief's, and leave compliance to the
+      authority.
+  Heron must never:
+    * Assume a site area, a storey height, a use or an allowed plot ratio.
+    * Take a size off a picture.
+    * Delete a mass while walls hang on its faces.
+    * Offer a tool that makes an in-place mass, a Floor by Face or a Roof by
+      Face - none exists.
+  And Heron's own: a delete or a removal of mass floors waits for the
+  modeller's yes (Constitution 7); a change is taken back with Revit's own
+  Undo, never with a second change.
+
+
+  5. COMMUNICATION WITH THE MODELLER
+
+  Short, plain, in Revit words. After every stage, report what was
+  completed, what was verified and what remains. When a decision needs the
+  modeller - a size, a use, a level not counted - ask before going on. When
+  an operation fails, say exactly what failed and stop the stages that hang
+  off it.
+  Final report:
+    1. The model and its file.
+    2. The brief table as agreed.
+    3. Levels, masses and mass floors.
+    4. Gross floor area by level and by use, the plot ratio and coverage,
+       each beside the brief - and any top-face mass floor read as 0 m2.
+    5. Walls, curtain systems, slabs and roof made, if Stage 5 ran.
+    6. Every step done by hand or skipped, with who did it or why.
+  Only report COMPLETED when every number asked for is read back after the
+  last change. Otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE
+  A number read before a change is not a number about the scheme now.
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME, as
+# family-creation is served (the owner's choice, 2026-11-28): a summary
+# first - everything here that is not a stage - and each stage when asked by
+# its `stage`. Each entry names the purpose line its part starts at, exactly
+# as written; heron_skill.validate refuses a line missing, written twice or
+# out of order, so a heading reworded above has to be reworded here too.
+stages:
+  - {starts: "3. STAGES"}
+  - {stage: "0", starts: "STAGE 0 - INFORMATION, UNITS, AND A FILE TO GO BACK TO"}
+  - {stage: "1", starts: "STAGE 1 - LEVELS"}
+  - {stage: "2", starts: "STAGE 2 - THE MASSES"}
+  - {stage: "3", starts: "STAGE 3 - MASS FLOORS, USAGE AND JOINS"}
+  - {stage: "4", starts: "STAGE 4 - THE NUMBERS"}
+  - {stage: "5", starts: "STAGE 5 - FROM MASS TO BUILDING"}
+  - {stage: "6", starts: "STAGE 6 - VERIFICATION: COUNT AGAINST THE BRIEF"}
+  - {starts: "4. RULES FOR THIS JOB"}
 
 utterances:
   - do a massing study for this site
@@ -155,11 +324,29 @@ needs:
   - CREATE_FLOOR
   - CREATE_OPENING
   - SET_CATEGORY_VISIBILITY
+  # Added 2026-11-28 with the owner's standard: the save on the modeller's
+  # word (D-171), the curtain system's grid (Stage 5), and the count.
+  - SAVE_DOCUMENT
+  - SET_CURTAIN_WALL_GRID
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - COUNT_ELEMENTS
+
+# Needs above that a request never offers this method through - each is a
+# tool a stage uses along the way, not what a massing request asks for
+# (heron_skill.methods_for). Still served with the method, with its status.
+# Added 2026-11-28 with the four new needs, so the methods named beside
+# every other request stay as they were.
+not-offered-by:
+  - SAVE_DOCUMENT
+  - SET_CURTAIN_WALL_GRID
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - COUNT_ELEMENTS
 
 preconditions:
   - a project model is open in front, saved to a file
   - the site area, the storeys and their height, each block's footprint and height, and the use of each band of floors have been given for THIS request
   - a plot ratio or coverage to check against, if one is to be checked, is given by the modeller
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - is refused by revit_change when it CHANGES the model (D-117), and its stage says what is done meanwhile; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
@@ -169,5 +356,7 @@ note: >
   CREATE_WALLS_BY_FACE built the same day; CREATE_CURTAIN_SYSTEM came in
   from Group JM. The Revit facts are read off
   the API reference assemblies for 2020 to 2027 and Autodesk Help on mass
-  floors and joined masses. Every step is DRAFT until it has been run on a
-  real model with a negative case (D-30) - NEEDS-CHECKING Group JO.
+  floors and joined masses. Rebuilt on 2026-11-28 on the owner's standard
+  for a job method, with the Heron capability and its status under every
+  step. Every step is DRAFT until it has been run on a real model with a
+  negative case (D-30) - NEEDS-CHECKING Group JO.

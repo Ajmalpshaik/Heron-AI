@@ -12,110 +12,278 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Turns a laser scan - a point cloud - into a Revit model of what was
-  actually built. The cloud is linked, PINNED, and read in thin SECTIONS for
-  heights and thin PLAN SLICES for wall lines; every level, wall, slab,
-  opening and roof is then built to what those views show, and checked back
-  against the points.
+# THE SHAPE OF THIS METHOD (2026-11-28). It follows the owner's standard for
+# a Heron job method - the one family-creation carries: objective, when to
+# use it, an information gate, stages with a Heron tool named after every
+# step, verification, a report after each stage and a final COMPLETED /
+# PARTIALLY COMPLETED / FAILED, and the always / never rules. Every rule of
+# the ten-step method this replaced is kept under the step it belongs to,
+# every number exactly; the pull request lists each, and the few a card
+# proved wrong. The purpose is a literal block, so it is served line for
+# line.
+purpose: |
+  HERON AI - MODEL A BUILDING FROM A POINT CLOUD. A job method on the
+  owner's standard (Ajmal PS, 2026-11-28), with the Heron tool for every
+  step under it.
 
-  WHAT HERON CANNOT DO HERE. No capability in the library reads a point
-  cloud's points - not a height, not a wall face, not an opening. So every
-  size in this method is MEASURED BY THE MODELLER in Revit (the Measure tool,
-  in a section or a slice) and given back in the chat; Heron never takes a
-  size off a picture of the cloud (D-33), and never guesses at what was not
-  scanned. What Heron does is the order, the building once the sizes are
-  given, and the checks.
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written;
+  the list of uses served after this method gives each one's status now, and
+  that list wins. A change goes through revit_change, a read through
+  revit_read, and a picture through revit_view_image, which is a tool and
+  not a capability. "-> no Heron tool yet:" is a step Heron cannot do - it
+  says what the modeller does by hand, or what is asked. A DRAFT capability
+  that CHANGES the model is refused by revit_change until it is proved
+  (D-117); the step says what to do meanwhile. A DRAFT READ is not refused:
+  revit_read runs it and says DRAFT, so confirm what matters another way.
+  Every Heron change is one entry in Revit's undo list.
 
+  STEPS OTHER METHODS NAME. Before 2026-11-28 this method had steps 0 to 9;
+  each is the Stage of the same number.
+
+
+  1. OBJECTIVE
+
+  A Revit model of what was actually built, from a laser scan - a point
+  cloud. The cloud is linked, PINNED, and read in thin SECTIONS for heights
+  and thin PLAN SLICES for wall lines; every level, wall, slab, opening and
+  roof is then built to what those views show, and checked back against the
+  points.
+
+
+  2. WHEN TO USE IT - AND WHEN NOT
+
+  Use it for an as-built model from a scan, and to TEACH scan to BIM.
+  WHAT HERON CANNOT DO HERE. Heron reads the cloud's points only to propose
+  level heights - PROPOSE_LEVELS_FROM_POINT_CLOUD (DRAFT, a read), Stage 4 -
+  and a proposed height is a candidate, never a level until the modeller
+  says yes. Nothing reads a wall face, an opening or a deviation from the
+  points. So every other size in this method is MEASURED BY THE MODELLER in
+  Revit (the Measure tool, in a section or a slice) and given back in the
+  chat; Heron never takes a size off a picture of the cloud (D-33), and
+  never guesses at what was not scanned. What Heron does is the order, the
+  building once the sizes are given, and the checks.
   THE MODELLER MAY DO EVERY STEP BY HAND. This method is also how a modeller
   LEARNS scan to BIM: asked to teach it, or told "I will do it myself", say
   each step in Revit's own words - the tab, the button, the view - wait for
   the modeller to do it, and check what they did (a screenshot they send, or
   revit_view_image) before the next step. Build nothing then unless asked.
+  NOT YET: MEP from a scan (ducts and pipes traced in the cloud) has no
+  method; and a cloud placed on shared coordinates is named by LINK_FILES,
+  not linked. The building on its own, from a plan, is the building-shell
+  method.
 
-  The list of capabilities after this method is read from the library every
-  time it is served, with each one's status: where it and this text differ,
-  the list is right.
 
-  0. FROM SCAN FILE TO RCP - OUTSIDE REVIT, THE MODELLER'S STEP. Revit links
-     only .rcp or .rcs. A scan sent as .e57 (the neutral format surveyors
-     export) is converted in Autodesk ReCap: New Project, Import point cloud,
-     name and folder - the project's own folder, never ReCap's default under
-     AppData, which is hard to find later - then Select files to import. An
-     .e57 from a surveyor is normally ALREADY REGISTERED: choose Process
-     Aligned Scans (skip registration); Auto or Manual Registration is for raw
-     scans straight off a scanner. Launch the project, delete the noise
-     (window or fence select, Delete) and save. The .rcp is a small pointer;
-     the points live in the .rcs files in the "<name> Support" folder beside
-     it, which is never moved or renamed. Revit needs no ReCap once the .rcp
-     exists.
+  3. STAGES
 
-  1. SAVE THE MODEL FIRST. REPORT_OPEN_DOCUMENTS says whether the model has
-     never been saved; ask the modeller once to save it (a click inside Revit
-     first, then Ctrl+S) and read it again - the building-shell method's step
-     0, for the same reason.
+  STAGE 0 - FROM SCAN FILE TO RCP - OUTSIDE REVIT, THE MODELLER'S STEP
+  1. Revit links only .rcp or .rcs. A scan sent as .e57 (the neutral format
+     surveyors export) is converted in Autodesk ReCap.
+     -> no Heron tool yet: the modeller, in ReCap - New Project, Import point
+        cloud, name and folder - the project's own folder, never ReCap's
+        default under AppData, which is hard to find later - then Select
+        files to import.
+     * An .e57 from a surveyor is normally ALREADY REGISTERED: choose Process
+       Aligned Scans (skip registration); Auto or Manual Registration is for
+       raw scans straight off a scanner.
+     * Launch the project, delete the noise (window or fence select, Delete)
+       and save.
+     * The .rcp is a small pointer; the points live in the .rcs files in the
+       "<name> Support" folder beside it, which is never moved or renamed.
+       Revit needs no ReCap once the .rcp exists.
+  Report: the .rcp and where it is.
 
-  2. LINK AND PIN THE CLOUD. LINK_FILES with paths= the .rcp's full path and
-     placement=origin - a point cloud is linked origin to origin only, and
-     "shared" only names it. While LINK_FILES is not PROVEN no chat tool runs
-     it (D-117): the modeller links it by hand - Insert, Point Cloud, the
-     .rcp, Positioning "Auto - Origin to Internal Origin". Either way the
-     modeller then selects the cloud in a 3D view and PINS it (PN): a cloud
-     that moves after the levels are set moves the whole model off the scan.
-     Not seen? VG, the Point Clouds tab, ticked; ZE in the 3D view.
+  STAGE 1 - SAVE THE MODEL FIRST
+  1. Whether the model has never been saved.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
+        DRAFT; confirm another way - Date modified in File Explorer.
+  2. Ask the modeller once to save it - a click inside Revit first, then
+     Ctrl+S - and read it again; the building-shell method's Stage 0 item 4,
+     for the same reason.
+     -> or on the modeller's word SAVE_DOCUMENT (PROVEN, Publish) -
+        saveAsPath the full .rvt path they type for a model never saved
+        (D-171).
+  Report: the file, and its time.
 
-  3. SAY WHAT WAS SCANNED - AND WHAT WAS NOT. Orbit the cloud in 3D with the
-     modeller and say back what it holds: outside only or inside too, which
-     faces, which floors, how much roof. A scanner records only what it could
-     see; a street scan has no back walls, no inside and part of the roofs.
-     Agree the area to model, and write down what is NOT captured ("rear
+  STAGE 2 - LINK AND PIN THE CLOUD
+  1. Link the .rcp, origin to origin - a point cloud is linked origin to
+     origin only, and "shared" only names it.
+     -> LINK_FILES (DRAFT, version 3) with paths= the .rcp's full path and
+        placement=origin: revit_change refuses it while it is DRAFT (D-117).
+        Meanwhile the modeller links it by hand - Insert, Point Cloud, the
+        .rcp, Positioning "Auto - Origin to Internal Origin".
+     * LINK_FILES has linked a point cloud by name since its version 2, and
+       no proof yet covers a point cloud.
+  2. PIN it: a cloud that moves after the levels are set moves the whole
+     model off the scan.
+     -> the modeller selects the cloud in a 3D view and presses PN. Or
+        SET_PIN_STATE (PROVEN) with pinned=true on that selection - its proof
+        did not run on a point cloud, so its `changed` count is read, and an
+        element Revit will not pin is named, never passed over.
+  3. Not seen? VG, the Point Clouds tab, ticked; ZE in the 3D view.
+     -> no Heron tool yet: the modeller, in Visibility/Graphics.
+  Report: the cloud linked, pinned, seen.
+
+  STAGE 3 - SAY WHAT WAS SCANNED - AND WHAT WAS NOT
+  1. Orbit the cloud in 3D with the modeller and say back what it holds:
+     outside only or inside too, which faces, which floors, how much roof. A
+     scanner records only what it could see; a street scan has no back
+     walls, no inside and part of the roofs.
+     -> revit_view_image of the 3D view; the modeller orbits.
+  2. Agree the area to model, the wall rule for Stage 6 and the tolerance for
+     Stage 9 (for example 20 mm), and write down what is NOT captured ("rear
      facade not scanned"). Nothing outside the scan is built from a guess.
+     -> no Heron tool yet: agreed in the chat.
+  Report: what the scan holds, the area to model, what is not captured.
 
-  4. LEVELS, FROM A THIN SECTION. The modeller draws a section ACROSS the
-     building, square to the facade, and drags its far clip in to about 500
-     mm so only a slice of points shows. In it they MEASURE from the ground
-     points to each floor - inside scans show the floors; an outside scan
-     does not, and a floor is then read from the window sills (floor = sill
-     less the sill height the modeller gives) - and to the eaves and ridge.
-     Put the heights in ONE TABLE with how each was found, for the
-     modeller's yes; then CREATE_LEVELS. VG, Point Clouds, Color Mode
-     Elevation makes heights easier to read.
+  STAGE 4 - LEVELS, FROM A THIN SECTION
+  1. A first reading of the heights from the points themselves: dense
+     horizontal layers of points, each a CANDIDATE - a slab, a ceiling, a
+     roof, a canopy, the ground - with its height, its share of the points
+     and the nearest level already in the model.
+     -> PROPOSE_LEVELS_FROM_POINT_CLOUD (DRAFT, version 1), a read: it runs
+        and says DRAFT, with pointCloudName, boxMm round the one building and
+        bandMm (25 mm is usual). A candidate is not a level (D-33); a scan
+        taken from outside has no floors in it, only ground and roof or
+        eaves.
+  2. The modeller draws a section ACROSS the building, square to the
+     facade, and drags its far clip in to about 500 mm so only a slice of
+     points shows. In it they MEASURE from the ground points to each floor -
+     inside scans show the floors; an outside scan does not, and a floor is
+     then read from the window sills (floor = sill less the sill height the
+     modeller gives) - and to the eaves and ridge. VG, Point Clouds, Color
+     Mode Elevation makes heights easier to read.
+     -> no Heron tool yet: the modeller draws the section and measures.
+  3. Put the heights in ONE TABLE with how each was found - measured, or a
+     candidate confirmed in the section - for the modeller's yes; then the
+     levels.
+     -> CREATE_LEVELS (PROVEN, version 3); a name already taken is skipped
+        and said (D-207).
+  Report: each level, its height and how it was found.
 
-  5. GRIDS, when the building is on bays - CREATE_GRIDS on the column or
-     wall lines the slice shows, points measured by the modeller.
+  STAGE 5 - GRIDS
+  1. When the building is on bays - on the column or wall lines the slice
+     shows, points measured by the modeller.
+     -> CREATE_GRIDS (PROVEN, version 5).
+  Report: the grids made.
 
-  6. WALLS, FROM A THIN PLAN SLICE. In each floor plan the modeller sets the
-     View Range thin - Cut Plane about 1200 mm, Bottom about 1000 mm, View
-     Depth about 1000 mm - so the walls show as a crisp outline. They measure
-     each wall's thickness face to face and the corner points. ASK THE RULE
-     FIRST and write it down: walls straight on the AVERAGE face (the usual
-     choice) or modelled AS-IS. A type per thickness - DUPLICATE_TYPE - then
-     CREATE_WALL with the points given, exterior walls on their outside face,
-     and SET_ELEMENT_LEVEL to tie each top to the level above.
+  STAGE 6 - WALLS, FROM A THIN PLAN SLICE
+  1. In each floor plan the View Range thin - Cut Plane about 1200 mm,
+     Bottom about 1000 mm, View Depth about 1000 mm - so the walls show as a
+     crisp outline; the modeller confirms the numbers.
+     -> SET_VIEW_PROPERTIES (PROVEN, version 4) with cutMm and bottomMm on
+        that plan - it reads the range before it changes it; View Depth is
+        not one of its inputs, so the modeller sets it in View Range.
+  2. The modeller measures each wall's thickness face to face and the corner
+     points. ASK THE RULE FIRST and write it down: walls straight on the
+     AVERAGE face (the usual choice) or modelled AS-IS.
+     -> no Heron tool yet: the modeller measures.
+  3. A type per thickness.
+     -> DUPLICATE_TYPE (PROVEN).
+  4. The walls with the points given, exterior walls on their outside face.
+     -> CREATE_WALL (PROVEN, version 3).
+  5. Each top tied to the level above.
+     -> SET_ELEMENT_LEVEL (PROVEN, version 4).
+  Report: walls per level, the rule used.
 
-  7. SLABS AND ROOF. CREATE_FLOOR per floor to the outside faces of the
-     outside walls; the roof is CREATE_FLOOR with a roof type, and
-     SLOPE_ROOF_EDGES where it is pitched, the pitch MEASURED in a section
-     through the roof points - never assumed.
+  STAGE 7 - SLABS AND ROOF
+  1. One slab per floor to the outside faces of the outside walls.
+     -> CREATE_FLOOR (PROVEN, version 4).
+  2. The roof, with a roof type.
+     -> CREATE_FLOOR (PROVEN) with a roof type.
+  3. Where it is pitched, the pitch MEASURED in a section through the roof
+     points - never assumed.
+     -> SLOPE_ROOF_EDGES (PROVEN).
+  Report: slabs per level, the roof and its pitch.
 
-  8. DOORS AND WINDOWS. The openings are the gaps in the slice. The
-     modeller measures each width in plan and each height and sill in a
-     section or elevation through it; a type per size (DUPLICATE_TYPE), then
-     PLACE_HOSTED_FAMILY with its points on the wall's line.
+  STAGE 8 - DOORS AND WINDOWS
+  1. The openings are the gaps in the slice. The modeller measures each
+     width in plan and each height and sill in a section or elevation
+     through it.
+     -> no Heron tool yet: the modeller measures.
+  2. A type per size.
+     -> DUPLICATE_TYPE (PROVEN).
+  3. Each one with its points on the wall's line.
+     -> PLACE_HOSTED_FAMILY (PROVEN, version 5).
+  Report: doors and windows per level.
 
-  9. CHECK AGAINST THE SCAN - the proof that the model is the building.
-     Three or four sections through the model with the cloud ON; the
+  STAGE 9 - VERIFICATION: CHECK AGAINST THE SCAN
+  The proof that the model is the building.
+  1. Three or four sections through the model with the cloud ON; the
      modeller looks where the model sits off the points and says by how
-     much, against the tolerance agreed at step 3 (for example 20 mm).
-     revit_view_image on those sections gives the picture to look at
-     together; it changes nothing. Then FILTER_ELEMENTS_BY_CATEGORY and
-     COUNT_ELEMENTS for what was built per level, and READ_MODEL_WARNINGS.
-     Report what was not captured with the model, never filled in.
+     much, against the tolerance agreed in Stage 3.
+     -> revit_view_image on those sections gives the picture to look at
+        together; it changes nothing. No Heron tool measures a deviation
+        from the points.
+  2. What was built, per level.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN).
+  3. Anything Revit warns about.
+     -> READ_MODEL_WARNINGS (PROVEN).
+  4. Report what was not captured with the model, never filled in.
+  Report: the final report below.
 
-  NOT YET: no capability reads the cloud, so nothing in Heron finds a wall
-  face, a floor height or a deviation from the points by itself; MEP from a
-  scan (ducts and pipes traced in the cloud) has no method; and a cloud
-  placed on shared coordinates is named by LINK_FILES, not linked.
+
+  4. RULES FOR THIS JOB
+
+  Heron must always:
+    * Pin the cloud before the first level is set.
+    * Say what the scan holds and what it does not, before modelling.
+    * Agree the wall rule and the tolerance first.
+    * Take every size from the modeller's measurement, or a candidate the
+      modeller confirms.
+    * Check the model against the points in sections at the end.
+  Heron must never:
+    * Take a size off a picture of the cloud.
+    * Build anything outside the scan from a guess.
+    * Call a candidate height a level before the modeller's yes.
+    * Link the cloud through a DRAFT capability's try-once.
+  And Heron's own: a change is taken back with Revit's own Undo, never with
+  a second change.
+
+
+  5. COMMUNICATION WITH THE MODELLER
+
+  Short, plain, in Revit words. After every stage, report what was
+  completed, what was verified and what remains. When teaching, say each
+  step in Revit's own words and wait. When an operation fails, say exactly
+  what failed and stop the stages that hang off it.
+  Final report:
+    1. The model and its file; the cloud, linked and pinned.
+    2. What the scan holds, and what was NOT captured.
+    3. Levels and how each height was found.
+    4. Walls, slabs, roof, doors and windows per level.
+    5. The sections looked at, and how far the model sits off the points
+       against the tolerance.
+    6. Warnings Revit raised.
+    7. Every step done by hand, with who did it.
+  Only report COMPLETED when the area agreed is modelled and checked against
+  the points. Otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE
+  The points are the truth; what they do not show is said, never built.
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME, as
+# family-creation is served (the owner's choice, 2026-11-28): a summary
+# first - everything here that is not a stage - and each stage when asked by
+# its `stage`. Each entry names the purpose line its part starts at, exactly
+# as written; heron_skill.validate refuses a line missing, written twice or
+# out of order, so a heading reworded above has to be reworded here too.
+stages:
+  - {starts: "3. STAGES"}
+  - {stage: "0", starts: "STAGE 0 - FROM SCAN FILE TO RCP - OUTSIDE REVIT, THE MODELLER'S STEP"}
+  - {stage: "1", starts: "STAGE 1 - SAVE THE MODEL FIRST"}
+  - {stage: "2", starts: "STAGE 2 - LINK AND PIN THE CLOUD"}
+  - {stage: "3", starts: "STAGE 3 - SAY WHAT WAS SCANNED - AND WHAT WAS NOT"}
+  - {stage: "4", starts: "STAGE 4 - LEVELS, FROM A THIN SECTION"}
+  - {stage: "5", starts: "STAGE 5 - GRIDS"}
+  - {stage: "6", starts: "STAGE 6 - WALLS, FROM A THIN PLAN SLICE"}
+  - {stage: "7", starts: "STAGE 7 - SLABS AND ROOF"}
+  - {stage: "8", starts: "STAGE 8 - DOORS AND WINDOWS"}
+  - {stage: "9", starts: "STAGE 9 - VERIFICATION: CHECK AGAINST THE SCAN"}
+  - {starts: "4. RULES FOR THIS JOB"}
 
 # The words a modeller uses when they want a model made from a scan.
 utterances:
@@ -131,40 +299,67 @@ utterances:
 # named in the method and not here.
 needs:
   - REPORT_OPEN_DOCUMENTS
-  # Step 2 - a point cloud is linked when its .rcp or .rcs is named.
+  # Stage 2 - a point cloud is linked when its .rcp or .rcs is named.
   - LINK_FILES
   - CREATE_LEVELS
   - CREATE_GRIDS
   - DUPLICATE_TYPE
   - CREATE_WALL
   - SET_ELEMENT_LEVEL
-  # Slabs, and the roof with a roof type - step 7.
+  # Slabs, and the roof with a roof type - Stage 7.
   - CREATE_FLOOR
   - SLOPE_ROOF_EDGES
   - PLACE_HOSTED_FAMILY
-  # The check - step 9.
+  # The check - Stage 9.
   - FILTER_ELEMENTS_BY_CATEGORY
   - COUNT_ELEMENTS
   - READ_MODEL_WARNINGS
+  # Added 2026-11-28 with the owner's standard: the level candidates read
+  # from the cloud (Stage 4), the save on the modeller's word (D-171), the
+  # cloud pinned (Stage 2) and the thin plan slice (Stage 6).
+  - PROPOSE_LEVELS_FROM_POINT_CLOUD
+  - SAVE_DOCUMENT
+  - SET_PIN_STATE
+  - SET_VIEW_PROPERTIES
+
+# Needs above that a request never offers this method through - each is a
+# tool a stage uses along the way, not what a scan request asks for
+# (heron_skill.methods_for). Still served with the method, with its status.
+# Added 2026-11-28 with the new needs, so the methods named beside every
+# other request stay as they were. PROPOSE_LEVELS_FROM_POINT_CLOUD was
+# measured offered that day: it gave this method its own "scan to BIM",
+# and also offered it beside "take the levels over from the structural
+# link" (routing-sentences-2026-11-21), which is not a scan - so it is held
+# back with the rest.
+not-offered-by:
+  - PROPOSE_LEVELS_FROM_POINT_CLOUD
+  - SAVE_DOCUMENT
+  - SET_PIN_STATE
+  - SET_VIEW_PROPERTIES
 
 preconditions:
   - a project, not a family, is open in front, and it is the model the modeller means
   - the scan is an .rcp or .rcs Revit can link - an .e57 or a scanner's own format is converted in ReCap first, by the modeller
   - the cloud is pinned before the first level is set, so nothing set from it can move off it
-  - every size - each level's height, each wall's points and thickness, each opening, the roof pitch - was measured by the modeller in a section or slice of THIS cloud, never read off a picture and never assumed (D-33)
+  - every size - each level's height, each wall's points and thickness, each opening, the roof pitch - was measured by the modeller in a section or slice of THIS cloud, or is a candidate height the modeller confirmed, never read off a picture and never assumed (D-33)
   - the area to model, the wall rule (average face or as-is) and the tolerance are agreed, and what the scan did not capture is written down
   - the model has been saved under a name before the first step
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - is refused by revit_change when it CHANGES the model (D-117), and its stage says what is done meanwhile; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
-  WRITTEN 2026-11-25 FROM A TEACHING SESSION, NOT RUN AS A HERON PLAN. Steps
+  WRITTEN 2026-11-25 FROM A TEACHING SESSION, NOT RUN AS A HERON PLAN. Stages
   0 to 4 are the order a modeller followed by hand that day on Revit 2024
   with a public sample street scan: an .e57 converted in ReCap with Process
   Aligned Scans, saved first into ReCap's AppData default and then moved to
-  the project's folder (the lesson in step 0), linked origin to origin and
+  the project's folder (the lesson in Stage 0), linked origin to origin and
   pinned. The scan was outside only - street facades, no back walls, part of
-  the roofs - which is step 3's lesson. Steps 5 to 9 are the building-shell
-  method's order with the sizes coming from the cloud. LINK_FILES has linked
-  a point cloud by name since its version 2, and no proof yet covers a
-  point cloud; until one does, step 2 is done by hand.
+  the roofs - which is Stage 3's lesson. Stages 5 to 9 are the
+  building-shell method's order with the sizes coming from the cloud.
+  LINK_FILES has linked a point cloud by name since its version 2, and no
+  proof yet covers a point cloud; until one does, Stage 2 is done by hand.
+  The first text said no capability read the cloud's points;
+  PROPOSE_LEVELS_FROM_POINT_CLOUD reads a sample of them for level
+  candidates, and joined Stage 4 on 2026-11-28, when the method was rebuilt
+  on the owner's standard for a job method.

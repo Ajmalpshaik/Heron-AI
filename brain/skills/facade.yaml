@@ -12,146 +12,318 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
+# THE SHAPE OF THIS METHOD (2026-11-28). It follows the owner's standard for
+# a Heron job method - the one family-creation carries: objective, when to
+# use it, an information gate, stages with a Heron tool named after every
+# step, verification, a report after each stage and a final COMPLETED /
+# PARTIALLY COMPLETED / FAILED, and the always / never rules. Its routes A
+# to E are its stages, served one at a time. Every rule of the route map
+# this replaced is kept under the step it belongs to; the pull request lists
+# each, and the few a card proved wrong. The purpose is a literal block, so
+# it is served line for line.
+purpose: |
+  HERON AI - BUILD A FACADE. A job method on the owner's standard (Ajmal PS,
+  2026-11-28), with the Heron tool for every step under it.
+
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written;
+  the list of uses served after this method gives each one's status now, and
+  that list wins. A change goes through revit_change, a read through
+  revit_read, and a picture through revit_view_image, which is a tool and
+  not a capability. "-> no Heron tool yet:" is a step Heron cannot do - it
+  says what the modeller does by hand, or what is asked. A DRAFT capability
+  that CHANGES the model is refused by revit_change until it is proved
+  (D-117); the step says what to do meanwhile. A DRAFT READ is not refused:
+  revit_read runs it and says DRAFT, so confirm what matters another way.
+  Every Heron change is one entry in Revit's undo list.
+
   A FACADE IS NOT ONE THING TO REVIT. A glazed wall, a skin on a sloped mass,
   a diamond pattern on a twisting tower, a row of fins and a rainscreen of
-  panels are five different kinds of element, each with its own route. Step 0
-  picks the route; each route is short and names its own method where one
-  exists. Every size is the modeller's, in millimetres, and none is assumed
-  (D-33, D-71); every type and family is named by the modeller and already in
-  the model - Heron loads one only with LOAD_FAMILY on the modeller's word.
+  panels are five different kinds of element, each with its own route. Stage
+  0 picks the route; each route is short and names its own method where one
+  exists.
 
-  0. WHAT IS IT? Ask, or read it off what the modeller said:
+
+  1. OBJECTIVE
+
+  A facade built by the route that fits what it is - a curtain wall, a
+  curtain system on a mass, a patterned surface, pieces repeated along the
+  face, or cladding cut from a wall - with every size the modeller's, in
+  millimetres, and none assumed (D-33, D-71), and every part read back off
+  the model before the facade is called built.
+
+
+  2. WHEN TO USE IT - AND WHEN NOT
+
+  Use it when the facade is the whole job. A single step - "set the curtain
+  grid", "place adaptive fins" - reaches its own tool. The curtain-wall,
+  pattern-based-family-creation, adaptive-family-creation,
+  hosted-family-creation and profile-family-creation methods own their own
+  steps and are not repeated here: heron_method(job="<that method>").
+  NOT YET - each is said when asked, never worked round:
+    * Fixed Number on a curtain wall or curtain system type - the grid step
+      refuses it; where Revit keeps the count is measured, not set.
+    * Reading a curtain SYSTEM type's grid and mullions back -
+      REPORT_CURTAIN_WALL_TYPE reads a wall type only.
+    * A stacked wall built from scratch.
+    * The tile pattern of a divided surface - Revit's CurtainPanelTilePattern
+      is read-only.
+    -> no Heron tool yet: the modeller does each by hand in Revit.
+
+
+  3. STAGES
+
+  STAGE 0 - WHAT IS IT? THE ROUTE, AND WHAT MUST BE KNOWN
+  1. Ask, or read it off what the modeller said:
      A. glazing along a line - a shopfront, a storefront, a ribbon window, a
-        curved glass wall: a CURTAIN WALL. Route A.
+        curved glass wall: a CURTAIN WALL. Stage A.
      B. a skin on the faces of a MASS or a generic model - a sloped or
         faceted tower, a roof glazed with the walls: a CURTAIN SYSTEM.
-        Route B.
+        Stage B.
      C. a PATTERN that bends with a free-form surface - diamonds, hexagons,
         triangles, a twisting tower: a DIVIDED SURFACE filled with a
-        pattern-based panel, inside the conceptual mass. Route C.
-     D. pieces placed along or across the face - fins, louvres, brise-soleil,
-        shading blades, brackets: a family repeated. Route D.
+        pattern-based panel, inside the conceptual mass. Stage C.
+     D. pieces placed along or across the face - fins, louvres,
+        brise-soleil, shading blades, brackets: a family repeated. Stage D.
      E. panels cut out of a solid wall - rainscreen, cladding with joints,
-        bands and reveals: PARTS or WALL SWEEPS on the wall. Route E.
-     A facade is often two of these at once - glazing between fins is A then
-     D - and each is done in turn, never merged into one call.
+        bands and reveals: PARTS or WALL SWEEPS on the wall. Stage E.
+     -> no Heron tool yet: asked in the chat.
+     * A facade is often two of these at once - glazing between fins is A
+       then D - and each is done in turn, never merged into one call.
+     * The route is agreed - which of A to E, or which two in which order -
+       before the first change.
+  2. Collect every type, family, size, spacing and count, asked for once.
+     Every type and family is named by the modeller and already in the model
+     - Heron loads one only with LOAD_FAMILY (PROVEN) on the modeller's word.
+     -> no Heron tool yet: asked in the chat.
+  Report: the route or routes agreed, and the values given.
 
-  ROUTE A - CURTAIN WALL. Follow the curtain-wall method: REPORT_CURTAIN_WALL_TYPE
-     first, DUPLICATE_TYPE + CHANGE_ELEMENT_TYPE when only this wall must
-     change, CREATE_WALL with the curtain type (a curved one is one wall on an
-     arc), SET_CURTAIN_WALL_GRID - its grid and its mullions - on the type.
-     Then, on THIS wall only:
-     - a bay or a transom the type's spacing does not give, or "divide into
-       N equal panels": ADD_CURTAIN_GRID_LINES, with a mullion type when the
-       new lines need mullions. The type is not touched.
-     - spandrels, solid or louvred panels by row or column: SET_CURTAIN_PANEL_TYPE.
-       One panel picked on screen, or a door in one panel: SELECT_IN_REGION
-       on that panel, then CHANGE_ELEMENT_TYPE (the building-shell method's
-       curtain-wall door).
-     - a grid line taken away, or segments of it taken out or put back:
-       EDIT_CURTAIN_GRID_SEGMENTS. A line moved, or the one a mullion sits
-       on: MOVE_CURTAIN_GRID_LINE. Make Continuous or Break at Join on the
-       mullions picked: SET_MULLION_JOIN. A line the type laid out arrives
-       pinned, and the first two refuse it by name.
-     - a curtain wall drawn inside a basic wall that must cut it:
-       SET_CURTAIN_WALL_EMBED - Automatically Embed on its type, which
-       changes every wall of that type. Whether the box is ticked now is
-       REPORT_CURTAIN_WALL_TYPE's to read.
-     REPORT_CURTAIN_ELEMENTS at the end - lines each way, mullions and
-     panels by type, measured off the wall. The calls not failing is not the
-     proof; the wall is.
+  STAGE A - CURTAIN WALL
+  Follow the curtain-wall method: heron_method(job="curtain-wall").
+  1. Read the type first.
+     -> REPORT_CURTAIN_WALL_TYPE (PROVEN).
+  2. When only this wall must change, copy the type and move the wall onto
+     it.
+     -> DUPLICATE_TYPE (PROVEN) + CHANGE_ELEMENT_TYPE (PROVEN).
+  3. The wall with the curtain type - a curved one is one wall on an arc.
+     -> CREATE_WALL (PROVEN).
+  4. Its grid and its mullions, on the type.
+     -> SET_CURTAIN_WALL_GRID (PROVEN, version 4).
+  Then, on THIS wall only:
+  5. A bay or a transom the type's spacing does not give, or "divide into N
+     equal panels", with a mullion type when the new lines need mullions.
+     The type is not touched.
+     -> ADD_CURTAIN_GRID_LINES (PROVEN).
+  6. Spandrels, solid or louvred panels by row or column.
+     -> SET_CURTAIN_PANEL_TYPE (PROVEN).
+     * One panel picked on screen, or a door in one panel: SELECT_IN_REGION
+       (PROVEN) on that panel, then CHANGE_ELEMENT_TYPE (PROVEN) - the
+       building-shell method's curtain-wall door, its Stage 6.
+  7. A grid line taken away, or segments of it taken out or put back.
+     -> EDIT_CURTAIN_GRID_SEGMENTS (PROVEN).
+     A line moved, or the one a mullion sits on.
+     -> MOVE_CURTAIN_GRID_LINE (PROVEN).
+     Make Continuous or Break at Join on the mullions picked.
+     -> SET_MULLION_JOIN (PROVEN).
+     * A line the type laid out arrives pinned, and the first two refuse it
+       by name.
+  8. A curtain wall drawn inside a basic wall that must cut it -
+     Automatically Embed on its type, which changes every wall of that type.
+     Whether the box is ticked now is REPORT_CURTAIN_WALL_TYPE's to read.
+     -> SET_CURTAIN_WALL_EMBED (PROVEN).
+  9. Verify - lines each way, mullions and panels by type, measured off the
+     wall. The calls not failing is not the proof; the wall is.
+     -> REPORT_CURTAIN_ELEMENTS (PROVEN); revit_view_image.
+  Report: the type and how many walls it reached, the grid and mullions, the
+  panels changed, what was read back.
 
-  ROUTE B - CURTAIN SYSTEM ON A MASS. The mass is in the project and the
-     curtain system type is in the model.
-     1. CREATE_CURTAIN_SYSTEM on the mass's faces - its side faces by
-        default, all of them or its top only when the modeller says so. The
-        grid and mullions come from the CURTAIN SYSTEM TYPE.
-     2. SET_CURTAIN_WALL_GRID - grid and mullions - on the curtain
-        system type, named as Revit writes it: its Grid 1 and Grid 2 - a
-        layout and a spacing in millimetres - and its Grid 1 and Grid 2
-        mullions, never vertical and horizontal, because which way each grid
-        runs is the face's. Every curtain system of that type changes, and
-        the answer says how many. Proved on Revit 2020 on 2026-11-01
-        (NEEDS-CHECKING Group JP) as the two setters' version 3 and version 2:
-        on a mass's upright faces Grid 1 ran upright and Grid 2 level - read
-        it off each answer, never assume it. The merged setter is version 4.
-     3. A panel that differs: SELECT_IN_REGION on that panel, then
-        CHANGE_ELEMENT_TYPE to a curtain panel type. SET_CURTAIN_PANEL_TYPE
-        works on curtain WALLS only and refuses a curtain system; a panel on
-        a curtain system changed this way has not been run in Revit yet.
-     4. CREATE_MASS_FLOORS when the same mass also gives the floors.
-     5. Read it back from CREATE_CURTAIN_SYSTEM's own answer - each face's
-        grid lines, panels and mullions. REPORT_CURTAIN_ELEMENTS reads curtain
+  STAGE B - CURTAIN SYSTEM ON A MASS
+  The mass is in the project and the curtain system type is in the model.
+  1. The curtain system on the mass's faces - its side faces by default, all
+     of them or its top only when the modeller says so. The grid and
+     mullions come from the CURTAIN SYSTEM TYPE.
+     -> CREATE_CURTAIN_SYSTEM (DRAFT, version 2): revit_change refuses it
+        while it is DRAFT. Meanwhile the modeller uses Revit's own Curtain
+        System by Face on those faces.
+  2. Grid and mullions on the curtain system type, named as Revit writes it:
+     its Grid 1 and Grid 2 - a layout and a spacing in millimetres - and its
+     Grid 1 and Grid 2 mullions, never vertical and horizontal, because which
+     way each grid runs is the face's. Every curtain system of that type
+     changes, and the answer says how many.
+     -> SET_CURTAIN_WALL_GRID (PROVEN, version 4).
+     * Proved on Revit 2020 on 2026-11-01 (NEEDS-CHECKING Group JP) as the
+       two setters' version 3 and version 2: on a mass's upright faces Grid 1
+       ran upright and Grid 2 level - read it off each answer, never assume
+       it.
+  3. A panel that differs.
+     -> SELECT_IN_REGION (PROVEN) on that panel, then CHANGE_ELEMENT_TYPE
+        (PROVEN) to a curtain panel type.
+     * SET_CURTAIN_PANEL_TYPE works on curtain WALLS only and refuses a
+       curtain system; a panel on a curtain system changed this way has not
+       been run in Revit yet.
+  4. When the same mass also gives the floors.
+     -> CREATE_MASS_FLOORS (PROVEN).
+  5. Verify - each face's grid lines, panels and mullions.
+     -> CREATE_CURTAIN_SYSTEM's own answer, or, for one made by hand, a
+        picture with revit_view_image. REPORT_CURTAIN_ELEMENTS reads curtain
         walls only and answers "not a wall" for a curtain system.
+  Report: the faces glazed, by Heron or by hand, the grid, the panels.
 
-  ROUTE C - PATTERNED SURFACE. Inside the conceptual mass (or an in-place
-     mass), in this order:
-     1. CREATE_CONCEPTUAL_FORM for the surface itself, when it is not built.
-     2. Build the panel FIRST, with the pattern-based-family-creation method,
-        on the tile pattern the surface will use - Rectangle, Rhomboid,
-        Hexagon, Triangle and the rest. The tile pattern is picked by hand in
-        the Type Selector; Revit gives no call to set it.
-     3. LOAD_FAMILY the panel into the mass, then DIVIDE_FAMILY_SURFACE on the
-        face with the U and V divisions the modeller gives, and the panel as
-        its pattern - every cell takes one. Then SET_DIVIDED_SURFACE_LAYOUT
-        to rotate the grid - 45 degrees for a diamond pattern -, offset it,
-        cut it at every level, or set the border tiles; DIVIDE_FAMILY_SURFACE
-        makes the grid centred and unrotated and refuses a face already
-        divided.
-     4. REPORT_DIVIDED_SURFACES for the grids and their counts, the
-        rotations, the flip and what cuts the surface, read back off it.
-        Whether each panel is FLAT enough for one sheet of glass is
-        CHECK_PANEL_FLATNESS, on adaptive panels: how far each one's corners
-        sit off one plane, in mm, against the limit the modeller gives - the
-        limit is the glazier's and the architect's, never Heron's. A panel
-        whose corners are not adaptive points is named, never measured.
-     5. In the project: the mass is placed, and CREATE_MASS_FLOORS where it
-        gives floors.
+  STAGE C - PATTERNED SURFACE
+  Inside the conceptual mass (or an in-place mass), in this order.
+  1. The surface itself, when it is not built.
+     -> CREATE_CONCEPTUAL_FORM (DRAFT, version 2): revit_change refuses it
+        while it is DRAFT. Meanwhile the modeller makes the form by hand -
+        select the lines, Create Form - as the mass-family-creation method's
+        Stage 0 item 4 says, heron_method(job="mass-family-creation"), whose
+        form tool is this same DRAFT card.
+  2. Build the panel FIRST, on the tile pattern the surface will use -
+     Rectangle, Rhomboid, Hexagon, Triangle and the rest.
+     -> the pattern-based-family-creation method:
+        heron_method(job="pattern-based-family-creation").
+     * The tile pattern is picked by hand in the Type Selector; Revit gives
+       no call to set it.
+  3. The panel into the mass, then the face divided with the U and V
+     divisions the modeller gives, and the panel as its pattern - every cell
+     takes one.
+     -> LOAD_FAMILY (PROVEN), then DIVIDE_FAMILY_SURFACE (PROVEN, version 3).
+     * DIVIDE_FAMILY_SURFACE makes the grid centred and unrotated and refuses
+       a face already divided.
+  4. The grid rotated - 45 degrees for a diamond pattern -, offset, cut at
+     every level, or its border tiles set.
+     -> SET_DIVIDED_SURFACE_LAYOUT (PROVEN, version 2).
+  5. Verify - the grids and their counts, the rotations, the flip and what
+     cuts the surface, read back off it.
+     -> REPORT_DIVIDED_SURFACES (DRAFT, version 4), a read: it runs and says
+        DRAFT, so confirm with a picture - revit_view_image.
+  6. Whether each panel is FLAT enough for one sheet of glass: how far each
+     one's corners sit off one plane, in mm, against the limit the modeller
+     gives - the limit is the glazier's and the architect's, never Heron's.
+     -> CHECK_PANEL_FLATNESS (DRAFT, version 1), a read on adaptive panels:
+        it runs and says DRAFT. A panel whose corners are not adaptive points
+        is named, never measured.
+  7. In the project: the mass is placed, and mass floors where it gives
+     floors.
+     -> CREATE_MASS_FLOORS (PROVEN).
+  Report: the surface, the divisions and rotation, the panel counts, the
+  flatness against the limit.
 
-  ROUTE D - FINS, LOUVRES, SHADING. The repeated piece is a family:
-     - it spans between points it is clicked on (a fin from sill to head, a
-       blade between two mullions, a strut): the adaptive-family-creation
-       method builds it, PLACE_ADAPTIVE_COMPONENTS places each one on its
-       points. A piece that must follow a sloped or curved face gets its
-       points turned to the host in the Family Editor first -
-       SET_ADAPTIVE_POINT_ORIENTATION, Host and Loop System.
-     - it is a fixed shape on a face (a bracket, a canopy arm): a face-based
-       family (hosted-family-creation), PLACE_FAMILY_ON_FACE.
-     - it repeats at an even spacing: place one, then COPY_ELEMENTS with a
-       count and spacingMm - or with sweepDegrees round a curved facade
-       (ARRAY_ELEMENTS_RADIAL until 2026-11-01).
-     - its section is a profile swept along a line (a louvre blade, a fin, a
-       mullion cap): profile-family-creation builds the profile, and the
-       family's sweep takes it with SET_FAMILY_SWEEP_PROFILE. A band round
-       the edge of a floor slab is CREATE_EDGE_SWEEPS with a slab edge type.
-     A blade that must sit inside a curtain wall's grid is placed AFTER the
+  STAGE D - FINS, LOUVRES, SHADING
+  The repeated piece is a family.
+  1. It spans between points it is clicked on (a fin from sill to head, a
+     blade between two mullions, a strut).
+     -> the adaptive-family-creation method builds it,
+        heron_method(job="adaptive-family-creation"); PLACE_ADAPTIVE_COMPONENTS
+        (PROVEN) places each one on its points.
+     * A piece that must follow a sloped or curved face gets its points
+       turned to the host in the Family Editor first:
+       SET_ADAPTIVE_POINT_ORIENTATION (PROVEN), Host and Loop System.
+  2. It is a fixed shape on a face (a bracket, a canopy arm).
+     -> a face-based family, the hosted-family-creation method; then
+        PLACE_FAMILY_ON_FACE (PROVEN).
+  3. It repeats at an even spacing: place one, then copy it.
+     -> COPY_ELEMENTS (PROVEN) with a count and spacingMm - or with
+        sweepDegrees round a curved facade (ARRAY_ELEMENTS_RADIAL until
+        2026-11-01).
+  4. Its section is a profile swept along a line (a louvre blade, a fin, a
+     mullion cap).
+     -> the profile-family-creation method builds the profile; the family's
+        sweep takes it with SET_FAMILY_SWEEP_PROFILE (PROVEN).
+     * A band round the edge of a floor slab is CREATE_EDGE_SWEEPS (PROVEN)
+       with a slab edge type.
+  5. A blade that must sit inside a curtain wall's grid is placed AFTER the
      grid is final. Whether it follows a later grid change depends on what
      its points were placed on, and has not been measured - check it on the
      model.
+     -> no Heron tool yet measures it: move a grid line on a copy and look,
+        with revit_view_image.
+  6. Verify - the pieces counted against the number asked for, and looked
+     at.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN);
+        revit_view_image.
+  Report: the family, how many placed, their spacing.
 
-  ROUTE E - CLADDING CUT FROM A WALL. The wall is built first with the
-     layers the modeller names (REPORT_COMPOUND_STRUCTURE to read them).
-     - rainscreen or panel joints: CREATE_PARTS on the wall, DIVIDE_PARTS
-       along the grids, levels or reference planes that mark the joints -
-       reference planes drawn first where the joints are not on a grid or a
-       level -, OFFSET_PART_FACES to thicken or push a panel's face by a
-       distance, SET_PARTS_EXCLUDED for a panel that is left out. MERGE_PARTS
-       to join two back.
-     - a horizontal band, a cornice, a reveal: PLACE_WALL_SWEEPS with the
-       sweep or reveal type the modeller names.
-     - a colour or a material on one face only: PAINT_FACES.
+  STAGE E - CLADDING CUT FROM A WALL
+  The wall is built first with the layers the modeller names.
+  1. Read its layers.
+     -> REPORT_COMPOUND_STRUCTURE (PROVEN).
+  2. Rainscreen or panel joints: parts on the wall.
+     -> CREATE_PARTS (PROVEN).
+  3. The parts divided along the grids, levels or reference planes that mark
+     the joints - reference planes drawn first where the joints are not on a
+     grid or a level.
+     -> DIVIDE_PARTS (DRAFT, version 3): revit_change refuses it while it is
+        DRAFT. Meanwhile the modeller uses Revit's own Divide Parts.
+  4. A panel's face thickened or pushed by a distance.
+     -> OFFSET_PART_FACES (PROVEN).
+     A panel left out.
+     -> SET_PARTS_EXCLUDED (PROVEN).
+     Two joined back.
+     -> MERGE_PARTS (PROVEN).
+  5. A horizontal band, a cornice, a reveal, with the sweep or reveal type
+     the modeller names.
+     -> PLACE_WALL_SWEEPS (PROVEN).
+  6. A colour or a material on one face only.
+     -> PAINT_FACES (PROVEN).
+  7. Verify - the parts counted, and looked at.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN);
+        revit_view_image.
+  Report: the parts and joints, what was offset, excluded or merged, the
+  bands.
 
-  NOT YET - each is said when asked, never worked round: Fixed Number on a
-  curtain wall or curtain system type (the grid step refuses it - where Revit
-  keeps the count is measured, not set); reading a curtain SYSTEM type's grid
-  and mullions back (REPORT_CURTAIN_WALL_TYPE reads a wall type only);
-  a stacked wall built from scratch; the tile pattern of a divided surface
-  (Revit's CurtainPanelTilePattern is read-only). Since 2026-11-24 a grid
-  line removed or a segment cut is EDIT_CURTAIN_GRID_SEGMENTS, a mullion
-  moved is MOVE_CURTAIN_GRID_LINE, its join SET_MULLION_JOIN, Automatically
-  Embed SET_CURTAIN_WALL_EMBED (read by REPORT_CURTAIN_WALL_TYPE) and a
-  panel's flatness CHECK_PANEL_FLATNESS - all DRAFT, not yet run in Revit.
+
+  4. RULES FOR THIS JOB
+
+  Heron must always:
+    * Agree the route before the first change.
+    * Do two routes in turn, never in one call.
+    * Read the type before a type change, and say how many elements it
+      reaches.
+    * Read every part back off the model and look at it.
+  Heron must never:
+    * Assume a size, a spacing, a count, a type, a family or a flatness
+      limit.
+    * Load a family without the modeller's word.
+    * Set a curtain system's grid as vertical and horizontal - it is Grid 1
+      and Grid 2, the face's.
+  And Heron's own: a delete waits for the modeller's yes for that delete
+  (Constitution 7); a change is taken back with Revit's own Undo, never
+  with a second change.
+
+
+  5. COMMUNICATION WITH THE MODELLER
+
+  Short, plain, in Revit words. After every stage, report what was
+  completed, what was verified and what remains. When an operation fails,
+  say exactly what failed and stop the steps that hang off it.
+  Final report:
+    1. The route or routes taken.
+    2. Each route's parts, counted and read back.
+    3. Every type changed and how many elements it reached.
+    4. Every step done by hand or skipped, with who did it or why.
+  Only report COMPLETED when every part asked for is read back and looked
+  at. Otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME, as
+# family-creation is served (the owner's choice, 2026-11-28): a summary
+# first - everything here that is not a stage - and each stage when asked by
+# its `stage`. Each entry names the purpose line its part starts at, exactly
+# as written; heron_skill.validate refuses a line missing, written twice or
+# out of order, so a heading reworded above has to be reworded here too.
+stages:
+  - {starts: "3. STAGES"}
+  - {stage: "0", starts: "STAGE 0 - WHAT IS IT? THE ROUTE, AND WHAT MUST BE KNOWN"}
+  - {stage: A, starts: "STAGE A - CURTAIN WALL"}
+  - {stage: B, starts: "STAGE B - CURTAIN SYSTEM ON A MASS"}
+  - {stage: C, starts: "STAGE C - PATTERNED SURFACE"}
+  - {stage: D, starts: "STAGE D - FINS, LOUVRES, SHADING"}
+  - {stage: E, starts: "STAGE E - CLADDING CUT FROM A WALL"}
+  - {starts: "4. RULES FOR THIS JOB"}
 
 # The words the modeller says when the facade is the whole job. A single step
 # - "set the curtain grid", "place adaptive fins" - reaches its own tool.
@@ -208,12 +380,25 @@ needs:
   - MERGE_PARTS
   - PLACE_WALL_SWEEPS
   - PAINT_FACES
+  # Added 2026-11-28 with the owner's standard: the count in Stages D and E.
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - COUNT_ELEMENTS
+
+# Needs above that a request never offers this method through - each is a
+# tool a stage uses along the way, not what a facade request asks for
+# (heron_skill.methods_for). Still served with the method, with its status.
+# Added 2026-11-28 with the two new needs, so the methods named beside
+# every other request stay as they were.
+not-offered-by:
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - COUNT_ELEMENTS
 
 preconditions:
   - a project (or, for route C, a conceptual mass family) is open in front, and it is the model the modeller means
   - the route is agreed - which of A to E, or which two in which order - before the first change
   - every type and family named is already in the model, or the modeller has said to load it
   - every size, spacing and count is the modeller's, in millimetres, and none is assumed (D-33, D-71)
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - is refused by revit_change when it CHANGES the model (D-117), and its stage says what is done meanwhile; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
@@ -232,6 +417,13 @@ note: >
   proved both on Revit 2020 on 2026-11-01. The same day
   SET_CURTAIN_WALL_MULLIONS was merged into SET_CURTAIN_WALL_GRID (version 4),
   which sets the grid and the mullions, in one call or two, and was DRAFT that
-  day until proved in its turn. The whole method is DRAFT until each route has
-  been run on a scratch model with a negative case (D-30). The coverage, route
-  by route, is in docs/work-notes/plans/facade-capability.md.
+  day until proved in its turn. Since 2026-11-24 a grid line removed or a
+  segment cut is EDIT_CURTAIN_GRID_SEGMENTS, a mullion moved is
+  MOVE_CURTAIN_GRID_LINE, its join SET_MULLION_JOIN, Automatically Embed
+  SET_CURTAIN_WALL_EMBED (read by REPORT_CURTAIN_WALL_TYPE) and a panel's
+  flatness CHECK_PANEL_FLATNESS - all DRAFT that day; the first four are
+  PROVEN on their cards since. Rebuilt on 2026-11-28 on the owner's standard
+  for a job method, its routes as its stages. The whole method is DRAFT
+  until each route has been run on a scratch model with a negative case
+  (D-30). The coverage, route by route, is in
+  docs/work-notes/plans/facade-capability.md.
