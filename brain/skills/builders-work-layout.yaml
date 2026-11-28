@@ -12,28 +12,53 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Sets up the plans and sections a builders work layout is drawn on: the model
-  greyed back and the services hidden, the openings brought forward by view
-  filters, one view template for the plans and one for the sections, the
-  openings in the house family at their depth, dimensioned and tagged. Any
-  project: every name below in quotes - a filter, a colour, a workset, a
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its numbered steps 0 to 9 keep their numbers and
+# every rule, grouped under stage headings, and step 10 is the report.
+#
+# CORRECTED THAT DAY, each against its card's own heron-status and version:
+# LIST_LINKED_MODELS (PROVEN v3), APPLY_VIEW_FILTER (PROVEN v4),
+# SET_PARAMETER_VALUES_BY_ID (PROVEN v11), SELECT_BY_PARAMETER_VALUE (PROVEN
+# v5) and DELETE_ELEMENTS (PROVEN v5) were served as DRAFT, so a chat sent the
+# modeller to try-once for steps revit_change runs; REPORT_ELEMENT_DEPENDENCIES
+# is DRAFT at v3, not v2. Two merged names - CREATE_VIEW_FILTERS_BY_RULE and
+# TAG_ELEMENTS - are no longer named in the steps. And the filter examples no
+# longer carry one office's own abbreviations (the owner's decision of
+# 2026-11-28: Heron is for everyone) - the names are the modeller's.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a change through revit_change,
+  and a picture through revit_view_image, which is a tool and not a
+  capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. A DRAFT capability that
+  CHANGES the model is refused by revit_change (D-117): it runs only through
+  try-once, on a saved model, when the modeller asks (D-119, D-121, D-122). A
+  DRAFT read is not refused: revit_read runs it and its answer says DRAFT,
+  so confirm what matters another way.
+
+  Any project: every name below in quotes - a filter, a colour, a workset, a
   parameter, a size, a prefix - is an example from the first layout done this
   way and a VALUE the modeller gives, never a default (D-33). Every length is
   in millimetres (D-71).
 
-  Not the drawing set. Sheets, title blocks and schedules are drawing-set's
-  method; this one starts from the layout plans and sections that already
-  exist and stops before any sheet.
+  THE MODEL. Every change goes to the model this chat is pinned to - never
+  the one that happens to be in front; revit_use_this_model moves the chat.
+  Each change call is ONE entry in Revit's undo list, named after it, and
+  Revit's Undo takes it back - never a second change to reverse the first.
+  Each step is its own undo entry, so the job as a whole is NOT one undo.
+  Whether Revit asks Keep or Discard first is the owner's Ask to Keep
+  switch, off as installed (D-138): revit_health says which way it is set -
+  with it off, each change is kept at once. Say which it will be before the
+  first change.
 
-  The status in brackets after each capability is what that capability's own
-  fragment.yaml said on 2026-10-17, read again on 2026-11-21. The list of
-  capabilities after this method is read from the library every time it is
-  served: where the two differ, the list is right and this text is out of
-  date. A step whose capability is DRAFT in that list and changes the model
-  does not go through revit_change, which refuses a DRAFT (D-117): it runs
-  only through try-once, on a saved model, when the modeller asks (D-119,
-  D-121, D-122).
+  BEFORE EACH BIG STEP - 1, 2, 3, 4, 5, 6, 7 and every delete - ASK THE
+  MODELLER TO SYNCHRONIZE WITH CENTRAL, and wait for their word. Heron does not
+  sync: synchronising is a Publish job behind its own switch and is not a step
+  of this method. The sync is the copy to go back to.
 
   ONE STEP OF THIS JOB HAS HALF A TOOL ON MAIN - marked GAP below and kept
   out of the list of capabilities: a tag on an opening inside a link.
@@ -43,150 +68,257 @@ purpose: >
   version 3 (row 5b-610). At a gap say so to the modeller and let them
   choose; never work round a gap by guessing a value or typing an element id.
 
-  BEFORE EACH BIG STEP - 1, 2, 3, 4, 5, 6, 7 and every delete - ASK THE
-  MODELLER TO SYNCHRONIZE WITH CENTRAL, and wait for their word. Heron does not
-  sync: SYNC_WITH_CENTRAL is a PUBLISH behind its own switch and is not a step
-  of this method. Each step is its own undo entry, so the job as a whole is
-  NOT one undo, and the sync is the copy to go back to.
 
-  0. THE LINKS. LIST_LINKED_MODELS (DRAFT since its version 2 of 2026-11-20,
-     a read, so it runs and says so): which models are linked, each
-     one's name as step 6 types it, and whether it is loaded. An opening in a
-     link that is not loaded cannot be dimensioned or found.
+  1. OBJECTIVE
 
-  1. THE PLAN'S LOOK, on ONE layout plan. SET_CATEGORY_VISIBILITY (PROVEN):
-     every model category on, then off the ones the modeller names - on the
-     first layout ducts, duct accessories, air terminals, cable trays,
-     electrical items and mechanical equipment. Then SET_CATEGORY_GRAPHICS
-     (version 3 of 2026-11-01), with solidFill LEFT OUT - a surface colour alone
-     never stamps a solid fill there, which is version 2's behaviour exactly -
-     on every model category but Generic Models, which stay normal: halftone,
-     projection and cut line colour and pattern colours the grey the modeller
-     gives, line weight 1 - "halftone=true; projection-line-colour=128,128,128;
-     cut-line-colour=128,128,128; surface-foreground-colour=128,128,128;
-     cut-foreground-colour=128,128,128; projection-line-weight=1;
-     cut-line-weight=1" - and on Walls and Windows also "detail-level=coarse".
-     No solid fill on a category the modeller names (Mechanical Equipment on the
-     first one): its own call, the grey keys and
-     "surface-foreground-visible=false" together. ONE CALL REPLACES A CATEGORY'S
-     WHOLE OVERRIDE: a key left out of the second call is cleared, not kept.
-     Send every key each time - the coarse detail level and the grey together,
-     never one after the other. Then look at the plan. If the layout is drawn
-     over a LINKED model, its walls must read grey too.
-     OVERRIDE_GRAPHICS_IN_VIEW's card says a host category override does not
-     reach inside a link (FRAGMENT-ISSUES 5b-650 records that against the first
-     layout, where host filters did); if the link is not grey, stop and tell the
-     modeller - OVERRIDE_GRAPHICS_IN_VIEW greys the whole link, its openings
-     included, so it is not this step.
+  Set up the plans and sections a builders work layout is drawn on: the model
+  greyed back and the services hidden, the openings brought forward by view
+  filters, one view template for the plans and one for the sections, the
+  openings in the house family at their depth, dimensioned and tagged - and
+  checked.
 
-  2. THE FILTERS, on the same plan. CREATE_VIEW_FILTER
-     (CREATE_VIEW_FILTERS_BY_RULE was merged into it at version 4, 2026-11-01)
-     makes them on no view - view and colour both left out - with the names in
-     filterName and one value each in matchValue, the categories in
-     categoryIds, by a shared parameter the modeller names (parameterName
-     "Filter By"), the operator in front of the value: for Generic Models, an
-     OUTSEL filter "does not contain Openings" and an INSEL filter "contains
-     Openings" - two names and two values in one call; for Levels and Grids, a
-     filter on Type Name "does not contain" the project's prefix
-     (OUTSEL_..._Level_Grid on the first layout); and a filter that hides what
-     the modeller names (Cable Tray Support on the first). The parameter must
-     be one THIS model can filter those categories by: the call asks every
-     category first and creates nothing, naming the category, when one cannot
-     take it. Then APPLY_VIEW_FILTER (DRAFT since its version 3 of 2026-11-20,
-     which refuses a view whose template controls its filters) for each on the plan,
-     its whole row at once: OUTSEL with the grey of step 1 and visible=true;
-     INSEL with overrides "none" and visible=true, so the openings draw normal;
-     the level and grid filter with the overrides the modeller gives; the
-     hiding filter with visible=false. WHAT THE FIRST LAYOUT SHOWED, on Revit
-     2020: a filter made here acts on a LINKED model's elements too, through
-     the shared parameter; and a filter that hides wins even when a filter that
-     shows sits below it, so an element both match is hidden.
 
-  3. THE TEMPLATES. CREATE_VIEW_TEMPLATE_FROM_VIEW (PROVEN) from the plan set
-     up in steps 1 and 2, under the name the modeller gives - applyToSource
-     true only when the modeller wants that plan governed by it too - then
-     APPLY_VIEW_TEMPLATE (PROVEN) to the other layout plans - one look, set
-     once. For the sections, one section set up the way the modeller asks,
-     then SET_CATEGORY_VISIBILITY on it with Structural Rebar and the Sections
-     annotation category off, then the same two calls for the sections. A
-     template applied to a view overrules every override on it by hand, which
-     is what is wanted here, and is why the look is set before, never after.
+  2. WHEN TO USE - AND WHEN NOT
 
+  Use it when the layout plans and sections the openings are drawn on already
+  exist, and the modeller asks for the builders work layout.
+  Not this method:
+    * The drawing set - sheets, title blocks and schedules: the drawing-set
+      method. This one stops before any sheet.
+    * Making the layout plans and sections themselves: the views-per-level
+      method, or the modeller.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. THE LINKS, AND WHAT IS WANTED.
+     -> LIST_LINKED_MODELS (PROVEN): which models are linked, each one's
+        name as step 6 types it, and whether it is loaded. An opening in a
+        link that is not loaded cannot be dimensioned or found.
+     * Ask every value the steps name, once: the categories to hide, the
+       grey, the filter names and the shared parameter they test with its
+       values, the project's level and grid prefix, the template names, the
+       house opening family and its size parameters, the depth parameter and
+       the depth, the tag type, the tag offset - none is assumed (D-33).
+       -> no Heron tool yet: these are the modeller's answers.
+     * The shared parameter the filters test is one this model can filter
+       Generic Models by; every link the openings are in is loaded.
+
+  STAGE 1 - THE PLAN'S LOOK
+  1. THE PLAN'S LOOK, on ONE layout plan.
+     -> SET_CATEGORY_VISIBILITY (PROVEN): every model category on, then off
+        the ones the modeller names - on the first layout ducts, duct
+        accessories, air terminals, cable trays, electrical items and
+        mechanical equipment.
+     -> SET_CATEGORY_GRAPHICS (PROVEN, version 3 of 2026-11-01), with
+        solidFill LEFT OUT - a surface colour alone never stamps a solid fill
+        there, which is version 2's behaviour exactly - on every model
+        category but Generic Models, which stay normal: halftone, projection
+        and cut line colour and pattern colours the grey the modeller gives,
+        line weight 1 - "halftone=true; projection-line-colour=128,128,128;
+        cut-line-colour=128,128,128; surface-foreground-colour=128,128,128;
+        cut-foreground-colour=128,128,128; projection-line-weight=1;
+        cut-line-weight=1" - and on Walls and Windows also
+        "detail-level=coarse".
+     * No solid fill on a category the modeller names (Mechanical Equipment
+       on the first one): its own call, the grey keys and
+       "surface-foreground-visible=false" together.
+     * ONE CALL REPLACES A CATEGORY'S WHOLE OVERRIDE: a key left out of the
+       second call is cleared, not kept. Send every key each time - the
+       coarse detail level and the grey together, never one after the other.
+     -> revit_view_image of the plan, and LOOK. If the layout is drawn over a
+        LINKED model, its walls must read grey too.
+     * A host category override does not reach inside a link (the
+       OVERRIDE_GRAPHICS_IN_VIEW card; FRAGMENT-ISSUES 5b-650 records that
+       against the first layout, where host filters did). If the link is not
+       grey, stop and tell the modeller - OVERRIDE_GRAPHICS_IN_VIEW greys the
+       whole link, its openings included, so it is not this step.
+
+  STAGE 2 - THE FILTERS
+  2. THE FILTERS, on the same plan.
+     -> CREATE_VIEW_FILTER (PROVEN) makes them on no view - view and colour
+        both left out - with the names in filterName and one value each in
+        matchValue, the categories in categoryIds, by a shared parameter the
+        modeller names (parameterName "Filter By"), the operator in front of
+        the value. For Generic Models, two filters in one call - two names
+        and two values: one for what is NOT an opening ("does not contain
+        Openings") and one for the openings ("contains Openings"). For
+        Levels and Grids, a filter on Type Name "does not contain" the
+        project's prefix. And a filter that hides what the modeller names
+        (Cable Tray Support on the first). Every name is the modeller's.
+     * The parameter must be one THIS model can filter those categories by:
+       the call asks every category first and creates nothing, naming the
+       category, when one cannot take it.
+     -> APPLY_VIEW_FILTER (PROVEN, version 4 - it refuses a view whose
+        template controls its filters) for each on the plan, its whole row at
+        once: the not-an-opening filter with the grey of step 1 and
+        visible=true; the openings filter with overrides "none" and
+        visible=true, so the openings draw normal; the level and grid filter
+        with the overrides the modeller gives; the hiding filter with
+        visible=false.
+     * WHAT THE FIRST LAYOUT SHOWED, on Revit 2020: a filter made here acts
+       on a LINKED model's elements too, through the shared parameter; and a
+       filter that hides wins even when a filter that shows sits below it, so
+       an element both match is hidden.
+     -> revit_view_image of the plan again: the openings normal, all else
+        grey.
+
+  STAGE 3 - THE TEMPLATES
+  3. THE TEMPLATES.
+     -> CREATE_VIEW_TEMPLATE_FROM_VIEW (PROVEN) from the plan set up in steps
+        1 and 2, under the name the modeller gives - applyToSource true only
+        when the modeller wants that plan governed by it too.
+     -> APPLY_VIEW_TEMPLATE (PROVEN) to the other layout plans - one look,
+        set once.
+     * For the sections, one section set up the way the modeller asks, then
+       SET_CATEGORY_VISIBILITY on it with Structural Rebar and the Sections
+       annotation category off, then the same two calls for the sections.
+     * A template applied to a view overrules every override on it by hand,
+       which is what is wanted here, and is why the look is set before,
+       never after.
+
+  STAGE 4 - THE OPENING FAMILIES AND THEIR DEPTH
   4. THE OPENING FAMILIES. Each old opening family swapped for the house
      family where it stands, keeping its workset, with only the size
-     parameters the modeller names set on the new one: the method
-     replace-in-place-family (heron_method), widened on 2026-10-17 to swap a
-     LOADABLE family too, whatever its hosting (row 5b-740). It is DRAFT and
-     carries one gap of its own - a GUID write. Its last step names every tag
-     and dimension a delete takes, as step 8 does here.
+     parameters the modeller names set on the new one.
+     -> the method replace-in-place-family (heron_method), widened on
+        2026-10-17 to swap a LOADABLE family too, whatever its hosting (row
+        5b-740). It is DRAFT and carries one gap of its own - a GUID write.
+        Its last step names every tag and dimension a delete takes, as step 8
+        does here.
+  5. THE OPENING DEPTH.
+     -> SET_PARAMETER_VALUES_BY_ID (PROVEN, version 11) with
+        keepFace=outside: the depth parameter the modeller names ("Wall
+        Width") set to the depth they give, with the OUTSIDE face of the wall
+        kept where it is - one row per opening, by id
+        (id|uniqueId|parameter|was|new) or by key, as its card says.
+     * A plain parameter write moves whichever face the family does not hold
+       fixed, so keepFace is never left out here.
+     * The outside is found from the wall the opening sits in, in this model
+       or a loaded link, by three signs; an opening they do not agree on -
+       none voting, or two voting different ways - is refused by name, never
+       guessed: by id rows the whole run, by key that row alone, and that one
+       the modeller sets.
+     * A pinned opening or one in a model group is refused before anything
+       is written. Every face moved back is in the same undo entry as the
+       write. keepFace's own run in Revit is NEEDS-CHECKING Group FE - the
+       card is PROVEN, keepFace is not yet watched; read the face back.
 
-  5. THE OPENING DEPTH. SET_PARAMETER_VALUES_BY_ID (DRAFT since its version
-     11 of 2026-11-24; keepFace came in at version 3 and no proof has run it)
-     with keepFace=outside: the depth parameter the modeller names ("Wall
-     Width") set to the depth they give,
-     with the OUTSIDE face of the wall kept where it is - one row per opening,
-     by id (id|uniqueId|parameter|was|new) or by key, as its card says. A
-     plain parameter write moves whichever face the family does not hold
-     fixed, so keepFace is never left out here. The outside is found from the
-     wall the opening sits in, in this model or a loaded link, by three signs;
-     an opening they do not agree on - none voting, or two voting different
-     ways - is refused by name, never guessed: by id rows the whole run, by
-     key that row alone, and that one the modeller sets. A pinned opening or
-     one in a model group is refused before anything is written. Every face
-     moved back is in the same undo entry as the write. keepFace's run in
-     Revit is NEEDS-CHECKING Group FE.
+  STAGE 5 - DIMENSIONS AND TAGS
+  6. DIMENSIONS.
+     -> CREATE_LINEAR_DIMENSION (PROVEN), one string per call, the
+        references `|` between them.
+     * In a SECTION: the opening's height from the level and its distance
+       from the grid to its faces - "level Level 1 | face ID bottom | face ID
+       top", "grid C | face ID left | face ID right".
+     * In a PLAN: one chain per wall from the grid along its openings -
+       "grid 4 | face ID left | face ID right | face ID2 left | face ID2
+       right" - with lineFrom and lineTo OUTSIDE the building, never across
+       it.
+     * An opening in a LINKED model: the link first, as LIST_LINKED_MODELS
+       names it - "grid C | link MODEL face ID bottom | link MODEL face ID
+       top" - or the placed link's id when the model is linked twice. ID is
+       the opening's id as Revit shows it.
+     -> revit_view_image of the view after each string: `measured` is what
+        Revit measured, and a string through a tag is moved by the modeller.
+  7. TAGS.
+     -> For openings in this model: SELECT_BY_PARAMETER_VALUE (PROVEN) with
+        parameterName the shared parameter, matchText "Openings", matchMode
+        contains and categories Generic Models, then TAG_ELEMENTS_IN_VIEW
+        (PROVEN) in that view with tagTypeId the tag type the modeller names
+        - that one type on every opening, whatever its category -
+        tagTypeHintId=none, leader=none, minLengthMm=0 and leaderOffsetMm=0,
+        expect_from naming the select.
+     * An opening that already carries a tag OF THAT TYPE in the view is
+       skipped and named in `skipped`, so a re-run stacks nothing, and no
+       FIND_UNTAGGED_ELEMENTS is needed in front of it.
+     * GAP - A TAG ON AN OPENING INSIDE A LINK: TAG_ELEMENTS_IN_VIEW tags
+       this model's elements only, and nothing on main places a tag on a
+       linked one.
+       -> no Heron tool yet: the modeller places those.
+     -> Then OFFSET_TAGS_FROM_HOST (PROVEN) puts every tag - this model's and
+        the link's alike, it finds a tag's element inside a loaded link - at
+        its own opening, in paper millimetres, addLeader=false.
+     * In a PLAN, INSIDE the building, about 6 mm from the opening on the
+       first layout: one call per side of the building, the offset towards
+       the inside; orientVertical=true for the openings in walls running up
+       and down the sheet, orientHorizontal=true for the rest.
+     * In a SECTION, above the opening: offsetRightMm=0 and offsetUpMm the
+       distance the modeller gives.
 
-  6. DIMENSIONS. CREATE_LINEAR_DIMENSION (since version 4), one string per
-     call, the references `|` between them. In a SECTION: the opening's height
-     from the level and its distance from the grid to its faces - "level Level
-     1 | face ID bottom | face ID top", "grid C | face ID left | face ID
-     right". In a PLAN: one chain per wall from the grid along its openings -
-     "grid 4 | face ID left | face ID right | face ID2 left | face ID2 right"
-     - with lineFrom and lineTo OUTSIDE the building, never across it. An
-     opening in a LINKED model: the link first, as LIST_LINKED_MODELS names
-     it - "grid C | link MODEL face ID bottom | link MODEL face ID top" - or
-     the placed link's id when the model is linked twice. ID is the opening's
-     id as Revit shows it. Look at the view after each string: `measured` is
-     what Revit measured, and a string through a tag is moved by the modeller.
+  STAGE 6 - BEFORE ANYTHING IS DELETED
+  8. BEFORE ANYTHING IS DELETED - an old opening family, a dimension, a tag.
+     -> REPORT_ELEMENT_DEPENDENCIES (DRAFT, version 3 of 2026-11-26 - a
+        read, so it runs and says DRAFT; it also names every dimension in
+        every view that a delete takes or cuts) on exactly what will go;
+        then name to the modeller every tag and dimension that goes with it,
+        every dimension cut, and the count (`goesTotal`), and wait for their
+        yes for that one delete (Article 7).
+     -> Then DELETE_ELEMENTS (PROVEN, version 5 - it stops before anything
+        goes when Revit's own count is not the one the yes named) with
+        expectedCount= that `goesTotal` and expect_from naming the select
+        that found them - never without it, which deletes whatever is
+        selected in the window.
 
-  7. TAGS. For openings in this model: SELECT_BY_PARAMETER_VALUE (DRAFT
-     since its version 5 of 2026-11-24, a read, so it runs and says so)
-     with parameterName the shared parameter, matchText "Openings",
-     matchMode contains and categories Generic Models, then
-     TAG_ELEMENTS_IN_VIEW (TAG_ELEMENTS was merged into it at version 6,
-     2026-11-01) in that view with tagTypeId the tag type the modeller names
-     - that one type on every opening, whatever its category -
-     tagTypeHintId=none, leader=none, minLengthMm=0 and leaderOffsetMm=0,
-     expect_from naming the select. An opening that already carries a tag OF
-     THAT TYPE in the view is skipped and named in `skipped`, so a re-run
-     stacks nothing, and no FIND_UNTAGGED_ELEMENTS is needed in front of it.
-     GAP - A TAG ON AN OPENING INSIDE A LINK: TAG_ELEMENTS_IN_VIEW tags this
-     model's elements only, and nothing on main places a tag on a linked one;
-     the modeller places those. Then OFFSET_TAGS_FROM_HOST (since version 2)
-     puts every tag - this model's and the link's alike, it finds a tag's
-     element inside a loaded link - at its own opening, in paper millimetres,
-     addLeader=false. In a PLAN, INSIDE the building, about 6 mm from the
-     opening on the first layout: one call per side of the building, the
-     offset towards the inside; orientVertical=true for the openings in walls
-     running up and down the sheet, orientHorizontal=true for the rest. In a
-     SECTION, above the opening: offsetRightMm=0 and offsetUpMm the distance
-     the modeller gives.
+  STAGE 7 - VERIFY, AND REPORT
+  9. THE CHECK.
+     -> READ_MODEL_WARNINGS (PROVEN) for anything the job added.
+     -> revit_view_image of one plan and one section, and the modeller looks
+        at them in Revit. The calls not failing is not the check.
+  10. SAY WHAT WAS DONE, in Revit words.
+     -> no Heron tool yet: the report is the chat's, from the answers above.
 
-  8. BEFORE ANYTHING IS DELETED - an old opening family, a dimension, a tag:
-     REPORT_ELEMENT_DEPENDENCIES (DRAFT since its version 2 of 2026-11-26,
-     which also names every dimension in every view that a delete takes or
-     cuts) on exactly what will go, then name to the modeller every tag and
-     dimension that goes with it, every dimension cut, and the count,
-     (`goesTotal`), and wait for their yes for that one delete (Article 7).
-     Then DELETE_ELEMENTS (DRAFT since its version 4 of 2026-11-26, which
-     stops before anything goes when Revit's own count is not the one the yes
-     named) with expectedCount= that `goesTotal` and expect_from naming the select that found
-     them - never without it, which deletes whatever is selected in the
-     window.
 
-  9. THE CHECK. READ_MODEL_WARNINGS (PROVEN) for anything the job added, and
-     the modeller looks at one plan and one section. The calls not failing
-     is not the check.
+  4. REPORT TO THE MODELLER
+
+  After each stage, one or two lines: what was done, what was read back,
+  what is left - and the sync asked for before the next big step. The final
+  report: the plans and sections set up, the filters and templates made, the
+  openings swapped and given their depth (with any refused and why), the
+  dimensions and tags placed, every tag on a linked opening left for the
+  modeller, every delete and its count, the warnings the job added, and what
+  was looked at. A step skipped, or done by hand, is named with who did it or
+  why. End with COMPLETED only when step 9 found nothing new and the views
+  were looked at; otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always ask for a sync before each big step and every delete; never
+      sync.
+    * Always every key in one SET_CATEGORY_GRAPHICS call.
+    * Always keepFace=outside on the depth write.
+    * Never delete without REPORT_ELEMENT_DEPENDENCIES first and the
+      modeller's yes for that one delete, with expectedCount.
+    * Never work round a gap by guessing a value or typing an element id.
+    * Never take a value from the first layout as a default - every quoted
+      name is an example.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. The layout is done when the warnings
+  are read and one plan and one section have been looked at - the calls not
+  failing is not the check.
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME (the
+# owner's choice, 2026-11-28, as family-creation's). Whole, with the list of
+# uses, it is well over 12,000 characters, so heron_method serves a summary
+# first - everything here that is not a stage - and each stage when asked by
+# its `stage`. Each entry names the purpose line its part starts at, exactly
+# as written; heron_skill.validate refuses a line missing, written twice or
+# out of order.
+stages:
+  - {stage: "0", starts: "STAGE 0 - INFORMATION GATE"}
+  - {stage: "1", starts: "STAGE 1 - THE PLAN'S LOOK"}
+  - {stage: "2", starts: "STAGE 2 - THE FILTERS"}
+  - {stage: "3", starts: "STAGE 3 - THE TEMPLATES"}
+  - {stage: "4", starts: "STAGE 4 - THE OPENING FAMILIES AND THEIR DEPTH"}
+  - {stage: "5", starts: "STAGE 5 - DIMENSIONS AND TAGS"}
+  - {stage: "6", starts: "STAGE 6 - BEFORE ANYTHING IS DELETED"}
+  - {stage: "7", starts: "STAGE 7 - VERIFY, AND REPORT"}
+  - {starts: "4. REPORT TO THE MODELLER"}
 
 # The words the modeller says. Skills are not indexed (tools/check-skill-routing.py),
 # so these move no other sentence's answer: they name this job beside a lookup
@@ -209,7 +341,7 @@ utterances:
 # THE GAP IS NOT LISTED HERE, ON PURPOSE, as in replace-in-place-family:
 # tests/test_skills.py and tests/test_brain_reachable.py assert that every
 # capability a skill needs has a provider. The gap is named in the purpose,
-# which heron_method prints whole. NOT NAMED, ON PURPOSE: SYNC_WITH_CENTRAL -
+# which heron_method serves - in its Stage 5 since 2026-11-28. NOT NAMED, ON PURPOSE: SYNC_WITH_CENTRAL -
 # the modeller syncs, see the purpose.
 needs:
   - LIST_LINKED_MODELS
@@ -253,4 +385,7 @@ note: >
   were moved with OFFSET_TAGS_FROM_HOST version 2 and the dimensions
   drawn with CREATE_LINEAR_DIMENSION versions 3 and 4, both DRAFT that day. The
   job as a whole has not been watched working through Heron, so it stays DRAFT
-  (D-30); that run is NEEDS-CHECKING Group PF's PF3.
+  (D-30); that run is NEEDS-CHECKING Group PF's PF3. Rewritten 2026-11-28 on
+  the owner's standard for a job method, served in stages, with five cards'
+  statuses corrected and the filter examples made general (see the comment
+  above the purpose).
