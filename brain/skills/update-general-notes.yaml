@@ -40,7 +40,9 @@ purpose: |
   THE CHAIN NAMES THE LAST RUN. Every run, step 2's read included, becomes
   what the chain carries, so expect_from="filter-elements-by-category" sent
   after step 2 is refused as chain_mismatch. Collect again - step 1 again -
-  right before anything that names it.
+  right before anything that names it. (Read from the code - the add-in
+  writes every run's name as the chain's maker, reads included - and not
+  yet run in Revit.)
 
 
   1. OBJECTIVE
@@ -145,8 +147,9 @@ purpose: |
   else - and with the view or legend in front, so the modeller sees what
   changed before choosing. Nothing stays unless they press Keep. A version
   kept once is not run again, and a kept run is not a proof: the card is
-  PROVEN only when it is signed. TRY-ONCE EDITS WHAT IS SELECTED IN REVIT:
-  it starts a clean chain and takes no expect_from, so the notes are
+  PROVEN only when it is signed. TRY-ONCE EDITS WHAT IS SELECTED IN REVIT
+  (read from the code, not yet run): it starts a clean chain and takes no
+  expect_from, so the notes are
   selected first - for a replace, step 1 again and then SET_SELECTION
   through revit_show with expect_from="filter-elements-by-category"; for a
   set, the one note alone - FILTER_ELEMENTS_BY_ID elementIds=<its id from

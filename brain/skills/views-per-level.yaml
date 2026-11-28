@@ -106,7 +106,8 @@ purpose: |
         viewName. Each call is one entry in Revit's undo list, and `refused`
         says why a plan was not made.
   4. THE VIEW TEMPLATE, before any dependent is made: a dependent follows
-     its parent.
+     its parent - reported, NOT YET MEASURED here (NEEDS REAL REVIT), so
+     step 7 reads each dependent's template back.
      -> APPLY_VIEW_TEMPLATE (PROVEN) with views the new plans, each by its
         name - "FloorPlan: Level 1" when a ceiling plan shares the name - and
         templateId the template by its name.

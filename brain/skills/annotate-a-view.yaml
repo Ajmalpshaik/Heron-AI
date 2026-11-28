@@ -182,6 +182,11 @@ purpose: |
        fallbackTagHeightMm=4 - and NEVER multiply them first: version 2 took
        model millimetres, and a figure scaled for it, sent to version 3, is
        scaled twice - 200 at 1:100 is a 20 m gap.
+     * NOT YET RUN IN REVIT (NEEDS-CHECKING Group NR): that a filter
+       carrying several tag categories at once hands ARRANGE_TAGS what it
+       expects - NR3 saw one bind on Revit 2020, and Group OR owes the run -
+       and that step 3 read again after this step comes back clear on a
+       crowded plan. Read every answer; assume neither.
      * It answers `moved`, stillOverlapping - what it could NOT clear - and
        bothHadToMove. Then step 3 again: that read is the proof, the call
        not failing is not. Both steps now measure on the PAPER: tags this
@@ -235,6 +240,9 @@ purpose: |
         nothing - a deleted element's - and linkedTags the ones whose element
         is inside a linked model, which is normal on a services drawing and
         is said, not treated as a fault.
+     * On a view whose template owns its annotation categories, what these
+       answers read like is not yet known (Group NR): say what came back,
+       as it came.
      * revit_view_image of the view, and LOOK - and the modeller looks at
        the view too: a box test cannot judge a drawing.
 
