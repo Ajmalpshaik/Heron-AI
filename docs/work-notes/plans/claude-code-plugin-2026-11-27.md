@@ -22,7 +22,8 @@
 - **What a modeller sees.** Setup, once, as today. After that, Heron's chat side updates from inside
   Claude Code (`/plugin` - Update), and a new Setup is needed only when the Revit add-in changes.
 - **The owner decides three things** - §9. The first is answered **yes**, on 2026-11-28
-  ([D-210](../../decisions/D-210.md)); the other two are still open.
+  ([D-210](../../decisions/D-210.md)), and the second - **a `plugin-release` branch of this repository** - the same
+  day ([D-212](../../decisions/D-212.md), section 11). The third, auto-update, is still open.
 
 ## 2. Where Heron is today (read in code, 2026-11-27)
 
@@ -106,8 +107,9 @@ Claude Code installs Node packages for a plugin, **never Python**; the documente
 - Setup keeps putting the add-in into every Revit year. Nothing changes there.
 - **Setup's "Add Heron to Claude Code" tick changes**: instead of writing the user-scope `heron`
   server, it runs `claude plugin marketplace add Ajmalpshaik/Heron-AI` and
-  `claude plugin install heron@<marketplace> --scope user`, and **removes the old user-scope entry**
-  it wrote before - otherwise the modeller has two Herons and every tool twice.
+  `claude plugin install heron@heron --scope user`, and **removes the old user-scope entry**
+  it wrote before - otherwise the modeller has two Herons and every tool twice. Both commands work
+  only after the first release that carries the publishing workflow is published (section 11).
 - **Skew between the two halves is already handled**: an add-in and a server on different protocol
   numbers are refused with a message. Recommended addition: the server says *"run Setup <version>"*
   when the add-in's release is older than the plugin's.
@@ -117,9 +119,10 @@ Claude Code installs Node packages for a plugin, **never Python**; the documente
 - **One number.** `plugin.json`'s `version` is `heron-products.json`'s `version`, written by the build,
   and `check-products` fails if they differ. With `version` set, Claude Code moves a modeller to a new
   version **only when that number changes** - pushes to `main` never reach them.
-- **Where Claude Code fetches it from.** Recommended: a `.claude-plugin/marketplace.json` at the
+- **Where Claude Code fetches it from.** A `.claude-plugin/marketplace.json` at the
   repository root, pointing at a **`plugin-release` branch written only by the release workflow**,
   holding only the built folder. `main` stays the developer repository; a modeller never sees it.
+  **Built 2026-11-28** ([D-212](../../decisions/D-212.md), section 11).
 - **Auto-update is off by default for a marketplace that is not Anthropic's.** Updating is then
   `/plugin` - Installed - Update. Recommended: Setup turns auto-update on for Heron's marketplace
   (a per-marketplace setting the docs name; its exact key is **to confirm**).
@@ -144,8 +147,9 @@ Claude Code installs Node packages for a plugin, **never Python**; the documente
 | Question | Recommended |
 |---|---|
 | Build Heron's chat side as a Claude Code plugin, as above? | **Yes** - in small pull requests: build script, release branch, Setup's tick, then the PC checks |
-| | **Answered 2026-11-28: yes.** Asked *"Should I start building the plugin now (items 2 to 5), in small pull requests? Type yes, or say not now."*, he typed *"Yes, start it"* in his local session - [D-210](../../decisions/D-210.md), **Proposed** until he confirms it where it can be read (D-206) |
+| | **Answered 2026-11-28: yes.** Asked *"Should I start building the plugin now (items 2 to 5), in small pull requests? Type yes, or say not now."*, he typed *"Yes, start it"* in his local session, and confirmed it in a claude.ai session the same day - [D-210](../../decisions/D-210.md), **Accepted** |
 | Publish it from a `plugin-release` branch of this repository, or a second repository? | **A branch of this one** - one place, one release workflow |
+| | **Answered 2026-11-28: a branch of this one.** Asked *"Where should Heron's finished plugin be published, so modellers' Claude Code can download and update it?"*, he chose *"Branch of Heron (Recommended)"* over *"A second repo"* in his local session - [D-212](../../decisions/D-212.md), **Proposed** until he confirms it where it can be read (D-206) |
 | Auto-update on for modellers? | **On** - a version only moves when a release is published, so it is the same as running a new Setup |
 
 ## 10. Read and built on 2026-11-28
@@ -161,7 +165,7 @@ the `plugins` pages, `skills` and `permissions`. Part 1 was built and validated 
 | Server instructions, and each always-loaded tool's description | cut at **4,096** characters | the words past it never reach the AI |
 | A deferred tool's description | cut at **16,384** characters | |
 | A text result | over **50,000** characters it is saved to a file | `_meta["anthropic/maxResultSizeChars"]` raises it, ceiling **500,000** |
-| A call still running at **120 s** | becomes a background task (`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`) | Heron's wait for a fragment run, Revit's Keep or Discard included, is at least **180 s** - `FRAGMENT_FLOOR_S` in [`heron_config.py`](../../../mcp/client/heron_config.py) is a floor, `max()`ed with the configured wait - so a change waiting on the modeller can pass 120 s - [Group EJ](../../needs-checking/group-ej.md) check **EJ4**, issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968), is the PC check |
+| A call still running at **120 s** | becomes a background task (`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`) | Heron waits at least **180 s** for a fragment run, Revit's Keep or Discard included (`FRAGMENT_FLOOR_S` in [`heron_config.py`](../../../mcp/client/heron_config.py) is a floor, `max()`ed with the configured wait), so a change waiting on the modeller can pass 120 s. Check **EJ4** of [Group EJ](../../needs-checking/group-ej.md), issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968), is the PC check |
 
 ### Two servers with one name
 
@@ -197,12 +201,14 @@ Claude Code installs each version of a plugin into a **new** folder. Read in the
 | The search index - `library_digest()` in [`heron_search.py`](../../../brain/heron_search.py) | the cards' names and bytes; the folder is only recorded (`search_root`) | same cards in a new folder: no rebuild. Two versions at once rebuild it back and forth | the same row |
 | `developer-checkout.json` - `steps_aside_for()` in [`heron_scope.py`](../../../brain/heron_scope.py) | the developer's checkout the note names | **does not break**: a plugin folder has no `.git`, so on the owner's PC it steps aside whatever its folder; a modeller's PC has no note | - |
 | The runner note `runner.json` - [`heron_commands.py`](../../../brain/heron_commands.py), read by `RunnerStart` in [`HeronCommandStore.cs`](../../../revit/Heron.Revit.Addin/HeronCommandStore.cs) | the folder of the chat that **started last** | **breaks**: after an update Revit's saved commands run the old version's runner until a chat on the new one starts, and a chat on the old version writes it back | [row 5b-2083](../../fragment-issues/row-5b-2083.md), [#1505](https://github.com/Ajmalpshaik/Heron-AI/issues/1505) |
-| `_repo_root()` in [`heron_mcp_server.py`](../../../mcp/server/heron_mcp_server.py) | the server's own file | **does not break**: each version serves its own folder, which is the point - a chat's code never changes under it. `heron_version`'s line that the server was started outside its folder shows for every plugin chat, as it already does for Setup's user-scope entry | - |
+| `_repo_root()` in [`heron_mcp_server.py`](../../../mcp/server/heron_mcp_server.py) | the server's own file | **does not break**: each version serves its own folder, which is the point - a chat's code never changes under it. `heron_version` told every plugin chat, as it told every Setup chat, that the server was started outside its folder and that git did not answer - fixed the same day: an installed Heron is said to be one | [row 5b-2091](../../fragment-issues/row-5b-2091.md), [#1526](https://github.com/Ajmalpshaik/Heron-AI/issues/1526) |
 | Group EU's guard - [`heron_running_code.py`](../../../mcp/server/heron_running_code.py) | the files the running server loaded | **does not break**: an update writes a new folder, so a running chat's files never change and the guard has nothing to catch. What it says if Claude Code deletes an older folder under a running chat is **not checked** (section 8, check 5) | - |
 
-Found the same day, not keyed on a folder: the server's advice for a store that needs a rebuild names
-`python tools/heron-ready.py`, and the plugin carries no `tools/` - [row 5b-2084](../../fragment-issues/row-5b-2084.md),
-[#1506](https://github.com/Ajmalpshaik/Heron-AI/issues/1506).
+Found the same day, not keyed on a folder: the server's advice for a store that needs a rebuild named
+`python tools/heron-ready.py`, and the plugin carries no `tools/`; `heron_diagnose` and `heron_compatibility` named
+two tools neither installed Heron carries - [row 5b-2084](../../fragment-issues/row-5b-2084.md),
+[#1506](https://github.com/Ajmalpshaik/Heron-AI/issues/1506), **fixed the same day**: an answer names a `tools/`
+command only where that copy of Heron carries it (`shipped_tool()` in `heron_brain.py`).
 
 ### What part 1 built - and did not
 
@@ -217,7 +223,8 @@ Found the same day, not keyed on a folder: the server's advice for a store that 
   repository's `.mcp.json` - every file that starts the server does, and `tests/test_config_and_health.py` holds
   them equal - and the build refuses one that differs. So the client id is **today's value until
   [Q-100](../../open-questions/tier-3.md) ([#1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488)) is
-  answered**, and Q-100's list of where it lives gains this file.
+  answered**; Q-100's list of what changes with the id names this file
+  ([#1518](https://github.com/Ajmalpshaik/Heron-AI/pull/1518)).
 - `agents/heron-model-auditor.md`, from `.claude/agents`, with its tools in the plugin form and its links re-aimed.
 - README, LICENSE and NOTICE are the repository's own, from the same list - a README of the template's own would
   replace the page the install guide's links open.
@@ -227,8 +234,30 @@ Found the same day, not keyed on a folder: the server's advice for a store that 
 - **Longest path, measured 2026-11-28:** 114 characters inside the folder; under
   `C:\Users\<20-character name>\.claude\plugins\cache\heron\heron\0.3.0\` (70) that is **184 of Windows' 260**. The
   marketplace's name is assumed to be `heron`; a longer one is a re-measure - the test prints it every run.
-- **Not built:** hooks (section 5), slash commands, allow rules, a marketplace file, a release workflow,
-  Setup's tick. **Nothing is published.**
+- **Not built:** hooks (section 5), slash commands, allow rules, Setup's tick. The marketplace file and the
+  release workflow are part 8 (section 11). **Nothing is published.**
+
+### The slash commands - item 3 of D-210, part P6
+
+- **MCP prompts, served by Heron's own server**, which Claude Code lists as commands: `PROMPTS` in
+  [`heron_prompts.py`](../../../mcp/server/heron_prompts.py), registered once after every tool in
+  [`heron_mcp_server.py`](../../../mcp/server/heron_mcp_server.py); `python mcp/server/heron_prompts.py` lists them.
+  Each is the sentence a modeller would type anyway - it names a job and orders no tool call (D-01, D-202). A prompt
+  whose words name a tool the process does not serve is left out, so off Windows none points at a `revit_` tool.
+  [04 §8.13](../../04-heron-mcp.md) says what each is; pull request
+  [#1522](https://github.com/Ajmalpshaik/Heron-AI/pull/1522).
+- **Nothing is in the plugin's folder for them.** The prompts come from the server, so the plugin carries them with
+  `mcp/server` and `tools/build-plugin.py` was not touched.
+- **Held by** [`tests/test_mcp_stdio.py`](../../../tests/test_mcp_stdio.py) over a real stdio server - every prompt,
+  with and without its argument, and two negative cases - and by `tests/test_tool_registry.py` for D-202.
+- **Run headless on 2026-11-28**, `claude -p` 2.1.332 in a Linux cloud container, the server given by
+  `--mcp-config` under the user-scope entry's name, `heron`: every prompt listed as `mcp__heron__<prompt>`, `/mcp__heron__build-family door` ran with its argument,
+  and `/heron:build-family door` was sent as plain words, not run - that form is the interactive `/` menu's. With
+  the built folder loaded by `--plugin-dir`, the server connected as `plugin:heron:heron`, every prompt was listed
+  as `mcp__plugin_heron_heron__<prompt>`, and `/mcp__plugin_heron_heron__build-family door` ran - once the server
+  had connected; sent as the first message, while it was starting, it was answered as not installed.
+  **Owed on the owner's Windows PC:** the `/` menu's names, one prompt run from it, and the names under the plugin -
+  [Group RE](../../needs-checking/group-re.md), issue [#1521](https://github.com/Ajmalpshaik/Heron-AI/issues/1521).
 
 ### The jobs as skills - item 4 of D-210, part P7
 
@@ -238,22 +267,79 @@ Found the same day, not keyed on a folder: the server's advice for a store that 
   is typed twice: a job taken out of `brain/skills` drops its skill at the next build.
 - **What a skill holds.** `name` is the job's id; `description` is the job's `name` and one sentence; `when_to_use`
   is the modeller's words for it from the job's `utterances`. The body only sends Claude to `heron_method` with that
-  id, once, before the first step - **the method itself is never pasted**. The build stops on a job that will not
-  load, an id that is not a skill name, or a `description` and `when_to_use` over Claude Code's listing cap of
-  **1,536** characters together; `python tests/test_build_plugin.py` prints the longest.
+  id before the first step - **the method itself is never pasted**. A job that declares `stages`, which
+  `heron_method` serves as a summary and then one stage per call ([#1508](https://github.com/Ajmalpshaik/Heron-AI/pull/1508)),
+  says so: the summary first, then `stage` as each stage starts; every other job says *once*. The build stops on a job
+  that will not load, an id that is not a skill name, stages that do not cut the method, or a `description` and
+  `when_to_use` over Claude Code's listing cap of **1,536** characters together; `python tests/test_build_plugin.py`
+  prints the longest, and which jobs come in stages.
 - **Validated** with `claude plugin validate` on Claude Code **2.1.332**, plain and `--strict`: passed, every skill
   listed as `heron:<job>`; the one warning is still **no icon**.
 - **Run in a Linux cloud container** on the same release, with `claude --plugin-dir`: the session listed every
   `heron:<job>` skill, the server connected as `plugin:heron:heron`, and both *"I want to lay out the air terminals
-  in this room"* and `/heron:terminal-layout` made `heron_method` with `terminal-layout` the first call.
+  in this room"* and `/heron:terminal-layout` made `heron_method` with `terminal-layout` the first call, and
+  `/heron:family-creation` asked for the summary and then its first stage, `classification`.
   **Owed on the owner's Windows PC:** the same, there - [Group RF](../../needs-checking/group-rf.md),
   issue [#1523](https://github.com/Ajmalpshaik/Heron-AI/issues/1523).
 
+## 11. Part 8 - published from a `plugin-release` branch, built 2026-11-28
+
+Answers the second question of section 9 ([D-212](../../decisions/D-212.md), **Proposed**). **Nothing was released**:
+no tag, no GitHub release, no push to `plugin-release`. The first release is the owner's.
+
+- **The marketplace** is [`.claude-plugin/marketplace.json`](../../../.claude-plugin/marketplace.json) on `main`:
+  named `heron` - not one of the reserved names in Claude Code's marketplace reference, read that day - with one
+  plugin, `heron`, fetched from this repository on GitHub at ref `plugin-release`. No `sha`, which would never move,
+  and no version, which is `plugin.json`'s alone.
+- **The branch** is an orphan holding only the built folder at its root. Only
+  [`plugin-release.yml`](../../../.github/workflows/plugin-release.yml) writes it, when a person publishes a release
+  that is not a pre-release - the event Setup's own download waits for. One commit per release, named
+  *"Heron plugin X.Y.Z - release vX.Y.Z"*, its one parent the last release's, never forced.
+  [`tools/publish-plugin.py`](../../../tools/publish-plugin.py) holds every rule: the tag is `v` and the version, the
+  version is new to the branch, the branch's newest commit is one of its own.
+- **A rehearsal** runs on a pull request touching what goes into the plugin, or by hand: it builds the plugin, runs
+  `check-products --plugin`, runs `claude plugin validate --strict` on the marketplace, on a marketplace pointing at
+  the branch's layout and on that layout - Claude Code 2.1.332 from npm, pinned in the workflow - and makes the
+  release's commit without sending it. [`tests/test_plugin_marketplace.py`](../../../tests/test_plugin_marketplace.py)
+  runs the branch's rules on a throwaway repository in every pull request.
+
+**The install line works only after the first release that carries this workflow is published:**
+
+```text
+claude plugin marketplace add Ajmalpshaik/Heron-AI
+claude plugin install heron@heron
+```
+
+Until Setup's tick installs the plugin itself (section 6), it is not for a PC where Setup already added Heron to
+Claude Code: both would start. For the same reason the README does not carry it yet, though `claude plugin validate`
+advises one; it goes in with the part that changes Setup's tick.
+
+**Measured 2026-11-28 in a cloud container, Claude Code 2.1.332**, with no sign-in:
+
+- `claude plugin validate --strict` passed on the repository's marketplace, on a scratch marketplace pointing at the
+  branch's layout, and on that layout. Two notes that change no verdict: no `network.hosts` in `plugin.json`, and the
+  README install line above.
+- On a throwaway repository with the marketplace on `main` and `plugin-release` written by `tools/publish-plugin.py`,
+  its source given as a git address at ref `plugin-release`: `claude plugin marketplace add` and
+  `claude plugin install heron@heron` installed **0.3.0, 63 MB** in Claude Code's plugin cache, with no `.git` in it.
+  After a 0.3.1 release, `claude plugin update heron@heron` moved it to 0.3.1 and left the 0.3.0 folder beside it. A
+  wrong tag and a lower version were refused, and nothing was sent.
+- Not measured: GitHub's own source, and whether the repository's rules let the workflow's token push the branch.
+  Both are the first real release.
+- **That release needs a new number.** `v0.3.0` was published on 2026-11-22, before this workflow existed, and
+  `manifestVersion` is still `0.3.0` - so the first release to fill `plugin-release` raises it first, and is tagged
+  `v` and the new number.
+
+**Owed on a clean Windows user, after the first real release:** `claude plugin marketplace add Ajmalpshaik/Heron-AI`
+and `claude plugin install heron@heron`; how much each downloads; an update to the next release; an uninstall that
+leaves Heron's data alone - [Group RG](../../needs-checking/group-rg.md), issue
+[#1531](https://github.com/Ajmalpshaik/Heron-AI/issues/1531). Section 8's other checks wait for their parts.
+
 ## Sources
 
-The Claude Code documentation read 2026-11-28 is named in section 10. The plugin documentation, read 2026-11-27: plugins - manifest reference, create a
-marketplace, marketplace reference, install, loading, dependencies, and hooks, at
-`code.claude.com/docs/en/`. Where it is silent - Python on Windows, a hook finishing before a server
+The Claude Code documentation read on 2026-11-28 is named in section 10. The plugin documentation read on
+2026-11-27: plugins - manifest reference, create a marketplace, marketplace reference, install, loading,
+dependencies, and hooks, at `code.claude.com/docs/en/`. Where it is silent - Python on Windows, a hook finishing before a server
 starts, running a Windows installer - this note says **to confirm** or **a PC check**.
 
 ---
