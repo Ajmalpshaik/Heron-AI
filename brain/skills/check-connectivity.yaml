@@ -80,9 +80,12 @@ purpose: |
        call.
 
   STAGE 3 - VERIFY BY GEOMETRY, AND THE NETWORKS
-  3. Walk the same set as networks, and check the joins by geometry as a
-     second route.
-     -> TRACE_CONNECTIVITY (PROVEN), with no `start` and the set handed in:
+  3. Walk the WHOLE set as networks, and check the joins by geometry as a
+     second route. Step 2 left only the open-ended part, so step 1's find
+     runs again first.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), as in step 1, then
+        TRACE_CONNECTIVITY (PROVEN) straight after it, with no `start` and
+        expect_from naming that find:
         islandCount, each network's size, `sourceless` for networks with no
         equipment feeding them, and `joinedByGeometry` for ends that touch
         while the connector says "not connected". The tolerance is asked,

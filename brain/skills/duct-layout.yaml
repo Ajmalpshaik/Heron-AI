@@ -84,8 +84,9 @@ purpose: |
      -> no Heron tool yet: these are the modeller's answers.
      * The units and the diffusers are placed, and each diffuser's system -
        supply or return - is set by its family.
-     * The duct type's routing preference has the fitting the owner wants at
-       a branch - Taps, not Tees. Radius elbows when he is choosing.
+     * The duct type's routing preference has the fitting wanted at a
+       branch - Taps, not Tees. Radius elbows when the modeller leaves the
+       choice open.
      * The model has a file and was saved before the first change.
 
   STAGE 1 - READ THE CONNECTORS AND WORK THE ROUTE OUT
@@ -167,7 +168,7 @@ purpose: |
   5. ALWAYS / NEVER
 
     * Always rigid duct; always a tap into the side of the main; radius
-      elbows when the owner is choosing.
+      elbows when the modeller leaves the choice open.
     * Always size from heron_hvac on the values given - never a remembered
       size.
     * Never put a sudden rise in the duct at the unit - raise the unit.
