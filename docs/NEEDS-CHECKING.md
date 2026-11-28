@@ -1787,3 +1787,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RG - Heron's plugin from its own marketplace: the first release that fills plugin-release, and an install on a clean Windows user (2026-11-28)
 
 **Its own file:** [`needs-checking/group-rg.md`](needs-checking/group-rg.md)
+
+## Group RH - the job methods rewritten on the owner's standard on 2026-11-28: the family method run stage by stage with him, and the two tool steps that wrote down they have never been run (2026-11-28)
+
+**Its own file:** [`needs-checking/group-rh.md`](needs-checking/group-rh.md)
