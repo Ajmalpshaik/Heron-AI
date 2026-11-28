@@ -12,9 +12,121 @@ source: OFFICIAL
 
 risk: ANALYZE
 
-purpose: >
-  Checks ductwork or pipework already built is still joined end to end, and
-  reports where it is not.
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to; the note's rule, which heron_method never served, is in it too.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, and a selection on screen
+  through revit_show. "-> no Heron tool yet:" is a step Heron cannot do - it
+  says what the modeller does by hand, or what is asked. A DRAFT read is not
+  refused: revit_read runs it and its answer says DRAFT, so confirm what
+  matters another way. Nothing in this job changes the model.
+
+
+  1. OBJECTIVE
+
+  Check that ductwork or pipework already built is still joined end to end,
+  and report where it is not - every open end, every piece joined to
+  nothing, and every run that reaches no plant.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when the modeller asks whether a system is still connected, whether
+  anything came apart, or before a system is trusted for a schedule or a
+  calculation.
+  Not this method:
+    * What one element reaches, walked outward from it: the trace-system
+      method.
+    * Joining what is open: CONNECT_OPEN_ENDS, a change and another job.
+    * "Did anything come apart" is a QUESTION: it is never answered by
+      UNGROUP_ELEMENTS or any change.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know what is checked before anything is read: which categories - ducts
+     with their fittings and accessories, pipes with theirs - in which view
+     or the whole model, and whether linked models are included. Ask what is
+     not said; never assume a category or a view.
+     -> no Heron tool yet: these are the modeller's answers.
+     * The system checked has at least two elements - one alone has nothing
+       to be joined to.
+
+  STAGE 1 - FIND WHAT IS CHECKED
+  1. Find the elements of those categories.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN): its `found` says how many of
+        each; a category at 0 is said, never passed over.
+
+  STAGE 2 - THE LOOSE ENDS
+  2. Split them into what has at least one OPEN end and what is joined at
+     every end.
+     -> SELECT_BY_CONNECTION_STATUS (PROVEN), with the categories asked and
+        includeLinks only when the modeller asked for links (D-59) -
+        linksSearched says how many were read.
+     * It is a local check, not a trace: a run joined piece to piece can
+       still be a closed loop reaching no plant. Stage 3 is that check.
+     * An element with NO connectors is neither open nor joined, and is
+       counted apart (withoutConnectors). A large count there usually means
+       the category is wrong, not the model.
+     * The end of every run is open, and a stub waiting for coordination is
+       open on purpose: an open end is a finding to show, not a fault to
+       call.
+
+  STAGE 3 - VERIFY BY GEOMETRY, AND THE NETWORKS
+  3. Walk the same set as networks, and check the joins by geometry as a
+     second route.
+     -> TRACE_CONNECTIVITY (PROVEN), with no `start` and the set handed in:
+        islandCount, each network's size, `sourceless` for networks with no
+        equipment feeding them, and `joinedByGeometry` for ends that touch
+        while the connector says "not connected". The tolerance is asked,
+        never assumed (D-33).
+     * Connector.IsConnected describes intent and has been proven wrong on
+       real models. A connectivity answer that rests only on that flag is a
+       guess wearing a number - the geometry is the second route.
+  4. Show the modeller where the open ends are.
+     -> SET_SELECTION, through revit_show - the list served after this
+        method does not carry it; heron_resolve gives its status. It changes
+        only what is selected on screen.
+
+  STAGE 4 - REPORT
+  5. Say what was found, in Revit words.
+     -> REPORT_FINDINGS (PROVEN): what was checked, what was found, and -
+        said out loud - when nothing was found.
+
+
+  4. REPORT TO THE MODELLER
+
+  Short and plain: what was checked (categories, view, links or not), how
+  many elements, how many with an open end and where, how many with no
+  connectors, how many separate networks and which have no plant, and every
+  place the connector flag and the geometry disagree. A step skipped, or done
+  by hand, is named with who did it or why. End with COMPLETED when every
+  stage ran and was read back, PARTIALLY COMPLETED with what is left, or
+  FAILED with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always check geometry as a second route to the connector flag.
+    * Always count the elements with no connectors apart - never in either
+      list.
+    * Never answer a question about whether things came apart with a change
+      that takes them apart.
+    * Never join, move or delete anything in this job: it reads only.
+    * Never read links unless the modeller asked for them.
+
+
+  6. CORE PRINCIPLE
+
+  READ -> VERIFY -> REPORT. A system is connected when the joins and the
+  geometry both say so - never on a name or a flag alone.
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
@@ -49,6 +161,9 @@ preconditions:
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
-  Connector.IsConnected describes intent and has been proven wrong on real
-  models. A connectivity answer that rests only on that flag is a guess wearing a
-  number - check geometry as a second route.
+  Rewritten 2026-11-28 on the owner's standard for a job method. The rule this
+  note held - Connector.IsConnected describes intent and has been proven wrong
+  on real models, so geometry is checked as a second route - is in the purpose
+  now, at Stage 3, because heron_method serves the purpose and not this note.
+  DRAFT until the whole job has been run on a real model with a negative case
+  (D-30).

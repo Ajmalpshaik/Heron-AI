@@ -12,11 +12,141 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Connects each sprinkler head to the branch main above it with rigid pipe - a
-  riser from the head, a level arm to the main's centreline, an elbow where
-  they meet and a tap or tee on the main - in two calls however many heads
-  there are, then proves every head is joined.
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to; the note's rules, which heron_method never served, are in it too.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a change through revit_change,
+  and a picture through revit_view_image, which is a tool and not a
+  capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. A DRAFT capability that
+  CHANGES the model is refused by revit_change until it is proved (D-117) -
+  and Stage 1's is DRAFT; its step says what to do meanwhile. A DRAFT read
+  runs and its answer says DRAFT.
+
+  THE MODEL. Every change goes to the model this chat is pinned to - never
+  the one that happens to be in front; revit_use_this_model moves the chat.
+  Each change call is ONE entry in Revit's undo list, named after it, and
+  Revit's Undo takes it back - never a second change to reverse the first.
+  Whether Revit asks Keep or Discard first is the owner's Ask to Keep
+  switch, off as installed (D-138): revit_health says which way it is set -
+  with it off, each change is kept at once. Say which it will be before the
+  first change.
+
+
+  1. OBJECTIVE
+
+  Connect each sprinkler head to the branch main above it with rigid pipe -
+  a riser from the head, a level arm to the main's centreline, an elbow
+  where they meet and a tap or tee on the main - in two calls however many
+  heads there are, then prove every head is joined.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when the heads are placed and the branch main is drawn, and the
+  modeller asks for the heads to be piped to it.
+  It is the pipe twin of the duct-layout method, and that method's rules were
+  each learned by getting them wrong in front of a model; they are carried
+  across here, and none is measured on pipe yet.
+  Not this method:
+    * FLEXIBLE drops: CREATE_MEP_RUNS with a flex pipe type, a different
+      job. Rigid here unless the modeller says flex.
+    * Laying the heads out: the sprinkler-layout method.
+    * Sizing the pipes or the hydraulics: the tool revit_sprinkler_hydraulics
+      and the tool heron_fire - tools, not capabilities, and both read only.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know before anything is drawn: which heads, which branch main, the pipe
+     type and system, and the maximum branch length for THIS job - it is
+     never assumed (D-33). Ask what is not said.
+     -> no Heron tool yet: these are the modeller's answers.
+     * The heads are placed and the branch main is drawn as ONE straight run
+       at its own height, with each head's arm landing clear of the main's
+       ends - the card lands an arm at least 100 mm or two main diameters in
+       from a main's end.
+     * The pipe type's routing preference has the junction the modeller
+       wants at a branch - a tap or a tee.
+     * Every riser, from the head's connector up to the main's centreline,
+       is longer than the pipe type's elbow leg plus some straight pipe.
+     * The model has a file and was saved before the first change.
+
+  STAGE 1 - DRAW THE BRANCHES
+  1. Draw each head's riser and arm and join them at the head.
+     -> CONNECT_AIR_TERMINALS (DRAFT), given the heads as `elements`, with
+        the main named "Pipes" in its `ducts`, and maxDistanceMm the maximum
+        branch length - riser and arm together. Revit has no pipe twin of the
+        duct tap call, so this card draws the riser and the arm, at the
+        connector's size, on the main's pipe type and system, and makes NO
+        fitting: `runs` holds the branches and the mains they land on.
+     * A head with no main that close is listed in noMainNear, never
+       connected by a long pipe. A head whose branch Revit refuses, or that
+       will not join, is taken back WHOLE.
+     * WHILE THE CARD IS DRAFT, revit_change refuses it (D-117). Its one run
+       on a saved model is the bridge client's try-once, only when the
+       modeller asks for exactly that, and it stays only if they press Keep
+       in Revit (D-119, D-121) - never on a model a job depends on before it
+       is proved. Otherwise the modeller draws the branches by hand, and
+       Stage 2 fits them. Say which, and wait for the modeller's word.
+
+  STAGE 2 - FIT THE JOINTS
+  2. Make the elbow at each riser and the tap or tee on the main.
+     -> FIT_MEP_JOINTS (PROVEN), handed Stage 1's `runs`: it fits them all
+        or rolls back and names the joint that would not fit. Say its words;
+        never retry round them.
+
+  STAGE 3 - VERIFY
+  3. Sweep for loose ends: every head and every new pipe joined at every
+     end.
+     -> SELECT_BY_CONNECTION_STATUS (PROVEN), on Pipes, Pipe Fittings and
+        Sprinklers.
+  4. Join any end left free, then sweep again.
+     -> CONNECT_OPEN_ENDS (PROVEN), on the open ends step 3 found; then
+        step 3 once more. An end it cannot join is named to the modeller.
+  5. Look at it.
+     -> revit_view_image of a section or 3D view through the room, and
+        LOOK: each riser straight, each arm level, an elbow at every turn
+        and a junction on the main.
+
+  STAGE 4 - REPORT
+  6. Say what was done, in Revit words.
+     -> no Heron tool yet: the report is the chat's, from the answers above.
+
+
+  4. REPORT TO THE MODELLER
+
+  After each stage, one line: what was done, what was read back. The final
+  report: how many heads were piped, the heads with no main near, the joints
+  fitted and any that would not fit, the open ends left, and what was looked
+  at in the picture. What the modeller checks in Revit: a section through a
+  room's heads. A step skipped, or done by hand, is named with who did it or
+  why. End with COMPLETED only when every head is joined and looked at;
+  otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always rigid pipe, unless the modeller says flex.
+    * Always draw first, then fit - the branches, then FIT_MEP_JOINTS.
+    * Never assume the maximum branch length.
+    * Never run a DRAFT change through any way round the refusal - try-once
+      only on the modeller's word, or by hand.
+    * Never connect a head by a pipe longer than the branch length given.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. A head is piped when it is joined
+  at every end and has been looked at - the calls not failing is not the
+  check.
 
 # The words the owner says - written 2026-10-14 from the duct-layout skill's
 # sentences, turned to pipe. None was heard on a sprinkler job yet.
@@ -45,13 +175,12 @@ preconditions:
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
-  WRITTEN 2026-10-14 IN A CLOUD SESSION, NOT RUN. It is the pipe twin of
-  duct-layout, and that skill's rules were each learned by getting them wrong
-  in front of a model; they are carried across here as preconditions and none
-  is measured on pipe yet. Revit has no pipe twin of the duct tap call, so
-  CONNECT_AIR_TERMINALS - given the heads, with the main named "Pipes" in its
-  `ducts` - draws the riser and the arm and joins them at the head, and
-  FIT_MEP_JOINTS - handed its `runs` - makes the elbow and the tap
-  (CREATE_FIXTURE_BRANCHES did the branch until 2026-11-01). FLEXIBLE drops
-  are CREATE_MEP_RUNS with a flex pipe type, a different job: rigid here
-  unless the owner says flex. NEEDS-CHECKING Group EC.
+  WRITTEN 2026-10-14 IN A CLOUD SESSION, NOT RUN. Rewritten 2026-11-28 on the
+  owner's standard for a job method: the rules this note held - the pipe twin
+  of duct-layout, CONNECT_AIR_TERMINALS drawing the riser and the arm with the
+  main named "Pipes" in its `ducts`, FIT_MEP_JOINTS making the elbow and the
+  tap, rigid unless the owner says flex (CREATE_FIXTURE_BRANCHES did the
+  branch until 2026-11-01) - are in the purpose now, because heron_method
+  serves the purpose and not this note. CONNECT_AIR_TERMINALS is DRAFT again
+  at its version 3 (NEEDS-CHECKING Group PZ), and the method says so at its
+  step. NEEDS-CHECKING Group EC.
