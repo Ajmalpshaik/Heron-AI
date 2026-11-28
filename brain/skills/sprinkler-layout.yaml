@@ -12,9 +12,157 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Lays out sprinkler heads to a stated hazard class and spacing, and reports
-  what a beam or column does to the coverage.
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to; the note's rule, which heron_method never served, is in it too.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a change through revit_change,
+  and a picture through revit_view_image. heron_fire and
+  revit_sprinkler_layout are tools too, not capabilities: heron_fire reads
+  no model, and revit_sprinkler_layout only reads until its panel's Apply.
+  "-> no Heron tool yet:" is a step Heron cannot do - it says what the
+  modeller does by hand, or what is asked. A DRAFT capability that CHANGES
+  the model is refused by revit_change until it is proved (D-117); a DRAFT
+  read is not refused - revit_read runs it and its answer says DRAFT, so
+  confirm what matters another way.
+
+  THE MODEL. Every change goes to the model this chat is pinned to - never
+  the one that happens to be in front; revit_use_this_model moves the chat.
+  Placing is ONE entry in Revit's undo list - one level per press of the
+  panel's Apply, or one PLACE_FAMILY_INSTANCES call - and Revit's Undo takes
+  it back, never a second change. Whether Revit asks Keep or Discard first is
+  the owner's Ask to Keep switch, off as installed (D-138): revit_health says
+  which way it is set - with it off, the heads are kept at once. Say which it
+  will be before placing.
+
+
+  1. OBJECTIVE
+
+  Lay out sprinkler heads to a stated hazard class and spacing, and report
+  what a beam or column does to the coverage. A design aid: the fire
+  consultant and the authority approve the layout.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when the modeller asks how many sprinklers a room NEEDS, to lay out
+  the heads, to check the spacing, or what a beam does to the coverage.
+  Not this method:
+    * "How many sprinklers are there" is a COUNT of what is placed: the
+      count-elements method, a read. THE OWNER'S RULING, 2026-09-19: a bare
+      count question answered by placing families is dangerous - never
+      place heads in answer to it.
+    * Piping the heads to the main: the sprinkler-piping method.
+    * The hydraulics: the tool revit_sprinkler_hydraulics, which reads
+      only.
+  Its own code rules, not the plain coverage job: the hazard class changes
+  both spacing and count, and a guessed one produces a layout that looks
+  finished and is not right.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know before anything is placed: which rooms or spaces, the hazard class
+     of each - stated or confirmed by the modeller, NEVER assumed and never
+     inferred from a room's name - the standard the project follows, the
+     sprinkler type, pendent or upright, the deflector distance and the
+     ceiling height. Ask what is not said.
+     -> heron_fire, with no calculation for the list of what each needs:
+        a missing value comes back as a question with the standard's figure
+        offered beside it - put it to the modeller, never fill it in (D-33).
+        An answer headed ASK ONCE FOR THIS PROJECT names the project's
+        governing standards.
+     * The ceiling and any beams are modelled, or their absence is stated.
+       The beams are often in the structural link - ask.
+     * The model has a file and was saved before the first change.
+
+  STAGE 1 - THE SPACING AND THE COUNT
+  1. The spacing, the area each head may cover and the distances from the
+     walls, for the hazard class and the standard given.
+     -> heron_fire, its sprinkler_layout calculation, on the values the
+        modeller gave.
+
+  STAGE 2 - LAY OUT AND PLACE - ONE OF TWO WAYS, ASKED
+  2. THE PANEL WAY - rooms of any shape, a plan of each with every head OK or
+     FAIL.
+     -> revit_sprinkler_layout, with the rooms selected in Revit and the
+        modeller's answers in `inputs`: it reads the rooms
+        (REPORT_SPRINKLER_LAYOUT_SPACES, PROVEN, which changes nothing),
+        lays each out and opens the Sprinkler Layout panel in the Heron
+        Companion. A room whose layout fails, that already has heads, or that
+        is bounded by separation lines is shown and NOT placed. Placing is
+        the panel's Apply, the modeller's press - one level per press, one
+        undo entry, with Changes on.
+  3. THE STEP WAY - when the modeller asks for it, or the panel cannot be
+     used:
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the rooms or spaces, then
+        READ_ROOM_GEOMETRY (DRAFT) for each one's boundary, holes, area and
+        height - a read that runs and says DRAFT; check the area against the
+        room's own.
+     -> no Heron tool yet: the head points - a grid inside the boundary at
+        Stage 1's spacing and wall distances - are worked out by the chat in
+        millimetres and shown as a count and a spacing; the modeller says yes
+        to them.
+     -> PLACE_FAMILY_INSTANCES (PROVEN), with `symbol` the sprinkler type,
+        `points` and `level`: one call, one undo entry.
+
+  STAGE 3 - VERIFY
+  4. What a beam or a column does: each head's point probed for what blocks
+     it within the distance the standard gives - heron_fire's obstruction
+     calculation gives the rule for the standard named.
+     -> PROBE_AROUND_ELEMENTS (PROVEN), with the head points as `points` -
+        blocked or clear within maxDistance. It reads linked models only
+        with includeLinks set (D-59) - the beams are often in the structural
+        link, so ask. (It took CHECK_OBSTRUCTIONS' job on 2026-11-01.)
+  5. The spacing as placed: the area each head serves at the stated radius,
+     the total, and how far each is from its nearest neighbour - the last of
+     those is spacing.
+     -> REPORT_COVERAGE (PROVEN), on the placed heads with coverageRadius
+        the figure from Stage 1. PROBE_AROUND_ELEMENTS finds the beam; it
+        does not measure the spread.
+  6. Look at it.
+     -> revit_view_image of the reflected ceiling plan or plan, and LOOK:
+        heads on the grid, inside each room, none on a beam.
+
+  STAGE 4 - REPORT
+  7. Say what was done, in Revit words.
+     -> no Heron tool yet: the report is the chat's, from the answers above.
+
+
+  4. REPORT TO THE MODELLER
+
+  After each stage, one line: what was done, what was read back. The final
+  report: each room, its hazard class as given, the standard, how many heads
+  of which type, the spacing and the coverage read back, every head a beam or
+  column blocks, the rooms shown and not placed and why, and what was looked
+  at in the picture. Say it is a design aid: the fire consultant and the
+  authority approve it. A step skipped, or done by hand, is named with who
+  did it or why. End with COMPLETED only when every room's heads are placed,
+  read back and looked at; otherwise PARTIALLY COMPLETED or FAILED, with the
+  reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always have the hazard class stated or confirmed - never assumed.
+    * Never place heads in answer to a count question.
+    * Never fill in a design value the modeller did not give.
+    * Never call a layout compliant - a check that passes means the values
+      checked were met.
+    * Never read a linked model without includeLinks asked for.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. A layout is done when its spacing
+  and its obstructions read back and the plan has been looked at - the call
+  not failing is not the check.
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
@@ -67,6 +215,12 @@ preconditions:
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
-  Its own code rules, not the plain coverage job. Hazard class changes both
-  spacing and count, and guessing it produces a layout that looks finished and is
-  not compliant.
+  Rewritten 2026-11-28 on the owner's standard for a job method. The rule this
+  note held - its own code rules, not the plain coverage job: the hazard class
+  changes both spacing and count, and guessing it produces a layout that looks
+  finished and is not right - is in the purpose now, because heron_method
+  serves the purpose and not this note. The purpose also names the two tools
+  that already do much of this job and were not named before: heron_fire (the
+  spacing for a hazard class) and revit_sprinkler_layout (the Companion's
+  Sprinkler Layout panel). DRAFT until the whole job has been run on a real
+  model with a negative case (D-30).

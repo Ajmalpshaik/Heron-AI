@@ -12,17 +12,174 @@ source: OFFICIAL
 
 risk: MODIFY
 
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. The owner's rules and the numbers that broke a
+# run, held in the note until now - which heron_method never served - are
+# under the steps they belong to, every number as it was.
 # 2026-11-15 (PROPOSALS F42-3, decided on the owner's delegation): sizes come
 # from the HVAC engine, reached as space-airflow reaches it - the MCP tool
 # heron_hvac, named in the purpose's words; `needs` lists the capabilities.
-purpose: >
-  Connects each fan coil unit to the supply diffusers of the room in front of
+# tests/test_skills.py holds every "heron_hvac's <name>" here to a
+# calculation that exists.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a change through revit_change,
+  and a picture through revit_view_image; heron_hvac is a tool too, not a
+  capability - it reads no model and changes nothing. "-> no Heron tool
+  yet:" is a step Heron cannot do - it says what the modeller does by hand,
+  or what is asked. A DRAFT capability that CHANGES the model is refused by
+  revit_change until it is proved (D-117); a DRAFT read runs and its answer
+  says DRAFT.
+
+  THE MODEL. Every change goes to the model this chat is pinned to - never
+  the one that happens to be in front; revit_use_this_model moves the chat.
+  Each change call is ONE entry in Revit's undo list, named after it, and
+  Revit's Undo takes it back - never a second change to reverse the first.
+  This job is three change calls, so three entries. Whether Revit asks Keep
+  or Discard first is the owner's Ask to Keep switch, off as installed
+  (D-138): revit_health says which way it is set - with it off, each change
+  is kept at once. Say which it will be before the first change.
+
+
+  1. OBJECTIVE
+
+  Connect each fan coil unit to the supply diffusers of the room in front of
   it with rigid ductwork - a straight main out of the unit, a tap for every
   branch, a radius elbow down onto every diffuser - in three calls however
-  many rooms there are, at whatever angle each room sits. Each run's size
-  comes first from the tool heron_hvac's duct_size calculation, on the flow
-  the diffusers it serves carry and at the friction or velocity the modeller
-  gives for this request (D-33).
+  many rooms there are, at whatever angle each room sits, with every duct and
+  fitting joined at every end. Each run's size comes first from the tool
+  heron_hvac's duct_size calculation, on the flow the diffusers it serves
+  carry and at the friction or velocity the modeller gives for this request
+  (D-33).
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when the units and the supply diffusers are placed and the modeller
+  asks for them to be ducted together.
+  Not this method:
+    * Drawing ducts from a CAD background: the cad-to-mep method.
+    * Placing the diffusers: the terminal-layout method.
+    * NOT CONNECT_AIR_TERMINALS (NEEDS-CHECKING AJ1, FRAGMENT-ISSUES
+      5b-187): it lifts the diffuser onto the duct and makes no tap. The
+      drop is built instead.
+    * THE RETURN IS NOT HERE YET. A unit whose return outlet faces away from
+      its room needs the modeller's decision on the route - over the unit,
+      or the unit turned round - before a return method can be written.
+      -> no Heron tool yet: the return is the modeller's, by hand.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know before anything is drawn: which units and which diffusers, the duct
+     type, the main's height, and the friction or velocity each run is sized
+     at - asked, never assumed (D-33). A distance "from the wall" is to a
+     diffuser's centre, or to a unit's supply connector - not to the unit's
+     box.
+     -> no Heron tool yet: these are the modeller's answers.
+     * The units and the diffusers are placed, and each diffuser's system -
+       supply or return - is set by its family.
+     * The duct type's routing preference has the fitting the owner wants at
+       a branch - Taps, not Tees. Radius elbows when he is choosing.
+     * The model has a file and was saved before the first change.
+
+  STAGE 1 - READ THE CONNECTORS AND WORK THE ROUTE OUT
+  1. Read where every unit outlet and diffuser neck is, which way it faces
+     and whether it is supply or return.
+     -> REPORT_CONNECTORS (PROVEN). The route is worked out from these, in
+        each unit's own direction, before anything is drawn.
+  2. Size each run.
+     -> heron_hvac, its duct_size calculation, on the flow the diffusers each
+        run serves carry, at the friction or velocity given. A missing value
+        comes back as a question - put it to the modeller.
+  3. Work the route out, and check its lengths before anything is drawn.
+     -> no Heron tool yet: the chat works the points out in millimetres
+        from step 1's connectors, and shows the route to the modeller.
+     * RIGID DUCT, NEVER FLEXIBLE.
+     * A branch TAPS into the side of the main - draw the main as one
+       straight run and start each branch on its centreline; only the last
+       branch turns off the main's end, with an elbow.
+     * The main leaves the unit straight, at the outlet's own height: if the
+       drops need more height, RAISE THE UNIT, never put a sudden rise in
+       the duct at the unit.
+     * THE MAIN STARTS AT THE UNIT'S OUTLET AT THE MAIN'S OWN SIZE. Where the
+       outlet is a different size, FIT_MEP_JOINTS builds the transition
+       straight onto it, and the main runs further than that transition's
+       length before its first tap. Never draw a piece of outlet-sized duct
+       for the transition to sit in: a 700 mm stub left 36 mm of it between
+       the unit and the transition, and Revit's own Duct Sizing then resized
+       the stub, deleted the main carrying both taps and left two diffusers
+       of three on open ends (FRAGMENT-ISSUES 5b-250). Drawn from the outlet
+       at the main's size, all 14 offices of the test were read back with no
+       open end, and the two that Duct Sizing was run on stayed joined.
+     * THE NUMBERS THAT BROKE A RUN. Every drop, from the main down to a
+       diffuser neck, is longer than the duct type's elbow leg plus some
+       straight duct. A 300x300 "1.5 W" radius elbow reaches 450 mm along
+       each leg, so a drop needs the neck, plus 450, plus straight duct -
+       321 mm fitted a mitered elbow and not a radius one. An 850x195 to
+       300x300 transition is 664 mm long. Too short either way and Revit
+       turns the duct inside out - "modified to be in the opposite
+       direction" - and the whole job rolls back.
+
+  STAGE 2 - DRAW, FIT, JOIN - THREE CALLS
+  4. Draw every main and every branch in one call.
+     -> CREATE_MEP_RUNS (PROVEN), the duct type and system given, each run
+        at its size from step 2.
+  5. Fit every joint in one call: the transition on each outlet, a tap for
+     every branch, an elbow onto every diffuser.
+     -> FIT_MEP_JOINTS (PROVEN), on what step 4 drew: it fits them all or
+        rolls back and names the joint that would not fit - most often "no
+        room". Say its words; never retry round them.
+  6. Join the drops to the diffuser necks and the mains to the unit outlets.
+     -> CONNECT_OPEN_ENDS (PROVEN).
+
+  STAGE 3 - VERIFY
+  7. The proof: every duct and fitting joined at every end.
+     -> SELECT_BY_CONNECTION_STATUS (PROVEN), on Ducts, Duct Fittings and
+        Air Terminals. An open end left is named, never passed over.
+  8. Look at it.
+     -> revit_view_image of the plan and of a 3D view of one room, and
+        LOOK: the main straight off the outlet, a tap at each branch, an
+        elbow down onto each diffuser.
+
+  STAGE 4 - REPORT
+  9. Say what was done, in Revit words.
+     -> no Heron tool yet: the report is the chat's, from the answers above.
+
+
+  4. REPORT TO THE MODELLER
+
+  After each stage, one line: what was done, what was read back. The final
+  report: how many units and diffusers were ducted, each run's size and the
+  figure it came from, the joints fitted and any that would not fit, the open
+  ends left, and what was looked at in the picture. What the modeller checks
+  in Revit: a room's ductwork in 3D, and that Duct Sizing, if they run it,
+  leaves it joined. A step skipped, or done by hand, is named with who did it
+  or why. End with COMPLETED only when every duct is joined and looked at;
+  otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always rigid duct; always a tap into the side of the main; radius
+      elbows when the owner is choosing.
+    * Always size from heron_hvac on the values given - never a remembered
+      size.
+    * Never put a sudden rise in the duct at the unit - raise the unit.
+    * Never draw a stub of outlet-sized duct for a transition to sit in.
+    * Never use CONNECT_AIR_TERMINALS for this job.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. Ductwork is done when every duct and
+  fitting reads back joined at every end and has been looked at - the calls
+  not failing is not the check.
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
@@ -57,36 +214,11 @@ preconditions:
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
-  THE OWNER'S RULES, each stated after it was got wrong once (2026-09-23/24,
-  Project1, Revit 2024). Rigid duct, never flexible. A branch TAPS into the
-  side of the main - draw the main as one straight run and start each branch on
-  its centreline; only the last branch turns off the main's end, with an elbow.
-  Radius elbows when he is choosing. The main leaves the unit straight, at the
-  outlet's own height: if the drops need more height, RAISE THE UNIT, never
-  put a sudden rise in the duct at the unit. A distance "from the wall" is to a
-  diffuser's centre, or to a unit's supply connector - not to the unit's box.
-
-  THE NUMBERS THAT BROKE A RUN, measured the same days. A 300x300 "1.5 W"
-  radius elbow reaches 450 mm along each leg, so a drop needs the neck, plus
-  450, plus straight duct - 321 mm fitted a mitered elbow and not a radius one.
-  An 850x195 to 300x300 transition is 664 mm long. Too short either way and
-  Revit turns the duct inside out - "modified to be in the opposite
-  direction" - and the whole job rolls back.
-
-  THE TRANSITION SITS STRAIGHT ON THE UNIT'S OUTLET, measured 2026-09-28 on
-  heron ai bulding. Until then this skill drew a 700 mm piece of outlet-sized
-  duct for the transition to sit in, which left 36 mm of it between the unit
-  and the transition. Revit's own Duct Sizing resized that stub, deleted the
-  main carrying both taps and left two diffusers of three on open ends
-  (FRAGMENT-ISSUES 5b-250). Draw the main from the outlet at its own size and
-  FIT_MEP_JOINTS builds the transition onto the outlet, the way Revit joins a
-  duct to a unit. All 14 offices were redrawn so and read back with no open
-  end; Duct Sizing has been run on two of them, Offices 01 and 02, and both
-  stayed joined.
-
-  NOT CONNECT_AIR_TERMINALS. NEEDS-CHECKING AJ1 / FRAGMENT-ISSUES 5b-187: it
-  lifts the diffuser onto the duct and makes no tap. The drop is built instead.
-
-  THE RETURN IS NOT HERE YET. A unit whose return outlet faces away from its
-  room needs the owner's decision on the route - over the unit, or the unit
-  turned round - before a return skill can be written.
+  THE OWNER'S RULES were each stated after they were got wrong once
+  (2026-09-23/24, Project1, Revit 2024), and the numbers that broke a run were
+  measured the same days; the transition on the unit's outlet was measured
+  2026-09-28 on the test model "heron ai bulding" (FRAGMENT-ISSUES 5b-250),
+  where all 14 offices were redrawn so and Duct Sizing was run on Offices 01
+  and 02. Until 2026-11-28 they lived in this note, which heron_method does not
+  serve; that day the method was rewritten on the owner's standard for a job
+  method and every rule and number moved into the purpose, under its step.
