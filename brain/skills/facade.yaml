@@ -173,9 +173,10 @@ purpose: |
   Inside the conceptual mass (or an in-place mass), in this order.
   1. The surface itself, when it is not built.
      -> CREATE_CONCEPTUAL_FORM (DRAFT, version 2): revit_change refuses it
-        while it is DRAFT. Meanwhile the mass is built by the
-        mass-family-creation method, heron_method(job="mass-family-creation"),
-        or by hand.
+        while it is DRAFT. Meanwhile the modeller makes the form by hand -
+        select the lines, Create Form - as the mass-family-creation method's
+        Stage 0 item 4 says, heron_method(job="mass-family-creation"), whose
+        form tool is this same DRAFT card.
   2. Build the panel FIRST, on the tile pattern the surface will use -
      Rectangle, Rhomboid, Hexagon, Triangle and the rest.
      -> the pattern-based-family-creation method:

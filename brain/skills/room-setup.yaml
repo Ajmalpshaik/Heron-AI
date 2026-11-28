@@ -75,7 +75,8 @@ purpose: |
         DRAFT; confirm another way - Date modified in File Explorer.
      * Saved by the modeller's Ctrl+S, or on their word SAVE_DOCUMENT
        (PROVEN, Publish) - saveAsPath the full .rvt path they type for a
-       model never saved (D-171).
+       model never saved (D-171). The save is checked on disk, as the
+       building-shell method's Stage 0 item 4 says.
   2. WHAT IS THERE - READ: the rooms, spaces and areas the model already
      holds, the unplaced and the not enclosed counted apart; the levels by
      name; the phases by their exact names.

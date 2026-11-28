@@ -420,14 +420,19 @@ purpose: |
      the family holds or a family material parameter - read from the family,
      never guessed.
      -> LINK_FAMILY_PARAMETER (PROVEN, version 7), links Material=<it>.
-  4. Save the family, so it can be loaded: a load reads the file.
-     -> SAVE_DOCUMENT (PROVEN, Publish) aimed at the family's own .rfa, or
-        the modeller's Ctrl+S - a click inside Revit first, so the keys reach
-        it. LOAD_FAMILY refuses a family open with unsaved work.
-  5. With the project in front again - ACTIVATE_DOCUMENT (PROVEN) with its
-     file, as the family method brings a host back - load the .rfa and place
-     it at 0,0,0 on the base level. A point's Z is its height in the model,
-     so the family's origin lands on the project's.
+  4. The project in front again, then the family saved from there, so it
+     can be loaded: a load reads the file, and LOAD_FAMILY refuses a family
+     open with unsaved work.
+     -> ACTIVATE_DOCUMENT (PROVEN) with the project's file, as the family
+        method brings a host back (family-creation Stage 8, its nested part
+        e and f); then SAVE_DOCUMENT (PROVEN, Publish) aimed at the project,
+        documentPath the family's .rfa - saved as ANOTHER open document,
+        the case its proof covers (its card, row 5b-2085). Or the modeller's
+        Ctrl+S in the family's window - a click inside Revit first, so the
+        keys reach it. Either save is checked on disk, as Stage 0 item 4
+        says.
+  5. Load the .rfa and place it at 0,0,0 on the base level. A point's Z is
+     its height in the model, so the family's origin lands on the project's.
      -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (PROVEN).
   6. Verify: the family counted once in the project; a picture of where it
      sits against the walls.

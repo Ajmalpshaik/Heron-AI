@@ -116,8 +116,10 @@ purpose: |
        no proof yet covers a point cloud.
   2. PIN it: a cloud that moves after the levels are set moves the whole
      model off the scan.
-     -> SET_PIN_STATE (PROVEN) with pinned=true on the cloud the modeller
-        selects in a 3D view; or the modeller's PN.
+     -> the modeller selects the cloud in a 3D view and presses PN. Or
+        SET_PIN_STATE (PROVEN) with pinned=true on that selection - its proof
+        did not run on a point cloud, so its `changed` count is read, and an
+        element Revit will not pin is named, never passed over.
   3. Not seen? VG, the Point Clouds tab, ticked; ZE in the 3D view.
      -> no Heron tool yet: the modeller, in Visibility/Graphics.
   Report: the cloud linked, pinned, seen.

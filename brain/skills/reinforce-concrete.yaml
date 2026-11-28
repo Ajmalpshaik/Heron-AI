@@ -101,7 +101,8 @@ purpose: |
         another way - Date modified in File Explorer.
      * Ask the modeller to click inside the Revit window, then Ctrl+S; or on
        their word SAVE_DOCUMENT (PROVEN, Publish) - saveAsPath the full .rvt
-       path they type for a model never saved (D-171).
+       path they type for a model never saved (D-171). The save is checked
+       on disk, as the building-shell method's Stage 0 item 4 says.
   2. READ THE SPEC, THEN CONFIRM IT - NOTHING IN REVIT. Read the pasted text
      or the PDF page and write back, PER ELEMENT TYPE, every value found, in
      one short table - for example "Beams: bottom 4T16, top 2T12, links
