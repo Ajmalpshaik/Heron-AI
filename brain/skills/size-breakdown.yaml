@@ -84,6 +84,12 @@ purpose: |
         group - an element with no length is counted, never skipped and
         never treated as zero; `incomplete` says a total rests on partial
         data, on the same line as the number.
+     * NOT MEASURED: GROUP_AND_COUNT needs the sizes (step 2's read) AND the
+       lengths, and expect_from names only the one call that ran last;
+       whether one chat call can hand it both has not been run. Where it
+       cannot, MEASURE_RUN_QUANTITIES' own `lengthsMm` per element and its
+       `lengthUnknown` are read, and the chat adds the lengths per size
+       from step 2's values, saying it did so.
 
   STAGE 4 - VERIFY
   5. The groups add up to what was found: the counts of every size, plus

@@ -325,8 +325,9 @@ purpose: |
        a number that is the value to read out, since Revit parses a number
        in the project's own units.
      -> Where the modeller wants a few checked in the model:
-        READ_ELEMENT_PARAMETERS (PROVEN) on those elements, the parameter
-        named, beside the comparison's new values.
+        FILTER_ELEMENTS_BY_ID (PROVEN) with their ids, then
+        READ_ELEMENT_PARAMETERS (PROVEN) with expect_from naming that find
+        and the parameter named, beside the comparison's new values.
      * To take the whole return back, Revit's Undo - one entry; never a
        second change to reverse the first.
 
@@ -430,6 +431,7 @@ needs:
   - REPORT_PARAMETER_INVENTORY
   - WRITE_ELEMENT_PARAMETERS
   - READ_ELEMENT_PARAMETERS
+  - FILTER_ELEMENTS_BY_ID
 
 # Needs above that a request never offers this method through - each is a
 # tool the steps use along the way, not what a request for this job asks
@@ -440,6 +442,7 @@ not-offered-by:
   - REPORT_PARAMETER_INVENTORY
   - WRITE_ELEMENT_PARAMETERS
   - READ_ELEMENT_PARAMETERS
+  - FILTER_ELEMENTS_BY_ID
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).

@@ -166,20 +166,29 @@ purpose: |
           all, and how many elements sit in each.
        -> REPORT_ELEMENT_DEPENDENCIES (DRAFT): what each extra would take
           with it - tags, hosted elements, dimensions - and `goesTotal`, the
-          number Revit's Delete box should show.
+          number Revit's Delete box should show. Expected, not promised -
+          a DRAFT read; DELETE_ELEMENTS checks it against Revit's own count.
      * Read the modeller the list - not the total - and say plainly what
        step 3 does not know: which of each pair is kept, and whether the two
        are in different phases or different design options. On a model with
        more than one phase in use, or with design options, the modeller says
        which extras really are duplicates; the rest stay.
-     * Then their yes for THIS delete, naming what goes, and how many.
+     * Then their yes for THIS delete, naming what goes, and how many
+       (Constitution Article 7). A yes for the audit, or for an earlier
+       delete, is not a yes for this one.
+     * expect_from names the ONE call that ran last, so each find is run
+       again straight before the call that uses it.
      -> All of them: step 3 again, then DELETE_ELEMENTS (PROVEN) through
-        revit_change with expect_from="find-duplicate-elements".
+        revit_change with expect_from="find-duplicate-elements". The
+        `goesTotal` read above, on all the extras, is the count.
      -> Only some: FILTER_ELEMENTS_BY_ID (PROVEN) with elementIds the ones
-        agreed, then DELETE_ELEMENTS (PROVEN) with
-        expect_from="filter-elements-by-id".
+        agreed, then REPORT_ELEMENT_DEPENDENCIES (DRAFT) with
+        expect_from="filter-elements-by-id" for THOSE elements' `goesTotal`;
+        then FILTER_ELEMENTS_BY_ID again, the same ids, and DELETE_ELEMENTS
+        (PROVEN) with expect_from="filter-elements-by-id".
      * Give DELETE_ELEMENTS `expectedCount` - the number the modeller said
-       yes to, REPORT_ELEMENT_DEPENDENCIES' `goesTotal` for those elements.
+       yes to, REPORT_ELEMENT_DEPENDENCIES' `goesTotal` for the elements
+       that delete acts on.
        When Revit's own count differs, NOTHING is deleted and the call
        refuses, naming both numbers and every id that would go - ask again
        with what really goes, never send it again unchanged.
@@ -202,10 +211,13 @@ purpose: |
      before steps 7 and 8 leaves work behind.
      -> FIND_PURGEABLE_ELEMENTS (PROVEN) again, right before. Read the
         modeller the names by category and what is held back; get their yes
-        for this purge.
+        for THIS purge, naming what goes (Constitution Article 7).
      -> DELETE_ELEMENTS (PROVEN), through revit_change, with
-        expect_from="find-purgeable-elements" and `expectedCount` the number
-        agreed. Revit's box asks too, as in step 7.
+        expect_from="find-purgeable-elements" - the find run straight before
+        it - and `expectedCount` the number agreed. When Revit's own count
+        differs, nothing is deleted and the call refuses, naming both
+        numbers: read out what really goes and ask again. Revit's box asks
+        too, as in step 7.
      * PURGE IS A LADDER: removing a type can leave its material unused, so
        step 5 after the delete finds the next rung - and each rung is read
        out and asked for again, never repeated on the first yes.

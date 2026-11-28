@@ -86,7 +86,8 @@ purpose: |
         read, the modeller says which is meant).
   5. Turn the blank and absent lists into sentences a modeller can act on,
      keeping the two apart.
-     -> DESCRIBE_BLANK_PARAMETERS (DRAFT): `findings`, `flagged`. A DRAFT
+     -> DESCRIBE_BLANK_PARAMETERS (DRAFT), expect_from naming step 4's
+        read: `findings`, `flagged`. A DRAFT
         read runs and says DRAFT - check its sentences against step 4's
         lists before they are read out.
 
@@ -94,13 +95,19 @@ purpose: |
   6. The numbers add up: with a value + blank + absent + ambiguous = what
      was found. Where the modeller wants to look, put the blank ones on
      screen.
-     -> SET_SELECTION (PROVEN), through revit_show, on the blank elements.
-        It changes only what is selected.
+     -> FILTER_ELEMENTS_BY_ID (PROVEN) with elementIds the blank ones from
+        step 4 (or step 1's `offenders`), then SET_SELECTION (PROVEN),
+        through revit_show, with expect_from="filter-elements-by-id" -
+        expect_from names only the one call that ran last. It changes only
+        what is selected.
 
   STAGE 4 - REPORT
   7. Turn the result into the report.
      -> REPORT_FINDINGS (PROVEN): what was checked, what was found, and -
         said out loud - when nothing was found.
+     * It takes the `findings` of the call straight before it - step 5's,
+       or step 1's - so it runs before step 6 puts anything on screen, or
+       that read is run again first.
 
 
   4. REPORT TO THE MODELLER
@@ -158,12 +165,14 @@ needs:
   # held back below, so no request is offered this method through it and its
   # routing is as it was.
   - SET_SELECTION
+  - FILTER_ELEMENTS_BY_ID
 
 # Needs above that a request never offers this method through - a tool a
 # step uses along the way, not what a request for this job asks for
 # (heron_skill.methods_for). Still served with the method, with its status.
 not-offered-by:
   - SET_SELECTION
+  - FILTER_ELEMENTS_BY_ID
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).

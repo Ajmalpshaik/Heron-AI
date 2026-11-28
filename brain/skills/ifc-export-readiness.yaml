@@ -89,9 +89,12 @@ purpose: |
      category, ONLY when the model has them - for Generic Models and
      anything else whose IFC class is blank (a proxy), and for elements set
      not to export, which leave the file with no sign.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), READ_ELEMENT_PARAMETERS
-        (PROVEN) on each of the two, then GROUP_AND_COUNT (PROVEN) on what
-        was read, each expect_from naming the step before.
+     -> For EACH of the two parameters, one chain of its own:
+        FILTER_ELEMENTS_BY_CATEGORY (PROVEN), then READ_ELEMENT_PARAMETERS
+        (PROVEN) with `parameterName` that one parameter, then
+        GROUP_AND_COUNT (PROVEN) on what was read - each expect_from naming
+        the call straight before it, because expect_from names only the one
+        call that ran last.
      * A PARAMETER THE MODEL DOES NOT HAVE IS NOT CHECKED, NEVER ZERO.
        Steps 4 and 5 read parameters that only exist once Revit's IFC
        parameters have been added to the project; on a model without them
@@ -107,9 +110,11 @@ purpose: |
         CHECKED, never zero.
   7. MEP pieces on no system, and runs cut off from their source - they lose
      their system grouping in the file.
-     -> READ_MEP_SYSTEM (PROVEN): `noSystem`; then TRACE_CONNECTIVITY
-        (PROVEN) with no start element - the whole set split into its
-        networks - `islandCount` and `sourceless`.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the MEP categories, then
+        READ_MEP_SYSTEM (PROVEN): `noSystem`; then the same find again and
+        TRACE_CONNECTIVITY (PROVEN) with no start element - the whole set
+        split into its networks - `islandCount` and `sourceless`. Each
+        expect_from names the find straight before it.
   8. The export questions that are not IFC's alone: unloaded links,
      placeholder sheets.
      -> revit_export_check, a Heron tool and not a capability, which reads

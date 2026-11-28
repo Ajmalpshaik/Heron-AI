@@ -77,12 +77,17 @@ purpose: |
 
   STAGE 2 - SHOW, ASK, DELETE
   3. ASK THE MODELLER FIRST, naming the forms: kind, solid or void, id, from
-     step 2's lines. Where they want to see them, put them on screen first.
+     step 2's lines - deleting needs their yes for THIS one operation
+     (Constitution Article 7). Where they want to see them, put them on
+     screen first.
      -> SET_SELECTION (PROVEN), through revit_show, expect_from naming step
         2's read. It changes only what is selected.
      -> no Heron tool yet: the yes is the modeller's, in words, for this
         one delete.
-  4. Delete them - only after that yes.
+  4. Delete them - only after that yes (Article 7).
+     * expect_from names the ONE call that ran last. When step 3 put the
+       forms on screen, the last call was the selection, so step 2 runs
+       again, with the same ids, straight before the delete.
      -> DELETE_ELEMENTS (PROVEN), through revit_change, with
         expect_from="report-family-forms where which=<the same ids>". It
         acts on what step 2 picked, never on what happens to be selected in
