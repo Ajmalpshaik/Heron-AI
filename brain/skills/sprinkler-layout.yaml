@@ -119,7 +119,7 @@ purpose: |
      -> PROBE_AROUND_ELEMENTS (PROVEN), with the head points as `points` -
         blocked or clear within maxDistance. It reads linked models only
         with includeLinks set (D-59) - the beams are often in the structural
-        link, so ask. (It took CHECK_OBSTRUCTIONS' job on 2026-11-01.)
+        link, so ask.
   5. The spacing as placed: the area each head serves at the stated radius,
      the total, and how far each is from its nearest neighbour - the last of
      those is spacing.
