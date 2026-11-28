@@ -280,9 +280,17 @@ stages:
 # was until review that day, "check the model before I export IFC" was.
 # "issue" and "drawing" stay - they are the job - so "what is missing before
 # I issue this" is still offered this method beside its answer.
+#
+# "as PDF" ADDED 2026-11-28 (session S10): "issue the drawings for tender"
+# alone reached no capability this method needs, so it was never offered
+# this method - it named annotate-a-view and find-blank-parameters. With
+# "as PDF" it reaches EXPORT_SHEETS_TO_PDF and names this method alone.
+# Measured through heron_brain.lookup on the lexical backend, every routing
+# sentence on file and every method's utterances (726 shared sentences): no
+# other sentence was offered a different list.
 utterances:
   - issue a drawing package
-  - issue the drawings for tender
+  - issue the drawings for tender as PDF
   - issue the package as PDF and DWG under a new revision
 
 # CAPABILITIES, never fragment ids - in the order the purpose gives. The last

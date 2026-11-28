@@ -185,9 +185,17 @@ purpose: |
 # heron_skill._words read "this" as "thi" and never dropped it (it drops it
 # since 2026-11-20, row 5b-650), and splits "view's" into "view" and "s".
 # Each would offer this change beside requests that are not it.
+#
+# "the wording of" ADDED TO THE FIRST TWO on 2026-11-28 (session S10): as the
+# brief worded them they reached no capability this method needs - rebar and
+# revision numbering, moving annotation - so neither was offered this method.
+# With it, both reach EDIT_TEXT_VALUES, as the third already did, and name
+# this method alone. Measured through heron_brain.lookup on the lexical
+# backend, every routing sentence on file and every method's utterances (726
+# shared sentences): no other sentence was offered a different list.
 utterances:
-  - update the general notes and keep their numbering
-  - update the general notes in the legend and keep the numbering
+  - update the wording of the general notes and keep their numbering
+  - update the wording of the general notes in the legend and keep the numbering
   - change the wording of the general notes but keep the numbering
 
 # CAPABILITIES, never fragment ids - in the order the purpose gives.

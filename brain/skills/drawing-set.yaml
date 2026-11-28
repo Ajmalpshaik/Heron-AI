@@ -287,9 +287,16 @@ stages:
   - {stage: "5", starts: "STAGE 5 - VERIFY - THE CHECK IS THE PROOF"}
   - {starts: "4. REPORT TO THE MODELLER"}
 
-# The words the modeller says when he wants the drawings made.
+# The words the modeller says when he wants the drawings made. The first
+# said "make the drawing set for this building" until 2026-11-28 (session
+# S10): it reached no capability this method needs, and named building-shell
+# and project-setup instead. With "and sheets" it reaches CREATE_SHEETS and
+# names this method first. Measured through heron_brain.lookup on the
+# lexical backend, every routing sentence on file and every method's
+# utterances (726 shared sentences): no other sentence was offered a
+# different list.
 utterances:
-  - make the drawing set for this building
+  - make the drawing set and sheets for this building
   - create sheets with the floor plans and elevations at 1:50
   - put the plans, the elevations and the schedules on sheets
   - tag the rooms and the doors and dimension the plans
