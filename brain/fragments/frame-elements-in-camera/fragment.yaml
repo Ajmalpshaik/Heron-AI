@@ -17,8 +17,10 @@ version: 8
 # every bottom level holding fewer than a quarter as many as the BUSIEST level
 # is passed over, stopping at the first that is not, and the finding names
 # each one passed. Whether the tower of row 5b-1850 still reads 'Level 1' is for the re-run. DRAFT at the
-# time, until the re-run - the test plan's sample-house case (issue #1042, row 5b-1870); PROVEN at version 8
-# by the proof below (2026-11-26, Night Rig 1126, Revit 2020).
+# time, until the re-run - the test plan's sample-house case (issue #1042, row 5b-1870). PROVEN at version 8
+# by the proof below (2026-11-26, Night Rig 1126, Revit 2020): 10 ducts framed from the south-east, and 7
+# sheets refused as having no model geometry (version 7's case). The sample house of row 5b-1870 and the
+# tower of row 5b-1850 were not in it.
 #
 # VERSION 7, 2026-11-20 - row 5b-1399. On Revit 2020's P1102 MEP the seven
 # sheets handed in as a negative came back `framed 7` and a camera was made:
