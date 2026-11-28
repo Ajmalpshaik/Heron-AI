@@ -12,14 +12,17 @@ capability: CREATE_SHEETS
 # VERSION 5 (2026-11-21, work-note item WN-6, issue #1005): with typed numbers,
 # `titleBlockName` placeholder makes PLACEHOLDER sheets
 # (ViewSheet.CreatePlaceholder) - a number and a name for the sheet list, no
-# title block and no views. Nothing else changes. Still DRAFT: version 4's
+# title block and no views. Nothing else changes. DRAFT at the time: version 4's
 # Group OZ and this version's NEEDS-CHECKING Group PE (D-30).
 # VERSION 6 (2026-11-26, FRAGMENT-ISSUES row 5b-1935, issue #1156): the copy
 # job takes a bad copy back - the owner's "Take the bad copy back". Each copy
 # is made in a SubTransaction of its own, by the helper typed numbers use; a
 # copy whose number or name Revit refuses is taken back and listed, as D-193
 # rule 1 already did for a table and typed numbers. Was PROVEN at version 5
-# (signed 2026-11-24); DRAFT until NEEDS-CHECKING Group RC runs (D-30).
+# (signed 2026-11-24); PROVEN at version 6 by the proof below (2026-11-26,
+# Night Rig 1126, Revit 2020, signed by Ajmal PS on his word), which ran typed
+# numbers making placeholder sheets. The copy job's take-back itself was not
+# one of its cases - NEEDS-CHECKING Group RC still asks for it.
 version: 6
 source: OFFICIAL
 risk: MODIFY
@@ -312,11 +315,12 @@ contract:
       # PREVIEW line on a preview, else empty.
       type: IList<string>
 
-# VERSION 5'S PROOF, KEPT AS A RECORD (2026-11-26). Signed 2026-11-24 on the
-# table route. Version 6 changed impl/ (the copy job takes a bad copy back,
-# row 5b-1935), so the fingerprint below no longer describes the code and the
-# card is DRAFT until NEEDS-CHECKING Group RC runs version 6 on a real model
-# (D-30). The table route this proof ran is unchanged in version 6.
+# VERSION 6'S PROOF (2026-11-26, Night Rig 1126, Revit 2020), signed by Ajmal
+# PS on his word. It ran typed numbers making placeholder sheets, and a title
+# block that is not loaded as its negative. Version 5's proof (signed
+# 2026-11-24 on the table route) is in git history. The copy job's take-back
+# (version 6's change, row 5b-1935) was not one of these cases -
+# NEEDS-CHECKING Group RC still asks for it.
 proof:
   date: '2026-11-26'
   by: Ajmal PS

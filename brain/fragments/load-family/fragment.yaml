@@ -16,10 +16,12 @@ capability: LOAD_FAMILY
 # Phase-Temp, and versions 1 to 3 paired before and after by NAME, so they
 # compared two different materials. Now each material is read by its id
 # before and the same id after; a repeated name is labelled with the id and
-# named in `findings`. BACK TO DRAFT: the C# moved, so version 3's proof
-# below is the record of version 3 only. The new proof is owed - NEEDS-
-# CHECKING Group PU, with its negative: two same-named materials and a
-# family carrying that name must report 0 changed.
+# named in `findings`. BACK TO DRAFT at the time: the C# moved, so version
+# 3's proof was the record of version 3 only. PROVEN at version 4 by the proof
+# below (2026-11-26, Night Rig 1126, Revit 2020): a new load reporting 0
+# materials changed, and a missing file refused. NEEDS-CHECKING Group PU's
+# own negative - two same-named materials and a family carrying that name
+# must report 0 changed - was not one of its cases.
 version: 4
 source: OFFICIAL
 risk: MODIFY
@@ -118,12 +120,13 @@ contract:
       role: accounting
       type: IList<string>
 
-# VERSION 3 PROVED 2026-10-07 on scratch family HeronNest_Car (Revit 2024),
-# signed by Ajmal PS on his word - NEEDS-CHECKING CS3: a new load, and a file
-# open with unsaved changes refused (row 5b-360). THE RELOAD HALF IS NOT IN
-# THIS PROOF: reload=true and overwriteValues=true have never run in Revit -
-# NEEDS-CHECKING group CN. Version 1 was PROVEN on 2026-09-08 on
-# Snowdon-scratch_ajmal.al; that record is in git history.
+# VERSION 4 PROVED 2026-11-26 on Night Rig 1126 (Revit 2020), signed by Ajmal
+# PS on his word: a new load, and a file that is not there refused. THE RELOAD
+# HALF IS NOT IN THIS PROOF: reload=true and overwriteValues=true have never
+# run in Revit - NEEDS-CHECKING group CN. Version 3 was PROVEN on 2026-10-07
+# on scratch family HeronNest_Car (Revit 2024) - NEEDS-CHECKING CS3 - and
+# version 1 on 2026-09-08 on Snowdon-scratch_ajmal.al; both records are in
+# git history.
 
 proof:
   date: '2026-11-26'

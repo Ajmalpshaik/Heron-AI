@@ -19,12 +19,14 @@ capability: EDIT_TEXT_VALUES
 # VERSION 10, BACK TO DRAFT ON 2026-11-20 (FRAGMENT-ISSUES row 5b-1221) - a
 # LEVEL's name now asks Revit's rename-views question and `renameViews`
 # answers it, as SET_PARAMETER_VALUES_BY_ID does; see the comment above
-# `renameViews` below and the impl's header. The proof block below is version
-# 9's, kept as the record of what it proved; its C# moved, so the card is DRAFT
-# until NEEDS-CHECKING Group OU's OU1 to OU3 are run (D-30).
+# `renameViews` below and the impl's header. Its C# moved, so the card was
+# DRAFT at the time, until NEEDS-CHECKING Group OU's OU1 to OU3 were run
+# (D-30). PROVEN at version 10 by the proof below (2026-11-24, Night Rig 1124,
+# Revit 2024): two levels renamed with renameViews=no, and a find that
+# matches nothing changing nothing.
 #
 # VERSION 9, BACK TO DRAFT ON 2026-11-07 (FRAGMENT-ISSUES row 5b-1475), and
-# PROVEN AGAIN ON 2026-11-08 - the proof block below is version 9's. On the
+# PROVEN AGAIN ON 2026-11-08 - version 9's proof is in git history. On the
 # owner's model 4355-BHVD-3D-60A10-BL007A (Revit 2020) version 8 renamed four
 # section views correctly and answered changed 0, unverified 4: the replace
 # left a leading space, Revit kept the name without it, and the read-back
@@ -361,12 +363,13 @@ contract:
 # back, and `nameNote` says how many lost a space. A parameter keeps its
 # spaces and is compared exactly.
 
-# VERSION 9's PROOF, signed by Ajmal PS 2026-11-08 (version 8's, signed
-# 2026-11-02 on Project2 in Revit 2024, is in git history). Run on a copy of the
-# rme_advanced sample in Revit 2020: section view "Section 18" renamed by field
-# Name and read back. NOT exercised: the edge-space trim itself (nameNote) - Group
-# MR4's case is still open. A viewport's "View Name" came back ambiguous 3 (two
-# parameters of that name) - rename the VIEWS, never their viewports.
+# VERSION 10's PROOF, signed by Ajmal PS on his word (night of 2026-11-24).
+# Version 9's, signed 2026-11-08 - a copy of the rme_advanced sample in Revit
+# 2020, section view "Section 18" renamed by field Name and read back - and
+# version 8's, signed 2026-11-02 on Project2 in Revit 2024, are in git history.
+# NOT exercised: the edge-space trim itself (nameNote) - Group MR4's case is
+# still open. A viewport's "View Name" came back ambiguous 3 in version 9's
+# run (two parameters of that name) - rename the VIEWS, never their viewports.
 proof:
   date: '2026-11-24'
   by: Ajmal PS

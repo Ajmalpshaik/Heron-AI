@@ -28,18 +28,18 @@ purpose: |
   capability that does it, and its status on its card when this was written;
   the list of uses served after this method gives each one's status now, and
   that list wins. It holds every capability the stages use - the ones named
-  only as what not to use are left out. A change goes through revit_change, a read through
-  revit_read, a view or a selection on screen through revit_show, and a
-  picture through revit_view_image, which is a tool and not a capability.
-  "-> no Heron tool yet:" is a step Heron cannot do - it says what the
-  modeller does by hand, or what is asked. A DRAFT capability that CHANGES
+  only as what not to use are left out. A change goes through revit_change, a
+  read through revit_read, a view or a selection on screen through revit_show,
+  and a picture through revit_view_image, which is a tool and not a
+  capability. "-> no Heron tool yet:" is a step Heron cannot do - it says what
+  the modeller does by hand, or what is asked. A DRAFT capability that CHANGES
   the model is refused by revit_change until it is proved (D-117); the step
   says what to do meanwhile. A DRAFT READ is not refused: revit_read runs it
   and its answer says DRAFT, so use it, and because it is unproven, confirm
   what matters another way. A capability of Admin or Publish risk also needs
   that switch on, with Changes; one that only changes what is on screen
-  (Execute) runs through revit_show with Changes off. Every Heron change is one entry in the Family
-  Editor's undo list.
+  (Execute) runs through revit_show with Changes off. Every Heron change is
+  one entry in the Family Editor's undo list.
 
   THE ORDER IS NOT A PREFERENCE. Taking two steps the other way round breaks
   a family in a way that looks fine until somebody resizes it: values before
@@ -131,9 +131,10 @@ purpose: |
        finds it only afterwards. Offer SET_PROJECT_UNITS "Length=Millimeters,
        0 decimal places", or the family started again from the Metric
        template; the modeller chooses.
-     * A report with no units line, or one it could not read: REPORT_PROJECT_UNITS
-       (DRAFT) is the read: revit_read runs it and says DRAFT, so confirm
-       what it says - the modeller reads Manage, Project Units, Length.
+     * A report with no units line, or one it could not read:
+       REPORT_PROJECT_UNITS (DRAFT) is the read: revit_read runs it and says
+       DRAFT, so confirm what it says - the modeller reads Manage, Project
+       Units, Length.
   4. Check the origin and reference levels.
      -> REPORT_FAMILY_TEMPLATE (PROVEN): every plane and level, where each
         sits, what it faces, its Is Reference and Defines Origin.
@@ -146,9 +147,9 @@ purpose: |
         the modeller types - never a path Heron makes up; or the modeller's
         Ctrl+S.
      * Whether it has a file: REPORT_OPEN_DOCUMENTS (DRAFT) names a family
-       NEVER SAVED; it runs through revit_read and says DRAFT, so confirm it
-       - the modeller says whether the family has a file, or File Explorer
-       shows the .rfa. A family made by CREATE_FAMILY_DOCUMENT already has its file.
+       NEVER SAVED; it runs through revit_read and says DRAFT, so confirm it -
+       the modeller says whether the family has a file, or File Explorer shows
+       the .rfa. A family made by CREATE_FAMILY_DOCUMENT already has its file.
      * A large build in a family with no file is saved BEFORE the first
        write, never only at the end: closed with no file, it is lost with
        every form in it.
@@ -933,9 +934,8 @@ purpose: |
         with its id, plane, extent, volume, subcategory, where it shows, and
         the cut or join it is in - read against Stage 0's list. Item 9, the
         materials: CREATE_FAMILY_FORMS's own read-back of each row, and the
-        picture (Stage 9 item 6). For a fixed-size
-        family this is the last check: the number of forms and the overall
-        extents against the plan.
+        picture (Stage 9 item 6). For a fixed-size family this is the last
+        check: the number of forms and the overall extents against the plan.
      * AND THE EXTENTS AGAINST THE ORIGIN PLANES, before the family is saved:
        every form inside the box the outer planes make, measured from the
        planes that define the origin. A form or a count that reaches past
@@ -1053,15 +1053,14 @@ purpose: |
   modeller's job model unless the modeller asks; the family is saved first,
   because a load reads the file.
   1. Load the family into a test project.
-     -> CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with a project template
-        (.rte) and the .rvt path the modeller names - a .rte makes a project
-        (its card's proof run made a family; the project route is on the same
-        card but not in that run, so read its reply); or a scratch project the
+     -> CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with a project template (.rte)
+        and the .rvt path the modeller names - a .rte makes a project (its
+        card's proof run made a family; the project route is on the same card
+        but not in that run, so read its reply); or a scratch project the
         modeller opens. ACTIVATE_DOCUMENT (PROVEN) and revit_use_this_model to
-        work in it;
-        then LOAD_FAMILY (PROVEN) with the .rfa's path. A family of the same
-        name already loaded is refused; reload=true, after a fix, is asked
-        for, never assumed.
+        work in it; then LOAD_FAMILY (PROVEN) with the .rfa's path. A family
+        of the same name already loaded is refused; reload=true, after a fix,
+        is asked for, never assumed.
   2. Check placement behaviour.
   3. Check hosting behaviour.
      -> PLACE_FAMILY_INSTANCES (PROVEN) for a level- or work-plane-based
@@ -1119,10 +1118,9 @@ purpose: |
   4. Check parameter naming.
      -> Stage 12 item 11's CHECK_FAMILY_STANDARDS (PROVEN) for the names
         against the modeller's pattern; REPORT_FAMILY_PARAMETERS (PROVEN) and
-        REPORT_FAMILY_TYPE_CATALOG
-        (PROVEN) list the parameters and types; SET_FAMILY_TYPE_VALUES
-        renames a type. Renaming the family's file once it has one: no Heron
-        tool - the modeller does it.
+        REPORT_FAMILY_TYPE_CATALOG (PROVEN) list the parameters and types;
+        SET_FAMILY_TYPE_VALUES renames a type. Renaming the family's file once
+        it has one: no Heron tool - the modeller does it.
   5. Check file location.
      -> the path the family was made or saved at (CREATE_FAMILY_DOCUMENT's
         savePath, SAVE_DOCUMENT's saveAskedTo); FIND_LIBRARY_FAMILIES
@@ -1131,7 +1129,7 @@ purpose: |
        holds unused - but a family nested in another reads as unused, so a
        nested part is never purged from that list; deleting any of it is the
        modeller's yes (section 5).
-       SET_FAMILY_PREVIEW_VIEW (PROVEN) sets the view the preview picture is
+     * SET_FAMILY_PREVIEW_VIEW (PROVEN) sets the view the preview picture is
        taken from at the next save.
   6. Save the family.
      -> SAVE_DOCUMENT (PROVEN, Publish), documentPath its own .rfa.
@@ -1139,12 +1137,12 @@ purpose: |
   8. Confirm the file exists and is accessible.
   9. Confirm the final saved version.
      -> REPORT_OPEN_DOCUMENTS (DRAFT): `fileTimes` must give the .rfa a time
-        of now with no [unsaved changes], and `staleFileCount` 0; "the file
-        on disk is from ... - everything since is not saved" means the save
-        did not reach the disk. It runs and says DRAFT, so the file's time
-        is confirmed another way too: the modeller reads
-        Date modified in File Explorer, or the chat reads the .rfa's modified
-        time with its own file tools where it can see the PC's disk.
+        of now with no [unsaved changes], and `staleFileCount` 0; "the file on
+        disk is from ... - everything since is not saved" means the save did
+        not reach the disk. It runs and says DRAFT, so the file's time is
+        confirmed another way too: the modeller reads Date modified in File
+        Explorer, or the chat reads the .rfa's modified time with its own file
+        tools where it can see the PC's disk.
   10. Report completed checks.
   11. Report unresolved issues.
   12. Report any assumptions approved by the modeller.

@@ -10,7 +10,7 @@ kind: action
 domain: revit.elements
 capability: CREATE_STARTER_MATERIALS
 # VERSION 5 (2026-11-26, the owner's word - "Yes, remove it" - to take his company's name out of Heron):
-# its namePrefix default changed from the owner's office prefix to no prefix - Heron is for every office. Version 4's proof below is kept as the record; DRAFT until the Revit run is done and signed.
+# its namePrefix default changed from the owner's office prefix to no prefix - Heron is for every office. DRAFT at the time, until the Revit run was done and signed; PROVEN at version 5 by the proof below (2026-11-27, Night Rig 1126, Revit 2020 - NEEDS-CHECKING Group RB). Version 4's proof is in git history.
 version: 5
 # VERSION 4, 2026-11-01 - CREATE_MATERIAL MERGED IN; see the block below.
 #
