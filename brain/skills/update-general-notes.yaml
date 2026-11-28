@@ -12,69 +12,133 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Changes the wording of the general notes on a view or a legend and keeps
-  their 1-2-3 numbering, bullets and indents. Five steps, in this order:
-
-  1. FILTER_ELEMENTS_BY_CATEGORY through revit_read, inViewOnly=<the view or
-     legend, by its name in the Project Browser>, category=Text Notes - since
-     its version 5. SELECT_VISIBLE_IN_VIEW, the PROVEN way to collect one
-     view's notes until it was merged there on 2026-11-01, was measured
-     2026-10-17 on a scratch copy of Autodesk's rst_basic sample, Revit 2020 -
-     109 notes in the drafting view "Spread Footing". A legend has not been
-     measured yet.
-
-  2. READ_ELEMENT_PARAMETERS through revit_read, parameterName=Text,
-     expect_from="filter-elements-by-category". Its noteWording gives one line
-     per note: the note's id, its wording with \r where a paragraph ends
-     (Enter) and \v where a line breaks inside one (Shift+Enter), each
-     paragraph's list type and indent, each list's start number, which
-     paragraphs are bold, italic or underlined, and any character a keyboard
-     does not type plainly - a curly apostrophe (U+2019) above all. Find the
-     general notes here. Words to be replaced are typed exactly as shown: a
-     curly apostrophe as the curly one, never as a straight '.
-
-  3. SHOW THE MODELLER AND WAIT. The note's id, the exact old wording and the
-     exact new wording, \r and \v included, and the list each paragraph keeps.
-     On a real project nothing goes further without their yes for this one
-     change (Article 9).
-
-  4. EDIT_TEXT_VALUES, field=Text, on notes collected again after the read
-     (THE CHAIN NAMES THE LAST RUN, below), with one of the two modes that
-     change wording:
-       replace  text=<the old words, as step 2 showed them>,
-                replacement=<the new words>. Safe across every note of the
-                view: a note without those words is left untouched.
-       set      text=<the whole new wording>, \r between paragraphs, \v for
-                a Shift+Enter. It writes that wording into EVERY note it is
-                handed, so hand it the ONE note, never the view's whole set.
-                New paragraph N takes old paragraph N's list and indent;
-                extra paragraphs take the last one's.
-     Its noteFormatting reads every paragraph's list back. A note whose list
-     or indent came back different is `unverified`, never `changed`; a
-     paragraph that was only partly bold or italic comes back plain and is
-     named NOT KEPT. A value that ends in a space loses it through
-     revit_change (row 5b-215): include the word after the space as well.
-
-  5. READ AGAIN - steps 1 and 2 - and compare each paragraph's list type with
-     what step 2 showed before. The agreed wording and every list the same is
-     done. Anything else is told to the modeller; one Undo in Revit puts the
-     note back, or a list that came back wrong is set again with
-     EDIT_TEXT_VALUES mode format, text="numbers 1-8" for paragraphs 1 to 8
-     (FRAGMENT-ISSUES row 5b-737, not run in Revit).
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, steps with a Heron tool and its status named on
+# each, verify, report, the rules. Its five steps keep their numbers, and each
+# step's first words still name the capability it runs, as
+# tests/test_brain_reachable.py reads them. Short enough to be served whole,
+# so it has no `stages`. The purpose is a literal block, served line for line.
+# SELECT_VISIBLE_IN_VIEW, the PROVEN way to collect one view's notes until it
+# was merged into FILTER_ELEMENTS_BY_CATEGORY on 2026-11-01, is no longer
+# named in the steps.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written
+  (2026-11-28); the list of uses served after this method gives each one's
+  status now, and that list wins. A read goes through revit_read, a change
+  through revit_change, a selection on screen through revit_show, and a
+  picture through revit_view_image, which is a tool and not a capability.
+  "-> no Heron tool yet:" is a step Heron cannot do. A DRAFT read runs and
+  its answer says DRAFT; a DRAFT change is refused by revit_change (D-117).
 
   WHICH DOOR STEP 4 GOES THROUGH IS EDIT_TEXT_VALUES' STATUS, and the list
-  served after this method says it - never this text. Both cards were DRAFT
-  when this was written, 2026-10-17 - a card leaves DRAFT only when Ajmal PS
-  signs its proof: FRAGMENT-ISSUES row 5b-520 (pull request #570) left two proof
-  drafts; row 5b-737 (#586) widened both cards the same day, so those drafts
-  no longer described the code, and the proof then owed was NEEDS-CHECKING
-  group FD. PROVEN in that list, step 4 goes through revit_change - TRY-ONCE
-  EDITS WHAT IS SELECTED, below, ends by saying how. DRAFT in that list: a
-  read runs while DRAFT and says so, and changes nothing. The edit is
-  different: revit_change refuses a DRAFT (D-117), so on a real model the
-  ONLY way step 4 runs is try-once, behind Revit's Keep or Discard (D-119),
-  and only when the modeller asks for it (D-122):
+  served after this method says it - never this text. PROVEN there, step 4
+  goes through revit_change. DRAFT there, see IF THE EDIT IS EVER DRAFT AGAIN
+  at the end of the steps.
+
+  THE CHAIN NAMES THE LAST RUN. Every run, step 2's read included, becomes
+  what the chain carries, so expect_from="filter-elements-by-category" sent
+  after step 2 is refused as chain_mismatch. Collect again - step 1 again -
+  right before anything that names it. (Read from the code - the add-in
+  writes every run's name as the chain's maker, reads included - and not
+  yet run in Revit.)
+
+
+  1. OBJECTIVE
+
+  Change the wording of the general notes on a view or a legend and keep
+  their 1-2-3 numbering, bullets and indents - shown to the modeller first,
+  read back afterwards. Five steps, in this order.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it for the text notes of one view or one legend whose wording changes.
+  A legend is one view placed on many sheets, so a note changed in it changes
+  on every sheet that shows it - say so. Not this method:
+    * A new note: CREATE_TEXT_NOTE, a change of its own.
+    * A parameter's value on elements: another job - this one is the text a
+      note says.
+
+
+  3. STEPS
+
+  0. INFORMATION GATE - WHICH VIEW OR LEGEND, AND WHAT CHANGES, ONCE (D-33): the view or legend
+     by its name in the Project Browser, and the new wording - or the words
+     to be replaced and what replaces them.
+     -> no Heron tool yet: the modeller's answers; nothing is guessed.
+
+  1. FILTER_ELEMENTS_BY_CATEGORY - COLLECT THE NOTES.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) through revit_read,
+        inViewOnly=<the view or legend, by its name in the Project Browser>,
+        category=Text Notes - since its version 5.
+     * Measured 2026-10-17 on a scratch copy of Autodesk's rst_basic sample,
+       Revit 2020 - 109 notes in the drafting view "Spread Footing". A legend
+       has not been measured yet.
+
+  2. READ_ELEMENT_PARAMETERS - READ WHAT THEY SAY.
+     -> READ_ELEMENT_PARAMETERS (PROVEN) through revit_read,
+        parameterName=Text, expect_from="filter-elements-by-category".
+     * Its noteWording gives one line per note: the note's id, its wording
+       with \r where a paragraph ends (Enter) and \v where a line breaks
+       inside one (Shift+Enter), each paragraph's list type and indent, each
+       list's start number, which paragraphs are bold, italic or underlined,
+       and any character a keyboard does not type plainly - a curly
+       apostrophe (U+2019) above all. Find the general notes here.
+     * Words to be replaced are typed exactly as shown: a curly apostrophe as
+       the curly one, never as a straight '.
+
+  3. SHOW THE MODELLER AND WAIT.
+     -> no Heron tool yet: the chat shows the note's id, the exact old
+        wording and the exact new wording, \r and \v included, and the list
+        each paragraph keeps.
+     * On a real project nothing goes further without their yes for this one
+       change (Article 9).
+
+  4. EDIT_TEXT_VALUES, field=Text - THE CHANGE, on notes collected again
+     after the read (THE CHAIN NAMES THE LAST RUN, above).
+     -> EDIT_TEXT_VALUES (PROVEN) through revit_change, field=Text, with one
+        of the two modes that change wording:
+          replace  text=<the old words, as step 2 showed them>,
+                   replacement=<the new words>. Safe across every note of
+                   the view: a note without those words is left untouched.
+                   Collect with step 1 again, and
+                   expect_from="filter-elements-by-category".
+          set      text=<the whole new wording>, \r between paragraphs, \v
+                   for a Shift+Enter. It writes that wording into EVERY note
+                   it is handed, so hand it the ONE note, never the view's
+                   whole set:
+                   -> FILTER_ELEMENTS_BY_ID (PROVEN) elementIds=<its id from
+                      step 2>, then expect_from="filter-elements-by-id".
+                   New paragraph N takes old paragraph N's list and indent;
+                   extra paragraphs take the last one's.
+     * Its noteFormatting reads every paragraph's list back. A note whose
+       list or indent came back different is `unverified`, never `changed`;
+       a paragraph that was only partly bold or italic comes back plain and
+       is named NOT KEPT.
+     * A value that ends in a space loses it through revit_change (row
+       5b-215): include the word after the space as well.
+
+  5. READ AGAIN, AND LOOK - the proof.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) and READ_ELEMENT_PARAMETERS
+        (PROVEN) - steps 1 and 2 again - and compare each paragraph's list
+        type with what step 2 showed before.
+     * revit_view_image of the view or legend, and LOOK: the numbering and
+       the indents as they were.
+     * The agreed wording and every list the same is done. Anything else is
+       told to the modeller; one Undo in Revit puts the note back, or a list
+       that came back wrong is set again with
+       -> EDIT_TEXT_VALUES (PROVEN) mode format, text="numbers 1-8" for
+          paragraphs 1 to 8 (FRAGMENT-ISSUES row 5b-737, not run in Revit).
+
+  IF THE EDIT IS EVER DRAFT AGAIN - as both cards were when this method was
+  written, 2026-10-17. A card leaves DRAFT only when Ajmal PS signs its
+  proof: FRAGMENT-ISSUES row 5b-520 (pull request #570) left two proof
+  drafts, and row 5b-737 (#586) widened both cards the same day. Then
+  revit_change refuses step 4 (D-117), and on a real model the ONLY way it
+  runs is try-once, behind Revit's Keep or Discard (D-119), and only when the
+  modeller asks for it (D-122):
 
     python mcp/client/heron_bridge_client.py try-once edit-text-values
       --set field=Text --set mode=replace --set text=<old> --set replacement=<new>
@@ -83,23 +147,39 @@ purpose: >
   else - and with the view or legend in front, so the modeller sees what
   changed before choosing. Nothing stays unless they press Keep. A version
   kept once is not run again, and a kept run is not a proof: the card is
-  PROVEN only when it is signed.
+  PROVEN only when it is signed. TRY-ONCE EDITS WHAT IS SELECTED IN REVIT
+  (read from the code, not yet run): it starts a clean chain and takes no
+  expect_from, so the notes are
+  selected first - for a replace, step 1 again and then SET_SELECTION
+  through revit_show with expect_from="filter-elements-by-category"; for a
+  set, the one note alone - FILTER_ELEMENTS_BY_ID elementIds=<its id from
+  step 2> and then SET_SELECTION with expect_from="filter-elements-by-id",
+  or clicked by the modeller.
 
-  TRY-ONCE EDITS WHAT IS SELECTED IN REVIT. It starts a clean chain and takes
-  no expect_from, so step 4 acts on the notes selected in the window. Select
-  them first: for a replace, step 1 again and then SET_SELECTION through
-  revit_show with expect_from="filter-elements-by-category"; for a set, the one
-  note alone - FILTER_ELEMENTS_BY_ID elementIds=<its id from step 2> and then
-  SET_SELECTION with expect_from="filter-elements-by-id", or clicked by the
-  modeller. With EDIT_TEXT_VALUES PROVEN, step 4 goes through revit_change
-  instead, the same way: step 1 again and
-  expect_from="filter-elements-by-category" for a replace, FILTER_ELEMENTS_BY_ID
-  and expect_from="filter-elements-by-id" for a set.
 
-  THE CHAIN NAMES THE LAST RUN. Every run, step 2's read included, becomes
-  what the chain carries, so expect_from="filter-elements-by-category" sent after
-  step 2 is refused as chain_mismatch. Collect again - step 1 again - right
-  before anything that names it.
+  4. REPORT TO THE MODELLER
+
+  Short, in Revit words: the view or legend, each note changed with its old
+  and new wording, every list read back the same or which one is
+  `unverified` or NOT KEPT, and - for a legend - that every sheet showing it
+  changed too. End with COMPLETED only when the wording agreed was read back
+  and every list is the same; otherwise PARTIALLY COMPLETED or FAILED, with
+  the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Never change a note before the modeller has seen the exact old and new
+      wording and said yes (Article 9).
+    * Never hand a whole-wording set more than ONE note.
+    * Never retype a curly character as a straight one.
+    * Never call it done from the call: steps 1 and 2 read again are the
+      proof.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE.
 
 # The owner's brief of 2026-10-17 said "update a view's or a legend's general
 # notes and keep their numbering". These keep its words and leave out three
@@ -108,32 +188,52 @@ purpose: >
 # heron_skill._words read "this" as "thi" and never dropped it (it drops it
 # since 2026-11-20, row 5b-650), and splits "view's" into "view" and "s".
 # Each would offer this change beside requests that are not it.
+#
+# "the wording of" ADDED TO THE FIRST TWO on 2026-11-28 (session S10): as the
+# brief worded them they reached no capability this method needs - rebar and
+# revision numbering, moving annotation - so neither was offered this method.
+# With it, both reach EDIT_TEXT_VALUES, as the third already did, and name
+# this method alone. Measured through heron_brain.lookup on the lexical
+# backend, every routing sentence on file and every method's utterances (726
+# shared sentences): no other sentence was offered a different list.
 utterances:
-  - update the general notes and keep their numbering
-  - update the general notes in the legend and keep the numbering
+  - update the wording of the general notes and keep their numbering
+  - update the wording of the general notes in the legend and keep the numbering
   - change the wording of the general notes but keep the numbering
 
 # CAPABILITIES, never fragment ids - in the order the purpose gives.
-# READ_ELEMENT_PARAMETERS, the read in steps 2 and 5, is left off on purpose,
-# as delete-by-id leaves off its read-back: a lookup names a method whose
-# needs hold one of its answers. Measured 2026-10-17 on 24 sentences, the
-# spelling backend: with it here, "read what the text notes in the open view
-# say" and "update the parameters of these walls" were offered this change,
-# and so were 10 of the 24 asked as questions; without it, those two and all
-# 10 were not, and every sentence of the job that named it still did (row
-# 5b-940). SET_SELECTION and FILTER_ELEMENTS_BY_ID, which only pick the notes
-# for try-once, are left off for the same reason.
+# READ_ELEMENT_PARAMETERS, the read in steps 2 and 5, was left off this list
+# on purpose until 2026-11-28, as delete-by-id leaves off its read-back: a
+# lookup names a method whose needs hold one of its answers. Measured
+# 2026-10-17 on 24 sentences, the spelling backend: with it here, "read what
+# the text notes in the open view say" and "update the parameters of these
+# walls" were offered this change, and so were 10 of the 24 asked as
+# questions; without it, those two and all 10 were not, and every sentence of
+# the job that named it still did (row 5b-940). FILTER_ELEMENTS_BY_ID and
+# SET_SELECTION, which only pick the notes, were left off for the same
+# reason. Since 2026-11-28 all three are in the list, so their status is
+# served beside the steps, and `not-offered-by` below holds them back, so
+# none of them offers this method - the same routing as before.
 needs:
   # SELECT_VISIBLE_IN_VIEW until it was merged into this one, 2026-11-01.
   - FILTER_ELEMENTS_BY_CATEGORY
+  - READ_ELEMENT_PARAMETERS
   - EDIT_TEXT_VALUES
+  - FILTER_ELEMENTS_BY_ID
+  - SET_SELECTION
+
+not-offered-by:
+  - READ_ELEMENT_PARAMETERS
+  - FILTER_ELEMENTS_BY_ID
+  - SET_SELECTION
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).
 preconditions:
   - the view or legend that holds the notes is known by its name in the Project Browser
   - the modeller has seen the exact old and new wording and said yes to this change, for a real project
-  - while EDIT_TEXT_VALUES is DRAFT, the model is saved with nothing unsaved and the view or legend is in front (D-119, D-121)
+  - the owner has Changes on - a refusal that names the switch is the answer
+  - should EDIT_TEXT_VALUES be DRAFT again, the model is saved with nothing unsaved and the view or legend is in front (D-119, D-121)
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
@@ -143,7 +243,10 @@ note: >
   comments and nothing served them as one job. No new capability. Row
   5b-520's versions of the two cards ran in Revit 2020 only, every run rolled
   back on a scratch copy; the versions row 5b-737 made have not run in Revit
-  at all, and 2021 to 2027 are compiled only. A legend is one view placed on many
+  at all, and 2021 to 2027 are compiled only. Both cards have been signed
+  PROVEN since - EDIT_TEXT_VALUES at version 10 (its proof of 2026-11-24),
+  READ_ELEMENT_PARAMETERS at version 8 - and the method was rebuilt on the
+  owner's standard on 2026-11-28. A legend is one view placed on many
   sheets, so a note changed in it changes on every sheet that shows it.
   Two things here are read from the code and have not been run: that
   try-once edits the notes selected in Revit - it resets the chain, and the
