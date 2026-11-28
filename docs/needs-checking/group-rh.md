@@ -9,6 +9,8 @@
 
 ## Group RH - the job methods rewritten on the owner's standard on 2026-11-28: the family method run stage by stage with him, and the two tool steps that wrote down they have never been run (2026-11-28)
 
+**Tracked as GitHub issue [#1551](https://github.com/Ajmalpshaik/Heron-AI/issues/1551) since 2026-11-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** on 2026-11-28 the 51 job methods in [`brain/skills/`](../../brain/skills/) were rebuilt on the owner's standard
 - the family method first ([#1503](https://github.com/Ajmalpshaik/Heron-AI/pull/1503), [#1508](https://github.com/Ajmalpshaik/Heron-AI/pull/1508)),
 then the rest in [#1535](https://github.com/Ajmalpshaik/Heron-AI/pull/1535) to
