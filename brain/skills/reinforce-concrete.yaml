@@ -12,34 +12,32 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Puts real Revit rebar into concrete members from the values in a structural
-  spec - pasted text, or a PDF page the chat can read - and checks every bar
-  placed against those values. The owner's words, docs/48 section 5 item 8:
-  "Rebar from a spec - read the bar sizes and covers from a given spec, then
-  place, then check anchorage and bar length". Every value is the spec's or
-  the modeller's: a bar size, a cover, a spacing, a hook, a lap, an anchorage
-  or a bar-length limit the spec does not give is ASKED, one question at a
-  time, never chosen (D-33). Heron computes no code value - no ACI, Eurocode
-  or BS anchorage or lap: those come from the spec or the modeller, as
-  millimetres or as a multiple of d. A word from a drawing - "T16", "H12",
-  "B1", "links" - is matched to what the model has in step 2, and asked about
-  when nothing matches; Heron never decides that a letter means a size or a
-  steel grade (D-34).
+# THE SHAPE OF THIS METHOD (2026-11-28). It follows the owner's standard for
+# a Heron job method - the one family-creation carries: objective, when to
+# use it, an information gate, stages with a Heron tool named after every
+# step, verification, a report after each stage and a final COMPLETED /
+# PARTIALLY COMPLETED / FAILED, and the always / never rules. Every rule of
+# the ten-step method this replaced is kept under the step it belongs to,
+# every number and command exactly; the pull request lists each, and the
+# few a card proved wrong. The purpose is a literal block, so it is served
+# line for line.
+purpose: |
+  HERON AI - REINFORCE CONCRETE FROM A SPEC. A job method on the owner's
+  standard (Ajmal PS, 2026-11-28), with the Heron tool for every step under
+  it.
 
-  Every tool of this method is DRAFT or PROVEN as the list after it says,
-  read from the library each time this method is served: where the two
-  differ, the list is right. On 2026-11-09 PLACE_BEAM_REBAR,
-  PLACE_FOOTING_REBAR, PLACE_AREA_REINFORCEMENT, PLACE_PATH_REINFORCEMENT,
-  SET_REBAR_COVER, the three CREATE_REBAR_*_TYPE cards, LIST_REBAR_TYPES and
-  REPORT_HOST_REBAR were PROVEN; PLACE_COLUMN_REBAR, PLACE_REBAR and
-  PLACE_FABRIC_REINFORCEMENT were DRAFT (NEEDS-CHECKING Group HY), and
-  CHECK_REBAR_AGAINST_SPEC was written that day, DRAFT, and proved on
-  2026-11-17 (Revit 2024). A PROVEN change runs through
-  revit_change. A DRAFT CHANGE IS RUN BY NO CHAT TOOL (D-117): it is
-  previewed on the modeller's PC from the command line, which runs it and
-  ROLLS IT BACK - nothing can be kept without --apply, and --apply is refused
-  for a DRAFT -
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written;
+  the list of uses served after this method gives each one's status now, and
+  that list wins. A change goes through revit_change, a read through
+  revit_read. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. Every Heron change is one
+  entry in Revit's undo list.
+
+  A PROVEN CHANGE runs through revit_change. A DRAFT CHANGE IS RUN BY NO CHAT
+  TOOL (D-117): it is previewed on the modeller's PC from the command line,
+  which runs it and ROLLS IT BACK - nothing can be kept without --apply, and
+  --apply is refused for a DRAFT -
     python mcp/client/heron_bridge_client.py fragment place-column-rebar
       --write --set mainBars=... --set ties=... (and the other values)
   and kept only through its ONE try-once on the saved model in front, when
@@ -49,138 +47,267 @@ purpose: >
       --set mainBars=... (the same values)
   Say so to the modeller and let them run it, or run it only where they have
   asked for exactly that; never send it through another tool. For the
-  modeller this means: a column, a hand-placed bar or a mesh cannot be added
-  from the chat yet - each is one try on a saved model until the owner has
-  proved it. A READ - CHECK_REBAR_AGAINST_SPEC, REPORT_HOST_REBAR - is run
-  by revit_read whatever its status, keeps nothing, and says so when it is
-  DRAFT.
+  modeller this means: a DRAFT placing tool - the list served after this
+  method says which - cannot add its bars from the chat yet; each is one try
+  on a saved model until the owner has proved it. A READ -
+  CHECK_REBAR_AGAINST_SPEC, REPORT_HOST_REBAR - is run by revit_read
+  whatever its status, keeps nothing, and says so when it is DRAFT.
 
-  0. SAVE THE MODEL FIRST - the rebar for a building is hundreds of sets.
-     REPORT_OPEN_DOCUMENTS says whether it has a file and when it was last
-     written; ask the modeller to click inside the Revit window, then Ctrl+S.
+  STEPS OTHER METHODS NAME. Before 2026-11-28 this method had steps 0 to 9:
+  step 0 is Stage 0 item 1; step 1 is Stage 0 item 2; step 2 is Stage 1
+  items 1 and 2; step 3 is Stage 1 item 3; step 4 is Stage 2 item 1; step 5
+  is Stage 2 item 3; step 6 is Stage 3; step 7 is Stage 4; step 8 is Stage 5
+  item 1; step 9 is Stage 2 item 2 and Stage 5 items 2 to 4.
 
-  1. READ THE SPEC, THEN CONFIRM IT - NOTHING IN REVIT. Read the pasted text
+
+  1. OBJECTIVE
+
+  Real Revit rebar in concrete members from the values in a structural spec
+  - pasted text, or a PDF page the chat can read - and every bar placed
+  checked against those values and read back. The owner's words, docs/48
+  section 5 item 8: "Rebar from a spec - read the bar sizes and covers from
+  a given spec, then place, then check anchorage and bar length".
+
+
+  2. WHEN TO USE IT - AND WHEN NOT
+
+  Use it for concrete columns, beams, pad footings and pile caps, slabs,
+  rafts and walls, from a spec or the modeller's values.
+  Not for - NOT YET, each said when asked, never worked round: a slanted
+  column, a curved or rotated beam, a T or L section, a wall (strip)
+  foundation, curtailment, laps along a bar, spirals, bending schedules
+  (Revit's own rebar schedule gives them), taking existing rebar out (a
+  delete, asked in Revit, D-142), anchorage judged into a support, and a
+  footing's, slab's or wall's bar sizes checked layer by layer (Stage 4
+  checks their cover, laps and bar length; REPORT_HOST_REBAR lists their
+  layers).
+    -> no Heron tool yet: the modeller does each by hand in Revit.
+  EVERY VALUE IS THE SPEC'S OR THE MODELLER'S: a bar size, a cover, a
+  spacing, a hook, a lap, an anchorage or a bar-length limit the spec does
+  not give is ASKED, one question at a time, never chosen (D-33). Heron
+  computes no code value - no ACI, Eurocode or BS anchorage or lap: those
+  come from the spec or the modeller, as millimetres or as a multiple of d.
+  A word from a drawing - "T16", "H12", "B1", "links" - is matched to what
+  the model has in Stage 1, and asked about when nothing matches; Heron
+  never decides that a letter means a size or a steel grade (D-34).
+
+
+  3. STAGES
+
+  STAGE 0 - A FILE, AND THE SPEC CONFIRMED
+  1. SAVE THE MODEL FIRST - the rebar for a building is hundreds of sets.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
+        DRAFT - whether it has a file and when it was last written; confirm
+        another way - Date modified in File Explorer.
+     * Ask the modeller to click inside the Revit window, then Ctrl+S; or on
+       their word SAVE_DOCUMENT (PROVEN, Publish) - saveAsPath the full .rvt
+       path they type for a model never saved (D-171).
+  2. READ THE SPEC, THEN CONFIRM IT - NOTHING IN REVIT. Read the pasted text
      or the PDF page and write back, PER ELEMENT TYPE, every value found, in
      one short table - for example "Beams: bottom 4T16, top 2T12, links
-     T10@150 with 135 hooks, cover 40, lap 50d, anchorage 40d, max bar length
-     12 m". Columns: main bars and their layout, links, cover. Footings: each
-     layer both ways and which sits outermost, cover. Slabs and walls: each
-     layer (top/bottom, exterior/interior, each direction), cover. Mark every
-     value the spec does NOT give as "not in the spec - which?" and ASK it;
-     never fill one from a code, a habit or another element type. Quote the
-     spec's own words beside a value read from a sentence rather than a
-     table. The modeller confirms or corrects the table; nothing is placed
-     before they do, and the confirmed table is the only source of every
-     value below.
+     T10@150 with 135 hooks, cover 40, lap 50d, anchorage 40d, max bar
+     length 12 m". Columns: main bars and their layout, links, cover.
+     Footings: each layer both ways and which sits outermost, cover. Slabs
+     and walls: each layer (top/bottom, exterior/interior, each direction),
+     cover.
+     -> no Heron tool yet: the chat reads the spec and asks.
+     * Mark every value the spec does NOT give as "not in the spec - which?"
+       and ASK it; never fill one from a code, a habit or another element
+       type.
+     * Quote the spec's own words beside a value read from a sentence rather
+       than a table.
+     * The modeller confirms or corrects the table; nothing is placed before
+       they do, and the confirmed table is the only source of every value
+       below.
+  Report: the confirmed table, and the file.
 
-  2. MATCH THE SPEC'S WORDS TO THE MODEL. LIST_REBAR_TYPES - the bar types
-     with their nominal diameters, hooks, cover types and rebar shapes the
-     model has. Each bar word in the table is matched by a type's exact name
-     ("T16" only when a type is named T16), or by a diameter in millimetres
-     (16) matched to the ONE type of that diameter; anything else is asked.
-     Hooks by angle and style (standard, or stirrup/tie). No rebar shapes at
-     all - an architectural template - stops the job: Revit builds a bar's
-     shape from the shapes already there, so the structural shapes must be
-     loaded first, by the modeller.
+  STAGE 1 - MATCH THE SPEC'S WORDS TO THE MODEL
+  1. The bar types with their nominal diameters, hooks, cover types and
+     rebar shapes the model has.
+     -> LIST_REBAR_TYPES (PROVEN).
+  2. Each bar word in the table matched by a type's exact name ("T16" only
+     when a type is named T16), or by a diameter in millimetres (16) matched
+     to the ONE type of that diameter; anything else is asked. Hooks by angle
+     and style (standard, or stirrup/tie).
+     -> no Heron tool yet: the chat matches and asks.
+     * No rebar shapes at all - an architectural template - stops the job:
+       Revit builds a bar's shape from the shapes already there, so the
+       structural shapes must be loaded first, by the modeller.
+  3. WHAT IS MISSING IS MADE FROM THE SPEC'S OWN VALUES, each asked. The
+     name follows the modeller's own naming rules.
+     -> CREATE_REBAR_BAR_TYPE (PROVEN) - name, diameter and the three bend
+        diameters; CREATE_REBAR_COVER_TYPE (PROVEN) - name and distance;
+        CREATE_REBAR_HOOK_TYPE (PROVEN) - name, angle, extension as a
+        multiple of the bar, standard or stirrup/tie.
+  Report: each spec word and the type it is matched to; the types made.
 
-  3. WHAT IS MISSING IS MADE FROM THE SPEC'S OWN VALUES, each asked:
-     CREATE_REBAR_BAR_TYPE (name, diameter and the three bend diameters),
-     CREATE_REBAR_COVER_TYPE (name and distance), CREATE_REBAR_HOOK_TYPE
-     (name, angle, extension as a multiple of the bar, standard or
-     stirrup/tie). The name follows the modeller's own naming rules.
+  STAGE 2 - THE HOSTS AND THEIR COVER
+  1. THE HOSTS: the modeller's selection, or a filter. Count them and say the
+     number before Stage 3. One element type at a time, each with its own
+     row of the table.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with inViewOnly the view he
+        names and category - or several in categories - Structural Columns,
+        Structural Framing, Structural Foundations, Floors or Walls.
+  2. KEEP OR DISCARD - say which it will be, before item 3 and Stage 3. The
+     box is certain only for a DRAFT's try-once (D-119). For a PROVEN card
+     through revit_change Revit asks only while the owner's Ask to Keep is
+     on - it is OFF as installed (D-138), and with it off the bars are KEPT
+     AT ONCE, one undo entry.
+     -> revit_health says which way it is set for that Revit (built, not yet
+        run in Revit - Group NP); where its line says that Revit's Heron does
+        not say, or could not be read, ask the modeller.
+  3. The host's cover, when the spec's cover is not what the host holds.
+     -> REPORT_HOST_REBAR (PROVEN) reads it; SET_REBAR_COVER (PROVEN) sets
+        it.
+     * Setting the host keeps its schedule, its tags, every later bar and
+       Stage 4's check agreeing with the spec; a placing tool's own `cover`
+       places the bars there but leaves the host's parameter as it was, and
+       Stage 4 then reads the host's.
+  Report: the hosts counted, the covers set, Keep or Discard.
 
-  4. THE HOSTS: the modeller's selection, or FILTER_ELEMENTS_BY_CATEGORY with
-     inViewOnly the view he names and category - or several in categories -
-     Structural Columns, Structural Framing, Structural Foundations, Floors or
-     Walls. Count them and say the number before step 6. One element type at
-     a time, each with its own row of the table.
+  STAGE 3 - PLACE
+  By kind of member, with the confirmed values - each skips, and names, a
+  host it cannot take and a host that already holds rebar, so a second run
+  never doubles bars.
+  1. Beams - bottom, top and side face bars, stirrups at a spacing, the
+     stirrup hook asked, hooks on the main bars if the spec has them.
+     -> PLACE_BEAM_REBAR (PROVEN).
+  2. Columns - main bars "<count> x <bar type>", the layout for a rectangle
+     with more than 4 bars ("3x3" - bars on each face along the width x
+     along the depth), ties "<bar type> @ <spacing>" and the tie hook,
+     asked.
+     -> PLACE_COLUMN_REBAR (DRAFT): no chat tool keeps it - the DRAFT route
+        above.
+  3. Footings - pad footings and pile caps: bottom and top layers along the
+     length and the width, and WHICH LAYER SITS OUTERMOST, asked.
+     -> PLACE_FOOTING_REBAR (PROVEN).
+  4. Slabs, rafts and walls - four layers, top / bottom (on a wall:
+     exterior / interior) each major and minor, "none" said for any layer
+     not wanted, and the major direction.
+     -> PLACE_AREA_REINFORCEMENT (PROVEN).
+  5. A strip of bars along an edge or a line.
+     -> PLACE_PATH_REINFORCEMENT (PROVEN).
+  6. Welded mesh - the fabric sheet type by its exact name.
+     -> PLACE_FABRIC_REINFORCEMENT (DRAFT): no chat tool keeps it - the
+        DRAFT route above.
+  7. One bar or set of a chosen shape - an extra bar over a support, an L
+     starter bar - the shape and points asked.
+     -> PLACE_REBAR (PROVEN).
+  8. Couplers, when the spec gives them - capping a bar's end, or joining
+     two bars that meet end to end - in the coupler type the modeller names.
+     -> PLACE_REBAR_COUPLERS (PROVEN).
+  A PROVEN card runs through revit_change, and Revit asks Keep or Discard
+  when the owner's Ask to Keep switch is on; a DRAFT one by the route above.
+  While Revit's Keep or Discard box is open no chat tool reaches Revit - the
+  modeller looks in Revit, where the new rebar is selected and shown, and
+  chooses; Stages 4 and 5 run after Keep.
+  Report: sets placed per host kind, every host skipped and why.
 
-  5. SET_REBAR_COVER on the hosts, when the spec's cover is not what the host
-     holds - REPORT_HOST_REBAR reads it. Setting the host keeps its schedule,
-     its tags, every later bar and step 7's check agreeing with the spec; a
-     placing tool's own `cover` places the bars there but leaves the host's
-     parameter as it was, and step 7 then reads the host's.
+  STAGE 4 - CHECK AGAINST THE SPEC - READ, NOTHING CHANGED
+  1. The same hosts, with the confirmed row of the table as its values.
+     -> CHECK_REBAR_AGAINST_SPEC (PROVEN) through revit_read.
+     * Every bar is passed as the bar type MATCHED IN STAGE 1 - its exact
+       name in the model, or its diameter in mm - never the spec's own word:
+       "4T16" in the spec, matched to the type "16mm", is bottomBars "4 x
+       16mm" (or "4 x 16"); a type named T16 is "4 x T16".
+     * bottomBars, topBars, sideBars (each face) or mainBars as "<count> x
+       <bar type>", links "<bar type> @ <largest spacing>" ("8mm @ 150"),
+       linkHook in degrees ("135"), cover (one number, or "top 40, bottom
+       75, other 50"), lap and anchorage in mm or as "50d", maxBarLength
+       ("12 m"). A value the spec does not give is left out and is not
+       checked.
+     * The link spacing is measured centre to centre between neighbouring
+       ties; cover is the host's cover setting - the bars' own distance to
+       the face is not measured, and the card says so.
+  2. Read back, host by host, each check as the card gives it: MEETS the
+     value checked, DOES NOT MEET it (both values said), or NOT CHECKED with
+     the reason.
+     * Anchorage is ALWAYS not checked - Revit holds no support for a bar;
+       the card sets each set's hooks and its length outside the host beside
+       the spec's figure, and the engineer judges it.
+     * A lap is read only between touching, parallel bars of two sets in one
+       host.
+     * NEVER say the reinforcement is compliant, adequate or OK to build: a
+       check that meets says the model holds the value checked, and the
+       engineer decides.
+  Report: each host's checks, MEETS / DOES NOT MEET / NOT CHECKED.
 
-  6. PLACE, by kind of member, with the confirmed values - each skips, and
-     names, a host it cannot take and a host that already holds rebar, so a
-     second run never doubles bars:
-       beams     PLACE_BEAM_REBAR - bottom, top and side face bars, stirrups
-                 at a spacing, the stirrup hook asked, hooks on the main bars
-                 if the spec has them
-       columns   PLACE_COLUMN_REBAR (DRAFT) - main bars "<count> x <bar
-                 type>", the layout for a rectangle with more than 4 bars
-                 ("3x3" - bars on each face along the width x along the
-                 depth), ties "<bar type> @ <spacing>" and the tie hook, asked
-       footings  PLACE_FOOTING_REBAR - pad footings and pile caps: bottom
-                 and top layers along the length and the width, and WHICH
-                 LAYER SITS OUTERMOST, asked
-       slabs, rafts and walls  PLACE_AREA_REINFORCEMENT - four layers, top /
-                 bottom (on a wall: exterior / interior) each major and minor,
-                 "none" said for any layer not wanted, and the major direction
-       a strip of bars along an edge or a line  PLACE_PATH_REINFORCEMENT
-       welded mesh  PLACE_FABRIC_REINFORCEMENT (DRAFT) - the fabric sheet
-                 type by its exact name
-       one bar or set of a chosen shape - an extra bar over a support, an L
-                 starter bar  PLACE_REBAR (PROVEN on 2026-11-17, read 2026-11-21) - the shape and points asked
-     A PROVEN card runs through revit_change, and Revit asks Keep or Discard
-     when the owner's Ask to Keep switch is on; a DRAFT one by the route
-     above.
-
-  7. CHECK AGAINST THE SPEC - READ, NOTHING CHANGED. CHECK_REBAR_AGAINST_SPEC
-     through revit_read on the same hosts, with the confirmed row of the
-     table as its values. Every bar is passed as the bar type MATCHED IN
-     STEP 2 - its exact name in the model, or its diameter in mm - never the
-     spec's own word: "4T16" in the spec, matched to the type "16mm", is
-     bottomBars "4 x 16mm" (or "4 x 16"); a type named T16 is "4 x T16".
-     bottomBars, topBars, sideBars (each face) or mainBars as "<count> x
-     <bar type>", links "<bar type> @ <largest spacing>" ("8mm @ 150"),
-     linkHook in degrees ("135"), cover (one number, or "top 40, bottom 75,
-     other 50"), lap and anchorage in mm or as "50d", maxBarLength ("12 m").
-     A value the spec does not give is left out and is not checked. The
-     link spacing is measured centre to centre between neighbouring ties;
-     cover is the host's cover setting - the bars' own distance to the face
-     is not measured, and the card says so. Read back, host by host, each check as the card gives it:
-     MEETS the value checked, DOES NOT MEET it (both values said), or NOT
-     CHECKED with the reason. Anchorage is ALWAYS not checked - Revit holds
-     no support for a bar; the card sets each set's hooks and its length
-     outside the host beside the spec's figure, and the engineer judges it.
-     A lap is read only between touching, parallel bars of two sets in one
-     host. NEVER say the reinforcement is compliant, adequate or OK to build:
-     a check that meets says the model holds the value checked, and the
-     engineer decides.
-
-  8. THE READ-BACK, never skipped. REPORT_HOST_REBAR on the same hosts:
-     each set's bar type, count, spacing and hooks, and each host's cover,
-     read off the model. "Placed 6" from step 6 is not the proof; the bars
-     in the host are (D-30). A count that differs from what was placed is
-     said, with both numbers.
-
-  9. KEEP OR DISCARD, THEN LOOK. The box is certain only for a DRAFT's
-     try-once (D-119). For a PROVEN card through revit_change Revit asks
-     only while the owner's Ask to Keep is on - it is OFF as installed
-     (D-138), and with it off the bars are KEPT AT ONCE, one undo entry.
-     revit_health says which way it is set for that Revit (built, not yet
-     run in Revit - Group NP): check it, and say which it will be, before
-     steps 5 and 6; where its line says that Revit's Heron does not say,
-     or could not be read, ask the modeller. While Revit's Keep or Discard
-     box is open
-     no chat tool reaches Revit - the modeller looks in Revit, where the new
-     rebar is selected and shown, and chooses; steps 7 and 8 run after Keep.
-     A DOES NOT MEET after Keep is put right by the modeller's choice - one
+  STAGE 5 - VERIFICATION: THE READ-BACK, AND A LOOK
+  1. THE READ-BACK, never skipped: each set's bar type, count, spacing and
+     hooks, and each host's cover, read off the model. "Placed 6" from Stage
+     3 is not the proof; the bars in the host are (D-30). A count that
+     differs from what was placed is said, with both numbers.
+     -> REPORT_HOST_REBAR (PROVEN) on the same hosts.
+  2. A DOES NOT MEET after Keep is put right by the modeller's choice - one
      Ctrl+Z on the step's own undo entry, then the step again with corrected
-     values - never by a second change made to reverse the first. To see the
-     bars: SET_REBAR_VIEW_STATE - unobscured in a view, and solid in a 3D
-     view on Revit 2020 to 2023 (later releases draw rebar solid at Fine
-     detail). SET_CATEGORY_VISIBILITY turns the Structural Rebar category on
-     or off in a view.
+     values - never by a second change made to reverse the first.
+     -> no Heron tool: the modeller's Ctrl+Z, then Stage 3 again.
+  3. To see the bars: unobscured in a view, and solid in a 3D view on Revit
+     2020 to 2023 (later releases draw rebar solid at Fine detail); the
+     Structural Rebar category on or off in a view.
+     -> SET_REBAR_VIEW_STATE (PROVEN); SET_CATEGORY_VISIBILITY (PROVEN).
+  4. Look at them.
+     -> revit_view_image of that view, which changes nothing.
+  Report: the final report below.
 
-  NOT YET: a slanted column, a curved or rotated beam, a T or L section, a
-  wall (strip) foundation, curtailment, couplers and laps along a bar,
-  spirals, bending schedules (Revit's own rebar schedule gives them), taking
-  existing rebar out (a delete, asked in Revit, D-142), anchorage judged
-  into a support, and a footing's, slab's or wall's bar sizes checked layer
-  by layer (step 7 checks their cover, laps and bar length; REPORT_HOST_REBAR
-  lists their layers).
+
+  4. RULES FOR THIS JOB
+
+  Heron must always:
+    * Write the spec back per element type and wait for the modeller's
+      confirmation before anything is placed.
+    * Match every spec word to a type the model has, or ask.
+    * Set the host's cover before the bars, when it differs.
+    * Check against the confirmed table, then read the bars back.
+    * Say Keep or Discard before a change, as revit_health reads it.
+  Heron must never:
+    * Compute or assume a code value - an anchorage, a lap, a cover, a
+      spacing.
+    * Decide that a letter means a size or a steel grade.
+    * Send a DRAFT placing tool through any chat tool.
+    * Say reinforcement is compliant, adequate or OK to build.
+    * Reverse a change with a second change.
+  And Heron's own: taking existing rebar out is a delete - the modeller's
+  yes and Revit's own box (Constitution 7, D-142).
+
+
+  5. COMMUNICATION WITH THE MODELLER
+
+  Short, plain, in Revit words. After every stage, report what was
+  completed, what was verified and what remains. When an operation fails,
+  say exactly what failed and stop the stages that hang off it.
+  Final report:
+    1. The model and its file.
+    2. The confirmed spec table, and each word's matched type.
+    3. Hosts, per kind, with the covers set.
+    4. Sets placed, and every host skipped and why.
+    5. Each check: MEETS, DOES NOT MEET (both values), NOT CHECKED (why).
+    6. The read-back counts beside what was placed.
+    7. Every step done by hand, through the DRAFT route, or skipped.
+  Only report COMPLETED when every host asked for is placed, checked and read
+  back. Otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE
+  The confirmed table is the one source; the bars in the host are the proof.
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME, as
+# family-creation is served (the owner's choice, 2026-11-28): a summary
+# first - everything here that is not a stage - and each stage when asked by
+# its `stage`. Each entry names the purpose line its part starts at, exactly
+# as written; heron_skill.validate refuses a line missing, written twice or
+# out of order, so a heading reworded above has to be reworded here too.
+stages:
+  - {starts: "3. STAGES"}
+  - {stage: "0", starts: "STAGE 0 - A FILE, AND THE SPEC CONFIRMED"}
+  - {stage: "1", starts: "STAGE 1 - MATCH THE SPEC'S WORDS TO THE MODEL"}
+  - {stage: "2", starts: "STAGE 2 - THE HOSTS AND THEIR COVER"}
+  - {stage: "3", starts: "STAGE 3 - PLACE"}
+  - {stage: "4", starts: "STAGE 4 - CHECK AGAINST THE SPEC - READ, NOTHING CHANGED"}
+  - {stage: "5", starts: "STAGE 5 - VERIFICATION: THE READ-BACK, AND A LOOK"}
+  - {starts: "4. RULES FOR THIS JOB"}
 
 # The words the modeller says when he wants rebar. The first three are the
 # owner's own: docs/48 section 5 item 8 and the request the modeller is to
@@ -201,7 +328,7 @@ utterances:
 # CAPABILITIES, never fragment ids - in the order the purpose gives.
 needs:
   - REPORT_OPEN_DOCUMENTS
-  # Read first - it decides step 3.
+  # Read first - it decides Stage 1's types.
   - LIST_REBAR_TYPES
   - CREATE_REBAR_BAR_TYPE
   - CREATE_REBAR_COVER_TYPE
@@ -220,6 +347,20 @@ needs:
   - REPORT_HOST_REBAR
   - SET_REBAR_VIEW_STATE
   - SET_CATEGORY_VISIBILITY
+  # Added 2026-11-28 with the owner's standard: the save on the modeller's
+  # word (D-171), and couplers - PROVEN on their card, so no longer "not
+  # yet".
+  - SAVE_DOCUMENT
+  - PLACE_REBAR_COUPLERS
+
+# Needs above that a request never offers this method through - each is a
+# tool a stage uses along the way, not what a rebar request asks for
+# (heron_skill.methods_for). Still served with the method, with its status.
+# Added 2026-11-28 with the two new needs, so the methods named beside
+# every other request stay as they were.
+not-offered-by:
+  - SAVE_DOCUMENT
+  - PLACE_REBAR_COUPLERS
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).
@@ -242,7 +383,7 @@ note: >
 
   WHY THE TYPES ARE READ FIRST. A structural spec names bars its own way -
   T16, H16, 16M, #5, Y16 - and a Revit model names its bar types its own way.
-  The two meet only where a person says they do. Step 2 shows what the model
+  The two meet only where a person says they do. Stage 1 shows what the model
   has; the modeller says which type each spec word means, or gives the
   diameter; the placing tools and the check take exactly that and refuse
   anything else with the list. That refusal is the design, not a gap.
@@ -252,10 +393,20 @@ note: >
   where the host says, a schedule or a tag reading the host's cover agrees
   with the drawing, and the check reads the cover the bars were placed to.
 
-  EXTENDED 2026-11-09 for docs/48 section 5 item 8 (steps 1, 7 and 9, the
-  owner's words, PLACE_REBAR and the DRAFT routes), rather than a second
-  method for the same job. Every step is one entry in Revit's undo list.
-  DRAFT until the whole order has been run on a scratch model with
-  structural content - a column, a beam, a pad footing, a slab and a wall
-  reinforced, every one checked and read back (NEEDS-CHECKING Groups HY and
-  MZ; FRAGMENT-ISSUES row 5b-1489).
+  THE CARDS ON 2026-11-09: PLACE_BEAM_REBAR, PLACE_FOOTING_REBAR,
+  PLACE_AREA_REINFORCEMENT, PLACE_PATH_REINFORCEMENT, SET_REBAR_COVER, the
+  three CREATE_REBAR_*_TYPE cards, LIST_REBAR_TYPES and REPORT_HOST_REBAR
+  were PROVEN; PLACE_COLUMN_REBAR, PLACE_REBAR and PLACE_FABRIC_REINFORCEMENT
+  were DRAFT (NEEDS-CHECKING Group HY), and CHECK_REBAR_AGAINST_SPEC was
+  written that day, DRAFT, and proved on 2026-11-17 (Revit 2024). PLACE_REBAR
+  was proved on 2026-11-17 too.
+
+  EXTENDED 2026-11-09 for docs/48 section 5 item 8 (the spec confirmed, the
+  check and Keep or Discard, the owner's words, PLACE_REBAR and the DRAFT
+  routes), rather than a second method for the same job. Rebuilt on
+  2026-11-28 on the owner's standard for a job method, with the Heron
+  capability and its status under every step. Every step is one entry in
+  Revit's undo list. DRAFT until the whole order has been run on a scratch
+  model with structural content - a column, a beam, a pad footing, a slab
+  and a wall reinforced, every one checked and read back (NEEDS-CHECKING
+  Groups HY and MZ; FRAGMENT-ISSUES row 5b-1489).
