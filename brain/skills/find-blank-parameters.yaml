@@ -12,17 +12,128 @@ source: OFFICIAL
 
 risk: READ
 
-purpose: >
-  A QA sweep: which elements have a parameter attached but empty. The report a
-  model gets checked with before it is issued.
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to; the note's rule, which heron_method never served, is in it too.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a selection on screen through
+  revit_show. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. A DRAFT read is not
+  refused: revit_read runs it and its answer says DRAFT, so confirm what
+  matters another way. Nothing in this job changes the model.
 
-  Two reads answer a blank on their own (row 132): CHECK_MODEL_STANDARDS, with
-  the parameters the project requires named, says which elements leave them
-  empty; READ_MEP_SYSTEM says which MEP elements are on no system - the System
-  Name a modeller calls blank. For any other parameter the elements are
-  collected (FILTER_ELEMENTS_BY_CATEGORY), their values read
-  (READ_ELEMENT_PARAMETERS), and DESCRIBE_BLANK_PARAMETERS says which are
-  empty; REPORT_FINDINGS turns the result into the report.
+
+  1. OBJECTIVE
+
+  A QA sweep: which elements have a parameter attached but empty - the
+  report a model gets checked with before it is issued - kept apart from the
+  elements that do not carry the parameter at all.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it for "find the blank parameters", "check for empty values", "which
+  ducts have no system name", "what is missing before I issue this".
+  Not this method:
+    * Filling the blanks in: WRITE_ELEMENT_PARAMETERS for one value on all,
+      the parameters-csv-round-trip method for a different value on each -
+      both changes, each its own job and its own yes.
+    * The whole model's health - warnings, duplicates, purge: the
+      health-audit-cleanup method.
+    * The checks an IFC file needs: the ifc-export-readiness method.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know what is checked before anything is read: which elements (a
+     category, a level, a view, or what is selected) and which parameters,
+     by their names in the model. "Missing before I issue" means the
+     parameters THIS project requires - named by the modeller, never by
+     Heron (D-33). Ask what is not said.
+     -> no Heron tool yet: these are the modeller's answers.
+     * HAS-THE-PARAMETER, HAS-A-VALUE AND MISSING-THE-PARAMETER ARE THREE
+       DIFFERENT ANSWERS, and collapsing them into "blank" hides which one
+       is true. A blank goes to whoever fills in data; an absent parameter
+       goes to whoever owns the family or the project parameters.
+
+  STAGE 1 - THE READS THAT ANSWER A BLANK ON THEIR OWN (row 132)
+  Use the one that fits; stage 2 is for any other parameter.
+  1. The parameters the project requires, named: which elements leave them
+     empty.
+     -> CHECK_MODEL_STANDARDS (PROVEN), with `requiredParameters` the names
+        and `requiredOn` the categories. `offenders` and `failures` are the
+        answer; a section with no rule answers NOT CHECKED, never zero.
+  2. "No system name" on MEP elements: which are on no system - the System
+     Name a modeller calls blank.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the MEP categories, then
+        READ_MEP_SYSTEM (PROVEN), expect_from naming the find: `noSystem`.
+        An element with no system is a finding, not a blank.
+
+  STAGE 2 - ANY OTHER PARAMETER
+  3. Collect the elements.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN): `found`, and `resolvedTo` -
+        the categories the words were read as.
+  4. Read the parameter's value off each.
+     -> READ_ELEMENT_PARAMETERS (PROVEN), expect_from naming the find, with
+        `parameterName`: `values`, `blank` (carries it, holds nothing),
+        `absent` (does not carry it), `ambiguous` (two of that name - not
+        read, the modeller says which is meant).
+  5. Turn the blank and absent lists into sentences a modeller can act on,
+     keeping the two apart.
+     -> DESCRIBE_BLANK_PARAMETERS (DRAFT), expect_from naming step 4's
+        read: `findings`, `flagged`. A DRAFT
+        read runs and says DRAFT - check its sentences against step 4's
+        lists before they are read out.
+
+  STAGE 3 - VERIFY
+  6. The numbers add up: with a value + blank + absent + ambiguous = what
+     was found. Where the modeller wants to look, put the blank ones on
+     screen.
+     -> FILTER_ELEMENTS_BY_ID (PROVEN) with elementIds the blank ones from
+        step 4 (or step 1's `offenders`), then SET_SELECTION (PROVEN),
+        through revit_show, with expect_from="filter-elements-by-id" -
+        expect_from names only the one call that ran last. It changes only
+        what is selected.
+
+  STAGE 4 - REPORT
+  7. Turn the result into the report.
+     -> REPORT_FINDINGS (PROVEN): what was checked, what was found, and -
+        said out loud - when nothing was found.
+     * It takes the `findings` of the call straight before it - step 5's,
+       or step 1's - so it runs before step 6 puts anything on screen, or
+       that read is run again first.
+
+
+  4. REPORT TO THE MODELLER
+
+  Short and plain: what was checked (elements, parameters, categories as
+  Revit names them), then per parameter how many hold a value, how many are
+  blank, how many do not carry it, and any carrying it twice - each list
+  with its ids. A check that ran no rule says NOT CHECKED. Never "complete"
+  or "ready to issue": a check that passes means the values it checked were
+  filled. End with COMPLETED, PARTIALLY COMPLETED with what is left, or
+  FAILED with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always keep blank, absent and two-of-a-name apart.
+    * Always say NOT CHECKED for a rule nobody gave - never a zero.
+    * Never decide which parameters are required - the project's own list,
+      from the modeller (D-33).
+    * Never fill a blank in this job: it reads only.
+
+
+  6. CORE PRINCIPLE
+
+  FIND -> READ -> SEPARATE -> VERIFY -> REPORT. Blank, absent and filled are
+  three answers, and each is said.
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
@@ -49,6 +160,19 @@ needs:
   # and "which ducts have no system name".
   - CHECK_MODEL_STANDARDS
   - READ_MEP_SYSTEM
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): step 6 shows the
+  # blank ones, so the list served beside the method carries its status -
+  # held back below, so no request is offered this method through it and its
+  # routing is as it was.
+  - SET_SELECTION
+  - FILTER_ELEMENTS_BY_ID
+
+# Needs above that a request never offers this method through - a tool a
+# step uses along the way, not what a request for this job asks for
+# (heron_skill.methods_for). Still served with the method, with its status.
+not-offered-by:
+  - SET_SELECTION
+  - FILTER_ELEMENTS_BY_ID
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).
@@ -59,5 +183,9 @@ preconditions:
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
-  Has-the-parameter, has-a-value and missing-the-parameter are three
-  different answers, and collapsing them into "blank" hides which one is true.
+  Rewritten 2026-11-28 on the owner's standard for a job method. The rule this
+  note held - has-the-parameter, has-a-value and missing-the-parameter are
+  three different answers, and collapsing them into "blank" hides which one
+  is true - is in the purpose now, at stage 0, because heron_method serves the
+  purpose and not this note. DRAFT until the whole job has been run on a real
+  model with a negative case (D-30).

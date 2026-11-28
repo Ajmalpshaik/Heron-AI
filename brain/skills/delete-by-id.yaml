@@ -12,30 +12,128 @@ source: OFFICIAL
 
 risk: MODIFY
 
-purpose: >
-  Takes one or more forms out of the family open in the Family Editor - a
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a selection on screen through
+  revit_show, the delete through revit_change. "-> no Heron tool yet:" is a
+  step Heron cannot do - it says what the modeller does by hand, or what is
+  asked. A DRAFT read runs and its answer says DRAFT; a DRAFT change is
+  refused by revit_change (D-117), and the refusal is the answer.
+
+
+  1. OBJECTIVE
+
+  Take one or more forms out of the family open in the Family Editor - a
   void no longer wanted, an extrusion built in the wrong place - by the ids
-  the form tools gave back. Two capabilities do it, in this order, and the
-  second DELETES (REPORT_FAMILY_FORMS took over step 1 from SELECT_FAMILY_FORMS
-  when that card was merged into it, 2026-11-01):
+  the form tools gave back, and prove they went. Two capabilities do it, in
+  this order, and the second DELETES.
 
-  0. REPORT_FAMILY_FORMS - the forms the family holds now, with their ids.
-     Its count is the read-back for step 3.
-  1. REPORT_FAMILY_FORMS through revit_read, which= the ids with commas
-     between. It reads only, and hands the forms on as `elements`. One
-     id that is not a form of this family refuses the whole call and hands
-     nothing on, so the delete after it never reaches part of a list.
-  2. ASK THE MODELLER FIRST, naming the forms: deleting needs a yes for that
-     one operation (Constitution Article 7). Then DELETE_ELEMENTS through
-     revit_change with expect_from="report-family-forms where which=<the
-     same ids>" - it acts on what step 1 picked, never on what happens to be
-     selected in the window, and it reports what Revit really removed: a
-     form's sketch goes with it.
-  3. REPORT_FAMILY_FORMS again - fewer forms by the number named, and none
-     of their ids left. One Undo puts them back.
 
-  NEVER DELETE_ELEMENTS WITHOUT THE expect_from. With nothing carried it
-  deletes whatever is selected in the window, which may be anything.
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when the modeller asks to delete or remove a solid or a void of the
+  family in front by its id, or "the ones with these ids" after a form tool
+  answered with them.
+  Not this method:
+    * Elements of a PROJECT - ducts, rooms, what a find selected: DELETE_ELEMENTS
+      after the find that names them, with that find's expect_from - by id,
+      FILTER_ELEMENTS_BY_ID - and the modeller's yes for that delete first.
+    * What a project carries that it should not - duplicates, unused types:
+      the health-audit-cleanup method.
+    * Only reading the forms - how many, which are voids: REPORT_FAMILY_FORMS
+      alone, a read.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know, before anything is read: that the family is open in the Family
+     Editor and in front; which forms, by their ids - from the form tools'
+     answers or step 1. An id that is not given is asked; never pick a form
+     by its look or its place.
+     -> no Heron tool yet: these are the modeller's answers.
+     * Deleting needs the modeller's yes for THIS one operation, naming the
+       forms (Constitution Article 7) - step 3. A yes for an earlier delete
+       is not a yes for this one.
+
+  STAGE 1 - THE FORMS NOW, AND THE ONES TO GO
+  1. Read the forms the family holds now, with their ids. Its count is the
+     read-back for step 5.
+     -> REPORT_FAMILY_FORMS (PROVEN): `formCount`, and `formList` - solid or
+        void, kind, id, plane, extent - one line per form.
+  2. Pick the forms to go, by id.
+     -> REPORT_FAMILY_FORMS (PROVEN), with `which` the ids with commas
+        between. It reads only, and hands the forms on as `elements`. One
+        id that is not a form of this family refuses the whole call and
+        hands nothing on, so the delete after it never reaches part of a
+        list - say which id, and stop.
+
+  STAGE 2 - SHOW, ASK, DELETE
+  3. ASK THE MODELLER FIRST, naming the forms: kind, solid or void, id, from
+     step 2's lines - deleting needs their yes for THIS one operation
+     (Constitution Article 7). Where they want to see them, put them on
+     screen first.
+     -> SET_SELECTION (PROVEN), through revit_show, expect_from naming step
+        2's read. It changes only what is selected.
+     -> no Heron tool yet: the yes is the modeller's, in words, for this
+        one delete.
+  4. Delete them - only after that yes (Article 7).
+     * expect_from names the ONE call that ran last. When step 3 put the
+       forms on screen, the last call was the selection, so step 2 runs
+       again, with the same ids, straight before the delete.
+     -> DELETE_ELEMENTS (PROVEN), through revit_change, with
+        expect_from="report-family-forms where which=<the same ids>". It
+        acts on what step 2 picked, never on what happens to be selected in
+        the window, and it reports what Revit really removed: a form's
+        sketch goes with it, counted as "N form(s) + their sketches".
+     * NEVER DELETE_ELEMENTS WITHOUT THE expect_from. With nothing carried
+       it deletes whatever is selected in the window, which may be anything.
+     * REVIT ASKS TOO. When the delete runs, Revit shows the forms and asks
+       Delete or Don't delete in a box of its own, whatever Ask to Keep says
+       and never under a job's grant (D-142) - unless the owner's Ask to
+       Delete switch is off, when that box is not shown and the chat's yes
+       is the only one (D-197). Don't delete is the answer: nothing was
+       deleted, and it is not sent again.
+
+  STAGE 3 - VERIFY
+  5. Read the forms again: fewer by the number named, and none of their ids
+     left. The delete not failing is not the proof.
+     -> REPORT_FAMILY_FORMS (PROVEN), as in step 1, beside step 1's count.
+     * One Undo in Revit puts them back - never a second change to reverse
+       the first.
+
+
+  4. REPORT TO THE MODELLER
+
+  Short and plain: the family, the forms deleted by kind and id, what went
+  with them (their sketches), the form count before and after, and that one
+  Undo puts them back. A delete refused - by an id, by Revit's box, by
+  revit_change - is said with its reason, and nothing is tried round it.
+  End with COMPLETED when the read-back shows the forms gone, PARTIALLY
+  COMPLETED with what is left, or FAILED with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always the modeller's yes for this delete, naming the forms, before
+      the call (Article 7).
+    * Always the expect_from that names step 2's read.
+    * Always read the forms back after the delete.
+    * Never delete by what is selected in the window.
+    * Never send a delete again after Don't delete.
+
+
+  6. CORE PRINCIPLE
+
+  READ -> ASK -> DELETE -> VERIFY -> REPORT. What goes is named before the
+  yes, and counted after it.
 
 # The words a modeller says when a form has to go. The owner's session's
 # own - "delete one form from the family by its id" (FRAGMENT-ISSUES 5b-399)
@@ -60,6 +158,17 @@ utterances:
 needs:
   - REPORT_FAMILY_FORMS
   - DELETE_ELEMENTS
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): step 3 shows the
+  # forms before the yes, so the list served beside the method carries its
+  # status - held back below, so no request is offered this method through
+  # it and its routing is as it was.
+  - SET_SELECTION
+
+# Needs above that a request never offers this method through - a tool a
+# step uses along the way, not what a request for this job asks for
+# (heron_skill.methods_for). Still served with the method, with its status.
+not-offered-by:
+  - SET_SELECTION
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).
@@ -78,3 +187,10 @@ note: >
   beside its answer, so the second step now reaches the caller with the
   confirmation it needs. No new capability: whether a one-step
   delete-by-id is wanted instead is the owner's decision.
+
+  Rewritten 2026-11-28 on the owner's standard for a job method.
+  REPORT_FAMILY_FORMS took over the first step from SELECT_FAMILY_FORMS when
+  that card was merged into it, 2026-11-01; the purpose no longer names the
+  retired card. DELETE_ELEMENTS is PROVEN at version 5 (its card, proof
+  2026-11-26). DRAFT until the whole job has been run on a real family with a
+  negative case (D-30).
