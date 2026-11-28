@@ -43,7 +43,8 @@ purpose: |
   answered with them.
   Not this method:
     * Elements of a PROJECT - ducts, rooms, what a find selected: DELETE_ELEMENTS
-      after the find that names them, with that find's expect_from.
+      after the find that names them, with that find's expect_from - by id,
+      FILTER_ELEMENTS_BY_ID - and the modeller's yes for that delete first.
     * What a project carries that it should not - duplicates, unused types:
       the health-audit-cleanup method.
     * Only reading the forms - how many, which are voids: REPORT_FAMILY_FORMS

@@ -42,8 +42,8 @@ purpose: |
   found", and after any find whose answer the modeller wants to look at.
   Not this method:
     * Only how many: the count-elements method.
-    * Hiding everything else in the view: ISOLATE_ELEMENTS, Revit's
-      Temporary Isolate - a change to the view, through revit_change.
+    * Hiding everything else in the view: the tool revit_isolate_temporary,
+      Revit's Temporary Isolate - reset with Reset Temporary Hide/Isolate.
     * What the modeller has ALREADY selected: READ_SELECTION reads it and
       changes nothing.
 
