@@ -1129,7 +1129,7 @@ purpose: |
        holds unused - but a family nested in another reads as unused, so a
        nested part is never purged from that list; deleting any of it is the
        modeller's yes (section 5).
-       SET_FAMILY_PREVIEW_VIEW (PROVEN) sets the view the preview picture is
+     * SET_FAMILY_PREVIEW_VIEW (PROVEN) sets the view the preview picture is
        taken from at the next save.
   6. Save the family.
      -> SAVE_DOCUMENT (PROVEN, Publish), documentPath its own .rfa.

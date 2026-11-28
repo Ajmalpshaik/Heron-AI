@@ -162,8 +162,8 @@ purpose: |
   pairs joined.
 
   STAGE 4 - THE NUMBERS
-  1. Gross floor area by level and by Usage, the plot ratio (FAR) and site
-     coverage.
+  1. Gross floor area (GFA) by level and by Usage, the floor area ratio (FAR,
+     the plot ratio) and site coverage.
      -> REPORT_MASSES (PROVEN) with siteArea - the m2 from Stage 0, or
         "property lines".
      * Say each against the brief: "FAR 3.42 against 3.5 allowed" is a
