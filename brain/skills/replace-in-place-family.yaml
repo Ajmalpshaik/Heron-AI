@@ -53,6 +53,10 @@ purpose: |
   and other files and tools still name them: step N is Stage N here. Stage 11
   is new.
 
+  THE METHOD ITSELF IS DRAFT: neither swap it was written from has been
+  watched working through it (D-30). Its proof is NEEDS-CHECKING Group GC,
+  run on a NEW project.
+
   EACH STAGE IS ITS OWN CALLS AND ITS OWN UNDO ENTRIES, so the job as a whole
   is NOT one undo: that is why nothing is deleted until the new ones have
   been read back and match.

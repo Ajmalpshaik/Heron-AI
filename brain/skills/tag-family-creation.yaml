@@ -36,7 +36,9 @@ purpose: |
   project requests: heron_resolve gives theirs. "-> no Heron tool yet:" is
   done by hand, or asked. revit_change refuses a DRAFT that changes the model
   (D-117); a DRAFT read runs and says DRAFT, so confirm what matters another
-  way. Each Heron change is one undo entry.
+  way. Each Heron change is one undo entry. The method itself is DRAFT until
+  it has been run on a real family with a negative case (D-30): its proof is
+  NEEDS-CHECKING Group IJ.
 
 
   1. OBJECTIVE
