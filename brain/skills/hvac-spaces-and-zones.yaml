@@ -46,11 +46,11 @@ purpose: |
   revit_change refuses a DRAFT, and a card whose proof is older than its code
   (D-117) - with dry_run=true too. A refusal that names the status is the
   answer for that step; nothing here is tried round it. Where a step's card
-  is a DRAFT change, its own lines say what is done WHILE it is. Steps 1 and
-  8 use reads the list does not carry - LIST_LINKED_MODELS,
-  REPORT_AREA_VOLUME_COMPUTATIONS and REPORT_ROOM_SPACE_DATA - steps 5, 7 and
-  8 use FILTER_ELEMENTS_BY_CATEGORY, and step 0 SAVE_DOCUMENT; heron_resolve
-  gives each one's status.
+  is a DRAFT change, its own lines say what is done WHILE it is. The reads
+  of steps 1, 5, 7 and 8 - LIST_LINKED_MODELS, FILTER_ELEMENTS_BY_CATEGORY,
+  REPORT_AREA_VOLUME_COMPUTATIONS and REPORT_ROOM_SPACE_DATA - and step 0's
+  SAVE_DOCUMENT and step 8's SET_AREA_VOLUME_COMPUTATIONS are in that list
+  too, though a request through one of them is never offered this method.
 
   THE MODEL. Every change goes to the MEP model this chat is pinned to -
   never the one that happens to be in front; revit_use_this_model moves the
@@ -431,15 +431,17 @@ utterances:
 
 # CAPABILITIES, never fragment ids - in the order the purpose gives.
 #
-# THREE READS ARE LEFT OFF ON PURPOSE - LIST_LINKED_MODELS,
+# THREE READS WERE LEFT OFF ON PURPOSE UNTIL 2026-11-28 - LIST_LINKED_MODELS,
 # REPORT_AREA_VOLUME_COMPUTATIONS and REPORT_ROOM_SPACE_DATA - as
 # views-per-level leaves off FIND_VIEWS: a lookup names a method whose needs
 # hold one of its answers, and each answers a QUESTION ("which models are
 # linked", "is volume computation on", "the room and space schedule") that
 # would then be offered this change. FILTER_ELEMENTS_BY_CATEGORY is left off
 # for the reason update-general-notes gives: it answers most requests about
-# a category. So the list served with this method does not carry those
-# four; the purpose says where their status is read.
+# a category. Since `not-offered-by` (row 5b-2090) all four are listed below
+# AND held back there, with SAVE_DOCUMENT and SET_AREA_VOLUME_COMPUTATIONS,
+# so the list served with the method carries their status and no question
+# is offered this change through them.
 needs:
   # Step 0's check that the model has a file to go back to.
   - REPORT_OPEN_DOCUMENTS
@@ -449,6 +451,28 @@ needs:
   - SET_ROOM_LIMITS
   - CREATE_HVAC_ZONE
   - TAG_ELEMENTS_IN_VIEW
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): capabilities the
+  # steps use, so the list served beside the method carries each one's
+  # status - every one held back below, so no request is offered this
+  # method through it and its routing is as it was.
+  - LIST_LINKED_MODELS
+  - REPORT_AREA_VOLUME_COMPUTATIONS
+  - REPORT_ROOM_SPACE_DATA
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - SAVE_DOCUMENT
+  - SET_AREA_VOLUME_COMPUTATIONS
+
+# Needs above that a request never offers this method through - each is a
+# tool the steps use along the way, not what a request for this job asks
+# for (heron_skill.methods_for). Still served with the method, with its
+# status.
+not-offered-by:
+  - LIST_LINKED_MODELS
+  - REPORT_AREA_VOLUME_COMPUTATIONS
+  - REPORT_ROOM_SPACE_DATA
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - SAVE_DOCUMENT
+  - SET_AREA_VOLUME_COMPUTATIONS
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).

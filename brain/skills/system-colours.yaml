@@ -36,10 +36,10 @@ purpose: |
   served. A read runs while its card is DRAFT and says so. A change does not:
   revit_change refuses a DRAFT, and a card whose proof is older than its code
   (D-117). A refusal that names the status is the answer for that step;
-  nothing here is tried round it. Steps 1, 2 and 5 use reads the list does
-  not carry - REPORT_VIEW_FILTERS, REPORT_FILTERABLE_PARAMETERS and
-  TEST_VIEW_FILTER_MATCH - and step 3 uses FILTER_ELEMENTS_BY_CATEGORY;
-  heron_resolve gives each one's status.
+  nothing here is tried round it. The reads of steps 1, 2, 3 and 5 -
+  REPORT_VIEW_FILTERS, REPORT_FILTERABLE_PARAMETERS, FILTER_ELEMENTS_BY_CATEGORY
+  and TEST_VIEW_FILTER_MATCH - are in that list too, though a question asked
+  through one of them is never offered this method.
 
   THE MODEL. Every change goes to the model this chat is pinned to - never
   the one that happens to be in front; revit_use_this_model moves the chat.
@@ -343,15 +343,16 @@ utterances:
 
 # CAPABILITIES, never fragment ids - in the order the purpose gives.
 #
-# THE THREE READS ARE LEFT OFF ON PURPOSE - REPORT_VIEW_FILTERS,
+# THE THREE READS WERE LEFT OFF ON PURPOSE UNTIL 2026-11-28 - REPORT_VIEW_FILTERS,
 # REPORT_FILTERABLE_PARAMETERS and TEST_VIEW_FILTER_MATCH - as
 # views-per-level leaves off FIND_VIEWS: a lookup names a method whose needs
 # hold one of its answers, and each of those reads answers a QUESTION ("what
 # filters exist", "why is my filter not catching these") that would then be
-# offered this change. FILTER_ELEMENTS_BY_CATEGORY is left off for the
-# reason update-general-notes gives: it answers most requests about a
-# category. So the list served with this method does not carry those four;
-# the purpose says where their status is read.
+# offered this change. FILTER_ELEMENTS_BY_CATEGORY likewise, for the reason
+# update-general-notes gives: it answers most requests about a category.
+# Since `not-offered-by` (row 5b-2090) all four are listed below AND held
+# back there, so the list served with the method carries their status and
+# no question is offered this change through them.
 needs:
   - CREATE_VIEW_FILTER
   # Only for a filter that already existed, or one colour put right - step 4.
@@ -362,6 +363,24 @@ needs:
   - RESET_GRAPHIC_OVERRIDES
   # Only to take filters off again; a delete from the project on its own yes.
   - REMOVE_VIEW_FILTER
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): capabilities the
+  # steps use, so the list served beside the method carries each one's
+  # status - every one held back below, so no request is offered this
+  # method through it and its routing is as it was.
+  - REPORT_VIEW_FILTERS
+  - REPORT_FILTERABLE_PARAMETERS
+  - TEST_VIEW_FILTER_MATCH
+  - FILTER_ELEMENTS_BY_CATEGORY
+
+# Needs above that a request never offers this method through - each is a
+# tool the steps use along the way, not what a request for this job asks
+# for (heron_skill.methods_for). Still served with the method, with its
+# status.
+not-offered-by:
+  - REPORT_VIEW_FILTERS
+  - REPORT_FILTERABLE_PARAMETERS
+  - TEST_VIEW_FILTER_MATCH
+  - FILTER_ELEMENTS_BY_CATEGORY
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).

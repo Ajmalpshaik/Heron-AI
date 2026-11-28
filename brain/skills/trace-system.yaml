@@ -81,13 +81,11 @@ purpose: |
      Where they disagree, the walk is the answer and the disagreement is a
      finding, said in full.
      -> READ_ELEMENT_PARAMETERS (PROVEN) on what was reached, for its
-        System Name or the parameter the tag shows - the list served after
-        this method does not carry it.
+        System Name or the parameter the tag shows.
   4. Where the answer will be acted on, the modeller looks at the run in
      Revit: what was reached is selected for them.
-     -> SET_SELECTION, through revit_show - the list served after this
-        method does not carry it; heron_resolve gives its status. Changes
-        only what is on screen.
+     -> SET_SELECTION (PROVEN), through revit_show. Changes only what is
+        on screen.
 
   STAGE 4 - REPORT
   5. Say what was found, in Revit words.
@@ -132,6 +130,20 @@ needs:
   - FILTER_ELEMENTS_BY_ID
   - TRACE_CONNECTIVITY
   - REPORT_FINDINGS
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): capabilities the
+  # steps use, so the list served beside the method carries each one's
+  # status - every one held back below, so no request is offered this
+  # method through it and its routing is as it was.
+  - READ_ELEMENT_PARAMETERS
+  - SET_SELECTION
+
+# Needs above that a request never offers this method through - each is a
+# tool the steps use along the way, not what a request for this job asks
+# for (heron_skill.methods_for). Still served with the method, with its
+# status.
+not-offered-by:
+  - READ_ELEMENT_PARAMETERS
+  - SET_SELECTION
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).

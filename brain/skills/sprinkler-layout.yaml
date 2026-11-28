@@ -205,6 +205,18 @@ needs:
   # total, and how far each is from its nearest neighbour - the last of those is
   # spacing. PROBE_AROUND_ELEMENTS finds the beam; it does not measure the spread.
   - REPORT_COVERAGE
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): capabilities the
+  # steps use, so the list served beside the method carries each one's
+  # status - every one held back below, so no request is offered this
+  # method through it and its routing is as it was.
+  - REPORT_SPRINKLER_LAYOUT_SPACES
+
+# Needs above that a request never offers this method through - each is a
+# tool the steps use along the way, not what a request for this job asks
+# for (heron_skill.methods_for). Still served with the method, with its
+# status.
+not-offered-by:
+  - REPORT_SPRINKLER_LAYOUT_SPACES
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).

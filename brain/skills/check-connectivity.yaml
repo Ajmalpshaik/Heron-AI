@@ -91,9 +91,8 @@ purpose: |
        real models. A connectivity answer that rests only on that flag is a
        guess wearing a number - the geometry is the second route.
   4. Show the modeller where the open ends are.
-     -> SET_SELECTION, through revit_show - the list served after this
-        method does not carry it; heron_resolve gives its status. It changes
-        only what is selected on screen.
+     -> SET_SELECTION (PROVEN), through revit_show. It changes only what
+        is selected on screen.
 
   STAGE 4 - REPORT
   5. Say what was found, in Revit words.
@@ -151,6 +150,18 @@ needs:
   # "which ducts are not joined up" - and the skill had never claimed it.
   - SELECT_BY_CONNECTION_STATUS
   - REPORT_FINDINGS
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): capabilities the
+  # steps use, so the list served beside the method carries each one's
+  # status - every one held back below, so no request is offered this
+  # method through it and its routing is as it was.
+  - SET_SELECTION
+
+# Needs above that a request never offers this method through - each is a
+# tool the steps use along the way, not what a request for this job asks
+# for (heron_skill.methods_for). Still served with the method, with its
+# status.
+not-offered-by:
+  - SET_SELECTION
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).
