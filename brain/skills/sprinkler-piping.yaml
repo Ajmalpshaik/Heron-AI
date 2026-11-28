@@ -172,7 +172,7 @@ needs:
 
 preconditions:
   - the heads are placed and the branch main is drawn as ONE straight run at its own height, with each head's arm landing clear of the main's ends
-  - the pipe type's routing preference has the junction the owner wants at a branch - a tap or a tee
+  - the pipe type's routing preference has the junction the modeller wants at a branch - a tap or a tee
   - every riser, from the head's connector up to the main's centreline, is longer than the pipe type's elbow leg plus some straight pipe
   - the maximum branch length has been stated for THIS job - it is never assumed
 
