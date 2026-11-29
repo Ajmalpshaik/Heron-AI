@@ -1,0 +1,44 @@
+# Needs checking — Group RI
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file since 2026-11-29 so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there. Written by
+> [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
+
+## Group RI - ADD_FAMILY_CONNECTOR version 10: the connector on the form's own face, no reference plane made for it - DRAFT until proved (2026-11-29)
+
+**Not yet tracked as a GitHub issue** - open it with `python tools/open-issue.py RI --create` in the change that
+adds this file. Every result stays in this file.
+
+**Why:** the owner's preference, 2026-11-29: a connector belongs on the element's own face - the extrusion's, the
+revolve's - and a reference plane is made for a connector only when it is really needed. The same day, on Revit 2020,
+two families built through Heron needed a plane made only so `ADD_FAMILY_CONNECTOR` could find the face: a pump's
+suction raised face (facing -X), discharge raised face (up) and terminal box gland (front), and an AC outdoor unit's
+copper stubs (-X) and gland. Version 10 makes `facePlane` optional: with `form` and `facing` the plane is taken from
+the form's own outermost flat face pointing that way, or with `at` the one through that point. The card's
+`tests/cases.yaml` holds the full cases under VERSION 10; these rows are the run.
+
+**What is done and what is not.** The card compiles for 2020 to 2027 (`tools/check-fragments-compile.py`,
+2026-11-29, on the owner's PC). **Never run in Revit.** Version 9 was PROVEN; its C# moved, so the card is DRAFT and
+`revit_change` refuses it until this group is run and signed (D-117). One rolled-back job is written:
+[`tools/jobs/ri-connector-v10-revit2020-2026-11-29.yaml`](../../tools/jobs/ri-connector-v10-revit2020-2026-11-29.yaml)
+(RI1, RI2's first call); the Stub's unique id goes into it before the real run.
+
+**The model: a scratch family, never the working one** - Revit 2020 first, from the Metric Generic Model template,
+saved under `%TEMP%\heron-work\ri`. Each its own solid extrusion, joined to nothing: "Body", a box X -200 to 200,
+Y -150 to 150, Z 0 to 300; "Stub", a cylinder 60 mm across along X, X -260 to -200, centred Y 0, Z 150; "Step", an
+L-shaped profile on Center (Front/Back), Y -50 to 50, a tall leg X 0 to 100 up to Z 500 and a short leg X 100 to 200
+up to Z 380. A Length parameter "Stub Dia" = 60. **No reference plane at X -260, Z 380 or Z 500.** Count the
+family's reference planes before RI1 and after it.
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **RI1** | `ADD_FAMILY_CONNECTOR` with **facePlane left out**, form = the Stub's id, facing "left", system "Domestic Cold Water", sizeParameters "Stub Dia" | A round pipe connector 60 mm at X -260, Y 0, Z 150, pointing left (-X), on the face lying on *"the plane X -260 mm of the outermost face of an extrusion ... facing left (-X)"*, sizedBy *"connector diameter <- Stub Dia"*, and the finding *"No reference plane was needed: the face was taken from an extrusion ... itself"*. In the Family Editor: Diameter 60 with the = sign of Stub Dia; the reference planes counted the same before and after. Then Stub Dia set to 80: the connector reads 80 |
+| **RI2** | **Negative:** facePlane left out, form = the Stub's id, facing "up"; then the same with facing left out; then facing "left" with form left out | Each refused, nothing made: *"No flat face of an extrusion ... points up"* - never the cylinder's side, never the Body's top; *"... form= and facing= together ... form= was given without facing="*; *"... facing= was given without form="* |
+| **RI3** | facePlane left out, form = the Step's id, facing "up", system "Power Balanced", sizeParameters "" | An electrical connector at X 50, Y 0, Z 500 - the outermost of the two tops - and a finding listing the other, *"centred at X 150, Y 0, Z 380 mm"* |
+| **RI4** | The same with at = "150, 0, 380"; then **negative:** at = "150, 0, 440" | The first: the connector at X 150, Y 0, Z 380 - the face at= names, not the outermost. The second refused, nothing made, listing both tops' centres - *"No face of ... facing up lies on a plane through the point given in at= (Z 440 mm)"* |
+| **RI5** | The Stub and Body combined by `COMBINE_FAMILY_FORMS`, then RI1 again | The connector at X -260 as before, the finding saying the form is joined or cut and its faces are the combination's - or, if Revit refuses a connector on the joined face, its own words and the way round, exactly as version 3's case says |
+| **RI6** | **Regression:** facePlane GIVEN - Group QP's QP1 duct leg again ("Supply Air Face", form = the ring's id, the 205 x 205 Duct Size parameters) | Exactly what version 9 made: 205 x 205 centred in the ring, *"2 and 2 mm clear each side"*, and no *"No reference plane was needed"* finding |
+| **RI7** | **Second route:** in a copy of the scratch family, a reference plane "Stub End" made at X -260 and locked to the Stub's end; facePlane "Stub End", form = the Stub's id | The same position, direction and diameter as RI1's connector - the plane is the only difference |

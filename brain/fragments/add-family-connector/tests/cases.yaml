@@ -195,6 +195,64 @@ positive:
       "2 and 2 mm clear each side" - the SubTransaction committed, the ties
       and read-back run as in version 8
 
+  # VERSION 10 (2026-11-29, the owner's preference). NOT RUN. NO PLANE IS
+  # MADE FOR THE CONNECTOR. A scratch family from Revit 2020's metric Generic
+  # Model template, in %TEMP%\heron-work, never the owner's own work. Each its
+  # own solid extrusion, joined to nothing: "Body", a box X -200 to 200, Y -150
+  # to 150, Z 0 to 300; "Stub", a cylinder 60 mm across along X, X -260 to
+  # -200, centred Y 0, Z 150 - its -X end the only flat face of it pointing
+  # left; "Step", an L-shaped profile sketched on Center (Front/Back) and
+  # extruded Y -50 to 50, standing on the body's top: a tall leg X 0 to 100
+  # up to Z 500 and a short leg X 100 to 200 up to Z 380 - TWO flat faces of
+  # one form pointing up, at different heights (a plain box has no two). A
+  # Length parameter "Stub Dia" = 60. No reference plane lies at X -260, Z 380
+  # or Z 500. Every case below FAILS on version 9, which refuses an empty
+  # facePlane "No face was named".
+  - given: >
+      facePlane left out, form = the Stub's id, facing "left", system
+      "Domestic Cold Water", sizeParameters "Stub Dia"
+    expect: >
+      a round pipe connector 60 mm at X -260, Y 0, Z 150, pointing left (-X),
+      on the face lying on "the plane X -260 mm of the outermost face of an
+      extrusion <the Stub's id> facing left (-X)", sizedBy "connector diameter
+      <- Stub Dia", and the finding "No reference plane was needed: the face
+      was taken from an extrusion ... itself". READ BACK in the Family Editor:
+      the connector selected, Properties reads Diameter 60 with the = sign of
+      Stub Dia; the reference planes counted before and after are the same
+      number. Then Stub Dia changed to 80 and the connector read 80
+  - given: >
+      facePlane left out, form = the Step's id, facing "up", system "Power
+      Balanced", sizeParameters "" - the outermost of two faces pointing up
+    expect: >
+      an electrical connector at X 50, Y 0, Z 500 - the tall leg's top, the
+      outermost up - pointing up, and the finding listing the Step's other
+      face facing up, "centred at X 150, Y 0, Z 380 mm", with "at= one of
+      those centres takes that face instead". Never the lower face
+  - given: >
+      the same, with at = "150, 0, 380" - the other face's centre as the
+      finding above lists it
+    expect: >
+      an electrical connector at X 150, Y 0, Z 380, pointing up - the face at=
+      names, not the outermost; on the face lying on "the plane Z 380 mm of
+      the face through the point given in at= ..."
+  - given: >
+      the Stub and the Body combined by COMBINE_FAMILY_FORMS (a join), then
+      the first case again - the Stub's own geometry reads empty (row 5b-410)
+    expect: >
+      the connector at X -260 as before, its plane taken from the
+      combination's faces - `connector` saying the face is one of joined or
+      cut forms and what Revit's reference to it names, and the finding
+      saying "The form is joined or cut, so its faces are the combination's".
+      IF REVIT REFUSES the connector on the joined face, its words, the
+      reference and the way round come back exactly as version 3's case says
+  - given: >
+      facePlane GIVEN - the version 9 positive of Group QP again ("Supply Air
+      Face", form = the ring's id, the 205 x 205 Duct Size parameters)
+    expect: >
+      exactly what version 9 made: the 205 x 205 port centred in the ring's
+      opening, 2 mm clear each side, and no "No reference plane was needed"
+      finding. Version 10 changes nothing when a plane is named
+
 negative:
   - given: system "Global" in a Generic Models family
     expect: refused - Global is a duct and a pipe system both; "Global pipe" or "Global duct" asked for
@@ -369,8 +427,47 @@ negative:
       the `refused` output, never fragment_threw: "... On a whole face the
       port must be the face's own size", nothing made
 
+  # VERSION 10 (2026-11-29). NOT RUN. The scratch family of the version 10
+  # positives.
+  - given: >
+      facePlane left out, form = the Stub's id, facing left out, system
+      "Domestic Cold Water", sizeParameters "Stub Dia"
+    expect: >
+      refused, nothing made: "No face was named. Give facePlane, ... or form=
+      and facing= together ... form= was given without facing=."; connector
+      empty, sizedBy empty, no connector in the family
+  - given: >
+      facePlane left out, form = the Stub's id, facing "up" - a cylinder along
+      X has no flat face pointing up
+    expect: >
+      refused, nothing made: "No flat face of an extrusion <the Stub's id>
+      points up ..." - never the cylinder's side, never the nearest face, and
+      never the Body's top
+  - given: >
+      facePlane left out, form = the Step's id, facing "up", at = "150, 0,
+      440" - between its two tops, on no face's plane
+    expect: >
+      refused, nothing made: "No face of an extrusion ... facing up lies on a
+      plane through the point given in at= (Z 440 mm). Its faces facing that
+      way: centred at X 50, Y 0, Z 500 mm; centred at X 150, Y 0, Z 380 mm"
+      - never the outermost when at= names no face
+  - given: >
+      facePlane left out, facing "left", form left out
+    expect: >
+      refused, nothing made: "... form= and facing= together ... facing= was
+      given without form=." - the Body's and the Stub's faces pointing left
+      are never searched without a form named
+  - given: facePlane, form and facing all left out
+    expect: refused, nothing made - "No face was named. Give facePlane, ... or form= and facing= together"
+
 second_route:
   - >
       Create, Duct Connector by hand on the same face in a copy of the family,
       its width and height associated to the same parameters in Properties,
       and the two connectors' readings compared
+  - >
+      VERSION 10: the first version 10 positive again by version 9's route,
+      in a copy of the scratch family - a reference plane "Stub End" made at
+      X -260 and locked to the Stub's end, facePlane "Stub End" with form=
+      the Stub's id - and the two connectors' position, direction and
+      diameter compared. They read the same; the plane is the only difference

@@ -209,7 +209,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A host adds:
   1. Put each connector on the face the service leaves by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN); SET_FAMILY_CONNECTOR_ROLES (PROVEN)
+     -> ADD_FAMILY_CONNECTOR (DRAFT); SET_FAMILY_CONNECTOR_ROLES (PROVEN)
         for its flow, system and links. An electrical connector's
         sizeParameters is given EMPTY.
 

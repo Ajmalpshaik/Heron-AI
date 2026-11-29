@@ -1,0 +1,69 @@
+# NEEDS-CHECKING Group RI - ADD_FAMILY_CONNECTOR version 10 (DRAFT): the face
+# taken from the form itself, no reference plane made for it (the owner's
+# preference, 2026-11-29). Written 2026-11-29 with no Revit. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/ri-connector-v10-revit2020-2026-11-29.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/ri-connector-v10-revit2020-2026-11-29.yaml --session <2020 pid>
+#
+# THE MODEL (docs/needs-checking/group-ri.md, "The model"; the arrangement is
+# brain/fragments/add-family-connector/tests/cases.yaml, VERSION 10): a scratch
+# family from Revit 2020's Metric Generic Model template, saved under
+# %TEMP%\heron-work\ri, never the owner's own work. Each its own solid
+# extrusion, joined to nothing: "Body", a box X -200 to 200, Y -150 to 150,
+# Z 0 to 300; "Stub", a cylinder 60 mm across along X, X -260 to -200,
+# centred Y 0, Z 150; "Step", an L-shaped profile on Center (Front/Back),
+# Y -50 to 50, a tall leg X 0 to 100 up to Z 500 and a short leg X 100 to 200
+# up to Z 380. A Length parameter "Stub Dia" = 60. NO reference plane at
+# X -260, Z 380 or Z 500 - that is the point of the version. KEPT before this
+# runs - this runner rolls everything back. NO `in:` BELOW: the job runs on the
+# document in front - bring the scratch family to the front, or add
+# `in: "<its title>"` under defaults once it is saved.
+#
+# ONE ID IS TYPED, AND IT IS NOT KNOWN UNTIL THE FAMILY IS BUILT. Version 10
+# names the face by its form, so `form` must hold the Stub's unique id: read it
+# with REPORT_FAMILY_FORMS (or from the form tool's own answer) and write it in
+# both legs below in place of the <...> text before the real run. The dry run
+# reads the file as it is.
+#
+# THE ARRANGEMENT. `facePlane` is LEFT OUT in both legs - the card binds it
+# empty (absent ""), which is what version 10 is for. The positive is RI1:
+# form= the Stub, facing "left" - its -X end, the only flat face of it pointing
+# that way. The negative is RI2's first call: the SAME form with facing "up" - a
+# DIFFERENT value, not an empty one (fragment-proving, rules 3 and 5): a
+# cylinder along X has no flat face pointing up, so it must refuse and make
+# nothing, never take the cylinder's side, the nearest face or the Body's top.
+# Every value the leg needs is in it, because a negative-set replaces the set.
+# Every run is ROLLED BACK. The rest of Group RI - the Step's two upward faces,
+# at=, the joined Stub, facing= missing - is by hand, rolled back (no --apply),
+# as the group file says.
+
+model: "a scratch Generic Model family (Revit 2020 metric template): Body box, Stub cylinder 60 across along X ending at X -260, L-shaped Step with tops at Z 500 and Z 380, Stub Dia = 60, no reference plane at the faces"
+
+defaults:
+  write: true
+  setup: []
+
+jobs:
+  - fragment: add-family-connector
+    expect: connector
+    set:
+      form: "<the Stub's unique id>"
+      facing: "left"
+      system: "Domestic Cold Water"
+      sizeParameters: "Stub Dia"
+    negative-set:
+      form: "<the Stub's unique id>"
+      facing: "up"
+      system: "Domestic Cold Water"
+      sizeParameters: "Stub Dia"
+    note: >
+      RI1 then RI2 (first call). Negative FIRST: refused "No flat face of an
+      extrusion <id> points up ...", connector empty, sizedBy empty, nothing
+      made. Positive: a round pipe connector 60 mm at X -260, Y 0, Z 150,
+      pointing left (-X), on the face lying on "the plane X -260 mm of the
+      outermost face of an extrusion <id> facing left (-X)", sizedBy
+      "connector diameter <- Stub Dia", and the finding "No reference plane
+      was needed: the face was taken from an extrusion ... itself". The
+      binding note must say facePlane was left out and bound "" - the card's
+      own default - or the run did not test version 10's input. Version 9
+      refused both: "No face was named".

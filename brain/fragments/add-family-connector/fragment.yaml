@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,34 @@ semantic-identity: "put a duct, pipe or electrical connector on this face of the
 kind: action
 domain: revit.families
 capability: ADD_FAMILY_CONNECTOR
-version: 9
+version: 10
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 10 (2026-11-29) - THE FACE MAY BE TAKEN FROM THE FORM ITSELF, NO
+# PLANE NEEDED. The owner's preference, 2026-11-29: a connector belongs on the
+# element's own face - the extrusion's, the revolve's - and a reference plane
+# is made for a connector only when it is really needed. Seen the same day on
+# Revit 2020, two families built through Heron: a pump's suction raised face
+# (facing -X), its discharge raised face (up) and its terminal box gland
+# (front), and an AC outdoor unit's copper stubs (facing -X) and gland - each
+# needed a reference plane made only so this card could find the face.
+# `facePlane` is now optional (absent ""): left out, with form= naming the
+# form(s) and facing= the way the face points, the plane is taken from those
+# forms' own flat faces that point that way - the OUTERMOST along facing=, or
+# with at= the one whose plane holds that point within 1 mm (never the
+# outermost when at= names none). A form inside a combination reads no
+# geometry of its own (row 5b-410), so then the combination's faces are read,
+# and the outermost is the combination's own. Once that plane is chosen,
+# everything runs as version 9 runs it on a named plane - every rule of
+# versions 1 to 9 still holds - and the answer says the face was taken from
+# the form, with its other faces facing the same way and their centres for
+# at=. facePlane given is version 9 exactly; left out with form= or facing=
+# missing, it is refused. Version 9 was PROVEN (the proof block below, kept as
+# the record of what it proved); its C# moved, so it is DRAFT again until it
+# is proved on version 10 (D-30). Compiled for 2020 to 2027, never run in
+# Revit.
+#
 # VERSION 9 (2026-11-26) - A PORT THAT WILL NOT FIT IS REFUSED, NOT THROWN.
 # Row 5b-2051, seen on Revit 2020 running NEEDS-CHECKING Group QP check QP2
 # on a scratch copy of the owner's AHU family: a 215 x 205 port on a ring
@@ -113,6 +137,10 @@ purpose: >
   is refused with the count, because a connector on the wrong face points the
   wrong way and nothing about it looks wrong in plan.
 
+  **OR NO PLANE AT ALL (version 10).** The plane is optional: leave it out,
+  give `form` and `facing`, and the form's own outermost flat face pointing
+  that way is used - `at` picks another. Make a plane only when it is needed.
+
   **ONLY A FACE THAT FACES OUT, AT THE POINT GIVEN (version 7, issue #1029).**
   A plane is infinite, so on a real family more than one face lies on it - in
   the issue's pump, the raised face's top and four lid screws a metre away at
@@ -206,10 +234,18 @@ contract:
   needs:
     - name: doc
       type: Document
-    # The reference plane or level the face lies on - "Neck Top".
+    # The reference plane or level the face lies on - "Neck Top". VERSION 10:
+    # OPTIONAL. Left out (empty), form= and facing= together name the face and
+    # the plane is taken from the form's own flat face pointing that way - its
+    # outermost, or with at= the one through that point. Left out with either
+    # of them missing, nothing is made. `absent: ""` binds it empty, as
+    # SAVE_DOCUMENT's documentPath does (row 5b-2065): without it a string
+    # left out is refused as a value the caller supplies.
     - name: facePlane
       type: string
       source: request
+      optional: true
+      absent: ""
     # The system, as Revit names it - "Supply Air", "Return Air", "Domestic
     # Cold Water", "Sanitary", "Fire Protection Wet", "Fire Protection Other",
     # "Other Pipe", "Power Balanced", "Global" ("Global pipe" where the
@@ -235,7 +271,8 @@ contract:
     # forms' own faces on `facePlane` count, and of joined or cut geometry
     # only a combination one of them is in. An id that is not a solid form of
     # this family is refused by name. Left out ("none"): every solid form's
-    # face counts, version 5 exactly.
+    # face counts, version 5 exactly. VERSION 10: with facePlane left out,
+    # needed - with facing= it names the face, and the plane is its own.
     - name: form
       type: string
       source: request
@@ -244,7 +281,9 @@ contract:
     # VERSION 6 (#1029). The way the face points out of its solid - up, down,
     # left, right, front or back, or +Z, -Z, -X, +X, -Y, +Y, the words
     # `connector` gives back. Only a face pointing that way counts. Left out
-    # ("none"): a face pointing any way counts, version 5 exactly.
+    # ("none"): a face pointing any way counts, version 5 exactly. VERSION 10:
+    # with facePlane left out, needed - the form's outermost face pointing
+    # this way takes the connector.
     - name: facing
       type: string
       source: request
@@ -255,6 +294,9 @@ contract:
     # Y 0, Z 884 mm") or as three bare numbers. Only a face whose centre lies
     # within 1 mm of it counts; a point more than 1 mm off `facePlane` is
     # refused. Left out ("none"): a face anywhere on the plane counts.
+    # VERSION 10: with facePlane left out, at= picks which of the form's
+    # faces pointing facing= gives the plane - the one whose plane holds the
+    # point within 1 mm - in place of the outermost; none there is refused.
     - name: at
       type: string
       source: request
@@ -380,6 +422,11 @@ compatibility-note: >
   Version 9 adds `SubTransaction` - Start, Commit, RollBack, HasStarted and
   HasEnded - on every release 2020 to 2027, as SET_FAMILY_FORMULA version 3
   uses it; built against all eight releases on 2026-11-26.
+  Version 10 uses no API member versions 3 to 9 did not already use -
+  `GenericForm.get_Geometry`, `GeomCombination.AllMembers`,
+  `PlanarFace.FaceNormal`, `.Origin`, `.Reference` and `.EdgeLoops`,
+  `Edge.Tessellate` - and was built against all eight releases on
+  2026-11-29 (`tools/check-fragments-compile.py`).
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
@@ -412,6 +459,9 @@ compatibility-note: >
 #                                                   only; an oval one is made
 #                                                   rectangular here, then
 #                                                   turned there (row 5b-1566)
+#   "put the connector on the stub's own face,   -> here, v10: form= the
+#    no reference plane"                            stub's id and facing=,
+#                                                   facePlane left out
 #   "put the connector on the reference plane"   -> no solid face lies on a
 #                                                   bare plane, so this card
 #                                                   refuses it (measured, Revit
