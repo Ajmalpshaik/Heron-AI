@@ -711,7 +711,8 @@ purpose: |
   2. Establish the correct reference planes or faces.
      -> THE FORM'S OWN FACE, NO PLANE, by default (the owner's rule,
         2026-11-29): the connector is taken from the element itself - the
-        extrusion, revolve or other form whose end the service leaves by -
+        extruded stub, neck or flange face the service leaves by (a revolve's
+        flat end takes a pad, below) -
         with ADD_FAMILY_CONNECTOR's form= and facing= and facePlane left out
         (item 3). CREATE_REFERENCE_PLANES (PROVEN) makes a plane for a
         connector ONLY where one is really needed: a port a project must
@@ -727,8 +728,14 @@ purpose: |
        the one plane, and the connector is refused with "2 solid faces lie
        on" it (row 5b-431). Put a pad on it: a 2 mm EXTRUDED disc -
        kind=extrusion, a circle the flange's size, startMm and endMm 2 mm
-       apart - its outer face on a NEW plane 2 mm beyond the flange, and name
-       the connector by that plane.
+       apart, its outer face 2 mm beyond the flange - and name the connector
+       by the pad: form= the pad's id and facing= the way it points, no plane
+       made for it (ADD_FAMILY_CONNECTOR version 10).
+     * A JOINED OR CUT FORM (Stage 6) is never given its outermost face on its
+       own: its faces are the combination's, so the outermost could be
+       another form's - the discharge flange's connector on the motor's top.
+       Version 10 refuses it without at= and lists the faces; give at= the
+       centre of the one meant.
      * A form's own face is used first; a face inside a combination (Stage
        6) is searched too, but whether Revit takes a connector there is not
        yet proved - keep a connector's flange out of every combination, or

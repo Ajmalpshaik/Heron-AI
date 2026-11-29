@@ -15,7 +15,7 @@ risk: MODIFY
 
 # VERSION 10 (2026-11-29) - THE FACE MAY BE TAKEN FROM THE FORM ITSELF, NO
 # PLANE NEEDED. The owner's preference, 2026-11-29: a connector belongs on the
-# element's own face - the extrusion's, the revolve's - and a reference plane
+# element's own face - the extrusion's, the stub's - and a reference plane
 # is made for a connector only when it is really needed. Seen the same day on
 # Revit 2020, two families built through Heron: a pump's suction raised face
 # (facing -X), its discharge raised face (up) and its terminal box gland
@@ -140,6 +140,11 @@ purpose: >
   **OR NO PLANE AT ALL (version 10).** The plane is optional: leave it out,
   give `form` and `facing`, and the form's own outermost flat face pointing
   that way is used - `at` picks another. Make a plane only when it is needed.
+  A JOINED OR CUT form is never given the outermost on its own: its faces are
+  the whole combination's, so the outermost could be another form's - without
+  `at` it is refused and the faces are listed. A REVOLVE's flat end is two
+  half-faces and is refused as before (row 5b-431): give the port an extruded
+  end, or a 2 mm extruded pad named by `form` - still no plane.
 
   **ONLY A FACE THAT FACES OUT, AT THE POINT GIVEN (version 7, issue #1029).**
   A plane is infinite, so on a real family more than one face lies on it - in

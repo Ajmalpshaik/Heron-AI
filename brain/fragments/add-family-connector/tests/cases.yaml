@@ -237,14 +237,16 @@ positive:
       the face through the point given in at= ..."
   - given: >
       the Stub and the Body combined by COMBINE_FAMILY_FORMS (a join), then
-      the first case again - the Stub's own geometry reads empty (row 5b-410)
+      the first case again with at = "-260, 0, 150" - the Stub's own geometry
+      reads empty (row 5b-410), so a joined form needs at=
     expect: >
       the connector at X -260 as before, its plane taken from the
       combination's faces - `connector` saying the face is one of joined or
       cut forms and what Revit's reference to it names, and the finding
-      saying "The form is joined or cut, so its faces are the combination's".
-      IF REVIT REFUSES the connector on the joined face, its words, the
-      reference and the way round come back exactly as version 3's case says
+      saying "The form is joined or cut, so its faces are the combination's;
+      at= named the one used". IF REVIT REFUSES the connector on the joined
+      face, its words, the reference and the way round come back exactly as
+      version 3's case says
   - given: >
       facePlane GIVEN - the version 9 positive of Group QP again ("Supply Air
       Face", form = the ring's id, the 205 x 205 Duct Size parameters)
@@ -459,6 +461,29 @@ negative:
       are never searched without a form named
   - given: facePlane, form and facing all left out
     expect: refused, nothing made - "No face was named. Give facePlane, ... or form= and facing= together"
+  - given: >
+      the Stub and the Body joined (as above), facePlane left out, form = the
+      Stub's id, facing "up", at left out - the combination's only face up is
+      the BODY's top (review, 2026-11-29)
+    expect: >
+      refused, nothing made: "The form named is joined or cut, so its faces
+      are those of the combination that holds it, and the outermost facing up
+      may belong to another form in it - it is not picked for you", listing
+      the face "centred at X 0, Y 0, Z 300 mm" - never a connector on the
+      Body's top
+  - given: >
+      the same joined Stub, facing "left", at left out
+    expect: >
+      refused, nothing made, the same words, listing the faces facing left
+      outermost first - a joined form is never given the outermost on its own
+  - given: >
+      facePlane left out, form = the Step's id, facing "up", at = "150, 0,
+      500" - on the Z 500 plane, but no face of the Step is centred there
+    expect: >
+      refused, nothing made - the Z 500 plane is taken, and version 7's at=
+      rule then leaves out the tall leg's top (its centre X 50 is 100 mm from
+      the point), so no face is left: "No solid face ... centred at the point
+      given in at= lies on ..." listing the face - never a connector at X 50
 
 second_route:
   - >

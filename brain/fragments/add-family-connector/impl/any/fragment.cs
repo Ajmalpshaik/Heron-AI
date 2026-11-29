@@ -612,10 +612,25 @@ else
                     + ", Z " + mm((outlinePoints.Min(q => q.Z) + outlinePoints.Max(q => q.Z)) / 2) + " mm";
             };
 
+            // Outermost first, so every list below reads the same way round
+            // whatever order Revit gives the faces in (review, 2026-11-29).
+            formFaces = formFaces.OrderByDescending(flat => flat.Origin.DotProduct(wantedFacing)).ToList();
+
             if (formFaces.Count == 0)
                 problems.Add("No flat face of " + formsWords + " points " + facingWords + ", so there is no face of it "
                     + "to take the connector that way. Give facing= the way its end or port face points, or "
                     + "facePlane the plane that face lies on.");
+            // A JOINED OR CUT FORM IS NEVER GIVEN THE OUTERMOST FACE ON ITS OWN
+            // (review, 2026-11-29): its faces are the whole combination's, so
+            // the outermost could be ANOTHER member's - a discharge flange
+            // joined to a motor would take the motor's top. Without at= it is
+            // refused and every face is listed; at= names the one meant.
+            else if (formFacesJoined && wantedAt == null)
+                problems.Add("The form named is joined or cut, so its faces are those of the combination that holds "
+                    + "it, and the outermost facing " + facingWords + " may belong to another form in it - it is not "
+                    + "picked for you. The faces of " + ofWhat + " facing that way: "
+                    + string.Join("; ", formFaces.Select(middleWords)) + " - give at= the centre of the one meant, or "
+                    + "facePlane the plane it lies on.");
             else
             {
                 PlanarFace picked = null;
@@ -629,7 +644,7 @@ else
                             + "point given in at= (" + planeWords(atAlong) + "). Its faces facing that way: "
                             + string.Join("; ", formFaces.Select(middleWords)) + " - give at= one of those centres.");
                 }
-                else picked = formFaces.OrderByDescending(flat => flat.Origin.DotProduct(wantedFacing)).First();
+                else picked = formFaces.First();
 
                 if (picked != null)
                 {
@@ -647,8 +662,8 @@ else
                         + (otherFaces.Count == 0 ? ""
                             : " Its other face(s) facing that way: " + string.Join("; ", otherFaces.Select(middleWords))
                                 + " - at= one of those centres takes that face instead.")
-                        + (formFacesJoined ? " The form is joined or cut, so its faces are the combination's, and the "
-                            + "outermost is the combination's own - at= names another." : "");
+                        + (formFacesJoined ? " The form is joined or cut, so its faces are the combination's; at= "
+                            + "named the one used." : "");
                 }
             }
         }
