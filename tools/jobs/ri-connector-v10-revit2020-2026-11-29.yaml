@@ -42,17 +42,18 @@ model: "a scratch Generic Model family (Revit 2020 metric template): Body box, S
 defaults:
   write: true
   setup: []
+  in: "RI Connector Scratch 2"
 
 jobs:
   - fragment: add-family-connector
     expect: connector
     set:
-      form: "<the Stub's unique id>"
+      form: "06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84"
       facing: "left"
       system: "Domestic Cold Water"
       sizeParameters: "Stub Dia"
     negative-set:
-      form: "<the Stub's unique id>"
+      form: "06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84"
       facing: "up"
       system: "Domestic Cold Water"
       sizeParameters: "Stub Dia"

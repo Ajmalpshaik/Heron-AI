@@ -37,6 +37,26 @@ WOULD RUN; the real run came back DID NOT RUN twice - *"This Revit is in use by 
 an `--unattended` retry was cut off when the session ended, and the owner then closed Revit and said to leave
 the Revit work for now. Nothing was sent to the scratch family's connectors, nothing was judged, nothing signed.
 
+**Run, 2026-11-30 - Revit 2020 build 20191106_1200(x64), session 46220, add-in 0.3.0.0 (hash ee1c3ab736ec7493).**
+A fresh scratch family, `%TEMP%\heron-work\ri\RI Connector Scratch 2.rfa`, built through Heron exactly as "The
+model" says (Stub `06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84`, Step `...-00000a89`, Stub Dia = 60, no reference
+plane but the template's). Every leg by `tools/batch-prove.py --unattended`, pinned with `in: "RI Connector
+Scratch 2"`, every run rolled back:
+
+| Row | Result |
+|---|---|
+| **RI1** | **PASS** - pipe connector, Domestic Cold Water, round 60 mm, at X -260, Y 0, Z 150, pointing left (-X), on *"the plane X -260 mm of the outermost face of an extrusion ...a84 facing left (-X)"*, sizedBy *"connector diameter <- Stub Dia"*, and *"No reference plane was needed: the face was taken from an extrusion ...a84 itself"*. The binding note: *"facePlane not given - "", the card's own default"* - version 10's input was what ran |
+| **RI2 (a)** | **PASS** - refused, nothing made: *"No flat face of an extrusion ...a84 points up ..."* |
+| **RI2 (b), (c)** | **PASS** (batch verdict: the negative leg refused and made nothing) - facing left out, then form left out; the exact refusal words were not kept, the batch kept only the main job's draft |
+| **RI3** | **PASS** - electrical connector at X 50, Y 0, Z 500 - the outermost top - on *"the plane Z 500 mm of the outermost face ..."*; its negative (at= Z 440, between the tops) refused |
+| **RI4** | **PASS** - with at= "150, 0, 380" the connector at X 150, Y 0, Z 380, on *"the plane Z 380 mm of the face through the point given in at= ..."*; its negative (at= "150, 0, 500", on the plane but on no face's centre) refused |
+| **RI5** | NOT RUN - the joined Stub (needs a kept COMBINE_FAMILY_FORMS first) |
+| **RI6** | NOT RUN - Group QP's family was not at hand; with facePlane given the code path is version 9's, unchanged |
+| **RI7** | NOT RUN - second route |
+
+**Signed** `Ajmal PS` on the RI1 / RI2 (a) record (`brain/heron_validate.py accept`), on the owner's word in
+chat that day ("you can make this proven"), and the card set to PROVEN. RI5 to RI7 stay owed below the proof.
+
 **The model: a scratch family, never the working one** - Revit 2020 first, from the Metric Generic Model template,
 saved under `%TEMP%\heron-work\ri`. Each its own solid extrusion, joined to nothing: "Body", a box X -200 to 200,
 Y -150 to 150, Z 0 to 300; "Stub", a cylinder 60 mm across along X, X -260 to -200, centred Y 0, Z 150; "Step", an

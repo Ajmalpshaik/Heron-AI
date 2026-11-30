@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -329,59 +329,59 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-26'
+  date: '2026-11-30'
   by: Ajmal PS
-  model: pt-ahu (7,750 elements), Revit 2020, session 32484
-  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    set-family-type-values with this phase''s own values - run inside a transaction, and Revit
-    reported the transaction group ROLLED BACK afterwards. returned along Func`3, alsoJoined
-    0, atSaid , axisOf Func`2, chosen Tuple`3, connector duct connector, Supply Air, rectangular
-    205 x 205 mm, at X 1450, Y 0, Z 587, pointing right (+X), on the face lying on "Supply
-    Air Face", centred in the ring face''s opening and sized by its parameters, dbNamespace
-    Autodesk.Revit.DB, face PlanarFace, faceIn (null), faceName Supply Air Face, facesIntoBody
-    0, facesLeftOut 2, facesNotAt 0, facingSaid , findings 4 item(s) [The port, 205 x 205
-    mm from its parameters, sits centred in ..., Made a duct connector, Supply Air, rectangular
-    205 x 205 mm,..., 2 other face(s) lie on "Supply Air Face" and were left out b..., ...],
-    flags BindingFlags, formSaid cc308a19-a2cf-4bdf-be3c-244d9ddeae8b-00002013, halfMillimetre
-    0.00164041994750656, invariant CultureInfo, isLength Func`2, kindOf Func`2, mm Func`2,
-    notAFamily false, notOffered 2 item(s) [UndefinedSystemType, Undefined], oneMillimetre
+  model: RI Connector Scratch 2 (1,523 elements), Revit 2020, session 46220
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned along Func`3, alsoJoined 0, atSaid
+    , axisOf Func`2, chosen Tuple`3, connector pipe connector, Domestic Cold Water, round
+    60 mm, at X -260, Y 0, Z 150, pointing left (-X), on the face lying on "the plane X -260
+    mm of the outermost face of an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84
+    facing left (-X)", dbNamespace Autodesk.Revit.DB, face PlanarFace, faceFromForm No reference
+    plane was needed: the face was taken from an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84
+    itself - its outermost face facing left (-X), on X -260 mm., faceIn (null), faceName the
+    plane X -260 mm of the outermost face of an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84
+    facing left (-X), facesIntoBody 0, facesLeftOut 0, facesNotAt 0, facingSaid left, findings
+    3 item(s) [Made a pipe connector, Domestic Cold Water, round 60 mm, at ..., No reference
+    plane was needed: the face was taken from an ex..., Flow direction, description and electrical
+    load are Revit''s ...], flags BindingFlags, formSaid 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84,
+    halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength Func`2, kindOf Func`2,
+    mm Func`2, notAFamily false, notOffered 2 item(s) [UndefinedSystemType, Undefined], oneMillimetre
     0.00328083989501312, ownName Func`2, pointing Func`2, refused (null), revitAssembly RuntimeAssembly,
     sameKind Func`3, shownAs 6 entry(ies), sideStep The way round it: a thin solid joined
     or cut with nothing - 1 mm deep, sized to the flange or port, one face on the plane and
     the rest inside the body - takes the connector, because a form''s own face is used before
-    a joined one. EXTRUDE_BETWEEN_PLANES makes one., sizeSpecOf Func`2, sizedBy 2 item(s)
-    [connector width <- Supply_Air_Width, connector height <- Supply_Air_Height], sizes 2
-    item(s) [Autodesk.Revit.DB.FamilyParameter, Autodesk.Revit.DB.FamilyParameter], spaced
-    Func`2, squash Func`2, systems 31 item(s) [(duct, SupplyAir, SupplyAir), (duct, ReturnAir,
-    ReturnAir), (duct, ExhaustAir, ExhaustAir), ...], unlessNone Func`2. inputs came facePlane
-    as given; system as given; sizeParameters as given; form as given; facing given empty
-    - "none", the card''s own default (optional); at given empty - "none", the card''s own
-    default (optional). on pt-ahu'
-  negative_case: 'run with at=, deleteType=False, facePlane=Supply Air Face, facing=, form=cc308a19-a2cf-4bdf-be3c-244d9ddeae8b-00002013,
-    sizeParameters=Supply_Air_Width, Supply_Air_Height, system=Supply Air, typeName=TRG_Air
-    Handling Unit_DX_MAH-0202S2M, values=Supply_Air_Width=215; Supply_Air_Height=205 instead
-    - chosen because it should not contain what this fragment reports - the arrangement was
-    re-made first by running set-family-type-values with this phase''s own values - run inside
-    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    along Func`3, alsoJoined 0, atSaid , axisOf Func`2, chosen Tuple`3, connector , dbNamespace
-    Autodesk.Revit.DB, face PlanarFace, faceIn (null), faceName Supply Air Face, facesIntoBody
-    0, facesLeftOut 2, facesNotAt 0, facingSaid , findings 1 item(s) [The opening of the ring
-    face on "Supply Air Face" is 209 x 2...], flags BindingFlags, formSaid cc308a19-a2cf-4bdf-be3c-244d9ddeae8b-00002013,
-    halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength Func`2, kindOf Func`2,
-    mm Func`2, notAFamily false, notOffered 2 item(s) [UndefinedSystemType, Undefined], oneMillimetre
-    0.00328083989501312, ownName Func`2, pointing Func`2, refused The opening of the ring
-    face on "Supply Air Face" is 209 x 209 mm, and "Supply_Air_Width" and "Supply_Air_Height"
-    hold 215 and 205 mm - a port sized by them would not fit inside that opening either way
-    round. NOTHING from this call was kept., revitAssembly RuntimeAssembly, sameKind Func`3,
-    shownAs 6 entry(ies), sideStep The way round it: a thin solid joined or cut with nothing
-    - 1 mm deep, sized to the flange or port, one face on the plane and the rest inside the
-    body - takes the connector, because a form''s own face is used before a joined one. EXTRUDE_BETWEEN_PLANES
-    makes one., sizeSpecOf Func`2, sizedBy 0 item(s), sizes 2 item(s) [Autodesk.Revit.DB.FamilyParameter,
-    Autodesk.Revit.DB.FamilyParameter], spaced Func`2, squash Func`2, systems 31 item(s) [(duct,
-    SupplyAir, SupplyAir), (duct, ReturnAir, ReturnAir), (duct, ExhaustAir, ExhaustAir), ...],
-    unlessNone Func`2. inputs came facePlane as given; system as given; sizeParameters as
-    given; form as given; facing given empty - "none", the card''s own default (optional);
-    at given empty - "none", the card''s own default (optional). on pt-ahu'
+    a joined one. EXTRUDE_BETWEEN_PLANES makes one., sizeSpecOf Func`2, sizedBy 1 item(s)
+    [connector diameter <- Stub Dia], sizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter],
+    spaced Func`2, squash Func`2, systems 31 item(s) [(duct, SupplyAir, SupplyAir), (duct,
+    ReturnAir, ReturnAir), (duct, ExhaustAir, ExhaustAir), ...], unlessNone Func`2. inputs
+    came facePlane not given - "", the card''s own default (optional); system as given; sizeParameters
+    as given; form as given; facing as given; at not given - "none", the card''s own default
+    (optional). on RI Connector Scratch 2'
+  negative_case: 'run with facing=up, form=06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84,
+    sizeParameters=Stub Dia, system=Domestic Cold Water instead - chosen because it should
+    not contain what this fragment reports - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned along Func`3, alsoJoined 0, atSaid
+    , axisOf Func`2, chosen Tuple`3, connector , dbNamespace Autodesk.Revit.DB, face (null),
+    faceFromForm , faceIn (null), faceName , facesIntoBody 0, facesLeftOut 0, facesNotAt 0,
+    facingSaid up, findings 1 item(s) [Nothing was made. No flat face of an extrusion 06ccb2eb-ec69...],
+    flags BindingFlags, formSaid 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84, halfMillimetre
+    0.00164041994750656, invariant CultureInfo, isLength Func`2, kindOf Func`2, mm Func`2,
+    notAFamily false, notOffered 2 item(s) [UndefinedSystemType, Undefined], oneMillimetre
+    0.00328083989501312, ownName Func`2, pointing Func`2, refused Nothing was made. No flat
+    face of an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84 points up, so there
+    is no face of it to take the connector that way. Give facing= the way its end or port
+    face points, or facePlane the plane that face lies on., revitAssembly RuntimeAssembly,
+    sameKind Func`3, shownAs 6 entry(ies), sideStep The way round it: a thin solid joined
+    or cut with nothing - 1 mm deep, sized to the flange or port, one face on the plane and
+    the rest inside the body - takes the connector, because a form''s own face is used before
+    a joined one. EXTRUDE_BETWEEN_PLANES makes one., sizeSpecOf Func`2, sizedBy 0 item(s),
+    sizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], spaced Func`2, squash Func`2, systems
+    31 item(s) [(duct, SupplyAir, SupplyAir), (duct, ReturnAir, ReturnAir), (duct, ExhaustAir,
+    ExhaustAir), ...], unlessNone Func`2. inputs came facePlane not given - "", the card''s
+    own default (optional); system as given; sizeParameters as given; form as given; facing
+    as given; at not given - "none", the card''s own default (optional). on RI Connector Scratch
+    2'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
@@ -389,8 +389,8 @@ proof:
     revit_release: '2020'
     revit_build: 20191106_1200(x64)
     addin_version: 0.3.0.0
-    addin_hash: df0d401c52ca05f4
-  fingerprint: 9976e866c6673307
+    addin_hash: ee1c3ab736ec7493
+  fingerprint: e26938d28a2b403d
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
