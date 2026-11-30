@@ -50,7 +50,7 @@ Finds every element Revit counts as unused - in a project or a family, in every 
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **categories** - text<br>**include materials** - yes or no - true or false; optional |
+| **You say** | **categories** - text; optional<br>**include materials** - yes or no - true or false; optional |
 | **You get** | elements, purgeable names, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -274,7 +274,7 @@ Selects the elements of one TYPE by its name, or whose named parameter matches a
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **parameter name** - text<br>**match text** - text<br>**match mode** - text<br>**include type parameters** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**include links** - yes or no - true or false; optional<br>**exact match** - yes or no - true or false; optional<br>**compare value** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**compare value max** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**tolerance** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0* |
+| **You say** | **parameter name** - text<br>**match text** - text<br>**match mode** - text; optional<br>**include type parameters** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**include links** - yes or no - true or false; optional<br>**exact match** - yes or no - true or false; optional<br>**compare value** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**compare value max** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**tolerance** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0* |
 | **You get** | elements, findings, matched families, found |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -386,7 +386,7 @@ Finds the linear dimensions whose measured value is under, over or between given
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view name** - text<br>**min mm** - a number - digits only - 250 or 250.5, not 250mm<br>**max mm** - a number - digits only - 250 or 250.5, not 250mm |
+| **You say** | **view name** - text; optional<br>**min mm** - a number - digits only - 250 or 250.5, not 250mm<br>**max mm** - a number - digits only - 250 or 250.5, not 250mm |
 | **You get** | elements, matched, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

@@ -39,6 +39,12 @@ purpose: >
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `numbering`,
+# `arcLengthMm`. The words beside each say what an empty value means, and
+# the C# already reads empty as not asked, so a value left out now binds as
+# if typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -47,10 +53,14 @@ contract:
     - name: numbering
       type: string
       source: request
+      optional: true
+      absent: ""
     # Millimetres on paper, "20" or "12.5"; empty leaves it alone.
     - name: arcLengthMm
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: changed
       # Each setting that moved, before -> after as READ BACK.

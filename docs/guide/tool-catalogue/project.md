@@ -205,7 +205,7 @@ Imports DWG, DXF or DGN drawings into a named view of the project or family in f
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **paths** - text<br>**view name** - text<br>**placement** - text<br>**this view only** - yes or no - true or false; optional |
+| **You say** | **paths** - text<br>**view name** - text<br>**placement** - text; optional<br>**this view only** - yes or no - true or false; optional |
 | **You get** | imported, import ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -285,7 +285,7 @@ Links a Revit model or CAD drawings into the model - one file, several, or every
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **paths** - text<br>**placement** - text<br>**view name** - text |
+| **You say** | **paths** - text<br>**placement** - text; optional<br>**view name** - text; optional |
 | **You get** | linked, linked ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |

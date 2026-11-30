@@ -76,6 +76,12 @@ purpose: >
 # rule stands: NOTHING IS ISSUED unless `issueState` says `issue`, and then only
 # the revisions this call makes, last - said in the contract and the code.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `issuedBy`,
+# `numbering`, `issueState`. The words beside each say what an empty value
+# means, and the C# already reads empty as not asked, so a value left out
+# now binds as if typed empty - where the binder refused it as one "the
+# CALLER supplies". impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -102,6 +108,8 @@ contract:
     - name: issuedBy
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: issuedTo
       type: string
       source: request
@@ -110,11 +118,15 @@ contract:
     - name: numbering
       type: string
       source: request
+      optional: true
+      absent: ""
     # "issue" issues the revisions this call makes, after every sheet has
     # taken them. Empty does not.
     - name: issueState
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: datesFound
       # Distinct dates typed on sheets - before onlyDates narrows them. A thing

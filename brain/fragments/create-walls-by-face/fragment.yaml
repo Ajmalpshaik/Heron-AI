@@ -64,6 +64,12 @@ purpose: >
   every side face of the masses given, tied to the faces so Update to Face
   follows the mass.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `faces`,
+# `locationLine`. The words beside each say what an empty value means, and
+# the C# already reads empty as not asked, so a value left out now binds as
+# if typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -80,12 +86,14 @@ contract:
       type: string
       source: request
       optional: true
+      absent: ""
     # finish face exterior (empty), finish face interior, wall centerline,
     # core centerline, core exterior, core interior.
     - name: locationLine
       type: string
       source: request
       optional: true
+      absent: ""
   provides:
     - name: created
       role: result

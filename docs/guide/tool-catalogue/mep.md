@@ -301,7 +301,7 @@ Sizes pipe from the flow it already carries, by the velocity method: the bore th
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **target velocity** - a number - digits only - 250 or 250.5, not 250mm<br>**nominal sizes mm** - numbers - comma separated<br>**bores mm** - numbers - comma separated |
+| **You say** | **target velocity** - a number - digits only - 250 or 250.5, not 250mm<br>**nominal sizes mm** - numbers - comma separated<br>**bores mm** - numbers - comma separated; optional |
 | **You get** | sized, findings, opened by resize |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -608,7 +608,7 @@ Copies the fitting rules of one pipe or duct type onto another - the elbow, tee,
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **source type name** - text<br>**groups** - text |
+| **You say** | **source type name** - text<br>**groups** - text; optional |
 | **You get** | rules copied, groups copied, types touched, summary, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -814,7 +814,7 @@ Creates the panel schedule VIEW for each distribution board handed in - the view
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **template name** - text |
+| **You say** | **template name** - text; optional |
 | **You get** | created, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -875,7 +875,7 @@ Makes a new pipe segment - the thing that carries a pipe's MATERIAL and its SIZE
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **segment name** - text<br>**material name** - text<br>**copy from** - text<br>**nominal equals od** - yes or no - true or false<br>**replace sizes** - yes or no - true or false<br>**schedule name** - text<br>**roughness** - text<br>**add sizes** - text |
+| **You say** | **segment name** - text<br>**material name** - text<br>**copy from** - text<br>**nominal equals od** - yes or no - true or false<br>**replace sizes** - yes or no - true or false<br>**schedule name** - text; optional<br>**roughness** - text; optional<br>**add sizes** - text; optional |
 | **You get** | created id, sizes copied, sizes added, relabelled, roughness set, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -905,7 +905,7 @@ Draws electrical wires in a floor plan or reflected ceiling plan between sockets
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**points mm** - text<br>**wire type** - text<br>**wiring style** - text<br>**snap mm** - a number - digits only - 250 or 250.5, not 250mm |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**points mm** - text; optional<br>**wire type** - text; optional<br>**wiring style** - text; optional<br>**snap mm** - a number - digits only - 250 or 250.5, not 250mm |
 | **You get** | made, wire ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1717,7 +1717,7 @@ Reads the electrical circuits fed from each panel - circuit number, load name, r
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **panel name** - text |
+| **You say** | **panel name** - text; optional |
 | **You get** | schedule, panel count, circuit count, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1773,7 +1773,7 @@ Lists every pipe segment in the project - its name, its material, how many sizes
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name contains** - text |
+| **You say** | **name contains** - text; optional |
 | **You get** | elements, segment count, segment list, size table, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -2411,7 +2411,7 @@ Points one routing preference rule at a different part - the segment a pipe type
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **group** - text<br>**part name** - text<br>**rule index** - a whole number - digits only - 250, not 250mm |
+| **You say** | **group** - text; optional<br>**part name** - text<br>**rule index** - a whole number - digits only - 250, not 250mm |
 | **You get** | rules changed, types touched, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

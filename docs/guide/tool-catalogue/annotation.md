@@ -468,7 +468,7 @@ Loads the keynote file named by its full path into the model's keynote table, or
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **file path** - text<br>**path type** - text |
+| **You say** | **file path** - text; optional<br>**path type** - text; optional |
 | **You get** | loaded file, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -498,7 +498,7 @@ Moves an annotation - a tag, a dimension, a text note - to a point the caller na
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **target** - a point - MILLIMETRES, "x,y,z"<br>**arrange** - text |
+| **You say** | **target** - a point - MILLIMETRES, "x,y,z"<br>**arrange** - text; optional |
 | **You get** | moved, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -772,7 +772,7 @@ Lists keynote tags with the text each shows, and every keynote value used on ele
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view name** - text |
+| **You say** | **view name** - text; optional |
 | **You get** | keynotes, tag count, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -800,7 +800,7 @@ Answers what the dimensions in one view or the whole model read: each linear, an
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view name** - text |
+| **You say** | **view name** - text; optional |
 | **You get** | spots, spot count, dimensions, dimension count, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

@@ -175,7 +175,7 @@ The checks go by CATEGORY and PART TYPE, never by the family's name: pipe and du
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name pattern** - text<br>**required parameters** - a list - comma separated<br>**must have connectors** - yes or no - true or false |
+| **You say** | **name pattern** - text; optional<br>**required parameters** - a list - comma separated<br>**must have connectors** - yes or no - true or false |
 | **You get** | findings, warned, off standard |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

@@ -64,6 +64,13 @@ purpose: >
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `shape`,
+# `distribution`, `intensity`, `colorTemperature`, `typeName`,
+# `lightLossFactor`, `dimming`, `colorFilter`, `position`, `aim`. The words
+# beside each say what an empty value means, and the C# already reads empty
+# as not asked, so a value left out now binds as if typed empty - where the
+# binder refused it as one "the CALLER supplies". impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -73,21 +80,29 @@ contract:
     - name: shape
       type: string
       source: request
+      optional: true
+      absent: ""
     # "spherical", "hemispherical", "spot 30 60" (beam, field, degrees) with an
     # optional "tilt 10", or "web C:\Lights\downlight.ies". Empty leaves it.
     - name: distribution
       type: string
       source: request
+      optional: true
+      absent: ""
     # "1500 lm", "1200 cd" or "500 lx at 1000 mm"; VERSION 2 a wattage with
     # its efficacy or its lumens - "35.5 W at 127 lm/W", "4500 lm at 35.5 W".
     # Empty leaves it.
     - name: intensity
       type: string
       source: request
+      optional: true
+      absent: ""
     # "4000 K", from 1800 to 20000. Empty leaves it.
     - name: colorTemperature
       type: string
       source: request
+      optional: true
+      absent: ""
     # The one type to change - a FAMILY type, as Family Types lists them. Empty
     # changes every type. VERSION 2: the shape, distribution, position and aim
     # are the family's light source, so with one type of several named they
@@ -95,6 +110,8 @@ contract:
     - name: typeName
       type: string
       source: request
+      optional: true
+      absent: ""
     # VERSION 2. "0.8" (0 to 4), or "advanced" and seven factors in Revit's
     # order: ballast, lamp lumen depreciation, lamp tilt, luminaire dirt,
     # surface depreciation (each 0 to 1), temperature and voltage (each 0 to
@@ -102,15 +119,21 @@ contract:
     - name: lightLossFactor
       type: string
       source: request
+      optional: true
+      absent: ""
     # VERSION 2. "incandescent" or "none" - the Dimming Lamp Color Temperature
     # Shift. Empty leaves it.
     - name: dimming
       type: string
       source: request
+      optional: true
+      absent: ""
     # VERSION 2. "255 240 200", "#FFF0C8", or "white" for none. Empty leaves it.
     - name: colorFilter
       type: string
       source: request
+      optional: true
+      absent: ""
     # VERSION 2. Where the light source sits - "x 0 y 0 z 2400", any of the
     # three, millimetres in the family's own coordinates; "0 0 2400"; or "plane
     # <reference plane name>" with an optional "offset -10", along the plane's
@@ -118,12 +141,16 @@ contract:
     - name: position
       type: string
       source: request
+      optional: true
+      absent: ""
     # VERSION 2. Which way it points - "tilt 15 about x", "rotate 90 about z",
     # degrees, about an axis through the light source parallel to the family's
     # X, Y or Z, several with semicolons between, in order. Empty leaves it.
     - name: aim
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: lightReport
       # The family's light source - shape, distribution, IES file, tilt - and

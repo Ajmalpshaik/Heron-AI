@@ -66,6 +66,12 @@ purpose: >
   or reloads the one already loaded, Absolute or Relative as asked, and reports
   the file and entry count before and after with Revit's own load result.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `filePath`,
+# `pathType`. The words beside each say what an empty value means, and the
+# C# already reads empty as not asked, so a value left out now binds as if
+# typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -77,12 +83,16 @@ contract:
     - name: filePath
       type: string
       source: request
+      optional: true
+      absent: ""
     # absolute or relative as asked; EMPTY keeps the path type the model has
     # now. With filePath empty, a path type asked for loads the same file
     # again under it. Any other word is refused before anything changes.
     - name: pathType
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: loadedFile
       # VERSION 2 - THE RESULT. The keynote file Revit holds after a load or

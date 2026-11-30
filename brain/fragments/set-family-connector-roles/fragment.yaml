@@ -108,12 +108,26 @@ purpose: >
 
   **NOTHING ASKED CHANGES NOTHING**; REPORT_FAMILY_CONNECTORS is the read.
 
+  **ANY OF `connectors`, `settings`, `primary` AND `links` MAY BE LEFT OUT,
+  AND LEFT OUT MEANS NOT ASKED** (row 5b-2109) - the same run as typed
+  empty. A connector's own values need only `connectors` and `settings`.
+
   **CHECKED FIRST, READ BACK AFTER, ALL OR NOTHING.** Every setting is read
   back on every connector named - a flip must point the other way, a size
   must follow its parameter - and one that differs fails the whole call.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `connectors`,
+# `settings`, `primary`, `links`, the form rows 5b-2065 and 5b-2079 (pull
+# request #1528) gave SAVE_DOCUMENT and SELECT_TYPES. Seen 2026-11-30 on the
+# owner's PC, Revit 2020: three calls giving only `connectors` and
+# `settings` were refused before anything ran, `primary` and `links` named
+# as values "the CALLER supplies"; the same calls with both typed empty ran
+# and were kept. Lines 620-623 of impl/any/fragment.cs read a null and an
+# empty value of all four alike, so left out now binds empty, the same run
+# as typed empty. impl/ is unchanged, so the proof below stands.
 contract:
   needs:
     - name: doc
@@ -124,6 +138,8 @@ contract:
     - name: connectors
       type: string
       source: request
+      optional: true
+      absent: ""
     # "name=value" with `;` between, only the settings to change:
     # system, flowDirection, flowConfiguration, lossMethod, lossCoefficient,
     # pressureDrop (Pa), description, flip, sizeParameters (diameter; or
@@ -143,16 +159,22 @@ contract:
     - name: settings
       type: string
       source: request
+      optional: true
+      absent: ""
     # The connector to make primary: the plane its face lies on, "Neck Top", or
     # its id. Empty leaves the primary as it is.
     - name: primary
       type: string
       source: request
+      optional: true
+      absent: ""
     # Pairs to link, `|` between - "Inlet > Outlet". "Inlet > none" unlinks.
     # Each end is a plane name or an id. Empty links nothing.
     - name: links
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: connectorReport
       # Every connector as read back - domain, id, the plane it lies on,

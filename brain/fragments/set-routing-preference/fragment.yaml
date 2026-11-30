@@ -95,6 +95,11 @@ purpose: >
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
   changing several types is one undo entry.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `group`. The words
+# beside each say what an empty value means, and the C# already reads empty
+# as not asked, so a value left out now binds as if typed empty - where the
+# binder refused it as one "the CALLER supplies". impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -106,6 +111,8 @@ contract:
     - name: group
       type: string
       source: request
+      optional: true
+      absent: ""
     # The part to point at, BY NAME. A caller says "Copper", not an element id.
     # A fitting is named "Family: Type" - "M_Rectangular Elbow - Mitered:
     # Standard" - or by its type name alone when one loaded family has it

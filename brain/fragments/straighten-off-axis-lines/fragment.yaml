@@ -43,6 +43,12 @@ purpose: >
   separation and area boundary lines that lie a fraction of a degree off an
   axis exactly onto it, clearing Revit's "slightly off axis" warnings.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: "0"` on `snapDegrees`,
+# `maxOffDegrees`. Their words say empty or 0 means the default, and the C#
+# reads 0 (or less) as that default - 90 and 0.5 degrees - so a value left
+# out now binds 0, where the binder refused it as one "the CALLER supplies"
+# (and refused typed empty as not a number). impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -55,11 +61,15 @@ contract:
     - name: snapDegrees
       type: double
       source: request
+      optional: true
+      absent: "0"
     # Optional. Lines further off than this are left as drawn; empty or 0
     # means 0.5 degrees.
     - name: maxOffDegrees
       type: double
       source: request
+      optional: true
+      absent: "0"
   provides:
     - name: straightened
       role: result

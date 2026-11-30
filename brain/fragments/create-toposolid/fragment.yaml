@@ -27,6 +27,12 @@ purpose: >
   Creates a toposolid - native terrain - from a boundary of points with
   heights and interior survey spot heights, all in millimetres.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `boundaryMm`,
+# `pointsMm`, `cadImport`, `cadLayers`, `typeName`. The words beside each
+# say what an empty value means, and the C# already reads empty as not
+# asked, so a value left out now binds as if typed empty - where the binder
+# refused it as one "the CALLER supplies". impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -36,23 +42,33 @@ contract:
     - name: boundaryMm
       type: string
       source: request
+      optional: true
+      absent: ""
     # "x,y,z; ..." interior spot heights; an EMPTY value is none.
     - name: pointsMm
       type: string
       source: request
+      optional: true
+      absent: ""
     # An imported or linked CAD drawing's id, its points read as survey
     # heights; an EMPTY value reads none.
     - name: cadImport
       type: string
       source: request
+      optional: true
+      absent: ""
     # The drawing's layers to read, comma separated; EMPTY reads every layer.
     - name: cadLayers
       type: string
       source: request
+      optional: true
+      absent: ""
     # A toposolid type by name; an EMPTY value takes the first.
     - name: typeName
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: level
       type: Level
       source: request

@@ -98,6 +98,12 @@ purpose: >
   make. Same category only; the first lands at `placeAtMm`; each copy is read
   back against its seed, on Revit 2027 parameter by parameter.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `categories`,
+# `elementIds`, `offsetMm`. The words beside each say what an empty value
+# means, and the C# already reads empty as not asked, so a value left out
+# now binds as if typed empty - where the binder refused it as one "the
+# CALLER supplies". impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -111,16 +117,22 @@ contract:
     - name: categories
       type: string
       source: request
+      optional: true
+      absent: ""
     # Ids in the other document, comma separated; an EMPTY value is none.
     # With `labels` true, label ids in the SEED, as REPORT_FAMILY_LABELS lists
     # them on the seed; EMPTY or "all" is every label.
     - name: elementIds
       type: string
       source: request
+      optional: true
+      absent: ""
     # "x,y,z" in millimetres; an EMPTY value keeps them aligned.
     - name: offsetMm
       type: string
       source: request
+      optional: true
+      absent: ""
     # VERSION 2, from COPY_FROM_LINK: true when the source is a LINK in this
     # model - sourceDocumentTitle then names the link, the ids are ids in the
     # link, and the link's own transform places the copies. Left out it binds

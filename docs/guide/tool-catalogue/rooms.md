@@ -265,7 +265,7 @@ Creates MEP spaces and copies onto them the architect's room numbers and names -
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **link name** - text<br>**phase name** - text<br>**update names** - yes or no - true or false; optional |
+| **You say** | **link name** - text; optional<br>**phase name** - text; optional<br>**update names** - yes or no - true or false; optional |
 | **You get** | created, renamed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
