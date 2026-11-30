@@ -90,15 +90,15 @@ One thing this group's runs never asked. On 2026-11-30, on the owner's PC (Revit
 three `SET_FAMILY_CONNECTOR_ROLES` calls that gave only `connectors` and `settings` were refused before
 anything ran - `primary` and `links` named as values *"the CALLER supplies"*. Typed empty, the same three
 calls ran and were kept: runs `wf-20261130-165318-0042-d923`, `wf-20261130-165319-0043-98bb` and
-`wf-20261130-165320-0044-b34d`. The fix is in the card only, by the pull request that closes issue
-[#1566](https://github.com/Ajmalpshaik/Heron-AI/issues/1566):
+`wf-20261130-165320-0044-b34d`. The fix is in the card only, by pull request
+[#1569](https://github.com/Ajmalpshaik/Heron-AI/pull/1569), which closes issue [#1566](https://github.com/Ajmalpshaik/Heron-AI/issues/1566):
 [`fragment.yaml`](../../brain/fragments/set-family-connector-roles/fragment.yaml) - still version 5 and
 PROVEN, `impl/` unchanged, its proof standing - marks `connectors`, `settings`, `primary` and `links`
 `optional: true` with `absent: ""`, so a value left out binds empty text, which the run already reads as
 not asked. **None of it has run in Revit.**
 
 **Where:** Revit 2020 only - the owner's Windows PC; nothing in the cloud can run it. Heron from the branch
-that closes #1566, or `main` once it merges, its add-in built from it. IR1's scratch family *Heron Connector
+of pull request #1569, or `main` once it merges, its add-in built from it. IR1's scratch family *Heron Connector
 Ticks Test* (or a fresh one arranged as IR1: two pipe connectors on "Outlet Face" and "Inlet Face") for (a),
 (c) and (d); for (b), DD1's *Heron Connector Load Test* and its electrical connector on "Box Top" (or an
 electrical connector added to IR1's family with `ADD_FAMILY_CONNECTOR`). Every run rolled back - Discard in
