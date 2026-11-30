@@ -28,6 +28,15 @@ the form's own outermost flat face pointing that way, or with `at` the one throu
 [`tools/jobs/ri-connector-v10-revit2020-2026-11-29.yaml`](../../tools/jobs/ri-connector-v10-revit2020-2026-11-29.yaml)
 (RI1, RI2's first call); the Stub's unique id goes into it before the real run.
 
+**First attempt, 2026-11-29 - NOT RUN.** The scratch family was built through Heron on Revit 2020 (session
+46920) as "The model" below says and saved as `%TEMP%\heron-work\ri\RI Connector Scratch.rfa`: Body, Stub and
+Step extrusions, type "Scratch", Stub Dia = 60. In that file the Stub's unique id read back as
+`74f99629-3341-4426-b705-3f37841734da-00000a84` and the Step's as `...-00000a89` (`%TEMP%` is not kept, so read
+them again with REPORT_FAMILY_FORMS if the file is still there, or build the family again). The `--dry-run` said
+WOULD RUN; the real run came back DID NOT RUN twice - *"This Revit is in use by another chat"* (the D-141 lease) -
+an `--unattended` retry was cut off when the session ended, and the owner then closed Revit and said to leave
+the Revit work for now. Nothing was sent to the scratch family's connectors, nothing was judged, nothing signed.
+
 **The model: a scratch family, never the working one** - Revit 2020 first, from the Metric Generic Model template,
 saved under `%TEMP%\heron-work\ri`. Each its own solid extrusion, joined to nothing: "Body", a box X -200 to 200,
 Y -150 to 150, Z 0 to 300; "Stub", a cylinder 60 mm across along X, X -260 to -200, centred Y 0, Z 150; "Step", an
