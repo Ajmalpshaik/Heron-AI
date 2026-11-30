@@ -50,12 +50,13 @@ Scratch 2"`, every run rolled back:
 | **RI2 (b), (c)** | **PASS** (batch verdict: the negative leg refused and made nothing) - facing left out, then form left out; the exact refusal words were not kept, the batch kept only the main job's draft |
 | **RI3** | **PASS** - electrical connector at X 50, Y 0, Z 500 - the outermost top - on *"the plane Z 500 mm of the outermost face ..."*; its negative (at= Z 440, between the tops) refused |
 | **RI4** | **PASS** - with at= "150, 0, 380" the connector at X 150, Y 0, Z 380, on *"the plane Z 380 mm of the face through the point given in at= ..."*; its negative (at= "150, 0, 500", on the plane but on no face's centre) refused |
-| **RI5** | NOT RUN - the joined Stub (needs a kept COMBINE_FAMILY_FORMS first) |
-| **RI6** | NOT RUN - Group QP's family was not at hand; with facePlane given the code path is version 9's, unchanged |
-| **RI7** | NOT RUN - second route |
+| **RI5** | **PASS** (after the signature, by `heron_bridge_client.py validate` - batch-prove skips a PROVEN card; record `%TEMP%\heron-work\ri\ri5-run.json`). Stub and Body joined by COMBINE_FAMILY_FORMS (kept, scratch). With at= "-260, 0, 150": pipe connector 60 mm at X -260, Y 0, Z 150, pointing left, on *"the plane X -260 mm of the face through the point given in at= of the joined or cut forms that hold an extrusion ...a84"*, Revit's reference naming the combination itself. Negative, facing "up" with no at=: refused, nothing made - *"The form named is joined or cut ... it is not picked for you"*, listing the Body's top *"centred at X 0, Y 0, Z 300 mm"* - **never a connector on the Body's top**: the review's fault is closed in Revit |
+| **RI6** | Group QP's duct-ring family was not at hand, so **not run as written**. The facePlane route itself - version 9's code, unchanged - ran in RI7 |
+| **RI7** | **PASS** (record `%TEMP%\heron-work\ri\ri7-run.json`) - a reference plane "Stub End" at X -260 and facePlane "Stub End", form the Stub: the connector at X -260, Y 0, Z 150, round 60 mm, pointing left - the same as RI1's; the plane is the only difference. Negative, facing "right" on the same plane: refused, nothing made, listing the Stub's face facing left |
 
 **Signed** `Ajmal PS` on the RI1 / RI2 (a) record (`brain/heron_validate.py accept`), on the owner's word in
-chat that day ("you can make this proven"), and the card set to PROVEN. RI5 to RI7 stay owed below the proof.
+chat that day ("you can make this proven"), and the card set to PROVEN. RI5 and RI7 ran after the signature
+and agree with it; RI6 as written (Group QP's family) is the one row not run.
 
 **The model: a scratch family, never the working one** - Revit 2020 first, from the Metric Generic Model template,
 saved under `%TEMP%\heron-work\ri`. Each its own solid extrusion, joined to nothing: "Body", a box X -200 to 200,
