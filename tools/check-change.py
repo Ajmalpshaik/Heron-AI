@@ -692,6 +692,30 @@ def main(argv=None):
               % args.base)
         return 2
 
+    # AN EMPTY CALL LOOKS AT UNCOMMITTED FILES ONLY (row 5b-2097). On a branch
+    # whose work is committed that is nothing, and "nothing to judge" read as a
+    # pass - a run with an evidence record and an empty scope can end PASS
+    # having compared no file at all. So when no mode was asked for and the tree
+    # is clean, judge the branch against its merge-base with origin/main (then
+    # main) and SAY so; when even that is empty, say what was looked at and
+    # name the flag.
+    scope_note = ""
+    if not files and not (args.base or args.staged or args.rev_range):
+        for candidate in ("origin/main", "main"):
+            before = len(LAST_GIT_ERROR)
+            found = changed_files(candidate)
+            del LAST_GIT_ERROR[before:]
+            if found:
+                files, args.base = found, candidate
+                scope_note = ("The working tree is clean, so the branch was judged "
+                              "against its merge base with %s (--base %s)."
+                              % (candidate, candidate))
+                break
+        if not files:
+            scope_note = ("Only uncommitted files were looked at, and there are none; "
+                          "no --base was given. For a branch whose work is committed, "
+                          "run it with --base origin/main.")
+
     rows = []
     for entry in files:
         rows.append(dict(entry,
@@ -815,6 +839,7 @@ def main(argv=None):
         "areas": sorted(areas),
         "supporting_parts": sorted(allowed),
         "risk": risk,
+        "scope_note": scope_note,
         "files": rows,
         "signals": raised,
         "gates_owed": owed,
@@ -849,6 +874,8 @@ def report(result):
     w("Risk:     %s\n\n" % result["risk"])
 
     counts = collections.Counter(r["class"] for r in result["files"])
+    if result.get("scope_note"):
+        w("Scope:    %s\n\n" % result["scope_note"])
     if not result["files"]:
         w("No files changed. Nothing to judge.\n\n")
     else:

@@ -124,9 +124,40 @@ def suites(tool):
         check(tool.timeout_of("test_walled_own_words.py") > tool.SUITE_TIMEOUT,
               "test_walled_own_words.py gets more than the ordinary ceiling")
         check(tool.timeout_of("test_other.py") == tool.SUITE_TIMEOUT, "an ordinary suite is unchanged")
+
+        print()
+        print("6. An exit 3 says what it waits on (5b-2064)")
+        owner = os.path.join(top, "tests", "test_owner.py")
+        plain = os.path.join(top, "tests", "test_plain.py")
+        with io.open(owner, "w", encoding="utf-8") as handle:
+            handle.write("import sys\nprint('WAITING - guards open')\n"
+                         "print(\"WAITING-ON: the owner's decision - 4 guards, row 5b-2053\")\n"
+                         "sys.exit(3)\n")
+        with io.open(plain, "w", encoding="utf-8") as handle:
+            handle.write("import sys\nprint('no package')\nsys.exit(3)\n")
+        for name in ("test_mcp_serves.py", "test_other.py"):
+            os.remove(os.path.join(top, "tests", name))
+        waits_before = list(tool.WAITING)
+        real_out, sys.stdout = sys.stdout, io.StringIO()
+        try:
+            tool.check_tests()
+        finally:
+            sys.stdout = real_out
+        added = [w for w in tool.WAITING if w not in waits_before]
+        by_suite = dict((what.split(" ")[0], needs) for what, needs in added)
+        check(by_suite.get("test_owner.py") == "the owner's decision",
+              "a suite that prints WAITING-ON is filed under what it names, not a package (%s)"
+              % by_suite.get("test_owner.py"))
+        check(not any("optional dependency" in needs
+                      for what, needs in added if what.startswith("test_owner.py")),
+              "and its line does not say it could not run here")
+        check(by_suite.get("test_plain.py") == "an optional dependency this machine does not have",
+              "a suite that exits 3 and prints no such line is still read as a missing package (%s)"
+              % by_suite.get("test_plain.py"))
     finally:
         tool.ROOT = real_root
         tool.subprocess.run = real_run
+        tool.WAITING[:] = [w for w in tool.WAITING if w not in locals().get("added", [])]
         if was is None:
             os.environ.pop("PYTHONIOENCODING", None)
         else:
