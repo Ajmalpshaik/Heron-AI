@@ -145,6 +145,103 @@ def run():
         bridge_client.bridge_process_is_running = original_running
         shutil.rmtree(folder, ignore_errors=True)
 
+    # A DAMAGED RECORD MUST NOT END DISCOVERY FOR THE OTHERS - row 5b-2102.
+    #
+    # Valid JSON that is not an object (`null`, `[]`) made `Bridge(record, ...)`
+    # raise AttributeError, and a record whose protocol matched but whose
+    # `pipeName` was missing, null or not text made `pipe_path` raise TypeError
+    # inside `_connect`, whose handler only catches OSError. Either one aborted
+    # `discover()` and a live Revit beside it was never found. Each is treated
+    # as an unreadable file: left alone unless its process is PROVEN gone.
+    folder = tempfile.mkdtemp(prefix="heron-discovery-damaged-")
+    original_dir = bridge_client.DISCOVERY_DIR
+    original_running = bridge_client.bridge_process_is_running
+    original_request = bridge_client.Bridge.request
+    damaged = {}
+    try:
+        bridge_client.DISCOVERY_DIR = folder
+        bridge_client.bridge_process_is_running = lambda pid: True
+        # No pipe on this machine: the one good record answers a ping through
+        # a stand-in, and a ping sent to a damaged record is itself a failure.
+        pinged = []
+
+        def fake_request(self, op, *args, **kwargs):
+            pinged.append(self.pid)
+            return {"ok": True}
+
+        bridge_client.Bridge.request = fake_request
+
+        def put(pid, text):
+            path = os.path.join(folder, "%d.json" % pid)
+            with io.open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            return path
+
+        good_pid = 500000
+        damaged["null"] = put(100001, "null")
+        damaged["list"] = put(100002, "[]")
+        for pid, label, value in ((100003, "no pipeName", None),
+                                  (100004, "null pipeName", None),
+                                  (100005, "pipeName that is a number", 7),
+                                  (100006, "empty pipeName", "")):
+            record = {"pid": pid, "pipeName": value, "revitVersion": "2024",
+                      "protocolVersion": bridge_client.PROTOCOL_VERSION}
+            if label == "no pipeName":
+                del record["pipeName"]
+            damaged[label] = put(pid, json.dumps(record))
+        good_path = write_entry(folder, good_pid, bridge_client.PROTOCOL_VERSION)
+
+        try:
+            live, starting, stale, mismatched = bridge_client.discover(prune=True)
+        except Exception as exc:                       # noqa: BLE001
+            failures.append("a damaged discovery record ended discovery with %s: %s"
+                            % (type(exc).__name__, exc))
+        else:
+            if [b.pid for b in live] != [good_pid]:
+                failures.append("the good record was not the one live session found "
+                                "beside the damaged ones: %r" % [b.pid for b in live])
+            if pinged != [good_pid]:
+                failures.append("a damaged record was pinged, or the good one was "
+                                "not: %r" % pinged)
+            if starting or mismatched or stale:
+                failures.append("a damaged record whose process is running was "
+                                "classified (starting %d, mismatched %d, stale %d)"
+                                % (len(starting), len(mismatched), len(stale)))
+            for label, path in damaged.items():
+                if not os.path.exists(path):
+                    failures.append("the damaged record (%s) was deleted although "
+                                    "its process was not proven gone" % label)
+
+        # SAME LIVENESS RULE: gone is pruned, cannot-tell is never.
+        bridge_client.bridge_process_is_running = lambda pid: None
+        try:
+            bridge_client.discover(prune=True)
+        except Exception as exc:                       # noqa: BLE001
+            failures.append("discovery ended with %s when the process state "
+                            "could not be checked" % type(exc).__name__)
+        for label, path in damaged.items():
+            if not os.path.exists(path):
+                failures.append("the damaged record (%s) was deleted on a guess"
+                                % label)
+
+        bridge_client.bridge_process_is_running = lambda pid: pid == good_pid
+        try:
+            bridge_client.discover(prune=True)
+        except Exception as exc:                       # noqa: BLE001
+            failures.append("discovery ended with %s when the processes were gone"
+                            % type(exc).__name__)
+        for label, path in damaged.items():
+            if os.path.exists(path):
+                failures.append("the damaged record (%s) was not pruned although "
+                                "its process was proven gone" % label)
+        if not os.path.exists(good_path):
+            failures.append("the good record was pruned")
+    finally:
+        bridge_client.DISCOVERY_DIR = original_dir
+        bridge_client.bridge_process_is_running = original_running
+        bridge_client.Bridge.request = original_request
+        shutil.rmtree(folder, ignore_errors=True)
+
     # FINDING A MISMATCH IS HALF THE JOB; SAYING SO IS THE OTHER HALF.
     #
     # Added 2026-09-21. `discover()` has separated mismatched bridges since the
@@ -238,6 +335,7 @@ def run():
     print("  PASS  a dead bridge on another protocol is pruned, not reported")
     print("  PASS  a LIVE bridge on another protocol is still reported")
     print("  PASS  cannot-tell is never treated as dead")
+    print("  PASS  a damaged record does not stop the good ones being found")
     print("  PASS  all %d still-starting branches report a protocol mismatch"
           % seen)
     print("  PASS  %s are the only lease-exempt ops, and counting asks who "

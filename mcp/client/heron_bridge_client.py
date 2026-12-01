@@ -1306,10 +1306,17 @@ def discover(prune=True):
             with open(path, "r", encoding="utf-8") as fh:
                 record = json.load(fh)
         except (OSError, ValueError):
-            # An unreadable file is NOT proof of a dead bridge - it may be
-            # locked, or half-written this instant. Deleting it here removed a
-            # live Revit from the list, and nothing ever re-announces it. Same
-            # rule as everywhere else: prove the process is gone first.
+            record = None
+        # AN UNREADABLE FILE IS NOT A DEAD BRIDGE, and neither is one that
+        # reads but is not a record. Valid JSON that is not an object (`null`,
+        # `[]`) is a file that is damaged or half-written, and `Bridge(...)`
+        # raised AttributeError on it, ending discovery for every other live
+        # Revit in the folder (row 5b-2102). It is treated exactly like an
+        # unreadable file: it may be locked, or half-written this instant,
+        # and deleting it removed a live Revit from the list that nothing
+        # ever re-announces. Same rule as everywhere else: prove the process
+        # is gone first.
+        if not isinstance(record, dict):
             pid = pid_from_filename(name)
             if pid is not None and bridge_process_is_running(pid) is False:
                 stale.append(path)
@@ -1339,6 +1346,19 @@ def discover(prune=True):
                 # Alive, or we cannot tell - and "cannot tell" is never
                 # treated as dead, the same rule as everywhere else here.
                 mismatched.append(bridge)
+            continue
+
+        # A RECORD WITH NO ADDRESS CANNOT BE PINGED. `pipe_path` joins the
+        # pipe name onto a string, and a missing, null or non-text `pipeName`
+        # raised TypeError inside `_connect`, whose handler only catches
+        # OSError - so one damaged record ended discovery for every other live
+        # Revit (row 5b-2102). It is left as it is found, like an unreadable
+        # file: not live, not reported, and removed only when its process is
+        # proven gone, never on a guess.
+        if not isinstance(bridge.pipe_name, str) or not bridge.pipe_name:
+            pid = bridge.pid or pid_from_filename(name)
+            if pid is not None and bridge_process_is_running(pid) is False:
+                stale.append(path)
             continue
 
         # `could_read`, not "is not None": an answer that arrived and could not
@@ -3183,19 +3203,26 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
     # exactly what was missing when a run intended for one model came back
     # reading another.
     opening = bridge.request("count_elements")
-    if opening is not None and opening.get("ok"):
-        print("active: %s%s" % (opening.get("document"),
-                                "  (unsaved changes)" if opening.get("unsaved") else ""))
-        if opening.get("documentPath"):
-            print("path:   %s" % opening.get("documentPath"))
-        print("size:   %s elements" % "{:,}".format(opening.get("count", 0)))
-        print("")
-    elif opening is not None and not opening.get("ok"):
-        print("could not identify the active model: %s"
-              % (opening.get("message") or opening.get("error")))
+    if opening is None or not opening.get("ok"):
+        # NO ANSWER IS A REFUSAL TOO. When Revit did not answer at all, this
+        # used to match neither branch and go on to prove every fragment with
+        # no model named, which is the one thing this check exists to stop
+        # (row 5b-2101). `plan` and `validate` already refuse on both.
+        if opening is None:
+            reason = "Revit did not answer at all."
+        else:
+            reason = (opening.get("message") or opening.get("error")
+                      or "Revit refused, and said nothing about why.")
+        print("could not identify the active model: %s" % reason)
         print("Refusing to prove anything against a model that will not name itself.")
         bridge.close()
         return 1
+    print("active: %s%s" % (opening.get("document"),
+                            "  (unsaved changes)" if opening.get("unsaved") else ""))
+    if opening.get("documentPath"):
+        print("path:   %s" % opening.get("documentPath"))
+    print("size:   %s elements" % "{:,}".format(opening.get("count", 0)))
+    print("")
 
     named_document = None
 

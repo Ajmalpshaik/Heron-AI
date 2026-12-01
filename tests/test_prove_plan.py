@@ -31,6 +31,9 @@ WHAT THIS HOLDS, THROUGH A FAKE REVIT
   4. A PLAN WHOSE STEPS ALL RUN is unchanged: every step sent, exit 0.
   5. The command line takes `--keep-going`, and the skill job files'
      `prove` line does not pass it.
+  6. A REVIT THAT DOES NOT ANSWER THE OPENING MODEL CHECK IS REFUSED, not
+     proved against with no model named - row 5b-2101. A refusal that names
+     a reason is refused too, as it was.
 
 WHAT IT CANNOT DO
 -----------------
@@ -204,8 +207,54 @@ def section_5():
           "and a skill's job file runs its plan without it, so the plan stops")
 
 
+def section_6():
+    print("6. an opening model check that gets no answer refuses")
+
+    class Mute(FakeBridge):
+        """A Revit that does not answer `count_elements` at all."""
+
+        def __init__(self, answers):
+            FakeBridge.__init__(self, answers)
+            self.closed = False
+
+        def request(self, op, op_args=None, **kwargs):
+            if op == "count_elements":
+                return None
+            return FakeBridge.request(self, op, op_args=op_args, **kwargs)
+
+        def close(self):
+            self.closed = True
+
+    class Refusing(Mute):
+        def request(self, op, op_args=None, **kwargs):
+            if op == "count_elements":
+                return {"ok": False, "error": "session_in_use",
+                        "message": "another chat holds this Revit"}
+            return FakeBridge.request(self, op, op_args=op_args, **kwargs)
+
+    for kind, label in ((Mute, "no answer"), (Refusing, "a refusal")):
+        bridge = kind({})
+        saved = (CLIENT.refuse_off_windows, CLIENT.discover)
+        CLIENT.refuse_off_windows = lambda: False
+        CLIENT.discover = lambda prune=True, b=bridge: ([b], [], [], [])
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                code = CLIENT.cmd_prove([FILTER, COUNT])
+        finally:
+            CLIENT.refuse_off_windows, CLIENT.discover = saved
+        said = out.getvalue()
+        check(code == 1, "%s: the run exits 1 (%r)" % (label, code))
+        check(bridge.ran == [],
+              "%s: no fragment is sent against a model that was not named - sent %r"
+              % (label, bridge.ran))
+        check(bridge.closed, "%s: the session is closed" % label)
+        check("model that will not name itself" in said,
+              "%s: it says why - %r" % (label, said))
+
+
 def main():
-    for section in (section_1, section_2, section_3, section_4, section_5):
+    for section in (section_1, section_2, section_3, section_4, section_5, section_6):
         section()
         print("")
     if FAILURES:
