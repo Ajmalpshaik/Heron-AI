@@ -302,7 +302,8 @@ def show_door(text, cs, door_refusal):
           "marks a run that consumes the chain not safe to ask twice")
     check("undeclared_values(" in body and "_ignored_lines(undeclared, takeable)" in body
           and ('_provides_lines(reply.get("provides"), reply.get("providesEntries"), '
-               'reply.get("providesItems"))') in body,
+               'reply.get("providesItems"),') in body
+          and "_card_constants(source, card))" in body,
           "it names an ignored value and what a fragment did not send, through the "
           "one copy each door uses - with the entries the add-in sent beside the counts")
     check("_proof_line(capability, folder)" in body
@@ -953,11 +954,15 @@ def main():
     # Each door hands the formatter the reply's `providesEntries` beside its
     # `provides` (5b-1325), so a dictionary's entries print under its count.
     printed_through = {
+        # AND THE CARD'S OWN CONSTANTS BESIDE THEM, read from the script the
+        # door sent (row 5b-2113).
         "revit_read": ('_provides_lines(reply.get("provides"), '
-                       'reply.get("providesEntries"), reply.get("providesItems"))',),
+                       'reply.get("providesEntries"), reply.get("providesItems"),',
+                       "_card_constants(source, card))"),
         "revit_change": ("runs.shown_values(reply, capability, _BATCH)",
                          '_provides_lines(shown, reply.get("providesEntries"), '
-                         'reply.get("providesItems"))'),
+                         'reply.get("providesItems"),',
+                         "_card_constants(source, os.path.join(root"),
     }
     for door in ("revit_read", "revit_change"):
         door_body = body_of(text, door) or ""
