@@ -19,9 +19,19 @@ positive:
 negative:
   - given: an import whose geometry is all surfaces
     expect: >
-      few or no elements and `skippedSolids` counting the rest. Five from a
-      hundred means the file was exported as surfaces - a conversation with
-      whoever sent it, not a fault here
+      few or no elements, `noVolume` counting the rest and `skippedSolids` the
+      same total, and a line in `findings` saying to ask for the file
+      re-exported as 3D solids. Five from a hundred means the file was exported
+      as surfaces - a conversation with whoever sent it, not a fault here
+
+  - given: the DWG of row 5b-2073 - the 3D view `Typical Room WSHP` exported to
+      DWG and imported again, 91 solid pieces, category Generic Models
+    expect: >
+      `skippedSolids` equal to noVolume + insideOut + unreadable +
+      refusedByRevit, never one bare number, and `findings` naming each reason
+      that is not 0 with what to do, and the first five skipped pieces read back
+      with their faces and volume. Which of the four the 91 were is what this
+      run finds out (version 2)
 
   - given: a category that will not hold a direct shape
     expect: >
@@ -39,7 +49,15 @@ negative:
 
   - given: a solid Revit refuses to take
     expect: >
-      it counted in `skippedSolids` and the rest still created
+      it counted in `refusedByRevit` (and in `skippedSolids`), Revit's reason
+      in `findings`, the rest still created - and NO empty direct shape left in
+      the model for it: count the Generic Models before and after, and the
+      difference is `created` exactly. Version 1 left one behind (row 5b-2073)
+
+  - given: a piece whose volume reads below 0
+    expect: >
+      it counted in `insideOut`, not converted, and its volume read back in
+      `findings`
 
 second_route:
   - >

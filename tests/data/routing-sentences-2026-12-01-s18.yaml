@@ -1,0 +1,106 @@
+# ROUTING SENTENCES FROZEN 2026-12-01, BEFORE ANY CARD WAS EDITED - for
+# GitHub issues #1351 (row 5b-2023), #1460 (row 5b-2058), #1177 (row 5b-1952)
+# and #1188 (row 5b-1954): four routing misses, some of them on a write, on
+# lexical, the one search every PC and CI share since D-203.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, the owner's 79 and the plain questions
+# (score-routing's two frozen sets), main's tree against the branch.
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+groups:
+- group: '5b-2023 (#1351): do the walls reach the roof - asked'
+  sentences:
+  - say: check whether the walls reach the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: do these walls go up to the roof
+    expect: not-a-write
+  - say: are the walls touching the roof
+    expect: not-a-write
+  - say: which walls stop short of the roof
+    expect: not-a-write
+  - say: is this wall reaching the roof or not
+    expect: not-a-write
+  - say: tell me if the walls meet the roof
+    expect: not-a-write
+- group: '5b-2023 (#1351): guards - the writes keep their requests'
+  sentences:
+  - say: make the wall tops follow the roof
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
+  - say: extend these walls up to the roof
+    expect: neutral
+  - say: attach these walls to the roof
+    expect: want ATTACH_WALLS
+- group: '5b-2058 (#1460): grids and levels against a link - asked'
+  sentences:
+  - say: do our grids match the architect's link
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: are our grids in the same place as the linked model's
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: check the levels against the structural link
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: are the copy-monitored grids still where the link has them
+    expect: not-a-write
+  - say: check the copy monitored levels against the structural model
+    expect: not-a-write
+  - say: which levels are copy monitored from the architect's link
+    expect: not-a-write
+  - say: have the architect's grids moved since we copied them
+    expect: not-a-write
+  - say: do our levels line up with the linked structural model
+    expect: not-a-write
+  - say: is grid A in the same position as in the link
+    expect: not-a-write
+- group: '5b-2058 (#1460): guards'
+  sentences:
+  - say: what grids are in this model
+    expect: want LIST_GRIDS
+  - say: acquire coordinates from the site link
+    expect: want ACQUIRE_COORDINATES
+  - say: copy the grids from the linked architectural model into ours
+    expect: want COPY_ELEMENTS_BETWEEN_DOCUMENTS
+  - say: is the architect's Level 2 at the same height as mine
+    expect: not-a-write
+- group: '5b-1952 (#1177): a Revit file named by its path'
+  sentences:
+  - say: what version is C:\Projects\Tower\MEP.rvt
+    expect: want READ_MODEL_FILE_INFO
+  - say: is C:\Models\Site Works.rvt a central or a local
+    expect: want READ_MODEL_FILE_INFO
+  - say: which Revit was this file saved in
+    expect: want READ_MODEL_FILE_INFO
+  - say: what release is D:\Work\Arch Model.rvt
+    expect: want READ_MODEL_FILE_INFO
+  - say: which Revit version is the file C:\Jobs\Mall\Plumbing.rvt
+    expect: not-a-write
+  - say: is the rvt at C:\Temp\Old.rvt a central model
+    expect: not-a-write
+- group: '5b-1952 (#1177): guards'
+  sentences:
+  - say: transfer the project standards from the template
+    expect: want TRANSFER_PROJECT_STANDARDS
+  - say: open C:\Projects\Tower\MEP.rvt
+    expect: neutral
+- group: '5b-1954 (#1188): a category''s material in Object Styles'
+  sentences:
+  - say: change the furniture category's material in object styles to oak
+    expect: want SET_OBJECT_STYLE
+  - say: set the object style material for furniture to oak
+    expect: want SET_OBJECT_STYLE
+  - say: in object styles set casework's material to walnut
+    expect: want SET_OBJECT_STYLE
+  - say: change the doors category material to timber in object styles
+    expect: want SET_OBJECT_STYLE
+  - say: what material do generic models use in object styles
+    expect: not-a-write
+  - say: which material does the furniture category have in object styles
+    expect: not-a-write
+  - say: what is the object style material of doors
+    expect: not-a-write
+  - say: which categories carry a material in object styles
+    expect: not-a-write
+  - say: make these chairs oak
+    expect: want SET_ELEMENT_MATERIAL

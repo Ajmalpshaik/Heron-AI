@@ -138,3 +138,10 @@ utterances:
   # SAVE_DOCUMENT, a publish, on main. A nearby wording; the row's own
   # sentences are not declared.
   - which version of Revit was it last saved in
+  # ADDED 2026-12-01, row 5b-1952 (issue #1177). On lexical "what version is
+  # C:\Projects\Tower\MEP.rvt" reached TRANSFER_PROJECT_STANDARDS, a write, by
+  # 0.0001 of fused score. A file is named by its path, so these say a path;
+  # none of them is a measured sentence.
+  - what Revit version is C:\Jobs\Hotel\Arch.rvt
+  - is the file at D:\Shared\Model.rvt a central or a local
+  - which Revit release was that file saved with

@@ -77,6 +77,21 @@
 // asked are not kept: the call is refused with both numbers, because the
 // depth Revit built is then wrong, not the measure. Where the box alone
 // disagrees with the solids, the answer says the box is not the letters.
+//
+// THE BOX IS NOT A DEPTH (version 4, 2026-12-01, row 5b-2119). On Revit 2020 a
+// 0.5 mm deep text on Center (Front/Back) with offsetMm -231.5 found no solid,
+// and the answer said "its bounding box reaches 233.25 mm through the plane
+// where 0.5 mm deep was asked" - a number that reads as the letters' depth.
+// It was not: it was `get_BoundingBox(null)`, the ELEMENT's box, which version
+// 3 had already measured reaching far past the letters through the plane
+// (Y -984 to -489.5 for letters 0.5 mm deep at -489.5). So where Revit gives
+// no solid, nothing is said to be the depth: the answer says the depth was
+// not measured, gives the text's Depth as Revit holds it, and names the box's
+// span through the plane as the element's box, not the letters. And one solid
+// or edge that throws no longer costs every other: until now one exception
+// anywhere in the geometry walk returned no solid at all, which is one way
+// "Revit gave no solid" could be said of letters that had solids. Whether
+// Revit 2020 gives a model text any solid is owed a look on a real model.
 
 var findings = new List<string>();
 var textIds = "";
@@ -120,17 +135,33 @@ Func<Element, XYZ[]> solidsBox = element =>
         var shape = element.get_Geometry(options);
         var pending = new List<GeometryElement>();
         if (shape != null) pending.Add(shape);
+        // VERSION 4: each solid, each edge and each nested instance on its own -
+        // one that throws costs only itself, never the letters' other solids.
         for (var next = 0; next < pending.Count; next++)
             foreach (GeometryObject item in pending[next])
             {
-                var solid = item as Solid;
-                var nested = item as GeometryInstance;
-                if (solid != null && solid.Volume > 0)
-                    foreach (Edge edge in solid.Edges) points.AddRange(edge.Tessellate());
-                else if (nested != null && nested.GetInstanceGeometry() != null) pending.Add(nested.GetInstanceGeometry());
+                try
+                {
+                    var solid = item as Solid;
+                    var nested = item as GeometryInstance;
+                    if (solid != null && solid.Volume > 0)
+                    {
+                        foreach (Edge edge in solid.Edges)
+                        {
+                            try { points.AddRange(edge.Tessellate()); }
+                            catch (Exception) { }
+                        }
+                    }
+                    else if (nested != null)
+                    {
+                        var inner = nested.GetInstanceGeometry();
+                        if (inner != null) pending.Add(inner);
+                    }
+                }
+                catch (Exception) { }
             }
     }
-    catch (Exception) { return null; }
+    catch (Exception) { }
     if (points.Count == 0) return null;
     return new[]
     {
@@ -907,10 +938,14 @@ if (refused == null)
             throw new InvalidOperationException(where + "'s letters are " + mm(thickness) + " mm thick through the plane, "
                 + "measured on their own solids, where " + plain(rowDepth[r]) + " mm deep was asked and the text's Depth "
                 + "reads " + mm(made.Depth) + " mm - they reach " + reachOf(made) + "." + keptNothing);
-        if (Math.Abs(thickness - depthFeet) > halfMillimetre)
-            findings.Add(where + ": Revit gave no solid to measure, and its bounding box reaches " + mm(thickness)
-                + " mm through the plane where " + plain(rowDepth[r]) + " mm deep was asked and the Depth reads "
-                + mm(made.Depth) + " mm - look at the letters in the Family Editor.");
+        // VERSION 4: with no solid the depth is NOT measured - the element's box
+        // is not the letters through the plane, so its span is never called one.
+        if (!extentNow.Item2)
+            findings.Add(where + ": Revit gave no solid to measure, so the letters' depth was NOT measured; the text's "
+                + "Depth reads " + mm(made.Depth) + " mm, as " + plain(rowDepth[r]) + " mm was asked. Revit's bounding "
+                + "box for the element spans " + mm(thickness) + " mm through the plane (" + axisLetters[axis] + " "
+                + mm(along(bounds[0], axis)) + " to " + mm(along(bounds[1], axis)) + " mm) - the element's box, not "
+                + "the letters' depth. Look at the letters in the Family Editor to see how deep they stand.");
         else if (extentNow.Item2 && box != null
             && Math.Abs(along(box.Max, axis) - along(box.Min, axis) - thickness) > halfMillimetre)
             findings.Add(where + ": the letters' solids are " + mm(thickness) + " mm thick, as asked; Revit's bounding "
@@ -928,7 +963,8 @@ if (refused == null)
             + " - running " + direction(surface.XVec) + ", up " + direction(surface.YVec)
             + (sketch.Item2 ? ", sketched on the plane itself" : ", on a work plane of its own that does NOT move with \""
                 + plane.Item4 + "\"")
-            + materialWords + showsWords + ". Its letters reach " + string.Join(", ", new[] { 0, 1, 2 }.Select(i =>
+            + materialWords + showsWords + (extentNow.Item2 ? ". Its letters reach " : ". Revit's bounding box for it "
+                + "(no solid - not the letters' depth) reaches ") + string.Join(", ", new[] { 0, 1, 2 }.Select(i =>
                 axisLetters[i] + " " + mm(along(bounds[0], i)) + " to " + mm(along(bounds[1], i)))) + " mm - its "
             + alignWord + " where asked, measured" + (extentNow.Item2 ? " on its solids" : " by Revit's bounding box, "
                 + "as it gave no solid") + (placedAgain == null ? "" : ", placed a second time after Revit's "
