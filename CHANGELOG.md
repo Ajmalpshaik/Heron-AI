@@ -14,7 +14,7 @@ today is the same command on `main`, and the [Revit tool catalogue](docs/guide/r
 ## v0.4.0 - 2026-12-01
 
 **The release that proves more tools than it sets back, gives a chat Heron's job methods step by step,
-and makes Heron's chat side a Claude Code plugin.** 149 pull requests were merged between the v0.3.0
+and makes Heron's chat side a Claude Code plugin.** 150 pull requests were merged between the v0.3.0
 tag and this release's own pull request (`git log --first-parent v0.3.0..` lists them) - every one is
 listed at the end of this section.
 
@@ -160,7 +160,7 @@ listed at the end of this section.
   (issue [#1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488)).
 
 <details>
-<summary>Every pull request merged between v0.3.0 and this release (149)</summary>
+<summary>Every pull request merged between v0.3.0 and this release (150)</summary>
 
 - [#1268](https://github.com/Ajmalpshaik/Heron-AI/pull/1268) 2026-11-22 - Rows for two findings from the v0.3.0 release
 - [#1269](https://github.com/Ajmalpshaik/Heron-AI/pull/1269) 2026-11-22 - v0.3.0 verification: the Setup's build has still not loaded in a Revit (OA13)
@@ -311,6 +311,7 @@ listed at the end of this section.
 - [#1552](https://github.com/Ajmalpshaik/Heron-AI/pull/1552) 2026-11-28 - [R1] Record the last findings of 2026-11-28
 - [#1565](https://github.com/Ajmalpshaik/Heron-AI/pull/1565) 2026-12-01 - Record audit findings 5b-2100 to 5b-2108 (#1556 to #1564)
 - [#1569](https://github.com/Ajmalpshaik/Heron-AI/pull/1569) 2026-12-01 - [5b-2109] Connector roles: primary and links may be left out, and the sweep for that shape
+- [#1554](https://github.com/Ajmalpshaik/Heron-AI/pull/1554) 2026-12-01 - Family creation: the owner's plane and connector rules; connectors on a form's own face
 
 </details>
 
