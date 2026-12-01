@@ -24,8 +24,9 @@ is the sweep of every card for it.
 
 WHAT IT CHECKS
   1. SET_FAMILY_CONNECTOR_ROLES: the four values may be left out and bind "",
-     its C# reads each as `?? ""`, and the card is still PROVEN on a proof
-     that is not stale - only its contract changed.
+     its C# reads each as `?? ""`, and the card is never PROVEN on a stale
+     proof - row 5b-2109 changed only its contract and it stayed PROVEN;
+     row 5b-2111's version 6 changed its C# and it went DRAFT (D-30).
   2. Every need the sweep fixed: may be left out, binds the text the C#
      already reads as not asked ("" - or "0" for STRAIGHTEN_OFF_AXIS_LINES'
      two numbers, where the binder refuses "" as not a number), read through
@@ -247,8 +248,14 @@ def connector_roles(cards):
               "and the C# reads %s as `(%s ?? \"\")`, so left out and typed empty are one run"
               % (name, name))
     frag = HF.load(folder)
-    check(frag.status == "PROVEN" and not frag.proof_is_stale(),
-          "the card is still PROVEN and its proof is not stale - only its contract changed")
+    # Row 5b-2109 changed only the contract, and the card stayed PROVEN on its
+    # proof. Row 5b-2111 (version 6, 2026-12-01) then changed impl/, so by D-30
+    # the card went DRAFT until proved again; what must hold either way is
+    # that it is never PROVEN on a stale proof.
+    check(frag.status in ("PROVEN", "DRAFT")
+          and (frag.status != "PROVEN" or not frag.proof_is_stale()),
+          "the card is PROVEN on a proof that is not stale, or DRAFT since version 6 (row 5b-2111) - "
+          "never PROVEN on a stale proof")
 
 
 def every_fixed_need(cards):

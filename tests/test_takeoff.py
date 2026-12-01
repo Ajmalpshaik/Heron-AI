@@ -357,6 +357,70 @@ def test_the_answers_count_wherever_beyond_is_read():
     assert T.summary(t, said)["glass_by_facing"]["W"]["glass_m2"] == 2.0
 
 
+def test_an_outside_wall_with_no_normal_is_refused_not_a_crash():
+    # FRAGMENT-ISSUES 5b-2106: surfaces() indexed face["normal"] without a check, so a wall
+    # face with the key missing, null or empty raised KeyError / TypeError.
+    for bad in ("missing", None, []):
+        d = copy()
+        if bad == "missing":
+            del d["spaces"][0]["faces"][0]["normal"]
+        else:
+            d["spaces"][0]["faces"][0]["normal"] = bad
+        t = T.read(d)
+        s = T.surfaces(t, t.spaces[0])
+        assert len(s["refused"]) == 1 and "no direction" in s["refused"][0], (bad, s["refused"])
+        assert not s["walls"] and not s["windows"], (bad, s)
+        assert len(s["roofs"]) == 1, (bad, s)           # the roof face is still counted
+
+
+def test_a_wall_to_the_ground_with_no_normal_needs_none():
+    # Only an outside wall is turned to the sun; the facing of a basement wall is never used.
+    d = copy()
+    face = d["spaces"][0]["faces"][0]
+    face.update(beyond="ground", openings=[])
+    face["normal"] = None
+    t = T.read(d)
+    s = T.surfaces(t, t.spaces[0])
+    assert not s["refused"] and len(s["floors"]) == 1, s
+
+
+def roof_curtain_office(side, beyond_name):
+    """One office under overhead curtain glazing (a roof face or an exposed floor) whose
+    type carries no U-value of its own, its panels a little short of the face."""
+    d = copy()
+    d["types"]["cw"] = {"name": "Curtain Wall: Overhead", "category": "Roofs",
+                        "u_w_m2k": None, "shgc": None, "absorptance": None}
+    d["types"]["pn"] = {"name": "System Panel: Glazed", "category": "Curtain Panels",
+                        "u_w_m2k": 2.0, "shgc": 0.3, "absorptance": None}
+    d["spaces"][0]["faces"][1].update(
+        type="cw", side=side, curtain=True, area_m2=20.0, beyond=beyond_name,
+        normal=[0.0, 0.0, 1.0 if side == "top" else -1.0],
+        openings=[{"element": 70 + i, "kind": "curtain_panel", "type": "pn", "area_m2": 4.75}
+                  for i in range(4)])                           # 19.0 of 20.0 m2 glass
+    return d
+
+
+def test_a_roof_curtains_frames_are_counted_not_dropped():
+    # 5b-2106: frames were added for a wall, partition or floor only, so those of overhead
+    # curtain glazing vanished with no word. They are counted at the panels' U, with no sun.
+    t = T.read(roof_curtain_office("top", "outside"))
+    s = T.surfaces(t, t.spaces[0])
+    frames = [k for k in s["skylights"] if "frames" in k["name"]]
+    assert frames and abs(frames[0]["area_m2"] - 1.0) < 1e-9, s
+    assert frames[0]["u_w_m2k"] == 2.0 and frames[0]["shgc"] == 0.0, frames
+    assert any("frames" in a for a in s["assumed"]), s["assumed"]
+    assert not [r for r in s["refused"] if "Curtain Wall: Overhead" in r], s["refused"]
+
+
+def test_an_exposed_floor_curtains_frames_are_counted_not_dropped():
+    t = T.read(roof_curtain_office("bottom", "outside"))
+    s = T.surfaces(t, t.spaces[0])
+    frames = [k for k in s["exposed_floors"] if "frames" in k["name"]]
+    assert frames and abs(frames[0]["area_m2"] - 1.0) < 1e-9, s
+    assert frames[0]["u_w_m2k"] == 2.0 and "shgc" not in frames[0], frames
+    assert any("frames" in a for a in s["assumed"]), s["assumed"]
+
+
 def test_imports_only_the_standard_library():
     allowed = set(getattr(sys, "stdlib_module_names", ())) or {"json", "math"}
     tree = ast.parse(open(os.path.join(ROOT, "brain", "heron_takeoff.py")).read())

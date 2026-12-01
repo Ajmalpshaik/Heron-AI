@@ -25,7 +25,29 @@ positive:
       EMPTY. Version 1 called that Mark column "a parameter name that does not
       exist on these" (row 5b-1551)
 
+  # VERSION 3 (row 5b-2027). NOT RUN.
+  - given: >
+      version 3 - the 61 furniture pieces on L2 of Revit 2024's Snowdon Towers
+      sample (filter-elements-by-category Furniture, in view FloorPlan: L2),
+      `parameterNames=Level`
+    expect: >
+      the Level column filled on every row with the level READ_ELEMENT_PARAMETERS
+      reads on the same elements (L2, M1 ...), not blank; `ambiguous` EMPTY;
+      `written` 61, `rows` 61; findings naming, for each element, which level
+      parameter its cell came from - the element's own level or the built-in
+      that held one. Version 2 left all 61 blank and called them carrying two
+      parameters called Level
+
 negative:
+  # VERSION 3 (row 5b-2027). NOT RUN. The card's D-30 negative: an empty leg.
+  - given: >
+      version 3 - the same 61 furniture pieces, `parameterNames=ZZZNOTHINGHERE`
+    expect: >
+      `written` 0 - EMPTY - and findings saying NO VALUE WAS WRITTEN; the
+      column in `notCarried`; `rows` still 61, one per element, as accounting.
+      Version 2's only result was `rows`, 61 in both halves, so no negative
+      could ever come back empty
+
   # VERSION 2, row 5b-203. NOT RUN - it needs a model that carries a
   # duplicated name.
   - given: >
