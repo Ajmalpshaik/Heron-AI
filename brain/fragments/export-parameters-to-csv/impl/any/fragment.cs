@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `parameterNames` and `csvPath`
 // are in scope; leaves `rows`, `findings` and - since version 2 - `ambiguous`,
-// `notCarried` and `blankEverywhere` behind.
+// `notCarried` and `blankEverywhere` behind, and since version 3 `written`.
 //
 // PUBLISH, NOT MODIFY. The model is untouched and a file appears where other
 // people can open it, so the path is reported.
@@ -38,8 +38,33 @@
 // many elements the parameter was FOUND (instance or type), and on how many
 // it held a value. Found on none is `notCarried`; found and empty on every
 // one is `blankEverywhere`, and each is said in its own words.
+//
+// VERSION 3 (2026-12-01, FRAGMENT-ISSUES row 5b-2027, issue #1360).
+//
+//   "LEVEL" IS READ THE WAY READ_ELEMENT_PARAMETERS READS IT. On Revit 2024's
+//   Snowdon Towers sample the 61 furniture pieces on L2 read their level there
+//   and came out of this card with the Level column blank on every row, each
+//   turned down as carrying two parameters called Level. Level is not one
+//   parameter: Element.LevelId answers for a wall and is invalid on an MEP
+//   curve, so the column named Level (any case, spaces trimmed) is read the
+//   same way the read card reads it - Element.LevelId first, then
+//   FAMILY_LEVEL_PARAM, SCHEDULE_LEVEL_PARAM, LEVEL_PARAM,
+//   INSTANCE_REFERENCE_LEVEL_PARAM and RBS_START_LEVEL_PARAM in that order,
+//   the first that holds a LEVEL answering - and its cell is that level's
+//   name. Each is read by its built-in id, never by the shared name, so the
+//   doubled-name rule does not apply to it. Findings names, for every element,
+//   which of them its cell came from; an element on no level is left empty
+//   and counted with a name nothing carries, as the read card calls it absent.
+//
+//   `written` IS THE RESULT, AND IT IS 0 WHEN NO VALUE WAS WRITTEN. Version 2's
+//   `rows` was one per element given whatever the columns held - 61 for Level
+//   and 61 for a name nothing carries - so its one result could never come back
+//   empty and the card could never pass a D-30 negative on it. `written` counts
+//   the cells beyond the id column that hold a value in a file that was
+//   written; `rows` stays beside it as accounting.
 
 var rows = 0;
+var written = 0;
 var findings = new List<string>();
 var ambiguous = new List<ElementId>();
 var notCarried = new List<string>();
@@ -71,11 +96,68 @@ else
     // from one carried by none.
     var doubled = new List<string>();
 
+    // VERSION 3 (5b-2027). For a Level column: which level parameter each
+    // element's cell came from, in the order first met - said in findings.
+    var levelSources = new List<string>();
+    var levelFrom = new Dictionary<string, List<ElementId>>();
+
+    // The level the read card reads, or null when the element is on none.
+    Func<Element, string> readLevel = element =>
+    {
+        ElementId levelId = ElementId.InvalidElementId;
+        string source = "the element's own level";
+        try { levelId = element.LevelId; } catch { levelId = ElementId.InvalidElementId; }
+
+        if (levelId == null || levelId == ElementId.InvalidElementId)
+        {
+            levelId = ElementId.InvalidElementId;
+            foreach (var which in new[] { BuiltInParameter.FAMILY_LEVEL_PARAM,
+                                          BuiltInParameter.SCHEDULE_LEVEL_PARAM,
+                                          BuiltInParameter.LEVEL_PARAM,
+                                          BuiltInParameter.INSTANCE_REFERENCE_LEVEL_PARAM,
+                                          BuiltInParameter.RBS_START_LEVEL_PARAM })
+            {
+                Parameter lp = null;
+                try { lp = element.get_Parameter(which); } catch { lp = null; }
+                if (lp == null || lp.StorageType != StorageType.ElementId) continue;
+                ElementId held = ElementId.InvalidElementId;
+                try { held = lp.AsElementId(); } catch { held = ElementId.InvalidElementId; }
+                if (held == null || held == ElementId.InvalidElementId) continue;
+                if (doc.GetElement(held) is Level)
+                {
+                    levelId = held;
+                    string shown = null;
+                    try { shown = lp.Definition == null ? null : lp.Definition.Name; } catch { shown = null; }
+                    source = string.IsNullOrEmpty(shown) ? which.ToString()
+                        : string.Format("'{0}' ({1})", shown, which);
+                    break;
+                }
+            }
+        }
+
+        if (levelId == ElementId.InvalidElementId) return null;
+
+        var level = doc.GetElement(levelId);
+        var levelName = level == null ? null : level.Name;
+
+        if (!levelFrom.ContainsKey(source))
+        {
+            levelFrom[source] = new List<ElementId>();
+            levelSources.Add(source);
+        }
+        if (!levelFrom[source].Contains(element.Id)) levelFrom[source].Add(element.Id);
+
+        return string.IsNullOrWhiteSpace(levelName) ? "" : levelName;
+    };
+
     // NULL when neither the element nor its type carries the name, or when
     // one of them carries it twice (then `doubled` grew); "" when it is there
     // and holds nothing.
     Func<Element, string, string> read = (element, name) =>
     {
+        if (string.Equals((name ?? "").Trim(), "Level", StringComparison.OrdinalIgnoreCase))
+            return readLevel(element);
+
         var onInstance = element.GetParameters(name).Count;
         if (onInstance > 1)
         {
@@ -124,6 +206,7 @@ else
         // many it held a value - the two counts version 1 had as one.
         var found = new int[parameterNames.Count];
         var valued = new int[parameterNames.Count];
+        var cellsWithValue = 0;
 
         foreach (var element in elements)
         {
@@ -138,7 +221,7 @@ else
                 if (value != null)
                 {
                     found[i]++;
-                    if (value.Length > 0) valued[i]++;
+                    if (value.Length > 0) { valued[i]++; cellsWithValue++; }
                 }
                 // Not read and not carried both leave the cell EMPTY.
                 cells.Add(quoted(value ?? ""));
@@ -152,9 +235,16 @@ else
         if (!string.IsNullOrEmpty(folder)) System.IO.Directory.CreateDirectory(folder);
         System.IO.File.WriteAllLines(csvPath, lines.ToArray());
 
-        findings.Add(string.Format("{0} row(s) and {1} parameter column(s) written to '{2}'. The "
-            + "element id is the first column, and it is what an edited file has to be matched back "
-            + "on", rows, parameterNames.Count, csvPath));
+        // Counted only once the file is on disk: a failed write wrote nothing.
+        written = cellsWithValue;
+
+        findings.Add(string.Format("{0} row(s) and {1} parameter column(s) written to '{2}', "
+            + "{3} value(s) in them. The element id is the first column, and it is what an edited "
+            + "file has to be matched back on", rows, parameterNames.Count, csvPath, written));
+
+        if (written == 0)
+            findings.Add("NO VALUE WAS WRITTEN - every cell after the element id is empty. The "
+                + "file has its rows, but nothing in them to edit; the reasons are below");
 
         findings.Add("Values are written as Revit DISPLAYS them - a length as millimetres, not as "
             + "decimal feet - so anything reading this file back has to set them the same way");
@@ -166,6 +256,16 @@ else
             if (found[i] == 0 && twice == 0) notCarried.Add(name);
             else if (found[i] > 0 && valued[i] == 0) blankEverywhere.Add(name);
         }
+
+        // VERSION 3 (5b-2027): which level parameter each Level cell came from.
+        if (levelSources.Count > 0)
+            findings.Add(string.Format("'Level' is read as READ_ELEMENT_PARAMETERS reads it - the "
+                + "element's own level first, then the first of its level parameters that holds a "
+                + "level - each by its built-in id, so a name two parameters share does not stop it. "
+                + "Where each cell came from: {0}",
+                string.Join("; ", levelSources.Select(src => string.Format("{0}: {1} element(s) - {2}",
+                    src, levelFrom[src].Count,
+                    string.Join(", ", levelFrom[src].Select(id => id.ToString()).ToArray()))).ToArray())));
 
         if (notCarried.Count > 0)
             findings.Add(string.Format("{0} column(s) are on NO element given - neither the element "
