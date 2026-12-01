@@ -9,10 +9,26 @@ semantic-identity: "what else goes if this element goes"
 kind: action
 domain: revit.qa
 capability: REPORT_ELEMENT_DEPENDENCIES
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
 
+# VERSION 4 (2026-12-01, FRAGMENT-ISSUES row 5b-2061, issue #1463) - AN
+# ELEMENT REVIT WOULD NOT ANSWER FOR IS NOT CALLED FREE, AND `goesTotal` STOPS
+# CLAIMING TO BE REVIT'S COUNT. On 2026-11-26, Revit 2020, the MEP sample's 78
+# rooms read standalone with goesTotal 78; Revit's own delete of them took 81 -
+# three elements with no category that nothing here named. Version 3 swallowed
+# a throw from GetDependentElements, so an element whose list Revit would not
+# give read as one with nothing attached and was put in `standalone`; it is in
+# the new `dependentsUnread` now, never in `standalone`. Whether that is why the
+# rooms read 78 is NOT KNOWN - NEEDS-CHECKING Group QT's QT6 asks. A delete of
+# the whole set tried and rolled back is the only count of what Revit really
+# takes, and a read opens no transaction, so `goesTotal` stays what Revit lists
+# element by element and DELETE_ELEMENTS' expectedCount trial remains the
+# check. Whether the count the yes names should come from such a trial is the
+# owner's decision, open question Q-105. impl/
+# changed, so still DRAFT (D-30).
+#
 # VERSION 3 (2026-11-26, FRAGMENT-ISSUES row 5b-2068, issue #1478) - A FREE
 # ELEMENT LEAVES NOTHING TO COUNT. Version 2 keyed `dependents` by every
 # element given, an empty list for a free one, and `goesTotal` always counts
@@ -77,7 +93,11 @@ purpose: >
   **WHAT IT CANNOT SEE, SAID OUT LOUD:** a reference from a linked model,
   which sheets show the element, and what a delete changes in a view itself
   (on 2026-11-23 a delete also modified seven 3D views). A clean report here does not mean nothing
-  downstream breaks.
+  downstream breaks. Nor is its count of what goes Revit's own: it adds up what
+  Revit lists element by element, and Revit's delete of all of them together
+  has taken more - 78 rooms counted 78, the delete took 81, three of them
+  elements with no category. Only a delete tried and rolled back counts that,
+  and a read tries none.
 
 contract:
   needs:
@@ -130,8 +150,12 @@ contract:
       type: IList<string>
     - name: goesTotal
       # VERSION 2. Every distinct element the delete is expected to take - the
-      # elements, Revit's dependents and `dimensionsDeleted` - the number
-      # Revit's Delete box should show. Expected, not promised (group QT).
+      # elements, Revit's dependents and `dimensionsDeleted` - what Revit
+      # lists, element by element. Expected, not promised (group QT): Revit's
+      # delete of the 78 rooms took 81, three with no category that no list
+      # named (version 4, row 5b-2061), and an element in `dependentsUnread`
+      # adds none of its dependents. DELETE_ELEMENTS' expectedCount trial is
+      # the check.
       # ACCOUNTING FROM VERSION 3 (row 5b-2068): it counts the elements given,
       # so it is never 0 for a selection and cannot say nothing goes with them.
       role: accounting
@@ -144,6 +168,13 @@ contract:
     - name: dimensionsUnread
       # VERSION 2. Dimensions whose references Revit would not give: looked
       # at, not answered. Never counted as clear of what goes.
+      role: accounting
+      type: IList<ElementId>
+    - name: dependentsUnread
+      # VERSION 4 (row 5b-2061). Elements given whose dependents Revit would
+      # not give - GetDependentElements threw or gave nothing: looked at, not
+      # answered. Never in `standalone`, and nothing that goes with them is in
+      # `goesTotal`.
       role: accounting
       type: IList<ElementId>
 
