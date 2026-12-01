@@ -138,7 +138,8 @@ def read(text):
         v, t = e.get("v"), e.get("t")
         c = e.get("c")
         if not ident.isdigit() or not isinstance(v, list) or not isinstance(t, list) \
-                or not isinstance(c, int) or not 0 <= c < len(categories):
+                or not isinstance(c, int) or isinstance(c, bool) \
+                or not 0 <= c < len(categories):
             raise ValueError("an element in the geometry is damaged (id %r) - nothing was drawn."
                              % ident)
         if len(v) % 3 or len(t) % 3:
@@ -177,10 +178,20 @@ def read(text):
             raise ValueError("the geometry holds more than %d elements - more than the page can "
                              "draw. Read the active 3D view instead of the whole model."
                              % ELEMENTS_MAX)
+    # The offset is three finite numbers or it is nothing: anything else
+    # (a wrong length, a true/false, text, a value that is not finite) is
+    # taken as no offset rather than refusing a read that is otherwise sound.
     offset = data.get("offset")
-    if not (isinstance(offset, list) and len(offset) == 3):
+    try:
+        if not (isinstance(offset, list) and len(offset) == 3) \
+                or any(isinstance(x, bool) for x in offset):
+            raise ValueError
+        offset = [float(x) for x in offset]
+        if any(x != x or x in (float("inf"), float("-inf")) for x in offset):
+            raise ValueError
+    except (TypeError, ValueError):
         offset = [0.0, 0.0, 0.0]
-    return {"scope": str(data.get("scope") or ""), "offset": [float(x) for x in offset],
+    return {"scope": str(data.get("scope") or ""), "offset": offset,
             "categories": categories, "elements": elements,
             "materials": materials, "volumes": volumes,
             "triangles": sum(len(e["t"]) // 3 for e in elements),
