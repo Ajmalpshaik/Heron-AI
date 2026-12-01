@@ -260,6 +260,48 @@ Func<FamilyParameter, double, string> formatInUnits = (p, value) =>
     catch (Exception) { return value.ToString(invariant) + " (Revit's internal units)"; }
 };
 
+// VERSION 8 (2026-12-01, row 5b-2117) - THE READ-BACK SHOWS WHAT IS HELD, NOT
+// THE FAMILY'S ROUNDING. On Revit 2020 "Full_Load_Ampere=0.92 A" (a shared
+// Current parameter) was written and held - REPORT_FAMILY_PARAMETERS read
+// 0.92 A - while this read it back as "1 A": formatInUnits used the family's
+// own display accuracy, whole amperes. A read-back that verifies a write must
+// show the value written. So the value is formatted in the family's own unit
+// and symbol with the accuracy raised to a millionth (FormatOptions copied
+// from the family, Accuracy 0.000001 - Revit moves it to the nearest accuracy
+// the unit allows - trailing zeros suppressed); where the family's display
+// differs, both are said. Null where Revit refuses, and the display form
+// stands alone as before.
+Func<FamilyParameter, double, string> formatHeld = (p, value) =>
+{
+    try
+    {
+#if REVIT2020 || REVIT2021
+        var spec = p.Definition.UnitType;
+#else
+        var spec = p.Definition.GetDataType();
+#endif
+        var exact = new FormatOptions(doc.GetUnits().GetFormatOptions(spec));
+        exact.UseDefault = false;
+        try { exact.Accuracy = 0.000001; } catch (Exception) { }
+        try { exact.SuppressTrailingZeros = true; } catch (Exception) { }
+        var options = new FormatValueOptions();
+        options.SetFormatOptions(exact);
+#if REVIT2020 || REVIT2021
+        return UnitFormatUtils.Format(doc.GetUnits(), spec, value, false, false, options);
+#else
+        return UnitFormatUtils.Format(doc.GetUnits(), spec, value, false, options);
+#endif
+    }
+    catch (Exception) { return null; }
+};
+Func<FamilyParameter, double, string> heldWords = (p, value) =>
+{
+    var display = formatInUnits(p, value);
+    var held = formatHeld(p, value);
+    if (string.IsNullOrEmpty(held) || held == display) return display;
+    return held + " (the family shows it rounded as " + display + ")";
+};
+
 // A value as the type holds it, in the unit it was typed in.
 Func<FamilyType, FamilyParameter, string, string> shown = (type, p, kindWord) =>
 {
@@ -290,7 +332,7 @@ Func<FamilyType, FamilyParameter, string, string> shown = (type, p, kindWord) =>
             if (p.StorageType == StorageType.Double)
             {
                 var measured = type.AsDouble(p);
-                return measured.HasValue ? formatInUnits(p, measured.Value) : "(no value)";
+                return measured.HasValue ? heldWords(p, measured.Value) : "(no value)";
             }
             var text = type.AsString(p);
             return text == null ? "(no value)" : "\"" + text + "\"";

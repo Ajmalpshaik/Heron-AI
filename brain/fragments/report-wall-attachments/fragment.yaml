@@ -121,3 +121,12 @@ utterances:
   - are the walls connected to the roof
   - which roof holds each wall
   - find the walls held by a roof
+  # ADDED 2026-12-01, row 5b-2023 (issue #1351). On lexical "check whether
+  # the walls reach the roof" - a question - reached SHAPE_WALL_TOPS_TO_ROOF,
+  # a write, on a near tie that any card's text tips. A wall that reaches the
+  # roof is one held there; this is that question in the modeller's words,
+  # not the row's own sentence. A second line ("do the walls reach the roof
+  # yet") also moved "do these walls go up to the roof" here, but tipped
+  # tests/test_routing_phrases.py's "turn the opening tags to match the wall
+  # direction" onto CREATE_OPENING, so it was taken back.
+  - check if each wall top reaches the roof

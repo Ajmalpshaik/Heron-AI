@@ -92,7 +92,7 @@ purpose: |
   STAGE 1 - READ THE CONNECTORS AND WORK THE ROUTE OUT
   1. Read where every unit outlet and diffuser neck is, which way it faces
      and whether it is supply or return.
-     -> REPORT_CONNECTORS (PROVEN). The route is worked out from these, in
+     -> REPORT_CONNECTORS (DRAFT). The route is worked out from these, in
         each unit's own direction, before anything is drawn.
   2. Size each run.
      -> heron_hvac, its duct_size calculation, on the flow the diffusers each
