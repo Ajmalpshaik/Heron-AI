@@ -471,6 +471,24 @@ namespace Heron.Core
         }
 
         /// <summary>
+        /// The saved-command runner inside one Heron folder - a checkout,
+        /// Setup's folder or one plugin version's (docs/49).
+        /// </summary>
+        public static string CommandRunnerIn(string heronFolder)
+        {
+            return Path.Combine(heronFolder, "mcp", "server", "heron_command_run.py");
+        }
+
+        /// <summary>
+        /// The Claude Code plugin's manifest inside one plugin version's
+        /// folder (D-210). Only a plugin version carries it.
+        /// </summary>
+        public static string PluginManifestIn(string heronFolder)
+        {
+            return Path.Combine(heronFolder, ".claude-plugin", "plugin.json");
+        }
+
+        /// <summary>
         /// True when the path is safe for an update or a cleanup to delete.
         /// Anything under DATA is the user's and is never touched.
         ///
