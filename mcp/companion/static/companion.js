@@ -1642,6 +1642,17 @@ async function dashRefresh(button, said, parameters, board) {
   if (after) { after.className = kept.cls; after.textContent = kept.text; }
 }
 
+// Switch every button under a selector off while a request is out, and hand back
+// the function that puts each one back AS IT WAS: a button that was off on purpose
+// (Material when the read has no materials, Refresh while a read runs, Run with no
+// checklist) stays off - setting them all to false would turn those on
+// (FRAGMENT-ISSUES 5b-2104). sprinklerPost keeps the same kind of Map by hand.
+function holdButtons(selector) {
+  const was = new Map();
+  document.querySelectorAll(selector).forEach(b => { was.set(b, b.disabled); b.disabled = true; });
+  return () => { was.forEach((off, b) => { b.disabled = off; }); };
+}
+
 // A row's Select in Revit / Isolate in view, or Reset isolate. On screen only:
 // the selection and the active view's Temporary Hide/Isolate - never the model.
 // The page sends the row's key, never ids: Heron uses the ids its own read found.
@@ -1649,7 +1660,7 @@ async function dashShow(action, row, button, bar, element) {
   if (dashBusy) return;
   dashBusy = true;
   const said = $("d-said");
-  document.querySelectorAll("#dashboard button").forEach(b => { b.disabled = true; });
+  const restoreButtons = holdButtons("#dashboard button");
   if (said) { said.className = "result"; said.textContent = "Asking Revit…"; }
   try {
     const res = await fetch("/api/dashboard/show", {
@@ -1670,7 +1681,7 @@ async function dashShow(action, row, button, bar, element) {
       said.textContent = "The page could not reach Heron. Nothing was sent to Revit.";
     }
   }
-  document.querySelectorAll("#dashboard button").forEach(b => { b.disabled = false; });
+  restoreButtons();
   dashBusy = false;
   if (button && said) said.scrollIntoView({ block: "nearest" });
 }
@@ -1899,7 +1910,7 @@ function dashColourBox() {
   const send = async body => {
     if (dashBusy) return;
     dashBusy = true;
-    document.querySelectorAll("#dashboard button").forEach(b => { b.disabled = true; });
+    const restoreButtons = holdButtons("#dashboard button");
     said.className = "result";
     said.textContent = "Asking Revit… if Revit asks Keep or Discard, answer it there.";
     try {
@@ -1916,7 +1927,7 @@ function dashColourBox() {
       said.className = "result failed";
       said.textContent = "The page could not reach Heron. Look at Revit's undo list before trying again.";
     }
-    document.querySelectorAll("#dashboard button").forEach(b => { b.disabled = false; });
+    restoreButtons();
     dashBusy = false;
   };
   const colour = el("button", "btn-lite", "Colour the view");
@@ -2190,6 +2201,7 @@ function renderDashboard(D) {
 // what each redraw replaces, so turning the model survives a Refresh; these
 // buttons, the legend and the picked element go in #d-box2.
 let dashPicked = null;
+let dashPickScope = null;   // the document and 3D read dashPicked was picked on
 let dashRooms = true;
 
 function dash3dControls(D) {
@@ -2209,7 +2221,7 @@ function dash3dControls(D) {
   const load = (whole, button) => async () => {
     if (dashBusy) return;
     dashBusy = true;
-    document.querySelectorAll("#dashboard button").forEach(b => { b.disabled = true; });
+    const restoreButtons = holdButtons("#dashboard button");
     said.className = "result";
     said.textContent = "Reading the model's shapes in Revit… a big model can take a minute.";
     try {
@@ -2227,7 +2239,7 @@ function dash3dControls(D) {
       said.textContent = "The page could not reach Heron. Nothing was read.";
     }
     const kept = { cls: said.className, text: said.textContent };
-    document.querySelectorAll("#dashboard button").forEach(b => { b.disabled = false; });
+    restoreButtons();
     dashBusy = false;
     dashShown = null;
     await dashboard_();
@@ -2416,6 +2428,12 @@ async function dashboard_() {
                     ((D.view3d && D.view3d.key) || "") : "none";
     if (key === dashShown) return;
     dashShown = key;
+    // A PICK BELONGS TO THE MODEL AND 3D READ IT WAS MADE ON: another document, or
+    // another 3D read, and the old element id and its Select in Revit go
+    // (FRAGMENT-ISSUES 5b-2104).
+    const pickScope = D ? (D.document || "") + "/" + ((D.view3d && D.view3d.key) || "") : "none";
+    if (pickScope !== dashPickScope) dashPicked = null;
+    dashPickScope = pickScope;
     renderDashboard(D);
     if (!D) dash3dControls(null);
     if (window.HeronModel3D) window.HeronModel3D.update($("d-3d"), D && D.view3d ? D.view3d.key : null, dashPick);
@@ -2470,9 +2488,9 @@ async function qaRun(name) {
 async function qaSelect(row, run) {
   if (qaBusy) return;
   qaBusy = true;
-  document.querySelectorAll("#qa button").forEach(b => { b.disabled = true; });
+  const restoreButtons = holdButtons("#qa button");
   await qaPost("/api/checklist/show", { action: "select", row: row, run: run }, "Asking Revit…");
-  document.querySelectorAll("#qa button").forEach(b => { b.disabled = false; });
+  restoreButtons();
   qaBusy = false;
 }
 
