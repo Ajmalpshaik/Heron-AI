@@ -9,7 +9,7 @@ semantic-identity: "edit a connector already in the family being edited - set it
 kind: action
 domain: revit.families
 capability: SET_FAMILY_CONNECTOR_ROLES
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -100,6 +100,16 @@ purpose: >
   is refused, naming its domain. Pressure Drop in pascals. DRAFT until run
   on Revit 2020 (Group IR, IR16); version 5's proof below is the record.
 
+  **VERSION 7 (2026-12-01): FLOW CONFIGURATION "FIXTURE UNITS" ON A PIPE
+  CONNECTOR** (row 5b-2112). "flowConfiguration=Fixture Units" was refused
+  on a Sanitary pipe connector, Revit 2020, as not one of "Calculated,
+  Preset, System, Demand" - Demand is only the API's name for what a pipe
+  connector's Properties show as Fixture Units. The word Revit shows is
+  taken now, and "Demand" still is; the refusal's list, the change, the
+  read-back and the connector's row all say Fixture Units. A duct
+  connector has no Fixture Units and is refused with its own list. DRAFT
+  until run on Revit 2020 (Group IR, IR17).
+
   **A CONNECTOR'S VALUES ARE SET BY ID HERE** (row 5b-1569). A connector is
   named by the id REPORT_FAMILY_CONNECTORS prints, or its UniqueId;
   SET_PARAMETER_VALUES_BY_ID writes elements found by category or UniqueId
@@ -153,8 +163,9 @@ contract:
       optional: true
       absent: ""
     # "name=value" with `;` between, only the settings to change:
-    # system, flowDirection, flowConfiguration, lossMethod, lossCoefficient,
-    # pressureDrop (Pa), description, flip, sizeParameters (diameter; or
+    # system, flowDirection, flowConfiguration (Calculated, Preset, System;
+    # on a pipe connector Fixture Units too - "Demand" is taken for it),
+    # lossMethod, lossCoefficient, pressureDrop (Pa), description, flip, sizeParameters (diameter; or
     # width, height - counted against the shape it will have), host (a
     # reference plane's name, Revit 2023 on), utility (yes/no); on a DUCT
     # connector shape (Round, Rectangular, Oval); on a PIPE connector

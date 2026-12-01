@@ -128,7 +128,7 @@ purpose: |
         guessed (D-33).
   3. Parameters, values and formulas, as family-creation Stage 1.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN) before any label;
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT) before any label;
         SET_FAMILY_FORMULA (PROVEN).
 
   STAGE 2 - REFERENCE FRAMEWORK
@@ -209,7 +209,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A host adds:
   1. Put each connector on the face the service leaves by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN); SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6)
+     -> ADD_FAMILY_CONNECTOR (PROVEN); SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7)
         for its flow, system and links. An electrical connector's
         sizeParameters is given EMPTY. While SET_FAMILY_CONNECTOR_ROLES is
         DRAFT, revit_change refuses it - do what family-creation Stage 7

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -22,14 +22,29 @@ capability: REPORT_CONNECTORS
 # reads a diameter rather than parsing a sentence. The text outputs are
 # unchanged. Its C# moved, so it is DRAFT until NEEDS-CHECKING Group PE runs
 # (D-30); the proof below stays as the record.
-version: 4
+# VERSION 5 (2026-12-01, row 5b-2118): AN ELECTRICAL CONNECTOR SAYS ITS
+# SYSTEM, AND "Invalid" IS NOT PRINTED AS ITS SHAPE. In FCU-project-test on
+# Revit 2020 a placed fan coil unit's Power Balanced connector (230 V, 1 pole)
+# read "DomainElectrical, Invalid, size unavailable". The code showed the
+# "Invalid" was Connector.Shape - ConnectorProfileType.Invalid, which Revit
+# returns for a connector with no profile rather than throwing - and that the
+# electrical system type was never read. impl/ now reads
+# Connector.ElectricalSystemType inside the electrical domain, as the duct and
+# pipe system types are read inside theirs, says a profile Revit calls Invalid
+# as "no profile" and its size as "no size". Duct and pipe connectors read
+# word for word as version 4. Version 4 was PROVEN (the proof below, kept as
+# the record); its C# moved, so it is DRAFT until positive_electrical_system
+# and negative_electrical_system in tests/cases.yaml run on a real model
+# (D-30).
+version: 5
 source: OFFICIAL
 risk: READ
 
 purpose: >
   Lists every MEP connector on the given elements - domain and, on a duct or
   pipe connector, its system classification (Supply Air, Return Air and the
-  rest), shape, size, where it sits and which way it faces - and, for each
+  rest) or on an electrical one its electrical system type (Power Balanced and
+  the rest), shape, size, where it sits and which way it faces - and, for each
   one, the elements REALLY joined to it. Read-only.
 
   **THE WHOLE LIST ALSO COMES BACK AS ONE LINE OF TEXT**, `connectorSummary`,

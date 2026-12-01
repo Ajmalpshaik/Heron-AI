@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -44,7 +44,23 @@ capability: SET_FAMILY_TYPE_VALUES
 # and negative_spaces, as well as positive_poles and negative_poles (D-30).
 # If Revit itself drops the spaces, the read-back no longer matches and the
 # call fails with nothing kept - it is never written as something else unseen.
-version: 7
+#
+# VERSION 8 (2026-12-01, row 5b-2117) - A MEASURED VALUE IS READ BACK AS IT IS
+# HELD, NOT IN THE FAMILY'S ROUNDING. Found 2026-12-01 on Revit 2020 building
+# a ducted fan coil unit family: Full_Load_Ampere=0.92 A (a shared Current
+# parameter) was written and held - REPORT_FAMILY_PARAMETERS read 0.92 A - but
+# the read-back said "Full_Load_Ampere = 1 A" (run
+# wf-20261201-081301-0014-8125), because a measured kind was formatted with the
+# family's own display accuracy, whole amperes. A read-back that verifies a
+# write must show the value written. impl/ now formats a measured kind in the
+# family's unit with the accuracy raised to a millionth (Revit moves it to the
+# nearest the unit allows), trailing zeros suppressed, and where the family's
+# display differs says both: "0.92 A (the family shows it rounded as 1 A)".
+# What is written, and how it is checked, is unchanged. Version 7 was PROVEN
+# (the proof block below, kept as the record of what it proved); its C# moved,
+# so it is DRAFT again until version 8 is proved on a real model -
+# tests/cases.yaml, positive_held_precision and negative_held_precision (D-30).
+version: 8
 source: OFFICIAL
 risk: MODIFY
 

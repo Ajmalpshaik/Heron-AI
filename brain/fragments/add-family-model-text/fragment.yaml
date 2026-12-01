@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,6 +9,24 @@ semantic-identity: "place 3D model text - a raised or engraved label, a nameplat
 kind: action
 domain: revit.families
 capability: ADD_FAMILY_MODEL_TEXT
+# Version 4 (2026-12-01, row 5b-2119) changed impl/: THE ELEMENT'S BOX IS
+# NEVER CALLED THE LETTERS' DEPTH. Seen on Revit 2020 building a ducted fan
+# coil unit family: depthMm=0.5 on Center (Front/Back) with offsetMm=-231.5
+# answered "Revit gave no solid to measure, and its bounding box reaches
+# 233.25 mm through the plane where 0.5 mm deep was asked" (run
+# wf-20261201-081637-0050-b53e). That number was the ELEMENT's bounding box,
+# get_BoundingBox(null), which version 3 had already found reaching far past
+# the letters through the plane - not a depth. Version 4 says, where Revit
+# gives no solid, that the depth was NOT measured, gives the Depth Revit
+# holds, and names the box's span as the element's box. And each solid, edge
+# and nested instance is now walked on its own: one exception anywhere used
+# to throw away every solid, one way "no solid" could be said of letters that
+# had some. Whether Revit 2020 gives a model text a solid, and how deep these
+# letters really stood, is owed a look on a real model. Version 3 was PROVEN
+# (the proof block below, kept as the record of what it proved); its C# moved,
+# so it is DRAFT again until positive_no_solid and negative_no_solid in
+# tests/cases.yaml run (D-30).
+#
 # Version 3 (2026-11-24, row 5b-2033) changed impl/: THE LETTERS ARE MEASURED
 # BY THEIR OWN SOLIDS. Seen on Revit 2020 building an air handling unit
 # family: depthMm=0.5 on a front-back plane at Y -489.5 - a reference plane
@@ -38,7 +56,7 @@ capability: ADD_FAMILY_MODEL_TEXT
 # places one that missed again moved by the miss, and refuses the whole call
 # when it still misses. Version 1's proof below no longer described the code:
 # DRAFT at the time, until NEEDS-CHECKING Group IQ proves version 2 (D-30).
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
