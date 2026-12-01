@@ -9,9 +9,26 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-01) - A FAMILY FORM THAT DID NOT MOVE WAS GIVEN NO
+# REASON, still DRAFT. FRAGMENT-ISSUES row 5b-2054, issue #1445: on Revit 2020
+# (NEEDS-CHECKING Group QS, QS2, QS3, QS8) two free extrusions sketched on Ref.
+# Level moved 100 mm sideways and not at all 100 mm up, and boxes locked to
+# reference planes did not go up either; the answer said only "2 did not
+# move". Version 6 adds, in a FAMILY document only, a finding for each blocked
+# form: when the offset leaves the plane it is sketched on (an extrusion's or
+# revolve's sketch, a blend's base), that a form is most likely held to that
+# plane, and to change its own start and end (Extrusion Start and Extrusion
+# End) or move the plane it is sketched on or locked to; when the offset stays
+# on that plane, that a lock to a reference plane or a labelled dimension most
+# likely holds it; a sweep, or a sketch that cannot be read, gets the general
+# reason. Said as LIKELY - the Revit rule is not confirmed. WHAT MOVES IS
+# UNCHANGED: the forms stay `blocked`. Doing the lift itself (offsetting a
+# form's start and end) is a behaviour change left to the owner
+# (docs/OPEN-QUESTIONS.md). Never run in Revit; NEEDS-CHECKING QS11 is owed.
 
 # VERSION 5 (2026-11-26) - A ZERO OFFSET WAS COUNTED AS A MOVE, still DRAFT.
 # FRAGMENT-ISSUES row 5b-2069, issue #1479: on Revit 2020, in a scratch copy of
@@ -215,6 +232,8 @@ contract:
       type: IList<ElementId>
     - name: findings
       # VERSION 2. The four outcomes in a sentence, or why nothing moved.
+      # VERSION 6 (row 5b-2054): in a family, also the likely reason a form
+      # did not move and the next step - one sentence for each kind.
       type: IList<string>
 
 proof:
