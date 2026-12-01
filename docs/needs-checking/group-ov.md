@@ -34,11 +34,14 @@ has run in Revit.**
   faults is refused, never read as an empty category.
 - **Row [5b-1830](../fragment-issues/row-5b-1830.md)** - the run made again after Delete in Heron's delete
   box is bound from the selection the first run was bound from.
+- **Row [5b-2100](../fragment-issues/row-5b-2100.md)** (added 2026-12-01) - and that second run binds from
+  the three names the host always has, not from the set the first run's bind left, so the selection it put
+  back is taken; what the first run was handed is emptied before it. OV6 could not pass without this.
 
 **Setup.** Update the checkout to the branch of this change (or `main` once it is merged), run
 `python tools/heron-ready.py`, and start Revit. One Revit with **two saved scratch models** open - *A* and
 *B* - never a live project. Two chats opened after the update - **chat 1** and **chat 2**. Changes ON for
-OV3, OV4 and OV6.
+OV3, OV4, OV6 and OV7.
 
 | # | Run | Look for |
 |---|---|---|
@@ -48,6 +51,7 @@ OV3, OV4 and OV6.
 | **OV4** | *The Commands panel's outcome line (#1043).* Save the 2026-11-18 command - `DUPLICATE_TYPE` with the ambiguous bare name `Generic - 300mm` - and run it from Heron's Commands panel | Its answer shows `outcome: NOTHING CHANGED` (or `REFUSED`) on its second line, and no *"was KEPT"*. **The negative:** a saved command that does change something shows `outcome: KEPT` |
 | **OV5** | *A second set by category reads as before (5b-1865).* `CHECK_ROOM_MEP_COMPLETENESS` with rooms selected and `devices` = a category the model has, then one it has none of | The first answers as it did before this change; the second answers with an empty second set, not a refusal. The fault the change refuses cannot be made to happen on purpose - this row only shows the ordinary path did not move |
 | **OV6** | *The run made again after Delete (5b-1830).* OE7 and OE9's kept halves as [Group OE](group-oe.md) writes them - a `try-once` that raises Heron's delete box - pressing **Delete** | The second run binds and the Keep or Discard box comes up; no `needs_unbound`. **The negative:** **Don't delete** deletes nothing and keeps nothing |
+| **OV7** | *The second run takes the selection again (5b-2100).* OV6, run with the element to delete **selected in Revit** and nothing else naming it - so the card's element need is filled from the selection on both runs - pressing **Delete**. Then once with the card's element need marked optional, if the library has such a deleting card | The Keep or Discard box comes up, and the reply's binding line says the elements came *"from the selection"* on the second run too; **no `needs_unbound`** and no *"not given - none (optional)"*. Kept, the element is gone; **Undo** puts it back. **The negative:** with nothing selected and no earlier run in the chat, the first run is refused `needs_unbound` before any delete box - the bind did not quietly find something. **Not covered here:** a kept run that carries write setup steps (`setup` in the request) shares the fix, but no chat tool is known to send one on a kept run - write down if one does |
 
 **After the runs:** write each result into this file - Revit release, model, date, what came back - and
 strike an id at both ends (`~~**OV1**~~`) when it held. A failure stays, says what failed, and a wrong piece

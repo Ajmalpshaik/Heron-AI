@@ -2231,6 +2231,19 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             return self._report_file(path)
         return self._refuse(404, "not found")
 
+    def _read_body(self, limit):
+        """The request's JSON body, read once, at most `limit` bytes.
+
+        A Content-Length that is not a whole number, or is below zero, is
+        refused: a negative one used to pass the `min()` cap and reach
+        `rfile.read`, which reads to the end of the stream with no limit
+        (row 5b-2108). The ValueError is the caller's 400 "unreadable"."""
+        length = int(self.headers.get("Content-Length", "0"))
+        if length < 0:
+            raise ValueError("negative Content-Length")
+        length = min(length, limit)
+        return json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+
     def do_POST(self):
         if not self._host_ok():
             return self._refuse(421, "wrong host")
@@ -2240,8 +2253,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 4096)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(4096)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             session = self.owner.redeem(str(body.get("code", "")))
@@ -2255,8 +2267,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 1048576)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(1048576)
                 table_id = int(body.get("id"))
             except (ValueError, TypeError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
@@ -2266,8 +2277,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 65536)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(65536)
                 card_id = int(body.get("id"))
             except (ValueError, TypeError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
@@ -2278,8 +2288,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 1048576)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(1048576)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             if path.endswith("/recalculate"):
@@ -2295,8 +2304,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 1048576)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(1048576)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             if path.endswith("/calculate"):
@@ -2311,8 +2319,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 1048576)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(1048576)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             if path.endswith("/preview"):
@@ -2323,8 +2330,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 4096)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(4096)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, DASHBOARD_PANEL.refresh(body))
@@ -2338,8 +2344,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 4096)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(4096)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, DASHBOARD_PANEL.load3d(body))
@@ -2348,8 +2353,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 4096)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(4096)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, DASHBOARD_PANEL.colour(body))
@@ -2358,8 +2362,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 4096)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(4096)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, DASHBOARD_PANEL.show(body))
@@ -2368,8 +2371,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 4096)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(4096)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             if path.endswith("/run"):
@@ -2386,8 +2388,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                length = min(int(self.headers.get("Content-Length", "0")), 4096)
-                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                body = self._read_body(4096)
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, CHANGES.load(str(body.get("kind", ""))))

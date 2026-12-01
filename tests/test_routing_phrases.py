@@ -603,6 +603,11 @@ def main():
             print("  - %s" % one)
         print("\nThis is exit 3, which is NOT a pass: those guards were asked and")
         print("answered wrong. A failure that is not on the list exits 1.")
+        # The line tools/check-gaps.py reads to say WHY this suite is waiting
+        # (row 5b-2064): on the owner, not on a package.
+        print("WAITING-ON: the owner's decision - %d routing guard(s) answered wrong, "
+              "row 5b-2053 (issue #1440): reword the card or close the guard"
+              % len(OPEN_FAILED))
         return 3
     print("PASSED - every sentence reached what it asked for.")
     return 0

@@ -149,6 +149,26 @@ def test_a_material_the_read_did_not_list_refuses_the_read():
     assert V.view(json.dumps(bad))["view"] is None
 
 
+def test_a_boolean_is_not_a_category_index():
+    # row 5b-2107: True/False are ints in Python, but never a category index.
+    for flag in (True, False):
+        bad = copy.deepcopy(SAMPLE)
+        bad["elements"][0]["c"] = flag
+        got = V.view(json.dumps(bad))
+        assert got["view"] is None and "is damaged" in got["said"]
+
+
+def test_a_bad_offset_is_taken_as_none_not_a_crash():
+    # row 5b-2107: three finite numbers or nothing; the read itself is still drawn.
+    for odd in ([1, "x", 3], [None, 0, 0], [True, 0, 0], ["1", 2, [1]],
+                [float("nan"), 0, 0], [float("inf"), 0, 0], [1, 2], "abc", 5, {"a": 1}):
+        got = V.read(sample(offset=odd))
+        assert got["offset"] == [0.0, 0.0, 0.0], odd
+        assert len(got["elements"]) == 4
+    assert V.read(sample(offset=[1, 2.5, "3"]))["offset"] == [1.0, 2.5, 3.0]
+    assert V.read(sample())["offset"] == [10.0, 20.0, 0.0]
+
+
 def test_an_empty_read_draws_nothing_and_is_not_refused():
     # The fragment's own negative: a section box clear of the building.
     got = V.view(json.dumps({"format": 1, "scope": "active 3D view 'Heron empty box'",

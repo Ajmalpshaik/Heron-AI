@@ -34,8 +34,10 @@ purpose: |
   waits; nothing here is tried round it.
 
   WHAT HAS RUN IN REVIT, AND WHAT HAS NOT. The export, EXPORT_PARAMETERS_TO_CSV,
-  is DRAFT at version 2 (2026-11-20): its proof was version 1's, run on
-  Revit 2024 with its files counted off disk, so until it is run again
+  is DRAFT at version 3 (2026-12-01, a Level column read as
+  READ_ELEMENT_PARAMETERS reads it, and `written` - the values written - its
+  result): its proof was version 1's, run on Revit 2024 with its files
+  counted off disk, so until it is run again
   revit_change refuses step 2 and the round trip cannot start through Heron -
   say so to the modeller before step 0's questions. The return,
   SET_PARAMETER_VALUES_BY_ID, is PROVEN at version 11 (2026-11-24, Revit
