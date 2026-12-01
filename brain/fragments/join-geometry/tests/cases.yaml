@@ -1,0 +1,96 @@
+positive:
+  - given: twelve beams and one column as the target, join true
+    expect: >
+      the double lines gone in a section through the column - LOOKED AT, not
+      read off the count. Revit's own Join tool on one of the same pairs should
+      look identical
+
+  - given: the same set run a second time
+    expect: >
+      `changed` is 0 and all twelve are in `alreadyRight`. A second run
+      reporting twelve joins again would be counting work it did not do
+
+  # VERSION 4 (2026-11-16) - the guard on the box test (row 5b-1661).
+  - given: >
+      a wall standing on a floor - its base on the floor's top face, touching
+      only at that face - the floor the target, join true
+    expect: >
+      the wall is SENT and joined, changed 1, not named in `wouldNot`. A box
+      test that refused a pair touching only at a face would be refusing too
+      much; this is the case that catches it
+
+negative:
+  - given: join false on a set that is joined
+    expect: >
+      them unjoined, and the double line back. Join and unjoin are opposite
+      instructions, which is why neither is a default
+
+  - given: two elements that overlap in space but Revit refuses to join
+    expect: >
+      named in `wouldNot` with the reason, and the rest of the batch still done.
+      Refusing to join is a normal outcome here, not an error
+
+  # VERSION 4 (2026-11-16) - row 5b-1661's own pair, FAILS ON VERSION 3.
+  - given: >
+      two walls along (0, 6000)-(6000, 6000), one on Level 1 and one on Level
+      2, and as the target a floor on Level 2 at 8000..14000 x 0..4000 - no
+      wall within two metres of it - join true
+    expect: >
+      changed 0; both walls in `wouldNot` - "does not touch ... so it was not
+      sent"; AreElementsJoined false for each pair afterwards; no QUANTITIES
+      finding. Version 3 said "2 joined" here: Revit's JoinGeometry accepted
+      the pair with its "joined but do not intersect" warning
+
+  - given: the target element also present inside `elements`
+    expect: >
+      nothing joined to itself. VERSION 2: its id named in `refused` - the
+      same element on both sides is refused by id, not skipped. (Version 1
+      said "no complaint about it"; the merge with UNJOIN_GEOMETRY kept the
+      safer rule, so this case FAILS on version 1.)
+
+  # VERSION 2 (2026-11-01) - UNJOIN_GEOMETRY merged in. NOT RUN.
+  - given: a wall and a column joined, the column the target, join false
+    expect: >
+      changed 1, the column whole again in plan, and a finding saying
+      QUANTITIES HAVE MOVED. Schedule the two for volume before and after -
+      the numbers differ. Version 1 said nothing about quantities, so this
+      FAILS on it
+
+  - given: four elements and one target, three of them joined to it, join false
+    expect: changed 3, alreadyRight 1 - the one never joined counted as already apart, not as unjoined
+
+  - given: the same set run with join false a second time
+    expect: changed 0, all four in alreadyRight, and NO quantities warning - nothing moved
+
+  # VERSION 3 (2026-11-01) - SWITCH_JOIN_ORDER merged in. Each FAILS on
+  # version 2, whose `join` was a bool and had no switch. NOT RUN.
+  - given: >
+      a wall and a column joined, the wall cutting the column; the wall the
+      target, the column handed in, join switch
+    expect: >
+      changed 1, a finding "Turned: <column id> now cuts, where <wall id> did
+      before", and THE OVERLAP HAS MOVED. REPORT_JOINED_ELEMENTS afterwards
+      reads the opposite of what it read before; a section shows it
+  - given: the same pair, join switch a second time
+    expect: the direction back where it started - a switch is its own inverse
+  - given: >
+      a column and a wall that are NOT joined, join switch
+    expect: >
+      REFUSED, NOT joined first: `refused` names the column "not joined to the
+      target", changed 0, AreElementsJoined still false afterwards, and no
+      overlap warning. SWITCH_JOIN_ORDER's first case
+  - given: join "sideways"
+    expect: >
+      refused before anything changes - "say true (join), false (unjoin) or
+      switch" - nothing joined, unjoined or turned
+  - given: join "True", as version 2's proof typed it
+    expect: read as join, exactly as version 2's bool did
+
+  - given: a wall and a duct handed in together
+    expect: >
+      whatever Revit really does, reported. This fragment joins GEOMETRY - it is
+      not the MEP connector job, and the sentence "they are touching but not
+      connected" belongs to CONNECT_OPEN_ENDS
+
+second_route:
+  - Revit's own Modify then Join Geometry on one of the same pairs, compared in the same section

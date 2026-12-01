@@ -1,0 +1,305 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-016
+semantic-identity: "how many of these are in each room, when the elements carry no room parameter to group by"
+kind: action
+domain: revit.reporting
+capability: COUNT_BY_SPATIAL_CONTAINER
+# VERSION 3 (2026-11-20, row 5b-1858, issue #1060): on storeys stacked over one
+# another an element is counted on its own storey, not in the first room or
+# space found in plan - every container is asked, and one taken only when the
+# element is inside it, or in plan of it and between its floor and the next
+# storey level up (ASSIGN_LOCATION_DATA's rule; a container with no storey
+# level above or below has no top or bottom there, so a single-storey model
+# counts as before); a group reads the room's name once, not "Room 1 1";
+# and a link that is not loaded is named. Version 2's proof below is kept as
+# the record; its C# moved, so it is DRAFT until re-proved (D-30).
+version: 3
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Counts the elements handed in, broken down by which room, MEP space or HVAC
+  zone physically CONTAINS each one - decided by testing the element's point
+  against the container's own boundary, not by reading a parameter. It changes
+  nothing.
+
+  **`GROUP_AND_COUNT` CANNOT DO THIS, AND THE REASON IS NOT A LIMITATION OF THAT
+  FRAGMENT.** It groups on a parameter value, which is the right mechanism for
+  almost everything. **Most MEP elements have no Room or Space parameter at
+  all** - a duct, a fitting or a valve does not know which room
+  or space it sits in, and nothing writes it there. Counting the fittings per
+  space is this fragment's job for that reason, and not the ductwork measuring
+  fragments'. Asking for *"how many diffusers per room"* through a parameter
+  lookup returns one enormous group of blanks and looks like an answer.
+
+  **PHASE IS NOT ONE OF THESE, AND IT IS WORTH SAYING WHY NOT.** *"Count by
+  phase created"* looks like the same question and is not: phase IS an ordinary
+  parameter, so `GROUP_AND_COUNT` already does it, faster and exactly. Only room,
+  space and zone need the geometric test, and only those three are offered here.
+
+  **THE ZONE IS ONE HOP FURTHER THAN THE SPACE, AND SAYS SO WHEN IT FAILS.** A
+  zone is not tested against directly: the containing space is found first, and
+  the zone is the one that space belongs to. So an element can miss for two
+  distinct reasons - no space contains it, or the space that does has not been
+  put in a zone - and those are reported as two different groups, because they
+  are two different jobs for two different people. **Counting these by HVAC zone
+  is a READ and it never makes a zone**: a sentence asking how many elements are
+  in each hvac zone belongs here, not with the fragment that creates one.
+
+  **THE TEST POINT IS TAKEN AT THE CONTAINER'S OWN HEIGHT, WHICH IS THE WHOLE
+  TRICK.** A room's containment test is answered at the room's own level, and a
+  diffuser sits at ceiling height - so testing the element's own Z reports
+  everything as being in no room. The element's X and Y are used with the
+  container's Z. This is the same correction the room and space filters already
+  make, reused rather than rediscovered.
+
+  **AN UNPLACED OR UNENCLOSED ROOM IS SKIPPED, NOT ASKED.** A room with no area
+  is either not placed or not bounded; its containment test cannot mean
+  anything, and asking it anyway is how an element gets filed under a room that
+  does not exist on the drawing. The count of those skipped is reported, because
+  a model full of them is the real finding.
+
+  **IT IS AN ELEMENT-BY-CONTAINER SWEEP AND THAT COST IS STATED.** Every element
+  is tested against every container to find the one that matches. On a large floor with
+  many rooms that is real work, and it is the price of an answer no parameter
+  carries.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, every loaded link is read too and
+  `linksSearched` says how many were: set and 0 means "you asked, and none
+  are loaded", which is a different answer from host-only. Each link's placed and enclosed rooms or
+  spaces become containers too, asked AFTER this model's own, and a linked
+  group is named "<link> :: <room>". The ducts are here and the rooms are
+  in the architectural link - this is the case it exists for.
+  **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - the elements counted are still the ones handed in; the chain
+  revives ids against this model, and a linked id that happens to be in
+  use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
+  nested inside a link are not read, and are counted in the answer. This
+  is version 2; version 1's proof no longer describes the code, and the
+  fragment is DRAFT until it is proved again.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # "room", "space" or "zone". Anything else is refused by name rather than
+    # quietly treated as one of them.
+    - name: containerKind
+      type: string
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: groupNames
+      role: result
+      type: IList<string>
+    - name: groupCounts
+      role: result
+      type: IList<int>
+    - name: placed
+      role: result
+      type: int
+    - name: unplaced
+      # Containers that are unplaced or unbounded. *SKIPPED, NOT ASKED* - a
+      # room with no area cannot answer a containment test, and asking anyway
+      # is how an element gets filed under a room that is not on the drawing
+      # (D-52).
+      role: accounting
+      type: int
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then one line per link. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124 (3,349 elements), Revit 2024, session 26904
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase''s own values. returned chooseAmong
+    Func`4, findings 2 item(s) [1 element(s) counted by room: 1 landed in one, 0 did not.
+    Co...,   Room 1                                         1], groupCounts 1 item(s) [1],
+    groupFor Func`2, groupNames 1 item(s) [Room 1], includeLinks false, kind room, labelOf
+    Func`2, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s),
+    linkedLanded 0, linkedMatches 1 item(s) [Host model only - links not read], linkedRooms
+    0 item(s), linkedRoomsFrom 0 item(s), linkedRoomsTo 0 item(s), linkedSkipped 0, linkedSpaces
+    0 item(s), linkedSpacesFrom 0 item(s), linkedSpacesTo 0 item(s), linkedTotal 0, linksSearched
+    0, nestedLinks 0, notLoaded 0 item(s), otherStoreyOnly 0, placed 1, pointOf Func`2, rooms
+    1 item(s) [Room 1], skippedContainers 0, spaces 0 item(s), storeyCache 0 entry(ies), storeyElevationsIn
+    Func`2, storeyOf Func`2, tiesTakenFirst 0, tolerance 0.00328083989501312, unplaced 0.
+    inputs came elements from the selection (1); containerKind as given; includeLinks not
+    given - false (optional). on Night Rig 1124'
+  negative_case: 'run with categories=Generic Models, containerKind=ZZZNOTHINGHERE, inViewOnly=FloorPlan:
+    Level 1 instead - chosen because it should not contain what this fragment reports - the
+    arrangement was re-made first by running filter-elements-by-category, set-selection with
+    this phase''s own values. returned chooseAmong Func`4, findings 2 item(s) [0 element(s)
+    counted by (nothing): 0 landed in one, 0 did no..., ''ZZZNOTHINGHERE'' is not a container
+    this fragment knows. It ...], groupCounts 0 item(s), groupFor Func`2, groupNames 0 item(s),
+    includeLinks false, kind zzznothinghere, labelOf Func`2, linkBlocked , linkDocs 0 item(s),
+    linkPlacements 0 item(s), linkTypes 0 item(s), linkedLanded 0, linkedMatches 1 item(s)
+    [Host model only - links not read], linkedRooms 0 item(s), linkedRoomsFrom 0 item(s),
+    linkedRoomsTo 0 item(s), linkedSkipped 0, linkedSpaces 0 item(s), linkedSpacesFrom 0 item(s),
+    linkedSpacesTo 0 item(s), linkedTotal 0, linksSearched 0, nestedLinks 0, notLoaded 0 item(s),
+    otherStoreyOnly 0, placed 0, pointOf Func`2, rooms 0 item(s), skippedContainers 0, spaces
+    0 item(s), storeyCache 0 entry(ies), storeyElevationsIn Func`2, storeyOf Func`2, tiesTakenFirst
+    0, tolerance 0.00328083989501312, unplaced 0. inputs came elements from the selection
+    (1); containerKind as given; includeLinks not given - false (optional). on Night Rig 1124'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 5983ba94f24d994c
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Room.IsPointInRoom`,
+  `Space.IsPointInSpace`, `Space.Zone`, `Zone.Name`, `SpatialElement.Area`,
+  `Element.get_BoundingBox` and `LocationPoint.Point` are present and unchanged
+  2020 through 2027.
+
+  `Room` comes from the architecture namespace and `Space` and `Zone` from the
+  mechanical one; the fragment harness imports both. **`Area` is declared on
+  `SpatialElement`, not on `Room` or `Space`**, which is why a check that stops
+  at the declared type reports it as absent - it is inherited and it is there.
+
+  Containers are found by CATEGORY and then cast, never by `OfClass`, so an
+  element type or a room tag cannot arrive where a room is expected.
+
+  No units API is called. The one number compared to zero is an area in Revit's
+  internal units, and the comparison is to zero, which needs no conversion.
+
+  No `ElementId` is read as a number.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# "Is it in the room" is a VOLUME test in Revit. Another tool, on real models
+# and mostly on Revit 2020, found a device in the ceiling void to be OUTSIDE
+# its room's volume. This fragment does not ask the volume question: it tests
+# the element's X and Y at the CONTAINER'S OWN HEIGHT (see the purpose), so a
+# diffuser in the ceiling void is counted IN the room below it.
+#
+# Two other fragments ask the volume question, and the three DISAGREE about
+# exactly that diffuser: CHECK_ROOM_MEP_COMPLETENESS and FILTER_ELEMENTS_IN_ROOM
+# test the element's own point against the room's volume, so where the room
+# stops at the ceiling they leave it out. Which answer a job wants is a
+# question about the job, and the three are to be settled with evidence, one
+# at a time - NOT by picking one here. FRAGMENT-ISSUES 5b-175 records the
+# disagreement; NEEDS-CHECKING AJ5 is the check on a real model. A note only:
+# this fragment is PROVEN and its code is unchanged.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "how many diffusers in each room"    -> here. The element carries no room
+#                                           parameter, so this is a GEOMETRIC
+#                                           test, not a lookup
+#   "count these by space"               -> here
+#   "count these by zone"                -> here. Via the containing space - a
+#                                           zone is not tested against directly
+#   "count these by system name"         -> GROUP_AND_COUNT. That IS a parameter,
+#                                           and the lookup is faster and exact
+#   "count these by phase created"       -> GROUP_AND_COUNT. Phase is an ordinary
+#                                           parameter and does NOT need this
+#   "which of these are in this room"    -> FILTER_ELEMENTS_IN_ROOM - the SET,
+#                                           for one room. This gives the counts
+#                                           for all of them
+#   "how many are there"                 -> COUNT_ELEMENTS
+#   "total the length per group"         -> GROUP_AND_COUNT - a measured quantity
+#                                           rather than a count
+#   "which rooms are missing services"   -> CHECK_ROOM_MEP_COMPLETENESS
+#   "how many diffusers in here"         -> FILTER_ELEMENTS_IN_ROOM. "IN HERE"
+#                                           NAMES ONE ROOM; this fragment answers
+#                                           the same question for every room at
+#                                           once. Ranking put this one first on
+#                                           2026-09-06 and that is the wrong way
+#                                           round
+#   "count these by hvac zone"           -> here. Ranked SECOND on 2026-09-06
+#                                           behind CREATE_HVAC_ZONE, which MAKES
+#                                           a zone. A counting sentence must not
+#                                           reach a fragment that creates one
+
+# MEASURED AND FIXED 2026-09-06. The two collisions recorded above were still
+# live, and two more were found with them. Ranks are the fragment's own position
+# for that sentence, before -> after:
+#
+#   "count the fittings per space"        6 -> 1  (lost to MEASURE_FITTING_AREA,
+#                                                  which weighs sheet metal, and
+#                                                  to PLACE_ROOMS, which CREATES
+#                                                  rooms - a write for a count)
+#   "how many fittings are in each room"  2 -> 1
+#   "count these by hvac zone"            2 -> 1  (lost to CREATE_HVAC_ZONE)
+#   "how many fittings in here"          99 -> 1  in FILTER_ELEMENTS_IN_ROOM,
+#                                                  where it belongs - "in here"
+#                                                  names ONE room
+#
+# THE NOUN WAS DOING THE ROUTING, NOT THE VERB. "fittings" appears in three of
+# MEASURE_FITTING_AREA's utterances, so any sentence carrying it was pulled into
+# the ductwork cluster and the counting verb could not pull it back.
+#
+# Fixed by ADDING utterances here and one true sentence to the purpose - nothing
+# was taken away from MEASURE_FITTING_AREA or CREATE_HVAC_ZONE, whose own
+# sentences were re-measured and still win. Weakening a competitor's utterance to
+# buy back a rank is never the answer; see brain/retrieval-history.md.
+#
+# Two rounds had to be UNDONE on the way, and both failed the same way: text
+# added here that carried the other fragment's words ("per room", "in this room")
+# stole its sentences. A fragment must be strengthened on its OWN ground.
+
+utterances:
+  - how many diffusers are in each room
+  - count these elements by room
+  - count these by space
+  - count these by hvac zone
+  - break this count down per room
+  - how many of these per space
+  - which room is each of these in, as a count
+  - count the fittings per space
+  - how many fittings are in each room
+  - how many of these in each hvac zone
+  - count the elements in each zone
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided:
+  # CREATE_HVAC_ZONE, a write, answered it on lexical.
+  #
+  # "how many diffusers in each room", which the same table claims, is NOT
+  # declared, measured: beside this sentence it sent "how high are these
+  # rooms" to PLACE_ROOMS on lexical, and alone it moved the owner's "How
+  # many diffusers are there in the model?" from 4th to 5th on the trained
+  # backend. FILTER_ELEMENTS_IN_ROOM, a read, answers it today.
+  - count these by zone
+  # ADDED 2026-11-26, row 5b-2049: a count inside one space reached
+  # READ_SPACE_LOADS and COUNT_ELEMENTS.
+  - how many are inside this space
+  - how many of these are in the biggest room

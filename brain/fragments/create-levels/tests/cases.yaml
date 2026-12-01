@@ -1,0 +1,94 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: three elevations with three free names
+    expect: >
+      three levels, each at the elevation asked for and carrying the name asked
+      for. Check the Project Browser by eye - the names are what a person sees,
+      and they are what this fragment exists to report honestly
+
+  - given: an elevation on a model with a survey offset
+    expect: >
+      elevationOf matching what was asked for. It is read back as
+      ProjectElevation, which is the one every coordinate in the model uses
+
+  # VERSION 3 (2026-11-26, D-207) - A NAME ALREADY TAKEN IS SKIPPED AND THE
+  # REST ARE MADE. The three name cases below were version 2's "refused, nothing
+  # created"; each now expects the skip, and each FAILS on version 2, which
+  # makes nothing and has no `skipped`. NOT RUN - NEEDS-CHECKING Group QZ.
+  - given: >
+      VERSION 3. "Level 3" at 7000 mm and "Level 2" at 9000 mm in one call, on a
+      scratch project that has "Level 1" and "Level 2" and no level at 7000 or
+      9000 mm
+    expect: >
+      "Level 3" created at 7000 mm and in `created`; "Level 2" NOT created -
+      nothing at 9000 mm - and `skipped` holding one line, ""Level 2" at 9000
+      mm - level "Level 2" already has that name; not made"; `refused` null.
+      Count the level heads in an elevation: one more than before, not two and
+      not none
+
+negative:
+  - given: >
+      VERSION 3. Only "Level 2" asked for, at a free height, while the project
+      has "Level 2"
+    expect: >
+      NO LEVEL IS CREATED - `created` empty, `skipped` naming "Level 2", the
+      height asked for and the level that holds the name, and `refused` saying
+      that nothing was created because every level asked for was skipped. The
+      answer must not read as a change. Count the levels in an elevation view
+      before and after: the same number
+
+  - given: VERSION 3. The same name in other capitals - "level 2" when "Level 2" exists, beside one free name
+    expect: >
+      "level 2" skipped exactly as above and the free one made. Revit compares
+      level names ignoring capitals, so a clash checked case by case would let
+      it through to be refused by Revit after the level exists
+
+  - given: VERSION 3. One call asking for two new levels both named "Roof", at different free heights
+    expect: >
+      the first "Roof" made; the second skipped, `skipped` saying another
+      level in this same request already has that name; `refused` null
+
+  - given: >
+      VERSION 2. A height Level.Create refuses or returns nothing for, among
+      three good ones
+    expect: >
+      THE JOB THROWS and Revit's undo list gains nothing: the message names the
+      height and says Revit refused it, or "Revit declined to create the
+      level", and that nothing was kept. Version 1 swallowed the refusal and
+      returned the other levels with one fewer than asked and nothing said - on
+      version 1 this case FAILS, because levels are kept
+
+  - given: VERSION 2. Any successful creation, then the Project Browser is checked
+    expect: >
+      `noViewsMade` true, and NO floor plan and NO ceiling plan for the new
+      levels. Revit's Level TOOL makes those; Level.Create does not. Version 1
+      had no `noViewsMade` at all, so the answer could not say it
+
+  - given: an elevation where a level ALREADY EXISTS
+    expect: >
+      that elevation in `alreadyThere` and NO second level created. Two levels
+      at one height is legal and almost never wanted - it makes every view range
+      and every "which level is this on" ambiguous
+
+  - given: THE SAME JOB RUN TWICE
+    expect: >
+      the second run creates nothing and reports every elevation as already
+      there. Without the guard a re-run silently doubles the storeys, and that
+      is the commonest way this job goes wrong
+
+  - given: fewer names than elevations
+    expect: >
+      the extra levels created with Revit's own default name, reported in
+      namedAs. Not a failure - it is what Revit does, and the report says what
+      they ended up called
+
+second_route:
+  - >
+    open an elevation or section view in Revit and look at the level heads -
+    the names and heights there are the answer, not the fragment's count
+  - >
+    VERSION 2, from CREATE_LEVEL: Revit's own Level tool at the same height,
+    with the two level heads compared in an elevation view. On a model whose
+    base point has been moved this is also row 5b-180's question - whether the
+    head reads the height asked for

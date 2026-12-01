@@ -1,0 +1,399 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-110
+semantic-identity: "colour the rooms, spaces or HVAC zones in a plan by one parameter with Revit's Color Scheme, and place its Color Fill Legend"
+kind: action
+domain: revit.views
+capability: APPLY_COLOR_FILL_SCHEME
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# WHY EACH RULE IN THE PURPOSE BELOW. The reasons live here, beside the rules,
+# rather than in the purpose, because the purpose is what the search reads and
+# the nearness route averages a card's words into one vector. At 481 words the
+# reasons outweighed this card's own seven sentences so far that its declared
+# "color the hvac zones" found CREATE_HVAC_ZONE first on the ranked route - a
+# tool that MAKES zones (FRAGMENT-ISSUES 5b-236). Every rule is still in the
+# purpose; only the reasoning moved, unchanged.
+#
+# KEEP THE PURPOSE SHORT, AND KEEP REVIT'S OWN NAMES. The margin that fixed it
+# is thin - measured 2026-09-28, row 5b-236 has the figures - so a reason added
+# to the purpose rather than here can hand "color hvac zones in this plan" back
+# to CREATE_HVAC_ZONE. "Color Scheme" and "Color Fill Legend" are what Revit
+# calls them and what a modeller types; the British spelling alone lost it.
+#
+# VERSION 2 (2026-10-13) - THE WHOLE VERB FAMILY, ON THE CARD THAT ALREADY HAD
+#   HALF OF IT. Found because the futuristic-house plans in Project2 (Revit
+#   2020.2) could not be coloured: heron_lookup, asked twice, offered
+#   SET_CATEGORY_SOLID_FILL, COLOR_BY_PARAMETER and SHOW_ANALYSIS_HEATMAP - this
+#   card was in the library and the version filter hid it, because it declared
+#   2022 to 2027. The owner's rule is to widen what already touches the job, so
+#   version 2 widens this one rather than adding a second writer:
+#     - SEVERAL VIEWS, or a VIEW TEMPLATE. `view` is a list now, and a single
+#       name still binds, so no caller of version 1 breaks. A template is the
+#       answer when a plan's template holds the colour scheme: the refusal names
+#       the template and says how many views follow it.
+#     - COLOURS. A band - vivid, pastel, neon, COLOR_BY_PARAMETER's words and
+#       hue steps exactly - and/or one colour per value, value=r,g,b or #RRGGBB.
+#       Each row is read back in the colour it was given.
+#     - A NAMED SCHEME (schemeToUse): used if it is there, made by copying if it
+#       is not. Naming a scheme is also how a scheme other views show is
+#       re-coloured everywhere - unnamed, new colours go on a copy.
+#     - THE LEGEND: blank places one beside the crop region (version 1); none
+#       places none; x,y in millimetres places it, or moves the one already
+#       there, to that point of the model.
+#     - CLEARING (clearScheme): the category's scheme off every view, and that
+#       category's legends with it unless legend says keep. The scheme element
+#       itself is never deleted - other views may show it.
+#   Reading a view's scheme is REPORT_COLOR_FILL_SCHEME, a READ: a question
+#   must never need the Changes switch.
+#
+# NOT COLOR_BY_PARAMETER - AND THE DIFFERENCE IS WHAT FOLLOWS A CHANGE. That
+#   one paints graphic overrides on the elements it is handed, one by one, and
+#   a room renamed tomorrow keeps yesterday's colour. This sets a SCHEME on the
+#   view, which Revit re-reads every time the view is drawn - a renamed room
+#   changes colour by itself - and the legend is Revit's own element, which a
+#   sheet can carry.
+# USED OR COPIED, NEVER MADE FROM NOTHING, AND NEVER RE-COLOURED UNASKED. A
+#   scheme is shared by every view that shows it, so new colours on one shown
+#   elsewhere would re-colour the others without anybody asking - it is copied
+#   instead unless named. The API can only copy a scheme, so a model with none
+#   for the category is refused by name rather than worked around. An unnamed
+#   copy is called "<category> by <parameter>", e.g. "Rooms by Name".
+# ONE SPATIAL SCHEME PER VIEW. Revit shows at most one across Rooms, Spaces,
+#   HVAC Zones and Areas in a view (the API's own words for SetColorFillSchemeId),
+#   so a Rooms scheme replaces a Spaces one. The reply names what it replaced.
+# FOR AREAS THE AREA PLAN DECIDES THE AREA SCHEME. A colour scheme for Areas
+#   belongs to one area scheme and an area plan to one, so the plan answers it
+#   and is not asked of the caller; plans of two area schemes are refused.
+# THE LEGEND IS PLACED ONCE PER VIEW. A view that already carries a colour fill
+#   legend for the category keeps it and gets no second one. A new one goes
+#   10 mm on the sheet to the right of the crop region's right-hand edge, level
+#   with its top, and where it landed is read back off the legend.
+# THE ANSWER IS WHAT THE VIEWS HOLD AFTERWARDS. Each view's scheme is read
+#   again after it is set or cleared (schemeApplied, viewsChanged), each colour
+#   after it is written (rowsRecoloured), and the legends counted again
+#   (legendsInView). `summary` carries it all in one sentence, because a reply
+#   shows only the first three rows of a list.
+# ALL OF IT OR NONE OF IT. Every refusal is decided before the first write.
+#   Once a scheme has been copied or set, a failure - a view that will not take
+#   it, a colour that reads back wrong, a legend Revit will not place - throws,
+#   and the whole request rolls back: a coloured plan with no legend is not kept.
+# A LEGEND OUTSIDE THE CROP MAKES THE VIEWPORT BIGGER, on a sheet that pulls
+#   the plan off the centre it had. Re-centring is a separate step; the reply
+#   says whether the annotation crop is on, because an annotation crop cuts off
+#   anything outside it.
+purpose: >
+  Colour-fills plans the way Revit's own Color Fill does it: sets the views'
+  Color Scheme for one category - Rooms, Spaces, HVAC Zones, Areas, Ducts,
+  Pipes, whichever the view takes - to one that colours by the parameter named,
+  re-colours its rows - a band such as pastel, or one colour per value - and
+  places Revit's Color Fill Legend in the view. Takes a view's Color Scheme off
+  again too. "Colour the rooms by name" and "add a
+  colour fill legend" are this.
+
+  **NOT COLOR_BY_PARAMETER**, which paints overrides element by element; a
+  scheme follows a renamed room by itself.
+
+  **A SCHEME OTHER VIEWS SHOW IS COPIED, NEVER RE-COLOURED UNASKED.** A
+  category with no scheme is refused.
+
+  **ALL OF IT OR NONE OF IT.** Once anything is written, a failure rolls the
+  whole request back.
+
+  ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `parameterName`,
+# `colours`, `schemeToUse`, `legend`. The words beside each say what an
+# empty value means, and the C# already reads empty as not asked, so a value
+# left out now binds as if typed empty - where the binder refused it as one
+# "the CALLER supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # ONE VIEW OR SEVERAL, separated by commas - or a view template, which is
+    # where the scheme goes when a template holds the colour scheme. Version 1
+    # took one View; a single name still binds a list of one, so no caller
+    # breaks.
+    - name: view
+      type: IList<View>
+      source: request
+    # The category the scheme colours - Rooms, Spaces, HVAC Zones. Which ones a
+    # view takes is the VIEW's answer, read off it, and a refusal lists them.
+    - name: category
+      type: Category
+      source: request
+    # What it colours by, as the Edit Color Scheme dialog's "Color" list shows
+    # it - Name, Department, Number, any parameter the category carries.
+    # Matched exactly first, then ignoring case. EMPTY when clearing, or when
+    # schemeToUse names a scheme to use as it colours.
+    - name: parameterName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # VERSION 2 - each of the three below is EMPTY for version 1's behaviour.
+    # The colours: a band (vivid, pastel or neon) and/or one per value,
+    # "Kitchen=255,200,200; Bath=#C8DCFF". EMPTY leaves the scheme's colours.
+    - name: colours
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The scheme to use, or to make by copying when there is none by that
+    # name. EMPTY means one already colouring by the parameter, else a copy
+    # called "<category> by <parameter>".
+    - name: schemeToUse
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # EMPTY places a legend beside the crop region; "none" places none; "keep"
+    # leaves the legends as they are (and keeps them when clearing); "x,y" in
+    # millimetres places it at that point of the model, or moves the one there.
+    - name: legend
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Takes the category's scheme off the views, and its legends unless legend
+    # says keep. Not mentioned is off (D-59), so version 1's callers are safe.
+    - name: clearScheme
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: schemeName
+      role: result
+      type: string
+    - name: schemeSource
+      # Whether an existing scheme was used as it stands, re-coloured, or one
+      # was COPIED, naming both - or what clearing took off.
+      role: result
+      type: string
+    - name: schemeApplied
+      # Every view's scheme for the category READ BACK after it was set, and
+      # true only when each is the one named in schemeName.
+      role: result
+      type: bool
+    - name: viewsChanged
+      # Views whose scheme was set, changed or cleared - or whose legends were
+      # removed - each read back. 0 on a second identical run.
+      role: result
+      type: int
+    - name: rowsRecoloured
+      # Rows given a new colour, or added in one, each read back.
+      role: result
+      type: int
+    - name: legendPlaced
+      role: result
+      type: bool
+    - name: legendsInView
+      # The colour fill legends for the category the views carry afterwards,
+      # counted again.
+      role: result
+      type: int
+    - name: legendAtMm
+      # Where each view's legend sits, read off the legend: millimetres on the
+      # sheet from the crop region's top-right corner, or the model point.
+      role: result
+      type: string
+    - name: entries
+      # The scheme's rows - value and RGB - read off the scheme after it is set.
+      role: result
+      type: IList<string>
+    - name: summary
+      # Everything above in one sentence the reply cannot truncate. PROSE, so
+      # it is accounting: a refusal still writes one, and a proof's negative
+      # leg must be able to read as empty (batch-prove, looks_empty).
+      role: accounting
+      type: string
+    - name: findings
+      # What it noticed on the way - a scheme Revit replaced, a legend already
+      # there, an annotation crop that can cut the legend off. Notes, never
+      # things it found in the model (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why it declined, in the user's words. Never a thing it FOUND, so it
+      # must not count toward "did this come back empty" (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-10-23'
+  by: Ajmal PS
+  model: N23 Snowdon HVAC 2024, Revit 2024, session 83588 - the count is NOT recorded because
+    9,433 elements was measured on N23 Structure Night 2024, the document in front, and this
+    ran against another one (row 15)
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned allFacts view ''L2'' (FloorPlan,
+    1:96, crop region on, annotation crop off, view template ''Mechanical Plan''), allTake
+    Func`2, areaSchemeId (null), areaSchemeName , askedColours 0 item(s), bandWord , builtIns
+    (null), categoryName Spaces, clearScheme false, clearing false, copied false, copyFrom
+    (null), copyName , copyTitle , entries 20 item(s) [Cafe - RGB 250,230,230, Cafe Kitchen
+    - RGB 250,240,230, Commercial/Retail - RGB 250,248,230, ...], factsOf Func`2, findings
+    0 item(s), keyOf Func`2, labelOf Func`2, legendAtMm ''L2'' 10 mm right of the crop region''s
+    right edge and 0 mm below its top edge, on the sheet at 1:96, legendMode default, legendPlaced
+    true, legendWord , legendXMm 0, legendYMm 0, legendsInView 1, legendsOf Func`2, namedExplicitly
+    false, namedScheme , otherUsers Func`2, parameterId 1 item(s) [id -1006900], recolouring
+    false, refused , rowIs Func`3, rowsRecoloured 0, sample Space, schemeApplied true, schemeName
+    Schema 1, schemeSource used the scheme already in the model that colours Spaces by Name,
+    as it stands, schemes 1 item(s) [Schema 1], specOf ForgeTypeId, summary view ''L2'' (FloorPlan,
+    1:96, crop region on, annotation crop off, view template ''Mechanical Plan''): Spaces
+    coloured by Name with ''Schema 1'' (used the scheme already in the model that colours
+    Spaces by Name, as it stands); read back SET on every view (1 changed); 0 row(s) re-coloured;
+    20 row(s): Cafe - RGB 250,230,230; Cafe Kitchen - RGB 250,240,230; Commercial/Retail -
+    RGB 250,248,230; Corridor - RGB 241,250,230; Electrical - RGB 230,250,230; Elevator -
+    RGB 230,250,240; Exit Lobby - RGB 230,250,250; Live/Work Loft Unit - RGB 230,240,250;
+    Live/Work Unit - RGB 230,235,250; Mezzanine Dining - RGB 237,230,250; Office Unit - RGB
+    250,230,250; Parking Garage - RGB 250,230,239; Residential Lobby - RGB 243,230,250; Restroom
+    - RGB 231,230,250; Stair - RGB 246,250,230; Studio Unit - RGB 235,250,230; Trash - RGB
+    250,230,244; Two Story Studio Unit - RGB 250,235,230; Utility - RGB 230,250,235; Water
+    Heater - RGB 230,250,245. Legend PLACED; colour fill legends for Spaces in these views
+    now: 1 - ''L2'' 10 mm right of the crop region''s right edge and 0 mm below its top edge,
+    on the sheet at 1:96., target ColorFillScheme, viewNames ''L2'', views 1 item(s) [L2],
+    viewsChanged 1, wanted Name, whyNot Func`2. inputs came view as given (1); category as
+    given; parameterName as given; colours as given; schemeToUse as given; legend as given;
+    clearScheme not given - false (optional). on N23 Snowdon HVAC 2024'
+  negative_case: 'run with category=Walls, colours=, legend=, parameterName=Name, schemeToUse=,
+    view=FloorPlan: L2 instead - chosen because it should not contain what this fragment reports
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned allFacts view ''L2'' (FloorPlan, 1:96, crop region on, annotation crop off, view
+    template ''Mechanical Plan''), allTake Func`2, areaSchemeId (null), areaSchemeName , askedColours
+    0 item(s), bandWord , builtIns (null), categoryName Walls, clearScheme false, clearing
+    false, copied false, copyFrom (null), copyName , copyTitle , entries 0 item(s), factsOf
+    Func`2, findings 0 item(s), keyOf Func`2, labelOf Func`2, legendAtMm , legendMode default,
+    legendPlaced false, legendWord , legendXMm 0, legendYMm 0, legendsInView 0, legendsOf
+    Func`2, namedExplicitly false, namedScheme , otherUsers Func`2, parameterId (null), recolouring
+    false, refused view ''L2'' (FloorPlan, 1:96, crop region on, annotation crop off, view
+    template ''Mechanical Plan'') cannot take a colour scheme for Walls. It takes: Ducts,
+    HVAC Zones, Pipes, Rooms, Spaces. Nothing was changed., rowIs Func`3, rowsRecoloured 0,
+    sample (null), schemeApplied false, schemeName , schemeSource , schemes 0 item(s), specOf
+    (null), summary NOT DONE on view ''L2'' (FloorPlan, 1:96, crop region on, annotation crop
+    off, view template ''Mechanical Plan''): view ''L2'' (FloorPlan, 1:96, crop region on,
+    annotation crop off, view template ''Mechanical Plan'') cannot take a colour scheme for
+    Walls. It takes: Ducts, HVAC Zones, Pipes, Rooms, Spaces. Nothing was changed., target
+    (null), viewNames ''L2'', views 1 item(s) [L2], viewsChanged 0, wanted Name, whyNot Func`2.
+    inputs came view as given (1); category as given; parameterName as given; colours as given;
+    schemeToUse as given; legend as given; clearScheme not given - false (optional). on N23
+    Snowdon HVAC 2024'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: aef426ae07d5f1af
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  **THE WRITES ARE 2022 AND LATER; 2020 AND 2021 ARE REFUSED IN PLAIN WORDS.**
+  Read off the reference assemblies on 2026-10-13 (the NuGet reference
+  packages for all eight releases, by reflection and by RevitAPI.xml):
+
+    ColorFillScheme, ColorFillSchemeEntry   2021 (2021.1.100) to 2027
+    ColorFillLegend                         2022 to 2027 - not in 2021
+    View.GetColorFillSchemeId, SetColorFillSchemeId, SupportedColorFillCategoryIds
+                                            2021 (2021.1.100) to 2027
+    View.CanApplyColorFillScheme            one argument in 2021, two from 2022
+    none of them                            2020 - only BuiltInParameter
+                                            COLOR_SCHEME_LOCATION and the
+                                            category OST_ColorFillSchema
+
+  2021's scheme calls are a different shape from 2022's (AddColorFillEntry,
+  an entry built with the Document, `ByRange`, `InUse`), it has no legend at
+  all, and no Revit 2021 is on this PC to prove a route through them - so
+  2021 takes the same branch as 2020 (`#if REVIT2020 || REVIT2021`): nothing
+  is written, the reply says the calls arrived in 2022, names the schemes the
+  model holds, and gives the steps in Revit's own dialog. Version 1 declared
+  2022 to 2027 only, and the version filter hid it on 2020 altogether - a
+  refusal that says why is better than a lookup that offers the wrong tool.
+
+  Everything the 2022 branch uses is unchanged 2022 to 2027 by the same
+  reading: `ColorFillScheme.Duplicate`, `ParameterDefinition`, `Title`,
+  `AreaSchemeId`, `StorageType`, `GetEntries`, `AddEntry`, `UpdateEntry`,
+  `CanUpdateEntry`, `GetSupportedParameterIds`, `IsValidParameterDefinitionId`,
+  `IsValidSchemeName`; `ColorFillSchemeEntry.Color`, `Caption`, `IsInUse`;
+  `ColorFillLegend.Create`, `Origin` (get and set), `ColorFillCategoryId`;
+  `View.CanApplyColorFillScheme(category, InvalidElementId)` to ask before
+  clearing; `ViewPlan.AreaScheme`; and, for a category with nothing placed yet,
+  `ParameterUtils.GetAllBuiltInParameters`, `GetBuiltInParameter`,
+  `LabelUtils.GetLabelForBuiltInParameter` and `new ElementId(BuiltInParameter)`;
+  for a numeric row, `Definition.GetDataType` and `UnitFormatUtils.Format`.
+  No `ElementId` is read as a number, so 2024's 64-bit ids do not reach here.
+  Millimetres on the sheet become model feet by the view's scale over 304.8,
+  and a legend point in millimetres by 304.8 (D-20, D-71).
+
+# ROUTING - repeated in COLOR_BY_PARAMETER and DUPLICATE_VIEWS.
+#
+#   "add a colour fill legend"        -> here. The LEGEND VIEW is a different
+#                                        thing: a view of symbols placed on
+#                                        sheets, DUPLICATE_VIEWS
+#   "colour the rooms by name"        -> here. Rooms, spaces, zones, areas are
+#                                        what a colour SCHEME is for
+#   "colour fill the spaces"          -> here
+#   "colour the HVAC zones by name"   -> here
+#   "remove the colour scheme from this view" -> here, clearScheme
+#   "make the kitchen red in the colour scheme" -> here, colours
+#   "which colour scheme does this view use" -> REPORT_COLOR_FILL_SCHEME, a
+#                                        READ - a question never needs the
+#                                        Changes switch
+#   "color the hvac zones" / "colour the spaces by zone" /
+#   "colour fill the zones"           -> here, NOT CREATE_HVAC_ZONE. That one
+#                                        MAKES zones and moves spaces into
+#                                        them; a request to colour must never
+#                                        reach a write that changes what the
+#                                        model holds (FRAGMENT-ISSUES 5b-236)
+#   "color hvac zones in this plan"   -> here, by the RANKED route. Declared
+#                                        nowhere on purpose - it is a rewording,
+#                                        and this line is what makes
+#                                        check-routing ask it on every run
+#   "colour code the ducts by system" -> COLOR_BY_PARAMETER - overrides on the
+#                                        elements handed in, the co-ordination
+#                                        picture, with its legend in the reply
+#   "make these red"                  -> OVERRIDE_GRAPHICS_IN_VIEW
+#   "make a legend view"              -> DUPLICATE_VIEWS
+#   "colour the ducts by system in this plan and add a legend" /
+#   "add a duct colour fill legend" /
+#   "colour the pipes by flow and place a pipe legend here"
+#                                     -> here, category Ducts or Pipes. This
+#                                        is Revit's Analyze > Duct Legend and
+#                                        Pipe Legend: the view's colour SCHEME
+#                                        for the category plus its legend,
+#                                        which this card already does for any
+#                                        category the view takes. Added
+#                                        2026-11-02, card only - impl/ and the
+#                                        fingerprint unchanged. Before it, the
+#                                        pipe sentence reached AUTO_SIZE_PIPE,
+#                                        a write that RESIZES pipes. The words
+#                                        "add a legend" or "pipe legend" are
+#                                        what make it this card's rather than
+#                                        COLOR_BY_PARAMETER's "colour code the
+#                                        ducts by system", which paints
+#                                        overrides and places no legend
+#   "make a legend"                   -> DUPLICATE_VIEWS, declared there and
+#                                        answered by identity - a legend VIEW.
+#                                        The keyword route alone has ranked
+#                                        this card first for it since the
+#                                        three sentences above were added
+utterances:
+  - add a colour fill legend
+  - colour the rooms by name
+  - colour fill the spaces
+  - colour the HVAC zones by name
+  - color the hvac zones
+  - colour the spaces by zone
+  - colour fill the zones
+  - remove the colour scheme from this view
+  - make the kitchen red in the colour scheme
+  - colour the ducts by system in this plan and add a legend
+  - add a duct colour fill legend
+  - colour the pipes by flow and place a pipe legend here

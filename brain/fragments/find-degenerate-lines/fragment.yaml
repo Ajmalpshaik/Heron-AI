@@ -1,0 +1,130 @@
+heron-agent: HERON-QA-BIM-011
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-032
+semantic-identity: "the lines that are too short to be real, that nobody can see or select"
+kind: filter
+domain: revit.qa
+capability: FIND_DEGENERATE_LINES
+# VERSION 2 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
+# #1005) - an element whose location curve or length Revit will not give is
+# counted in `skippedCurves`, never silently left unmeasured, and a sentence
+# names it only when it is above 0. It was PROVEN at version 1; that proof
+# stays below as the record, and the card is DRAFT until its NEEDS-CHECKING
+# check runs and is signed (D-30).
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Finds lines and other curve-driven elements that are shorter than a stated
+  length - the accidental double-click leftovers nobody can see, select or
+  delete by hand.
+
+  **`FIND_OVERLAPPING_LINES` IS A DIFFERENT DEFECT.** That one finds lines drawn
+  ON TOP of each other, which are each perfectly real and visible. A degenerate
+  line is one with almost no length at all: it prints as nothing, it cannot be
+  picked without a crossing window, and it sits in the model inflating counts and
+  tripping up anything that walks geometry. Nothing looked for them.
+
+  **THE THRESHOLD IS THE CALLER'S AND THERE IS NO SENSIBLE DEFAULT.** Revit's own
+  short-curve tolerance is about 0.8 mm; a detail line of 2 mm is equally
+  certainly a mistake and a 50 mm one might be deliberate. A number invented here
+  would become a number quietly relied on, so it is asked for (D-33).
+
+  **IT REPORTS AND DELETES NOTHING.** This is a READ. `DELETE_ELEMENTS` is the
+  other half and it reports the true blast radius first, which matters: deleting
+  a line can take a dimension with it.
+
+  ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: categories
+      type: IList<BuiltInCategory>
+      source: request
+    - name: shorterThanMm
+      type: double
+      source: request
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: shortestMm
+      # THE SHORTEST THING SCANNED, NOT THE SHORTEST THING FOUND - so it is
+      # non-zero whatever the threshold does, exactly like `examined` below.
+      # Measured 2026-09-19 against Project1 work_ajmal.al: asked for lines
+      # under 0.001 mm it correctly returned NO elements and still reported
+      # `shortestMm 2000.00000000002` - the shortest of the 18 ducts scanned.
+      # The runner read that as a negative case returning content and called
+      # the whole proof NEG NOT EMPTY, which was the contract's fault and not
+      # the fragment's: it did precisely the right thing.
+      role: accounting
+      type: double
+    - name: examined
+      # How many curve-driven elements were looked at, so an empty answer can be
+      # told from an empty scan. Evidence it looked (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: skippedCurves
+      # VERSION 2 (D-64). Curve-driven elements whose curve or length Revit
+      # would not give, so they were not measured. Always carried; a sentence
+      # in `findings` names it only when it is above 0.
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124 (3,349 elements), Revit 2024, session 26904
+  positive_case: run as it would normally be run. returned MillimetresPerFoot 304.8, elements
+    6 item(s) [Generic - 200mm, Generic - 200mm, Generic - 200mm, ...], examined 6, findings
+    2 item(s) [6 of 6 curve-driven element(s) are shorter than 100000.0 mm...., Nothing has
+    been deleted. DELETE_ELEMENTS is the other half,...], shorterThanMm 100000, shortestMm
+    2000, skippedCurves 0. inputs came categories as given (1); shorterThanMm as given. on
+    Night Rig 1124
+  negative_case: run with categories=Walls, shorterThanMm=0.001 instead - chosen because it
+    should not contain what this fragment reports. returned MillimetresPerFoot 304.8, elements
+    0 item(s), examined 6, findings 1 item(s) [0 of 6 curve-driven element(s) are shorter
+    than 0.0 mm. The ...], shorterThanMm 0.001, shortestMm 2000, skippedCurves 0. inputs came
+    categories as given (1); shorterThanMm as given. on Night Rig 1124
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 148ac72131530fec
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `LocationCurve`, `Curve.Length` and `ElementMulticategoryFilter` are present
+  2020 through 2027 - read off the reference assemblies at both ends. Lengths are
+  internal FEET inside Revit and the threshold arrives in millimetres, so 304.8
+  appears once, converting the threshold in (D-20).
+
+# ROUTING - repeated in FIND_OVERLAPPING_LINES and FIND_DUPLICATE_ELEMENTS.
+#
+#   "find the tiny leftover lines"   -> here
+#   "lines drawn on top of each other" -> FIND_OVERLAPPING_LINES - a different
+#                                      defect, and both of those lines are real
+#   "the same thing placed twice"    -> FIND_DUPLICATE_ELEMENTS
+#   "now get rid of them"            -> DELETE_ELEMENTS, which reports what ELSE
+#                                      goes - a line can take a dimension with it
+
+utterances:
+  - find degenerate lines
+  - find zero length lines
+  - detect tiny lines nobody can select
+  - find the leftover line fragments

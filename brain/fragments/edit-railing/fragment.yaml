@@ -1,0 +1,158 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-096
+semantic-identity: "change these railings - a new path, a new host, another type, flip or reset"
+kind: action
+domain: revit.elements
+capability: EDIT_RAILING
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Edit Path, Pick New Host, Reset Railing, Flip and the type, on railings
+# already placed - each part done only when asked, in the order reset, path,
+# host, type, flip. A new path is an open run of straight lines at the
+# railing's own height, checked by Revit's own path test before it is set.
+# "none" as the host frees a railing from its stair or floor.
+#
+# CREATE_RAILING places new railings; SET_RAILING_TYPE changes what a railing
+# type is made of - rails, heights, handrails.
+#
+# READ BACK: the type, host and side are read again after a regeneration and
+# each asked change checked; the path's length is reported.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Edits railings already placed - a new path, a new host or none, another
+  railing type, flipped to the other side, or reset to the host's path.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `pathMm`, `host`,
+# `railingTypeName`. The words beside each say what an empty value means,
+# and the C# already reads empty as not asked, so a value left out now binds
+# as if typed empty - where the binder refused it as one "the CALLER
+# supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # "x,y; x,y; ..." in millimetres; an EMPTY value keeps the path.
+    - name: pathMm
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # An element id to host the railings, "none" to free them; EMPTY keeps it.
+    - name: host
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # A railing type by name; an EMPTY value keeps the type.
+    - name: railingTypeName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    - name: flip
+      type: bool
+      source: request
+      optional: true
+    - name: reset
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: edited
+      role: result
+      type: int
+    - name: editedIds
+      role: result
+      type: IList<ElementId>
+    - name: report
+      # ONE STRING, railing by railing, what changed and what did not (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (3,081 elements), Revit 2020, session 30308
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8,
+    culture CultureInfo, edited 2, editedIds 2 item(s) [346854, 346858], findings 3 item(s)
+    [2 railing(s) edited and read back., railing 346854: flipped; path 9880 mm now., railing
+    346858: flipped; path 15880 mm now.], flip true, freeIt false, hostText , lines 2 item(s)
+    [railing 346854: flipped; path 9880 mm now., railing 346858: flipped; path 15880 mm now.],
+    newHost (null), newType (null), nothingAsked false, numberStyle NumberStyles, path 0 item(s),
+    refusal (null), report railing 346854: flipped; path 9880 mm now. | railing 346858: flipped;
+    path 15880 mm now., reset false, wantedType . inputs came elements from the selection
+    (2); pathMm as given; host as given; railingTypeName as given; flip as given; reset as
+    given. on Project1'
+  negative_case: 'run with categoryName=Walls, flip=True, host=, inViewOnly=FloorPlan: Level
+    1, pathMm=, railingTypeName=, reset=False instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    set-selection with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, culture CultureInfo,
+    edited 0, editedIds 0 item(s), findings 6 item(s) [0 railing(s) edited and read back.,
+    345492: not a railing., 345493: not a railing., ...], flip true, freeIt false, hostText
+    , lines 5 item(s) [345492: not a railing., 345493: not a railing., 345494: not a railing.,
+    ...], newHost (null), newType (null), nothingAsked false, numberStyle NumberStyles, path
+    0 item(s), refusal (null), report 345492: not a railing. | 345493: not a railing. | 345494:
+    not a railing. | 345495: not a railing. | 345496: not a railing., reset false, wantedType
+    . inputs came elements from the selection (5); pathMm as given; host as given; railingTypeName
+    as given; flip as given; reset as given. on Project1'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: b06a8073957ad194
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Railing.GetPath, SetPath,
+  IsValidPathForRailing, Flip, Flipped, Reset, CanReset, HasHost, HostId,
+  RemoveHost and RailingCanBeHostedByElement, and RailingType, are present
+  2020 through 2027 - read off RevitAPI.xml in the Nice3point reference
+  packages for all eight releases on 2026-10-13.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "move this railing to a new path"        -> here, pathMm
+#   "flip this railing to the other side"    -> here, flip
+#   "change these railings to the glass type" -> here, railingTypeName
+#   "put railings on these stairs"           -> CREATE_RAILING
+#   "make the top rail 1100 high"            -> SET_RAILING_TYPE
+
+# JUDGED 2026-11-01 (a duplicate sweep's look-alike, on the owner's rule "if one
+# tool can safely do both, merge") AGAINST CHANGE_ELEMENT_TYPE (the type option) AND KEPT APART -
+# the next sweep should not reopen it unless one of these stops being true:
+#   - THE TYPE HERE IS ONE PART OF ONE RAILING EDIT, not a second type tool.
+#     It is named as the modeller says it, matched among RAILING types only -
+#     a railing can never be put on another category's type - and applied in
+#     the edit's own order (reset, path, host, type, flip) in one undo entry,
+#     read back after a regeneration. CHANGE_ELEMENT_TYPE takes a type id or a
+#     source element, for any category. Taking the type out of this card would
+#     split "move this railing and make it the glass one" into two calls and
+#     stale a PROVEN proof, for no rule the other card holds that this lacks.
+
+utterances:
+  - edit the path of this railing
+  - flip this railing to the other side
+  - host this railing on the floor
+  - reset the railing to the stair
+  - change these railings to the glass railing type

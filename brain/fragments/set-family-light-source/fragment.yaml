@@ -1,0 +1,337 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-056
+semantic-identity: "define the light source of the lighting fixture family being edited - its shape, distribution, position and aim, and each type's intensity or wattage, colour, light loss factor, dimming and colour filter"
+kind: action
+domain: revit.families
+capability: SET_FAMILY_LIGHT_SOURCE
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Defines the LIGHT SOURCE of a lighting fixture family open in the Family
+  Editor - the Light Source Definition, where the light source sits and which
+  way it points, and the photometric values in Type Properties - through
+  Revit's LightFamily and LightType.
+
+  **TWO HALVES, ONE PER CALL.** The FAMILY'S light source, one for every type:
+  the SHAPE light leaves - point, line, rectangle or circle, sizes in
+  millimetres; the DISTRIBUTION - spherical, hemispherical, spot (beam and field
+  angles, tilt) or a photometric web from an IES file on this computer, with its
+  tilt; its POSITION - a point in millimetres or onto a named reference plane;
+  and its AIM - tilted or rotated about the family's X, Y or Z. And EACH TYPE'S
+  values: the initial INTENSITY - lumens, candelas, lux at a distance, or a
+  WATTAGE with its efficacy or its lumens; the initial COLOUR TEMPERATURE in
+  kelvin; the LIGHT LOSS FACTOR, one number or seven; the DIMMING colour shift;
+  the COLOUR FILTER. Revit's reference says type values may be lost when they
+  change in one transaction with the family's light source, and that is what
+  version 1 met on Revit 2020 (5b-1297), so a call asking for both halves is
+  refused with that reason - the family's half first, the types' second.
+
+  **EVERY FAMILY TYPE (version 2, 5b-1298).** The types are the family's own,
+  each made current before its values are written. A type Revit's lighting API
+  does not list - it listed one light type for two family types on Revit 2020 -
+  is written with it current and must then PROVE it was reached from its own
+  Type Properties; every type not asked for must read as it did. No call on any
+  release makes a light type: a type that cannot be proved reached fails the
+  call, and the refusal gives the hand fix. The family's half cannot be asked
+  for one type of several - every type takes it.
+
+  **LIGHT SOURCE MUST ALREADY BE TICKED** in Family Category and Parameters -
+  Revit's GetLightFamily refuses a family without it. SET_FAMILY_SETTINGS
+  "Light Source=yes" ticks it, and the refusal says so.
+
+  **A WATTAGE (BV18).** Revit's reference names a wattage's unit two ways - its
+  constructor "a universal unit value", its properties W and lm/W. It is
+  written as W at lm/W, and Type Properties' own Wattage and Efficacy, out of
+  Revit's internal units, must then read what was asked for every type, or the
+  call fails and nothing is kept. A wattage alone, with no efficacy or lumens,
+  is refused: it says nothing about how much light.
+
+  **THE LIGHT SOURCE IS MOVED AND AIMED AS AN ELEMENT** - no release has a
+  setter for its transform - and the transform is read again: one that did not
+  go where it was sent fails the call.
+
+  **READ BACK, AND WHAT TYPE PROPERTIES SHOWS IS THE TEST.** Everything asked is
+  read again through the lighting API and through each type's own Type
+  Properties, and the report gives every light value each type changed holds,
+  with the family's shape, distribution, IES file, tilt, position and aim.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `shape`,
+# `distribution`, `intensity`, `colorTemperature`, `typeName`,
+# `lightLossFactor`, `dimming`, `colorFilter`, `position`, `aim`. The words
+# beside each say what an empty value means, and the C# already reads empty
+# as not asked, so a value left out now binds as if typed empty - where the
+# binder refused it as one "the CALLER supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # "point", "line 1200", "rectangle 1200 x 600" (length by width), "circle
+    # 200" - millimetres. Empty leaves the shape as it is.
+    - name: shape
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # "spherical", "hemispherical", "spot 30 60" (beam, field, degrees) with an
+    # optional "tilt 10", or "web C:\Lights\downlight.ies". Empty leaves it.
+    - name: distribution
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # "1500 lm", "1200 cd" or "500 lx at 1000 mm"; VERSION 2 a wattage with
+    # its efficacy or its lumens - "35.5 W at 127 lm/W", "4500 lm at 35.5 W".
+    # Empty leaves it.
+    - name: intensity
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # "4000 K", from 1800 to 20000. Empty leaves it.
+    - name: colorTemperature
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The one type to change - a FAMILY type, as Family Types lists them. Empty
+    # changes every type. VERSION 2: the shape, distribution, position and aim
+    # are the family's light source, so with one type of several named they
+    # are refused (version 1 let a size within the same style through).
+    - name: typeName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # VERSION 2. "0.8" (0 to 4), or "advanced" and seven factors in Revit's
+    # order: ballast, lamp lumen depreciation, lamp tilt, luminaire dirt,
+    # surface depreciation (each 0 to 1), temperature and voltage (each 0 to
+    # 2). Empty leaves it.
+    - name: lightLossFactor
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # VERSION 2. "incandescent" or "none" - the Dimming Lamp Color Temperature
+    # Shift. Empty leaves it.
+    - name: dimming
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # VERSION 2. "255 240 200", "#FFF0C8", or "white" for none. Empty leaves it.
+    - name: colorFilter
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # VERSION 2. Where the light source sits - "x 0 y 0 z 2400", any of the
+    # three, millimetres in the family's own coordinates; "0 0 2400"; or "plane
+    # <reference plane name>" with an optional "offset -10", along the plane's
+    # normal turned up (or along +X/+Y for a vertical plane). Empty leaves it.
+    - name: position
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # VERSION 2. Which way it points - "tilt 15 about x", "rotate 90 about z",
+    # degrees, about an axis through the light source parallel to the family's
+    # X, Y or Z, several with semicolons between, in order. Empty leaves it.
+    - name: aim
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: lightReport
+      # The family's light source - shape, distribution, IES file, tilt - and
+      # every type changed as read back, with every light value its Type
+      # Properties holds, and where the light source sits and which way its Z
+      # axis points, on ONE line.
+      role: result
+      type: string
+    - name: changed
+      # Each change made.
+      role: result
+      type: IList<string>
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was changed, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-02'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: P1102 Light, P1102 Family - active was P1102
+    STR, Revit 2020, session 12404'
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned call Func`4, changed 2 item(s)
+    [Initial intensity set on 6 type(s)., Initial colour set to 4000 K on 6 type(s).], dbNamespace
+    Autodesk.Revit.DB., dimmingName (null), distributionArgs (null), distributionStyle (null),
+    familyTypes 6 item(s) [Autodesk.Revit.DB.FamilyType, Autodesk.Revit.DB.FamilyType, Autodesk.Revit.DB.FamilyType,
+    ...], filterColour (null), findings 2 item(s) [the family''s light source: point, spot,
+    beam 30°, field 90°,..., What Type Properties shows for each value is what the modell...],
+    fm FamilyManager, fromInternal Func`4, heldIn Func`5, heldText Func`3, intensityArgs 1
+    item(s) [4500], intensityKind InitialFluxIntensity, invariant CultureInfo, kelvin 4000,
+    light LightFamily, lightNames 6 item(s) [152mm Incandescent - 120V, 203mm Incandescent
+    - 120V, 152mm Incandescent - 277V, ...], lightReport the family''s light source: point,
+    spot, beam 30°, field 90°, tilt 90°; "203mm Incandescent - 277V": Luminous Flux 4500 lm,
+    4000 K; "203mm Incandescent - 277V" Type Properties now: Initial Intensity 0, Initial
+    Color 0, Light Loss Factor 0, Dimming Lamp Color Temperature Shift 0, Color Filter 16777215;
+    "Fluorescent - 120V": Luminous Flux 4500 lm, 4000 K; "Fluorescent - 120V" Type Properties
+    now: Initial Intensity 0, Initial Color 0, Light Loss Factor 0, Dimming Lamp Color Temperature
+    Shift 0, Color Filter 16777215; "152mm Incandescent - 277V": Luminous Flux 4500 lm, 4000
+    K; "152mm Incandescent - 277V" Type Properties now: Initial Intensity 0, Initial Color
+    0, Light Loss Factor 0, Dimming Lamp Color Temperature Shift 0, Color Filter 16777215;
+    "152mm Incandescent - 120V": Luminous Flux 4500 lm, 4000 K; "152mm Incandescent - 120V"
+    Type Properties now: Initial Intensity 0, Initial Color 0, Light Loss Factor 0, Dimming
+    Lamp Color Temperature Shift 0, Color Filter 16777215; "Fluorescent - 277V": Luminous
+    Flux 4500 lm, 4000 K; "Fluorescent - 277V" Type Properties now: Initial Intensity 0, Initial
+    Color 0, Light Loss Factor 0, Dimming Lamp Color Temperature Shift 0, Color Filter 16777215;
+    "203mm Incandescent - 120V": Luminous Flux 4500 lm, 4000 K; "203mm Incandescent - 120V"
+    Type Properties now: Initial Intensity 0, Initial Color 0, Light Loss Factor 0, Dimming
+    Lamp Color Temperature Shift 0, Color Filter 16777215. The light source sits at X 0, Y
+    0, Z 2514.6 mm, its Z axis pointing (0, 0, 1)., lightingNamespace Autodesk.Revit.DB.Lighting.,
+    lightingType Func`2, lossArgs (null), lossKind (null), lossTotal 1, make Func`3, moveTo
+    (null), moveWords (null), near Func`3, notAFamily false, number Func`2, number0f Func`3,
+    plain Func`2, problems 0 item(s), reasonOf Func`2, refused (null), revitAssembly RuntimeAssembly,
+    rows 13 item(s) [the family''s light source: point, spot, beam 30°, field 90°,..., "203mm
+    Incandescent - 277V": Luminous Flux 4500 lm, 4000 K, "203mm Incandescent - 277V" Type
+    Properties now: Initial Int..., ...], setProperty Action`3, shapeArgs (null), shapeSaid
+    Func`2, shapeStyle (null), showing Func`3, shown Func`2, snapshot Func`2, source (null),
+    spreadSaid Func`2, squash Func`2, targets 6 item(s) [Autodesk.Revit.DB.FamilyType, Autodesk.Revit.DB.FamilyType,
+    Autodesk.Revit.DB.FamilyType, ...], turns 0 item(s), typeProperties Func`2, typeRows 13
+    item(s) [FBX_LIGHT_INITIAL_INTENSITY, FBX_LIGHT_LIMUNOUS_FLUX, FBX_LIGHT_LIMUNOUS_INTENSITY,
+    ...]. inputs came shape as given; distribution as given; intensity as given; colorTemperature
+    as given; typeName as given; lightLossFactor as given; dimming as given; colorFilter as
+    given; position as given; aim as given. on P1102 Light'
+  negative_case: "run against 'P1102 Family' with aim=, colorFilter=, colorTemperature=4000\
+    \ K, dimming=, distribution=, intensity=4500 lm, lightLossFactor=, position=, shape=,\
+    \ typeName= instead - chosen because it should not contain what this fragment reports\
+    \ - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.\
+    \ returned call Func`4, changed 0 item(s), dbNamespace Autodesk.Revit.DB., dimmingName\
+    \ (null), distributionArgs (null), distributionStyle (null), familyTypes 0 item(s), filterColour\
+    \ (null), findings 1 item(s) [This family has no light source to define (The Document\
+    \ is t...], fm FamilyManager, fromInternal Func`4, heldIn Func`5, heldText Func`3, intensityArgs\
+    \ (null), intensityKind (null), invariant CultureInfo, kelvin (null), light (null), lightNames\
+    \ 0 item(s), lightReport , lightingNamespace Autodesk.Revit.DB.Lighting., lightingType\
+    \ Func`2, lossArgs (null), lossKind (null), lossTotal 1, make Func`3, moveTo (null), moveWords\
+    \ (null), near Func`3, notAFamily false, number Func`2, number0f Func`3, plain Func`2,\
+    \ problems 0 item(s), reasonOf Func`2, refused This family has no light source to define\
+    \ (The Document is the argument that is being validated The document is not valid because\
+    \ it is not a light family document.\r\nParameter name: document). Light Source is not\
+    \ ticked in Family Category and Parameters - SET_FAMILY_SETTINGS \"Light Source=yes\"\
+    \ ticks it (a Lighting Fixtures family), then run this again. Nothing was changed., revitAssembly\
+    \ RuntimeAssembly, rows 0 item(s), setProperty Action`3, shapeArgs (null), shapeSaid Func`2,\
+    \ shapeStyle (null), showing Func`3, shown Func`2, snapshot Func`2, source (null), spreadSaid\
+    \ Func`2, squash Func`2, targets 0 item(s), turns 0 item(s), typeProperties Func`2, typeRows\
+    \ 13 item(s) [FBX_LIGHT_INITIAL_INTENSITY, FBX_LIGHT_LIMUNOUS_FLUX, FBX_LIGHT_LIMUNOUS_INTENSITY,\
+    \ ...]. inputs came shape as given; distribution as given; intensity as given; colorTemperature\
+    \ as given; typeName as given; lightLossFactor as given; dimming as given; colorFilter\
+    \ as given; position as given; aim as given. on P1102 Family"
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: aa01b717099d91c1
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `LightFamily.GetLightFamily`, `SetLightShapeStyle`, `SetLightDistributionStyle`,
+  `GetNumberOfLightTypes`, `GetLightType`, `GetLightTypeName`,
+  `GetLightSourceTransform`, `LightType.SetLightShape`, `SetLightDistribution`,
+  `SetInitialIntensity`, `SetInitialColor` and their Get pairs, the four shape,
+  four distribution and four intensity classes and `CustomInitialColor` read
+  the same 2020 through 2027 (the RevitAPI XML of all eight releases, read
+  2026-10-02). Their parameter remarks give the units used: emit sizes in feet,
+  spot angles in radians, a photometric web's tilt in degrees, illuminance in
+  lux at a distance in feet, colour 1800 to 20000. They live in a namespace the
+  fragment executor does not import, so they are reached by name at run time.
+  VERSION 2, read 2026-10-21 with `tools/api-surface --members` over the
+  shipped assemblies and the RevitAPI.xml of all eight releases, every one the
+  same 2020 to 2027: `LightType.GetLossFactor`/`SetLossFactor` with
+  `BasicLossFactor(double)` (0 to 4) and `AdvancedLossFactor` (seven doubles,
+  five 0 to 1 and two 0 to 2), `LossFactor.LossFactorValue`;
+  `LightType.DimmingColor` with the `LightDimmingColor` enum (None,
+  Incandescent); `LightType.ColorFilter` (`Color`); `InitialWattageIntensity`
+  (efficacy, wattage) - constructor remark "universal unit", property remarks
+  W and lm/W. `LightFamily` has NO setter for the light source transform and
+  no member that makes a light type, on any release. The light source is
+  moved with `ElementTransformUtils.MoveElement`/`RotateElement` on the one
+  element of `BuiltInCategory.OST_LightingFixtureSource`, with
+  `Transform.CreateTranslation`/`CreateRotationAtPoint` for the expected
+  result; a plane is found as a `ReferencePlane` by name and read with
+  `GetPlane()`. Each type's own values are read with `FamilyType.AsDouble`,
+  `AsValueString` and `HasValue` for the `FBX_LIGHT_*` built-in parameters
+  (all 2020 to 2027), labelled with `LabelUtils.GetLabelFor`, and converted out
+  of internal units with `UnitUtils.ConvertFromInternalUnits` - by
+  `DisplayUnitType` (`DUT_WATTS`, `DUT_LUMENS_PER_WATT`, `DUT_LUMENS`,
+  `DUT_CANDELAS`, `DUT_LUX`, `DUT_KELVIN`) on 2020-2021 and by `UnitTypeId`
+  (`Watts`, `LumensPerWatt`, `Lumens`, `Candelas`, `Lux`, `Kelvin`) from 2021,
+  both found by name at run time, one implementation and no #if. Whether
+  `GetLightType(n)` writes the type named or the current type, and why its list
+  leaves a family type out, is not in the reference - the per-type proof is
+  how this call finds out (NEEDS-CHECKING Group IK).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "set the light source of this fixture family" -> here
+#   "add an electrical connector to the family"  -> ADD_FAMILY_CONNECTOR - the
+#                                                   fixture's power
+#   "set the family category"                    -> SET_FAMILY_SETTINGS,
+#                                                   Category=Lighting Fixtures
+#                                                   (SET_FAMILY_CATEGORY until
+#                                                   2026-11-01)
+
+# VERSION 2 - asked by the owner on 2026-10-21, building a pendant LED family
+# on Revit 2020: the Light Source tick, placing or aiming the source and the
+# wattage, each done by hand until then, made Heron's job.
+#
+#   "place the light source in the fixture family"  -> here (position)
+#   "aim the light source"                          -> here (aim)
+#   "set the wattage of the light"                  -> here (a wattage with
+#                                                      its efficacy or lumens)
+#   "set the light loss factor of the fixture"      -> here
+#   "tick light source for this family"             -> SET_FAMILY_SETTINGS -
+#                                                      a Family Category and
+#                                                      Parameters switch
+
+# JUDGED 2026-11-01 (a duplicate sweep's look-alike, on the owner's rule "if one
+# tool can safely do both, merge") AGAINST SET_FAMILY_SETTINGS AND KEPT APART -
+# the next sweep should not reopen it unless one of these stops being true:
+#   - NOTHING IS CODED TWICE. That card ticks Light Source (the family
+#     parameter LIGHTING_FIXTURE_LIGHT_EMITTER, proved by GetLightFamily
+#     succeeding after); this one defines the light - LightFamily and
+#     LightType - and only READS whether the tick is there, refusing with the
+#     route when it is not.
+#   - DIFFERENT OBJECTS IN REVIT: a Family Category and Parameters switch
+#     there; the light source element and its lighting API here.
+#   - A SAFETY REASON ONE TOOL CANNOT HOLD: this card refuses the family's half
+#     and the types' half in one call, because Revit lost type values when they
+#     changed in one transaction with the family's light (5b-1297, Revit 2020).
+#     Ticking the box is what makes the light source; making and defining it in
+#     one transaction is the same risk, untested.
+
+utterances:
+  - set the light source of this fixture family
+  - make the light source a spot light with a 30 degree beam
+  - use this IES file for the light distribution
+  - set the lumens and colour temperature of the light fixture
+  - place the light source in the fixture family
+  - aim the light source
+  - set the wattage of the light

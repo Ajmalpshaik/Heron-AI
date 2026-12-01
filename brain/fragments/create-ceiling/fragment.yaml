@@ -1,0 +1,158 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-028
+semantic-identity: "make a ceiling over this area"
+kind: action
+domain: revit.elements
+capability: CREATE_CEILING
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_FLOOR (create-floor), on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools", then "ok go ahead merge all". Constitution Article 1: kept, never
+# deleted, so its record and its proof stay readable and it can be brought
+# back. Nothing offers it now - retrieval leaves DEPRECATED out, and its
+# sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to CREATE_FLOOR. A proof below is
+# the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_FLOOR
+  why: >
+    The same job: one closed boundary on one level, at the level's PROJECT
+    elevation, closed by itself, a repeated point named, a self-crossing
+    refusal reported. CREATE_FLOOR since its version 3 makes what the type
+    is, and a ceiling type makes a ceiling by this card's rules: Ceiling.Create
+    found by name, so Revit 2020 and 2021 are refused with the sentence to
+    draw one by hand; the type's category checked, a wall type refused; the
+    height above the level (`heightAboveLevel`, millimetres) set and READ
+    BACK, a difference said. Its `created` and `findings` are the keeper's,
+    the same sentences. Nothing of this card is left out.
+
+purpose: >
+  Creates a ceiling from a closed boundary on one level, at a height above it.
+  The element every MEP coordination question is asked against - what clears
+  it, what sits above it, what the room's finished height really is.
+
+  **`Ceiling.Create` arrived in Revit 2022 and this fragment still runs on
+  2020**, because the method is reached by name at run time rather than
+  written down. On 2020 it says plainly that the release cannot make a ceiling
+  and what to do instead - draw one by hand, Architecture then Ceiling - which
+  is a different thing from failing.
+
+  **The earlier library recorded this job as impossible and it was not.** The
+  API fact was right; the sentence left the version off, so "Ceiling.Create
+  only exists from 2022" was read as "ceilings cannot be made" and the
+  capability sat unbuilt while two of the three installed Revits could do it.
+  **An impossibility with no version on it becomes a lie the day another
+  release is installed**, which is worth more than this fragment.
+
+  **The base height comes from the level's PROJECT elevation, not its
+  elevation.** Every XYZ the API takes is project-internal, while `Elevation`
+  is measured from whatever the level type's Elevation Base says. On a model
+  set out to a survey datum the two differ, and using the wrong one puts the
+  ceiling at the wrong height with no error at all.
+
+  **The boundary closes itself** - the last point joins back to the first -
+  and it must not cross itself. A self-crossing loop is refused by Revit, and
+  that refusal is reported rather than swallowed.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: level
+      type: Level
+      source: request
+    - name: ceilingType
+      type: CeilingType
+      source: request
+    # Internal units. The loop closes itself, so the last point is not repeated.
+    - name: boundary
+      type: IList<XYZ>
+      source: request
+    - name: heightAboveLevel
+      type: double
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,436 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, ceilingCategory
+    Category, ceilingClass RuntimeType, createMethod RuntimeMethodInfo, created 1 item(s)
+    [id 925936], findings 1 item(s) [Ceiling created on 'Level 1' at 2700 mm above it], heightAboveLevel
+    8.85826771653543. inputs came level as given; ceilingType as given; boundary as given
+    (4); heightAboveLevel as given. on test projject
+  negative_case: 'run with level=Level 1, ceilingType=Compound Ceiling: 600 x 600mm Grid,
+    boundary=500,500,0; 7500,500,0, heightAboveLevel=2700 instead - chosen because it should
+    not contain what this fragment reports - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, ceilingCategory
+    Category, ceilingClass RuntimeType, createMethod RuntimeMethodInfo, created (null), findings
+    1 item(s) [A ceiling needs at least three boundary points and 2 were gi...], heightAboveLevel
+    8.85826771653543. inputs came level as given; ceilingType as given; boundary as given
+    (2); heightAboveLevel as given. on test projject'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 70431b9d54b87bd4
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  ONE implementation across a range where the method does not exist at one end.
+  `Ceiling.Create(Document, IList<CurveLoop>, ElementId, ElementId)` is present
+  from Revit 2022; the reference assemblies show no `Ceiling.Create` at all on
+  2020 - checked, not remembered. Naming it in source would fail to compile on
+  2020, so it is looked up by name at run time and its absence is reported as an
+  answer. `Level.ProjectElevation`, `CurveLoop.Create`, `Line.CreateBound` and
+  `BuiltInParameter.CEILING_HEIGHTABOVELEVEL_PARAM` are present 2020 through
+  2027.
+
+# THE CEILING TYPE IS TAKEN AS AN Element, NOT A CeilingType. `CeilingType` is a
+# real class on every release, but the reflection call wants only its id, and
+# accepting the base type keeps the caller free to resolve it however it likes.
+# The category is checked instead, so a wall type handed in by mistake is
+# refused rather than producing something strange.
+
+# ROUTING - repeated in MEASURE_CEILING_HEIGHT and READ_CEILING_GRID.
+#
+#   "make a ceiling over this area"  -> here
+#   "add a ceiling to this room"     -> here
+#   "how high is the ceiling"        -> MEASURE_CEILING_HEIGHT - a READ, and it
+#                                       must not answer a request to build one
+#   "where is the ceiling grid"      -> READ_CEILING_GRID
+#   "will this duct clear the
+#    ceiling"                        -> CHECK_MINIMUM_CLEARANCE, once a ceiling
+#                                       exists for it to clear
+#   "make a floor slab over this area" -> CREATE_FLOOR - the other flat thing,
+#                                       and the one the ceiling hangs under
+#   "put a ceiling in every room"        -> CREATE_FROM_ROOM_BOUNDARIES,
+#                                           which takes the shape from the
+#                                           room and leaves its shafts open.
+#                                           This one takes one typed loop
+
+utterances:
+  - make a ceiling over this area
+  - add a ceiling to this room
+  - create a ceiling
+  - draw the ceiling in here
+  - put a ceiling at 2700
+  - model the ceiling for this room

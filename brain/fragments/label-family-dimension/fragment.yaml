@@ -1,0 +1,360 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-035
+semantic-identity: "tie the distance between two family planes to a parameter, kept centred if asked - or the angle between two planes that meet to an angle parameter"
+kind: action
+domain: revit.families
+capability: LABEL_FAMILY_DIMENSION
+# Version 2 (2026-10-22, row 5b-1326) changed impl/: which end a flex would
+# move is read BEFORE the label is made and said. Seen on Revit 2020 (session
+# 78736): "Trap Depth" labelled from a new, unpinned, unreferenced plane
+# "Floor Top" to "Trap Top" (two labelled dimensions on it) read back fine, and
+# the next SET_FAMILY_TYPE_VALUES 300 -> 400 moved Floor Top up 100 mm and left
+# Trap Top where it was - twice - until Floor Top was pinned. Each end is now
+# read (a level, pinned, defines the origin, or referenced by a labelled
+# dimension, an EQ or a lock = held; none of those = FREE); a free end is named
+# in `freeEnd` and the findings with the pin route, and `pinFreeEnd` may pin it
+# on the modeller's word, read back. The zero-distance refusal names the same
+# route. Version 1's proof below no longer described the code: DRAFT at the time, until
+# NEEDS-CHECKING Group IU proves version 2 (D-30).
+# Still version 2, never signed: on 2026-10-24 Group IU's IU10 measured on
+# Revit 2020 that a level nobody pinned is MOVED by a flex when the other end
+# is pinned (Height P 250 -> 400 moved Ref. Level down 150 mm), so "a level is
+# held fast" was wrong there; the findings now say so (row 5b-1332).
+#
+# VERSION 3 (2026-11-11) - AN ANGLE TOO, and back to DRAFT. Version 2 was
+# PROVEN on 2026-10-24 (the proof block then below, kept as the record of what it
+# proved); its C# changed, so it was DRAFT again at the time until NEEDS-CHECKING Group NE
+# is run (D-30, D-117). Found missing (row 5c) when Ajmal PS asked on
+# 2026-11-11 for a family's whole 2D side to be covered, building a diffuser
+# family's plan arrows: when
+# the parameter named is an ANGLE, two reference planes that meet are labelled
+# with an angular dimension (FamilyItemFactory.NewAngularDimension) on an arc
+# centred where they cross. The owner's yes to widening rather than a second
+# card: "widen ... no duplicate tools, same kind of work 2 tools no need".
+# FRAGMENT-ISSUES row 5b-1498. A LENGTH parameter takes version 2's path
+# unchanged; no need was added, so a version 2 caller binds as before.
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Dimensions two parallel reference planes of the family open in the Family
+  Editor and LABELS that dimension with a family parameter, so the parameter
+  drives how far apart they are - "Box Left to Box Right is Width". With a
+  centre plane named as well, it also adds the EQ dimension across the three,
+  so the two planes move equally either side of the centre instead of one
+  edge doing all the moving. This is the step that makes a family parametric.
+
+  **THE PARAMETER MUST ALREADY HOLD THE DISTANCE THE PLANES ARE APART.** The
+  moment a dimension is labelled, Revit moves the planes to the parameter's
+  value. A new length reads zero, so labelling first collapses the planes onto
+  each other and the skeleton is gone - reported from an earlier family build.
+  So the distance is measured and compared with the parameter first, and a
+  difference of more than half a millimetre refuses the call with both numbers,
+  naming SET_FAMILY_TYPE_VALUES.
+
+  **ONE LABEL PER PARAMETER, AND PER PAIR OF PLANES.** A parameter that already
+  labels a dimension is refused a second one, and so is a pair of planes that a
+  labelled dimension already measures: two dimensions driving one parameter fight as soon as
+  anything moves - reported from an earlier family build, where a rebuild left
+  the old plane-to-plane dimension behind beside its replacement.
+
+  **THE EQ NEEDS THE CENTRE PLANE MIDWAY.** An EQ dimension moves the planes
+  until both sides are equal, so a centre plane that is not already midway is
+  refused rather than quietly shifting the geometry. Both plan axes are usually
+  centred - the family's insertion point then sits in the middle of the box -
+  and the base-to-top height usually is not.
+
+  **A LEVEL COUNTS AS A PLANE**, so a height is labelled from Ref. Level to a
+  top plane. Left-right and front-back dimensions are drawn in the floor plan,
+  heights in an elevation, placed outside the planes so they stay readable.
+
+  **ALL OR NOTHING, READ BACK AFTER REVIT REGENERATES.** The label, the EQ, the
+  distance the dimension reads and where every plane now sits are read after
+  the regeneration; a plane that moved or a reading that differs fails the
+  call, and nothing is kept.
+
+  **WHICH END A FLEX WOULD MOVE IS SAID FIRST** (version 2). When the
+  parameter changes, Revit moves whichever end of the labelled dimension is
+  least held. Each end is read before the label is made, in three grades: a
+  level, a pinned plane or one that defines the origin is held FAST - a
+  flex never moves it, except a level nobody pinned, which a flex moves when
+  the other end is pinned (5b-1332); a plane that a labelled dimension drives from
+  elsewhere, or that an EQ or a lock ties to another plane or level, is
+  held SOFTLY - a flex moves it only through that chain; a plane none of
+  those touch is FREE, Revit's first choice to move. Seen on Revit 2020: a
+  height labelled from a new, free plane to a plane carrying two other
+  labels moved the FREE plane when flexed, and did until that plane was
+  pinned. So a free end beside a softly held one, or two free ends, is
+  named in `freeEnd` and the findings as the end a flex may move - *pin it
+  (SET_PIN_STATE) or dimension it to a level*. A free end beside one held
+  fast is the ordinary height from Ref. Level: the free end is the only one
+  a flex can move, so the findings say so and nothing is warned of. Two
+  ends held fast have nothing a flex can move, and the findings say that -
+  unless one is a level nobody pinned: then the findings say the flex moves
+  the level, and every form on it, and to unpin the other end.
+  With a centre plane the EQ moves both ends equally, so no end is free on
+  its own. The label is still made in every case: a free end is a warning,
+  not a refusal. Nothing is pinned unasked (Article 7); `pinFreeEnd=true`
+  pins the free end - the first named, when both are - before the label
+  and reads the pin back, and pins nothing, saying why, where a pin would
+  leave the flex nothing to move or fight the EQ. Two planes in the same
+  place are refused as before, and that refusal names the same route. A
+  lock or an EQ to geometry ties the geometry to the plane, not the plane
+  to anything, and does not count; a lock or EQ running between the two
+  ends is named as what the label will fight; a plain dimension holds
+  nothing.
+
+  **AN ANGLE TOO (version 3, 2026-11-11, FRAGMENT-ISSUES 5b-1498).** When
+  the parameter named is an ANGLE, the two planes are two reference planes
+  that MEET - "Arrow Left" and "Arrow Right", both upright, seen in Ref.
+  Level - and the label is an angular dimension on an arc centred where they
+  cross, drawn in the floor plan (two upright planes) or the elevation that
+  looks along the line they meet on. The same safety order as a distance: the
+  parameter must already hold the angle the planes make - on one side of
+  where they cross or the other, 30 or 150 degrees say - checked before
+  anything is made, a difference refusing the call with both numbers; one
+  label per parameter and per pair of planes; read back after the
+  regeneration - the label, the angle it reads, and neither plane turned or
+  moved. Parallel planes make no angle and are refused; a centre plane (an
+  EQ) is for a distance and is refused with an angle; a level is not taken -
+  draw a reference plane on it. Which plane a flex turns is said from what
+  holds each FAST (pinned, or defining the origin), and `pinFreeEnd` pins the
+  first named when neither is - but which one Revit turns, and about what
+  point, is not yet measured (Group NE). A LENGTH parameter takes version 2's
+  path exactly as before.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `centrePlane`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # One end: a reference plane or a level, by name - "Box Left", "Ref. Level".
+    - name: fromPlane
+      type: string
+      source: request
+    # The other end, parallel to the first.
+    - name: toPlane
+      type: string
+      source: request
+    # The length parameter that will drive the distance - "Width". VERSION 3:
+    # or an ANGLE parameter - "Arrow Angle" - and the two planes are then two
+    # reference planes that meet, labelled with an angular dimension. Which
+    # one is read from the parameter's own kind, so no need was added.
+    - name: parameterName
+      type: string
+      source: request
+    # A plane midway between the two to keep them equal about - "Center
+    # (Left/Right)". Empty for a one-sided size such as a height.
+    - name: centrePlane
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Version 2. true pins a FREE end - one held by nothing - before the label
+    # goes on, so a flex moves the other end; left out, nothing is pinned and
+    # the free end is only named (Article 7). With both ends free, the
+    # fromPlane is the one pinned. Nothing is pinned, and the findings say
+    # why, when the other end is a level, pinned or the origin (the free end
+    # is then the only one a flex can move) or a centre plane's EQ is asked.
+    - name: pinFreeEnd
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: labelled
+      # The dimension made, read back: which parameter now drives which two
+      # planes, and the distance it reads.
+      role: result
+      type: string
+    - name: freeEnd
+      # Version 2. The warning, whole: which plane is held by nothing, what
+      # holds the other, and the pin route. Empty when which end moves is
+      # settled - both ends held, one end held fast and the other free (the
+      # ordinary height), or an EQ across a centre plane - the negative case.
+      role: result
+      type: string
+    - name: pinnedEnd
+      # Version 2. The plane pinned on pinFreeEnd=true, read back pinned.
+      # Empty when nothing was pinned.
+      role: result
+      type: string
+    - name: equalised
+      role: result
+      type: bool
+    - name: angleDegrees
+      # Version 3. The angle read off the labelled ANGULAR dimension after the
+      # write, in degrees. 0 for a distance.
+      role: result
+      type: double
+    - name: distanceMm
+      # The distance between the planes, read off the labelled dimension after
+      # the write.
+      role: result
+      type: double
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was made, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-12'
+  by: Ajmal PS
+  model: Heron Link Angle Test (1,546 elements), Revit 2020, session 33000
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned a (null), along Func`3, angleDegrees
+    30, angleFrom ReferencePlane, angleTarget 0.523598775598299, angleTo ReferencePlane, angleTolerance
+    0.000174532925199433, angular true, axisOf Func`2, axisWords 3 item(s) [left-right, front-back,
+    height], b (null), centre (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB,
+    deg Func`2, distanceMm 0, equalised false, findings 3 item(s) ["Center (Front/Back)" is
+    pinned and defines the origin, so a..., Arrow Angle drives the angle between "Center (Front/Back)"
+    a..., The planes now follow "Arrow Angle". Geometry follows only i...], flags BindingFlags,
+    freeEnd , halfMillimetre 0.00164041994750656, invariant CultureInfo, isAngle Func`2, isLength
+    Func`2, labelled Arrow Angle drives the angle between "Center (Front/Back)" and "Arrow
+    Slope", reading 30 degrees, mm Func`2, named Func`2, notAFamily false, ownName Func`2,
+    parameter FamilyParameter, pinFreeEnd false, pinnedEnd , refused (null), revitAssembly
+    RuntimeAssembly, sameKind Func`3, view ViewPlan. inputs came fromPlane as given; toPlane
+    as given; parameterName as given; centrePlane as given; pinFreeEnd not given - false (optional).
+    on Heron Link Angle Test
+  negative_case: run with fromPlane=Center (Front/Back), toPlane=Arrow Slope, parameterName=Wrong
+    Angle, centrePlane= instead - chosen because it should not contain what this fragment
+    reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned a (null), along Func`3, angleDegrees 0, angleFrom ReferencePlane,
+    angleTarget 0, angleTo ReferencePlane, angleTolerance 0.000174532925199433, angular true,
+    axisOf Func`2, axisWords 3 item(s) [left-right, front-back, height], b (null), centre
+    (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB, deg Func`2, distanceMm
+    0, equalised false, findings 1 item(s) [Nothing was made. "Center (Front/Back)" and "Arrow
+    Slope" me...], flags BindingFlags, freeEnd , halfMillimetre 0.00164041994750656, invariant
+    CultureInfo, isAngle Func`2, isLength Func`2, labelled , mm Func`2, named Func`2, notAFamily
+    false, ownName Func`2, parameter FamilyParameter, pinFreeEnd false, pinnedEnd , refused
+    Nothing was made. "Center (Front/Back)" and "Arrow Slope" meet at 30 degrees (150 on the
+    other side) and "Wrong Angle" holds 45 degrees in type "Test". Labelling now would TURN
+    a plane to that value. Set it to 30 or 150 first with SET_FAMILY_TYPE_VALUES, or name
+    the planes that make that angle., revitAssembly RuntimeAssembly, sameKind Func`3, view
+    ViewPlan. inputs came fromPlane as given; toPlane as given; parameterName as given; centrePlane
+    as given; pinFreeEnd not given - false (optional). on Heron Link Angle Test
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: a07fd2d67c53ba41
+  releases:
+  - release: '2024'
+    date: '2026-11-12'
+    by: Ajmal PS
+    model: R24 Generic, Revit 2024, session 13164 - the count is NOT recorded because 3,209
+      elements was measured on R24 Project, the document in front, and this ran against another
+      one (row 15)
+    positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+      the transaction group ROLLED BACK afterwards. returned a (null), along Func`3, angleDegrees
+      150, angleFrom ReferencePlane, angleTarget 2.61799387799149, angleTo ReferencePlane, angleTolerance
+      0.000174532925199433, angular true, axisOf Func`2, axisWords 3 item(s) [left-right, front-back,
+      height], b (null), centre (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+      Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+      (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB,
+      deg Func`2, distanceMm 0, equalised false, findings 3 item(s) ["Center (Front/Back)" is
+      pinned and defines the origin, so a..., Arrow Back Angle drives the angle between "Center
+      (Front/Bac..., The planes now follow "Arrow Back Angle". Geometry follows o...], flags
+      BindingFlags, freeEnd , halfMillimetre 0.00164041994750656, invariant CultureInfo, isAngle
+      Func`2, isLength Func`2, labelled Arrow Back Angle drives the angle between "Center (Front/Back)"
+      and "Arrow Slope", reading 150 degrees, mm Func`2, named Func`2, notAFamily false, ownName
+      Func`2, parameter FamilyParameter, pinFreeEnd false, pinnedEnd , refused (null), revitAssembly
+      RuntimeAssembly, sameKind Func`3, view ViewPlan. inputs came fromPlane as given; toPlane
+      as given; parameterName as given; centrePlane as given; pinFreeEnd not given - false (optional).
+      on R24 Generic
+    negative_case: run with fromPlane=Center (Front/Back), toPlane=Arrow Slope, parameterName=Wrong
+      Angle, centrePlane= instead - chosen because it should not contain what this fragment
+      reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+      afterwards. returned a (null), along Func`3, angleDegrees 0, angleFrom ReferencePlane,
+      angleTarget 0, angleTo ReferencePlane, angleTolerance 0.000174532925199433, angular true,
+      axisOf Func`2, axisWords 3 item(s) [left-right, front-back, height], b (null), centre
+      (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+      (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
+      Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB, deg Func`2, distanceMm
+      0, equalised false, findings 1 item(s) [Nothing was made. "Center (Front/Back)" and "Arrow
+      Slope" me...], flags BindingFlags, freeEnd , halfMillimetre 0.00164041994750656, invariant
+      CultureInfo, isAngle Func`2, isLength Func`2, labelled , mm Func`2, named Func`2, notAFamily
+      false, ownName Func`2, parameter FamilyParameter, pinFreeEnd false, pinnedEnd , refused
+      Nothing was made. "Center (Front/Back)" and "Arrow Slope" meet at 30 degrees (150 on the
+      other side) and "Wrong Angle" holds 45 degrees in type "Test". Labelling now would TURN
+      a plane to that value. Set it to 30 or 150 first with SET_FAMILY_TYPE_VALUES, or name
+      the planes that make that angle., revitAssembly RuntimeAssembly, sameKind Func`3, view
+      ViewPlan. inputs came fromPlane as given; toPlane as given; parameterName as given; centrePlane
+      as given; pinFreeEnd not given - false (optional). on R24 Generic
+    fingerprint: a07fd2d67c53ba41
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `ItemFactoryBase.NewDimension(view, line, references)`, `Dimension.FamilyLabel
+  { get; set; }`, `Dimension.AreSegmentsEqual { get; set; }`, `Dimension.Value`,
+  `ReferencePlane.GetReference()` and `new Reference(Element)` read the same 2020
+  through 2027 (api-surface, read 2026-09-24). A parameter's kind is read by
+  reflection, because it moved at 2022 - `Definition.ParameterType` before,
+  `Definition.GetDataType()` from. Version 2 adds `Element.Pinned`,
+  `Dimension.IsLocked`, `Dimension.References` and
+  `BuiltInParameter.DATUM_PLANE_DEFINES_ORIGIN`, each in RevitAPI.xml for
+  2020 and 2027 alike (read 2026-10-22). Whether Revit counts a locked
+  alignment as a `Dimension` with `IsLocked` in every release, and which end
+  it moves when both are held, is what NEEDS-CHECKING Group IU has to show.
+  Version 3: `FamilyItemFactory.NewAngularDimension(View, Arc, Reference,
+  Reference)`, `Arc.Create(XYZ, double, double, double, XYZ, XYZ)`,
+  `ReferencePlane.BubbleEnd` / `FreeEnd` / `Normal` and `Dimension.Value`
+  (radians for an angle) read the same 2020 through 2027 (api-surface, read
+  2026-11-11). An angle's kind moved at 2022 like a length's -
+  `ParameterType.Angle` before, `SpecTypeId.Angle` through
+  `Definition.GetDataType()` from - so it is read by reflection, newest first,
+  as SET_FAMILY_TYPE_VALUES reads it. Which plane Revit turns when an angle
+  label is flexed is what Group NE has to show.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "label the width with the Width parameter"   -> here
+#   "keep it centred as it resizes"               -> here, with a centre plane
+#   "label the angle between these planes with Arrow Angle"
+#                                                 -> here, version 3, an angle
+#                                                    parameter between two
+#                                                    planes that meet
+#   "dimension the angle between these grids"     -> CREATE_ANGULAR_DIMENSION -
+#                                                    a project annotation,
+#                                                    no label
+#   "dimension these ducts"                       -> CREATE_DIMENSION - a
+#                                                    project annotation
+#   "dimension the grids and levels"              -> CREATE_LINEAR_DIMENSION, version 5
+#                                                    (CREATE_DIMENSION's version 4
+#                                                    until 2026-11-01)
+#   "delete this parameter even though it labels a dimension"
+#                                                 -> DELETE_FAMILY_PARAMETERS
+#                                                    with unlabelFirst; this
+#                                                    card only ever ADDS a label
+
+utterances:
+  - label the width dimension with the Width parameter
+  - make the width between these reference planes parametric
+  - drive the height from Ref Level to Box Top by Height
+  - add an EQ and label the depth with Depth
+  - label the width with the Width parameter
+  - keep it centred as it resizes
+  # VERSION 3 (2026-11-11): an angle.
+  - label the angle between these planes with Arrow Angle

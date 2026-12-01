@@ -1,0 +1,102 @@
+positive:
+  - given: >
+      Project2 on Revit 2024 (the C-shaped school, unsaved, or a saved copy):
+      Level 1 at 0 and Level 2 at 4000, Stair 1's clear inside X 215..7438,
+      Y 35062..42438 mm, stair type 'Monolithic Stair' (max riser 180, tread
+      280), shape u, run width 1500, entry north, first run east, start offset
+      1500, cutOpening true
+    expect: >
+      one stair with two runs and one landing, 23 risers of 173.9 mm, its plan
+      extent inside the hall, and an opening in the Level 2 slab over it with
+      the slab's volume down by the opening's footprint times 150 mm - checked
+      in a 3D view and a section through the hall, not read off the report
+
+  - given: the same hall, shape straight, entry south, first run centre, run width 1200, start offset 300
+    expect: one run of 23 risers along the hall's length, no landing, no opening
+
+  - given: >
+      A STAIR WHOSE BASE LEVEL IS NOT AT 0 (5b-445). Project2 on Revit 2020.2,
+      the futuristic house: Level 2 at 4000 to Level 3 at 7600, clear inside
+      X 21000..23400, Y 17700..21650 mm, 'Monolithic Stair', shape u, run width
+      1100, entry south, first run west, start offset 0, cutOpening true
+    expect: >
+      a stair based on Level 2 and topped at Level 3 with two runs and one
+      landing, every riser 180 mm or less, its plan extent inside the hall, and
+      an opening in the Level 3 slab over it. Version 1 was refused here by Revit
+      with "The topElevation is less than the extension below base of the stairs
+      run" and made nothing
+
+  - given: >
+      THE RAILINGS REVIT ADDS (5b-455), version 3. The U stair of the first case,
+      or on Project1 (Revit 2020.2) 'Cast-In-Place Stair', Level 1 to Level 2,
+      shape u, run width 1100 - first as a preview, which runs it and rolls all of
+      it back (D-112), before any run that keeps it on a test copy
+    expect: >
+      `railings` holds 2 ids - one railing between the runs and one round the
+      outside, as measured 2026-10-13 on Revit 2020.2 - and one finding reads
+      "Revit added 2 railings of type '<the model's default stair railing
+      type>' with the stair" ('1100mm' on Project1). The same 2 ids are what
+      FILTER_ELEMENTS_BY_CATEGORY category=Railings finds afterwards, each
+      hosted by the stair in Properties. A straight stair also names 2, one
+      each side
+
+  - given: >
+      VERSION 4, THE KERALA HOUSE (5b-1239). A saved copy of 'Kerala house design'
+      on Revit 2020: Level 1 at 0, Level 2 at 3200, the stair hall's clear inside
+      X 11057.5..15887.5, Y 6057.5..9887.5 mm, 'Monolithic Stair', shape u, run
+      width 1100, entry south, first run west, start offset 300, cutOpening true
+    expect: >
+      made, not refused: 19 risers of 168.4 mm (9 + 10 by run), one landing, the
+      plan extent inside the hall, an opening in the Level 2 slab, and a finding
+      "Revit would not make 18 risers of 177.8 mm with 'Monolithic Stair' ... so
+      the stair was made with 19". Version 3 answered "Nothing was made. Revit
+      would not keep the stair's runs". Rolled back 2026-10-19 exactly so
+
+  - given: >
+      SIDE STRINGERS (5b-446), version 4: the same hall and values with stairType
+      '190mm max riser 250mm going'
+    expect: >
+      made: 17 risers of 188.2 mm (9 + 8), the runs 50 mm in from each side so
+      the stringers stay inside the hall, its plan extent X 11057.5..15887.5 -
+      the hall's faces. Version 3 refused it as "runs outside the hall"
+
+negative:
+  - given: the same values with stairType=Spiral Feature Stair, a name Project2 does not have
+    expect: refused by name with the six loaded stair types listed, nothing made
+
+  - given: the same values with run width 4000 on the U
+    expect: >
+      refused before the model is touched - two 4000 mm runs need 8000 mm
+      across and the hall is 7223 mm - nothing made
+
+  - given: the Level 2 to Level 3 values above with the levels swapped - base Level 3, top Level 2
+    expect: refused before the model is touched - 'Level 2' is not above 'Level 3' - nothing made
+
+  - given: run as a read (no --write)
+    expect: refused by the add-in, D-112 - an edit-mode fragment never runs on the read path
+
+  - given: >
+      A REFUSED STAIR NAMES NO RAILINGS (5b-455), version 3: the first negative
+      case above, stairType=Spiral Feature Stair
+    expect: >
+      refused by name as above, nothing made, `railings` empty and no finding
+      that begins "Revit added" - the railing count Revit gives a stair is never
+      reported for a stair that was not made
+
+  - given: the Kerala values above with run width 2500
+    expect: >
+      refused before the model is touched - two runs side by side need 5000 mm
+      across and the hall is 4830 mm - nothing made, and `leftBehind` 0
+
+  - given: >
+      A REFUSED RUN LEAVES NOTHING (5b-1241): any refusal that reached Revit, then
+      the run's record (heron_run_record)
+    expect: >
+      the record counts no element added - version 3's refusals of 2026-10-19
+      were recorded "KEPT, 2 added ((no category) 2)" for two elements that the
+      model did not hold
+
+second_route:
+  - >
+      Revit's own Architecture then Stair on the same levels and hall, and the
+      two compared in plan and section: risers, riser height, run widths

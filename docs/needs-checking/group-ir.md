@@ -1,0 +1,122 @@
+# Needs checking — Group IR
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file since 2026-10-22 so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads it, so a row here is seen
+> exactly as it was seen there.
+
+## Group IR - a connector's tick boxes, above all Allow Slope Adjustments: `SET_FAMILY_CONNECTOR_ROLES` version 4 and `REPORT_FAMILY_CONNECTORS` version 2 (2026-10-22)
+
+**Tracked as GitHub issue [#981](https://github.com/Ajmalpshaik/Heron-AI/issues/981) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+Tracked as GitHub issue [#1568](https://github.com/Ajmalpshaik/Heron-AI/issues/1568) since 2026-11-30: check IR15 - tick it there.
+
+From [row 5b-1317](../fragment-issues/section-5b-rows-1301-1325.md). On 2026-10-22 the owner built a nested
+floor-drain family through Heron on Revit 2020 - four Sanitary pipe connectors, one DN82 outlet and three
+DN50 inlets - and asked whether to tick *Allow Slope Adjustments* on them. Yes: drain pipes are laid to a
+fall. Nothing in Heron could tick it, so he ticked the four by hand. His instruction: the existing tool,
+widened, never a second one.
+
+**What was built, by widening - no new capability.** `SET_FAMILY_CONNECTOR_ROLES` version 4 (FRG-MEP-055)
+takes in `settings`: `allowSlopeAdjustments=yes|no` on a PIPE connector; `utility=yes|no`; `angle=90` on a
+fitting's connector (duct, pipe, cable tray, conduit); `flowFactor=0.5` and a preset `presetFlow=12 L/s` (m3/h
+and cfm too) on a duct or pipe connector - angle, flow factor and flow each a value, a `[family parameter]`
+or both, as the electrical values are; and `powerFactorState=Lagging|Leading` on an electrical connector.
+A key another domain's connector has not got is refused in one sentence naming the connector and its
+domain. `REPORT_FAMILY_CONNECTORS` version 2 (FRG-MEP-057) prints them in the same row, and the electrical
+values with them. Version 3's proof (Revit 2020, 2026-10-18, Group DD) and version 1's (2026-10-21) are
+kept as records; both cards read DRAFT until signed here.
+
+**Measured without Revit, 2026-10-22.** The seven built-in parameters and `PowerFactorStateType` are on
+every release 2020 to 2027 with one value each (`tools/api-surface --members BuiltInParameter`); their
+labels are the Revit 2020 API reference's. The angle and flow factors - radians, cubic feet per second -
+are checked against the running Revit's own `UnitUtils` before anything is written, as the voltage's is.
+Routing was measured on four backends, main against the branch, on a frozen sentence set.
+**Nothing below has run in Revit.** The arrangement is in
+[`set-family-connector-ticks-2026-10-22.yaml`](../../tools/jobs/set-family-connector-ticks-2026-10-22.yaml).
+
+**Two things only Revit can say.** Whether a pipe connector's box is the element's own parameter
+(`RBS_ADJUSTABLE_CONNECTOR` on the `ConnectorElement`), which the API reference names and a project reads
+back as the placed connector's `AllowsSlopeAdjustments`; and which domains' connectors carry a Utility box
+at all - version 4 asks any connector and refuses by name one that has none.
+
+Never on the owner's own families. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two
+Revits are connected, and `< /dev/null` on every line.
+
+| # | Run | Look for |
+|---|---|---|
+| ~~**IR1**~~ | Arrange on Revit 2020: File, New, Family, Metric Mechanical Equipment.rft, saved as Heron Connector… — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | one box, two Sanitary pipe connectors, one duct connector. |
+| **IR2** | `python tools/batch-prove.py tools/jobs/set-family-connector-ticks-2026-10-22.yaml`, FAMILY-TITLE filled | positive: `changed` two entries *"Allow Slope Adjustments no -> yes"*, connectorReport **"slope adjustments allowed"** on both pipe connectors, two findings quoting what Revit shows - record them whole. negative (the duct connector): refused *'duct connector NNNN on "Duct Face" is a duct connector - Allow Slope Adjustments is a pipe connector's'*, `changed` empty, the box as it was. A positive refused *"has no Allow Slope Adjustments in this Revit"* means the box is NOT the element's own parameter - stop, record it as a new row, nothing else here can pass |
+| **IR3** | By hand through `revit_change`, IR2's positive kept; select the outlet connector in the Family Editor | Properties: **Allow Slope Adjustments ticked** - the second route. Then `"allowSlopeAdjustments=no"` on "Outlet Face": `changed` *"yes -> no"*, Properties unticked, the report reading "no slope adjustments" on it and "slope adjustments allowed" on the inlet |
+| **IR4** | `"allowSlopeAdjustments=yes"` again on "Outlet Face" after IR3; then on the electrical connector of DD1's family (Heron Connector Load Test) | the first: *"was already ticked"* when it is, else set; the second refused *'... is an electrical connector - Allow Slope Adjustments is a pipe connector's'*, nothing changed |
+| **IR5** | `"utility=yes"` with connectors "all" on IR1's family, then on DD1's electrical connector | each connector that carries the box reads **"utility"** in its row and Properties show Utility ticked; one that has none is refused *"has no Utility in this Revit"* and the whole call changes nothing. **Record which domains carry it** - the card says "any connector" until this says otherwise. Then `"utility=no"` puts them back |
+| **IR6** | `"flowConfiguration=Preset; presetFlow=12 L/s"` on "Outlet Face"; then `"flowConfiguration=System; flowFactor=50%"` on "Duct Face" | the pipe row reads *"flow configuration Preset, preset flow 12 L/s"* and the finding quotes Revit's Flow in the family's units; the duct row *"flow configuration System, flow factor 0.5"*. **A flow shown as 0.34 L/s or 423.8 L/s is the factor wrong**; the UnitUtils check should have refused it first. Then `"presetFlow=100 m3/h"` reads 27.778 L/s and `"presetFlow=250 cfm"` 117.987 L/s |
+| **IR7** | A Metric Pipe Fitting family, Part Type Elbow, two Fitting pipe connectors on "Inlet" and "Outlet" (the mep-fitting method's steps 1 to 6) and a type Angle parameter; `"angle=90 [Angle]"` with connectors "all" | both rows read *"angle 90 degrees (<- Angle)"*, Angle holds 90 in the current type, the connector's associate button shows Angle; `FLEX_FAMILY` at Angle 45 moves the outlet. Then `"angle=45"` alone on a connector already driven: refused naming the family parameter and LINK_FAMILY_PARAMETER - the rule the electrical values follow |
+| **IR8** | `"angle=90"` on IR1's Sanitary outlet connector - not a fitting's | set and read back, **or** refused *"has no Angle in this Revit"*: record which. The card prints an angle only on a Fitting connector; if Revit carries one on every pipe connector, the read's rule stands and only this row's answer is recorded |
+| **IR9** | The refusals: `"powerFactorState=Lagging"` on "Outlet Face" (a pipe connector); `"angle=90"` on DD1's electrical connector; `"allowSlopeAdjustments=maybe"`; `"presetFlow=12 L/s; presetFlow=13 L/s"`; `"presetFlow=-5 L/s"`; a project in front | each refused with its sentence - the first two naming the connector and its domain - `changed` empty, nothing written; the project `notAFamily` true |
+| **IR10** | `"powerFactorState=Leading"` on DD1's electrical connector, then `"powerFactorState=Lagging"` | the row reads *"power factor state Leading"*, then *"Lagging"*; Properties agree each time |
+| **IR11** | `"lossCoefficient=0.5"` on "Outlet Face" - a PIPE connector, which version 3 never tried (its proof was a duct) | set and read back, **or** refused *"has no Loss Coefficient in this Revit"* - then a pipe connector's field is `RBS_PIPE_FITTING_LOSS_KFACTOR_PARAM` ("K Coefficient"), a new row, and the card's `lossCoefficient` owes a pipe route |
+| **IR12** | `REPORT_FAMILY_CONNECTORS` on IR1's family after IR2 kept, and on DD1's family | every pipe row carries its slope box either way, the duct row nothing of it; DD1's electrical row reads its voltage, poles, load, power factor, power factor state and load classification - the values version 1 never printed |
+| **IR13** | IR2, IR6 and IR12 on **Revit 2024** and **2027** - the ForgeTypeId side of every reflected unit and group | the same answers. Compiled on all eight releases; what Revit does was measured on none |
+| ~~**IR14**~~ | The signatures, on the owner's word only, after IR2, IR3, IR6 and IR12 — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | `python brain/heron_validate.py accept set-family-connector-roles --by "Ajmal PS"` and… |
+
+**Then** row 5b-1317 can close, and the family method's step 11 line about a drain's connectors loses
+its "DRAFT until Group IR passes".
+
+### Results - 2026-10-24, the owner's laptop: Revit 2020, session 94928
+
+The scratch family *Heron Connector Ticks Test* (`%TEMP%\heron-work\group-ir`, Metric Mechanical Equipment.rft):
+the IR1 box, two Sanitary pipe connectors (round 50, *Pipe Size*) on *Outlet Face* and *Inlet Face*, a Supply Air
+duct connector (600 x 300, *Box Length* x *Box Depth*) on *Duct Face*, all through PROVEN tools. Every row rolled
+back unless it says kept. Asked for by the owner to set his volume control damper's two duct connectors to Fitting.
+
+| # | What came back | State |
+|---|---|---|
+| IR1 | `REPORT_FAMILY_CONNECTORS`: both pipe rows *"... flow Bidirectional, flow configuration Calculated, no slope adjustments ..."*, the duct row nothing of slope | **PASS** |
+| IR2 | `batch-prove`: PASS. Positive `changed` 2, connectorReport *"... slope adjustments allowed ..."* on both pipe connectors; negative refused *"Nothing was changed. duct connector 2566 on "Duct Face" is a duct connector - Allow Slope Adjustments is a pipe connector's."*, `changed` empty | **PASS** |
+| IR3 | The second route. IR2's positive run once for real by `try-once` on the saved scratch family; the owner pressed **Keep**, selected the *Outlet Face* connector and read in Properties: **Allow Slope Adjustments ticked** (his words, 2026-10-24). The untick half was not run | **PASS** (tick) |
+| IR6 | *"flowConfiguration=Preset; presetFlow=12 L/s"* on *Outlet Face*: *"preset flow 12 L/s"* (and flow direction read *In* after it); *"100 m3/h"* read **27.778 L/s**; *"250 cfm"* read **117.987 L/s**. *"flowConfiguration=System; flowFactor=50%"* on the DUCT connector refused: *"duct connector 2566 on "Duct Face"'s Flow Factor is read-only on a Supply Air connector - Revit works it out from the connector's other values."* - a duct's flow factor is not settable on a Supply Air connector in Revit 2020; the card's flowFactor holds for a pipe connector only until a duct case is found that takes it | **PASS** (flow factor on a duct: recorded, refused cleanly) |
+| IR9 | *"powerFactorState=Lagging"* on a pipe connector: *"... is a pipe connector - Power Factor State is an electrical connector's."*; *"allowSlopeAdjustments=maybe"*: *"Allow Slope Adjustments takes yes or no, not "maybe"."*; *"presetFlow=-5 L/s"*: *"Flow "-5 L/s" is not a flow, 0 or more ..."* - each `changed` empty. Not run: the two-flows row, a project in front, DD1's electrical connector | **PASS** (part) |
+| IR12 | IR1's read and every row above: pipe rows carry the slope box either way, the duct row nothing of it | **PASS** on IR1's family; DD1's family not run |
+| - | *"system=Fitting; flowDirection=Bidirectional"* on the duct connector, the owner's case: `changed` *"system Supply Air -> Fitting"*, report *"duct connector 2566 ... Fitting ... flow Bidirectional ... angle 0 degrees"* | **PASS** |
+
+The proof draft is batch-prove's IR2, fingerprint `ef654c3c5f1453e8`. Not run: IR4, IR5, IR7, IR8, IR10, IR11, IR13
+(Revit 2024 and 2027), and `REPORT_FAMILY_CONNECTORS`' own signature.
+
+### Added 2026-11-30 - IR15: version 5's four values left out ([row 5b-2109](../fragment-issues/row-5b-2109.md))
+
+One thing this group's runs never asked. On 2026-11-30, on the owner's PC (Revit 2020, through the chat),
+three `SET_FAMILY_CONNECTOR_ROLES` calls that gave only `connectors` and `settings` were refused before
+anything ran - `primary` and `links` named as values *"the CALLER supplies"*. Typed empty, the same three
+calls ran and were kept: runs `wf-20261130-165318-0042-d923`, `wf-20261130-165319-0043-98bb` and
+`wf-20261130-165320-0044-b34d`. The fix is in the card only, by pull request
+[#1569](https://github.com/Ajmalpshaik/Heron-AI/pull/1569), which closes issue [#1566](https://github.com/Ajmalpshaik/Heron-AI/issues/1566):
+[`fragment.yaml`](../../brain/fragments/set-family-connector-roles/fragment.yaml) - still version 5 and
+PROVEN, `impl/` unchanged, its proof standing - marks `connectors`, `settings`, `primary` and `links`
+`optional: true` with `absent: ""`, so a value left out binds empty text, which the run already reads as
+not asked. **None of it has run in Revit.**
+
+**Where:** Revit 2020 only - the owner's Windows PC; nothing in the cloud can run it. Heron from the branch
+of pull request #1569, or `main` once it merges, its add-in built from it. IR1's scratch family *Heron Connector
+Ticks Test* (or a fresh one arranged as IR1: two pipe connectors on "Outlet Face" and "Inlet Face") for (a),
+(c) and (d); for (b), DD1's *Heron Connector Load Test* and its electrical connector on "Box Top" (or an
+electrical connector added to IR1's family with `ADD_FAMILY_CONNECTOR`). Every run rolled back - Discard in
+Revit's Keep or Discard box, or the command line without `--apply`. **Left out means not typed at all** - not
+`primary=` and not `primary=""`, which is what already ran. Through the chat (`revit_change`), the route the
+three refused calls took, or the command line with the group's settings above; write down which route:
+
+```bash
+C="python mcp/client/heron_bridge_client.py fragment --in"
+$C "Heron Connector Ticks Test" set-family-connector-roles --write --set "connectors=Outlet Face, Inlet Face" --set "settings=flowDirection=In" < /dev/null
+```
+
+| # | Run | Look for |
+|---|---|---|
+| **IR15** | Revit 2020: `SET_FAMILY_CONNECTOR_ROLES` version 5 with the values a call does not ask for LEFT OUT (row 5b-2109), each part rolled back. **(a)** connectors "Outlet Face, Inlet Face", settings "flowDirection=In", `primary` and `links` left out. **(b)** connectors "Box Top" (DD1's electrical connector), settings "voltage=400 V; poles=3; apparentLoad=230 kVA; powerFactor=0.85", `primary` and `links` left out. **(c)** primary alone - the pipe connector plane that is NOT primary now (`REPORT_FAMILY_CONNECTORS` says which) - with `connectors`, `settings` and `links` left out. **(d)** the negative: connectors "Port Middle", where no connector lies on such a plane, settings "flowDirection=In", `primary` and `links` left out | **(a)** runs, never refused as values *"the CALLER supplies"*; the binding note says `primary` and `links` were not given (the card's own default); both connectors read flow **In**; the primary and the links as they were. **(b)** runs; connectorReport reads 400 V, 3 poles, 230 kVA, power factor 0.85; the primary and the links unchanged. **(c)** `changed` says that connector was *"made primary"* and it reads **PRIMARY**; no connector's settings and no link changed - write down what the other pipe connector reads after. **(d)** refused **by the card**, naming the family's connectors, nothing changed - not by the binder in the *"CALLER supplies"* words. **A FAIL proves something:** (a), (b) or (c) refused in the *"CALLER supplies"* words means the add-in did not take the card's `absent: ""` - first check the Heron folder holds the fix (the card's purpose says *"ANY OF `connectors`, `settings`, `primary` AND `links` MAY BE LEFT OUT"*); if it does, the binder does not honour `absent: ""` on a text value, rows 5b-2065 and 5b-2079 (the same form) are in doubt too, and it is a new 5b row. (d) refused in the binder's words means the negative never reached the card - not a pass |
+
+**Not run either, and not made a check of its own:** the same sweep gave `optional: true` with `absent:` to
+needs on other cards whose C# already read empty as not asked - each named FIXED in
+[`tests/test_left_out_values.py`](../../tests/test_left_out_values.py) - and none of those left-out calls has
+been run in Revit. **Not asked here:** Revit 2021 to 2027; a call leaving out all four (the card's read mode,
+a case in its `tests/cases.yaml`).

@@ -1,0 +1,165 @@
+heron-status: DRAFT
+heron-step: 14
+heron-since: 0.1.0
+heron-layer: brain
+
+id: select-elements
+name: Show me these on screen
+domain: revit.selection
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+risk: EXECUTE
+
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A find goes through revit_read; the selection on screen through
+  revit_show. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. A DRAFT read is not
+  refused: revit_read runs it and its answer says DRAFT. Nothing in this job
+  changes the model - a selection is what is picked on screen, not a change
+  to an element.
+
+
+  1. OBJECTIVE
+
+  Put what was found into Revit's current selection, so it can be seen
+  rather than described. The fastest way to check an answer is right is to
+  look at it.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it for "select all the ...", "highlight them", "show me the ones you
+  found", and after any find whose answer the modeller wants to look at.
+  Not this method:
+    * Only how many: the count-elements method.
+    * Hiding everything else in the view: the tool revit_isolate_temporary,
+      Revit's Temporary Isolate - reset with Reset Temporary Hide/Isolate.
+    * What the modeller has ALREADY selected: READ_SELECTION reads it and
+      changes nothing.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know what is selected before anything is read: a category, a type, a
+     size, or "the ones you found" - the answer of an earlier find in this
+     chat. "Them" with no earlier find in this chat is asked, never
+     guessed. The model must be open in Revit's window, not a background
+     document - a selection is made on screen.
+     -> no Heron tool yet: these are the modeller's answers.
+     * "The ductwork" IS FIVE CATEGORIES - ducts, fittings, accessories,
+       flex ducts and the insulation. Say which were selected.
+
+  STAGE 1 - FIND
+  1. Find the elements, one find per request. Pick the one that fits:
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for a category, or several in
+        `categories` - one step answers both "all the ducts" and "all the
+        ductwork". `resolvedTo` says which Revit categories the words were
+        read as.
+     -> SELECT_BY_PARAMETER_VALUE (PROVEN) for a type, a Mark, or a size as
+        the parameter shows it - "the 300x300 dampers" is the Size
+        parameter, in the category named.
+     -> SELECT_BY_CONNECTOR_SIZE (PROVEN) when the size is where it JOINS -
+        on equipment the connector and the parameters are different
+        numbers. Sizes in millimetres.
+     -> "The ones you found": nothing new is read - step 2 acts on the
+        earlier find, by its expect_from.
+
+  STAGE 2 - SELECT
+  2. Put them in the selection, and take the screen to them when asked.
+     -> SET_SELECTION (PROVEN), through revit_show, expect_from naming the
+        find. With `show` Revit's own Show moves the screen to them and may
+        change the active view - `viewAfter` says which. With
+        `keepSelection` too, the camera moves and the selection is left
+        alone ("where is it").
+
+  STAGE 3 - VERIFY
+  3. `selectedCount` against what the find said it found; ids that no
+     longer exist are left out and named in `missing`, and said.
+     -> SET_SELECTION (PROVEN): its `selectedCount`, `shown`, `missing`.
+     -> Where the modeller wants it confirmed: READ_SELECTION (PROVEN) reads
+        back what Revit now has selected.
+
+  STAGE 4 - REPORT
+  4. Say what is selected, in Revit words.
+     -> no Heron tool yet: the chat says it - nothing more is needed.
+
+
+  4. REPORT TO THE MODELLER
+
+  Short and plain: how many are selected, of what (the categories as Revit
+  names them, or the type or size), the view the screen is on now when it
+  moved, and any ids that were gone. A find that matched nothing selects
+  nothing, and says the filter that matched nothing. End with COMPLETED,
+  PARTIALLY COMPLETED with what is left, or FAILED with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always select from a find made in this chat, named by its
+      expect_from - never from a list of ids remembered from earlier.
+    * Always say when Show changed the active view.
+    * Never treat selecting as a change, or a change as selecting: nothing
+      here moves, deletes or writes anything.
+    * Never select in a background document - only the model in front.
+
+
+  6. CORE PRINCIPLE
+
+  FIND -> SELECT -> VERIFY -> REPORT. What is selected is what the find
+  handed on, counted and said.
+
+# The words Ajmal actually says, not the words the technique is named after.
+utterances:
+  - select all the ducts
+  - highlight them
+  - show me the ones you found
+  - select the 300x300 dampers
+
+# CAPABILITIES, never fragment ids. A fragment can be replaced, split or
+# retired without this file changing - that is what the registry is for.
+needs:
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - SET_SELECTION
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): capabilities the
+  # steps use, so the list served beside the method carries each one's
+  # status - every one held back below, so no request is offered this
+  # method through it and its routing is as it was.
+  - SELECT_BY_PARAMETER_VALUE
+  - SELECT_BY_CONNECTOR_SIZE
+  - READ_SELECTION
+  # "the ductwork" IS FIVE CATEGORIES - ducts, fittings, accessories, flex duct
+  # and the insulation. SELECT_BY_CATEGORIES (FRG-SEL-024) was listed here for
+  # it until 2026-11-01, when it was merged into FILTER_ELEMENTS_BY_CATEGORY,
+  # whose version 4 takes several in `categories` - so that one step answers
+  # both "all the ducts" and "all the ductwork".
+
+# Needs above that a request never offers this method through - each is a
+# tool the steps use along the way, not what a request for this job asks
+# for (heron_skill.methods_for). Still served with the method, with its
+# status.
+not-offered-by:
+  - SELECT_BY_PARAMETER_VALUE
+  - SELECT_BY_CONNECTOR_SIZE
+  - READ_SELECTION
+
+# What must be true BEFORE it runs, so it fails early with something
+# useful instead of deep inside a transaction (docs/09 s2).
+preconditions:
+  - a document is open in the user interface, not a background document
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  Rewritten 2026-11-28 on the owner's standard for a job method. DRAFT until
+  the whole job has been run on a real model with a negative case (D-30).

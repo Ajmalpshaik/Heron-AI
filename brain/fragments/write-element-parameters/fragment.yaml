@@ -1,0 +1,435 @@
+heron-agent: HERON-REVIT-PAR-011
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-003
+semantic-identity: "write one parameter value onto these elements"
+kind: action
+domain: revit.parameters
+capability: WRITE_ELEMENT_PARAMETERS
+version: 7
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Writes one named parameter on many elements, and reports every element it did
+  NOT write and why - read-only, absent, a name two of its parameters share, or
+  a kind this fragment refuses.
+
+  It is the write half of FRG-PAR-001's read, and it takes the value as TEXT on
+  purpose. A number alone cannot be written safely: Revit stores lengths in
+  decimal feet, and the same fragment is asked to set an airflow, an area and a
+  comment. See the implementation note - this is the decision most likely to be
+  "improved" by somebody who has not hit it.
+
+  **It reports what the MODEL holds, not what was asked for.** Revit accepts a
+  size and then snaps it to the nearest size its type allows - the set returns
+  TRUE, nothing throws, and a pipe asked for 77 comes out 80. Version 1 trusted
+  that return value and would have reported a clean success over a different
+  number. `snapped` is that case, named and carrying ids.
+
+  **Version 3 refuses a name that two parameters share.** A shared or project
+  parameter can be bound beside a built-in one of the same name, and a curtain
+  wall type carries its grid and mullion settings once for each direction. Revit's
+  lookup by name then returns one of them - at random, in Autodesk's own words -
+  and the read-back, looking the name up the same way, would have confirmed
+  whichever it was. Such an element is reported in `ambiguous` and nothing on it
+  is touched (D-54 s3, FRAGMENT-ISSUES 5b-203).
+
+  **Version 4 writes a Yes/No parameter.** Revit keeps a tick box as the
+  number 1 or 0, so version 3 sent it through `SetValueString`, which returned
+  false for it: one tick box on 15 units was refused all 15 times with `No`,
+  and again with `0` (FRAGMENT-ISSUES 5b-247). It now finds a Yes/No parameter
+  first, on every release from 2020, and takes Yes/No, True/False, On/Off, 1/0
+  and Ticked/Unticked in any case - anything else is refused and `findings`
+  names the value and those words. The read-back is unchanged: `AsInteger`
+  after the regeneration must equal what was asked. An element already holding
+  the value is left alone and counted in `alreadyThat`, so a second run
+  changes nothing and says so. Text, numbers and element references go exactly
+  the way they went in version 3; `alreadyThat` is filled for a tick box only.
+
+  **Version 5 takes a material, a level or a family type by name.**
+
+  **Version 6 clears a parameter back to EMPTY** - `clear` true, the value left
+  empty - when REMOVE_PARAMETER_VALUE was merged in. An empty parameter and a
+  zero are not the same thing, so a clear is Revit's own, on every storage
+  kind, and never a 0 written. A text built-in Revit will not clear takes the
+  empty string instead; a type parameter reached from instances is refused,
+  because clearing it empties every other instance too; one already empty is
+  `alreadyEmpty`, and every clear is read back.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one. Golden Rule 16 puts the
+  TransactionGroup at the OPERATION, so that one user action is one undo; a
+  fragment that opened its own would add a second entry to the undo stack and
+  break exactly the rule it looks like it is obeying.
+
+# VERSION 5 - FRAGMENT-ISSUES 5b-1259. Measured 2026-10-19 on Revit 2020: a
+# mullion type's Material (twisting tower) and a column type's Material (the
+# owner's Kerala house, M_Round Column, <By Category>) could not be given a
+# material - a parameter holding another element was refused here, and
+# IMPORT_PARAMETER_VALUES handed the name to SetValueString, which takes none.
+# Now the value is a NAME: a material or a level by its Name, a family type as
+# "Family: Type", matched exactly. What it may name is narrowed first - by what
+# the parameter holds now (a type: that category's types only), else by its
+# definition (Material; FamilyType on 2020 and 2021), else all three kinds -
+# and a name matching none, or two, is refused with a finding that says which.
+# After the one regeneration the id Revit holds must be the id the name named,
+# or the element is in `snapped`. Every other storage type is version 4's road.
+# Version 4's proof below no longer described the code: DRAFT at the time,
+# until Group HZ.
+#
+# VERSION 7 (2026-11-16, FRAGMENT-ISSUES 5b-1703) - A BUILT-IN PARAMETER NAMED
+# BY REVIT'S OWN NAME FOR IT, and back to DRAFT. Reported by Sruthina in
+# Ajmalpshaik/Heron-AI#853 (Revit 2024, `villa 2`, item B2): an architectural
+# column, M_Rectangular Column, carries two writable "Top Level", so version 3's
+# rule (5b-203) refused every post into `ambiguous`, and nothing could set a
+# column's top level after it was placed. `parameterName` written
+# "Top Level {FAMILY_TOP_LEVEL_PARAM}" now means the ONE parameter in the
+# element's own parameter set that IS that built-in, and only while it is
+# called "Top Level" - matched, never guessed (D-54 s3); left empty before the
+# braces, the built-in alone. A word in the braces that is no built-in's name
+# is looked up as the whole name, as version 6 did, and `findings` says so.
+# `ambiguous` now has a finding of its own naming how each clashing parameter
+# is reached - a built-in by its Revit name, a shared one by its GUID through
+# SET_PARAMETER_VALUES_BY_ID, a project parameter only by renaming it.
+# Version 6 was PROVEN on 2026-11-02 (the proof block below, kept as the record
+# of what it proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING
+# Group OH is run (D-30) - on the owner's word of 2026-11-16 to fix every
+# issue from #852 to #854. Kept out of the purpose: it is searched.
+contract:
+  needs:
+    # Needed for the ONE regeneration that makes the snap visible. Without it
+    # this fragment can only report what it asked for.
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: parameterName
+      type: string
+      source: request
+    # The value to write. To CLEAR the parameter instead, leave it empty and
+    # give clear=true (version 6).
+    - name: value
+      type: string
+      source: request
+    - name: clear
+      # Version 6, from REMOVE_PARAMETER_VALUE. True empties the parameter -
+      # Revit's own clear, for a length, a number, a reference or text alike,
+      # never a 0. Left out it is false, a write, as in version 5. Given with a
+      # value as well it is refused, nothing touched.
+      type: bool
+      source: request
+      optional: true
+  provides:
+    # Written AND read back as the value asked for. Nothing else counts here.
+    - name: written
+      role: result
+      type: int
+    # Accepted, then changed by Revit - almost always a size snapped to the
+    # type's size table. Carries ids, because "two were snapped" is a fact
+    # nobody can act on.
+    - name: snapped
+      # Elements where Revit stored a DIFFERENT value from the one asked for -
+      # a size snapped to the type's table. Named and carrying ids, because
+      # the set returns true and nothing is thrown.
+      role: result
+      type: IList<ElementId>
+    # The read-back could not be run. Not written, and never assumed away.
+    - name: unverified
+      # Elements whose value could not be read back to confirm. The evidence
+      # it could not check, never a confirmed write (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: readOnly
+      # Elements whose parameter will not take a write. Given and unusable,
+      # never a write it made (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: absent
+      # Elements that do not carry the parameter at all. The evidence it
+      # looked, never a value it wrote (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: ambiguous
+      # Elements carrying TWO OR MORE parameters by this name, where Revit's
+      # lookup would pick one at random. Nothing is written to them: which one
+      # was meant is the modeller's to say, not this fragment's to guess
+      # (D-54 s3, FRAGMENT-ISSUES 5b-203). Turned down, never found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: alreadyThat
+      # Elements whose Yes/No parameter ALREADY held the value asked for, so
+      # nothing was written to them. The evidence it looked, never a change
+      # it made (D-52). A tick box only, since version 4.
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      # Why a value was turned down, in words - a value that is not a Yes/No
+      # word on a Yes/No parameter, naming it and the words that are; and
+      # since version 5 a name that names no material, level or family type,
+      # or names two, with the reason.
+      # A sentence about a refusal, never a thing found (D-52).
+      role: accounting
+      type: IList<string>
+    - name: cleared
+      # Version 6. With clear true: how many were emptied AND read back empty.
+      # Nothing else counts here.
+      role: result
+      type: int
+    - name: alreadyEmpty
+      # Version 6. With clear true: elements whose parameter was ALREADY empty,
+      # so there was nothing to clear. The evidence it looked (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+# WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
+# read that block's own date and fingerprint, not this comment, for what ran.
+# VERSION 4's PROOF, KEPT AS A RECORD. Version 5 changed impl/ (row 5b-1259), so
+# its fingerprint no longer described the code and the card was DRAFT at the
+# time, until NEEDS-CHECKING Group HZ proves version 5 (D-30). Every value that
+# is not an element reference still takes the road this proof ran.
+proof:
+  date: '2026-11-16'
+  by: Ajmal PS
+  model: Heron OB Test (3,205 elements), Revit 2024, session 29520
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase's own values - run inside a
+    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    absent 0 item(s), alreadyEmpty 0 item(s), alreadyThat 0 item(s), ambiguous 0 item(s),
+    asked 0 item(s), askedReference 1 item(s) [352514], bracesFinding Func`2, clashFinding
+    Func`1, clear false, clearAndValue false, clearOnType 0, clearRefusals 0 item(s), cleared
+    0, findings 0 item(s), isYesNo Func`2, materialSpec ForgeTypeId, materialSpecProperty
+    RuntimePropertyInfo, namedElements 704 item(s) [(material, , Default, 23), (material,
+    , Default Wall, 24), (material, , Default Roof, 25), ...], notAYesNoWord 0, notThere 0,
+    noteClash Action`1, numericValue Func`2, parameterOn Func`2, pending 0 item(s), pendingReference
+    1 item(s) [457 x 475mm], readOnly 0 item(s), referenceByName Func`3, refused 0 item(s),
+    said heron ob roof, snapped 0 item(s), tickAsked (null), tickedWords 5 item(s) [yes, true,
+    on, ...], untickedWords 5 item(s) [no, false, off, ...], unverified 0 item(s), written
+    1, yesNoProperty RuntimePropertyInfo, yesNoSpec ForgeTypeId, yesNoSpecs RuntimeType. inputs
+    came elements from the selection (1); parameterName as given; value as given; clear not
+    given - false (optional). on Heron OB Test
+  negative_case: run with category=Columns, parameterName=Top Level, value=Heron OB Roof instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-category, set-selection with this phase's
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned absent 0 item(s), alreadyEmpty 0 item(s), alreadyThat 0 item(s),
+    ambiguous 1 item(s) [352515], asked 0 item(s), askedReference 0 item(s), bracesFinding
+    Func`2, clashFinding Func`1, clear false, clearAndValue false, clearOnType 0, clearRefusals
+    0 item(s), cleared 0, findings 1 item(s) [1 element(s) carry more than one parameter called
+    'Top Level...], isYesNo Func`2, materialSpec ForgeTypeId, materialSpecProperty RuntimePropertyInfo,
+    namedElements (null), notAYesNoWord 0, notThere 0, noteClash Action`1, numericValue Func`2,
+    parameterOn Func`2, pending 0 item(s), pendingReference 0 item(s), readOnly 0 item(s),
+    referenceByName Func`3, refused 0 item(s), said heron ob roof, snapped 0 item(s), tickAsked
+    (null), tickedWords 5 item(s) [yes, true, on, ...], untickedWords 5 item(s) [no, false,
+    off, ...], unverified 0 item(s), written 0, yesNoProperty RuntimePropertyInfo, yesNoSpec
+    ForgeTypeId, yesNoSpecs RuntimeType. inputs came elements from the selection (1); parameterName
+    as given; value as given; clear not given - false (optional). on Heron OB Test
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 2cddff5fe0560a27
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release, and the units API is the reason there
+  is only one. `SetValueString` parses in the DOCUMENT's own display units and
+  has been unchanged from 2020 to 2027, while everything around it moved:
+  `DisplayUnitType` became `ForgeTypeId` in 2021, and `ParameterType` became
+  `GetDataType()` in 2022. The write itself touches none of them, so there is
+  no `#if` and no version branch to keep in step.
+
+  Version 7 names a built-in by Revit's
+  name for it through `Enum.TryParse` and `Enum.IsDefined` on
+  `BuiltInParameter`, and finds it by `InternalDefinition.BuiltInParameter`
+  in `Element.Parameters` - all unchanged 2020 to 2027. A built-in's NAME is
+  read on the running release, so one Autodesk renamed matches there under
+  its new name only. Compiled against all eight releases on 2026-11-16.
+
+  Since version 4 one question does cross that line: is this parameter a
+  Yes/No? It is asked by REFLECTION, not by `#if` - `Definition.GetDataType()`
+  compared with `SpecTypeId.Boolean.YesNo` where the running Revit has them
+  (2022 on), `Definition.ParameterType` read as `YesNo` where it has not (2020,
+  2021). Read from the reference assemblies of all eight releases on
+  2026-09-27: `ParameterType` is in 2020 to 2022 and gone from 2023, and
+  `GetDataType` and `SpecTypeId.Boolean.YesNo` are in 2022 to 2027, so every
+  release answers by one of the two. The add-in compiles fragments with no release symbols (5b-181), so an
+  `#if` would pick the same branch on every release. `set-family-type-values`
+  reads a family parameter's kind the same way. `Parameter.Set(int)`,
+  `HasValue` and `AsInteger` are unchanged from 2020 to 2027.
+
+  The read-back is version-safe for the same reason: it compares two internal
+  doubles from `AsDouble`/`AsInteger`, never a formatted string. Comparing
+  `AsValueString` against the user's text would have dragged the display units,
+  the thousands separator and the project's decimal-places setting into a check
+  that needs none of them.
+
+  Since row 5b-1259 an element reference takes a name. `Parameter.Set(ElementId)`,
+  `AsElementId`, `ElementType.FamilyName`, `FilteredElementCollector.OfClass`
+  and `WhereElementIsElementType` are unchanged 2020 to 2027. What a reference
+  holding <By Category> may name is read by reflection, like the Yes/No:
+  `SpecTypeId.Reference.Material` from 2022 (read in the 2023 reference
+  assembly), `ParameterType.Material` and `ParameterType.FamilyType` on 2020
+  and 2021 (read in the 2020 one). No `ElementId` is built from a number.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "fill in the mark"               -> here - the parameter already exists
+#   "set the comments to X"          -> here - one stated value. Declared
+#                                       2026-10-17 (row 5b-943):
+#                                       COPY_PARAMETER_VALUE's row sent it
+#                                       here, and the search did not -
+#                                       EDIT_PARAMETER_TEXT on main, and
+#                                       REPORT_BOUNDING_BOX once a card
+#                                       elsewhere changed status
+#   "add a project parameter"        -> ADD_PROJECT_PARAMETER - it MAKES the
+#                                       parameter and writes no values
+#   "make the new type 300 wide"     -> here, on the type DUPLICATE_TYPE made
+
+#   "clear the value out of this parameter" -> here, clear=true and value
+#                                        empty (version 6, REMOVE_PARAMETER_VALUE
+#                                        merged in). An empty value WRITTEN
+#                                        clears a text field but NOT a length,
+#                                        a number or an element reference;
+#                                        clear=true is Revit's own clear
+#   "empty this field on all of them" / "take the mark off these" -> here, clear=true
+#   "which ones have no value"           -> DESCRIBE_BLANK_PARAMETERS - a READ,
+#                                           and the one to run before clearing
+#                                           anything
+#   "take the section mark off this drawing" -> REPORT_VIEW_REFERENCES - a
+#                                           section mark on a drawing is not
+#                                           the Mark parameter
+#
+# REMOVE_PARAMETER_VALUE WAS MERGED INTO THIS CARD on 2026-11-01, on the
+# owner's instruction ("make sure there is no duplicate tools"), and is
+# DEPRECATED. Its outputs, here now: `cleared` (the same int), `alreadyEmpty`
+# (a list of ids here, an int there), and its `refused` sentences split into
+# `absent`, `readOnly`, `ambiguous`, `refused` with a sentence in `findings`
+# each - the summary "N cleared, N already empty" among them. One rule
+# widened, the safer way: a TEXT value that is an empty string is already
+# empty here, where it was cleared again there, and every clear is read back.
+#   "put the room name on all the equipment" -> ASSIGN_LOCATION_DATA - it WORKS
+#                                        OUT a different value per element
+#   "list the rooms and their numbers"   -> REPORT_ROOM_SPACE_DATA
+#   "add a prefix to what is already     -> EDIT_TEXT_VALUES. This one
+#    there"                                 writes one fixed value over
+#                                           every element
+#   "set the curtain wall grid spacing"  -> SET_CURTAIN_WALL_GRID. Layout and
+#                                           Spacing appear once per direction
+#                                           on a curtain wall type, so this one
+#                                           refuses them as a shared name
+#                                           (5b-203); that one reaches each by
+#                                           Revit's own parameter id
+#   "change the mullion type on the      -> SET_CURTAIN_WALL_GRID, `mullions`
+#                                           (SET_CURTAIN_WALL_MULLIONS until
+#                                           2026-11-01). The same
+#    curtain wall"                          shared names, which this one
+#                                           refuses as ambiguous - even though
+#                                           an element reference takes a name
+#                                           since version 5
+
+# ROUTING (2026-10-20, the material tools of Group IA, row 5b-1263)
+#
+#   "make these columns concrete"  -> SET_ELEMENT_MATERIAL - the material parameter found for you, on the element, its type or its system type
+#
+# ROUTING (2026-11-02, framing ends) - repeated in SET_FRAMING_END_EXTENSION.
+#
+#   "set the beam end extension to 150 mm"   -> SET_FRAMING_END_EXTENSION - the
+#                                              end chosen from what the beam
+#                                              meets, not a parameter named
+#
+# ROUTING (2026-11-02, the keynote file) - repeated in REPORT_KEYNOTES and
+# LOAD_KEYNOTE_FILE; which file is loaded is REPORT_KEYNOTE_FILE.
+#
+#   "change the keynote on these"            -> here, the Keynote parameter
+#   "load the keynote file C:\Standards\Keynotes.txt" -> LOAD_KEYNOTE_FILE -
+#                                              the file, not a value on these
+
+utterances:
+  - set the comments on these
+  - set the comments to X
+  - write the airflow back
+  - fill in the parameter
+  - update the mark on all of them
+  - put 500 in the flow parameter
+  - set the room number
+  # ADDED 2026-11-23 (row 5b-1944, issue #1169): a duct's or pipe's offset from
+  # its level is its Middle Elevation parameter (Offset before Revit 2022), one
+  # named value on many runs, which is this card's job. Every request to set it
+  # reached a write that does something else - framing justification, room
+  # elevations, capping pipe ends. Inside the re-ranker's eight (D-134).
+  - set the offset of these ducts and pipes from their level
+  - change the duct offset to a new middle elevation
+  - fill in the mark
+  - make the new type 300 wide
+  # A Yes/No parameter - a tick box in Properties. Version 4 (5b-247).
+  - turn off show clearance
+  - untick show clearance
+  - untick the parameter on these
+  - set the parameter to yes
+  # MOVED 2026-11-01 from REMOVE_PARAMETER_VALUE, merged into this card.
+  - clear the value out of this parameter
+  - empty this field on all of them
+  - take the mark off these
+  - blank this parameter
+  - remove the value from these
+  # ADDED 2026-11-02, row 5b-1421. REPORT_KEYNOTES' routing table sends it
+  # here; when LOAD_KEYNOTE_FILE was added, ranking moved it there.
+  - change the keynote on these
+  # ADDED 2026-11-21, rows 5b-1938 and 5b-1950 (issue #956). A level's
+  # Elevation is a parameter like any other: on the owner's PC (Revit 2024,
+  # roofjoin-oy, run wf-20261121-105844-0015-d149) Level 2 was found by
+  # SELECT_BY_PARAMETER_VALUE (Name equals Level 2, in Levels) and this card
+  # wrote Elevation=3000 - written 1, kept, Level 2 from 4000 to 3000 mm.
+  # Moved here from SET_PARAMETER_VALUES_BY_ID, a DRAFT a live change
+  # refuses. At the END, so the eight the re-ranker reads (D-134) are
+  # unchanged.
+  - change the elevation of Level 2 to 3000 mm
+  - change the elevation of this level
+  # ADDED 2026-11-21, row 5b-1946 and 5b-1950 (issue #956), on the owner's word that day
+  # ("fix the remaining open rows in 956"). A level's Elevation in other
+  # words; the held-out sentences of those rows are not declared. At the END, so the eight the
+  # re-ranker reads (D-134) are unchanged.
+  - move this level up to a new elevation
+  - set the parameter Elevation on this level
+  # ADDED 2026-11-23 (row 5b-1944, issue #1169) - the row's own requests, after
+  # the eight so the re-ranker's passage is unchanged: each reached a write that
+  # does something else on every backend. "set the mep offset" left
+  # SET_MEP_JUSTIFICATION for row 5b-1918 and reached no card that sets it.
+  - set the offset of these ducts
+  - set the middle elevation of this pipe
+  - set the mep offset
+  # ADDED 2026-11-24 (row 5b-1944, issue #1169, session S14) - a run's offset
+  # set TO a value, in more words: on main "change the duct offset to 2700"
+  # and "raise these ducts to an offset of 3200" reached OFFSET_ELEMENTS, which
+  # moves runs sideways, and a cable tray's or conduit's offset reached no
+  # card that sets it. The offset is the built-in RBS_OFFSET_PARAM on ducts,
+  # pipes, cable trays and conduits on every release - written by the name
+  # Properties shows (Offset, or Middle Elevation on newer releases) or as
+  # "{RBS_OFFSET_PARAM}" on any release (version 7's braces). After the eight
+  # the re-ranker reads (D-134).
+  - change the offset of these cable trays and conduits to a new height
+  - raise this duct to a new offset above its level
+  - set a new middle elevation on these runs
+  # The row's own three requests left after pull request #1313 (5b-1944):
+  # each reached OFFSET_ELEMENTS, MOVE_ELEMENTS, OFFSET_MEP_SECTION or
+  # READ_ELEMENT_LEVEL on main.
+  - change the duct offset to 2700
+  - raise these ducts to an offset of 3200
+  - change the middle elevation of the selected pipes to 2900
+  - put these pipes at 3000 from the level
+  # ADDED 2026-11-26, row 5b-2049: setting a type's Description or Type
+  # Comments reached LINK_FAMILY_PARAMETER and ADD_FAMILY_CONNECTOR, family-
+  # editor writes.
+  - change the description of this type
+  - set the type comments of these
+  - write a new description on this family type

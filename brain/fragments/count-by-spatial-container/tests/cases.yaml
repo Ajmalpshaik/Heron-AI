@@ -1,0 +1,117 @@
+positive:
+  - given: every air terminal on a floor, containerKind "room"
+    expect: >
+      a count per room, largest first, matching what a person gets counting the
+      diffusers on the plan room by room. That hand count is the check
+
+  - given: a diffuser at ceiling height in a room whose level is the floor below it
+    expect: >
+      counted IN that room. THIS IS THE CASE THE Z CORRECTION EXISTS FOR - using
+      the element's own Z reports it as being in no room, and then every diffuser
+      in the building reports the same way
+
+  - given: containerKind "zone" over spaces that belong to zones
+    expect: >
+      a count per zone name, reached through each element's containing space
+
+  - given: an L-shaped room
+    expect: >
+      elements in the short leg counted in it. IsPointInRoom answers the real
+      boundary; a bounding-box test would put them in the neighbouring room
+
+  # D-59, added 2026-09-28 with version 2. NOT RUN.
+  - given: >
+      host ducts handed in, containerKind "room",
+      includeLinks true, on a model whose ROOMS ARE ONLY IN THE LINK
+    expect: >
+      ducts grouped under "<link> :: <room>" names
+      where host-only put them all "(in no room)"; placed + unplaced still
+      equal to the number handed in
+
+  - given: >
+      version 3 - a scratch model of two storeys, a space on Level 1 and one
+      on Level 2 directly above it, and a duct accessory on Level 1 in the
+      ceiling void under Level 2's floor; containerKind space (row 5b-1858)
+    expect: >
+      the accessory counted in Level 1's space, whatever the two spaces' ids.
+      Version 2 took the first space that said yes in plan. The group label
+      reads the space's name and number once - never "Room 1 1"
+
+  - given: version 3 - a one-storey model, the same elements as version 2's proof
+    expect: the same groups and counts as version 2's proof, labels read once
+
+negative:
+  - given: >
+      version 3 - an element in plan only of a Level 2 space, sitting below
+      that space's floor on Level 1 where Level 1 has no space
+    expect: >
+      counted in "(in no space)", and a finding saying it was in plan only of
+      another storey's space - never counted in Level 2's
+
+  - given: >
+      version 3 - includeLinks with two links, one of them unloaded in Manage
+      Links (row 5b-1858 (4))
+    expect: >
+      linkedMatches names the unloaded link as NOT LOADED and not asked,
+      alongside the loaded one read - version 2 never named it
+
+  - given: containerKind "phase"
+    expect: >
+      REFUSED BY NAME and nothing counted. Phase is an ordinary parameter and
+      GROUP_AND_COUNT already does it faster and exactly - and a default here
+      would answer a question nobody asked
+
+  - given: a model whose rooms are all unplaced
+    expect: >
+      "this model has no placed and enclosed room at all", with their count, and
+      NO per-element breakdown. Every element would report as in none, and
+      printing that as a result reads as a finding about the elements
+
+  - given: a duct that runs through three rooms
+    expect: >
+      counted ONCE, in whichever room contains its centre. That is what a point
+      test can honestly say, and it is why this counts elements rather than
+      apportioning them
+
+  - given: an element with no location and no bounding box
+    expect: >
+      "(no location Revit can read)" as its own group - distinguishable from "(in
+      no room)", which is a different fact with a different fix
+
+  - given: containerKind "zone" and spaces that are in no zone
+    expect: >
+      "(the space it is in has no zone)" AS A SEPARATE GROUP from "(in no space,
+      so no zone either)". Merging them sends one person's job to the other
+
+  - given: any run at all
+    expect: NOTHING CHANGED, and no transaction opened
+
+  # D-59, added 2026-09-28 with version 2. NONE OF THESE HAS BEEN RUN.
+  - given: includeLinks ABSENT, on a model that HAS loaded links
+    expect: >
+      the same answer as version 1's proof, and linksSearched 0 with the first
+      line of linkedMatches reading "Host model only - links not read". The
+      switch left out must bind false, not refuse - if the run refuses with
+      needs_request_values, the add-in in Revit is older than this change
+
+  - given: includeLinks true on a model with NO links, or with every link unloaded
+    expect: >
+      linksSearched 0 and "Links asked for, NONE loaded - host only". It must
+      NOT read like the absent case: one means there was nothing else to read,
+      the other means reload them in Manage Links and ask again
+
+  - given: one linked file placed TWICE, with includeLinks true
+    expect: >
+      linksSearched 1, not 2 - it counts files, not placements
+
+second_route:
+  - >
+    A Revit schedule of the same category with the Room or Space field added,
+    where the category HAS one. Where the two agree the geometric test is
+    confirmed; where the schedule shows blanks and this shows rooms, that
+    blankness is exactly the gap this fragment exists to fill
+
+  - >
+    FILTER_ELEMENTS_IN_ROOM for one room, counted. It answers the same question
+    for a single room through the same containment test, so it is the per-room
+    check on a whole-floor sweep

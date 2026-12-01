@@ -1,0 +1,114 @@
+heron-agent: HERON-REVIT-EXP-018
+heron-step: 16
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-004
+semantic-identity: "export this model to an IFC file for issue"
+kind: action
+domain: revit.export
+capability: EXPORT_MODEL_TO_IFC
+version: 2
+source: OFFICIAL
+# PUBLISH since D-107 (Q-59, 2026-09-28): it writes a file out of the model,
+# so the owner's Publish switch guards it, with Changes. It was MODIFY.
+risk: PUBLISH
+
+purpose: >
+  Exports the model to a single IFC file, at a named schema version, optionally
+  narrowed to one discipline or one storey.
+
+  **The schema version is the deliverable, and getting it wrong is silent.** A
+  recipient expecting IFC 2x3 and handed IFC 4 opens the file, sees geometry,
+  and finds properties missing or renamed - it looks like a bad model rather
+  than a wrong format. So the version is required from the request and never
+  defaulted.
+
+  **Scope is a choice and it is not defaulted** - the whole model, or one
+  slice of it. See the note below the contract for how that is expressed and
+  why it matters to a submission.
+
+  **Base quantities are asked for explicitly** because a quantity take-off
+  downstream needs them and they are off by default, so an IFC that looks
+  complete arrives with no volumes or areas in it.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: folder
+      type: string
+      source: request
+    - name: fileName
+      type: string
+      source: request
+    # The schema by its name in Revit's list - IFC2x3, IFC2x3CV2, IFC4, IFC4RV,
+    # IFC4DTV and the rest - ignoring capitals and spaces ("IFC 2x3"). Version
+    # 2: a string resolved against the running Revit, which version 1's
+    # IFCVersion value could not be typed as (row 5b-1402).
+    - name: schema
+      type: string
+      source: request
+    - name: scopeViewId
+      type: ElementId
+      source: request
+    - name: withQuantities
+      type: bool
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: string
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+    - name: overwrote
+      # That a file already there was replaced. A warning about the write,
+      # never a measure of it (D-52).
+      role: accounting
+      type: bool
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Document.Export(string, string, IFCExportOptions)`, `IFCExportOptions`,
+  `FileVersion`, `FilterViewId` and `ExportBaseQuantities` are unchanged 2020 to
+  2027.
+
+  **The schema is typed by name and resolved against the Revit that is
+  running (version 2).** The `IFCVersion` enumeration has GAINED members across
+  releases - IFC4x3 and IFCSG are on 2024 and not on 2020 (RevitAPI.xml) - so
+  the code names no member: it matches the typed name against
+  `Enum.GetNames(typeof(IFCVersion))` at run time and refuses a name the
+  release has not got, listing the ones it has. Version 1 took an `IFCVersion`
+  value, which the request binder refuses on purpose for exactly this reason,
+  so it could not run at all (row 5b-1402).
+
+# SCOPE, kept out of `purpose` because `purpose` is indexed and the repeated
+# word "view" took "take them off the view" off HIDE_ELEMENTS. With no view
+# named the WHOLE model goes - every workset, every design option, every
+# linked-in element. Naming a 3D view exports what that view shows, which is how
+# a single discipline or a single level is issued.
+
+# ROUTING - repeated in EXPORT_VIEWS_TO_DWG.
+#
+#   "export to IFC"              -> here
+#   "make the IFC for submission"-> here
+#   "export the views to dwg"    -> EXPORT_VIEWS_TO_DWG - one file per drawing,
+#                                   a different options object, a different
+#                                   deliverable
+#   "print this to pdf"          -> nothing here does that yet
+#   "export the schedule to excel" -> nothing here does that yet
+
+utterances:
+  - export to IFC
+  - make the IFC file
+  - export the model for submission
+  - I need an ifc
+  - export ifc for the coordination

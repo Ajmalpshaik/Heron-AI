@@ -1,0 +1,148 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-064
+semantic-identity: "place areas in this area plan at these points"
+kind: action
+domain: revit.rooms
+capability: PLACE_AREAS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO PLACE_ROOMS (place-rooms), on the owner's
+# instruction in conversation: "make sure there is no duplicate tools", then
+# "ok go ahead merge all" and "in every conflict keep the safer rule".
+# Constitution Article 1: kept, never deleted, so its record and its proof
+# stay readable and it can be brought back. Nothing offers it now - retrieval
+# leaves DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to PLACE_ROOMS. The
+# proof below is the record of what this card's code did, not a claim about
+# today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: PLACE_ROOMS
+  why: >
+    The same job - one spatial element at each point chosen, the ones with
+    no size named. PLACE_ROOMS version 3 places areas: placeKind area, the
+    area plan chosen by name (areaPlanName - an area plan, never a floor
+    plan), NewArea at each point (two or three numbers, millimetres), names
+    and numbers in point order with an empty value leaving Revit's, an area
+    with no size named in unbounded after one regeneration, a point Revit
+    refuses counted and named while the rest are placed, and the same
+    refusals - no such area plan, no point, a point that is not one. Areas
+    need no phase there, and the kind must still be said. Safer, new for the
+    merge: a name or number that does not read back undoes the call, and more
+    names or numbers than points is refused. Nothing of this card is left out.
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# One area at each point, inside a region the boundary lines enclose, names
+# and numbers in the same order as the points. An area placed where nothing
+# encloses it has no size; it is read back and named in `unenclosed`.
+#
+# REPORT_AREAS lists areas; CREATE_AREA_BOUNDARY_LINES draws the boundaries;
+# PLACE_ROOMS places rooms and spaces, not areas.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Places areas in an area plan, one at each point given in millimetres, with
+  names and numbers in order, and names any that nothing encloses.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: areaPlanName
+      type: string
+      source: request
+    # "x,y; x,y" in millimetres.
+    - name: pointsMm
+      type: string
+      source: request
+    # Names separated by commas, in point order; an EMPTY value leaves Revit's.
+    - name: names
+      type: string
+      source: request
+    # Numbers separated by commas, in point order; an EMPTY value leaves Revit's.
+    - name: numbers
+      type: string
+      source: request
+  provides:
+    - name: placed
+      role: result
+      type: int
+    - name: areaIds
+      role: result
+      type: IList<ElementId>
+    - name: unenclosed
+      # Areas placed where no boundary encloses them - no size (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: report
+      # ONE STRING, point by point (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    create-area-plan, create-area-boundary-lines with this phase's own values - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    MmPerFoot 304.8, areaIds 1 item(s) [345953], culture CultureInfo, findings 1 item(s) [1
+    area(s) placed in "Heron Area Plan" with a size read back;...], lines 0 item(s), nameList
+    1 item(s) [Office], numberList 1 item(s) [A1], numberStyle NumberStyles, placed 1, plan
+    ViewPlan, points 1 item(s) [(8.202099738, 9.842519685)], refusal (null), report , unenclosed
+    0 item(s). inputs came areaPlanName as given; pointsMm as given; names as given; numbers
+    as given. on Project2
+  negative_case: 'run with areaPlanName=No Such Plan, areaSchemeName=Gross Building, categoryName=Text
+    Notes, inViewOnly=FloorPlan: Level 1, level=Level 1, loopsMm=, names=Office, numbers=A1,
+    pointsMm=2500,3000, traceWalls=outside, viewName=Heron Area Plan instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running create-area-plan, create-area-boundary-lines with this phase''s own values - run
+    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned MmPerFoot 304.8, areaIds 0 item(s), culture CultureInfo, findings 1 item(s) [No
+    area plan is named "No Such Plan". NOTHING WAS PLACED.], lines 1 item(s) [No area plan
+    is named "No Such Plan". NOTHING WAS PLACED.], nameList 1 item(s) [Office], numberList
+    1 item(s) [A1], numberStyle NumberStyles, placed 0, plan (null), points 1 item(s) [(8.202099738,
+    9.842519685)], refusal No area plan is named "No Such Plan". NOTHING WAS PLACED., report
+    No area plan is named "No Such Plan". NOTHING WAS PLACED., unenclosed 0 item(s). inputs
+    came areaPlanName as given; pointsMm as given; names as given; numbers as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 79e5d0c95731ef53
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Creation.Document.NewArea(ViewPlan,
+  UV), SpatialElement.Area and Number, ROOM_NAME and ViewType.AreaPlan are
+  present 2020 through 2027 - read off RevitAPI.xml in the Nice3point reference
+  packages for all eight releases on 2026-10-12.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "place the areas in the GIA plan"         -> here
+#   "draw the area boundaries"                -> CREATE_AREA_BOUNDARY_LINES
+#   "report the areas"                        -> REPORT_AREAS
+#   "place the rooms"                         -> PLACE_ROOMS
+#   "make the gross area plan for level 1"    -> CREATE_AREA_PLAN - the area plan
+#                                                this places areas in (2026-10-14)
+
+utterances:
+  - place areas in the gross area plan at these points
+  - add an area in each zone of this area plan
+  - put areas named Office and Store in the area plan
+  - place the areas for the lettable area plan

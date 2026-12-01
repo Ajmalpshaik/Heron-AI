@@ -1,0 +1,158 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-019
+semantic-identity: "how much clear vertical room is there between stacked services"
+kind: filter
+domain: revit.qa
+capability: CHECK_VERTICAL_CLEARANCE
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-26 - MERGED INTO CHECK_MINIMUM_CLEARANCE
+# (check-minimum-clearance) version 5, on the owner's answer to row 5b-1878 (A),
+# issue #1088: "Yes, one tool". Constitution Article 1: kept, never deleted, so
+# its record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its sentences
+# moved to CHECK_MINIMUM_CLEARANCE. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-26'
+  by: Ajmal PS
+  superseded-by: CHECK_MINIMUM_CLEARANCE
+  why: >
+    The same sweep on the pairs this card measured: CHECK_MINIMUM_CLEARANCE
+    version 5's `stackedOnly` measures only pairs whose plan boxes overlap, the
+    vertical gap from the bottom of the upper one to the top of the lower, each
+    row naming which is on top and how far short; an overlap is CLASH with its
+    depth by default (`overlapAs`, D-208, `clashing` and `overlapsMm`);
+    `slopedOrVertical` counts the runs whose box is the whole rise and says so;
+    an element with no geometry is counted and said. It adds insulation,
+    linked structure, per-category rules, ignoreConnected and selectable ids,
+    which this card never had.
+
+purpose: >
+  For every pair of services that sit above one another, how much clear VERTICAL
+  space is between the bottom of the upper one and the top of the lower one, and
+  which pairs are tighter than the rule. The *"keep 150 mm between the duct and
+  the sprinkler main so the hangers and the insulation fit"* check - and the one
+  that decides whether a ceiling void actually works. Read-only.
+
+  **IT IS NOT CHECK_MINIMUM_CLEARANCE WITH A SMALLER NUMBER, AND THE DIFFERENCE
+  IS THE POINT.** A straight-line gap does not answer the coordination question.
+  Two services 200 mm apart diagonally have 200 mm of straight-line clearance
+  and may have only 40 mm of VERTICAL room - which is what a flange, a hanger
+  and an insulation jacket actually need. This measures the Z gap only.
+
+  **AND ONLY FOR PAIRS ACTUALLY ABOVE ONE ANOTHER.** Services passing at
+  different plan positions are not a stacking problem and are correctly silent
+  here. A report that lists them buries the real ones.
+
+  **IT SAYS WHICH ONE IS ON TOP, because that is half the answer.** *"A is above
+  B by 90 mm"* makes a service in the wrong order - drainage above the duct it
+  has to cross under - visible as a fact rather than inferred from two
+  elevations.
+
+  **A NEGATIVE GAP IS AN OVERLAP, NOT A SMALL GAP**, and is flagged as a clash
+  so it can never be read as *"just tight"*.
+
+  **MEASURED ON BOUNDING BOXES, WHICH IS RIGHT FOR A HORIZONTAL RUN AND
+  PESSIMISTIC FOR A SLOPED ONE.** A box hugs a level duct. For a sloped or
+  vertical run the box is the whole rise, so the gap reported is smaller than
+  the truth - it over-reports, never misses. Those runs are counted separately
+  so that is visible rather than silently wrong.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: services
+      type: IList<Element>
+    - name: requiredGap
+      type: double
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: tooClose
+      role: result
+      type: int
+    - name: clashing
+      role: result
+      type: int
+    - name: slopedOrVertical
+      # Pairs a vertical test cannot judge, because one of them is not running
+      # level. The evidence it looked (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,540 elements), Revit 2024, session 40932
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase''s own values. returned MillimetresPerFoot
+    304.8, boxes 2 item(s) [[Autodesk.Revit.DB.Mechanical.Duct, Autodesk.Revit.DB.Boundi...,
+    [Autodesk.Revit.DB.Mechanical.Duct, Autodesk.Revit.DB.Boundi...], clashing 0, describe
+    Func`2, findings 2 item(s) [2 service(s) checked against a 2000 mm vertical rule: 1 pair...,
+    TIGHT: Ducts 926509 is above Ducts 926511 by 695.2 mm - 1304...], noGeometry 0, requiredGap
+    6.56167979002625, slopedOrVertical 0, tooClose 1. inputs came services from the selection
+    (2); requiredGap as given. on test projject'
+  negative_case: 'run with minMm=30000,18000,0, maxMm=42000,26000,4000, exact=false, categories=Ducts,
+    requiredGap=1 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running select-in-region, set-selection with this
+    phase''s own values. returned MillimetresPerFoot 304.8, boxes 2 item(s) [[Autodesk.Revit.DB.Mechanical.Duct,
+    Autodesk.Revit.DB.Boundi..., [Autodesk.Revit.DB.Mechanical.Duct, Autodesk.Revit.DB.Boundi...],
+    clashing 0, describe Func`2, findings 1 item(s) [2 service(s) checked against a 1 mm vertical
+    rule: 0 pair(s)...], noGeometry 0, requiredGap 0.00328083989501312, slopedOrVertical 0,
+    tooClose 0. inputs came services from the selection (2); requiredGap as given. on test
+    projject'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 375c5c847641c01e
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release - it reads bounding boxes and nothing
+  else, and `Element.get_BoundingBox` is unchanged 2020 through 2027. Element
+  identity is compared as `ElementId` to `ElementId`, never as a number, which
+  is what keeps it working across the release where the type went 64-bit and the
+  one where reading it as an integer was removed. `requiredGap` arrives in
+  millimetres and is divided by 304.8 in the code (D-71) - no units API is
+  touched. (This note said it "arrives in internal FEET" until 2026-09-24,
+  while the code and its own proof - 1 in, 0.0033 feet used - said
+  millimetres.)
+
+# ROUTING - repeated in CHECK_MINIMUM_CLEARANCE, ALIGN_ELEMENTS and
+# MEASURE_CEILING_HEIGHT.
+#
+#   "how much room is there between the duct and the pipe above it" -> here
+#   "which services are stacked too close together" -> here
+#   "is there enough vertical space between the services" -> here
+#   "what is too close to what"          -> CHECK_MINIMUM_CLEARANCE - a
+#                                          straight-line gap in ANY direction.
+#                                          Two services 200 mm apart diagonally
+#                                          pass there and may have 40 mm here
+#   "put all these at the same height"   -> ALIGN_ELEMENTS, by an edge - the FIX once
+#                                          this has found the problem
+#   "how high is the ceiling"            -> MEASURE_CEILING_HEIGHT - how much
+#                                          void there is to work in at all
+#   "what is above this duct"            -> PROBE_AROUND_ELEMENTS, which
+#                                           NAMES what it hits and how far.
+#                                           This one judges a clearance
+#                                           against a number you give
+
+utterances:
+  - how much room is there between the duct and the pipe above it
+  - which services are stacked too close together
+  - is there enough vertical space between the services
+  - check the vertical clearance between the services
+  - will the hangers fit between these two

@@ -1,0 +1,557 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-046
+semantic-identity: "what forms this open family is modelled from, with their ids, sizes and settings - and those forms picked by id or kind, ready to select or delete"
+kind: action
+domain: revit.families
+capability: REPORT_FAMILY_FORMS
+# Version 2 (2026-10-16, row 5b-488) changed the CARD, not the code: `which`
+# may be left out. impl/ is byte for byte what the 2026-10-03 proof sealed, so
+# its fingerprint and that proof still stand (D-30 seals impl/ alone) - and the
+# code already read a missing `which` as every form. What is NOT proved is the
+# add-in filling in the card's default: NEEDS-CHECKING EI3, after the add-in is
+# rebuilt and Revit restarted.
+#
+# Version 3 (2026-10-22, row 5b-1312) changed impl/: `which` also takes the
+# ids the form tools give back - the long UniqueId, commas between - so one
+# form's extents are read after a flex without listing the rest. Given form
+# UniqueIds, version 2 answered "Nothing was read" and named them as unknown
+# words. Ids are read the way SELECT_FAMILY_FORMS reads them: a part that is
+# not a kind or side is an id, ids and words are not mixed, and one id that is
+# not a form of this family refuses the call before anything is read. Words
+# alone, "all" or nothing answer exactly as version 2. Version 2's proof below
+# no longer described the code: DRAFT at the time, until NEEDS-CHECKING Group IO proves
+# version 3 (D-30).
+#
+# Version 4 (2026-11-01) changed impl/: SELECT_FAMILY_FORMS was merged into
+# this card and is DEPRECATED. The forms read are handed on as `elements`, for
+# SET_SELECTION and DELETE_ELEMENTS; `refused` says why nothing was read;
+# "freeform" is a kind. `which` left out now binds "not named" - every form
+# read, none handed on. DRAFT at the time, until proved on a real model (D-30); version 3's
+# proof below was the record.
+#
+# Version 5 (2026-11-11, row 5b-1496) changed impl/: THE FAMILY'S 2D SIDE, on
+# the owner's word ("no duplicate tools, same kind of work 2 tools no need") -
+# a 2D read-back was first written as a card of its own, REPORT_FAMILY_2D_ELEMENTS,
+# and folded in here before it was ever merged. Detail lines, symbolic lines,
+# filled and masking regions and nested families are read into `twoDList` with
+# their locks, labels and links; `which` takes 2D kinds and ids. A call naming
+# only form words, and every form row, answer as version 4 did; "all" now reads
+# the 2D too but hands on forms alone. DRAFT at the time, until NEEDS-CHECKING Group ND
+# proves version 5 (D-30); a READ card, so revit_read still ran it meanwhile.
+#
+# Version 7 (2026-11-21, FRAGMENT-ISSUES row 5b-1911, issue #1111) changed
+# impl/: NOTHING TYPED IS ECHOED, AND `twoDList` HAS A BOUND. The add-in sends
+# every list of text a fragment leaves at its top level whole beside the
+# answer, and version 6 still left `parts` and `ids` (every id typed in
+# `which`, twice more - about 120 echoed lines on a 60-id call), `words` and
+# `problems` (the refusal again, beside `refused` and `findings`). Everything
+# after the outputs is now read inside one block, so none of them leaves the
+# script; no output was renamed or dropped. `twoDList` holds the first 60 2D
+# lines, and past that one line names how many more, their ids (the first 240)
+# and how to read them - `formList`'s rule since version 6. Still DRAFT, until
+# NEEDS-CHECKING Group OT and Group PB (PB7, PB8) are run (D-30).
+version: 7
+source: OFFICIAL
+risk: READ
+
+# VERSION 6 (2026-11-20) - ONE COPY OF THE LIST, COUNT AND EXTENTS FIRST, AND
+# A BOUND ON IT, and back to DRAFT. GitHub issue #1051 item A1: with which
+# "solid" it answered 50,871 characters for 98 forms and 57,449 for 130 - past
+# the chat's limit on one tool's answer, so it was not shown - because every
+# form's line came TWICE, also on an 11-form family. Version 5 kept the lines
+# in a list, `rows`, beside `formList`, and the add-in sends every list of text
+# a fragment leaves whole beside the answer (row 5b-1467's providesItems);
+# `joins` repeated `combinationList` the same way. Neither was a declared
+# output and nothing reads either, so they are now kept inside the read and
+# no longer reach the reply - no output was renamed or dropped. `formList` now
+# OPENS with the count, solid and void, and how far the forms reach together
+# in X, Y and Z; then each form's line once, the first 60 (`formsDescribed`);
+# past that ONE line - how many more, their ids (the first 240) and how to
+# read them, by those ids or by a kind or a side. Nothing matched, it stays
+# empty. `elements` still hands on every form read, described or not, so
+# SET_SELECTION or DELETE_ELEMENTS chained with expect_from reaches all of
+# them. Version 5 was PROVEN (the proof block below, kept as the record of
+# what it proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING
+# Group OT is run (D-30) - on the owner's word that a fragment found wrong
+# may be changed even though it is proven.
+
+purpose: >
+  Lists the FORMS a family is made of - every extrusion, revolve, blend, sweep
+  and swept blend in the family open in the Family Editor, solid or void, with
+  its id, its plane, its extent in millimetres, a solid's volume, its
+  subcategory, where it shows, and the cut or join it is in. Read before
+  locking, labelling, cutting or hiding forms.
+
+  **THE ONLY WAY TO NAME A FORM MADE BY HAND** - the form tools give back their
+  forms' ids, and one drawn by hand has none until this reads it.
+
+  **ONE LINE**, as REPORT_FAMILY_PARAMETERS answers: a list is cut to three
+  entries before anyone reads it.
+
+  **COUNT AND EXTENTS FIRST, EACH FORM ONCE, AND NO MORE THAN 60 DESCRIBED
+  (version 6, 2026-11-20)** - past 60, the rest are one line of ids, to be
+  read by those ids or by a kind or a side; every form is still handed on.
+
+  **`which` NARROWS IT** - "all", or kinds and sides with commas between:
+  "void", "solid, revolve", "swept blend", "freeform" - or the ids the form
+  tools gave back, commas between, to read just those forms, one form's
+  extents after a flex. Ids and words are not mixed; an id that is not a form
+  of this family is refused by name and nothing is read.
+
+  **AND IT HANDS THEM ON (version 4, 2026-11-01).** SELECT_FAMILY_FORMS, which
+  picked forms by the same ids and kinds, was merged into this card and is
+  DEPRECATED. The forms read are left as `elements`, in the order their ids
+  were named: SET_SELECTION highlights them, DELETE_ELEMENTS deletes them, and
+  any tool that takes elements works on them. One id that is not a form here
+  refuses the whole call and hands NOTHING on, so a delete after it can never
+  reach part of a list. Left out, `which` reads every form and hands none on -
+  a delete needs the forms named, or "all" said.
+
+  **AND THE FAMILY'S 2D SIDE (version 5, 2026-11-11)** - every DETAIL LINE,
+  SYMBOLIC LINE, FILLED and MASKING REGION and NESTED FAMILY, in `twoDList`:
+  its view or plane, ends in millimetres (an arc's centre and radius), line
+  style or region type, a symbolic line's detail levels and kinds of view,
+  its Visible and what that is linked to, a nested family's type, point,
+  rotation, mirror and linked parameters - and WHAT HOLDS EACH ONE, every
+  dimension and alignment referencing it in words: "locked along Head Top",
+  "locked at an end to Tip", "labelled Length to ...", "EQ with ...". A
+  region's sketch edges are counted under it, never listed as loose lines.
+  `which` takes "2d", "detail line", "symbolic line", "line", "filled
+  region", "masking region", "region" or "nested" - "2d" takes a nested
+  family only when it is 2D itself, a detail item or an annotation, so a
+  delete chained after it never reaches a nested 3D part - and the 2D tools' ids
+  among the forms'. Form words alone read no 2D; 2D words alone read no
+  form. A 2D element is handed on as `elements` only when named by a 2D kind
+  or by id - "all" hands on forms alone, so a delete chained after it never
+  reaches a line. A region's edge named by id is refused, naming the region:
+  its edges are read under it, never handed on alone. Revit giving no edges
+  for a region, or a dimension that cannot be read, is said in a finding.
+
+  It reads only; nothing is changed.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # "all", or kinds and sides with commas between - "void", "solid, revolve".
+    # VERSION 3 (row 5b-1312): or the forms' ids, the long UniqueIds the form
+    # tools give back, commas between - never mixed with kinds and sides.
+    # VERSION 2 (row 5b-488): may be left out, and is then read as "all" -
+    # every form. `optional: true` with `absent: all` is what lets it be left
+    # out (HeronBindingNote.DeclaredAbsent); the add-in reads the card's
+    # default exactly as a typed "all", and the binding note says "which not
+    # given - "all", the card's own default (optional)". Every call of a
+    # fixed-family build had typed which=all.
+    #
+    # VERSION 4 (2026-11-01): left out it binds "not named" - every form READ,
+    # as "all" reads, and NONE handed on as `elements`. SELECT_FAMILY_FORMS
+    # refused a call naming no form, so that a delete could never reach forms
+    # nobody named; this card read them all (row 5b-488). The safer rule is
+    # kept for what is handed on, and the read stays as the owner had it.
+    # "all" typed names every form and hands every one on.
+    #
+    # VERSION 5 (2026-11-11): also the 2D kinds - "2d", "detail line",
+    # "symbolic line", "line", "filled region", "masking region", "region",
+    # "nested" - and 2D elements' UniqueIds among the forms' ids.
+    - name: which
+      type: string
+      source: request
+      optional: true
+      absent: not named
+  provides:
+    - name: formCount
+      # How many forms matched `which`.
+      role: result
+      type: int
+    - name: formList
+      # Every matching form on ONE line: solid or void, kind, id, plane,
+      # extent, volume, subcategory, visibility, and its join or cut. Given
+      # ids, just those forms.
+      # VERSION 6 (issue #1051 A1): entries "  ||  " apart - FIRST "N form(s),
+      # S solid and V void, together reaching X a to b, Y c to d, Z e to f mm";
+      # then one entry per form, the first 60; past 60, a last entry "and K more
+      # form(s), not described here ... their ids: ..." (the first 240 ids),
+      # saying to read them by those ids, up to 60 at a time, or by a kind or a
+      # side. Each form's line is in the reply ONCE. Empty when none matched.
+      role: result
+      type: string
+    - name: combinationList
+      # Every join or cut in the family, with its members, on one line - in
+      # the reply ONCE since version 6.
+      role: result
+      type: string
+    - name: scanned
+      # How many forms the family holds before `which` narrowed them. Work done,
+      # never a thing found (D-52): 0 when the call was refused and nothing read.
+      role: accounting
+      type: int
+    - name: notAFamily
+      # That the document in front is a project, not a family being edited.
+      role: accounting
+      type: bool
+    - name: elements
+      # VERSION 4, from SELECT_FAMILY_FORMS: the forms read, handed on - in the
+      # order their ids were named, each once - for SET_SELECTION,
+      # DELETE_ELEMENTS or any tool that takes elements. EMPTY when the call
+      # refused, all or nothing, and when `which` was left out. To DELETE
+      # them, they go on to DELETE_ELEMENTS through revit_change with
+      # expect_from="report-family-forms where which=<the same ids>", once the
+      # modeller has said yes to that delete (Article 7) - the method
+      # delete-by-id has the steps.
+      role: result
+      type: IList<Element>
+    - name: refused
+      # VERSION 4, from SELECT_FAMILY_FORMS: why nothing was read, every bad id
+      # named - a project in front, ids and words mixed, an id that is not a
+      # form here. Empty when the call ran; a kind that matched nothing is an
+      # answer, not a refusal.
+      role: accounting
+      type: string
+    - name: twoDCount
+      # VERSION 5: how many detail lines, symbolic lines, regions and nested
+      # families matched `which`. 0 when only form words were named.
+      role: result
+      type: int
+    - name: twoDList
+      # VERSION 5: every matching 2D element on ONE line, rows "  ||  " apart:
+      # kind, id, view or plane, ends or extent or point, style or type,
+      # visibility, Visible and its link, parameter links, and every lock,
+      # label and EQ on it. VERSION 7: the first 60 rows, then one row naming
+      # how many more and their ids (the first 240).
+      role: result
+      type: string
+    - name: findings
+      type: IList<string>
+
+# WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
+# read that block's own date and fingerprint, not this comment, for what ran.
+# THE LAST PROOF, KEPT AS A RECORD (2026-11-02, fingerprint fd07c9fa...). It
+# was run against version 4's code; version 5 (2026-11-11) changed impl/, so the
+# card was DRAFT at the time, until Group ND proves version 5. The older note below is kept
+# as it was written, but for its tense.
+#
+# VERSION 2's PROOF, KEPT AS A RECORD. Version 3 changed impl/, so its
+# fingerprint no longer described the code and the card was DRAFT at the time, until Group
+# IO proves version 3 (D-30). It ran `which` "all" and a project, both of
+# which version 3 answers as version 2 did.
+proof:
+  date: '2026-11-23'
+  by: Ajmal PS
+  model: fp-scratch (2,025 elements), Revit 2020, session 35764
+  positive_case: 'run as it would normally be run. returned combinationList , elements 74
+    item(s) [Extrusion, Extrusion, Extrusion, ...], findings 2 item(s) [74 form(s) of 74 in
+    the family match "solid"; 0 join(s) or c..., 74 form(s) handed on as elements - SET_SELECTION
+    highlights ...], formCount 74, formList 74 form(s), 74 solid and 0 void, together reaching
+    X -1000 to 7180, Y -1000 to 1200, Z 0 to 300 mm  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-000009f9
+    (on Ref. Level): X 0 to 600, Y 0 to 500, Z 0 to 100 mm, 18 L, subcategory (the family''s
+    own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid extrusion
+    18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a02 (on Ref. Level): X -100 to 700, Y 1000 to
+    1200, Z 0 to 100 mm, 15.141 L, subcategory (the family''s own), shows in coarse, medium,
+    fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a09
+    (on Ref. Level): X 2000 to 2600, Y 0 to 600, Z 0 to 150 mm, 30 L, subcategory (the family''s
+    own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid extrusion
+    18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a14 (on Ref. Level): X -1000 to -600, Y -500
+    to -100, Z 0 to 300 mm, 48 L, subcategory (the family''s own), shows in coarse, medium,
+    fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a1b
+    (on Ref. Level): X 3000 to 3040, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a22 (on Ref. Level): X 3060 to 3100,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a29
+    (on Ref. Level): X 3120 to 3160, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a30 (on Ref. Level): X 3180 to 3220,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a37
+    (on Ref. Level): X 3240 to 3280, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a3e (on Ref. Level): X 3300 to 3340,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a45
+    (on Ref. Level): X 3360 to 3400, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a4c (on Ref. Level): X 3420 to 3460,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a53
+    (on Ref. Level): X 3480 to 3520, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a5a (on Ref. Level): X 3540 to 3580,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a61
+    (on Ref. Level): X 3600 to 3640, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a68 (on Ref. Level): X 3660 to 3700,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a6f
+    (on Ref. Level): X 3720 to 3760, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a76 (on Ref. Level): X 3780 to 3820,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a7d
+    (on Ref. Level): X 3840 to 3880, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a84 (on Ref. Level): X 3900 to 3940,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a8b
+    (on Ref. Level): X 3960 to 4000, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a92 (on Ref. Level): X 4020 to 4060,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a99
+    (on Ref. Level): X 4080 to 4120, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aa0 (on Ref. Level): X 4140 to 4180,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aa7
+    (on Ref. Level): X 4200 to 4240, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aae (on Ref. Level): X 4260 to 4300,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ab5
+    (on Ref. Level): X 4320 to 4360, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000abc (on Ref. Level): X 4380 to 4420,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ac3
+    (on Ref. Level): X 4440 to 4480, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aca (on Ref. Level): X 4500 to 4540,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ad1
+    (on Ref. Level): X 4560 to 4600, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ad8 (on Ref. Level): X 4620 to 4660,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000adf
+    (on Ref. Level): X 4680 to 4720, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ae6 (on Ref. Level): X 4740 to 4780,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aed
+    (on Ref. Level): X 4800 to 4840, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000af4 (on Ref. Level): X 4860 to 4900,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000afb
+    (on Ref. Level): X 4920 to 4960, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b02 (on Ref. Level): X 4980 to 5020,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b09
+    (on Ref. Level): X 5040 to 5080, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b10 (on Ref. Level): X 5100 to 5140,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b17
+    (on Ref. Level): X 5160 to 5200, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b1e (on Ref. Level): X 5220 to 5260,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b25
+    (on Ref. Level): X 5280 to 5320, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b2c (on Ref. Level): X 5340 to 5380,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b33
+    (on Ref. Level): X 5400 to 5440, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b3a (on Ref. Level): X 5460 to 5500,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b41
+    (on Ref. Level): X 5520 to 5560, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b48 (on Ref. Level): X 5580 to 5620,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b4f
+    (on Ref. Level): X 5640 to 5680, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b56 (on Ref. Level): X 5700 to 5740,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b5d
+    (on Ref. Level): X 5760 to 5800, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b64 (on Ref. Level): X 5820 to 5860,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b6b
+    (on Ref. Level): X 5880 to 5920, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b72 (on Ref. Level): X 5940 to 5980,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b79
+    (on Ref. Level): X 6000 to 6040, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b80 (on Ref. Level): X 6060 to 6100,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b87
+    (on Ref. Level): X 6120 to 6160, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b8e (on Ref. Level): X 6180 to 6220,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  solid extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b95
+    (on Ref. Level): X 6240 to 6280, Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the
+    family''s own), shows in coarse, medium, fine | plan, front/back, left/right  ||  solid
+    extrusion 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b9c (on Ref. Level): X 6300 to 6340,
+    Y -1000 to -960, Z 0 to 40 mm, 0.064 L, subcategory (the family''s own), shows in coarse,
+    medium, fine | plan, front/back, left/right  ||  and 14 more form(s), not described here
+    so that this answer stays short enough to be shown - their ids: 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ba3,
+    18abae73-ad5c-48d6-abd3-653b5eda36a7-00000baa, 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bb1,
+    18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bb8, 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bbf,
+    18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bc6, 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bcd,
+    18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bd4, 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bdb,
+    18abae73-ad5c-48d6-abd3-653b5eda36a7-00000be2, 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000be9,
+    18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bf0, 18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bf7,
+    18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bfe. Read them by naming those ids, up to 60
+    at a time, or by a kind or a side - "void", "revolve", "solid, extrusion" - to read fewer
+    at once. Every one of the 74 is still handed on, to select or delete., invariant CultureInfo,
+    kindOf Func`2, mm Func`2, notAFamily false, planeOf Func`2, refused (null), scanned 74,
+    squash Func`2, twoDCount 0, twoDList . inputs came which as given. on fp-scratch'
+  negative_case: run with which=123456 instead - chosen because it should not contain what
+    this fragment reports. returned combinationList , elements 0 item(s), findings 1 item(s)
+    [Nothing was read. "123456" is not an id in this family - tha...], formCount 0, formList
+    , invariant CultureInfo, kindOf Func`2, mm Func`2, notAFamily false, planeOf Func`2, refused
+    Nothing was read. "123456" is not an id in this family - that is an element number; give
+    the long id the form tools gave back., scanned 0, squash Func`2, twoDCount 0, twoDList
+    . inputs came which as given. on fp-scratch
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: 3545dba0dc8cd0c7
+  fingerprint: 3008e1c9cbeee0ea
+  releases:
+  - release: '2024'
+    date: '2026-11-12'
+    by: Ajmal PS
+    model: R24 Arrow, Revit 2024, session 13164 - the count is NOT recorded because 3,209
+      elements was measured on R24 Project, the document in front, and this ran against another
+      one (row 15)
+    positive_case: run as it would normally be run. returned combinationList , edgesOf 1 entry(ies),
+      edgesUnread 0, elements 3 item(s) [Line, Line, Detail Filled Region], findings 4 item(s)
+      [3 2D element(s) of 3 lines, regions and nested families matc..., 0 form(s) of 0 in
+      the family; 0 join(s) or cut(s)., This family has no forms yet - nothing has been modelled
+      in ..., ...], formCount 0, formList , ids 0 item(s), invariant CultureInfo, isViewBased
+      Func`2, joins 0 item(s), kind2D Func`2, kindOf Func`2, known 9 item(s) [solid, void,
+      extrusion, ...], mm Func`2, named HashSet`1, named2D false, namedInOrder 0 item(s),
+      notAFamily false, notNamed false, parts 1 item(s) [2d], planeOf Func`2, problems 0 item(s),
+      refused (null), regionOfEdge 3 entry(ies), regions 1 item(s) [Detail Filled Region],
+      rows 0 item(s), scanned 0, squash Func`2, twoDCount 3, twoDList detail line bbdc94a4-bb02-427a-ad05-ea4d465a29c6-000008f4
+      (in view Ref. Level), from 0,0,0 to 600,0,0 mm, 600 long, style Detail Items, Visible
+      yes, nothing holds it  ||  detail line bbdc94a4-bb02-427a-ad05-ea4d465a29c6-000008f5
+      (in view Ref. Level), arc from 0,150,0 to 0,-150,0, centre 0,0,0, radius 150 mm, style
+      Detail Items, Visible yes, nothing holds it  ||  filled region bbdc94a4-bb02-427a-ad05-ea4d465a29c6-000008f8
+      (in view Ref. Level), type Solid Fill - Black, 1 loop(s), X 600 to 900, Y -80 to 80,
+      Z 0 to 0 mm, 3 sketch edge(s), Visible yes, nothing holds it, twoDWords 16 entry(ies),
+      wanted2D HashSet`1, words 0 item(s), words2D 1 item(s) [2d]. inputs came which as given.
+      on R24 Arrow
+    negative_case: run with which=nested instead - chosen because it should not contain what
+      this fragment reports. returned combinationList , edgesOf 1 entry(ies), edgesUnread
+      0, elements 0 item(s), findings 4 item(s) [0 2D element(s) of 3 lines, regions and nested
+      families matc..., 0 form(s) of 0 in the family; 0 join(s) or cut(s)., This family has
+      no forms yet - nothing has been modelled in ..., ...], formCount 0, formList , ids 0
+      item(s), invariant CultureInfo, isViewBased Func`2, joins 0 item(s), kind2D Func`2,
+      kindOf Func`2, known 9 item(s) [solid, void, extrusion, ...], mm Func`2, named HashSet`1,
+      named2D false, namedInOrder 0 item(s), notAFamily false, notNamed false, parts 1 item(s)
+      [nested], planeOf Func`2, problems 0 item(s), refused (null), regionOfEdge 3 entry(ies),
+      regions 1 item(s) [Detail Filled Region], rows 0 item(s), scanned 0, squash Func`2,
+      twoDCount 0, twoDList , twoDWords 16 entry(ies), wanted2D HashSet`1, words 0 item(s),
+      words2D 1 item(s) [nested]. inputs came which as given. on R24 Arrow
+    fingerprint: e4a1c3bb31a47ced
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `GenericForm` with `IsSolid`, `Subcategory`, `GetVisibility()` and
+  `CombinableElement.Combinations`; `Extrusion.Sketch`, `Revolution.Sketch`,
+  `Blend.BottomSketch`, `Sweep.PathSketch` and `SweptBlend.PathSketch`;
+  `Sketch.SketchPlane` and `GeomCombination.AllMembers` read the same 2020
+  through 2027 (the RevitAPI reference assemblies, read 2026-10-01).
+  Version 5 adds `DetailCurve`, `SymbolicCurve.GetVisibility`,
+  `CurveElement.GeometryCurve` / `LineStyle` / `SketchPlane`,
+  `FilledRegion.IsMasking` / `GetBoundaries`,
+  `Element.GetDependentElements(ElementFilter)`, `Element.OwnerViewId`,
+  `Dimension.References` / `FamilyLabel` / `IsLocked` / `AreSegmentsEqual` /
+  `NumberOfSegments`, `FamilyManager.GetAssociatedFamilyParameter`,
+  `LocationPoint.Rotation` and `FamilyInstance.Mirrored`, the same 2020
+  through 2027 (read 2026-11-11). One implementation, no #if.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "what forms are in this family"              -> here
+#   "list the voids in this family with their ids" -> here
+#   "what parameters does this family have"      -> REPORT_FAMILY_PARAMETERS
+#   "what is inside this family"                 -> REPORT_NESTED_FAMILIES,
+#                                                   the families nested in it
+#   "select the void forms"                      -> here, which=void, then
+#                                                   SET_SELECTION with its
+#                                                   `elements`
+#   "select the forms with these ids"            -> here, then SET_SELECTION
+#   "delete these forms"                         -> here when their ids are
+#                                                   given, then DELETE_ELEMENTS
+#                                                   - the method delete-by-id
+#   "delete the ones I selected"                 -> DELETE_ELEMENTS - the
+#                                                   selection is already there
+#   "which forms are made of steel"              -> SELECT_BY_MATERIAL
+#   "what is locked to the planes in this family" -> here (version 5), the
+#                                                   2D side with its locks -
+#                                                   NOT WON YET, see below
+#   "list the symbolic lines in this family"     -> here, which="symbolic line"
+#   "what is the nested arrow linked to"         -> here, which="nested"
+#   "what labels are in this family"             -> REPORT_FAMILY_LABELS
+#   "what is locked to this" - elements given    -> REPORT_CONSTRAINTS
+#   "lock the arrow's lines to the planes"       -> LOCK_FAMILY_LINES_TO_PLANES,
+#                                                   a change; this only reads
+#   MEASURED 2026-11-11 (scratch store, check-routing): "what is locked to
+#   the reference planes in this family" and "which lines in this family are
+#   not locked" reached LOCK_FAMILY_LINES_TO_PLANES, a CHANGE, first - so
+#   they are NOT utterances of this card (Codex review, PR #843): a READ
+#   question must never be advertised where a change wins it. The routing
+#   fix belongs on that card's side (row 5b-1496). "what is the nested arrow
+#   family linked to" and "read back the plan symbol of this family" reach
+#   other READ cards; kept, recorded, not reworded to buy a rank.
+#
+# 2026-11-01 - SELECT_FAMILY_FORMS WAS MERGED INTO THIS CARD (version 4) on the
+# owner's instruction ("make sure there is no duplicate tools"), and is
+# DEPRECATED. The same job: the forms of the family in the Family Editor, by
+# the ids the form tools gave back or by kind and side, read the same way. Its
+# outputs now: `elements` and `refused` by the same names, `formList` and
+# `scanned` by the same names; its `forms` input is `which`. An action card's
+# `elements` feeds SET_SELECTION and DELETE_ELEMENTS as a filter card's does:
+# the add-in keeps every element a run leaves on the chain whatever the kind,
+# and composition is read from the contracts.
+
+utterances:
+  - what forms are in this family
+  - list the voids in this family with their ids
+  - show me the extrusions in this family
+  - which solids and voids is this family made of
+  # MOVED 2026-11-01 from SELECT_FAMILY_FORMS, merged into this card.
+  - select these forms
+  - select the forms with these ids
+  - select the void forms
+  - get the forms with these ids
+  - delete one form from the family by its id
+  # VERSION 5 (2026-11-11) - the family's 2D side.
+  - list the symbolic lines and filled regions in this family
+  - show me the 2D lines in this family with their ends
+  - what is the nested arrow family linked to
+  - read back the plan symbol of this family
+  # ADDED 2026-11-21, row 5b-1496 (issue #956). Both reached
+  # LOCK_FAMILY_LINES_TO_PLANES, a CHANGE, before this read, which since
+  # version 5 says what each line is locked to. Declared word for word, so
+  # identity answers them before ranking; at the END, so the re-ranker's
+  # eight (D-134) are unchanged.
+  - what is locked to the reference planes in this family
+  - which lines in this family are not locked
+  # ADDED 2026-11-21, row 5b-1946 (issue #956), on the owner's word that day
+  # ("fix the remaining open rows in 956"). A lock question in other words. At the END, so the eight the
+  # re-ranker reads (D-134) are unchanged.
+  - is this line locked to a reference plane

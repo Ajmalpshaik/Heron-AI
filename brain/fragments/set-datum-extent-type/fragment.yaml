@@ -1,0 +1,197 @@
+heron-agent: HERON-REVIT-LVL-027
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-104
+semantic-identity: "make this grid 2d in this view, or put it back to 3d, and say which it was"
+kind: action
+domain: revit.datums
+capability: SET_DATUM_EXTENT_TYPE
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 2 (2026-11-01) - RESET_DATUM_EXTENTS WAS MERGED INTO THIS CARD on the
+# owner's instruction ("make sure there is no duplicate tools"), and is
+# DEPRECATED. That card was this one's write in one direction - every dragged,
+# view-specific end back to the shared 3D extent - over many views; here it is
+# viewSpecific false. What it had and this one lacked: MANY VIEWS (`views`
+# beside `view`); a datum not shown in a view skipped there without a refusal;
+# REFUSALS PER DATUM in `refused`; ends counted (`endsChanged`); the datums
+# already as asked (`alreadyAsAsked`); and grids and levels only.
+#
+# A DEFECT OF VERSION 1, FIXED IN THE MERGE: a SetDatumExtentType that threw,
+# or read back on the other extent type, was stepped over without a word - the
+# failed write vanished and the datum was simply not in `changed`. Now it puts
+# the datum in `refused`, as RESET_DATUM_EXTENTS did. Where that card's
+# outputs are now: `endsReset` -> `endsChanged`; `datumsChanged` -> `changed`;
+# `alreadyShared` -> `alreadyAsAsked`; `notADatum` and `refused` -> the same
+# names. Its `views` is `views`.
+#
+# Version 1's proof below no longer described the code (impl/ changed) and
+# was kept as the record; DRAFT at the time, until version 2 is proved on a
+# real model (D-30).
+
+purpose: >
+  Reads whether each grid or level end is on its shared 3D extent or on a
+  view-specific 2D one, and sets it either way.
+
+  **ONLY ONE DIRECTION EXISTED.** `RESET_DATUM_EXTENTS` writes
+  `DatumExtentType.Model`, which is 2D to 3D - it throws away the per-view
+  override somebody made by dragging an end. Measured 2026-09-18,
+  `SetDatumExtentType` appears exactly ONCE in the whole library, at
+  `reset-datum-extents/impl/any/fragment.cs:60`, and the value is always `Model`.
+  So a modeller could be handed back the shared extent and could never be given a
+  view-specific one - which is the ordinary drafting job of shortening one grid
+  in one view without touching the other twenty.
+
+  **AND THE STATE COULD NOT BE ASKED FOR.** `MAXIMIZE_DATUM_EXTENTS` calls
+  `GetDatumExtentTypeInView` and reports which ends are view-specific, but only as
+  accounting while it stretches things. Nothing answered *"is this grid 2D or 3D
+  in this view"* without modifying the model to find out. So this reads first and
+  reports what it found BEFORE changing it, the way `SET_VIEW_PROPERTIES` and
+  `SET_VIEW_PROPERTIES` both read and set.
+
+  **EXTENTS ARE SHARED AND BUBBLES ARE NOT, AND CONFUSING THEM CHANGES TWENTY
+  VIEWS.** `SET_DATUM_BUBBLES` states it plainly: bubbles are per end and per
+  view; the MODEL extent is shared across every view. Setting an end back to
+  `Model` here therefore reaches every view that shows it, not just this one.
+  That is the point of the call and it is said out loud rather than discovered.
+
+  **BOTH ENDS ARE HANDLED SEPARATELY**, because only one is usually dragged.
+
+  Version 2 takes many views at once - `views` - and names every datum an end
+  of which Revit would not change, in `refused`.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Version 2: `view`, `views`, or both - every view named, each once. One
+    # of them must name a view.
+    - name: view
+      type: View
+      source: request
+      optional: true
+    # VERSION 2, from RESET_DATUM_EXTENTS. More views, every end of every datum
+    # set in each. Left out: an empty list - `view` alone, as version 1.
+    - name: views
+      type: IList<View>
+      source: request
+      optional: true
+    - name: elements
+      type: IList<Element>
+    - name: viewSpecific
+      type: bool
+      source: request
+  provides:
+    - name: changed
+      role: result
+      type: IList<ElementId>
+    - name: wasAlready
+      # Ends already on the extent type asked for, so there was nothing to do.
+      # Evidence it looked, never a change it made (D-52).
+      role: accounting
+      type: int
+    - name: notADatum
+      # Handed in but not a grid or a level. Given and unusable (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      type: IList<string>
+    - name: endsChanged
+      # VERSION 2, from RESET_DATUM_EXTENTS. Ends now on the extent type asked,
+      # read back - one datum can change at both ends in three views.
+      role: result
+      type: int
+    - name: alreadyAsAsked
+      # VERSION 2. Datums every shown end of which was ALREADY as asked, so
+      # there was nothing to do. Evidence it looked (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # VERSION 2. Datums with an end Revit would not change - the set threw,
+      # or read back on the other type. Version 1 dropped these without a word
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-11-02'
+  by: Ajmal PS
+  model: P1102 MEP (21,446 elements), Revit 2020, session 59096
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase's own values - run inside a
+    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    alreadyAsAsked 0 item(s), changed 4 item(s) [378117, 378118, 378119, ...], ends 2 item(s)
+    [End0, End1], endsChanged 8, findings 1 item(s) [4 datum(s) changed to 2D (that view only)
+    in 1 view(s) - 8 e...], inViews 1 item(s) [North - Mech], notADatum 0 item(s), refused
+    0 item(s), viewSpecific true, views 0 item(s), wanted DatumExtentType, wasAlready 0. inputs
+    came view as given; views not given - new List<View>() (optional); elements from the selection
+    (4); viewSpecific as given. on P1102 MEP
+  negative_case: run with category=Ducts, inViewOnly=Callout of Level 1 HVAC WSHP TYP, view=Callout
+    of Level 1 HVAC WSHP TYP, viewSpecific=True instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running filter-elements-by-category,
+    set-selection with this phase's own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyAsAsked 0 item(s), changed
+    0 item(s), ends 2 item(s) [End0, End1], endsChanged 0, findings 1 item(s) [0 datum(s)
+    changed to 2D (that view only) in 1 view(s) - 0 e...], inViews 1 item(s) [Callout of Level
+    1 HVAC WSHP TYP], notADatum 10 item(s) [404243, 411658, 411660, ...], refused 0 item(s),
+    viewSpecific true, views 0 item(s), wanted DatumExtentType, wasAlready 0. inputs came
+    view as given; views not given - new List<View>() (optional); elements from the selection
+    (10); viewSpecific as given. on P1102 MEP
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 35c92990534e1d57
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `DatumPlane.SetDatumExtentType(DatumEnds, View, DatumExtentType)` and
+  `DatumPlane.GetDatumExtentTypeInView(DatumEnds, View)` are present 2020 through
+  2027, and `DatumExtentType` has exactly two values - `Model` and `ViewSpecific`
+  - on every release. Read off the reference assemblies at both ends on
+  2026-09-18.
+
+# ROUTING - repeated in MAXIMIZE_DATUM_EXTENTS and SET_DATUM_BUBBLES.
+#
+#   "make this grid 2d here"        -> here, viewSpecific true
+#   "is this grid 2d or 3d"         -> here - it reports before it changes
+#   "put the dragged ends back"     -> here, viewSpecific false, with every view
+#                                      in `views` - RESET_DATUM_EXTENTS's job
+#                                      since version 2
+#   "the grid is short in this view only" -> here, viewSpecific false
+#   "the grids only go half way"    -> MAXIMIZE_DATUM_EXTENTS, which lengthens
+#                                      the SHARED extent. Run this first where
+#                                      a view overrides it, or that fix shows
+#                                      nothing there
+#   "list the grids"                -> LIST_GRIDS
+#   "the grids stop in different places" -> MAXIMIZE_DATUM_EXTENTS
+#   "the bubbles are on the wrong side"  -> SET_DATUM_BUBBLES - per VIEW, which
+#                                      the model extent is not
+
+utterances:
+  - make this grid 2d in this view
+  - change the grid from 3d to 2d
+  - set this level back to 3d
+  - is this grid 2d or 3d here
+  - make the grid view specific
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided: "make this
+  # grid 2d here": CREATE_GRID on the trained backend answered it.
+  - make this grid 2d here
+  # MOVED 2026-11-01 from RESET_DATUM_EXTENTS, merged into this card.
+  - the grid is short in this view
+  - reset the grid extents
+  - someone dragged the grid ends in this view
+  - put the levels back to model extent
+  - the grids look different in every view
+  - someone dragged the grid ends
+  # ...and its semantic identity, which nothing else declares:
+  - somebody dragged a grid end and now it is short in this view only

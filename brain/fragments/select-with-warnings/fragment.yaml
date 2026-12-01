@@ -1,0 +1,149 @@
+heron-agent: HERON-REVIT-WRN-016
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-010
+semantic-identity: "the elements revit is currently complaining about"
+kind: filter
+domain: revit.selection
+capability: SELECT_WITH_WARNINGS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO READ_MODEL_WARNINGS
+# (read-model-warnings), on the owner's instruction in conversation: "make sure there is no
+# duplicate tools", every conflict to keep the SAFER rule. Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable and
+# it can be brought back. Nothing offers it now - retrieval leaves DEPRECATED
+# out, and its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to READ_MODEL_WARNINGS. The proof below, where
+# there is one, is the record of what this card's code did, not a claim about
+# today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: READ_MODEL_WARNINGS
+  why: >
+    The same job: READ_MODEL_WARNINGS version 2 hands on the elements Revit's
+    warnings name, each once, with this card's `errorsOnly` and
+    `descriptionContains`, `unresolved` beside the ids in `notInThisModel`, and
+    its findings - how many elements of how many warnings, "no warning matched
+    that filter", and that a clash or a standard is never a Revit warning - above
+    that card's rows grouped by message, worst first.
+
+purpose: >
+  Turns the model's current warning list into a SET OF ELEMENTS that can be
+  selected, isolated, coloured or handed to a fix - optionally narrowed to
+  errors only, or to warnings whose text contains a phrase.
+
+  **READ_MODEL_WARNINGS reports the warnings; this returns the elements.** They
+  read as the same job and they are not: one produces a list to look at, the
+  other produces something the next fragment can act on. Both exist because the
+  review and the fix are separate steps.
+
+  **One element is usually named by several warnings, and it appears once.** A
+  wall in three "elements overlap" warnings is one wall to select. Adding the
+  failing elements of every warning together gives a list with duplicates in
+  it, and every count taken from that list is then wrong.
+
+  **A warning can name an element that is no longer there.** Warnings are
+  resolved as the model changes and Revit's list is not always ahead of it, so
+  ids that no longer resolve are counted as `unresolved` rather than dropped -
+  a large unresolved figure means the warning list is stale, which is worth
+  knowing before acting on it.
+
+  **This is Revit's warning list, not a quality audit.** A clash, a wrong size,
+  a missing tag and a broken naming convention are not warnings and none of
+  them appear here. FIND_CLASHES, CHECK_FAMILY_STANDARDS and the other QA
+  fragments answer those.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: errorsOnly
+      type: bool
+      source: request
+    - name: descriptionContains
+      type: string
+      source: request
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: unresolved
+      # Warning ids that no longer resolve, COUNTED RATHER THAN DROPPED - a
+      # large figure here means the warning list is stale. About the list,
+      # never an element it found (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-08'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 1680
+  positive_case: run as it would normally be run. returned considered 145, elements 87 item(s)
+    [Cafe 101, Mezzanine Dining M100, Heat Recovery Unit (HRU), ...], errorsOnly false, findings
+    2 item(s) [87 element(s) named by 145 of the model's warnings. Each ele..., These are
+    Revit's own warnings. A clash, a wrong size, a mis...], phrase , seen 87 item(s) [1422594,
+    1492963, 1365188, ...], unresolved 0. inputs came errorsOnly as given; descriptionContains
+    as given. on Snowdon-scratch_ajmal.al
+  negative_case: run with errorsOnly=false, descriptionContains=ZZZNOTHINGHERE instead - chosen
+    because it should not contain what this fragment reports. returned considered 0, elements
+    0 item(s), errorsOnly false, findings 3 item(s) [0 element(s) named by 0 of the model's
+    warnings, description..., No warning matched that filter - the model may still have ot...,
+    These are Revit's own warnings. A clash, a wrong size, a mis...], phrase ZZZNOTHINGHERE,
+    seen 0 item(s), unresolved 0. inputs came errorsOnly as given; descriptionContains as
+    given. on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: ae32cc403dd2ec1d
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Document.GetWarnings`,
+  `FailureMessage.GetSeverity`, `GetDescriptionText`, `GetFailingElements` and
+  the `FailureSeverity` enum are present 2020 through 2027, compiled at both
+  ends. Duplicate ids are removed by comparing ElementId to ElementId, never by
+  reading either as a number.
+
+# ROUTING - repeated in READ_MODEL_WARNINGS, FIND_CLASHES and
+# CHECK_FAMILY_STANDARDS.
+#
+#   "select everything with a warning" -> here
+#   "fix the slightly off axis warnings" -> STRAIGHTEN_OFF_AXIS_LINES, after this
+#                                       selects them (2026-10-12)
+#   "isolate the error level warnings" -> here with errorsOnly, then
+#                                       ISOLATE_ELEMENTS
+#   "what warnings does this
+#    model have"                     -> READ_MODEL_WARNINGS - the list to read,
+#                                       grouped and counted
+#   "show me the duplicate
+#    instances"                      -> FIND_DUPLICATE_ELEMENTS, which is the
+#                                       fragment built for it. Revit does raise
+#                                       identical-instance WARNINGS, so this one
+#                                       finds them too if a description phrase
+#                                       is given - but the dedicated check is
+#                                       the better answer and does not depend on
+#                                       Revit having noticed
+#   "what clashes"                   -> FIND_CLASHES. A clash is not a Revit
+#                                       warning and will never appear here
+#   "are the families named
+#    properly"                       -> CHECK_FAMILY_STANDARDS - a standard is
+#                                       ours, a warning is Revit's
+
+utterances:
+  - select everything with a warning
+  - show me the elements revit is warning about
+  - isolate the error level warnings
+  - find elements with duplicate instances warning
+  - which elements have warnings

@@ -1,0 +1,208 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-010
+semantic-identity: "put a section box around these elements in the 3D view"
+kind: action
+domain: revit.views
+capability: SET_VIEW_SECTION_BOX
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 2 (2026-11-20) - `refusalReasons` IS ONE STRING, NOT A LIST, and back to DRAFT.
+# FRAGMENT-ISSUES row 108 (issue #912, the owner's "yes, now" on 2026-11-20):
+# this card can only ever give ONE reason - each refusal ends its own
+# exclusive branch, read by hand in row 120 - and a one-reason list reached
+# the reply as "1 item(s) [...]", cut at 60 characters, so the reason was
+# lost. A string reaches the reply whole. Each refusal's words are
+# unchanged; it is assigned once, not appended, and is null when nothing
+# was refused. Version 1 was PROVEN (the proof block below, kept as the
+# record of what it proved); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group OP is run (D-30).
+
+purpose: >
+  Sets a 3D view's section box to enclose the given elements, with a margin.
+  The habit every coordinator has - find the clash, box it, look at it - and
+  nothing here could do it.
+
+  **A section box is not a filter and does not hide anything.** It cuts the view
+  geometrically: everything inside the box is shown, including elements nobody
+  asked about. ISOLATE_ELEMENTS is the fragment for "show only these"; the two
+  get asked for in the same words and do different things.
+
+  **The margin is a per-request input with no default.** How much context to keep
+  around a clash is a judgement about the job, and a number invented here would
+  become a number quietly relied on.
+
+  **Only a 3D view has a section box.** Asked of a plan or a section, this
+  refuses by name rather than doing nothing - a silent no-op reads as a broken
+  tool while the user waits for the view to change.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: view
+      type: View
+      source: request
+    - name: elements
+      type: IList<Element>
+    - name: marginMm
+      type: double
+      source: request
+  provides:
+    - name: applied
+      role: result
+      type: bool
+    - name: enclosed
+      role: result
+      type: int
+    - name: noGeometry
+      # Elements with no geometry to box, so it could not be enclosed. The
+      # evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: viewRefused
+      # The view declined the change - a template owns the slot, or the view
+      # cannot take it at all. The evidence it looked and said no, never a
+      # change it made (D-52).
+      role: accounting
+      type: bool
+    - name: refusalReasons
+      # WHY it declined, in the user's words - one sentence per cause. It
+      # tells "this view cannot carry a section box" apart from "the view is
+      # fine and the selection has no geometry", which shared `viewRefused`
+      # until 2026-09-09 and have opposite fixes. The evidence it looked and
+      # said no, never a thing it FOUND, so it must not count toward "did
+      # this come back empty" (D-52).
+      # ONE STRING since version 2 (row 108): at most one reason fires, and
+      # a one-item list was cut to 60 characters in the reply. Null when
+      # nothing was refused.
+      role: accounting
+      type: string
+
+# WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
+# read that block's own date and fingerprint, not this comment, for what ran.
+# BACK TO DRAFT ON 2026-09-09, AND THE PROOF BELOW WAS KEPT AS THE RECORD OF
+# WHY.
+#
+# The proof was taken, and then the implementation was changed by the commit
+# that split `viewRefused` in two - "set-view-section-box: viewRefused meant two
+# opposite things". The negative case recorded below is precisely what that
+# commit set out to fix: it used a PLAN VIEW and reported `viewRefused true`,
+# which is the weak negative the owner objected to, because a plan view cannot
+# carry a section box at all. The new code answers that case differently - the
+# strong negative leaves `viewRefused` FALSE and says in words that the view was
+# fine and the selection was not.
+#
+# So that proof was evidence about code that no longer existed. It was not stale
+# in the platform-skew sense and WAS NOT to be re-stamped: re-taking it against
+# a model was the only thing that could make this PROVEN again (D-30).
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124, Revit 2024, session 26904 - the count is NOT recorded because 2,021
+    elements was measured on M_Desk, the document in front, and this ran against another one
+    (row 15)
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase's own values - run inside a
+    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    MillimetresPerFoot 304.8, applied true, enclosed 6, marginMm 500, noGeometry 0 item(s),
+    refusalReasons (null), view3D View3D, viewName '{3D}', viewRefused false. inputs came
+    view as given; elements from the selection (6); marginMm as given. on Night Rig 1124
+  negative_case: 'run with categories=Elevations, inViewOnly=FloorPlan: Level 1, marginMm=500,
+    view={3D} instead - chosen because it should not contain what this fragment reports -
+    the arrangement was re-made first by running filter-elements-by-category, set-selection
+    with this phase''s own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, applied false, enclosed
+    0, marginMm 500, noGeometry 5 item(s) [8142, 8174, 8208, ...], refusalReasons none of
+    the 5 element(s) handed in has any geometry to enclose, so NOTHING WAS CHANGED and the
+    existing section box is left as it was. ''{3D}'' is a 3D view and would have taken a box
+    - a box stretched to nothing would cut the view to an empty screen. The element(s) are
+    named in noGeometry, view3D View3D, viewName ''{3D}'', viewRefused false. inputs came
+    view as given; elements from the selection (5); marginMm as given. on Night Rig 1124'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 1ef67678a424d102
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `View3D.SetSectionBox`,
+  `View3D.IsSectionBoxActive` and `Element.get_BoundingBox(null)` are unchanged
+  2020 to 2027. Millimetres to feet is arithmetic, not `UnitUtils` (D-20).
+
+# ROUTING - repeated in ISOLATE_ELEMENTS, which is the usual meaning.
+#
+#   "show me just these"              -> ISOLATE_ELEMENTS - hides the rest
+#   "box these up" / "section box"    -> here - cuts the view around them
+#   "how big is the box around these" -> REPORT_BOUNDING_BOX - a MEASUREMENT
+#                                        in mm, changing no view. That
+#                                        sentence resolved HERE until
+#                                        2026-09-05, and this fragment edits
+#                                        the view instead of answering
+#   "create a section through this"   -> CREATE_SECTION_VIEW. A NEW
+#                                        DRAWING that can go on a sheet.
+#                                        Same word, entirely different
+#                                        job: this fragment makes nothing
+#   "make a section here"             -> CREATE_SECTION_VIEW
+#   "zoom to these"                   -> SET_SELECTION with show, which moves the
+#                                        camera and changes no view setting.
+#                                        A section box is not a zoom - below
+#
+# ISOLATING AND BOXING ARE ASKED FOR IN THE SAME WORDS AND ARE NOT THE SAME.
+# Isolating hides everything else and leaves the camera alone; a section box
+# keeps whatever else is inside it and cuts everything outside, including the
+# building. Landing on the wrong one gives a view that looks broken.
+#   "put a scope box round this area" -> NOTHING IN THIS LIBRARY, and it is
+#                                       not an omission. Revit exposes NO way
+#                                       to create a scope box - checked
+#                                       against the shipped assemblies for
+#                                       2020 AND 2027, where the only matches
+#                                       are print and export flags. Draw one
+#                                       by hand once (View, Scope Box); every
+#                                       other job here works on one that
+#                                       exists
+
+# SENTENCES ADDED 2026-09-01 BECAUSE THE ROUTING TABLE ABOVE ALREADY CLAIMED
+# THEM. A routing table is a COMMENT and comments are not indexed - the search
+# reads semantic-identity, the utterances, the capability, the domain and the
+# purpose, and nothing else. So a table saying "-> here" recorded a decision
+# that retrieval could not act on, and these resolved elsewhere.
+
+#   "set the scope box on these views" -> ASSIGN_SCOPE_BOX_TO_VIEW - a scope box
+#                                        is shared and named; a section box
+#                                        belongs to this 3D view alone
+#   "crop the view to follow the room shape" -> SET_VIEW_CROP
+# "zoom to these" WAS CLAIMED HERE AND BELONGS TO ZOOM_TO_ELEMENTS - SET_SELECTION
+# with show since it was merged there, 2026-11-01 - "take me
+# to these on screen". A SECTION BOX IS NOT A ZOOM: one navigates, the other
+# changes what the view shows everybody. Both claiming it made the phrase
+# `__ambiguous__`, a deliberate miss, so a navigation request fell through to
+# ranking with a MODIFY in the running. FRAGMENT-ISSUES row 116.
+#
+# "zoom the 3d view to these" stays: it names the 3D view and the section box
+# IS how that is done, so it is this fragment's sentence and not a borrowed one.
+utterances:
+  - put a section box around this
+  - box these up so I can see them
+  # ADDED 2026-11-01, row 5b-387. The routing table above claims it ("box
+  # these up" / "section box" -> here) and a comment is not indexed, so
+  # ranking decided: measured that day on a private store of this checkout it
+  # answered EXTRUDE_BETWEEN_PLANES, a family solid, on the trained backend
+  # (model2vec potion-base-8M) and REPORT_BOUNDING_BOX on lexical.
+  - box these up
+  - section box around the clash
+  - crop the 3d view to these
+  - zoom the 3d view to these

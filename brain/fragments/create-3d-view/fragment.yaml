@@ -1,0 +1,121 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-013
+semantic-identity: "make a new 3D view"
+kind: action
+domain: revit.views
+capability: CREATE_3D_VIEW
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Creates a fresh 3D view. The coordination view somebody makes to look at one
+  problem, rather than disturbing a view that is on a sheet.
+
+  **Creating and duplicating are different jobs and the words are the same.**
+  `DUPLICATE_VIEWS` copies an existing view with its settings; this makes a new
+  one from the template type, carrying none. Somebody who says *"make me a 3D
+  view like that one"* wants the first.
+
+  **The view family type is an input.** A project can carry several 3D view
+  types with different templates and defaults attached, and which one is
+  correct is an office convention, not something to infer (D-33).
+
+  **It is a plain isometric and nothing more.** No section box, no isolation,
+  no camera position. Those are separate capabilities on purpose — the view
+  this makes is the thing they act on, and a fragment that did all four could
+  not be re-used for any one of them.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: viewFamilyTypeId
+      type: ElementId
+      source: request
+    - name: name
+      type: string
+      source: request
+  provides:
+    - name: viewId
+      role: result
+      type: ElementId
+    - name: named
+      # Whether the name asked for was accepted. The evidence it tried, never
+      # a view it made (D-52).
+      role: accounting
+      type: bool
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,432 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned named true, refused false, viewId
+    1 item(s) [id 925894]. inputs came viewFamilyTypeId as given; name as given. on test projject
+  negative_case: run with viewFamilyTypeId=Floor Plan, name=HERON TEST 3D B instead - chosen
+    because it should not contain what this fragment reports - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned named false, refused
+    true, viewId (null). inputs came viewFamilyTypeId as given; name as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: b848aaab2225f1aa
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `View3D.CreateIsometric` and
+  `View.Name` are unchanged 2020 to 2027, and the view family type arrives as
+  an ElementId object taken from a live element.
+
+# ROUTING - repeated in DUPLICATE_VIEWS and SET_VIEW_SECTION_BOX.
+#
+#   "make a new 3d view"          -> here
+#   "duplicate this view"         -> DUPLICATE_VIEWS - keeps the settings
+#   "make one like that one"      -> DUPLICATE_VIEWS, not here
+#   "box it round the clash"      -> SET_VIEW_SECTION_BOX, on the view this made
+#
+# CREATE AND DUPLICATE ARE ASKED FOR IN ONE SENTENCE. A new view carries the
+# type's defaults and nothing of the view somebody was looking at, which is a
+# surprise if they meant "like that one".
+
+
+# ROUTING (2026-10-12, the gap fill)
+#
+#   "make a perspective from the entrance"  -> FRAME_ELEMENTS_IN_CAMERA
+
+
+# ROUTING (2026-11-01, the Companion's model view) - the same row is in
+# REPORT_MODEL_GEOMETRY.
+#
+#   "show the model in 3D"                  -> REPORT_MODEL_GEOMETRY. It
+#                                              reached here by ranking until
+#                                              2026-11-01; the owner asked for
+#                                              these words for the Companion's
+#                                              3D model view, which READS the
+#                                              model's geometry and makes no
+#                                              Revit view. A NEW Revit view is
+#                                              still asked for here, in this
+#                                              card's own words
+utterances:
+  - make a new 3d view
+  - create a 3d view
+  - I need a fresh 3d view
+  - give me a coordination view
+  - new isometric view

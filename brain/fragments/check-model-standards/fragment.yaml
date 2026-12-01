@@ -1,0 +1,257 @@
+heron-agent: HERON-QA-BIM-011
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-026
+semantic-identity: "does this model follow the project's own naming and data rules, before it is issued"
+kind: action
+domain: revit.qa
+capability: CHECK_MODEL_STANDARDS
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Checks the model against the project's own naming and data conventions - view
+  names, sheet numbers, level names, workset names, MEP system names, and
+  whether the parameters the project requires are actually filled in. The sweep
+  before a model is issued, and the one that finds the twelve views somebody
+  called *"Copy of Copy of Level 1"*. It changes nothing.
+
+  **THE RULES ARE PATTERNS YOU SUPPLY, NOT A STANDARD THIS FRAGMENT KNOWS.**
+  Naming conventions are project-specific and change between employers and
+  between clients; a fragment with one hard-coded would be wrong on every job
+  but one. Each rule is plain text with `*` as a wildcard, which is the form
+  somebody who owns the standard can write and check without being a programmer.
+
+  **WILDCARDS ONLY, AND THAT IS A DECISION RATHER THAN A LIMITATION.** The
+  pattern language is `*` and literal text, case-insensitive. A regular
+  expression would be more powerful and would move authorship of the standard
+  from the person who owns it to whoever is holding the keyboard.
+
+  **IT REPORTS WHAT IT COULD NOT CHECK, AND THAT IS AS IMPORTANT AS WHAT
+  FAILED.** A rule set naming no pattern for sheets does not mean the sheets are
+  fine - it means nobody looked. Every section says NOT CHECKED, with the
+  reason, instead of printing a reassuring zero. This is the same defect as a
+  filter that matches nothing and reports success, and it is the one this whole
+  project exists around.
+
+  **BLANK AND ABSENT ARE SEPARATED, BECAUSE THEY GO TO DIFFERENT PEOPLE.** A
+  parameter that exists and is empty is data entry. A parameter that is not on
+  the category at all is a project setup job. One combined *"empty"* number
+  sends the work to the wrong person, and `DESCRIBE_BLANK_PARAMETERS` makes the
+  same separation for one parameter as an actionable set.
+
+  **VIEW TEMPLATES AND REVIT'S OWN INTERNAL VIEWS ARE EXCLUDED BY DEFAULT.** A
+  project's templates rarely follow the sheet naming convention, and the
+  browser and system views are not named by anybody. Flagging them buries the
+  real findings under noise nobody can act on.
+
+  **VERSION 2 READS FOUR MORE RULES, EVERY ONE OPTIONAL AND EVERY ONE NOT
+  CHECKED WHEN IT IS NOT GIVEN.** They are keys in the same `namePatterns` table,
+  not new values to supply, so a request written for version 1 runs unchanged:
+  `type=` checks type names written as *"Family: Type"* - no space before the
+  colon - over the types of the categories in `requiredOn`, so
+  `type=*: ABC*` finds every type whose name does not start with the office
+  prefix; `room=` checks room names; `value:<parameter>=` is the pattern a FILLED
+  value of a required parameter must match, and a filled value that breaks it is
+  counted apart from a blank one, because correcting data and entering it are
+  different jobs; `placeholder=TBD, XXX` names the values this project uses for
+  "not filled in yet", which are then counted as BLANK. **No placeholder is
+  assumed** - with none named, *"TBD"* is a filled value, and the report says
+  placeholders were NOT CHECKED. Keys are read regardless of capitals, and a key
+  it does not know is listed as NOT USED rather than dropped.
+
+  **A PARAMETER NAME TWO PARAMETERS SHARE ON ONE ELEMENT IS REPORTED, NOT READ**
+  (FRAGMENT-ISSUES row 5b-203). Revit picks one of the two at random when asked
+  by name, so such an element is counted as NOT READ - neither passed nor failed.
+
+  **A CHECK THAT PASSES MEANS THE MODEL MEETS THE RULES THAT WERE GIVEN.** It
+  never says the model complies with anything; that is the engineer's call.
+
+  **THIS CHECKS CONVENTIONS, NOT CORRECTNESS.** A view named perfectly can still
+  show the wrong thing. It is the cheap half of a model audit; the warnings, the
+  links and the geometry weight are the other half, and neither replaces looking
+  at the drawings.
+
+# ONE PATTERN LANGUAGE FOR A NAME, 2026-11-26 (D-207, row 5b-1879 item 3, the
+# owner's "Wildcards *"). This card's `*` wildcard on the whole name is the
+# rule, and CHECK_FAMILY_STANDARDS version 5 reads its `namePattern` the same
+# way - it read "contains" before. Nothing on this card changed: no line of
+# impl/, so its proof still describes the code and it stays PROVEN.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Keyed by what is being named: "view", "sheet", "level", "workset",
+    # "system", and since version 2 "type" (as "Family: Type", over the types
+    # of `requiredOn`) and "room". Also since version 2: "value:<parameter>",
+    # the pattern a FILLED value of that required parameter must match, and
+    # "placeholder", a comma list of values counted as blank. Keys are read
+    # regardless of capitals. A key that is absent or empty is NOT CHECKED and
+    # says so; a key not known is listed as NOT USED. They live here rather
+    # than as new needs because the binder refuses an absent request need of
+    # any type but an optional bool (HeronBindingNote.AbsentValue).
+    - name: namePatterns
+      type: IDictionary<string, string>
+      source: request
+    # RESOLVED categories, never BuiltInCategory names in a string.
+    - name: requiredOn
+      type: IList<Category>
+      source: request
+    - name: requiredParameters
+      type: IList<string>
+      source: request
+    - name: suspectNames
+      type: IList<string>
+      source: request
+    - name: skipViewTemplates
+      type: bool
+      source: request
+    - name: maxRows
+      type: int
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: failures
+      role: result
+      type: int
+    - name: sectionsChecked
+      # How many rule sections were examined. A count of work DONE, not of
+      # things found - the evidence it ran, which is the opposite of a reason
+      # to doubt it (D-52).
+      role: accounting
+      type: int
+    - name: sectionsNotChecked
+      # Rule sections that named no pattern, so nobody looked. It matters - *a
+      # rule set naming no pattern for sheets does not mean the sheets are
+      # fine* - but it is the coverage of the RULES, not a fault in the model.
+      # `failures` is the answer, and this must never let a run that checked
+      # nothing look like work.
+      role: accounting
+      type: int
+    - name: offenders
+      role: result
+      type: IList<ElementId>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run. returned failures 3, findings 29 item(s)
+    [3 failure(s) across 7 section(s) checked, 1 section(s) NOT C..., , VIEWS, ...], isPlaceholder
+    Func`2, knownKeys 7 item(s) [view, sheet, level, ...], levelIds 3 item(s) [311, 694, 345523],
+    levelNames 3 item(s) [Level 1, Level 2, Level 3], looksSuspect Func`2, matches Func`3,
+    maxRows 50, notAsked Action`2, offenders 3 item(s) [176919, 176920, 176921], patternFor
+    Func`2, placeholders 0 item(s), placeholdersGiven false, roomIds 2 item(s) [345437, 345439],
+    roomNames 2 item(s) [Room, Room], rules 7 entry(ies), section Action`4, sectionsChecked
+    7, sectionsNotChecked 1, sheetIds 2 item(s) [345467, 345482], sheetNumbers 2 item(s) [A101,
+    A102], skipViewTemplates true, systemCategories 2 item(s) [-2008015, -2008043], systemIds
+    3 item(s) [345449, 345453, 345457], systemNames 3 item(s) [Mechanical Supply Air 1, Mechanical
+    Return Air 1, Domestic Cold Water 1], totalNotRead 0, typeCategoryIds 1 item(s) [-2008000],
+    unknownKeys 0 item(s), valuePatterns 0 entry(ies), viewIds 16 item(s) [312, 316, 695,
+    ...], viewNames 16 item(s) [Level 1, Level 1, Level 2, ...]. inputs came namePatterns
+    as given (7); requiredOn as given (1); requiredParameters as given (1); suspectNames as
+    given (1); skipViewTemplates as given; maxRows as given. on Project2
+  negative_case: 'run with categoryName=Text Notes, inViewOnly=FloorPlan: Level 1, maxRows=50,
+    namePatterns=view=*; sheet=*; level=*; workset=*; system=*; room=*; type=*, requiredOn=Ducts,
+    requiredParameters=Family and Type, skipViewTemplates=True, suspectNames=zz-no-such-name
+    instead - chosen because it should not contain what this fragment reports. returned failures
+    0, findings 26 item(s) [0 failure(s) across 7 section(s) checked, 1 section(s) NOT C...,
+    , VIEWS, ...], isPlaceholder Func`2, knownKeys 7 item(s) [view, sheet, level, ...], levelIds
+    3 item(s) [311, 694, 345523], levelNames 3 item(s) [Level 1, Level 2, Level 3], looksSuspect
+    Func`2, matches Func`3, maxRows 50, notAsked Action`2, offenders 0 item(s), patternFor
+    Func`2, placeholders 0 item(s), placeholdersGiven false, roomIds 2 item(s) [345437, 345439],
+    roomNames 2 item(s) [Room, Room], rules 7 entry(ies), section Action`4, sectionsChecked
+    7, sectionsNotChecked 1, sheetIds 2 item(s) [345467, 345482], sheetNumbers 2 item(s) [A101,
+    A102], skipViewTemplates true, systemCategories 2 item(s) [-2008015, -2008043], systemIds
+    3 item(s) [345449, 345453, 345457], systemNames 3 item(s) [Mechanical Supply Air 1, Mechanical
+    Return Air 1, Domestic Cold Water 1], totalNotRead 0, typeCategoryIds 1 item(s) [-2008000],
+    unknownKeys 0 item(s), valuePatterns 0 entry(ies), viewIds 16 item(s) [312, 316, 695,
+    ...], viewNames 16 item(s) [Level 1, Level 1, Level 2, ...]. inputs came namePatterns
+    as given (7); requiredOn as given (1); requiredParameters as given (1); suspectNames as
+    given (1); skipViewTemplates as given; maxRows as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: c654925a85a5726f
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ViewSheet.SheetNumber`, `View.IsTemplate`,
+  `View.ViewType`, `Level`, `FilteredWorksetCollector`, `WorksetKind`,
+  `Workset.Name`, `ElementMulticategoryFilter`, `Element.LookupParameter`,
+  `Parameter.HasValue`, `Parameter.AsString` and `Parameter.AsValueString` are
+  present and unchanged 2020 through 2027.
+
+  **MEP systems are collected by CATEGORY, not by `OfClass(typeof(MEPSystem))`.**
+  That class is abstract and Revit rejects an abstract type to `OfClass` at
+  runtime on every release - a filter that throws on a workshared MEP model
+  would take the whole standards sweep with it.
+
+  **The wildcard matcher is written out rather than using a regular expression
+  library.** `System.Text.RegularExpressions` would work everywhere; the reason
+  is the pattern language, not the platform - see `purpose`.
+
+  Version 2 adds `Element.GetParameters(string)`, `ElementType.FamilyName`,
+  `FilteredElementCollector.WhereElementIsElementType`, `BuiltInCategory.OST_Rooms`
+  and `BuiltInParameter.ROOM_NAME`, each read with tools/api-surface as present
+  and unchanged 2020 through 2027. A room's name is read from ROOM_NAME, not
+  `Element.Name`, which carries the room number as well.
+
+  No units API is called: every value read here is compared as text - a value
+  pattern on a number is matched against what Revit SHOWS, unit and all. No
+  `ElementId` is read as a number.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "check this model against our naming standard" -> here. The MODEL: views,
+#                                            sheets,
+#                                            levels, worksets, systems, and the
+#                                            parameters the project requires
+#   "check the naming before we issue"    -> here
+#   "find the views called copy of copy"  -> here, with the pattern. Without a
+#                                            pattern this section says NOT
+#                                            CHECKED, which is the honest answer
+#   "audit the family library"            -> CHECK_FAMILY_STANDARDS - the
+#                                            FAMILIES themselves, not the model
+#                                            they sit in
+#   "which of these are blank"            -> DESCRIBE_BLANK_PARAMETERS - one
+#                                            parameter, as a set you can act on.
+#                                            This one counts, that one hands you
+#                                            the elements
+#   "what warnings is this model carrying"-> READ_MODEL_WARNINGS
+#   "why is the model so heavy"           -> REPORT_GEOMETRY_COMPLEXITY
+#   "which views have no template"        -> FIND_VIEWS, withoutTemplate true
+#   "fix the names this found"            -> EDIT_TEXT_VALUES
+#   "do the type names follow our naming standard"
+#                                         -> here, version 2, with type=
+#   "which parameters still say TBD"      -> here, with placeholder= and the
+#                                            parameter in requiredParameters
+#   "which doors are mirrored"            -> REPORT_MIRRORED_INSTANCES - handing
+#                                            is not a naming rule
+
+utterances:
+  - check this model against our naming standard
+  - are the views and sheets named correctly
+  - run a standards check before we issue
+  - find the views called copy of copy
+  - which elements are missing the parameters the project requires
+  - check the model naming conventions
+  - is this model ready to submit
+  - do the type names follow our naming standard
+  - which parameters still say TBD
+  # ADDED 2026-11-21, row 132 (GitHub issue #959). The find-blank-parameters
+  # skill's own sentence: whether the parameters the project requires are
+  # filled in is this read's required-parameters section, the one read that
+  # finds an empty value on its own (DESCRIBE_BLANK_PARAMETERS needs the lists
+  # handed in). It reached CHECK_SHEET_SETS_BY_PARAMETER on lexical and
+  # SET_PARAMETER_VALUES_BY_ID, a write, through check-skill-routing.py.
+  # Declared on the read that answers it (D-86); the skill lists it in needs.
+  - check for empty values

@@ -1,0 +1,377 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-021
+semantic-identity: "audit the family library against the office standard and its OmniClass, Assembly Code and Keynote classification, or check the mep family open in the family editor joins its run and follows its pipe size"
+kind: filter
+domain: revit.qa
+capability: CHECK_FAMILY_STANDARDS
+# VERSION 5 (2026-11-26, D-207, row 5b-1879 item 3) - `namePattern` is a `*`
+# wildcard on the whole family name, as CHECK_MODEL_STANDARDS reads its type=
+# pattern; versions 1 to 4 read it as CONTAINS. C# changed, so DRAFT until
+# NEEDS-CHECKING Group QZ is run (D-30); version 4's proof is kept below as the
+# record. Said here and at the input, not in `purpose`, for the reason the
+# comment above `contract` gives.
+version: 5
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Audits the families a project is using - are they named to the convention, do
+  they carry the parameters the job needs, and do the MEP ones have connectors
+  at all. The library check before a family set goes onto a job, and the
+  explanation for *"why does nothing schedule properly"*. Read-only.
+
+  **BEFORE THIS, ASKING WHETHER THE FAMILIES FOLLOW THE STANDARD RESOLVED TO
+  `RENAME_FAMILY`** - a write, to a question about the model. That is the worst
+  shape of mis-route in this library and it is the same one `REPORT_VIEW_FILTERS`
+  was built to close.
+
+  **IT AUDITS TYPES, NOT INSTANCES, AND THAT IS THE POINT.** One badly built
+  family type placed two hundred times is ONE thing to fix. An instance-based
+  report shows it as two hundred findings and buries everything else. Every row
+  is a type; the instance count beside it is what makes it urgent.
+
+  **NO CONNECTOR IS THE HEADLINE FINDING FOR MEP.** A terminal, a valve or a
+  piece of equipment with no connector cannot join a system, cannot carry flow,
+  and never appears in a system browser - but it looks perfectly normal in a
+  plan and clashes like anything else. It is the most common reason a model
+  looks finished and behaves as though nothing is connected.
+
+  **CONNECTORS ARE READ THROUGH A PLACED INSTANCE, BECAUSE A TYPE DOES NOT
+  EXPOSE THEM.** So a type with no instance placed cannot be checked this way
+  and is reported as NOT CHECKED rather than as passing. That distinction is the
+  difference between an audit and a guess.
+
+  **SYSTEM FAMILIES HAVE NO FAMILY FILE** - duct types, wall types, pipe types.
+  They are counted and excluded, never silently skipped.
+
+  **THE NAMING PATTERN AND THE REQUIRED PARAMETERS ARE INPUTS (D-33).** There is
+  no universal family standard, and a default here would be one office's
+  convention applied to another's model.
+
+  **VERSION 2 (2026-10-04, FRAGMENT-ISSUES 5b-313): A FAMILY OPEN IN THE FAMILY
+  EDITOR IS CHECKED ITSELF, BEFORE IT IS LOADED.** Three PPR valves built
+  through Heron in Revit 2024 looked finished and were not: two check valves
+  would not connect to a pipe (Work Plane-Based Yes; one also Part Type Normal),
+  and the gate valve would not resize with its pipe (its connector's Nominal
+  Diameter, and 35 formulas off it, were TYPE parameters). Nothing said so
+  until each was loaded and tried. Now, in a family document, this answers
+  PASS, FAIL or WARN for each check, with the fix in Revit words and the Heron
+  tool that makes it where there is one, as ONE string - `familyReport` -
+  because a list reaches the reply cut to three:
+
+  - placement: an inline accessory or a fitting that is Work Plane-Based; an
+    inline accessory whose Part Type is Normal with a run's connectors; a
+    fitting whose Part Type is Normal;
+  - connectors: none at all on an MEP family; one pointing toward the family's
+    own centre (5b-309); a pass-through pair not opposite on one line; a size
+    no family parameter drives; a size driven by a TYPE parameter, with how
+    many formulas depend on it, or by one with a formula of its own; an inline
+    accessory's System Classification not Global (a WARN - some offices fix it);
+  - tidiness: a family parameter nothing uses (a FAIL; a SHARED one is a WARN,
+    since shared ones carry schedule data); a solid form shown at Coarse or
+    Medium inside a nested family that already draws that level (a WARN).
+
+  The checks go by CATEGORY and PART TYPE, never by the family's name: pipe and
+  duct accessories are inline, pipe, duct, cable tray and conduit fittings are
+  the run's joints, and equipment, terminals, fixtures and devices sit at a
+  run's end (no Work Plane-Based or Part Type check; a size driven by a type
+  parameter is right for them). Every other category gets the name, required
+  parameter and tidiness checks only. `namePattern` is matched against the
+  family's own name and `requiredParameters` against its family parameters.
+
+  In a family document the version 1 audit of NESTED family types is not run:
+  a nested handwheel needs no connector, and reporting one would be false work.
+  Version 1's proof no longer describes the code and is kept below as a record;
+  the fragment is DRAFT until it is proved again (NEEDS-CHECKING Group CB).
+
+  **VERSION 3 (2026-10-11): CLASSIFICATION, IN BOTH DOCUMENTS.** The OmniClass
+  Number against the classification file - not in it, or filed under another
+  category or none, is wrong; blank is a WARN in a family and only counted in
+  a project unless `requiredParameters` names it - and each type's Assembly
+  Code and Keynote against the document's tables, a missing table NOT
+  CHECKED. A project's counts come back on one line, `classificationReport`.
+
+  **VERSION 4 (2026-10-28, row 5b-1346): A DUCT OR PIPE FITTING'S OWN RULES.**
+  In a Pipe Fittings or Duct Fittings family open in the Family Editor, four
+  more checks: its run connectors counted against its Part Type - an elbow
+  two, a tee three, a cross four, a cap one, a FAIL when they differ, and
+  NOT CHECKED for a part whose count Heron has not recorded; each one's
+  System Classification Fitting (a WARN); one primary, lying on the X axis
+  (a WARN); and an elbow's connector Angle driven by an INSTANCE family
+  parameter - by a TYPE one a FAIL, by none a WARN until Revit's own elbow is
+  read (NEEDS-CHECKING Group JN). Version 3's proof no longer describes the
+  code and is kept below as a record; DRAFT until it is proved again.
+
+# IN A PROJECT, A REQUIRED NAME THE TYPE CARRIES TWICE IS A WARN, NOT A PASS -
+# counted by name, never looked up, and counted in `warned` (D-54 s3,
+# FRAGMENT-ISSUES 5b-203; added 2026-10-09, see that provide) - the WARN the
+# family document already gave. Written here and not in `purpose` on purpose:
+# the purpose is embedded for routing, and a sentence about this in it moved
+# other cards' utterances in check-routing, measured against the base commit.
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `namePattern`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # VERSION 5 (D-207, the owner's "Wildcards *", 2026-11-26): a `*`
+    # wildcard on the WHOLE family name, case-insensitive - one pattern
+    # language with CHECK_MODEL_STANDARDS. "ABC*" is a name starting ABC,
+    # "*MEP*" a name holding MEP anywhere, "*_v2" one ending _v2, and a
+    # pattern with NO `*` must be the whole name. AN OLD VALUE WRITTEN FOR
+    # VERSIONS 1 TO 4, WHICH READ IT AS "CONTAINS", NOW MEANS SOMETHING
+    # NARROWER: "MEP" passes only a family named exactly MEP (any capitals),
+    # so every other family FAILS the name check - write "*MEP*" for what
+    # "MEP" used to do. Left empty, the name is not checked.
+    - name: namePattern
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    - name: requiredParameters
+      type: IList<string>
+      source: request
+    - name: mustHaveConnectors
+      type: bool
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    # In a family document: the whole verdict, every PASS, FAIL, WARN and NOT
+    # CHECKED with its fix, joined - a list would arrive cut to three. Empty
+    # in a project.
+    - name: familyReport
+      # ACCOUNTING, NOT RESULT (row 5b-1410): every check is written here,
+      # PASS lines too, so a family with nothing off standard still fills it;
+      # offStandard and warned are the result. classificationReport says so
+      # for the same reason.
+      role: accounting
+      type: string
+    - name: warned
+      # In a family document, the WARNs - things that may be meant. In a
+      # project, the family types carrying a required parameter's name more
+      # than once: present, but a lookup by that name picks one at random
+      # (D-54 s3, FRAGMENT-ISSUES 5b-203) - the same WARN the family document
+      # gives a required name it holds twice.
+      role: result
+      type: int
+    - name: offStandard
+      # In a project, family types off standard; in a family document, FAILs.
+      role: result
+      type: int
+    - name: notChecked
+      # Types the audit could not reach. The evidence it looked and could not,
+      # never a thing it did (D-52).
+      role: accounting
+      type: int
+    - name: classificationReport
+      # VERSION 3, ONE line. In a project: the OmniClass Number counts - blank,
+      # not in the classification file, filed under another category, filed
+      # under no category, not checked, not judged - then Assembly Code (not in
+      # the table, another category's entry, not checked) and Keynote (not in
+      # the keynote table, not checked), each naming up to the first ten family
+      # types, and the classification file read. In a family document: the
+      # classification lines of familyReport, and the file read.
+      # ACCOUNTING, not a result: it is written whatever the patterns asked -
+      # a run that finds nothing off standard still counts blank OmniClass
+      # Numbers here (measured 2026-10-18 on Revit 2020: offStandard 0 and this
+      # line filled). offStandard and warned decide (D-51).
+      role: accounting
+      type: string
+      
+proof:
+  date: '2026-11-27'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Night Rig 1126, Night OU21 - active was
+    Night Rig 1126, Revit 2020, session 50628'
+  positive_case: 'run as it would normally be run. returned classificationReport OmniClass
+    Number: 60 blank (M_Slab Edge-Thickened : 600 x 300mm, M_Gutter - Bevel : 125 x 125mm,
+    M_Fascia-Flat : 19 x 235mm, System Panel : Wall, M_Pipe Tee : Standard, M_Pipe Cross :
+    Standard, M_Pipe Elbow : Standard, M_Pipe Straight Coupling : Standard, M_Pipe Transition
+    : Standard, M_Exhaust Grill : 600 x 600 Face 300 x 300 Connection, and 50 more) - counted,
+    not off standard: no code is required unless requiredParameters names it; 0 not in the
+    classification file; 0 filed under another category; 0 filed under no category; 0 not
+    checked; 134 not judged - an annotation, or a category the classification file gives no
+    code. Assembly Code: 0 not in the Assembly Code table; 1 an entry for another category
+    (Strut : 1.5" x 1.5" B1010200 (Structural Columns)); 0 not checked. Keynote: 2 not in
+    the keynote table, a warning only (Drehflügel 1-flg - Stahlzarge : 88.5 x 2.26 16.03,
+    Drehflügel 1-flg - Stahlzarge : 76 x 2.26 16.03); 0 not checked. Classification file:
+    C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk Revit 2020\OmniClassTaxonomy.txt.,
+    clsAssembly BuiltInParameter, clsAssemblyLabel Assembly Code, clsAssemblyOther Func`3,
+    clsAssemblyTable 795 entry(ies), clsCode BuiltInParameter, clsCodeLabel OmniClass Number,
+    clsFiledUnder Func`3, clsFiledWords Func`2, clsFirstTen Func`2, clsKeynoteKeys HashSet`1,
+    clsKeynoteLabel Keynote, clsLabelFor Func`3, clsLoad Action, clsNewNames false, clsPath
+    C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk Revit 2020\OmniClassTaxonomy.txt,
+    clsProblem (null), clsRows 2645 item(s) [(23.10.00.00, Site Products, , ), (23.10.05.00,
+    Ground Anchorages, , ), (23.10.05.10, Retaining/Stabilizing Ground Anchors, , ), ...],
+    clsSample false, clsTidy Func`2, clsTried 1 item(s) [C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit...], familyReport , findings 370 item(s) [231 family type(s) off standard, 137 not
+    checked for connect..., M_Section Head - Filled : M_Section Head - Filled  - NOT CHE...,
+    M_Section Head - Filled : M_Section Head - Filled  (0 placed..., ...], mustHaveConnectors
+    true, nameMatches Func`3, notChecked 137, offStandard 231, warned 0. inputs came namePattern
+    as given; requiredParameters as given (1); mustHaveConnectors as given. on Night Rig 1126'
+  negative_case: 'run against ''Night OU21'' with mustHaveConnectors=False, namePattern=*,
+    requiredParameters= instead - chosen because it should not contain what this fragment
+    reports. returned classificationReport OmniClass Number: 43 blank (Rectangular Mullion
+    : 50 x 150mm, Circular Mullion : 50mm Radius, Rectangular Mullion : 30mm Square, Circular
+    Mullion : 25mm Radius, UC-Universal Columns-Column : UC305x305x97, System Panel : Glazed,
+    Empty System Panel : Empty, M_Rectangular Handrail : 50 x 50mm, M_Circular Handrail :
+    30mm, M_Circular Handrail : 40mm, and 33 more) - counted, not off standard: no code is
+    required unless requiredParameters names it; 0 not in the classification file; 0 filed
+    under another category; 0 filed under no category; 0 not checked; 101 not judged - an
+    annotation, or a category the classification file gives no code. Assembly Code: 0 not
+    in the Assembly Code table; 0 an entry for another category; 0 not checked. Keynote: 0
+    not in the keynote table, a warning only; 0 not checked. Classification file: C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit 2020\OmniClassTaxonomy.txt., clsAssembly BuiltInParameter, clsAssemblyLabel Assembly
+    Code, clsAssemblyOther Func`3, clsAssemblyTable 795 entry(ies), clsCode BuiltInParameter,
+    clsCodeLabel OmniClass Number, clsFiledUnder Func`3, clsFiledWords Func`2, clsFirstTen
+    Func`2, clsKeynoteKeys HashSet`1, clsKeynoteLabel Keynote, clsLabelFor Func`3, clsLoad
+    Action, clsNewNames false, clsPath C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit 2020\OmniClassTaxonomy.txt, clsProblem (null), clsRows 2645 item(s) [(23.10.00.00,
+    Site Products, , ), (23.10.05.00, Ground Anchorages, , ), (23.10.05.10, Retaining/Stabilizing
+    Ground Anchors, , ), ...], clsSample false, clsTidy Func`2, clsTried 1 item(s) [C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit...], familyReport , findings 2 item(s) [0 family type(s) off standard, 0 not checked
+    for connectors...., OmniClass Number: 43 blank (Rectangular Mullion : 50 x 150mm...],
+    mustHaveConnectors false, nameMatches Func`3, notChecked 0, offStandard 0, warned 0. inputs
+    came namePattern as given; requiredParameters as given (0); mustHaveConnectors as given.
+    on Night OU21'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 5fbc77693a9a626f
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Version 2's family checks use
+  `ConnectorElement`, `FamilyManager.GetAssociatedFamilyParameter`,
+  `GenericForm.GetVisibility` and `Options.DetailLevel`, all on 2020, and the
+  project audit counts a required name with `Element.GetParameters(string)`,
+  on 2020 too; part types
+  and categories are matched by their enum NAMES read on the running Revit, so
+  one a release has not got (OST_PlumbingEquipment before 2025) is never this
+  family's. `Family`, `FamilySymbol`,
+  `Family.IsInPlace`, `FamilyInstance.MEPModel` and `ConnectorManager` are
+  unchanged 2020 through 2027 - read off the reference assemblies at both ends.
+  The name test is a plain substring match rather than a regular expression, so
+  it behaves the same on .NET Framework and .NET 10 and needs no escaping of
+  whatever the office convention contains.
+  VERSION 4 adds `ConnectorElement.IsPrimary`, `Direction`,
+  `SystemClassification` and the built-in parameter `CONNECTOR_ANGLE`, read
+  through `FamilyManager.GetAssociatedFamilyParameter` - all 2020 to 2027, the
+  same members REPORT_FAMILY_CONNECTORS and SET_FAMILY_CONNECTOR_ROLES use - and
+  matches Part Type by `PartType` enum name, the names read in the RevitAPI XML
+  of all eight releases on 2026-10-28 (docs/43 section 10).
+  VERSION 3, CLASSIFICATION (read 2026-10-11 with `tools/api-surface
+  --members` over the 2020 to 2027 reference assemblies): the built-in
+  parameters were RENAMED at 2026 with their numbers kept - `OMNICLASS_CODE`
+  (-1002502) and `UNIFORMAT_CODE` (-1002500) on 2020 to 2025 are
+  `CLASSIFICATION_CODE` and `ASSEMBLY_CODE` on 2026 and 2027, the old names
+  gone (tools/api-surface/changes.json) - so the name the running Revit has is
+  found with `Enum.IsDefined` and `Enum.Parse`, one implementation and no #if,
+  and shown with `LabelUtils.GetLabelFor(BuiltInParameter)`; `KEYNOTE_PARAM`
+  (-1140422) is the same on every release. `AssemblyCodeTable.GetAssemblyCodeTable`,
+  `KeynoteTable.GetKeynoteTable`, `KeyBasedTreeEntryTable.GetKeyBasedTreeEntries`,
+  `KeyBasedTreeEntry.Key`, `ClassificationEntry.CategoryId`, `Description` and
+  `HasBadCategoryId`, `FamilyManager.get_Parameter(BuiltInParameter)` and
+  `FamilyType.AsString` are all 2020-2027. The classification file is a plain
+  file no API reads: only the per-user copy Revit itself reads, at
+  `Application.CurrentUsersDataFolderPath`, "OmniClassTaxonomy.txt" to 2025,
+  "Classification_Taxonomy.txt" from 2026, the one matching the parameter's
+  name first. Revit refills that copy from its cache under ProgramData at
+  start-up; the cache is not read here, because only HeronPaths may resolve
+  a Windows special folder (tools/check-structure.py, docs/06 section 2). Its 2020 to 2025
+  copy holds Windows-1252 bytes, so it is decoded strict UTF-8, then 1252,
+  then Latin-1 (28591), which .NET 8 and 10 have without a code-page
+  provider; titles are trimmed of every char.IsWhiteSpace character. Revit
+  2026 and 2027 ship only a sample filed under no category, and with it
+  nothing is judged. Its category column is compared as `new
+  ElementId(BuiltInCategory)` with the family's category id after
+  `Enum.IsDefined` - never an ElementId read as a number, and not
+  `Category.BuiltInCategory`, which is 2023 and later; a category is named
+  with `Category.GetCategory`, else `LabelUtils.GetLabelFor(BuiltInCategory)`.
+  Whether a loaded family's TYPE exposes the OmniClass Number, and whether a
+  family document holds an Assembly Code table, are Revit's - an empty read
+  is NOT CHECKED, never blank (NEEDS-CHECKING).
+
+# ROUTING - repeated in EDIT_TEXT_VALUES, FIND_PURGEABLE_ELEMENTS and
+# READ_ELEMENT_PARAMETERS.
+#
+#   "check the families are named to our standard" -> here - a READ
+#   "audit the family library"           -> here
+#   "why does nothing schedule properly" -> here - a missing parameter on the
+#                                           TYPE is the usual cause
+#   "rename this family"                 -> EDIT_TEXT_VALUES, field Family
+#                                           (RENAME_FAMILY until 2026-11-01) - a WRITE, and it must
+#                                           not answer a question about whether
+#                                           the names are right
+#   "which families are not used"        -> FIND_PURGEABLE_ELEMENTS - about USAGE,
+#                                           not about whether they are built
+#                                           correctly
+#   "which families are nested inside this one"
+#                                        -> REPORT_NESTED_FAMILIES, which walks UP to
+#                                           the host and DOWN to every nested
+#                                           part. That sentence resolved HERE
+#                                           until 2026-09-05, and this fragment
+#                                           audits whether a family is BUILT
+#                                           right - a different question
+#   "what parameters does it have"       -> REPORT_PARAMETER_INVENTORY - the
+#                                           full list on one element, before you
+#                                           know any of the names
+#   "will this family connect when it is placed on a pipe"
+#                                        -> here, in the Family Editor (v2)
+#   "check this family before i load it" -> REPORT_GEOMETRY_COMPLEXITY owns
+#                                           that exact sentence - how HEAVY a
+#                                           family is; not declared here
+#   "list the connectors in this family" -> REPORT_FAMILY_CONNECTORS - every
+#                                           setting of each, no verdict
+#   "what kind of family is this"        -> REPORT_FAMILY_TEMPLATE - its
+#                                           settings, no verdict
+#   "make this family work plane based", "set the part type"
+#                                        -> SET_FAMILY_SETTINGS - the WRITE that
+#                                           fixes what this reports
+#   "which families have no omniclass number"
+#                                        -> here (v3) - FIND_UNUSED_FAMILIES
+#                                           answered it until 2026-10-11, and
+#                                           that is about USAGE, not about
+#                                           what a family is classified as
+#   "check the omniclass numbers of the families" -> here (v3)
+#   "check the assembly codes"           -> here (v3)
+#   "what is the omniclass number of this family", "which omniclass codes
+#   fit this family"                     -> REPORT_FAMILY_TEMPLATE - the value
+#                                           and the file's codes, no verdict
+#   "set the omniclass number of this family"
+#                                        -> SET_FAMILY_SETTINGS - the WRITE
+#   "set the assembly code", "set the keynote"
+#                                        -> SET_FAMILY_TYPE_VALUES - per type,
+#                                           as text
+
+utterances:
+  - check the families are named to our standard
+  - audit the family library
+  - why does nothing schedule properly
+  - do these families have connectors
+  - check the families against our convention
+  - will this family connect when it is placed on a pipe
+  - will this valve family connect to a pipe
+  - why does this valve not follow the pipe size
+  - check this mep family will connect and follow its size
+  - check this fitting family before I load it
+  - which families have no omniclass number
+  - check the omniclass numbers of the families
+  - check the assembly codes

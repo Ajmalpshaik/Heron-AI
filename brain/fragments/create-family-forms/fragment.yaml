@@ -1,0 +1,553 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-060
+semantic-identity: "build extrusions, revolves, blends, sweeps and swept blends in the family - one form or a whole list in one call, solid or void, as one undo"
+kind: action
+domain: revit.families
+capability: CREATE_FAMILY_FORMS
+version: 5
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 5 (2026-11-21) - A LOOP THAT CROSSES OR TOUCHES ITSELF, refused, and
+# still DRAFT. FRAGMENT-ISSUES row 5b-1921 (issue #1111): version 4 tested
+# every pair of loops, but never one loop against itself, so a figure-of-eight
+# - or corners written out of order, so one side runs across another - still
+# reached Revit, which answers only "unexpected internal error". Version 4's
+# side-against-side arithmetic is now run on each loop's own sides that are
+# not next to each other (a blend's and a swept blend's top loop too); two
+# nearer than 0.01 mm refuse the call before anything is made, naming the row,
+# the loop and the two sides by their order and first corner. A plain outline,
+# a slot, a circle and a polygon pass unchanged, and no output changed. DRAFT
+# until NEEDS-CHECKING Group OT and Group PB (PB5, PB6) are run (D-30).
+
+# VERSION 4 (2026-11-20) - LOOPS THAT TOUCH, AND A LOOP BUDGET, and back to
+# DRAFT. Two refusals before anything is made, each naming what to do instead:
+# (1) FRAGMENT-ISSUES row 5b-296 (issue #944): in a row whose profile has more
+# than one loop, two loops that share a corner or a side, or cross - a ring
+# drawn as four rectangles sharing edges, strips crossing a spine - refuse the
+# call naming the row and the two loops by their order in it. Version 3 sent
+# them, and Revit answered only "unexpected internal error: code 1". Each pair
+# is measured side against side from the profile's own numbers, nearer than
+# 0.01 mm a touch (not Revit's `Curve.Intersect`, whose call changes at 2026
+# and 2027); a loop wholly inside another without touching it - a hole, the
+# right way to draw a ring - still passes. (2) GitHub issue #1051 item A3:
+# every loop of every row is counted,
+# and over `mostLoops`, 600, the call is refused with the count, saying to
+# split the rows across calls of about 300 loops. One call of 6 rows with about
+# 1,800 loops ran past the 50-second limit and was rolled back; 180 to 270
+# loops a call took about 6 to 12 s (Revit 2020, the owner's PC, 2026-11-19).
+# 600 is a budget set from that one measurement, not a limit of Revit's. A call
+# within both answers exactly as version 3 did, and no output changed. Version
+# 3 was PROVEN (the proof block below, kept as the record of what it proved);
+# its C# moved, so it is DRAFT again until NEEDS-CHECKING Group OT is run
+# (D-30) - on the owner's word that a fragment found wrong may be changed even
+# though it is proven.
+
+purpose: >
+  Builds FORMS in the family open in the Family Editor - one extrusion or one
+  revolve, or a list of them, one row per form, solid or void - and gives back
+  every form's id in the order listed. A family of dozens of parts is one call
+  and ONE entry in the undo list.
+
+  **ONE FORM IS A LIST OF ONE ROW (version 2, 2026-11-01).**
+  CREATE_FAMILY_EXTRUSION and CREATE_FAMILY_REVOLUTION, which built one form a
+  call, were merged into this card and are DEPRECATED: "extrude a circle 300
+  diameter 500 high" is the row `kind=extrusion workPlane=Ref. Level
+  profile=circle 0,0 150 startMm=0 endMm=500 solid=true`. `formId` gives back
+  the first form's id alone, beside `formIds`, so a step written for those
+  tools' `formId` binds unchanged. The read-back says what theirs said: an
+  extrusion's loops - how many are outlines and how many holes inside them,
+  by where they lie - a revolve's angles and its axis, the plane's facing,
+  and a part-turn's warning to look at which way it swept.
+
+  **BLENDS, SWEEPS AND SWEPT BLENDS TOO (version 3, 2026-11-01).**
+  CREATE_FAMILY_BLEND, CREATE_FAMILY_SWEEP and CREATE_FAMILY_SWEPT_BLEND were
+  merged into this card and are DEPRECATED. `kind=blend` takes workPlane,
+  baseProfile, topProfile (one loop each), topMm and solid - a square-to-round
+  transition, a hopper; Revit decides which way a blend runs from the way its
+  loops go round, so up to four ways are built and each READ BACK, a wrong one
+  deleted. `kind=sweep` takes workPlane, path - open corners and arcs, the
+  first corner written again for a closed ring - profile, drawn about its own
+  origin, and solid: a handrail, a tube with its bends; the profile's area and
+  the path's length are said beside its volume. `kind=swept blend` takes
+  workPlane, path - ONE straight piece or ONE arc - bottomProfile and
+  topProfile, one loop each, and solid: a reducing elbow. A sweep's id from
+  `formIds` is what SET_FAMILY_SWEEP_PROFILE takes.
+
+  **EACH ROW STARTS WITH ITS `kind=`** - extrusion, revolve, blend, sweep or
+  swept blend - and carries the
+  single-form tools' own fields: `workPlane`, `profile` and `solid`, then
+  `startMm` and `endMm` for an extrusion, or `axisLine`, `startDegrees` and
+  `endDegrees` for a revolve - written exactly as those tools take them. A
+  row may add `material` (a family material parameter, a material in the
+  family, or "by category"), and `detailLevels` and `views` as
+  SET_FAMILY_FORM_VISIBILITY takes them.
+
+  **THE LIST IS GIVEN IN THE VALUE, OR AS A FILE** - the full path of a text
+  file in the temporary folder, one row per line, lines starting # ignored.
+  A long list is written to the file once, under %TEMP%\heron-work, rather
+  than typed into every call. That folder is read even where Revit keeps
+  its own temporary folder in a sub-folder of the user's (5b-430).
+
+  **ALL OR NOTHING.** Every row is checked before anything is built, each
+  problem named with its row. Each form is then read back as the single-form
+  tools read theirs - its extent, a solid's volume, a material and where it
+  shows - and one row Revit refuses or that reads back wrong keeps nothing
+  of the whole list.
+
+  **A VOID CUTS NOTHING BY BEING MADE** - COMBINE_FAMILY_FORMS cuts it into
+  a solid, by the ids given back.
+
+  **LOOPS THAT TOUCH ARE REFUSED, AND SO IS AN OVERSIZED CALL (version 4,
+  2026-11-20).** Loops of one profile that share a corner or a side, or
+  cross, are named by row and loop before anything is made: a ring is an
+  outer loop with an inner one inside it, crossing strips are forms of their
+  own. More than 600 loops in one call is refused with the count - about 300
+  a call builds well inside the time one call is given.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The forms, ONE ROW EACH, each row starting kind=extrusion, kind=revolve,
+    # kind=blend, kind=sweep or kind=swept blend and running to the next kind=;
+    # fields are name=value, each running to the next field's name. An
+    # extrusion: workPlane=, profile=, startMm=, endMm=, solid=. A revolve:
+    # workPlane=, profile=, axisLine=, startDegrees=, endDegrees=, solid=.
+    # VERSION 3 - a blend: workPlane=, baseProfile=, topProfile= (one loop
+    # each), topMm=, solid=; a sweep: workPlane=, path= (open corners and arcs
+    # "X,Y; X,Y; arc MX,MY X,Y"), profile= (about its own origin), solid=; a
+    # swept blend: workPlane=, path= (one piece), bottomProfile=, topProfile=,
+    # solid= - CREATE_FAMILY_BLEND's, CREATE_FAMILY_SWEEP's and
+    # CREATE_FAMILY_SWEPT_BLEND's own fields. Any row may add material=,
+    # detailLevels= and views=. Written as the single-form tools take them -
+    # profile loops with | between ("circle CX,CY R", "rect X1,Y1 X2,Y2",
+    # "polygon CX,CY R N", corners "X,Y; X,Y; arc MX,MY X,Y"), millimetres in
+    # the plane's own two model coordinates; solid true or false. E.g.
+    # "kind=extrusion workPlane=Ref. Level profile=circle 0,0 150 startMm=0
+    # endMm=500 solid=true kind=revolve workPlane=Center (Front/Back)
+    # profile=0,0; 40,0; 40,80; 0,80 axisLine=0,0 0,100 startDegrees=0
+    # endDegrees=360 solid=false". WHICH WAY A PLANE RUNS, measured 2026-10-11
+    # on Revit 2024 (row 5b-432): on "Center (Front/Back)" a profile is X,Z
+    # and startMm/endMm run along Y toward +Y; on "Center (Left/Right)" a
+    # profile is Y,Z and they run along X toward +X; on a named left-right
+    # plane at X=a a revolve's profile is Y,Z in the model's own Y. Both
+    # Center planes lie at 0 - on a plane elsewhere startMm/endMm count from
+    # that plane by the code, not yet measured. OR the full path of a text file in the
+    # temporary folder (%TEMP%\heron-work\...) holding the rows, one per line,
+    # lines starting # ignored - write a long list there once.
+    - name: forms
+      type: string
+      source: request
+  provides:
+    - name: formIds
+      # Every new form's unique id, in the order the rows were listed, commas
+      # between - what the lock, link, cut, material and visibility tools take.
+      role: result
+      type: string
+    - name: formId
+      # VERSION 2, from CREATE_FAMILY_EXTRUSION and CREATE_FAMILY_REVOLUTION:
+      # the FIRST form's unique id alone - the whole answer for a list of one
+      # row - so every method step and chain written for those tools'
+      # `formId` binds unchanged - and, since version 3, CREATE_FAMILY_BLEND's,
+      # CREATE_FAMILY_SWEEP's and CREATE_FAMILY_SWEPT_BLEND's. Empty when
+      # nothing was built.
+      role: result
+      type: string
+    - name: formCount
+      # How many forms were built - every row, or none.
+      role: result
+      type: int
+    - name: built
+      # Each form as Revit now holds it, one entry per row with || between:
+      # solid or void, kind, plane and its facing, an extrusion's loops -
+      # outlines and holes inside them - and start and end, a revolve's angles
+      # and axis (version 2); a blend's top and which way Revit took its
+      # profiles, a sweep's path pieces and length and its profile's loops, a
+      # swept blend's path kind and length (version 3); its extent on all
+      # three axes in millimetres, a solid's volume, and any material or
+      # visibility set.
+      role: result
+      type: string
+    - name: notAFamily
+      # That the document in front is a project, not a family being edited.
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was built, every problem named with its row. Empty when
+      # the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-23'
+  by: Ajmal PS
+  model: fp-scratch (2,025 elements), Revit 2020, session 35764
+  positive_case: 'run ONCE on the live model through the Keep or Discard box in Revit (D-119)
+    on 2026-11-23; the modeller saw the result in Revit and pressed Keep, and Revit kept it
+    as one undo step. returned along Func`3, arcOf Func`2, axisLetters 3 item(s) [X, Y, Z],
+    axisOf Func`2, built 1 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s)
+    from 0 to 100 mm: X 0 to 600, Y 0 to 500, Z 0 to 100 mm, 18 L || 2 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 100 mm: X -100 to 700, Y 1000 to
+    1200, Z 0 to 100 mm, 15.141 L || 3 solid extrusion on "Ref. Level" (horizontal, Z 0 mm),
+    2 loop(s) (1 outline, 1 hole inside it) from 0 to 150 mm: X 2000 to 2600, Y 0 to 600,
+    Z 0 to 150 mm, 30 L || 4 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s)
+    from 0 to 300 mm: X -1000 to -600, Y -500 to -100, Z 0 to 300 mm, 48 L || 5 solid extrusion
+    on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 3000 to 3040, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 6 solid extrusion on "Ref. Level" (horizontal, Z 0
+    mm), 1 loop(s) from 0 to 40 mm: X 3060 to 3100, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³
+    || 7 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm:
+    X 3120 to 3160, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 8 solid extrusion on "Ref.
+    Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 3180 to 3220, Y -1000 to -960,
+    Z 0 to 40 mm, 64000 mm³ || 9 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s)
+    from 0 to 40 mm: X 3240 to 3280, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 10 solid
+    extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 3300 to 3340,
+    Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 11 solid extrusion on "Ref. Level" (horizontal,
+    Z 0 mm), 1 loop(s) from 0 to 40 mm: X 3360 to 3400, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 12 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 3420 to 3460, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 13 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 3480 to 3520, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 14 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 3540 to 3580, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 15 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 3600 to 3640, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 16 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 3660 to 3700, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 17 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 3720 to 3760, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 18 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 3780 to 3820, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 19 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 3840 to 3880, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 20 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 3900 to 3940, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 21 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 3960 to 4000, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 22 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 4020 to 4060, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 23 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 4080 to 4120, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 24 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 4140 to 4180, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 25 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 4200 to 4240, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 26 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 4260 to 4300, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 27 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 4320 to 4360, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 28 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 4380 to 4420, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 29 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 4440 to 4480, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 30 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 4500 to 4540, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 31 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 4560 to 4600, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 32 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 4620 to 4660, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 33 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 4680 to 4720, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 34 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 4740 to 4780, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 35 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 4800 to 4840, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 36 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 4860 to 4900, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 37 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 4920 to 4960, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 38 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 4980 to 5020, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 39 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 5040 to 5080, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 40 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 5100 to 5140, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 41 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 5160 to 5200, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 42 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 5220 to 5260, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 43 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 5280 to 5320, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 44 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 5340 to 5380, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 45 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 5400 to 5440, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 46 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 5460 to 5500, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 47 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 5520 to 5560, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 48 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 5580 to 5620, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 49 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 5640 to 5680, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 50 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 5700 to 5740, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 51 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 5760 to 5800, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 52 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 5820 to 5860, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 53 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 5880 to 5920, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 54 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 5940 to 5980, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 55 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 6000 to 6040, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 56 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 6060 to 6100, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 57 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 6120 to 6160, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 58 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 6180 to 6220, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 59 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 6240 to 6280, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 60 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 6300 to 6340, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 61 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 6360 to 6400, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 62 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 6420 to 6460, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 63 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 6480 to 6520, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 64 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 6540 to 6580, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 65 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 6600 to 6640, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 66 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 6660 to 6700, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 67 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 6720 to 6760, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 68 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 6780 to 6820, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 69 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 6840 to 6880, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 70 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 6900 to 6940, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 71 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 6960 to 7000, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³ || 72 solid extrusion on "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40
+    mm: X 7020 to 7060, Y -1000 to -960, Z 0 to 40 mm, 64000 mm³ || 73 solid extrusion on
+    "Ref. Level" (horizontal, Z 0 mm), 1 loop(s) from 0 to 40 mm: X 7080 to 7120, Y -1000
+    to -960, Z 0 to 40 mm, 64000 mm³ || 74 solid extrusion on "Ref. Level" (horizontal, Z
+    0 mm), 1 loop(s) from 0 to 40 mm: X 7140 to 7180, Y -1000 to -960, Z 0 to 40 mm, 64000
+    mm³, datums 3 item(s) [(Autodesk.Revit.DB.ReferencePlane, 1, 0, Center (Front/Back)...,
+    (Autodesk.Revit.DB.ReferencePlane, 0, 0, Center (Left/Right)..., (Autodesk.Revit.DB.Level,
+    2, 0, Ref. Level)], dbNamespace Autodesk.Revit.DB, everyKind kind=extrusion, kind=revolve,
+    kind=blend, kind=sweep or kind=swept blend, facing 3 item(s) [facing left or right, facing
+    front or back, horizontal], fieldNames 17 item(s) [kind, workPlane, profile, ...], findings
+    2 item(s) [Built 74 form(s) in this one call - 74 extrusion(s), 74 soli..., Each sketch
+    is hosted on the plane named and moves with it. ...], flags BindingFlags, formCount 74,
+    formId 18abae73-ad5c-48d6-abd3-653b5eda36a7-000009f9, formIds 18abae73-ad5c-48d6-abd3-653b5eda36a7-000009f9,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a02,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a09,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a14,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a1b,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a22,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a29,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a30,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a37,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a3e,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a45,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a4c,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a53,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a5a,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a61,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a68,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a6f,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a76,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a7d,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a84,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a8b,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a92,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000a99,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aa0,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aa7,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aae,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ab5,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000abc,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ac3,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aca,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ad1,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ad8,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000adf,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ae6,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000aed,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000af4,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000afb,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b02,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b09,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b10,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b17,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b1e,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b25,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b2c,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b33,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b3a,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b41,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b48,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b4f,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b56,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b5d,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b64,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b6b,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b72,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b79,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b80,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b87,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b8e,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b95,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000b9c,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000ba3,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000baa,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bb1,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bb8,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bbf,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bc6,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bcd,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bd4,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bdb,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000be2,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000be9,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bf0,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bf7,18abae73-ad5c-48d6-abd3-653b5eda36a7-00000bfe,
+    fullTurn 6.28318530717959, halfMillimetre 0.00164041994750656, ignoreCase RegexOptions,
+    inPlane 3 item(s) [System.Int32[], System.Int32[], System.Int32[]], invariant CultureInfo,
+    isMaterial Func`2, kindFields 5 entry(ies), kindOwned 11 item(s) [profile, startMm, endMm,
+    ...], kindWords Func`2, loopOf Func`3, loopsInCall 75, mm Func`2, mostLoops 600, mostRows
+    200, notAFamily false, number Func`2, ownName Func`2, pair Func`2, pathOf Func`3, plain
+    Func`2, pointToSide Func`4, problems 0 item(s), refused (null), revitAssembly RuntimeAssembly,
+    rowAxis 74 item(s) [(null), (null), (null), ...], rowByCategory 74 item(s) [False, False,
+    False, ...], rowCount 74, rowFrom 74 item(s) [0, 0, 0, ...], rowKind 74 item(s) [extrusion,
+    extrusion, extrusion, ...], rowLoops 74 item(s) [System.Collections.Generic.List`1[System.Collections.Generic...,
+    System.Collections.Generic.List`1[System.Collections.Generic..., System.Collections.Generic.List`1[System.Collections.Generic...,
+    ...], rowMaterial 74 item(s) [(null), (null), (null), ...], rowParameter 74 item(s) [(null),
+    (null), (null), ...], rowPath 74 item(s) [(null), (null), (null), ...], rowPlane 74 item(s)
+    [(Autodesk.Revit.DB.Level, 2, 0, Ref. Level), (Autodesk.Revit.DB.Level, 2, 0, Ref. Level),
+    (Autodesk.Revit.DB.Level, 2, 0, Ref. Level), ...], rowShows 74 item(s) [(null), (null),
+    (null), ...], rowSnapped 74 item(s) [0, 0, 0, ...], rowSolid 74 item(s) [True, True, True,
+    ...], rowTo 74 item(s) [100, 100, 150, ...], rowTopLoop 74 item(s) [(null), (null), (null),
+    ...], sameKind Func`3, shortened Func`2, shortest 0.7803686370625, sidesApart Func`3,
+    squash Func`2, touchMm 0.01, turnOf Func`7, volumeWords Func`2, withinArc Func`4. inputs
+    came forms as given. on fp-scratch'
+  negative_case: 'run with forms=kind=extrusion workPlane=Ref. Level profile=0,3000; 400,3400;
+    400,3000; 0,3200 startMm=0 endMm=100 solid=true instead - chosen because it should not
+    contain what this fragment reports - run inside a transaction, and Revit reported the
+    transaction group ROLLED BACK afterwards. returned along Func`3, arcOf Func`2, axisLetters
+    3 item(s) [X, Y, Z], axisOf Func`2, built , datums 3 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    1, 0, Center (Front/Back)..., (Autodesk.Revit.DB.ReferencePlane, 0, 0, Center (Left/Right)...,
+    (Autodesk.Revit.DB.Level, 2, 0, Ref. Level)], dbNamespace Autodesk.Revit.DB, everyKind
+    kind=extrusion, kind=revolve, kind=blend, kind=sweep or kind=swept blend, facing 3 item(s)
+    [facing left or right, facing front or back, horizontal], fieldNames 17 item(s) [kind,
+    workPlane, profile, ...], findings 1 item(s) [Nothing was built - none of the 1 row(s).
+    Row 1: the profile...], flags BindingFlags, formCount 0, formId , formIds , fullTurn 6.28318530717959,
+    halfMillimetre 0.00164041994750656, ignoreCase RegexOptions, inPlane 3 item(s) [System.Int32[],
+    System.Int32[], System.Int32[]], invariant CultureInfo, isMaterial Func`2, kindFields
+    5 entry(ies), kindOwned 11 item(s) [profile, startMm, endMm, ...], kindWords Func`2, loopOf
+    Func`3, loopsInCall 1, mm Func`2, mostLoops 600, mostRows 200, notAFamily false, number
+    Func`2, ownName Func`2, pair Func`2, pathOf Func`3, plain Func`2, pointToSide Func`4,
+    problems 1 item(s) [Row 1: the profile crosses or touches itself - its side 1 (f...],
+    refused Nothing was built - none of the 1 row(s). Row 1: the profile crosses or touches
+    itself - its side 1 (from 0,3000) and side 3 (from 400,3000) meet, though they are not
+    next to each other - and Revit cannot build that; it answers only "unexpected internal
+    error". Write the corners in order round the outline, an arc''s middle point on the side
+    it bulges to; a figure-of-eight is two forms., revitAssembly RuntimeAssembly, rowAxis
+    0 item(s), rowByCategory 0 item(s), rowCount 1, rowFrom 0 item(s), rowKind 0 item(s),
+    rowLoops 0 item(s), rowMaterial 0 item(s), rowParameter 0 item(s), rowPath 0 item(s),
+    rowPlane 0 item(s), rowShows 0 item(s), rowSnapped 0 item(s), rowSolid 0 item(s), rowTo
+    0 item(s), rowTopLoop 0 item(s), sameKind Func`3, shortened Func`2, shortest 0.7803686370625,
+    sidesApart Func`3, squash Func`2, touchMm 0.01, turnOf Func`7, volumeWords Func`2, withinArc
+    Func`4. inputs came forms as given. on fp-scratch'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: 3545dba0dc8cd0c7
+  fingerprint: 3b67d625d15f1453
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  The calls CREATE_FAMILY_EXTRUSION and CREATE_FAMILY_REVOLUTION made until
+  they were merged in, and LINK_FAMILY_PARAMETER and SET_FAMILY_FORM_VISIBILITY
+  make, on
+  every release 2020 to 2027 - `FamilyItemFactory.NewExtrusion` and
+  `NewRevolution`, `SketchPlane.Create(Document, ElementId)`,
+  `Extrusion.StartOffset`, `Application.ShortCurveTolerance`,
+  `FamilyManager.AssociateElementParameterToFamilyParameter`,
+  `GenericForm.SetVisibility` and `Element.UniqueId` - with the material
+  parameter's kind read by reflection as LINK_FAMILY_PARAMETER reads it,
+  because its type moved in 2022 and 2023. `System.IO.Path.GetTempPath`,
+  `Guid.TryParse` and `File.ReadAllText` are the framework's own (.NET 4.0
+  and later). Compiles on every release
+  (tools/check-fragments-compile.py, 2026-10-11); how it behaves had not yet
+  been run in Revit when this was written. Version 3 adds the calls
+  CREATE_FAMILY_BLEND, CREATE_FAMILY_SWEEP and CREATE_FAMILY_SWEPT_BLEND made,
+  unchanged 2020 to 2027 (their own cards, read 2026-10-01 and 2026-10-08):
+  `FamilyItemFactory.NewBlend(isSolid, profile1, profile2, sketchPlane)`,
+  `NewSweep(isSolid, path, pathPlane, profile, index, ProfilePlaneLocation)`,
+  `NewSweptBlend(isSolid, path, pathPlane, bottomProfile, topProfile)`,
+  `Application.NewCurveLoopsProfile`, `Document.Delete(ElementId)`,
+  `Element.IsValidObject`, `PlanarFace.FaceNormal` and `Origin`,
+  `Face.EdgeLoops` and `Edge.Tessellate`. Built on all eight releases on
+  2026-11-01 (tools/check-fragments-compile.py).
+  Version 4 calls nothing new of Revit's. Two loops that touch are told
+  apart from the profile's own numbers, deliberately not with
+  `Curve.Intersect`: `Intersect(Curve)` is on 2020 to 2026, obsolete in 2026
+  and gone in 2027, and the call taking a `CurveIntersectResultOption` is on
+  2026 and 2027 only (tools/api-surface, read 2026-11-20). Worked out here,
+  one text serves every release, and the half that reads the rows still
+  needs no Revit geometry - tests/test_family_forms_rows.py compiles that
+  half against stand-ins and reads every row Group DA sends through it.
+  Built on all eight releases on 2026-11-20 (tools/check-fragments-compile.py).
+
+# 2026-11-01 - CREATE_FAMILY_EXTRUSION AND CREATE_FAMILY_REVOLUTION WERE MERGED
+# INTO THIS CARD (version 2) on the owner's instruction ("make sure there is no
+# duplicate tools"), and are DEPRECATED. The same building: a closed profile
+# sketched on a named plane, extruded from a start to an end or turned about
+# an axis, solid or void, read back all or nothing. Their inputs are a row's
+# fields by the same names - workPlane, profile, startMm, endMm, solid;
+# axisLine, startDegrees, endDegrees - written exactly as they took them; their
+# `formId` is `formId` here, the first form's; their `built` is the row's entry
+# in `built`, saying what theirs said; notAFamily, refused and findings by the
+# same names. Added in version 2: `formId`, and the loops, angles, axis and
+# facing in `built`. NOTHING WAS OPPOSITE: this card was written from theirs,
+# with the same reader, the same checks and the same read-back.
+
+# VERSION 3, 2026-11-01 - CREATE_FAMILY_BLEND, CREATE_FAMILY_SWEEP AND
+# CREATE_FAMILY_SWEPT_BLEND WERE MERGED INTO THIS CARD on the owner's
+# instruction ("make sure there is no duplicate tools", "merge means ... all
+# area need to be covered", every conflict to keep the safer rule), and are
+# DEPRECATED. Where each one's inputs and outputs are now:
+#
+#   CREATE_FAMILY_BLEND        a row kind=blend
+#     workPlane, baseProfile,  the row's fields by the same names, read as it
+#     topProfile, topMm, solid read them: one loop each, no holes, a height
+#                              of at least Revit's shortest line
+#     the four ways round      built and read back the same way, a wrong one
+#                              deleted - the findings say which was taken and
+#                              which turned down (5b-369)
+#   CREATE_FAMILY_SWEEP        a row kind=sweep
+#     workPlane, path,         the row's fields by the same names - the path
+#     profile, solid           open, closed only by its own last corner; a
+#                              loop a hole by where it lies (5b-276)
+#     area x length finding    a finding per sweep row
+#   CREATE_FAMILY_SWEPT_BLEND  a row kind=swept blend
+#     workPlane, path,         the row's fields by the same names - the path
+#     bottomProfile,           ONE piece, refused otherwise naming kind=sweep
+#     topProfile, solid
+#   formId, built, notAFamily, formId (the first row's), the row's entry in
+#   refused, findings          built, and the same names
+#
+# What a row here adds to theirs: material=, detailLevels= and views=, and
+# many forms in one undo. NOTHING WAS OPPOSITE - each reader, check and read-
+# back is theirs, moved. SET_FAMILY_SWEEP_PROFILE takes a sweep's id from
+# `formIds` as it took CREATE_FAMILY_SWEEP's `formId`. FREEFORM SOLIDS
+# (CREATE_FAMILY_FREEFORM_SOLID) and CONCEPTUAL FORMS stay their own cards.
+# Version 2's proof below no longer described the code (impl/ changed) and
+# was kept as the record; the card was DRAFT at the time, until version 3 is
+# proved (D-30).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "build all these forms in one go"            -> here, a list of rows
+#   "make these ten extrusions and revolves"     -> here
+#   "extrude a circle 300 diameter 500 high"     -> here, a list of one row
+#                                                   (CREATE_FAMILY_EXTRUSION
+#                                                   until 2026-11-01)
+#   "make a void extrusion"                      -> here, solid=false
+#   "revolve this profile into a cone"           -> here, one kind=revolve row
+#                                                   (CREATE_FAMILY_REVOLUTION
+#                                                   until 2026-11-01)
+#   "make a box between these planes"            -> EXTRUDE_BETWEEN_PLANES,
+#                                                   a box locked to four planes
+#   "make an opening in this wall"               -> CREATE_OPENING, a project
+#                                                   wall or floor, not a family
+#   "array these round a circle"                 -> COPY_ELEMENTS, sweepDegrees -
+#                                                   copies, not a turned form
+#                                                   (ARRAY_ELEMENTS_RADIAL until
+#                                                   2026-11-01)
+#   "blend a rectangle into a circle"            -> here, one kind=blend row
+#                                                   (CREATE_FAMILY_BLEND until
+#                                                   2026-11-01)
+#   "sweep a profile along a path"               -> here, one kind=sweep row
+#                                                   (CREATE_FAMILY_SWEEP until
+#                                                   2026-11-01)
+#   "make a reducing elbow in the family"        -> here, one kind=swept blend
+#                                                   row (CREATE_FAMILY_SWEPT_
+#                                                   BLEND until 2026-11-01)
+#   "make a spring as one smooth sweep along a helix" -> CREATE_FAMILY_FREEFORM_SOLID -
+#                                                   a path that leaves the plane
+#   "use a profile family for this sweep"        -> SET_FAMILY_SWEEP_PROFILE,
+#                                                   by the sweep's id here
+#   "draw a duct along this route"               -> CREATE_MEP_RUNS, a project
+#                                                   duct, not a family form
+#   "cut the solid with the void"                -> COMBINE_FAMILY_FORMS, by
+#                                                   the ids given back here
+
+utterances:
+  - build all these forms in one go
+  - make these extrusions and revolves in one call
+  - create the family's forms from this list
+  - build every part of the family at once
+  # MOVED 2026-11-01 from CREATE_FAMILY_EXTRUSION, merged into this card.
+  - extrude a circle 300 diameter 500 high in the family
+  - make a cylinder on the ref level
+  - extrude this shape on the reference plane
+  - make an extrusion with this profile
+  - create a void extrusion in the family
+  - extrude a hexagon 20 mm thick
+  - make an L shaped extrusion
+  - extrude a circle 300 diameter 500 high
+  - make a void extrusion
+  # MOVED 2026-11-01 from CREATE_FAMILY_REVOLUTION, merged into this card.
+  - make a revolve in the family
+  - revolve this profile around the axis
+  - make a cone with a revolve
+  - create a revolved dome in the family
+  - make a void revolve
+  - turn this half section into a round body
+  # MOVED 2026-11-01 from CREATE_FAMILY_BLEND, merged into this card.
+  - blend a rectangle into a circle
+  - make a blend in the family
+  - make a square to round transition in the family
+  - create a tapered blend from this base to this top
+  - make a void blend
+  # MOVED 2026-11-01 from CREATE_FAMILY_SWEEP, merged into this card.
+  - sweep a profile along a path
+  - make a sweep in the family
+  - make a handrail sweep in the family
+  - sweep a circle along this path
+  - create a void sweep
+  - make a ring with a sweep
+  # MOVED 2026-11-01 from CREATE_FAMILY_SWEPT_BLEND, merged into this card.
+  - sweep one shape into another along a path
+  - make a swept blend in the family
+  - make a reducing elbow in the family
+  - make a rectangular to round bend with a swept blend
+  - create a void swept blend
+  # ...and CREATE_FAMILY_BLEND's semantic identity, which nothing else declares:
+  - blend one closed shape into another parallel to it on a family plane, solid or void
+  # ...and CREATE_FAMILY_SWEEP's semantic identity, which nothing else declares:
+  - sweep a closed shape along a path drawn on a family plane, solid or void
+  # ...and CREATE_FAMILY_SWEPT_BLEND's semantic identity, which nothing else declares:
+  - sweep one closed shape into another along one path piece on a family plane, solid or void

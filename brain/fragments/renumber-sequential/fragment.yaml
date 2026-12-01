@@ -1,0 +1,202 @@
+heron-agent: HERON-REVIT-PAR-011
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-004
+semantic-identity: "number these elements one after another, in the order given"
+kind: action
+domain: revit.parameters
+capability: RENUMBER_SEQUENTIAL
+# VERSION 3, BACK TO DRAFT ON 2026-11-07 (FRAGMENT-ISSUES row 5b-215), on the
+# owner's word ("fix RENUMBER_SEQUENTIAL zero-pad too"), AND THE PROOF BLOCK
+# BELOW IS KEPT ON PURPOSE - version 2's record and the arrangement to re-prove
+# from; its fingerprint no longer matches. Version 2 wrote the bare number, so
+# "Office 01" to "Office 14" took two passes. Version 3 adds an optional
+# `width`: the number zero-padded to that many digits, never cut; left out, 0,
+# the bare number, exactly as version 2. NEEDS-CHECKING Group MR owes it (MR8).
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Writes a RUNNING SEQUENCE into one parameter, across a batch, in the order the
+  elements arrive - D-1, D-2, D-3 along a corridor.
+
+  **Writing ONE value onto one element is WRITE_ELEMENT_PARAMETERS, not this.**
+  The sequence is what makes this a separate job. See the routing table below,
+  which is kept in a comment for a reason worth knowing before editing it.
+
+  **It does not decide the ORDER, and that is the most important thing about
+  it.** Numbering left to right, along a corridor, clockwise round a core or
+  simply in selection order are different jobs with different right answers, and
+  a fragment that picked one would be silently wrong for the rest. The caller
+  hands the elements in the order it wants them numbered - D-33: never assume an
+  input.
+
+  **It checks for collisions BEFORE writing anything.** Revit will happily give
+  two doors the same number and say nothing; the drawing then looks finished and
+  is wrong. Every intended value is compared against what the rest of the model
+  already holds, and a clash stops the whole batch rather than producing a
+  half-renumbered set nobody can unpick.
+
+  **A NAME TWO PARAMETERS SHARE GETS NO NUMBER.** A shared or project parameter
+  can be bound beside a built-in one of the same name, and Revit's lookup by name
+  then returns one of them at random, in Autodesk's own words - so a number would
+  land in a field no tag reads. Those elements are reported in `ambiguous` and
+  skipped before any number is given out, so the sequence has no gap (D-54 s3,
+  FRAGMENT-ISSUES 5b-203).
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+    - name: parameterName
+      type: string
+      source: request
+    - name: prefix
+      type: string
+      source: request
+    - name: startAt
+      type: int
+      source: request
+    - name: existingValues
+      type: ICollection<string>
+      source: request
+    # VERSION 3 (row 5b-215). How many digits the number has at least, padded
+    # with zeros on the left and never cut - 2 gives 01 ... 09, 10 ... 14, and
+    # 100 stays 100. Left out, 0: the bare number, version 2's job. Below 0 or
+    # above 9 is refused, nothing renumbered.
+    - name: width
+      type: int
+      source: request
+      optional: true
+      absent: "0"
+  provides:
+    - name: renumbered
+      role: result
+      type: int
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: ambiguous
+      # Elements carrying TWO OR MORE parameters by this name, where Revit's
+      # lookup would pick one at random. Given no number and not written, and
+      # no number is used up on them (D-54 s3, FRAGMENT-ISSUES 5b-203). Turned
+      # down, never found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: collisions
+      # Intended numbers already held elsewhere in the model, CHECKED BEFORE
+      # WRITING ANYTHING so a clash stops the batch instead of leaving a half-
+      # renumbered set nobody can unpick. Never a renumber it made (D-52).
+      role: accounting
+      type: IList<string>
+    - name: widthRefused
+      # VERSION 3. Null, or why the width given was refused and nothing was
+      # renumbered. The evidence it said no, never a thing it made (D-52).
+      role: accounting
+      type: string
+
+# VERSION 2's PROOF, KEPT AS THE RECORD - version 3 changed impl/ (see the
+# note at `version:`).
+proof:
+  date: '2026-11-14'
+  by: Ajmal PS
+  model: P1102 STR, Revit 2020, session 26612 - the count is NOT recorded because 21,438 elements
+    was measured on P1102 MEP, the document in front, and this ran against another one (row
+    15)
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned ambiguous 0
+    item(s), collisions 0 item(s), current 3 entry(ies), digits Func`2, next 4, planned 3
+    item(s) [[Autodesk.Revit.DB.FamilyInstance, HB-1], [Autodesk.Revit.DB.FamilyInstance,
+    HB-2], [Autodesk.Revit.DB.FamilyInstance, HB-3]], refused 0 item(s), renumbered 3, startAt
+    1, taken HashSet`1, width 0, widthRefused (null), withinBatch HashSet`1. inputs came elements
+    from the selection (3); parameterName as given; prefix as given; startAt as given; existingValues
+    as given (0); width as given. on P1102 STR
+  negative_case: run with parameterName=Zz No Such, prefix=HB-, startAt=1, existingValues=,
+    width=0 arranged with elementIds=124559,124565,124568 instead - chosen because it should
+    not contain what this fragment reports - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned ambiguous 0
+    item(s), collisions 0 item(s), current 0 entry(ies), digits Func`2, next 1, planned 0
+    item(s), refused 3 item(s) [124559, 124565, 124568], renumbered 0, startAt 1, taken HashSet`1,
+    width 0, widthRefused (null), withinBatch HashSet`1. inputs came elements from the selection
+    (3); parameterName as given; prefix as given; startAt as given; existingValues as given
+    (0); width as given. on P1102 STR
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 13a1a132ed2f3b8c
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Parameters are looked up BY NAME
+  through `Element.LookupParameter`, and `Parameter.Set(string)` and
+  `Parameter.IsReadOnly` are unchanged 2020 to 2027. Nothing here touches a
+  unit or builds an ElementId from an integer, so neither 2021's unit rewrite
+  nor 2024's 64-bit ids reach this code.
+
+# WHY THE ROUTING TABLE BELOW IS A COMMENT AND NOT PART OF `purpose`.
+# `purpose` IS INDEXED - heron_search.py puts it into the searchable text
+# alongside the semantic identity and the utterances. So a disclaimer written
+# there quoting the sentence it disclaims makes this fragment match that
+# sentence BETTER, which is the exact opposite of what the sentence is doing.
+#
+# Measured here, 2026-08-31: check-routing caught this fragment answering
+# WRITE_ELEMENT_PARAMETERS' own utterance about setting one value. The first
+# attempt at a fix wrote that sentence into `purpose` to point it elsewhere -
+# and it did not move, because the fix had handed this fragment one more
+# copy of the words it was losing on. A routing table belongs where a human
+# reads it and the index does not.
+
+# A NAME LOOKUP IS THE WEAK POINT AND IT IS DELIBERATE HERE.
+# WRITE_ELEMENT_PARAMETERS carries a BuiltInParameter route for exactly this
+# reason - a lookup for "Mark" finds nothing on a French install. Numbering is
+# done against whatever parameter the user names, including a shared or project
+# parameter that HAS no BuiltInParameter, so the name is the only route that
+# covers the job. A parameter that cannot be found is refused BY NAME, never
+# skipped quietly.
+
+# ROUTING - repeated in WRITE_ELEMENT_PARAMETERS.
+#
+#   "set the system name on these"   -> WRITE_ELEMENT_PARAMETERS
+#   "set the room number"            -> WRITE_ELEMENT_PARAMETERS - ONE value on
+#                                       one element, not a sequence
+#   "renumber the rooms"             -> here
+#   "number these in order"          -> here
+#   "renumber the doors"             -> here
+#   "they have duplicate numbers"    -> here reports collisions; finding them
+#                                       without renumbering is a QA read
+#   "two doors have the same mark"   -> FIND_DUPLICATE_VALUES first - find out
+#                                       WHICH ones clash before renumbering
+#                                       anything
+#   "check for duplicate marks"      -> FIND_DUPLICATE_VALUES
+
+# SENTENCES ADDED 2026-09-01 BECAUSE THE ROUTING TABLE ABOVE ALREADY CLAIMED
+# THEM. A routing table is a COMMENT and comments are not indexed - the search
+# reads semantic-identity, the utterances, the capability, the domain and the
+# purpose, and nothing else. So a table saying "-> here" recorded a decision
+# that retrieval could not act on, and these resolved elsewhere.
+
+
+# ROUTING (2026-10-13, the gap fill)
+#
+#   "number the doors left to right"         -> ORDER_ELEMENTS_BY_POSITION, then here
+utterances:
+  - renumber these
+  - number them in order
+  - renumber the doors
+  - give them running numbers
+  - number the sprinklers along the branch
+  - they have duplicate numbers
+  - renumber the rooms

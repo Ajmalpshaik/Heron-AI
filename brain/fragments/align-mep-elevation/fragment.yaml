@@ -1,0 +1,157 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-002
+semantic-identity: "line MEP runs up by their top, their bottom or their centre"
+kind: action
+domain: revit.mep
+capability: ALIGN_MEP_ELEVATION
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO ALIGN_ELEMENTS (align-elements), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to ALIGN_ELEMENTS. The proof below, where there is one, is the record
+# of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: ALIGN_ELEMENTS
+  why: >
+    The same move with a different target: line MEP runs up by their top,
+    bottom or centre at one typed height, each run's half-height read from
+    its own size. ALIGN_ELEMENTS does it since its version 2 with `edge` and
+    `targetZ` and no reference, with this card's size parameters, its noSize
+    and notCurveBased, insulation left out and a sloped run levelled at its
+    midpoint. Two rules were opposite and the safer was kept: this card read
+    any edge word but top and bottom as the centre, where ALIGN_ELEMENTS
+    refuses a word it does not know; and this card counted every move without
+    reading it back, where ALIGN_ELEMENTS puts a run Revit would not move in
+    `blocked`.
+
+purpose: >
+  Lines up ducts, pipes, trays and conduits by their TOP, their BOTTOM or their
+  CENTRE - *"get the services level with each other"*, *"align the soffits so
+  the ceiling fits"*.
+
+  It works out each run's own vertical half-size from its real size parameter,
+  so a 600 mm duct and a 100 mm pipe genuinely share a soffit line. That is the
+  difference between this and moving them all to one height: **the insertion
+  point of an MEP run is its CENTRELINE**, so making the centrelines equal
+  leaves the tops and bottoms at different heights - which is exactly the thing
+  a coordinated corridor needs to be equal.
+
+  Insulation is NOT included. These parameters give the bare service size, and
+  an insulated duct's real top is higher. If the job is about clearance to a
+  ceiling, the caller adds it - it is not read here, because a fragment that
+  quietly included it would give a different answer to the same question
+  depending on whether somebody had modelled the insulation yet.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+
+  **"SOFFIT" MEANS TWO DIFFERENT JOBS AND ONE OF THEM CHANGES THE MODEL:**
+
+  | What you meant | Use |
+  |---|---|
+  | "the soffit height in here", "how high is the ceiling" - to know | `MEASURE_CEILING_HEIGHT`, read-only |
+  | "line up the soffits", "align the undersides" - to change | `ALIGN_MEP_ELEVATION`, which MOVES services |
+
+  Asking a height must never move a duct. Both fragments carry this table: a
+  cross-reference written one way only routes whoever lands on the newer file,
+  and which one a search returns is not something either of them chooses.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: edge
+      type: string
+      source: request
+    - name: targetZ
+      type: double
+      source: request
+  provides:
+    - name: aligned
+      role: result
+      type: int
+    - name: noSize
+      # Runs whose size parameter could not be read, so it could not be
+      # aligned to a face. The evidence it looked, never a thing it found
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notCurveBased
+      # Handed in but not curve-based, so there was nothing here to act on. A
+      # count of what it was GIVEN and could not use, never a thing it found
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-14'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 29048
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
+    304.8, aligned 22, halfHeightOf Func`2, noSize 0 item(s), notCurveBased 0 item(s), targetZ
+    9.84251968503937, wanted top. inputs came elements from the selection (22); edge as given;
+    targetZ as given. on Snowdon-scratch_ajmal.al
+  negative_case: 'run with categoryName=Air Terminals, edge=top, inViewOnly=FloorPlan: M1,
+    targetZ=3000 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running select-by-category-name, set-selection
+    with this phase''s own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, aligned 0, halfHeightOf
+    Func`2, noSize 0 item(s), notCurveBased 10 item(s) [1449300, 1449341, 1449397, ...], targetZ
+    9.84251968503937, wanted top. inputs came elements from the selection (10); edge as given;
+    targetZ as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: e2aa96a879ab5649
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. The four size parameters are
+  BuiltInParameter values unchanged 2020 to 2027, and they are asked for by
+  enum rather than by display name so this works on a Revit in any language.
+  `targetZ` arrives in millimetres and is divided by 304.8 in the code (D-71);
+  from there heights are used in internal feet, and no units API is touched.
+  (This note said "Heights arrive and are used in internal feet" until
+  2026-09-24, while the code and its own proof - 3000 in, 9.84 feet used -
+  said millimetres. The header of impl/any/fragment.cs was corrected on
+  2026-09-13 and this note was missed.)
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "level these up"                 -> here - ONE flat height
+#   "give it a fall of 1 in 100"     -> SET_MEP_SLOPE - the opposite
+#                                       instruction: a graded run, not a level one
+#   "raise the ducts 200"            -> MOVE_ELEMENTS - both ends together
+#   "jump this pipe over the beam"   -> OFFSET_MEP_SECTION - ONE STRETCH of a run
+#                                       moves, with a leg at each end (2026-10-14)
+
+#   "which services are stacked too close together" ->
+#                                        CHECK_VERTICAL_CLEARANCE - it FINDS
+#                                        the problem this one fixes
+utterances:
+  - get the services level
+  - align the bottoms so the ceiling fits
+  - line up the soffits
+  - level the ducts with each other
+  - align the tops
+  - set them all to the same underside
+  - level these up

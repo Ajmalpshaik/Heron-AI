@@ -1,0 +1,143 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-038
+semantic-identity: "grey everything back and bring these forward"
+kind: action
+domain: revit.views
+capability: HIGHLIGHT_VS_REST
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Greys everything else in the view and gives the elements handed in a colour of
+  their own - the grayout. One subset standing out against a dimmed model,
+  which is what a coordination drawing is for.
+
+  **Insulation and lining travel with their host, both ways, and this is not
+  optional.** Highlight an insulated duct without them and the duct you asked to
+  see is still wrapped in grey material - it reads as half-applied on screen.
+  So picking a wrap pulls in the run underneath it, and picking a run pulls in
+  its insulation and its lining. Recorded as a standing rule by the owner: if
+  you colour a duct and it has insulation, colour the insulation too, or you
+  cannot see it.
+
+  **Only what is already in the view is touched.** A wrap outside the view has
+  nothing to override, and adding it would pad the count with elements nobody
+  can see.
+
+  **It differs from the two fragments nearest it.** OVERRIDE_GRAPHICS_IN_VIEW
+  applies one prepared look to a set and leaves everything else alone;
+  COLOR_BY_PARAMETER splits the set itself into a colour per value. This one is
+  about the REST: it dims the whole view so that one thing reads.
+
+  **The grey and the highlight colour are asked for**, because a drawing has a
+  house standard for both and this fragment does not own it.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+  RESET_GRAPHIC_OVERRIDES is how it is undone.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+    - name: elements
+      type: IList<Element>
+    - name: highlight
+      type: Color
+      source: request
+    - name: grey
+      type: Color
+      source: request
+  provides:
+    - name: highlighted
+      role: result
+      type: int
+    - name: greyed
+      role: result
+      type: int
+    - name: wrapsFollowed
+      # Insulation and lining coloured with their hosts. Without it a greyed
+      # drawing shows a coloured duct inside a grey jacket, so these are part
+      # of what it drew.
+      role: result
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,509 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned findings 1 item(s)
+    [6 element(s) brought forward, 34 greyed back, out of 40 in '...], greyLook OverrideGraphicSettings,
+    greyed 34, highlightLook OverrideGraphicSettings, highlighted 6, inView 40 item(s) [Level
+    1, Level 2, ExtentElem, ...], inViewIds HashSet`1, look Func`2, solid OverrideGraphicSettings,
+    toAdd 0 item(s), wanted HashSet`1, wrapsFollowed 0. inputs came view as given; elements
+    from the selection (6); highlight as given; grey as given. on test projject
+  negative_case: run with categoryName=Ducts, inViewOnly={3D}, view=HERON DUCT SCHEDULE, highlight=255,0,0,
+    grey=200,200,200 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running select-by-category-name, set-selection
+    with this phase's own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned findings 1 item(s) [0 element(s) brought forward,
+    0 greyed back, out of 6 in 'HE...], greyLook OverrideGraphicSettings, greyed 0, highlightLook
+    OverrideGraphicSettings, highlighted 0, inView 6 item(s) [Radius Elbows / Taps, Radius
+    Elbows / Taps, Radius Elbows / Taps, ...], inViewIds HashSet`1, look Func`2, solid OverrideGraphicSettings,
+    toAdd 0 item(s), wanted HashSet`1, wrapsFollowed 0. inputs came view as given; elements
+    from the selection (6); highlight as given; grey as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 8f3afbea2aab6ea8
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `InsulationLiningBase.GetInsulationIds`,
+  `GetLiningIds` and `HostElementId`, and `View.GetElementOverrides` /
+  `SetElementOverrides`, are present 2020 through 2027 - read off the reference
+  assemblies at both ends rather than remembered. `DuctInsulation`, `DuctLining`
+  and `PipeInsulation` all derive from `InsulationLiningBase`, and there is no
+  pipe lining class on any release, so those three are the whole set.
+
+# GetInsulationIds AND GetLiningIds THROW for an id that cannot host a wrap, and
+# catching per element IS the category test. Pre-filtering by category would be
+# a second list to keep in step with Revit's own idea of what can be wrapped, and
+# letting one throw escape would lose the whole view.
+
+# ROUTING - repeated in OVERRIDE_GRAPHICS_IN_VIEW, COLOR_BY_PARAMETER and
+# RESET_GRAPHIC_OVERRIDES.
+#
+#   "grey everything except the ducts" -> here
+#   "do the grayout"                   -> here
+#   "bring these forward and dim the rest" -> here
+#   "make these red"                   -> OVERRIDE_GRAPHICS_IN_VIEW - one look
+#                                         on a set, everything else untouched
+#   "colour code by system"            -> COLOR_BY_PARAMETER - a colour PER
+#                                         VALUE within the set
+#   "put the colours back"             -> RESET_GRAPHIC_OVERRIDES
+
+utterances:
+  - grey everything except the ducts
+  - do the grayout
+  - bring these forward and dim the rest
+  - highlight these against the rest
+  - grey the background and show these
+  # ADDED 2026-11-26, row 5b-2049: a set in one colour and everything else grey
+  # reached OVERRIDE_GRAPHICS_IN_VIEW, SET_CATEGORY_GRAPHICS and
+  # APPLY_COLOR_FILL_SCHEME; nothing here named a colour.
+  - colour these red and grey everything else
+  - show only these in colour and the rest grey
+  - make these stand out in red against a grey model
+  - these in colour, everything else halftone

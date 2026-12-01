@@ -1,0 +1,96 @@
+# D-30: the negative case is what catches "read something and called it the answer".
+#
+# VERSION 2 (2026-10-29) adds the second positive and the second negative:
+# each surface's all grid rotation, component rotation, flip, mirror, indents
+# and cuts. Both run on NEEDS-CHECKING Group JL's rig AFTER JL1 has been KEPT -
+# "Heron JL Divided Surface Test.rfa", a Mass family with Level 1, Level 2 at
+# 3000 mm and Level 3 at 6000 mm, and a box whose front face is divided and
+# then changed by SET_DIVIDED_SURFACE_LAYOUT to "all rotation=45;
+# border=empty; flip=yes; intersect=Level 2, Level 3" among others. Group DR,
+# rows DR5a and DR5b, is the plan in rows. Nothing here has met a Revit.
+
+positive:
+  - given: a mass family with one face divided 10 x 6 by number, and a line divided into 8 by number, withNodes true
+    expect: >
+      one surface with "U rule FixedNumber 10" and "V rule FixedNumber 6"
+      and, beside neither rule, "Revit counts N U-gridlines and M
+      V-gridlines" (version 3); one path with its node count, FixedNumber 8
+      and length; node positions in millimetres for both
+
+  - given: >
+      VERSION 3 (row 5b-1908, NEEDS-CHECKING PB1). A Mass family, a 3000 x
+      2000 x 2500 mm box, its top face divided by DIVIDE_FAMILY_SURFACE with
+      uGrid=20 and vGrid=4 - row 5b-303's arrangement; withNodes false
+    expect: >
+      the surface's line reads "U rule FixedNumber 20, ..., V rule
+      FixedNumber 4, ..., Revit counts N U-gridlines and M V-gridlines" with
+      N and M what the surface's Properties show; no count in brackets beside
+      a rule; a finding names NEEDS-CHECKING BV21. The line is in `divided`
+      and `findings` and NOT a third time as a numbered list under `report`
+      (row 5b-1911)
+
+  - given: >
+      Group JL's rig after JL1 was kept - its one divided surface flipped,
+      its all grid rotation 45 degrees, its border tiles Empty and cut by
+      Level 2 and Level 3; withNodes false
+    expect: >
+      surfaceCount 1; the surface's line reads "border tiles Empty, all grid
+      rotation 45 degrees", "component rotation 0 degrees", "component flip
+      yes", "component mirror no", a U indent and a V indent, and "cut by
+      level Level 2, level Level 3" in the order Revit lists them - the same
+      words JL1's readBack printed, and the same values the surface's
+      Properties show. Nothing in the family changes: this opens no
+      transaction
+
+  - given: >
+      VERSION 4. NEEDS-CHECKING PB1's surface - a 3000 x 2000 x 2500 mm mass
+      box, its top face divided uGrid 20, vGrid 4, which row 5b-303 measured
+      at 7 and 23 gridlines on Revit 2024 - read with withNodes true
+    expect: >
+      50 nodes listed, then "the list stops at 50: N more node(s) not listed",
+      N being the U-gridline count times the V-gridline count less the 50
+      listed and any that gave no point; missingNodes the sum of each line's
+      "node(s) gave no point" among the nodes tried before its list stopped,
+      0 where no line says it. A surface of 50 nodes or fewer has no "stops
+      at 50" words
+
+  - given: >
+      VERSION 4. a divided path of more than 50 nodes - a model line in the
+      same family divided by hand (Divide Path, Fixed Number 60) - with
+      withNodes true
+    expect: >
+      its line lists 50 nodes and then "the list stops at 50: N more node(s)
+      not listed", N being the points its geometry gave less 50; write N down
+      beside the line's own node count
+
+negative:
+  - given: a new project with nothing in it
+    expect: >
+      divided empty; the finding says 0 surfaces and 0 paths, and no finding
+      names BV21 - there is no count to explain (version 3)
+
+  - given: >
+      the same rig with the box's BACK face divided too (JL7's arrangement)
+      after JL1 - the back surface never flipped, never rotated and never
+      cut; and Level 1, which was never added as a cut to either surface
+    expect: >
+      surfaceCount 2. The back surface's line reads "all grid rotation 0
+      degrees", "component flip no" and "cut by none" - the front surface's
+      flip, rotation and cuts are NOT carried onto it - while the front
+      surface's line still reads as in the second positive. Level 1 is named
+      on neither line. No line says "not read"; one that does is recorded
+      with Revit's reason, never read as a no
+
+  - given: >
+      VERSION 4, NEGATIVE. PB1's surface read with withNodes false
+    expect: >
+      missingNodes 0 and no node list at all - nothing was asked, so nothing
+      is counted as left out
+
+second_route:
+  - Revit's Properties of the divided surface and the divided path
+  - >
+      In the Family Editor, the divided surface selected: Properties lists All
+      Grid Rotation, Component Rotation, Component Mirror, Component Flip and
+      the indents; Intersects, on the ribbon, shows the levels cutting it -
+      read by a person and recorded on the DR row

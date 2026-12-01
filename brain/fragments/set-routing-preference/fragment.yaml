@@ -1,0 +1,262 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-046
+semantic-identity: "point this pipe or duct type's routing rule at a different segment or fitting"
+kind: action
+domain: revit.mep
+capability: SET_ROUTING_PREFERENCE
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 2 (2026-11-11) - A FITTING IS NAMED "Family: Type", A REFUSED SWAP IS
+# PUT BACK, and back to DRAFT. Version 1 was PROVEN on 2026-09-15 (the proof
+# block below, kept as the record of what it proved - a SEGMENT swapped by
+# name); its C# moved, so it is DRAFT again until NEEDS-CHECKING Group NL is
+# run (D-30, D-117). Two defects, both in the change it makes:
+#   - FRAGMENT-ISSUES row 5b-1120, measured 2026-10-18 on Revit 2020: a fitting
+#     was found by its TYPE NAME alone, so "Standard" - the type name of a
+#     mitred elbow and of a balancing damper in one project - bound whichever
+#     the collector met first, and "Family: Type" was refused as no part.
+#   - FRAGMENT-ISSUES row 5b-1549, read in the code 2026-11-11, never seen in
+#     Revit: the rule is removed BEFORE the new one is added, and a refusal
+#     after that left the type with its rule removed while the run answered
+#     only `unverified`.
+# The name rule is tested with no Revit (tests/test_binding_note.py compiles
+# the fragment's own lines beside the binder's rule). Nothing of version 2 has
+# run in Revit.
+#
+# AFTER A REVIEW OF THAT CHANGE (2026-11-12), still version 2, still not run:
+#   - A SWAP IS KEPT ON THE PART AND THE COUNT. The read-back asked only which
+#     part the rule at the index pointed at; where AddRule added nothing and
+#     the next rule already pointed there, that read as asked with one rule
+#     deleted. The group must now hold as many rules as before as well. That
+#     rule is in the tested lines too.
+#   - "PUT BACK" IS READ. After a swap is rolled back the rule is read again -
+#     how many rules, which part, how many criteria - before it is called put
+#     back; if it does not read as before the card THROWS and the add-in rolls
+#     the whole job back.
+#   - SEVERAL TYPES ARE NOT ALL-OR-NOTHING. Each type's swap is its own, as
+#     each column is in ATTACH_COLUMNS: a type that is refused is put back and
+#     named in `unverified`, and the types already changed stay changed - one
+#     Undo entry, and the answer says so in as many words.
+#   - A NAME THAT FITS MANY IS LISTED SHORT: twelve at most, duct and pipe
+#     fittings first, and how many more there were.
+#   - WHETHER AddRule THROWS for a part that is wrong for its group was never
+#     measured. The card said it does not; Revit's reference says it does
+#     (ArgumentException, 2020 to 2027). Both are handled alike.
+
+purpose: >
+  Points one routing preference rule at a different part - the segment a pipe
+  type is made of, or the elbow, tee, cross, transition, union, joint or cap it
+  inserts. The write twin of REPORT_ROUTING_PREFERENCES, which could say what a
+  type would place but never change it.
+
+  **A PIPE TYPE'S MATERIAL IS NOT A PARAMETER ON THE TYPE**, and that is the
+  job this exists for. `Material` is absent from a PipeType - measured on
+  Project1, 2026-09-15 - because the material comes from the SEGMENT the
+  Segments rule points at. "Make this type copper" is therefore this fragment
+  with partName=the copper segment, and is reachable no other way.
+
+  **THERE IS NO SetRule ON ANY RELEASE, AND MEPPartId IS READ-ONLY.** Changing
+  which part a rule points at is RemoveRule then AddRule at the same index, so
+  the rule is REBUILT rather than edited - and whatever is not copied across is
+  silently gone.
+
+  **THE SIZE WINDOW IS WHAT GETS LOST, AND LOSING IT IS WORSE THAN IT SOUNDS.**
+  A rule carries its criteria separately from its part, so a rebuilt rule with
+  no criterion covers every size. Where the old rule covered 15 to 50 mm that
+  is not a smaller mistake than naming the wrong segment: a size outside every
+  rule's range gets NO fitting at all, with no error and no warning - which is
+  the exact gap REPORT_ROUTING_PREFERENCES was written to find. Every criterion
+  is read off the old rule before it is removed and put back on the new one,
+  and the count carried across is reported.
+
+  **READ BACK, NEVER TRUST THE CALL.** AddRule returns nothing, and whether
+  it throws when the part is wrong for the group is not measured, so the part
+  id and the number of rules are read again afterwards and compared. That
+  comparison is what separates a change from a clean return - the argument
+  MOVE_ELEMENTS makes about a group member, applied to a rule.
+
+  **A PART NAMED BUT NOT FOUND RETURNS THE NEAR MISSES.** "Copper" and
+  "Copper - K" are different segments, and picking one for the caller is a
+  confident wrong answer wearing a right one's clothes. FILTER_ELEMENTS_BY_CATEGORY
+  refuses that guess for a category; this refuses it for a part.
+
+  **EDITING A TYPE CHANGES EVERY ELEMENT OF THAT TYPE**, not only the ones
+  handed in. Two pipes of one type are ONE type. That is Revit working
+  correctly and it still surprises people, so types touched are counted
+  separately from the elements given.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
+  changing several types is one undo entry.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `group`. The words
+# beside each say what an empty value means, and the C# already reads empty
+# as not asked, so a value left out now binds as if typed empty - where the
+# binder refused it as one "the CALLER supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # The group's plain name - "Segments", "Elbows". Empty means Segments,
+    # which is the material question and the overwhelming majority of asks.
+    - name: group
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The part to point at, BY NAME. A caller says "Copper", not an element id.
+    # A fitting is named "Family: Type" - "M_Rectangular Elbow - Mitered:
+    # Standard" - or by its type name alone when one loaded family has it
+    # (version 2).
+    - name: partName
+      type: string
+      source: request
+    # Which rule in the group, counting from 0. A group may hold several rules
+    # covering different size bands, and changing the wrong one is silent.
+    - name: ruleIndex
+      type: int
+      source: request
+  provides:
+    - name: rulesChanged
+      # Rules that read back as asked AND left their group with as many rules
+      # as it had. With several types handed in this is NOT all-or-nothing:
+      # these stay changed when another type is named in `unverified`.
+      role: result
+      type: int
+    - name: typesTouched
+      # Types whose rule was examined. Counted apart from `rulesChanged`
+      # because editing ONE type changes every element of it, and because a
+      # type that was already correct is touched without being changed.
+      role: result
+      type: int
+    - name: alreadyCorrect
+      # Rules already pointing at the part asked for, so there was nothing to
+      # do. The evidence it looked, never a change it made (D-52).
+      role: accounting
+      type: IList<string>
+    - name: nearMisses
+      # Part names that nearly matched when the one named was not found - and,
+      # version 2, every part a name FITS when it fits more than one, each
+      # written "Family: Type" - twelve at most, duct and pipe fittings first;
+      # `findings` says how many more there were. What turns a dead end into
+      # one more sentence, and never a thing it changed.
+      role: accounting
+      type: IList<string>
+    - name: notRoutable
+      # Things handed in that are not a pipe or duct type, or have no routing
+      # preference manager. The evidence it looked (D-52).
+      role: accounting
+      type: IList<string>
+    - name: unverified
+      # Rules that could not be read back as changed. Never counted as
+      # changed - a thing that cannot be checked must not be reported as
+      # checked. Version 2: each one's swap is rolled back and the rule READ
+      # again first, so a rule named here read as it did before the run - the
+      # card throws, and the whole job is rolled back, if it did not.
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-13'
+  by: Ajmal PS
+  model: P1102 MEP (21,446 elements), Revit 2020, session 4504
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-types, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned alreadyCorrect
+    0 item(s), ductFittings 1 item(s) [id -2008010], findings 3 item(s) [1 rule(s) changed
+    across 1 type(s) examined; 0 already corre..., ''Mitered Elbows / Tees'' Elbows rule 0:
+    ''M_Rectangular Duct E..., Editing a type changes EVERY element of that type, not only
+    ...], groupsByName 8 entry(ies), isFitting Func`2, leftOff Func`2, listLimit 12, listParts
+    Func`2, namesPart Func`4, nearMisses 0 item(s), notRoutable 0 item(s), partLabel Func`2,
+    partsNamed Func`4, pipeFittings 1 item(s) [id -2008049], proceed true, ruleIndex 0, rulesChanged
+    1, seenTypes HashSet`1, swapHeld Func`4, typesToChange 1 item(s) [Mitered Elbows / Tees],
+    typesTouched 1, unverified 0 item(s), wantedGroup RoutingPreferenceRuleGroupType, wantedGroupName
+    Elbows, wantedName M_Rectangular Elbow - Radius: 1.5 W, wantedPart FamilySymbol. inputs
+    came elements from the selection (1); group as given; partName as given; ruleIndex as
+    given. on P1102 MEP'
+  negative_case: 'run with group=Elbows, partName=Standard, ruleIndex=0 arranged with categories=Ducts,
+    familyNameContains=Rectangular Duct, typeNameContains=Mitered Elbows / Tees instead -
+    chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running select-types, set-selection with this phase''s own values - run
+    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned alreadyCorrect 0 item(s), ductFittings 1 item(s) [id -2008010], findings 2 item(s)
+    [0 rule(s) changed across 0 type(s) examined; 0 already corre..., ''Standard'' is the
+    type name of 84 loaded families, so it doe...], groupsByName 8 entry(ies), isFitting Func`2,
+    leftOff Func`2, listLimit 12, listParts Func`2, namesPart Func`4, nearMisses 12 item(s)
+    [M_Bend - PVC - Sch 40 - DWV: Standard, M_Cap - Generic: Standard, M_Coupling - Generic:
+    Standard, ...], notRoutable 0 item(s), partLabel Func`2, partsNamed Func`4, pipeFittings
+    1 item(s) [id -2008049], proceed false, ruleIndex 0, rulesChanged 0, seenTypes HashSet`1,
+    swapHeld Func`4, typesToChange 0 item(s), typesTouched 0, unverified 0 item(s), wantedGroup
+    RoutingPreferenceRuleGroupType, wantedGroupName Elbows, wantedName Standard, wantedPart
+    (null). inputs came elements from the selection (1); group as given; partName as given;
+    ruleIndex as given. on P1102 MEP'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: c38324d745fc332d
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `RoutingPreferenceManager.GetRule`,
+  `GetNumberOfRules`, `RemoveRule` and `AddRule`, the
+  `RoutingPreferenceRule(ElementId, string)` constructor, `AddCriterion`,
+  `PrimarySizeCriterion(double, double)` and `Segment` were all confirmed
+  present by reflection on the 2020 assembly and in the 2027 metadata on
+  2026-09-15, and `tools/api-surface/changes.json` records no change to the
+  routing API across the eight releases.
+
+  Sizes stay in Revit's internal feet the whole way - a criterion is read off
+  the old rule and handed straight back - so no units call is made and the
+  2021 units move is never touched. `Segment` is a concrete class in
+  `Autodesk.Revit.DB`, which the executor imports, so no type is named that
+  compiles green and fails at the PC.
+
+  Version 2 adds `ElementType.FamilyName`, read off a `FamilySymbol`, and
+  `SubTransaction` - its constructor, `Start`, `Commit`, `RollBack`,
+  `HasStarted` and `HasEnded`. All are on every release 2020 to 2027
+  (`tools/api-surface --members`, 2026-11-11), and `AddRule(group, rule,
+  index)` and `RemoveRule(group, index)` read the same on all eight. The
+  2026-11-12 changes read `GetNumberOfRules` and `NumberOfCriteria` again and
+  compare a part's `Category.Id` with `ElementId(BuiltInCategory)` for
+  `OST_DuctFitting` and `OST_PipeFitting` - all four the same 2020 to 2027.
+
+# ROUTING - repeated in REPORT_ROUTING_PREFERENCES.
+#
+#   "make this pipe type copper"         -> here, group=Segments
+#   "which fitting will this type place" -> REPORT_ROUTING_PREFERENCES. That
+#                                           reads; this writes
+#   "change these pipes to another type" -> CHANGE_ELEMENT_TYPE. That swaps the
+#                                           TYPE on an element; this changes
+#                                           what the type is made of
+#   "rename this type"                   -> EDIT_TEXT_VALUES
+
+# JUDGED 2026-11-01 (a duplicate sweep's look-alike, on the owner's rule "if one
+# tool can safely do both, merge") AGAINST COPY_ROUTING_PREFERENCES AND KEPT APART -
+# the next sweep should not reopen it unless one of these stops being true:
+#   - THE SAME REVIT OBJECT AND TWO DIFFERENT EDITS, WITH NO INPUT IN COMMON:
+#     this points ONE rule at a named part and carries its size window; that
+#     copies EVERY rule of each group from another type, Segments only when
+#     named. "make this pipe type copper" is only reachable here. See the
+#     same block on that card. Both PROVEN that day; this card is DRAFT
+#     again since version 2 (2026-11-11, rows 5b-1120 and 5b-1549).
+
+utterances:
+  - make this pipe type copper
+  - change the segment this type uses
+  - point this type at a different segment
+  - set the routing preference
+  - which elbow this type inserts, change it
+  - make this duct type use a different elbow

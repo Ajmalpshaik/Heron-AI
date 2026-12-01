@@ -1,0 +1,175 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-045
+semantic-identity: "put these devices on one circuit, and tell me which panel it landed on"
+kind: action
+domain: revit.mep
+capability: CREATE_ELECTRICAL_CIRCUIT
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_MEP_SYSTEM (create-mep-system), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to CREATE_MEP_SYSTEM. The proof below, where there is one, is the record
+# of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_MEP_SYSTEM
+  why: >
+    The electrical case of the same job: make one system from the elements
+    handed in. CREATE_MEP_SYSTEM makes a circuit since its version 2 when
+    `circuitType` - this card's systemType word, power, data, fire alarm and
+    the rest, refused when unknown - is given instead of a system type, on
+    the `panel` named, with the circuit number, the members and the panel it
+    landed on read back (circuitNumber, panelName, memberIds), a shortfall
+    said, and a refused panel leaving it UNASSIGNED with `refused` saying so.
+    Nothing was opposite; asked both ways at once, CREATE_MEP_SYSTEM makes
+    nothing rather than ignore one input.
+
+purpose: >
+  Creates ONE electrical circuit from the devices given, and optionally assigns it
+  to a panel.
+
+  **CREATE_ELECTRICAL_RUN IS CONTAINMENT, NOT A CIRCUIT.** That one draws cable
+  tray and conduit - the physical route. A circuit is the electrical
+  relationship: which devices are fed from which way, what the load is, what
+  appears on the panel schedule. A model can have every tray drawn and no circuit
+  in it, and it will look finished.
+
+  **THE PANEL IS OPTIONAL AND IS REPORTED EITHER WAY.** A circuit with no panel
+  is a real, valid, unassigned circuit - Revit allows it and a designer often
+  wants it. What must never happen is one that is quietly unassigned while the
+  answer sounds complete, so the panel name is stated even when it is empty.
+
+  **RUNNING IT TWICE IS A QUESTION THIS FRAGMENT HAS NOT ANSWERED.** Whether Revit
+  refuses a second circuit over the same devices, creates a duplicate, or moves
+  them, is behaviour that needs a real model to establish. It is written as a
+  test case rather than guessed at here, and anything Revit refuses is reported
+  with its own words rather than swallowed.
+
+  **THE SYSTEM TYPE IS NAMED IN WORDS AND CHECKED.** "power", "data",
+  "fire alarm" and the rest are mapped explicitly; anything else is refused by
+  name rather than silently becoming a power circuit, because a fire alarm device
+  landing on a power circuit is a drawing that passes review and is wrong.
+
+  ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One operation is one undo entry,
+  and the caller owns it.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # "power", "data", "fire alarm", "security", "telephone", "nurse call",
+    # "controls", "communication".
+    - name: systemType
+      type: string
+      source: request
+    # RESOLVED, never an id, and optional - empty leaves the circuit unassigned.
+    - name: panel
+      type: FamilyInstance
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElectricalSystem
+    - name: circuitNumber
+      role: result
+      type: string
+    - name: panelName
+      role: result
+      type: string
+    - name: memberIds
+      role: result
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52). Empty (null) when nothing was
+      # refused. ONE STRING, because a list reaches the reply cut to sixty
+      # characters an item, and every refusal here is a sentence or more -
+      # what went wrong, that NOTHING WAS CREATED or that the circuit is
+      # UNASSIGNED, and why. At most one can be set in a run: each ends its
+      # own branch.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (3,147 elements), Revit 2020, session 2648
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned circuitNumber
+    <unnamed>, created ElectricalSystem, findings 2 item(s) [Created a power circuit numbered
+    <unnamed> with 1 device(s) ..., NO PANEL WAS GIVEN, so the circuit is unassigned. That
+    is a ...], ids 1 item(s) [352029], kind ElectricalSystemType, known true, memberIds 1
+    item(s) [352029], panelName , refused (null), wanted power. inputs came elements from
+    the selection (1); systemType as given; panel as given. on Project1
+  negative_case: "run with categoryName=Walls, inViewOnly=Heron 3D, panel=, systemType=power\
+    \ instead - chosen because it should not contain what this fragment reports - the arrangement\
+    \ was re-made first by running select-by-category-name, set-selection with this phase's\
+    \ own values - run inside a transaction, and Revit reported the transaction group ROLLED\
+    \ BACK afterwards. returned circuitNumber , created (null), findings 1 item(s) [Revit\
+    \ refused to create the circuit: There should be at leas...], ids 6 item(s) [345432, 345433,\
+    \ 345434, ...], kind ElectricalSystemType, known true, memberIds 0 item(s), panelName\
+    \ , refused Revit refused to create the circuit: There should be at least one component\
+    \ that can create the specified circuit type\r\nParameter name: electComponents. NOTHING\
+    \ WAS CREATED. Devices already on a circuit, and devices whose connectors do not suit\
+    \ the system type, are the usual reasons., wanted power. inputs came elements from the\
+    \ selection (6); systemType as given; panel as given. on Project1"
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 40f47d37e8dd6cbf
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ElectricalSystem.Create(Document,
+  IList<ElementId>, ElectricalSystemType)`, `.SelectPanel`, `.PanelName`,
+  `.CircuitNumber`, `.Elements` and the `ElectricalSystemType` members used here
+  are unchanged 2020 to 2027 - checked by compiling this fragment against the
+  reference assemblies for all eight.
+
+  `Create` takes `IList<ElementId>` and NOT `ICollection<ElementId>`; the first
+  attempt at this fragment assumed the latter and the compiler refused it on
+  every release. `ElementSet` is not generic, so the loop variable is typed.
+
+# ROUTING - cross-referenced in CREATE_ELECTRICAL_RUN and SELECT_BY_ELECTRICAL_CIRCUIT.
+#
+#   "circuit these sockets"            -> here
+#   "put these on one circuit"         -> here
+#   "assign them to panel DB-1"        -> here, with the panel given
+#   "draw the cable tray"              -> CREATE_ELECTRICAL_RUN. That is
+#                                         CONTAINMENT and not a circuit
+#   "what is on circuit 3"             -> SELECT_BY_ELECTRICAL_CIRCUIT
+#   "what circuits are on panel DB-1"  -> REPORT_PANEL_CIRCUITS (2026-10-12)
+#   "draw wires between these sockets" -> CREATE_WIRES - drawn wiring, not the
+#                                         circuit
+
+utterances:
+  - put these devices on one circuit
+  - circuit these sockets to the panel
+  - create a power circuit from this selection
+  - make a fire alarm circuit
+  # ADDED 2026-10-14, FRAGMENT-ISSUES row 5b-478: SELECT_BY_ELECTRICAL_CIRCUIT
+  # version 3 declares "which lights are not on a circuit", and this command -
+  # the same words, asking for the change - then tied with it and landed on
+  # that read. Declared here so the command reaches the tool that makes it.
+  - put these lights on a circuit

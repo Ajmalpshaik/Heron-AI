@@ -1,0 +1,156 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-007
+semantic-identity: "put these views onto a sheet, laid out so they do not land on top of each other"
+kind: action
+domain: revit.sheets
+capability: PLACE_VIEWS_ON_SHEET
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO PLACE_VIEW_ON_SHEET (place-view-on-sheet), on the owner's instruction
+# in conversation: "now merge the other duplicates also". Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable
+# and it can be brought back. Nothing offers it now - retrieval leaves
+# DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to PLACE_VIEW_ON_SHEET. The proof
+# below is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: PLACE_VIEW_ON_SHEET
+  why: >
+    The same job: views onto one sheet as viewports, each asked first, a view
+    already on another sheet refused by id and never moved off it.
+    PLACE_VIEW_ON_SHEET also swaps one view for another in the same place. Its
+    version 3 took what this card had and it lacked: a grid of only the views
+    that will place, distinctPositions read back to the millimetre, a
+    placeholder sheet refused by name in sheetProblem, and an int count of what
+    was placed (placedCount). One rule was opposite and the safer was kept:
+    several views go on the grid, and a point given is used for one view only.
+    NOT carried: this card's elements input, so FIND_UNPLACED_VIEWS no longer
+    chains straight in - there the views are named, because the add-in binds no
+    absent view list.
+
+purpose: >
+  Places every view handed in onto one sheet, arranged on a grid across the
+  sheet, and reports how many landed in DISTINCT positions.
+
+  THAT LAST NUMBER IS THE WHOLE FRAGMENT, and it exists because of a measured
+  failure. A version of this job computed the sheet centre inside the per-view
+  loop with no offset, so every viewport was created at the same point. Three
+  views produced three viewports stacked on one spot, and it reported "placed
+  3". The count was true. The sheet was unusable, and nothing in the answer
+  said so.
+
+  A count of placements cannot distinguish a populated sheet from a pile. So
+  the position of each viewport is read back after creation and the DISTINCT
+  ones are counted. When placed is 3 and distinctPositions is 1, the answer
+  says out loud what the drawing would otherwise have to.
+
+  A NORMAL VIEW LIVES ON ONE SHEET ONLY. Revit refuses a view already placed
+  elsewhere, and this fragment asks before it acts rather than catching the
+  refusal - an already-placed view is skipped by id and never moved off the
+  sheet it is on. Schedules and legends do not share that limit and are not
+  this fragment's job.
+
+  A PLACEHOLDER SHEET IS REFUSED BY NAME. FIND_SHEETS hands placeholders back
+  deliberately rather than filtering them, on the promise that the action would
+  decide visibly. This is that promise being kept.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so a
+  sheet full of views is one undo entry.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: sheetNumber
+      type: string
+      source: request
+  provides:
+    - name: placed
+      role: result
+      type: int
+    - name: distinctPositions
+      # How many viewports landed in DIFFERENT places, read back after
+      # creation. WHEN PLACED IS 3 AND DISTINCTPOSITIONS IS 1 THE ANSWER SAYS
+      # OUT LOUD WHAT THE DRAWING WOULD OTHERWISE HAVE TO - a count of
+      # placements cannot tell a populated sheet from a pile.
+      role: result
+      type: int
+    - name: notPlaced
+      # Views no viewport came back for. The evidence it looked and could not,
+      # never a thing it did (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: sheetProblem
+      # What was wrong with the sheet asked for. A refusal, never a view it
+      # placed (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 47740
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    find-unplaced-views with this phase's own values - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned distinctPositions 6, notPlaced
+    2 item(s) [1521719, 1521731], placed 6, sheet ViewSheet, sheetProblem , wantedNumber M002.
+    inputs came elements from find-unplaced-views (8); sheetNumber as given. on Snowdon-scratch_ajmal.al
+  negative_case: run with sheetNumber=ZZZ999 instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running find-unplaced-views
+    with this phase's own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned distinctPositions 0, notPlaced 8 item(s) [29181,
+    29201, 1363877, ...], placed 0, sheet (null), sheetProblem no sheet numbered 'ZZZ999',
+    wantedNumber ZZZ999. inputs came elements from find-unplaced-views (8); sheetNumber as
+    given. on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: d2bbf6a7be37dd0d
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Viewport.Create`,
+  `Viewport.CanAddViewToSheet`, `Viewport.GetBoxCenter`, `ViewSheet.Outline` and
+  `ViewSheet.IsPlaceholder` are unchanged 2020 to 2027. Positions are Revit's
+  internal FEET throughout and are only ever compared with each other, so no
+  units API is called and the 2021 units move cannot reach this.
+#   "which views are not on a sheet"     -> FIND_UNPLACED_VIEWS, the read
+#                                           that comes before this write
+#   "what views are on this sheet"       -> LIST_VIEWS_ON_SHEET. A QUESTION,
+#                                           and it reached this write on both
+#                                           search backends until that read
+#                                           was written (row 146, 2026-10-09)
+
+# ROUTING (2026-10-14, FRAGMENT-ISSUES row 5b-471) - repeated in PLACE_VIEW_ON_SHEET.
+# The two cards overlap and neither named the other until then.
+#
+#   "put these views on a sheet"       -> here - laid out on a grid, and the distinct
+#                                         positions counted
+#   "put this view on a sheet"         -> PLACE_VIEW_ON_SHEET - at one point the
+#                                         modeller gives, nothing laid out
+
+utterances:
+  # LAID OUT FIRST (FRAGMENT-ISSUES 5b-1293, 2026-10-29): the re-ranker reads
+  # these in order (D-134), and "place the views on this sheet" - no point
+  # given, so this card's job - went to PLACE_VIEW_ON_SHEET on the owner's
+  # backend. Reordered - nothing added, nothing removed. The margin is thin.
+  - lay these views out on a sheet
+  - place these on the drawing sheet
+  - place the plans on sheet a-101
+  - put these views on a sheet
+  - add these to the sheet
+  - put the drawings on the sheet

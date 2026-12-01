@@ -1,0 +1,230 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-082
+semantic-identity: "make a new circuit naming scheme from circuit parameters, or switch the project to another circuit naming scheme"
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-11-02: asked for in the modeller's words "make a circuit naming scheme
+# Panel-Circuit with a dash" and "use the Panel-Circuit naming for this
+# project" - Revit's Manage > MEP Settings > Electrical Settings > Circuit
+# Naming. No card in the library made a scheme or set one (grep of
+# brain/fragments that day for CircuitNamingScheme and
+# CircuitNamingSchemeSettings: nothing). EDIT_MEP_SYSTEM changes a
+# circuit's devices and panel (EDIT_ELECTRICAL_CIRCUIT until it was merged
+# there, 2026-11-04), CREATE_MEP_SYSTEM makes a circuit,
+# REPORT_PANEL_CIRCUITS reads circuit numbers - none touches how circuits are
+# named. Look-alikes, not duplicates.
+#
+# ONE OF A SET. REPORT_ELECTRICAL_SETTINGS (FRG-MEP-076) answers every
+# question - which circuit naming schemes exist, their parts, and which one
+# the project uses - so no question reaches this write (D-86).
+#
+# ONE FRAGMENT FOR THE TWO, NOT TWO. Both act on circuit naming schemes by
+# their exact names, in one Revit dialog; split, each would declare the same
+# scheme name and list the same schemes when it is wrong. `action` says which.
+#
+# REVIT 2021 ON. Circuit naming schemes arrived in Revit 2021 - in 2020 a
+# panel's circuit naming was its own parameter and there was no scheme to
+# make or set. The card claims 2021 to 2027 and nothing else.
+#
+# VERSION 3 (2026-11-16) - A WORD TWO PARAMETERS ANSWER TO IS ASKED (row
+# 5b-1739). Version 2 took Revit's own parameter for a word such as "phase"
+# or "voltage" without a word, even beside a project parameter of electrical
+# circuits of that name. That word is refused now with both named, and
+# "revit: phase" or "project: Phase" in `parts` says which.
+#
+# VERSION 2 (2026-11-16) - THE PARAMETERS REVIT TAKES (row 5b-1660). Version 1
+# mapped "circuit number" to RBS_ELEC_CIRCUIT_NUMBER and "start slot" to
+# RBS_ELEC_CIRCUIT_START_SLOT, which Revit refuses in a scheme, so its own
+# example was never made. They are the circuit naming index and the slot
+# index now, beside the other parameters Revit's note lists.
+#
+# NEVER GUESSED (D-33). A scheme name not there exactly is refused with the
+# schemes listed; one differing in capitals is named, never taken. A part
+# Heron cannot name as a circuit parameter is refused with the words it
+# knows; Revit's IsValidCombinedParameters is asked before anything is made.
+#
+# NEVER OVERWRITES, RENAMES OR DELETES. A new name already used, in any
+# capitals, is skipped and named; the scheme already in use is left as it is;
+# no panel's own Circuit Naming parameter is touched.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). A
+# read-back that disagrees throws, so the caller rolls the whole change back.
+kind: action
+domain: revit.mep
+capability: SET_CIRCUIT_NAMING_SCHEME
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Makes a new circuit naming scheme from circuit parameters - panel, circuit
+  number, load name - with the separator between them, or sets the circuit
+  naming scheme the project uses, reporting the schemes and the project's
+  scheme before and after.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: action
+      # make | use - make a new scheme, or set the project's to one the model
+      # has. Also "create", "new"; "set", "apply", "switch". Anything else
+      # refuses.
+      type: string
+      source: request
+    - name: schemeName
+      # make: the new scheme's name, the modeller's, never made up. use: the
+      # scheme the project takes, by its exact name (REPORT_ELECTRICAL_SETTINGS
+      # lists them).
+      type: string
+      source: request
+    - name: parts
+      # make only: the circuit parameters in order, separated by ; - "panel;
+      # circuit number". Revit's labels, or panel, circuit number (the circuit
+      # naming index), load name, start slot (the slot index), circuit type,
+      # load classification, poles, rating, frame, voltage, phase, ways - the
+      # parameters Revit takes in a scheme (row 5b-1660) - or a project
+      # parameter of electrical circuits by its exact name. Where the word is
+      # one of Revit's AND the name of a project parameter bound to Electrical
+      # Circuits (capitals ignored), it is refused and asked: "revit: phase" for
+      # Revit's, "project: Phase" - the exact name, bound to Electrical
+      # Circuits - for the project parameter (row 5b-1739). Left out on make,
+      # refused - never guessed.
+      type: string
+      source: request
+      optional: true
+      absent: none
+    - name: separator
+      # make only: what goes between each two parts - "-" for "with a dash".
+      # Left out, nothing between them.
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: changed
+      # 1 when the scheme was made or the project's scheme set, else 0.
+      # Something the write DID.
+      role: result
+      type: int
+    - name: report
+      # ONE STRING: every scheme with its parts, the project's marked, before
+      # and after.
+      role: accounting
+      type: string
+    - name: before
+      # Each scheme with its parts and the project's marked, before (D-52).
+      role: accounting
+      type: IList<string>
+    - name: after
+      # The same, read back from the model after (D-52).
+      role: accounting
+      type: IList<string>
+    - name: skipped
+      # Left as it was, and why: a name already used, the scheme already the
+      # project's (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why it declined, in Revit words: no name, no parts, a part Heron
+      # cannot name, a word two parameters answer to or a "revit:"/"project:"
+      # word neither holds (version 3), a scheme the model has not got,
+      # Revit's own refusal. Never a thing done (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-16'
+  by: Ajmal PS
+  model: night-scratch (3,203 elements), Revit 2024, session 8292
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned after 1 item(s) ["Panel-Circuit":
+    Panel "-" + Circuit Naming Index], anyCapitals Func`2, before 0 item(s), changed 1, circuitCategory
+    1 item(s) [id -2008037], exactly Func`2, findings 2 item(s) [1 circuit naming scheme made.,
+    Made the circuit naming scheme "Panel-Circuit": Panel "-" + ...], first make, known 12
+    item(s) [(RBS_ELEC_CIRCUIT_PANEL_PARAM, System.String[]), (RBS_ELEC_CIRCUIT_NAMING_INDEX,
+    System.String[]), (RBS_ELEC_CIRCUIT_NAME, System.String[]), ...], label Func`2, listOf
+    Func`2, mode make, paramName Func`2, partsOf Func`2, projectScheme Func`1, quoted Func`2,
+    readSchemes Func`1, refused 0 item(s), report Circuit naming schemes before (0): none
+    | after (1): "Panel-Circuit": Panel "-" + Circuit Naming Index, said make, schemeNames
+    Func`1, schemes 1 item(s) [CircuitNamingScheme], settings CircuitNamingSchemeSettings,
+    skipped 0 item(s), wanted Panel-Circuit. inputs came action as given; schemeName as given;
+    parts as given; separator as given. on night-scratch'
+  negative_case: 'run with action=make, parts=panel; colour, schemeName=Panel Only, separator=-
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    after 0 item(s), anyCapitals Func`2, before 0 item(s), changed 0, circuitCategory 1 item(s)
+    [id -2008037], exactly Func`2, findings 2 item(s) [No circuit naming scheme made., "colour"
+    is not a circuit parameter Heron can name. The part...], first make, known 12 item(s)
+    [(RBS_ELEC_CIRCUIT_PANEL_PARAM, System.String[]), (RBS_ELEC_CIRCUIT_NAMING_INDEX, System.String[]),
+    (RBS_ELEC_CIRCUIT_NAME, System.String[]), ...], label Func`2, listOf Func`2, mode make,
+    paramName Func`2, partsOf Func`2, projectScheme Func`1, quoted Func`2, readSchemes Func`1,
+    refused 1 item(s) ["colour" is not a circuit parameter Heron can name. The part...], report
+    Circuit naming schemes before (0): none | after (0): none, said make, schemeNames Func`1,
+    schemes 0 item(s), settings CircuitNamingSchemeSettings, skipped 0 item(s), wanted Panel
+    Only. inputs came action as given; schemeName as given; parts as given; separator as given.
+    on night-scratch'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.2.0.0
+    addin_hash: 80819edd3983a0d5
+  fingerprint: 22a219cbe7ab8521
+
+revit: ["2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for 2021 to 2027. CircuitNamingScheme.Create(Document,
+  string, IList<TableCellCombinedParameterData>), GetCombinedParameters,
+  IsNameUnique and IsValidCombinedParameters, and CircuitNamingSchemeSettings
+  .GetCircuitNamingSchemeSettings, CircuitNamingSchemeId (get and set) and
+  IsValidCircuitNamingSchemeId, are present 2021 through 2027 with the same
+  signatures and absent in 2020 - read with tools/api-surface --members on
+  2026-11-02. TableCellCombinedParameterData.Create, ParamId, CategoryId,
+  Prefix, Suffix and Separator, LabelUtils.GetLabelFor(BuiltInParameter), and
+  the twelve parameters the card names since version 2 (row 5b-1660) -
+  RBS_ELEC_CIRCUIT_PANEL_PARAM, RBS_ELEC_CIRCUIT_NAMING_INDEX,
+  RBS_ELEC_CIRCUIT_NAME, RBS_ELEC_CIRCUIT_SLOT_INDEX, RBS_ELEC_CIRCUIT_TYPE,
+  CIRCUIT_LOAD_CLASSIFICATION_ABBREVIATION_PARAM, RBS_ELEC_NUMBER_OF_POLES,
+  RBS_ELEC_CIRCUIT_RATING_PARAM, RBS_ELEC_CIRCUIT_FRAME_PARAM, RBS_ELEC_VOLTAGE,
+  CIRCUIT_PHASE_PARAM and CIRCUIT_WAYS_PARAM - compile 2021 to 2027
+  (tools/check-fragments-compile.py, 2026-11-16). A part's Separator is drawn
+  after it, as ADD_SCHEDULE_COMBINED_FIELD measured in Revit 2020 for a
+  schedule's combined parameters; that a circuit naming scheme draws it the
+  same way has not been seen in Revit. Version 3 reads Document.ParameterBindings
+  through BindingMap.ForwardIterator - DefinitionBindingMapIterator Key, Current
+  and MoveNext, and ElementBinding.Categories - all 2020 to 2027
+  (tools/api-surface --members, 2026-11-16). An ElementId is compared with ==,
+  never read as a number.
+
+# ROUTING (2026-11-02) - the same rows are in REPORT_ELECTRICAL_SETTINGS.
+#
+#   "make a circuit naming scheme Panel-Circuit with a dash"
+#                                              -> here, action make,
+#                                                 schemeName Panel-Circuit,
+#                                                 parts "panel; circuit
+#                                                 number", separator "-"
+#   "use the Panel-Circuit naming for this project"
+#                                              -> here, action use,
+#                                                 schemeName Panel-Circuit
+#   "which circuit naming scheme is the project using"
+#                                              -> REPORT_ELECTRICAL_SETTINGS
+#   "move these circuits to panel DB-2"        -> EDIT_MEP_SYSTEM, version 2 -
+#                                                 a circuit's panel, not its
+#                                                 name (EDIT_ELECTRICAL_CIRCUIT
+#                                                 until 2026-11-04)
+utterances:
+  - make a circuit naming scheme Panel-Circuit with a dash
+  - use the Panel-Circuit naming for this project

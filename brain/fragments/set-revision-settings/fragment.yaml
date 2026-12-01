@@ -1,0 +1,136 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-023
+semantic-identity: "number revisions per project or per sheet, and set the revision cloud arc length"
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# On 2026-09-28 the owner checked Manage > Sheet Issues/Revisions control by
+# control in Revit 2024 and asked for every one from chat. Nothing in the
+# library touched RevisionSettings: the Numbering switch and the Arc length
+# box had no tool at all (a search for the class found 0 files).
+kind: action
+domain: revit.sheets
+capability: SET_REVISION_SETTINGS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Sets the two project-wide revision settings in Sheet Issues/Revisions: the
+  Numbering switch - revisions numbered per project or per sheet - and the
+  revision cloud arc length, in millimetres on paper. Empty leaves a setting
+  alone.
+
+  **SWITCHING THE NUMBERING RENUMBERS WHAT IS ALREADY PRINTED**, issued
+  revisions included, so it is refused while any ISSUED revision shows on a
+  sheet - each one named with its sheets.
+
+  **THE ARC LENGTH IS CHECKED WITH REVIT FIRST** - whether it accepts the
+  value - and read back within a tenth of a millimetre on paper, because Revit
+  stores it on its own rounding grid; the value it stores is reported.
+
+  A setting already at the value asked is named in `alreadyThat` and not
+  written, so a repeat changes nothing. A write that does not read back after
+  the other has gone in rolls both back.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `numbering`,
+# `arcLengthMm`. The words beside each say what an empty value means, and
+# the C# already reads empty as not asked, so a value left out now binds as
+# if typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # "per project" or "per sheet"; empty leaves it alone.
+    - name: numbering
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Millimetres on paper, "20" or "12.5"; empty leaves it alone.
+    - name: arcLengthMm
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: changed
+      # Each setting that moved, before -> after as READ BACK.
+      role: result
+      type: string
+    - name: alreadyThat
+      # Settings already at the value asked, not written. The prior state,
+      # never a change (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      # Both settings READ BACK after the call.
+      type: string
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward "did
+      # this come back empty" (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyThat , changed numbering
+    Per Project -> Per Sheet; arc length 20 mm -> 12.5 mm, findings Read back: numbering Per
+    Sheet, arc length 12.5 mm on paper (0.04101 ft), refused . inputs came numbering as given;
+    arcLengthMm as given. on Project2'
+  negative_case: 'run with arcLengthMm=12.5, categoryName=Text Notes, inViewOnly=FloorPlan:
+    Level 1, numbering=ZZZ no such numbering instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned alreadyThat , changed , findings Read back: numbering
+    Per Project, arc length 20 mm on paper (0.065617 ft), refused numbering takes ''per project''
+    or ''per sheet'', not ''ZZZ no such numbering''. Nothing was changed.. inputs came numbering
+    as given; arcLengthMm as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 785608cc1ba45c43
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `RevisionSettings.GetRevisionSettings`,
+  its `RevisionNumbering` (PerProject / PerSheet) and `RevisionCloudSpacing`,
+  and `IsAcceptableRevisionCloudSpacing` are present and unchanged 2020
+  through 2027 -
+  read with tools/api-surface --members on each release's RevitAPI.dll. The
+  arc length is Revit's internal feet in paper space, turned from millimetres
+  by / 304.8 (D-20), so no units API is called and the 2021 units move cannot
+  reach this.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "number revisions per project"       -> here
+#   "number revisions per sheet"         -> here
+#   "set the cloud arc length"           -> here
+#   "list the revisions"                 -> LIST_REVISIONS, which reads both
+#                                           settings back
+#   "make an alphabetic sequence"        -> CREATE_REVISION_NUMBERING_SEQUENCE.
+#                                           The sequence is how ONE revision is
+#                                           numbered; this is where the number
+#                                           is counted from
+#   "put a revision cloud around this"   -> ADD_REVISION_CLOUD
+
+utterances:
+  - number revisions per project
+  - number revisions per sheet
+  - set the cloud arc length
+  - change the revision cloud arc length to 10 mm

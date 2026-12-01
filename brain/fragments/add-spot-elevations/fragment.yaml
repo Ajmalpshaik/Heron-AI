@@ -1,0 +1,143 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-071
+semantic-identity: "put the levels on these on the drawing"
+kind: action
+domain: revit.views
+capability: ADD_SPOT_ELEVATIONS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Places a spot elevation on each element in one view - the annotation that
+  puts a real height on a drawing, as opposed to a tag, which puts an identity
+  on one.
+
+  **WHICH FACE IS PICKED IS THE ANSWER, AND REVIT OFFERS THE WRONG ONE FIRST.**
+  A floor hands back its BOTTOM face before its top. A fragment that takes the
+  first planar face with a reference therefore annotates the SOFFIT and reports
+  success - a plausible number, three hundred millimetres wrong, printed
+  straight onto a sheet. This was found by running it: a 300 mm slab with its
+  top at 0 was annotated -300.0 and reported as one placed, none skipped.
+
+  **The face test has to be POSITIVE, and that is the subtle half.** Guarding
+  with the absolute value of the normal's Z does NOT catch it, because the
+  soffit's normal is -1 and its absolute value passes. The test is that the
+  normal points UP.
+
+  **So every candidate face is collected before one is chosen**, never
+  first-one-wins, and the face wanted is asked for rather than assumed - top for
+  a finished floor level, bottom for a soffit, and the report prints the height
+  actually annotated on each element so a wrong face cannot hide behind a
+  success count.
+
+  **An element whose geometry yields no usable face reference is skipped and
+  named.** A spot elevation needs a real geometric reference, not a point, and
+  much of a model cannot give one.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+    - name: elements
+      type: IList<Element>
+    - name: preferTopFace
+      type: bool
+      source: request
+    - name: leaderOffsetMm
+      type: double
+      source: request
+  provides:
+    - name: placed
+      role: result
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-09'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 32312
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values - run inside a transaction
+    and ROLLED BACK, so the model was left exactly as it was. returned MillimetresPerFoot
+    304.8, findings 310 item(s) [71 spot elevation(s) placed in view ''L3'', 236 skipped,
+    using..., id 1395899: One or more Spot Dimension references are no lon..., id 1395935:
+    One or more Spot Dimension references are no lon..., ...], leaderOffsetMm 200, placed
+    71, preferTopFace true. inputs came view as given; elements from the selection (307);
+    preferTopFace as given; leaderOffsetMm as given. on Snowdon-scratch_ajmal.al'
+  negative_case: 'run with categoryName=Duct Tags, inViewOnly=FloorPlan: L3, view=FloorPlan:
+    L3, preferTopFace=true, leaderOffsetMm=200 instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    set-selection with this phase''s own values - run inside a transaction and ROLLED BACK,
+    so the model was left exactly as it was. returned MillimetresPerFoot 304.8, findings 74
+    item(s) [0 spot elevation(s) placed in view ''L3'', 73 skipped, using t..., id 1491274:
+    no usable face reference, id 1491277: no usable face reference, ...], leaderOffsetMm 200,
+    placed 0, preferTopFace true. inputs came view as given; elements from the selection (73);
+    preferTopFace as given; leaderOffsetMm as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: f3d2425bbd877ecd
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Options.ComputeReferences`,
+  `PlanarFace.FaceNormal`, `Face.GetBoundingBox`, `Face.Evaluate` and
+  `Document.Create.NewSpotElevation` are present 2020 through 2027, compiled at
+  both ends. Millimetres become feet by dividing by 304.8 as plain arithmetic.
+
+# ROUTING - repeated in TAG_ELEMENTS_IN_VIEW, CREATE_DIMENSION and
+# REPORT_LOCATION.
+#
+#   "put the levels on the drawing"  -> here
+#   "add spot levels to these"       -> here
+#   "annotate the slab level"        -> here, with the top face asked for
+#   "tag these"                      -> TAG_ELEMENTS_IN_VIEW - the same family
+#                                       of annotation reporting IDENTITY rather
+#                                       than height
+#   "dimension between these"        -> CREATE_DIMENSION - a distance on the
+#                                       drawing, not a level
+#   "what height is this"            -> REPORT_LOCATION, which answers without
+#                                       drawing anything
+
+
+# ROUTING (2026-10-12, the gap fill)
+#
+#   "what do the spot levels say"          -> REPORT_SPOT_DIMENSIONS - a READ
+
+
+# ROUTING (2026-11-01) - repeated in ADD_SPOT_COORDINATES.
+#
+#   "put a spot coordinate on this point"  -> ADD_SPOT_COORDINATES - the north
+#                                             and east of a point, not a height
+#   "add spot coordinates to these column  -> ADD_SPOT_COORDINATES
+#    corners"
+
+
+# ROUTING (2026-11-02) - repeated in ADD_BEAM_ANNOTATIONS.
+#
+#   "annotate all the beams in this plan    -> ADD_BEAM_ANNOTATIONS - Revit's
+#    with tags and top-of-steel spot           Beam Annotations: spots at a
+#    elevations"                               beam's ENDS with a tag, where
+#                                              this puts one spot at a face's
+#                                              middle
+utterances:
+  - put the levels on the drawing
+  - add spot levels to these
+  - annotate the slab level
+  - add spot elevations
+  - show the finished floor level on this

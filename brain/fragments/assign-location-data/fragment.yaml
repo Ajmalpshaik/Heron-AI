@@ -1,0 +1,290 @@
+heron-agent: HERON-REVIT-PAR-011
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-013
+semantic-identity: "write where each element is onto its own parameters"
+kind: action
+domain: revit.parameters
+capability: ASSIGN_LOCATION_DATA
+# VERSION 3 (2026-11-19, FRAGMENT-ISSUES 5b-1856) - from a real job stopped
+# before anything was written: 118 duct accessories whose ID_Room Name and
+# ID_Room Number were to be filled from the MEP space each sits in.
+#   1. roomParameter takes the room's or space's NAME alone - its Name
+#      parameter (ROOM_NAME). Version 2 wrote Element.Name, which for a room or
+#      a space Revit answers with the name AND the number together, so a name
+#      column got "PUMP ROOM 121" for a space PUMP ROOM numbered 121.
+#   2. numberParameter, new and optional, takes the Number on its own.
+#   3. A space is tested by its boundary (Space.IsPointInSpace), never its
+#      bounding box - version 2's Room cast missed every Space, which fell
+#      through to the box.
+#   4. NEW LOGIC, said plainly - THE STOREY IS CHECKED. In plan (Revit's test at
+#      the container's mid-height or its location point's height, the second
+#      being COUNT_BY_SPATIAL_CONTAINER's) is not enough: a space on Level 1
+#      says yes to a damper on Level 3 above it. A container is taken only when
+#      the element is INSIDE it (Revit's test at the element's own point) or
+#      above it but below the top of its storey - its location point plus the
+#      height from its level to the next STOREY level up (Building Story
+#      ticked; every level if none is), a difference of elevations.
+#      Anything else - below the floor, a higher storey, a storey whose top is
+#      unknown, two equally good - is NOT WRITTEN and named with the reason.
+#      Version 2 and COUNT_BY take the first container to say yes in plan;
+#      row 5b-1858 records COUNT_BY's side. A "ceiling" or slab level ticked
+#      as a storey (or any, in a model with none ticked) makes the storey short:
+#      ceiling-void elements above it then go unwritten and named, never
+#      written to another floor. So this can write fewer than COUNT_BY counts
+#      in a space.
+#   5. All three targets are optional (`absent: none`), each target must be a
+#      text parameter, and every value is read back after it is written.
+#   6. `includeLinks` (D-59, optional, absent = host only): rooms or spaces in
+#      LOADED links are asked too - COUNT_BY_SPATIAL_CONTAINER's mechanism, the
+#      element's point moved into each link placement and tested there with the
+#      link's own levels, nested links counted and not read. THIS MODEL'S OWN
+#      CONTAINER WINS - one that passed the storey check - where a host and a
+#      linked one both hold the element, and the answer counts it;
+#      `linkedMatches` names the link each came from. Added on Ajmal PS's word
+#      the same day ("YES ADD LINKED ROOMS TO THE FIX"): his job's rooms are in
+#      the architect's link.
+# VERSION 4 (2026-11-24, FRAGMENT-ISSUES 5b-2037) - the closing summary moved
+# out of `refused`. Version 3 added "N element(s) written, using ROOMS - name ..,
+# number .., level .." to `refused` on EVERY run, so a fully successful run
+# answered "refused 1" and a chat read a refusal (seen 2026-11-24 night,
+# Revit 2024, scratch model Night Rig 1124, rolled back). The sentence now goes
+# into `findings` (accounting); `refused` holds only what was declined. Nothing
+# else changed. Its C# moved, so it is DRAFT until re-proved: the same case
+# must show `refused` empty and the summary in `findings`.
+# 2026-11-26: the proof block below is VERSION 3's, proved on Revit 2024 on
+# 2026-11-24 night (Night Rig 1124) and signed as Ajmal PS on his word (PR
+# #1385). #1385 and #1392 merged minutes apart, and the merge kept #1385's
+# PROVEN over #1392's version 4 code - so the card read PROVEN on a proof of
+# older code. Set back to DRAFT here; the version 3 proof stays as the record.
+# Version 2 was PROVEN on 2026-10-18 on Project2 with ROOMS (the proof block
+# below, kept as the record of what it proved). Its C# moved, so it is DRAFT
+# until NEEDS-CHECKING Group ON is run and signed (D-30). Spaces have never
+# been proved on this card.
+version: 4
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Writes where each element actually IS onto its own parameters - the name and
+  the number of the room or space it sits in, each into a parameter of its own,
+  and its level. The *"fill in the location columns"* job that
+  a handover register or a client's asset list needs, and that nothing in Revit
+  fills for you.
+
+  **IT IS NOT `WRITE_ELEMENT_PARAMETERS`, because the value is not given - it is
+  WORKED OUT.** That fragment writes a value somebody supplies. This one reads
+  each element's position from geometry and derives what to write, per element.
+  Nobody can hand in four hundred different room names.
+
+  **ROOM AND SPACE ARE NOT THE SAME THING, AND THIS IS THE SINGLE MOST COMMON WAY
+  A LOCATION REGISTER COMES OUT WRONG.** Architecture puts people in ROOMS; MEP
+  calculates in SPACES. A model can hold both, in the same place, with different
+  names and different numbers. Which one is used is asked for, and the report
+  says which was used. Rooms in a LINKED model are asked only with
+  `includeLinks` (D-59), and this model's own room or space wins where both
+  hold an element.
+
+  **THE STOREY IS CHECKED.** A room on Level 1 lies under a damper on Level 3
+  in plan; it is taken only when the element is inside it, or above it but
+  still on its storey. Anything else - another floor, below the floor, two
+  rooms equally good - is left unwritten and named with the reason, never
+  written with another floor's name.
+
+  **THE PROBE POINT IS NUDGED TO THE ROOM'S OWN MID-HEIGHT, and without that the
+  answer is wrong for exactly the elements most often asked about.** The room
+  test needs a point inside the room's VOLUME. A ceiling-mounted diffuser sits
+  above the room's upper limit and tests false from its own position - so a
+  register built the obvious way has every terminal blank.
+
+  **THE TARGET PARAMETERS MUST ALREADY EXIST.** This fills them; it does not
+  create them. Anything missing is counted and named per parameter, so
+  *"0 written"* is never mysterious.
+
+  **A TARGET NAME TWO PARAMETERS SHARE IS NOT FILLED.** A shared or project
+  parameter can be bound beside a built-in one of the same name, and Revit's
+  lookup by name then returns one of them at random, in Autodesk's own words - so
+  the room name would land in a field no schedule reads. Counted and named per
+  parameter in `refused`, and neither is touched (D-54 s3, FRAGMENT-ISSUES
+  5b-203). This is version 4; the proof below is version 2's, kept as a record,
+  and the fragment is DRAFT until it is proved again.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # The parameter that takes the room's or space's NAME alone - never the
+    # number with it (version 3). Each target below is optional: left out,
+    # "none" or blank, it is skipped. With all three skipped nothing is written
+    # and the answer says so.
+    - name: roomParameter
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # VERSION 3. The parameter that takes the room's or space's NUMBER.
+    - name: numberParameter
+      type: string
+      source: request
+      optional: true
+      absent: none
+    - name: levelParameter
+      type: string
+      source: request
+      optional: true
+      absent: none
+    - name: useSpaces
+      type: bool
+      source: request
+    # VERSION 3, D-59. THE MODELLER DECIDES, JOB BY JOB: set, the rooms or
+    # spaces of every loaded link are asked as well, and this model's own win
+    # where both hold an element. Absent means host only - what version 2 did.
+    # `optional: true` lets it be left out: an absent bool marked so binds
+    # false (HeronBindingNote.AbsentValue).
+    - name: includeLinks
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: written
+      role: result
+      type: int
+    - name: noRoomFound
+      # Elements sitting in no room or space, so it could not be written. The
+      # evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      # VERSION 4 (5b-2037): what was done, in the user's words - the closing
+      # summary: how many were written, rooms or spaces, name, number and level
+      # counts, how many from a link. Never a refusal, and never counted
+      # toward "did this come back empty" - `written` is the result.
+      role: accounting
+      type: IList<string>
+    - name: linksSearched
+      # D-59's second field (version 3): how many linked DOCUMENTS were read -
+      # a file placed twice is one. `includeLinks` set and this at 0 means
+      # "asked, and none are loaded", which must not read as host only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What the links gave, as TEXT: the first line says which of D-59's three
+      # cases this is, then one line per link - how many of its rooms or spaces
+      # were asked and how many elements were given one of them.
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: on-mep, Revit 2020, session 27788 - the count is NOT recorded because 1,560 elements
+    was measured on qs-scratch, the document in front, and this ran against another one (row
+    15)
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection, link-files with this phase''s own values -
+    run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned ambiguousLevelParameter 0, ambiguousNumberParameter 0, ambiguousRoomParameter
+    0, containerWithoutValue 0, fill Func`4, findings 1 item(s) [97 element(s) written, using
+    ROOMS - name 97, number 97, lev...], hostLevels 4 item(s) [Level 1, Level 2, Level 3,
+    ...], hostOverLink 0, includeLinks true, label ROOM, landedInHost 0, landedInLink 97,
+    landedPerLink 1 entry(ies), levelTarget , levelWritten 0, linkedMatches 5 item(s) [1 link(s)
+    read: 97 element(s) found in a linked ROOM, 0 in o..., on-arch: 76 placed and enclosed
+    ROOM(s) asked, on-arch: 97 element(s) found in a ROOM of it, ...], linkedSkipped 2, linksSearched
+    1, missingLevelParameter 0, missingNumberParameter 0, missingRoomParameter 0, nameTarget
+    ID_Room Name, nameWritten 97, named Func`2, nestedLinks 0, noLevelFound 0, noRoomFound
+    1 item(s) [408625], notKept 0, notOnItsStorey 0 item(s), notOnItsStoreyCount 0, numberTarget
+    ID_Room Number, numberWritten 97, overlapping 0 item(s), pick Func`4, refused 2 item(s)
+    [1 element(s) were given no ROOM and were not written - 0 of ..., 78 element(s) were in
+    plan of more than one ROOM - another s...], samples 10 item(s) [383543: name "Archive"
+    | number "21" - from the link on-arch, 386293: name "Washing Room" | number "25" - from
+    the link on..., 386336: name "Washing Room" | number "25" - from the link on..., ...],
+    settledByStorey 78, skippedContainers 0, spatial 76 item(s) [Room, Room, Room, ...], spatialBox
+    76 item(s) [Autodesk.Revit.DB.BoundingBoxXYZ, Autodesk.Revit.DB.BoundingBoxXYZ, Autodesk.Revit.DB.BoundingBoxXYZ,
+    ...], spatialFrom 76 item(s) [on-arch, on-arch, on-arch, ...], spatialStorey 76 item(s)
+    [(12.1582292097164, Level 2), (12.1582292097164, Level 2), (12.1582292097164, Level 2),
+    ...], spatialTo 76 item(s) [Autodesk.Revit.DB.Transform, Autodesk.Revit.DB.Transform,
+    Autodesk.Revit.DB.Transform, ...], storeyLevelsIn Func`2, storeyOf Func`3, testFailed
+    0, tolerance 0.00328083989501312, useSpaces false, wantedCategory BuiltInCategory, written
+    97. inputs came elements from the selection (98); roomParameter as given; numberParameter
+    as given; levelParameter as given; useSpaces as given; includeLinks as given. on on-mep'
+  negative_case: run with category=Air Terminals, levelId=Level 1, paths=C:\Users\ajmal\AppData\Local\Temp\heron-work\on\on-arch.rvt,
+    placement=origin, viewName=, useSpaces=false, includeLinks=false, roomParameter=ID_Room
+    Name, numberParameter=ID_Room Number, levelParameter=none instead - chosen because it
+    should not contain what this fragment reports - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection, link-files with this phase's own values -
+    run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned ambiguousLevelParameter 0, ambiguousNumberParameter 0, ambiguousRoomParameter
+    0, containerWithoutValue 0, fill Func`4, findings 1 item(s) [0 element(s) written, using
+    ROOMS - name 0, number 0, level ...], hostLevels 4 item(s) [Level 1, Level 2, Level 3,
+    ...], hostOverLink 0, includeLinks false, label ROOM, landedInHost 0, landedInLink 0,
+    landedPerLink 0 entry(ies), levelTarget , levelWritten 0, linkedMatches 1 item(s) [Host
+    model only - links not read], linkedSkipped 0, linksSearched 0, missingLevelParameter
+    0, missingNumberParameter 0, missingRoomParameter 0, nameTarget ID_Room Name, nameWritten
+    0, named Func`2, nestedLinks 0, noLevelFound 0, noRoomFound 98 item(s) [383543, 386293,
+    386336, ...], notKept 0, notOnItsStorey 0 item(s), notOnItsStoreyCount 0, numberTarget
+    ID_Room Number, numberWritten 0, overlapping 0 item(s), pick Func`4, refused 2 item(s)
+    [this model has no placed and enclosed ROOMS of its own. If t..., 98 element(s) were given
+    no ROOM and were not written - 0 of...], samples 0 item(s), settledByStorey 0, skippedContainers
+    0, spatial 0 item(s), spatialBox 0 item(s), spatialFrom 0 item(s), spatialStorey 0 item(s),
+    spatialTo 0 item(s), storeyLevelsIn Func`2, storeyOf Func`3, testFailed 0, tolerance 0.00328083989501312,
+    useSpaces false, wantedCategory BuiltInCategory, written 0. inputs came elements from
+    the selection (98); roomParameter as given; numberParameter as given; levelParameter as
+    given; useSpaces as given; includeLinks as given. on on-mep
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 63fa4222d887edbb
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Room.IsPointInRoom`,
+  `Space.IsPointInSpace`, `SpatialElement.Number`, `SpatialElement.Location`,
+  `BuiltInParameter.ROOM_NAME` and `Element.LevelId` are unchanged 2020 through
+  2027 - read off tools/api-surface for all eight on 2026-11-19; the link half
+  calls only what COUNT_BY_SPATIAL_CONTAINER already compiles on all eight
+  (`RevitLinkInstance.GetLinkDocument`, `GetTotalTransform`,
+  `Transform.Inverse`, `Transform.OfPoint`). The fragment
+  wrapper imports both the Architecture and the Mechanical namespaces, so
+  `Room` and `Space` are both named directly (version 2's note that they were
+  not was out of date - COUNT_BY_SPATIAL_CONTAINER names both).
+
+# ROUTING - repeated in WRITE_ELEMENT_PARAMETERS, FILTER_ELEMENTS_IN_ROOM and
+# READ_ELEMENT_LEVEL.
+#
+#   "put the room name on all the equipment" -> here - it WORKS OUT the value
+#                                           per element
+#   "fill in the location columns"       -> here
+#   "which room is each device in"       -> here, and it writes the answer down
+#   "set the mark on these"              -> WRITE_ELEMENT_PARAMETERS - one value
+#                                           somebody supplies, on many elements
+#   "which elements are in this room"    -> FILTER_ELEMENTS_IN_ROOM - the
+#                                           question from the room's end
+#   "what level is this on"              -> READ_ELEMENT_LEVEL - a READ that
+#                                           writes nothing
+
+utterances:
+  - put the room name on all the equipment
+  - fill in the location columns
+  - which room is each device in
+  - write the room and level onto these
+  - fill in the space name for the asset register

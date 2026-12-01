@@ -1,0 +1,159 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-026
+semantic-identity: "how many actual units, not how many family instances"
+kind: action
+domain: revit.elements
+capability: GROUP_BY_ASSEMBLY
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO REPORT_NESTED_FAMILIES (report-nested-families), on the owner's instruction
+# in conversation: "merge the 5 real duplicates". Constitution Article 1: kept,
+# never deleted, so its record and its proof stay readable and it can be
+# brought back. Nothing offers it now - retrieval leaves DEPRECATED out, and
+# its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to REPORT_NESTED_FAMILIES. The proof below is the
+# record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: REPORT_NESTED_FAMILIES
+  why: >
+    The same job: count whole pieces of kit rather than family instances,
+    following nested families and insulation up to their host, guarded against a
+    cycle. REPORT_NESTED_FAMILIES walks up as this did and also down to every
+    part, and names a host outside the set. Everything this provided is there:
+    rootOf is its roots, the root list is the keys of assemblyParts, partsOf is
+    assemblyParts, cyclic is cycles. No code moved in the merge.
+
+purpose: >
+  Rolls elements up to the whole piece of kit they belong to, and says how far a
+  plain count was from the number of real units.
+
+  **A COUNT OF NESTED EQUIPMENT IS NOT A COUNT OF EQUIPMENT.** An air handling
+  unit with a nested fan, coil and filter is FOUR family instances in one
+  category. Every schedule that counts instances returns four. There is one unit
+  on site. The same happens to any assembled kit - a pump set, a packaged unit,
+  a valve set, a light fitting with a nested emergency module - and the answer
+  is wrong in the direction that looks plausible, which is the direction nobody
+  checks.
+
+  **THE LIBRARY COULD ALREADY WALK DOWN AND NOT UP.** Reaching an assembly's
+  parts is easy and several jobs do it. Asking a part which unit it belongs to
+  is the other direction, and without it nothing can say which of four instances
+  is the real one.
+
+  **INSULATION AND LINING ARE THE SAME PROBLEM IN DIFFERENT CLOTHES.** Duct
+  insulation, duct lining and pipe insulation are separate ELEMENTS belonging to
+  a host, and they inflate a count in exactly the same way. Their host is their
+  parent, so the walk follows that relationship too - otherwise a count of
+  insulated ductwork is double the ductwork.
+
+  **THE WALK IS GUARDED AGAINST A CYCLE.** Nothing should ever be its own
+  ancestor. A corrupt or half-copied family has produced one, and an unguarded
+  climb hangs Revit rather than failing - which is worse than a wrong number,
+  because it costs the session. Every id visited is remembered, and an element
+  that repeats is reported in `cyclic` rather than silently attached to the
+  wrong root.
+
+  **IT REPORTS BOTH NUMBERS ON PURPOSE.** `roots` is the honest count and
+  `elements.Count` is what a schedule says. Returning only the corrected figure
+  would leave nobody able to see why the schedule disagrees, and the schedule is
+  what gets issued.
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+    - name: doc
+      type: Document
+      source: ambient
+  provides:
+    - name: roots
+      role: result
+      type: IList<ElementId>
+    - name: partsOf
+      role: result
+      type: IDictionary<ElementId, IList<ElementId>>
+    - name: rootOf
+      role: result
+      type: IDictionary<ElementId, ElementId>
+    - name: cyclic
+      # Elements that appear twice while walking up, which means the nesting
+      # loops. Reported RATHER THAN SILENTLY ATTACHED TO THE WRONG ROOT - a
+      # fault in the model, not a count of the walk.
+      role: result
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-07'
+  by: Ajmal PS
+  model: Snowdon Towers Sample HVAC (9,641 elements), Revit 2024, session 42676
+  positive_case: 37 mechanical equipment items selected in Snowdon Towers Sample HVAC - run
+    as it would normally be run. returned cyclic 0 item(s), parentOf Func`2, partsOf 37 entry(ies),
+    rootOf 37 entry(ies), roots 37 item(s) [1365188, 1366142, 1366299, ...]. inputs came elements
+    from the selection (37). on Snowdon Towers Sample HVAC
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). group-by-assembly\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 5 different selections:\n\n      28 (28 duct taps) selected -> roots 28 item(s)\
+    \ [1383647, 1383653, 1384651, ...]\n      16 (16 spaces) selected -> roots 16 item(s)\
+    \ [1410865, 1410870, 1410963, ...]\n      4 (4 walls) selected -> roots 4 item(s) [1543126,\
+    \ 1543148, 1543192, ...]\n      12 (12 sheets) selected -> roots 12 item(s) [1363532,\
+    \ 1363547, 1363562, ...]\n      37 (37 mechanical equipment items) selected -> roots 37\
+    \ item(s) [1365188, 1366142, 1366299, ...]\n\n    Different inputs, exact matches every\
+    \ time. A fragment falling back to the active view, the whole model, or a previous run\
+    \ could not do that."
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 38e9b808accaf06c
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `FamilyInstance.SuperComponent` and
+  `InsulationLiningBase.HostElementId` are unchanged 2020 to 2027, and no units
+  call is made. `SuperComponent` returns an `Element` rather than an id, so the
+  climb compares elements by their `Id` as an ElementId and never as a number -
+  which is what keeps it clear of the 2024 64-bit change.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "how many actual units, not instances" -> here
+#   "which families are nested inside this one"
+#                                          -> here. This fragment walks UP to the
+#                                             host and DOWN to every nested part,
+#                                             which IS that question. It resolved
+#                                             to CHECK_FAMILY_STANDARDS until
+#                                             2026-09-05
+#   "what is inside this family"           -> here
+#   "are the families built to our standard"
+#                                          -> CHECK_FAMILY_STANDARDS - about
+#                                             whether a family is BUILT right
+#                                             (naming, parameters, connectors),
+#                                             not about what nests inside it
+#   "how many ducts are there"             -> COUNT_ELEMENTS - a plain count, and
+#                                             the one this fragment corrects when
+#                                             the elements are nested kit
+#   "load this family"                     -> LOAD_FAMILY - a WRITE
+
+utterances:
+  - how many air handling units are there
+  - how many actual units not instances
+  - the schedule count is too high
+  - count the whole pieces of kit
+  - roll the nested families up
+  - why does it count four when there is one
+  - which families are nested inside this one
+  - what is inside this family
+  - what parts make up this unit

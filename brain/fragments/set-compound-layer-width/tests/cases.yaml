@@ -1,0 +1,104 @@
+positive:
+  - given: >
+      a basic wall type with a named insulation layer, its index read from
+      REPORT_COMPOUND_STRUCTURE, and a new thickness of 150 mm, on Revit 2024
+    expect: >
+      the layer at 150 mm AND the whole wall thicker by the difference - checked
+      in the type's Edit Structure dialog and by measuring a placed wall in plan,
+      not read off the report. `wasMm` must be the old value, which is what makes
+      the change reversible
+
+  - given: >
+      version 2: a NEW type duplicated from a basic wall, layer 0, material
+      "Brick, Common" (a material the project holds), width 0 and function blank
+    expect: >
+      applied, the layer reading Brick, Common and its width and function as they
+      were - read back with REPORT_COMPOUND_STRUCTURE, a separate reader, not off
+      this fragment's own answer. Run 2026-10-13 on Project1, Revit 2020: kept,
+      and REPORT_COMPOUND_STRUCTURE read "Structure 200 mm Brick, Common" where it
+      had read "<by category / none>"
+
+  - given: version 2, layerIndex -1 and layerFunction "Structure"
+    expect: the one Structure layer found and changed, as if its number were given
+
+  - given: version 2, widthMm 0, material blank, layerFunction blank
+    expect: >
+      nothing changed, and buildUp is the whole build-up as one line - the READ
+
+  - given: version 2, checkOnly true and a material the layer does not hold
+    expect: >
+      matches false, differences naming both materials, nothing changed. The same
+      with the material it does hold: matches true
+
+  - given: >
+      VERSION 3, row 5b-1469 (issue #799 item 9, Villa 1, Revit 2024): a basic
+      wall type, a layer index and a new widthMm, with material and
+      layerFunction LEFT OUT
+    expect: >
+      applied, the width changed and the material and function as they were -
+      read back with REPORT_COMPOUND_STRUCTURE. Version 2 refused this call:
+      neither value was optional in its contract
+
+  - given: version 3, the same with material "keep" and layerFunction "keep" typed
+    expect: >
+      the same as blank - applied, both kept. Version 2 refused "'keep' is not a
+      layer function"
+
+negative:
+  - given: >
+      VERSION 3, row 5b-1469: checkOnly true with material "keep" and
+      layerFunction "keep" and widthMm 0 - nothing to check
+    expect: >
+      refused as a check against nothing, exactly as with both blank - "keep"
+      is read as blank, never as a material or a function to compare
+
+  - given: version 3, layerFunction "keeping" - a word that is not "keep"
+    expect: >
+      refused as not a layer function, naming the functions, nothing changed -
+      only the exact word "keep" means leave it
+
+  - given: >
+      version 2: a material name the project does not hold -
+      "ABC_Material_White_Render" in a project that has no such material
+    expect: >
+      refused naming the closest names it has, nothing changed - read back after a
+      KEPT run of this case, and the layer still held what it held before
+
+  - given: version 2, layerFunction "Membrane Layer" on a 200 mm layer
+    expect: >
+      refused in Revit's own complaint - a membrane has no thickness - and nothing
+      changed. SetCompoundStructure documents no refusal, so IsValid is asked first
+
+  - given: version 2, layerIndex -1 and a function the type has none of, or two of
+    expect: refused naming the layers it has; with two, naming both numbers
+
+  - given: version 2, checkOnly true with nothing to check
+    expect: refused - a check against nothing would always "match"
+
+  - given: a layer index of 99 on a three-layer wall
+    expect: >
+      refused by name, saying how many layers there are and where the numbers
+      come from. Nothing changed
+
+  - given: a curtain wall type
+    expect: >
+      refused by name. A curtain wall has NO layers - REPORT_COMPOUND_STRUCTURE
+      correctly reports no build-up for one - and a silent zero-layer answer here
+      would read as a broken wall
+
+  - given: a negative width
+    expect: >
+      refused by name, nothing changed. A width of 0 was refused here until
+      version 2, which reads it as "keep the width"
+
+  - given: >
+      the change applied, and then a SECOND wall of the same type looked at
+    expect: >
+      IT HAS ALSO CHANGED. This is not a defect and it is the case worth
+      arranging: the finding says so in words, and anybody who did not want it
+      needed DUPLICATE_TYPE first
+
+second_route:
+  - >
+      the same layer edited by hand in the type's Edit Structure dialog, and the
+      two wall thicknesses compared in plan

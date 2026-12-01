@@ -1,0 +1,161 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-029
+semantic-identity: "put a room here, at this point"
+kind: action
+domain: revit.rooms
+capability: PLACE_ROOM_AT_POINT
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO PLACE_ROOMS (place-rooms), on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools". Constitution Article 1: kept, never deleted, so its record and its
+# proof stay readable and it can be brought back. Nothing offers it now -
+# retrieval leaves DEPRECATED out, and its sentences claim nothing in the
+# identity table (heron_search RETIRED_FRAGMENTS). Its sentences moved to
+# PLACE_ROOMS. A proof below is the record of what this card's code did, not a
+# claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: PLACE_ROOMS
+  why: >
+    The same job: rooms or spaces placed on a level, and the ones with no
+    area named. PLACE_ROOMS fills every enclosed area and, since its version
+    2, places them at the points chosen (`points`, millimetres, the plan
+    position only) with this card's rules: a point outside any enclosed
+    region still makes a room, measured after one regeneration and named in
+    `unbounded`; a point Revit refuses counted and named, the rest still
+    placed. The safer rules are kept: rooms or spaces must be said, and the
+    phase is required at a point too - this card named no phase. Nothing of
+    this card is left out.
+
+
+purpose: >
+  Places a room - or an MEP space - at the points you name, on one level. You
+  choose where each one goes.
+
+  **THIS IS THE OTHER HALF OF PLACING ROOMS, AND WHICH ONE IS WANTED DEPENDS ON
+  WHO CHOOSES THE SPOT.** Filling every enclosed region on a level in one pass
+  is a different fragment and the right one for a floor plate that is finished.
+  This one is for the room that has to go in a particular place - a corridor
+  segment somebody wants split, a plant area inside a larger hall.
+
+  **A POINT OUTSIDE AN ENCLOSED REGION STILL MAKES A ROOM.** Revit creates it
+  and gives it no area at all - the "not enclosed" state - and reports no
+  error. Placed rooms with zero area are then in the schedule looking like real
+  rooms, so every one placed here is measured afterwards and the unenclosed
+  ones are named.
+
+  **A SPACE IS NOT A ROOM AND MEP WORK NEEDS THE SPACE.** Loads, airflow and
+  every space-based schedule read Spaces; Rooms are the architectural element.
+  They look identical on screen, which is exactly why this is a stated input
+  rather than a guess from context.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: level
+      type: Level
+      source: request
+    # Where each room goes. Only the plan position is used - the level decides
+    # the height.
+    - name: points
+      type: IList<XYZ>
+      source: request
+    - name: asSpace
+      type: bool
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: IList<ElementId>
+    - name: unenclosed
+      # Rooms this fragment PLACED that came back with no area. *Every one
+      # placed here is measured afterwards and the unenclosed ones are named*
+      # - a fact it established about what it made, not an input it could not
+      # use.
+      role: result
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-10-03'
+  by: Ajmal PS
+  model: c bulding test (4,961 elements), Revit 2024, session 41260
+  positive_case: 'run with points=320000,320000,0 - the first of 3 tracked inputs - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    asSpace true, created 1 item(s) [355644], refused 0, unenclosed 1 item(s) [355644]. inputs
+    came level as given; points as given (1); asSpace as given. on c bulding test. ALSO, the
+    point of the 5b-298 fix, same model and day, each leg rolled back, against an 8000 x 6000
+    mm box of four Generic - 200mm walls on the empty Roof level, built for the run and deleted
+    after: one point inside and one outside gave created 2, unenclosed 1 naming only the outside
+    one, and the inside point alone gave unenclosed 0, for rooms AND for spaces; the code
+    before the fix gave unenclosed 2 and 1 for spaces on the same box.'
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). place-room-at-point\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 3 different inputs:\n\n      points=320000,320000,0 -> created 1 item(s) [355644]\n\
+    \      points=320000,320000,0; 325000,320000,0 -> created 2 item(s) [355647, 355648]\n\
+    \      points=320000,320000,0; 325000,320000,0; 330000,320000,0 -> created 3 item(s) [355652,\
+    \ 355653, 355654]\n\n    Different inputs, exact matches every time. A fragment falling\
+    \ back to the active view, the whole model, or a previous run could not do that."
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 14cb5adf38100d2a
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Placing a room or a space at a point on
+  a level is unchanged 2020 to 2027, and both are read back through the shared
+  spatial base type - which is also why one fragment covers both.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "put a room here"                    -> here
+#   "add a space in that area"           -> here, with asSpace true
+#   "place rooms everywhere"             -> PLACE_ROOMS, which fills every
+#                                           enclosed region on a level in one
+#                                           pass. Right for a finished floor
+#                                           plate, wrong for one named spot
+#   "which rooms are not enclosed"       -> SELECT_UNENCLOSED_ROOMS, which
+#                                           sweeps the model for the state this
+#                                           fragment reports for what it placed
+#   "list the rooms and their areas"     -> REPORT_ROOM_SPACE_DATA
+#   "how big is this room"               -> MEASURE_ROOM_DIMENSIONS
+#   "draw a room separation line across an opening"
+#                                        -> CREATE_ROOM_SEPARATION_LINES. Two
+#                                           areas joined by an opening with no
+#                                           wall are ONE room to Revit, and a
+#                                           point in either places one room
+#                                           over both (row 5b-289). Draw the
+#                                           line there first, then place the
+#                                           room for the half without one here
+
+utterances:
+  - put a room here
+  - add a space at this point
+  - place a room in that area
+  - i need a space for the load calculation
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided: "add a space
+  # in that area": CREATE_HVAC_ZONE on lexical answered it.
+  - add a space in that area

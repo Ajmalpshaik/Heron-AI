@@ -1,0 +1,106 @@
+heron-agent: HERON-REVIT-LNK-015
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-133
+semantic-identity: "how each view displays a linked model - by host view, by linked view or custom"
+kind: action
+domain: revit.views
+capability: REPORT_LINKED_VIEW_USAGE
+# VERSION 2 (2026-11-21, D-64, row 5b-1909, work-note item WN-7 of issue
+# #1005): no view-and-link pair is passed over without a word. A link instance
+# with no override of its own in a view reads its link TYPE's settings - the
+# row it sits under in the Revit Links tab - where version 1 dropped the pair,
+# so its By Host View count was short and a type set By Linked View was not
+# listed. A read that throws in a view taking graphic overrides is counted in
+# `skippedPairs` and named on the empty answer only. Its C# moved, so it stays
+# DRAFT until NEEDS-CHECKING Group PK runs (D-30).
+version: 2
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Only views NOT By Host View are listed one by one, with the linked view they
+# borrow: a plan whose link shows a different level, or a template that does
+# not reach the link, are the surprises.
+#
+# REVIT 2024 opened a view's link settings to code, so the card declares 2024
+# on. linkName narrows to one link by its name or its start.
+#
+# OVERRIDE_GRAPHICS_IN_VIEW greys or fades a link in one view; this only reads.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Lists the views that show a Revit link By Linked View or Custom rather than
+  By Host View, and the linked view each borrows - the Revit Links tab of
+  Visibility/Graphics across every view.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `linkName`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # One link by its name or the start of it; an EMPTY value reads every
+    # link.
+    - name: linkName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: usage
+      # ONE STRING, a line per view and link that is not By Host View.
+      role: result
+      type: string
+    - name: notByHost
+      role: result
+      type: int
+    - name: linkCount
+      # Links read. Zero when the model has none, which the findings say
+      # (D-52).
+      role: accounting
+      type: int
+    - name: skippedPairs
+      # VERSION 2 (D-64). View-and-link pairs passed over because reading
+      # their link settings threw, in a view that takes graphic overrides -
+      # counted neither By Host View nor otherwise. An instance with no
+      # override of its own is not one: its type's settings are read. Always
+      # carried; a sentence in `findings` names it only on the empty answer,
+      # when no pair is By Linked View or Custom.
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+revit: ["2024", "2025", "2026", "2027"]
+runtime: [net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  View.GetLinkOverrides, RevitLinkGraphicsSettings with LinkVisibilityType and
+  LinkedViewId, and LinkVisibility are present from 2024 and absent in 2020 to
+  2023 - read off RevitAPI.xml in the Nice3point reference packages for all
+  eight releases on 2026-10-12 - so the card declares 2024 to 2027 only.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "which views show the architect's link by linked view" -> here
+#   "why does the link show the wrong level in this plan"   -> here
+#   "grey out the linked model"               -> OVERRIDE_GRAPHICS_IN_VIEW
+#   "which models are linked"                 -> LIST_LINKED_MODELS
+
+utterances:
+  - which views display the link by linked view
+  - which views have custom link settings
+  - why does the architect's link show the wrong level in some plans
+  - list how every view displays the linked models
+  - why does the link show the wrong level in this plan

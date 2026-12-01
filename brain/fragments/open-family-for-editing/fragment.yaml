@@ -1,0 +1,181 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-062
+semantic-identity: "put a loaded family in front in Revit, so it can be worked on"
+kind: action
+domain: revit.families
+capability: OPEN_FAMILY_FOR_EDITING
+version: 3
+source: OFFICIAL
+risk: EXECUTE
+
+purpose: >
+  Opens a loaded family in Revit's OWN WINDOW and makes it the document in
+  front, so anything that writes to the active family can then reach it.
+
+  **IT EXISTS BECAUSE EditFamily OPENS A FAMILY NOBODY CAN SEE.** A document
+  from EditFamily is real and editable, and it is invisible: it never becomes
+  the window in front, and it cannot be loaded back into the project without
+  an answer to Revit's overwrite question that a fragment is not allowed to
+  give. Edit such a document and close it and the work goes with it - measured
+  on 2026-09-16, six families imported and every import discarded.
+
+  **SO IT GOES THROUGH A FILE, DELIBERATELY.** The family is saved to a .rfa
+  and that file is opened in the UI. A document opened this way is a window a
+  person can see, work in, and LOAD INTO PROJECT from - which is the step the
+  API route could not reach. The file is the bridge, not a side effect.
+
+  **IT CHANGES NOTHING IN THE PROJECT.** No family is loaded, no element is
+  touched. It writes one .rfa and opens a window. What happens in that window
+  afterwards is somebody else's fragment, and loading it back is a person's
+  click.
+
+  **THE FAMILY IN FRONT AFTERWARDS IS NOT THE PROJECT'S COPY.** It is the file
+  just written, which starts identical to it. Until it is loaded back, the
+  project still holds the original - so a change made in that window has not
+  reached the model, and saying otherwise would be the same lie the API route
+  told.
+
+  **IT CANNOT RUN INSIDE A TRANSACTION.** Both EditFamily and
+  OpenAndActivateDocument refuse while the document is modifiable - "The
+  document is currently modifiable! Close the transaction before calling
+  EditFamily." That is why this is EXECUTE rather than MODIFY: it must be sent
+  without the executor opening one.
+
+  **VERSION 2: THE SAME CODE, AND THE SWITCH THAT SAYS WHAT IT NEEDS** -
+  `noTransactionOpen` (D-125), as `OPEN_VIEW` declared it at its version 3.
+  Version 1 declared nothing, so once its own door had gone it had none that
+  could run it: `revit_show` turns it away because it writes a .rfa (row
+  5b-591), and `revit_change` ran it inside a transaction, which EditFamily
+  refused - *"The document is currently modifiable! Close the transaction
+  before calling EditFamily."* - seen on Revit 2024, `villa 2`, 2026-11-11
+  (row 5b-1701, issue #853). With the switch, `revit_change` runs it inside
+  the job's group with no transaction open. `impl/` did not move, so its
+  proof stands. **THAT PROOF WAS NOT TAKEN INSIDE A GROUP**: whether
+  EditFamily and OpenAndActivateDocument run there is NEEDS-CHECKING Group
+  NY's NY3, so a PROVEN line speaks for this code, not yet for that route.
+
+  **VERSION 3 (2026-11-16): WHAT IS IN FRONT IS READ BACK, NOT TAKEN FROM
+  REVIT'S ANSWER** (row 5b-1820, repairing row 5b-1750 - issue #853). NY3 answered on Revit 2024,
+  `ny-scratch`, through `revit_change`: OpenAndActivateDocument, called
+  inside the job's group, threw "An internal error has occurred." - and the
+  family window WAS open and in front (Revit's title bar read
+  "M_Single-Flush - Floor Plan: Ground floor", and the next call was pinned
+  to it). Version 2 reported `opened false` and that sentence as its
+  `problem`, so the chat said STOPPED over a family that had opened. Now,
+  after a throw or no window handed back, the document in front is read:
+  it counts as `opened` only when it is a family document whose file is the
+  .rfa just written and no window on that file was open before the run -
+  a window left from an earlier run into the same folder has the same path -
+  and Revit's words go into `findings`, not `problem`. A
+  family open but NOT in front is said apart, and stays `opened false` with
+  its `problem` - the next fragment writes to whatever is in front. `impl/`
+  moved, so the card is DRAFT again; the proof below is version 1's record,
+  kept, and NEEDS-CHECKING Group OD proves this one.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: noTransactionOpen
+      # NEVER USED BY THE CODE. Declaring it is the switch that has the add-in
+      # run this with NO transaction open on every path - inside the job's
+      # TransactionGroup on the write path - because EditFamily and
+      # OpenAndActivateDocument refuse inside one (D-125, rows 5b-591 and
+      # 5b-1701). A save of the family EditFamily opened is this job's own to
+      # make at EXECUTE (NEEDS-CHECKING Group EX, the owner's call 2026-10-18).
+      type: bool
+      source: ambient
+    - name: uidoc
+      type: UIDocument
+    - name: familyName
+      type: string
+      source: request
+    # Folder to write the .rfa into before opening it. The file is the bridge
+    # into the UI, so it has to live somewhere a person can find again.
+    - name: saveFolder
+      type: string
+      source: request
+  provides:
+    - name: opened
+      role: result
+      type: bool
+    - name: savedTo
+      # The .rfa that was written and opened. A path, not a promise - set only
+      # after the save returned.
+      role: result
+      type: string
+    - name: activeAfter
+      # The document in front once this finished. Reported because the whole
+      # point is which window is in front, and assuming it is the right one is
+      # how the next fragment writes to a project.
+      role: result
+      type: string
+    - name: problem
+      # Revit's own words when anything refused, empty when nothing did -
+      # and, since version 3, empty when the family ended up in front from the
+      # file just written although Revit threw on the way (row 5b-1820): its
+      # words are then in findings, and the card did what it was asked.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-16'
+  by: Ajmal PS
+  model: od-scratch (3,207 elements), Revit 2024, session 18772
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned activeAfter M_Single-Flush, findings
+    4 item(s) [opened in Revit; in front now: M_Single-Flush, Revit answered "An internal
+    error has occurred." while openi..., ''M_Single-Flush'' is now the document in front,
+    opened from C..., ...], folder C:/Users/Public/heron-work/od, noTransactionOpen true,
+    opened true, problem , savedTo C:/Users/Public/heron-work/od\M_Single-Flush.rfa, wanted
+    M_Single-Flush. inputs came noTransactionOpen - run with no transaction open (D-125);
+    familyName as given; saveFolder as given. on od-scratch'
+  negative_case: 'run with familyName=ZZZNOTAFAMILY, saveFolder=C:/Users/Public/heron-work/od
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    activeAfter , findings 2 item(s) [NOT opened; in front now: <unchanged>, No loaded family
+    is called ''ZZZNOTAFAMILY''.], folder C:/Users/Public/heron-work/od, noTransactionOpen
+    true, opened false, problem , savedTo , wanted ZZZNOTAFAMILY. inputs came noTransactionOpen
+    - run with no transaction open (D-125); familyName as given; saveFolder as given. on od-scratch'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: f6e750e5899c3e5a
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Document.EditFamily`,
+  `Document.SaveAs(string, SaveAsOptions)`, `Document.Close`,
+  `UIDocument.Application` and `UIApplication.OpenAndActivateDocument(string)`
+  are present 2020 through 2027, confirmed by reflection on the 2020
+  assemblies on 2026-09-16. No unit is read or converted, so the 2021 units
+  move cannot reach it.
+
+# ROUTING - repeated in REPORT_FAMILY_TABLES_IN_PROJECT.
+#
+#   "open that family so we can fix it" -> here
+#   "what is in its lookup table"       -> REPORT_FAMILY_TABLES_IN_PROJECT, once it
+#                                          is in front
+#   "write the table back"              -> WRITE_FAMILY_SIZE_TABLE, same
+#   "read every family's table"         -> REPORT_FAMILY_TABLES_IN_PROJECT,
+#                                          which needs nothing opened
+
+utterances:
+  - open that family for editing
+  - put the family in front
+  - edit this family
+  - open the fitting family so I can change it
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided: "open that
+  # family so we can fix it": REPORT_AREAS on lexical and UPGRADE_FAMILY_FILES
+  # on the trained backend answered it.
+  - open that family so we can fix it

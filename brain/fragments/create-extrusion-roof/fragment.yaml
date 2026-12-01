@@ -1,0 +1,262 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-154
+semantic-identity: "make a roof by extrusion - a profile sketched on a vertical reference plane or grid, extruded between a start and an end - Architecture > Roof > Roof by Extrusion"
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-11-02: asked for in the modeller's words "make an extruded roof along
+# grid A with this profile", "add a curved extrusion roof from 0 to 12000 mm,
+# rise 2000", "make a barrel roof over the entrance" and "add a gable
+# extrusion roof on reference plane North Face" - Revit's Roof by Extrusion.
+# No card made one: a grep of every fragment's C# that day for
+# NewExtrusionRoof found none (ExtrusionRoof appears only where
+# SLOPE_ROOF_EDGES and COPY_ELEMENTS name one to leave it alone), and
+# brain/heron_retrieve.py on the four sentences (a scratch store, model
+# backend) answered CREATE_CONCEPTUAL_FORM, SLOPE_ROOF_EDGES and
+# LOCK_FORM_TO_PLANES.
+#
+# WRITTEN NEW, NOT WIDENED INTO CREATE_FLOOR (heron-duplicate-checker's
+# method, 2026-11-02). CREATE_FLOOR (version 3) makes a FOOTPRINT roof: one
+# CLOSED outline on PLAN at a level, left flat. A roof by extrusion is the
+# other contract - an OPEN profile in a VERTICAL plane, with a start and an
+# end along that plane's normal, on a named reference plane or grid.
+# Widening would make `boundary` mean a closed loop on plan for three types
+# and an open line upright for one, and add three inputs a floor, a ceiling
+# and a footprint roof must refuse - one tool made as two inside one card.
+# LOOK-ALIKE, kept separate. SLOPE_ROOF_EDGES (PROVEN) slopes the edges of a
+# footprint roof and refuses an extrusion roof by name in its own C#.
+# CREATE_FAMILY_FORMS and CREATE_CONCEPTUAL_FORM extrude forms in a family;
+# this refuses a family. CREATE_PROJECT_REFERENCE_PLANES draws planes and
+# makes no roof - this one draws a plane only along a grid it is told to
+# sketch on, and says so.
+#
+# NOTHING IS GUESSED (D-33). Level, roof type, plane and both extents are
+# the modeller's; with one missing or a name nothing has, nothing is made
+# and what the project has is listed.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+kind: action
+domain: revit.elements
+capability: CREATE_EXTRUSION_ROOF
+# VERSION 2 (2026-11-20, FRAGMENT-ISSUES row 5b-1648) - THE LEVEL IS READ BACK
+# AS THE ROOF'S REFERENCE LEVEL. Version 1 compared the new roof's
+# Element.LevelId with the level it was made on, and on Revit 2020 (2026-11-14,
+# P1102 MEP) that one term failed every time: Revit made the roof, the type,
+# both profile edges and the extents read back as asked, and the card threw
+# "... another level. NOTHING from this call was kept." NewExtrusionRoof takes
+# the level as the roof's Reference Level, so version 2 reads that -
+# ROOF_CONSTRAINT_LEVEL_PARAM, the parameter COPY_ELEMENTS already reads for
+# an extrusion roof - and asks LevelId only when no Reference Level is read.
+# A refusal now names the level it read. What LevelId answers for an
+# extrusion roof is NOT MEASURED. Still DRAFT; NEEDS-CHECKING Group OU.
+# SIGNED 2026-11-21: version 2 ran on Revit 2024 (Group OU's OU22, on the
+# model roofjoin-oy) and Ajmal PS signed it PROVEN - the proof below. The
+# Revit 2020 run OU22 asks for is still owed.
+# BACK TO DRAFT 2026-11-26, ON THE OWNER'S ANSWER TO FRAGMENT-ISSUES row
+# 5b-1967 (issue #1233): "Re-run, then sign". Group OU signs a card again only
+# after its positive AND negative rows read as written, and OU22 is written for
+# Revit 2020 on P1102 MEP - the release version 2 exists to repair. No C#
+# changed, so the version stays 2: the proof below is version 2's, its
+# fingerprint still matches impl/, and `proof-held:` says why it is not used.
+# PROVEN AGAIN 2026-11-26: OU22 run as written on Revit 2020 (a fresh copy of the
+# MEP sample P1102 MEP is), (a) and (b), and the new proof signed by Ajmal PS on his
+# word; `proof-held` lifted. The proof below is that run's.
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Makes a roof by extrusion, Revit's Architecture > Roof > Roof by Extrusion:
+  a profile drawn as an open line of straight and curved edges on a vertical
+  plane - a named reference plane, or a straight grid, along which a
+  reference plane is drawn - extruded between a start and an end in
+  millimetres from that plane. A barrel roof, a gable or a mono-pitch seen
+  end on. The level, the roof type and the plane are named, never guessed;
+  with one missing, the levels, roof types or planes and grids are listed. A
+  closed profile, two points in one place or an arc in a line is refused by
+  name, and a profile Revit will not make is refused with Revit's own words.
+  The roof's id, type, level, Extrusion Start and End and the height of its
+  top are read back off Revit.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The roof's level, by name - "Level 2". The profile's heights are
+    # measured up from its PROJECT elevation. Left out, nothing is made and
+    # the levels are listed.
+    - name: level
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The roof type, by name - "Generic - 400mm", or "Basic Roof: Generic -
+    # 400mm" when two families share a type name. Left out, nothing is made
+    # and the roof types are listed.
+    - name: roofType
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The vertical plane the profile is sketched on: a named reference plane
+    # - "North Face" - or a straight grid - "A" - along which a reference
+    # plane is drawn in a floor plan of the level. Left out, nothing is made
+    # and the named reference planes and grids are listed.
+    - name: plane
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # MILLIMETRES, in the plane's own two directions: "U,V" with ";" between
+    # - U along the plane from its start (a reference plane's bubble end, a
+    # grid's first end), V up from the level - and "arc MU,MV U,V" after a
+    # point for an arc through MU,MV ending at U,V. An OPEN line: a barrel
+    # 12 m across rising 2 m is "0,0; arc 6000,2000 12000,0", a gable
+    # "0,0; 6000,2000; 12000,0".
+    - name: profile
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Where the roof starts and ends, in MILLIMETRES from the plane: positive
+    # to the east, or to the north when the plane faces north-south. Both are
+    # needed; left out, nothing is made.
+    - name: extrusionStartMm
+      type: double
+      source: request
+      optional: true
+      absent: NaN
+    - name: extrusionEndMm
+      type: double
+      source: request
+      optional: true
+      absent: NaN
+  provides:
+    - name: roof
+      # The roof by extrusion made, read back before it was kept.
+      role: result
+      type: ElementId
+    - name: planeDrawn
+      # The reference plane drawn along a grid to sketch on - invalid when a
+      # named reference plane was used. A thing it MADE, so a result (D-52).
+      role: result
+      type: ElementId
+    - name: report
+      # ONE STRING, read off Revit: the roof's id, type, level, the plane it
+      # is sketched on, its edges and arcs, the extents east (or north) of
+      # the plane and its Extrusion Start and End as Properties shows them,
+      # and its top's height above the level.
+      role: accounting
+      type: string
+    - name: refused
+      # Why NOTHING was made, in the modeller's words - with the levels, roof
+      # types or planes and grids listed when one was not clear. Null when it
+      # ran (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: on-mep, Revit 2020, session 27788 - the count is NOT recorded because 5,188 elements
+    was measured on pj-rac-basic, the document in front, and this ran against another one
+    (row 15)
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, along
+    XYZ, apart Func`3, arcs 0, culture CultureInfo, extrusionEndMm 6000, extrusionStartMm
+    0, findings 2 item(s) [Roof by extrusion made (id 1020224), type "Basic Roof: Gener...,
+    The reference plane drawn along grid 1 is the one the roof''s...], grid Grid, grids 22
+    item(s) [A, B, D, ...], halfMillimetre 0.00164041994750656, host Level, levelList Func`1,
+    levels 4 item(s) [Level 1, Level 2, Level 3, ...], listOf Func`2, mm Func`2, namedPlanes
+    0 item(s), origin XYZ, ownName Func`2, pairOf Func`2, planeDrawn 1 item(s) [id 1020221],
+    planeList Func`1, planeWords a reference plane drawn along grid 1 in "Roof Level HVAC
+    Plan" (id 1020221), points 3 item(s) [System.Double[], System.Double[], System.Double[]],
+    problem (null), refused (null), report Roof by extrusion made (id 1020224), type "Basic
+    Roof: Generic - 400mm", level "Roof Level", sketched on a reference plane drawn along
+    grid 1 in "Roof Level HVAC Plan" (id 1020221): 2 edge(s), extruded from 0 to 6000 mm east
+    of the plane - read back as Extrusion Start -6000 and End 0 mm in Properties - its top
+    2000 mm above "Roof Level"., roof 1 item(s) [id 1020224], roofTypes 2 item(s) [Generic
+    - 400mm, Sloped Glazing], said Func`2, shortest 0.00256026455729167, sketchOn ReferencePlane,
+    through 2 item(s) [(null), (null)], type RoofType, typeLabel Func`2, typeList Func`1.
+    inputs came level as given; roofType as given; plane as given; profile as given; extrusionStartMm
+    as given; extrusionEndMm as given. on on-mep'
+  negative_case: 'run against ''on-mep'' with extrusionEndMm=6000, extrusionStartMm=0, level=Level
+    9, plane=1, profile=0,0; 6000,2000; 12000,0, roofType=Generic - 400mm instead - chosen
+    because it should not contain what this fragment reports - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
+    304.8, along (null), apart Func`3, arcs 0, culture CultureInfo, extrusionEndMm 6000, extrusionStartMm
+    0, findings 1 item(s) [No level in this project is named "Level 9". NOTHING WAS MAD...],
+    grid (null), grids 22 item(s) [A, B, D, ...], halfMillimetre 0.00164041994750656, host
+    (null), levelList Func`1, levels 4 item(s) [Level 1, Level 2, Level 3, ...], listOf Func`2,
+    mm Func`2, namedPlanes 0 item(s), origin (null), ownName Func`2, pairOf Func`2, planeDrawn
+    (null), planeList Func`1, planeWords (null), points 3 item(s) [System.Double[], System.Double[],
+    System.Double[]], problem (null), refused No level in this project is named "Level 9".
+    NOTHING WAS MADE. Levels in this project: Level 1, Level 2, Level 3, Roof Level., report
+    , roof (null), roofTypes 2 item(s) [Generic - 400mm, Sloped Glazing], said Func`2, shortest
+    0.00256026455729167, sketchOn (null), through 2 item(s) [(null), (null)], type (null),
+    typeLabel Func`2, typeList Func`1. inputs came level as given; roofType as given; plane
+    as given; profile as given; extrusionStartMm as given; extrusionEndMm as given. on on-mep'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 8b15e3842c383328
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. The creation Document's
+  NewExtrusionRoof(CurveArray, ReferencePlane, Level, RoofType, double,
+  double), ItemFactoryBase.NewReferencePlane(XYZ, XYZ, XYZ, View),
+  ExtrusionRoof.GetProfile, ReferencePlane.Normal / Direction / BubbleEnd,
+  Grid.Curve / IsCurved, Level.ProjectElevation, ElementType.FamilyName,
+  Element.LevelId, Arc.Create(XYZ, XYZ, XYZ), Line.CreateBound,
+  CurveArray.Append and BuiltInParameter EXTRUSION_START_PARAM /
+  EXTRUSION_END_PARAM / DATUM_TEXT read the same 2020 through 2027 with
+  tools/api-surface --members on 2026-11-02. ExtrusionRoof has no
+  ExtrusionStart or ExtrusionEnd property on any release, so the extents
+  are read off the two parameters. Which way Revit measures Extrusion Start
+  along the plane's normal, and whether it keeps the two in the order given,
+  is not seen in Revit: the read-back accepts either order and throws on
+  anything else.
+
+# ROUTING (2026-11-02) - the same rows are in CREATE_FLOOR and
+# SLOPE_ROOF_EDGES.
+#
+#   "make an extruded roof along grid A with this profile"
+#                                  -> here, plane A - a reference plane is
+#                                     drawn along the grid
+#   "add a curved extrusion roof from 0 to 12000 mm, rise 2000"
+#                                  -> here, an arc profile; whether 0 to
+#                                     12000 is the span or the extents is
+#                                     the modeller's to say, and the level,
+#                                     type and plane are asked for
+#   "make a barrel roof over the entrance"
+#                                  -> here; "the entrance" is no plane, so
+#                                     the planes and grids are listed
+#   "add a gable extrusion roof on reference plane North Face"
+#                                  -> here, a two-edge profile
+#   "put a roof over this", "add a flat roof here"
+#                                  -> CREATE_FLOOR, a footprint roof from a
+#                                     closed outline on plan, left flat
+#   "slope this roof"              -> SLOPE_ROOF_EDGES - a footprint roof's
+#                                     edges; it refuses an extrusion roof
+#   "draw a reference plane along grid B in this plan"
+#                                  -> CREATE_PROJECT_REFERENCE_PLANES
+
+utterances:
+  - make an extruded roof along grid A with this profile
+  - add a curved extrusion roof from 0 to 12000 mm, rise 2000
+  - make a barrel roof over the entrance
+  - add a gable extrusion roof on reference plane North Face

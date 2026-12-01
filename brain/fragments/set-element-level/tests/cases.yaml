@@ -1,0 +1,151 @@
+positive:
+  - given: a duct 2800 above Level 1, reassigned to Level 2 which is 3500 higher
+    expect: >
+      the level reads Level 2, the offset reads -700, and the duct HAS NOT
+      MOVED - MEASURED with a spot elevation before and after, not inferred
+      from the parameters
+
+  - given: 40 services modelled against the wrong level
+    expect: moved is 40, heightChanged empty, and a schedule by level now reports them correctly
+
+  # VERSION 4 (row 5b-342) - THE ELEMENT'S OWN PARAMETERS. NOT RUN.
+  - given: >
+      VERSION 4. A level-based mechanical equipment family placed on Level 1 at
+      Elevation from Level 1200 mm, newLevel Level 2 (3000 mm higher), on a
+      scratch copy of a sample model
+    expect: >
+      moved 1, heightChanged empty; its Level reads Level 2 and Elevation from
+      Level -1800 mm; in a section it has not moved - the same answer version 3
+      gave, because the parameters it writes are its own
+
+negative:
+  - given: the same duct with the offset left at 2800 instead of recomputed
+    expect: >
+      it ends up THREE METRES HIGHER, silently. Nothing is reported, nothing on
+      the plan draws the eye, and it is found when somebody sections through
+      it. This is the entire reason the fragment recomputes and then verifies
+
+  - given: an element with a level parameter but no writable offset parameter
+    expect: >
+      it is REFUSED rather than reassigned. Changing the level with no way to
+      hold the height is the failure above, done deliberately
+
+  - given: an element whose new offset Revit clamps rather than accepts
+    expect: >
+      it appears in heightChanged. The write threw nothing and the element
+      moved anyway - which is why the absolute height is verified rather than
+      assumed from a successful Set
+
+  # VERSION 2 - SET_WALL_CONSTRAINTS MERGED IN. Every case below FAILS on
+  # version 1, which found no level parameter it knew on a wall and refused it.
+
+  - given: VERSION 2. Walls on Level 1 handed in with newLevel Level 2, which is 3000 mm higher
+    expect: >
+      each wall's Base Constraint reads Level 2, its Base Offset -3000 mm, and
+      the walls in exactly the same place - look at a SECTION, a plan cannot
+      show it. moved counts them, heightChanged empty. On version 1 every wall
+      is in `refused`
+
+  - given: >
+      VERSION 2. Walls whose bases differ, with keepWallBase true and
+      topLevelId the level above, allowUnconnectedToBecomeBound true -
+      building-shell step 4, walls drawn at a typed height
+    expect: >
+      each Base Constraint untouched, each Top Constraint now "Up to level" the
+      one named, its Top Offset re-solved so the top has not moved; the wall's
+      height identical to what it was. On version 1 every wall is refused
+
+  - given: VERSION 2. The same, with allowUnconnectedToBecomeBound left out
+    expect: >
+      every wall whose top was unconnected is in `unconnectedTop` with its top
+      left alone - a typed height made level-bound is a design change, not a
+      re-host
+
+  - given: VERSION 2. topLevelId given as a door's id, or any id that is not a level
+    expect: >
+      EVERY element in `refused`, `problem` saying the top level is not a
+      level, and NOTHING changed - not the walls' bases either
+
+  - given: VERSION 2. A duct and a door in the set with three walls, a top level asked for
+    expect: >
+      the duct and the door in `notAWall`, `notApplicable` saying the top does
+      not apply to them and that they went to newLevel with their height held;
+      the walls re-hosted at both ends. With keepWallBase true as well, the
+      duct and the door are LEFT ALONE and the sentence says so
+
+  - given: >
+      VERSION 2. A wall whose top offset Revit refuses once the top level is
+      set, or throws on
+    expect: >
+      the wall in `refused` and its Top Constraint and Base Constraint back to
+      what they were - NO half-set wall. If even the restore leaves it
+      somewhere else it is in `heightChanged` too
+
+  - given: >
+      VERSION 2, THE DEFECT BOTH CARDS HAD. An element whose offset write
+      throws after its level has been set
+    expect: >
+      the level put back to the old one and the offset to its old value, the
+      element in `refused`, and its absolute height unchanged - read it with a
+      spot elevation. Version 1 left it on the new level with the old offset,
+      moved by the difference between the levels, reported only as refused
+
+  # VERSION 3 - COLUMNS (row 5b-1673). Every case below FAILS on version 2,
+  # which applied topLevelId to walls only: a column was named in `notAWall`
+  # and its Top Level left as it was. NEEDS-CHECKING Group OE.
+
+  - given: >
+      VERSION 3. Two ARCHITECTURAL columns (M_Rectangular Column) and two
+      STRUCTURAL columns (M_Concrete-Rectangular-Column), each Level 1 to
+      Level 2 with offsets 0, on a scratch project with Level 1 at 0, Level 2
+      at 3000 and Level 3 at 6000; newLevel Level 1, keepWallBase true,
+      topLevelId Level 3
+    expect: >
+      moved 4, heightChanged empty, notAWall empty. Each column's Top Level
+      reads Level 3 and its Top Offset -3000 mm; its Base Level and Base Offset
+      untouched; in a section every column top still at 3000 mm. columnReport
+      names all four, "base 'Level 1' to 'Level 1', top 'Level 2' to 'Level 3';
+      base 0 mm and top 3000 mm where they were". On version 2: moved 0, all
+      four in notAWall, Top Level still Level 2
+
+  - given: >
+      VERSION 3. The same four columns, newLevel Level 2, topLevelId Level 3,
+      keepWallBase left out - both ends
+    expect: >
+      moved 4; Base Level Level 2 with Base Offset -3000 mm, Top Level Level 3
+      with Top Offset -3000 mm; the columns not moved. On version 2 the top
+      stayed Level 2
+
+  - given: >
+      VERSION 3. One structural column whose top is ATTACHED to a floor above
+      it (ATTACH_COLUMNS, kept), topLevelId Level 3, keepWallBase true
+    expect: >
+      that column in `refused`, columnReport saying "its top is attached to
+      Floors <id>, which sets that end", and nothing on it changed; the other
+      columns re-hosted as above
+
+  - given: >
+      VERSION 4 (row 5b-342). A ceiling-mounted diffuser (work plane-based,
+      e.g. M_Supply Diffuser - Circular - Round Neck - Ceiling Mounted) placed
+      on Level 1's plane - the element on which get_Parameter answered an
+      "Offset from Host" and a "Level" it has not got - with newLevel Level 2
+    expect: >
+      no write lands in a parameter it has not got. Read its Properties palette
+      first and write down its level and offset parameters. Its only level is
+      its Schedule Level, which holds no height, so it is in `refused`, moved
+      0, and nothing on it changed - not its Schedule Level, not its offset -
+      and it is in the same place in a section. Never `moved`. Version 3 took the
+      first parameter get_Parameter returned - here an "Offset from Host" whose
+      Set says true and keeps nothing - so its answer depended on parameters
+      the element does not carry
+
+second_route:
+  - A spot elevation on the element before and after; and a schedule grouped by Level for the data side
+  - >
+    VERSION 2, from SET_WALL_CONSTRAINTS: a section through the walls before
+    and after, or the wall's Base Constraint, Base Offset, Top Constraint and
+    Top Offset in the Properties palette - the four together are the elevations
+    this fragment promises not to change
+  - >
+    VERSION 3: a section through the columns before and after, or each column's
+    Base Level, Base Offset, Top Level and Top Offset in the Properties palette

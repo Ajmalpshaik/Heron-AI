@@ -1,0 +1,137 @@
+heron-agent: HERON-REVIT-DIM-031
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-105
+semantic-identity: "put this tag exactly here, rather than wherever a rule decides"
+kind: action
+domain: revit.annotation
+capability: MOVE_ANNOTATION
+# A TEXT NOTE IS MOVED BY ITS TEXT POSITION (version 3). It has no tag head
+# and no location point, and version 2 answered every one notMovable (row
+# 5b-1115).
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Moves an annotation - a tag, a dimension, a text note - to a point the caller
+  names, or lines a set of them up or spaces them evenly in their view
+  (version 2).
+
+  **NOTHING IN THE LIBRARY MOVED AN ANNOTATION TO A POINT, AND THAT IS A SHAPE
+  RATHER THAN ONE MISSING FRAGMENT.** Every tag fragment here is RULE-based:
+  `ARRANGE_TAGS` spreads them out, `STACK_TAGS` columns them at the side or
+  parks them down the edges, `CENTER_ROOM_TAGS` puts them back in the middle.
+  All of them decide the position themselves. Not one
+  takes a position. So *move this tag*, *move this dimension* and *set the tag
+  location* were one missing capability wearing three names.
+
+  **A TAG IS MOVED BY ITS HEAD, NOT BY ITS LOCATION.** `IndependentTag` carries
+  `TagHeadPosition`, and moving the element instead drags the whole tag including
+  its leader anchor. Those are different results and only one of them is what
+  somebody asking to move a tag means.
+
+  **THE LEADER IS NOT TOUCHED.** What the tag points AT stays what it points at;
+  only where the head sits changes. A fragment that re-anchored the leader while
+  moving the head would quietly re-tag things.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `arrange`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: target
+      type: XYZ
+      source: request
+    # "point" or EMPTY moves to target; "align left|right|top|bottom|centre|
+    # middle" or "spread across|down" arranges the set (version 2).
+    - name: arrange
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: moved
+      role: result
+      type: IList<ElementId>
+    - name: notMovable
+      # Annotation with neither a tag head nor a location point - nothing here
+      # can say where it should go. Given and unusable (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,448 elements), Revit 2020, session 50628
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase's own values - run inside a
+    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    arranging false, byHead 6, byLocation 0, findings 1 item(s) [6 moved - 6 by its tag head,
+    0 by its location point or text...], how , known 9 item(s) [align left, align right, align
+    top, ...], moved 6 item(s) [606926, 606927, 607117, ...], notMovable 0 item(s), placeOf
+    Func`2, putAt Action`2. inputs came elements from the selection (6); target as given;
+    arrange as given. on Night Rig 1126
+  negative_case: run with arrange=, category=Ducts, inViewOnly=Level 2 HVAC Duct Plan, target=1000,0,0
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running filter-elements-by-category, set-selection with this phase's
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned arranging false, byHead 0, byLocation 0, findings 1 item(s)
+    [0 moved - 0 by its tag head, 0 by its location point or text...], how , known 9 item(s)
+    [align left, align right, align top, ...], moved 0 item(s), notMovable 249 item(s) [419031,
+    419032, 419035, ...], placeOf Func`2, putAt Action`2. inputs came elements from the selection
+    (249); target as given; arrange as given. on Night Rig 1126
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 1b144fa9ac40a896
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `IndependentTag.TagHeadPosition` and
+  `ElementTransformUtils.MoveElement(Document, ElementId, XYZ)` are present 2020
+  through 2027 - read off the reference assemblies at both ends on 2026-09-18.
+  The target arrives in internal FEET, converted at the edge (D-20).
+
+# ROUTING - repeated in ARRANGE_TAGS, STACK_TAGS and CENTER_ROOM_TAGS.
+#
+#   "move this tag here"           -> here
+#   "move this dimension"          -> here
+#   "the tags are on top of each other" -> ARRANGE_TAGS - a RULE, and the right
+#                                    answer when there are forty of them
+#   "stack the tags at the side"   -> STACK_TAGS
+#   "put the room tags back"       -> CENTER_ROOM_TAGS
+#   "move a model element"         -> MOVE_ELEMENTS
+#   "move the tags off the elements" -> OFFSET_TAGS_FROM_HOST - each tag to
+#                                    its OWN element plus an offset, not all
+#                                    to one point
+
+utterances:
+  - move this tag here
+  - put the tag at this point
+  - move this dimension
+  - set the tag location
+  - move the text note here
+  - line up these text notes on the left
+  - space these text notes evenly down the sheet

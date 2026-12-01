@@ -1,0 +1,175 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-044
+semantic-identity: "align and lock the flat faces of a family form to the named planes they lie on"
+kind: action
+domain: revit.families
+capability: LOCK_FORM_TO_PLANES
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  ALIGNS AND LOCKS a form's flat faces to named reference planes and levels in
+  the family open in the Family Editor - the closed padlock after Align - so
+  the form follows the planes when a labelled dimension moves them. Any form:
+  an extrusion of any shape, a blend, the flat ends of a revolve or a sweep.
+  The step that makes a form parametric; EXTRUDE_BETWEEN_PLANES does it for its
+  own boxes, and this is every other form.
+
+  **A FACE IS LOCKED ONLY WHERE IT ALREADY LIES.** The alignment call's own
+  remarks: the two references must already be aligned, and the call will not
+  force them. So for each plane named, every flat face of the form lying
+  precisely on it is locked, and a plane with no face on it refuses the whole
+  call, naming where the faces facing that way lie, or how far off they are.
+
+  **IN THE VIEW THAT SEES THE FACE EDGE ON**, as it is done by hand: a face
+  facing left-right or front-back in a floor plan, one facing up or down in an
+  elevation. A face Revit gives no reference for is named, not skipped -
+  reported from an earlier family build for a form sketched on a vertical
+  plane.
+
+  **THE FORM IS NAMED BY ITS ID** - the one its form tool gave back - or
+  SELECTED in the family's window and called `selected`. Exactly one.
+
+  **ALL OR NOTHING, READ BACK.** After the locks the form's extent must not
+  have moved - a lock never moves what it locks - and any refusal from Revit
+  fails the call with nothing kept. Locked is not yet proved to FOLLOW:
+  FLEX_FAMILY moves the planes and reads the form back.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: uidoc
+      type: UIDocument
+    # The form, by the id its form tool gave back, or `selected`.
+    - name: form
+      type: string
+      source: request
+    # The reference planes and levels to lock it to, by name, commas between -
+    # "Box Left, Box Right, Box Top".
+    - name: planes
+      type: IList<string>
+      source: request
+  provides:
+    - name: locked
+      # Each lock made: which face, at which position, to which plane, in which
+      # view.
+      role: result
+      type: IList<string>
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was locked, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Family4 (2,168 elements), Revit 2020, session 64176
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned along Func`3, axisLetters 3 item(s)
+    [X, Y, Z], axisOf Func`2, axisWords 3 item(s) [left-right, front-back, up-down], datums
+    32 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    ...], elevation ViewSection, exactly 9.84251968503937E-10, findings 2 item(s) [Locked
+    2 face(s): the face at X 0 mm to "Center (Left/Right)..., Locked is not yet PROVED to
+    follow the planes. FLEX_FAMILY c...], fineMm Func`2, flatFaces Func`1, halfMillimetre
+    0.00164041994750656, invariant CultureInfo, locked 2 item(s) [the face at X 0 mm to "Center
+    (Left/Right)" (in Ref. Level), the face at Y 0 mm to "Center (Front/Back)" (in Ref. Level)],
+    mm Func`2, notAFamily false, ownName Func`2, plan ViewPlan, problems 0 item(s), refused
+    (null), target Extrusion, wantedPlanes 2 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...]. inputs came form as
+    given; planes as given (2). on Family4'
+  negative_case: run with form=d5850e96-87ea-4a15-a325-61d133f41731-00000dc1, planes=Frame
+    End Left, Flange Top instead - chosen because it should not contain what this fragment
+    reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned along Func`3, axisLetters 3 item(s) [X, Y, Z], axisOf Func`2, axisWords
+    3 item(s) [left-right, front-back, up-down], datums 32 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], elevation ViewSection,
+    exactly 9.84251968503937E-10, findings 1 item(s) [Nothing was locked. No flat face of
+    the form lies on "Frame ...], fineMm Func`2, flatFaces Func`1, halfMillimetre 0.00164041994750656,
+    invariant CultureInfo, locked 0 item(s), mm Func`2, notAFamily false, ownName Func`2,
+    plan ViewPlan, problems 2 item(s) [No flat face of the form lies on "Frame End Left" (X
+    -75 mm)..., No flat face of the form lies on "Flange Top" (Z 187 mm). It...], refused
+    Nothing was locked. No flat face of the form lies on "Frame End Left" (X -75 mm). Its
+    faces facing left-right lie at 20, 0 mm. A face is locked only where it already lies.
+    No flat face of the form lies on "Flange Top" (Z 187 mm). Its faces facing up-down lie
+    at 420, 400 mm. A face is locked only where it already lies., target Extrusion, wantedPlanes
+    2 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen...]. inputs came form as given; planes as given (2). on Family4
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 3904d6d7f3b9caf6
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `ItemFactoryBase.NewAlignment(view, reference1, reference2)` - whose remarks
+  list a planar face with a reference plane, and say the two must already be
+  aligned - `Dimension.IsLocked`, `Options.ComputeReferences`,
+  `PlanarFace.FaceNormal`, `ReferencePlane.GetReference()` and
+  `Level.GetPlaneReference()` read the same 2020 through 2027 (the RevitAPI
+  reference assemblies and their own XML remarks, read 2026-10-01).
+
+# VERSION 2, 2026-10-08 (row 5b-372) - ON THE PLANE MEANS EXACTLY ON IT.
+# Version 1 took a face within half a millimetre of a plane as lying on it.
+# Revit does not: measured on a scratch family (Revit 2024), it locked a face
+# 0.0000003 mm off the plane and refused one 0.000001 mm off - "The two
+# references are not geometrically aligned" - for a face from a sketch line and
+# an extrusion's end alike, in every elevation. In the owner's Family20 a
+# formula (Blade Offset = Blade Pitch / 2 - Blade Thickness / 2, with Blade
+# Thickness 4.0333) put "Blade 1 Bottom" at Z -152.0167 against a face at -152,
+# so version 1 passed it to Revit and threw. Version 2 refuses a face that near
+# before anything is locked, naming both positions and the gap. The view was
+# never the cause: the same faces lock in Front, Back, Left or Right.
+#
+# A FORM WITH NO LOCK CAN STILL FOLLOW A PLANE, and it is not to be relied on.
+# Measured the same day on the scratch family: an extrusion whose SKETCH LINE
+# lay exactly on a reference plane followed it when a labelled dimension moved
+# the plane (-152 to -200), with nothing locked; it did NOT follow when the
+# plane was moved by itself, and an extrusion's END (its start or end, set as
+# an offset from the sketch plane) did not follow at all. Revit shows no
+# padlock for it and nothing documents it - lock the faces, and FLEX_FAMILY
+# what was locked.
+#
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "lock the cylinder's top to Body Top"        -> here
+#   "align and lock this form to the planes"     -> here
+#   "lock the sweep path to the planes"          -> LOCK_FORM_SKETCH_TO_PLANES:
+#                                                   a SWEEP's faces locked here
+#                                                   broke every size change
+#                                                   (Revit 2020, 2026-11-10);
+#                                                   its path is locked there
+#   "lock the circle centre to the planes"       -> LOCK_FORM_SKETCH_TO_PLANES,
+#                                                   a centre, not a face
+#   "lock this extrusion to the reference planes" -> here: its straight sides
+#                                                   lock either way, and this
+#                                                   PROVEN card wins them
+#   "make a box between these planes"            -> EXTRUDE_BETWEEN_PLANES,
+#                                                   which locks its own box
+#   "pin these elements"                         -> SET_PIN_STATE, a pin, not
+#                                                   a lock to a plane
+
+utterances:
+  - lock the cylinder's top to Body Top
+  - align and lock this form to the planes
+  - lock this extrusion to the reference planes
+  - lock the faces of this form to Box Left and Box Right
+  - make this blend follow the reference planes

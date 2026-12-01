@@ -1,0 +1,169 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-015
+semantic-identity: "how many separate pieces this system is really in, and which pieces feed from nothing"
+kind: action
+domain: revit.mep
+capability: FIND_SYSTEM_ISLANDS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO TRACE_CONNECTIVITY (trace-connectivity), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to TRACE_CONNECTIVITY. The proof below, where there is one, is the record
+# of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: TRACE_CONNECTIVITY
+  why: >
+    The other question about the same connectors: split the whole set into its
+    separate networks, each one's size, and the networks no equipment feeds.
+    TRACE_CONNECTIVITY does it since its version 2 when `start` is left out,
+    with this card's code and this card's four answers under the same names -
+    islandOf, islandSizes, sourceless, islandCount. One rule was opposite:
+    this card trusted Revit's own joins, and TRACE_CONNECTIVITY follows
+    connectors touching within a tolerance too. The safer was kept - the
+    islands are Revit's own joins and touching is counted separately in
+    joinedByGeometry, never added into one count, so a break Revit's flow
+    calculation sees is never read as joined.
+
+purpose: >
+  Walks a whole set through its connectors and reports how many **separate**
+  networks it is actually in - and, the part that matters, which of those
+  networks contain no source.
+
+  **A SYSTEM THAT LOOKS LIKE ONE NETWORK ON SCREEN IS VERY OFTEN THREE:** the
+  main run, a branch that was copied and never rejoined, and a spur that lost
+  its fitting. On the drawing all three read as one system. The air only arrives
+  in one of them.
+
+  **IT IS NOT `TRACE_CONNECTIVITY`.** That walks outward from **one** element
+  and answers *"what does this reach"*. This partitions the **whole set** and
+  answers *"how many pieces is this in"* - a question no single walk can answer,
+  because a walk that starts inside the main run never learns the orphaned
+  branch exists.
+
+  **AN ISLAND WITH NO SOURCE IS THE FINDING, NOT THE ISLAND COUNT.** Two
+  networks is perfectly normal - supply and return are two. A network containing
+  no piece of equipment at all is a run connected to nothing that can feed it,
+  and that is a defect every time. `sourceless` names them.
+
+  **SIZE IS REPORTED PER ISLAND BECAUSE IT SORTS THE PROBLEM.** A sourceless
+  island of two elements is a leftover to delete. A sourceless island of ninety
+  is a main run that lost its connection to the plant, and it is the more urgent
+  of the two by a wide margin.
+
+  **CONNECTOR JOINS ARE TRUSTED HERE, AND THAT IS A STATED LIMIT.** Revit's own
+  `IsConnected` describes intent and has been proven wrong on a real model - two
+  ducts can touch perfectly and be joined to nothing. This reports the network
+  as Revit believes it, which is exactly right for *"why is the flow not
+  calculating"* and wrong for *"is it physically joined"*. For the second
+  question the geometry has to be walked instead.
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+    - name: doc
+      type: Document
+      source: ambient
+  provides:
+    - name: islandOf
+      role: result
+      type: IDictionary<ElementId, int>
+    - name: islandSizes
+      role: result
+      type: IDictionary<int, int>
+    - name: sourceless
+      role: result
+      type: IList<int>
+    - name: islandCount
+      # How many separate networks there are. AN ISLAND WITH NO SOURCE IS THE
+      # FINDING, NOT THE ISLAND COUNT - two networks is perfectly normal,
+      # supply and return are two (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-10-21'
+  by: Ajmal PS
+  model: MEP Night Test, Revit 2020, session 68704 - the count is NOT recorded because 5,262
+    elements was measured on Cinematic ID Test, the document in front, and this ran against
+    another one (row 15)
+  positive_case: run with categoryName=Ducts - the first of 3 tracked inputs - the arrangement
+    was re-made first by running select-by-category-name with this phase's own values. returned
+    connectorsOf Func`2, inSet HashSet`1, isSource Func`2, islandCount 256, islandOf 256 entry(ies),
+    islandSizes 256 entry(ies), nextIsland 256, plumbingEquipment BuiltInCategory, sourceCategories
+    3 item(s) [OST_MechanicalEquipment, OST_ElectricalEquipment, OST_PlumbingFixtures], sourceless
+    256 item(s) [0, 1, 2, ...]. inputs came elements from select-by-category-name (256). on
+    MEP Night Test
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). find-system-islands\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 3 different inputs:\n\n      categoryName=Ducts -> islandSizes 256 entry(ies)\n\
+    \      categoryName=Pipes -> islandSizes 136 entry(ies)\n      categoryName=Air Terminals\
+    \ -> islandSizes 105 entry(ies)\n\n    Different inputs, exact matches every time. A fragment\
+    \ falling back to the active view, the whole model, or a previous run could not do that."
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 9bc8b7986533e3e1
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ConnectorManager`,
+  `Connector.AllRefs` and `Connector.IsConnected` are unchanged 2020 to 2027,
+  and no units call is made. Equipment is recognised by CATEGORY rather than by
+  a type test, because "a source" is three different categories and no single
+  class covers them - not because the classes are out of reach. Mechanical,
+  Plumbing, Electrical and Structure are all imported by the wrapper, measured
+  on 2026-08-31 rather than assumed; only Architecture is not. Plumbing
+  Equipment is a category only from the 2023.1 API on, so it is looked up by
+  NAME at run time and added only where the release has it - the spelled-out
+  member would not compile on 2020 to 2022.
+
+# BACK TO DRAFT ON 2026-09-23, AND THE PROOF ABOVE IS KEPT AS THE RECORD OF
+# WHAT WAS RUN.
+#
+# The proof was taken on the code as it stood. The code then changed: Plumbing
+# Equipment - new as a category from the 2023.1 API - now counts as a SOURCE,
+# so a domestic water network fed by a water heater or a pump no longer reads
+# as sourceless on the releases that have it. Nothing the proof recorded is
+# contradicted, but it describes code that no longer runs, so its fingerprint
+# no longer matches, and it must NOT be re-stamped: re-taking it on a named
+# model is the only thing that makes this PROVEN again (D-30). NEEDS-CHECKING
+# AJ6 says what to arrange. FRAGMENT-ISSUES 5b-177.
+#
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Another tool's check,
+# mostly on Revit 2020 models, decided what counts by a few category names and
+# missed the categories added since. Plumbing Equipment is the one this change
+# adds, verified against the reference assemblies. Fire Protection, Food
+# Service Equipment and Medical Equipment also arrived after 2020, and whether
+# any of them feeds a network is NOT decided here - a network whose only
+# equipment is in one of them still reads as sourceless.
+
+#   "put a damper in this duct"          -> PLACE_ACCESSORY_ON_RUN, which
+#                                           breaks and rejoins a run on
+#                                           purpose. This one finds breaks
+#                                           nobody meant
+
+utterances:
+  - is this system all connected
+  - how many separate pieces is this in
+  - which branch is not connected to anything
+  - why is the flow not calculating
+  - find the disconnected run
+  - is there a break in this system

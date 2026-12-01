@@ -1,0 +1,205 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-022
+semantic-identity: "size these ducts from the air they actually carry"
+kind: action
+domain: revit.mep
+capability: AUTO_SIZE_MEP
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 2 (2026-11-20, WN-2 - work note FRAGMENT-REVIEW-PLAN-CHATGPT-2026-09-07
+# C02, GitHub issue #1005) - THE UNIT CHECK STOPS THE RUN, and back to DRAFT.
+# Version 1 printed "UNIT CHECK ... If those disagree, STOP" and then wrote
+# every size anyway, so the check was the reader's, after the model had
+# changed. Now the first readable flow is converted twice before any duct is
+# touched - by this card's factor and by Revit's own
+# UnitUtils.ConvertFromInternalUnits to litres per second (DisplayUnitType on
+# Revit 2020, UnitTypeId from 2021) - and a disagreement of more than one part
+# in a million, or a conversion Revit will not give, puts the reason in
+# `refused` and sizes NOTHING. When the two agree the sizes are worked out
+# exactly as version 1 worked them out, and the line says the check passed.
+# Version 1 was PROVEN (the proof block below, kept as the record of what it
+# proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING Group OU
+# proves version 2 (D-30).
+
+purpose: >
+  Sizes duct from the airflow it already carries, by the velocity method:
+  required area is flow divided by the target velocity, snapped UP to the next
+  real size. Reports the velocity that results and the aspect ratio, so an
+  undersized run or a silly 6:1 flat duct is visible before anybody builds it.
+
+  **The velocity is yours and no default is worth trusting.** A main at 7 m/s
+  and a branch at 4 m/s are both normal and give completely different ducts for
+  the same flow. Size one system at a time at the velocity that system is
+  designed to. This fragment does not know which duct is a main and does not
+  pretend to.
+
+  **It reads the flow Revit already has, and does not calculate load.** Revit
+  fills that in from the terminals downstream once the system is connected. A
+  duct connected to nothing carries zero, and zero sizes to nothing - so
+  zero-flow runs are reported as NO FLOW, never quietly sized to the smallest
+  size in the list. A whole run with no flow is a CONNECTIVITY problem, and
+  TRACE_CONNECTIVITY is where that goes.
+
+  **It always rounds UP, never to nearest.** Rounding down to the nearer
+  standard size pushes the velocity above the design figure, which is the one
+  direction that causes noise complaints and rework.
+
+  **Round or rectangular is a property of the duct, not a choice made here.**
+  Setting a diameter on a rectangular type is refused by Revit. The shape is
+  read per duct from the size parameters it actually has, and a duct whose
+  shape cannot be read is reported rather than guessed at.
+
+  **It sizes SEGMENTS, not a system.** It does not step a trunk down as
+  branches take air off it - each duct is sized to its own flow. A trunk that
+  should reduce at each takeoff has to be split first.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). There is
+  no dry-run switch: previewing is the host's approval gate.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # No default. See the purpose - this is the number the whole result turns on.
+    - name: targetVelocity
+      type: double
+      source: request
+    # Real manufactured sizes, in millimetres, ascending. Supplied rather than
+    # built in: a size table is a project standard, not a constant.
+    - name: roundSizesMm
+      type: IList<double>
+      source: request
+    - name: rectSizesMm
+      type: IList<double>
+      source: request
+    # true holds the width and grows the height, false the other way round.
+    - name: holdWidth
+      type: bool
+      source: request
+  provides:
+    - name: sized
+      role: result
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: noFlow
+      # Ducts carrying no flow figure, so it could not be sized. The evidence
+      # it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned cubicMetresPerCubicFoot
+    0.028316846592, findings 3 item(s) [UNIT CHECK on 404243: internal 28.251733 read as 800.0
+    L/s, ..., 404243: 650x350 -> 500x350 mm, 800.0 L/s at 4.6 m/s, aspect ..., 1 duct(s) sized
+    at 5.0 m/s. 9 carried NO FLOW and were left ...], holdWidth false, mmPerFoot 304.8, nextSizeUp
+    Func`3, noFlow 9 item(s) [411658, 411660, 411724, ...], rect 4 item(s) [200, 300, 400,
+    ...], refused 0 item(s), revitLitresPerSecond Func`2, round 6 item(s) [100, 150, 200,
+    ...], sized 1, targetVelocity 5. inputs came elements from filter-elements-by-category
+    (10); targetVelocity as given; roundSizesMm as given (6); rectSizesMm as given (4); holdWidth
+    as given. on Night Rig 1126'
+  negative_case: 'run with category=Air Terminals, holdWidth=False, inViewOnly=Callout of
+    Level 1 HVAC WSHP TYP, rectSizesMm=200,300,400,500, roundSizesMm=100,150,200,250,300,400,
+    targetVelocity=5 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running filter-elements-by-category with this phase''s
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned cubicMetresPerCubicFoot 0.028316846592, findings 2 item(s) [UNIT
+    CHECK on 411656: internal 8.828667 read as 250.0 L/s, t..., 0 duct(s) sized at 5.0 m/s.
+    0 carried NO FLOW and were left ...], holdWidth false, mmPerFoot 304.8, nextSizeUp Func`3,
+    noFlow 0 item(s), rect 4 item(s) [200, 300, 400, ...], refused 2 item(s) [411656: its
+    shape could not be read - it carries neither a u..., 411657: its shape could not be read
+    - it carries neither a u...], revitLitresPerSecond Func`2, round 6 item(s) [100, 150,
+    200, ...], sized 0, targetVelocity 5. inputs came elements from filter-elements-by-category
+    (2); targetVelocity as given; roundSizesMm as given (6); rectSizesMm as given (4); holdWidth
+    as given. on Night Rig 1126'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: c49993e3231ba492
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `BuiltInParameter.RBS_DUCT_FLOW_PARAM`,
+  `RBS_CURVE_DIAMETER_PARAM`, `RBS_CURVE_WIDTH_PARAM` and
+  `RBS_CURVE_HEIGHT_PARAM` are present 2020 through 2027 - read off the
+  reference assemblies at both ends rather than remembered. Every size is
+  plain arithmetic. Since version 2 one units call is made, for the unit check
+  alone: UnitUtils.ConvertFromInternalUnits with DisplayUnitType.
+  DUT_LITERS_PER_SECOND on Revit 2020 (#if REVIT2020) and UnitTypeId.
+  LitersPerSecond from 2021 - both read off the 2020 and 2024 reference
+  assemblies on 2026-11-20 - in one adapter at the top of the file.
+
+# THE UNIT ASSUMPTION IS PRINTED, SO A WRONG ONE CANNOT HIDE.
+#
+# Revit's internal airflow unit is taken to be CUBIC FEET PER SECOND, converted
+# at 0.028316846592 m3 per ft3 - which is exact arithmetic (1 ft = 0.3048 m by
+# definition) IF the internal unit is what it is assumed to be. Reflection over
+# an assembly shows a property type, never a unit.
+#
+# So the first row of the report prints the RAW internal value beside Revit's
+# own display string for the same duct. If the assumption were wrong those two
+# would disagree obviously, on the very first run, before a single size is
+# written. Read that line before trusting anything below it.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# Another tool, on real models and mostly on Revit 2020, resized a connected
+# PIPE run and Revit left the fittings at the old size and added transitions:
+# 22 pipes became 41 elements, and unions became two transitions back to back
+# with connectors left open. Every pipe still read its new size - and this
+# fragment reads back exactly that, the size parameter, so `sized` would be
+# right while the run is broken. It was seen on pipe; whether a duct run does
+# the same is not known. Nothing in this repository has reproduced either.
+#
+# A NOTE ONLY. This fragment is PROVEN, and a change to its code would make
+# the proof stale. AUTO_SIZE_PIPE, which was DRAFT, now counts the open
+# connectors before and after a resize; nothing here does yet. Until it does,
+# look at the joints of a CONNECTED run after sizing it. NEEDS-CHECKING AJ2.
+
+# ROUTING - repeated in SET_MEP_SIZE, MEASURE_MEP_VELOCITY and TRACE_CONNECTIVITY.
+#
+#   "size the ducts from the flow"   -> here
+#   "auto size these ducts"          -> here
+#   "make it 400x250"                -> SET_MEP_SIZE - a size you have decided;
+#                                       this one works it out from the air
+#   "what velocity is in this duct"  -> MEASURE_MEP_VELOCITY - a READ
+#   "the flow is zero everywhere"    -> TRACE_CONNECTIVITY. Nothing here can
+#                                       size a run Revit thinks carries no air
+#   "how many kilos is that ductwork"    -> REPORT_DUCT_WEIGHT - the metal
+#                                           once the size is settled. This
+#                                           decides the size itself
+#   "size the ductwork"                  -> here, not REPORT_DUCT_WEIGHT
+
+utterances:
+  - size the ducts from the flow
+  - auto size these ducts
+  - size this system for 5 m/s
+  - work out the duct sizes from the airflow
+  - size the ductwork

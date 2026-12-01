@@ -1,0 +1,136 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-040
+semantic-identity: "make another legend like this one"
+kind: action
+domain: revit.views
+capability: CREATE_LEGEND_VIEW
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO DUPLICATE_VIEWS (duplicate-views), on
+# the owner's instruction in conversation: "make sure there is no duplicate
+# tools". Constitution Article 1: kept, never deleted, so its record and its
+# proof stay readable and it can be brought back. Nothing offers it now -
+# retrieval leaves DEPRECATED out, and its sentences claim nothing in the
+# identity table (heron_search RETIRED_FRAGMENTS). Its sentences moved to
+# DUPLICATE_VIEWS. Its job - a new legend copied from one that exists,
+# renamed, its contents carried or not - is one view duplicated there with
+# newName and duplicateOption Duplicate or WithDetailing; its 'created' is
+# newViewIds[0] there. Its refusal of a view that is not a legend was not
+# carried: DUPLICATE_VIEWS copies any view, the job this card pointed away to.
+# The proof below is the record of what this card's code did, not a claim
+# about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: DUPLICATE_VIEWS
+  why: >
+    The same job: copy a view the way stated and hand back the copy.
+    DUPLICATE_VIEWS version 3 took what this card had that it lacked - newName
+    put on one copy and read back, a name Revit refuses said, a legend told it
+    is on no sheet yet and can sit on many, and, with nothing handed in and no
+    legend in the project, the sentence that Revit's API cannot make the first
+    legend on any release.
+
+purpose: >
+  Makes a new legend by duplicating one that already exists. That is the only
+  route the API offers, and saying so is half of what this fragment is for.
+
+  **Revit exposes no way to create the FIRST legend.** There is no legend
+  creation method on any supported release - checked against the shipped
+  assemblies at both ends, not remembered. A project with no legends cannot get
+  one from a script, and this says that plainly instead of failing obscurely.
+  One drawn by hand unblocks every later copy.
+
+  **Duplicating carries the source's contents**, which is what makes the pattern
+  work: keep one office legend in the project, copy it here, then edit the copy's
+  text. There is no way to place a NEW legend component, so building a legend's
+  contents from nothing stays a manual job.
+
+  **A legend is the one view that can sit on many sheets at once.** So a legend
+  per sheet is usually the wrong instinct - place the same one repeatedly instead
+  of copying it, and this fragment is for when the CONTENT genuinely differs.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The legend to copy. Resolved, so a project with several does not get one
+    # picked for it.
+    - name: sourceLegend
+      type: View
+      source: request
+    - name: newName
+      type: string
+      source: request
+    - name: withContents
+      type: bool
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 20224
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created 1 item(s) [id 926117],
+    findings 1 item(s) [Legend 'Legend 1' copied as 'HERON_TEST_LEGEND'. It carries ...],
+    withContents true. inputs came sourceLegend as given; newName as given; withContents as
+    given. on Project1 work_ajmal.al
+  negative_case: run with newName=HERON_TEST_LEGEND, sourceLegend=1 - Mech, withContents=true
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    created (null), findings 1 item(s) ['1 - Mech' is a FloorPlan, not a legend. DUPLICATE_VIEW
+    copi...], withContents true. inputs came sourceLegend as given; newName as given; withContents
+    as given. on Project1 work_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 90810866f9a43f87
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `View.Duplicate`,
+  `View.CanViewBeDuplicated`, `ViewDuplicateOption.Duplicate` and
+  `WithDetailing`, and `ViewType.Legend` are present 2020 through 2027 - read
+  off the reference assemblies at both ends rather than remembered. There is no
+  legend creation method on any of them, which was checked the same way.
+
+# ROUTING - repeated in DUPLICATE_VIEWS and CREATE_DRAFTING_VIEW.
+#
+#   "make another legend like this one" -> here
+#   "copy the legend"                   -> here
+#   "make a legend"                     -> here IF one exists to copy. If the
+#                                          project has none, nothing in Revit's
+#                                          API can make the first - draw one by
+#                                          hand once
+#   "duplicate this view"               -> DUPLICATE_VIEWS - any view, and it
+#                                          knows nothing about legends
+#   "make a detail view"                -> CREATE_DRAFTING_VIEW - the other view
+#                                          that shows no model
+#   "add a colour fill legend"          -> APPLY_COLOR_FILL_SCHEME - Revit's
+#                                          Color Fill Legend, placed IN a plan,
+#                                          not a legend view
+
+utterances:
+  - make another legend like this one
+  - copy the legend
+  - duplicate this legend
+  - i need a second legend
+  - make a legend

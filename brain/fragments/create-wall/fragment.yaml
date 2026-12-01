@@ -1,0 +1,280 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-033
+semantic-identity: "build a wall between these two points, straight or along an arc"
+kind: action
+domain: revit.elements
+capability: CREATE_WALL
+# VERSION 3 (2026-10-28, FRAGMENT-ISSUES 5b-1345): `baseOffset`, Revit's Base
+# Offset in millimetres, optional and 0 when left out. Version 2's proof below
+# no longer described the code and was kept as a record; the card was DRAFT at
+# the time, until NEEDS-CHECKING Group JG proves version 3 on Revit 2020 and
+# the owner signs.
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Creates walls between consecutive points on one level, at a given height -
+  straight, or along an arc where one is written. The plain "put a wall here" -
+  the thing rooms are bounded by and MEP has to pass through.
+
+  **Written as a run of points, like CREATE_MEP_RUNS.** Two points
+  is the single-wall case. A room needs four walls and a corridor needs two, so
+  making the run the general form saves the caller a loop and keeps the whole
+  library one shape.
+
+  **AN ARC IS WRITTEN IN THE RUN (version 2, row 5b-1216).** `arc MX,MY X,Y`
+  after a point makes the next wall an arc: through MX,MY, ending at X,Y - the
+  writing CREATE_FAMILY_FORMS's loops take, so one writing works for a
+  family and a project. A full circle is two arcs. Basic and curtain walls
+  alike; how a curtain wall's panels sit on the arc is Revit's, and is recorded
+  by the first run (NEEDS-CHECKING Group HM), not claimed here. A run with no
+  `arc` in it builds exactly what version 1 built. An arc whose three points
+  are in a line, or two in one place, refuses the whole run: nothing is built,
+  because the next wall would start where the bad one ends.
+
+  **The base height is the level's PROJECT elevation.** Every XYZ the API takes
+  is project-internal, while `Elevation` is measured from whatever the level
+  type's Elevation Base says. On a model set out to a survey datum the two
+  differ, and the wrong one builds the wall at the wrong height with no error.
+
+  **A WALL CAN START ABOVE ITS LEVEL (version 3, row 5b-1345)** - Revit's Base
+  Offset, in millimetres: a crown post that starts part-way up a storey, a wall
+  on a sill. Left out it is 0, and the wall is version 2's to the word. The
+  height is measured from there, as Revit measures Unconnected Height: 1500 up
+  and 3000 high stands from 1500 to 4500 above the level. Each wall's offset is
+  read back off the wall and said.
+
+  **The height is unconnected.** The wall stands at the height given and is not
+  attached to the level above. Attaching it is a separate parameter change and
+  is not done here, because "up to the slab" and "3 m tall" are different
+  instructions.
+
+  **Nothing is joined.** Walls meeting at a corner are not joined to each other
+  by this, and whether Revit joins them itself is not claimed. JOIN_GEOMETRY is
+  what makes two elements agree about which cuts which.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: level
+      type: Level
+      source: request
+    - name: wallType
+      type: WallType
+      source: request
+    # Millimetres, as typed: corners "X,Y,Z" with semicolons between - the Z
+    # is taken from the level - and, between two corners, an arc "arc MX,MY
+    # X,Y": a point the wall passes through, then where it ends. A full circle
+    # is "R,0,0; arc 0,R -R,0; arc 0,-R R,0". TEXT SINCE VERSION 2, read in the
+    # fragment exactly as the add-in read an IList<XYZ> before - the same
+    # numbers, refusals, bound and division by 304.8 - so a run without an arc
+    # is unchanged (5b-1216).
+    - name: points
+      type: string
+      source: request
+    - name: height
+      type: double
+      source: request
+    - name: structural
+      type: bool
+      source: request
+    # VERSION 3 (5b-1345). Revit's Base Offset, MILLIMETRES above the level -
+    # negative starts below it. Left out, 0: on the level, as versions 1 and 2
+    # built. The height is measured from this base, not from the level.
+    - name: baseOffset
+      type: double
+      source: request
+      optional: true
+      absent: 0
+  provides:
+    - name: created
+      role: result
+      type: IList<Element>
+    - name: tooShort
+      # Point pairs closer together than Revit's own tolerance, so no wall
+      # could exist there. Given and unusable, never a wall it built (D-52).
+      role: accounting
+      type: int
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+# WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
+# read that block's own date and fingerprint, not this comment, for what ran.
+# VERSION 2's PROOF - STALE SINCE VERSION 3 (5b-1345), KEPT AS A RECORD. It
+# describes the code before `baseOffset`; NEEDS-CHECKING Group JG proves
+# version 3. (NEEDS-CHECKING Group HM, Revit 2020, 2026-10-19.) The
+# positive is the run kept through try-once (D-120): a half circle of Storefront,
+# radius 5000 mm, measured 15707.96 mm long by MEASURE_ELEMENT_LENGTHS - the arc,
+# not the 10000 mm chord. Version 1's proof (test projject, Revit 2024,
+# 2026-09-13) described the code before arcs (row 5b-1216).
+proof:
+  date: '2026-11-01'
+  by: Ajmal PS
+  model: TEST MASS (2,938 elements), Revit 2020, session 6588
+  positive_case: run ONCE on the live model through the Keep or Discard box in Revit (D-119)
+    on 2026-11-01; the modeller saw the result in Revit and pressed Keep, and Revit kept it
+    as one undo step. returned MillimetresPerFoot 304.8, arcs 0, baseOffset 4.92125984251969,
+    corners 2 item(s) [(0.000000000, 262.467191601, 0.000000000), (19.685039370, 262.467191601,
+    0.000000000)], created 1 item(s) [Generic - 200mm], findings 2 item(s) [1 wall(s) built
+    on 'Level 1' at 3000 mm high, unconnected to..., Base Offset +1500 mm from 'Level 1',
+    so each wall stands fro...], height 9.84251968503937, invariant CultureInfo, mm Func`2,
+    numbers Func`2, offsetsReadMm 1 item(s) [1500], pointOf Func`3, problem (null), refused
+    0, shortest 0.00256026455729167, structural false, through 1 item(s) [(null)], tooShort
+    0, z 0. inputs came level as given; wallType as given; points as given; height as given;
+    structural as given; baseOffset as given. on TEST MASS
+  negative_case: run with level=Level 1, wallType=Generic - 200mm, points=0,90000,0; 6000,90000,0,
+    height=3000, structural=false, baseOffset=200000000 instead - chosen because it should
+    not contain what this fragment reports - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, arcs
+    0, baseOffset 656167.979002625, corners 2 item(s) [(0.000000000, 295.275590551, 0.000000000),
+    (19.685039370, 295.275590551, 0.000000000)], created 0 item(s), findings 1 item(s) [A
+    base offset is millimetres above the level - 1500, or -300...], height 9.84251968503937,
+    invariant CultureInfo, mm Func`2, numbers Func`2, offsetsReadMm 0 item(s), pointOf Func`3,
+    problem (null), refused 1, shortest 0.00256026455729167, structural false, through 1 item(s)
+    [(null)], tooShort 0, z 0. inputs came level as given; wallType as given; points as given;
+    height as given; structural as given; baseOffset as given. on TEST MASS
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: cb379fa16bc2aee6
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Wall.Create` taking a curve, a type, a
+  level, a height, an offset, a flip and a structural flag is present 2020
+  through 2027 - read off the reference assemblies at both ends rather than
+  remembered, where the same eight-argument overload appears on both. Unlike
+  the floor and the ceiling, the wall creation call did NOT move at 2022, so no
+  run-time lookup is needed here. `Arc.Create` taking two ends and a point on
+  the arc - what version 2 hands it for a curved wall - is present 2020 through
+  2027 too, read off the reference assemblies on 2026-10-19 with
+  tools/api-surface.
+
+  Version 3 hands its `baseOffset` to the same eight-argument `Wall.Create`, in
+  the `offset` place versions 1 and 2 filled with 0 - no new call - and reads
+  it back with `BuiltInParameter.WALL_BASE_OFFSET`, which READ_ELEMENT_LEVEL
+  version 2 already reads on every release it claims. Revit's own API
+  documentation for 2020 and for 2027 (RevitAPI.xml in the reference packages,
+  read 2026-10-28) gives that argument the same words on both: it "modifies the
+  wall's Base Offset parameter to determine its vertical placement", and must
+  be "no more than 30000 feet in absolute value" - the bound this card refuses
+  past, before any wall is tried.
+
+# ROUTING - repeated in CREATE_FLOOR, JOIN_GEOMETRY and SPLIT_MEP_RUN.
+#
+#   "build a wall between these points" -> here
+#   "put a wall here"                   -> here
+#   "draw a wall starting 1500 above
+#    the level", "a wall with a base
+#    offset"                            -> here, with baseOffset (version 3,
+#                                          5b-1345). The height is measured
+#                                          from that base
+#   "what is this wall's base offset"   -> READ_ELEMENT_LEVEL, version 2 - a
+#                                          QUESTION. Measured on main
+#                                          2026-10-28 it reached
+#                                          SET_WALL_CONSTRAINTS instead, a write
+#                                          (5b-1345, recorded there)
+#   "draw a curved wall through these
+#    points"                            -> here, with "arc MX,MY X,Y" in the
+#                                          points (version 2, 5b-1216). A
+#                                          wall drawn as many short straight
+#                                          ones reads as flat facets close up.
+#                                          DECLARED below since 2026-11-02:
+#                                          CUT_GEOMETRY's new words moved the
+#                                          ranking and this row went to
+#                                          DRAW_FAMILY_POINT_CURVE
+#                                          (FRAGMENT-ISSUES 5b-1416)
+#   "line the walls of every room with  -> CREATE_FROM_ROOM_BOUNDARIES, version 2
+#    plaster"                              (row 5b-1255): a wall type there
+#                                          lines each room's walls on their
+#                                          inside face, from the room's own
+#                                          boundary - no points typed
+#   "make a floor slab over this area"  -> CREATE_FLOOR
+#   "join these walls together"         -> JOIN_GEOMETRY - nothing here joins
+#                                          anything
+#   "what is this wall made of"         -> REPORT_COMPOUND_STRUCTURE - the layer
+#                                          build-up of a type. A QUESTION, and
+#                                          "what is the wall build up" resolved
+#                                          HERE, to a fragment that builds a
+#                                          wall, until 2026-09-05
+#   "what is in this curtain wall"      -> REPORT_CURTAIN_ELEMENTS - panels and
+#                                          mullions, which is what a curtain
+#                                          wall is made of instead of layers.
+#                                          That sentence also resolved here
+#   "split this wall"                   -> NOTHING CAN. Revit exposes a break
+#                                          for ducts and pipes and for nothing
+#                                          else - SPLIT_MEP_RUN is named for
+#                                          what it can actually do, and says so
+#   "draw a curtain wall between these points" -> here, with a curtain wall
+#                                          type as wallType. Declared
+#                                          2026-09-24, once check-routing showed
+#                                          it landing here with no other
+#                                          fragment's sentence moving. Nothing in
+#                                          this one is particular to a kind of
+#                                          wall type, and its own proof drew a
+#                                          BASIC wall - whether it builds a
+#                                          curtain one is shown by the first run
+#                                          of set-curtain-wall-grid's job file,
+#                                          whose setup draws a curtain wall with
+#                                          this fragment before anything else
+#   "draw a curtain wall"               -> here, and NOT REACHED. Measured
+#                                          through find on 2026-09-24, before and
+#                                          after the sentence above was declared:
+#                                          it reaches REPORT_CURTAIN_ELEMENTS, and
+#                                          so do "build me a curtain wall" and
+#                                          "make a curtain wall" - a read, so
+#                                          nothing is built and nothing changes.
+#                                          Only the sentence with the points a
+#                                          wall needs is declared here
+#   "set the curtain wall grid", "set   -> SET_CURTAIN_WALL_GRID, its `grid`
+#    the mullions"                         and its `mullions`. A curtain
+#                                          wall's grid and mullions come from
+#                                          its TYPE, never from here
+#   "what is this curtain wall type set
+#    to"                                -> REPORT_CURTAIN_WALL_TYPE
+#   "put a curtain system on the faces  -> CREATE_CURTAIN_SYSTEM (2026-10-28).
+#    of this mass", "make a facade on      A curtain WALL is drawn here along a
+#    the mass faces"                       line; a curtain SYSTEM sits on the
+#                                          faces of a placed mass or generic
+#                                          model and has no line of its own
+
+utterances:
+  # ROW 5b-1847 (2026-11-17, repairing row 5b-1844): "add a 1000 mm wall on
+  # Level 1" reached PLACE_WALL_SWEEPS or READ_ELEMENT_LEVEL, because no line
+  # here had a level, a size or a "from ... to" in it. The re-ranker reads
+  # only the first eight lines (D-134), so the two plain ones sit there. The
+  # "200 mm" line sits NINTH on purpose: in the first eight it pulled "add a
+  # 200 mm floor slab on Level 2" off CREATE_FLOOR. "put a wall here" and
+  # "make a wall" only moved down - still declared, still exact.
+  - build a wall between these points
+  - add a wall from here to there on this level
+  - put a 3 m high wall here, 6 m long
+  - draw the walls for this room
+  - add a partition here
+  - draw a curtain wall between these points
+  - draw an arc wall through these points
+  - draw a wall starting above its level
+  - draw a 200 mm wall from 0,0 to 5000,0 on this level
+  - put a wall here
+  - make a wall
+  # DECLARED 2026-11-02 from this card's own routing row (5b-1216), once
+  # CUT_GEOMETRY's words moved the ranking and it reached
+  # DRAW_FAMILY_POINT_CURVE (FRAGMENT-ISSUES 5b-1416). Card text only.
+  - draw a curved wall through these points

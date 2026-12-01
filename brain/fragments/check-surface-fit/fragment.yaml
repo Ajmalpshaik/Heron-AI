@@ -1,0 +1,210 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-023
+semantic-identity: "can this element actually sit flat against what is behind it"
+kind: filter
+domain: revit.qa
+capability: CHECK_SURFACE_FIT
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  For each element, fires rays from its whole FOOTPRINT rather than from its
+  centre alone, and reports whether it can actually sit flat against what it
+  finds. Read-only.
+
+  **A SINGLE CENTRE RAY IS RIGHT IN THE MIDDLE OF A LARGE FLAT SURFACE AND LIES
+  AT THE EDGES - AND EDGES ARE WHERE THE MISTAKES ARE.** This is the same
+  intersection arithmetic with more sample points, and it names the four ways
+  one ray gets it wrong:
+
+  | Verdict | What it means |
+  |---|---|
+  | `STRADDLING` | corners hit DIFFERENT elements - it spans a ceiling edge or a level change |
+  | `OVERHANGING` | some corners hit nothing - it hangs off the edge |
+  | `UNEVEN` | corners hit the same element at different heights |
+  | `SLOPED` | the surface is not square to the ray, so nothing can sit flush |
+
+  **IT IS THE CHECK BEFORE `MOVE_TO_RAY_HIT`, not a replacement for it.** Its
+  real use is deciding which elements are safe to move automatically and which
+  need somebody to look. A batch move that includes a straddling unit puts it in
+  the wrong place confidently.
+
+  **BEFORE THIS, THE QUESTION RESOLVED TO `SNAP_TO_GRID` - which MOVES things.**
+  A question about whether the model is right, answered by something that changes
+  it.
+
+  **IT REPORTS BY EXCEPTION.** Ray count is not the cost here; output is. A clean
+  run over five thousand elements should print a summary line and nothing else.
+
+  **LINKED MODELS ARE NOT HIT UNLESS ASKED FOR.** If the ceilings and slabs are a link, every
+  element reports as finding nothing - which looks exactly like a real finding.
+  Said on the summary line.
+
+  **LINKED MODELS ARE HIT ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, the same five rays are cast again with
+  Revit's own FindReferencesInRevitLinks, and every element whose rays land
+  on a LINKED surface gets its own verdict in `linkedMatches` - the same
+  four names, with the linked ceiling or slab's type, id IN THE LINK and
+  Fire Rating. On an MEP model the ceilings and slabs are the architect's
+  and the structural engineer's, so this is the check a host-only run
+  cannot make. **The ray sees a link only where the 3D view shows it**, and
+  the answer names that view. `linksSearched` says how many links are
+  loaded: set and 0 means "you asked, and none are loaded". **NOTHING FROM
+  A LINK IS CARRIED** - `unsafeToMove` and `clean` stay this model's answer;
+  `unsafeToMove` feeds the move (FRAGMENT-ISSUES row 75). Only model
+  elements are read from a link, never its views or sheets. Links nested
+  inside a link are not read, and are counted in the answer. This is
+  version 2; version 1's proof no longer describes the code, and the
+  fragment is DRAFT until it is proved again.
+
+# A NAME TWO PARAMETERS SHARE IS NEVER READ: a linked element whose Fire Rating
+# two parameters carry - a shared or project "Fire Rating" bound beside the
+# built-in one, on the element or on the type the lookup falls through to -
+# reads "Fire Rating NOT READ - N parameters share that name" in
+# `linkedMatches`, never either value (D-54 s3, FRAGMENT-ISSUES 5b-203; added
+# 2026-10-09). Written here and not in `purpose`, as on check-sleeve-size's
+# card: the purpose is embedded for routing, and on that card's change a
+# purpose sentence about this moved other cards' utterances in check-routing,
+# measured against d9b27f03 (row 5b-203's 2026-10-09 note). Not measured for
+# this card.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: direction
+      type: XYZ
+      source: request
+    - name: maxDistance
+      type: double
+      source: request
+    - name: evenness
+      type: double
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: unsafeToMove
+      role: result
+      type: IList<ElementId>
+    - name: clean
+      # How many sat flat with nothing wrong. The evidence it looked - a clean
+      # run over five thousand elements should print a summary line and
+      # nothing else (D-52).
+      role: accounting
+      type: int
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then the links' own lines. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75). Since 2026-10-09 a Fire
+      # Rating two parameters share reads NOT READ there, never either
+      # value (D-54 s3, FRAGMENT-ISSUES 5b-203).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-21'
+  by: Ajmal PS
+  model: Cinematic ID Test (5,262 elements), Revit 2020, session 68704
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values. returned MillimetresPerFoot
+    304.8, clean 28, describeLinked Func`3, evenness 0.00328083989501312, findings 3 item(s)
+    [30 element(s): 28 sit flat, 2 do NOT and should not be moved..., Seating - Artemis -
+    Lounge chair (id 735739): STRADDLING - t..., Seating - Artemis - Lounge chair (id 736435):
+    STRADDLING - t...], fireRatingOf Func`2, includeLinks false, linkBlocked , linkDocs 0
+    item(s), linkFlat 0, linkNot 0, linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches
+    1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched 0, maxDistance
+    9.84251968503937, nestedLinks 0, rayView View3D, unsafeToMove 2 item(s) [735739, 736435].
+    inputs came elements from the selection (30); direction as given; maxDistance as given;
+    evenness as given; includeLinks not given - false (optional). on Cinematic ID Test'
+  negative_case: 'run with categoryName=Levels, direction=0,0,-1, evenness=1, inViewOnly=Elevation:
+    South, maxDistance=3000 instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running select-by-category-name, set-selection
+    with this phase''s own values. returned MillimetresPerFoot 304.8, clean 0, describeLinked
+    Func`3, evenness 0.00328083989501312, findings 7 item(s) [6 element(s): 0 sit flat, 0
+    do NOT and should not be moved a..., Level 1 (id 311): no readable extent - not checked,
+    Ceiling (id 694): no readable extent - not checked, ...], fireRatingOf Func`2, includeLinks
+    false, linkBlocked , linkDocs 0 item(s), linkFlat 0, linkNot 0, linkPlacements 0 item(s),
+    linkTypes 0 item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal
+    0, linksSearched 0, maxDistance 9.84251968503937, nestedLinks 0, rayView View3D, unsafeToMove
+    0 item(s). inputs came elements from the selection (6); direction as given; maxDistance
+    as given; evenness as given; includeLinks not given - false (optional). on Cinematic ID
+    Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 8cc85476ba05b479
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ReferenceIntersector`,
+  `ReferenceWithContext.Proximity`, `Reference.ElementId` and `View3D` are
+  unchanged 2020 through 2027 - read off the reference assemblies at both ends.
+  Elements are compared by `ElementId`, never by a number. `maxDistance` and
+  `evenness` arrive in millimetres and are divided by 304.8 in the code
+  (D-71) - no units API is touched. (This note said they "arrive in internal
+  FEET" until 2026-09-24, while the code and its own proof - 50000 and 5 in,
+  164.04 and 0.0164 feet used - said millimetres.)
+
+  **THE CONSTRUCTOR WAS WRONG ON ALL EIGHT RELEASES UNTIL 2026-09-05, AND THIS
+  NOTE SAID IT HAD BEEN CHECKED.** It called
+  `new ReferenceIntersector(FindReferenceTarget.Element, rayView)` - a
+  two-argument form Revit has never shipped, on any release here. It is now the
+  filter-first overload with an inverted `ElementIsElementTypeFilter`, which
+  passes every placed instance and no types.
+
+  The reason it survived is worth more than the fix. `tools/check-api-surface.py`
+  MATCHES BY NAME, and `ReferenceIntersector` exists everywhere, so a wrong
+  SIGNATURE reads as present - its own docstring says exactly that. The compile
+  gate is the only thing that reads an argument list, and no compiler had ever
+  read this fragment. **A sentence claiming a member was "read off the reference
+  assemblies at both ends" is a claim about names only until something compiles
+  it.**
+
+# ROUTING - repeated in MOVE_TO_RAY_HIT, SNAP_TO_GRID and PROBE_AROUND_ELEMENTS.
+#
+#   "is the equipment sitting flat on the floor" -> here
+#   "will these sit properly against the ceiling" -> here
+#   "which of these are safe to move automatically" -> here - that IS the
+#                                           question it was built for
+#   "drop these down onto the slab"      -> MOVE_TO_RAY_HIT - the MOVE. Run this
+#                                           first and leave the straddling ones
+#                                           out of it
+#   "line these up with the ceiling grid" -> SNAP_TO_GRID - also a move
+#   "is anything above this point"       -> PROBE_AROUND_ELEMENTS - ONE ray from one
+#                                           point, which is the thing this exists
+#                                           because it is not enough
+
+utterances:
+  - is the equipment sitting flat on the floor
+  - will these sit properly against the ceiling
+  - which of these are safe to move automatically
+  - check these sit flush
+  - are any of these hanging off the edge

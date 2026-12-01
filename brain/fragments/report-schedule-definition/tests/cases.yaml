@@ -1,0 +1,90 @@
+positive:
+  - given: a duct schedule with Mark, Size, Length and System Type columns
+    expect: >
+      those four named IN THE ORDER THEY SIT IN, checked against Revit's own
+      Fields tab on that schedule before the list is believed
+
+  - given: a schedule sorted by Level then by Mark, with a header on Level
+    expect: >
+      "Level ascending with header, then Mark ascending" - the header reported,
+      because a header is what puts the level name across the sheet and its
+      absence is what somebody is usually asking about
+
+  - given: a schedule filtered to one system type
+    expect: >
+      the field, the rule and the value named - readable back into Revit's own
+      Filter tab without translation
+
+  - given: a schedule whose Level column has been hidden
+    expect: >
+      Level LISTED and marked HIDDEN. Not omitted. This is the case the fragment
+      was written for - the column is still in the schedule and the person
+      looking at the sheet cannot see it
+
+  - given: >
+      VERSION 2. Two schedules duplicated from one, each filtered on a type
+      value and on Level
+    expect: >
+      filterRules "'<first>': 1. <heading> equals 'MFD'; 2. Level equals
+      '<level name>'  ||  '<second>': ..." - the level shown by NAME, never
+      as a number, the numbering matching the order of Revit's Filter tab
+
+  - given: >
+      VERSION 3. 'DUCT HEATER SCHEDULE (ROOF FLOOR)' on 4355-BHVD-3D-21S10-BL001A
+      (Revit 2020), carrying its own combined Size column and, if still there,
+      the column version 1 of ADD_SCHEDULE_COMBINED_FIELD added at the end
+    expect: >
+      both marked COMBINED, each with a `combinedFields` line. Size's parts
+      read exactly as Revit's own Edit Parameters dialog shows them on that
+      column - checked there before the list is believed. Version 1's column
+      draws '[Duct_Accessory_Width][Duct_Accessory_Height]x': two parts, the
+      first with separator none, the second with 'x' after it - the fault,
+      read back. After ADD_SCHEDULE_COMBINED_FIELD version 2 edits Size, its line draws
+      '[Duct_Accessory_Width]x[Duct_Accessory_Height]'
+
+negative:
+  - given: >
+      VERSION 3. A schedule whose columns are all plain - no combined column
+    expect: >
+      `combinedFields` EMPTY and the first line saying 0 combined, every column
+      still listed. A version that read every column as combined, or crashed
+      asking a plain one for its parts, fails here
+
+  - given: a schedule with no filters and no sorting at all
+    expect: >
+      "filters: none" and "sorted by: nothing" IN WORDS, not two absent lines.
+      THIS IS THE CASE THAT PROVES THE FRAGMENT RAN. A version that silently
+      skips empty sections is indistinguishable from one that never read the
+      definition, and both print a schedule name followed by nothing
+
+  - given: a list handed in that contains a drafting view and a sheet
+    expect: >
+      those counted in skippedNotSchedules and named as skipped, with the real
+      schedules still described. A silent skip makes a wrong upstream filter
+      look like an empty model
+
+  - given: a schedule that throws when its definition is read
+    expect: >
+      that one reported as undescribable BY NAME and the rest of the batch
+      completing. A single guard around the whole loop would report whatever it
+      had reached, which reads as a short list rather than as a crash
+
+  - given: a filter that tests for "has no value"
+    expect: >
+      reported as a presence rule with no value, NOT crashed on. Asking such a
+      filter for its string value throws, and this is the case that catches a
+      version reading every filter through one getter
+
+  - given: >
+      VERSION 2. A schedule whose column heading has been renamed, filtered
+      on that column
+    expect: >
+      the rule names the printed heading WITH the field's own name beside it
+      - "Heater Ref (field Type Mark) equals 'EDH'" - not the field name alone,
+      which is not what anyone sees on the sheet
+
+second_route:
+  - >
+    Revit's own schedule Properties - Fields, Filter, Sorting/Grouping and
+    Formatting tabs - which is exactly what this reports and is the check to
+    read it against

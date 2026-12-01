@@ -1,0 +1,276 @@
+heron-agent: HERON-REVIT-DIM-031
+heron-step: 15
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-022
+semantic-identity: "put a text note on this view at this point"
+kind: action
+domain: revit.annotation
+capability: CREATE_TEXT_NOTE
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Places a text note in one view, at a point, in a text style the project
+  already has.
+
+  **It is view-only annotation, and that is the fact people forget.** A text
+  note lives on ONE view. Writing *"provide 300 mm clearance"* on the
+  coordination plan puts nothing on the section, the ceiling plan or the sheet,
+  and the note is not part of the model. That is not a limitation to work
+  around - it is what a note IS - but it decides whether the person who needs
+  to read it ever does.
+
+  **The style comes from the project, never from a size.** Text height, font
+  and arrowhead belong to a TextNoteType the project's template already
+  carries, and a note created with the wrong one is a drawing that fails its
+  own standard while reading correctly on screen.
+
+# VERSION 2 (2026-10-17, FRAGMENT-ISSUES 5b-930) - PARAGRAPHS, AND A NUMBERED
+# OR BULLETED LIST. Kept out of the purpose on purpose, as EDIT_TEXT_VALUES
+# keeps its own: the purpose is searched, and list words there would pull
+# QUESTIONS about a note ("is this note numbered") to a tool that makes one.
+#
+#   noteText         a paragraph break is typed \r, a soft line break
+#                    (Shift+Enter) \v and a backslash \\ - the marks
+#                    EDIT_TEXT_VALUES takes and READ_ELEMENT_PARAMETERS shows a
+#                    note's wording in. A chat's values arrive one per line, so
+#                    without them a new note could only be one paragraph. A
+#                    backslash that is meant is typed \\ - "C:\revit" would
+#                    become "C:", a paragraph break and "evit"
+#   listType         one list for every paragraph, or one per paragraph with
+#                    commas between, the last carrying on - "None,
+#                    ArabicNumbers" keeps a GENERAL NOTES heading out of the
+#                    numbering. Revit's words None, Bullet, ArabicNumbers,
+#                    LowerCaseLetters, UpperCaseLetters, or the plain ones no
+#                    list, bullets, numbers, lowercase letters, uppercase
+#                    letters. Left out: None, which is version 1's note exactly
+#   listStartNumber  the number the first numbered or lettered paragraph takes,
+#                    3 for "3.", 2 for "b.". Left out: 1, Revit's own start
+#
+#   Both may be left out (`optional: true` with `absent:`, row 5b-488's
+#   mechanism), so every caller of version 1 is bound as before.
+#
+#   REFUSED BEFORE THE NOTE IS MADE: a list word Revit has not got, more list
+#   words than paragraphs, a start number that is not a whole number or is
+#   outside GetMinimumListStartNumber..GetMaximumListStartNumber, a start number
+#   other than 1 with nothing numbered or lettered, and two DIFFERENT lists on
+#   paragraphs side by side - SetListType's remarks, every release: paragraphs
+#   next to each other in lists at one indent are one list, and a type set on
+#   one reaches all of them.
+#
+#   IT READS THE NOTE BACK: the wording, every paragraph's list type (over the
+#   paragraph WITH its closing carriage return, the range EDIT_TEXT_VALUES
+#   version 4 measured the getters need on Revit 2020) and the start number. A
+#   note that reads back other than asked is in the drawing, so it goes in
+#   `unverified`, never `created`, and `noteFormatting` names the paragraph.
+#
+#   NOT RUN IN REVIT WHEN THIS WAS WRITTEN. Compiled for all eight releases;
+#   the proof plan was in tests/cases.yaml and NEEDS-CHECKING group HE.
+#   Version 1's proof below no longer described the code and was kept as a
+#   record; the card was DRAFT at the time, until version 2's proof is
+#   signed.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+    - name: at
+      type: XYZ
+      source: request
+    - name: noteText
+      type: string
+      source: request
+    - name: textTypeId
+      type: ElementId
+      source: request
+    # VERSION 2. One list type for every paragraph, or one per paragraph with
+    # commas between. Left out, "None" - version 1's note.
+    - name: listType
+      type: string
+      source: request
+      optional: true
+      absent: None
+    # VERSION 2. The number the first numbered or lettered paragraph takes.
+    # Left out, 1 - Revit's own start.
+    - name: listStartNumber
+      type: string
+      source: request
+      optional: true
+      absent: 1
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: unverified
+      # Version 2. A note Revit made that reads back other than asked - its
+      # wording, a paragraph's list or the start number. It is in the drawing
+      # (Ctrl+Z takes it out), so it is never `created` (D-52).
+      role: accounting
+      type: ElementId
+    - name: noteFormatting
+      # Version 2. The note's paragraphs and each one's list as READ BACK -
+      # "1 no list, 2-4 ArabicNumbers from 1" - or what reads back different.
+      # A sentence about what was made, never a thing it found (D-52).
+      role: accounting
+      type: string
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Heron Safety 2024 (21,569 elements), Revit 2024, session 63712
+  positive_case: 'run ONCE on the live model through the Keep or Discard box in Revit (D-119)
+    on 2026-10-18; the modeller saw the result in Revit and pressed Keep, and Revit kept it
+    as one undo step. returned built StringBuilder, created 1 item(s) [id 892294], firstNumbered
+    -1, given HERON EM1, listName Func`2, listProblem (null), listWords 1 item(s) [None],
+    lists 1 item(s) [None], noteFormatting note 892294: 1 paragraph(s); read back 1 no list,
+    paragraphs 1 item(s) [HERON EM1], refused (null), startNumber 1, text HERON EM1, unverified
+    (null), wantedLists 1 item(s) [None]. inputs came view as given; at as given; noteText
+    as given; textTypeId as given; listType not given - "None", the card''s own default (optional);
+    listStartNumber not given - "1", the card''s own default (optional). on Heron Safety 2024'
+  negative_case: "run with view=Level 1 HVAC Plan, at=0,-25000,0, textTypeId=2.5mm Arial,\
+    \ noteText=FIRST\\rSECOND, listType=Numbered instead - chosen because it should not contain\
+    \ what this fragment reports - run inside a transaction, and Revit reported the transaction\
+    \ group ROLLED BACK afterwards. returned built StringBuilder, created (null), firstNumbered\
+    \ -1, given FIRST\\rSECOND, listName Func`2, listProblem 'Numbered' is not a list Revit\
+    \ has, so NO NOTE WAS MADE. The list types are None, Bullet, ArabicNumbers, LowerCaseLetters\
+    \ and UpperCaseLetters (or no list, bullets, numbers, lowercase letters, uppercase letters)\
+    \ - one for every paragraph, or one per paragraph with commas between, listWords 1 item(s)\
+    \ [Numbered], lists 2 item(s) [None, None], noteFormatting (null), paragraphs 2 item(s)\
+    \ [FIRST, SECOND], refused 'Numbered' is not a list Revit has, so NO NOTE WAS MADE. The\
+    \ list types are None, Bullet, ArabicNumbers, LowerCaseLetters and UpperCaseLetters (or\
+    \ no list, bullets, numbers, lowercase letters, uppercase letters) - one for every paragraph,\
+    \ or one per paragraph with commas between, startNumber 1, text FIRST\rSECOND, unverified\
+    \ (null), wantedLists 0 item(s). inputs came view as given; at as given; noteText as given;\
+    \ textTypeId as given; listType as given; listStartNumber not given - \"1\", the card's\
+    \ own default (optional). on Heron Safety 2024"
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 4038aa74518385c5
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `TextNote.Create(Document, ElementId, XYZ, string, ElementId)` is unchanged
+  2020 to 2027. Version 2 adds `TextNote.GetFormattedText` / `SetFormattedText`,
+  FormattedText's `GetPlainText()`, `GetListType`, `SetListType`,
+  `GetListStartNumber`, `SetListStartNumber`, `GetMinimumListStartNumber`,
+  `GetMaximumListStartNumber` and its empty constructor, `TextRange(int, int)`
+  and the five `ListType` values it sets: every one read off RevitAPI.xml and
+  the shipped RevitAPI.dll for each release 2020 to 2027 on 2026-10-17 (the
+  dll through tools/api-surface), the same signature on all eight and the
+  remarks the same but for "NULL" written "null" from 2022 - so no #if.
+  TextNote.Create's own remarks say a '\r' or '\v' in the text makes a new
+  line, on every release.
+
+  The text type arrives as an `ElementId` from a live element, so
+  nothing here builds one from an int and 2024's 64-bit ids do not reach this
+  code.
+
+  The point arrives as an `XYZ` in feet, already converted by whoever supplied
+  it - there is no millimetre input to convert here, which is why this fragment
+  has no D-20 arithmetic in it.
+
+# ROUTING - repeated in TAG_ELEMENTS_IN_VIEW and CREATE_DIMENSION.
+#
+#   "add a text note"            -> here
+#   "put a note here"            -> here
+#   "write on the drawing"       -> here
+#   "tag these"                  -> TAG_ELEMENTS_IN_VIEW - a tag READS a parameter off
+#                                   the element and follows it when it changes;
+#                                   a note is typed once and never updates
+#   "dimension these"            -> CREATE_DIMENSION
+#   "cloud this change"          -> ADD_REVISION_CLOUD
+#   "hatch this area on the drawing" -> DRAW_FAMILY_FILLED_REGION - the other
+#                                       markup that lives in one view only
+
+# TWO PHRASINGS WERE DROPPED HERE ON 2026-09-01, AND THE REASON IS NOT A RANK.
+# "write this on the drawing" and "type this on the plan" are ordinary English
+# and both lost to other fragments - the first to WRITE_ELEMENT_PARAMETERS,
+# which is a MODIFY, so an annotation request was being answered by a bulk
+# parameter write.
+#
+# The cause is that WRITE and TYPE are both Revit nouns. "Type" is what a
+# family instance has; "write" is what a parameter does. A sentence whose
+# strongest word means something else in this domain will keep losing to the
+# fragment that owns that meaning, and no amount of rewording this file changes
+# that. So the phrasings here avoid both words, and the ambiguity is recorded
+# rather than fought:
+#
+#   "write this on the drawing"  reads as WRITE_ELEMENT_PARAMETERS
+#   "type this on the plan"      reads as FILTER_ELEMENTS_BY_TYPE
+#
+# If somebody really does say one of them, that belongs in a glossary as a
+# site-word mapping, not as an utterance that quietly loses.
+
+# SENTENCES ADDED 2026-09-01 BECAUSE THE ROUTING TABLE ABOVE ALREADY CLAIMED
+# THEM. A routing table is a COMMENT and comments are not indexed - the search
+# reads semantic-identity, the utterances, the capability, the domain and the
+# purpose, and nothing else. So a table saying "-> here" recorded a decision
+# that retrieval could not act on, and these resolved elsewhere.
+
+
+# ROUTING (2026-10-12, the gap fill)
+#
+#   "change the wording of this note"      -> EDIT_TEXT_VALUES, field Text
+#
+# ROUTING (2026-10-17, version 2, 5b-930)
+#
+#   "make a numbered note"                 -> here, listType ArabicNumbers.
+#                                             Declared. Measured on main with
+#                                             #586 in, lexical and trained:
+#                                             version 2 was DRAFT then, so it lost
+#                                             PROVEN's tie-break nudge - main
+#                                             with only its status set DRAFT
+#                                             sends "create a text note with a
+#                                             numbered list" and "add a note
+#                                             with lettered items a b c" to
+#                                             EDIT_TEXT_VALUES on lexical.
+#                                             Declared, the first comes back
+#                                             and "add general notes numbered
+#                                             1 2 3" comes here from
+#                                             RENUMBER_SEQUENTIAL; the second
+#                                             stays there until the card is
+#                                             PROVEN again. No question moved
+#                                             onto a write (row 5b-930)
+#   "turn this note into a numbered list"  -> EDIT_TEXT_VALUES, mode format -
+#                                             the note is already there.
+#                                             Declared on that card
+#   "number the paragraphs of this note"   -> EDIT_TEXT_VALUES - the note is
+#                                             already there. Its mode format
+#                                             sets lists on a note that exists
+#                                             (version 5, #586)
+#   "is this note numbered"                -> READ_ELEMENT_PARAMETERS,
+#                                             parameterName Text - a question
+#                                             is a read. Before #586 it
+#                                             reached THIS card on both
+#                                             backends; #586 declares it on the
+#                                             read, and it reaches the read now
+#   "make a 2.5 mm text type"              -> SET_TEXT_TYPE, duplicateAs -
+#                                             this card places a note in a
+#                                             type that exists and never
+#                                             changes or makes one
+utterances:
+  - add a text note
+  - put a note here
+  - add a note to the view
+  - add some text to this view
+  - note this on the plan
+  - annotate this with some text
+  - write on the drawing
+  # ADDED 2026-10-17, version 2 (5b-930) - the owner's words.
+  - make a numbered note

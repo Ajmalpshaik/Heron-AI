@@ -1,0 +1,210 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-062
+semantic-identity: "make and rename this model's spaces to match the linked model's rooms, and list spaces with no room"
+kind: action
+domain: revit.rooms
+capability: SYNC_SPACES_WITH_LINKED_ROOMS
+# VERSION 3 (2026-11-20) - THE PHASE ASKED IS THE PHASE LOOKED IN, AND A NEW
+# SPACE'S PHASE IS READ BACK. Rows 5b-1589 and 5b-1655. The spaces already
+# there were looked for in the model's last phase whatever was asked
+# (Revit's own reference for GetSpaceAtPoint's one-argument form), and the
+# link's rooms with no phase at all; both now use the phase asked - in the
+# link, the phase of the same name, else its last, said in findings - and
+# only that phase's rooms and spaces are read. On Revit 2020 spaces asked for
+# in "Existing" read back "New Construction" (NR9; the cause is not found):
+# each new space's phase is read back, and one in another phase leaves
+# `created` for `wrongPhase`, named at the top of findings. Still DRAFT; Group
+# OQ's checks run on version 3 and Group OR adds the phase runs.
+#
+# VERSION 2 (2026-11-20) - FRAGMENT-ISSUES row 5b-1125, the owner's answer of
+# 2026-11-20 (Ajmalpshaik/Heron-AI#921): "investigate the tool properly; if
+# the defect is real, repair it". It was real, in the code: its read-back
+# said it dropped a space that did not hold and only wrote a line, so on
+# Project1 (Revit 2020) two spaces that read back with NO AREA stayed in
+# `created` and the run judged PASS - the proof block below is that run,
+# kept as its record. A space made with no area now leaves `created` and is
+# counted apart in `noArea`, its line saying whether the link is Room
+# Bounding. A space is still made only where the linked model has a placed
+# room. The C# moved, so it is DRAFT until NEEDS-CHECKING Group OQ is run.
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here (measured 2026-10-12: the
+# first wording took "halftone the linked model").
+#
+# For every placed room in the link: no space at its point here, one is made,
+# on the level at the same height, with the room's number and name; a space
+# whose number or name differs is renamed when updateNames is true and
+# reported otherwise; one that matches is counted and left.
+#
+# EVERY SPACE WITH NO LINKED ROOM UNDER IT IS LISTED AS AN ORPHAN and never
+# deleted: a space carries loads and tags, and deleting it is the modeller's
+# decision.
+#
+# THE LEVEL IS MATCHED BY HEIGHT, NEVER BY NAME. A room with no level at its
+# height here is named, not put on the nearest one.
+#
+# WHAT IS MADE IS READ BACK - a space with no area sits where nothing bounds
+# it, usually because the link is not Room Bounding here.
+#
+# PLACE_ROOMS fills enclosed areas with spaces but numbers and names none of
+# them from anywhere; this takes both from the architect's rooms.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Creates MEP spaces and copies onto them the architect's room numbers and
+  names - each room onto the space over it, a new space where none is -
+  and lists spaces left with no room under them.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `linkName`,
+# `phaseName`. The words beside each say what an empty value means, and the
+# C# already reads empty as not asked, so a value left out now binds as if
+# typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The architect's link by name, whole or its start ("Arch.rvt"); an EMPTY
+    # value takes the only loaded link. A string, because a typed link need
+    # cannot be left out.
+    - name: linkName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The phase new spaces are made in, by name; an EMPTY value takes the
+    # model's last phase.
+    - name: phaseName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # true renames spaces whose number or name differs from the room's;
+    # false, or not said, only reports them.
+    - name: updateNames
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: created
+      role: result
+      type: IList<ElementId>
+    - name: renamed
+      role: result
+      type: IList<ElementId>
+    - name: alreadyMatching
+      # Spaces whose number and name already match their room. The prior
+      # state, never a change (D-52).
+      role: accounting
+      type: int
+    - name: orphans
+      # Spaces here with no linked room under them. Listed, never deleted
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: noArea
+      # VERSION 2 (row 5b-1125). Spaces made that read back with NO AREA -
+      # nothing bounds them here. Left in the model where the linked model
+      # has a room, and NOT in `created` - what it could not finish, never
+      # a thing it made work of (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: wrongPhase
+      # VERSION 3 (row 5b-1655). Spaces made that read back in another phase
+      # than the one asked - left in the model, NOT in `created`, and named at
+      # the top of findings so the change can be discarded (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notPlaced
+      # Rooms for which no space could be made - no level at their height,
+      # or Revit refused - each with its reason (D-52).
+      role: accounting
+      type: IList<string>
+    - name: report
+      # ONE STRING, room by room, because a list reaches the chat cut short
+      # (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (2,954 elements), Revit 2020, session 30308
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, alreadyMatching
+    0, created 2 item(s) [345472, 345473], findings 5 item(s) [From "HeronLinkSource.rvt :
+    2 : location <Not Shared>": 2 sp..., room 1 "Room": space made on Level 1, room 2 "Room":
+    space made on Level 1, ...], levelTolerance 0.0328083989501312, lift 0.984251968503937,
+    lines 4 item(s) [room 1 "Room": space made on Level 1, room 2 "Room": space made on Level
+    1, space 345472 reads back with NO AREA - placed where nothing ..., ...], linked Document,
+    loaded 1 item(s) [HeronLinkSource.rvt : 2 : location <Not Shared>], nameOf Func`2, notPlaced
+    0 item(s), onPhase Phase, orphans 0 item(s), refusal (null), renamed 0 item(s), report
+    room 1 "Room": space made on Level 1 | room 2 "Room": space made on Level 1 | space 345472
+    reads back with NO AREA - placed where nothing bounds it. Its link may not be Room Bounding
+    in this model | space 345473 reads back with NO AREA - placed where nothing bounds it.
+    Its link may not be Room Bounding in this model, source RevitLinkInstance, updateNames
+    false, wantedLink HeronLinkSource.rvt, wantedPhase . inputs came linkName as given; phaseName
+    as given; updateNames as given. on Project1'
+  negative_case: 'run with linkName=No Such Link, phaseName=, updateNames=False instead -
+    chosen because it should not contain what this fragment reports - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8,
+    alreadyMatching 0, created 0 item(s), findings 1 item(s) [No loaded link is named "No
+    Such Link", so NOTHING WAS MADE....], levelTolerance 0.0328083989501312, lift 0.984251968503937,
+    lines 1 item(s) [No loaded link is named "No Such Link", so NOTHING WAS MADE....], linked
+    (null), loaded 1 item(s) [HeronLinkSource.rvt : 2 : location <Not Shared>], nameOf Func`2,
+    notPlaced 0 item(s), onPhase (null), orphans 0 item(s), refusal No loaded link is named
+    "No Such Link", so NOTHING WAS MADE. Loaded: HeronLinkSource.rvt : 2 : location <Not Shared>.,
+    renamed 0 item(s), report No loaded link is named "No Such Link", so NOTHING WAS MADE.
+    Loaded: HeronLinkSource.rvt : 2 : location <Not Shared>., source (null), updateNames false,
+    wantedLink No Such Link, wantedPhase . inputs came linkName as given; phaseName as given;
+    updateNames as given. on Project1'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 74316f6f235adc0b
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Creation.Document.NewSpace(Level,
+  Phase, UV), Document.GetSpaceAtPoint(XYZ) and GetRoomAtPoint(XYZ),
+  RevitLinkInstance.GetLinkDocument, Instance.GetTotalTransform,
+  Transform.Inverse, Level.ProjectElevation, SpatialElement.Number and Area,
+  and ROOM_NAME are present 2020 through 2027 - read off RevitAPI.xml in the
+  Nice3point reference packages for all eight releases on 2026-10-12. Whether
+  ProjectElevation and a linked room's transformed height agree for every
+  Elevation Base setting is for Revit to show, and the proof records it.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "make spaces from the architect's rooms"   -> here
+#   "update the spaces to match the rooms"     -> here
+#   "which spaces have no room any more"       -> here
+#   "fill this level with spaces"              -> PLACE_ROOMS - every enclosed
+#                                                 area, no names from a link
+#   "put a space here"                         -> PLACE_ROOMS, `points`
+#   "make the architecture link room bounding" -> SET_LINK_ROOM_BOUNDING - the
+#                                                 setting this card names when a
+#                                                 linked room has no space (2026-10-14)
+
+utterances:
+  - create spaces from the linked rooms
+  - update the spaces to match the architect's rooms
+  - sync the space numbers and names with the room link
+  - add spaces for the architect's new rooms
+  # ADDED 2026-10-14. It reached this card on main, and SET_LINK_ROOM_BOUNDING
+  # on the gap-pass branch once that card existed (lexical, scratch stores).
+  - place spaces in all rooms of the linked model

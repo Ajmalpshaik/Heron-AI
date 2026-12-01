@@ -1,0 +1,192 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-019
+semantic-identity: "the box each element occupies, and the box the whole set occupies"
+kind: action
+domain: revit.geometry
+capability: REPORT_BOUNDING_BOX
+version: 2
+source: OFFICIAL
+risk: READ
+
+# VERSION 2 (2026-11-11) - A FAMILY INSTANCE'S BOX IS SAID TO BE WHAT IT IS,
+# and back to DRAFT. Version 1 was PROVEN on 2026-09-09 (the proof block below,
+# kept as the record of what it proved). Its C# moved, so it is DRAFT again
+# until NEEDS-CHECKING Group NK, NK6, is run (D-30). FRAGMENT-ISSUES row
+# 5b-352: a nested family whose bodies are switched by Visible parameters read
+# 200 x 1075 x 1100 mm on Revit 2024 (2026-10-07), the hidden body and the
+# shown one together, and the answer did not say so. Every figure is version
+# 1's, unchanged - the box is Revit's own. Beside it, each family instance's
+# geometry is read as Revit hands it out by default (Fine detail, objects not
+# set as Visible left out) and its extent compared with the box: an instance
+# whose box reaches more than a millimetre past what its geometry shows is
+# NAMED, with both sizes. Where the two agree nothing is said, so an ordinary
+# fitting or terminal carries no caveat. The first 200 family instances are
+# compared. NOT ESTABLISHED until NK6 runs: that Revit's default geometry
+# leaves a body out when its Visible parameter is off while the box keeps it
+# - if both keep it, or both drop it, the sentence never appears and the row
+# is not closed. NOT DONE: the combined box of only what shows. A read: it
+# still answers through revit_read while DRAFT, and says DRAFT (D-117 item 4).
+
+purpose: >
+  The extent each element occupies - its size and its lowest corner, in mm -
+  plus the single box that contains the whole set. It changes nothing.
+
+  IT EXISTS BECAUSE *"what is the bounding box of this duct"* RESOLVED TO
+  `FILTER_ELEMENTS_IN_ROOM`, and *"how big is the box around these elements"* to
+  `SET_VIEW_SECTION_BOX` - a filter and a view setting, for a measurement.
+
+  **THE BOX IS ALIGNED TO PROJECT X AND Y, AND THAT IS THE ONE THING TO KNOW
+  BEFORE USING THE NUMBER.** It is not the element's own size. For anything
+  running square to the project it is the same thing; for anything at an angle
+  it is bigger than the object, in a shape the object does not have.
+
+  | Asking about | Use |
+  |---|---|
+  | A duct, a pipe, a piece of equipment - **how much space does it take** | here |
+  | A **room** - how big is it | `REPORT_ROOM_SPACE_DATA`, which measures on the room's own axes |
+  | **How much material** is in it | `MEASURE_ELEMENT_VOLUME` - solid volume and surface area |
+
+  `REPORT_ROOM_SPACE_DATA` carries this same table and states the case in
+  numbers: turn an 8000 x 4000 room thirty degrees and its box becomes roughly
+  8900 x 7500. **This fragment is the right answer to "what space does it
+  occupy" and the wrong answer to "how big is it".**
+
+  **THE COMBINED BOX IS THE USEFUL HALF FOR COORDINATION.** *"Will this plant
+  fit through that opening"*, *"how deep is the services zone"*, *"where do I
+  put the section box"* are all one question about a set, not a list of boxes.
+  It is reported whether or not the per-element list is truncated.
+
+  **AN ELEMENT WITH NO BOX IS REPORTED, NOT SKIPPED.** A view-specific element,
+  an empty group or a purely annotation element has none. Skipping them silently
+  makes the combined box look like it covers everything asked about.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: maxRows
+      type: int
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: measured
+      role: result
+      type: int
+    - name: noBoundingBox
+      # Elements Revit gives no bounding box for, so it could not be measured.
+      # The evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<string>
+    - name: combinedSizeMm
+      role: result
+      type: string
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase''s own values. returned cap
+    5, combinedSizeMm 46329 x 36235 x 900 mm, compareAtMost 200, comparedInstances 15, familyInstances
+    15, findings 8 item(s) [15 of 15 element(s) measured, 14 kW (id 386031): 1986 x 696 x
+    541 mm, lowest corner at (13..., 14 kW (id 394114): 1986 x 696 x 541 mm, lowest corner
+    at (27..., ...], haveCombined true, listed 5, maxRows 5, maxX 138.020111724624, maxY 104.28671307583,
+    maxZ 11.3001041236166, measured 15, minX -13.9777194107849, minY -14.5953575754235, minZ
+    8.34669205012562, noBoundingBox 0 item(s), oneMillimetre 0.00328083989501312, shownBoxOf
+    Func`2, widerThanShown 0 item(s). inputs came elements from the selection (15); maxRows
+    as given. on Night Rig 1126'
+  negative_case: run with category=Space Tags, inViewOnly=Level 1 HVAC Zone Plan, maxRows=5
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running filter-elements-by-category, set-selection with this phase's
+    own values. returned cap 5, combinedSizeMm , compareAtMost 200, comparedInstances 0, familyInstances
+    0, findings 3 item(s) [0 of 30 element(s) measured, Nothing handed in has a bounding box,
+    so there is no combine..., 30 element(s) have no bounding box and are NOT in the combin...],
+    haveCombined false, listed 0, maxRows 5, maxX 0, maxY 0, maxZ 0, measured 0, minX 0, minY
+    0, minZ 0, noBoundingBox 30 item(s) [Space Tag (id 379576) - no bounding box; a view-specific,
+    an..., Space Tag (id 379579) - no bounding box; a view-specific, an..., Space Tag (id
+    379581) - no bounding box; a view-specific, an..., ...], oneMillimetre 0.00328083989501312,
+    shownBoxOf Func`2, widerThanShown 0 item(s). inputs came elements from the selection (30);
+    maxRows as given. on Night Rig 1126
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: f3d5e90076bdef94
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Element.get_BoundingBox(View)`,
+  `BoundingBoxXYZ.Min` and `Max`, and `XYZ` are present and unchanged 2020
+  through 2027. Version 2's `Options.DetailLevel`, `ViewDetailLevel.Fine`,
+  `GeometryInstance.GetInstanceGeometry()`, `Solid.GetBoundingBox()`,
+  `Curve.Tessellate()`, `PolyLine.GetCoordinates()`, `Mesh.Vertices` and
+  `Point.Coord` are each in the reference XML of every release 2020 to 2027
+  (read 2026-11-11).
+
+  `null` is passed as the view deliberately, which asks for the MODEL box rather
+  than the box in one view - a view's box is cropped by that view and is not the
+  element's extent.
+
+  **No units API is called.** Internal feet are multiplied by 304.8 to
+  millimetres, plain arithmetic at the edge - which is what D-20 requires and
+  what keeps this working across the 2021 units break.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "what is the bounding box of this"  -> here
+#   "how much space does this take up"  -> here
+#   "will this fit through the opening" -> here, the COMBINED box
+#   "how big is this room"              -> REPORT_ROOM_SPACE_DATA. A rotated
+#                                          room's box is much bigger than the
+#                                          room, so the box is the WRONG answer
+#                                          to that sentence. That fragment
+#                                          carries this same row
+#   "how much material is in it"        -> MEASURE_ELEMENT_VOLUME - solid volume
+#                                          and surface area, not extent
+#   "how long is this duct run"         -> MEASURE_RUN_QUANTITIES
+#   "set the section box round these"   -> SET_VIEW_SECTION_BOX - which CHANGES
+#                                          a view, and is what this question used
+#                                          to reach
+#   "what is the overall size of this    -> here
+#    set"
+#   "dimension the rooms"                -> DIMENSION_ROOMS, which draws it
+#                                           on the plan instead of reporting
+#   "what are the extents of this        -> here. A datum extent is a
+#    equipment"                             different thing entirely -
+#                                           MAXIMIZE_DATUM_EXTENTS
+
+
+# ROUTING (2026-10-12, the gap fill)
+#
+#   "list the edges of this beam"           -> MEASURE_ELEMENT_VOLUME, detail edges
+utterances:
+  - what is the bounding box of this duct
+  - how big is the box around these elements
+  - how much space do these take up
+  - what are the extents of this equipment
+  - will this fit through the opening
+  - how deep is this services zone
+  - what is the overall size of this set
+  # ADDED 2026-10-09, row 5b-385. The routing table above has sent this
+  # sentence here since the card was written, but a comment is not indexed,
+  # so it held on ranking alone: on lexical it led REPORT_SPACE_AIRFLOW by
+  # 0.000227 of fused score, and adding LIST_MATERIALS (row 5b-376) swapped
+  # a tie behind it on the words route and handed it over. It is the
+  # one-element form of "how much space do these take up" above, which the
+  # purpose's table sends here. "Space" in it is the room an element takes
+  # up, not an MEP Space.
+  - how much space does this take up

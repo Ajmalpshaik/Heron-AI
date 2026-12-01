@@ -1,0 +1,155 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-017
+semantic-identity: "read or set the view range on this plan"
+kind: action
+domain: revit.views
+capability: SET_VIEW_RANGE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO SET_VIEW_PROPERTIES (set-view-
+# properties), on the owner's instruction in conversation: "make sure there is
+# no duplicate tools". Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to SET_VIEW_PROPERTIES. Its 'what is the view range' moved
+# to REPORT_VIEW_SETTINGS, the read, which already declared 'what is the view
+# range of this plan'; its apply=false read mode was not carried into a write,
+# as SET_VIEW_SCALE's was not. It wrote all three offsets on every call;
+# SET_VIEW_PROPERTIES touches only the offsets given - the safer rule kept.
+# The proof below is the record of what this card's code did, not a claim
+# about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: SET_VIEW_PROPERTIES
+  why: >
+    The same job: set a view property and read it back. SET_VIEW_PROPERTIES
+    version 4 sets a plan's top, cut plane and bottom offsets (topMm, cutMm,
+    bottomMm), reads the range BEFORE changing it - wasViewRange for every
+    plan, wasTopMm, wasCutMm and wasBottomMm for the first - refuses a view
+    that is not a plan by name, and reads the range back from the view,
+    because Revit rejects an incoherent range without always throwing.
+
+purpose: >
+  Reads a plan's view range and sets its cut plane, top and bottom offsets.
+
+  **The view range is the commonest reason MEP does not appear on a plan.** A
+  duct at 3200 above a level whose top offset is 2300 is simply outside the
+  view, and nothing about the element is wrong — which is why people spend an
+  hour on the element.
+
+  **It reports the range BEFORE changing it, always.** Setting a view range
+  blind is how a coordinated drawing quietly starts showing the floor above.
+  The previous offsets come back so a caller can say what it was and put it
+  back.
+
+  **A plan only.** A section, an elevation and a 3D view have no view range,
+  and are refused by name rather than silently doing nothing.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: view
+      type: View
+      source: request
+    - name: topMm
+      type: double
+      source: request
+    - name: cutMm
+      type: double
+      source: request
+    - name: bottomMm
+      type: double
+      source: request
+    - name: apply
+      type: bool
+      source: request
+  provides:
+    - name: wasTopMm
+      # What it was BEFORE this ran. Filled in identically whether the
+      # change was applied or not, so it is the evidence it looked -
+      # never a change it made (D-52).
+      role: accounting
+      type: double
+    - name: wasCutMm
+      # What it was BEFORE this ran. Filled in identically whether the
+      # change was applied or not, so it is the evidence it looked -
+      # never a change it made (D-52).
+      role: accounting
+      type: double
+    - name: wasBottomMm
+      # What it was BEFORE this ran. Filled in identically whether the
+      # change was applied or not, so it is the evidence it looked -
+      # never a change it made (D-52).
+      role: accounting
+      type: double
+    - name: applied
+      role: result
+      type: bool
+    - name: viewRefused
+      # The view declined the change - a template owns the slot, or the view
+      # cannot take it at all. The evidence it looked and said no, never a
+      # change it made (D-52).
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-09-08'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 1680
+  positive_case: run as it would normally be run - run inside a transaction and ROLLED BACK,
+    so the model was left exactly as it was. returned MillimetresPerFoot 304.8, applied true,
+    apply true, bottomMm 0, cutMm 1200, plan ViewPlan, topMm 3000, viewRefused false, wasBottomMm
+    0, wasCutMm 1219.2, wasTopMm 0. inputs came view as given; topMm as given; cutMm as given;
+    bottomMm as given; apply as given. on Snowdon-scratch_ajmal.al
+  negative_case: run with view=Model Linking, topMm=3000, cutMm=1200, bottomMm=0, apply=false
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction and ROLLED BACK, so the model was left exactly as it was. returned MillimetresPerFoot
+    304.8, applied false, apply false, bottomMm 0, cutMm 1200, plan ViewPlan, topMm 3000,
+    viewRefused false, wasBottomMm 0, wasCutMm 1219.2, wasTopMm 0. inputs came view as given;
+    topMm as given; cutMm as given; bottomMm as given; apply as given. on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 856c9db7cb38dc5d
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ViewPlan.GetViewRange`,
+  `ViewPlan.SetViewRange`, `PlanViewRange.GetOffset`, `SetOffset` and the
+  `PlanViewPlane` enum are unchanged 2020 to 2027. Millimetres to feet is
+  arithmetic (D-20).
+
+# ROUTING - repeated in DIAGNOSE_VISIBILITY and SET_VIEW_CROP.
+#
+#   "why can I not see my ducts"     -> DIAGNOSE_VISIBILITY first
+#   "set the view range"             -> here
+#   "the plan is cutting too low"    -> here
+#   "crop the view"                  -> SET_VIEW_CROP - a different limit, in
+#                                       the view's plane rather than in height
+#
+# THE VIEW RANGE AND THE CROP BOTH "CUT THE VIEW" and are said the same way.
+# One is a height band, the other a rectangle on the sheet.
+#   "show me the floor below"        -> SET_VIEW_UNDERLAY - the GHOSTED
+#                                       level behind this one, constantly
+#                                       confused with the view range and a
+#                                       different setting entirely
+
+utterances:
+  - set the view range
+  - what is the view range
+  - the plan is cutting too low
+  - raise the cut plane
+  - I cannot see the high level ducts

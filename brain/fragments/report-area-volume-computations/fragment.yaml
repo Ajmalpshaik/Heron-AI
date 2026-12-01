@@ -1,0 +1,225 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-056
+semantic-identity: "the Area and Volume Computations settings - volumes on or off, where room areas are measured, and every area scheme"
+kind: action
+domain: revit.rooms
+capability: REPORT_AREA_VOLUME_COMPUTATIONS
+# VERSION 2 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
+# #1005) - an area or area plan whose area scheme Revit will not give is
+# counted in `unresolvedAreas`, where version 1 left it out of its scheme's
+# counts without a word; a sentence names it only when it is above 0. It was
+# PROVEN at version 1; that proof stays below as the record, and the card is
+# DRAFT until its NEEDS-CHECKING check runs and is signed (D-30).
+version: 2
+source: OFFICIAL
+risk: READ
+
+# THE OPENING NAMES THE WALL FACES (FRAGMENT-ISSUES 5b-337, 2026-10-09). It
+# said only "how its room areas are measured", and questions about where - the
+# wall finish, the centre, the core - went to PLACE_ROOM_AT_POINT and
+# DIMENSION_ROOMS, both changes. The faces are spelled as the dialog spells
+# them, "center": "centre" here, measured, pulled "switch room area
+# measurement to wall centre" - a change - from SET_AREA_VOLUME_COMPUTATIONS
+# to this read. Volume stays first: an opening that led with the faces sent
+# "turn volume calculation on" to SET_SCHEDULE_FIELD_TOTALS, a change to
+# something else. Repaired by these words, never by declaring the sentences
+# that failed.
+purpose: >
+  Answers whether this project computes volumes - Revit's volume calculation
+  for rooms and spaces - where its room areas are measured, the room boundary
+  taken at the wall finish, the wall center, the core layer or the core
+  center, and which area schemes it has, read from Revit's Area and Volume
+  Computations dialog (Architecture > Room & Area), both tabs, in the words
+  the dialog shows. COMPUTATIONS: Volume Computations - Areas only or Areas
+  and Volumes - and Room Area Computation - At wall finish, At wall center,
+  At wall core layer or At wall core center. AREA SCHEMES: every scheme, with
+  its description, whether it is the Gross Building one, and how many areas
+  and area plans it holds. It changes nothing and asks for nothing.
+
+  **"IS VOLUME COMPUTATION ON?" IS ANSWERED HERE (D-86).** A question about
+  these settings needs nothing changed, so it is read, never written. Built
+  on 2026-10-06 after a lookup found no tool: the model "Heron loads test"
+  had no Space volumes while Revit computed areas only (FRAGMENT-ISSUES row
+  5b-327).
+
+  **A VOLUME OF ZERO IS USUALLY THIS SETTING, NOT THE ROOM.** With Areas only,
+  Revit computes no volume and a schedule reads as a building with none. So
+  beside the setting the answer counts the placed, bounded rooms and spaces
+  and how many of them have a volume right now - the switch and what it does
+  to this model, read together.
+
+  **SPACES ARE ASKED ABOUT, NOT ASSUMED.** The dialog shows one Room Area
+  Computation; Revit's API takes the kind of spatial element as an argument.
+  What Revit answers for Spaces is reported as Revit's answer, and said
+  plainly if it differs from rooms.
+
+  **AN AREA SCHEME WITH NO AREAS IS STILL LISTED.** REPORT_AREAS reaches a
+  scheme only through the Areas placed in it, so a scheme nobody has used yet
+  is invisible there. The counts beside each scheme are what deleting it in
+  the dialog would take with it - its area plans and their areas - which is
+  why Heron offers no delete (Constitution Article 7).
+
+  In a family document it says the settings belong to a project, and reports
+  nothing else.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: volumeComputation
+      # The dialog's words: "Areas only" or "Areas and Volumes". Empty in a
+      # family document, where there is no such setting.
+      role: result
+      type: string
+    - name: roomAreaComputation
+      # "At wall finish", "At wall center", "At wall core layer" or "At wall
+      # core center" - the room setting the dialog shows.
+      role: result
+      type: string
+    - name: areaSchemes
+      # One line per scheme: name, Gross Building or not, description, and its
+      # areas and area plans - the Area Schemes tab, including schemes with
+      # no areas yet.
+      role: result
+      type: IList<string>
+    - name: placedRooms
+      # Rooms placed and bounded - the ones a volume could exist for. Context
+      # for the volume setting, never a thing it found (D-52).
+      role: accounting
+      type: int
+    - name: roomsWithVolume
+      # Of those, how many Revit holds a volume for right now. The evidence of
+      # what the volume setting does in this model.
+      role: accounting
+      type: int
+    - name: placedSpaces
+      # The same for MEP Spaces.
+      role: accounting
+      type: int
+    - name: spacesWithVolume
+      role: accounting
+      type: int
+    - name: notAProject
+      # True when the document in front is a family: the dialog belongs to a
+      # project, so nothing was read.
+      role: accounting
+      type: bool
+    - name: findings
+      type: IList<string>
+    - name: unresolvedAreas
+      # VERSION 2 (D-64). Areas and area plans whose area scheme Revit would
+      # not give, so they are in no scheme's count. Always carried; a sentence
+      # in `findings` names it only when it is above 0.
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Night Rig 1124, M_Desk - active was M_Desk,
+    Revit 2024, session 26904'
+  positive_case: 'run as it would normally be run. returned areaSchemes 2 item(s) [Gross Building
+    (the Gross Building scheme) - description not..., Rentable - description not read - 0
+    area(s) on 0 area plan(s...], boundaryMeaning 4 entry(ies), boundaryWords 4 entry(ies),
+    descriptionOf Func`2, findings 4 item(s) [Volume Computations: Areas only - Revit computes
+    NO volumes,..., Room Area Computation: At wall finish - every room''s area is..., Revit
+    reports Spaces measured the same way, At wall finish., ...], hasVolume Func`2, isPlaced
+    Func`2, notAProject false, placedRooms 1, placedSpaces 0, roomAreaComputation At wall
+    finish, roomsWithVolume 0, spacesWithVolume 0, unresolvedAreas 0, volumeComputation Areas
+    only, wordsFor Func`2. on Night Rig 1124'
+  negative_case: run against 'M_Desk' instead - chosen because it should not contain what
+    this fragment reports. returned areaSchemes 0 item(s), boundaryMeaning 4 entry(ies), boundaryWords
+    4 entry(ies), descriptionOf Func`2, findings 1 item(s) [The document in front, "M_Desk",
+    is a family. Area and Volum...], hasVolume Func`2, isPlaced Func`2, notAProject true,
+    placedRooms 0, placedSpaces 0, roomAreaComputation , roomsWithVolume 0, spacesWithVolume
+    0, unresolvedAreas 0, volumeComputation , wordsFor Func`2. on M_Desk
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 203d439aefc3e188
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `AreaVolumeSettings.GetAreaVolumeSettings`,
+  `ComputeVolumes` and `GetSpatialElementBoundaryLocation`, the
+  `SpatialElementType` values Room and Space, the four
+  `SpatialElementBoundaryLocation` values, `AreaScheme.IsGrossBuildingArea`,
+  `Area.AreaScheme` and `ViewPlan.AreaScheme` are present and unchanged 2020
+  through 2027 - looked up in every release's reference assembly with
+  tools/api-surface on 2026-10-06. `SpatialElementType` gained a fourth value
+  at 2022 (LoadArea, renamed ElectricalLoadArea at 2023); only Room and Space
+  are asked for. The volume is read through `BuiltInParameter.ROOM_VOLUME`,
+  as REPORT_ROOM_SPACE_DATA reads it, which carries the not-computed state.
+  Rooms and spaces are collected by category, never by `OfClass(typeof(Room))`,
+  which Revit refuses for a type that is not native.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "is volume computation on"           -> here. A question; it never reaches
+#                                           SET_AREA_VOLUME_COMPUTATIONS (D-86)
+#   "what are the area and volume computation settings" -> here
+#   "is room area measured at wall finish or wall center" -> here
+#   "list the area schemes"              -> here, every scheme including one
+#                                           with no areas. Moved from
+#                                           REPORT_AREAS on 2026-10-06, which
+#                                           reaches a scheme only through its
+#                                           Areas and so cannot name an empty one
+#   "why do the spaces have no volume"   -> here first - the switch, and how
+#                                           many rooms and spaces have a volume
+#   "turn on volume computation"         -> SET_AREA_VOLUME_COMPUTATIONS - the
+#                                           change, behind the Admin switch
+#   "create an area scheme" / "rename an area scheme" -> SET_AREA_VOLUME_COMPUTATIONS
+#   "delete an area scheme"              -> nothing in Heron. It deletes the
+#                                           scheme's area plans and areas too
+#                                           (Article 7); done in the dialog
+#   "report the areas" / "what is the gross area per level" -> REPORT_AREAS -
+#                                           the Areas inside each scheme
+#   "list the rooms with their volumes"  -> REPORT_ROOM_SPACE_DATA - room by
+#                                           room, naming which have no volume
+
+utterances:
+  # THE FIRST EIGHT ARE WHAT THE RE-RANKER READS (D-134), SO A VOLUME QUESTION
+  # AND THE WALL-FACE QUESTIONS LEAD (FRAGMENT-ISSUES 5b-1293, 2026-10-29).
+  # "is volume computation switched on" and "are room areas taken to the wall
+  # finish" went to SET_AREA_VOLUME_COMPUTATIONS, an Admin write, on the
+  # owner's backend, with "are volumes switched on" and both of row 5b-476's
+  # sentences past the eighth. Reordered - nothing added, nothing removed.
+  - is volume computation on
+  - are volumes switched on in this project
+  - is room area measured at wall finish or wall center
+  # ADDED 2026-10-14, FRAGMENT-ISSUES row 5b-476. On the trained backend a
+  # question about which wall face room areas reach went to PLACE_AREAS, a
+  # write, at nearness rank 17 for this card - its text is mostly volumes.
+  - which wall face are room areas measured to
+  - do the room areas include the wall finish
+  - what are the area and volume computation settings
+  - list the area schemes
+  - why do the spaces have no volume
+  - are room volumes being computed
+  - how is the room area computed in this project
+  - what area schemes are in this model
+  - is area and volume computation turned on
+  - which room area computation does this project use
+  # ADDED 2026-10-14 with CREATE_AREA_PLAN. `areaSchemes` names each scheme's
+  # area plans, so this card answers the question - and on a scratch store,
+  # lexical hybrid, 2024 wall, "what area plans are there" reached it on main
+  # and reached CREATE_AREA_PLAN, a write, once that card existed.
+  - what area plans are there
+  - list the area plans
+  - which area plans do we have
+  # ADDED 2026-11-26, row 5b-2049: on lexical, a check of the volume setting
+  # reached APPLY_VIEW_FILTER, a write.
+  - check whether volumes are calculated in this project

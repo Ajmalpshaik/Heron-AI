@@ -1,0 +1,253 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-078
+semantic-identity: "the filter is on the view so why is nothing coloured"
+kind: action
+domain: revit.views
+capability: AUDIT_VIEW_FILTERS
+# VERSION 2 (2026-10-15, FRAGMENT-ISSUES 5b-480): `everyFilter` leaves
+# `filterList`, every filter on the view in priority order with its rule, its
+# categories, how many host elements in the view it catches and its whole
+# override, as one string. Version 1 answered in counts and in lists a reply
+# cuts to three items of sixty characters; on a real HVAC project on Revit 2020
+# with 21 filters, no read printed a filter's rule at all. Left out it is false
+# and the audit answers exactly as version 1. DRAFT at the time, until version
+# 2 is run in Revit: NEEDS-CHECKING Group ED.
+version: 2
+source: OFFICIAL
+risk: ANALYZE
+
+# DEPRECATED 2026-11-01 - MERGED INTO REPORT_VIEW_FILTERS (report-view-
+# filters), on the owner's instruction in conversation: "make sure there is no
+# duplicate tools". Constitution Article 1: kept, never deleted, so its record
+# and its proof stay readable and it can be brought back. Nothing offers it
+# now - retrieval leaves DEPRECATED out, and its sentences claim nothing in
+# the identity table (heron_search RETIRED_FRAGMENTS). Its sentences moved to
+# REPORT_VIEW_FILTERS. Its view input became viewName there, which takes the
+# view as the Project Browser names it, several, or *. Its everyFilter switch
+# is not needed: naming a view there always lists its filters in full. Its
+# compile-time #if for the Enable Filter check is replaced by the by-name call
+# REPORT_VIEW_FILTERS already used. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: REPORT_VIEW_FILTERS
+  why: >
+    The same job: read the view filters and say what they do on the views
+    named. REPORT_VIEW_FILTERS version 3 took everything this card had that it
+    lacked - each filter in priority order, its rule text, its categories and
+    the count it catches in that view, the four do-nothing verdicts (disabled,
+    hidden, blankOverride, nothingToActOn) by id, the template-owned verdict
+    with the template named, and a view that takes no override said to be one.
+
+purpose: >
+  Reads every filter applied to a view and reports the separate states that all
+  have to be right before a filter draws anything, naming the one that is
+  wrong. Read-only.
+
+  **A FILTER CAN BE PRESENT AND DO NOTHING IN FOUR DIFFERENT WAYS, AND REVIT
+  REPORTS NONE OF THEM AS AN ERROR.** It can be applied but switched OFF, and
+  it still sits in the list looking applied. Its visibility can be off, which
+  HIDES everything it matches instead of colouring it - a different switch from
+  the overrides, on the same list. Its categories can be switched off in this
+  view, so the filter is correct and has nothing to act on. Or its override can
+  be EMPTY, which is what adding a filter without setting one leaves behind:
+  present, enabled, matching, and visually identical to having no filter at
+  all. Each is an afternoon, and the filter is visibly there the whole time.
+
+  **A VIEW TEMPLATE MAY OWN THE FILTERS, WHICH IS THE ANSWER TO "MY CHANGE DID
+  NOT SAVE".** When the template controls the filters slot, anything set on the
+  view is discarded the moment the template reasserts. It is reported once, at
+  the top, because it explains every other row at the same time.
+
+  **IT DOES NOT REPAIR ANYTHING, AND THAT IS A DECISION.** Switching disabled
+  filters back on is a write, and a write hidden inside an audit is how a
+  diagnosis becomes a change nobody asked for. Turn them on with the fragment
+  that owns that job, once the audit has said which ones.
+
+  ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
+
+  **With `everyFilter`, every filter on the view in priority order** - its
+  rules, categories, what it catches here and its override.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+    # true lists every filter on the view in full in `filterList`. Absent is
+    # false: `filterList` stays empty and the audit is version 1's, unchanged.
+    # `optional: true` is what lets it be left out (HeronBindingNote.AbsentValue).
+    - name: everyFilter
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: disabled
+      role: result
+      type: IList<ElementId>
+    - name: hidden
+      role: result
+      type: IList<ElementId>
+    - name: blankOverride
+      role: result
+      type: IList<ElementId>
+    - name: nothingToActOn
+      # ONE OF THE FOUR WAYS a filter can be present and do nothing - its
+      # categories are switched off in this view. Telling those four apart
+      # is the whole fragment, so this is the ANSWER, however much the name
+      # reads like bookkeeping.
+      role: result
+      type: IList<ElementId>
+    - name: templateOwned
+      # THE ANSWER TO "MY CHANGE DID NOT SAVE" - reported once at the top
+      # because it explains every other row at the same time.
+      role: result
+      type: bool
+    - name: filterCount
+      # How many filters are on the view at all. The size of what it examined,
+      # never a fault it found (D-52).
+      role: accounting
+      type: int
+    - name: filterList
+      # VERSION 2, empty unless `everyFilter` is true. ONE STRING - a heading
+      # line, then one row per filter in priority order: "1. 'Supply Air'
+      # (rule) - Enable Filter ON | Visibility ON | categories (2): Ducts, Duct
+      # Fittings | rule: System Type equals 'SA' | catches 214 host element(s)
+      # drawn here | override: projection lines colour 0,0,255, weight 3".
+      # The override cells read as REPORT_CATEGORY_OVERRIDES' allCategories
+      # rows do. Empty when the view carries no filter.
+      role: result
+      type: string
+
+# THIS PROOF IS VERSION 1's AND IT IS STALE. It ran with no `everyFilter`,
+# which version 2 still answers exactly the same way, but the implementation
+# changed and the fingerprint below no longer matches it. NEEDS-CHECKING Group
+# ED is the run that replaces it.
+proof:
+  date: '2026-10-21'
+  by: Ajmal PS
+  model: MEP Night Test, Revit 2020, session 68704 - the count is NOT recorded because 5,262
+    elements was measured on Cinematic ID Test, the document in front, and this ran against
+    another one (row 15)
+  positive_case: "run as it would normally be run. returned blankOverride 2 item(s) [638892,\
+    \ 638893], disabled 0 item(s), everyFilter true, filterCount 5, filterList 5 filter(s)\
+    \ on 'Level 1 HVAC Plan', in the order Revit returns them - this release cannot give the\
+    \ dialog's order. Where two filters set the same thing on the same element, the one HIGHER\
+    \ in this list wins. 'catches' counts host elements this view draws - a filter also acts\
+    \ on linked models drawn By Host View, which are not counted. This release has no Enable\
+    \ Filter tick; every filter here is in effect.\n  1. 'Mechanical - Supply' (rule) - Visibility\
+    \ ON | categories (7): Air Terminals, Duct Accessories, Duct Fittings, Duct Insulations,\
+    \ Duct Linings, Ducts, Flex Ducts | rule: System Classification contains 'Supply' | catches\
+    \ 361 host element(s) drawn here | override: projection lines colour 0,0,255\n  2. 'Mechanical\
+    \ - Return' (rule) - Visibility ON | categories (7): Air Terminals, Duct Accessories,\
+    \ Duct Fittings, Duct Insulations, Duct Linings, Ducts, Flex Ducts | rule: System Classification\
+    \ contains 'Return' | catches 147 host element(s) drawn here | override: projection lines\
+    \ colour 255,0,255\n  3. 'Mechanical - Exhaust' (rule) - Visibility ON | categories (7):\
+    \ Air Terminals, Duct Accessories, Duct Fittings, Duct Insulations, Duct Linings, Ducts,\
+    \ Flex Ducts | rule: System Classification contains 'Exhaust' | catches 41 host element(s)\
+    \ drawn here | override: projection lines colour 0,255,0\n  4. 'Domestic' (rule) - Visibility\
+    \ OFF - what it catches is HIDDEN | categories (4): Pipe Accessories, Pipe Fittings, Pipe\
+    \ Insulations, Pipes | rule: System Classification contains 'Domestic' | catches 0 host\
+    \ element(s) drawn here | override: none\n  5. 'Sanitary' (rule) - Visibility OFF - what\
+    \ it catches is HIDDEN | categories (4): Pipe Accessories, Pipe Fittings, Pipe Insulations,\
+    \ Pipes | rule: System Classification contains 'Sanitary' | catches 0 host element(s)\
+    \ drawn here | override: none, findings 5 item(s) [This release has no enabled/disabled\
+    \ switch for view filters..., 'Domestic' has its VISIBILITY off, so everything it matches\
+    \ ..., 'Domestic' has an EMPTY override - nothing is set on it. Add..., ...], hidden 2\
+    \ item(s) [638892, 638893], isBlank Func`2, nothingToActOn 0 item(s), overridesAllowed\
+    \ true, templateOwned false. inputs came view as given; everyFilter as given. on MEP Night\
+    \ Test"
+  negative_case: 'run with everyFilter=true, view=DraftingView: Vent thru roof instead - chosen
+    because it should not contain what this fragment reports. returned blankOverride 0 item(s),
+    disabled 0 item(s), everyFilter true, filterCount 0, filterList , findings 1 item(s) [No
+    filters are applied to ''Vent thru roof'' at all.], hidden 0 item(s), isBlank Func`2,
+    nothingToActOn 0 item(s), overridesAllowed true, templateOwned false. inputs came view
+    as given; everyFilter as given. on MEP Night Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: aaed623a81c3e848
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  A compile-time split at 2021 for the enabled/disabled switch, which Revit
+  2020 does not have at all: on that release the check is SKIPPED and said to
+  be skipped, never reported as passed. Everything else - the filter list,
+  visibility, the overrides, category visibility and the template-controlled
+  parameter ids - is unchanged 2020 to 2027. A view that cannot carry graphic
+  overrides at all, such as a schedule or a sheet, is reported as such rather
+  than as a view with no filters.
+
+  Version 2 adds, read off the reference assemblies of all eight releases on
+  2026-10-15: `View.GetOrderedFilters` (2021 to 2027, ABSENT from 2020) and
+  `View.GetIsFilterEnabled` (the same), both reached BY NAME at run time as
+  REPORT_VIEW_FILTERS does, never under a version #if; and, on every release,
+  `ParameterFilterElement.GetElementFilter`, `ElementLogicalFilter.GetFilters`,
+  `ElementParameterFilter.GetRules`, `ElementFilter.Inverted`,
+  `FilterRule.GetRuleParameter`, `FilterInverseRule.GetInnerRule`,
+  `FilterCategoryRule`, `HasValueFilterRule`, `HasNoValueFilterRule`, the
+  string and numeric rule getters, `SelectionFilterElement.GetElementIds`,
+  `LabelUtils.GetLabelFor(BuiltInParameter)` and the `ElementId(BuiltInParameter)`
+  constructor. No `ElementId` number is read - it changes type at 2024 and loses
+  `IntegerValue` at 2026 - so a built-in parameter is matched by `ElementId`.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "the filter is on the view and       -> here
+#    nothing is coloured"
+#   "why can I not see my ducts"         -> DIAGNOSE_VISIBILITY, which asks
+#                                           about ONE ELEMENT and every reason
+#                                           it might be invisible. This asks
+#                                           about the FILTERS on a view
+#   "what filters exist in the project"  -> REPORT_VIEW_FILTERS
+#   "which parameters can I filter on"   -> REPORT_FILTERABLE_PARAMETERS, asked
+#                                           before a filter is built
+#   "does this filter catch this         -> TEST_VIEW_FILTER_MATCH
+#    element"
+#   "put a filter on this view"          -> APPLY_VIEW_FILTER, which is also
+#                                           where a disabled one is switched
+#                                           back on - this fragment only reads
+#   "take the filter off"                -> REMOVE_VIEW_FILTER
+#   "the colours are not showing on      -> here when a filter is applied
+#    this drawing"                          and nothing draws;
+#                                           COLOR_BY_PARAMETER when nothing
+#                                           has been coloured yet
+#
+# VERSION 2 - with everyFilter true. A QUESTION ABOUT A FILTER'S RULE GOES TO A
+# READ: on 2026-10-15 "what are the filter rules on this view" reached
+# CREATE_VIEW_FILTER, a write, on both search backends.
+#
+#   "what are the filter rules on this view" -> here
+#   "list every filter on this view in order with its rules" -> here
+#   "what are the filter settings on this view" -> REPORT_VIEW_FILTERS - the
+#                                        Filters-tab cells of the views NAMED,
+#                                        several at once; here is ONE view, its
+#                                        filters in priority order with their
+#                                        rules and catches
+#   "show me the full visibility graphics of this view" ->
+#                                        REPORT_CATEGORY_OVERRIDES with
+#                                        allCategories true - the categories,
+#                                        sub-categories and per-element
+#                                        overrides; this card is the filters
+
+utterances:
+  - the filter is on the view but nothing is coloured
+  - why is my view filter not working
+  - check the filters on this view
+  - is this filter switched off
+  - my filter change did not save
+  - the colours are not showing on this drawing
+  # VERSION 2 - answered with everyFilter true.
+  - list every filter on this view in order with its rules

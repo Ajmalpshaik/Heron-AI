@@ -1,0 +1,99 @@
+positive:
+  - given: >
+      the air terminal built by the other family fragments - a 600 x 600 x 250
+      body and a 300 x 300 neck locked to labelled, centred planes, a Supply
+      Air connector tied to Neck Width and Neck Depth; trials "Width=900;
+      Depth=500 | Width=400; Depth=700; Neck Width=250"
+    expect: >
+      allHeld true, restored true, trial 1 reading a solid 900 x 500 wide and
+      trial 2 400 x 700, both centred at X 0 Y 0 with the base at Z 0 - and
+      afterwards Family Types showing Width 600 and Depth 600 again, LOOKED AT,
+      with the undo list holding one entry for the flex
+
+  - given: >
+      version 2 (5b-373) - a scratch family with a solid blade arrayed by
+      ARRAY_FAMILY_FORMS, its count labelled to an Integer parameter driven
+      by a formula of a width; trials that change the count, as the damper
+      in Family21 did - Width 100, 600 and 1500
+    expect: >
+      restored true, the findings saying how many solids were compared by
+      their own ids and how many array copies Revit remade were compared by
+      shape; version 1 failed this with "did not come back as it was"
+
+  - given: >
+      VERSION 3 (5b-367) - the ARRAY_FAMILY_FORMS version 2 case: a scratch
+      host with planes "Pitch" at 30 and "Top Turn Start" at 120, the second
+      dimensioned from Ref. Level and labelled "Top Height"; a level-based
+      Generic Model one-turn family nested, moved up 30, its Bottom locked to
+      "Pitch", arrayed count "Coils" (3), step "Z 60 last", the last copy's
+      Top locked to "Top Turn Start"; trials "Coils=5 | Coils=3; Top
+      Height=200"
+    expect: >
+      allHeld true, restored true; each trial line reads "across N solid(s)
+      and 3/5 nested families (together ...)" - the nested count following
+      Coils; the findings saying how many nested families came back by their
+      own ids and how many array copies Revit remade were matched by shape.
+      Version 2 said only "across N solid(s)" here
+
+  - given: VERSION 3, STILL - the air terminal above, no nested family in it
+    expect: >
+      every trial line and finding word for word as version 2 gave them - no
+      "nested" anywhere
+
+negative:
+  - given: >
+      VERSION 3 (5b-367) - the same host, the nested one-turn family placed
+      at Z 30 by MOVE_ELEMENTS but NOT locked to "Pitch", no array; a labelled
+      dimension "Pitch Height" moves "Pitch"; trials "Pitch Height=60"
+    expect: >
+      allHeld false, the trial marked NOT HELD with "the labelled planes moved
+      and the one nested family did not - it is not locked to them", and the
+      family back as it was. Version 2 passed it: it never read the nested
+      family
+
+  - given: >
+      VERSION 3 - the air terminal with one nested DETAIL ITEM, a flow arrow
+      placed in the Ref. Level plan by PLACE_DETAIL_COMPONENTS, and no other
+      nested family; trials "Width=900"
+    expect: >
+      the arrow NOT measured and not claimed: no "nested families" in the
+      trial lines, and a finding that 1 nested family with no extent to read
+      was not measured - a detail item has no box outside its view (measured
+      by ARRAY_FAMILY_FORMS version 4). If Revit does give it a box, it is
+      measured instead: record which
+
+  - given: >
+      a box extruded at the planes' coordinates WITHOUT locks, its planes
+      labelled Width; trials "Width=900"
+    expect: >
+      allHeld false, the trial marked NOT HELD with "the labelled planes moved
+      and the solid did NOT - it is not locked to them", and the family back
+      as it was. THIS is the case the fragment exists for
+
+  - given: trials naming "Widht=900" (misspelt)
+    expect: refused before anything is written, Family Types unchanged
+
+  - given: trials "Width=900mm"
+    expect: refused - digits only - and nothing tried
+
+  - given: a trial size the constraints cannot take, such as a neck wider than its body
+    expect: >
+      the call refused with Revit's words and the family exactly as it was
+      before - nothing kept
+
+  - given: >
+      version 2 - the same arrayed family with a solid that is no array's
+      member left NOT locked to the planes a trial moves, so it ends where
+      the planes took it
+    expect: >
+      the call fails, nothing kept, naming the solid that is not where it
+      was - a shape match is only ever made for an array's remade copies
+
+  - given: a family with no type yet
+    expect: refused naming SET_FAMILY_TYPE_VALUES
+
+second_route:
+  - >
+      Family Types by hand in a copy of the family, the same sizes typed in
+      turn, and the box measured in plan and elevation at each, compared with
+      `trialResults`

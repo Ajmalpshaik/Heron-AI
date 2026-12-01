@@ -1,0 +1,196 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-036
+semantic-identity: "build a solid box between these family planes, locked to them"
+kind: action
+domain: revit.families
+capability: EXTRUDE_BETWEEN_PLANES
+# VERSION 2 (2026-11-23) - THE BOX'S ID, and back to DRAFT. Version 1 was
+# PROVEN on 2026-10-03 (the proof block below, kept as the record of what it
+# proved); its C# changed, so it is DRAFT until NEEDS-CHECKING Group PX is run
+# (D-30). Found building a parametric louvre family in Revit 2020 on
+# 2026-11-23: the reply gave the box's size and its locks but no id, so every
+# later step that names a form - LINK_FAMILY_PARAMETER's `forms` for a
+# material or Visible, SET_FAMILY_FORM_VISIBILITY, ARRAY_FAMILY_FORMS - needed
+# REPORT_FAMILY_FORMS and a match by extents first, nine boxes in that build.
+# `formId` is now the box's unique id, as CREATE_FAMILY_FORMS and
+# CREATE_FAMILY_FREEFORM_SOLID give theirs, and the box is handed on as
+# `elements`. FRAGMENT-ISSUES row 5b-2000. Nothing else changed.
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Builds a rectangular SOLID extrusion in the family open in the Family
+  Editor, exactly between four named side planes, standing on a base (a level
+  or a horizontal plane) and reaching up to a top plane - and LOCKS its four
+  side faces and its top face to those planes. The body of an air terminal,
+  the neck on top of it, a casing: any box a parametric family is made of.
+
+  **LOCKED IS THE WHOLE POINT.** A box drawn at the same coordinates as the
+  planes is not tied to them: move the planes and it stays where it was, while
+  looking parametric right up until someone flexes it - reported from an
+  earlier family build. So every face is aligned and locked to its plane, the
+  base is sketched ON the base plane so it follows it, and if any one of the
+  five locks cannot be made the whole call fails and no box is left behind.
+
+  **THE PROFILE IS SKETCHED FLAT, ON THE BASE.** Face references come back
+  reliably from a sketch on a horizontal plane - reported from an earlier
+  family build, where a sketch stood on a vertical plane gave a reference for
+  one face of six. A box sitting on top of another - a neck on a body - is
+  built with the top of the lower one as its base.
+
+  **THE FAMILY'S AXES ARE TAKEN FROM THE PLANES.** Two of the four side planes
+  must control left-right and two front-back; which name is which does not
+  matter. The size is read back from the box after it is locked and must match
+  the planes, or nothing is kept.
+
+  **SOLID ONLY, AND BOXES ONLY.** A void is not built here: a void made through
+  the API cuts nothing on its own - an earlier family build measured five ways
+  and found no volume change - and the cut is COMBINE_FAMILY_FORMS's, which
+  measures it. Any other shape, round ones included, is
+  CREATE_FAMILY_FORMS's, and a round size is labelled by
+  LABEL_FAMILY_RADIUS. This card said until 2026-10-01 that a circle's size
+  cannot be driven through the API on Revit 2020; that was measured for a
+  PROJECT, and in a family the calls exist on every release - whether the
+  label drives the circle is NEEDS-CHECKING BM3 (row 5b-261).
+
+  **ITS ID COMES BACK (version 2)** as `formId`, the box's unique id - what
+  a later step names it by: LINK_FAMILY_PARAMETER's `forms` for a material
+  or Visible, SET_FAMILY_FORM_VISIBILITY, ARRAY_FAMILY_FORMS. The box is also
+  handed on as `elements`. No REPORT_FAMILY_FORMS call is needed to find it.
+
+  **IT BUILDS GEOMETRY AND NOTHING ELSE.** Material, visibility and
+  subcategory are set in Properties; the planes' positions are decided by
+  CREATE_REFERENCE_PLANES and LABEL_FAMILY_DIMENSION before this runs.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The four side planes by name, comma separated - two controlling
+    # left-right and two front-back: "Box Left, Box Right, Box Front, Box Back".
+    - name: sidePlanes
+      type: IList<string>
+      source: request
+    # What the box stands on: a level or a horizontal reference plane -
+    # "Ref. Level", or "Box Top" for a neck sitting on a body.
+    - name: basePlane
+      type: string
+      source: request
+    # The horizontal reference plane the top face is locked to.
+    - name: topPlane
+      type: string
+      source: request
+  provides:
+    - name: formId
+      # VERSION 2: the new box's unique id - what a later step names it by.
+      # Empty when nothing was built.
+      role: result
+      type: string
+    - name: elements
+      # VERSION 2: the new box, handed on for SET_SELECTION or any tool that
+      # takes elements. Empty when nothing was built.
+      role: result
+      type: IList<Element>
+    - name: size
+      # The box as built, read back from its own bounding box: width, depth
+      # and height in millimetres, and where it sits.
+      role: result
+      type: string
+    - name: locked
+      # Each face lock made: which face, to which plane.
+      role: result
+      type: IList<string>
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was built, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: PX Box (1,542 elements), Revit 2020, session 29500
+  positive_case: run ONCE on the live model on 2026-11-24 with NO Keep or Discard box - the
+    owner's Ask to Delete switch was off in Revit (D-197) - so NOBODY LOOKED at the result
+    in Revit; Revit kept it as one undo step. returned along Func`3, axisOf Func`2, bottom
+    Tuple`5, datums 9 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., ...], elements 1 item(s) [Extrusion], elevation ViewSection,
+    findings 2 item(s) [Built a solid extrusion 600 x 600 x 250 mm (width x depth x ..., Locked
+    to planes is not yet PROVED to follow them. FLEX_FAMI...], formId cc2f6b60-5c54-42b8-8b97-5da3cc6607e6-00000a99,
+    halfMillimetre 0.00164041994750656, invariant CultureInfo, locked 5 item(s) [left face
+    to "Box Left", right face to "Box Right", front face to "Box Front", ...], mm Func`2,
+    notAFamily false, one Func`3, ownName Func`2, plan ViewPlan, problems 0 item(s), refused
+    (null), sides 4 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., ...], size 600 x 600 x 250 mm (width x depth x height),
+    centred at X 0, Y 0, from Z 0 to 250, top Tuple`5. inputs came sidePlanes as given (4);
+    basePlane as given; topPlane as given. on PX Box
+  negative_case: run with sidePlanes=Box Left, Box Right, Box Front, No Such Plane, basePlane=Ref.
+    Level, topPlane=Box Top instead - chosen because it should not contain what this fragment
+    reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned along Func`3, axisOf Func`2, bottom Tuple`5, datums 9 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], elements 0 item(s),
+    elevation ViewSection, findings 1 item(s) [Nothing was built. No reference plane or level
+    is called "No...], formId , halfMillimetre 0.00164041994750656, invariant CultureInfo,
+    locked 0 item(s), mm Func`2, notAFamily false, one Func`3, ownName Func`2, plan ViewPlan,
+    problems 1 item(s) [No reference plane or level is called "No Such Plane" (the s...],
+    refused Nothing was built. No reference plane or level is called "No Such Plane" (the
+    side plane). This family has Box Back, Box Front, Box Left, Box Right, Box Top, Center
+    (Front/Back), Center (Left/Right), Ref. Level., sides 3 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...], size , top Tuple`5.
+    inputs came sidePlanes as given (4); basePlane as given; topPlane as given. on PX Box
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: dc82efa01aa2e93e
+  fingerprint: a2c089f28cbb3b99
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `FamilyItemFactory.NewExtrusion(isSolid, profile, sketchPlane, end)`,
+  `SketchPlane.Create(Document, ElementId datumId)`, `ItemFactoryBase.NewAlignment
+  (view, reference1, reference2)`, `Options.ComputeReferences`,
+  `PlanarFace.FaceNormal` and `Dimension.IsLocked` read the same 2020 through
+  2027 (api-surface, read 2026-09-24). The sketch plane is made from the base
+  plane's ELEMENT id, not from a copy of its geometry: made from geometry it is
+  hosted on nothing, and cannot be re-hosted afterwards - reported from an
+  earlier family build.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "make a box between these planes"          -> here
+#   "extrude the neck on top of the body"      -> here, the body's top as base
+#   "cut a hole with a void"                   -> CREATE_FAMILY_FORMS with
+#                                                 solid false, then
+#                                                 COMBINE_FAMILY_FORMS
+#   "make a floor from these room boundaries"  -> CREATE_FROM_ROOM_BOUNDARIES,
+#                                                 project geometry, not a family
+
+utterances:
+  - make a solid box between these reference planes and lock it
+  - extrude the body between the reference planes
+  - build the neck on top of the body up to Neck Top
+  - create a locked extrusion between Box Left Box Right Box Front and Box Back
+  - make a box between these planes
+  - extrude the neck on top of the body

@@ -1,0 +1,91 @@
+positive:
+  - given: an AHU with 1500 mm asked for in front and a wall 900 mm away in front
+    expect: >
+      the wall reported as inside the zone - CHECKED against a plan, because the
+      whole value of this over a plain gap check is that it knows which side is
+      the front
+
+  - given: the same AHU with a wall 100 mm BEHIND it and 200 mm asked for behind
+    expect: >
+      that wall reported too, but under the back figure. A unit standing against
+      a wall is normal; a unit whose coil cannot come out is not
+
+  - given: a unit rotated 30 degrees off the project axes
+    expect: >
+      the zone rotated with it, and the reported facing direction matching what
+      the plan shows. A zone built on the world bounding box starts outside the
+      unit and misses close obstructions
+
+  # D-59, added 2026-09-28 with version 2. NOT RUN.
+  - given: >
+      an AHU in this MEP model placed with a linked structural column inside
+      its front clearance, includeLinks true
+    expect: >
+      `blocked` unchanged from the host-only run; the AHU's line in
+      `linkedMatches` names the column, its type and its id in the link -
+      checked in plan with the link shown
+
+negative:
+  - given: an AHU with its own supply duct plugged into the front connector
+    expect: >
+      the zone reported CLEAR. THIS IS THE FIRST CASE TO RUN. The unit's own
+      services necessarily fill the space at its connectors, and a version that
+      counts them makes every unit in the building report a blockage, which is
+      how a check gets switched off by lunchtime
+
+  - given: a project where the architecture and structure are LINKED
+    expect: >
+      the report saying links were not scanned, on the summary line. A clean
+      result there has checked nothing, and it looks exactly like a clean result
+      that checked everything
+
+  - given: a family authored facing the wrong way
+    expect: >
+      its facing direction printed, so the first run shows it. Nothing here can
+      detect it, and saying so is the honest half - the alternative is a
+      confidently wrong pass
+
+  - given: an element in the list that is not a placed family instance
+    expect: >
+      counted in unreadable with the reason - it has no facing direction, so no
+      directional zone exists for it
+
+  - given: a unit with no readable geometry
+    expect: counted in unreadable, not silently passed
+
+  # D-59, added 2026-09-28 with version 2. NONE OF THESE HAS BEEN RUN.
+  - given: includeLinks ABSENT, on a model that HAS loaded links
+    expect: >
+      the same answer as version 1, and linksSearched 0 with the first
+      line of linkedMatches reading "Host model only - links not read". The
+      switch left out must bind false, not refuse - if the run refuses with
+      needs_request_values, the add-in in Revit is older than this change
+
+  - given: includeLinks true on a model with NO links, or with every link unloaded
+    expect: >
+      linksSearched 0 and "Links asked for, NONE loaded - host only". It must
+      NOT read like the absent case: one means there was nothing else to read,
+      the other means reload them in Manage Links and ask again
+
+  - given: one linked file placed TWICE, with includeLinks true
+    expect: >
+      linksSearched 1, not 2 - it counts files, not placements
+
+  - given: a unit whose zone overlaps only a linked ROOM, includeLinks true
+    expect: >
+      no line for that unit - a room is space, not an obstruction
+
+  # Row 5b-203, added 2026-10-09. NOT RUN - it needs a model that carries a
+  # duplicated name, and none has been arranged yet.
+  - given: >
+      an AHU in this MEP model with a linked structural column inside its
+      front clearance, the column's type carrying two parameters named Fire
+      Rating - a shared or project one bound to Structural Columns beside
+      another of that name - includeLinks true
+    expect: >
+      the AHU's line in `linkedMatches` names the column with "Fire Rating NOT
+      READ - 2 parameters share that name", never either rating, and `blocked`
+      is unchanged from the host-only run (row 5b-203)
+
+second_route:
+  - Draw the clearance as a generic model box in the plant room and run Revit's own Interference Check against it

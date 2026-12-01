@@ -1,0 +1,189 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-145
+semantic-identity: "add a load case - by name, with its category and load nature"
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-11-01: asked for in the modeller's words "add a load case called Wind
+# X" - Revit's Analyze > Load Cases > Add. No card made one (grep of every
+# fragment's C# that day for LoadCase.Create: nothing). ADD_LOAD_CLASSIFICATION
+# adds an ELECTRICAL load classification - a different job that shares a word.
+#
+# ONE OF A SET. REPORT_STRUCTURAL_LOADS (FRG-ELE-144) answers every question -
+# which load cases and natures exist, their exact names and numbers - so no
+# question reaches this write (D-86). PLACE_STRUCTURAL_LOADS puts loads into a
+# load case this makes; PLACE_BOUNDARY_CONDITIONS places supports.
+#
+# NEVER OVERWRITES, RENAMES, RENUMBERS OR DELETES. A name already present, in
+# any capitals, is skipped and named; a case number already used is refused.
+#
+# NEVER GUESSED (D-33). The name is the modeller's. The category is never read
+# out of the name - "Wind X" is asked for a category, not given Wind. A nature
+# left out is the one called the same as the category, and the answer says
+# which; none of that name, refused with the natures listed. A nature named
+# differing only in capitals is named, never taken.
+#
+# VERSION 2 (2026-11-13) - THE CATEGORY IS READ BACK, OR SAID NOT TO BE.
+# FRAGMENT-ISSUES row 5b-1637: version 1 read each case's category through the
+# LOAD_CASE_SUBCATEGORY parameter's string, which on Revit 2020 (P1102 STR,
+# 2026-11-13) printed "category ?" for every case - the new one too, under
+# "read back from the model". Version 2 reads LoadCase.SubcategoryId - the id
+# of a subcategory of Structural Load Cases, Autodesk's reference on every
+# release 2020 to 2027 - and names it by that category's own Name. The new
+# case's nature and category are each compared with what was asked, and the
+# answer says "read back ... as asked" only when both were; a category Revit
+# names none for is said to be set and not confirmed. COMPILED, NOT RUN IN ANY
+# REVIT (NEEDS-CHECKING Group NX).
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+kind: action
+domain: revit.elements
+capability: CREATE_LOAD_CASE
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Adds one structural load case, as Analyze > Load Cases does - the modeller's
+  name, a category such as Dead, Live or Wind, and a load nature the project
+  has - reporting the load cases before and after. A name already present is
+  skipped, never overwritten.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: name
+      # The new load case's name. Never made up - the modeller's.
+      type: string
+      source: request
+    - name: category
+      # dead | live | wind | snow | roof live | accidental | temperature |
+      # seismic, or a category the project added under Structural Load Cases,
+      # by name ("Wind Loads" reads as wind). Left out, refused with the list -
+      # never read out of the name.
+      type: string
+      source: request
+      optional: true
+      absent: none
+    - name: nature
+      # A load nature the project has, by its exact name (REPORT_STRUCTURAL_LOADS
+      # lists them). Left out, the nature called the same as the category.
+      type: string
+      source: request
+      optional: true
+      absent: none
+    - name: number
+      # The case number. Left out (0), Revit's own next number; one already
+      # used is refused.
+      type: int
+      source: request
+      optional: true
+      absent: "0"
+  provides:
+    - name: added
+      # 1 when the load case was made, else 0. Something the write DID.
+      role: result
+      type: int
+    - name: before
+      # The load cases with number, nature and category, before (D-52).
+      role: accounting
+      type: IList<string>
+    - name: after
+      # The same list after, read back from the model (D-52).
+      role: accounting
+      type: IList<string>
+    - name: skipped
+      # A name already present, named - left as it is (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why it declined, in Revit words: no name, no category, a category or
+      # nature the project does not have, a number already used, a name Revit
+      # will not take. Never a thing done (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-14'
+  by: Ajmal PS
+  model: P1102 STR (9,179 elements), Revit 2020, session 26612
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned added 1, after 4 item(s) [1 "DL1"
+    - nature Dead, category Dead Loads, 2 "LL1" - nature Live, category Live Loads, 3 "Heron
+    LC1" - nature Dead, category Dead Loads, ...], bare Func`2, before 3 item(s) [1 "DL1"
+    - nature Dead, category Dead Loads, 2 "LL1" - nature Live, category Live Loads, 4 "SNOW1"
+    - nature Snow, category Snow Loads], builtIn LoadCaseCategory, caseLine Func`2, cases
+    3 item(s) [DL1, LL1, SNOW1], categories 8 item(s) [Autodesk.Revit.DB.Category, Autodesk.Revit.DB.Category,
+    Autodesk.Revit.DB.Category, ...], categoryList Accidental Loads, Dead Loads, Live Loads,
+    Roof Live Loads, Seismic Loads, Snow Loads, Temperature Loads, Wind Loads, categoryOf
+    Func`2, categoryWord dead, chosen LoadNature, clash (null), custom (null), findings 2
+    item(s) [No nature was named, so the nature called the same as the ca..., Made the load
+    case 3 "Heron LC1" - nature Dead, category Dea...], natureList "Accidental", "Dead", "Live",
+    "Roof Live", "Seismic", "Snow", "Temperature", "Wind", natures 8 item(s) [Accidental,
+    Dead, Live, ...], number 0, ok true, quoted Func`2, readCases Func`1, refused 0 item(s),
+    skipped 0 item(s), squash Func`2, wantCategory dead, wantName Heron LC1, wantNature .
+    inputs came name as given; category as given; nature not given - "none", the card's own
+    default (optional); number not given - "0", the card's own default (optional). on P1102
+    STR
+  negative_case: run with category=dead, name=dl1 instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned added 0, after 3 item(s) [1 "DL1" - nature Dead,
+    category Dead Loads, 2 "LL1" - nature Live, category Live Loads, 4 "SNOW1" - nature Snow,
+    category Snow Loads], bare Func`2, before 3 item(s) [1 "DL1" - nature Dead, category Dead
+    Loads, 2 "LL1" - nature Live, category Live Loads, 4 "SNOW1" - nature Snow, category Snow
+    Loads], builtIn (null), caseLine Func`2, cases 3 item(s) [DL1, LL1, SNOW1], categories
+    8 item(s) [Autodesk.Revit.DB.Category, Autodesk.Revit.DB.Category, Autodesk.Revit.DB.Category,
+    ...], categoryList Accidental Loads, Dead Loads, Live Loads, Roof Live Loads, Seismic
+    Loads, Snow Loads, Temperature Loads, Wind Loads, categoryOf Func`2, categoryWord dead,
+    chosen (null), clash LoadCase, custom (null), findings 1 item(s) [Nothing was added -
+    the load cases are as they were.], natureList "Accidental", "Dead", "Live", "Roof Live",
+    "Seismic", "Snow", "Temperature", "Wind", natures 8 item(s) [Accidental, Dead, Live, ...],
+    number 0, ok false, quoted Func`2, readCases Func`1, refused 0 item(s), skipped 1 item(s)
+    ["dl1" - the load case 1 "DL1" - nature Dead, category Dead L...], squash Func`2, wantCategory
+    dead, wantName dl1, wantNature . inputs came name as given; category as given; nature
+    not given - "none", the card's own default (optional); number not given - "0", the card's
+    own default (optional). on P1102 STR
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: b1f1cfce10c59e39
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. LoadCase.Create(Document, string,
+  ElementId, LoadCaseCategory) and (Document, string, ElementId, ElementId),
+  LoadCase.Number, NatureId, SubcategoryId and IsNumberUnique, LoadNature,
+  LoadCaseCategory Dead, Live, Wind, Snow, RoofLive, Accidental, Temperature
+  and Seismic, BuiltInCategory.OST_LoadCases and Category.SubCategories carry
+  the same signatures 2020 through 2027 - read with tools/api-surface
+  --members on 2026-11-01. Whether Revit's templates name one nature per
+  category, as the default assumes, has not been seen in Revit - with none of
+  that name it refuses rather than picks.
+
+# ROUTING (2026-11-01) - the same rows are in REPORT_STRUCTURAL_LOADS,
+# PLACE_STRUCTURAL_LOADS and PLACE_BOUNDARY_CONDITIONS.
+#
+#   "add a load case called Wind X"              -> here, name Wind X, its
+#                                                   category asked
+#   "what load cases are in this model"          -> REPORT_STRUCTURAL_LOADS
+#   "make a combination ULS1 = 1.4 Dead"         -> CREATE_LOAD_COMBINATION -
+#                                                   a combination of cases
+#                                                   already made (2026-11-02)
+#   "what load combinations are in this model"   -> REPORT_STRUCTURAL_LOADS
+#   "put a 10 kN point load on this beam end"    -> PLACE_STRUCTURAL_LOADS
+#   "add a load classification called Kitchen Equipment"
+#                                                -> ADD_LOAD_CLASSIFICATION -
+#                                                   electrical load, not
+#                                                   structural
+utterances:
+  - add a load case called Wind X

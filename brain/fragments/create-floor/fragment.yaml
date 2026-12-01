@@ -1,0 +1,363 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-031
+semantic-identity: "make a floor slab over this area"
+kind: action
+domain: revit.elements
+capability: CREATE_FLOOR
+version: 4
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 4 (2026-11-20, FRAGMENT-ISSUES row 5b-1383) - A FOUNDATION SLAB TYPE
+# IS REFUSED, NAMING CREATE_FOUNDATION_SLAB, and back to DRAFT. A floor type
+# whose family is Foundation Slab is a FloorType like any other, so version 3
+# made it through the plain floor call as an ordinary floor and said only
+# "It is a slab". It is now told by what Revit holds - FloorType.IsFoundationSlab,
+# the property CREATE_FOUNDATION_SLAB reads on every release - never by a word
+# in its name, and refused before anything is made: nothing is created and
+# the answer names CREATE_FOUNDATION_SLAB. Every other type is version 3's
+# run, statement for statement. Version 3 was PROVEN (the proof block below,
+# kept as the record of what it proved); its C# moved, so it is DRAFT until
+# NEEDS-CHECKING Group OU is run (D-30). SIGNED 2026-11-21: version 4 ran on
+# Revit 2024 (Group OU's OU21, a ROOF type on the model roofjoin-oy) and Ajmal
+# PS signed it PROVEN - the proof below replaced version 3's. OU21's plain
+# floor, word for word, is still owed.
+# BACK TO DRAFT 2026-11-26, ON THE OWNER'S ANSWER TO FRAGMENT-ISSUES row
+# 5b-1967 (issue #1233): "Re-run, then sign". Group OU signs a card again only
+# after its positive AND negative rows read as written, and OU21's positive
+# ran a ROOF type, not a plain floor. No C# changed, so the version stays 4:
+# the proof below is version 4's, its fingerprint still matches impl/, and
+# `proof-held:` says why it is not used - the way create-from-room-boundaries
+# went back on row 5b-1643 and copy-elements waits on Group PJ.
+#
+# VERSION 3 (2026-11-01) - CREATE_CEILING AND CREATE_ROOF WERE MERGED INTO THIS
+# CARD on the owner's instruction ("make sure there is no duplicate tools", then
+# "ok go ahead merge all"), and both are DEPRECATED. The same job three times
+# over: one closed boundary on one level, at the level's PROJECT elevation and
+# never its Elevation, closed by itself, a repeated point named, a
+# self-crossing refusal reported - and the type decides what it makes.
+# `floorType` is now the TYPE of whichever (HostObjAttributes, resolved by the
+# add-in among wall, floor, ceiling and roof types, D-54): a floor type makes
+# a floor exactly as version 2 did; a ceiling type a ceiling, CREATE_CEILING's
+# rules - Ceiling.Create found by name, so Revit 2020 and 2021 are refused with
+# the sentence to draw one by hand, the type's category checked, the height
+# above the level (`heightAboveLevel`, millimetres) set and READ BACK; a roof
+# type a footprint roof, CREATE_ROOF's rules - NewFootPrintRoof on every
+# release, left FLAT, `edges` the model curves it hands back and `measuredMm`
+# its size and base height read back off Revit. A wall type is refused by name.
+#
+# WHAT EACH RETIRED CARD'S OUTPUTS ARE NOW: `created` and `findings`, the same
+# names and the same sentences; CREATE_ROOF's `edges` and `measuredMm`, the
+# same names, on this card. Their boundaries were IList<XYZ> read by the
+# add-in; this card's is text read here by the same rule (version 2), so the
+# same "X,Y,Z; ..." makes the same edges - and a ceiling or a roof may now have
+# an arc edge too, which neither could. NOT CARRIED, AS THE LESS SAFE OF TWO:
+# nothing. One thing is NEW, and safer: a height given with a floor or roof
+# type is refused rather than ignored - neither took one, and a number quietly
+# dropped reads as a number used. Asked by a BARE name a wall type also has, a
+# type is now refused naming both, where a floor- or roof-only need found the
+# one; "Basic Roof: Generic - 400mm" says which.
+#
+# SLOPE_ROOF_EDGES STAYS SEPARATE: it slopes the edges of a footprint roof that
+# exists, a decision about the design this card does not make.
+#
+# Version 2's proof below no longer described the code (impl/ changed) and was
+# kept as the record; CREATE_ROOF's held signature and CREATE_CEILING's proof
+# stay on their own cards. DRAFT at the time, until version 3 is proved on a
+# real model (D-30) - a ceiling on 2024 and refused on 2020, a roof measured,
+# a floor word for word as version 2.
+
+purpose: >
+  Creates a floor from a closed boundary on one level. The slab everything else
+  sits on, and the thing MEP has to penetrate.
+
+  **A CEILING OR A FLAT ROOF FROM THE SAME BOUNDARY (version 3)** - the type
+  decides. A ceiling type makes a ceiling at a height above the level, read
+  back; Revit 2020 and 2021 cannot make one from code, and say so - draw one
+  by hand. A roof type makes a footprint roof, left flat: no slope is set on
+  any edge, and its size and height are measured back.
+
+  **The creation call changed at Revit 2022 and this fragment still runs on
+  2020.** The old one took a curve array through the document's creation
+  object; the new one is a static taking curve loops. Neither name can appear in
+  source that compiles at both ends, so whichever exists is found at run time -
+  the same shape as CREATE_CEILING, for the same reason.
+
+  **The base height is the level's PROJECT elevation.** Every XYZ the API takes
+  is project-internal, while `Elevation` is measured from whatever the level
+  type's Elevation Base says. On a model set out to a survey datum the two
+  differ, and the wrong one puts the slab at the wrong height with no error at
+  all.
+
+  **The boundary closes itself** and must not cross itself. A self-crossing loop
+  is refused by Revit, and that refusal is reported rather than swallowed.
+
+  **AN EDGE CAN BE AN ARC (version 2, row 5b-1216).** `arc MX,MY X,Y` after a
+  corner makes the next edge an arc: through MX,MY, ending at X,Y - the writing
+  CREATE_FAMILY_FORMS's loops take, so one writing works for a family and a
+  project. A round slab is two arcs, the second ending where the first began; a
+  boundary with an arc in it may end on its first corner, because a round one
+  has to. A boundary with no `arc` in it makes exactly the floor version 1 made,
+  and a last corner repeating the first is still refused there. An arc whose
+  three points are in a line, or two in one place, makes nothing.
+
+  **It makes one floor, not a storey.** Openings, shafts and penetrations are
+  separate jobs; nothing here cuts a hole in anything.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: level
+      type: Level
+      source: request
+    # The TYPE - a floor, ceiling or roof type; it decides what is made
+    # (version 3). "Basic Roof: Generic - 400mm" when a bare name is shared.
+    - name: floorType
+      type: HostObjAttributes
+      source: request
+    # Millimetres, as typed: corners "X,Y,Z" with semicolons between - the Z
+    # is taken from the level - and an arc "arc MX,MY X,Y" after a corner: a
+    # point the edge passes through, then where it ends. Closed back to the
+    # first corner. A round slab is "R,0,0; arc 0,R -R,0; arc 0,-R R,0". TEXT
+    # SINCE VERSION 2, read in the fragment exactly as the add-in read an
+    # IList<XYZ> before - the same numbers, refusals, bound and division by
+    # 304.8 - so a boundary without an arc is unchanged (5b-1216).
+    - name: boundary
+      type: string
+      source: request
+    # VERSION 3, from CREATE_CEILING. A ceiling's height above its level, in
+    # MILLIMETRES - 2700. A ceiling type needs it; a floor or roof type
+    # refuses it. Left out it is NaN, "not given".
+    - name: heightAboveLevel
+      type: double
+      source: request
+      optional: true
+      absent: NaN
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: edges
+      # VERSION 3, from CREATE_ROOF. A roof's boundary model curves, handed
+      # back so a slope can be set per edge afterwards - 0 for a floor or a
+      # ceiling. A thing it MADE, so a result (D-52).
+      role: result
+      type: int
+    - name: measuredMm
+      # VERSION 3, from CREATE_ROOF. What Revit says is there, read back off a
+      # new ROOF, in millimetres - its size on plan and its base height beside
+      # the level's. Accounting, not a result (D-52): it describes `created`.
+      # Empty for a floor or a ceiling.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof-held: >
+  Back to DRAFT on 2026-11-26, on the owner's answer to row 5b-1967 ("Re-run,
+  then sign"): the 2026-11-21 proof's positive ran a roof type, Generic -
+  400mm, not the plain floor NEEDS-CHECKING Group OU's OU21 asks for. OU21's
+  (a), a 10 x 6 m plain floor on Level 1 whose reply reads word for word as
+  version 3's, and its (b), the Foundation Slab refusal, run as written, then
+  a new proof signed, before it is PROVEN again. impl/ is unchanged since
+  this proof.
+
+# THE PROOF BELOW IS VERSION 4's, signed 2026-11-21 (Group OU's OU21, Revit
+# 2024, roofjoin-oy - a roof type, Level 2, 12000 x 8000 mm). Before it the
+# block held VERSION 2's PROOF (NEEDS-CHECKING Group HM, Revit 2020, 2026-10-19). The
+# positive is the run kept through try-once (D-120): a round slab of radius
+# 5000 mm through the pre-2022 call, its Area between 78.50 and 78.58 m2 by
+# SELECT_BY_NUMERIC_PARAMETER - a circle, not the 77.25 m2 20-sided polygon.
+# Version 1's proof (2026-09-10) described the code before arcs (row 5b-1216).
+proof:
+  date: '2026-11-27'
+  by: Ajmal PS
+  model: Night OU21 (2,927 elements), Revit 2020, session 50628
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, arcs
+    0, asCeiling false, asFloor FloorType, asRoof (null), ceilingCategory Category, ceilingClass
+    RuntimeType, ceilingCreate (null), corners 4 item(s) [(0.000000000, 0.000000000, 0.000000000),
+    (32.808398950, 0.000000000, 0.000000000), (32.808398950, 19.685039370, 0.000000000), ...],
+    created 1 item(s) [id 345438], creation Document, edges 0, findings 1 item(s) [Floor created
+    on ''Level 1'' using the pre-2022 call. It is a ...], heightAboveLevel NaN, heightAsked
+    false, heightFeet 0, invariant CultureInfo, isFoundationSlab false, kindWord floor, measuredMm
+    , mm Func`2, newStyle (null), numbers Func`2, oldStyle RuntimeMethodInfo, pointOf Func`3,
+    problem (null), shortest 0.00256026455729167, through 4 item(s) [(null), (null), (null),
+    ...], typeShown Floor: Generic 150mm. inputs came level as given; floorType as given;
+    boundary as given; heightAboveLevel not given - "NaN", the card''s own default (optional).
+    on Night OU21'
+  negative_case: 'run with boundary=0,0,0; 10000,0,0; 10000,6000,0; 0,6000,0, floorType=Foundation
+    Slab: 150mm Foundation Slab, level=Level 1 instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, arcs 0, asCeiling false,
+    asFloor FloorType, asRoof (null), ceilingCategory Category, ceilingClass RuntimeType,
+    ceilingCreate (null), corners 4 item(s) [(0.000000000, 0.000000000, 0.000000000), (32.808398950,
+    0.000000000, 0.000000000), (32.808398950, 19.685039370, 0.000000000), ...], created (null),
+    creation Document, edges 0, findings 1 item(s) [''Foundation Slab: 150mm Foundation Slab''
+    is a Foundation Sla...], heightAboveLevel NaN, heightAsked false, heightFeet 0, invariant
+    CultureInfo, isFoundationSlab true, kindWord floor, measuredMm , mm Func`2, newStyle (null),
+    numbers Func`2, oldStyle RuntimeMethodInfo, pointOf Func`3, problem (null), shortest 0.00256026455729167,
+    through 4 item(s) [(null), (null), (null), ...], typeShown Foundation Slab: 150mm Foundation
+    Slab. inputs came level as given; floorType as given; boundary as given; heightAboveLevel
+    not given - "NaN", the card''s own default (optional). on Night OU21'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 56b341c7fef6ce01
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  THE CREATION CALL IS DIFFERENT AT EACH END OF THE RANGE, checked against the
+  reference assemblies rather than remembered: `Floor.Create` does NOT exist on
+  2020 and does on 2024 and 2027, while `Document.Create.NewFloor` exists on
+  2020 and is gone by 2024. Naming either in source breaks the other build, so
+  both are looked up at run time and whichever this release has is used.
+  `Level.ProjectElevation`, `CurveLoop.Create` and `Line.CreateBound` are
+  present throughout, and so is `Arc.Create` taking two ends and a point on the
+  arc - what version 2 hands both calls for a curved edge, read off the
+  reference assemblies on 2026-10-19 with tools/api-surface. VERSION 3, from
+  the two cards merged in: `Ceiling.Create(Document, IList<CurveLoop>,
+  ElementId, ElementId)` is present from 2022 and absent on 2020, so it is
+  found by name; `Document.Create.NewFootPrintRoof(CurveArray, Level,
+  RoofType, out ModelCurveArray)` is present 2020 through 2027 and did not
+  change at 2022; `BuiltInParameter.CEILING_HEIGHTABOVELEVEL_PARAM`,
+  `CeilingType`, `RoofType` and `Element.get_BoundingBox` are present 2020
+  through 2027 - each read for its own card, CREATE_CEILING and CREATE_ROOF.
+
+# THE OLD CALL WANTS A CurveArray AND THE NEW ONE WANTS CurveLoops, so the
+# boundary is built into both shapes and the one the found method needs is
+# passed. That is the only real difference between the two paths.
+
+# ROUTING - repeated in MEASURE_ELEMENT_VOLUME, MEASURE_CEILING_HEIGHT,
+# READ_CEILING_GRID and SLOPE_ROOF_EDGES.
+#
+#   "make a floor slab over this area" -> here
+#   "add a slab here"                  -> here
+#   "draw a slab with an arc edge"     -> here, with "arc MX,MY X,Y" edges in
+#                                         the boundary (version 2, 5b-1216).
+#                                         "make a round floor slab" does NOT
+#                                         reach here on the lexical backend:
+#                                         CREATE_EDGE_SWEEPS, measured
+#                                         2026-10-19 by check-routing
+#   "make a ceiling over this area",
+#   "add a ceiling to this room"       -> here, with a ceiling type and its
+#                                         height (version 3, CREATE_CEILING
+#                                         merged in) - the other flat thing, and
+#                                         the one MEP actually hides above
+#   "put a roof over this", "add a
+#    flat roof here"                   -> here, with a roof type (version 3,
+#                                         CREATE_ROOF merged in). Left flat
+#   "slope this roof"                  -> SLOPE_ROOF_EDGES - the edges of a
+#                                         footprint roof that exists, gable or
+#                                         hip at the modeller's pitch
+#   "make a barrel roof over the entrance",
+#   "add a gable extrusion roof on reference plane North Face"
+#                                      -> CREATE_EXTRUSION_ROOF (2026-11-02) -
+#                                         an open profile on a vertical plane,
+#                                         extruded between a start and an end;
+#                                         this card's roof is a closed outline
+#                                         on plan
+#   "how high is the ceiling"          -> MEASURE_CEILING_HEIGHT - a READ, and it
+#                                         must not answer a request to build one
+#   "where is the ceiling grid"        -> READ_CEILING_GRID
+#   "put a ceiling in every room"      -> CREATE_FROM_ROOM_BOUNDARIES, which
+#                                         takes the shape from the room
+#   "how much concrete is in this"     -> REPORT_MATERIAL_TAKEOFF
+#   "cut a hole for the duct"          -> NOTHING HERE DOES THAT. An opening is
+#                                         its own job and nothing covers it yet
+#   "build a wall between these points" -> CREATE_WALL
+#   "hatch this area on the drawing" -> DRAW_FAMILY_FILLED_REGION. It LOOKS like a
+#                                       slab on a plan and is in no other
+#                                       view, no schedule and not the model
+#   "make a slab under these rooms"      -> CREATE_FROM_ROOM_BOUNDARIES. This
+#                                           one takes one typed loop and cuts
+#                                           no openings
+#   "make the slab"                      -> here (declared 2026-11-01, 5b-1372)
+#   "add a foundation slab on Level 0
+#    from these corners"                 -> CREATE_FOUNDATION_SLAB - the same
+#                                           boundary writing, a Foundation Slab
+#                                           type, Structural Foundations
+#   "put a ceiling at 2700"              -> here, a ceiling at that height -
+#                                           by identity. Since 2026-11-02 the
+#                                           keyword route alone ranks
+#                                           CREATE_PROJECT_REFERENCE_PLANES
+#                                           first on "2700" and "ceiling"
+#                                           (check-routing, scratch store); a
+#                                           reference plane is a line to set
+#                                           out from, not a ceiling
+
+
+# ROUTING (2026-10-13, the gap fill)
+#
+#   "lay this floor to follow the terrain"   -> EDIT_SLAB_SHAPE, follow
+
+# JUDGED 2026-11-04 (FRAGMENT-ISSUES row 5b-1382, on the owner's yes to the
+# merges with his condition: the impl/ of a PROVEN keeper is never changed)
+# AGAINST CREATE_FOUNDATION_SLAB (FRG-ELE-135) AND KEPT APART. A card-text
+# note only: nothing under impl/ was touched, so the proof above still
+# describes the code and this card stays PROVEN. That card makes a STRUCTURAL
+# FOUNDATION - NewFoundationSlab before 2022, its category read back in
+# Structural Foundations and rolled back if it is not, a Foundation Slab type
+# only - and this card makes an ordinary floor, ceiling or roof and reads no
+# category. Taking the foundation in means a foundation branch in impl/ and
+# a new proof. Still open here, and not changed by this ruling: a Foundation
+# Slab type handed to this card goes through the plain floor call unchecked
+# (row 5b-1383).
+#   "make a 600 thick raft under the building" -> CREATE_FOUNDATION_SLAB
+#   "pour a mat foundation inside these walls" -> CREATE_FOUNDATION_SLAB
+utterances:
+  # Row 5b-1658, 2026-11-16: a floor named BY ITS LEVEL reached no backend's
+  # answer - "make a floor on Level 2" went to SET_MASS_FLOOR_USAGE or
+  # CREATE_AREA_PLAN - so two phrases about a floor on a level and from points
+  # are in the first eight, which the re-ranker reads (D-134).
+  - make a floor slab over this area
+  - add a slab here
+  - create the floor
+  - make a structural floor on this level
+  - draw the slab for this area
+  - model the floor
+  - create a floor from these boundary points
+  - draw a slab with an arc edge
+  # MOVED 2026-11-01 from CREATE_CEILING, merged into this card.
+  - make a ceiling over this area
+  - add a ceiling to this room
+  - create a ceiling
+  - draw the ceiling in here
+  - put a ceiling at 2700
+  - model the ceiling for this room
+  # MOVED 2026-11-01 from CREATE_ROOF, merged into this card.
+  - put a roof over this
+  - create a roof
+  - make the roof on this level
+  - add a flat roof here
+  # ADDED 2026-11-01 (row 5b-1372): claimed for this card in CREATE_ROOF's
+  # routing table (CREATE_ROOF is merged into this card since), and reached PLACE_AREA_REINFORCEMENT ranked - then
+  # CREATE_FOUNDATION_SLAB once that card came, on 2024 and 2020. Declared so
+  # it reaches here by identity. Outside impl/, so the proof is not stale.
+  - make the slab
+  # ADDED 2026-11-21, row 5b-1939 (issue #1159). The owner's own sentence on
+  # his PC reached CREATE_EXTRUSION_ROOF, the other kind of roof; a roof by
+  # footprint is this card with a roof type, left flat, and SLOPE_ROOF_EDGES
+  # slopes its edges after. Declared at the END, so the eight sentences the
+  # re-ranker reads (D-134) are unchanged.
+  - make a roof by footprint on Level 2 from 0,0 to 12000,8000 with the two long sides sloping at 30 degrees
+  - make a roof by footprint on this level
+  # ADDED 2026-11-21, row 5b-1946 (issue #956), on the owner's word that day
+  # ("fix the remaining open rows in 956"). Footprint roofs in other words. At the END, so the eight the
+  # re-ranker reads (D-134) are unchanged.
+  - sketch a roof footprint on this level

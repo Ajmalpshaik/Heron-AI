@@ -1,0 +1,132 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-043
+semantic-identity: "break the joint between these two, and leave everything else alone"
+kind: action
+domain: revit.mep
+capability: DISCONNECT_CONNECTORS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Breaks the physical connections BETWEEN the elements handed to it. Nothing is
+  deleted, moved or resized - only the joint is undone.
+
+  **IT DELETES NOTHING, AND THAT IS DELIBERATE.** Disconnecting an elbow leaves
+  the elbow sitting there, connected to nothing. That looks untidy and it is the
+  correct behaviour: deciding a fitting is now rubbish is a judgement about the
+  design, and DELETE_ELEMENTS is where a judgement like that is made explicitly.
+  A disconnect that silently swept up fittings would be a delete wearing a
+  smaller word.
+
+  **BY DEFAULT IT ONLY BREAKS JOINTS INSIDE THE SELECTION.** Given a duct and the
+  fitting on its end, it separates those two and leaves the fitting's OTHER end
+  attached to whatever is beyond. Breaking every connection an element has,
+  including to things nobody selected, is a much larger act - it is available,
+  but it is a flag the caller has to set, not the default.
+
+  **A LOGICAL CONNECTION IS NOT A PHYSICAL ONE.** Revit's connector references
+  include system membership as well as end-to-end joints. Only the physical ones
+  are broken here; treating a system reference as a joint would quietly remove
+  elements from their system and the drawing would not change to show it.
+
+  **DISCONNECTING IS NOT A NO-OP ON THE SYSTEM.** Breaking a joint can split one
+  system into two, or orphan the far side entirely. That is what was asked for,
+  and it is reported rather than smoothed over - TRACE_CONNECTIVITY afterwards is
+  what shows the shape that resulted.
+
+  ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One operation is one undo entry,
+  and the caller owns it.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # false breaks EVERY connection these elements have, including to things
+    # that were never selected. A much larger act, so it is not the default.
+    - name: withinSelectionOnly
+      type: bool
+      source: request
+  provides:
+    - name: disconnected
+      role: result
+      type: int
+    - name: pairs
+      role: result
+      type: IList<string>
+    - name: untouched
+      # Joints left alone because they reach outside the selection. What it
+      # was given and deliberately did not act on, never a joint it broke
+      # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-09'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 17356
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction
+    and ROLLED BACK, so the model was left exactly as it was. returned disconnected 614, findings
+    2 item(s) [Broke 614 joint(s) on the elements given, including to thing..., Breaking a
+    joint can split one system into two or orphan the...], pairs 614 item(s) [1395899 to 1395996,
+    1395899 to 1397652, 1395935 to 1366299, ...], selected HashSet`1, untouched 0 item(s),
+    withinSelectionOnly false. inputs came elements from the selection (307); withinSelectionOnly
+    as given. on Snowdon-scratch_ajmal.al
+  negative_case: 'run with categoryName=Duct Tags, inViewOnly=FloorPlan: L3, withinSelectionOnly=false
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running select-by-category-name, set-selection with this phase''s
+    own values - run inside a transaction and ROLLED BACK, so the model was left exactly as
+    it was. returned disconnected 0, findings 1 item(s) [Broke 0 joint(s) on the elements
+    given, including to things ...], pairs 0 item(s), selected HashSet`1, untouched 0 item(s),
+    withinSelectionOnly false. inputs came elements from the selection (73); withinSelectionOnly
+    as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 28b5dad0a32d6d56
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Connector.IsConnectedTo`,
+  `.DisconnectFrom`, `.AllRefs`, `.Owner`, `.ConnectorType`,
+  `MEPCurve.ConnectorManager` and `FamilyInstance.MEPModel.ConnectorManager` are
+  unchanged 2020 to 2027 - checked by compiling this fragment against the
+  reference assemblies for all eight.
+
+  `ConnectorSet` is not generic, so the loop variable is typed rather than `var`.
+
+# ROUTING - cross-referenced in CONNECT_OPEN_ENDS and DELETE_ELEMENTS.
+#
+#   "disconnect these two"             -> here
+#   "break that joint"                 -> here
+#   "unhook the terminal from the duct" -> here
+#   "connect these"                    -> CONNECT_OPEN_ENDS or
+#                                         CONNECT_AIR_TERMINALS
+#   "remove that fitting"              -> DELETE_ELEMENTS. This one leaves it
+#                                         sitting there on purpose
+#   "what is connected to what"        -> TRACE_CONNECTIVITY, and it is what to
+#                                         run afterwards to see the shape left
+
+utterances:
+  - disconnect these two elements
+  - break the connection between them
+  - unhook this fitting from the duct
+  - separate these without deleting anything
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided: "unhook the
+  # terminal from the duct": CONNECT_AIR_TERMINALS answered it on both
+  # backends.
+  - unhook the terminal from the duct

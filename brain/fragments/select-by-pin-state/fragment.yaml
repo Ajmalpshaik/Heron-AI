@@ -1,0 +1,136 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-011
+semantic-identity: "the elements that are pinned, or the ones that are not"
+kind: filter
+domain: revit.selection
+capability: SELECT_BY_PIN_STATE
+# VERSION 2 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
+# #1005) - an element whose pinned state Revit will not give is counted in
+# `unresolvedElements`, never silently mixed into the scanned count, and a
+# sentence names it only when it is above 0. It was PROVEN at version 1; that
+# proof stays below as the record, and the card is DRAFT until its
+# NEEDS-CHECKING check runs and is signed (D-30).
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Narrows the model to the elements that ARE pinned, or to the ones that are
+  NOT, optionally bounded to a list of categories. It is the read half of the
+  pair SET_PIN_STATE writes, and it is the sweep that answers "what did we
+  actually lock down" before a big move.
+
+  **Asked over the whole model, "everything pinned" is mostly links and
+  datums.** Revit pins a linked model and an imported CAD file when it is
+  inserted, and most teams pin their grids and levels early. So an unbounded
+  answer is dominated by things nobody was asking about, and the category bound
+  is what makes the question the one that was meant. The report says which case
+  it just answered.
+
+  **The unpinned sweep is the more useful one, and it is the bigger one.**
+  "Which grids are NOT pinned" is a real check with a short answer; "which
+  elements are not pinned" is almost the entire model. Both are offered because
+  the first is worth having, and the count is reported beside the scan size so
+  the second cannot be mistaken for a finding.
+
+  **A pinned group and its members are separate facts.** Pinning a group
+  instance does not pin what is inside it, and this reports exactly what each
+  element says about itself.
+
+  Reports how many elements were scanned as well as how many matched, so a
+  small answer can be read against the size of the sweep.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: wantPinned
+      type: bool
+      source: request
+    - name: categories
+      type: IList<BuiltInCategory>
+      source: request
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: scanned
+      # How many were swept, reported *so a small answer can be read against
+      # the size of the sweep*. Work done, not things found (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: unresolvedElements
+      # VERSION 2 (D-64). Scanned elements whose pinned state Revit would not
+      # give, so they are in neither answer. Always carried; a sentence in
+      # `findings` names it only when it is above 0.
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124 (3,349 elements), Revit 2024, session 26904
+  positive_case: run as it would normally be run. returned bounded true, collector FilteredElementCollector,
+    elements 6 item(s) [Generic - 200mm, Generic - 200mm, Generic - 200mm, ...], findings
+    1 item(s) [6 of 6 scanned element(s) are NOT pinned, within 1 category/...], scanned 6,
+    unresolvedElements 0, wantPinned false. inputs came wantPinned as given; categories as
+    given (1). on Night Rig 1124
+  negative_case: run with categories=Walls, wantPinned=True instead - chosen because it should
+    not contain what this fragment reports. returned bounded true, collector FilteredElementCollector,
+    elements 0 item(s), findings 1 item(s) [0 of 6 scanned element(s) are pinned, within 1
+    category/cate...], scanned 6, unresolvedElements 0, wantPinned true. inputs came wantPinned
+    as given; categories as given (1). on Night Rig 1124
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: b5186ea322e860fb
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Element.Pinned` is present 2020
+  through 2027, compiled at both ends. Categories are handed to
+  `ElementMulticategoryFilter` as BuiltInCategory values rather than as
+  ElementIds built from them, so 2024's move to 64-bit ids cannot reach this
+  code.
+
+# ROUTING - repeated in SET_PIN_STATE, MOVE_ELEMENTS and SELECT_BY_WORKSET.
+#
+#   "what is pinned"                 -> here
+#   "which grids are not pinned"     -> here, wantPinned false, grids category.
+#                                       The useful shape of the question
+#   "pin all the grids"              -> SET_PIN_STATE - this one only reads
+#   "move these up 200"              -> MOVE_ELEMENTS, which REFUSES a pinned
+#                                       element rather than moving it. Run this
+#                                       first when a move comes back short
+#   "why did nothing move"           -> MOVE_ELEMENTS, which reports what it
+#                                       was blocked by - that decision is
+#                                       already written in SET_PIN_STATE's
+#                                       table and this one keeps it. Come here
+#                                       afterwards to see how much of the
+#                                       category is pinned, not to ask why one
+#                                       move failed
+#   "what is on the shared
+#    workset"                        -> SELECT_BY_WORKSET. A pin is not a
+#                                       permission and a workset is not a lock
+
+utterances:
+  - are these pinned
+  - what is pinned in this model
+  - show me everything that is pinned
+  - which grids are not pinned
+  - find unpinned elements
+  - select all pinned elements

@@ -1,0 +1,182 @@
+positive:
+  - given: >
+      a new family from the metric Generic Model template with an Integer type
+      parameter "Blade Count" holding 5, and one solid extrusion made by
+      create-family-forms, rect -300,-10 300,10 on Ref. Level from 0 to
+      50; form = its id, count "Blade Count", step "Y 100"
+    expect: >
+      labelled true; members four ids; five blades 100 mm apart along +Y in the
+      Ref. Level plan; selecting the array shows its count labelled Blade Count
+
+  - given: Blade Count set to 8 in Family Types (FLEX_FAMILY)
+    expect: eight blades, the copies' ids different from before
+
+  - given: the same form, count "3", step "Y 400 last"
+    expect: >
+      labelled false; three blades, the last 400 mm from the first, 200 mm
+      apart
+
+  - given: >
+      a vane sketched on a FREE plane (not associated, normal +X), X -301 to
+      -299; count "5", step "X 40" - along the axis its plane faces
+    expect: >
+      arrayed - the trial copy moves, so nothing is refused; four copies 40,
+      80, 120 and 160 mm along +X, every one read back
+
+  - given: >
+      version 2, a NESTED FAMILY. A host family with planes "Pitch" at 30 and
+      "Top Turn Start" at 120; a level-based Generic Model family loaded,
+      placed at 0,0,0 on Ref. Level by PLACE_FAMILY_INSTANCES, moved up 30 by
+      MOVE_ELEMENTS, its Bottom locked to "Pitch"; form = its id, count "3",
+      step "Z 60 last"
+    expect: >
+      three in all, 30 mm apart up +Z, every copy read back; members two group
+      ids, the last the far one - LOCK_NESTED_FAMILY_TO_PLANES then locked its
+      Top to "Top Turn Start". Ran 2026-10-07, scratch SpringMainProbe, kept
+
+  - given: >
+      in ABC_Spring_Compression Spring, the one-turn spring family nested,
+      count "Active Coils" (4), step "Z 73.5 last"
+    expect: >
+      labelled true; FLEX through Active Coils 4, 5 and 8 re-made the copies,
+      each one Pitch apart, the last ending at Top Turn Start. Ran 2026-10-07
+
+  - given: >
+      version 3 - the same blade with no lock on its top, Extrusion Start
+      and End linked to parameters and its X faces locked; count "Blade
+      Count", step "Y 450 last"
+    expect: >
+      arrayed - the trial row of three spaced as asked - and FLEX_FAMILY
+      through a count change comes back restored (5b-373)
+
+  - given: >
+      VERSION 4 - a DETAIL ITEM. A saved scratch metric Generic Model family
+      with a metric Detail Item "Flow Arrow" (one 600 mm detail line) loaded,
+      placed once in the "Ref. Level" plan at 0,300,0 by
+      PLACE_DETAIL_COMPONENTS; form = that instanceId, count "4", step "X 200"
+    expect: >
+      arrayed IN "Ref. Level" (not the 3D view): four in all, 200 mm apart
+      along +X, each copy read back by its insertion point and belonging to
+      "Ref. Level"; members three group ids, the last the far one. In Revit
+      the four arrows show in the plan and in no elevation
+
+  - given: VERSION 3, STILL - the solid extrusion's id, count "3", step "X 20"
+    expect: >
+      arrayed in the 3D view as before, every copy read back by its box -
+      version 4 changed nothing for a form
+
+  - given: >
+      VERSION 5 (5b-1261) - a scratch metric Generic Model family with
+      reference planes "Left" and "Leg End" 300 mm apart, a dimension between
+      them labelled length "Leg Length", and a solid extrusion 20 x 20 sketched
+      ON "Leg End" and extruded back to "Left", its far face locked to "Left"
+      (the heater's legs); form = its id, count "3", step "Z 80"
+    expect: >
+      ARRAYED, not refused - three in all, 80 mm apart up +Z, every copy read
+      back; a finding naming the reference plane "Leg End" and "Leg Length",
+      saying the row was read at this type only, to flex it with FLEX_FAMILY,
+      and that a part a size stretches is arrayed as a nested family (the
+      family-creation method, step 10). If REPORT_FAMILY_FORMS then reads the
+      arrayed forms on "<not associated>", a second finding says how many of
+      the three, and FLEX_FAMILY at Leg Length 500 shows whether the row broke
+
+  - given: >
+      VERSION 5 (5b-358) - the solid extrusion on Ref. Level, count "3", step
+      "Y 100"
+    expect: >
+      members two group ids and memberForms two extrusion ids, the same order
+      - each memberForms id is an Extrusion whose group is the members id
+      beside it; the void-copies finding, for a void, names memberForms
+
+negative:
+  - given: >
+      VERSION 5 (5b-1261) - the same Leg Length family, but the extrusion
+      sketched on Ref. Level (a level, no reference plane, no label names it);
+      form = its id, count "3", step "Y 100"
+    expect: >
+      arrayed, and NO finding naming a reference plane or "Leg Length"; if the
+      arrayed forms still read "Ref. Level" no work-plane finding either - if
+      they read "<not associated>", that is the answer to what was NOT
+      CHECKED, and the work-plane finding fires on every array: record it
+
+  - given: >
+      VERSION 5 - a vane on a FREE plane (its work plane already reads
+      "<not associated>" before the array), count "5", step "X 40"
+    expect: >
+      arrayed, and no work-plane finding - a plane that was not associated
+      before cannot be lost by the array
+
+  - given: >
+      VERSION 4 - the same nested Flow Arrow in "Ref. Level"; count "3", step
+      "Z 100" - out of the view's plane
+    expect: >
+      refused before anything is made - drawn in "Ref. Level", its row stays
+      in that plane, along X or Y; arrayId and members empty
+
+  - given: >
+      a vane sketched on Center (Left/Right), X -401 to -399 (5b-357); count
+      "21", step "X 40" - or "X 800 last"
+    expect: >
+      refused before anything is kept - the plane named, the trial copy
+      moved 0 mm of the 40 mm asked, rows along Y or Z stay in that plane, and
+      the two ways round it; arrayId and members empty
+
+  - given: >
+      version 3 (5b-374) - a blade sketched on Ref. Level, its top face
+      LOCKED to a height plane (as the Family21 damper's was); count
+      "Blade Count" (4), step "Y 450 last"
+    expect: >
+      refused before anything is kept - the trial row of three moved its
+      middle copy 0 mm of the 150 asked; the lock listed (its top face
+      locked to the plane, by name); the way round: Ref. Level, Extrusion
+      Start and End linked, faces across the row locked before, the first
+      and last copy's along it after. Version 2's trial of two passed this
+      and the real call threw "one reads 0 mm"
+
+  - given: count "Show_Handle", a Yes/No parameter
+    expect: refused - not an Integer parameter - and nothing arrayed
+
+  - given: count "1"
+    expect: refused - not an array - and nothing arrayed
+
+  - given: two forms' ids, commas between
+    expect: refused - one form per array - and nothing arrayed
+
+  - given: a project in front
+    expect: notAFamily true and nothing arrayed anywhere
+
+  - given: a reference plane's id as the form
+    expect: refused as neither a form nor a nested family, and nothing arrayed
+
+  - given: >
+      VERSION 6 (5b-1998) - a blade already ARRAYED (count "Blade_Count",
+      step "Z 45", kept), one of its COPIES' form id from `memberForms` named
+      again; count "Blade_Count", step "X 45"
+    expect: >
+      refused before any trial row - the blade is a copy in the array, by its
+      id, 5 in all, its count following "Blade_Count", inside that array's
+      group; the array's original named; change "Blade_Count" in each type,
+      or name a form in no array or group. NOT a thrown call: version 5
+      failed this one (fragment_threw) on Revit 2020, 2026-11-23
+
+  - given: >
+      VERSION 6 - the same row's ORIGINAL blade, by the id it was arrayed by;
+      count "3", step "Y 45"
+    expect: >
+      refused the same way - the original of the array, nothing tried
+
+  - given: >
+      VERSION 6 - an extrusion inside a plain MODEL GROUP (Create Group by
+      hand), no array; count "3", step "Z 45"
+    expect: >
+      refused naming the group - ungroup it first - and nothing arrayed
+
+second_route:
+  - >
+      The Ref. Level plan and the 3D view in the Family Editor: count the
+      blades and dimension two neighbours by hand; select the array and read
+      its label; flex Blade Count in Family Types and count again
+  - >
+      Version 4: the Ref. Level plan in the Family Editor - the arrows counted
+      and two neighbours dimensioned by hand; select one copy and Properties
+      names its Owner View; the elevations and 3D view show none of them

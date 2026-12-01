@@ -1,0 +1,209 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-018
+semantic-identity: "what is physically overlapping this one element"
+kind: filter
+domain: revit.selection
+capability: SELECT_TOUCHING
+version: 2
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO FIND_CLASHES (find-clashes), on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools", "merge means ... all area need to be covered". Constitution Article
+# 1: kept, never deleted, so its record and its proof stay readable and it can
+# be brought back. Nothing offers it now - retrieval leaves DEPRECATED out, and
+# its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to FIND_CLASHES. The proof below is
+# the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FIND_CLASHES
+  why: >
+    The same solid-overlap test, one element against the model. FIND_CLASHES
+    version 4 takes it with no second set typed: `against` may be left out,
+    and with no `against` and no link asked for it searches this model for
+    `categories` (names, or all) - the element handed in never returned as
+    touching itself - and hands what overlaps on as `elements`, this model's
+    own only, for SET_SELECTION or ISOLATE_ELEMENTS. "Overlapping is not
+    meeting" is said when nothing overlaps; links are read only when asked
+    (D-59), the linked hits named as text with their Fire Rating. Nothing
+    was left out.
+
+purpose: >
+  Finds the elements whose real geometry OVERLAPS one given element -
+  "what is clashing with this beam", "what is running through this wall" -
+  optionally bounded to a list of categories.
+
+  **Overlapping is not the same as meeting, and for MEP that distinction
+  decides the answer.** Two ducts joined by an elbow at a shared connector are
+  touching face to face and do NOT occupy the same space, so this returns
+  nothing for them - proved by running it against exactly that pair, across
+  every category. It is not a fault: the test is volumetric overlap, and a clean
+  connection has none. "What is connected to this duct" is TRACE_CONNECTIVITY;
+  this is "what is in the same place as it".
+
+  **So an empty answer means no clash, not no relationship**, and the report
+  says so rather than leaving a bare zero to be misread as a broken filter.
+
+  **The element is never returned as touching itself.** It overlaps its own
+  geometry perfectly, and including it would put a false pair in every clash
+  list built on this.
+
+  **This is one element against the model.** FIND_CLASHES takes two SETS and
+  reports pairs, which is what a coordination round needs; this is the single
+  question a modeller asks with something already selected.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as
+  version 1 did. With it set, the target's solids are carried into each
+  placement of every loaded link and tested against that link's elements,
+  and `linkedMatches` gives each link's count by category and then names
+  every overlap, up to twenty a link - the type, the id IN THE LINK and the
+  **Fire Rating**. *"What does this pipe run through"* is usually answered
+  by the architect's walls and the structural slabs, and whether the wall
+  is 2-hour is the question that follows. `linksSearched` says how many
+  links were read: set and 0 means "you asked, and none are loaded".
+  **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays
+  this model's own; the chain revives ids against this model, and a linked
+  id that happens to be in use here binds an unrelated element
+  (FRAGMENT-ISSUES row 75). Only model elements are read from a link, never
+  its views or sheets. Links nested inside a link are not read, and are
+  counted in the answer. This is version 2, and DRAFT until proved.
+
+# A NAME TWO PARAMETERS SHARE IS NEVER READ: a linked element whose Fire Rating
+# two parameters carry - a shared or project "Fire Rating" bound beside the
+# built-in one, on the element or on the type the lookup falls through to -
+# reads "Fire Rating NOT READ - N parameters share that name" in
+# `linkedMatches`, never either value (D-54 s3, FRAGMENT-ISSUES 5b-203; added
+# 2026-10-09). Written here and not in `purpose`, as on check-sleeve-size's
+# card: the purpose is embedded for routing, and on that card's change a
+# purpose sentence about this moved other cards' utterances in check-routing,
+# measured against d9b27f03 (row 5b-203's 2026-10-09 note). Not measured for
+# this card.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: target
+      type: Element
+      source: request
+    - name: categories
+      type: IList<BuiltInCategory>
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: findings
+      type: IList<string>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then the links' own lines. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75). Since 2026-10-09 a Fire
+      # Rating two parameters share reads NOT READ there, never either
+      # value (D-54 s3, FRAGMENT-ISSUES 5b-203).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-21'
+  by: Ajmal PS
+  model: Cinematic ID Test (5,262 elements), Revit 2020, session 68704
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase's own values. returned describeLinked
+    Func`3, elements 2 item(s) [Wall - Timber Clad, Interior - 165 Partition (1-hr)], findings
+    1 item(s) [2 element(s) physically overlap '1730 x 2134mm' (id 906937),...], fireRatingOf
+    Func`2, includeLinks false, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s),
+    linkTypes 0 item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal
+    0, linksSearched 0, nestedLinks 0. inputs came target as given; categories as given (2);
+    includeLinks not given - false (optional). on Cinematic ID Test
+  negative_case: run with categories=Planting, target=selected arranged with categories=Doors,
+    exact=False, maxMm=6650,300,1200, minMm=6450,200,800 instead - chosen because it should
+    not contain what this fragment reports - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase's own values. returned describeLinked
+    Func`3, elements 0 item(s), findings 2 item(s) [0 element(s) physically overlap '1730
+    x 2134mm' (id 906937),..., Nothing OVERLAPS it. That is not the same as nothing being
+    r...], fireRatingOf Func`2, includeLinks false, linkBlocked , linkDocs 0 item(s), linkPlacements
+    0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s) [Host model only - links not read],
+    linkedTotal 0, linksSearched 0, nestedLinks 0. inputs came target as given; categories
+    as given (1); includeLinks not given - false (optional). on Cinematic ID Test
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: b2eb31859e1a8978
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ElementIntersectsElementFilter` is
+  present 2020 through 2027, compiled at both ends. The target is excluded by
+  comparing ElementId to ElementId, never by reading either as a number.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# Another tool, on real models and mostly on Revit 2020, found this shape SLOW
+# on a large model. The solid-intersection filter is a SLOW filter - it opens
+# each element's geometry - and here it is applied to every element in the
+# document, with the category list, a QUICK filter, added after it. A
+# bounding-box filter around the target, or the category filter placed first,
+# would narrow the set before any geometry is opened. Whether Revit reorders
+# the two by itself is not known here, and the time has not been measured
+# here. A note only: the fragment was DRAFT at the time and nothing was
+# changed. NEEDS-CHECKING AJ9 asks for the time on a large model.
+
+# ROUTING - repeated in FIND_CLASHES, TRACE_CONNECTIVITY and SELECT_IN_REGION.
+#
+#   "what is clashing with this"     -> here
+#   "what runs through this wall"    -> here
+#   "what is touching this beam"     -> here
+#   "what is connected to this duct" -> TRACE_CONNECTIVITY. A clean connection
+#                                       has NO volumetric overlap, so this
+#                                       fragment returns nothing for it - a
+#                                       correct answer to a different question
+#   "run a clash check"              -> FIND_CLASHES - two sets, pairs
+#                                       reported, which is what a coordination
+#                                       round needs
+#   "what is in this area"           -> SELECT_IN_REGION - a volume, not an
+#                                       element, as the target
+
+utterances:
+  - what is clashing with this
+  - what is touching this element
+  - what runs through this wall
+  - find everything overlapping this
+  - what is in the same place as this
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided:
+  # PLACE_LINE_BASED_FAMILY answered it on the trained backend.
+  - what is touching this beam
+  # ADDED 2026-10-09, row 5b-387. PROPOSE_MEP_OPENINGS's table claimed it,
+  # and SET_WALL_CONSTRAINTS answered it on the trained backend - a write
+  # answering a question. This card answers it on its own; that table now
+  # points here, and keeps "what penetrates these walls and how big".
+  - what penetrates this wall

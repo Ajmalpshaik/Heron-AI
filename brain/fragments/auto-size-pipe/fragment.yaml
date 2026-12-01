@@ -1,0 +1,261 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-041
+semantic-identity: "size these pipes from the flow they carry"
+kind: action
+domain: revit.mep
+capability: AUTO_SIZE_PIPE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Sizes pipe from the flow it already carries, by the velocity method: the bore
+  that gives flow divided by the target velocity, snapped UP to the next real
+  size. Reports the velocity that results, so a run left screaming at 4 m/s is
+  visible before anybody builds it.
+
+  **NOMINAL SIZE IS NOT BORE, AND ON PIPE THAT IS AN ENGINEERING ERROR RATHER
+  THAN A ROUNDING ONE.** This is the difference from AUTO_SIZE_MEP and the
+  reason the two are not one fragment. A duct labelled 300 is 300 across the
+  inside. A pipe labelled 50 has an internal bore of about 53 in steel and
+  about 44 in a thick-walled plastic - and velocity goes as the square of it,
+  so calling the label the bore is wrong by a fifth at the sizes where noise
+  and erosion actually bite.
+
+  **SO THE BORES ARE ASKED FOR SEPARATELY, PAIRED WITH THE LABELS.** Give both
+  lists and every velocity reported is real. Give only the labels and the
+  fragment still sizes, still reports - and says on every row that the velocity
+  is approximate, plus which way it is wrong: a true bore LARGER than the label
+  means the real velocity is lower than reported, which is safe, and a bore
+  SMALLER than the label means it is higher, which is the direction that causes
+  the noise complaint. An approximate number nobody flagged is the number that
+  gets signed off.
+
+  **THE VELOCITY IS YOURS AND NO DEFAULT IS WORTH TRUSTING.** A chilled water
+  main at 2.5 m/s and a branch at 1.0 m/s are both normal and give completely
+  different pipes for the same flow, and copper, steel and plastic have
+  different erosion limits. Size one system at a time, at that system's figure.
+  This fragment does not know what service it is looking at and does not
+  pretend to.
+
+  **IT READS THE FLOW REVIT ALREADY HAS AND CALCULATES NO DEMAND.** Revit fills
+  that in from the fixtures and equipment downstream once the system is
+  connected. A pipe connected to nothing reads zero, and zero sizes to nothing
+  - so those are reported as NO FLOW, never quietly sized to the smallest pipe
+  in the list. A whole run with no flow is a CONNECTIVITY problem and
+  TRACE_CONNECTIVITY is where it goes.
+
+  **IT IS NOT THE FIXTURE-UNIT SIZER AND IT IS NOT FOR DRAINAGE.** Domestic hot
+  and cold water is sized from fixture units through a probable-demand curve,
+  which takes completely different inputs; a gravity drain is sized on fixture
+  units and fall, not on a velocity in a full bore. Both are different jobs, not
+  different numbers in this one.
+
+  **IT ALWAYS ROUNDS UP, NEVER TO NEAREST.** Rounding down to the nearer size
+  pushes the velocity above the design figure, which is the one direction that
+  causes noise and rework.
+
+  **IT SIZES SEGMENTS, NOT A SYSTEM.** It does not step a main down as branches
+  take flow off it - each pipe is sized to its own flow. A main that should
+  reduce at each tee has to be split first.
+
+  **EVERY SIZE IS READ BACK.** A pipe type whose segment offers only certain
+  sizes refuses anything else, and it refuses quietly. The velocity reported is
+  computed on the size that came back, not on the size that was asked for.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). There is
+  no dry-run switch: previewing is the host's approval gate.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `boresMm`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # No default. See the purpose - this is the number the whole result turns on.
+    - name: targetVelocity
+      type: double
+      source: request
+    # Real manufactured sizes, in millimetres, ascending. Supplied rather than
+    # built in: a size table is a project standard, not a constant.
+    - name: nominalSizesMm
+      type: IList<double>
+      source: request
+    # The true internal bore of each entry above, same order, same length.
+    # Empty is allowed and makes every reported velocity approximate.
+    - name: boresMm
+      type: IList<double>
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: sized
+      role: result
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: noFlow
+      # Pipes carrying no flow figure, so it could not be sized. The evidence
+      # it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+    - name: velocityIsApproximate
+      # A caveat on the velocity reported, not a measurement of its own. Never
+      # a pipe it sized (D-52).
+      role: accounting
+      type: bool
+    - name: openConnectorsBefore
+      # Open piping ends on the pipes and the fittings joined to them, counted
+      # BEFORE any size was set. Evidence of the state it started from, never
+      # a thing it found (D-52).
+      role: accounting
+      type: int
+    - name: openConnectorsAfter
+      # The same count after the sizes were set, over the same pipes, what a
+      # walk through fittings now reaches, and everything seen before that
+      # still exists. Equal to the count before when nothing was set.
+      role: accounting
+      type: int
+    - name: openedByResize
+      # Elements with more open piping ends after the resize than before - a
+      # fitting left at the old size, a transition Revit added. Every pipe can
+      # read its new size while this is not empty, which is why it is its own
+      # answer.
+      role: result
+      type: IList<ElementId>
+
+proof:
+  date: '2026-10-21'
+  by: Ajmal PS
+  model: MEP Night Test, Revit 2020, session 68704 - the count is NOT recorded because 5,262
+    elements was measured on Cinematic ID Test, the document in front, and this ran against
+    another one (row 15)
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name with this phase''s own values - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned connectorsOf Func`2,
+    cubicMetresPerCubicFoot 0.028316846592, findings 136 item(s) [528352: flow 10.31 L/s,
+    was 100 mm, needs 104.6 mm bore, now..., 530080: flow 0.57 L/s, was 20 mm, needs 24.6
+    mm bore, now 25..., 530081: flow 0.57 L/s, was 20 mm, needs 24.6 mm bore, now 25..., ...],
+    fittingsIn Func`2, haveBores true, isFitting Func`2, mmPerFoot 304.8, noFlow 2 item(s)
+    [531211, 817493], openAround Func`1, openConnectorsAfter 45, openConnectorsBefore 45,
+    openEnds Func`2, openedByResize 0 item(s), pipeFittingCategory 1 item(s) [id -2008049],
+    refused 0 item(s), sized 134, targetVelocity 1.2, velocityIsApproximate false. inputs
+    came elements from select-by-category-name (136); targetVelocity as given; nominalSizesMm
+    as given (13); boresMm as given (13). on MEP Night Test'
+  negative_case: 'run with boresMm=1, nominalSizesMm=1, targetVelocity=1.2 arranged with categoryName=Pipes,
+    inViewOnly=FloorPlan: Level 1 HVAC Pipe Plan_A instead - chosen because it should not
+    contain what this fragment reports - the arrangement was re-made first by running select-by-category-name
+    with this phase''s own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned connectorsOf Func`2, cubicMetresPerCubicFoot 0.028316846592,
+    findings 1 item(s) [2 pipe(s) carry no flow and were NOT sized. That is not a pa...],
+    fittingsIn Func`2, haveBores true, isFitting Func`2, mmPerFoot 304.8, noFlow 2 item(s)
+    [531211, 817493], openAround Func`1, openConnectorsAfter 45, openConnectorsBefore 45,
+    openEnds Func`2, openedByResize 0 item(s), pipeFittingCategory 1 item(s) [id -2008049],
+    refused 134 item(s) [528352: needs 104.6 mm bore, which is larger than every size...,
+    530080: needs 24.6 mm bore, which is larger than every size ..., 530081: needs 24.6 mm
+    bore, which is larger than every size ..., ...], sized 0, targetVelocity 1.2, velocityIsApproximate
+    false. inputs came elements from select-by-category-name (136); targetVelocity as given;
+    nominalSizesMm as given (1); boresMm as given (1). on MEP Night Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 6dee5263f2dc0a83
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `BuiltInParameter.RBS_PIPE_FLOW_PARAM`
+  and `BuiltInParameter.RBS_PIPE_DIAMETER_PARAM` are present 2020 to 2027, and
+  `Parameter.AsDouble` / `Parameter.Set(double)` are unchanged.
+
+  **No units API is touched, and on this fragment that is the whole version
+  story.** Revit's internal length is feet and its internal flow is cubic feet
+  per second; both are converted by plain arithmetic - 304.8 millimetres per
+  foot and 0.028316846592 cubic metres per cubic foot, which is exact. Asking
+  Revit to convert would mean `DisplayUnitType` before 2021 and `ForgeTypeId`
+  from 2022, which is the break this project refuses to write (D-20).
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# Another tool, on real models and mostly on Revit 2020, resized a connected
+# run and Revit left the FITTINGS at the old size and added transitions: 22
+# pipes became 41 elements, and unions became two transitions back to back
+# with connectors left open. Every pipe still read its new size. Nothing in
+# this repository has reproduced it yet, and the cards of SET_MEP_SIZE and
+# AUTO_SIZE_MEP said nothing about it.
+#
+# What is done about it here: the open piping ends on the pipes and the
+# fittings joined to them are counted before any size is set and again after,
+# and any element with more open ends afterwards is named in
+# `openedByResize`. What is NOT done: nothing is repaired, and no fitting is
+# resized - the report is where it stops. NEEDS-CHECKING AJ2 is the check on a
+# real model.
+#
+# Found beside it and fixed in the same change: the size was read back
+# straight after the set, before any regeneration, so a size the pipe type
+# snapped could never be seen - the parameter still reports what was asked
+# for until the model regenerates. It now regenerates first, as AUTO_SIZE_MEP
+# always has.
+
+# ROUTING - repeated in AUTO_SIZE_MEP, SET_MEP_SIZE and MEASURE_MEP_VELOCITY.
+#
+#   "size these pipes"                    -> here
+#   "size the chilled water from the
+#    flow"                                -> here
+#   "what size should this pipe be"       -> here - it writes the answer. To
+#                                            only ASK, MEASURE_MEP_VELOCITY
+#                                            reads what the current size gives
+#   "size these ducts"                    -> AUTO_SIZE_MEP. Same method, air,
+#                                            and it holds one dimension on a
+#                                            rectangle. It does NOT do pipe:
+#                                            the label-versus-bore problem
+#                                            barely exists on duct and decides
+#                                            the answer on pipe
+#   "make these pipes 50 mm"              -> SET_MEP_SIZE - a size somebody has
+#                                            already decided. No flow is read
+#                                            and nothing is calculated
+#   "size the hot and cold water"         -> NOT here. Fixture units through a
+#                                            probable-demand curve is a
+#                                            different input entirely, and
+#                                            belongs in a skill
+#   "size the drainage"                   -> NOT here. Fixture units and fall,
+#                                            not a velocity in a full bore
+#   "why is there no flow in this run"    -> TRACE_CONNECTIVITY
+#
+# THE SENTENCE "SIZE THE PIPEWORK" MEANS THIS ONLY WHEN A FLOW ALREADY EXISTS
+# IN THE MODEL. On a domestic water job it means the fixture-unit chain, and
+# handing that job to this one sizes every pipe to zero.
+
+# THE SERVICE NAME IS DELIBERATELY NOT IN ANY UTTERANCE HERE. An earlier draft
+# declared "auto size the chilled water pipes", and it took "show me the chilled
+# water" away from SELECT_BY_MEP_SYSTEM - a sentence that selects and changes
+# nothing, answered by a fragment that resizes pipework. Measured 2026-09-06.
+# The noun was doing the routing, not the verb; every utterance below is led by
+# what this DOES, and the services it applies to are named in the purpose, which
+# is indexed far more weakly than a declared sentence.
+utterances:
+  - size these pipes
+  - size the pipework from the flow
+  - work out the pipe sizes from the flow rate
+  - size these pipes to a velocity
+  - resize the pipes for the design velocity
+  - size the pipes to the design velocity

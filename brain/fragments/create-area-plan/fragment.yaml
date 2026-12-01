@@ -1,0 +1,126 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-137
+semantic-identity: "make a new area plan view for this level, to place areas in"
+kind: action
+domain: revit.views
+capability: CREATE_AREA_PLAN
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Creates an area plan view for one level - the Gross Building or the
+  Rentable plan that areas are placed and boundaries drawn in.
+
+  **IT CLOSES A HOLE PLACE_AREAS LEFT OPEN.** Areas can only be placed in an
+  area plan, and CREATE_PLAN_VIEW makes floor and ceiling plans only - so
+  PLACE_AREAS and CREATE_AREA_BOUNDARY_LINES had nowhere to work in a project
+  that had no area plan yet.
+
+  **WHICH KIND IS NAMED, NEVER GUESSED.** Gross Building and Rentable are
+  measured to different faces of a wall and give different totals; the
+  kinds this model holds are listed when the name matches none.
+
+  **ONE AREA PLAN PER LEVEL AND KIND IS MADE, NOT A SECOND.** An area plan
+  that already exists for that level and kind is reported by name and nothing
+  is made - two of one kind invite areas placed twice.
+
+  **IT MAKES THE VIEW AND DRAWS NO BOUNDARY.** Revit's own dialog offers to
+  draw boundary lines round the exterior walls; this does not, and says so.
+  CREATE_ROOM_SEPARATION_LINES, with lineKind area, is that step.
+
+  ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `viewName`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: level
+      type: Level
+      source: request
+    # The area scheme's name exactly as Area and Volume Computations shows it.
+    - name: areaSchemeName
+      type: string
+      source: request
+    # The new view's name. Empty - Revit's own name.
+    - name: viewName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: created
+      role: result
+      type: View
+    - name: existing
+      # The area plan that was already there for this level and scheme, by
+      # name - empty when there was none. The evidence it looked (D-52).
+      role: accounting
+      type: string
+    - name: refused
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created ViewPlan, existing , findings
+    2 item(s) [Made the area plan 'Level 1' for level 'Level 1' in the 'Gro..., NO AREA BOUNDARY
+    WAS DRAWN. CREATE_AREA_BOUNDARY_LINES draws...], name , refused 0 item(s), wanted Gross
+    Building. inputs came level as given; areaSchemeName as given; viewName as given. on Project2
+  negative_case: 'run with areaSchemeName=No Such Scheme, categoryName=Text Notes, inViewOnly=FloorPlan:
+    Level 1, level=Level 1, viewName= instead - chosen because it should not contain what
+    this fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned created (null), existing , findings 1 item(s) [No area
+    scheme is called ''No Such Scheme'', so NOTHING WAS CR...], name , refused 1 item(s) [No
+    area scheme is called ''No Such Scheme'', so NOTHING WAS CR...], wanted No Such Scheme.
+    inputs came level as given; areaSchemeName as given; viewName as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: fa07900de3372731
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ViewPlan.CreateAreaPlan`,
+  `ViewPlan.AreaScheme`, `View.GenLevel` and `AreaScheme` are present 2020
+  through 2027, read with tools/api-surface on 2026-10-14. Ids are compared as
+  ElementIds, never as numbers.
+
+# ROUTING - the same rows are in PLACE_ROOMS and CREATE_PLAN_VIEW.
+#
+#   "make the gross area plan for level 1"  -> here
+#   "add a rentable area plan"              -> here
+#   "make the plan for this level"          -> CREATE_PLAN_VIEW - a floor or
+#                                              ceiling plan, not an area plan
+#   "draw the area boundaries"              -> CREATE_ROOM_SEPARATION_LINES,
+#                                              lineKind area, in the plan made
+#                                              here (CREATE_AREA_BOUNDARY_LINES
+#                                              until 2026-11-01)
+#   "place the areas in the GIA plan"       -> PLACE_ROOMS, placeKind area,
+#                                              after both (PLACE_AREAS until
+#                                              2026-11-01)
+
+utterances:
+  - make the gross building area plan for level 1
+  - create an area plan for this level
+  - add a rentable area plan for level 2
+  - make area plans for the upper floors

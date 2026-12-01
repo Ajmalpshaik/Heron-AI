@@ -1,0 +1,145 @@
+heron-agent: HERON-REVIT-DIM-031
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-123
+semantic-identity: "list the keynote tags and the keynote values the keynote table does not hold"
+kind: action
+domain: revit.annotation
+capability: REPORT_KEYNOTES
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# TWO QUESTIONS, ANSWERED TOGETHER: the keynote tags (view, text shown, and
+# whether that text is a key or a keynote text in the table), and every Keynote
+# value on element types and materials with the ones the table does not hold.
+#
+# A VALUE THE TABLE DOES NOT HOLD IS THE FINDING - the keynote file was swapped
+# or edited, an element still carries a key no longer in it, and the legend has
+# no line for it.
+#
+# THE TABLE IS REVIT'S LOADED COPY (KeynoteTable), not the file on disk.
+#
+# Changing a keynote value is WRITE_ELEMENT_PARAMETERS on the Keynote
+# parameter; this only reads.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Lists keynote tags with the text each shows, and every keynote value used on
+  element types and materials, naming the values the loaded keynote table does
+  not hold.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `viewName`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # One view for the tags by its Project Browser name; an EMPTY value reads
+    # every view. The values on types and materials are always read for the
+    # whole model. A string, because a View need cannot be left out.
+    # Where a plan and a ceiling plan share a name, write the kind first:
+    # "FloorPlan: Level 1". A name that still answers to two views is refused.
+    - name: viewName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: keynotes
+      # ONE STRING - a line per tag, then the values the table does not hold -
+      # because a list reaches the chat cut to three entries.
+      role: result
+      type: string
+    - name: tagCount
+      role: result
+      type: int
+    - name: missingFromTable
+      # Keynote values on types or materials that are not a key in the loaded
+      # table, each with up to five of the types carrying it (D-52).
+      role: accounting
+      type: IList<string>
+    - name: tableLoaded
+      # False when the model has no keynote table loaded - then nothing could
+      # be checked against one, and the findings say so (D-52).
+      role: accounting
+      type: bool
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-02'
+  by: Ajmal PS
+  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 57392
+  positive_case: 'run as it would normally be run. returned collector FilteredElementCollector,
+    findings 1 item(s) [3 keynote tag(s) in "North Wall Window Detail"; 80 keynote v...],
+    keynotes tag 2374992 | North Wall Window Detail | "6" Metal Stud" | a keynote text in
+    the table
+
+    tag 2375010 | North Wall Window Detail | "Backer Rod w/ Sealant" | a keynote text in the
+    table
+
+    tag 2375015 | North Wall Window Detail | "6" Metal Stud" | a keynote text in the table,
+    keys HashSet`1, lines 3 item(s) [tag 2374992 | North Wall Window Detail | "6" Metal Stud"
+    | a..., tag 2375010 | North Wall Window Detail | "Backer Rod w/ Seal..., tag 2375015 |
+    North Wall Window Detail | "6" Metal Stud" | a...], missingFromTable 0 item(s), readValue
+    Action`1, seen 80 entry(ies), tableLoaded true, tagCount 3, texts HashSet`1, view ViewSection,
+    viewProblem (null), wantedView North Wall Window Detail. inputs came viewName as given.
+    on Snowdon Towers Sample Architectural'
+  negative_case: run with viewName=Parapet Detail - Typical instead - chosen because it should
+    not contain what this fragment reports. returned collector FilteredElementCollector, findings
+    1 item(s) [0 keynote tag(s) in "Parapet Detail - Typical"; 80 keynote v...], keynotes
+    , keys HashSet`1, lines 0 item(s), missingFromTable 0 item(s), readValue Action`1, seen
+    80 entry(ies), tableLoaded true, tagCount 0, texts HashSet`1, view ViewSection, viewProblem
+    (null), wantedView Parapet Detail - Typical. inputs came viewName as given. on Snowdon
+    Towers Sample Architectural
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 5e856d8f10c1f928
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. KeynoteTable.GetKeynoteTable,
+  KeyBasedTreeEntryTable.GetKeyBasedTreeEntries, KeyBasedTreeEntry.Key,
+  KeynoteEntry.KeynoteText, IndependentTag.TagText and KEYNOTE_PARAM are
+  present 2020 through 2027 - read off RevitAPI.xml in the Nice3point
+  reference packages for all eight releases on 2026-10-12. The tag's target is
+  not read, so the 2022 change to how a tag names its element does not reach
+  it.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "check the keynotes"                      -> here
+#   "which keynotes are not in the keynote file" -> here
+#   "change the keynote on these"             -> WRITE_ELEMENT_PARAMETERS, the
+#                                                Keynote parameter
+#   "which elements are not tagged"           -> FIND_UNTAGGED_ELEMENTS
+#   "which keynote file is this project using" -> REPORT_KEYNOTE_FILE - the
+#                                                file and its entry count
+#   "reload the keynote file"                 -> LOAD_KEYNOTE_FILE, a write
+#   "load the keynote file C:\Standards\Keynotes.txt" -> LOAD_KEYNOTE_FILE
+#   "set keynote numbering to by sheet"       -> NOTHING HERE DOES THAT - no
+#                                                Revit API member reaches the
+#                                                numbering method (row 5b-1420);
+#                                                Annotate > Keynoting Settings
+
+utterances:
+  - check the keynotes against the keynote file
+  - which keynote values are missing from the keynote table
+  - list the keynote tags on this sheet view
+  - what do the keynotes say
+  - check the keynotes

@@ -1,0 +1,185 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-049
+semantic-identity: "align and lock a nested family's own reference planes to the planes of the family it sits in"
+kind: action
+domain: revit.families
+capability: LOCK_NESTED_FAMILY_TO_PLANES
+version: 4
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 3 (2026-11-11) - A DETAIL ITEM TOO, and back to DRAFT. Version 2 was
+# PROVEN on 2026-10-07 (the proof block then below, kept as the record of what it
+# proved); its C# moved, so it was DRAFT again at the time until NEEDS-CHECKING
+# Group NB is run (D-30, D-117). On 2026-11-11 (Revit 2020) four nested
+# `Diffuser Flow Arrow_DRAFT` detail items in a square diffuser family refused
+# every lock with "The nested family has no extent to read back": Revit gives a
+# view-based instance no box outside a view. FRAGMENT-ISSUES row 5b-1492. A
+# model family takes exactly the path it took before.
+#
+# VERSION 4 (2026-11-11) - A DETAIL ITEM WITH NO OWNER VIEW. Group NB's first
+# run (NB1, Revit 2020, scratch family) threw the same "no extent to read back":
+# version 3 knew a detail item only by its owner view, and a detail item placed
+# by PLACE_FAMILY_INSTANCES - on a level's plane, the only way Heron places one
+# in a family - has none. Now known by its category or View Based placement too,
+# and locked in the plan of its level. Still DRAFT at the time. Row 5b-1494.
+
+purpose: >
+  ALIGNS AND LOCKS a nested family to the planes of the family it sits in - the
+  padlock after Align - so it follows the planes a labelled dimension moves
+  instead of staying where it was dropped.
+
+  **ITS SIDES ARE ITS OWN PLANES' IS REFERENCE** - Left, Right, Front, Back,
+  Top, Bottom and the three centres - which are the only planes a nested
+  component shows to the family around it. A side it does not have is refused with the
+  sides it does; SET_FAMILY_PLANE_REFERENCE, run in the nested family, gives a
+  plane one.
+
+  **A SIDE IS LOCKED ONLY TO A PLANE IT ALREADY LIES ON** - Revit's own rule
+  for the alignment call. A side turned the other way is refused before
+  anything is locked; Revit refuses the rest by its own words.
+
+  **THE LOCKS ARE PAIRS**, nested side = this family's plane or level,
+  semicolons between. The nested component is named by its id, or SELECTED
+  and called `selected`.
+
+  **AN ARRAY'S COPY TOO** (version 2, 2026-10-07): every array member is a
+  model group, and ARRAY_FAMILY_FORMS gives back the groups' ids; a group
+  holding exactly one nested family is locked through it. Measured on a
+  scratch family: the last copy of a row spread to its last member, its Top
+  locked to a plane, re-spaced the row when the plane moved; the second copy
+  of a row stepped member by member was refused by Revit. Proved again
+  2026-10-07 on scratch SpringProof, signed by Ajmal PS.
+
+  **A DETAIL ITEM TOO** (version 3, 2026-11-11): a view-based nested family -
+  a detail item placed in the family's plan, like a diffuser's flow arrows - is
+  locked in the view it is drawn in, as Align is used on it by hand, and only to
+  a plane seen edge-on there: a level, or any plane lying flat in that view, is
+  refused before anything is locked.
+
+  **ONE WITH NO VIEW OF ITS OWN TOO** (version 4, 2026-11-11): a detail item
+  placed by PLACE_FAMILY_INSTANCES sits on a level's plane and belongs to no
+  view, so it is known by its category, Detail Items, or its family's View
+  Based placement, and locked in the floor plan of the level it sits on - any
+  floor plan when none is of that level - or, standing on a vertical plane, in
+  an elevation looking at it: where Align is used on it by hand.
+
+  **ALL OR NOTHING, READ BACK**: a lock never moves what it locks, so the
+  nested family's extent is read before and after, and any move fails the
+  call. A detail item has no extent outside its view, so it is read back by its
+  insertion point and, where Revit gives one, its box in its own view.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: uidoc
+      type: UIDocument
+    # The nested family, by the instanceId PLACE_FAMILY_INSTANCES gave back
+    # (PLACE_NESTED_FAMILY until 2026-11-01), an array
+    # copy's id from ARRAY_FAMILY_FORMS, or `selected`.
+    - name: instance
+      type: string
+      source: request
+    # Nested side = this family's plane or level, SEMICOLONS between -
+    # "Center (Left/Right)=Center (Left/Right); Bottom=Ref. Level".
+    - name: locks
+      type: IDictionary<string, string>
+      source: request
+  provides:
+    - name: locked
+      # Each side locked, to which plane, in which view.
+      role: result
+      type: IList<string>
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was locked, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-11'
+  by: Ajmal PS
+  model: Heron Detail Lock Test (1,531 elements), Revit 2020, session 44624
+  positive_case: run ONCE on the live model through the Keep or Discard box in Revit (D-119)
+    on 2026-11-11; the modeller saw the result in Revit and pressed Keep, and Revit kept it
+    as one undo step. returned along Func`3, axisOf Func`2, axisWords 3 item(s) [left-right,
+    front-back, up-down], datums 5 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., ...], elevation ViewSection, findings 3 item(s) [The nested
+    family is a detail item that belongs to no view -..., Locked 2 side(s) of the nested detail
+    item 931ee163-891c-425..., Locked is not yet PROVED to follow the planes. FLEX_FAMILY
+    c...], halfMillimetre 0.00164041994750656, hasOwnerView false, invariant CultureInfo,
+    locked 2 item(s) [Center (Front/Back) to "Center (Left/Right)" (in Ref. Level), Center
+    (Left/Right) to "Arrow Front" (in Ref. Level)], mm Func`2, nested FamilyInstance, notAFamily
+    false, ownName Func`2, ownerView ViewPlan, plan ViewPlan, plans 2 item(s) [((centerfrontback,
+    Center (Front/Back), CenterFrontBack, 1),..., ((centerleftright, Center (Left/Right),
+    CenterLeftRight, 0),...], problems 0 item(s), refused (null), sides 9 item(s) [(left,
+    Left, Left, 0), (centerleftright, Center (Left/Right), CenterLeftRight, 0), (right, Right,
+    Right, 0), ...], squash Func`2. inputs came instance as given; locks as given (2). on
+    Heron Detail Lock Test
+  negative_case: run with instance=931ee163-891c-4259-9427-fb96141d1c74-00000bdc, locks=Center
+    (Front/Back)=Ref. Level instead - chosen because it should not contain what this fragment
+    reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned along Func`3, axisOf Func`2, axisWords 3 item(s) [left-right, front-back,
+    up-down], datums 5 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., ...], elevation ViewSection, findings 2 item(s) [The nested
+    family is a detail item that belongs to no view -..., Nothing was locked. The nested family's
+    Center (Front/Back) ...], halfMillimetre 0.00164041994750656, hasOwnerView false, invariant
+    CultureInfo, locked 0 item(s), mm Func`2, nested FamilyInstance, notAFamily false, ownName
+    Func`2, ownerView ViewPlan, plan ViewPlan, plans 0 item(s), problems 1 item(s) [The nested
+    family's Center (Front/Back) faces left-right whe...], refused Nothing was locked. The
+    nested family's Center (Front/Back) faces left-right where it stands, and "Ref. Level"
+    faces up-down - they cannot lie on each other. A turned nested family is locked by its
+    sides that face the plane's way., sides 9 item(s) [(left, Left, Left, 0), (centerleftright,
+    Center (Left/Right), CenterLeftRight, 0), (right, Right, Right, 0), ...], squash Func`2.
+    inputs came instance as given; locks as given (1). on Heron Detail Lock Test
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: b929860fea00d92b
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `FamilyInstance.GetReferences(FamilyInstanceReferenceType)` - whose remark
+  says a plane that is Not a Reference makes no reference - `GetTransform`,
+  `FamilyItemFactory.NewAlignment` and `Dimension.IsLocked` read the same 2020
+  through 2027 (the RevitAPI reference assemblies and their XML remarks, read
+  2026-10-01). Version 3's `Element.OwnerViewId`, `Element.get_BoundingBox(View)`,
+  `ElementId.InvalidElementId`, `ElementId.Equals` and `View.ViewDirection` are
+  on every release 2020 to 2027 (`tools/api-surface --members`, 2026-11-11).
+  Version 4's `Element.Category`, `Category.Id`, `ElementId(BuiltInCategory)`,
+  `BuiltInCategory.OST_DetailComponents`, `FamilyInstance.Symbol`,
+  `FamilyInstance.Host`, `Element.LevelId`, `Family.FamilyPlacementType`,
+  `FamilyPlacementType.ViewBased` and `View.GenLevel` - checked the same way,
+  2026-11-11.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "lock the motor's centre to the centre planes" -> here
+#   "lock the nested family to the reference planes" -> here
+#   "lock the last copy of the array to the top plane" -> here, version 2
+#   "lock the flow arrows to the arrow planes"    -> here, version 3, a detail item
+#                                                    (version 4: one with no view of its own)
+#   "lock this extrusion to the planes"           -> LOCK_FORM_TO_PLANES, a form
+
+utterances:
+  - lock the motor's centre to the centre planes
+  - lock the nested family to the reference planes
+  - align and lock this nested component to the planes
+  - make the nested handle follow the front plane
+  - lock the last copy of the array to the top plane

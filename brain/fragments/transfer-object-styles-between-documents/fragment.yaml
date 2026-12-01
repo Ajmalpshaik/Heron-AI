@@ -1,0 +1,185 @@
+heron-agent: HERON-REVIT-CAT-009
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-054
+semantic-identity: "bring the object styles over from the other project"
+kind: action
+domain: revit.elements
+capability: TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS
+# Version 2 (2026-10-28, row 5b-1342) changed impl/. `nameContains` matches the
+# TOP-LEVEL category's name only and takes every subcategory under it, so one
+# sub-style - "Generic Annotations : Signature", set to a pen-ink blue in one
+# project of five (4355-BHVD-3D-21S10-BL001A, Revit 2020) - could be reached
+# only by restyling Generic Annotations and all 194 of its other subcategories
+# in each target. `subcategoryContains` narrows it to the subcategories whose
+# name contains it, and leaves the category itself alone. And a partial
+# `sourceDocumentTitle` no longer picks the LAST of several open projects in
+# silence: an exact title wins, one partial match is taken, several refuse by
+# name. A LINKED model is never a source - the purpose always said so and the
+# code did not: with the owner's project open, its seven links were listed as
+# open projects (measured on Revit 2020, 2026-10-28). The version 1 proof below was taken on Revit 2024 and never on 2020,
+# and no longer described the code: DRAFT at the time, until NEEDS-CHECKING
+# Group JD proves version 2 on Revit 2020 (D-30, D-131).
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Makes this project's Object Styles match another OPEN project's - *"bring the
+  object styles over from the template"*, *"set the line weights up like the
+  other job"*. Line weights, line colour, line pattern and material, for
+  categories and their subcategories.
+
+  **THIS ONE OVERWRITES, AND THAT IS THE DIFFERENCE FROM EVERY OTHER TRANSFER
+  IN THIS LIBRARY.** Filters, line styles, parameters and materials all SKIP a
+  name that is already here, because arriving twice is a mistake. Object styles
+  are not like that: Walls exists in both projects, always, and the entire job
+  is to change what Walls looks like here. So an existing category **is
+  changed**, and every category actually changed is named in `changed` with
+  what moved - because a transfer that silently restyles two hundred categories
+  and reports a number is not something anybody can check.
+
+  **NOTHING IS TOUCHED UNLESS IT DIFFERS.** A category whose settings already
+  match the source is left alone and does not appear in `changed`, so the
+  report is the diff rather than the inventory.
+
+  **A MISSING SUBCATEGORY IS CREATED; A MISSING CATEGORY IS NOT.** A custom
+  subcategory - a firm's own sub-style under Walls - is made here with
+  `NewSubcategory` and then styled. A top-level category cannot be created at
+  all: the set is Revit's, so one that is absent here is named in `skipped`
+  rather than attempted.
+
+  **THE MATERIAL AND THE LINE PATTERN ARE THE TWO THAT GO QUIET.** Both are
+  separate elements, matched **by name** in this project - the same thing in
+  two projects has two different ids, and an id carried across means nothing
+  here. A line pattern that is missing is brought over as an element. A
+  **material** is not: bringing a material over drags its appearance asset and
+  its own patterns behind it, which is
+  `TRANSFER_MATERIALS_BETWEEN_DOCUMENTS`'s whole job and not something to do as
+  a side effect of styling a category. So a category whose material is not here
+  keeps the material it had, and is named in `weakened` saying which material
+  is missing and to run the materials transfer first.
+
+  **BOTH PROJECTS MUST BE OPEN IN THE SAME REVIT**, and categories are matched
+  by NAME - both documents are in the same Revit and therefore the same
+  language, which is what makes that safe. If the source is not open, the open
+  ones are listed and nothing is attempted. Linked documents are not offered.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). **The
+  undo belongs to THIS document** - the source project is only read. That
+  matters more here than in the other transfers: this is the one that changes
+  how the whole model draws, and one Ctrl+Z has to put all of it back.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: app
+      type: Application
+    - name: sourceDocumentTitle
+      type: string
+      source: request
+    - name: nameContains
+      type: string
+      source: request
+    # Only the subcategories whose name contains this - "Signature" - are
+    # styled or made, and the category itself is left as it is. Left out, or
+    # "all", every subcategory of every matched category, as version 1 did.
+    - name: subcategoryContains
+      type: string
+      source: request
+      optional: true
+      absent: all
+  provides:
+    - name: changed
+      role: result
+      type: IList<string>
+    - name: created
+      role: result
+      type: IList<string>
+    - name: skipped
+      # What it passed over. The evidence it looked, never a thing it
+      # FOUND - so it must not count toward "did this come back empty"
+      # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: weakened
+      # Categories that kept their old material because the source's is not in
+      # this project. Named here saying which material is missing and to run
+      # the materials transfer first.
+      role: result
+      type: IList<string>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-10-28'
+  by: Ajmal PS
+  model: Project1 (3,174 elements), Revit 2020, session 33972
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned bare Func`2, changed 1 item(s)
+    [Generic Annotations : Signature: colour], created 1 item(s) [Generic Annotations : Signature],
+    exact 1 item(s) [Autodesk.Revit.DB.Document], filterText Generic Annotations, openTitles
+    2 item(s) [4355-BHVD-3D-21S10-BL001A, Project1], partial 0 item(s), refused , skipped
+    0 item(s), source Document, subOnly true, subText Signature, wantedTitle 4355-BHVD-3D-21S10-BL001A,
+    weakened 0 item(s). inputs came sourceDocumentTitle as given; nameContains as given; subcategoryContains
+    as given. on Project1'
+  negative_case: run against 'Project1' with nameContains=Generic Annotations, sourceDocumentTitle=4355-BHVD-3D-21S10-BL001A,
+    subcategoryContains=ZZZNOTHINGHERE instead - chosen because it should not contain what
+    this fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned bare Func`2, changed 0 item(s), created 0 item(s), exact
+    1 item(s) [Autodesk.Revit.DB.Document], filterText Generic Annotations, openTitles 2 item(s)
+    [4355-BHVD-3D-21S10-BL001A, Project1], partial 0 item(s), refused No categories in '4355-BHVD-3D-21S10-BL001A'
+    matching 'Generic Annotations' with a subcategory matching 'ZZZNOTHINGHERE'., skipped
+    0 item(s), source Document, subOnly true, subText ZZZNOTHINGHERE, wantedTitle 4355-BHVD-3D-21S10-BL001A,
+    weakened 0 item(s). inputs came sourceDocumentTitle as given; nameContains as given; subcategoryContains
+    as given. on Project1
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 9741bec05e3f7cdf
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Category.GetLineWeight`,
+  `SetLineWeight`, `LineColor`, `GetLinePatternId`, `SetLinePatternId`,
+  `Material`, `SubCategories`, `CanAddSubcategory`, `IsCuttable` and `Parent`
+  were read off the SHIPPED 2020 and 2024 assemblies and are identical at both
+  ends. Cut weight is only read and written where `IsCuttable` says the
+  category can be cut - asking elsewhere returns nothing useful on any release.
+  Categories are matched by NAME rather than by turning an ElementId into a
+  BuiltInCategory, which would mean an int, and that value changed width at
+  2024.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "bring the object styles over from     -> here. PROJECT-WIDE, Manage >
+#    the template"                            Object Styles
+#   "make walls grey in THIS view"         -> SET_CATEGORY_GRAPHICS, a view
+#                                             override, not a project setting
+#   "bring the line styles over"           -> TRANSFER_LINE_STYLES_BETWEEN_DOCUMENTS,
+#                                             the Lines category only
+#   "bring the materials over"             -> TRANSFER_MATERIALS_BETWEEN_DOCUMENTS,
+#                                             and run it BEFORE this one
+#   "what overrides are on this view"      -> REPORT_CATEGORY_OVERRIDES
+#   "turn this category off"               -> SET_CATEGORY_VISIBILITY
+#   "transfer the fill patterns from the   -> TRANSFER_PROJECT_STANDARDS (2026-11-02),
+#    template project"                       types and patterns - it names this card
+#                                             for object styles and copies none
+
+utterances:
+  - bring the object styles over from the template
+  - copy the signature subcategory's object style to this model
+  - copy the object styles from the other project
+  - set the line weights up like the other job
+  - transfer the object styles from that model

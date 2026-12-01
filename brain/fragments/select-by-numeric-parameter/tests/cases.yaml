@@ -1,0 +1,89 @@
+positive:
+  - given: >
+      Height eq 500/304.8 over the duct category, in a model with 18 ducts at
+      500 mm high
+    expect: >
+      those 18, and the report stating both the internal figure and "500 mm if
+      a length". Measure one of the 18 in Revit to confirm it really is 500
+
+  - given: Diameter gt 100/304.8 over pipes
+    expect: >
+      every pipe above 100 mm and none at exactly 100 - gt and gte have to
+      differ or only one of them is implemented
+
+  - given: a between of 200/304.8 to 300/304.8 over walls
+    expect: both bounds inclusive, and nothing outside them
+
+  - given: an INTEGER parameter compared with eq 3
+    expect: >
+      the elements whose count is 3. A filter that tests only for
+      StorageType.Double answers this with a clean, wrong zero
+
+  # D-59, added 2026-09-28 with version 2. NOT RUN.
+  - given: >
+      a comparison that linked elements pass (for
+      example Walls, Unconnected Height gt 0), includeLinks true
+    expect: >
+      `elements` unchanged from the host-only run,
+      and each link's matched-of-scanned count in `linkedMatches`
+
+negative:
+  - given: 500 handed in WITHOUT converting, against a length parameter
+    expect: >
+      0 matched AND a report saying the comparison was 500 internal units,
+      which is 152,400 mm. THIS IS THE FIRST CASE TO RUN. The zero is the same
+      zero a correct-but-empty model gives; the absurd millimetre figure beside
+      it is the only thing that tells them apart
+
+  - given: a parameter name spelled wrongly
+    expect: >
+      0 matched, withoutParameter equal to the scanned count, and the report
+      saying nothing carries it
+
+  - given: a TEXT parameter compared numerically
+    expect: >
+      0 matched, notNumeric equal to the count that carry it, and the report
+      naming SELECT_BY_PARAMETER_VALUE. Not a bare zero
+
+  - given: eq against a length that is 500.0001 mm in the model
+    expect: >
+      still matched, because eq is a tolerance. An == comparison finds almost
+      nothing here and looks exactly like a filter that ran
+
+  - given: a between whose upper bound is below its lower bound
+    expect: refused, with the reason - not an empty result
+
+  # Row 5b-203, added 2026-10-09. NOT RUN - it needs a model that carries a
+  # duplicated name, and none has been arranged yet.
+  - given: >
+      a project parameter named like a built-in numeric one on the same
+      category - "Width" added to Ducts beside the duct's own Width, holding
+      a different number - then Width gt 0 over Ducts
+    expect: >
+      every duct carrying both counted in `ambiguous` and named in findings,
+      NOT compared, NOT matched and NOT in withoutParameter or notNumeric.
+      A run that matches them has read whichever Width Revit returned first
+      (row 5b-203)
+
+  # D-59, added 2026-09-28 with version 2. NONE OF THESE HAS BEEN RUN.
+  - given: includeLinks ABSENT, on a model that HAS loaded links
+    expect: >
+      the same answer as version 1's proof, and linksSearched 0 with the first
+      line of linkedMatches reading "Host model only - links not read". The
+      switch left out must bind false, not refuse - if the run refuses with
+      needs_request_values, the add-in in Revit is older than this change
+
+  - given: includeLinks true on a model with NO links, or with every link unloaded
+    expect: >
+      linksSearched 0 and "Links asked for, NONE loaded - host only". It must
+      NOT read like the absent case: one means there was nothing else to read,
+      the other means reload them in Manage Links and ask again
+
+  - given: one linked file placed TWICE, with includeLinks true
+    expect: >
+      linksSearched 1, not 2 - it counts files, not placements
+
+second_route: >
+  A schedule of the same category with that parameter as a field and a numeric
+  filter set to the same bound, counted - and one element measured by hand,
+  because a schedule and this fragment could share a unit mistake

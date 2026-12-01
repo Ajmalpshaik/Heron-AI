@@ -1,0 +1,132 @@
+heron-agent: HERON-REVIT-LVL-027
+heron-step: 16
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-024
+semantic-identity: "add a column grid line between these two points"
+kind: action
+domain: revit.datums
+capability: CREATE_GRID
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_GRIDS (create-grids), on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools". Constitution Article 1: kept, never deleted, so its record and its
+# proof stay readable and it can be brought back. Nothing offers it now -
+# retrieval leaves DEPRECATED out, and its sentences claim nothing in the
+# identity table (heron_search RETIRED_FRAGMENTS). Its sentences moved to
+# CREATE_GRIDS. A proof below is the record of what this card's code did, not
+# a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_GRIDS
+  why: >
+    The same job: a straight column grid, named. CREATE_GRIDS sets out a
+    whole grid from bay gaps and, since its version 2, draws grids between
+    points given (`gridLines`, named by `gridNames`) with this card's rules:
+    a line whose ends differ in height by more than a millimetre refused,
+    naming the difference; two identical points refused; both ends forced
+    onto one height. The two cards' name rules were opposite and the safer
+    one - this card's - is kept: a name already taken is refused before any
+    grid is made, ignoring capitals. Nothing of this card is left out.
+
+
+purpose: >
+  Creates one straight column grid between two points and names it.
+
+  **A grid is a vertical plane, so the line that defines it must be
+  horizontal.** Give it two points at different heights and Revit refuses the
+  whole call - there is no such thing as a sloping grid. That is checked here,
+  where the message can say why, rather than surfacing as an exception a
+  modeller cannot read.
+
+  **The name is checked for a clash first**, for the same reason CREATE_SHEETS
+  and CREATE_LEVELS check theirs: Revit refuses a duplicate by throwing, and a
+  throw after creation leaves a grid in the model carrying whatever default name
+  Revit picked, in the middle of a setting-out somebody is relying on.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: from
+      type: XYZ
+      source: request
+    - name: to
+      type: XYZ
+      source: request
+    - name: gridName
+      type: string
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-09-10'
+  by: Ajmal PS
+  model: Project1 work_ajmal.al (3,435 elements), Revit 2024, session 24688
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created 1 item(s) [id 925684],
+    name HERON-TEST-1, refused (null). inputs came from as given; to as given; gridName as
+    given. on Project1 work_ajmal.al
+  negative_case: run with from=0,0,0, gridName=HERON-TEST-2, to=0,0,0 instead - chosen because
+    it should not contain what this fragment reports - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned created (null), name HERON-TEST-2,
+    refused the two points are the same - there is no direction for the grid to run in. inputs
+    came from as given; to as given; gridName as given. on Project1 work_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: cc990fd120d0a58b
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Grid.Create(Document, Line)` is unchanged 2020 to 2027. The points arrive as
+  `XYZ` in feet, already converted by whoever supplied them, so there is no
+  millimetre input here and no D-20 arithmetic - adding a conversion "for
+  consistency" would move every grid by a factor of 304.8.
+
+# ROUTING - repeated in LIST_GRIDS and SNAP_TO_GRID.
+#
+#   "add a grid"                -> here
+#   "put a grid line here"      -> here
+#   "list the grids"            -> LIST_GRIDS
+#   "space these out on a grid" -> SNAP_TO_GRID, which means a LAYOUT grid -
+#                                  an imaginary spacing for placing diffusers -
+#                                  and not the building's setting-out datum.
+#                                  One word, two jobs
+#   "add a level"               -> CREATE_LEVELS
+
+#   "draw a detail line here"          -> CREATE_LINE - a line is not a datum:
+#                                        no bubble, no name, no view extents
+#   "make a grid series across the building" -> CREATE_GRIDS - the SPACINGS
+#                                        are the input there, which is how a
+#                                        drawing dimensions a grid. This one
+#                                        needs the coordinates worked out
+#   "add a grid line at 1200 from the bottom of this curtain wall",
+#   "divide this curtain wall into six panels" -> ADD_CURTAIN_GRID_LINES - a
+#                                        CURTAIN grid line is the wall's own,
+#                                        not a datum. "add a grid line" with no
+#                                        curtain wall in it stays here
+utterances:
+  - add a grid
+  - create a grid line
+  - put a grid here
+  - add another column grid
+  - I need a new grid line

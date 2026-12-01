@@ -1,0 +1,151 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-008
+semantic-identity: "move each element sideways onto the nearest cell centre of a grid"
+kind: action
+domain: revit.geometry
+capability: SNAP_TO_GRID
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Moves each point-based element sideways onto the nearest CELL CENTRE of a grid
+  it is given - diffusers, sprinklers, light fittings and detectors sitting
+  neatly on the ceiling grid instead of somewhere in the room.
+
+  **Plan move only.** Every element keeps its own height, because the two jobs
+  are separate: this puts things in the right place on the ceiling, and
+  MOVE_TO_RAY_HIT puts them at the right height. A real layout usually wants
+  both, in that order, and merging them would make it impossible to do one
+  without the other.
+
+  It takes the grid as numbers rather than reading it from a ceiling. That is
+  what makes it usable for any grid - a setting-out grid, a structural bay, a
+  raised-floor grid - and it is why the ceiling half is its own capability.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: anchor
+      type: XYZ
+      source: request
+    - name: spacingX
+      type: double
+      source: request
+    - name: spacingY
+      type: double
+      source: request
+  provides:
+    - name: snapped
+      role: result
+      type: int
+    - name: notPointBased
+      # Handed in but not point-based, so there was nothing here to act on. A
+      # count of what it was GIVEN and could not use, never a thing it found
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: blocked
+      # Elements that would not move - pinned, grouped, or owned by somebody
+      # else. Never a thing it snapped, and a run that moved nothing must not
+      # read as work because of it (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,509 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
+    304.8, blocked 0 item(s), notPointBased 0 item(s), snapped 2, spacingX 1.96850393700787,
+    spacingY 1.96850393700787, tolerance 0.00328083989501312. inputs came elements from the
+    selection (2); anchor as given; spacingX as given; spacingY as given. on test projject
+  negative_case: run with minMm=-2000,23000,0, maxMm=14000,32000,4000, exact=false, categories=Ducts,
+    anchor=0,0,0, spacingX=600, spacingY=600 instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running select-in-region,
+    set-selection with this phase's own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, blocked
+    0 item(s), notPointBased 3 item(s) [925780, 925782, 925784], snapped 0, spacingX 1.96850393700787,
+    spacingY 1.96850393700787, tolerance 0.00328083989501312. inputs came elements from the
+    selection (3); anchor as given; spacingX as given; spacingY as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  caveat: >-
+    THIS CLOSES FRAGMENT-ISSUES ROW 22, and the units were MEASURED rather than assumed. Row 22
+    found that spacingX and spacingY were used as internal FEET, so a 600 mm ceiling grid
+    became a 183 METRE one and the fragment reported success. D-71 fixed it. To check the fix
+    rather than trust it, the snap was APPLIED for real: two enclosed rooms snapped to a 600
+    grid, then select-unenclosed-rooms was run from a separate process and still named exactly
+    the two rooms placed in open ground. A 600-FOOT grid would have thrown both enclosed rooms
+    about 183 m from their walls and made them unenclosed. They were not. THE POSITIVE USES
+    ROOMS because this fragment is point-based: the ducts in the negative are curve-based and
+    come back in notPointBased, which is the honest refusal and not a failure.
+  fingerprint: ad9dcc87cce891e6
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. It is arithmetic plus one move call, and
+  neither has changed 2020 to 2027. `spacingX` and `spacingY` arrive in
+  millimetres and are divided by 304.8 in the code (D-71); every distance
+  after that is internal feet, and no units API is touched. (This note said
+  "All distances are internal feet" until 2026-09-24, while the code and its
+  own proof - 600 in, 1.97 feet used - said millimetres.)
+
+# ROUTING - repeated in LIST_GRIDS and CREATE_GRIDS.
+#
+# THE WORD "GRID" MEANS TWO DIFFERENT THINGS AND THIS IS THE COLLISION. A
+# LAYOUT grid is an imaginary spacing used to place diffusers evenly - that is
+# what this fragment means. A COLUMN grid is the building's setting-out datum,
+# drawn on every plan, and that is what LIST_GRIDS and CREATE_GRIDS mean. One
+# word, two jobs, and nothing in the sentence usually says which.
+#
+#   "space these out evenly"    -> COPY_ELEMENTS, count and spacingMm. Even spacing along a
+#                                  direction is what an array IS; this
+#                                  fragment moves things onto the cells of a
+#                                  spacing that is already decided. BOTH
+#                                  tables claimed it until 2026-09-01
+#   "snap these onto the cells" -> here
+#   "put them on a 3 m grid"    -> here - a spacing
+#   "snap these to the grid"    -> here
+#   "list the grids"            -> LIST_GRIDS - the datums
+#   "add a grid"                -> CREATE_GRIDS - a datum
+#   "align these to grid 5"     -> CREATE_GRIDS / LIST_GRIDS territory; nothing
+#                                  here aligns elements to a named column grid
+#   "the grid bubbles are on the wrong side" -> SET_DATUM_BUBBLES. This one
+#                                       MOVES elements, and used to answer
+#                                       that sentence
+
+# SENTENCES ADDED 2026-09-01 BECAUSE THE ROUTING TABLE ABOVE ALREADY CLAIMED
+# THEM. A routing table is a COMMENT and comments are not indexed - the search
+# reads semantic-identity, the utterances, the capability, the domain and the
+# purpose, and nothing else. So a table saying "-> here" recorded a decision
+# that retrieval could not act on, and these resolved elsewhere.
+
+#   "are the light fittings sitting properly in the ceiling tiles" ->
+#                                        CHECK_CEILING_COORDINATION - a READ.
+#                                        This one MOVES things, and a question
+#                                        about the model must not be answered
+#                                        by something that changes it
+utterances:
+  - put them on the ceiling grid
+  - line the diffusers up with the tiles
+  - snap them to the grid
+  - centre them in the tiles
+  - they are not on the grid
+  - tidy up the sprinkler positions
+  - put them on a 3 m grid

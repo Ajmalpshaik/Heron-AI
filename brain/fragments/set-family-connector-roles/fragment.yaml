@@ -1,0 +1,484 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-055
+semantic-identity: "edit a connector already in the family being edited - set its system classification, flow, size parameters, voltage, poles, load and power factor, tick or untick its Allow Slope Adjustments and Utility boxes, set a fitting connector's angle, a preset flow or flow factor, flip it, make it primary, link a pair"
+kind: action
+domain: revit.families
+capability: SET_FAMILY_CONNECTOR_ROLES
+version: 5
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Edits a connector that is ALREADY in the family open in the Family Editor -
+  the settings ADD_FAMILY_CONNECTOR leaves at Revit's defaults, and the ones a
+  modeller changes later: System Classification (Global and Fitting too),
+  Flow Direction, Flow Configuration, Loss Method with its coefficient or
+  pressure drop, Description, the family parameters driving its size, which
+  way it points (a flip), which connector is PRIMARY and which pairs are
+  LINKED - and, from version 3, an ELECTRICAL connector's Voltage, Number of
+  Poles, Apparent Load, Power Factor and Load Classification.
+
+  **`settings` IS ONE VALUE** - "system=Global; flowDirection=In; flip=true" -
+  holding only what should change, for every connector `connectors` names.
+  Keys: system, flowDirection, flowConfiguration, lossMethod,
+  lossCoefficient, pressureDrop (Pa), description, flip, sizeParameters,
+  utility (yes/no); on a pipe connector allowSlopeAdjustments (yes/no); on a
+  duct or pipe connector flowFactor and presetFlow (L/s); on a
+  fitting's connector angle (degrees); and on an electrical connector
+  voltage, poles, apparentLoad, powerFactor, powerFactorState and
+  loadClassification.
+
+  **AN ELECTRICAL VALUE IS A NUMBER, A FAMILY PARAMETER, OR BOTH** -
+  "voltage=400 V; poles=3; apparentLoad=1.5 kVA; powerFactor=0.85" sets
+  the values; "voltage=[Voltage]" drives the connector's Voltage from the
+  family parameter Voltage, making it - a type parameter of the field's own
+  kind, under Electrical - Loads, as Revit's Associate Family Parameter
+  dialog does with New Parameter - when the family has none; "voltage=400 V
+  [Voltage]" does both and writes 400 V into the current type. A project
+  schedules a family's value only through a SHARED parameter: add it first
+  with ADD_FAMILY_PARAMETERS, kind shared, and name it in the brackets. Voltage in
+  V or kV, Apparent Load in VA or kVA, Number of Poles 1 to 3 (a three-phase
+  connector is 3), Power Factor above 0 to 1 or a percentage. Revit keeps a
+  voltage and a load in its own internal units; the conversion is checked
+  against Revit's own on the release that runs, and every value is read
+  back with what Revit shows. Load Classification is a classification's
+  name in the family, set as a value only.
+
+  **VERSION 4 (2026-10-22).** A connector's TICK BOXES and the other typed
+  values its Properties show: "allowSlopeAdjustments=yes" on a PIPE
+  connector - the box a drain family's connectors need ticked before the
+  pipework from them can be given a fall - "utility=yes", a fitting
+  connector's "angle=90", a duct or pipe connector's "flowFactor=0.5" and
+  "presetFlow=12 L/s" (each a value, a [family parameter] or both, as the
+  electrical values are), and an electrical connector's
+  "powerFactorState=Lagging". A KEY ANOTHER DOMAIN'S CONNECTOR HAS NOT GOT
+  IS REFUSED naming the connector and its domain - Allow Slope Adjustments
+  asked of a duct connector changes nothing. Version 4 was proved on Revit
+  2020 on 2026-10-24 (the proof below).
+
+  **VERSION 5 (2026-11-11): THE SHAPE, AND A REFERENCE PLANE TO HOST ON**
+  (FRAGMENT-ISSUES rows 5b-1566 and 5b-1567). "shape=Round", Rectangular or
+  Oval changes a DUCT connector's Shape - a connector placed by hand comes in
+  Rectangular, and sizeParameters with one name was refused on it. The shape
+  is written through the connector's Shape parameter, only where that reads
+  the same number as the connector's own shape, and read back; sizeParameters
+  in the same call is counted against the NEW shape, so "shape=Round;
+  sizeParameters=Neck Diameter; system=Supply Air; flowDirection=In;
+  flowConfiguration=Preset; presetFlow=[Designed_Air_Flow]" finishes a
+  connector in ONE call. Where Revit keeps the shape read-only the refusal
+  says so, with the way round. "host=Neck Top" moves a connector onto the
+  REFERENCE PLANE named, with no solid face under it - Revit's Place on Work
+  Plane - so the solid it was made on can be deleted without taking the
+  connector with it. Revit 2023 and later only (ChangeHostReference); on
+  2020 to 2022 it is refused with the ways round - a thin solid with Visible
+  off, or the modeller places it on the work plane and this card sets the
+  rest by its id. The plane must be square to the way the connector points;
+  it is put back where it sat and pointing the way it pointed, read back. It
+  is NOT locked to planes there (row 5b-1568). Version 5 was PROVED on
+  Revit 2020 on 2026-11-12 (Group NO, NO1 - the shape and its size; NO2,
+  NO3, NO7 and NO8 held as well, row 5b-1577), signed by Ajmal PS; its proof
+  replaced version 4's below. The work-plane host is NOT in that proof - it
+  needs Revit 2023 or later. RUN ON REVIT 2024 the same day, rolled back
+  (NO4, NO5, row 5b-1578): Revit took a reference plane's reference, the
+  connector was put back where it sat, and with it hosted the box could be
+  deleted and the connector stayed - without the host it went with the box.
+
+  **A CONNECTOR'S VALUES ARE SET BY ID HERE** (row 5b-1569). A connector is
+  named by the id REPORT_FAMILY_CONNECTORS prints, or its UniqueId;
+  SET_PARAMETER_VALUES_BY_ID writes elements found by category or UniqueId
+  and finds no category for a family's connectors.
+
+  **REVIT DECIDES WHICH SYSTEM A CONNECTOR MAY TAKE.** Each connector is
+  asked (IsSystemClassificationValid) before anything changes, so a system
+  Revit keeps from it is refused with the systems it does take.
+
+  **A LINKED PAIR PASSES A SYSTEM THROUGH THE FAMILY** - a coil, a pump, a
+  valve body. The sources docs/43 §10 records say it does so only when both
+  connectors are Global, so a linked pair that is not is reported with the
+  setting that fixes it; give "system=Global" in the same call to set it.
+
+  **A CONNECTOR IS NAMED BY THE PLANE ITS FACE LIES ON** - "Port Left", the
+  way ADD_FAMILY_CONNECTOR places one - by its id, or "all". A plane holding
+  more than one connector is refused with their ids.
+
+  **NOTHING ASKED CHANGES NOTHING**; REPORT_FAMILY_CONNECTORS is the read.
+
+  **ANY OF `connectors`, `settings`, `primary` AND `links` MAY BE LEFT OUT,
+  AND LEFT OUT MEANS NOT ASKED** (row 5b-2109) - the same run as typed
+  empty. A connector's own values need only `connectors` and `settings`.
+
+  **CHECKED FIRST, READ BACK AFTER, ALL OR NOTHING.** Every setting is read
+  back on every connector named - a flip must point the other way, a size
+  must follow its parameter - and one that differs fails the whole call.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `connectors`,
+# `settings`, `primary`, `links`, the form rows 5b-2065 and 5b-2079 (pull
+# request #1528) gave SAVE_DOCUMENT and SELECT_TYPES. Seen 2026-11-30 on the
+# owner's PC, Revit 2020: three calls giving only `connectors` and
+# `settings` were refused before anything ran, `primary` and `links` named
+# as values "the CALLER supplies"; the same calls with both typed empty ran
+# and were kept. Lines 620-623 of impl/any/fragment.cs read a null and an
+# empty value of all four alike, so left out now binds empty, the same run
+# as typed empty. impl/ is unchanged, so the proof below stands.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The connectors `settings` is for: the planes their faces lie on, or
+    # ids, commas between - "Port Left, Port Right" - or "all". Empty when
+    # only `primary` or `links` is asked.
+    - name: connectors
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # "name=value" with `;` between, only the settings to change:
+    # system, flowDirection, flowConfiguration, lossMethod, lossCoefficient,
+    # pressureDrop (Pa), description, flip, sizeParameters (diameter; or
+    # width, height - counted against the shape it will have), host (a
+    # reference plane's name, Revit 2023 on), utility (yes/no); on a DUCT
+    # connector shape (Round, Rectangular, Oval); on a PIPE connector
+    # allowSlopeAdjustments (yes/no - Revit's "Allow Slope Adjustments" box);
+    # on a duct or pipe connector flowFactor (0-1 or %) and presetFlow (L/s,
+    # m3/h or cfm); on a FITTING's connector - duct, pipe, cable
+    # tray, conduit - angle (degrees); on an electrical connector voltage
+    # (V, kV), poles (1-3), apparentLoad (VA, kVA), powerFactor (0-1 or %),
+    # powerFactorState (Lagging, Leading) and loadClassification (a name).
+    # angle, flowFactor, presetFlow and the four electrical numbers are each a
+    # value, a [family parameter] or both - "voltage=400 V [Voltage]". A key
+    # another domain's connector has not got is refused by name. Empty
+    # changes none of them.
+    - name: settings
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The connector to make primary: the plane its face lies on, "Neck Top", or
+    # its id. Empty leaves the primary as it is.
+    - name: primary
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Pairs to link, `|` between - "Inlet > Outlet". "Inlet > none" unlinks.
+    # Each end is a plane name or an id. Empty links nothing.
+    - name: links
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: connectorReport
+      # Every connector as read back - domain, id, the plane it lies on,
+      # system, size and the parameters driving it, an electrical one's
+      # voltage, poles, load, power factor and load classification, flow,
+      # which way it points, where it sits, primary or secondary, linked -
+      # on ONE line.
+      role: result
+      type: string
+    - name: changed
+      # Each change made, in order.
+      role: result
+      type: IList<string>
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was changed, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-12'
+  by: Ajmal PS
+  model: Heron Connector Shape Test (1,533 elements), Revit 2020, session 45552
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned addParameterFor Func`3, all 2 item(s)
+    [Domestic Cold Water, Supply Air], angleOf Func`2, anyDomain Func`2, asked 0 item(s),
+    changeHost (null), changed 2 item(s) [duct connector 2583 on "Box Top": shape rectangular
+    -> round..., duct connector 2583 on "Box Top": diameter <- Neck Diameter.], connectorReport
+    2 connector(s), read back: pipe connector 2572 on "Box Front", Domestic Cold Water, round
+    250 mm (diameter <- Neck Diameter), flow Bidirectional, flow configuration Calculated,
+    no slope adjustments, pointing front (-Y), at X 0, Y -150, Z 150 mm - PRIMARY, not linked;
+    duct connector 2583 on "Box Top", Supply Air, round 250 mm (diameter <- Neck Diameter),
+    flow Bidirectional, flow configuration Calculated, pointing up, at X 0, Y 0, Z 300 mm
+    - PRIMARY, not linked., dbNamespace Autodesk.Revit.DB, domainWords Func`2, drivenBy Func`3,
+    ductOrPipe Func`2, electricalOnly Func`2, electricalWords Func`2, enumNames Func`2, enumRead
+    Func`3, enumWord Func`3, findings 2 item(s) [Before: pipe connector 2572 on "Box Front",
+    Domestic Cold Wa..., 2 connector(s), read back: pipe connector 2572 on "Box Front...],
+    flags BindingFlags, flip false, flowConfigurationOf Func`2, flowDirectionOf Func`2, flowOf
+    Func`2, fm FamilyManager, halfMillimetre 0.00164041994750656, hostPlane (null), hostTargets
+    0 entry(ies), invariant CultureInfo, kindOf Func`2, kindWords Func`2, label Func`2, loadClassAsked
+    false, lossMethodOf Func`2, mm Func`2, moreWords Func`2, notAFamily false, onPlanes 2
+    entry(ies), ownName Func`2, parameterOf Func`3, pascal 0.3048, perDegree 0.0174532925199433,
+    perLitrePerSecond 0.0353146667214886, perVolt 10.7639104167097, pipeOnly Func`2, pointing
+    Func`2, powerFactorStateOf Func`2, problems 0 item(s), reading false, refused (null),
+    revitAssembly RuntimeAssembly, revitPerUnit Func`3, row Func`2, sameKind Func`3, shapeBip
+    Func`2, shownAs 6 entry(ies), sizeWords Func`2, sizesAsked true, spaced Func`2, squash
+    Func`2, targets 1 item(s) [Supply Air], tickKeys 7 entry(ies), ticks 0 item(s), typed
+    0 item(s), typedKeys 15 entry(ies), typedValue Func`3, underDimensions Tuple`3, underLoads
+    Tuple`3, underMechanical Tuple`3, wantCoefficient (null), wantDescription (null), wantFlowConfiguration
+    (null), wantFlowDirection (null), wantHost (null), wantLoadClass (null), wantLossMethod
+    (null), wantPowerFactorState (null), wantPressure (null), wantPrimary (null), wantShape
+    ConnectorProfileType, wantSizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], wantSystem
+    (null). inputs came connectors as given; settings as given; primary as given; links as
+    given. on Heron Connector Shape Test'
+  negative_case: 'run with connectors=Box Top, settings=sizeParameters=Neck Diameter, primary=,
+    links= instead - chosen because it should not contain what this fragment reports - run
+    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned addParameterFor Func`3, all 2 item(s) [Domestic Cold Water, Supply Air], angleOf
+    Func`2, anyDomain Func`2, asked 0 item(s), changeHost (null), changed 0 item(s), connectorReport
+    , dbNamespace Autodesk.Revit.DB, domainWords Func`2, drivenBy Func`3, ductOrPipe Func`2,
+    electricalOnly Func`2, electricalWords Func`2, enumNames Func`2, enumRead Func`3, enumWord
+    Func`3, findings 1 item(s) [Nothing was changed. duct connector 2583 on "Box Top" is rec...],
+    flags BindingFlags, flip false, flowConfigurationOf Func`2, flowDirectionOf Func`2, flowOf
+    Func`2, fm FamilyManager, halfMillimetre 0.00164041994750656, hostPlane (null), hostTargets
+    0 entry(ies), invariant CultureInfo, kindOf Func`2, kindWords Func`2, label Func`2, loadClassAsked
+    false, lossMethodOf Func`2, mm Func`2, moreWords Func`2, notAFamily false, onPlanes 2
+    entry(ies), ownName Func`2, parameterOf Func`3, pascal 0.3048, perDegree 0.0174532925199433,
+    perLitrePerSecond 0.0353146667214886, perVolt 10.7639104167097, pipeOnly Func`2, pointing
+    Func`2, powerFactorStateOf Func`2, problems 1 item(s) [duct connector 2583 on "Box Top"
+    is rectangular: TWO length ...], reading false, refused Nothing was changed. duct connector
+    2583 on "Box Top" is rectangular: TWO length parameters, width then height. A connector
+    placed by hand comes in Rectangular - give "shape=Round" in the same call to tie one diameter.,
+    revitAssembly RuntimeAssembly, revitPerUnit Func`3, row Func`2, sameKind Func`3, shapeBip
+    Func`2, shownAs 6 entry(ies), sizeWords Func`2, sizesAsked true, spaced Func`2, squash
+    Func`2, targets 1 item(s) [Supply Air], tickKeys 7 entry(ies), ticks 0 item(s), typed
+    0 item(s), typedKeys 15 entry(ies), typedValue Func`3, underDimensions Tuple`3, underLoads
+    Tuple`3, underMechanical Tuple`3, wantCoefficient (null), wantDescription (null), wantFlowConfiguration
+    (null), wantFlowDirection (null), wantHost (null), wantLoadClass (null), wantLossMethod
+    (null), wantPowerFactorState (null), wantPressure (null), wantPrimary (null), wantShape
+    (null), wantSizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], wantSystem (null). inputs
+    came connectors as given; settings as given; primary as given; links as given. on Heron
+    Connector Shape Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 334167c5b046a931
+  releases:
+  - release: '2024'
+    date: '2026-11-12'
+    by: Ajmal PS
+    model: Heron Connector Shape Test 2024, Revit 2024, session 44572 - the count is NOT recorded
+      because 1,735 elements was measured on R24 Line Lock, the document in front, and this
+      ran against another one (row 15)
+    positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+      the transaction group ROLLED BACK afterwards. returned addParameterFor Func`3, all 2 item(s)
+      [Domestic Cold Water, Supply Air], angleOf Func`2, anyDomain Func`2, asked 0 item(s),
+      changeHost RuntimeMethodInfo, changed 2 item(s) [duct connector 2805 on "Box Top": shape
+      rectangular -> round..., duct connector 2805 on "Box Top": diameter <- Neck Diameter.],
+      connectorReport 2 connector(s), read back: pipe connector 2804 on "Box Front", Domestic
+      Cold Water, round 250 mm (diameter <- Neck Diameter), flow Bidirectional, flow configuration
+      Calculated, no slope adjustments, pointing front (-Y), at X 0, Y -150, Z 150 mm - PRIMARY,
+      not linked; duct connector 2805 on "Box Top", Supply Air, round 250 mm (diameter <- Neck
+      Diameter), flow Bidirectional, flow configuration Calculated, pointing up, at X 0, Y 0,
+      Z 300 mm - PRIMARY, not linked., dbNamespace Autodesk.Revit.DB, domainWords Func`2, drivenBy
+      Func`3, ductOrPipe Func`2, electricalOnly Func`2, electricalWords Func`2, enumNames Func`2,
+      enumRead Func`3, enumWord Func`3, findings 3 item(s) [duct connector 2805 on "Box Top"
+      is round now, and still car..., Before: pipe connector 2804 on "Box Front", Domestic Cold
+      Wa..., 2 connector(s), read back: pipe connector 2804 on "Box Front...], flags BindingFlags,
+      flip false, flowConfigurationOf Func`2, flowDirectionOf Func`2, flowOf Func`2, fm FamilyManager,
+      halfMillimetre 0.00164041994750656, hostPlane (null), hostTargets 0 entry(ies), invariant
+      CultureInfo, kindOf Func`2, kindWords Func`2, label Func`2, loadClassAsked false, lossMethodOf
+      Func`2, mm Func`2, moreWords Func`2, notAFamily false, onPlanes 2 entry(ies), ownName
+      Func`2, parameterOf Func`3, pascal 0.3048, perDegree 0.0174532925199433, perLitrePerSecond
+      0.0353146667214886, perVolt 10.7639104167097, pipeOnly Func`2, pointing Func`2, powerFactorStateOf
+      Func`2, problems 0 item(s), reading false, refused (null), revitAssembly RuntimeAssembly,
+      revitPerUnit Func`3, row Func`2, sameKind Func`3, shapeBip Func`2, shownAs 6 entry(ies),
+      sizeWords Func`2, sizesAsked true, spaced Func`2, squash Func`2, targets 1 item(s) [Supply
+      Air], tickKeys 7 entry(ies), ticks 0 item(s), typed 0 item(s), typedKeys 15 entry(ies),
+      typedValue Func`3, underDimensions Tuple`3, underLoads Tuple`3, underMechanical Tuple`3,
+      wantCoefficient (null), wantDescription (null), wantFlowConfiguration (null), wantFlowDirection
+      (null), wantHost (null), wantLoadClass (null), wantLossMethod (null), wantPowerFactorState
+      (null), wantPressure (null), wantPrimary (null), wantShape ConnectorProfileType, wantSizes
+      1 item(s) [Autodesk.Revit.DB.FamilyParameter], wantSystem (null). inputs came connectors
+      as given; settings as given; primary as given; links as given. on Heron Connector Shape
+      Test 2024'
+    negative_case: 'run with connectors=Box Top, settings=sizeParameters=Neck Diameter, primary=,
+      links= instead - chosen because it should not contain what this fragment reports - run
+      inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+      returned addParameterFor Func`3, all 2 item(s) [Domestic Cold Water, Supply Air], angleOf
+      Func`2, anyDomain Func`2, asked 0 item(s), changeHost RuntimeMethodInfo, changed 0 item(s),
+      connectorReport , dbNamespace Autodesk.Revit.DB, domainWords Func`2, drivenBy Func`3,
+      ductOrPipe Func`2, electricalOnly Func`2, electricalWords Func`2, enumNames Func`2, enumRead
+      Func`3, enumWord Func`3, findings 1 item(s) [Nothing was changed. duct connector 2805
+      on "Box Top" is rec...], flags BindingFlags, flip false, flowConfigurationOf Func`2, flowDirectionOf
+      Func`2, flowOf Func`2, fm FamilyManager, halfMillimetre 0.00164041994750656, hostPlane
+      (null), hostTargets 0 entry(ies), invariant CultureInfo, kindOf Func`2, kindWords Func`2,
+      label Func`2, loadClassAsked false, lossMethodOf Func`2, mm Func`2, moreWords Func`2,
+      notAFamily false, onPlanes 2 entry(ies), ownName Func`2, parameterOf Func`3, pascal 0.3048,
+      perDegree 0.0174532925199433, perLitrePerSecond 0.0353146667214886, perVolt 10.7639104167097,
+      pipeOnly Func`2, pointing Func`2, powerFactorStateOf Func`2, problems 1 item(s) [duct
+      connector 2805 on "Box Top" is rectangular: TWO length ...], reading false, refused Nothing
+      was changed. duct connector 2805 on "Box Top" is rectangular: TWO length parameters, width
+      then height. A connector placed by hand comes in Rectangular - give "shape=Round" in the
+      same call to tie one diameter., revitAssembly RuntimeAssembly, revitPerUnit Func`3, row
+      Func`2, sameKind Func`3, shapeBip Func`2, shownAs 6 entry(ies), sizeWords Func`2, sizesAsked
+      true, spaced Func`2, squash Func`2, targets 1 item(s) [Supply Air], tickKeys 7 entry(ies),
+      ticks 0 item(s), typed 0 item(s), typedKeys 15 entry(ies), typedValue Func`3, underDimensions
+      Tuple`3, underLoads Tuple`3, underMechanical Tuple`3, wantCoefficient (null), wantDescription
+      (null), wantFlowConfiguration (null), wantFlowDirection (null), wantHost (null), wantLoadClass
+      (null), wantLossMethod (null), wantPowerFactorState (null), wantPressure (null), wantPrimary
+      (null), wantShape (null), wantSizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], wantSystem
+      (null). inputs came connectors as given; settings as given; primary as given; links as
+      given. on Heron Connector Shape Test 2024'
+    fingerprint: 334167c5b046a931
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  Version 2 adds `ConnectorElement.FlipDirection`, the `SystemClassification`
+  setter and `IsSystemClassificationValid`,
+  `FamilyManager.GetAssociatedFamilyParameter`, the enums FlowDirectionType,
+  Duct/PipeFlowConfigurationType and Duct/PipeLossMethodType, and the
+  built-in parameters RBS_DUCT/PIPE_FLOW_DIRECTION_PARAM,
+  RBS_DUCT/PIPE_FLOW_CONFIGURATION_PARAM, RBS_DUCT/PIPE_FITTING_LOSS_METHOD_PARAM,
+  RBS_LOSS_COEFFICIENT, RBS_PRESSURE_DROP and RBS_CONNECTOR_DESCRIPTION - each
+  present 2020, 2024 and 2027 (api-surface, read 2026-10-04).
+  `ConnectorElement.AssignAsPrimary`, `IsPrimary`, `GetLinkedConnectorElement`,
+  `SetLinkedConnectorElement`, `Origin`, `Direction`, `Domain` and
+  `SystemClassification`, and `MEPSystemClassification.Global`, read the same
+  2020 through 2027 (the RevitAPI XML of all eight releases, read 2026-10-02).
+  `SetLinkedConnectorElement` throws for two domains or one connector twice,
+  and for "a connector type that does not support linked connectors" - the
+  first two are refused here before Revit is asked.
+  Version 3 adds the built-in parameters RBS_ELEC_VOLTAGE,
+  RBS_ELEC_NUMBER_OF_POLES, RBS_ELEC_APPARENT_LOAD, RBS_ELEC_POWER_FACTOR
+  and RBS_ELEC_LOAD_CLASSIFICATION and the class
+  ElectricalLoadClassification, all 2020 to 2027; `FamilyManager.Set` and
+  `CanElementParameterBeAssociated`, 2020 to 2027. Three things moved and
+  are reached by reflection so one build serves every release: a
+  parameter's kind (`Definition.ParameterType` to 2022,
+  `Definition.GetDataType()` from 2022), `FamilyManager.AddParameter`
+  (BuiltInParameterGroup and ParameterType to 2022, ForgeTypeId group and
+  spec from 2022 - PG_ELECTRICAL_LOADS / GroupTypeId.ElectricalLoads), and
+  the unit check (`UnitUtils.ConvertToInternalUnits` with DisplayUnitType
+  DUT_VOLTS / DUT_VOLT_AMPERES to 2021, UnitTypeId.Volts / VoltAmperes from
+  2021) - tools/api-surface --members, read 2026-10-12 off all eight
+  releases. Compiles on 2020 to 2027 (tools/check-fragments-compile.py,
+  2026-10-12); proved on Revit 2020, 2026-10-18.
+  Version 4 adds the built-in parameters RBS_ADJUSTABLE_CONNECTOR ("Allow
+  Slope Adjustments"), CONNECTOR_UTILITY_PARAM ("Utility"), CONNECTOR_ANGLE
+  ("Angle"), RBS_FLOW_FACTOR_PARAM ("Flow Factor"), RBS_DUCT_FLOW_PARAM and
+  RBS_PIPE_FLOW_PARAM ("Flow") and RBS_ELEC_POWER_FACTOR_STATE ("Power
+  Factor State") with the enum PowerFactorStateType (Leading, Lagging) -
+  every one present 2020 to 2027 with one value each (tools/api-surface
+  --members BuiltInParameter, read 2026-10-22 off all eight releases; the
+  labels from the Revit 2020 API reference). The angle and flow unit checks
+  reach UnitTypeId.Degrees / LitersPerSecond (2021 on) or DisplayUnitType
+  DUT_DECIMAL_DEGREES / DUT_LITERS_PER_SECOND (to 2021) by the same
+  reflection as the voltage's, and a new family parameter for an angle or a
+  flow is filed under PG_GEOMETRY / GroupTypeId.Geometry or PG_MECHANICAL /
+  GroupTypeId.Mechanical the same way. Which domains' connectors carry
+  Utility, and whether a pipe connector's Allow Slope Adjustments box is the
+  element's own parameter, is what Group IR measures; not yet run in Revit.
+  Version 5 adds `ConnectorElement.Shape` (get only, 2020 to 2027 - no
+  setter on any release), the built-in parameter MEP_PROFILE_TYPE_PARAM
+  ("Shape" in the 2020 and 2027 RevitAPI.xml), the enum ConnectorProfileType
+  (Invalid -1, Round 0, Rectangular 1, Oval 2 on all eight), and
+  `ConnectorElement.ChangeHostReference(Reference)`, present 2023 to 2027
+  only and reached by reflection - the 2027 RevitAPI.xml says a connector
+  on a planar face alone is placed at the plane's origin and may be moved
+  along it later. `ReferencePlane.GetReference` and
+  `ElementTransformUtils.MoveElement`, 2020 to 2027 (tools/api-surface
+  --members, read 2026-11-11 off all eight releases). Whether the Shape
+  parameter is writable, whether its numbers are ConnectorProfileType's, and
+  whether ChangeHostReference takes a reference plane's reference as its
+  "planar face" are what Group NO measures. Compiles on 2020 to 2027
+  (tools/check-fragments-compile.py, 2026-11-11, and again 2026-11-12).
+  MEASURED 2026-11-12, Revit 2020 (Group NO, row 5b-1577): a family duct
+  connector has NO MEP_PROFILE_TYPE_PARAM - its Properties "Shape" is
+  CONNECTOR_PROFILE_TYPE, Integer, 1 on a rectangular connector, writable,
+  and Shape follows it to 0, 2 and 1 (ConnectorProfileType's numbers). The
+  card reads CONNECTOR_PROFILE_TYPE first and MEP_PROFILE_TYPE_PARAM only
+  where a release has not got it. With that, NO1-NO3, NO7 and NO8 held on
+  Revit 2020, rolled back. ChangeHostReference on a reference plane is still
+  unmeasured - Group NO's NO4-NO6, Revit 2024.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "set the primary connector of this family"   -> here
+#   "set the valve connectors to Global"         -> here
+#   "flip the connector on Port Left"            -> here
+#   "list this family's connectors"              -> REPORT_FAMILY_CONNECTORS,
+#                                                   a read
+#   "put a supply air connector on the neck"     -> ADD_FAMILY_CONNECTOR - a
+#                                                   new connector
+#   "add an electrical connector to the family"  -> ADD_FAMILY_CONNECTOR - a
+#                                                   new one; its voltage and
+#                                                   poles are set here after
+#   "delete the connector on Port Left"          -> REMOVE_FAMILY_CONNECTOR -
+#                                                   named the same way, deleted
+#   "set the connector voltage and poles"       -> here, settings voltage=
+#                                                   and poles= on an
+#                                                   electrical connector
+#   "make the connector 3 phase 400 V"          -> here, "poles=3;
+#                                                   voltage=400 V"
+#   "tick allow slope adjustments on the outlet connector" -> here, settings
+#                                                   "allowSlopeAdjustments=yes"
+#                                                   on a PIPE connector
+#   "turn off slope adjustment on the pipe connectors" -> here,
+#                                                   "allowSlopeAdjustments=no"
+#   "make the connector round"                   -> here, "shape=Round" on a duct
+#                                                   connector (v5), with its
+#                                                   sizeParameters in the same
+#                                                   call
+#   "move the connector onto the reference plane" -> here, "host=<plane>"
+#                                                   (v5, Revit 2023 on)
+#   "set this connector's parameter by its id"   -> here, the connector named
+#                                                   by its id - not
+#                                                   SET_PARAMETER_VALUES_BY_ID
+#   "lock the connector to the reference planes" -> NOTHING - an API limit,
+#                                                   measured on Revit 2024 (row
+#                                                   5b-1580): align and lock by
+#                                                   hand, or keep it on a face
+#                                                   of geometry locked to them
+#   "set the connector angle to 90 degrees"      -> here, "angle=90" on a
+#                                                   fitting's connector
+#   "slope these drain pipes at 1:100"           -> SET_MEP_SLOPE - pipes in
+#                                                   a project, not a family
+#                                                   connector's box
+#   "does the outlet connector allow slope adjustments"
+#                                                -> REPORT_FAMILY_CONNECTORS,
+#                                                   a read
+#   "link the connector flow to a family parameter"
+#                                                -> LINK_FAMILY_PARAMETER - a
+#                                                   connector's VALUE to a
+#                                                   family parameter, any
+#                                                   connector by category and
+#                                                   system. An electrical value
+#                                                   SET here may name its
+#                                                   [family parameter] in the
+#                                                   same call; unlinking is
+#                                                   LINK_FAMILY_PARAMETER's
+#   "what is this panel's connected load"        -> REPORT_CONNECTOR_LOADS, a
+#                                                   read, in a project
+
+utterances:
+  - set the primary connector of this family
+  - make the neck connector the primary connector
+  - link the inlet and outlet connectors so the system passes through
+  - pair the two connectors of this coil family
+  - set the connector voltage and poles
+  - make the connector 3 phase 400 V
+  - allow slope adjustments on the connector
+  - tick allow slope adjustment on the outlet connector
+  - turn off slope adjustment on the pipe connectors
+  - change the duct connector shape to round
+  - make the connector oval
+  - host the connector on the reference plane instead of the solid face
+  - move the connector onto the reference plane
+  # ADDED 2026-11-11 (row 5b-1569): claimed by this card's routing table and,
+  # undeclared, reached LINK_FAMILY_PARAMETER on the model backend.
+  - set this connector's parameter by its id

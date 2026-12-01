@@ -1,0 +1,192 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-027
+semantic-identity: "give me the types themselves, not the things placed from them"
+kind: filter
+domain: revit.selection
+capability: SELECT_TYPES
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Returns the TYPE elements themselves - a family type, a duct type, a pipe
+  type, a wall type - narrowed by category, by family name and by type name.
+  Not the instances placed from them.
+
+  **A TYPE WITH NOTHING PLACED IS OTHERWISE UNREACHABLE, AND THAT IS THE WHOLE
+  REASON THIS EXISTS.** Every other route to a type in this library starts from
+  an element and asks what type it is: FILTER_ELEMENTS_BY_TYPE takes an
+  exemplar, CHANGE_ELEMENT_TYPE and DUPLICATE_TYPE both resolve from
+  instances. All of them are blind to a type that has been loaded and never
+  used - which is exactly the type somebody wants to rename before it spreads,
+  or purge, or check against a naming standard. Starting from the instances
+  cannot see it, by construction.
+
+  **A TYPE IS AN ELEMENT AND CAN BE ACTED ON LIKE ONE.** That is not obvious
+  and it is the point of returning `elements` rather than a list of names: a
+  type can be renamed, have parameters written to it, be reported on, be
+  deleted. Handing back strings would make this a report and stop it composing
+  with everything that takes elements.
+
+  **CATEGORIES ARE RESOLVED CATEGORIES, NEVER NAMES IN A STRING.** Turning a
+  BIM word into a category is its own job and belongs upstream; a fragment that
+  accepted "duct accessory" would be guessing at somebody else's vocabulary.
+  Passing none means every category, which is the honest answer to "list the
+  types in this model" and is deliberately allowed.
+
+  **BOTH NAME FILTERS MAY BE LEFT OUT, AND LEFT OUT MEANS NO FILTER** (row
+  5b-2079). A category named alone lists every type of that category; empty
+  text means the same.
+
+  **FAMILY NAME MEANS TWO DIFFERENT THINGS AND BOTH ARE ANSWERED.** A loadable
+  family type carries its family as an object; a system family type - duct,
+  pipe, wall - carries only a family NAME, and asking it for a family object
+  gets nothing. Matching one way and not the other is how a filter reports zero
+  for a duct type whose family is sitting there in the browser.
+
+  **IT COUNTS NOTHING AND JUDGES NOTHING.** *"Which types are unused"* is
+  FIND_PURGEABLE_ELEMENTS, which asks Revit's unused list to prove it. This one hands
+  back the types that match a description and leaves the judgement alone.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # RESOLVED categories, never BuiltInCategory names in a string.
+    #
+    # AT LEAST ONE IS REQUIRED, AND THIS COMMENT USED TO SAY THE OPPOSITE.
+    # It read "Null or empty means every category" until 2026-09-16, when a
+    # caller believed it and got `bad_request_value: No categories were
+    # named` - a refusal from the BINDER (RevitFragment.cs), which rejects an
+    # empty IList<Category> before this fragment's own code runs. The binder
+    # is right to: guessing a category is how a job runs against the wrong
+    # thing. The comment was the false half. FRAGMENT-ISSUES row 112.
+    - name: categories
+      type: IList<Category>
+      source: request
+    #
+    # ROW 5b-2079 (issue #1494, 2026-11-28): `optional: true` and `absent: ""`
+    # on both name filters, the form SAVE_DOCUMENT took in row 5b-2065. With
+    # neither, a filter left out was refused as "a value the CALLER supplies"
+    # (HeronBindingNote.AbsentValue binds no string), so listing every type of
+    # a category meant typing both filters empty. Left out now means no
+    # filter. The run already reads empty text as no filter, so its C# is
+    # unchanged.
+    - name: familyNameContains
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    - name: typeNameContains
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: matchedNames
+      role: result
+      type: IList<string>
+    - name: scanned
+      # How many elements were examined. A count of work DONE, not of things
+      # found - the evidence it ran, which is the opposite of a reason to
+      # doubt it (D-52).
+      role: accounting
+      type: int
+    - name: found
+      role: result
+      type: int
+
+proof:
+  date: '2026-09-19'
+  by: Ajmal PS
+  model: test projject (3,594 elements), Revit 2024, session 36908
+  positive_case: 'run as it would normally be run. returned elements 6 item(s) [Exterior -
+    Brick on Mtl. Stud, Generic - 200mm, Generic - 90mm Brick, ...], familyNeedle (null),
+    found 6, matchedNames 6 item(s) [Basic Wall : Exterior - Brick on Mtl. Stud, Basic Wall
+    : Generic - 200mm, Basic Wall : Generic - 90mm Brick, ...], scanned 611, typeNeedle (null),
+    wantedCategoryIds HashSet`1. inputs came categories as given (1); familyNameContains as
+    given; typeNameContains as given. on test projject'
+  negative_case: run with categories=Walls, categoryName=Walls, familyNameContains=, inViewOnly=1
+    - Plumbing, typeNameContains=ZZZNOSUCHTYPENAME instead - chosen because it should not
+    contain what this fragment reports. returned elements 0 item(s), familyNeedle (null),
+    found 0, matchedNames 0 item(s), scanned 611, typeNeedle ZZZNOSUCHTYPENAME, wantedCategoryIds
+    HashSet`1. inputs came categories as given (1); familyNameContains as given; typeNameContains
+    as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: d569cfc98237b7e2
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `WhereElementIsElementType`,
+  `ElementType.FamilyName`, `ElementType.Name` and `FamilySymbol.Family` are
+  unchanged 2020 to 2027.
+
+  Categories are compared as `ElementId` against `ElementId` and no id is ever
+  read as a number, so nothing here meets the 2024 widening to 64-bit or the
+  removal of `IntegerValue` by 2026.
+
+# ROUTING - repeated in FILTER_ELEMENTS_BY_TYPE, FIND_PURGEABLE_ELEMENTS and
+# DUPLICATE_TYPE.
+#
+#   "give me the types themselves"      -> here
+#   "list the wall types in this model" -> here
+#   "what are the mullion types in this model"
+#                                       -> here, category Curtain Wall Mullions.
+#                                          A LISTING question. Without this row
+#                                          it reached SET_CURTAIN_WALL_MULLIONS,
+#                                          a write, measured 2026-09-25 (merged
+#                                          into SET_CURTAIN_WALL_GRID on
+#                                          2026-11-01); the one
+#                                          type's mullions are
+#                                          REPORT_CURTAIN_WALL_TYPE's
+#   "rename that type"                  -> EDIT_TEXT_VALUES does the renaming.
+#                                          This one is how the type is REACHED
+#                                          when nothing of it is placed, which
+#                                          is the case no instance-based route
+#                                          can serve. The two compose, this one
+#                                          first - it is not a claim on the
+#                                          sentence, which names the write
+#   "select everything like this one"   -> FILTER_ELEMENTS_BY_TYPE - takes an
+#                                          example ELEMENT and returns its
+#                                          INSTANCES. The mirror image of this
+#   "which types is nobody using"       -> FIND_PURGEABLE_ELEMENTS - that one
+#                                          asks Revit's unused list to prove
+#                                          the absence; this one only describes
+#   "make a copy of this type"          -> DUPLICATE_TYPE
+#
+# THE TRAP IS THAT "ALL THE 600x600 DIFFUSERS" MEANS EITHER. Asked by somebody
+# about to change a product it means the TYPE; asked by somebody counting a
+# drawing it means the instances. The two answers differ by a factor of
+# hundreds, so the sentence is split between here and FILTER_ELEMENTS_BY_TYPE
+# on whether the caller has an element in hand.
+
+utterances:
+  - give me the types themselves
+  - list the wall types in this model
+  - which duct types are loaded
+  - find the type by name
+  - the types not the instances
+  - show me every family type in this category
+  - what are the mullion types in this model
+  # ADDED 2026-11-28, row 5b-2076 (issue #1492): the title block types loaded in
+  # a model reached REPORT_SHEET_TITLE_BLOCKS, which reads the title blocks
+  # placed on sheets and refused a model with none, and SET_SHEET_TITLE_BLOCK.
+  # Those two cards' own purposes are about title blocks, so the search alone
+  # cannot bring this card above them; both lines are declared whole, so the
+  # exact question reaches this card by its own words. A third line (door
+  # types) was tried and taken out: it moved the answer key's row 32 off
+  # SELECT_BY_PARAMETER_VALUE.
+  - which title blocks are loaded in the model
+  - list the title block types in the project

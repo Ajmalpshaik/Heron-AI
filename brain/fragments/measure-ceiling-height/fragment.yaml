@@ -1,0 +1,253 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-017
+semantic-identity: "how much clear height there is under the ceiling in each room"
+kind: action
+domain: revit.geometry
+capability: MEASURE_CEILING_HEIGHT
+version: 3
+source: OFFICIAL
+risk: READ
+
+# VERSION 3 (2026-11-11) - A ROOM THAT STOPS SHORT OF ITS CEILING IS NAMED, and
+# back to DRAFT. Version 2 was PROVEN on 2026-10-18 (the proof block below,
+# kept as the record of what it proved - two rooms whose upper limit a setup
+# step had raised to Level 2 first). Its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group NK, NK1, is run (D-30). FRAGMENT-ISSUES row 5b-1128: the
+# same two rooms at the template's default limits, under the same two ceilings
+# at 2600 mm, answered `ceilingsOver 0` and an empty `mainHeight` - a model
+# whose rooms keep the default height read as having no ceilings at all.
+# THE PURPOSE BELOW STILL SAYS the plan-overlap test "never meets the trap at
+# all". IT DOES, at the top of the room's own box, which is its upper limit.
+# The sentence is left as it stands and recorded on the row: correcting it
+# was tried on 2026-11-11 and moved other cards' declared utterances in
+# check-routing (the model backend: "find the door schedule" lost its first
+# place), and a purpose is not reworded without routing evidence of its own
+# (heron-ship 3a). WHAT CHANGED: a room or space with no ceiling inside its upper limit
+# and one or more over it in plan ABOVE that limit is listed in
+# `limitBelowCeiling` and said in `findings`, with its own height and the
+# lowest such ceiling's. ONLY a ceiling drawn on a level INSIDE the room's own
+# height counts for that: one drawn on a level at or above the room's limit is
+# another storey's, so a ceiling-less shaft under the storey above is never
+# told to raise its limit. WHAT DID NOT: a ceiling above the limit is still not
+# measured as the room's - the row's other repair, looking up to the next
+# level, is a choice about which level counts and is not taken here - so
+# every measured figure is version 2's. A read: it still answers through
+# revit_read while DRAFT, and says DRAFT (D-117 item 4).
+
+purpose: >
+  Which ceilings sit over each room, how high the underside of each one is above
+  the floor, and which of them is the one a person means by "the ceiling
+  height". The number every service above the ceiling depends on - duct depth,
+  sprinkler drop, FCU space, the light fitting recess.
+
+  **A ROOM USUALLY HAS MORE THAN ONE CEILING, AND "THE CEILING HEIGHT" MEANS THE
+  MAIN ONE.** A bulkhead, a soffit over the joinery and the main grid are three
+  ceilings over one room at three heights. Taking the first one found is how a
+  report quotes a 400 mm bulkhead as the room's ceiling height. The main ceiling
+  here is the one covering the most of the room in plan, and **every ceiling
+  found is returned with its own height** so the drop and the bulkhead are both
+  visible rather than averaged away.
+
+  **THE HEIGHT IS READ FROM THE CEILING'S OWN PARAMETER, NOT FROM GEOMETRY.**
+  Height-above-level plus the level's elevation is exact, cheap, and is the
+  number Revit itself shows. Deriving it from a solid would give a second figure
+  that disagrees with the Properties palette in the last decimal, and two
+  numbers that both look right is worse than one that is plainly wrong.
+
+  **IT USES `ProjectElevation`, WHICH IS THE HALF OF THIS THAT GOES WRONG
+  SILENTLY.** A level has two heights and only one is in the same space as the
+  model's coordinates. On a site model with a survey offset the other one is
+  wrong by exactly that offset, with a plausible number.
+  `REPORT_LEVEL_ELEVATIONS` says whether this model is affected.
+
+  **WHAT IT DOES NOT DO, AND WHY THAT IS DELIBERATE.** The obvious alternative
+  is to intersect the room's solid with the ceilings. A room's solid stops at
+  its Upper Limit, which on a great many real models is left just above the
+  room's own level - so the solid stops BELOW the ceiling and intersects
+  nothing, and the report says "no ceiling" for a room that plainly has one.
+  The known workaround is to raise the upper limit, measure, and roll it back.
+  **A fragment here may not do that.** Golden Rule 16 means a fragment runs
+  inside a transaction it did not open and must not open one, so a change and a
+  rollback would land inside somebody else's batch and take its undo entry with
+  it. A read that quietly writes is worse than a read that returns less. The
+  plan-overlap test below needs no room solid and so never meets the trap at
+  all.
+
+
+  **"SOFFIT" MEANS TWO DIFFERENT JOBS AND ONE OF THEM CHANGES THE MODEL:**
+
+  | What you meant | Use |
+  |---|---|
+  | "the soffit height in here", "how high is the ceiling" - to know | `MEASURE_CEILING_HEIGHT`, read-only |
+  | "line up the soffits", "align the undersides" - to change | `ALIGN_ELEMENTS` with an edge, which MOVES services |
+
+  Asking a height must never move a duct. Both fragments carry this table: a
+  cross-reference written one way only routes whoever lands on the newer file,
+  and which one a search returns is not something either of them chooses.
+
+  **THE COST OF THAT CHOICE, STATED:** the overlap is measured on
+  axis-aligned bounding boxes, so a rotated room over-reports how much of it a
+  ceiling covers, and ranking by plan area rather than by intersected volume can
+  pick differently from a solid test where a large thin soffit competes with a
+  smaller main grid. `coverage` is returned per ceiling so a close call is
+  visible instead of decided in silence.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, every loaded link's ceilings are measured
+  the same way - their own height above their own level - carried through
+  each placement into this model's space and tested against each room or
+  space by the same plan-overlap rule, and `linkedMatches` gives each
+  room's main linked ceiling: clear height in millimetres, coverage and
+  type. An MEP model's spaces sit under ceilings it does not contain, so
+  this is the answer a host-only run cannot give. `linksSearched` says how
+  many links were read: set and 0 means "you asked, and none are loaded".
+  **NOTHING FROM A LINK IS CARRIED** - every dictionary stays this model's
+  own, because they are keyed and valued by ids the next step looks up here
+  (FRAGMENT-ISSUES row 75). Only model elements are read from a link, never
+  its views or sheets. Links nested inside a link are not read, and are
+  counted in the answer. This is version 2; version 1's proof no longer
+  describes the code, and the fragment is DRAFT until it is proved again.
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+    - name: doc
+      type: Document
+      source: ambient
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: mainCeiling
+      role: result
+      type: IDictionary<ElementId, ElementId>
+    - name: mainHeight
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: ceilingsOver
+      role: result
+      type: IDictionary<ElementId, IList<ElementId>>
+    - name: heights
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: coverage
+      # How much of the room each ceiling covers, returned per ceiling SO A
+      # CLOSE CALL IS VISIBLE INSTEAD OF DECIDED IN SILENCE - it is what says
+      # whether "the main ceiling" was the right pick.
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: noCeiling
+      # Rooms with no ceiling over them, so it could not be measured. The
+      # evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: limitBelowCeiling
+      # VERSION 3 (row 5b-1128). Rooms and spaces with NO ceiling inside their
+      # upper limit and one or more ceilings over them in plan ABOVE it - the
+      # room stops short of its ceiling, Revit's default room height under a
+      # normal ceiling. Only a ceiling drawn on a level inside the room's own
+      # height counts: one on a level at or above the room's limit is another
+      # storey's. Every one is in `noCeiling` too. Not measured, so
+      # accounting: the evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      # VERSION 3 (row 5b-1128). One sentence for each room or space in
+      # `limitBelowCeiling`: its name, how high its upper limit is above its
+      # floor, how many ceilings lie over it above that and the lowest one's
+      # height. Empty when no room stops short.
+      type: IList<string>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then the links' own lines. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-11-13'
+  by: Ajmal PS
+  model: Heron Reads Test (3,263 elements), Revit 2024, session 22684
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection, set-room-limits with this phase's own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned allCeilings 2 item(s) [600 x 600mm Grid, 600 x 600mm Grid], boxOf 2 entry(ies),
+    ceilingsOver 1 entry(ies), coverage 1 entry(ies), findings 0 item(s), heights 1 entry(ies),
+    includeLinks false, levelOfCeiling 2 entry(ies), levelTolerance 0.00328083989501312, limitBelowCeiling
+    0 item(s), linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s),
+    linkedBoxes 0 item(s), linkedLevels 0 item(s), linkedMatches 1 item(s) [Host model only
+    - links not read], linkedNames 0 item(s), linkedTotal 0, linkedUndersides 0 item(s), linksSearched
+    0, mainCeiling 1 entry(ies), mainHeight 1 entry(ies), nestedLinks 0, noCeiling 1 item(s)
+    [352628], undersideOf 2 entry(ies). inputs came elements from the selection (2); includeLinks
+    as given. on Heron Reads Test
+  negative_case: 'run with category=Walls, inViewOnly=FloorPlan: Level 1, includeLinks=False,
+    limitOffset=0, upperLevel=Level 2 instead - chosen because it should not contain what
+    this fragment reports - the arrangement was re-made first by running filter-elements-by-category,
+    set-selection, set-room-limits with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned allCeilings
+    2 item(s) [600 x 600mm Grid, 600 x 600mm Grid], boxOf 2 entry(ies), ceilingsOver 0 entry(ies),
+    coverage 0 entry(ies), findings 0 item(s), heights 0 entry(ies), includeLinks false, levelOfCeiling
+    2 entry(ies), levelTolerance 0.00328083989501312, limitBelowCeiling 0 item(s), linkBlocked
+    , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedBoxes 0 item(s),
+    linkedLevels 0 item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedNames
+    0 item(s), linkedTotal 0, linkedUndersides 0 item(s), linksSearched 0, mainCeiling 0 entry(ies),
+    mainHeight 0 entry(ies), nestedLinks 0, noCeiling 0 item(s), undersideOf 2 entry(ies).
+    inputs came elements from the selection (5); includeLinks as given. on Heron Reads Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 24b81d1bb8d6cf5d
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `CEILING_HEIGHTABOVELEVEL_PARAM`,
+  `Level.ProjectElevation` and `get_BoundingBox(null)` are unchanged 2020 to
+  2027, and no units API is touched - heights are handed on in Revit's internal
+  feet, with D-20 keeping the millimetre conversion at the edge. Ceilings are
+  collected by category rather than by the `Ceiling` class. **The class is
+  reachable** - it is in the base DB namespace, measured on 2026-08-31 rather
+  than assumed - so this is a choice, not a workaround: a category collector
+  catches a ceiling from any family or subclass without a cast, which is what a
+  real model contains.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "make a ceiling over this area" -> CREATE_FLOOR with a ceiling type
+#                                      (CREATE_CEILING until 2026-11-01) - this one only
+#                                      MEASURES a ceiling that exists
+
+#   "how much room is there between the duct and the pipe above it" ->
+#                                        CHECK_MINIMUM_CLEARANCE with
+#                                        stackedOnly (CHECK_VERTICAL_CLEARANCE
+#                                        until 2026-11-26) - service to
+#                                        service. This one is floor to ceiling
+utterances:
+  - what is the ceiling height in this room
+  - how high is the ceiling
+  - clear height under the ceiling
+  - how much space is there above the ceiling
+  - which rooms have a bulkhead
+  - the soffit height in here

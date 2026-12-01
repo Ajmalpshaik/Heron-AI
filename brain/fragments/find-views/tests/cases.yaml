@@ -1,0 +1,167 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: a model with floor plans, sections and 3D views, viewType "" and nameContains ""
+    expect: >
+      elements holds every real drawing view and NOT one template, schedule or
+      sheet. Check by comparing against the Project Browser count by eye - the
+      number should match the drawings a person can see, not exceed it
+
+  - given: viewType "FloorPlan"
+    expect: only floor plans returned, and every one of them
+
+  - given: nameContains "level"
+    expect: >
+      every view whose name contains level in any casing. Confirm the casing
+      really is ignored by asking for "LEVEL" and getting the same count
+
+negative:
+  - given: >
+      a model containing a VIEW TEMPLATE named exactly like a real view, asked
+      for by that name
+    expect: >
+      the template is NOT in elements, and matchedButExcluded is at least 1.
+      This is the case the fragment exists for: a plain collector returns the
+      template, and an action then applies a template to a template
+
+  - given: a name that matches NOTHING at all
+    expect: >
+      elements empty AND matchedButExcluded = 0. Together with the case above
+      this is the whole point - an empty result with a non-zero
+      matchedButExcluded means "found it and refused it", and an empty result
+      with zero means "there is no such view". A bare count cannot say which
+
+  - given: viewType set to a string that is not a Revit view type at all
+    expect: >
+      elements empty rather than an exception, and - VERSION 3 - a finding
+      refusing it, "NOTHING WAS RETURNED", with the words it takes. Version 2
+      matched nothing in silence, which read as "no such view"
+
+  - given: a model where the only views are schedules and sheets
+    expect: >
+      elements empty, skippedNonDrawing equal to their number. A zero here must
+      never read as "this model has no views"
+
+  # VERSION 2 (2026-11-01, FIND_SCHEDULES, FIND_UNPLACED_VIEWS and
+  # FIND_VIEWS_WITHOUT_TEMPLATE merged in). Each FAILS on version 1, which
+  # never returns a schedule and has no placement, withoutTemplate, byType,
+  # placedCount, skippedInternal, onSheets or findings.
+  - given: VERSION 2. viewType "Schedule", nameContains ""
+    expect: >
+      every real schedule and NOT one template or internal one; compare with
+      the Schedules/Quantities branch of the Project Browser. skippedInternal
+      at least 1 on a model with a revision schedule
+
+  - given: VERSION 2. viewType "Schedule", nameContains "door"
+    expect: only schedules whose name contains it, in any casing
+
+  - given: VERSION 2. viewType "" on a model with schedules
+    expect: >
+      NOT ONE schedule in elements - they are counted in skippedNonDrawing, as
+      version 1. Schedules come back only when asked for
+
+  - given: >
+      VERSION 2. A real user schedule somebody named starting with an angle
+      bracket, viewType "Schedule"
+    expect: >
+      excluded and counted in skippedInternal - the known cost of recognising
+      internal schedules by name, made visible
+
+  - given: >
+      VERSION 2. placement "unplaced" on a project with forty views, twelve of
+      them on sheets
+    expect: >
+      twenty-eight returned, placedCount 12, byType breaking them down by view
+      type. Check one against the project browser - a placed view shows its
+      sheet number
+
+  - given: >
+      VERSION 2. placement "unplaced", viewType "Schedule", on a project whose
+      schedules are placed on sheets
+    expect: >
+      the placed schedules NOT returned - a schedule is placed through a
+      schedule placement, not a viewport, and reading viewports alone offers
+      the drawing set's schedules for deletion
+
+  - given: VERSION 2. placement "unplaced" on a model with no sheets
+    expect: >
+      placedCount 0 and a finding saying nothing is on a sheet - not a list
+      of views to delete
+
+  - given: VERSION 2. placement "unplacd" (misspelt)
+    expect: elements empty and a finding refusing it - never every view
+
+  - given: >
+      VERSION 2. withoutTemplate true on a project with 300 views, 40 on
+      sheets, 3 of those with no template
+    expect: >
+      the 3 first in elements and named in findings with their sheet numbers,
+      the working ones after them and counted in one finding; onSheets the 3
+
+  - given: VERSION 2. withoutTemplate true with schedules and legends on the sheets
+    expect: >
+      neither reported - neither takes a view template - and no sheet either
+
+  - given: VERSION 2. withoutTemplate true with viewType "Schedule"
+    expect: elements empty and a finding saying a schedule takes no view template here
+
+  - given: VERSION 2. withoutTemplate true, the result handed to APPLY_VIEW_TEMPLATE
+    expect: the fix applied to exactly the views that needed it
+
+  # VERSION 3 (2026-11-07, row 5b-1474). Each FAILS on version 2, which
+  # compared viewType with the enum's spelling alone, took "any" as a type
+  # name, and had no skippedOtherType and no passed-over line.
+  - given: >
+      VERSION 3 - THE FIELD CASE. A floor plan placed on a sheet, made with
+      Duplicate as Dependent so its name ends "(Battery Room) Copy 1"; viewType
+      "Floor Plan" (with the space), nameContains "Enlarge Layout (Battery Room)"
+    expect: >
+      the plan returned, its id in onSheets. Then viewType "any", nameContains
+      "Battery Room": the same plan. Version 2 found 0 both ways (2026-11-07,
+      4355-BHVD-3D-60A10-BL007A, Revit 2020)
+      Second route: the plan in the Project Browser under Floor Plans, and LIST_VIEWS_ON_SHEET
+      on its sheet listing it
+
+  - given: VERSION 3. viewType "floor plans", "FLOOR-PLAN" and "FloorPlan" in turn
+    expect: the same views, the same count, every time
+
+  - given: VERSION 3. viewType "3D View", "Reflected Ceiling Plan", "Structural Plan", "Drafting View"
+    expect: >
+      the 3D views, the ceiling plans, the structural plans and the drafting
+      views, each matching the Project Browser's branch of that name
+
+  - given: VERSION 3. viewType "", then "any", then "all", with nameContains "level"
+    expect: the same views all three times - every view type
+
+  - given: VERSION 3. Any call that runs
+    expect: >
+      a finding "Read viewType as ...; returned N; passed over ..." naming each
+      reason with its count - view templates, the non-drawing views by type
+      (Schedule, DrawingSheet, ProjectBrowser ...), another view type, the
+      placement asked, a template held - and the counts agreeing with
+      skippedTemplates, skippedNonDrawing and skippedOtherType
+
+  - given: >
+      VERSION 3 - NEGATIVE. viewType "Floor Plan", nameContains the name of a
+      section that exists and of no floor plan
+    expect: >
+      elements empty, skippedOtherType at least 1, and a finding naming the
+      section "a Section, and FloorPlan was asked". A bare zero never again
+
+  - given: VERSION 3 - NEGATIVE. viewType "Flor Plan" (misspelt)
+    expect: >
+      elements empty and a finding refusing it, NOTHING WAS RETURNED - never
+      every view, never a silent zero
+
+  - given: VERSION 3 - NEGATIVE. nameContains "ZZZNOTHINGHERE", viewType any
+    expect: >
+      elements empty, matchedButExcluded 0, and the finding "No view, template
+      or schedule in this model has 'ZZZNOTHINGHERE' in its name"
+
+second_route:
+  - count the drawing views in the Project Browser by eye and compare
+  - make a view template, name it after a real view, and confirm which one comes back
+  - open one returned view - it must open as a drawing, never as a schedule or a sheet
+  - for placement, the sheet column beside each view in the project browser
+  - for withoutTemplate, a view list schedule with a View Template column, sorted by whether the view is on a sheet
+  - for viewType, the Project Browser's branch of that type, counted by eye

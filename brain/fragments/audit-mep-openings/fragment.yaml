@@ -1,0 +1,185 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-020
+semantic-identity: "which of the openings already cut are now wrong"
+kind: filter
+domain: revit.qa
+capability: AUDIT_MEP_OPENINGS
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Audits the openings already in the model against the MEP that is in it now.
+  Answers the question a revision actually asks - *"the ducts moved, which of my
+  openings are wrong?"* - with a status per opening: STALE (nothing runs through
+  it any more), COMBINED (more than one service through one hole), UNHOSTED (not
+  inside anything), or OK. Read-only.
+
+  **THE TWO KINDS OF "OPENING" ARE NOT THE SAME KIND OF ELEMENT, AND THAT IS THE
+  TRAP THIS FRAGMENT IS BUILT AROUND.** A cut void is a Revit `Opening`, which
+  has NO SOLID at all - only a boundary and a host. A placed sleeve is a family
+  instance, which does. The obvious way to gather openings returns mostly the
+  first kind, so an audit written for the second reports "no geometry" for every
+  one of them: no crash, no error, and an audit that audited nothing. Both kinds
+  are handled, and each row SAYS WHICH ROUTE was used.
+
+  **AN OPENING'S EXTENT IS TAKEN FROM ITS BOUNDARY AND ITS BOUNDING BOX, AND THE
+  TWO ARE CROSS-CHECKED.** Where they disagree badly the row reads SUSPECT rather
+  than being audited on geometry that may be in the wrong place. The
+  documentation for the boundary does not state its coordinate space, so it is
+  verified rather than assumed.
+
+  **IT IS NOT CHECK_SLEEVE_SIZE.** That asks whether a hole is the right SIZE for
+  what goes through it. This asks whether the hole is still in the right PLACE
+  and still needed at all - the two questions a revision separates, and the
+  reason creation and checking are different jobs.
+
+  **STRUCTURE IN A LINK IS NOT SCANNED UNLESS ASKED FOR**, so without
+  `includeLinks` the hosting question is answered against the host model only
+  and says so. On a normal coordination job the walls and slabs are a link,
+  which means a clean UNHOSTED count there has checked nothing.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, each opening's centre is looked for inside
+  the walls, floors, roofs, ceilings and structural members of every loaded
+  link, in each placement's own coordinates, and `linkedMatches` names what
+  it sits in - the link, the type, the element's id IN THE LINK and its
+  **Fire Rating**, which is what a penetration through the architect's wall
+  actually has to answer. `linksSearched` says how many links were read:
+  set and 0 means "you asked, and none are loaded". "Sits inside" is a box
+  test, so a hole near a corner can name both walls - every candidate is
+  listed. **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `stale`,
+  `combined` and `unhosted` stay this model's own; the chain revives ids
+  against this model, and a linked id that happens to be in use here binds
+  an unrelated element (FRAGMENT-ISSUES row 75). Only model elements are
+  read from a link, never its views or sheets. Links nested inside a link
+  are not read, and are counted in the answer. This is version 2; version
+  1's proof no longer describes the code, and the fragment is DRAFT until
+  it is proved again.
+
+# A NAME TWO PARAMETERS SHARE IS NEVER READ: a linked element whose Fire Rating
+# two parameters carry - a shared or project "Fire Rating" bound beside the
+# built-in one, on the element or on the type the lookup falls through to -
+# reads "Fire Rating NOT READ - N parameters share that name" in
+# `linkedMatches`, never either value (D-54 s3, FRAGMENT-ISSUES 5b-203; added
+# 2026-10-09). Written here and not in `purpose`, as on check-sleeve-size's
+# card: the purpose is embedded for routing, and on that card's change a
+# purpose sentence about this moved other cards' utterances in check-routing,
+# measured against d9b27f03 (row 5b-203's 2026-10-09 note). Not measured for
+# this card.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: openings
+      type: IList<Element>
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: stale
+      role: result
+      type: IList<ElementId>
+    - name: combined
+      role: result
+      type: IList<ElementId>
+    - name: unhosted
+      role: result
+      type: IList<ElementId>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then the links' own lines. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75). Since 2026-10-09 a Fire
+      # Rating two parameters share reads NOT READ there, never either
+      # value (D-54 s3, FRAGMENT-ISSUES 5b-203).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-22'
+  by: Ajmal PS
+  model: Heron Capture Test (21,317 elements), Revit 2020, session 60544
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values. returned LINKED_HOST_CATEGORIES
+    6 item(s) [OST_Walls, OST_Floors, OST_Roofs, ...], SERVICE_CATEGORIES 4 item(s) [OST_PipeCurves,
+    OST_DuctCurves, OST_CableTray, ...], combined 1 item(s) [575897], findings 48 item(s)
+    [47 opening(s) audited against 1235 service(s) in the host mo..., opening 573692 (placed
+    family): STALE - nothing runs through..., opening 573693 (placed family): STALE - nothing
+    runs through..., ...], fireRatingOf Func`2, includeLinks false, linkDocs 0 item(s), linkPlacements
+    0 item(s), linkTypes 0 item(s), linkedHostsAt Func`2, linkedMatches 1 item(s) [Host model
+    only - links not read], linkedTotal 0, linksSearched 0, nestedLinks 0, services 1235 item(s)
+    [[Autodesk.Revit.DB.Plumbing.Pipe, Autodesk.Revit.DB.Bounding..., [Autodesk.Revit.DB.Plumbing.Pipe,
+    Autodesk.Revit.DB.Bounding..., [Autodesk.Revit.DB.Plumbing.Pipe, Autodesk.Revit.DB.Bounding...,
+    ...], stale 44 item(s) [573692, 573693, 573694, ...], unhosted 0 item(s), unhostedInLink
+    0. inputs came openings from the selection (47); includeLinks not given - false (optional).
+    on Heron Capture Test'
+  negative_case: 'run arranged with categoryName=Levels, inViewOnly=Elevation: North - Mech
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running select-by-category-name, set-selection with this phase''s
+    own values. returned LINKED_HOST_CATEGORIES 6 item(s) [OST_Walls, OST_Floors, OST_Roofs,
+    ...], SERVICE_CATEGORIES 4 item(s) [OST_PipeCurves, OST_DuctCurves, OST_CableTray, ...],
+    combined 0 item(s), findings 5 item(s) [4 opening(s) audited against 1235 service(s) in
+    the host mod..., opening 378117 (placed family): no readable extent - not aud..., opening
+    378118 (placed family): no readable extent - not aud..., ...], fireRatingOf Func`2, includeLinks
+    false, linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedHostsAt
+    Func`2, linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched
+    0, nestedLinks 0, services 1235 item(s) [[Autodesk.Revit.DB.Plumbing.Pipe, Autodesk.Revit.DB.Bounding...,
+    [Autodesk.Revit.DB.Plumbing.Pipe, Autodesk.Revit.DB.Bounding..., [Autodesk.Revit.DB.Plumbing.Pipe,
+    Autodesk.Revit.DB.Bounding..., ...], stale 0 item(s), unhosted 0 item(s), unhostedInLink
+    0. inputs came openings from the selection (4); includeLinks not given - false (optional).
+    on Heron Capture Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 878474aab0e9e053
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Opening.BoundaryRect`,
+  `Opening.BoundaryCurves`, `Opening.Host` and `Element.get_BoundingBox` are
+  present 2020 through 2027 - read off the reference assemblies at both ends.
+  `Opening.SketchId` is NOT used: it arrives at 2024 and naming it would break
+  the 2020 build for something this audit does not need.
+
+# ROUTING - repeated in CHECK_SLEEVE_SIZE and FIND_CLASHES.
+#
+#   "which of my openings are wrong now the ducts have moved" -> here
+#   "check the openings against the services" -> here
+#   "are any of the holes not needed any more" -> here
+#   "are the sleeves big enough for the pipes going through" -> CHECK_SLEEVE_SIZE
+#                                        - that asks about SIZE; this asks
+#                                          whether the hole is still in the
+#                                          right place and still needed
+#   "what is clashing"                   -> FIND_CLASHES - services against each
+#                                          other, not openings against services
+
+utterances:
+  - which of my openings are wrong now the ducts have moved
+  - check the openings against the services
+  - are any of the holes not needed any more
+  - audit the mep openings
+  - which openings have nothing going through them

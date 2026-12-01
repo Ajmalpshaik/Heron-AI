@@ -1,0 +1,191 @@
+heron-agent: HERON-REVIT-CAT-009
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-026
+semantic-identity: "everything in the category called duct accessories"
+kind: filter
+domain: revit.selection
+capability: SELECT_BY_CATEGORY_NAME
+version: 2
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO FILTER_ELEMENTS_BY_CATEGORY
+# (filter-elements-by-category), on the owner's instruction in conversation:
+# "now merge the other duplicates also". Constitution Article 1: kept, never
+# deleted, so its record and its proof stay readable and it can be brought
+# back. Nothing offers it now - retrieval leaves DEPRECATED out, and its
+# sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to FILTER_ELEMENTS_BY_CATEGORY. The
+# proof below is the record of what this card's code did, not a claim about
+# today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FILTER_ELEMENTS_BY_CATEGORY
+  why: >
+    The same job: the elements of a category the modeller names in words, in
+    the model or in one view, links counted and never selected.
+    FILTER_ELEMENTS_BY_CATEGORY already took the category by the name
+    Visibility/Graphics shows - the add-in's binder reads that name first,
+    localised as the model is - and its version 4 took what this card had and
+    it lacked: an optional view, `found`, `resolvedTo` naming the category the
+    words were read as, and links read through a view on Revit 2023 and later.
+    The safer rule where they differed: a word that is no category is refused
+    before anything runs, never answered with an empty set. This card's near
+    misses were not carried - the binder's refusal does not list them, and
+    LIST_CATEGORIES does.
+
+purpose: >
+  Collects a category's elements by the category's plain NAME - "Ducts", "Duct
+  Accessories", "Mechanical Equipment" - rather than by the internal identifier
+  a person never says.
+
+  **IT EXISTS BECAUSE THE WORDS ARE WHAT ARRIVES.** A request comes in
+  somebody's own language, and turning "duct accessories" into the right
+  internal category is a guess with a wrong answer that looks right: the
+  identifier for duct accessories is not the obvious one, and a near miss picks
+  a different category silently.
+
+  **A NAME THAT MATCHES NOTHING RETURNS THE NEAR MISSES.** "Duct Accessory"
+  singular, or "Ducts Accessories", is what a person types - and a list of the
+  category names that nearly matched turns a dead end into one more sentence.
+  Guessing which one they meant is what this refuses to do.
+
+  **CATEGORY NAMES ARE LOCALISED.** On a French or Arabic Revit the names are
+  in that language while the internal identifiers are not, so this is the
+  fragment that works on that machine and the identifier route is the one that
+  does not - and the reverse is true when a script has to run everywhere.
+
+  ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, every loaded link is read too and
+  `linksSearched` says how many were: set and 0 means "you asked, and none
+  are loaded", which is a different answer from host-only. Linked matches are counted per link in
+  `linkedMatches`, the category found by the same name in each link; with a
+  view, through that view, which only Revit 2023 and later can do.
+  **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
+  revives ids against this model, and a linked id that happens to be in
+  use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
+  nested inside a link are not read, and are counted in the answer. This
+  is version 2; version 1's proof no longer describes the code, and the
+  fragment is DRAFT until it is proved again.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: categoryName
+      type: string
+      source: request
+    - name: inViewOnly
+      type: View
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: resolvedTo
+      # Which internal category the plain name actually resolved to. A
+      # statement about the LOOKUP, filled in whether anything was found or
+      # not - and the guard against a near miss picking a different category
+      # silently (D-52).
+      role: accounting
+      type: string
+    - name: nearMisses
+      # Category names that nearly matched, so a wrong resolution is visible.
+      # About the lookup, never an element it found (D-52).
+      role: accounting
+      type: IList<string>
+    - name: found
+      role: result
+      type: int
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then one line per link. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,027 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run. returned elements 5 item(s) [Generic - 200mm,
+    Generic - 200mm, Generic - 200mm, ...], everyName 308 item(s) [Part Tags, MEP Fabrication
+    Hangers, Pipe Insulation Tags, ...], found 5, includeLinks false, linkBlocked , linkDocs
+    0 item(s), linkPlacements 0 item(s), linkThroughView (null), linkTypes 0 item(s), linkedMatches
+    1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched 0, match Category,
+    nearMisses 0 item(s), nestedLinks 0, resolvedTo Walls, wanted Walls. inputs came categoryName
+    as given; inViewOnly as given; includeLinks not given - false (optional). on Project2
+  negative_case: 'run with categoryName=Doors, inViewOnly=FloorPlan: Level 1 instead - chosen
+    because it should not contain what this fragment reports. returned elements 0 item(s),
+    everyName 308 item(s) [Part Tags, MEP Fabrication Hangers, Pipe Insulation Tags, ...],
+    found 0, includeLinks false, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s),
+    linkThroughView (null), linkTypes 0 item(s), linkedMatches 1 item(s) [Host model only
+    - links not read], linkedTotal 0, linksSearched 0, match Category, nearMisses 0 item(s),
+    nestedLinks 0, resolvedTo Doors, wanted Doors. inputs came categoryName as given; inViewOnly
+    as given; includeLinks not given - false (optional). on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: e6c964617f92a717
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. The document's category list and each
+  category's name are unchanged 2020 to 2027. The names themselves are
+  LOCALISED, which is a property of the model rather than of the release - and
+  the reason this fragment and the identifier-based one are both worth having.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "everything in duct accessories"     -> here, when the words are what you
+#                                           have
+#   "all the ducts"                      -> FILTER_ELEMENTS_BY_CATEGORY when
+#                                           the internal category is already
+#                                           known - narrower and exact
+#   "all the ductwork"                   -> SELECT_BY_CATEGORIES, several
+#                                           categories in one pass
+#   "find all the VCDs"                  -> SELECT_BY_FAMILY, by family name
+#   "these are in the wrong category"    -> CHECK_CATEGORY_MISMATCH
+
+utterances:
+  - everything in duct accessories
+  - select the mechanical equipment category
+  - all elements in the category called ducts
+  - i do not know the category code
+  # ADDED 2026-09-20. Measured: this sentence reached CAP_OPEN_PIPE_ENDS, a
+  # MODIFY - asking to SELECT pipes CAPPED THEIR OPEN ENDS, which is the
+  # sharpest of the fourteen crossings. The READ it beat was
+  # FILTER_ELEMENTS_BY_CATEGORY, and that one is scoped by LEVEL, not by view -
+  # its needs are category and levelId. This fragment is view-scoped and takes
+  # ONE named category, which is what 'the pipes in this view' asks for.
+  # RUNNER-UP, named so it can be moved in one line: SELECT_BY_CATEGORIES is
+  # also view-scoped and declares 'all the mep in this view', but it is the
+  # several-categories fragment and this sentence names one.
+  - select all the pipes in this view

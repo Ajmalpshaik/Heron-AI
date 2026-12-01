@@ -1,0 +1,250 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-039
+semantic-identity: "put that filter on this view and make it do something"
+kind: action
+domain: revit.views
+capability: APPLY_VIEW_FILTER
+# VERSION 3 (2026-11-20, row 5b-1916, issue #1114): a view whose view template
+# controls its filters is REFUSED before anything is written, naming the
+# template - read from the template's own include list, as CREATE_VIEW_FILTER
+# v6 and REORDER_VIEW_FILTERS read it (row 5b-1854). Version 2 put the filter
+# on and the template took it off again. A template named as the view is
+# still taken, and changes every view following it. Version 2's proof below
+# is kept as the record; its C# moved, so it is DRAFT until NEEDS-CHECKING
+# Group OR's OR27 runs (D-30).
+# VERSION 4 (2026-11-21, row 5b-1363 item 4, issue #950): words only - the
+# refusal for no filter names UPDATE_SAVED_SET (mode create) for a hand-picked
+# list, where it named CREATE_SELECTION_FILTER, retired into it on 2026-11-01.
+# Nothing runs differently; still DRAFT until Group OR's OR27 and Group PE's
+# check of this sentence run (D-30).
+version: 4
+source: OFFICIAL
+risk: MODIFY
+# A settings change: after it runs from the chat, the Companion page offers its values
+# as a table the modeller can edit and apply again (docs/40 section 21.1).
+companion: settings
+companion-subject: view, filter
+
+purpose: >
+  Adds a filter to a view and sets its whole row on the view's Visibility/Graphics
+  Filters tab - Enable Filter, Visibility, Projection/Surface Lines and Patterns,
+  Transparency, Cut Lines and Patterns, Halftone. The step after making a filter -
+  without which the filter exists in the project and does nothing to any drawing.
+
+  **Every control of the row, since version 2 (2026-09-28, FRAGMENT-ISSUES
+  5b-248).** The graphic ones come in `overrides`: line pattern, colour and
+  weight; foreground and background pattern, colour and Visible tick; for the
+  surface and for the cut; transparency, halftone. Patterns by the name Revit
+  shows, or `solid`. `enabled` is the Enable Filter tick and `visible` the
+  Visibility tick. `solidFill` puts Revit's solid fill on as the foreground
+  pattern from this fragment's own code, so it works on an add-in that has not
+  been restarted since the pattern keys were added to the parser.
+
+  **A blank leaves it as it is.** With `keepOtherSettings` blank or true only
+  what `overrides` sets changes, so "halftone the return air filter" keeps its
+  colours. `keepOtherSettings=false` replaces the filter's whole override - the
+  way to clear a colour or switch halftone, transparency or a Visible tick back
+  to Revit's default, which a keep-mode call cannot do because those defaults
+  are also values. `overrides=none` asks for no graphic change at all, for a
+  call that only ticks or unticks.
+
+  **Cut is never stamped where it cannot show.** When none of the filter's
+  categories can be cut (`Category.IsCuttable`), Revit greys the Cut columns out
+  and a cut value set anyway is stored and draws nothing. The cut half is left
+  out and the answer says "cut not applicable to this filter's categories" and
+  names them.
+
+  **"Untick the filter" is two different ticks in Revit's own dialog** - Enable
+  Filter and Visibility sit side by side. Unticking Visibility HIDES what the
+  filter matches; unticking Enable Filter switches the filter off so its
+  elements draw as if it were not there. Ask which is meant when the sentence
+  does not say.
+
+  **It works with either kind of filter.** A rule-based view filter and a saved
+  selection filter are both looked up through the class they share, and a view
+  does not care which it was handed. That is why one fragment serves both
+  CREATE_VIEW_FILTER and UPDATE_SAVED_SET, whose mode "create" saves a set.
+
+  **Projection and cut are BOTH set, always.** Revit does not derive one from
+  the other, and setting only the projection is why a filter looks right in plan
+  and shows the wrong colour the moment anything is cut. Found on a real model
+  where twenty-six filters carried a projection colour and no cut colour.
+
+  **Re-running it updates rather than fails.** A filter already on the view has
+  its override and ticks rewritten, which is what somebody adjusting a colour
+  actually wants - and the `summary` names each setting that changed, before and
+  after, or says NOTHING CHANGED.
+
+  **Hiding is done here too, and it is the same operation.** A filter set
+  invisible hides everything it matches in that view - the ordinary way to take
+  a discipline out of a drawing without deleting anything.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+    # The filter itself, resolved. Looking it up by name here would hide a
+    # near-miss behind a silent no-op.
+    - name: filter
+      type: FilterElement
+      source: request
+    # Built by the add-in's parser from "key=value; key=value", or `none`.
+    - name: overrides
+      type: OverrideGraphicSettings
+      source: request
+    # The Visibility tick. False HIDES what the filter matches in this view.
+    - name: visible
+      type: bool
+      source: request
+    # The Enable Filter tick: true, false, or BLANK to leave it as it is.
+    # Revit 2021 and later; a non-blank value on 2020 refuses the whole call.
+    - name: enabled
+      type: string
+      source: request
+    # BLANK or true: only what `overrides` sets changes. false: `overrides`
+    # replaces the filter's whole override on this view.
+    - name: keepOtherSettings
+      type: string
+      source: request
+    # surface, cut or both: Revit's solid fill as the foreground pattern, set
+    # by this fragment rather than the parser. BLANK sets nothing.
+    - name: solidFill
+      type: string
+      source: request
+  provides:
+    - name: applied
+      role: result
+      type: bool
+    - name: findings
+      type: IList<string>
+    # The whole answer as ONE string, because a list reaches the reply cut to
+    # three items of sixty characters: what changed before and after, what
+    # was kept, which cut values were not applicable, and any setting Revit
+    # did not keep.
+    - name: summary
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned applied true, blank OverrideGraphicSettings,
+    cutFrom Action`2, enabledNow Func`1, findings 1 item(s) [''Domestic'' is now on ''3D Duct
+    & Equipment'', and what it matc...], getEnabled (null), keep true, keepText , keepTick
+    -1, merge Func`3, patternName Func`2, refusal (null), rgb Func`2, row Func`2, setEnabled
+    (null), setsCut Func`2, solid (null), solidCut false, solidLine 1 item(s) [id -3000010],
+    solidSurface false, summary ''Domestic'' is now on ''3D Duct & Equipment''. No Enable
+    Filter tick in this release, Visibility ON. Set: projection line colour 255,0,0., tick
+    Func`2, visible true, wantEnabled -1. inputs came view as given; filter as given; overrides
+    as given; visible as given; enabled as given; keepOtherSettings as given; solidFill as
+    given. on Night Rig 1126'
+  negative_case: 'run with enabled=, filter=Domestic, keepOtherSettings=, overrides=projection-line-colour=255,0,0,
+    solidFill=, view=Project View, visible=true instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned applied false, blank OverrideGraphicSettings, cutFrom
+    Action`2, enabledNow Func`1, findings 1 item(s) [''Domestic'' could not be applied to
+    ''Project View'': The view ...], getEnabled (null), keep true, keepText , keepTick -1,
+    merge Func`3, patternName Func`2, refusal (null), rgb Func`2, row Func`2, setEnabled (null),
+    setsCut Func`2, solid (null), solidCut false, solidLine 1 item(s) [id -3000010], solidSurface
+    false, summary NOTHING KEPT. ''Domestic'' could not be applied to ''Project View'': The
+    view type does not support Visibility/Graphics Overriddes., tick Func`2, visible true,
+    wantEnabled -1. inputs came view as given; filter as given; overrides as given; visible
+    as given; enabled as given; keepOtherSettings as given; solidFill as given. on Night Rig
+    1126'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: caeb6ffdda353798
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `View.AddFilter`, `GetFilters`,
+  `SetFilterOverrides`, `GetFilterOverrides`, `SetFilterVisibility`, every
+  pattern, colour and Visible setter and getter on `OverrideGraphicSettings`
+  and its copy constructor, `Category.IsCuttable`, `ParameterFilterElement.GetCategories`,
+  `FillPattern.IsSolidFill` and `LinePatternElement.GetSolidPatternId` are
+  present 2020 through 2027 - read off all eight reference assemblies on
+  2026-09-28 rather than remembered.
+
+  `View.SetIsFilterEnabled` and `GetIsFilterEnabled` are present 2021 through
+  2027 and ABSENT from 2020. Version 1's note said they arrived at 2024, which
+  the 2021 reference assembly disproves. They are reached by name at run time,
+  not under `#if REVIT2020`: the add-in compiles fragments with no release
+  symbols (FRAGMENT-ISSUES 5b-181), so a `#if` would name the member on a real
+  Revit 2020 and the whole fragment would fail to compile there. On 2020 a
+  non-blank `enabled` refuses the call by name and nothing is written.
+
+# THE OVERRIDE COMES IN ALREADY BUILT, exactly as OVERRIDE_GRAPHICS_IN_VIEW
+# takes it. Building it here from colours and weights would be a second place
+# where the eight-release compatibility of OverrideGraphicSettings has to be got
+# right, and one of the two would drift. `solidFill` is the one exception and
+# it is narrow on purpose: one pattern, found the way the parser finds it, so a
+# filter can be made solid before the add-in carrying the pattern keys is
+# loaded.
+
+# ROUTING - repeated in CREATE_VIEW_FILTER, UPDATE_SAVED_SET and
+# APPLY_VIEW_TEMPLATE.
+#
+#   "put that filter on this view"   -> here
+#   "apply the filter"               -> here
+#   "hide everything that filter matches" -> here, with visible false
+#   "make a filter for supply air"   -> CREATE_VIEW_FILTER - it MAKES the rule
+#                                       and puts it on no view
+#   "save these as a set"            -> UPDATE_SAVED_SET, mode "create"
+#   "apply the view template"        -> APPLY_VIEW_TEMPLATE - a whole template,
+#                                       which is a much bigger change than one
+#                                       filter and is easy to ask for by mistake
+#   "what filters are on this view"  -> REPORT_VIEW_FILTERS - a READ, and it
+#                                       used to be answered by this WRITE
+
+#   "copy the view filters from this view to the other views" -> COPY_VIEW_FILTERS
+#                                        - the WHOLE set, with the overrides
+#                                          and the on/off state. This one puts
+#                                          ONE filter on with an override the
+#                                          caller built
+#   "take that filter off the view"      -> REMOVE_VIEW_FILTER - the other end
+#                                        of this one
+#
+#   "make the filter pattern solid"      -> here, solidFill=surface (or the
+#                                           parser's surface-foreground-pattern)
+#   "set the filter transparency"        -> here, overrides=transparency=N
+#   "halftone the return air filter"     -> here, overrides=halftone=true;
+#                                           keepOtherSettings blank keeps colours
+#   "disable the filter"                 -> here, enabled=false, overrides=none
+#   "untick the supply air filter"       -> here - ask whether Enable Filter or
+#                                           Visibility is meant
+#   "what are the filter settings on this view" -> REPORT_VIEW_FILTERS with
+#                                           viewName - a READ
+utterances:
+  - apply the filter
+  - put that filter on this view
+  - apply the filter to this view
+  - hide everything that filter matches
+  - add the filter and colour it
+  - use that filter here
+  - make the filter pattern solid
+  - set the filter transparency
+  - halftone the return air filter
+  - disable the filter
+  - untick the supply air filter
+  - enable the filter on this view
+  - switch off the filter in this view

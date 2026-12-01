@@ -1,0 +1,216 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-151
+semantic-identity: "copy labels already set up in a seed tag or title block family, open in the same Revit, into the family in front - same category only, at a point - and read each copy back against its seed"
+kind: action
+domain: revit.families
+capability: COPY_LABELS_FROM_FAMILY
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO COPY_ELEMENTS_BETWEEN_DOCUMENTS (copy-elements-between-documents), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to COPY_ELEMENTS_BETWEEN_DOCUMENTS. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: COPY_ELEMENTS_BETWEEN_DOCUMENTS
+  why: >
+    The same copy: elements from another document open in this Revit into the
+    one in front, by CopyElements, read back. COPY_ELEMENTS_BETWEEN_DOCUMENTS
+    copies labels since its version 3 with `labels` true - an explicit mode,
+    because it still leaves view-specific elements out by default - with this
+    card's rules moved whole: view to view from a seed family into the tag,
+    annotation or title block family in front, the same category only (refused
+    before anything is copied, in Revit's own words), picked by label id
+    (elementIds) or labelContains, the first at placeAtMm, each copy read back
+    against its seed - text and type on every release, parameter by parameter
+    on 2027 - a differing copy named and never counted in kept, a label type
+    of the same name named first. The safer rule where they differed is the
+    keeper's: this card skipped a label Revit refused, or one with no view of
+    its kind there, and kept the rest; the keeper copies nothing then and
+    rolls the call back.
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-10-21: Ajmal PS, building the pipe tag ABC_Pipe_Tag on Revit 2020,
+# asked for labels to be MADE as well as read. Revit's API cannot make one on
+# any release 2020 to 2027: 2027's AnnotationLabel.Create exists and is
+# INTERNAL in every 2027 package (docs/43 section 8.3a). Copying one can be
+# done on every release - so this is the seed route: a label set up once by
+# hand in Edit Label, in a seed family of the same category, copied into each
+# new tag. Proof plan: NEEDS-CHECKING Group IJ, which MEASURES whether a copy
+# keeps its parameter binding, sample value, prefix, suffix and unit format.
+#
+# CONSIDERED AND NOT WIDENED. COPY_ELEMENTS_BETWEEN_DOCUMENTS (PROVEN when
+# this was written) copies MODEL elements document to document and leaves
+# view-specific ones by design
+# - a label is view-specific, and a change under its impl/ would make its
+# proof stale. COPY_ELEMENTS copies inside one model. Neither checks the
+# category rule Revit applies to labels, nor reads a label back against its
+# seed.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). The seed
+# is read and never written.
+purpose: >
+  Copies labels from a seed family open in the same Revit into the tag,
+  annotation or title block family in front - picked by id in the seed, by
+  part of a label's text or parameter name, or all - view to view, and puts
+  the first one at x,y in millimetres with the rest keeping their spacing.
+  Each copy is read back against its seed: its text and label type on every
+  release, and on Revit 2027 every parameter in order with its sample value,
+  prefix, suffix, spaces, break and unit format. A copy that differs is named
+  and not counted as kept.
+
+  **THE ROUTE TO A NEW LABEL.** Revit's API makes no label, from 2020 to
+  2027; copying one already set up in Edit Label works. Make the seed once by
+  hand - one label per line - and copy from it into every new tag.
+
+  **ONE CATEGORY ONLY.** Revit pastes a label only between families of the
+  same category, so a seed of another category is refused before anything is
+  copied - a Pipe Tags seed for a Pipe Tags family.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: app
+      type: Application
+    # Part of the seed family's title, as Revit shows it. The seed is open in
+    # this Revit.
+    - name: sourceDocumentTitle
+      type: string
+      source: request
+    # Label ids in the SEED, comma separated, as REPORT_FAMILY_LABELS lists
+    # them on the seed, or "all". Left out, "all".
+    - name: labelIds
+      type: string
+      source: request
+      optional: true
+      absent: all
+    # Part of a label's text - or, on 2027, of a parameter's name, sample,
+    # prefix or suffix - such as "Diameter"; several with commas between.
+    # Left out, "all".
+    - name: labelContains
+      type: string
+      source: request
+      optional: true
+      absent: all
+    # "x,y" in millimetres: where the first label picked - the top left one -
+    # lands; the rest keep their spacing. Left out, "keep": where they are in
+    # the seed.
+    - name: placeAtMm
+      type: string
+      source: request
+      optional: true
+      absent: keep
+  provides:
+    - name: copied
+      # Labels that arrived. Tracks the request (D-53).
+      role: result
+      type: int
+    - name: copiedIds
+      role: result
+      type: IList<ElementId>
+    - name: kept
+      # Copies that read back showing exactly what their seed shows.
+      role: result
+      type: int
+    - name: readBack
+      # One line per copy, joined by "  ||  ": its id, its seed's id, where it
+      # landed, and what it shows - or DIFFERS with both sides.
+      role: result
+      type: string
+    - name: report
+      # ONE STRING: picked, arrived, kept, a type-name clash named before the
+      # copy, or why nothing was copied (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-22'
+  by: Ajmal PS
+  model: N22 M_Pipe Size Tag, Revit 2020, session 60544 - the count is NOT recorded because
+    21,317 elements was measured on Heron Capture Test, the document in front, and this ran
+    against another one (row 15)
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, contentOf Func`3,
+    copied 1, copiedIds 1 item(s) [2101], culture CultureInfo, findings 4 item(s) [1 label(s)
+    copied from a seed family; 1 read back the same a..., 1 label(s) picked in "N22 M_Piping
+    System Abbreviation Tag";..., Label type(s) named the same in both families: 2.5. If they
+    ..., ...], isLabel Func`2, kept 1, lines 3 item(s) [1 label(s) picked in "N22 M_Piping
+    System Abbreviation Tag";..., Label type(s) named the same in both families: 2.5. If they
+    ..., Compared by text and label type only - Revit 2020 cannot rea...], mm Func`2, nameOf
+    Func`2, numberStyle NumberStyles, openTitles 4 item(s) [N22 M_Downlight - Recessed Can,
+    Project1, N22 M_Piping System Abbreviation Tag, ...], picked 1 item(s) [2.5], pointOf
+    Func`2, readBack label 2101 from seed 1008 | at 0,5 mm | shows what the seed shows | text
+    "System Abbreviation" ; type 2.5, refusal (null), report 1 label(s) picked in "N22 M_Piping
+    System Abbreviation Tag"; 1 arrived in "N22 M_Pipe Size Tag", 1 showing exactly what their
+    seed shows. | Label type(s) named the same in both families: 2.5. If they differ Revit
+    asks about duplicate types; Heron declines that box, the copy stops and nothing stays.
+    | Compared by text and label type only - Revit 2020 cannot read a label''s parameters;
+    open Edit Label on a copy to see them., shift XYZ, source Document, textOf Func`2, viewHere
+    Func`2, wanted N22 M_Piping System Abbreviation Tag. inputs came sourceDocumentTitle as
+    given; labelIds not given - "all", the card''s own default (optional); labelContains as
+    given; placeAtMm as given. on N22 M_Pipe Size Tag'
+  negative_case: run with labelContains=ZZZ_Not_A_Label, placeAtMm=0,5, sourceDocumentTitle=N22
+    M_Piping System Abbreviation Tag instead - chosen because it should not contain what this
+    fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned MmPerFoot 304.8, contentOf Func`3, copied 0, copiedIds
+    0 item(s), culture CultureInfo, findings 2 item(s) [0 label(s) copied from a seed family;
+    0 read back the same a..., No label in "N22 M_Piping System Abbreviation Tag" matched
+    -...], isLabel Func`2, kept 0, lines 1 item(s) [No label in "N22 M_Piping System Abbreviation
+    Tag" matched -...], mm Func`2, nameOf Func`2, numberStyle NumberStyles, openTitles 4 item(s)
+    [N22 M_Downlight - Recessed Can, Project1, N22 M_Piping System Abbreviation Tag, ...],
+    picked 0 item(s), pointOf Func`2, readBack , refusal No label in "N22 M_Piping System
+    Abbreviation Tag" matched - it has 1 label(s); REPORT_FAMILY_LABELS on the seed lists
+    them. NOTHING WAS COPIED., report No label in "N22 M_Piping System Abbreviation Tag" matched
+    - it has 1 label(s); REPORT_FAMILY_LABELS on the seed lists them. NOTHING WAS COPIED.,
+    shift XYZ, source Document, textOf Func`2, viewHere Func`2, wanted N22 M_Piping System
+    Abbreviation Tag. inputs came sourceDocumentTitle as given; labelIds not given - "all",
+    the card's own default (optional); labelContains as given; placeAtMm as given. on N22
+    M_Pipe Size Tag
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 7b31cc2903b53d5f
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  ElementTransformUtils.CopyElements(View, ICollection<ElementId>, View,
+  Transform, CopyPasteOptions) and its Document form, Application.Documents,
+  Family.FamilyCategory, Element.OwnerViewId and GetTypeId, View.ViewType and
+  TextElement.Coord and Text read the same 2020 to 2027 (tools/api-surface
+  --members, all eight, 2026-10-21); BuiltInFailures.FamilyFailures.
+  CannotPasteLabelsAcrossFamilies is in every release. The parameter-by-
+  parameter comparison reads AnnotationLabel under #if REVIT2027_OR_GREATER -
+  2020 to 2026 compare text and type only.
+
+# ROUTING - the same rows are in REPORT_FAMILY_LABELS, COPY_ELEMENTS_BETWEEN_DOCUMENTS
+# and SET_FAMILY_LABEL_LAYOUT.
+#
+#   "copy the diameter label from the seed pipe tag into this tag"  -> here
+#   "add a label for Bottom Elevation from our seed family"         -> here
+#   "copy the extrusions from the valve family into this one"       -> COPY_ELEMENTS_BETWEEN_DOCUMENTS
+#   "read the labels in this tag family"                            -> REPORT_FAMILY_LABELS
+#   "move the diameter label up 2 mm"                               -> SET_FAMILY_LABEL_LAYOUT
+
+utterances:
+  - copy the diameter label from the seed pipe tag into this tag family
+  - add a label for bottom elevation from our seed tag family
+  - copy the sheet number label from our seed title block
+  - create a label in this tag family from the seed family

@@ -1,0 +1,186 @@
+heron-status: DRAFT
+heron-step: 17
+heron-since: 0.1.0
+heron-layer: brain
+
+id: clash-reroute
+name: Take a pipe or duct round a clash
+domain: revit.mep
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+risk: MODIFY
+
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to; the note's rules, which heron_method never served, are in it too.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a change through revit_change,
+  and a picture through revit_view_image, which is a tool and not a
+  capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. A DRAFT capability that
+  CHANGES the model is refused by revit_change until it is proved (D-117); a
+  DRAFT read runs and its answer says DRAFT.
+
+  THE MODEL. Every change goes to the model this chat is pinned to - never
+  the one that happens to be in front; revit_use_this_model moves the chat.
+  Each change call is ONE entry in Revit's undo list, named after it, and
+  Revit's Undo takes it back - never a second change to reverse the first.
+  This job is two change calls, so two entries. Whether Revit asks Keep or
+  Discard first is the owner's Ask to Keep switch, off as installed (D-138):
+  revit_health says which way it is set - with it off, each change is kept
+  at once. Say which it will be before the first change.
+
+
+  1. OBJECTIVE
+
+  Find where a duct or pipe hits a beam, a duct or anything handed in, take
+  that stretch of the run over or under it with a leg at each end, fit the
+  four elbows, and prove the run is joined end to end again and clear of the
+  clash.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it for ONE straight duct or pipe, level or nearly so, that clashes
+  with one obstruction.
+  Not this method:
+    * A rising or vertical run: OFFSET_MEP_SECTION refuses it - up and down
+      are the offset, and a riser needs a sideways one it does not make.
+    * Cable tray or conduit: refused - Revit gives no break for them.
+    * A whole clash report across the model: FIND_CLASHES alone, a read;
+      each fix is this method, one run at a time.
+    * A run with anything tapped into the stretch that moves: this method
+      needs nothing tapped there - the modeller decides how that one is
+      rerouted.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know before anything is moved: which run, what it clashes with, over or
+     under, and the clearance the project asks for - stated for THIS job,
+     never assumed (D-33). Whether the legs go straight up and down or at
+     45 degrees. Ask what is not said.
+     -> no Heron tool yet: these are the modeller's answers.
+     * The model has a file and was saved before the first change - Revit's
+       Undo is the way back within the session; the saved file is the way
+       back after it.
+
+  STAGE 1 - FIND THE CLASH AND WHERE IT IS
+  1. Find what the run hits.
+     -> FIND_CLASHES (PROVEN), with the run as `elements` and the
+        obstruction or its category as `against` - includeLinks only when
+        the beam is in a linked model and the modeller says so (D-59).
+        `clashes` says what hits what.
+  2. Measure where along the run the clash starts and ends, FROM THE RUN'S
+     OWN START - the end it was drawn from.
+     -> MEASURE_DISTANCE (PROVEN), from the run's start to each face of the
+        obstruction: these give OFFSET_MEP_SECTION's two distances.
+     * The stretch starts and ends far enough either side of the obstruction
+       for the legs and their elbows - at least the obstruction's width plus
+       two elbow legs. At 45 degrees each leg runs as far along as it
+       rises, so the stretch must exceed twice the offset, or it is refused.
+
+  STAGE 2 - MOVE THE STRETCH
+  3. Break the run at the two distances, move the stretch by the offset, and
+     draw the two legs.
+     -> OFFSET_MEP_SECTION (PROVEN), with `run`, startMm, endMm, offsetMm
+        and angleDegrees: it breaks, moves and draws, and makes NO elbow.
+        Its `runs` hands the five pieces on. The far ends stay where they
+        were, joined to what they were joined to.
+     * The offset clears the obstruction by the clearance the project asks
+       for - the size of the duct or pipe and its insulation counted.
+
+  STAGE 3 - FIT THE ELBOWS
+  4. Fit the four elbows on the five pieces.
+     -> FIT_MEP_JOINTS (PROVEN), handed the five `runs`: it fits all four or
+        rolls back and names the one that would not fit - most often "no
+        room" for the fitting. Say its words; never retry round them.
+
+  STAGE 4 - VERIFY
+  5. Check the moved stretch is clear: the space it moved into is the usual
+     place for a second clash.
+     -> FIND_CLASHES (PROVEN) again on the moved stretch, before it is kept
+        as the fix.
+  6. Check the run is one again, end to end.
+     -> TRACE_CONNECTIVITY (PROVEN) from the run: it reaches both far ends,
+        with no new open end.
+  7. Look at it. A rectangular duct's legs may come out turned.
+     -> revit_view_image of the run, in a section or 3D view, and LOOK:
+        legs upright, elbows in, the run over or under the obstruction.
+
+  STAGE 5 - REPORT
+  8. Say what was done, in Revit words.
+     -> no Heron tool yet: the report is the chat's, from the answers above.
+
+
+  4. REPORT TO THE MODELLER
+
+  After each stage, one line: what was done, what was read back. The final
+  report: the run, what it clashed with, over or under by how much, the four
+  elbows fitted or the one that would not, the second clash check, the run
+  traced end to end, and what was looked at in the picture. What the modeller
+  checks in Revit: the section through the moved stretch. A step skipped, or
+  done by hand, is named with who did it or why. End with COMPLETED only when
+  the run is joined, clear and looked at; otherwise PARTIALLY COMPLETED or
+  FAILED, with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always measure from the run's own start - the end it was drawn from.
+    * Always run the clash check again on the moved stretch before calling
+      it fixed.
+    * Never assume the clearance - it is stated for this job.
+    * Never put a second change in to reverse the first: Revit's Undo, one
+      entry a call.
+    * Never move a stretch with something tapped into it.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. A clash is fixed when the run is
+  joined again, clear of the obstruction and of anything new, and has been
+  looked at - the calls not failing is not the check.
+
+# Written 2026-10-14 from the sentences OFFSET_MEP_SECTION declares, turned to
+# the whole job. None was heard on a clash job yet.
+utterances:
+  - take this pipe over the beam it clashes with
+  - reroute the duct under the beam and fit it
+  - fix this clash by dropping the pipe
+  - jump the pipe over the duct and put the elbows in
+
+# CAPABILITIES, never fragment ids. In order: find the clash and where along
+# the run it is, move the stretch, fit the joints on the five pieces, check the
+# run is one again.
+needs:
+  - FIND_CLASHES
+  - MEASURE_DISTANCE
+  - OFFSET_MEP_SECTION
+  - FIT_MEP_JOINTS
+  - TRACE_CONNECTIVITY
+
+preconditions:
+  - the run is ONE straight duct or pipe, level or nearly so, with nothing tapped into the stretch that moves
+  - the stretch starts and ends far enough either side of the obstruction for the legs and their elbows - at least the obstruction's width plus two elbow legs
+  - the offset clears the obstruction by the clearance the project asks for - stated for THIS job, never assumed
+  - the space the stretch moves into has been checked - a second clash is the usual result of a first fix
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  WRITTEN 2026-10-14 IN A CLOUD SESSION, NOT RUN. Rewritten 2026-11-28 on the
+  owner's standard for a job method: the rules this note held - the distances
+  from the run's own start, OFFSET_MEP_SECTION making no elbow, FIT_MEP_JOINTS
+  fitting all four or rolling back, FIND_CLASHES again on the moved stretch,
+  and a rectangular duct's legs looked at in a section - are in the purpose
+  now, under the steps they belong to, because heron_method serves the
+  purpose and not this note. NEEDS-CHECKING Group EC, row EC7.

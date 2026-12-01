@@ -1,0 +1,155 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-034
+semantic-identity: "make a new material with this colour"
+kind: action
+domain: revit.elements
+capability: CREATE_MATERIAL
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_STARTER_MATERIALS (create-starter-materials), on the owner's
+# instruction in conversation: "make sure there is no duplicate tools", then
+# "ok go ahead merge all" and "in every conflict keep the safer rule".
+# Constitution Article 1: kept, never deleted, so its record and its proof
+# stay readable and it can be brought back. Nothing offers it now - retrieval
+# leaves DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to CREATE_STARTER_MATERIALS. The
+# proof below is the record of what this card's code did, not a claim about
+# today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_STARTER_MATERIALS
+  why: >
+    The same job - materials made by name in this document, a name already in
+    use left as it is and reported. CREATE_STARTER_MATERIALS version 4 makes
+    any materials beside its starter set: materialNames, each with exactly
+    that name (the office prefix is not put on), colours in name order,
+    transparencies in name order clamped to 0..100 with the clamp reported,
+    a shading colour only and no appearance asset, said so - in a family too.
+    The safer rule is kept where the two differed (Article 8, all or
+    nothing): a name Revit refuses fails the call and nothing is kept, and a
+    blank or unusable name refuses it before anything is made, where this
+    card kept the rest. On 2026-10-20 the owner had chosen to leave this card
+    as it was; his 2026-11-01 merge all supersedes that. Nothing else of this
+    card is left out.
+
+purpose: >
+  Creates materials with a name, a colour and a transparency. The thing
+  REPLACE_MATERIAL needs to exist before it can swap anything onto it, and the
+  thing a takeoff counts by.
+
+  **A name already in use is reported, never duplicated.** Revit refuses a
+  second material of one name, and a batch that threw on the third of five would
+  leave two made and three not, with nothing saying which.
+
+  **It sets the shading colour, and nothing else.** A real material has an
+  appearance asset, a physical asset, a cut pattern and a surface pattern, and
+  none of those are touched. What comes out is a working material for
+  scheduling, colouring and takeoffs - not a rendering-ready one, and saying so
+  is better than letting somebody discover it in a render.
+
+  **Transparency is a percentage, 0 to 100**, and is clamped rather than
+  refused: Revit rejects anything outside that and a clamp is what the caller
+  meant.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: materialNames
+      type: IList<string>
+      source: request
+    - name: colours
+      type: IList<Color>
+      source: request
+    - name: transparencies
+      type: IList<int>
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: IList<ElementId>
+    - name: alreadyThere
+      # Elements that were ALREADY in the state asked for, so there was
+      # nothing to do. The evidence it looked, never a change it made
+      # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,476 elements), Revit 2024, session 40932
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyThere 1 item(s) [Default
+    Wall], created 2 item(s) [926063, 926064], existing HashSet`1, findings 2 item(s) [''HERON
+    MAT C'': transparency 150 is outside 0 to 100 and was ..., 2 material(s) created, and
+    1 already existed and were left a...]. inputs came materialNames as given (3); colours
+    as given (3); transparencies as given (3). on test projject'
+  negative_case: run with materialNames=Default Wall,Glass, colours=255,0,0; 0,0,255, transparencies=0,0
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    alreadyThere 2 item(s) [Default Wall, Glass], created 0 item(s), existing HashSet`1, findings
+    1 item(s) [0 material(s) created, and 2 already existed and were left a...]. inputs came
+    materialNames as given (2); colours as given (2); transparencies as given (2). on test
+    projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: e0d300f066cefdcd
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Material.Create(Document, string)` and
+  the `Color` and `Transparency` setters are present 2020 through 2027 - read off
+  the reference assemblies at both ends rather than remembered.
+
+# ROUTING - repeated in REPLACE_MATERIAL and REPORT_MATERIAL_TAKEOFF.
+#
+#   "make a new material"            -> here
+#   "add a material for the ductwork" -> here
+#   "change the material on these"   -> REPLACE_MATERIAL - the swap, and it
+#                                       needs both materials to exist first
+#   "what material is this"          -> REPORT_MATERIAL_TAKEOFF
+#   "how much concrete is in this"   -> REPORT_MATERIAL_TAKEOFF
+
+# ROUTING (2026-10-20, the material tools of Group IA, row 5b-1263)
+#
+#   "add a starter set of materials"            -> CREATE_STARTER_MATERIALS - twelve, each with its own appearance
+#   "give these materials a render appearance"  -> SET_MATERIAL_APPEARANCE - what this does not touch
+utterances:
+  - make a new material
+  - create a material
+  - add a material for the ductwork
+  - i need a material in this colour
+  - set up the materials for this model
+  # DECLARED 2026-10-09, row 5b-375 - the sentence a modeller typed, which
+  # reached SELECT_BY_MATERIAL on both search backends. A material's NAME is
+  # the rarest word in a sentence asking to make one, and SELECT_BY_MATERIAL
+  # is one of the two cards that say "galvanised" at all.
+  #
+  # ONE SENTENCE, AND EVERY OTHER WAS MEASURED AND REFUSED. On the trained
+  # backend READ_ELEMENT_MATERIAL wins "what material is that" and "what
+  # material are these" on both routes, with this card second on both. ANY
+  # more "material" here lifts this card to first by words; the two then swap
+  # ranks between the routes, which fuses to an exact tie (row 5b-236), and
+  # both questions went to this write. "add a new material to this family"
+  # and "create a new material with a name and a colour" each did it alone;
+  # "make a stainless steel material" also sent "what is made of stainless
+  # steel" here. READ_ELEMENT_MATERIAL declares "what material is that"
+  # beside this, and that is what holds both questions there. A new sentence
+  # on this card is measured against those two questions first.
+  - create a new material called galvanised steel

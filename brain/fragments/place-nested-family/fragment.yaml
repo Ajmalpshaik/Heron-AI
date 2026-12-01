@@ -1,0 +1,159 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-075
+semantic-identity: "place a loaded component in the family being edited, nested in it"
+kind: action
+domain: revit.families
+capability: PLACE_NESTED_FAMILY
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO PLACE_FAMILY_INSTANCES (place-family-instances), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to PLACE_FAMILY_INSTANCES. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: PLACE_FAMILY_INSTANCES
+  why: >
+    The same job: one type of a loaded family placed at a point, read back.
+    PLACE_FAMILY_INSTANCES places it since its version 5 in the family being
+    edited too - a nested component, through the family's own creation object
+    - with this card's rules moved whole: a Work Plane-Based one on the
+    reference plane or level named (workPlane, this card's host; left out, the
+    level), every point ON that plane or the call refused; a level-based one
+    on the level at its own height, from Revit 2024 by reflection and on an
+    earlier release refused saying to make it Work Plane-Based; any other kind
+    refused by name; non-structural; the type and the point read back to half
+    a millimetre, a null or a refusal from Revit rolling the call back. Its
+    instanceId is the first one's id there and readBack this card's placed
+    sentence, so LOCK_NESTED_FAMILY_TO_PLANES and LINK_FAMILY_PARAMETER bind
+    unchanged. Its host "none" placed nothing for either kind, so it is not
+    carried as an input. Nothing was opposite.
+
+purpose: >
+  PLACES A NESTED COMPONENT - one type of a family already loaded into the
+  family open in the Family Editor, placed in it: a motor in an air handler, a
+  handle on a valve, a fixing on a bracket. PLACE_FAMILY_INSTANCES places in a
+  project and cannot reach a family; Revit refuses its call there.
+
+  **HOW IT SITS IS THE NESTED FAMILY'S OWN KIND.** A Work Plane-Based one sits
+  on the reference plane or level named as its host, and moves with it - the
+  way a nested family is best made. A level-based one sits on the level named;
+  the API places one in a family only from Revit 2024, and on an earlier
+  release the answer says to make it Work Plane-Based and load it again. Any
+  other kind is refused by name.
+
+  **THE POINT** is in millimetres from the family's origin, written X,Y,Z, and
+  must lie on the plane or level named. It is READ BACK from the placed
+  family, with its type, and its id comes back for every later step.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The nested family's name, as loaded into this family.
+    - name: family
+      type: string
+      source: request
+    # One of its types, by name.
+    - name: type
+      type: string
+      source: request
+    # Millimetres from this family's origin, "X,Y,Z".
+    - name: point
+      type: string
+      source: request
+    # The reference plane or level it sits on - "Ref. Level" - or "none".
+    - name: host
+      type: string
+      source: request
+  provides:
+    - name: instanceId
+      # The placed family's unique id - what a later step names it by.
+      role: result
+      type: string
+    - name: placed
+      # What was placed, on what, and where it reads back.
+      role: result
+      type: string
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was placed, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-03'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Family1, Project1 - active was Family1,
+    Revit 2024, session 32340'
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned at XYZ, chosenFamily Family, findings
+    2 item(s) ["Solid Wall - Bushing : 50-0120" placed on "Ref. Level" at 0..., Next: LOCK_NESTED_FAMILY_TO_PLANES
+    locks its own reference p...], halfMillimetre 0.00164041994750656, hostElement Level,
+    hostName Ref. Level, instanceId bfa50ce5-921a-49fe-86b2-5220cec4d34a-00001b72, invariant
+    CultureInfo, mm Func`2, notAFamily false, ownName Func`2, placed "Solid Wall - Bushing
+    : 50-0120" placed on "Ref. Level" at 0, -1000, 0 mm - read back. Its id is bfa50ce5-921a-49fe-86b2-5220cec4d34a-00001b72.,
+    placement FamilyPlacementType, problems 0 item(s), refused (null), symbol FamilySymbol,
+    where Func`2. inputs came family as given; type as given; point as given; host as given.
+    on Family1'
+  negative_case: run against 'Project1' instead - chosen because it should not contain what
+    this fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned at (null), chosenFamily (null), findings 1 item(s) [The
+    document in front is a project, not a family open in the...], halfMillimetre 0.00164041994750656,
+    hostElement (null), hostName , instanceId , invariant CultureInfo, mm Func`2, notAFamily
+    true, ownName Func`2, placed , placement FamilyPlacementType, problems 0 item(s), refused
+    The document in front is a project, not a family open in the Family Editor. A nested family
+    is placed inside the family - open it first; in a project, PLACE_FAMILY_INSTANCES places
+    families., symbol (null), where Func`2. inputs came family as given; type as given; point
+    as given; host as given. on Project1
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 56aaca851a3cd19a
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `ItemFactoryBase.NewFamilyInstance(Reference, XYZ, XYZ, FamilySymbol)` for a
+  Work Plane-Based family and `NewFamilyInstance(XYZ, FamilySymbol,
+  StructuralType)` read the same 2020 through 2027; the second's own remark
+  says it throws for a level-based family. `NewFamilyInstance(XYZ,
+  FamilySymbol, Level, StructuralType)` is on the project's creation object
+  2020 to 2023 and on the family's from 2024 (the RevitAPI reference
+  assemblies and their XML remarks, read 2026-10-01) - reached by reflection,
+  so every release compiles. `Document.Create` "throws when the current
+  document is family document", which is why PLACE_FAMILY_INSTANCES cannot
+  nest.
+
+# ROUTING - see SET_FAMILY_CATEGORY for the whole family-building table.
+#
+#   "put the motor family into this air handler"  -> here
+#   "place the nested handle on the front plane"  -> here
+#   "place these families in the project"         -> PLACE_FAMILY_INSTANCES
+#   "what families are nested in this one"        -> REPORT_NESTED_FAMILIES
+
+utterances:
+  - put the motor family into this air handler
+  - place the nested handle on the front plane
+  - nest this family in the one I am editing
+  - place a nested family at the origin of this family

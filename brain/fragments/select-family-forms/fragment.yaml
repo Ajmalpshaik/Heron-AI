@@ -1,0 +1,178 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-034
+semantic-identity: "these solids and voids, picked by the ids the form tools gave back or by kind and side, ready to select or delete"
+kind: filter
+domain: revit.selection
+capability: SELECT_FAMILY_FORMS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO REPORT_FAMILY_FORMS (report-family-forms), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to REPORT_FAMILY_FORMS. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: REPORT_FAMILY_FORMS
+  why: >
+    The same job: the forms of the family in the Family Editor, by the ids the
+    form tools gave back or by kind and side, read the same way.
+    REPORT_FAMILY_FORMS reads them with their extents and settings, and its
+    version 4 took everything this card did that it lacked: the forms are handed
+    on as elements, in the order named, for SET_SELECTION and DELETE_ELEMENTS;
+    one id that is not a form refuses the call and hands nothing on; refused
+    says why; freeform is a kind. One rule was opposite and the safer kept for
+    what is handed on: this card refused a call naming no form, that card read
+    every form - now a call naming none reads every form and hands NONE on, so a
+    delete can never reach forms nobody named.
+
+purpose: >
+  Picks out the solids and voids being modelled in the Family Editor - by the
+  ids the form tools gave back, or by kind and side - and hands them on:
+  SET_SELECTION highlights them, DELETE_ELEMENTS deletes them, and any tool
+  that takes elements works on them.
+
+  **THE IDS ARE THE ONES THE FORM TOOLS ANSWER WITH** as `formId`, commas
+  between; REPORT_FAMILY_FORMS lists the same ids for one drawn by hand. The
+  short number Select by ID shows is not taken - it is the file's bookkeeping,
+  and turning typed text into one is what breaks between releases.
+
+  **ONE ID THAT IS NOT A FORM HERE REFUSES THE WHOLE CALL**, each one named -
+  an id from elsewhere, a reference plane, a typing slip. Nothing is handed
+  on, so a delete after it can never reach part of a list.
+
+  **KIND AND SIDE NARROW IT AS THE REPORT DOES** - "all", "void", "solid,
+  revolve", "swept blend", "freeform". A form is kept when it matches every
+  word; a word that is neither refuses, and ids and words are not mixed.
+
+  **A PROJECT IS REFUSED.** It reads only, and highlights nothing itself.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The forms, by the ids the form tools gave back with commas between - or
+    # kinds and sides: "all", "void", "solid, revolve", "swept blend",
+    # "freeform". To DELETE them, what this picks goes on to DELETE_ELEMENTS
+    # through revit_change with expect_from="select-family-forms where
+    # forms=<the same ids>", once the modeller has said yes to that delete
+    # (Article 7) - the method delete-by-id has the steps.
+    - name: forms
+      type: string
+      source: request
+  provides:
+    - name: elements
+      # The forms named, in the order named, each once. Empty when the call
+      # refused - all or nothing.
+      role: result
+      type: IList<Element>
+    - name: formList
+      # The same forms on ONE line - solid or void, kind, id - because a list
+      # is cut to three entries before anyone reads it.
+      role: result
+      type: string
+    - name: scanned
+      # How many forms the family holds. Work done, never a thing found (D-52).
+      role: accounting
+      type: int
+    - name: notAFamily
+      # That the document is a project, not a family being edited.
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was picked, in plain words, every bad id named. Empty when
+      # the call ran - and a kind that matched nothing is an answer, not a
+      # refusal.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Family4, Project1 - active was Family4,
+    Revit 2020, session 64176'
+  positive_case: run as it would normally be run. returned elements 36 item(s) [Extrusion,
+    Extrusion, Extrusion, ...], findings 1 item(s) [36 form(s) picked of 36 in the family,
+    matching "solid". SET...], formList solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000ab9  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000ac9  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000ad9  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000ae9  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000af9  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b09  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b19  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b29  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b39  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b49  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b59  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b69  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b79  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b89  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000b99  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000ba9  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000bb9  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000bc9  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000bd9  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000be9  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000cb9  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000cc9  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000cd9  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000ce9  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000cf9  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d09  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d19  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d29  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d39  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d49  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d59  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d69  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d79  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d89  ||  solid extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000d99  ||  solid
+    extrusion d5850e96-87ea-4a15-a325-61d133f41731-00000da9, ids 0 item(s), kindOf Func`2,
+    known 10 item(s) [all, solid, void, ...], notAFamily false, parts 1 item(s) [solid], picked
+    36 item(s) [Extrusion, Extrusion, Extrusion, ...], refused (null), scanned 36, squash
+    Func`2, words 1 item(s) [solid]. inputs came forms as given. on Family4
+  negative_case: run against 'Project1' instead - chosen because it should not contain what
+    this fragment reports. returned elements 0 item(s), findings 1 item(s) [The document is
+    a project, not a family open in the Family E...], formList , ids 0 item(s), kindOf Func`2,
+    known 10 item(s) [all, solid, void, ...], notAFamily true, parts 1 item(s) [solid], picked
+    0 item(s), refused The document is a project, not a family open in the Family Editor.
+    Forms live inside a family - open it, or name it with --in., scanned 0, squash Func`2,
+    words 1 item(s) [solid]. inputs came forms as given. on Project1
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 7a661d39878bef87
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Document.GetElement(string)` takes the UniqueId the form tools return, and
+  `GenericForm` with `IsSolid` and its kinds - `Extrusion`, `Revolution`,
+  `Blend`, `Sweep`, `SweptBlend`, `FreeFormElement` - read the same 2020
+  through 2027 (tools/api-surface over the reference assemblies, 2026-10-08).
+  No ElementId is built from typed text, so 2024's 64-bit ids do not reach it.
+
+# ROUTING - see SET_FAMILY_CATEGORY for the whole family-building table.
+#
+#   "select these forms"                        -> here, then SET_SELECTION
+#   "select the forms with these ids"           -> here, then SET_SELECTION
+#   "select the void forms"                     -> here, then SET_SELECTION
+#   "delete these forms"                        -> here when their ids are
+#                                                  given, then DELETE_ELEMENTS
+#   "delete the ones I selected"                -> DELETE_ELEMENTS - the
+#                                                  selection is already there
+#   "what forms are in this family"             -> REPORT_FAMILY_FORMS, which
+#                                                  reads them; this picks them
+#   "which forms are made of steel"             -> SELECT_BY_MATERIAL, which
+#                                                  scans every form in a family
+#   "the elements with these ids" (a project)   -> FILTER_ELEMENTS_BY_ID
+
+utterances:
+  - select these forms
+  - select the forms with these ids
+  - select the void forms
+  - get the forms with these ids
+  # The owner's session's words, 2026-10-09 (5b-399). Declared so they reach
+  # this first step on every search backend: the laptop's re-ranker sent them
+  # to REMOVE_FAMILY_CONNECTOR, a write. The delete is DELETE_ELEMENTS after
+  # it - the method delete-by-id.
+  - delete one form from the family by its id

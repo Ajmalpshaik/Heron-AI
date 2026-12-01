@@ -1,0 +1,140 @@
+heron-agent: HERON-REVIT-DIM-031
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-076
+semantic-identity: "what is each tag on this drawing actually pointing at"
+kind: action
+domain: revit.annotation
+capability: REPORT_TAGS_AND_TARGETS
+# VERSION 2 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
+# #1005) - a tag whose targets Revit will not give is listed in
+# `unresolvedTags`, where version 1 listed it as an orphan pointing at
+# nothing. It was PROVEN at version 1; that proof stays below as the record,
+# and the card is DRAFT until its NEEDS-CHECKING check runs and is signed
+# (D-30).
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Every tag in a view and what it is really pointing at - including targets
+  that live inside a LINKED model, and tags pointing at nothing at all. The
+  check before a drawing is issued. Read-only.
+
+  **HALF THE TAGS ON A COORDINATION DRAWING ARE INVISIBLE TO THE OBVIOUS
+  CALL.** The accessor that returns local targets returns them only: on an MEP
+  job the architecture is a link, so room tags, door tags and anything tagged
+  on the architect's model come back as an EMPTY set - not an error, just
+  nothing. A report built on it says the sheet has no tags on exactly the
+  elements a coordination sheet exists to annotate. The link-aware accessor
+  carries both halves of the answer: which link, and which element inside it.
+
+  **AN ORPHANED TAG IS THE ONE THAT REACHES THE PRINTER.** A tag whose target
+  was deleted, or whose link was unloaded, still draws - usually as a bare
+  leader or a question mark. It is noticed on the printed sheet rather than on
+  screen, which is the most expensive place to notice anything. Those are named
+  separately from tags that point somewhere.
+
+  **A TAG CAN POINT AT SEVERAL ELEMENTS SINCE 2022, AND TAKING THE FIRST IS
+  WRONG.** A multi-reference tag genuinely annotates all of them. Every target
+  is listed, and the tags carrying more than one are named, because they behave
+  differently when anything is moved or deleted.
+
+  It reports what the tags point at, not whether the text is right: a tag whose
+  displayed value disagrees with the element's parameter is a different check.
+
+  ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+  provides:
+    - name: tagTargets
+      role: result
+      type: IDictionary<ElementId, IList<ElementId>>
+    - name: linkedTags
+      # Tags whose target lives inside a LINKED model. HALF THE TAGS ON A
+      # COORDINATION DRAWING ARE INVISIBLE TO THE OBVIOUS CALL, because on an
+      # MEP job the architecture is a link.
+      role: result
+      type: IDictionary<ElementId, string>
+    - name: orphanTags
+      role: result
+      type: IList<ElementId>
+    - name: multiTags
+      role: result
+      type: IList<ElementId>
+    - name: tagCount
+      # How many tags are in the view. The size of the sweep, never a target
+      # it resolved (D-52).
+      role: accounting
+      type: int
+    - name: unresolvedTags
+      # VERSION 2 (D-64). Tags in the view whose targets Revit would not give
+      # - never counted as orphans, never in `tagTargets`. Always carried;
+      # empty when every read answered.
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
+  positive_case: run as it would normally be run. returned linkNames 0 entry(ies), linkedTags
+    0 entry(ies), multiTags 0 item(s), orphanTags 0 item(s), tagCount 12, tagTargets 12 entry(ies),
+    tags 12 item(s) [M_Duct Size Tag, M_Duct Size Tag, M_Diffuser Tag, ...], unresolvedTags
+    0 item(s). inputs came view as given. on Night Rig 1126
+  negative_case: 'run with view=FloorPlan: Level 1 Lighting Plan instead - chosen because
+    it should not contain what this fragment reports. returned linkNames 0 entry(ies), linkedTags
+    0 entry(ies), multiTags 0 item(s), orphanTags 0 item(s), tagCount 0, tagTargets 0 entry(ies),
+    tags 0 item(s), unresolvedTags 0 item(s). inputs came view as given. on Night Rig 1126'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 8872c7acaea01438
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  A compile-time split at 2022. Before it a tag pointed at exactly one element
+  and the API was a property; from 2022 a tag can point at several and the
+  property was REMOVED in favour of a method. Naming either one directly stops
+  this compiling on the other side, and a try/catch does not help - a missing
+  member is a compile error, not a runtime one. Both branches read the
+  link-aware form, so a tag into a linked model is reported on every release,
+  and the compile gate covers both sides on all eight.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "what are my tags pointing at"      -> here, including targets inside a
+#                                          linked model
+#   "which tags point at nothing"       -> here - `orphanTags`
+#   "what is NOT tagged yet"            -> FIND_UNTAGGED_ELEMENTS, which asks
+#                                          about the elements. This asks about
+#                                          the tags
+#   "tag the rest of them"              -> TAG_ELEMENTS_IN_VIEW
+#   "the tags are sitting on top of     -> FIND_OVERLAPPING_TAGS, which is
+#    each other"                          about where they SIT, not what they
+#                                          point at
+#   "delete these tags"                 -> REMOVE_TAGS
+
+utterances:
+  - what are these tags pointing at
+  - which tags are orphaned
+  - are the tags on the linked model
+  - check the tags before I issue this
+  - why does this tag show a question mark
+  - list the tags in this view

@@ -1,0 +1,211 @@
+heron-agent: HERON-REVIT-CAT-009
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-024
+semantic-identity: "all the ductwork - the ducts, the fittings, the accessories and the flex"
+kind: filter
+domain: revit.selection
+capability: SELECT_BY_CATEGORIES
+# Version 3 (2026-10-22, row 5b-1320) changed the CONTRACT, not impl/:
+# `inViewOnly` is marked optional, so left out - or given empty - it binds
+# null, which the code has always read as the whole model. Seen on Revit 2020
+# (session 78736): with no view named the call was refused "'inViewOnly
+# (View)' is a value the CALLER supplies", and with an empty one it was looked
+# up as a view named "". The code under version 2's proof is unchanged, so its
+# fingerprint still holds; the absent case was never measured, and the binding
+# that makes it work is in the add-in. DRAFT at the time, until NEEDS-CHECKING
+# Group IT proves version 3 (D-30); `proof-held:` below says so for
+# check-signatures.
+version: 3
+proof-held: >
+  Version 3 (2026-10-22, row 5b-1320) made inViewOnly optional - absent or
+  empty binds the whole model through the add-in's binder - which the
+  2026-10-18 proof never measured. NEEDS-CHECKING Group IT proves it, on
+  the add-in rebuilt.
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO FILTER_ELEMENTS_BY_CATEGORY
+# (filter-elements-by-category), on the owner's instruction in conversation:
+# "now merge the other duplicates also". Constitution Article 1: kept, never
+# deleted, so its record and its proof stay readable and it can be brought
+# back. Nothing offers it now - retrieval leaves DEPRECATED out, and its
+# sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to FILTER_ELEMENTS_BY_CATEGORY. The
+# proof below is the record of what this card's code did, not a claim about
+# today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FILTER_ELEMENTS_BY_CATEGORY
+  why: >
+    The same job, for several categories at once: FILTER_ELEMENTS_BY_CATEGORY
+    version 4 takes `categories`, this card's list of the same type, and
+    collects them in one multi-category pass, with `perCategory` showing a
+    category asked for and empty at 0, `found`, an optional view, and links
+    counted per link with their own breakdown - through a view only on Revit
+    2023 and later. It also scopes to a level, which this card never could.
+    The safer rule where they differed: no category named is refused before
+    anything is read, never answered with an empty set.
+
+# LINKED MODELS, THE DETAIL - KEPT HERE BECAUSE `purpose` IS SEARCHED
+# (FRAGMENT-ISSUES 5b-1293, 2026-10-29). Version 2's paragraph on links
+# (D-59, 2026-09-29) was most of a hundred words of mechanics in the purpose,
+# and it moved this card from 2nd to 7th for "every duct in the model" and out
+# of the shortlist for "show me every duct in the model" on the trained model
+# - the change tests/test_retrieve.py's duct agreement check has failed on
+# since. The purpose keeps what a modeller is told; the rest is here, word for
+# word in substance: with `includeLinks` absent this answers for this model
+# alone, as version 1's proof measured. `elements` stays this model's own: the
+# chain revives ids against this model, and a linked id that happens to be in
+# use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links nested
+# inside a link are not read, and are counted in the answer.
+purpose: >
+  Collects several categories into one set in a single pass. What somebody
+  means by *"the ductwork"* is five Revit categories - ducts, fittings,
+  accessories, flex duct and the insulation on them - and by *"the pipework"*,
+  five more. One category is almost never the whole answer.
+
+  **ONE COLLECTOR, NOT ONE PER CATEGORY.** Running a separate collector for
+  each category walks the document that many times and then needs the results
+  de-duplicated by hand. A multi-category filter asks once, which is both
+  faster and the only version that cannot return the same element twice.
+
+  **IT REPORTS THE BREAKDOWN, WHICH IS WHERE THE MISTAKE SHOWS.** A total of
+  480 says nothing about whether the flex duct was included; 300 ducts, 150
+  fittings, 30 accessories and no flex says the model has no flex duct or the
+  category was left out of the list. One of those is worth knowing before a
+  takeoff goes out.
+
+  **A CATEGORY WITH NOTHING IN IT IS REPORTED AS ZERO, NOT LEFT OUT.** The
+  absence is the finding: a duct system with no accessories is either a model
+  with no dampers in it yet, or a filter that missed them.
+
+  ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
+
+  **LINKED MODELS ONLY WHEN ASKED (D-59).** Given `includeLinks`, each loaded
+  link is read too and counted per link in `linkedMatches`, with the same
+  breakdown - through a view only on Revit 2023 and later - and
+  `linksSearched` says how many were read, 0 when none are loaded. Nothing
+  from a link is ever selected.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: categories
+      type: IList<BuiltInCategory>
+      source: request
+    # Null means the whole model; a view narrows it to what that view draws.
+    # `optional: true` is what lets it be LEFT OUT (version 3, row 5b-1320):
+    # the binder binds an absent View marked optional to null, and a value
+    # given empty the same (HeronBindingNote.AbsentValue, EmptyMeansAbsent).
+    # Until then the sentence above described what the code did with a null
+    # nothing could hand it - left out was refused, and empty was looked up
+    # as a view named "". A view NAMED and not found is still refused.
+    - name: inViewOnly
+      type: View
+      source: request
+      optional: true
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: perCategory
+      # One entry per category ASKED FOR, with what each contributed. Its
+      # length mirrors the request, so it can never be zero when a category
+      # was named - the counts inside are the answer, not the entry count.
+      role: accounting
+      type: IDictionary<string, int>
+    - name: found
+      role: result
+      type: int
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then one line per link. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,027 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run. returned elements 5 item(s) [Generic - 200mm,
+    Generic - 200mm, Generic - 200mm, ...], found 5, includeLinks false, linkBlocked , linkDocs
+    0 item(s), linkPlacements 0 item(s), linkThroughView (null), linkTypes 0 item(s), linkedMatches
+    1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched 0, nestedLinks
+    0, perCategory 1 entry(ies), wanted 1 item(s) [OST_Walls]. inputs came categories as given
+    (1); inViewOnly as given; includeLinks not given - false (optional). on Project2
+  negative_case: 'run with categories=Doors, categoryName=Text Notes, inViewOnly=FloorPlan:
+    Level 1 instead - chosen because it should not contain what this fragment reports. returned
+    elements 0 item(s), found 0, includeLinks false, linkBlocked , linkDocs 0 item(s), linkPlacements
+    0 item(s), linkThroughView (null), linkTypes 0 item(s), linkedMatches 1 item(s) [Host
+    model only - links not read], linkedTotal 0, linksSearched 0, nestedLinks 0, perCategory
+    1 entry(ies), wanted 1 item(s) [OST_Doors]. inputs came categories as given (1); inViewOnly
+    as given; includeLinks not given - false (optional). on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: c1e0394d09a2f537
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. The multi-category filter and the
+  view-scoped collector are unchanged 2020 to 2027, and categories are named
+  through the element's own category rather than by converting an id back to a
+  number.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "all the ductwork"                  -> here: ducts, fittings, accessories,
+#                                          flex and insulation are five
+#                                          categories and one answer
+#   "all the pipework"                  -> here
+#   "all the ducts"                     -> FILTER_ELEMENTS_BY_CATEGORY when it
+#                                          really is the one category
+#   "find all the VCDs"                 -> SELECT_BY_FAMILY, by family name
+#   "everything of this type"           -> FILTER_ELEMENTS_BY_TYPE
+#   "what is visible in this view"      -> SELECT_VISIBLE_IN_VIEW, which is
+#                                          about visibility rather than
+#                                          category
+
+utterances:
+  - all the ductwork
+  # ADDED 2026-10-29, FRAGMENT-ISSUES 5b-1293. Half the library declares a
+  # "show me ..." sentence and this card declared none, so on the words route
+  # "show me every duct in the model" ranked it 60th, and the selection that
+  # answers it never reached that shortlist (tests/test_retrieve.py's duct
+  # agreement check). What a modeller says for this card's own job.
+  - show me all the ductwork
+  - select the whole pipe system
+  - ducts and fittings and accessories together
+  - everything in these categories
+  - all the mep in this view
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided: "all the
+  # pipework": PLACE_FLOW_ARROWS on lexical and TRACE_CONNECTIVITY on the
+  # trained backend answered it.
+  - all the pipework

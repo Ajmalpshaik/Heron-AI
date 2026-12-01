@@ -1,0 +1,163 @@
+heron-agent: HERON-REVIT-GRP-033
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-030
+semantic-identity: "which group definitions have nothing placed"
+kind: action
+domain: revit.qa
+capability: FIND_UNUSED_GROUP_TYPES
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO FIND_PURGEABLE_ELEMENTS (find-purgeable-elements), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools". Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable and
+# it can be brought back. Nothing offers it now - retrieval leaves DEPRECATED
+# out, and its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to FIND_PURGEABLE_ELEMENTS. The proof below, where there
+# is one, is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FIND_PURGEABLE_ELEMENTS
+  why: >
+    The same question for one kind: which group definitions have nothing
+    placed. FIND_PURGEABLE_ELEMENTS version 3 took this card's rule that a
+    detail group attached to a placed model group is in use
+    (usedOnlyAsAttached as attachedDetailGroupsInUse), widened the safer way -
+    a placed group that will not answer makes every unplaced detail group type
+    count as in use - and reports the unused by name. Not carried, the safer
+    rule: its id list a delete could take.
+
+purpose: >
+  Reports the group definitions - model and detail - with no instance placed
+  anywhere in the project.
+
+  **THE TEST IS PROVABLE RATHER THAN A GUESS: a group type whose set of placed
+  groups is empty has nothing placed.** Revit keeps that relationship both ways,
+  so this is a reverse-lookup and not a heuristic, which is what makes it worth
+  reporting at all.
+
+  **AN ATTACHED DETAIL GROUP HAS NO INSTANCES OF ITS OWN AND IS STILL IN USE,
+  AND THAT IS THE TRAP.** A detail group attached to a model group is offered
+  through its parent - the parent is placed, the detail group is available on
+  every one of those placements, and its own set of placed groups can still read
+  empty. Reported as unused and deleted, the detail that annotates a placed
+  group is gone. Every placed group is asked which attached detail group types
+  it offers, and those are treated as used no matter what their own instance
+  count says.
+
+  **DELETING A GROUP TYPE IS NOT UNGROUPING, AND THE TWO GET CONFUSED.** There
+  is nothing placed to ungroup - the definition itself goes and the model looks
+  identical afterwards. That is why this is safe to report and would not be safe
+  to guess at.
+
+  **IT REPORTS AND DELETES NOTHING**, the same decision FIND_UNUSED_FAMILIES,
+  FIND_UNUSED_DEFINITIONS and FIND_UNUSED_MATERIALS all took, for the same
+  reason: purging is one Revit command away and hard to reverse on a shared
+  model.
+
+  **UNUSED IS NOT THE SAME AS SAFE TO REMOVE.** A group kept for a repeating
+  unit not yet placed is exactly what this reports, and it should stay. The
+  judgement is the modeller's.
+
+  ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: unusedGroupTypes
+      role: result
+      type: IList<ElementId>
+    - name: unusedNames
+      role: result
+      type: IList<string>
+    - name: usedOnlyAsAttached
+      # AN ATTACHED DETAIL GROUP HAS NO INSTANCES OF ITS OWN AND IS STILL IN
+      # USE, AND THAT IS THE TRAP - these look unused and are not. The row
+      # that stops somebody deleting the detail that annotates a placed group.
+      role: result
+      type: IList<ElementId>
+    - name: scanned
+      # How many group definitions were examined. A count of work DONE, not of
+      # things found - the evidence it ran, which is the opposite of a reason
+      # to doubt it (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-07'
+  by: Ajmal PS
+  model: Snowdon Towers Sample HVAC (9,654 elements), Revit 2024, session 42676
+  positive_case: the owner deliberately created unused group definitions in Snowdon Towers
+    Sample HVAC - one group deleted and one ungrouped, leaving the definitions behind with
+    nothing placed. A defect-finder cannot be proved on a model that has no defect, so the
+    defect was built on purpose. returned findings 2 item(s) [2 group definition(s) have nothing
+    placed, out of 5 walked., Nothing was deleted, deliberately. Deleting a group definiti...],
+    offeredByAPlacedGroup HashSet`1, scanned 5, unusedGroupTypes 2 item(s) [1543460, 1543572],
+    unusedNames 2 item(s) [Group 2, Group 3], usedOnlyAsAttached 0 item(s). on Snowdon Towers
+    Sample HVAC
+  negative_case: the same model minutes earlier, before any group was created - two group
+    types existed and both were placed, so the answer had to be empty. returned findings 2
+    item(s) [0 group definition(s) have nothing placed, out of 2 walked., Nothing was deleted,
+    deliberately. Deleting a group definiti...], offeredByAPlacedGroup HashSet`1, scanned
+    2, unusedGroupTypes 0 item(s), unusedNames 0 item(s), usedOnlyAsAttached 0 item(s). on
+    Snowdon Towers Sample HVAC
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: ba0d933624f1f873
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `GroupType.Groups`,
+  `Group.GetAvailableAttachedDetailGroupTypeIds()` and the `GroupType` and
+  `Group` classes are unchanged 2020 to 2027.
+
+  Group type ids are compared as `ElementId` against `ElementId` and none is
+  read as a number, so nothing here meets the 2024 widening to 64-bit or the
+  removal of `IntegerValue` by 2026.
+
+# ROUTING - repeated in FIND_UNUSED_MATERIALS, FIND_UNUSED_DEFINITIONS,
+# FIND_PURGEABLE_ELEMENTS and UNGROUP_ELEMENTS.
+#
+#   "which groups is nobody using"        -> here
+#   "clean up the groups"                 -> here for the list; Revit's own
+#                                            Purge Unused does the removing
+#   "purge unused"                        -> ALL FOUR of the unused-content
+#                                            fragments, by what kind of content
+#                                            is meant. None of them deletes
+#   "ungroup these"                       -> UNGROUP_ELEMENTS, and it is a
+#                                            different job entirely. That one
+#                                            takes PLACED groups apart and
+#                                            leaves their elements behind; this
+#                                            reports definitions with nothing
+#                                            placed, whose removal changes
+#                                            nothing visible
+#   "what is in this group"               -> SELECT_GROUP_MEMBERS
+#
+# THE SENTENCE "GET RID OF THE UNUSED GROUPS" MEANS THE DEFINITIONS, and the
+# sentence "get rid of the groups" usually means ungroup what is placed. They
+# are opposite operations on opposite things.
+
+utterances:
+  - which group definitions have nothing placed
+  # DECLARED BECAUSE THE TABLE ABOVE ALREADY CLAIMED IT, 2026-09-06. A routing
+  # table is a COMMENT and comments are not indexed - this sentence resolved to
+  # SELECT_GROUP_MEMBERS, which lists what is INSIDE a placed group.
+  - which groups is nobody using
+  - find the unused groups
+  - clean up the group list
+  - what groups can I purge
+  - unused model groups in this project
+  - the group browser is full of old groups

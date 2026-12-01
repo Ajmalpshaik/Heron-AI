@@ -1,0 +1,153 @@
+positive:
+  - given: twelve ceiling diffusers laid out under one supply branch, 600 mm allowed
+    expect: >
+      twelve taps cut into the duct, LOOKED AT in a section - and then the duct's
+      flow read back. Before this the branch carries zero; after it, the air the
+      terminals ask for. That flow appearing is the real proof
+
+  - given: TRACE_CONNECTIVITY run over the branch afterwards
+    expect: one system, not thirteen loose pieces
+
+  - given: >
+      a diffuser whose connector sits well BELOW the duct it will tap into -
+      the shape another tool saw Revit answer by lifting the terminal 625 mm -
+      with maxDistanceMm large enough to reach it
+    expect: >
+      tapped in, and IF Revit lifts it, its id in `moved` with the change on
+      the z axis, and the finding saying how far. Measure the diffuser's height
+      in a section BEFORE and AFTER and compare it with the report - the report
+      is not the evidence. If it comes back tapped and NOT moved, record that
+      too: it is the other answer to the question this case exists to settle
+
+  # VERSION 2 (2026-11-01), from CREATE_FIXTURE_BRANCHES. Each FAILS on
+  # version 1, which tapped duct only and drew no pipe.
+  - given: >
+      two pendent sprinklers at 2700 mm, each 600 mm to one side of a straight
+      DN50 wet main at 3200 mm, ducts named "Pipes", maxDistanceMm 1500
+    expect: >
+      for each head a riser of about 500 mm and an arm of 600 mm, at the head's
+      connector size, on the main's system and type; each JOINED at the head;
+      branched 2; `runs` holding the four branch pipes and the main. Then
+      FIT_MEP_JOINTS on `runs` puts two elbows and two taps or tees
+
+  - given: a sprinkler directly under the main
+    expect: a riser only, landing on the main's axis - no arm - and still joined at the head
+
+  - given: >
+      three ceiling diffusers under a supply duct AND two sprinklers under a wet
+      main, all selected together, ducts named "Ducts, Pipes"
+    expect: >
+      connected 3 (the taps, into the DUCT only) and branched 2 (into the PIPE
+      only) - no terminal taps a pipe, no head branches to a duct
+
+negative:
+  # VERSION 2, from CREATE_FIXTURE_BRANCHES.
+  - given: the two sprinklers with maxDistanceMm 300
+    expect: >
+      NOTHING DRAWN - both heads in noMainNear, runs empty. A head is never
+      connected by a pipe longer than allowed
+
+  - given: a basin whose pipe connector faces sideways
+    expect: refused by name - risers and arms only - nothing drawn
+
+  - given: a head whose arm would land within 100 mm of the main's end
+    expect: that main skipped for that head; noMainNear when there is no other
+
+  - given: a head already joined to a branch, run again
+    expect: skipped into alreadyConnected; no second branch drawn
+
+  - given: >
+      a head whose connector size the main's pipe type will not join, so the
+      branch is drawn and the head still reads open
+    expect: >
+      the head in `refused`, its riser and arm TAKEN BACK - no pipe of it left
+      in the model and none in `runs`. CREATE_FIXTURE_BRANCHES kept both
+      pipes; that rule is not carried
+
+  - given: any run with heads
+    expect: NO FITTING MADE, and every head's point in `moved` only if Revit moved it
+
+  - given: a supply diffuser under a RETURN duct
+    expect: >
+      Revit declines, the false is reported by id, and NOTHING is counted as
+      done - and nothing in `moved`. THIS IS THE FIRST CASE TO RUN - the call
+      returns a bool rather than throwing, so a fragment that ignores the
+      return value reports success over a model where nothing happened
+
+  - given: >
+      a diffuser whose connector already touches the underside of the duct,
+      tapped in
+    expect: >
+      tapped in, and `moved` EMPTY. This is the leg that shows the movement
+      report is not noise: a terminal Revit had no reason to move must not be
+      listed. If it IS listed at 0.0 mm, that is rounding the point test did not
+      absorb - record the size and put it to the owner with the tolerance
+      question, rather than choosing a number here
+
+  - given: a diffuser 2 m from the nearest duct with maxDistanceMm at 600
+    expect: >
+      in `noDuctNear`, untouched, and not in `moved`. No call is made for it,
+      and a tap stretched 2 m across a ceiling is not a connection anybody wants
+
+  - given: two ducts running side by side above a row of diffusers
+    expect: >
+      each diffuser tapping the duct nearest ITS CONNECTOR, which is on top of
+      it. Measuring from the middle of the diffuser body picks the wrong one, and
+      the report names the duct so a wrong pick is visible before the section is
+
+  - given: a terminal already tapped in, run again
+    expect: >
+      skipped, not reconnected. A second tap would leave the first behind as an
+      orphan fitting that nobody sees and every takeoff counts
+
+  # VERSION 3 (2026-11-23, WN-79).
+  - given: >
+      a supply diffuser whose only duct within maxDistanceMm is a RETURN duct
+    expect: >
+      NO CALL MADE - in `noDuctNear`, the finding naming the return duct as
+      passed over for its system; nothing tapped, nothing in `moved`
+
+  - given: >
+      a tap Revit accepts that leaves the diffuser joined to something other
+      than the duct chosen, or to nothing
+    expect: >
+      in `refused` with what it is joined to, NOT in `connected`. A true from
+      Revit and a set flag are not a connection to that duct
+
+  # VERSION 3 (2026-11-23, WN-79, C05's acceptance). Each FAILS on version 2.
+  - given: >
+      a supply diffuser with a RETURN duct 300 mm from its connector and a
+      SUPPLY duct 900 mm from it, maxDistanceMm 1500
+    expect: >
+      tapped into the SUPPLY duct, and the finding names the return duct as
+      passed over for its system. Version 2 took the nearer return duct, and
+      Revit 2024 has been seen joining exactly that pair (row 5b-187)
+
+  - given: >
+      a fan coil unit (Mechanical Equipment, with a duct spigot and two pipe
+      connectors) handed in with the diffusers
+    expect: >
+      the fan coil in `refused` as not an air terminal, untouched, not in
+      `connected`; the diffusers tapped as normal. Version 2 called
+      ConnectAirTerminalOnDuct on whatever had an End connector
+
+  - given: >
+      a diffuser family whose FIRST End connector is electrical (a lit
+      diffuser) and whose second is the duct one
+    expect: >
+      the duct connector used - nearest measured from it, and the tap made from
+      it. Version 2 measured from the electrical connector
+
+  - given: >
+      a diffuser whose duct connector reports IsConnected true with nothing
+      physically joined to it (REPORT_CONNECTORS lists it in flagDisagrees)
+    expect: >
+      NOT skipped - it is open by its partners, so it is tapped, and counted
+      only once its partners reach the duct. Version 2 put it in
+      alreadyConnected and the ceiling stayed unconnected
+
+second_route:
+  - Revit's own Connect Into on one of the same terminals, and the two taps compared
+  - >
+    the terminal's Offset from Level read in the Properties palette before and
+    after the tap - a by-hand read of the same movement `moved` reports

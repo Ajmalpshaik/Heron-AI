@@ -1,0 +1,146 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-002
+semantic-identity: "count how many elements there are - of a category, in the selection, or what was just found"
+kind: action
+domain: revit.reporting
+capability: COUNT_ELEMENTS
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Counts how many there are of whatever was found or selected - ducts, pipes,
+  fittings, fixtures, equipment, rooms, sheets or views - and changes nothing. A
+  count that finds nothing says zero out loud, never a blank.
+
+# PURPOSE AS IT READ UNTIL 2026-11-26, kept word for word as the record (S7d card
+# audit). The purpose is routing text - the search reads every word of it - and
+# these paragraphs read as engineering notes rather than the one job a modeller
+# asks this card for. Nothing the card does changed; only where its notes live.
+#
+# How many elements a filter found.
+# Trivial arithmetic, and a separate fragment on purpose: every count question in
+# the library ends here, so the one place a count can go wrong is one place.
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: count
+      role: result
+      type: int
+    - name: countedNothing
+      # That the filter matched nothing - an honest zero said out loud. The
+      # evidence it ran, never a count of anything (D-52).
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-09-07'
+  by: Ajmal PS
+  model: Snowdon Towers Sample HVAC (9,641 elements), Revit 2024, session 42676
+  positive_case: 37 mechanical equipment items selected in Snowdon Towers Sample HVAC - run
+    as it would normally be run. returned count 37, countedNothing false. inputs came elements
+    from the selection (37). on Snowdon Towers Sample HVAC
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). count-elements\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 5 different selections:\n\n      28 (28 duct taps) selected -> count 28\n   \
+    \   16 (16 spaces) selected -> count 16\n      4 (4 walls) selected -> count 4\n     \
+    \ 12 (12 sheets) selected -> count 12\n      37 (37 mechanical equipment items) selected\
+    \ -> count 37\n\n    Different inputs, exact matches every time. A fragment falling back\
+    \ to the active view, the whole model, or a previous run could not do that."
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 2f675c8a9e45d556
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+# CLAIMED ON 2026-09-17 SO THE IDENTITY ROUTE ANSWERS THESE, and it is
+# not a rank being bought. An undeclared sentence never reaches
+# short_circuit at all: it falls through to the fused ranking, and
+# tools/check-risk-crossings.py measured where that lands. Each line
+# below was answered by a MODIFY before it was claimed here.
+#   "how many pipes are there"  -> CAP_OPEN_PIPE_ENDS (MODIFY)
+#   "count the air terminals"   -> CONNECT_AIR_TERMINALS (MODIFY)
+# A count answered by capping open pipe ends is the worst shape in the
+# library: nobody re-reads a model after asking how many there are.
+utterances:
+  - how many pipes are there
+  - count the air terminals
+  - how many are there
+  - count them
+  - give me the number
+  # ADDED 2026-09-19 because the SKILL `count-elements` declares these two and
+  # NOTHING ELSE DID, so neither reached the identity route and both were
+  # ranked instead. Measured through heron_lookup with a model open:
+  #   "how many sprinklers on level 2"    -> PLACE_FAMILY_INSTANCES (MODIFY)
+  #   "give me the number of fire dampers" -> READ_MODEL_WARNINGS
+  # A question that would PLACE sprinklers, and a count answered with
+  # warnings. The risk warning fired correctly on the first, so nothing could
+  # have happened unasked - but a modeller should not need warning off "how
+  # many".
+  #
+  # "give me the number" was ALREADY declared here and did not help: the
+  # identity table matches a whole normalised sentence, so a trailing "of fire
+  # dampers" makes it a different phrase entirely. Declaring the general form
+  # does not cover the specific one.
+  #
+  # THIS FIXES TWO SENTENCES AND NOT THE SHAPE. "how many sprinklers on level
+  # 3" would still be ranked. The general repair is to index a SKILL's
+  # utterances the way a fragment's are - see NEEDS-CHECKING group V.
+  #
+  # AND THE BARE PHRASE TOO, caught by Ajmal rather than by any check:
+  # "if i say how meny sriklers is there that time if you place the
+  # sproklers that menas that is dangeeres". He is right. Measured here
+  # the bare phrase resolved CORRECTLY to COUNT_ELEMENTS - and by 1.9
+  # ranks, with PLACE_FAMILY_INSTANCES second, on the ranked route. A
+  # question one and a half ranks from placing sprinklers is not safe,
+  # it is lucky, and the margin moves whenever the library does: the
+  # session sweeping the skills measured the SAME phrase reaching
+  # PLACE_FAMILY_INSTANCES in all three of its runs, from a tree without
+  # the two lines above.
+  #
+  # A CROSSING CHECK CANNOT CATCH THIS ONE. Theirs compares the resolved
+  # risk against the SKILL'S declared risk, and the skill claiming the
+  # phrase was sprinkler-layout, declared MODIFY - so a question sitting
+  # inside a write skill is invisible to it by construction. A
+  # declaration cannot make a question safe.
+  - how many sprinklers on level 2
+  - how many sprinklers
+  - give me the number of fire dampers
+  # ADDED 2026-10-17, ON THE OWNER'S WORD - "do it the best only", the advised
+  # choices in docs/work-notes/investigations/2026-10-17-plain-questions-
+  # owner-call.md (FRAGMENT-ISSUES 5b-477). Beside "how many pipes are there".
+  # Measured reaching CONNECT_AIR_TERMINALS and PLACE_WALL_SWEEPS - writes.
+  # Their words moved one of the owner's 79 on lexical, read to read: #2
+  # GROUP_AND_COUNT 4th -> 5th. Nothing on any frozen set became riskier.
+  - how many air terminals are there
+  - how many walls are there
+  # NO DOOR COUNT IS DECLARED HERE, ON PURPOSE (FRAGMENT-ISSUES 5b-1371). Row
+  # 5b-1354 declared "how many doors are in this project" so bare door counts
+  # stayed here once GROUP_AND_COUNT declared "how many doors of each type".
+  # With both door lines in, the question "what is the mark on this door" - a
+  # three-way tie on main - went from REPORT_DOOR_ROOM_LINKS to
+  # REPOINT_VIEW_REFERENCE, a write, on the trained model, and so did each of
+  # the four other door wordings tried here. Without it, "how many doors are
+  # there" reaches GROUP_AND_COUNT on lexical: a read either way.
+  # ADDED 2026-11-21, row 5b-1940 (issue #1161): reached SHAPE_WALL_TOPS_TO_ROOF,
+  # a write, on lexical.
+  - count the roofs
+  # ADDED 2026-11-26, row 5b-2049: counts of a category in the model, and of
+  # sheets or views, reached COUNT_BY_SPATIAL_CONTAINER, FIND_SHEETS and writes.
+  - how many fans are there in the model
+  - how many sheets are in this project
+  - count the dampers in the model
+  - what is the total count

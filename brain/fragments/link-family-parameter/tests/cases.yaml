@@ -1,0 +1,374 @@
+positive:
+  - given: >
+      a Mechanical Equipment family with a Supply Air and a Return Air duct
+      connector, each with a Preset flow, and the Air Flow parameters
+      Designed_Supply_Air_Flow and Actual_Supply_Air_Flow; the supply
+      connector's Flow linked to Actual_Supply_Air_Flow. category "Duct
+      Connector", system "Supply Air", links "Flow=Designed_Supply_Air_Flow"
+    expect: >
+      changed 1, matched 1, and linkReport "Duct Connector (Supply Air) id N:
+      Flow Actual_Supply_Air_Flow -> Designed_Supply_Air_Flow" - LOOKED AT in
+      the Family Editor by selecting that connector and pressing the button at
+      the end of Flow's row in Properties. The return connector untouched
+
+  - given: the same family and selector, links "Flow=Actual_Supply_Air_Flow" when it already is
+    expect: >
+      changed 0, alreadyLinked 1, "Flow already linked to Actual_Supply_Air_Flow",
+      and nothing in Revit's undo list that changes anything
+
+  - given: the same family, category "Duct Connector", system "all", links "Flow=none"
+    expect: >
+      changed 2, both connectors' Flow "-> not linked", each keeping the value
+      it read, and editable again in Properties
+
+  - given: >
+      category "all", system "all", links "Visible=none; Material=none", in a
+      family whose solids have both and whose connectors have neither
+    expect: >
+      the solids unlinked; the connectors left alone, and a finding that they
+      lack at least one of "Visible" and "Material", grouped by what each one
+      lacks and named - never "no Visible or Material" said of an element that
+      has Visible (version 2, row 5b-260)
+
+  - given: >
+      system "Fire Protection Wet", "Fitting" or "Global", with a connector of
+      that classification in the family
+    expect: >
+      that connector matched - Revit's own name for the system is read as its
+      FireProtectWet, and Fitting and Global are classifications like any
+      other (version 2, row 5b-260)
+
+  # VERSION 3 (2026-11-01), from LINK_FAMILY_FORM_PARAMETER,
+  # SET_FAMILY_FORM_MATERIAL and LINK_NESTED_TYPE_PARAMETER. Each FAILS on
+  # version 2, which took a category alone and set no value.
+  - given: >
+      a new family from the metric Generic Model template with a Yes/No type
+      parameter "Show_Handle", and two solid extrusions made by
+      create-family-forms; forms = the SECOND form's id, links
+      "Visible=Show_Handle"
+    expect: >
+      changed 1, matched 1; linkReport reads Visible going from not linked to
+      "Show_Handle"; the FIRST form untouched - one form, not every extrusion
+
+  - given: >
+      two copies of a small nested family placed by PLACE_FAMILY_INSTANCES, a
+      Length type parameter "Bolt Length"; forms = the SECOND copy's id, links
+      "Thread Size=Bolt Length" (an instance length on the nut)
+    expect: >
+      changed 1; FLEX_FAMILY to another Bolt Length moves the second copy's
+      Thread Size and leaves the first copy's as it was
+
+  - given: >
+      the nested box from place-family-instances (place-nested-family until
+      2026-11-01), type "300" with a Length type
+      parameter "Width"; this family's Length "Motor Width" holding 450;
+      family "Heron Nested Box", type "300", links "Width=Motor Width"
+    expect: >
+      changed 1; linkReport naming the nested type and Width not linked ->
+      "Motor Width" (reads 450); the nested box 450 wide in plan
+
+  - given: a material type parameter "Body Material"; forms = the first form's id, links "Material=Body Material"
+    expect: >
+      linked true, changed 1; Material going from <By Category> to linked to
+      "Body Material" - greyed in Properties, the associate button showing it
+
+  - given: the second form's id, links "Material=Default" (a material the template holds)
+    expect: linked false; the second form going from <By Category> to Default - SET, not linked
+
+  - given: the first form, linked to Body Material, links "Material=Default"
+    expect: >
+      changed 1, "(its link was removed first)", and the form's Material
+      reading Default with no link - a linked field cannot hold a value
+
+  - given: the second form's id, links "Material=by category"
+    expect: the form back to <By Category>, changed 1
+
+  # VERSION 4 (2026-11-11, row 5b-1497): a family's 2D. Each new case FAILS on
+  # version 3, which refused all four kinds by id. The first case re-proves
+  # version 3's positive on the same scratch family (Group NE, NE1).
+  - given: >
+      version 4, the scratch family of NEEDS-CHECKING Group NE (a metric
+      Generic Model family saved under %TEMP%\heron-work\link-angle) with a
+      Yes/No type parameter "Show Handle" and an extrusion; forms = the
+      extrusion's id, links "Visible=Show Handle"
+    expect: >
+      changed 1, matched 1; linkReport "Extrusion id N: Visible not linked ->
+      Show Handle" - version 3's form path, unchanged; Group NE, NE1
+
+  - given: >
+      version 4, the same family with a Yes/No type parameter "Show Arrow" and
+      a symbolic line, a detail line, a filled region and a model text drawn in
+      Ref. Level; forms = the symbolic line's and the filled region's ids,
+      links "Visible=Show Arrow"
+    expect: >
+      changed 2, matched 2; linkReport "Symbolic Line id N: Visible not linked
+      -> Show Arrow || Filled Region id M: Visible not linked -> Show Arrow";
+      the detail line and the model text untouched; read back by
+      GetAssociatedFamilyParameter; Group NE, NE2
+
+  - given: version 4, forms = the detail line's and the model text's ids, links "Visible=Show Arrow"
+    expect: >
+      changed 2, both named "Detail Line id N" and "Model Text id M", Visible
+      -> Show Arrow; Group NE, NE3
+
+  - given: >
+      version 4, version 3's own proven case on the Group NE family, which
+      also holds a Supply Air duct connector and an Air Flow parameter
+      "Nominal Air Flow": category "Duct Connector", system "Supply Air",
+      links "Flow=Nominal Air Flow"
+    expect: >
+      changed 1 (or alreadyLinked 1 once kept), linkReport "Duct Connector
+      (Supply Air) id N: Flow ... Nominal Air Flow" - the by-category answer
+      as version 3 gave it; Group NE, NE1b
+
+  - given: version 4, the symbolic line linked to Show Arrow, links "Visible=none"
+    expect: changed 1, "Visible Show Arrow -> not linked", the Visible value kept
+
+  # VERSION 5 (2026-11-20, FRAGMENT-ISSUES row 177, issue #944). NOT RUN. A
+  # scratch family from the metric Generic Model template with a vertical
+  # reference plane "Port Right" at X 48 whose normal faces -X (drawn bottom
+  # to top), a thin extrusion sketched on it, and Length parameters "Cap
+  # Start" = 0 and "Cap End" = 1 mm. Each FAILS on version 4, which said
+  # nothing of the direction.
+  - given: >
+      forms = that extrusion's id, links "Extrusion Start=Cap Start; Extrusion
+      End=Cap End"
+    expect: >
+      changed 2, and linkReport "Extrusion id N: Extrusion Start not linked ->
+      Cap Start ...; Extrusion End not linked -> Cap End ... - Extrusion Start
+      and Extrusion End run along -X here: its sketch plane, on "Port Right",
+      faces -X, so a positive value goes left; the form now runs X 47 to 48
+      mm" - the cap on the LEFT of Port Right, as the words say, seen in the
+      Ref. Level plan
+  - given: >
+      the same, with a second extrusion sketched on Ref. Level (faces +Z) in
+      `forms` too, and "Extrusion End=Cap End" alone
+    expect: >
+      each extrusion says its own way - "runs along -X ... goes left" and
+      "runs along +Z ... goes up", each with its own "now runs X ..." and
+      "now runs Z ..." - every form linked in the call
+
+  # VERSION 6 (2026-11-22): a reference point's Offset - the folded
+  # pattern-panel tip. NOT RUN; NEEDS-CHECKING Group PQ, PQ5. A scratch
+  # family from the metric Curtain Panel Pattern Based template, a Length
+  # family parameter "Tip Depth" made by ADD_FAMILY_PARAMETERS, and a
+  # reference point placed by PLACE_ADAPTIVE_POINTS version 2 "on point <id>
+  # normal 300" - pushed 300 mm off that point's plane, its Offset. FAILS on
+  # version 5, which refused a reference point by name.
+  - given: >
+      version 6, the Group PQ panel family with Tip Depth = 300 mm; forms =
+      the pushed reference point's id, links "Offset=Tip Depth"
+    expect: >
+      changed 1, matched 1; linkReport "Reference Point id N: Offset not
+      linked -> Tip Depth (reads 300)"; read back by
+      GetAssociatedFamilyParameter, and the point's Offset row in Properties
+      greyed with the Associate button showing Tip Depth. PQ5 LOOKS AT which
+      side the tip is on before and after: linking makes Offset take Tip
+      Depth's value at once, and Revit measures Offset along the host
+      plane's normal, so an Offset that read -300 would flip the tip to the
+      other side - the trap version 5 recorded for Extrusion End. FLEX_FAMILY
+      Tip Depth to another length moves the tip; Group PQ, PQ5
+
+  # VERSION 7 (2026-11-24, row 5b-2013). NOT RUN; NEEDS-CHECKING Group QE.
+  # FAILS on version 6, which refused a plain id as naming nothing.
+  - given: >
+      version 7, a family with a nested family's copy placed in it and an Air
+      Flow family parameter; forms = the copy's PLAIN element id, the number
+      REPORT_PARAMETER_INVENTORY prints after "ELEMENT id", links "<its Air
+      Flow parameter>=<the family's Air Flow parameter>"
+    expect: >
+      changed 1, matched 1, linkReport naming that copy by the same number;
+      the same link read back in Properties (Associate Family Parameter) on
+      that copy; Group QE, QE1
+
+negative:
+  - given: >
+      the same family, category "Duct Connector", system "Supply Air", links
+      "Flow=<a Length parameter of the family>"
+    expect: >
+      refused naming the Length parameter and Flow, both kinds (Length, Air
+      Flow), and the Air Flow parameters that could drive it; changed 0 and
+      the connector's link as it was
+
+  - given: links "Flow=No_Such_Parameter"
+    expect: refused with the family parameters that could drive Flow, nothing changed
+
+  - given: category "Duct Connector", system "Exhaust Air", in a family with no exhaust connector
+    expect: >
+      refused with what the family has - "1 Duct Connector (Supply Air), 1 Duct
+      Connector (Return Air), ..." - and nothing changed
+
+  - given: system "Suply Air" (misspelt)
+    expect: refused as no such system classification, nothing changed
+
+  - given: system left blank, category "Duct Connector"
+    expect: >
+      refused, asking for a classification or "all" - a blank is never read as
+      all, which would relink supply, return and exhaust alike
+
+  - given: links "Flow=Actual_Supply_Air_Flow; flow=Actual_Supply_Air_Flow"
+    expect: refused as the same parameter named twice, nothing changed
+
+  - given: a project in front
+    expect: notAFamily true and nothing changed
+
+  - given: >
+      system "Fire Protection Wet", "Fitting" or "Global" in a family with no
+      connector of that classification
+    expect: >
+      refused as nothing matching on that system, with what the family has -
+      not as "No system classification is called", which version 1 said of
+      all three (row 5b-260)
+
+  - given: >
+      category "all", system "all", links "Flow=<an Air Flow parameter>;
+      Material=<a Material parameter>", in a family where no element has both
+    expect: >
+      refused before anything changes, naming which of the two each element
+      lacks - the solids "Flow", the duct connectors "Material" - never "no
+      Flow or Material" (version 2, row 5b-260)
+
+  - given: >
+      a read-only parameter of a connector that is not its Flow, and the Flow
+      of a connector whose Flow Configuration is not Preset
+    expect: >
+      both refused as read-only, nothing changed; only the Flow carries
+      "as a connector's flow is unless its Flow Configuration is Preset"
+      (version 2, row 5b-260)
+
+  # VERSION 3 (2026-11-01).
+  - given: category "Extrusion" AND forms = a form's id in the same call
+    expect: refused - the elements are named one way a call - and nothing changed
+
+  - given: forms = a form's id and the UniqueId of a reference plane, links "Visible=Show_Handle"
+    expect: >
+      refused - the plane is none of what is linked by id (a form, a nested
+      family, a detail or symbolic line, a filled or masking region, model
+      text) - and NEITHER linked
+
+  - given: a nested copy's id, links a field that is a TYPE parameter of its family
+    expect: >
+      refused naming family= and type=, and listing what can be linked on that
+      copy alone; nothing changed
+
+  - given: forms = a VOID extrusion's id, links "Material=Default" or "Material=Body Material"
+    expect: refused - a void has no material to show - and nothing changed
+
+  - given: links "Material=Width", a LENGTH parameter
+    expect: refused naming both kinds, Length and Material, and nothing changed
+
+  - given: a family parameter and a material both called "Steel", links "Material=Steel"
+    expect: refused as not saying which is meant, and nothing changed
+
+  - given: links "Width=Overall_Width" where Overall_Width is a REPORTING parameter
+    expect: refused as a reporting parameter that cannot drive anything; version 2 left this to Revit
+
+  - given: forms = a form's id, links "Material=none"
+    expect: >
+      the Material UNLINKED and its value kept - "none" unlinks, it never puts
+      the material back to <By Category> (SET_FAMILY_FORM_MATERIAL's reading,
+      not carried)
+
+  # VERSION 4 (2026-11-11, row 5b-1497).
+  - given: >
+      version 4, the Group NE family; forms = the extrusion's id and a
+      reference plane's id, links "Visible=Show Handle" - version 3's negative,
+      re-proved
+    expect: >
+      refused naming the plane as none of a form, a nested family, a detail or
+      symbolic line, a region or model text - and NEITHER linked; Group NE,
+      NE1's negative
+
+  - given: >
+      version 4, category "Duct Connector", system "Supply Air", links
+      "Flow=ZZZ No Such Parameter" - version 3's own negative, re-proved
+    expect: >
+      refused naming "ZZZ No Such Parameter" and Nominal Air Flow as the one
+      that could drive Flow; nothing changed; Group NE, NE1b's negative
+
+  - given: >
+      version 4, category "Duct Connector", system "Exhaust Air", in the
+      Group NE family (no exhaust connector)
+    expect: >
+      refused with what the family has - now in the palette's words, "1
+      Symbolic Line", "1 Filled Region", "1 Duct Connector (Supply Air)" -
+      where version 3 printed a line's Revit category; Group NE, NE1b
+
+  - given: >
+      version 4, forms = the symbolic line's id, links "Visible=Arrow Length"
+      - a LENGTH parameter
+    expect: >
+      refused naming both kinds, Length and Yes/No, and the Yes/No parameters
+      that could drive Visible; nothing linked - the kind check runs on a line
+      as on a form; Group NE, NE2's negative
+
+  - given: >
+      version 4, forms = the symbolic line's id and the level Ref. Level's id,
+      links "Visible=Show Arrow"
+    expect: >
+      refused naming the level, and the symbolic line NOT linked - a level is
+      not one of the kinds accepted; Group NE, NE3's negative
+
+  # VERSION 5 (2026-11-20, row 177). NOT RUN.
+  - given: >
+      the version 5 family, forms = the extrusion's id, links "Visible=Show
+      Cap" (a Yes/No) - a field that is NOT Extrusion Start or End
+    expect: >
+      changed 1, linkReport "Extrusion id N: Visible not linked -> Show Cap
+      ..." with NO "runs along" sentence - the direction is said only for
+      Extrusion Start and Extrusion End
+  - given: >
+      the version 5 family, forms = the extrusion's id, links "Extrusion
+      End=Show Cap" - the Yes/No parameter, not a length
+    expect: >
+      refused naming both kinds and the Length parameters that could drive
+      Extrusion End; nothing linked, and no direction or extent read - the
+      checks run before anything, as in version 4
+
+  # VERSION 6 (2026-11-22). NOT RUN; NEEDS-CHECKING Group PQ.
+  - given: >
+      version 6, the Group PQ panel family with a Yes/No family parameter
+      "Show Tip"; forms = the pushed reference point's id, links
+      "Offset=Show Tip"
+    expect: >
+      refused naming both parameters and both kinds - "Show Tip" (Yes/No)
+      cannot drive "Offset" (Length) on Reference Point id N - with the
+      Length parameters that could (Tip Depth); nothing linked, the Offset
+      not linked as before; Group PQ, PQ6
+  - given: >
+      version 6, the same family; forms = a FREE placement point's id (an
+      adaptive point hosted on nothing, so it has no Offset), links
+      "Offset=Tip Depth"
+    expect: >
+      refused as Revit has it, naming "Reference Point id N" - either "No
+      parameter called "Offset" on Reference Point id N" with what can be
+      linked there, or "Revit does not let "Offset" be linked ..." - which
+      of the two is what PQ6 measures; nothing linked anywhere; Group PQ, PQ6
+  - given: version 6, a project in front, forms = any id, links "Offset=Tip Depth"
+    expect: notAFamily true, refused as a project, and nothing changed; Group PQ, PQ6
+
+  # VERSION 7 (2026-11-24, row 5b-2013). NOT RUN; NEEDS-CHECKING Group QE.
+  - given: >
+      version 7, the same family; forms = a number that names no element in
+      it (one higher than any id the read tools printed), the same links
+    expect: >
+      refused "No element in this family has the id ..." saying an element
+      is named by its element id or its unique id; nothing linked, the copy's
+      link as before; Group QE, QE2
+
+second_route:
+  - >
+      Family Editor by hand: select the connector, press the button at the end
+      of Flow's row in Properties, and read which family parameter the
+      Associate Family Parameter dialog has selected - compared with
+      linkReport, before and after
+  - >
+      Version 4: select the symbolic line or filled region in Ref. Level, read
+      the button at the end of Visible's row in Properties (Associate Family
+      Parameter shows "Show Arrow"), then FLEX_FAMILY Show Arrow off and on -
+      the line or region leaves and returns in the plan
+  - >
+      Version 6 (NOT RUN, Group PQ): select the tip reference point, read the
+      button at the end of Offset's row in Properties (Associate Family
+      Parameter shows "Tip Depth"), then change Tip Depth in Family Types -
+      the tip moves off the panel by the new depth

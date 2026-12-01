@@ -1,0 +1,130 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-083
+semantic-identity: "give these conceptual masses their mass floors so their areas schedule"
+kind: action
+domain: revit.elements
+capability: CREATE_MASS_FLOORS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Mass floors at the levels named, or at every level the mass reaches when
+# none is named - what makes a mass's gross floor area and volume schedule.
+# A level the mass does not reach gets no floor; the read-back says so.
+#
+# READ BACK: each mass's floor levels after the change.
+#
+# CREATE_CONCEPTUAL_FORM makes a form in a mass family; this works on masses
+# placed in the project.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+#
+# JUDGED 2026-11-01 BY THE DUPLICATE SWEEP, AND KEPT APART FROM
+# REMOVE_MASS_FLOORS. The two do opposite jobs on the same input, and that
+# input's EMPTY value means opposite things: here an empty `levelNames` is
+# every level each mass reaches, and there an empty value is refused. One tool
+# would hold "blank is every level" and "blank is refused" on one input, told
+# apart only by a mode word - and a delete that a mis-set mode turns into
+# "every level" is the outcome the refusal exists to prevent (Article 7: a
+# removal needs the owner's yes for THAT removal). The safer arrangement is
+# two tools.
+
+purpose: >
+  Gives conceptual masses their mass floors - Mass Floors in the ribbon - so
+  each mass's gross area and volume schedule.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `levelNames`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # Level names separated by commas; an EMPTY value is every level each mass
+    # reaches.
+    - name: levelNames
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: added
+      role: result
+      type: int
+    - name: alreadyThere
+      # Mass floors that existed before. The prior state (D-52).
+      role: accounting
+      type: int
+    - name: report
+      # ONE STRING, mass by mass (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (3,081 elements), Revit 2020, session 30308
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned added 2, alreadyThere
+    0, findings 2 item(s) [2 mass floor(s) added and read back; 0 already there., mass 346940:
+    floors at Level 1, Level 2.], levels 2 item(s) [Level 1, Level 2], lines 1 item(s) [mass
+    346940: floors at Level 1, Level 2.], massCategory 1 item(s) [id -2003400], report mass
+    346940: floors at Level 1, Level 2., wanted HashSet`1. inputs came elements from the selection
+    (1); levelNames as given. on Project1'
+  negative_case: 'run with categoryName=Walls, inViewOnly=FloorPlan: Level 1, levelNames=Level
+    1, Level 2 arranged with categories=Walls, exact=False, maxMm=3000,300,100, minMm=2000,-300,-100
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running select-in-region, set-selection with this phase''s own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned added 0, alreadyThere 0, findings 2 item(s) [0 mass floor(s) added and read back;
+    0 already there., 345492: not a mass.], levels 2 item(s) [Level 1, Level 2], lines 1 item(s)
+    [345492: not a mass.], massCategory 1 item(s) [id -2003400], report 345492: not a mass.,
+    wanted HashSet`1. inputs came elements from the selection (1); levelNames as given. on
+    Project1'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 17f643c5d3822792
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. MassInstanceUtils
+  .AddMassLevelDataToMassInstance and GetMassLevelIds and Level.ProjectElevation
+  are present 2020 through 2027 - read off RevitAPI.xml in the Nice3point
+  reference packages for all eight releases on 2026-10-12.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "add mass floors at every level"          -> here
+#   "make a mass form"                        -> CREATE_CONCEPTUAL_FORM
+
+utterances:
+  - add mass floors to these masses at every level
+  - create mass floors on this massing model
+  - the massing areas are not scheduling, add the mass floors
+  - put mass floors on this mass
+  # ADDED 2026-10-31, FRAGMENT-ISSUES row 5b-1349: reached REMOVE_MASS_FLOORS,
+  # another write, on spelling and the trained model. Adding mass floors is
+  # this card's job. "give this mass floors at levels 1 to 10" follows it by
+  # ranking and is NOT declared: declared, it pulled "at level N" requests
+  # and mass-floor questions here.
+  - add mass floors at all the levels

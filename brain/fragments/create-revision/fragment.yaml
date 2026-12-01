@@ -1,0 +1,180 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-004
+semantic-identity: "add a new revision to the project's revision schedule"
+
+# BACK TO DRAFT ON 2026-09-28, AND THE PROOF BLOCK BELOW WAS KEPT ON PURPOSE.
+# Widened so Add fills every column of the Sheet Issues/Revisions row - issued
+# to, show, numbering and the issued tick joined description, date and issued
+# by - so the 2026-09-08 fingerprint no longer matched the code. The refusal of
+# an empty description it recorded was unchanged, and was the negative to
+# re-prove with.
+kind: action
+domain: revit.sheets
+capability: CREATE_REVISION
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Creates a revision in the project and fills in its description, date,
+  issued by, issued to, show (cloud and tag, tag or none) and numbering
+  sequence - every column Add fills in Sheet Issues/Revisions. An empty
+  value leaves Revit's default; the word <blank> writes an empty one.
+
+  **It is the input ADD_REVISION_CLOUD could not get.** That fragment needs a
+  `revisionId` and deliberately refuses to invent one - picking "the latest"
+  automatically is wrong often enough to matter. Nothing in the library could
+  produce one, so the whole revision job stopped at the first step.
+
+  **A new revision is NOT issued unless `issueState` says `issue`.** Issuing
+  locks the description, date, issued to, issued by and numbering, and no new
+  cloud can go on it - right for recording an issue that has already gone out,
+  wrong by default. It is never implied by another value, and it is set last.
+
+  **Everything is checked before anything is made, and every column is read
+  back.** A value that does not read back after the revision exists throws,
+  and the add-in rolls the whole call back - never a half-filled row.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `show`,
+# `numbering`, `issueState`. The words beside each say what an empty value
+# means, and the C# already reads empty as not asked, so a value left out
+# now binds as if typed empty - where the binder refused it as one "the
+# CALLER supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: description
+      type: string
+      source: request
+    - name: revisionDate
+      type: string
+      source: request
+    - name: issuedBy
+      type: string
+      source: request
+    - name: issuedTo
+      type: string
+      source: request
+    # The dialog's Show column: "cloud and tag", "tag" or "none". Empty
+    # leaves Revit's default.
+    - name: show
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # 2022 on, a numbering sequence's name ("Numeric", "Custom"). 2020 and
+    # 2021 have no named sequences: "numeric", "alphanumeric" or "none".
+    # Empty leaves Revit's default.
+    - name: numbering
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # "issue" issues it after every other column is written. Empty does not.
+    - name: issueState
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+    - name: sequence
+      role: result
+      type: int
+    - name: findings
+      # The new row READ BACK from Revit - every column. A string, so the
+      # reply prints all of it.
+      type: string
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created 1 item(s) [id 345574],
+    findings Read back: Seq. 2: numbering Numeric, date ''18-10-2026'', description ''HERON
+    PROOF revision'', not issued, issued to ''Ajmal PS'', issued by ''Heron'', show Tag (id
+    345574), refused (null), sequence 2. inputs came description as given; revisionDate as
+    given; issuedBy as given; issuedTo as given; show as given; numbering as given; issueState
+    as given. on Project2'
+  negative_case: 'run with categoryName=Text Notes, description=, inViewOnly=FloorPlan: Level
+    1, issueState=, issuedBy=Heron, issuedTo=Ajmal PS, numbering=Numeric, revisionDate=18-10-2026,
+    show=tag instead - chosen because it should not contain what this fragment reports - run
+    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned created (null), findings , refused a revision needs a description - it is the
+    line that appears in the titleblock''s revision schedule, and an empty one is a row nobody
+    can read. Nothing was created., sequence 0. inputs came description as given; revisionDate
+    as given; issuedBy as given; issuedTo as given; show as given; numbering as given; issueState
+    as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 7178d3813973459b
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Revision.Create(Document)`, `Revision.GetAllRevisionIds(Document)` and the
+  `Description`, `RevisionDate`, `IssuedBy`, `IssuedTo`, `Visibility` and
+  `Issued` properties are unchanged 2020 to 2027 - read off the reference
+  assemblies for every release with tools/api-surface --members.
+
+  THE NUMBERING PARTS AT 2022. `Revision.RevisionNumberingSequenceId` and
+  `RevisionNumberingSequence` exist from 2022; `Revision.NumberType` exists
+  2020 to 2022 and is gone from 2023. The add-in compiles fragments with no
+  release symbol defined, so both are reached by name and the one this Revit
+  has is used. Only the 2022+ route has met a model.
+
+  No ElementId is built from an int, so 2024's 64-bit ids do not reach this
+  code.
+
+# THE DATE IS A STRING, AND THAT IS REVIT'S CHOICE RATHER THAN A SHORTCUT HERE.
+# `RevisionDate` is free text, so "02/09/26", "2 Sep 2026" and "Sept 26" are all
+# accepted and none is parsed. It is whatever goes in the titleblock, so the
+# project's own convention wins and this fragment must not reformat it.
+
+# ROUTING - repeated in ADD_REVISION_CLOUD and LIST_REVISIONS.
+#
+#   "add a revision"                   -> here - the REVISION itself
+#   "add a revision to the project"    -> here
+#   "start revision B"                 -> here
+#   "put a revision cloud around this" -> ADD_REVISION_CLOUD, which needs a
+#                                         revision to exist first. This is what
+#                                         makes one
+#   "which sheets have this revision"  -> LIST_REVISIONS
+#   "i need a set for the issue"         -> MANAGE_SHEET_SETS for the sheets
+#                                           to print. This one makes the
+#                                           revision they carry
+#   "change the revision date"           -> EDIT_REVISION. This one makes a
+#                                           new revision
+#   "list the revisions"                 -> LIST_REVISIONS, which reads every
+#                                           column this one writes
+#   "make an alphabetic sequence"        -> CREATE_REVISION_NUMBERING_SEQUENCE.
+#                                           This one USES a sequence by name
+#   "create revisions for the dates on the sheets" -> CREATE_REVISIONS_FROM_SHEET_DATES -
+#                                         one revision per date typed on the sheets,
+#                                         each on its own sheets. This one makes one
+
+utterances:
+  - add a revision
+  - create a revision
+  - add a revision to the project
+  - create a new revision
+  - start revision B
+  - I need a new revision for this issue

@@ -1,0 +1,649 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-036
+semantic-identity: "set the family's own Category, Work Plane-Based, Shared, Always Vertical, Room Calculation Point, Cut with Voids When Loaded, Part Type, Profile Usage, Material for Model Behavior, Section Shape, OmniClass Number or Light Source in the family being edited"
+kind: action
+domain: revit.families
+capability: SET_FAMILY_SETTINGS
+# VERSION 4 (2026-11-01): SET_FAMILY_CATEGORY was merged into this card on the
+# owner's instruction and is DEPRECATED - "Category=Air Terminals" is one more
+# setting, matched to Revit's own names and never guessed, written FIRST in a
+# combined call, read back with `wasCategory` and `parametersGained`. See the
+# merge block above `utterances`. DRAFT at the time, until version 4 is proved
+# (D-30); the version 3 proof below was kept as the record of what was run.
+# Version 4 was PROVEN on 2026-11-02; version 5 is under `risk:`.
+version: 5
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 5 (2026-11-20) - `changed` COUNTS ONLY WHAT THIS CALL WROTE, and
+# back to DRAFT. FRAGMENT-ISSUES row 5b-285: "already set" was judged when
+# each setting's turn came, after the earlier writes, and "changed" against
+# the snapshot taken before any. So asked "Work Plane-Based=no; Always
+# Vertical=yes", if writing the first makes Revit turn the second on by
+# itself, the second was counted as already set AND changed - "2 changed and
+# 1 already as asked" for two requests - and its row carried no "(Revit's own
+# change)" tag, which the purpose promises. Whether Revit does turn it on is
+# NEEDS-CHECKING BS2; nothing here claims it does. Now each setting asked for
+# is either written or already as asked at its turn, never both: `changed`
+# counts only the settings this call wrote, and one already as asked at its
+# turn but moved since the snapshot is reported "(Revit's own change)",
+# counted in `alreadySet`, with a finding saying so. A written setting that
+# ends as it began - Revit moved it, Heron set it back - is counted as
+# changed and its row says so. ALSO row 5b-437 (words only): the OmniClass
+# Number is read back inside the open transaction, so a value Revit takes
+# back at commit or at save would still read as kept; a finding now says the
+# read-back is before Revit commits and that the number is trusted once
+# REPORT_FAMILY_TEMPLATE still reads it after the family is saved. AND row
+# 5b-304's defect, found here the same day: the closing finding named the
+# family by the Family element's own name, which is empty in the Family
+# Editor ('on the family ""' in version 4's proof) - it now falls back to the
+# document's title without ".rfa", as REPORT_FAMILY_TEMPLATE does. Version 4
+# was PROVEN (the proof block below, kept as the record of what it proved);
+# its C# moved, so it is DRAFT again until NEEDS-CHECKING Group OT is run
+# (D-30) - on the owner's word that a fragment found wrong may be changed
+# even though it is proven.
+
+purpose: >
+  Sets the switches in Family Category and Parameters for the family open in
+  the Family Editor: WORK PLANE-BASED - placed on any plane or face and moving
+  with it, the way a family nested in another is best made; SHARED - a nested
+  copy that a project schedules and tags as an element of its own; ALWAYS
+  VERTICAL - a Work Plane-Based family that stays upright on a slope; ROOM
+  CALCULATION POINT; CUT WITH VOIDS WHEN LOADED - its unattached voids cut
+  walls, floors and the rest in a project; MAINTAIN ANNOTATION ORIENTATION - a
+  nested symbol stays readable in plan; ROTATE WITH COMPONENT and KEEP TEXT
+  READABLE for an annotation; ENABLE CUTTING IN VIEWS.
+
+  **AND FOUR THAT TAKE A NAME**: PART TYPE - Elbow, Tee, Transition, Breaks
+  Into, Damper - which decides how an MEP fitting or accessory behaves and
+  which routing preference group offers it; PROFILE USAGE - Wall Sweep,
+  Mullion, Railing - which decides where a profile family is offered; and for
+  a structural framing or column family MATERIAL FOR MODEL BEHAVIOR - Steel,
+  Concrete, Precast Concrete, Wood, Other - which decides its cutback, shape
+  handles and joins, and SECTION SHAPE, which adds the section's schedulable
+  dimensions. Each is matched to Revit's own list, read from the running
+  Revit, and the words Revit shows are accepted with their spaces and dashes.
+
+  **ONE VALUE FOR THE WHOLE FAMILY**, not per type. A switch this family's
+  category does not have, or that Revit holds read-only here, is refused by
+  name.
+
+  **WORK PLANE-BASED IS WRITTEN FIRST**, because Always Vertical belongs to a
+  Work Plane-Based family; anything Revit changes on its own as a result is
+  reported as Revit's.
+
+  **READ BACK, ALL OR NOTHING**: every switch is read again after the last
+  write. Copies already placed elsewhere take a change when the family is
+  loaded there again.
+
+  **VERSION 2 (2026-10-11): THE OMNICLASS NUMBER** - Classification Number
+  from Revit 2026 - the one setting that takes text. Only a code the
+  classification file files under this family's category is written, and any
+  other is refused with the codes that file gives the category; blank, none or
+  clear empties it.
+
+  **VERSION 3 (2026-10-21): LIGHT SOURCE** - "Light Source=yes" ticks the box
+  a Lighting Fixtures family needs before SET_FAMILY_LIGHT_SOURCE can define
+  its light, done by hand until then. The switch Revit hands the API is not
+  named Light Source in its reference, so the tick is PROVED: after the write,
+  Revit's lighting API must find a light source in the family, or the call
+  fails and nothing is kept. Only yes is taken - unticking removes the light
+  source and every photometric value, and is left to the modeller.
+
+  **VERSION 4 (2026-11-01): THE CATEGORY** - SET_FAMILY_CATEGORY's job,
+  merged here: "Category=Air Terminals" makes a family started from a generic
+  template an Air Terminal or Mechanical Equipment. THE FIRST STEP OF BUILDING
+  A FAMILY, AND THE ONE THAT CANNOT WAIT: the category decides which built-in
+  parameters the family carries, which schedules it lands in and which
+  connectors make sense on it, and switching it adds that category's own
+  parameters - `parametersGained`, read from the family, because that is the
+  part people do not expect. The name is matched to the names Revit shows in
+  Family Category and Parameters, in the language it runs in, and NEVER
+  GUESSED - "Air Terminal" is refused with "Air Terminals" offered (D-33).
+  Revit decides which categories a family may take; when it refuses, its own
+  words are passed on and nothing is kept. IN A COMBINED CALL THE CATEGORY IS
+  WRITTEN FIRST, because Part Type, the OmniClass Number and which switches
+  the family has at all are checked against it; once it is written, a problem
+  with any other setting fails the whole call rather than keeping the
+  category alone.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Setting = value, SEMICOLONS between - "Work Plane-Based=yes;
+    # Shared=yes", "Part Type=Elbow", "Profile Usage=Mullion". Yes or no for
+    # Work Plane-Based, Always Vertical, Shared, Room Calculation Point, Cut with
+    # Voids When Loaded, Maintain Annotation Orientation, Rotate with Component,
+    # Keep Text Readable and Enable Cutting in Views; a name from Revit's own
+    # list for Part Type, Profile Usage, Material for Model Behavior and
+    # Section Shape. VERSION 2: "OmniClass Number=23.65.55.14.14" (also
+    # "OmniClass", "Classification Number", "Classification Code" or
+    # "Classification") - a code the classification file files under this
+    # family's category, written with its title; "OmniClass Number=",
+    # "=none" or "=clear" empties it. The add-in's NamedValues keeps an empty
+    # value as "" (RevitFragment.cs), and none and clear are taken either way.
+    # VERSION 3: "Light Source=yes" - yes only, proved by Revit's lighting API.
+    # VERSION 4, from SET_FAMILY_CATEGORY: "Category=Air Terminals" (also
+    # "Family Category") - the category as Revit names it in the Family
+    # Category and Parameters dialog, matched whole and never guessed;
+    # written FIRST, whatever order the settings are given in.
+    - name: settings
+      type: IDictionary<string, string>
+      source: request
+  provides:
+    - name: settingReport
+      # Every setting that changed, before and after, on ONE line. ACCOUNTING,
+      # not a result: it is written on every run - "Every setting named already
+      # read as asked." when nothing changed - so it can never come back empty,
+      # and `changed` beside it is the count that says whether anything did
+      # (D-51). Declared a result, it failed the 2026-10-18 proof's negative
+      # case on a run that changed nothing.
+      role: accounting
+      type: string
+    - name: changed
+      role: result
+      type: int
+    - name: alreadySet
+      # Asked for and already so: looked at, nothing done (D-52). Version 5:
+      # judged when its turn came, so one Revit moved itself after an earlier
+      # write counts here, tagged "(Revit's own change)", never in `changed`.
+      role: accounting
+      type: int
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing changed, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: category
+      # VERSION 4, from SET_FAMILY_CATEGORY: the family's category AFTER, read
+      # back from the family - never the name that was asked for. Read on every
+      # run in a family, so ACCOUNTING: it is never empty there, and `changed`
+      # is the count that says whether anything did (D-52).
+      role: accounting
+      type: string
+    - name: wasCategory
+      # VERSION 4: the family's category before the call. Accounting, as above.
+      role: accounting
+      type: string
+    - name: parametersGained
+      # VERSION 4: how many parameters the family has now minus how many it had
+      # before the category was written - a category switch brings that
+      # category's own built-in parameters, and can take the old one's away.
+      # 0 when the category was not written. A reading of a change `changed`
+      # already counts, never a thing found (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-23'
+  by: Ajmal PS
+  model: TRG_Mechanical Equipment_Packaged Unit_Air Cooled_SKM APMR-52028AM (11,451 elements),
+    Revit 2020, session 35764
+  positive_case: run ONCE on the live model through the Keep or Discard box in Revit (D-119)
+    on 2026-11-23; the modeller saw the result in Revit and pressed Keep, and Revit kept it
+    as one undo step. returned alreadySet 0, catAlready false, catAsked false, catKeys 2 item(s)
+    [category, familycategory], catTarget (null), catWritten false, category Mechanical Equipment,
+    changed 1, clsAsked true, clsChosen Tuple`4, clsClear false, clsCode BuiltInParameter,
+    clsCodeLabel OmniClass Number, clsCodeRow Parameter, clsFiledUnder Func`3, clsFiledWords
+    Func`2, clsKeys 5 item(s) [omniclassnumber, omniclass, classificationnumber, ...], clsLabelFor
+    Func`3, clsList Func`2, clsLoad Action, clsNewNames false, clsPath C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit 2020\OmniClassTaxonomy.txt, clsProblem (null), clsRows 2645 item(s) [(23.10.00.00,
+    Site Products, , ), (23.10.05.00, Ground Anchorages, , ), (23.10.05.10, Retaining/Stabilizing
+    Ground Anchors, , ), ...], clsSaidCode 23.75.10.24.21.27.11, clsSample false, clsShown
+    Func`2, clsTidy Func`2, clsTitle BuiltInParameter, clsTitleLabel OmniClass Title, clsTried
+    1 item(s) [C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk Revit...], family Family,
+    findings 3 item(s) [OmniClass Number was read back before Revit commits the chan..., The
+    OmniClass Number was checked against the classification ..., 1 setting(s) changed and
+    0 already as asked, on the family "...], listOf Func`3, named 4 entry(ies), namedTypes
+    4 entry(ies), noLightSource Func`1, notAFamily false, parametersGained 0, plans 0 item(s),
+    problems 0 item(s), refused (null), sectionShapeProperty RuntimePropertyInfo, settingReport
+    OmniClass Number 23.75.00.00 -> 23.75.10.24.21.27.11 Packaged Air Conditioners - Revit
+    filled OmniClass Title, squash Func`2, stored Func`2, switches 14 item(s) [(workplanebased,
+    Work Plane-Based, FAMILY_WORK_PLANE_BASED), (alwaysvertical, Always Vertical, FAMILY_ALWAYS_VERTICAL),
+    (shared, Shared, FAMILY_SHARED), ...], wasCategory Mechanical Equipment, wordsFor Func`3,
+    yesNo Func`2. inputs came settings as given (1). on TRG_Mechanical Equipment_Packaged
+    Unit_Air Cooled_SKM APMR-52028AM
+  negative_case: 'run with settings=OmniClass Number=99.99.99.99 instead - chosen because
+    it should not contain what this fragment reports - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned alreadySet 0, catAlready
+    false, catAsked false, catKeys 2 item(s) [category, familycategory], catTarget (null),
+    catWritten false, category Mechanical Equipment, changed 0, clsAsked true, clsChosen (null),
+    clsClear false, clsCode BuiltInParameter, clsCodeLabel OmniClass Number, clsCodeRow Parameter,
+    clsFiledUnder Func`3, clsFiledWords Func`2, clsKeys 5 item(s) [omniclassnumber, omniclass,
+    classificationnumber, ...], clsLabelFor Func`3, clsList Func`2, clsLoad Action, clsNewNames
+    false, clsPath C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk Revit 2020\OmniClassTaxonomy.txt,
+    clsProblem (null), clsRows 2645 item(s) [(23.10.00.00, Site Products, , ), (23.10.05.00,
+    Ground Anchorages, , ), (23.10.05.10, Retaining/Stabilizing Ground Anchors, , ), ...],
+    clsSaidCode 99.99.99.99, clsSample false, clsShown Func`2, clsTidy Func`2, clsTitle BuiltInParameter,
+    clsTitleLabel OmniClass Title, clsTried 1 item(s) [C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit...], family Family, findings 1 item(s) [Nothing was changed. "99.99.99.99" is not
+    a code in the clas...], listOf Func`3, named 4 entry(ies), namedTypes 4 entry(ies), noLightSource
+    Func`1, notAFamily false, parametersGained 0, plans 0 item(s), problems 1 item(s) ["99.99.99.99"
+    is not a code in the classification file C:\Us...], refused Nothing was changed. "99.99.99.99"
+    is not a code in the classification file C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit 2020\OmniClassTaxonomy.txt, and no nearby code is picked in its place. The file
+    gives Mechanical Equipment 199 code(s): 23.15.30.27.11 Tanks, Reservoirs || 23.15.30.27.11.11
+    Elevated Storage Tanks || 23.15.30.27.11.14 Ground Storage Tanks || 23.15.30.27.11.17
+    Underground Storage Tanks || 23.15.30.27.11.21 Portable Storage Tanks || 23.15.30.27.21
+    Gas Tanks and Gasholders || 23.40.40.14.21 Hood and Ventilation Equipment || 23.40.40.14.21.14
+    Ventilation Equipment || 23.40.40.14.21.17 Fire Suppression Systems || 23.40.40.14.21.21
+    Catering Ventilation || 23.40.70.11.11.11.14 Laboratory Fume Hoods || 23.55.10.14.11 Cooling
+    Towers || 23.60.30.21 Pumps || 23.60.30.21.11 Pump Components || 23.60.30.21.14 Manual
+    Pumps || 23.60.30.21.17 Motor Pumps || 23.60.30.21.21 Pump Sets || 23.60.30.21.24 Booster
+    Pumps || 23.65.35.00 Heaters for Supplied Liquids || 23.65.35.11 Supply Water Heaters
+    || 23.65.35.11.11 Storage Water Heaters || 23.65.35.11.14 Instantaneous Water Heaters
+    || 23.65.35.11.17 Thermodynamic Water Heaters || 23.65.35.99 Heaters for Other Supplied
+    Liquids || 23.65.50.11.11.11 Water Filters || 23.65.50.11.11.14 Water Softeners || 23.65.55.11
+    Supply Pumps and Compressors || 23.65.55.11.11 Gas Compressors/Vacuum Pumps || 23.65.70.17.11.11
+    Fire Hydrants || 23.65.70.17.11.14 Fire Hose Reels || 23.65.70.17.11.17 Fire Hoses ||
+    23.65.70.17.11.21 Fire Fighting Gas Terminals || 23.65.70.17.11.24 Fire Fighting Sprinkler
+    Heads || 23.65.70.17.11.27 Cabinets for Fire Hoses || 23.70.30.24.17 Dust Collectors ||
+    23.70.50.11 Pumps for Liquid Waste || 23.70.50.11.11 Surface Waste Water Pumps || 23.70.50.11.14
+    Sewage and Sludge Pumps || 23.70.50.11.14.11 Oil-Water Separators || 23.70.50.11.14.14
+    Packaged Sewage and Sludge Pump Stations || 23.70.50.11.14.17 Sewage Ejectors || 23.70.50.11.17
+    Combined Macerator-Pumps || 23.75.00.00 Climate Control (HVAC) || 23.75.10.00 Transformation
+    and Conversion of Energy || 23.75.10.11 Central Heat Generators || 23.75.10.11.14 Hot
+    Water Heat Generators || 23.75.10.11.14.11 Cast-Iron Boilers || 23.75.10.11.14.14 Condensing
+    Boilers || 23.75.10.11.14.17 Finned Water-Tube Boilers || 23.75.10.11.14.21 Firebox Heating
+    Boilers || 23.75.10.11.14.24 Flexible Water-Tube Boilers || 23.75.10.11.14.27 Pulse Combustion
+    Boilers || 23.75.10.11.14.31 Scotch Marine Boilers || 23.75.10.11.14.34 Steel Water-Tube
+    Boilers || 23.75.10.11.17 Warm Air Heat Generators || 23.75.10.11.17.11 Furnaces || 23.75.10.11.17.11.11
+    Electric-Resistance Furnaces || 23.75.10.11.17.11.14 Fuel-Fired Furnaces || 23.75.10.11.21
+    Steam Heat Generators || 23.75.10.11.24 Heat Generators, Thermal Liquid || 23.75.10.11.27
+    Fuel Burners || 23.75.10.11.27.11 Fuel Oil Filters || 23.75.10.11.27.14 Nozzles || 23.75.10.11.27.17
+    Burner Controls || 23.75.10.11.31 Solid Fuel Transport and Handling Equipment || 23.75.10.11.34
+    Fuel Gas Heat Recovery Devices || 23.75.10.14 Independent Electric Heating Units || 23.75.10.14.11
+    Electric Convectors || 23.75.10.14.11.11 Static Convectors || 23.75.10.14.11.14 Fan Convectors
+    || 23.75.10.14.14 Electric Radiators || 23.75.10.14.14.11 Storage Heaters || 23.75.10.14.14.14
+    Infrared Radiators/Plates || 23.75.10.14.14.17 Ultraviolet Radiators || 23.75.10.14.17
+    Electric Surface Heating Products || 23.75.10.14.17.11 Heating Sheets for Walls and Ceilings
+    || 23.75.10.14.17.14 Heating Sheets for Glazing || 23.75.10.14.17.17 Pipe Heating Tapes/Cable
+    Heating Trace || 23.75.10.14.21 Embedded Electric Heating Appliances || 23.75.10.14.21.11
+    Heating Sheets || 23.75.10.14.21.14 Heating Cables || 23.75.10.17 Non-Electric Local Heating
+    Units || 23.75.10.17.11 Non-Electric Stoves || 23.75.10.17.14 Fuel-Fired Heaters || 23.75.10.17.14.11
+    Fuel-Fired Duct Heaters || 23.75.10.17.14.14 Fuel-Fired Radiant Heaters || 23.75.10.17.14.17
+    Fuel-Fired Unit Heaters || 23.75.10.17.14.21 Fuel-Fired Air Heaters || 23.75.10.17.14.24
+    Fuel-Fired Domestic Heaters || 23.75.10.17.17 Combined Heating/Cooking Units || 23.75.10.17.17.11
+    Heat Pumps, Heating Function || 23.75.10.17.17.14 Heat Pumps, Cooling Function || 23.75.10.17.17.17
+    Heat Pumps, Heating-Cooling Function || 23.75.10.21 Heat Pumps || 23.75.10.21.11 Air-Source
+    Heat Pumps || 23.75.10.21.14 Rooftop Heat Pumps || 23.75.10.21.17 Water-Source Heat Pumps
+    || 23.75.10.24 Cooling and Freeze Plant || 23.75.10.24.11 Chilled Water Plant || 23.75.10.24.14
+    Refrigeration Plant || 23.75.10.24.17 Cold Room Plant || 23.75.10.24.21 Cooling and Freeze
+    Components || 23.75.10.24.21.11 Refrigerant Condensing Units || 23.75.10.24.21.11.11 Packaged
+    Refrigerant Condensing Coils and Fan Units || 23.75.10.24.21.11.14 Refrigerant Condensing
+    Coils || 23.75.10.24.21.14 Refrigerant Evaporators || 23.75.10.24.21.17 Refrigerant Compressors
+    || 23.75.10.24.21.17.11 Centrifugal Refrigerant Compressors || 23.75.10.24.21.17.14 Reciprocating
+    Refrigerant Compressors || 23.75.10.24.21.17.17 Rotary-Screw Refrigerant Compressors ||
+    23.75.10.24.21.21 Packaged Water Chillers || 23.75.10.24.21.21.11 Absorption Water Chillers
+    || 23.75.10.24.21.21.14 Centrifugal Water Chillers || 23.75.10.24.21.21.17 Reciprocating
+    Water Chillers || 23.75.10.24.21.21.21 Rotary-Screw Water Chillers || 23.75.10.24.21.24
+    Liquid Coolers and Evaporative Condensers || 23.75.10.24.21.27 Unitary Air Conditioning
+    Equipment || 23.75.10.24.21.27.11 Packaged Air Conditioners || 23.75.10.24.21.27.14 Packaged
+    Rooftop Air Conditioning Units || 23.75.10.24.21.27.17 Packaged Rooftop Make-Up Air Conditioning
+    Units || 23.75.10.24.21.27.21 Packaged Terminal Air Conditioning Units || 23.75.10.24.21.27.24
+    Room Air Conditioners || 23.75.10.24.21.27.27 Split System Air Conditioning Units || 23.75.10.24.21.31
+    Cooling/Freeze Plant Accessories || 23.75.10.24.21.31.11 Refrigerant Liquid || 23.75.10.27.17.21
+    Heat Exchangers, Tubular || 23.75.10.27.17.24 Heat Exchangers, Plate || 23.75.10.27.17.27
+    Heat Exchangers, Rotary || 23.75.10.34.21 Heat Exchangers for Ventilation Air || 23.75.10.37
+    Cooling Towers || 23.75.10.37.11 Mechanical-Draft Cooling Towers || 23.75.10.37.14 Natural-Draft
+    Cooling Towers || 23.75.35.00 Impelling Equipment || 23.75.35.14 Air Handling Units ||
+    23.75.35.14.11 Built-Up Indoor Air Handling Units || 23.75.35.14.14 Customized Rooftop
+    Air Handling Units || 23.75.35.14.17 Modular Indoor Air Handling Units || 23.75.35.14.21
+    Modular Rooftop Air Handling Units || 23.75.35.17 Fans || 23.75.35.17.11 Fans for Air
+    Ductwork || 23.75.35.17.14 Fans, Single Units || 23.75.35.17.17 Room Air Circulation Fans
+    || 23.75.35.17.17.11 Ceiling Fans || 23.75.35.17.21 Air Curtains || 23.75.35.17.24 Axial
+    Fans || 23.75.35.17.27 Centrifugal Fans || 23.75.35.21 Extractors || 23.75.35.21.11 Emergency
+    Smoke Extractors || 23.75.35.21.14 Extractors for Process Air || 23.75.35.21.17 Industrial
+    Ventilating Equipment || 23.75.35.21.21 Power Ventilators || 23.75.50.11 Treatment of
+    Circulation Liquids || 23.75.50.11.14 Feedwater Equipment || 23.75.50.11.14.11 Boiler
+    Feedwater Pumps || 23.75.50.11.14.14 Deaerators || 23.75.50.11.14.17 Packaged Deaerator
+    and Feedwater Equipment || 23.75.50.14 Steam Treatment || 23.75.50.14.11 Steam Dryers
+    || 23.75.50.17.14 Dust Collectors || 23.75.50.17.17 Electronic Air Cleaners || 23.75.50.17.21
+    Air Humidifiers || 23.75.50.17.24 Dehumidifiers || 23.75.50.17.24.11 Swimming Pool Dehumidification
+    Units || 23.75.65.00 Monitoring and Control Equipment || 23.75.65.11 Monitoring and Control
+    of Internal Climate || 23.75.65.11.11 Heating Controllers || 23.75.65.11.14 Heating Programmers
+    || 23.75.65.11.17 Heating Optimizers/Economizers || 23.75.65.14 Industrial Plant Performance
+    Controls || 23.75.65.14.14 Centralized Plant Controls || 23.75.65.14.14.11 Temperature
+    Controls || 23.75.65.14.14.14 Pressure Controls || 23.75.65.14.14.21 Concentration Controls
+    || 23.75.65.14.17 Control and Monitoring Boards/Panels || 23.75.70.00 HVAC Distribution
+    Devices || 23.75.70.11 Circulation Pipe Fittings || 23.75.70.11.11 Distribution Collectors
+    || 23.75.70.11.14 Expansion Vessels || 23.75.70.11.14.24 Air Mixers || 23.75.70.17 Water
+    Heated and Cooled Terminal Heating and Cooling Units || 23.75.70.17.11 Radiators || 23.75.70.17.14
+    Convectors || 23.75.70.17.17 Radiation Panels || 23.75.70.17.21 Embedded Water Heating
+    Terminals || 23.75.70.17.24 Finned-Tube Radiation || 23.75.70.17.27 Fan Coil Units ||
+    23.75.70.17.31 Induction Units || 23.75.70.17.34 Unit Heaters || 23.75.70.17.37 Unit Ventilators
+    || 23.75.70.21 Terminals for Air || 23.75.70.21.11 Supports, Mechanical Fasteners || 23.75.70.21.14
+    Coil Units || 23.75.70.21.17 Air Curtains || 23.75.70.21.21 Local Air-Conditioning Units
+    || 23.75.70.21.24 Air Terminal Units || 23.75.70.21.24.11 Constant Volume Air Terminal
+    Units || 23.75.70.21.24.14 Variable Volume Air Terminal Units || 23.85.80.11.21 Energy
+    Monitoring and Controls || 23.85.80.11.24 Environmental Controls., sectionShapeProperty
+    RuntimePropertyInfo, settingReport , squash Func`2, stored Func`2, switches 14 item(s)
+    [(workplanebased, Work Plane-Based, FAMILY_WORK_PLANE_BASED), (alwaysvertical, Always
+    Vertical, FAMILY_ALWAYS_VERTICAL), (shared, Shared, FAMILY_SHARED), ...], wasCategory
+    Mechanical Equipment, wordsFor Func`3, yesNo Func`2. inputs came settings as given (1).
+    on TRG_Mechanical Equipment_Packaged Unit_Air Cooled_SKM APMR-52028AM'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: 3545dba0dc8cd0c7
+  fingerprint: f8c3fac8cd1efb5e
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `BuiltInParameter.FAMILY_WORK_PLANE_BASED`, `FAMILY_SHARED`,
+  `FAMILY_ALWAYS_VERTICAL`, `ROOM_CALCULATION_POINT`,
+  `FAMILY_ALLOW_CUT_WITH_VOIDS`,
+  `FAMILY_ELECTRICAL_MAINTAIN_ANNOTATION_ORIENTATION`,
+  `FAMILY_ROTATE_WITH_COMPONENT`, `FAMILY_KEEP_TEXT_READABLE`,
+  `FAMILY_ENABLE_CUTTING_IN_VIEWS`, `FAMILY_CONTENT_PART_TYPE` and
+  `FAM_PROFILE_USAGE`, read from `Document.OwnerFamily`, and the `PartType`
+  and `ProfileFamilyUsage` enums are the same 2020 through 2027 (the RevitAPI
+  reference assemblies and their XML labels, read 2026-10-01). Which
+  categories carry each switch, which Part Types a category accepts, and when
+  Revit holds Always Vertical read-only, are Revit's - read at run time, never
+  listed here (NEEDS-CHECKING BS1, BS2 and BV7). Widened 2026-10-01, before any
+  proof, from four switches to eleven settings (row 5b-280), and on
+  2026-10-02 to thirteen: `FAMILY_STRUCT_MATERIAL_TYPE` with the
+  `StructuralMaterialType` enum, and `STRUCTURAL_SECTION_SHAPE` with the enum
+  `Family.StructuralSectionShape` carries - read from that property, because
+  its namespace is not one the executor imports (the RevitAPI XML and
+  assemblies, read 2026-10-02; BV23).
+  VERSION 2, THE OMNICLASS NUMBER (read 2026-10-11 with `tools/api-surface
+  --members BuiltInParameter` over the 2020 to 2027 reference assemblies):
+  its built-in parameters were RENAMED at 2026 and kept their numbers -
+  `OMNICLASS_CODE` (-1002502) and `OMNICLASS_DESCRIPTION` (-1002503) on 2020
+  to 2025, `CLASSIFICATION_CODE` and `CLASSIFICATION_DESCRIPTION` on 2026 and
+  2027, and the old names do not exist there (tools/api-surface/changes.json
+  records the removal at 2025 to 2026). Naming either in code fails the build
+  on the other releases, so the one the running Revit has is found by NAME
+  (`Enum.IsDefined`, `Enum.Parse`), one implementation and no #if, and shown
+  with `LabelUtils.GetLabelFor(BuiltInParameter)` (2020-2027) - "OmniClass
+  Number" up to 2025, "Classification Number" from 2026. The classification
+  file is read as a plain file, since no API reads it: only the per-user copy
+  Revit itself reads, at `Application.CurrentUsersDataFolderPath`
+  (2020-2027), "OmniClassTaxonomy.txt" to 2025 and
+  "Classification_Taxonomy.txt" from 2026, the one matching the parameter's
+  name first. Revit refills that copy from its cache under ProgramData at
+  start-up; the cache is not read here, because only HeronPaths may resolve
+  a Windows special folder (tools/check-structure.py, docs/06 section 2). The 2020 to 2025 file holds Windows-1252 bytes, so it is
+  decoded strict UTF-8, then code page 1252, then Latin-1 (28591), which .NET
+  8 and 10 have without a code-page provider; titles are trimmed of every
+  char.IsWhiteSpace character, a non-breaking space among them. Revit 2026
+  and 2027 ship only a sample file filed under no category, so out of the
+  box no code is valid there, and the refusal says so. The file's category
+  column is compared as `new ElementId(BuiltInCategory)` with
+  `Family.FamilyCategory.Id` after `Enum.IsDefined` - never an ElementId read
+  as a number, and not `Category.BuiltInCategory`, which is 2023 and later;
+  another category is named with `Category.GetCategory(Document,
+  BuiltInCategory)`, else `LabelUtils.GetLabelFor(BuiltInCategory)`, both
+  2020-2027. Whether an API write of the number fills OmniClass Title is
+  Revit's - the title is read after the write and the answer reported
+  (NEEDS-CHECKING).
+  VERSION 3, LIGHT SOURCE (read 2026-10-21 with `tools/api-surface --members
+  BuiltInParameter` over the 2020 to 2027 assemblies and their RevitAPI.xml):
+  `BuiltInParameter.LIGHTING_FIXTURE_LIGHT_EMITTER` (-1010508), labelled
+  "Light Emitter", is the only family-level light switch in the enum, the same
+  on all eight releases; no reference text says it is the Light Source box of
+  Family Category and Parameters, so the write is proved by
+  `LightFamily.GetLightFamily(Document)` succeeding afterwards (2020-2027,
+  reached by name - the Lighting namespace is not imported). Whether the
+  switch is on `Document.OwnerFamily` at all is Revit's to answer
+  (NEEDS-CHECKING Group IK); where it is not, the call refuses by name.
+  VERSION 4, THE CATEGORY: `Family.FamilyCategory { get; set; }`,
+  `Document.OwnerFamily`, `Document.Settings.Categories` and
+  `FamilyManager.Parameters` read the same 2020 through 2027 in the cached
+  reference assemblies (api-surface, read 2026-09-24 for SET_FAMILY_CATEGORY,
+  whose code this is). Category names come from `Category.Name`, so they
+  follow the language Revit runs in - the same words the modeller sees.
+
+# ROUTING - the family-building capabilities, each with one job. THE WHOLE
+# TABLE LIVES HERE since 2026-11-01: it was on SET_FAMILY_CATEGORY, which was
+# merged into this card, and that card keeps its copy as the record. Every
+# other family card's "see ... for the whole family-building table" points
+# here.
+#
+#   "make this family an air terminal"       -> here, Category=Air Terminals
+#                                                (SET_FAMILY_CATEGORY until
+#                                                2026-11-01)
+#   "add Width and Depth parameters"          -> ADD_FAMILY_PARAMETERS
+#   "delete the Cap R Start parameter"       -> DELETE_FAMILY_PARAMETERS -
+#                                                only what nothing uses
+#   "make a 600 x 600 type"                   -> SET_FAMILY_TYPE_VALUES
+#   "neck top is height plus neck depth"      -> SET_FAMILY_FORMULA
+#   "add reference planes at 300 each side"   -> CREATE_REFERENCE_PLANES
+#   "label the width with the Width parameter"-> LABEL_FAMILY_DIMENSION
+#   "label the angle between these planes with Arrow Angle"
+#                                             -> LABEL_FAMILY_DIMENSION,
+#                                                version 3 - an angle
+#                                                parameter, two planes
+#                                                that meet
+#   "make a box between these planes"         -> EXTRUDE_BETWEEN_PLANES
+#   "extrude a circle 300 diameter 500 high"  -> CREATE_FAMILY_FORMS -
+#                                                any other shape, solid or void
+#   "make a revolve in the family"            -> CREATE_FAMILY_FORMS
+#   "build all these forms in one go"         -> CREATE_FAMILY_FORMS - many
+#                                                extrusions and revolves, a
+#                                                row each, one undo
+#   "blend a rectangle into a circle"         -> CREATE_FAMILY_FORMS, a
+#                                                kind=blend row
+#   "sweep a profile along a path"            -> CREATE_FAMILY_FORMS, a
+#                                                kind=sweep row
+#   "sweep one shape into another along a path" -> CREATE_FAMILY_FORMS, a
+#                                                kind=swept blend row
+#                                                (CREATE_FAMILY_BLEND,
+#                                                CREATE_FAMILY_SWEEP and
+#                                                CREATE_FAMILY_SWEPT_BLEND
+#                                                until 2026-11-01)
+#   "make a spring as one smooth sweep along a helix" -> CREATE_FAMILY_FREEFORM_SOLID -
+#                                                a fixed shape, not parametric
+#   "loft a smooth body through elliptical sections" -> CREATE_FAMILY_FREEFORM_SOLID
+#   "cut the solid with the void"             -> COMBINE_FAMILY_FORMS - a
+#                                                join too
+#   "align and lock this form to the planes"  -> LOCK_FORM_TO_PLANES - any
+#                                                form's flat faces
+#   "lock the sweep path to the planes"       -> LOCK_FORM_SKETCH_TO_PLANES -
+#                                                the sketch: a path's lines,
+#                                                a circle's centre
+#   "lock the arrow's lines to the planes"    -> LOCK_FAMILY_LINES_TO_PLANES -
+#                                                2D lines and a filled
+#                                                region's edges, along and
+#                                                by their ends
+#   "what is locked to the planes in this family" -> REPORT_FAMILY_FORMS (v5) -
+#                                                lines, regions and nested
+#                                                families, read back with
+#                                                their locks and links
+#   "label the neck diameter with Neck Diameter" -> LABEL_FAMILY_RADIUS
+#   "label the arc's radius with Arc Radius"  -> LABEL_FAMILY_RADIUS v6 - a
+#                                                detail or symbolic arc
+#   "show this form only in fine"             -> SET_FAMILY_FORM_VISIBILITY
+#   "show this symbolic line only in coarse"  -> SET_FAMILY_FORM_VISIBILITY v2
+#   "set the subcategory of these forms"      -> SET_FAMILY_FORM_SUBCATEGORY
+#   "put these lines on the Flow Arrow subcategory" -> SET_FAMILY_FORM_SUBCATEGORY
+#                                                v2 - detail or symbolic lines
+#   "link the body material to Body Material" -> LINK_FAMILY_PARAMETER -
+#                                                one form, not every one
+#   "link the handle's visible to Show_Handle" -> LINK_FAMILY_PARAMETER -
+#                                                a form's Visible, angles or
+#                                                extrusion ends, one form
+#   "link the arrow's visible to Show Arrow"  -> LINK_FAMILY_PARAMETER,
+#                                                version 4 - a symbolic or
+#                                                detail line's, a filled or
+#                                                masking region's or model
+#                                                text's Visible, by its id
+#   "make this plane the left reference"      -> SET_FAMILY_PLANE_REFERENCE -
+#                                                Is Reference, Defines Origin
+#   "draw the valve symbol in plan"           -> DRAW_FAMILY_SYMBOLIC_LINES -
+#                                                2D lines, no 3D body
+#   "array the blade along X with Blade Count" -> ARRAY_FAMILY_FORMS - one form
+#                                                in a row, its count a parameter
+#   "array the arrows in the plan"            -> ARRAY_FAMILY_FORMS v4 - a
+#                                                nested detail item, in its view
+#   "group these forms in this family"        -> GROUP_ELEMENTS - a group, when
+#                                                asked; a nested family or an
+#                                                array is usually lighter
+#   "put the motor family into this air handler" -> PLACE_FAMILY_INSTANCES -
+#                                                nested, in the family edited
+#   "place the flow arrow in the Ref. Level view" -> PLACE_DETAIL_COMPONENTS v2 -
+#                                                a nested detail item or
+#                                                annotation, in a family view
+#   "lock the motor's centre to the centre planes" -> LOCK_NESTED_FAMILY_TO_PLANES
+#   "link the motor type's width to Motor Width" -> LINK_FAMILY_PARAMETER -
+#                                                a nested TYPE's parameter
+#   "add the shared parameter Equipment Tag to this family"
+#                                             -> ADD_FAMILY_PARAMETERS, kind
+#                                                shared
+#   "replace the family parameter Width with the shared parameter Unit_Width"
+#                                             -> ADD_FAMILY_PARAMETERS,
+#                                                replaceExisting true
+#   "put a supply air connector on the neck"  -> ADD_FAMILY_CONNECTOR
+#   "make the connector 3 phase 400 V"        -> SET_FAMILY_CONNECTOR_ROLES -
+#                                                a connector already made
+#   "add text to the family"                  -> ADD_FAMILY_MODEL_TEXT - 3D
+#                                                lettering on a named plane
+#   "delete the pipe connector from this family" -> REMOVE_FAMILY_CONNECTOR
+#   "link the connector flow to a parameter"  -> LINK_FAMILY_PARAMETER - an
+#                                                element already in the family
+#   "flex the family"                         -> FLEX_FAMILY
+#   "start a new family from a template"      -> CREATE_FAMILY_DOCUMENT
+#   "what kind of family is this"             -> REPORT_FAMILY_TEMPLATE - read
+#                                                first, every kind
+#   "let each type choose which motor it uses" -> ADD_FAMILY_TYPE_PARAMETER -
+#                                                a nested TYPE swapped by type
+#   "add flip arrows to this family"          -> ADD_FAMILY_FLIP_CONTROL
+#   "add a solid fill to this detail item family" -> DRAW_FAMILY_FILLED_REGION
+#   "draw the profile in this profile family" -> DRAW_FAMILY_DETAIL_LINES -
+#                                                a 2D family's lines
+#   "cut an opening in the host wall of this family"
+#                                             -> CREATE_OPENING - `shape`, in
+#                                                the template's wall or ceiling
+#   "use the handrail profile family for this sweep"
+#                                             -> SET_FAMILY_SWEEP_PROFILE
+#   "add four adaptive points to this family" -> PLACE_ADAPTIVE_POINTS
+#   "draw lines between the adaptive points"  -> DRAW_FAMILY_POINT_CURVES
+#   "set the adaptive points orientation to host and loop system"
+#                                             -> SET_ADAPTIVE_POINT_ORIENTATION
+#   "make a surface from these lines"         -> CREATE_CONCEPTUAL_FORM - an
+#                                                adaptive or pattern family
+#   "make a type catalog for this family"     -> REPORT_FAMILY_TYPE_CATALOG
+#   "set the primary connector of this family" -> SET_FAMILY_CONNECTOR_ROLES -
+#                                                primary and linked connectors
+#   "divide the surface of this mass into panels"
+#                                             -> DIVIDE_FAMILY_SURFACE
+#
+# THIS CARD'S OWN ROWS:
+#
+#   "make this family work plane based"           -> here
+#   "make the motor family shared"                -> here
+#   "set the part type of this fitting to elbow"  -> here
+#   "turn on cut with voids when loaded"          -> here
+#   "set the family category to air terminal"     -> here (version 4)
+#   "make it mechanical equipment and work plane based"
+#                                                 -> here, one call - the
+#                                                    category first
+#   "change the type of these air terminals to another type"
+#                                                 -> CHANGE_ELEMENT_TYPE - the
+#                                                    TYPE of placed elements in
+#                                                    a project, not the family's
+#                                                    category (row 5b-220)
+#   "tick light source for this family"           -> here (version 3)
+#   "set the light source of this fixture family" -> SET_FAMILY_LIGHT_SOURCE -
+#                                                    its shape, distribution
+#                                                    and values, once ticked
+#   "set the omniclass number of this family"     -> here (version 2)
+#   "set the omniclass number to 23.65.55.14.14"  -> here
+#   "clear the omniclass number"                  -> here
+#   "what is the omniclass number of this family" -> REPORT_FAMILY_TEMPLATE -
+#                                                    a READ; this writes
+#   "which omniclass codes fit this family"       -> REPORT_FAMILY_TEMPLATE
+#   "which families have no omniclass number"     -> CHECK_FAMILY_STANDARDS -
+#                                                    a READ, the audit
+#   "set the omniclass number" in a PROJECT       -> refused here (notAFamily):
+#                                                    OPEN_FAMILY_FOR_EDITING,
+#                                                    set it, then LOAD_FAMILY
+#                                                    back - a reload, asked for
+#                                                    by name (Article 7)
+#
+# VERSION 4 (2026-11-01) - SET_FAMILY_CATEGORY WAS MERGED INTO THIS CARD on
+# the owner's instruction in conversation: "make sure there is no duplicate
+# tools", "merge means ... all area need to be covered", every conflict to
+# keep the safer rule. It is DEPRECATED, never deleted. Where each of its
+# inputs and outputs is now:
+#
+#   SET_FAMILY_CATEGORY                 here, "Category=<name>" in `settings`
+#     categoryName                      the value of Category (or Family
+#                                       Category) - matched whole, never guessed
+#     category                          category - read back, every family run
+#     changed (bool)                    changed (int) - the category counts one
+#     wasCategory, parametersGained     the same names
+#     notAFamily, refused, findings     the same names, its sentences carried
+#
+# THE ORDER: the category is written FIRST, before any other setting is
+# checked, because which switches the family has, which Part Types it takes
+# and which OmniClass codes are filed under it are all the category's. So once
+# it is written, a problem with any other setting throws - nothing kept -
+# where before the write it refuses, as both cards always did.
+# THE SAFER RULE WHERE THEY DIFFERED, both kept from the stricter card: that
+# card REFUSED, with the transaction still open, when Revit did not keep the
+# category; here that read-back failure throws and the whole call is rolled
+# back, as every read-back here is all or nothing. And a category already as
+# asked is counted in `alreadySet` with a sentence saying so, where that card
+# set `refused` - nothing is written either way. Nothing of that card was left
+# out.
+
+# JUDGED 2026-11-01 (a duplicate sweep's look-alike, on the owner's rule "if one
+# tool can safely do both, merge") AGAINST SET_FAMILY_LIGHT_SOURCE AND KEPT APART -
+# the next sweep should not reopen it unless one of these stops being true:
+#   - NOTHING IS CODED TWICE. This card ticks Light Source - one switch in
+#     Family Category and Parameters, the built-in LIGHTING_FIXTURE_LIGHT_EMITTER,
+#     written with the other switches and after Category=Lighting Fixtures in
+#     the same call. That card defines the light the tick makes - LightFamily
+#     and LightType, shape, distribution, position, aim, each type's values -
+#     and never ticks it: it refuses a family without the tick and names
+#     "Light Source=yes" here.
+#   - DIFFERENT OBJECTS IN REVIT: a family parameter here; the light source
+#     element and its lighting API there.
+#   - A SAFETY REASON ONE TOOL CANNOT HOLD: that card already refuses its two
+#     halves in one call because Revit lost type values when the family's
+#     light changed in the same transaction (5b-1297). Ticking the box creates
+#     the light source; defining it in the same call is the untested case.
+
+utterances:
+  - make this family work plane based
+  - make the motor family shared
+  - turn on always vertical for this family
+  - set the family to shared and work plane based
+  - set the part type of this fitting to elbow
+  - turn on cut with voids when loaded
+  - set the profile usage to mullion
+  - set the omniclass number of this family
+  - set the omniclass number to 23.65.55.14.14
+  - clear the omniclass number
+  - tick light source for this family
+  # MOVED 2026-11-01 from SET_FAMILY_CATEGORY, merged into this card.
+  - make this family an air terminal
+  - change the family category to mechanical equipment
+  - set the family category
+  - switch this family to the air terminals category
+  # DECLARED 2026-11-02 (row 5b-1453): this card's own routing table claims it
+  # (-> here, one call - the category first). Unclaimed by any utterance, it
+  # moved to CREATE_MEP_SYSTEM on a scratch store once the Group MM cards
+  # joined the library; declared, it reaches this card by identity.
+  - make it mechanical equipment and work plane based

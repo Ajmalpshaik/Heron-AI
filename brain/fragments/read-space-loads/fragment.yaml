@@ -1,0 +1,315 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-011
+semantic-identity: "the heating and cooling load and the airflow on these spaces - typed, calculated and actual, and which have no design figure"
+kind: filter
+domain: revit.mep
+capability: READ_SPACE_LOADS
+version: 4
+source: OFFICIAL
+risk: READ
+
+# VERSION 3 (2026-11-11) - EACH LOAD FIGURE IS READ ON ITS OWN, and back to
+# DRAFT. Version 2 was PROVEN on 2026-11-02 (the proof block below, kept as
+# the record of what it proved). Its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group NK, NK3, is run (D-30). FRAGMENT-ISSUES row 5b-323:
+# the six load figures were read inside one guard, and Revit refuses the
+# calculated ones ("Not Computed!") until its own Heating and Cooling Loads
+# analysis has run - so on Project2 (Revit 2024, 2026-10-05) three Spaces
+# holding a typed Design Cooling Load, Design Heating Load and Specified
+# Supply Airflow all read "NO LOAD READABLE". Now a refused figure costs that
+# figure alone: what was entered is reported and marked "entered", a figure
+# with neither an entered nor a calculated value reads NOT COMPUTED and gets
+# no entry in its dictionary - never a zero - and the finding names each
+# figure Revit refused. A space with nothing readable at all is in `noLoad`
+# with version 2's sentence, unchanged. A read: it still answers through
+# revit_read while DRAFT, and says DRAFT (D-117 item 4).
+#
+# VERSION 4 (2026-11-13) - A LOAD IS internal x 0.3048^2 WATTS. FRAGMENT-ISSUES
+# row 5b-1628, found by NK3 on Revit 2024 ("Heron Reads Test", Space 1): a
+# Design Heating Load of 3000 W read "34069580 W (entered)", because versions
+# 1 to 3 took Revit's internal load unit for BTU per second and multiplied by
+# 1055.05585262. Revit held it as 32291.73 = 3000 x 10.7639104, and its own
+# UnitUtils agreed: the internal power unit is kg ft2 / s3, so watts =
+# internal x 0.09290304 exactly. That factor, checked against UnitUtils on the
+# release that runs (DisplayUnitType in 2020, UnitTypeId from 2021 - Revit's
+# own used and named if they disagree), replaces the assumption. The airflow
+# was right and is unchanged. Still DRAFT; COMPILED, NOT RUN IN ANY REVIT
+# (NEEDS-CHECKING Group NX).
+
+purpose: >
+  Reports each MEP Space's heating load, cooling load and supply airflow, and
+  says for each figure whether Revit CALCULATED it or somebody typed it in.
+
+  **Design and calculated are different numbers and Revit keeps both.** The
+  calculated one comes from the heating and cooling analysis; the design one is
+  what a person entered, and it overrides. A space where they disagree is
+  either a deliberate design decision or an analysis nobody re-ran, and telling
+  them apart is the whole value of reading this rather than reading one
+  parameter.
+
+  **A zero is not an answer, it is a question.** A space with no load usually
+  means the analysis has never been run, or the space is unbounded and has no
+  volume to load. Reporting `0 W` as a result would put a real number-shaped
+  answer in front of somebody sizing equipment from it.
+
+  **Typed, calculated and actual airflow, apart (version 2, 2026-11-01).**
+  REPORT_SPACE_AIRFLOW was merged into this card and is DEPRECATED. Each space
+  now also gives its SPECIFIED supply, return and exhaust airflow - what was
+  typed - and its ACTUAL supply, return and exhaust, the sum Revit gives of
+  what the space's terminals carry, in litres per second. `noDesignFigure`
+  names the spaces with no typed airflow of any kind: zero against zero reads
+  as balanced, and those are the rooms nobody has designed yet. A calculated
+  supply is reported as calculated, in `calculatedSupplyLs`, and is never
+  counted as the design target. `unplaced` names a space with no area - in
+  the schedule, not in the model - and nothing is read from it.
+
+  **It reads Spaces, not Rooms.** A Room carries no load - loads are the MEP
+  half, and a model with rooms and no spaces answers nothing here. PLACE_ROOMS
+  is what fixes that.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: heatingW
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: coolingW
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: airflowLs
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: notSpaces
+      # Rooms handed in where Spaces were needed. *A Room carries no load -
+      # loads are the MEP half*, so these could not be asked at all. Given and
+      # unusable.
+      role: accounting
+      type: IList<ElementId>
+    - name: noLoad
+      # *A ZERO IS NOT AN ANSWER, IT IS A QUESTION* - a space with no load
+      # usually means the analysis was never run. The finding somebody has to
+      # act on, and the reason reporting the three figures alone would
+      # mislead.
+      #
+      # ALL OF WHICH IS TRUE, AND STILL MAKES IT ACCOUNTING. It counts spaces
+      # this fragment COULD NOT READ, and D-52 is about exactly that: a refusal
+      # count is never evidence something was found. `accounting` does not mean
+      # unimportant - `notSpaces` beside it is equally worth acting on and has
+      # always carried it; it means the judge may not read it as work done.
+      #
+      # Measured 2026-09-13, and it was one signature away from mattering: the
+      # draft's positive case read 5 spaces and returned `heatingW 0`,
+      # `coolingW 0`, `airflowLs 0` - nothing at all - while `noLoad 5` carried
+      # it past every check and left it READY TO SIGN. Proving the fragment
+      # works needs a model whose spaces have been analysed; Snowdon's have not.
+      role: accounting
+      type: IList<ElementId>
+    # VERSION 2 (2026-11-01), from REPORT_SPACE_AIRFLOW. Every airflow in
+    # litres per second, keyed by the space - the exact ft3 to L conversion.
+    - name: specifiedSupplyLs
+      # The TYPED design supply airflow - Specified Supply Airflow. Never a
+      # calculated figure.
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: calculatedSupplyLs
+      # The supply airflow the heating and cooling analysis gave. Reported
+      # apart, never as the design target.
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: specifiedReturnLs
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: specifiedExhaustLs
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: actualSupplyLs
+      # What the terminals connected to the space carry - Revit's own Actual
+      # Supply Airflow, read, never recomputed.
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: actualReturnLs
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: actualExhaustLs
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: noDesignFigure
+      # Spaces with no TYPED airflow of any kind - supply, return and exhaust
+      # all zero. A space nobody has designed reads as balanced because zero
+      # matches zero; this is the list a coordinator acts on. A result, as
+      # REPORT_SPACE_AIRFLOW declared it.
+      role: result
+      type: IList<ElementId>
+    - name: unplaced
+      # Spaces with no area - in the schedule, not in the model. Named, and
+      # nothing read from them. A fault in the model, so a result, as
+      # REPORT_SPACE_AIRFLOW declared it.
+      role: result
+      type: IList<ElementId>
+
+proof:
+  date: '2026-11-14'
+  by: Ajmal PS
+  model: P1102 MEP, Revit 2020, session 26612 - the count is NOT recorded because 9,179 elements
+    was measured on P1102 STR, the document in front, and this ran against another one (row
+    15)
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values. returned actualExhaustLs
+    1 entry(ies), actualReturnLs 1 entry(ies), actualSupplyLs 1 entry(ies), airflowLs 1 entry(ies),
+    calculatedSupplyLs 1 entry(ies), coolingW 1 entry(ies), figure Func`2, findings 1 item(s)
+    [28 Technology 28  - heating 792 W (entered), cooling 1294 W ...], flowOf Func`3, heatingW
+    1 entry(ies), litresPerCubicFoot 28.316846592, noDesignFigure 0 item(s), noLoad 0 item(s),
+    notSpaces 0 item(s), revitsWattsPerInternalLoad 0.09290304, specifiedExhaustLs 1 entry(ies),
+    specifiedReturnLs 1 entry(ies), specifiedSupplyLs 1 entry(ies), unplaced 0 item(s), wattsPerInternalLoad
+    0.09290304. inputs came elements from the selection (1). on P1102 MEP
+  negative_case: run arranged with elementIds=573595 instead - chosen because it should not
+    contain what this fragment reports - the arrangement was re-made first by running filter-elements-by-id,
+    set-selection with this phase's own values. returned actualExhaustLs 0 entry(ies), actualReturnLs
+    0 entry(ies), actualSupplyLs 0 entry(ies), airflowLs 0 entry(ies), calculatedSupplyLs
+    0 entry(ies), coolingW 0 entry(ies), figure Func`2, findings 0 item(s), flowOf Func`3,
+    heatingW 0 entry(ies), litresPerCubicFoot 28.316846592, noDesignFigure 0 item(s), noLoad
+    0 item(s), notSpaces 1 item(s) [573595], revitsWattsPerInternalLoad 0.09290304, specifiedExhaustLs
+    0 entry(ies), specifiedReturnLs 0 entry(ies), specifiedSupplyLs 0 entry(ies), unplaced
+    0 item(s), wattsPerInternalLoad 0.09290304. inputs came elements from the selection (1).
+    on P1102 MEP
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: f29a1cdad0341759
+  releases:
+  - release: '2024'
+    date: '2026-11-14'
+    by: Ajmal PS
+    model: Heron Reads Test (3,267 elements), Revit 2024, session 3592
+    positive_case: run as it would normally be run - the arrangement was re-made first by running
+      filter-elements-by-category, set-selection with this phase's own values. returned actualExhaustLs
+      2 entry(ies), actualReturnLs 2 entry(ies), actualSupplyLs 2 entry(ies), airflowLs 1 entry(ies),
+      calculatedSupplyLs 0 entry(ies), coolingW 1 entry(ies), figure Func`2, findings 2 item(s)
+      [1 Space 1  - heating 3000 W (entered), cooling 5000 W (enter..., 2 Space 2  - NO LOAD
+      READABLE. Revit refused the figures, wh...], flowOf Func`3, heatingW 1 entry(ies), litresPerCubicFoot
+      28.316846592, noDesignFigure 1 item(s) [352643], noLoad 1 item(s) [352643], notSpaces
+      0 item(s), revitsWattsPerInternalLoad 0.09290304, specifiedExhaustLs 2 entry(ies), specifiedReturnLs
+      2 entry(ies), specifiedSupplyLs 2 entry(ies), unplaced 0 item(s), wattsPerInternalLoad
+      0.09290304. inputs came elements from the selection (2). on Heron Reads Test
+    negative_case: 'run with category=Walls, inViewOnly=FloorPlan: Level 1 instead - chosen
+      because it should not contain what this fragment reports - the arrangement was re-made
+      first by running filter-elements-by-category, set-selection with this phase''s own values.
+      returned actualExhaustLs 0 entry(ies), actualReturnLs 0 entry(ies), actualSupplyLs 0 entry(ies),
+      airflowLs 0 entry(ies), calculatedSupplyLs 0 entry(ies), coolingW 0 entry(ies), figure
+      Func`2, findings 0 item(s), flowOf Func`3, heatingW 0 entry(ies), litresPerCubicFoot 28.316846592,
+      noDesignFigure 0 item(s), noLoad 0 item(s), notSpaces 5 item(s) [352517, 352545, 352555,
+      ...], revitsWattsPerInternalLoad 0.09290304, specifiedExhaustLs 0 entry(ies), specifiedReturnLs
+      0 entry(ies), specifiedSupplyLs 0 entry(ies), unplaced 0 item(s), wattsPerInternalLoad
+      0.09290304. inputs came elements from the selection (5). on Heron Reads Test'
+    fingerprint: f29a1cdad0341759
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Space.DesignHeatingLoad`, `CalculatedHeatingLoad`, `DesignCoolingLoad`,
+  `CalculatedCoolingLoad`, `DesignSupplyAirflow` and `CalculatedSupplyAirflow`
+  are unchanged 2020 to 2027 - read off the reference assemblies at both ends
+  rather than remembered. `Space` lives in `Autodesk.Revit.DB.Mechanical`, which
+  the wrapper already carries.
+
+# THE UNITS ARE NOT THE SAME KIND OF CERTAIN, AND THE DIFFERENCE MATTERS.
+#
+#   AIRFLOW  is exact arithmetic and provable on paper. Revit stores cubic feet
+#            per second; 1 ft = 0.3048 m EXACTLY by the definition of the
+#            international inch, so 1 ft3 = 28.316846592 L exactly. That is the
+#            same class of conversion as D-20's 304.8 and needs no model.
+#
+#   LOAD     was NOT, until version 4. Versions 1 to 3 assumed British thermal
+#            units per second and converted at 1055.05585262 W - and that WAS
+#            wrong, by a constant factor of about 11,356 (row 5b-1628, measured
+#            on Revit 2024): the most dangerous shape of error, every number
+#            plausible and every comparison between them still working.
+#            Revit's internal power unit is kg ft2 / s3, so watts = internal x
+#            0.3048^2 exactly - the same class of arithmetic as the airflow -
+#            and version 4 checks it against UnitUtils on the release that runs.
+#
+# SO THE FIRST THING TO CHECK AGAINST A REAL MODEL IS ONE KNOWN LOAD, against
+# what Revit shows on screen for the same space. It is written into the test
+# cases as the first negative, not asserted here as if it were settled.
+
+# 2026-11-01 - REPORT_SPACE_AIRFLOW WAS MERGED INTO THIS CARD (version 2) on
+# the owner's instruction ("make sure there is no duplicate tools"), and is
+# DEPRECATED. The same reading: an MEP Space's airflow, design against what is
+# there. Where its outputs are now, in L/s here where it kept Revit's internal
+# ft3/s: designSupply -> specifiedSupplyLs, designReturn -> specifiedReturnLs,
+# designExhaust -> specifiedExhaustLs, actualSupply -> actualSupplyLs,
+# actualReturn -> actualReturnLs, actualExhaust -> actualExhaustLs;
+# noDesignFigure and unplaced by the same names. Added in version 2:
+# calculatedSupplyLs, beside the typed figure rather than in place of it.
+#
+# THE CONFLICT, AND THE SAFER RULE KEPT: this card's `airflowLs` takes the
+# calculated supply where nothing was typed; REPORT_SPACE_AIRFLOW's design
+# figure was the typed one only. Both stand, apart: `airflowLs` as version 1
+# gave it, saying "entered" or "calculated" in the finding, and the design
+# target - `specifiedSupplyLs`, `noDesignFigure` - from typed figures alone,
+# so a calculated figure is never counted as the target silently. Its Rooms
+# were skipped with no row; here they are named in notSpaces, as before.
+
+# ROUTING - repeated in PLACE_ROOMS, READ_ROOM_GEOMETRY and CREATE_HVAC_ZONE.
+#
+#   "what is the heating load"       -> here
+#   "which spaces have no design airflow" -> here, noDesignFigure
+#   "is the supply air balanced"     -> here - specified against actual
+#   "what is the cooling load"       -> here
+#   "how much air does this space need" -> here
+#   "what is the total airflow"      -> here
+#   "how big is this room"           -> READ_ROOM_GEOMETRY - area and volume,
+#                                       no load involved
+#   "the spaces are missing"         -> PLACE_ROOMS. Nothing here can report a
+#                                       load on a space that does not exist
+#   "what is the cooling load of this space", "what are the loads on these
+#   spaces"                          -> here - a question, read from what the
+#                                       spaces hold; nothing is run. On the
+#                                       keyword route alone
+#                                       RUN_HEATING_COOLING_LOADS ranks first
+#                                       for these, and for "what is the
+#                                       heating load" and "what is the cooling
+#                                       load"; identity answers all four here.
+#                                       Since 2026-11-02 ADD_AREA_BASED_LOAD,
+#                                       an electrical write, also ranks first
+#                                       for "what are the loads on these
+#                                       spaces" on the keyword route alone;
+#                                       identity still answers it here
+#   "run the heating and cooling loads", "calculate the HVAC loads for this
+#   model", "run the loads analysis and show the cooling load per space"
+#                                    -> RUN_HEATING_COOLING_LOADS (2027
+#                                       only) - runs Revit's analysis, then
+#                                       reads the calculated loads back
+
+utterances:
+  - what is the heating load
+  - what is the cooling load
+  - how much air does this space need
+  - what is the total airflow in this space
+  - what is the total airflow
+  - what are the loads on these spaces
+  - show me the design airflow
+  # MOVED 2026-11-01 from REPORT_SPACE_AIRFLOW, merged into this card.
+  - list the spaces and their airflow
+  - which spaces have no design airflow
+  - is the supply air balanced
+  - design versus actual flow
+  - how much air is going into each space
+  - check the space airflows
+  - do the diffuser flows add up to the space airflow
+  # 2026-11-02, the question asked beside "run the heating and cooling
+  # loads" when RUN_HEATING_COOLING_LOADS was built: without it, on Revit 2027
+  # and with no Revit named, the search sent it to that write (row 5b-1422).
+  - what is the cooling load of this space

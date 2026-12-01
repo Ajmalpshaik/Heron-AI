@@ -1,0 +1,48 @@
+positive:
+  - given: >
+      one duct tag on a plan, and a point 2 m away that is clear of other
+      annotation, on Revit 2024
+    expect: >
+      the tag head AT that point, its leader stretched to follow, and STILL
+      POINTING AT THE SAME DUCT - that last half checked with
+      REPORT_TAGS_AND_TARGETS, because a move that re-anchored the leader would
+      look identical on screen
+
+  - given: a text note handed in
+    expect: moved by its location point, not refused
+
+  - given: 'four text notes at ragged left edges in a plan, arrange "align left"'
+    expect: >
+      all four moved across to the leftmost one's line, read back within 1 mm;
+      "spread down" then spaces them evenly between the top and bottom one
+      (version 2)
+
+  - given: >
+      version 3, Revit 2020 - one 3.5mm Arial text note made by
+      CREATE_TEXT_NOTE, target 1000,0,0 (row 5b-1115)
+    expect: >
+      moved 1, notMovable 0, and the note's text read back at the target.
+      Version 2 answered notMovable 1 here. Then two notes, arrange "align
+      left": both lined up, read back within 1 mm
+
+negative:
+  - given: version 3 - a text note and no target
+    expect: refused, nothing moved
+
+  - given: a dimension handed in
+    expect: >
+      whatever actually happens, recorded rather than assumed. A dimension is
+      positioned by its witness references and may well land in `notMovable` -
+      which is the honest answer and is worth knowing before somebody relies on
+      it
+
+  - given: an element with no tag head and no location point
+    expect: counted in `notMovable`, nothing thrown
+
+  - given: a tag already at the target point
+    expect: counted as moved, no error
+
+second_route:
+  - >
+      the same tag dragged by hand in Revit to the same point, and the two
+      compared - including what REPORT_TAGS_AND_TARGETS says each is pointing at

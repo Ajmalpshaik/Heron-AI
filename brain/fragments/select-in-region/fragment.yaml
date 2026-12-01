@@ -1,0 +1,189 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-017
+semantic-identity: "everything inside this box of space"
+kind: filter
+domain: revit.selection
+capability: SELECT_IN_REGION
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Narrows the model to the elements that TOUCH a rectangular volume given by
+  two corners - inside it or crossing its edge - the "what is in this area"
+  question when there is no room to filter by, or the area crosses several
+  rooms, or it is outdoors.
+
+  **TOUCHING, NOT CONTAINED.** Both tests are intersect tests, so an element
+  only partly in the box counts. A box just bigger than an element proves it
+  touches the box, never that it sits inside it: to measure a gap, use two
+  strips, one stopping short that returns nothing and one reaching past that
+  returns it (row 5b-193 - a 602 mm box around a 600 mm diffuser was once read
+  as "centred within 1 mm").
+
+  **Two tests, one fragment, and the caller says which.** The fast test asks
+  whether an element's BOUNDING BOX overlaps the volume. The exact test asks
+  whether its real geometry does. They were two files in the earlier library and
+  they answer one question at two accuracies, which is a flag rather than a
+  second fragment - the same call CREATE_MEP_RUNS makes about tray and
+  conduit.
+
+  **The difference is not academic and the report always names which ran.** A
+  bounding box is axis-aligned, so a sloped drainage pipe or a rotated duct has
+  a box far larger than the pipe: it is reported as inside a volume it never
+  enters. On level work the two agree; on anything sloped or rotated the fast
+  test OVER-reports, and silently.
+
+  **The exact test is slower and it is not free of its own trap:** an element
+  with no solid geometry at all - many annotation and analytical elements -
+  cannot intersect anything and drops out. Those are counted rather than
+  dropped, so a small exact answer beside a large fast one can be read.
+
+  **Corners are typed in millimetres and arrive here ALREADY IN FEET.** The
+  add-in's point parser converts every XYZ with HeronUnits.MillimetresToFeet
+  before a fragment sees it, because Revit's internal unit is the foot. This
+  fragment converted a SECOND time until 2026-09-13, which divided every region
+  by 304.8 - a 200 m box became a 656 mm one and the answer was a calm "0
+  element(s)". 304.8 now appears once, turning feet back into the millimetres
+  the report speaks.**
+  Nothing about this needs a units API, and the report states the volume in
+  millimetres so a value handed in already converted shows up as an absurd box
+  rather than as a quiet zero.
+
+  **The two corners are sorted, so either order works.** A volume given
+  max-first is not an error a modeller should have to think about.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, every loaded link is read too and
+  `linksSearched` says how many were: set and 0 means "you asked, and none
+  are loaded", which is a different answer from host-only. The same volume is moved into each link
+  through each placement's transform, and the matches are counted per link
+  in `linkedMatches`.
+  **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
+  revives ids against this model, and a linked id that happens to be in
+  use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
+  nested inside a link are not read, and are counted in the answer.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: minMm
+      type: XYZ
+      source: request
+    - name: maxMm
+      type: XYZ
+      source: request
+    - name: exact
+      type: bool
+      source: request
+    - name: categories
+      type: IList<BuiltInCategory>
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: withoutGeometry
+      # Elements with no solid geometry, which the exact test cannot judge.
+      # The evidence it looked; `elements` is the answer (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then one line per link. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,027 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run. returned MillimetresPerFoot 304.8, elements
+    5 item(s) [Generic - 200mm, Generic - 200mm, Generic - 200mm, ...], exact false, findings
+    2 item(s) [5 element(s) touching a 11000 x 7000 x 4000 mm volume, by th..., A bounding
+    box is axis-aligned, so a sloped or rotated eleme...], includeLinks false, linkBlocked
+    , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s)
+    [Host model only - links not read], linkedTotal 0, linksSearched 0, nestedLinks 0, withoutGeometry
+    0. inputs came minMm as given; maxMm as given; exact as given; categories as given (1);
+    includeLinks not given - false (optional). on Project2
+  negative_case: 'run with categories=Walls, categoryName=Text Notes, exact=False, inViewOnly=FloorPlan:
+    Level 1, maxMm=900100,900100,900100, minMm=900000,900000,900000 instead - chosen because
+    it should not contain what this fragment reports. returned MillimetresPerFoot 304.8, elements
+    0 item(s), exact false, findings 2 item(s) [0 element(s) touching a 100 x 100 x 100 mm
+    volume, by the fa..., A bounding box is axis-aligned, so a sloped or rotated eleme...],
+    includeLinks false, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes
+    0 item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0,
+    linksSearched 0, nestedLinks 0, withoutGeometry 0. inputs came minMm as given; maxMm as
+    given; exact as given; categories as given (1); includeLinks not given - false (optional).
+    on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 719bcb361e5624a5
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Outline`,
+  `BoundingBoxIntersectsFilter`, `ElementIntersectsSolidFilter`, `CurveLoop` and
+  `GeometryCreationUtilities.CreateExtrusionGeometry` are present 2020 through
+  2027, compiled at both ends. Feet become millimetres by multiplying by 304.8
+  as plain arithmetic, for the REPORT only - no units API, which is what
+  changed shape at 2021.
+
+# ROUTING - repeated in FILTER_ELEMENTS_IN_ROOM and FIND_CLASHES.
+#
+#   "what is in this area"           -> here
+#   "everything in this box"         -> here
+#   "what is in the plant room"      -> FILTER_ELEMENTS_IN_ROOM if the room is
+#                                       modelled. It uses the room's real
+#                                       boundary, which an L-shaped room needs
+#                                       and a box cannot express
+#   "what is touching this duct"     -> FIND_CLASHES - one element as the
+#                                       target, not a volume
+#   "what clashes with what"         -> FIND_CLASHES - pairs across two sets,
+#                                       not membership of a region
+#   "is there room for this valve"   -> CHECK_MINIMUM_CLEARANCE, which knows
+#                                       what a clearance means. This only says
+#                                       what is inside a box
+#   "select everything in this scope     -> SELECT_SCOPE_BOXES, extent true,
+#    box"                                   first (READ_SCOPE_BOX_EXTENT until it
+#                                           was merged there, 2026-11-01): it
+#                                           hands back the two corners this
+#                                           one takes
+
+utterances:
+  - what is in this area
+  - select everything in this box
+  - find elements within a region
+  - what is inside these coordinates
+  - select everything in this zone
+  - everything in this box

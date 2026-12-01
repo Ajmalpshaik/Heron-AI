@@ -1,0 +1,51 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: >
+      10 elements greyed out by a previous override, in the same view
+    expect: >
+      all 10 return to normal, cleared = 10, hadNothing = 0. Look at the view -
+      the count alone is what a broken version returns too
+
+  - given: >
+      a grayout applied and then cleared
+    expect: >
+      the view is back as it started. This is the pair working: without it a
+      grayout is a one-way door
+
+  # VERSION 2, added 2026-11-13 (row 5b-1630). NOT RUN - NEEDS-CHECKING
+  # Group NX. Version 1 answered "cleared 0" for W1, W2 and W5 below.
+  - given: >
+      four walls in "FloorPlan: Level 1" of the scratch project "Heron Reads
+      Test" (Revit 2024), each given ONE override by OVERRIDE_GRAPHICS_IN_VIEW
+      - W1 detail-level Fine, W2 projection-line-pattern Dash, W4
+      cut-line-weight 5, W5 surface-foreground-visible false - and read back
+      by READ_GRAPHIC_OVERRIDES; then this card on each wall in turn
+    expect: >
+      "cleared 1" and "hadNothing 0" for EACH of the four - never "cleared 0"
+      for a wall whose override it removed; READ_GRAPHIC_OVERRIDES afterwards
+      finds none of the four overridden
+
+negative:
+  - given: >
+      elements that never had an override
+    expect: >
+      cleared = 0 and hadNothing = the count. Both leave the element looking the
+      same, and only one of them means the selection matched what was changed -
+      a single number would hide that entirely
+
+  - given: >
+      an element greyed by a CATEGORY-level override rather than a per-element one
+    expect: >
+      IT STAYS GREY. Correct, and the case worth proving: this clears the
+      per-element setting only, and somebody undoing a grayout will hit it. The
+      answer is the category capability, not a longer version of this
+
+  - given: >
+      a view whose template controls graphics
+    expect: >
+      `viewRefused` true, nothing attempted, no exception
+
+second_route:
+  - look at the view
+  - the element's own Visibility/Graphics overrides, read by hand

@@ -1,0 +1,666 @@
+heron-agent: HERON-REVIT-PAR-011
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-009
+# THE IDENTITY NAMES THE RENAME (2026-11-01, the review of the merges). Until
+# then it read "change the text that is already there, rather than replacing
+# it" - no rename in it - while version 7 had taken RENAME_ELEMENTS' whole job.
+# Row 5b-510's lesson: the re-ranker reads a card's identity alone, and that
+# card's identity was widened to name plans, views and sheets so a view rename
+# reached it by ranking. The merge dropped that half of the fix. The old
+# identity is still declared below, word for word, so it answers as before.
+semantic-identity: "change the text that is already there rather than replacing it - a prefix, a suffix or a find and replace in a parameter, a text note or a name, renaming plans and other views, sheets, schedules, templates and types"
+kind: action
+domain: revit.parameters
+capability: EDIT_TEXT_VALUES
+# VERSION 10, BACK TO DRAFT ON 2026-11-20 (FRAGMENT-ISSUES row 5b-1221) - a
+# LEVEL's name now asks Revit's rename-views question and `renameViews`
+# answers it, as SET_PARAMETER_VALUES_BY_ID does; see the comment above
+# `renameViews` below and the impl's header. Its C# moved, so the card was
+# DRAFT at the time, until NEEDS-CHECKING Group OU's OU1 to OU3 were run
+# (D-30). PROVEN at version 10 by the proof below (2026-11-24, Night Rig 1124,
+# Revit 2024): two levels renamed with renameViews=no, and a find that
+# matches nothing changing nothing.
+#
+# VERSION 9, BACK TO DRAFT ON 2026-11-07 (FRAGMENT-ISSUES row 5b-1475), and
+# PROVEN AGAIN ON 2026-11-08 - version 9's proof is in git history. On the
+# owner's model 4355-BHVD-3D-60A10-BL007A (Revit 2020) version 8 renamed four
+# section views correctly and answered changed 0, unverified 4: the replace
+# left a leading space, Revit kept the name without it, and the read-back
+# compared exactly. A name is now planned and read back trimmed.
+version: 10
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Transforms text that is already on each element - add a prefix, add a suffix,
+  or replace part of it - instead of overwriting it with one flat value. A
+  text note's own wording is one more field: find and replace across text
+  notes, or set a note's whole wording. So is an element's own NAME: plans and
+  other views, sheets, schedules, templates and types are renamed here, by
+  replacing part of the name.
+
+  **A TEXT NOTE'S WORDING IS FIELD "Text"** (version 3, 2026-10-12, the gap
+  fill). It is no parameter - it is the note's own text - so it is read and
+  written through the note itself, and compared without the closing carriage
+  return Revit adds. Mode "set" writes the whole wording, and only there: one
+  value on a parameter is WRITE_ELEMENT_PARAMETERS.
+
+  **`WRITE_ELEMENT_PARAMETERS` SETS A LITERAL AND THAT IS A DIFFERENT JOB.**
+  *"Put AJ- in front of every mark"* cannot be done by setting a value, because
+  the value is different on every element. This one reads first, transforms, and
+  writes back.
+
+  **THE ELEMENT'S OWN NAME IS JUST ANOTHER FIELD**, and treating it as one is
+  the decision this fragment makes. The earlier library had a rename fragment
+  and a prefix/suffix fragment carrying the same four transformations twice.
+  `field: "Name"` edits `Element.Name`; anything else is a parameter. One
+  mechanism, so a fix to the replace rule cannot reach one of them and miss the
+  other.
+
+  **AN ELEMENT WHOSE TEXT DOES NOT CONTAIN THE SEARCH TERM IS `untouched`, NOT
+  A FAILURE.** Running a replace across a mixed set and having half of it not
+  match is the normal case. Counting those as errors makes the report unusable;
+  counting them as successes reports work that did not happen.
+
+  **IT READS BACK.** Every element it says it changed was re-read after the
+  write, and anything Revit accepted and then altered is reported separately.
+  A count of attempts is not a count of changes.
+
+  **NOTHING IS DONE TO AN EMPTY VALUE.** A prefix on a blank parameter would
+  create a value where the modeller had none, which is a different edit from the
+  one asked for and would look like data.
+
+  **A FIELD NAME TWO PARAMETERS SHARE IS NOT EDITED.** A shared or project
+  parameter can be bound beside a built-in one of the same name, and Revit's
+  lookup by name then returns one of them at random, in Autodesk's own words.
+  Such an element goes in `ambiguous`, untouched (D-54 s3, FRAGMENT-ISSUES
+  5b-203).
+
+  **RE-RUNNING IT MUST NOT STACK, AND A TYPE IS EDITED ONCE** (version 6, when
+  EDIT_PARAMETER_TEXT was merged in). A prefix or suffix already on the value
+  is not added again, so a second run leaves `AJ_M-01` rather than
+  `AJ_AJ_M-01`. A field that lives on the TYPE - Type Mark, Manufacturer,
+  Model - is written once however many of its instances are handed in, and
+  the types changed are named in `typesEdited`, because every other instance
+  of them changed too.
+
+  **A RENAME IS CHECKED WHOLE BEFORE ONE NAME IS WRITTEN** (version 7, when
+  RENAME_ELEMENTS was merged in). With field Name - a view, a sheet, a
+  schedule, a template or a type renamed by replacing part of its name - every
+  new name is worked out first and checked against the others in the batch and
+  against the names already in the model. Two the same, or one already taken,
+  and NOTHING is renamed: `collisions` says which, because a batch half renamed
+  carries two conventions. Renaming a TYPE renames it everywhere it is used.
+  `notMatched` names the elements a replace found nothing to replace in.
+
+  **FIELD "Family" RENAMES THE LOADED FAMILY** (version 8, when RENAME_FAMILY
+  was merged in) - the component itself, one level above the type name, from
+  an instance, a type or the family handed in. Every type in it and every
+  instance follows, across the model, and the answer counts them. One family
+  per call, never an in-place one; mode set gives the whole new name, and
+  prefix, suffix and replace work as on any field. A name another family holds
+  is refused before anything is renamed. The .rfa on disk keeps its own name.
+
+# VERSION 4 (2026-10-17, FRAGMENT-ISSUES 5b-520) - A TEXT NOTE IS EDITED THROUGH
+# ITS FORMATTED TEXT. Kept out of the purpose on purpose: the purpose is
+# searched, and these words would pull questions about lists and styles.
+#
+#   Version 3 wrote `note.Text = wanted`, and Autodesk's reference says that
+#   loses "all previous formating". MEASURED 2026-10-17, Revit 2020, rolled back:
+#   on a real project's note (read only, never written) whose 8 paragraphs were
+#   a 1-2-3 list, a one-word replace came back with list type None on every
+#   paragraph; on a scratch copy of Autodesk's rst_basic sample the same write
+#   also made the whole note bold from one bold word and dropped an underlined
+#   and an italic paragraph. Now every mode on a note goes through
+#   GetFormattedText -> edit -> SetFormattedText:
+#
+#     replace  SetPlainText on each match, last first. Kept: list type, indent,
+#              list start number, bold, italic, underline, all caps; the new
+#              words take the style of the first character they replace. A
+#              match over a paragraph end joins the two paragraphs
+#     prefix   inserted at 0, taking the first character's style
+#     suffix   inserted before the closing carriage return, taking the last's
+#     set      the whole wording, then NEW PARAGRAPH N IS GIVEN OLD PARAGRAPH
+#              N's list type, indent and bold/italic/underline/all caps, and
+#              every extra one the old LAST paragraph's; the first keeps the
+#              list's start number. MEASURED: SetPlainText alone kept the list
+#              type but put every paragraph at indent 0 and spread the first
+#              word's bold over the note. A paragraph that was PARTLY bold
+#              (italic, ...) is written plain, and `noteFormatting` says
+#              "NOT KEPT" for it
+#
+#   A PARAGRAPH BREAK IS TYPED \r, A SOFT LINE BREAK (Shift+Enter) \v, AND A
+#   BACKSLASH \\ - on a text note only, and the same marks
+#   READ_ELEMENT_PARAMETERS shows a note's wording in. A chat's values arrive one
+#   per line, so without them a new wording could only ever be one paragraph.
+#   A real line feed counts as a paragraph break: Revit allows none in a note.
+#
+#   IT READS THE FORMATTING BACK: each paragraph's list type and indent (and
+#   the start number) are re-read and compared with what the rule meant; a note
+#   where any differs is `unverified`, never `changed`. Proved rolled back on
+#   the scratch copy "Heron note scratch", Revit 2020: replace, set 8 -> 3 and
+#   8 -> 4 paragraphs, prefix and suffix, each with its negative.
+
+# VERSION 5 (2026-10-17, FRAGMENT-ISSUES 5b-737) - MODE "format" SETS A NOTE'S
+# LISTS AND STYLES. KEPT OUT OF THE PURPOSE ON PURPOSE, as version 4 was:
+# MEASURED that day on four backends, a purpose paragraph naming numbers,
+# bullets and bold sent up to six QUESTIONS about a note ("is the first line of
+# this note bold") to this write on the trained model; without it, none. The
+# owner's four sentences below reach it by their own words on every backend.
+# Version 4 kept formatting that was there; nothing could set it, so an
+# as-built legend whose numbering a wording edit had lost could not get it back
+# through Heron. Field Text only, and never a character of the wording changed:
+#
+#   text         what to set, several joined with ';', each followed by the
+#                paragraphs it is for - "numbers 2-4; bold 1". The words:
+#                numbers, bullets, lowercase letters, uppercase letters, no
+#                list; start N; indent N, no indent; bold, italic, underline;
+#                not bold, not italic, not underlined
+#   replacement  the paragraphs for an instruction that names none: "2-11",
+#                "1, 3", "2 to last", "first", "last", "all"; empty is every
+#                paragraph. Folded into the two strings the card already takes,
+#                so no new input
+#
+#   A PARAGRAPH IS WHAT ENTER ENDS - "the first line" is paragraph 1, and a
+#   line Revit wraps by itself is not one. Each instruction covers whole
+#   paragraphs with their closing carriage return, where a list's own number
+#   takes its bold from (RevitAPI's SetBoldStatus remarks).
+#
+#   CHECKED BEFORE ANYTHING IS APPLIED, per note: a paragraph past the last
+#   one (the note goes in `absent`, and when that is every note the run is
+#   refused, NOTHING WAS CHANGED), an indent past GetMaximumIndentLevel, a
+#   start number outside Revit's range or on a paragraph that is not numbered
+#   or lettered (`readOnly`). The edits are made on GetFormattedText's copy and
+#   only SetFormattedText reaches the note, so a note that will not take every
+#   instruction is left exactly as it was.
+#
+#   EVERY PARAGRAPH IS READ BACK, NAMED OR NOT. RevitAPI's SetListType remarks:
+#   consecutive list paragraphs at one indent are one list, and a list type
+#   change reaches all of them even outside the range. A paragraph that reads
+#   back other than meant - named, or renumbered with its list - puts the note
+#   in `unverified`, said in `noteFormatting`. A note already as asked is
+#   `untouched`, and nothing is written to it.
+#
+#   RUN 2026-10-17 IN REVIT 2020, every run rolled back, on "Heron Note Format
+#   Test" (a copy of the rst_basic sample): NEEDS-CHECKING group FD rows FD1-FD3
+#   and FD5-FD9 answered as looked for. The proof below was then FD1/FD2, signed by
+#   Ajmal PS and PROVEN on 2026-10-18 (FD10). Compiled for all eight releases;
+#   not run on 2021-2027. The purpose's sentence that version 1's proof no
+#   longer describes the code is older than this proof - left there because
+#   the purpose is searched, and rewording it moves routing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # THE COMMENT DIRECTLY ABOVE A VALUE THE CALLER TYPES - field, text,
+    # replacement - is printed under that value by heron_resolve and
+    # heron_lookup (heron_fragment.need_notes), and is never searched, so it
+    # moves no routing (FRAGMENT-ISSUES 5b-975). This one sits above
+    # `elements`, which nobody types, and is never printed.
+    - name: elements
+      type: IList<Element>
+    # A parameter's name, Name for the element's own name, Text for what a
+    # text note says, or Family for the loaded family behind what is handed
+    # in (version 8) - one family, renamed everywhere. The text notes of one view: run
+    # FILTER_ELEMENTS_BY_CATEGORY with category=Text Notes and
+    # inViewOnly=<the view> first, then this with
+    # expect_from="filter-elements-by-category". Read the wording first with
+    # READ_ELEMENT_PARAMETERS parameterName=Text, and type the words to
+    # replace exactly as it shows them.
+    - name: field
+      type: string
+      source: request
+    - name: mode
+      type: string
+      source: request
+    # replace: the words to look for. prefix or suffix: the words to add. set
+    # (text notes, and field Family since version 8): the note's whole new
+    # wording, or the family's whole new name. format (text notes
+    # only): what to set, joined with ';', each with its paragraphs - numbers
+    # 2-4; bold 1 - and no word is changed. In a note's words \r ends a
+    # paragraph, \v is a Shift+Enter line break and \\ is one backslash - the
+    # marks READ_ELEMENT_PARAMETERS shows a note in. Each value is one line,
+    # so two paragraphs are typed text=First paragraph\rSecond paragraph
+    - name: text
+      type: string
+      source: request
+    # replace: the words that go in their place, with the same \r, \v and \\
+    # marks as text on a text note. format: the paragraphs for an instruction
+    # that names none - 2-11, first, last or all.
+    - name: replacement
+      type: string
+      source: request
+    # VERSION 10 (row 5b-1221, D-145) - only when a LEVEL is renamed: yes
+    # renames the plan and ceiling views that carry its name as well, no the
+    # level alone. Revit asks that question when a level's name is written, and
+    # the add-in gives it this answer for this one job; every other dialog is
+    # still declined. Left out: a run that would rename a level is refused,
+    # NOTHING renamed, naming this input. SET_PARAMETER_VALUES_BY_ID's input of
+    # the same name, the same dialog.
+    - name: renameViews
+      type: string
+      source: request
+      optional: true
+      absent: none
+      dialog: TaskDialog_Confirm_Level_Rename
+  provides:
+    - name: changed
+      role: result
+      type: IList<ElementId>
+    - name: untouched
+      # Elements whose text did not contain the search term - or, for mode
+      # format, a note already formatted as asked, to which nothing is written.
+      # The purpose is explicit that counting these as successes would report
+      # work that did not happen (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: blank
+      # Elements whose value was empty - NOTHING IS DONE TO AN EMPTY VALUE,
+      # because a prefix on a blank would create data where the modeller had
+      # none. Never an edit it made (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: readOnly
+      # Elements whose parameter will not take a write - or a text note that
+      # will not take a format instruction (an indent or start number out of
+      # Revit's range, a start on a paragraph that is not numbered), left as it
+      # was. Given and unusable, never an edit it made (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: absent
+      # Elements not carrying that field at all - for mode format, anything
+      # that is not a text note, or a note without a paragraph the request
+      # names. Given and unusable, never an edit it made (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: ambiguous
+      # Elements where the field name answers to TWO OR MORE parameters - on the
+      # instance, or on the type when the search reached it - so Revit's lookup
+      # would pick one at random. Neither is edited (D-54 s3, FRAGMENT-ISSUES
+      # 5b-203). Turned down, never found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: unverified
+      # Elements Revit accepted and then altered, so the read-back does not
+      # match what was intended. The evidence it could not confirm, never a
+      # confirmed edit (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+    - name: typesEdited
+      # Version 6. The types whose parameter this changed - each written ONCE
+      # however many of its instances were handed in. Every other instance of
+      # these types changed too, including ones nobody handed in, so the reach
+      # is named rather than found later.
+      role: result
+      type: IList<ElementId>
+    - name: collisions
+      # Version 7, from RENAME_ELEMENTS. For field Name, every new name that
+      # clashes - with another new name in the batch, with a name another
+      # element of the same kind already holds, or a name a replace would
+      # leave empty - each with the ids. CHECKED BEFORE ANY WRITE: one clash
+      # and nothing is renamed, said in `refused`. Turned down, never an edit
+      # made (D-52).
+      role: accounting
+      type: IList<string>
+    - name: notMatched
+      # Version 7, from RENAME_ELEMENTS. For mode replace, the elements whose
+      # text did not contain the words to replace - the same ids as
+      # `untouched`, in the word RENAME_ELEMENTS used. Usually the clue that
+      # the search text was wrong. Never an edit made (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: familyRename
+      # Version 8, from RENAME_FAMILY. For field Family, one sentence: the old
+      # name, the new one as READ BACK, how many types followed (named in
+      # `typesEdited`), and that the .rfa on disk keeps its own name - or why
+      # nothing was renamed. A sentence about the edit, never a thing it found
+      # (D-52).
+      role: accounting
+      type: string
+    - name: noteFormatting
+      # Version 4. One line per text note it edited: paragraphs before and
+      # after, each paragraph's list as READ BACK, and anything NOT KEPT. The
+      # read-back that puts a note in `unverified` is said here. Version 5: for
+      # mode format, each note's lists and bold/italic/underline as read back,
+      # or why it was not edited. A sentence about the edit, never a thing it
+      # found (D-52).
+      role: accounting
+      type: string
+    - name: nameNote
+      # Version 9 (row 5b-1475). For field Name, one sentence when any new
+      # name would have started or ended with a space Revit does not keep: how
+      # many, and that each was written and read back without it. Null
+      # otherwise. A sentence about the edit, never a thing it found (D-52).
+      role: accounting
+      type: string
+    - name: levelNote
+      # Version 10 (row 5b-1221). For field Name, one sentence per LEVEL
+      # renamed: its old and new name, the renameViews answer, and each plan or
+      # ceiling view that carried its old name before the write - renamed with
+      # it, or still carrying the old name - read after one regeneration. Says
+      # so when "no" was answered and Revit renamed views anyway. Null when no
+      # level was renamed. A sentence about the edit, never a thing it found
+      # (D-52).
+      role: accounting
+      type: string
+
+# NOT IN THE PURPOSE ON PURPOSE (2026-11-07): written there it moved routing on
+# the model backend, so the card's routing words stay version 8's.
+# **A NAME IS PLANNED AND READ BACK AS REVIT KEEPS IT** (version 9). Revit
+# keeps no space at the start or end of a view's, sheet's or type's name, so
+# a new name is trimmed before it is checked for a clash, written and read
+# back, and `nameNote` says how many lost a space. A parameter keeps its
+# spaces and is compared exactly.
+
+# VERSION 10's PROOF, signed by Ajmal PS on his word (night of 2026-11-24).
+# Version 9's, signed 2026-11-08 - a copy of the rme_advanced sample in Revit
+# 2020, section view "Section 18" renamed by field Name and read back - and
+# version 8's, signed 2026-11-02 on Project2 in Revit 2024, are in git history.
+# NOT exercised: the edge-space trim itself (nameNote) - Group MR4's case is
+# still open. A viewport's "View Name" came back ambiguous 3 in version 9's
+# run (two parameters of that name) - rename the VIEWS, never their viewports.
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124, Revit 2024, session 26904 - the count is NOT recorded because 2,030
+    elements was measured on M_Desk, the document in front, and this ran against another one
+    (row 15)
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase''s own values - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    absent 0 item(s), ambiguous 0 item(s), asKept Func`2, askingText false, blank 0 item(s),
+    changed 2 item(s) [311, 694], collisions 0 item(s), defaultSpans 0 item(s), editingFamily
+    false, editingName true, familyRename (null), handed 2, how prefix, levelAnswered true,
+    levelNote Level ''Level 1'' -> ''HERON-Level 1'' (id 311), renameViews=no: 2 view(s) still
+    carry the old name - Level 1 (id 312), Level 1 (id 316) | Level ''Level 2'' -> ''HERON-Level
+    2'' (id 694), renameViews=no: 2 view(s) still carry the old name - Level 2 (id 695), Level
+    2 (id 699), levelViews 2 entry(ies), levelWord no, nameNote (null), namesOnHand Func`2,
+    namesTrimmed 0, notMatched 0 item(s), notText 0, noteFormatting (null), noteText Func`2,
+    pastEnd 0, readOnly 0 item(s), refused (null), spansOf Func`2, stepKinds 0 item(s), stepSaid
+    0 item(s), stepSpans 0 item(s), transform Func`2, typeLanded 0 entry(ies), typeNotText
+    HashSet`1, typesEdited 0 item(s), untouched 0 item(s), unverified 0 item(s). inputs came
+    elements from the selection (2); field as given; mode as given; text as given; replacement
+    as given; renameViews - Revit''s TaskDialog_Confirm_Level_Rename is answered No in this
+    job (D-145); renameViews as given. on Night Rig 1124'
+  negative_case: 'run with categories=Levels, field=Name, inViewOnly=Elevation: North, mode=replace,
+    renameViews=no, replacement=X, text=ZZZNOTHINGHERE instead - chosen because it should
+    not contain what this fragment reports - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase''s own values - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    absent 0 item(s), ambiguous 0 item(s), asKept Func`2, askingText false, blank 0 item(s),
+    changed 0 item(s), collisions 0 item(s), defaultSpans 0 item(s), editingFamily false,
+    editingName true, familyRename (null), handed 2, how replace, levelAnswered true, levelNote
+    (null), levelViews 0 entry(ies), levelWord no, nameNote (null), namesOnHand Func`2, namesTrimmed
+    0, notMatched 2 item(s) [311, 694], notText 0, noteFormatting (null), noteText Func`2,
+    pastEnd 0, readOnly 0 item(s), refused (null), spansOf Func`2, stepKinds 0 item(s), stepSaid
+    0 item(s), stepSpans 0 item(s), transform Func`2, typeLanded 0 entry(ies), typeNotText
+    HashSet`1, typesEdited 0 item(s), untouched 2 item(s) [311, 694], unverified 0 item(s).
+    inputs came elements from the selection (2); field as given; mode as given; text as given;
+    replacement as given; renameViews - Revit''s TaskDialog_Confirm_Level_Rename is answered
+    No in this job (D-145); renameViews as given. on Night Rig 1124'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: cb9f63e15ade2cc7
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `TextElement.Text` (read and
+  written for a text note, version 3) is present 2020 through 2027 - read off
+  RevitAPI.xml for all eight releases on 2026-10-12. Version 4's
+  `TextNote.GetFormattedText` / `SetFormattedText` and FormattedText's
+  `SetPlainText(TextRange, string)`, `GetListType`, `SetListType`,
+  `GetIndentLevel`, `SetIndentLevel`, `GetListStartNumber`,
+  `SetListStartNumber` and the four style get/set pairs date from 2017 and were
+  read off RevitAPI.xml for 2020, 2024, 2026 and 2027 on 2026-10-17; the
+  fragment compiles for all eight releases. Version 5 adds
+  `GetMinimumListStartNumber`, `GetMaximumListStartNumber` and
+  `GetMaximumIndentLevel`; every FormattedText member, the ListType and
+  FormatStatus values, TextRange and TextNote's Get/SetFormattedText read the
+  same in the shipped RevitAPI.dll of each release 2020 to 2027, taken one
+  release at a time with tools/api-surface on 2026-10-17 - so no #if. `Element.Name`, `LookupParameter`,
+  `Parameter.AsString` and `Parameter.Set(string)` are unchanged 2020 to 2027,
+  and no units call is made - this only ever touches text, which is what keeps
+  it clear of the 2021 units move entirely. Only string-storage parameters are
+  edited; a number is refused rather than converted through its display text,
+  because that round trip is lossy and would rewrite a rounded value back as
+  the truth.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "add a prefix to all the names"  -> here. A separate ADD_NAME_AFFIX was
+#                                       written on 2026-09-02 and WITHDRAWN
+#                                       the same day: this fragment already
+#                                       does prefix, suffix and replace, on a
+#                                       parameter or on the name itself
+#   "add a prefix to the mark"           -> here, since EDIT_PARAMETER_TEXT
+#                                           was merged in (version 6,
+#                                           2026-11-01). The two rows that
+#                                           sent a mark there are here now
+#   "change SUP to SUPPLY in the         -> here
+#    parameter"
+#   "find and replace in the text notes" -> here, field Text (version 3)
+#   "change the wording of this note"    -> here, field Text, mode set
+#   "change the wording of this note but keep the numbering" -> here, field Text (version 4, 5b-520)
+#   "number the paragraphs of this note" -> here, field Text, mode format,
+#                                           text numbers (version 5, 5b-737)
+#   "turn the bullets into numbers"      -> here, mode format, text numbers
+#   "make the first line bold"           -> here, mode format, text bold 1
+#   "is this note numbered" / "which paragraphs are bold" -> READ_ELEMENT_PARAMETERS,
+#                                           parameterName Text - a check is a read
+#   "read what the text notes in this view say" -> READ_ELEMENT_PARAMETERS, parameterName Text
+#   "make the tag text bold"             -> SET_TEXT_TYPE - the TYPE, so
+#                                           every label or note of it; one
+#                                           line or word of one note stays
+#                                           here (measured 2026-10-21, row
+#                                           5b-1300)
+#
+#   THE TEXT NOTES OF ONE VIEW, as a chain: FILTER_ELEMENTS_BY_CATEGORY with
+#   category=Text Notes and inViewOnly=<the view> - since its version 5 - then
+#   this with expect_from filter-elements-by-category. Measured 2026-10-17 on
+#   the scratch copy "Heron note scratch": SELECT_VISIBLE_IN_VIEW (PROVEN then)
+#   handed 109 notes on in the drafting view "Spread Footing", and
+#   SELECT_BY_CATEGORY_NAME categoryName=Text Notes inViewOnly=<the view>
+#   collected the same 109; both were merged into FILTER_ELEMENTS_BY_CATEGORY
+#   on 2026-11-01. Read the wording first with
+#   READ_ELEMENT_PARAMETERS parameterName=Text: a curly apostrophe or a soft
+#   line break inside the words to replace is shown there, and typed here as
+#   it is shown.
+#   "change part of the name"            -> here, field Name - for a
+#                                           parameter or the element's own
+#                                           name, views, sheets and types
+#                                           included (RENAME_ELEMENTS merged
+#                                           in, version 7)
+#   "rename these" / "rename these views" / "change SUP to SUPPLY on these"
+#                                        -> here, field Name, mode replace.
+#                                           A view, sheet, schedule or view
+#                                           template is an element, and its
+#                                           name is the Name this edits. A plan
+#                                           or section comes from FIND_VIEWS by
+#                                           its name, a sheet from FIND_SHEETS,
+#                                           a template from
+#                                           SELECT_VIEW_TEMPLATES, any of them
+#                                           from the selection
+#   "duplicate this type"                -> DUPLICATE_TYPE - a COPY under a
+#                                           new name. Renaming a type here
+#                                           changes it EVERYWHERE it is used
+#   "rename the family", "rename this
+#    component", "change the family name" -> here, field Family (version 8,
+#                                           RENAME_FAMILY merged in) - the
+#                                           loaded component, one level above
+#                                           the type name field Name edits
+#   "check the families are named to our standard" -> CHECK_FAMILY_STANDARDS
+#                                         - a READ. A question about whether the
+#                                           names are right must not be answered
+#                                           by something that renames
+#   "which elements use this family"     -> SELECT_BY_PARAMETER_VALUE, Family.
+#                                           This renames it
+#   "rename the family type"             -> SET_FAMILY_TYPE_VALUES - a TYPE
+#                                           inside the family open in the
+#                                           Family Editor
+#   "rename this workset"                -> RENAME_WORKSET - a workset is not
+#                                           an element
+#   "rename the family parameter CC 1    -> ADD_FAMILY_PARAMETERS with
+#    to 2" (in the Family Editor)           renameExisting true
+#   "number them in order"               -> RENUMBER_SEQUENTIAL
+#
+# THE NAME IS NOT THE MARK AND NOT THE TYPE NAME, and a modeller says "name"
+# for all three (RENAME_ELEMENTS' warning, kept). Ask which before renaming a
+# type: it reaches every instance in the model, including ones nobody selected.
+#
+# EDIT_PARAMETER_TEXT WAS MERGED INTO THIS CARD on 2026-11-01, on the owner's
+# instruction, and is DEPRECATED. The same job - read the text already there,
+# add a prefix or suffix or replace part of it, write it back and read it back.
+# It brought three rules this card lacked, now in version 6: no stacking on a
+# re-run, one write per type with `typesEdited`, and a non-text instance
+# parameter giving way to a text one on the type. Two of its behaviours were
+# NOT taken, on purpose: it put a prefix on a BLANK value - this card leaves a
+# blank blank, because a prefix there invents data - and it took replace,
+# prefix and suffix in one call, which here are three calls of one mode each.
+#
+# RENAME_ELEMENTS WAS MERGED INTO THIS CARD on 2026-11-01, on the owner's
+# instruction ("make sure there is no duplicate tools"), and is DEPRECATED. The
+# same job as field Name, mode replace: find and replace part of an element's
+# name, read back. Where each of its outputs is now:
+#   renamed      the count of `changed` (a list of ids here)
+#   notMatched   `notMatched` - and `untouched`, the same ids for a replace
+#   refused      `refused` (one sentence here, not a list of ids) and
+#                `readOnly` for a name Revit would not take or that cannot be
+#                read
+#   collisions   `collisions`, checked before any write as it was - and WIDER:
+#                RENAME_ELEMENTS checked the new names against each other only
+#                (its purpose said "and with a name already in use", its code
+#                did not); version 7 checks them against the model too, and a
+#                swap or an emptied name is a clash. All or nothing, the safer
+#                rule
+# Not carried, as opposite rules: an empty name was `notMatched` there and is
+# `blank` here (left alone either way). Its `find`/`replaceWith` are this
+# card's `text`/`replacement`.
+#
+# RENAME_FAMILY WAS MERGED INTO THIS CARD on 2026-11-01, on the owner's
+# instruction ("make sure there is no duplicate tools", then "ok go ahead merge
+# all"), and is DEPRECATED. The same job - a name read, changed and read back -
+# one level up: field "Family" (version 8). It goes up from an instance or a
+# type to the loaded family; more than one family is refused naming them; an
+# in-place family is refused; the types that follow are counted. Where each of
+# its outputs is now:
+#   renamed      `changed` holds the family's id; the name Revit settled on is
+#                in `familyRename`
+#   findings     `familyRename` (the old and new names, the types that went
+#                with it, the .rfa on disk) and `refused`
+#   notFamilies  `absent` - handed in and belonging to no loadable family
+# Its `newName` is this card's `text` with mode set; prefix, suffix and replace
+# reach a family name too. ONE RULE IS NEW, AND SAFER: a name another family
+# holds is refused BEFORE the rename, with this card's collision check (capitals
+# ignored, an empty name refused) - RENAME_FAMILY tried and reported Revit's
+# refusal after. Nothing of that card is left out. "set" stays refused on a
+# parameter: one value on a parameter is WRITE_ELEMENT_PARAMETERS.
+
+utterances:
+  # THE RENAME LEADS (issue #958, row 5b-1882, 2026-11-20): the re-ranker reads a
+  # card's first eight sentences (D-134), and since RENAME_ELEMENTS was merged in
+  # (2026-11-01) every rename sentence from that card sat past the eighth - on the
+  # owner's backend "rename this floor plan", "rename these sheets", "rename the
+  # selected elements" and "rename the views to match the new naming" then went to
+  # writes that do something else (the last two fixed by this order; the first two
+  # reached CREATE_PLAN_VIEW and MANAGE_SHEET_SETS until the line below). Four
+  # lines moved up from that merge's block - its identity first - with this card's own prefix, find and
+  # replace and text-note lines between them; "find and replace in the comments"
+  # and "rename these with a suffix" now sit just past the eight (the 64-word cap
+  # reaches no further). That order added and removed nothing. Measured main against this
+  # order on the four backends (lexical, model, each with the re-ranker; model2vec
+  # 0.9.0, sentence-transformers 5.7.0), on the routing suite's 56 sentences and 14
+  # held out: every answer that moved, moved the right way. An order with the
+  # rename lines alone in front fixed "rename these sheets" too, but sent "put the
+  # letters MEP in front of these names" and "find REV B in the text notes and make
+  # it REV C" elsewhere on the re-ranker, so it was not kept.
+  # THE PLANS AND SHEETS LINE (same issue and row, later the same day): the two left
+  # lost on the re-ranker: CREATE_PLAN_VIEW says "floor plan" and MANAGE_SHEET_SETS
+  # says "rename" beside "sheet", and no short line in the eight said either. One short
+  # line added, "rename the floor plans and sheets", fourth. It pushes "change the
+  # wording of this text note" and "rename these" past the 64-word cap. Measured
+  # before and after on the four backends, on the 56 sentences, the 14 held out and
+  # 21 more held out (rename plans and sheets, and the four cards that won them):
+  # nothing moved the wrong way (one held-out line, "rename the floor plans", is all
+  # but the new line, so it proves little). Two longer lines, one for plans and one for sheets,
+  # sent "put the letters MEP in front of these names" to ACTIVATE_DOCUMENT; moving
+  # the first line below the eight lost "rename the selected elements". Neither
+  # was kept.
+  - rename these elements by replacing part of their names - plans and other views, sheets, schedules, templates and types are elements too
+  - rename these views
+  - add AJ to the front of these names
+  - rename the floor plans and sheets
+  - find and replace REV A with REV B in all the text notes
+  - put a prefix on the mark
+  - rename this view
+  - change the wording of this text note
+  - rename these
+  - find and replace in the comments
+  - rename these with a suffix
+  - change part of the name
+  - swap that word in the parameter
+  - find and replace in the text notes
+  - change the wording of this note
+  - change the wording of this note but keep the numbering
+  # ADDED 2026-10-17, 5b-737 - version 5's mode format, the owner's words.
+  - number the paragraphs of this note
+  - make this note a numbered list
+  - turn the bullets into numbers
+  - make the first line bold
+  # ADDED 2026-10-17, 5b-930 - the owner's words, measured main against branch on the
+  # lexical and trained backends: reaches here on both, where on main lexical
+  # sent it to READ_ELEMENT_PARAMETERS.
+  - turn this note into a numbered list
+  # MOVED 2026-11-01 from EDIT_PARAMETER_TEXT, merged into this card.
+  - add a prefix to the mark
+  - put AJ in front of every comment
+  - change SUP to SUPPLY in the parameter
+  - add a suffix to the type mark
+  - find and replace inside the comments
+  - edit the text in this parameter without retyping it
+  # MOVED 2026-11-01 from RENAME_ELEMENTS, merged into this card (its "rename
+  # these", "rename this view" and "rename these views" lead the list since
+  # 2026-11-20).
+  - change the name of these
+  - find and replace in the names
+  - change SUP to SUPPLY on these
+  - fix the naming on these
+  - rename the view
+  # ...and its semantic identity, which nothing else declares (ADDED 2026-11-01
+  # with the review of the merge, as JOIN_GEOMETRY and ROTATE_ELEMENTS carried
+  # the identity of the card merged into each; this merge had not) - "rename
+  # these elements by replacing part of their names...", first in this list
+  # since 2026-11-20.
+  # This card's own identity until 2026-11-01, kept declared so it still
+  # answers by identity now the identity names the rename too:
+  - change the text that is already there, rather than replacing it
+  # MOVED 2026-11-01 from RENAME_FAMILY, merged into this card.
+  - rename the family
+  - rename this component
+  - change the family name
+  - the family name does not match our standard
+  - rename the family these came from
+  # ADDED 2026-11-26 (row 5b-2053, D-203): general phrasing, measured on the built-in
+  # search every PC ranks with now (tests/test_routing_phrases.py, score-routing). No
+  # sentence of that suite, nor one a word away from it, is declared here.
+  - give the schedules their new names
+  - change the schedule names to the new standard
+  - rename schedules, sheets and views to the office standard

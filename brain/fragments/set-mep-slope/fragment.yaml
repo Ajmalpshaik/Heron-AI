@@ -1,0 +1,193 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-019
+semantic-identity: "put a fall on these pipes so they drain"
+kind: action
+domain: revit.mep
+capability: SET_MEP_SLOPE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Puts a required fall onto pipe or duct runs - holds one end still and lifts or
+  drops the other until the run sits at 1 in X. The fix for what
+  MEASURE_MEP_SLOPE reports: a drainage line drawn flat, or at whatever fall the
+  mouse happened to give it.
+
+  **Which end stays put is a design decision and there is no safe default**, so
+  it is asked for. On a drainage branch the end that stays is the one already
+  set to a fixed invert - usually downstream at the manhole or the stack.
+  `anchorEnd` takes "start", "end", "low" or "high"; "low" holds whichever end
+  is currently lower, which is the one that usually matters on a drain.
+
+  **It writes the LOCATION CURVE, not the Slope parameter.** On a plain pipe
+  Revit's Slope is its own report of what the geometry is doing rather than a
+  handle that drives it. So the curve is set, and the parameter is READ BACK
+  and reported. The earlier library also wrote the parameter "so a schedule
+  agrees with the model"; that is the wrong way round - a parameter written to
+  disagree with the geometry is a lie a schedule then repeats.
+
+  **A riser is never sloped.** The earlier library guarded this with a 300 mm
+  minimum run, an arbitrary number that a near-vertical pipe walks straight
+  past: a 2 m drop with 10 mm of horizontal run would be re-drawn 10 mm long
+  and the pipe destroyed. The test here is geometric instead - a run that rises
+  more than it runs is steeper than 45 degrees, is a riser or a drop, and is
+  reported rather than touched.
+
+  **Both ends connected usually means it cannot move**, and Revit will either
+  refuse or drag the neighbour. Those runs are named and left alone; the caller
+  deals with the fittings first.
+
+  **Group members are refused before anything is attempted.** A move on a group
+  member is silently ignored by Revit - no exception, no return value, no
+  change - so counting that call as success is how a report says "sloped 12"
+  over a model where nothing moved.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). There is
+  no dry-run switch: previewing is the host's approval gate, not a flag inside a
+  fragment.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # The X in 1:X. A ratio rather than an angle or a percent because that is
+    # the number written on a drainage drawing.
+    - name: slopeRatio
+      type: double
+      source: request
+    - name: anchorEnd
+      type: string
+      source: request
+    - name: fallAwayFromAnchor
+      type: bool
+      source: request
+    # A guard against a typo in the ratio, in the units the user speaks. The
+    # near-vertical case above is what makes it worth having.
+    - name: maxEndMoveMm
+      type: double
+      source: request
+  provides:
+    - name: sloped
+      role: result
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: risers
+      # Vertical runs, which have no slope to set. Also evidence.
+      role: accounting
+      type: IList<ElementId>
+    - name: bothEndsConnected
+      # Runs with both ends connected, which cannot be sloped without moving
+      # what they join. The evidence it looked, never a slope it set.
+      role: accounting
+      type: IList<ElementId>
+    - name: inGroup
+      # Group members, REFUSED BEFORE ANYTHING IS ATTEMPTED. A move on a group
+      # member is silently ignored by Revit - no exception, no return value,
+      # no change - so counting it as success is how a report says "sloped 12"
+      # over a model where nothing moved (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-09-10'
+  by: Ajmal PS
+  model: Project1 work_ajmal.al (3,471 elements), Revit 2024, session 24688
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned anchor start,
+    bothEndsConnected 1 item(s) [925646], endIsConnected Func`3, fallAwayFromAnchor true,
+    findings 4 item(s) [925641  - run 13650 mm, end moved 136 mm, Revit now reads no..., 925658  -
+    run 9050 mm, end moved 91 mm, Revit now reads no s..., 926355  - run 6000 mm, end moved
+    60 mm, Revit now reads no s..., ...], inGroup 0 item(s), managerOf Func`2, maxEndMove
+    1.64041994750656, maxEndMoveMm 500, mmPerFoot 304.8, refused 0 item(s), risers 0 item(s),
+    shortest 0.00256026455729167, slopeRatio 100, sloped 4. inputs came elements from the
+    selection (5); slopeRatio as given; anchorEnd as given; fallAwayFromAnchor as given; maxEndMoveMm
+    as given. on Project1 work_ajmal.al
+  negative_case: 'run with anchorEnd=start, categoryName=Ducts, fallAwayFromAnchor=True, inViewOnly=1
+    - Mech, maxEndMoveMm=500, slopeRatio=1 instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    set-selection with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned anchor start, bothEndsConnected
+    1 item(s) [925646], endIsConnected Func`3, fallAwayFromAnchor true, findings 0 item(s),
+    inGroup 0 item(s), managerOf Func`2, maxEndMove 1.64041994750656, maxEndMoveMm 500, mmPerFoot
+    304.8, refused 4 item(s) [925641: would move an end 13650 mm, past the 500 mm limit as...,
+    925658: would move an end 9050 mm, past the 500 mm limit ask..., 926355: would move an
+    end 6000 mm, past the 500 mm limit ask..., ...], risers 0 item(s), shortest 0.00256026455729167,
+    slopeRatio 1, sloped 0. inputs came elements from the selection (5); slopeRatio as given;
+    anchorEnd as given; fallAwayFromAnchor as given; maxEndMoveMm as given. on Project1 work_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 427142b1cdf3a4f4
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `LocationCurve.Curve`, `Line.CreateBound`,
+  `MEPCurve.ConnectorManager`, `Connector.IsConnected` and
+  `BuiltInParameter.RBS_PIPE_SLOPE` are all present 2020 through 2027 - read off
+  the reference assemblies at both ends rather than remembered. No units API is
+  touched and no ElementId is constructed.
+
+# THE SLOPE PARAMETER IS READ, NOT WRITTEN, AND ITS UNIT IS NOT ASSUMED.
+# The value is reported exactly as Revit renders it (AsValueString), so the
+# figure in the report is the figure on screen. Nothing here converts it, and
+# nothing here claims to know whether Revit stores that slope as a ratio or as
+# an angle - reflection over an assembly shows a property type, never a unit.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# Another tool, on real models and mostly on Revit 2020, saw a rewritten run
+# curve DELETE the takeoffs on that run and leave their branches orphaned -
+# while the terminal at the end of each branch still read as connected,
+# because it is joined to its own branch and the branch no longer reaches the
+# main. This fragment rewrites the run's curve, and its guard -
+# `bothEndsConnected` - asks only about the two ENDS. A takeoff part way along
+# the run is not an end, so a run with branches tapped into its side reads as
+# free to slope.
+#
+# Not reproduced here. A NOTE ONLY - the fragment is PROVEN, and teaching the
+# guard about side taps would change its code and make the proof stale. Until
+# then, do not re-slope a run with takeoffs on it without looking at each one
+# afterwards. NEEDS-CHECKING AJ3.
+
+# ROUTING - repeated in MEASURE_MEP_SLOPE and ALIGN_ELEMENTS.
+#
+#   "give it a fall of 1 in 100"     -> here
+#   "slope these drains"             -> here
+#   "the drain is running flat"      -> here - the fix
+#   "what fall is on this drain"     -> MEASURE_MEP_SLOPE - a READ, and it must
+#                                       not answer a request to change the model
+#   "check the slopes"               -> MEASURE_MEP_SLOPE
+#   "what is the pressure drop"      -> REPORT_MEP_PRESSURE_DROP - Revit's own
+#                                       calculation, a READ. That sentence
+#                                       resolved HERE, to a fragment that
+#                                       CHANGES THE SLOPE, until 2026-09-05
+#   "level these up"                 -> ALIGN_ELEMENTS - one flat height,
+#                                       the opposite instruction to a fall
+#   "raise the ducts 200"            -> MOVE_ELEMENTS - moves both ends together
+
+utterances:
+  - give it a fall of 1 in 100
+  - slope these drains
+  - set the slope on these pipes
+  - put a fall on the drainage
+  - the drain is running flat
+  - re-slope this branch

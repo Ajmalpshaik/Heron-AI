@@ -1,0 +1,170 @@
+positive:
+  - given: a view where Walls and Floors are set to halftone grey
+    expect: >
+      those two named with their colour and halftone - CHECKED against the
+      view's Visibility/Graphics, Model Categories tab, because that is where a
+      person would look
+
+  - given: a category with a surface pattern set
+    expect: the pattern named, not just "overridden"
+
+  - given: >
+      a cuttable category after SET_CATEGORY_GRAPHICS with solidFill true
+      (SET_CATEGORY_SOLID_FILL until 2026-11-01) - a solid fill stamped on its
+      surface AND its cut, and a colour on each
+    expect: >
+      both patterns named and both colours given, in `overrideList`. Read the
+      string, not `findings`: a list entry is cut at sixty characters, and the
+      fill starts past them once the line colours are set - which is how this
+      report once confirmed two line colours and nothing of the fill
+
+  - given: the same colours on the same category with NO pattern stamped
+    expect: >
+      the colours and no pattern named - so a stamped fill and a colour that
+      prints nothing read differently, which is the whole use of this as a
+      read-back
+
+  # VERSION 2 - allCategories true.
+  - given: >
+      allCategories true on a view that overrides a category the HOST has none
+      of - Walls set grey and halftone in a plan of a model whose walls are all
+      in a linked model
+    expect: >
+      Walls in `modelCategoryList` with its override and no "in view" count,
+      while `overrideList` - version 1's, scoped to what the host draws - does
+      not name it. This is the case version 1 could not see: on 2026-10-15 it
+      said "7 of 16" where the view overrode 77 of 85
+  - given: allCategories true and a sub-category overridden in the view
+    expect: >
+      it in `subCategoryList` as "category > sub-category", with its own Object
+      Styles beside it - CHECKED against Visibility/Graphics with the category
+      row expanded
+  - given: allCategories true and a category hidden in the view
+    expect: >
+      its row in `modelCategoryList` (or `annotationCategoryList`) reading
+      HIDDEN
+  - given: allCategories true and two elements given the same per-element override
+    expect: >
+      one group in `elementOverrideList` - "2 x <category>: <the override>" -
+      with both ids
+  - given: allCategories true on a category whose Object Styles say weight 3 and whose override says weight 1
+    expect: >
+      both numbers on its row - "projection lines ... weight 1" before the bar,
+      "projection weight 3" after it. The comparison is the answer
+
+  - given: >
+      version 4 - a plan whose view template leaves V/G Overrides Model out of
+      its control (unticked in the template's Include column), then the same
+      template with it ticked (row 5b-1854)
+    expect: >
+      first: the Model Categories rows carry NO "the view template sets this
+      tab" line - the plan sets them. Second: they carry it, naming the
+      template. Version 3 read the view's own list and could say either
+
+  - given: >
+      VERSION 5. a view with one category overridden
+    expect: >
+      overrideList and findings exactly as version 4's, with no "would not
+      give their overrides" sentence whatever skippedCategories holds
+
+  - given: >
+      VERSION 6. allCategories true on Group ED's plan, the view that overrides
+      77 of 85 model categories for the linked architecture
+    expect: >
+      every row as version 5 gave it where every read came back; any row
+      reading "NOT READ - Revit says: ..." written down with Revit's words and
+      checked in Visibility/Graphics, and the section's first line counting
+      exactly those rows, never inside its hidden or overridden totals. Write
+      the number down: it says whether Revit ever refuses a row of an ordinary
+      plan, which nothing had measured. A zero is a pass and leaves the NOT
+      READ path itself not run - the proof says so in its words
+
+negative:
+  - given: a view with NOTHING overridden at category level
+    expect: >
+      a plain zero, NOT every category in the view, and `overrideList` empty.
+      THIS IS THE FIRST CASE TO RUN. A pattern's own visibility flag reads TRUE
+      with nothing set, so a version built on that flag reports the entire
+      model as overridden and the report is worthless
+
+  - given: an element that is grey because of a per-element override
+    expect: >
+      its category NOT listed, and the closing line naming the per-element
+      override, the view filter and the template as the places to look instead
+
+  - given: a category that exists in the model but has nothing in this view
+    expect: >
+      not scanned, and the summary saying so. A model has hundreds of categories
+      and a drawing shows a few dozen
+
+  - given: a schedule or a sheet as the view
+    expect: said plainly - that view type accepts no overrides at all
+
+  # VERSION 2.
+  - given: allCategories left out
+    expect: >
+      the four new strings EMPTY, and `findings`, `overriddenCategories` and
+      `overrideList` exactly what version 1 returned on the same view. THIS IS
+      THE FIRST VERSION 2 CASE TO RUN: every caller and job file written before
+      version 2 leaves it out, and the Companion parses `overrideList`
+  - given: allCategories true on a view where NOTHING is overridden or hidden
+    expect: >
+      `modelCategoryList` listing only the categories with host elements in
+      the view, each "V/G: no override"; `subCategoryList` and
+      `annotationCategoryList` reading 0; `elementOverrideList` saying no
+      element carries its own override. A version that called every Visible
+      tick an override would list every category - the trap version 1's header
+      names
+
+  # VERSION 3 - from REPORT_CATEGORY_VISIBILITY. Each FAILS on version 2,
+  # which had no hiddenCategories at all.
+  - given: VERSION 3. a plan with Ceilings and Furniture switched off, allCategories left out
+    expect: >
+      both in hiddenCategories and in hiddenCategoryList as SWITCHED OFF -
+      CHECKED in Visibility/Graphics, Model Categories tab - although
+      allCategories is false. THIS IS THE FIRST CASE TO RUN: a hidden
+      category's elements are in no view-scoped collector, so a version that
+      scoped this to the view would report every view as clean
+
+  - given: VERSION 3. a category switched off that has NOTHING in the model
+    expect: >
+      it IS listed, marked "(nothing in the model)" - the safer rule the owner
+      chose; REPORT_CATEGORY_VISIBILITY left it out
+
+  - given: VERSION 3. a view following a template that controls V/G, with 18 categories off
+    expect: >
+      all 18 reported - GetCategoryHidden gives the effective value - and a
+      finding that the template, named, sets them, with templateOwnedCategories
+      counting the rows the view cannot change. CanCategoryBeHidden answers
+      false for every row there and must never be used to skip
+
+  - given: VERSION 3. a view with nothing switched off
+    expect: >
+      hiddenCategories empty AND a finding naming the five other reasons
+      something can be missing, with DIAGNOSE_VISIBILITY
+
+  - given: VERSION 3. a schedule as the view
+    expect: no crash - each category is asked inside its own guard
+
+  - given: >
+      VERSION 5, NEGATIVE. the view with NOTHING overridden at category level,
+      again
+    expect: >
+      the same plain zero; skippedCategories a number, and the "would not give
+      their overrides" sentence present exactly when it is above 0 - write the
+      number down: it says whether Revit refuses some category drawn in an
+      ordinary plan. Never the sentence beside a listed override
+
+  - given: >
+      VERSION 6, NEGATIVE. allCategories true on the view with NOTHING
+      overridden at category level
+    expect: >
+      the same rows as version 5, each "V/G: no override" CHECKED as plain in
+      Visibility/Graphics; no "NOT READ" anywhere and no "would not give all of
+      their Visibility/Graphics" sentence while every read came back - a
+      version that wrote it on a row that was read would make every plain
+      category look unread
+
+second_route:
+  - Open the view's Visibility/Graphics and look down the Model Categories tab for a non-default row
+  - and for an unticked row - the switched-off categories

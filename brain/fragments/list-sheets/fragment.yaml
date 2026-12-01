@@ -1,0 +1,125 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-001
+semantic-identity: "every drawing sheet in this project, with its number and name"
+kind: filter
+domain: revit.sheets
+capability: LIST_SHEETS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO FIND_SHEETS (find-sheets), on the owner's instruction
+# in conversation: "now merge the other duplicates also". Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable
+# and it can be brought back. Nothing offers it now - retrieval leaves
+# DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to FIND_SHEETS. The proof
+# below is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FIND_SHEETS
+  why: >
+    The same read: the project's sheets in sheet-number order, placeholders
+    returned and flagged. FIND_SHEETS also narrows them by number or by name and
+    hands them to whatever acts on them next. Its version 2 took what this card
+    had and it lacked: a findings row per sheet - number, name and how many
+    views are on it, with EMPTY and PLACEHOLDER - and a sheet view template
+    dropped. The findings rows read word for word as this card's did.
+
+purpose: >
+  Collects the project's sheets and reports each one's number, name and how
+  many views are on it.
+
+  **The first fragment in the SHT area.** Sheets had an agent in the registry
+  and nothing on disk, so *"list the sheets"* resolved to FILTER_ELEMENTS_BY_ID
+  and *"which sheet is this on"* to PLACE_VIEW_ON_SHEET - a read answered by
+  the fragment that puts things on sheets.
+
+  **A sheet with no views on it is still a sheet, and it is worth knowing
+  about.** An empty sheet in the list is usually one that was created for a
+  drawing nobody has produced yet, which is exactly the thing somebody is
+  looking for when they ask what sheets exist before an issue.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: findings
+      type: IList<string>
+    - name: placeholders
+      role: result
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: >
+    Snowdon Towers Sample HVAC.rvt (9,628 elements) and Project1 (3,410 elements, unsaved default template), both open at once in Revit 2024.3
+  positive_case: >
+    Snowdon Towers: 17 sheets, and M002 'Notes, Symbols & Schedules' flagged '(0 views) - EMPTY' rather than listed as if it carried drawings.
+  negative_case: >
+    Project1: 0 sheets, 0 placeholders. Empty, from a model that has none - and not Snowdon's 17, with both documents open.
+  second_route: >
+    LIST_REVISIONS walked the sheets independently in the same run and also reported 17 on Snowdon and 0 on Project1. Two mechanisms, one number.
+  fingerprint: "f627d8b7568ebcc4"
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `ViewSheet`, `SheetNumber`, `IsPlaceholder` and `GetAllPlacedViews()` are
+  unchanged 2020 to 2027. `GetAllPlacedViews()` returns view ids, which are
+  only ever counted here and never converted to or from an int, so 2024's
+  64-bit ids do not reach this code.
+
+# ROUTING - repeated in PLACE_VIEW_ON_SHEET.
+#
+#   "list the sheets"            -> here. A QUESTION
+#   "how many sheets are there"  -> here
+#   "which sheets are empty"     -> here - the view count is on every row
+#   "what views are on this sheet"
+#                                -> LIST_VIEWS_ON_SHEET. This fragment only
+#                                   COUNTS a sheet's views; that one NAMES
+#                                   them, with type and scale, and lists the
+#                                   schedules apart (row 146, 2026-10-09)
+#   "put this view on a sheet"   -> PLACE_VIEW_ON_SHEET. A CHANGE
+#   "which sheet is this view on"-> FIND_VIEWS_SHOWING_ELEMENT is the wrong way
+#                                   round; this fragment's `onSheets` count is
+#                                   the sheet side of the same question
+#   "make a new sheet"           -> CREATE_SHEET
+#   "which sheets have this revision" -> LIST_REVISIONS
+#   "how many sheet sets are there"  -> LIST_SHEET_SETS - the saved View/Sheet
+#                                       Sets, which hold views as well as
+#                                       sheets. Not this fragment: a set is
+#                                       not a sheet (row 5b-465, 2026-10-14)
+#   "list the view/sheet sets"       -> LIST_SHEET_SETS
+
+#   "make a sheet list schedule"       -> CREATE_SHEET_LIST - a schedule VIEW
+#                                        that prints on the cover. This is a
+#                                        READ that makes nothing
+# ROUTING (2026-10-14, FRAGMENT-ISSUES row 5b-471) - repeated in FIND_SHEETS.
+# The two cards overlap and neither named the other until then.
+#
+#   "which sheets are empty"           -> here - the view count is on every row
+#   "the m series sheets"              -> FIND_SHEETS - the sheets narrowed by number or
+#                                         by name, for whatever acts on them next
+
+utterances:
+  - list the sheets
+  - how many sheets are there
+  - what sheets do we have
+  - show me the drawing list
+  - which sheets are empty
+  - what is on the sheets
+  - give me the sheet numbers

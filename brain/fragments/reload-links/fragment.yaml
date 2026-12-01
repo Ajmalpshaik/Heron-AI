@@ -1,0 +1,203 @@
+heron-agent: HERON-REVIT-LNK-015
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-013
+semantic-identity: "reload the links so i have the latest from the other team"
+kind: action
+domain: revit.document
+capability: RELOAD_LINKS
+# VERSION 2 (2026-11-01): UNLOAD_LINKS was merged into this card on the owner's
+# instruction - "make sure there is no duplicate tools" - and is DEPRECATED;
+# see the merge block above `utterances`. Version 1's proof below is kept as
+# the record; it no longer describes the code, so the card is DRAFT until
+# version 2 is proved on a real model (D-30).
+# VERSION 3 (2026-11-20): FRAGMENT-ISSUES row 73, the owner's answer of
+# 2026-11-20 (Ajmalpshaik/Heron-AI#921) - "yes, on a scratch copy only". A
+# link's load and unload happen outside Revit's undo, so on a real model the
+# chat asks first, every time, and says there is no undo; when anything was
+# done the first finding says so too. Its proof runs on a scratch copy of a
+# sample model only, never a job model (NEEDS-CHECKING Group OQ). Still DRAFT.
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Reloads - or unloads - the linked models behind the link instances handed in.
+  Reloading pulls in whatever the other discipline last saved, which is the
+  first thing anybody does before coordinating.
+
+  **It never REMOVES a link.** Unload drops it from memory and from every view,
+  and it comes back with one click. Removing deletes it from the project along
+  with anything hosted on it, and that belongs behind a deliberate delete, not
+  behind a word that sounds similar.
+
+  **One file shared by three instances reloads once.** The work is on the link
+  TYPE, so the instances are reduced to their distinct types first - otherwise
+  the same file is read from disk three times and the report says three.
+
+  **It reads from the path Revit already has**, which is what makes it safe: it
+  cannot point a link at a different file. Repathing a link is a different job
+  and a bigger decision.
+
+  **Revit's own result code is reported for every link, raw.** Which code comes
+  back for a link that was already current is NOT settled here - the earlier
+  library recorded that honestly and it stays honest. Printing what Revit
+  actually returns is how the first real run answers it, instead of a guess
+  hardening into a fact.
+
+  **THERE IS NO UNDO - ASK FIRST, EVERY TIME, ON A REAL MODEL (version 3).**
+  Loading and unloading a link is document management, done outside Revit's
+  undo: Undo cannot take it back and Discard does not roll it back. An unload
+  was measured both ways on a scratch copy - refused inside an open
+  transaction, done for real outside one, with nothing to roll back. So
+  before it runs on a working model the modeller is asked, and told there is
+  no undo; when anything was done, the first finding says so again. It is
+  proved on a scratch copy of a sample model only. It opens no transaction
+  itself (Golden Rule 16).
+
+  **AN UNLOAD IS READ BACK (version 2).** A link already unloaded is skipped and
+  said; after unloading, the link is asked whether it is still loaded, and one
+  that is goes to `refused`, never counted. Version 2 is DRAFT until proved.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # false reloads, true unloads. Asked for, because they are opposite
+    # intentions and one of them makes the drawing go blank.
+    - name: unload
+      type: bool
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: done
+      role: result
+      type: int
+    - name: notLinks
+      # Handed in but not linked models, so there was nothing here to act on.
+      # A count of what it was GIVEN and could not use, never a thing it found
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: unloaded
+      # VERSION 2, from UNLOAD_LINKS: the link TYPES that read UNLOADED after
+      # the unload call - asked, never assumed from the call returning. Empty
+      # on a reload.
+      role: result
+      type: IList<ElementId>
+    - name: alreadyUnloaded
+      # VERSION 2, from UNLOAD_LINKS: link types that were ALREADY unloaded, so
+      # nothing was done to them. The evidence it looked, never a change it
+      # made (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # VERSION 2, from UNLOAD_LINKS: every link this did not do, in the
+      # user's words - an unload Revit refused, a link still loaded after the
+      # call, a reload Revit threw on. Never a thing it FOUND (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-09-14'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 29048
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values. returned done 6,
+    findings 7 item(s) [''Snowdon Towers Sample Architectural.rvt'': Revit reports Lin...,
+    ''Snowdon Towers Sample Structural.rvt'': Revit reports LinkLo..., ''Snowdon Towers Sample
+    Facades.rvt'': Revit reports LinkLoade..., ...], notLinks 0 item(s), typeIds 6 item(s)
+    [1362428, 1363937, 1364212, ...], unload false. inputs came elements from the selection
+    (6); unload as given. on Snowdon-scratch_ajmal.al'
+  negative_case: 'run with categoryName=Ducts, inViewOnly=FloorPlan: M1, unload=false instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running select-by-category-name, set-selection with this phase''s own
+    values. returned done 0, findings 1 item(s) [Nothing handed in is a linked model, so there
+    is nothing to ...], notLinks 22 item(s) [1447716, 1447725, 1447768, ...], typeIds 0 item(s),
+    unload false. inputs came elements from the selection (22); unload as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 20cb12ebbf7058e4
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `RevitLinkType.Reload()` takes no
+  arguments and `Unload()` takes one - a monitor, which may be null - on 2020 and
+  on 2027 alike, read off the reference assemblies at both ends rather than
+  remembered. `LinkLoadResultType` carries the same thirteen values across the
+  range; `LinkNotNeeded` is NOT one of them and never was, which is what stopped
+  the earlier library's version compiling at all.
+
+# ROUTING - repeated in LIST_LINKED_MODELS and REPORT_EXTERNAL_REFERENCES.
+#
+#   "reload the links"               -> here
+#   "get the latest architecture"    -> here
+#   "unload this link"               -> here, with unload asked for
+#   "what links are in this model"   -> LIST_LINKED_MODELS - a READ
+#   "what does this model depend on" -> REPORT_EXTERNAL_REFERENCES
+#   "delete this link"               -> NOTHING HERE DOES THAT. Removing a link
+#                                       deletes anything hosted on it and is a
+#                                       deliberate delete, not an unload
+#   "copy these out of the link"     -> COPY_ELEMENTS_BETWEEN_DOCUMENTS, fromLink=true
+#                                       - and the copies it
+#                                       makes do NOT update when this reloads
+#   "unload this link"                   -> here, unload true - it was
+#                                           UNLOAD_LINKS' too, merged in
+#   "the model is slow with the links    -> here, unload true
+#    in"
+#   "remove the link completely"         -> DELETE_ELEMENTS on the link type.
+#                                           Removing loses its position and
+#                                           anything hosted on it
+#
+# VERSION 2 (2026-11-01) - UNLOAD_LINKS WAS MERGED INTO THIS CARD on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools", every conflict to keep the SAFER rule. It is DEPRECATED. The same
+# job - this card already unloaded with `unload` true, on link types, never
+# removing - and the one other cards and the client already point at. Where
+# each retired output is now:
+#
+#   UNLOAD_LINKS                        here, unload true
+#     elements                          elements - instances or types
+#     unloaded                          unloaded, read back through IsLoaded
+#     alreadyUnloaded                   alreadyUnloaded - skipped, said
+#     notALink                          notLinks
+#     refused                           refused - and a reload Revit threw on
+#
+# THE SAFER RULE WHERE THEY DIFFERED. UNLOAD_LINKS unloaded with no switch;
+# here `unload` is still ASKED FOR, never assumed, because reloading and
+# unloading are opposite intentions and one of them makes the drawing go
+# blank. Version 1's unload here counted the call returning as done;
+# UNLOAD_LINKS' read-back is kept.
+
+utterances:
+  - reload the links
+  - get the latest architecture model
+  - unload this link
+  - refresh the linked models
+  - reload the structural link
+  - pull in the latest from the other team
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided: "get the
+  # latest architecture": CHECK_EQUIPMENT_CLEARANCE on lexical and
+  # OVERRIDE_GRAPHICS_IN_VIEW on the trained backend answered it.
+  - get the latest architecture
+  # MOVED 2026-11-01 from UNLOAD_LINKS, merged into this card.
+  - unload the architecture link
+  - the model is slow with all the links loaded
+  - unload these links for now
+  - drop the link out of memory
+  # ADDED 2026-11-01 WITH THE MERGE. UNLOAD_LINKS' routing table and this
+  # card's send it here, and a comment is not indexed (row 5b-387's lesson).
+  # UNLOAD_LINKS answered it by ranking; with that card retired, the trained
+  # model sent it to SET_LINK_PATH_TYPE, another write.
+  - the model is slow with the links in

@@ -1,0 +1,71 @@
+positive:
+  - given: >
+      one Revit link whose type has Room Bounding OFF, linkName its name,
+      roomBounding true
+    expect: >
+      changed 1, the link type read back ON; Type Properties shows Room
+      Bounding ticked
+
+  # VERSION 2 - SET_LINK_PATH_TYPE merged in. Each fails on version 1, which
+  # had no pathType and required roomBounding.
+  - given: VERSION 2. Two Revit links stored Absolute, linkName empty, pathType relative, roomBounding left out
+    expect: >
+      changed 2, each reading Relative in Manage Links afterwards; Room
+      Bounding of neither touched - SET_LINK_PATH_TYPE's own case
+
+  - given: VERSION 2. One link Absolute and not Room Bounding, pathType relative, roomBounding true
+    expect: >
+      changed 1 - one link type, both settings read back - and the findings
+      naming both
+
+  # VERSION 3, row 5b-1534 (row 5b-203's repair). NOT RUN.
+  - given: >
+      VERSION 3. One link whose type carries the built-in Room Bounding (every
+      ordinary link), OFF, roomBounding true
+    expect: >
+      exactly version 2's answer - changed 1, read back ON, `ambiguous`
+      EMPTY: the count is asked only when the built-in one is missing
+
+negative:
+  # VERSION 3, row 5b-1534. NOT RUN - it needs a link type with no built-in
+  # Room Bounding and two parameters called "Room Bounding"; if Revit gives
+  # every link type the built-in one, write down that this case cannot be
+  # arranged.
+  - given: >
+      VERSION 3. A link type carrying TWO parameters called "Room Bounding"
+      and no built-in one, roomBounding true, pathType relative
+    expect: >
+      changed 0 for it, its id in `ambiguous`, `refused` naming it as carrying
+      TWO OR MORE parameters called 'Room Bounding' - NOT READ - and NEITHER
+      setting written: its path type as it was. A value written here went to
+      whichever parameter Revit returned first (row 5b-203)
+
+  - given: VERSION 2. The two links straight after, pathType relative
+    expect: >
+      changed 0 and alreadyThat 2 - nothing written twice
+
+  - given: VERSION 2. pathType sideways
+    expect: refused before any link is touched
+
+  - given: VERSION 2. roomBounding and pathType both left out
+    expect: refused "Nothing was asked"; nothing changed
+
+  - given: VERSION 2. A cloud or Revit Server link, pathType relative
+    expect: >
+      named in `report` as a Revit Server or cloud link Revit will not
+      switch, and left alone
+  - given: >
+      the same link, already ON, with roomBounding true
+    expect: >
+      changed 0, alreadyThat 1, nothing written. THIS IS THE CASE THAT
+      MATTERS: a link already set is never written again
+
+  - given: a linkName that starts no link's name
+    expect: refused, nothing changed
+
+  - given: any run at all
+    expect: NO TRANSACTION OPENED. Undo is the caller's
+
+second_route: >
+  Revit itself: select the link, Edit Type - Room Bounding ticked after; and a
+  space placed inside a room of the link now bounds (PLACE_ROOMS)

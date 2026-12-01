@@ -1,0 +1,151 @@
+heron-agent: HERON-REVIT-LVL-027
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-063
+semantic-identity: "set out a radial grid of arcs and spokes about one centre"
+kind: action
+domain: revit.datums
+capability: CREATE_RADIAL_GRIDS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_GRIDS (create-grids), on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools", "in every conflict keep the safer rule". Constitution Article 1:
+# kept, never deleted, so its record and its proof stay readable and it can
+# be brought back. Nothing offers it now - retrieval leaves DEPRECATED out,
+# and its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to CREATE_GRIDS. The proof below is
+# the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_GRIDS
+  why: >
+    The same job - setting-out grids - with a third input, as CREATE_GRID's
+    two points were. CREATE_GRIDS version 3 takes centreMm, radiiMm,
+    spokeAnglesDegrees, startDegrees and endDegrees: arcs at each radius
+    over the sweep, spokes to the largest radius, a full circle drawn just
+    short of closed, a spoke outside the sweep drawn and said, and every one
+    of this card's refusals before anything is made. Revit names them, as it
+    did here, and the names are read back. Not taken, and why: this card
+    caught a grid Revit refused and KEPT THE REST; the keeper undoes the
+    whole call (all or nothing, Article 8) - the safer rule. Its sweep is now
+    asked for rather than read as required doubles, the same thing typed.
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Arcs at each radius between startDegrees and endDegrees, and spokes from the
+# centre to the largest radius at each angle - degrees anticlockwise from
+# east, as Revit measures. A full circle is drawn just short of closed: a grid
+# cannot be a closed circle. A spoke outside the arcs' sweep is drawn and
+# named, never dropped.
+#
+# Revit numbers the grids; the names are read back and returned.
+#
+# CREATE_GRIDS sets out straight grids from bay spacings or between points
+# given; it makes no arc. Judged 2026-11-01, when CREATE_GRID was merged into
+# it, and kept apart: this card names no grid, so the taken-name rule does not
+# bear on it, and a centre, radii, spokes and a sweep share no input with a
+# straight grid.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Sets out a radial grid - arcs about one centre at given radii between two
+  angles, and spokes out from the centre at given angles.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # "x,y" or "x,y,z" in millimetres.
+    - name: centreMm
+      type: string
+      source: request
+    # Radii in millimetres separated by commas - "6000, 12000"; EMPTY for none.
+    - name: radiiMm
+      type: string
+      source: request
+    # Spoke angles in degrees separated by commas - "0, 30, 60, 90"; EMPTY
+    # for none.
+    - name: spokeAnglesDegrees
+      type: string
+      source: request
+    - name: startDegrees
+      type: double
+      source: request
+    - name: endDegrees
+      type: double
+      source: request
+  provides:
+    - name: made
+      role: result
+      type: int
+    - name: gridIds
+      role: result
+      type: IList<ElementId>
+    - name: gridNames
+      # Revit's names for the new grids, read back.
+      role: result
+      type: IList<string>
+    - name: refused
+      # Why NOTHING WAS MADE, as one sentence; null otherwise (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, centreParts 2
+    item(s) [30000, 0], culture CultureInfo, endDegrees 90, findings 1 item(s) [Made 6 grid(s)
+    and read back their names: 2, 3, 4, 5, 6, 7.], gridIds 6 item(s) [345606, 345607, 345608,
+    ...], gridNames 6 item(s) [2, 3, 4, ...], made 6, numberStyle NumberStyles, numbers Func`2,
+    radii 2 item(s) [6000, 12000], refused (null), spokes 4 item(s) [0, 30, 60, ...], startDegrees
+    0. inputs came centreMm as given; radiiMm as given; spokeAnglesDegrees as given; startDegrees
+    as given; endDegrees as given. on Project2'
+  negative_case: 'run with categoryName=Text Notes, centreMm=30000,0, endDegrees=90, inViewOnly=FloorPlan:
+    Level 1, radiiMm=, spokeAnglesDegrees=0, 90, startDegrees=0 instead - chosen because it
+    should not contain what this fragment reports - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, centreParts 2
+    item(s) [30000, 0], culture CultureInfo, endDegrees 90, findings 1 item(s) [Spokes run
+    from the centre to the largest radius, and no rad...], gridIds 0 item(s), gridNames 0
+    item(s), made 0, numberStyle NumberStyles, numbers Func`2, radii 0 item(s), refused Spokes
+    run from the centre to the largest radius, and no radius was given. NOTHING WAS MADE.,
+    spokes 2 item(s) [0, 90], startDegrees 0. inputs came centreMm as given; radiiMm as given;
+    spokeAnglesDegrees as given; startDegrees as given; endDegrees as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: bc799847c4f2f57f
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Grid.Create(Document, Arc) and
+  Grid.Create(Document, Line), and Arc.Create(XYZ, double, double, double,
+  XYZ, XYZ), are present 2020 through 2027 - read off RevitAPI.xml in the
+  Nice3point reference packages for all eight releases on 2026-10-12.
+  Millimetres are divided by 304.8 (D-20).
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "set out a radial grid"                   -> here
+#   "arc grids at 6 and 12 m with spokes every 30 degrees" -> here
+#   "set out grids at 6 m bays"               -> CREATE_GRIDS
+
+utterances:
+  - set out a radial grid about this centre
+  - make arc grids at 6 m and 12 m with spokes every 30 degrees
+  - set out the radial setting-out for the round building
+  - create spoke grids from the centre at 0 30 60 and 90 degrees

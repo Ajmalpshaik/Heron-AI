@@ -1,0 +1,295 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-071
+semantic-identity: "slope the edges of this roof to make it a gable, a hip, or slope only the edges chosen"
+kind: action
+domain: revit.elements
+capability: SLOPE_ROOF_EDGES
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 2 (2026-11-16) - THE EDGES THE MODELLER CHOOSES, and back to DRAFT.
+# FRAGMENT-ISSUES row 5b-1670 (issue #852, #853 items A3 and B1, Villa 2,
+# Revit 2024): a main roof clipped to the wing in a valley has a 7-sided
+# footprint, so version 1's gable refused it and hip sloped every edge; the
+# modeller made it flat and shape-edited the ridge, and Revit warned about the
+# roof's thickness. Version 2 adds a third shape, `edges`: the edges named by
+# their number in this card's own readBack slope at the pitch given, every
+# other edge stands upright, and all are read back as before. Asked with no
+# numbers it changes nothing and lists every edge with its number, length and
+# ends. Gable and hip are unchanged. Version 1 was PROVEN on 2026-10-18 (the
+# proof block below, kept as the record of what it proved); its C# moved, so
+# it is DRAFT again until NEEDS-CHECKING Group OE is run (D-30).
+
+purpose: >
+  Slopes the edges of a footprint roof that is already in the model, so a flat
+  roof becomes a GABLE or a HIP at the pitch the modeller gives - or, since
+  version 2, slopes only the EDGES the modeller names. It acts on the
+  roof SELECTED in Revit - one CREATE_FLOOR made with a roof type, or one drawn by hand through
+  Architecture > Roof by Footprint, which is the same kind of element. Several
+  roofs may be selected; each is judged, sloped and read back on its own.
+
+  **REVIT'S "SlopeAngle" IS NOT AN ANGLE.** The per-edge property holds a rise
+  over a run - 0.5 is one unit up for every two across, 26.57 degrees. The pitch
+  arrives in degrees and is turned into that ratio by its tangent before it is
+  written: 30 degrees becomes 0.5774. Handed 30 straight through, Revit would
+  build a roof 88 degrees steep and say nothing. So every edge is read back and
+  turned back into degrees with the raw ratio printed beside it, and the roof's
+  height is measured - the mistake would show twice over if it ever came back.
+
+  **THE PITCH IS ALWAYS ASKED FOR AND NEVER ASSUMED (D-33).** CREATE_FLOOR
+  refuses to invent one on a roof for the same reason: a default pitch becomes a pitch
+  quietly relied on. It is in DEGREES, the usual way to state a pitch on a
+  metric drawing. A ratio - "1 in 2" - is the other common way and is NOT read
+  here, so that one number can never mean two things: convert it first (1 in 2
+  is 26.57 degrees). More than 0 and at most 80 degrees: 0 is the flat roof it
+  already is, and 80 is a rise of 5.7 times the run, past any ordinary roof. A
+  bigger number is refused rather than built, because a percentage or a height
+  typed where degrees were asked is no pitch at all.
+
+  **GABLE: THE TWO LONG SIDES SLOPE AND THE TWO ENDS STAY UPRIGHT.** Only on an
+  outline of four straight sides in two parallel pairs, one pair longer than
+  the other; a side drawn in collinear pieces still counts as one side.
+  Anything else is REFUSED with the reason and that roof is not touched - an
+  L-shaped outline has six sides and no single pair of eaves, a square has no
+  LONG pair, and a curved edge is no eave. Heron does not choose two edges for
+  the modeller.
+
+  **HIP: EVERY EDGE SLOPES**, straight or curved, whatever the outline.
+
+  **EDGES: ONLY THE EDGES NAMED SLOPE** (version 2), on any outline - a roof
+  clipped to a valley, a lean-to with one sloping edge. Each edge is named by
+  its number as readBack lists it; every edge not named stands upright. Asked
+  with no numbers, or a number the roof has not got, nothing is changed and
+  every edge is listed with its number, its length and its two ends, so the
+  next ask can name them. One roof at a time: an edge number belongs to one
+  roof. Numbers given with gable or hip are refused, never ignored.
+
+  **ONE OUTLINE PER ROOF.** A footprint with a second loop - an opening, or a
+  second roof area drawn in the same sketch - is refused for both shapes, since
+  which loop is the eaves is not a thing to guess.
+
+  **WHAT IS NOT A FOOTPRINT ROOF IS NAMED AND LEFT ALONE.** An extrusion roof
+  takes its slope from the profile it was drawn with and has no footprint
+  edges; a wall or a floor in the same selection is not a roof. A roof inside a
+  group is refused before anything is attempted.
+
+  **IT REPORTS WHAT REVIT HOLDS, NOT WHAT WAS ASKED.** After the write the roof
+  is rebuilt and every edge is read back: whether it defines slope, and the
+  slope in degrees. An edge holding anything else is named in `differs`, the
+  way WRITE_ELEMENT_PARAMETERS names `snapped`. The roof is measured too - how
+  far its highest point sits above its lowest, now and before - because an edge
+  count cannot tell a 30 degree roof from an 88 degree one, and a height can.
+
+  **IT DOES NOT TOUCH THE OVERHANG, THE OFFSET OR THE ROOF TYPE.** ASSUMES AN
+  OPEN TRANSACTION and does not open one (Golden Rule 16). When Revit will not
+  take a slope, or cannot rebuild the roof with it, the call stops and nothing
+  it did is kept - a half-sloped roof is worse than none.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The roof, FROM THE SELECTION - one CREATE_FLOOR made with a roof type
+    # (CREATE_ROOF until 2026-11-01) or one drawn by hand;
+    # they are the same element. Several may be selected, and anything in the
+    # selection that is not a footprint roof is named in `refused` and left
+    # alone. SELECT THE ROOF. Run straight after CREATE_FLOOR with nothing
+    # selected, the add-in's fallback hands that fragment's `created` - ONE id,
+    # not a list - to `elements`; read in RevitFragment.Shape, NOT run, that is
+    # a cast the prologue cannot make, so the selection is the route to use.
+    - name: elements
+      type: IList<Element>
+    # `gable`, `hip` or `edges` (version 2), and nothing else is read. A shape
+    # is a design decision, so there is no default.
+    - name: roofShape
+      type: string
+      source: request
+    # DEGREES, and only degrees - see the purpose. Never assumed (D-33), and
+    # refused outside more than 0 and at most 80.
+    - name: pitchDegrees
+      type: double
+      source: request
+    # VERSION 2. The edges to slope with roofShape `edges`, by their number as
+    # readBack lists them - "1, 3". Every other edge stands upright. Left out
+    # with `edges`, nothing is changed and every edge is listed with its
+    # number; given with gable or hip, refused.
+    - name: edgeNumbers
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: sloped
+      # Edges Revit HOLDS as defining slope at the pitch asked for, read back
+      # after the rebuild. Counted off the read-back, never off the write.
+      role: result
+      type: int
+    - name: upright
+      # Gable ends - or, with `edges`, every edge not named - Revit holds with
+      # Defines Slope off, read back. Always 0 for a hip, which has no ends.
+      role: result
+      type: int
+    - name: differs
+      # Edges where Revit holds something other than what was asked - a pitch
+      # that did not stick, an end still sloping, a line gone from the sketch.
+      # A finding, like `snapped` in WRITE_ELEMENT_PARAMETERS.
+      role: result
+      type: IList<string>
+    - name: readBack
+      # EVERY EDGE AS REVIT HOLDS IT after the write: its length, whether it is
+      # an eave or a gable end, Defines Slope with the slope in degrees and the
+      # raw rise-over-run beside it, and what it was before. A STRING, because
+      # a reply cuts a list to three items of sixty characters, and this is the
+      # evidence (the lesson measuredMm in CREATE_ROOF records). ACCOUNTING,
+      # NOT A RESULT (D-52): it describes what `sloped` counts, and on a refusal
+      # there is correctly nothing in it.
+      role: accounting
+      type: string
+    - name: measuredMm
+      # How far the roof's highest point sits above its lowest, now and before
+      # the write, with the level it sits on - read off Revit's bounding box,
+      # never worked out from the pitch. Accounting, for the same reason.
+      role: accounting
+      type: string
+    - name: refused
+      # Why each thing it was handed was left alone, in plain words, one per
+      # element and joined by " | ". Empty when everything was sloped.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-16'
+  by: Ajmal PS
+  model: Heron OE Roofs (3,331 elements), Revit 2024, session 18772
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
+    304.8, SteepestPitchDegrees 80, badNumber (null), chosen 1 item(s) [1], differs 0 item(s),
+    findings 1 item(s) [Roof 352549 ''Generic - 400mm'': edge(s) 1 slope at 15.00 degr...],
+    footprintRoofs 1, measuredMm Roof 352549 ''Generic - 400mm'': its highest point is now
+    3094 mm above its lowest, where it was 400 mm before - top at 5534 mm, bottom at 2440
+    mm, level ''OE Plate'' sits at 2440 mm, numbersGiven true, numbersText 1, pitchDegrees
+    15, readBack Roof 352549 ''Generic - 400mm'': edge 1, 6000 mm, eave: Defines Slope on
+    at 15.00 degrees (Revit holds a rise of 0.2679 per 1 of run), was off; edge 2, 10000 mm,
+    upright edge: Defines Slope off, was off; edge 3, 6000 mm, upright edge: Defines Slope
+    off, was off; edge 4, 10000 mm, upright edge: Defines Slope off, was off, refused , risePerRun
+    0.267949192431123, shape edges, sloped 1, upright 3. inputs came elements from the selection
+    (1); roofShape as given; pitchDegrees as given; edgeNumbers as given. on Heron OE Roofs'
+  negative_case: 'run with categories=Roofs, edgeNumbers=9, exact=false, includeLinks=false,
+    maxMm=13000,8000,7000, minMm=-1000,-1000,-1000, pitchDegrees=15, roofShape=edges instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running select-in-region, set-selection with this phase''s own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned MillimetresPerFoot 304.8, SteepestPitchDegrees 80, badNumber (null), chosen 1
+    item(s) [9], differs 0 item(s), findings 1 item(s) [Nothing was changed - see refused
+    for why], footprintRoofs 1, measuredMm , numbersGiven true, numbersText 9, pitchDegrees
+    15, readBack , refused Roof 352518 ''Generic - 400mm'': it has 7 edges, so there is no
+    edge 9. Its edges are: edge 1, 4000 mm, from (12000, 0) to (12000, 4000) mm; edge 2, 4243
+    mm, from (12000, 4000) to (9000, 7000) mm; edge 3, 6000 mm, from (9000, 7000) to (3000,
+    7000) mm; edge 4, 4243 mm, from (3000, 7000) to (0, 4000) mm; edge 5, 2000 mm, from (0,
+    4000) to (0, 2000) mm; edge 6, 2000 mm, from (0, 2000) to (0, 0) mm; edge 7, 12000 mm,
+    from (0, 0) to (12000, 0) mm. Nothing on it was changed, risePerRun 0.267949192431123,
+    shape edges, sloped 0, upright 0. inputs came elements from the selection (1); roofShape
+    as given; pitchDegrees as given; edgeNumbers as given. on Heron OE Roofs'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: fbd4e4a9596f7d33
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  ONE PATH FOR EVERY RELEASE, read rather than remembered. On 2026-09-24
+  tools/api-surface read the reference assemblies of all eight releases, 2020
+  through 2027, and found FootPrintRoof's `GetProfiles()` returning a
+  ModelCurveArrArray and its per-edge indexed properties `DefinesSlope` (bool)
+  and `SlopeAngle` (double), both get and set - written get_/set_DefinesSlope
+  and get_/set_SlopeAngle in C# - with one signature on every release.
+  `ExtrusionRoof` and `RoofBase`, ModelCurveArrArray and ModelCurveArray,
+  `CurveElement.GeometryCurve`, the application's `ShortCurveTolerance` and
+  `AngleTolerance`, `Element.GroupId`, `LevelId` and `get_BoundingBox`,
+  `Document.Regenerate`, `Level.ProjectElevation`, and ElementId's `Equals`
+  and `!=` read the same on all eight. ElementId's `CompareTo` exists only
+  from 2026 and is not used. The API reference text for SlopeAngle - a slope,
+  0.5 being one of rise for two of run, 26.57 degrees - is identical on all
+  eight releases (2020 to 2026 from the reference packages, 2027 from Revit
+  2027's own RevitAPI.xml). No ElementId is constructed and none is read as a
+  number.
+
+# ROUTING - repeated in CREATE_FLOOR (CREATE_ROOF, merged into it 2026-11-01).
+#
+#   "slope this roof"                    -> here
+#   "make it a gable roof at 30 degrees" -> here
+#   "make this a hip roof"               -> here
+#   "put a roof over this"               -> CREATE_FLOOR, with a roof type
+#                                           (CREATE_ROOF merged in). It makes the roof FLAT;
+#                                           this slopes it afterwards
+#   "add a gable extrusion roof on reference plane North Face",
+#   "make a barrel roof over the entrance"
+#                                        -> CREATE_EXTRUSION_ROOF (2026-11-02).
+#                                           A roof by extrusion takes its slope
+#                                           from its profile; this card refuses
+#                                           one by name
+#   "what pitch is this roof", "how steep is this roof"
+#                                        -> REPORT_ROOF_SLOPES (2026-11-21, row
+#                                           5b-1940), which reads each edge's
+#                                           slope and changes nothing. Before
+#                                           it nothing read a roof's pitch edge
+#                                           by edge, and the question landed
+#                                           here, a write, on every backend
+#                                           (measured 2026-09-24 through
+#                                           heron_lookup, it resolved to
+#                                           CREATE_ROOF, another write).
+#                                           READ_ELEMENT_PARAMETERS reads what
+#                                           the roof's Properties show
+#   "change a value in the roof's Properties"
+#                                        -> WRITE_ELEMENT_PARAMETERS. It writes
+#                                           one parameter and cannot choose which
+#                                           edges slope, so it cannot make a flat
+#                                           roof a gable
+#   "give it a fall of 1 in 100"         -> SET_MEP_SLOPE - a pipe or a duct,
+#                                           never a roof
+#   "slope just this one edge", a lean-to -> here since version 2, roofShape
+#                                           edges with that edge's number. An
+#                                           edge number is something only a
+#                                           Heron reply can show - Revit's own
+#                                           screen names none - so `edges` with
+#                                           no numbers lists them first
+#   "slope these edges of the roof",
+#   "make only these roof edges define slope"
+#                                        -> here, edges (row 5b-1670; both
+#                                           measured to reach this card on
+#                                           2026-11-15)
+
+utterances:
+  - slope this roof
+  - turn this flat roof into a gable roof
+  - make this a hip roof
+  - slope the edges of this roof
+  - make it a gable roof at 30 degrees
+  # VERSION 2, row 5b-1670.
+  - slope only these edges of the roof
+  - make only these roof edges define slope
+  # ADDED 2026-11-21, row 5b-1953 (issue #1187). A pitch asked for in degrees.
+  # The eighth line is a plain slope request, because the re-ranker reads the
+  # first eight (D-134) and a pitch sentence there pulled a pitch QUESTION to
+  # this write on both re-ranked backends (row 5b-1953, tried and taken back);
+  # the pitch line is ninth, read by words and nearness only. On the model
+  # alone it pulled "tell me the pitch of the selected roof" here, so
+  # REPORT_ROOF_SLOPES carries a pitch question ninth as its counterweight.
+  - slope every edge of this roof
+  - set this roof to a 30 degree pitch
+  # ADDED 2026-11-24 (row 5b-1953, issue #1187) - the row's own request. It
+  # still reached REPORT_ROOF_SLOPES, a read, on lexical, the fused scores a
+  # rank apart; four held-out wordings of a pitch request reach this card on
+  # every backend. Tenth, after the eight the re-ranker reads (D-134).
+  - give this roof a 25 degree pitch

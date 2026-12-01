@@ -1,0 +1,172 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-018
+semantic-identity: "read or set the scale of these views"
+kind: action
+domain: revit.views
+capability: SET_VIEW_SCALE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO SET_VIEW_PROPERTIES (set-view-properties),
+# on the owner's instruction in conversation: "now merge the other duplicates
+# also". Constitution Article 1: kept, never deleted, so its record and its
+# proof stay readable and it can be brought back. Nothing offers it now -
+# retrieval leaves DEPRECATED out, and its sentences claim nothing in the
+# identity table (heron_search RETIRED_FRAGMENTS). Its change sentences moved
+# to SET_VIEW_PROPERTIES. Its question "what scale is this view" is answered by
+# READ_VIEW_SCALE, the read, by ranking - declared there it took change
+# requests from the write (READ_VIEW_SCALE's ROUTING has the numbers). The
+# proof below is the record of what this card's code did, not a claim about
+# today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: SET_VIEW_PROPERTIES
+  why: >
+    The same job: set the scale across a batch of views, a template's refusal
+    named, the value read back. SET_VIEW_PROPERTIES also sets the detail level
+    and the visual style, each on its own. Its version 3 took what this card
+    had that it lacked - each view's old scale (wasScale), a view already at
+    that scale neither written nor counted as changed (alreadyThatScale), the
+    refusing views by id (refused), a view named twice handled once. This
+    card's apply=false read mode was not carried into a write: reading a view's
+    scale is READ_VIEW_SCALE's, which answers "what scale is this view".
+
+purpose: >
+  Reads and sets view scale, across a batch of views.
+
+  **Changing scale changes every piece of text and every symbol on the
+  drawing.** Tags, dimensions and annotation are sized in paper units, so a
+  view taken from 1:100 to 1:50 keeps its geometry and halves the apparent size
+  of everything annotated on it. On a view already on a sheet that is a visible
+  change to an issued drawing, not a display setting.
+
+  **A view controlled by a template refuses.** Scale is one of the properties a
+  template commonly locks, and the setter throws. Reported by name so the fix —
+  change the template, or detach the view — is obvious rather than a mystery.
+
+  **The old scale comes back**, so a batch can be undone by a caller that
+  recorded it.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: views
+      type: IList<View>
+      source: request
+    - name: scale
+      type: int
+      source: request
+    - name: apply
+      type: bool
+      source: request
+  provides:
+    - name: wasScale
+      # What each view's scale WAS before this ran. The evidence it
+      # looked, never a change it made - it is filled in identically
+      # whether `apply` was set or not (D-52).
+      role: accounting
+      type: IDictionary<ElementId, int>
+    - name: changed
+      role: result
+      type: int
+    - name: alreadyThatScale
+      # Elements that were ALREADY in the state asked for, so there was
+      # nothing to do. The evidence it looked, never a change it made
+      # (D-52).
+      role: accounting
+      type: int
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-08'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 1680
+  positive_case: run as it would normally be run - run inside a transaction and ROLLED BACK,
+    so the model was left exactly as it was. returned alreadyThatScale 0, apply true, changed
+    1, refused 0 item(s), scale 50, wasScale 1 entry(ies). inputs came views as given (1);
+    scale as given; apply as given. on Snowdon-scratch_ajmal.al
+  negative_case: run with views=Model Linking, scale=50, apply=false instead - chosen because
+    it should not contain what this fragment reports - run inside a transaction and ROLLED
+    BACK, so the model was left exactly as it was. returned alreadyThatScale 0, apply false,
+    changed 0, refused 0 item(s), scale 50, wasScale 1 entry(ies). inputs came views as given
+    (1); scale as given; apply as given. on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: ff7ef3f36693b6d2
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `View.Scale` is a settable int on every
+  release 2020 to 2027 - a denominator, so 1:50 is the number 50 - and nothing
+  here touches a unit or builds an ElementId from an integer.
+
+# ROUTING - repeated in APPLY_VIEW_TEMPLATE.
+#
+#   "set the scale"                 -> here
+#   "apply the template"            -> APPLY_VIEW_TEMPLATE - and note it may
+#                                      LOCK the scale, after which this refuses
+#   "the text is too small"         -> here, usually. Scale is what sizes it
+#
+# SCALE IS OFTEN OWNED BY THE TEMPLATE. When this refuses on a batch, that is
+# almost always why, and the fix is in the template rather than in the view.
+#
+# ROWS ADDED 2026-09-06 - the fix that sentence needs now exists. The same rows
+# are in REPORT_VIEW_TEMPLATE_CONTROL and SET_VIEW_TEMPLATE_CONTROL.
+#
+#   "why can I not change the scale on this view"
+#                                   -> REPORT_VIEW_TEMPLATE_CONTROL, which
+#                                      declares it. IT IS NOT THIS FRAGMENT,
+#                                      and this one ranks high on it by wording
+#                                      - answering "why is it locked" by
+#                                      setting it is a write in place of an
+#                                      explanation, and it will simply refuse
+#   "let this view set its own scale" -> SET_VIEW_TEMPLATE_CONTROL, which
+#                                      declares it. The sentence asks for the
+#                                      scale to be UNLOCKED, not set
+#
+# ROWS ADDED 2026-10-09 (FRAGMENT-ISSUES row 146) - the same rows are in
+# READ_VIEW_SCALE.
+#
+#   "what is the scale of this view"  -> READ_VIEW_SCALE, which declares it.
+#                                        It reached HERE on the trained model
+#                                        and on spelling while nothing read a
+#                                        view's scale - a question answered by
+#                                        the tool that changes the drawing
+#   "what scale is this plan at"      -> READ_VIEW_SCALE, which declares it
+#   "set this view to 1:50"           -> here. A change still reaches the write
+#
+# "what scale is this view", declared below, still answers HERE by identity.
+# Moving it to READ_VIEW_SCALE is an utterance change on this card, PROVEN
+# then, and was the owner's call (row 146) - nothing here was changed but
+# this comment.
+
+# SENTENCES ADDED 2026-09-01 BECAUSE THE ROUTING TABLE ABOVE ALREADY CLAIMED
+# THEM. A routing table is a COMMENT and comments are not indexed - the search
+# reads semantic-identity, the utterances, the capability, the domain and the
+# purpose, and nothing else. So a table saying "-> here" recorded a decision
+# that retrieval could not act on, and these resolved elsewhere.
+
+utterances:
+  - set the scale of this view
+  - what scale is this view
+  - change these to 1 to 50
+  - the text is too small on this drawing
+  - make all these views the same scale
+  - the text is too small

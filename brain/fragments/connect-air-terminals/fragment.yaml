@@ -1,0 +1,318 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-023
+semantic-identity: "tap these diffusers into the duct running past them, or pipe these sprinklers and fixtures to the main beside them"
+kind: action
+domain: revit.mep
+capability: CONNECT_AIR_TERMINALS
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 3 (2026-11-23, WN-79 - work note FRAGMENT-REVIEW-PLAN-CHATGPT-2026-09-07
+# C05, GitHub issue #1005) - ONE KIND OF CONNECTION EVIDENCE, AND THE DUCT
+# CHOSEN FROM THE ONES THAT FIT. Version 2 took a terminal's first End
+# connector whatever its domain, let the IsConnected flag decide both the skip
+# and the result, and chose the nearest duct before asking whether it could
+# take the terminal. Version 3 taps Air Terminals only (by category), uses the
+# terminal's duct (HVAC) connector, reads "joined" off the physical partners as
+# REPORT_CONNECTORS does, filters the ducts first - a straight Duct not on the
+# opposite air system - and then takes the nearest within maxDistanceMm, and
+# after the tap counts the terminal only when it is joined to THAT duct. A
+# head's skip and join read the partners too. Version 2 was PROVEN (the proof
+# block below, kept as the record of what it proved); its C# moved, so it is
+# DRAFT again until NEEDS-CHECKING Group PZ proves version 3 (D-30).
+
+purpose: >
+  Connects air terminals to the duct running past them. Revit cuts the tap into
+  the duct, positions it under the terminal's connector and joins both ends -
+  one call does the whole job.
+
+  **This is the step after a terminal layout, and without it a layout ends as
+  loose components.** Diffusers get placed in the right places and nothing has
+  joined them to the ductwork; the drawing looks finished and the system carries
+  no air.
+
+  **It is a TAP, not a butt joint, and that is why it is not CONNECT_OPEN_ENDS.**
+  That one joins two ends already at the same point and adds no fitting. This
+  cuts a fitting INTO the side of a duct. A terminal sitting under a duct
+  correctly does not pair in the other fragment, and correctly does tap here.
+
+  **Nothing here moves a terminal, and Revit may.** Revit taps the duct at the
+  point nearest the terminal's connector, so a terminal nowhere near the duct
+  gives either a refusal or an absurdly long tap. The distance allowed is asked
+  for, and it is the guard against both. The same call has been seen elsewhere
+  lifting a terminal to meet its duct, so every terminal's position is read
+  before and after and any change is reported in `moved` - how far is
+  acceptable is not decided here.
+
+  **Nearest is measured to the terminal's CONNECTOR, not to its insertion
+  point.** A ceiling diffuser's connector is on top of it, and that is the end
+  that has to reach the duct. Measuring from the middle of the diffuser picks
+  the wrong duct in a ceiling with two running side by side.
+
+  **A refusal is a bool, not an exception.** Revit returns false when it
+  declines - a supply diffuser will not tap a return duct - and the model is
+  unchanged for that terminal. Every false is reported by id and never counted
+  as done.
+
+  **A terminal already connected is skipped, not reconnected**, because
+  reconnecting leaves the old tap behind as an orphan fitting.
+
+  **Only a duct that fits is chosen, and joined means joined (version 3).**
+  Only Air Terminals are tapped - equipment with a duct spigot is refused by
+  name. The ducts are filtered first: a straight duct, not on the opposite air
+  system (a supply diffuser never takes a return or exhaust duct), and then the
+  nearest of those within the distance allowed - so a nearer return duct never
+  hides the supply duct behind it, and one passed over is said by id. Whether a
+  terminal or a head is connected is read off what is physically joined to its
+  connector, never Revit's connected flag, both for the skip and after the tap;
+  a terminal joined to anything but the duct chosen is refused, not counted.
+
+  **Sprinklers and fixtures too (version 2, 2026-11-01).** CREATE_FIXTURE_BRANCHES
+  was merged in. An element with a pipe connector and no duct one - a pendent
+  sprinkler, a floor drain - is branched to the nearest straight PIPE among
+  `ducts`: a riser from its connector to the main's centreline height and a
+  level arm across to the main, at the connector's size, on the main's pipe
+  type and system, joined at the head. The connector must face up or down and
+  the main must be that way; the arm lands at least 100 mm or two main
+  diameters in from a main's end; riser and arm together within maxDistanceMm.
+  No fitting is made: `runs` holds the branches and the mains they land on, for
+  FIT_MEP_JOINTS to make the elbows and the taps. A head whose branch Revit
+  refuses, or that will not join, is taken back WHOLE - nothing is left for it,
+  as nothing is left for a terminal Revit declines. Version 2's proof is owed;
+  the card is DRAFT and the version 1 proof below is the record.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). Joining
+  raises Revit warnings on a real model; how those are handled belongs to
+  whoever owns the transaction.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The air terminals - and, version 2, the sprinklers or plumbing fixtures
+    # (CREATE_FIXTURE_BRANCHES' `elements`). A duct connector makes an element
+    # an air terminal; a pipe connector and no duct one, a head to branch.
+    - name: elements
+      type: IList<Element>
+    # The ducts to tap into. Handing them in rather than searching the model
+    # keeps the choice with whoever knows which system is which. Version 2:
+    # the PIPE mains a head branches to go here too - CREATE_FIXTURE_BRANCHES'
+    # `pipes` - named "Pipes", or "Ducts, Pipes" with terminals. A terminal
+    # never taps a pipe, and a head branches only to a straight pipe.
+    - name: ducts
+      type: IList<Element>
+      source: request
+    # For a terminal, how far its connector may be from the duct; for a head
+    # (version 2), the longest branch allowed, riser and arm together. A head
+    # with no main this close is listed, never connected by a long pipe.
+    - name: maxDistanceMm
+      type: double
+      source: request
+  provides:
+    - name: connected
+      role: result
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: alreadyConnected
+      # Elements that were ALREADY in the state asked for, so there was
+      # nothing to do. The evidence it looked, never a change it made
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: noDuctNear
+      # Terminals with no duct within reach, so it could not be tapped in. The
+      # evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+    - name: moved
+      # Every terminal handed in whose point or facing changed while this ran,
+      # with how far in millimetres and on which axis. A tap that dragged a
+      # diffuser out of its ceiling still counts in `connected`, so this is
+      # the only place that says so. No distance is called acceptable here.
+      role: result
+      type: IList<string>
+    - name: notMeasured
+      # Terminals whose position could not be read before or after, so
+      # whether they moved is NOT known. Never counted as unmoved (D-52).
+      role: accounting
+      type: IList<ElementId>
+    # VERSION 2 - CREATE_FIXTURE_BRANCHES' answers, under its own names.
+    - name: branched
+      # How many sprinkler or fixture heads got a branch drawn AND joined at
+      # the head, read back off the head's connector.
+      role: result
+      type: int
+    - name: runs
+      # The new branch pipes and the mains they land on - what FIT_MEP_JOINTS
+      # takes next as its `elements`. Empty when only terminals were handed in.
+      role: result
+      type: IList<Element>
+    - name: noMainNear
+      # Heads with no straight pipe main within reach in the direction they
+      # face, clear of its ends. The evidence it looked, never a thing it
+      # found (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof-held: >
+  waiting on the owner's tolerance decision - how far Revit may move a terminal
+  while connecting it before Heron calls it a problem - and on FRAGMENT-ISSUES
+  5b-187: on Revit 2024 this call lifted every terminal onto its duct's underside
+  (550, 101.6 and 550 mm), made no tap, and joined a supply diffuser to a return
+  duct, where the purpose above says Revit declines. The proof below records that
+  very run; the owner signed it and chose to hold it, 2026-09-23.
+
+proof:
+  date: '2026-11-02'
+  by: Ajmal PS
+  model: Project2 (6,036 elements), Revit 2024, session 57392
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase''s own values - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    alreadyConnected 0 item(s), branched 0, called 2, connected 2, connectorOf Func`2, endClearMin
+    0.328083989501312, facingBefore 2 entry(ies), facingOf Func`2, findings 4 item(s) [1201648
+    tapped into 1201669, 498 mm away, 1201649 tapped into 1201669, 498 mm away, 2 terminal(s)
+    tapped in. 0 were already connected, 0 had no ..., ...], furthestMm 500, headsSeen HashSet`1,
+    isPipeHead Func`2, mains 0 item(s), mainsUsed HashSet`1, maxDistance 9.84251968503937,
+    maxDistanceMm 3000, minArm 0.00328083989501312, minRiser 0.164041994750656, mmPerFoot
+    304.8, moved 2 item(s) [1201648: moved 500.0 mm (x 0.0, y 0.0, z +500.0), 1201649: moved
+    500.0 mm (x 0.0, y 0.0, z +500.0)], noDuctNear 0 item(s), noMainNear 0 item(s), notMeasured
+    0 item(s), pointBefore 2 entry(ies), pointOf Func`2, refused 0 item(s), runs 0 item(s).
+    inputs came elements from the selection (2); ducts as given (1); maxDistanceMm as given.
+    on Project2'
+  negative_case: run with category=Air Terminals, ducts=Ducts, levelId=L1, maxDistanceMm=10
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running filter-elements-by-category, set-selection with this phase's
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned alreadyConnected 0 item(s), branched 0, called 0, connected
+    0, connectorOf Func`2, endClearMin 0.328083989501312, facingBefore 2 entry(ies), facingOf
+    Func`2, findings 1 item(s) [0 terminal(s) tapped in. 0 were already connected, 2 had no
+    ...], furthestMm 0, headsSeen HashSet`1, isPipeHead Func`2, mains 0 item(s), mainsUsed
+    HashSet`1, maxDistance 0.0328083989501312, maxDistanceMm 10, minArm 0.00328083989501312,
+    minRiser 0.164041994750656, mmPerFoot 304.8, moved 0 item(s), noDuctNear 2 item(s) [1201648,
+    1201649], noMainNear 0 item(s), notMeasured 0 item(s), pointBefore 2 entry(ies), pointOf
+    Func`2, refused 0 item(s), runs 0 item(s). inputs came elements from the selection (2);
+    ducts as given (1); maxDistanceMm as given. on Project2
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: f749ba881bead58f
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release.
+  `MechanicalUtils.ConnectAirTerminalOnDuct(Document, ElementId, ElementId)` is
+  present 2020 through 2027 - read off the reference assemblies at both ends
+  rather than remembered. It lives in the mechanical namespace, which the
+  wrapper already carries.
+
+  Version 2, from CREATE_FIXTURE_BRANCHES: `Pipe.Create(Document, ElementId,
+  ElementId, ElementId, XYZ, XYZ)`, `MEPCurve.ReferenceLevel`,
+  `Connector.ConnectTo`, `Connector.Radius` / `Shape` / `Domain` /
+  `CoordinateSystem`, `RBS_PIPE_DIAMETER_PARAM`, `RBS_PIPING_SYSTEM_TYPE_PARAM`
+  and `SubTransaction` (`Start`, `Commit`, `RollBack`, `HasStarted`,
+  `HasEnded`) are present 2020 through 2027. The connector overload of
+  Pipe.Create is NOT used: RevitAPI.xml says that when it cannot join it still
+  creates the pipe and THROWS, which leaves a pipe nothing here can name.
+
+  Version 3: `Connector.AllRefs` / `Owner` / `DuctSystemType`, `DuctSystemType`,
+  `Duct`, `MEPCurve.ConnectorManager`, `MEPSystem` and
+  `BuiltInCategory.OST_DuctTerminal` (through `new ElementId(BuiltInCategory)`,
+  never `IntegerValue`) compile against 2020, 2024 and 2027 and every release
+  between (`tools/check-fragments-compile.py`, 2026-11-23, a cloud container).
+  Compiling is not evidence of what Revit puts in AllRefs after a tap.
+
+# VERSION 2 (2026-11-01) - CREATE_FIXTURE_BRANCHES WAS MERGED INTO THIS CARD on
+# the owner's instruction ("make sure there is no duplicate tools", "in every
+# conflict keep the safer rule"), and is DEPRECATED. Its `elements` (the heads)
+# are this card's `elements`; its `pipes` (the mains) go in `ducts`; its
+# maxDistanceMm is this card's, read as the longest branch for a head; its
+# branched, runs and noMainNear are here under the same names; its
+# alreadyConnected and refused are this card's; its findings sentence is said
+# here when a head was handed in.
+#
+# THE CONFLICT, AND THE SAFER RULE KEPT: CREATE_FIXTURE_BRANCHES kept the pipes
+# it had made when Revit refused the rest of a branch, and kept a branch that
+# would not join the head, listing it in `refused` and in `runs`. This card
+# leaves an element Revit declines unchanged. KEPT: each head's branch is drawn
+# in its own SubTransaction and rolled back whole when any part is refused or
+# the head still reads open - a pipe left hanging beside a head reads as piped
+# on plan and is not.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# Another tool, on real models and mostly on Revit 2020, saw this same Revit
+# call LIFT an air terminal 625 mm to meet the duct. Until that day this card
+# said "It connects and moves nothing" and the code said "NOTHING IS MOVED".
+# Nothing in this repository has reproduced the lift yet.
+#
+# What is done about it: every terminal handed in has its point and its
+# facing read before any call and again after, and every change is listed in
+# `moved` with the distance on each axis. What is NOT done: no distance is
+# called acceptable, because nobody has given that number - it is the owner's
+# question, and until it is answered every movement is reported and none is
+# refused. NEEDS-CHECKING AJ1 is the check on a real model: one terminal that
+# should move and one that should not.
+
+# ROUTING - repeated in CONNECT_OPEN_ENDS and FIT_MEP_JOINTS.
+#
+#   "connect the diffusers to the duct" -> here - a TAP cut into the duct's side
+#   "tap these terminals in"            -> here
+#   "the diffusers are not connected"   -> here
+#   "they are touching but not
+#    connected"                         -> CONNECT_OPEN_ENDS - two ends already
+#                                          at one point, and no fitting added
+#   "join these two ducts"              -> FIT_MEP_JOINTS
+#   "the flow is zero everywhere"       -> often this: nothing is tapped in, so
+#                                          Revit has no terminals to draw air
+#                                          through the run
+#   "pipe these sprinklers to the main" -> here - there is no pipe twin of the
+#                                          tap call, so the branch is drawn and
+#                                          FIT_MEP_JOINTS fits it after, from
+#                                          `runs` (CREATE_FIXTURE_BRANCHES until
+#                                          2026-11-01)
+#   "draw the drops from the sprinklers to the branch line" -> here
+#   "make the flex drop to that diffuser" -> CREATE_MEP_RUNS - it makes flex
+#                                          and does NOT join it up
+#   "is every sprinkler actually piped" -> CHECK_FIXTURE_CONNECTIVITY
+#   "connect this diffuser into the main duct" -> CONNECT_INTO_MAIN - Revit's
+#                                          Connect Into, the main handed in,
+#                                          every new element by id
+#   "connect this sink into the waste pipe" -> CONNECT_INTO_MAIN - the sink's
+#                                          waste connector, matched to the
+#                                          pipe's system; this card takes a
+#                                          fixture's first open connector
+#   "convert this last duct run to the diffuser into flex duct"
+#                                       -> CONVERT_TO_FLEX_DUCT - the duct is
+#                                          there already and becomes flex
+
+utterances:
+  - connect the diffusers to the duct
+  - tap these terminals into the duct
+  - the diffusers are not connected
+  - connect the air terminals
+  - join the grilles to the ductwork
+  # MOVED 2026-11-01 from CREATE_FIXTURE_BRANCHES, merged into this card.
+  - draw the drops from the sprinklers to the branch line
+  - pipe these sprinklers to the main above
+  # DECLARED 2026-11-01 (row 5b-1384): this card's own routing row above
+  # claims it, and it reached here on origin/main; EDIT_MEP_SYSTEM, new on
+  # this branch, took it on the model backend.
+  - pipe these sprinklers to the main
+  - run branch pipes from these heads to the pipe
+  - draw the branch from each floor drain down to the drain line

@@ -1,0 +1,410 @@
+heron-status: DRAFT
+heron-step: 17
+heron-since: 0.1.0
+heron-layer: brain
+
+id: health-audit-cleanup
+name: Health audit and clean-up - the audit, the fixes asked for, then the purge
+domain: revit.qa
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+# MODIFY, the highest rung any step stands on: the clean-up deletes and
+# straightens. Steps 1 to 6 only read.
+risk: MODIFY
+
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to, with the step numbers the preconditions name (0 to 10); the
+# note's rules, which heron_method never served, are in it too. Served in
+# stages - a summary first, then one stage at a time.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a selection on screen through
+  revit_show, a change through revit_change. "-> no Heron tool yet:" is a
+  step Heron cannot do - it says what the modeller does by hand, or what is
+  asked. A read runs while its card is DRAFT and says so. A change does not:
+  revit_change refuses a DRAFT, and a card whose proof is older than its code
+  (D-117). A refusal that names the status is the answer for that step;
+  nothing here is tried round it.
+
+  THE MODEL. Every change goes to the model this chat is pinned to - never
+  the one that happens to be in front; revit_use_this_model moves the chat.
+  Each change - steps 7, 8 and 9 - is ONE entry in Revit's undo list, its own
+  yes and its own call, and Revit's Undo takes it back. Steps 0 to 6 and 10
+  only read. Whether Revit asks Keep or Discard before a change is kept is
+  the owner's Ask to Keep switch, OFF on a PC as installed (D-138):
+  revit_health says which way it is set for that Revit, so check it before
+  the first change and say which it will be - off, the change is kept at
+  once; on, nothing is kept until Keep (D-126). It is never turned from a
+  chat.
+
+  NOTHING IS DELETED ON A GENERAL "YES, CLEAN IT UP". Deleting and purging
+  each need the modeller's yes for THAT operation, after they have seen what
+  goes and how many (Constitution Article 7). Then, when DELETE_ELEMENTS runs,
+  Revit itself shows the elements and asks Delete or Don't delete in a box of
+  its own, whatever Ask to Keep says and never under a job's grant (D-142) -
+  unless the owner's Ask to Delete switch is off, when that box is not shown
+  and the chat's yes in words is the only one (D-197). Don't delete is the
+  answer: nothing was deleted, and it is not sent again.
+
+
+  1. OBJECTIVE
+
+  Read what a model is carrying that should not be there - its warnings,
+  elements placed twice, names and values that break the project's own
+  rules, and what Purge Unused would offer - report it, and then, only on
+  the modeller's word for each one, take the duplicates out, straighten what
+  is slightly off axis, and purge last.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it for "run a health audit and clean up", "health check and fix",
+  "purge after the clean-up". The audit is stages 0 to 2 (steps 0 to 6) and
+  changes nothing; a modeller who wants only the audit stops there.
+  Not this method:
+    * One question of the audit alone - how many warnings, is anything placed
+      twice: that read on its own (READ_MODEL_WARNINGS,
+      FIND_DUPLICATE_ELEMENTS).
+    * Blank values before issue: the find-blank-parameters method.
+    * Checks for an IFC file: the ifc-export-readiness method.
+    * Purging inside a loaded family - that means opening the family; this
+      method works on a project.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  Know before anything is read, and ask what is not said (D-33, D-71):
+    * that the model in front is a project, and the one the modeller means;
+    * the categories to look for duplicates in, and the tolerance in
+      millimetres;
+    * the project's own name patterns and required parameters - Heron knows
+      no standard of its own (D-33);
+    * which of the changes (steps 7 to 9) the modeller may want - each is
+      still asked for again at step 6.
+  A value the modeller does not give leaves that step out, and the report
+  says so.
+  0. A FILE TO GO BACK TO. Whether the model has a file and when it was last
+     saved. A clean-up in a model never saved has no copy to go back to; say
+     so ONCE before step 7, and offer the save.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT): a DRAFT read runs and says DRAFT -
+        confirm the save time another way, the file's time in File Explorer.
+     -> SAVE_DOCUMENT (PROVEN), through revit_change, ONLY when the modeller
+        asks for the save, with the owner's Publish switch on (Article 10,
+        D-107): it saves the model Heron is changing to its own file once
+        Heron's undo entry has closed (Q-69, D-171). A save cannot be undone.
+        A local save of a workshared model is not a synchronise. Its proof
+        saved ANOTHER open document, not the model Heron works in, so the
+        save is still checked on disk - the file's time in File Explorer.
+
+  STAGE 1 - THE AUDIT - READ, NOTHING CHANGED
+  1. THE OVERVIEW: elements by category, level and workset, warnings by
+     kind, views on no sheet and with no template, empty sheets, families
+     and groups with nothing placed, links, CAD files, rooms not placed.
+     -> REPORT_MODEL_DASHBOARD (PROVEN), through revit_read - or the tool
+        revit_model_dashboard, which puts the same read on the Companion's
+        page. A part it could not read is said, never shown as zero.
+  2. THE WARNINGS: grouped by what the warning says, errors first, with the
+     elements that cause each.
+     -> READ_MODEL_WARNINGS (PROVEN). An empty answer under errorsOnly or
+        descriptionContains is not a clean model - it is that filter finding
+        nothing.
+  3. PLACED TWICE: for the categories the modeller names.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), then FIND_DUPLICATE_ELEMENTS
+        (PROVEN) with the toleranceMm they give, expect_from naming the
+        filter. Same type AND same place; its `elements` are the extras, one
+        of each cluster kept. `noPoint` are elements it could not place and
+        did not judge.
+     * TYPE AND PLACE ARE ALL IT COMPARES. It reads no phase and no design
+       option: an element demolished in one phase and its replacement in the
+       next, or the same element in two design options, share a type and a
+       point and come back as an "extra" - and neither is a duplicate. So
+       this list is what to LOOK at, never what to delete.
+  4. THE PROJECT'S OWN RULES: the name patterns and the required parameters
+     the modeller gives.
+     -> CHECK_MODEL_STANDARDS (PROVEN). A section with no rule answers NOT
+        CHECKED, never zero.
+  5. WHAT PURGE WOULD OFFER: every category.
+     -> FIND_PURGEABLE_ELEMENTS (PROVEN), categories empty for every
+        category: the unused elements by category and by name, the families
+        with nothing placed, and - as reports by name - unused group
+        definitions, images, view templates and view filters. `heldBack`
+        names what Revit's list offers and a check here found in use.
+     * ON REVIT 2020 TO 2023 IT IS A REPORT ONLY: Revit opened its unused
+       list to add-ins in 2024, so on the older releases nothing is handed
+       on to delete.
+
+  STAGE 2 - SAY WHAT WAS FOUND, AND ASK
+  6. Each of steps 1 to 5 in Revit words, as counts by kind with the names
+     that matter. Never a score, and never "clean", "healthy" or
+     "compliant": a check that passes means the values it checked were met.
+     Ask which of steps 7 to 9 the modeller wants; each is its own change,
+     its own entry in Revit's undo list, and its own yes.
+     -> no Heron tool yet: the chat reports the steps' answers and asks.
+
+  STAGE 3 - THE DUPLICATES OUT
+  7. First of the changes - they are what Revit's "identical instances in
+     the same place" warning is about.
+     * A COUNT IS NOT ENOUGH TO SAY YES TO: before the modeller is asked,
+       they see WHAT would go. Each of these acts on step 3 run again right
+       before it - the chain names the last run - with
+       expect_from="find-duplicate-elements":
+       -> DESCRIBE_ELEMENTS (PROVEN): each extra's category, family, type
+          and id.
+       -> READ_ELEMENT_PHASE (PROVEN): the phase each was created in and the
+          phase it is demolished in.
+       -> SET_SELECTION (PROVEN), through revit_show, with show, to put them
+          on screen.
+       -> REPORT_DESIGN_OPTIONS (DRAFT - version 1 was PROVEN; version 2
+          adds a count of elements whose option would not read,
+          NEEDS-CHECKING Group QH): whether the model has design options at
+          all, and how many elements sit in each.
+       -> REPORT_ELEMENT_DEPENDENCIES (DRAFT): what each extra would take
+          with it - tags, hosted elements, dimensions - and `goesTotal`, the
+          number Revit's Delete box should show. Expected, not promised -
+          a DRAFT read; DELETE_ELEMENTS checks it against Revit's own count.
+     * Read the modeller the list - not the total - and say plainly what
+       step 3 does not know: which of each pair is kept, and whether the two
+       are in different phases or different design options. On a model with
+       more than one phase in use, or with design options, the modeller says
+       which extras really are duplicates; the rest stay.
+     * Then their yes for THIS delete, naming what goes, and how many
+       (Constitution Article 7). A yes for the audit, or for an earlier
+       delete, is not a yes for this one.
+     * expect_from names the ONE call that ran last, so each find is run
+       again straight before the call that uses it.
+     -> All of them: step 3 again, then DELETE_ELEMENTS (PROVEN) through
+        revit_change with expect_from="find-duplicate-elements". The
+        `goesTotal` read above, on all the extras, is the count.
+     -> Only some: FILTER_ELEMENTS_BY_ID (PROVEN) with elementIds the ones
+        agreed, then REPORT_ELEMENT_DEPENDENCIES (DRAFT) with
+        expect_from="filter-elements-by-id" for THOSE elements' `goesTotal`;
+        then FILTER_ELEMENTS_BY_ID again, the same ids, and DELETE_ELEMENTS
+        (PROVEN) with expect_from="filter-elements-by-id".
+     * Give DELETE_ELEMENTS `expectedCount` - the number the modeller said
+       yes to, REPORT_ELEMENT_DEPENDENCIES' `goesTotal` for the elements
+       that delete acts on.
+       When Revit's own count differs, NOTHING is deleted and the call
+       refuses, naming both numbers and every id that would go - ask again
+       with what really goes, never send it again unchanged.
+     * Revit's own box then shows them and asks again (D-142), unless Ask to
+       Delete is off (D-197). It reports what Revit really removed:
+       `alsoWent` is what went with them - a duct's insulation, a wall's
+       doors - and `deletedByCategory` counts it.
+
+  STAGE 4 - SLIGHTLY OFF AXIS
+  8. Only when the warnings named it.
+     -> READ_MODEL_WARNINGS (PROVEN) with descriptionContains the warning's
+        own words, then STRAIGHTEN_OFF_AXIS_LINES (PROVEN), through
+        revit_change, with the snapDegrees and maxOffDegrees the modeller
+        gives, expect_from naming that read. `tooFarOff` and
+        `notStraightened` are named, never forced.
+
+  STAGE 5 - PURGE, LAST
+  9. Revit 2024 and later, where step 5 hands its elements on. Deleting
+     anything can leave a type, a material or a family unused, so purging
+     before steps 7 and 8 leaves work behind.
+     -> FIND_PURGEABLE_ELEMENTS (PROVEN) again, right before. Read the
+        modeller the names by category and what is held back; get their yes
+        for THIS purge, naming what goes (Constitution Article 7).
+     -> DELETE_ELEMENTS (PROVEN), through revit_change, with
+        expect_from="find-purgeable-elements" - the find run straight before
+        it - and `expectedCount` the number agreed. When Revit's own count
+        differs, nothing is deleted and the call refuses, naming both
+        numbers: read out what really goes and ask again. Revit's box asks
+        too, as in step 7.
+     * PURGE IS A LADDER: removing a type can leave its material unused, so
+       step 5 after the delete finds the next rung - and each rung is read
+       out and asked for again, never repeated on the first yes.
+     * On Revit 2020 to 2023 the purge is the modeller's own Manage > Purge
+       Unused.
+       -> no Heron tool yet: the modeller purges by hand there.
+
+  STAGE 6 - VERIFY
+  10. Steps 2, 3 and 5 once more, each beside what it said in the audit:
+      which warnings went, which stayed, how many extras and unused elements
+      are left. The calls not failing is not the proof.
+      -> READ_MODEL_WARNINGS (PROVEN), FIND_DUPLICATE_ELEMENTS (PROVEN),
+         FIND_PURGEABLE_ELEMENTS (PROVEN), as in the audit.
+      * One Undo in Revit puts one change back - never a second change to
+        reverse the first.
+
+
+  4. REPORT TO THE MODELLER
+
+  After the audit (stage 2) and after each change: short and plain, in Revit
+  words - counts by kind with the names that matter, what was deleted with
+  what went with it, what was straightened and what was left, what each step
+  could not check and why. A step skipped, refused or done by hand is named
+  with who did it or why. End with COMPLETED when every change asked for ran
+  and stage 6 read it back, PARTIALLY COMPLETED with what is left, or FAILED
+  with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always the audit first, and each change only on its own yes after the
+      modeller has seen WHAT goes - each extra's category, type, phase and,
+      where the model has them, design option - not only how many.
+    * Always the expect_from that names what a delete acts on.
+    * Always the duplicates, then off axis, then purge - the purge last, and
+      rung by rung.
+    * Never a score, and never "clean", "healthy" or "compliant".
+    * Never treat FIND_DUPLICATE_ELEMENTS' list as what to delete - it is
+      what to look at.
+    * WORKSHARED MODELS. An element another person owns is skipped and named,
+      never taken (Article 12). Nothing here synchronises with central, and a
+      clean-up of a central model's local copy reaches nobody else until the
+      modeller synchronises it themselves (Article 10).
+
+
+  6. NOT HERE
+
+  Telling a true duplicate from a phase or design-option twin - step 3
+  compares type and place alone, and step 7 puts that judgement to the
+  modeller. A fix for every kind of warning: this method repairs two kinds -
+  identical instances, and slightly off axis; every other kind is read, with
+  its elements, and its repair is a separate change the modeller asks for.
+  Renaming what step 4 names is a separate change too. Purging on Revit 2020
+  to 2023 - step 5 reports, and the purge is the modeller's own Manage >
+  Purge Unused. Purging inside a loaded family, which means opening it.
+  Revit's Audit tick on opening a file, and compacting a central file, are
+  Revit's own and nothing in the library does either. THE LIBRARY HAS NO
+  ONE-CALL PURGE, on purpose so far: the find is a READ and the delete is
+  DELETE_ELEMENTS behind its box; whether a purge of its own is wanted is the
+  owner's decision. The order of the changes - duplicates, then off-axis,
+  then purge, rung by rung - is FIND_PURGEABLE_ELEMENTS' own account of
+  Purge Unused and common Revit practice; it has not been measured on a
+  model here.
+
+
+  7. CORE PRINCIPLE
+
+  READ -> REPORT -> ASK -> CHANGE -> VERIFY. The audit changes nothing; each
+  change is asked for by name, made once, and read back.
+
+# FROM THE BRIEF THIS METHOD WAS ASKED FOR IN (2026-11-11): "health check
+# and fix" is its words as they stood. The other two were written for this
+# method, from its "model health audit and clean-up" and its "purge". None
+# is from the owner's own question log; his own way of asking is added on
+# his word. No question is declared: this method is above the write line
+# (D-86), and "how many warnings" or "is anything placed twice" is a read
+# with a card of its own - the audit half of this job is asked for as an
+# instruction.
+#
+# THE ID, THE NAME AND THESE KEEP OFF "model", "warnings", "duplicates",
+# "standards" AND "unused" ON PURPOSE, as delete-by-id keeps off "form": a
+# lookup names a method by the words it shares with the request, when the
+# method needs one of the lookup's answers. Measured 2026-11-11 on the
+# model backend, with "model" in all three: "which models are open right
+# now", "is my model saved" and three more reads of that kind were offered
+# this clean-up, and "find duplicate IFC GUIDs" was too. The name says "then
+# the purge", not "the purge last": with "last" in it, "when was the model
+# last saved" was offered this clean-up.
+utterances:
+  - run a health audit and clean up
+  - health check and fix
+  - purge after the clean-up
+
+# CAPABILITIES, never fragment ids - in the order the purpose gives.
+needs:
+  # Step 0's check that the model has a file to go back to.
+  - REPORT_OPEN_DOCUMENTS
+  - REPORT_MODEL_DASHBOARD
+  - READ_MODEL_WARNINGS
+  # The categories step 3 looks for extras in.
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - FIND_DUPLICATE_ELEMENTS
+  - CHECK_MODEL_STANDARDS
+  - FIND_PURGEABLE_ELEMENTS
+  # Steps 7 and 9. Never without the modeller's yes for that one delete, and
+  # never without the expect_from that names what it acts on.
+  # WHAT SHOWS THE MODELLER THE EXTRAS BEFORE THAT YES - DESCRIBE_ELEMENTS,
+  # READ_ELEMENT_PHASE, REPORT_DESIGN_OPTIONS, SET_SELECTION - and
+  # FILTER_ELEMENTS_BY_ID, which hands on the ones agreed, are named in step
+  # 7. They were left off here until 2026-11-28, as update-general-notes left
+  # off its read and the capabilities that only pick: a lookup names a method
+  # whose needs hold one of its answers, and these five answer "what is
+  # this", "which phase is this on", "select these". They are in `needs` now,
+  # held back by `not-offered-by` below (row 5b-2090), so the list served
+  # beside the method carries each one's status and no request is offered
+  # this method through them. All five PROVEN on 2026-11-11;
+  # REPORT_DESIGN_OPTIONS back to DRAFT at version 2 on 2026-11-24 (D-64,
+  # WN-7), until Group QH runs.
+  - DELETE_ELEMENTS
+  # Only when the warnings named it - step 8.
+  - STRAIGHTEN_OFF_AXIS_LINES
+  # Added 2026-11-28, all held back below: step 7's look before the yes and
+  # the pick of the ones agreed; REPORT_ELEMENT_DEPENDENCIES' goesTotal, the
+  # count DELETE_ELEMENTS checks before anything goes (its version 4); and
+  # step 0's save, only when the modeller asks for it.
+  - DESCRIBE_ELEMENTS
+  - READ_ELEMENT_PHASE
+  - REPORT_DESIGN_OPTIONS
+  - SET_SELECTION
+  - FILTER_ELEMENTS_BY_ID
+  - REPORT_ELEMENT_DEPENDENCIES
+  - SAVE_DOCUMENT
+
+# Needs above that a request never offers this method through - each is a
+# tool the steps use along the way, not what a request for this job asks
+# for (heron_skill.methods_for). Still served with the method, with its
+# status.
+not-offered-by:
+  - DESCRIBE_ELEMENTS
+  - READ_ELEMENT_PHASE
+  - REPORT_DESIGN_OPTIONS
+  - SET_SELECTION
+  - FILTER_ELEMENTS_BY_ID
+  - REPORT_ELEMENT_DEPENDENCIES
+  - SAVE_DOCUMENT
+
+# What must be true BEFORE it runs, so it fails early with something
+# useful instead of deep inside a transaction (docs/09 s2).
+preconditions:
+  - a project is open in front and it is the model the modeller means - a family in front is purged from inside it, which is not this method
+  - the categories to look for duplicates in, the tolerance in millimetres, and the project's own name patterns and required parameters are the modeller's, or that step is left out and says so (D-33, D-71)
+  - for steps 7 to 9 the owner has Changes on, and the modeller has said yes to that one delete or purge after seeing WHAT goes - each extra's category, type, phase and, where the model has them, design option - and not only how many (Article 7); Revit's own Delete box still asks (D-142), unless the owner's Ask to Delete switch is off (D-197)
+  - the model has a file and has been saved before step 7
+  - on a workshared model, what the modeller cannot edit is skipped and named - nothing is checked out or synchronised for them (Articles 10 and 12)
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+# Served as a summary, then one stage at a time (Skill.parts): each entry
+# names the purpose line its part starts at.
+stages:
+  - {stage: "0", starts: "STAGE 0 - INFORMATION GATE"}
+  - {stage: "1", starts: "STAGE 1 - THE AUDIT - READ, NOTHING CHANGED"}
+  - {stage: "2", starts: "STAGE 2 - SAY WHAT WAS FOUND, AND ASK"}
+  - {stage: "3", starts: "STAGE 3 - THE DUPLICATES OUT"}
+  - {stage: "4", starts: "STAGE 4 - SLIGHTLY OFF AXIS"}
+  - {stage: "5", starts: "STAGE 5 - PURGE, LAST"}
+  - {stage: "6", starts: "STAGE 6 - VERIFY"}
+  - {starts: "4. REPORT TO THE MODELLER"}
+
+note: >
+  WRITTEN 2026-11-11 IN A CLOUD SESSION, NOT RUN. No Revit was reachable. No
+  new capability: every step names one the library already has, and on the
+  day it was written only REPORT_OPEN_DOCUMENTS among them was DRAFT.
+
+  Rewritten 2026-11-28 on the owner's standard for a job method, and served
+  in stages. Its rules - the order of the changes, the purge rung by rung,
+  and that the library has no one-call purge, the owner's decision - were in
+  this note only, which heron_method never served; they are in the purpose
+  now, under section 6. Corrected then from the cards: REPORT_MODEL_DASHBOARD
+  and DELETE_ELEMENTS are PROVEN at version 5, not DRAFT; DELETE_ELEMENTS'
+  version 4 checks a count the yes named before anything goes, so steps 7 and
+  9 give it `expectedCount`; the Delete box is not shown while the owner's
+  Ask to Delete switch is off (D-197, amending D-142); and Heron can save the
+  model it works in since SAVE_DOCUMENT's version 3 (Q-69, D-171), so step 0
+  offers it - only when asked.
+
+  DRAFT until the audit and each change have been run on a saved scratch
+  copy and read back; no NEEDS-CHECKING group holds that run yet.

@@ -1,0 +1,163 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 15
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-036
+semantic-identity: "draw plain model or detail lines between points"
+kind: action
+domain: revit.elements
+capability: CREATE_LINE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO DRAW_FAMILY_DETAIL_LINES (draw-family-detail-lines), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to DRAW_FAMILY_DETAIL_LINES. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: DRAW_FAMILY_DETAIL_LINES
+  why: >
+    The same drawing: straight lines between points, as detail lines in one
+    view or as model lines on a plane. DRAW_FAMILY_DETAIL_LINES draws them
+    since its version 2 in a project too, from the millimetre shape language
+    ("path X,Y; X,Y", arcs, closed shapes), with lineKind detail or model
+    asked for in a project - this card's rule, there is no safe default - a
+    detail line refused with no view or in a 3D view in this card's words,
+    model lines on the plane planeMm gives (with no view a horizontal plane at
+    that height), its `created` elements for the next step, and every line
+    read back. NOT CARRIED, the one opposite rule: this card skipped a pair
+    shorter than Revit's shortest line, counted it in tooShort and drew the
+    rest; the keeper refuses the whole call naming the piece - all or nothing,
+    the safer rule, kept on the owner's instruction.
+
+purpose: >
+  Draws plain straight lines between pairs of points - either DETAIL lines,
+  which live in one view and print with it, or MODEL lines, which exist in the
+  model and appear in every view that sees them.
+
+  **WHICH OF THE TWO IS THE DECISION, AND IT IS NOT A DETAIL.** A detail line is
+  drawing, not building: it shows on that one sheet and nowhere else. A model
+  line is a real object in space that turns up in every plan, section and the
+  3D. Somebody who wanted a setting-out line on one plan and got model lines
+  finds them on twenty other drawings, and somebody who wanted a reference line
+  in the model and got detail lines cannot see it anywhere else. There is no
+  safe default, so the caller says which.
+
+  **A MODEL LINE NEEDS A PLANE TO LIVE ON, AND A DETAIL LINE NEEDS A VIEW.**
+  That is the asymmetry that makes one call fail where the other works. Model
+  lines here are drawn on a horizontal plane through their own height, which
+  covers a setting-out or reference line and is not meant for an arbitrary line
+  leaning through space.
+
+  **A LINE SHORTER THAN REVIT'S OWN TOLERANCE CANNOT EXIST**, and two points
+  typed the same by accident is the common way to ask for one. Those pairs are
+  counted and reported rather than throwing partway through a batch that has
+  already drawn twenty.
+
+  Points arrive in internal FEET. The mm the person spoke is converted at the
+  edge, before this.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: pointPairs
+      type: IList<IList<XYZ>>
+      source: request
+    - name: asDetail
+      type: bool
+      source: request
+    # Left out, this binds null since 2026-10-22 (row 5b-1320; the binder
+    # refused it before, row 5b-227): a model line needs no view, and the code
+    # refuses a detail line without one in its own words. Not run in Revit -
+    # NEEDS-CHECKING Group IT.
+    - name: view
+      type: View
+      source: request
+      optional: true
+  provides:
+    - name: created
+      role: result
+      type: IList<Element>
+    - name: tooShort
+      # Point pairs closer together than Revit's own tolerance - A LINE
+      # SHORTER THAN REVIT'S OWN TOLERANCE CANNOT EXIST, and two points typed
+      # the same is the common way to ask for one. Never a line it drew
+      # (D-52).
+      role: accounting
+      type: int
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-09-15'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 28236
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned asDetail true, created 2 item(s)
+    [DetailLine, DetailLine], refused 0 item(s), shortest 0.00256026455729167, tooShort 0.
+    inputs came pointPairs as given (2); asDetail as given; view as given. on Snowdon-scratch_ajmal.al
+  negative_case: 'run with asDetail=true, categoryName=Ducts, inViewOnly=FloorPlan: M1, pointPairs=0,0,0;
+    0,0,0, view=FloorPlan: M1 instead - chosen because it should not contain what this fragment
+    reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned asDetail true, created 0 item(s), refused 1 item(s) [1 pair(s) were
+    closer together than Revit''s shortest line an...], shortest 0.00256026455729167, tooShort
+    1. inputs came pointPairs as given (1); asDetail as given; view as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 6dc255b1525db2b7
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `NewDetailCurve` and `NewModelCurve` sit
+  on the creation factory reached through `Document.Create` and are unchanged
+  2020 through 2027, as are `Plane.CreateByNormalAndOrigin`, `SketchPlane.Create`
+  and `Line.CreateBound` - read off the reference assemblies at both ends. The
+  short-curve limit is taken from the application itself rather than typed as a
+  number, because it is a property of the installation and not a constant.
+
+# ROUTING - repeated in FIND_OVERLAPPING_LINES, CREATE_GRIDS and
+# DRAW_FAMILY_FILLED_REGION.
+#
+#   "draw a detail line here"            -> here
+#   "draw a line between these points"   -> here
+#   "put a setting out line on this plan" -> here, asDetail true
+#   "the lines are drawn twice on top of each other" -> FIND_OVERLAPPING_LINES -
+#                                          a READ over lines that already exist
+#   "draw a grid line"                   -> CREATE_GRIDS - a grid is a DATUM with
+#                                           a bubble and a name, on every view;
+#                                           a line is not
+#   "hatch this area"                    -> DRAW_FAMILY_FILLED_REGION - a filled
+#                                           region has a boundary AND a fill
+#   "draw a room separation line across an opening"
+#                                        -> CREATE_ROOM_SEPARATION_LINES - a
+#                                           detail or model line drawn here is
+#                                           never read by Revit's room
+#                                           boundary, so it splits no room.
+#                                           Repeated in that fragment
+
+utterances:
+  - draw a detail line here
+  - draw a line between these points
+  - put a setting out line on this plan
+  - add a model line
+  - draw some reference lines

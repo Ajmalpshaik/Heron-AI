@@ -1,0 +1,128 @@
+heron-agent: HERON-REVIT-WRK-014
+heron-step: 14
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-016
+semantic-identity: "rename a user workset"
+kind: action
+domain: revit.document
+capability: RENAME_WORKSET
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 2 (2026-11-20) - `refused` IS ONE STRING, NOT A LIST, and back to DRAFT.
+# FRAGMENT-ISSUES row 108 (issue #912, the owner's "yes, now" on 2026-11-20):
+# this card can only ever give ONE reason - each refusal ends its own
+# exclusive branch, read by hand in row 120 - and a one-reason list reached
+# the reply as "1 item(s) [...]", cut at 60 characters, so the reason was
+# lost. A string reaches the reply whole. Each refusal's words are
+# unchanged; it is assigned once, not appended, and is null when nothing
+# was refused. Version 1 was PROVEN (the proof block below, kept as the
+# record of what it proved); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group OP is run (D-30).
+
+purpose: >
+  Renames a user workset - the tidy-up when a project's workset names stop
+  matching the standard, or when a team name changes mid-job.
+
+  **A WORKSET IS NOT AN ELEMENT, WHICH IS WHY `EDIT_TEXT_VALUES` CANNOT DO
+  THIS.** It lives in the workset table, not in the model, and it is reached
+  through a different object entirely. Before this fragment, asking to rename one
+  resolved to `SET_VIEW_WORKSET_VISIBILITY` - which changes a drawing.
+
+  **DELETING A WORKSET IS NOT POSSIBLE ON EVERY RELEASE THIS LIBRARY SUPPORTS,
+  and that is checked rather than assumed.** The delete call is absent from
+  Revit 2020's assembly and present from 2024 - read at both ends. So it is
+  reached BY NAME, which keeps one source compiling everywhere and lets the
+  older release report a plain reason instead of failing to build.
+
+  **A NAME ALREADY IN USE IS REFUSED BY REVIT.** It is checked first, because a
+  throw mid-rename on a workshared model is a confusing place to end up.
+
+  **ON A MODEL THAT IS NOT WORKSHARED THERE ARE NO USER WORKSETS**, and that is
+  reported rather than thrown. An empty result there means the question does not
+  apply.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: worksetName
+      type: string
+      source: request
+    - name: newName
+      type: string
+      source: request
+    - name: deleteInstead
+      type: bool
+      source: request
+  provides:
+    - name: renamed
+      role: result
+      type: bool
+    - name: refused
+      # Why it declined, in the user's words. The evidence it looked and said
+      # no - never a thing it found, so it must not count toward "did this come
+      # back empty" (D-52).
+      # ONE STRING since version 2 (row 108): at most one reason fires, and
+      # a one-item list was cut to 60 characters in the reply. Null when
+      # nothing was refused.
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-09-08'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 27192
+  positive_case: run as it would normally be run - run inside a transaction and ROLLED BACK,
+    so the model was left exactly as it was. returned deleteInstead false, refused 0 item(s),
+    renamed true. inputs came worksetName as given; newName as given; deleteInstead as given.
+    on Snowdon-scratch_ajmal.al
+  negative_case: run with worksetName=NoSuchWorksetAnywhere, newName=HERON PROOF WS, deleteInstead=false
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction and ROLLED BACK, so the model was left exactly as it was. returned deleteInstead
+    false, refused 1 item(s) [no user workset called 'NoSuchWorksetAnywhere'. This model h...],
+    renamed false. inputs came worksetName as given; newName as given; deleteInstead as given.
+    on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 3ac5d85e7353a2ee
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `WorksetTable.RenameWorkset` and `IsWorksetNameUnique` are present 2020
+  through 2027. `DeleteWorkset` and `CanDeleteWorkset` are NOT on 2020 and ARE
+  on 2024 - read off the reference assemblies at both ends, which is the whole
+  reason the delete path is reached by name through reflection. Naming it
+  directly would break the 2020 build, and a try/catch does not help because it
+  never gets to run. This is the same shape as `CREATE_HVAC_ZONE`, in the
+  opposite direction: there a release TOOK a capability away, here an older
+  release never had one.
+
+# ROUTING - repeated in CREATE_WORKSET, LIST_WORKSETS and EDIT_TEXT_VALUES.
+#
+#   "rename this workset"                -> here
+#   "the workset names are wrong"        -> here
+#   "delete this workset"                -> here, and it reports plainly on the
+#                                           releases that cannot
+#   "make a workset for the ducts"       -> CREATE_WORKSET
+#   "what worksets are in this model"    -> LIST_WORKSETS - a READ
+#   "rename these elements"              -> EDIT_TEXT_VALUES field Name - a workset is NOT
+#                                           an element and lives in a different
+#                                           table entirely
+
+utterances:
+  - rename this workset
+  - the workset names are wrong
+  - delete this workset
+  - change the workset name
+  - tidy up the workset names

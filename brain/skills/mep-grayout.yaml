@@ -1,0 +1,202 @@
+heron-status: DRAFT
+heron-step: 14
+heron-since: 0.1.0
+heron-layer: brain
+
+id: mep-grayout
+name: Do the grayout
+domain: revit.view
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+risk: MODIFY
+
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to. Two sentences it served were corrected that day: "the values are
+# already settled - this skill does not re-ask them" (nothing in the method
+# holds a value, so a chat had nothing to apply and was told not to ask -
+# D-33 asks), and "one Ctrl+Z must put the whole view back" (the job is
+# several calls, each one entry in the undo list).
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a change through revit_change,
+  and a picture through revit_view_image, which is a tool and not a
+  capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. A DRAFT capability that
+  CHANGES the model is refused by revit_change until it is proved (D-117); a
+  DRAFT read runs and its answer says DRAFT.
+
+  THE MODEL. It changes a VIEW, not the geometry - but view overrides are
+  still document changes inside a transaction, which is why the risk is
+  MODIFY rather than EXECUTE. Every change goes to the model this chat is
+  pinned to - never the one that happens to be in front; revit_use_this_model
+  moves the chat. Each call is ONE entry in Revit's undo list, named after
+  it, and Revit's Undo takes it back - the job is two to four calls, so two
+  to four entries, never a second change to reverse the first. Whether Revit
+  asks Keep or Discard first is the owner's Ask to Keep switch, off as
+  installed (D-138): revit_health says which way it is set - with it off,
+  each change is kept at once. Say which it will be before the first change.
+
+
+  1. OBJECTIVE
+
+  Grey the architectural background and bring the services forward on one
+  view. The standard has FOUR parts: the background flattened to grey, the
+  services brought forward, insulation left as a quiet wrapper, and REBAR
+  SWITCHED OFF. The last is a category turned off in the view rather than an
+  override on elements - a different capability.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when the modeller asks for the grayout, or for the background grey
+  and the services strong, on a view.
+  Not this method:
+    * Every system in its own colour: the system-colours method.
+    * A drawing set's views made from scratch: the drawing-set method.
+  ONE THING HERE IS THE MODELLER'S DECISION, NOT A FACT. Whether the
+  background is greyed by CATEGORY (durable, covers what is drawn later,
+  all-or-nothing) or by SELECTED ELEMENTS (lets them grey some walls and not
+  others) is a modelling preference the API does not settle. It is written
+  category-first because that is what "grey the background" means as a
+  sentence, and because the element route silently rots - ask when the
+  request does not say.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know before anything is changed: which view; the grey and the line
+     weight for the background - the modeller's values, asked, never a
+     remembered default (D-33); the background categories; whether the
+     services are whole categories or a selection, and their colour; whether
+     rebar is switched off; whether the architecture is in this model or in
+     a link. Ask what is not said.
+     -> no Heron tool yet: these are the modeller's answers.
+     * A view is active and is not a schedule or a sheet; the view is not a
+       template, and its template does not lock graphic overrides.
+
+  STAGE 1 - THE BACKGROUND, BY CATEGORY
+  1. Flatten the background categories to grey.
+     -> SET_CATEGORY_GRAPHICS (PROVEN), with the view, the categories and
+        the overrides the modeller gave - one call.
+     * THE BACKGROUND IS DONE BY CATEGORY, NOT ELEMENT BY ELEMENT (since
+       2026-08-30). Greying every wall individually gives the right drawing
+       today and a wrong one tomorrow: a wall drawn after the grayout ran
+       keeps its normal graphics, because nothing ever touched it. A
+       category override covers what does not exist yet, and is one setting
+       to undo instead of four hundred.
+     * A CATEGORY OVERRIDE IN THE HOST NEVER REACHES INSIDE A LINK. With the
+       architecture linked, the link is greyed as one element:
+       -> OVERRIDE_GRAPHICS_IN_VIEW (PROVEN), with linksOnly and the link.
+
+  STAGE 2 - THE SERVICES FORWARD
+  2. Bring the services forward - whole categories, or the selection the
+     modeller handed in ("bring THESE ducts forward" is a real request, and
+     it is not the same shape as "grey all architecture").
+     -> HIGHLIGHT_VS_REST (PROVEN), with the elements handed in: it greys
+        everything else in the view and gives them a colour of their own.
+        Insulation and lining travel with their host, both ways.
+     -> OVERRIDE_GRAPHICS_IN_VIEW (PROVEN), for a selection given its own
+        overrides instead.
+
+  STAGE 3 - REBAR OFF
+  3. Switch the rebar category off in the view.
+     -> SET_CATEGORY_VISIBILITY (PROVEN), with the view, Structural Rebar
+        and visible=false. Not an override on elements - the CATEGORY is
+        switched off in the view, which is why overriding graphics could
+        never have done it.
+
+  STAGE 4 - VERIFY
+  4. Find what is in the view, to check nothing of the services was greyed
+     and nothing of the background left out.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), with inViewOnly the view.
+  5. Look at it.
+     -> revit_view_image of the view, and LOOK: the background grey, the
+        services strong, insulation quiet, no rebar. With a link, its walls
+        must read grey too.
+
+  STAGE 5 - REPORT
+  6. Say what was done, in Revit words.
+     -> no Heron tool yet: the report is the chat's, from the answers above.
+
+
+  4. REPORT TO THE MODELLER
+
+  After each stage, one line: what was done, what was read back. The final
+  report: the view, the categories greyed and with what, the services brought
+  forward, rebar off or not, the link greyed or not, and what was looked at in
+  the picture. What the modeller checks in Revit: the view itself, and a sheet
+  print of it. A step skipped, or done by hand, is named with who did it or
+  why. End with COMPLETED only when every part is done and looked at;
+  otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always grey the background by category unless the modeller asks for a
+      selection.
+    * Always ask the grey and the line weight - never a remembered default.
+    * Never change a view template from this method.
+    * Never take a change back with a second change - Revit's Undo, one entry
+      a call.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE. A grayout is done when the view has
+  been looked at - the calls not failing is not the check.
+
+# The words Ajmal actually says, not the words the technique is named after.
+utterances:
+  - do the grayout
+  - do the grayout for MEP
+  - grey out the background
+  - make the architecture light and the services strong
+  - grey the background and turn the rebar off
+
+# CAPABILITIES, never fragment ids. A fragment can be replaced, split or
+# retired without this file changing - that is what the registry is for.
+needs:
+  - FILTER_ELEMENTS_BY_CATEGORY
+  # The BACKGROUND half. Whole categories flattened to grey, so anything drawn
+  # into the view later is grey too. See the purpose - this is the difference
+  # between a grayout that stays true and one that rots as the model grows.
+  - SET_CATEGORY_GRAPHICS
+  # The SERVICES half, when it is a selection rather than whole categories.
+  - OVERRIDE_GRAPHICS_IN_VIEW
+  # Rebar off. Not an override on elements - the CATEGORY is switched off in
+  # the view, which is why overriding graphics could never have done it.
+  - SET_CATEGORY_VISIBILITY
+  # THE SKILL IS NAMED AFTER THIS CAPABILITY AND NEVER DECLARED IT. FRG-VIEW-038's
+  # own purpose is "greys everything else in the view and gives the elements
+  # handed in a colour of their own - THE GRAYOUT". Added 2026-09-19: "do the
+  # grayout" resolves to it BY IDENTITY, so the library answered this skill's
+  # flagship sentence with a capability outside its plan every single time, not
+  # sometimes (FRAGMENT-ISSUES row 132).
+  - HIGHLIGHT_VS_REST
+
+# What must be true BEFORE it runs, so it fails early with something
+# useful instead of deep inside a transaction (docs/09 s2).
+preconditions:
+  - a view is active and is not a schedule or sheet
+  - the view is not a template, and its template does not lock graphic overrides
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  Rewritten 2026-11-28 on the owner's standard for a job method. What this note
+  held - a view change is still a document change, so the risk is MODIFY; and
+  the background by CATEGORY or by SELECTED ELEMENTS is the modeller's
+  decision, written category-first - is in the purpose now, because
+  heron_method serves the purpose and not this note. Corrected that day: "one
+  Ctrl+Z must put the whole view back" - the job is two to four calls, each its
+  own undo entry; and "the values are already settled" - nothing here holds
+  them, so they are asked (D-33). DRAFT until the whole job has been run on a
+  real model with a negative case (D-30).

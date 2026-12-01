@@ -1,0 +1,160 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-045
+semantic-identity: "put this view's whole filter set onto other views"
+kind: action
+domain: revit.views
+capability: COPY_VIEW_FILTERS
+# IN THE SOURCE'S OWN ORDER, WITH ITS ENABLE FILTER TICK (version 2, row
+# 5b-1853). Where two filters set the same thing on one element the higher one
+# wins, so the order is part of the look. From Revit 2021 the source's order
+# is read and each copy carries its Enable Filter tick, read back; version 1
+# copied in the order the filters were made and left the tick behind. On Revit
+# 2020 the API cannot read the order: the copies go in the order the filters
+# were made, and the answer says so.
+# VERSION 3 (2026-11-20, row 5b-1917, issue #1114): a target view is blocked
+# only when its view template CONTROLS its filters, read from the template's
+# own include list - version 2 blocked every view with a template, even one
+# whose template leaves V/G Overrides Filters free. Still DRAFT; Group OR's
+# OR17 runs on version 3, with OR28 for this.
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Copies the filters from one view onto other views - each filter WITH the
+  override that makes it look like something and WITH its on/off state. The
+  answer to *"I set the colours up on this plan, now put the same on the other
+  twelve"*.
+
+  **ADDING THE FILTER IS NOT COPYING IT, AND THIS IS THE WHOLE REASON THE
+  FRAGMENT EXISTS.** `AddFilter` puts the filter on the view with EMPTY
+  overrides - no colour, no line weight, nothing. The look lives in a separate
+  object, and the on/off state in a third. Copy the filter alone and you get
+  twelve views carrying the right filters and showing no change at all, which
+  reads as the job not having run. All three are copied here, and the report
+  says which of the three moved.
+
+  **A VIEW GOVERNED BY A TEMPLATE WILL NOT TAKE ITS OWN FILTERS**, and that is
+  the case a batch quietly loses. The template owns Visibility/Graphics. Such
+  views are NAMED with their template, because the fix - copy onto the template
+  instead - changes every view using it at once and is usually what was wanted.
+
+  **It is not APPLY_VIEW_FILTER in a loop.** That one puts ONE filter on a view
+  with an override the caller built. This reads a working view and replicates
+  it, which is a different question: nobody copying a set knows what the twenty
+  overrides on it are, and having to describe them would be the reason not to
+  do it.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: sourceView
+      type: View
+      source: request
+    - name: targetViews
+      type: IList<View>
+      source: request
+    - name: onlyFilterNamed
+      # One filter, by its exact name. Left out, every filter on the source
+      # view is copied - the fragment copies all when this is empty (rows 101
+      # and 5b-227, 2026-11-20: optional with no absent was refused).
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: viewsChanged
+      role: result
+      type: int
+    - name: filtersApplied
+      role: result
+      type: int
+    - name: blockedByTemplate
+      # Views whose template owns Visibility/Graphics, so they will not take
+      # their own filters - THE CASE A BATCH QUIETLY LOSES. Never a view it
+      # changed (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      # Version 2. The order the copies went in, filters that kept their
+      # place on a target, an Enable Filter tick that did not read back
+      # (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: 4355-BHVD-3D-60P00-BL003A (43,036 elements), Revit 2020, session 29500
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned blockedByTemplate 0 item(s), filtersApplied
+    20, findings 1 item(s) [Revit 2020 cannot tell Heron the order of the source's filte...],
+    getEnabled (null), getOrdered (null), keptPlace 0, refused 0 item(s), setEnabled (null),
+    sourceFilterIds 20 item(s) [9580354, 9580355, 9580356, ...], tickFailed 0 item(s), toCopy
+    20 item(s) [9580354, 9580355, 9580356, ...], viewsChanged 1. inputs came sourceView as
+    given; targetViews as given (1); onlyFilterNamed given empty - "", the card's own default
+    (optional). on 4355-BHVD-3D-60P00-BL003A
+  negative_case: run with sourceView=PLOT PLAN AT EL. +106.900 TOC_HVAC Copy 1, targetViews=PLOT
+    Equipment Layout PLAN AT EL. +106.900 TOC Copy 1 Copy 1, onlyFilterNamed=ZZZNOTHINGHERE
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    blockedByTemplate 0 item(s), filtersApplied 0, findings 1 item(s) [Revit 2020 cannot tell
+    Heron the order of the source's filte...], getEnabled (null), getOrdered (null), keptPlace
+    0, refused 1 item(s) [filter 'ZZZNOTHINGHERE' is not on 'PLOT PLAN AT EL. +106.900...],
+    setEnabled (null), sourceFilterIds 20 item(s) [9580354, 9580355, 9580356, ...], tickFailed
+    0 item(s), toCopy 0 item(s), viewsChanged 0. inputs came sourceView as given; targetViews
+    as given (1); onlyFilterNamed as given. on 4355-BHVD-3D-60P00-BL003A
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: dc82efa01aa2e93e
+  fingerprint: 530ce12652c8b221
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `GetFilters`, `AddFilter`,
+  `GetFilterOverrides`, `SetFilterOverrides`, `GetFilterVisibility` and
+  `SetFilterVisibility` are all present on `View` from 2020 through 2027 - read
+  off the reference assemblies at both ends. `GetOrderedFilters`,
+  `GetIsFilterEnabled` and `SetIsFilterEnabled` arrived at 2021 and are absent
+  from 2020 (`tools/api-surface --members View --inherited`, 2026-11-19; row
+  5b-1852 - this note said 2024 until then). Version 2 uses all three, reached
+  BY NAME so one source still builds on 2020, where they are null and the
+  copies go in id order.
+
+# ROUTING - repeated in APPLY_VIEW_FILTER and REPORT_VIEW_FILTERS.
+#
+#   "copy the view filters from this view to the other views" -> here
+#   "put the same filters on the rest of the plans"           -> here
+#   "match the filter settings on these views"                -> here
+#   "put that filter on this view"       -> APPLY_VIEW_FILTER - ONE filter,
+#                                           with an override the caller built
+#   "what filters are on this view"      -> REPORT_VIEW_FILTERS - a READ
+#   "make a filter for supply air"       -> CREATE_VIEW_FILTER
+
+utterances:
+  - copy the view filters from this view to the other views
+  - put the same filters on the rest of the plans
+  - match the filter settings on these views
+  - copy the filter overrides to these views
+  - give these views the same filters as this one

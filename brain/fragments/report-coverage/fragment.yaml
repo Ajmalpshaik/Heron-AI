@@ -1,0 +1,134 @@
+heron-agent: HERON-REVIT-PRF-017
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-024
+semantic-identity: "how much floor does each diffuser actually serve"
+kind: action
+domain: revit.document
+capability: REPORT_COVERAGE
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Reports what each point-based element covers at a stated radius - the area
+  each one serves, the total, and how far each is from its nearest neighbour.
+  Built for air terminals and it works for anything placed on a grid: lights,
+  sprinklers, detectors, sockets.
+
+  **THE RADIUS IS THE CALLER'S AND THERE IS NOTHING IN THE MODEL TO READ IT
+  FROM.** A diffuser carries flow, pressure drop and neck size; it does not
+  carry a coverage. What one covers is a design decision - a throw at a
+  velocity, a code spacing, a lighting level - and a fragment that invented one
+  would put a number nobody chose into a layout somebody signs.
+
+  **THE TOTAL IS AN UPPER BOUND, NOT AN ANSWER, AND OVERLAPS ARE WHY.** Circles
+  that overlap are counted twice in a sum. The total is still worth having
+  against a room's area - if it is BELOW the floor area there are certainly
+  gaps - but a total above it proves nothing. Said here rather than left for
+  somebody to work out from a number that looks like a result.
+
+  **THE NEAREST-NEIGHBOUR DISTANCE IS WHERE THE GAPS SHOW.** Two elements
+  further apart than twice the radius cannot overlap, so there is floor between
+  them nothing covers. That comparison is the one that finds a hole in a
+  layout, and it is reported per element.
+
+  ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+    # MILLIMETRES, divided by 304.8 in the code before first use (D-71). This
+    # comment said "Internal units." until 2026-09-24, while the code and its
+    # own proof - 50000 in, 164.04 feet used - said millimetres. No default: a
+    # throw, a code spacing and a lighting level are three different numbers
+    # for the same diffuser.
+    - name: coverageRadius
+      type: double
+      source: request
+  provides:
+    - name: areaEach
+      # The circle area for the radius asked for. Arithmetic on the input,
+      # not a fact about the model.
+      role: accounting
+      type: double
+    - name: areaTotal
+      # The same multiplied by how many there are. Also arithmetic on the
+      # input.
+      role: accounting
+      type: double
+    - name: nearestNeighbour
+      # The distance from each element to its closest neighbour. Measured
+      # for every one regardless of the radius, so it is what the answer is
+      # computed FROM, never the answer (D-52).
+      role: accounting
+      type: IDictionary<ElementId, double>
+    - name: gapSuspects
+      role: result
+      type: IList<ElementId>
+    - name: noPoint
+      # Elements with no point to measure coverage from, so it could not be
+      # measured. The evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,533 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values. returned MillimetresPerFoot
+    304.8, areaEach 135.263287556136, areaTotal 405.789862668407, coverageRadius 6.56167979002625,
+    gapSuspects 3 item(s) [926501, 926502, 926503], nearestNeighbour 3 entry(ies), noPoint
+    0 item(s), placed 3 item(s) [[926501, (16.404199475, 16.404199475, 0.000000000)], [926502,
+    (49.212598425, 16.404199475, 0.000000000)], [926503, (82.020997375, 16.404199475, 0.000000000)]].
+    inputs came elements from the selection (3); coverageRadius as given. on test projject
+  negative_case: run with categoryName=Mechanical Equipment, inViewOnly={3D}, coverageRadius=50000
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running select-by-category-name, set-selection with this phase's
+    own values. returned MillimetresPerFoot 304.8, areaEach 84539.5547225848, areaTotal 253618.664167754,
+    coverageRadius 164.041994750656, gapSuspects 0 item(s), nearestNeighbour 3 entry(ies),
+    noPoint 0 item(s), placed 3 item(s) [[926501, (16.404199475, 16.404199475, 0.000000000)],
+    [926502, (49.212598425, 16.404199475, 0.000000000)], [926503, (82.020997375, 16.404199475,
+    0.000000000)]]. inputs came elements from the selection (3); coverageRadius as given.
+    on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 4a370a1adadb9cc8
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. It reads each element's location point
+  and does arithmetic - nothing here touches an API that has moved, and no
+  units call is involved, which is what keeps it clear of the 2021 change.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "how much does each diffuser cover"  -> here
+#   "are there gaps in this layout"      -> here - `gapSuspects` and the
+#                                           neighbour distances
+#   "how many do i need for this room"   -> that is a layout decision, not a
+#                                           model read: the room's area comes
+#                                           from REPORT_ROOM_SPACE_DATA and the
+#                                           arithmetic belongs to whoever is
+#                                           designing
+#   "is anything in the way"             -> PROBE_AROUND_ELEMENTS, for a layout
+#                                           that has to be buildable as well as
+#                                           complete
+#   "how far apart are these"            -> MEASURE_DISTANCE, between two named
+#                                           elements rather than across a set
+#   "colour them by how much"            -> SHOW_ANALYSIS_HEATMAP
+
+utterances:
+  - how much floor does each diffuser cover
+  - are there gaps between these detectors
+  - coverage of the sprinklers
+  - what area does each of these serve
+  - are there gaps in this layout

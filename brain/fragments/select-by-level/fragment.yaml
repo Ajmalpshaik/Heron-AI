@@ -1,0 +1,183 @@
+heron-agent: HERON-REVIT-LVL-027
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-012
+semantic-identity: "everything on one level, with no category named first"
+kind: filter
+domain: revit.selection
+capability: SELECT_BY_LEVEL
+version: 2
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO FILTER_ELEMENTS_BY_CATEGORY
+# (filter-elements-by-category), on the owner's instruction in conversation: "make sure there is no
+# duplicate tools", every conflict to keep the SAFER rule. Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable and
+# it can be brought back. Nothing offers it now - retrieval leaves DEPRECATED
+# out, and its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to FILTER_ELEMENTS_BY_CATEGORY. The proof below, where
+# there is one, is the record of what this card's code did, not a claim about
+# today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FILTER_ELEMENTS_BY_CATEGORY
+  why: >
+    The same job: FILTER_ELEMENTS_BY_CATEGORY version 5 takes a level with no
+    category and reads every category on it, with this card's `categories` list,
+    `unresolvedLevel`, `findings` - "N of M scanned are on level X" and the
+    whole-model warning - and links matched by the level's name, counted and
+    never selected. Its level lookup is the fixed one (row 5b-335): a parameter
+    that holds no level is passed over, where this card answered with the first
+    one an element had. A level id that is not a level is refused there too.
+
+purpose: >
+  Answers "what is on Level 2" when **no category has been named** - the
+  whole-model question a modeller asks before a floor-by-floor check, a level
+  clean-up, or a hand-over of one storey.
+
+  **FILTER_ELEMENTS_BY_CATEGORY already takes a level, and is the better answer
+  whenever a category is known.** It bounds the scan to one category and is
+  cheaper by the size of the model. This exists for the case it cannot serve:
+  no category at all, or several at once. Where they overlap, that one wins,
+  and both files carry the same cross-reference.
+
+  **It shares that fragment's level lookup exactly, including the last entry.**
+  There is no single "which level is this on" call - a wall keeps it on
+  `Wall.LevelId`, many elements on `Element.LevelId`, a family instance on its
+  own parameters, and an MEP curve ONLY on `RBS_START_LEVEL_PARAM`, where the
+  other four are absent rather than empty. A lookup that stops before that last
+  one returns a confident zero for every duct in the model.
+
+  **An element whose level cannot be resolved is COUNTED, not dropped.** That is
+  the same decision, for the same reason: silently dropping it turns a broken
+  lookup into a smaller number with no explanation. A great many elements
+  legitimately have no level - views, sheets, materials, most annotation - so
+  an unbounded run reports a large `unresolvedLevel` and that is correct.
+
+  **Unbounded, this walks the whole model.** Give a category list unless the
+  question really is about every category.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, every loaded link is read too and
+  `linksSearched` says how many were: set and 0 means "you asked, and none
+  are loaded", which is a different answer from host-only. Each link is asked for the level by the host
+  level's NAME - a link's levels are its own - and its matches are counted
+  per link in `linkedMatches`.
+  **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
+  revives ids against this model, and a linked id that happens to be in
+  use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
+  nested inside a link are not read, and are counted in the answer. This
+  is version 2; version 1's proof no longer describes the code, and the
+  fragment is DRAFT until it is proved again.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: levelId
+      type: ElementId
+      source: request
+    - name: categories
+      type: IList<BuiltInCategory>
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: unresolvedLevel
+      # How many had no level found at all, so a broken lookup reads as such
+      # instead of as a plausible zero. Shared exactly with
+      # FILTER_ELEMENTS_BY_CATEGORY (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then one line per link. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,027 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run. returned elements 5 item(s) [Generic - 200mm,
+    Generic - 200mm, Generic - 200mm, ...], findings 1 item(s) [5 of 5 scanned element(s)
+    are on level 'Level 1', within 1 c...], includeLinks false, level Level, levelParameterOrder
+    5 item(s) [FAMILY_LEVEL_PARAM, SCHEDULE_LEVEL_PARAM, LEVEL_PARAM, ...], linkBlocked ,
+    linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s)
+    [Host model only - links not read], linkedTotal 0, linksSearched 0, nestedLinks 0, unresolvedLevel
+    0. inputs came levelId as given; categories as given (1); includeLinks not given - false
+    (optional). on Project2
+  negative_case: 'run with categories=Walls, categoryName=Text Notes, inViewOnly=FloorPlan:
+    Level 1, levelId=Level 2 instead - chosen because it should not contain what this fragment
+    reports. returned elements 0 item(s), findings 1 item(s) [0 of 5 scanned element(s) are
+    on level ''Level 2'', within 1 c...], includeLinks false, level Level, levelParameterOrder
+    5 item(s) [FAMILY_LEVEL_PARAM, SCHEDULE_LEVEL_PARAM, LEVEL_PARAM, ...], linkBlocked ,
+    linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s)
+    [Host model only - links not read], linkedTotal 0, linksSearched 0, nestedLinks 0, unresolvedLevel
+    0. inputs came levelId as given; categories as given (1); includeLinks not given - false
+    (optional). on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 93ecd1011555e8f2
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Wall.LevelId`, `Element.LevelId` and
+  the five level BuiltInParameters are present 2020 through 2027, compiled at
+  both ends. ElementId is compared to ElementId and never read as a number, and
+  categories are handed to `ElementMulticategoryFilter` as BuiltInCategory
+  values rather than as ElementIds built from them - which is what would have
+  made 2024's 64-bit ids matter here.
+
+# ROUTING - repeated in FILTER_ELEMENTS_BY_CATEGORY and SET_ELEMENT_LEVEL.
+#
+#   "what is on level 2"             -> here. No category named, so the
+#                                       category-bound filter cannot answer it
+#   "select everything on this level" -> here
+#   "all the pipes on level 2"       -> FILTER_ELEMENTS_BY_CATEGORY, which
+#                                       takes a level and bounds the scan to
+#                                       one category. Cheaper, and the right
+#                                       answer whenever a category is named
+#   "what level is this on"          -> READ_ELEMENT_LEVEL - one element, not
+#                                       a sweep
+#   "move these to level 2"          -> SET_ELEMENT_LEVEL - this one only reads
+#   "what levels are there"          -> REPORT_LEVEL_ELEVATIONS - the names and elevations,
+#                                       which is what you need before you can
+#                                       name one here
+
+utterances:
+  - what is on level 2
+  - select everything on this level
+  - show me everything on the second floor
+  - find all elements on a level
+  - which elements sit on this storey

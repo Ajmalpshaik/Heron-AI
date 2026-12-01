@@ -1,0 +1,136 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 15
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-003
+semantic-identity: "make a new drawing sheet with this number and this name"
+kind: action
+domain: revit.sheets
+capability: CREATE_SHEET
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_SHEETS (create-sheets), on the owner's instruction
+# in conversation: "now merge the other duplicates also". Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable
+# and it can be brought back. Nothing offers it now - retrieval leaves
+# DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to CREATE_SHEETS. The proof
+# below is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_SHEETS
+  why: >
+    The same job: a numbered, named sheet on a title block, the number checked
+    for a clash before anything is made. CREATE_SHEETS makes one or many and
+    reads the number and the name back apart. Its version 2 took every rule of
+    this card's it lacked: the clash check ignores capitals and names the sheet
+    holding the number, an empty number is refused, Revit's own words are passed
+    on when ViewSheet.Create throws, and the title block is matched as Family:
+    Type. One rule was opposite and the safer was kept: a sheet with no title
+    block is made there only when the caller says none outright, flagged
+    noTitleblock, where this card made one whenever no title block came.
+
+purpose: >
+  Creates one sheet, numbered and named, with a titleblock.
+
+  **The sheet number is checked for a clash BEFORE anything is created.** Revit
+  refuses a duplicate number by throwing, and a throw part-way through leaves
+  the sheet made and unnumbered - a blank row in the register that somebody has
+  to find. So the number is looked up first and the whole thing is
+  refused if it is taken.
+
+  **It was the missing link in producing a set.** Before it, *"make a new
+  sheet"* resolved to a fragment that creates something else entirely.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: sheetNumber
+      type: string
+      source: request
+    - name: sheetName
+      type: string
+      source: request
+    - name: titleblockTypeId
+      type: ElementId
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+    - name: noTitleblock
+      # That no title block could be placed. The evidence it looked and could
+      # not, never a thing it did (D-52).
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,466 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created 1 item(s) [id 926037],
+    noTitleblock false, refused (null), wanted HERON-03. inputs came sheetNumber as given;
+    sheetName as given; titleblockTypeId as given. on test projject
+  negative_case: 'run with sheetNumber=HERON-01, sheetName=HERON CLASH, titleblockTypeId=A1
+    metric: A1 metric instead - chosen because it should not contain what this fragment reports
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned created (null), noTitleblock false, refused sheet number HERON-01 is already
+    used by "HERON TEST SHEET" - Revit refuses a duplicate, and creating it first and numbering
+    it after leaves an unnumbered sheet in the model, wanted HERON-01. inputs came sheetNumber
+    as given; sheetName as given; titleblockTypeId as given. on test projject'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 3f884613a239d0ef
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `ViewSheet.Create(Document, ElementId)` is unchanged 2020 to 2027, and so are
+  `SheetNumber` and `Name`. The titleblock type arrives as an `ElementId` taken
+  from a live element, so nothing here builds an ElementId from an int and
+  2024's move to 64-bit ids does not reach this code.
+
+# THE CHAIN THIS COMPLETES, in a comment rather than in `purpose` because
+# `purpose` is indexed and naming the neighbouring capabilities there took
+# "add the view to the drawing sheet" off PLACE_VIEW_ON_SHEET, whose sentence
+# it is:
+#
+#   CREATE_SECTION_VIEW  makes the drawing
+#   CREATE_SHEET         makes the sheet          <- here
+#   PLACE_VIEW_ON_SHEET  puts one on the other
+#   LIST_SHEETS          reads the result back
+
+# ROUTING - repeated in LIST_SHEETS and PLACE_VIEW_ON_SHEET.
+#
+#   "make a new sheet"          -> here
+#   "create a sheet"            -> here
+#   "list the sheets"           -> LIST_SHEETS - a QUESTION
+#   "put this view on a sheet"  -> PLACE_VIEW_ON_SHEET, which needs a sheet to
+#                                  exist first and does not make one
+#   "renumber the sheets"       -> EDIT_TEXT_VALUES on the number parameter;
+#                                  nothing here changes an existing sheet
+
+#   "make a sheet list schedule"       -> CREATE_SHEET_LIST - the index OF the
+#                                        sheets, including placeholders
+utterances:
+  - make a new sheet
+  - create a sheet
+  - add a sheet to the project
+  - I need a new sheet
+  - set up a sheet for this
+  - open up a new sheet

@@ -1,0 +1,105 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-006
+semantic-identity: "which views on sheets have no view template holding them to the standard"
+kind: filter
+domain: revit.qa
+capability: FIND_VIEWS_WITHOUT_TEMPLATE
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO FIND_VIEWS (find-views), on the owner's
+# instruction in conversation: "make sure there is no duplicate tools", then
+# "ok go ahead merge all". Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to FIND_VIEWS. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FIND_VIEWS
+  why: >
+    The same job - which views, narrowed by whether a view template holds
+    them. FIND_VIEWS version 2 takes withoutTemplate true: sheets, schedules
+    and legends left out, the views on sheets first, each named in findings
+    with its sheet number, the working views on no sheet counted and not
+    listed; onSheets. Where the rules differed the safer was kept: a view is
+    on a sheet by viewports, schedule placements and each sheet's own list
+    together, and the browser and internal views this card listed as
+    untemplated are set aside as FIND_VIEWS always did. Not carried, as
+    opposite: the answer in collector order - it is in name order, views on
+    sheets first.
+
+purpose: >
+  Finds views with no view template, and says which of them are on a sheet.
+
+  **A view with no template is one nobody is holding to the standard.** Its
+  scale, its visibility settings and its graphics are whatever somebody last
+  set by hand, and it will not follow when the template changes. On a view that
+  is on a sheet, that is a drawing that quietly stops matching the rest of the
+  set.
+
+  **On a sheet or not is the whole difference.** A working view somebody made to
+  check something needs no template and never will. The same view placed on a
+  sheet is being issued. So both are reported and the ones on sheets are named
+  separately - a flat list of every untemplated view in a project is hundreds of
+  rows and nobody reads it.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: findings
+      type: IList<string>
+    - name: onSheets
+      role: result
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: >
+    Snowdon Towers Sample HVAC.rvt (9,628 elements) and Project1 (3,410 elements, unsaved default template), both open at once in Revit 2024.3
+  positive_case: >
+    Snowdon Towers: 8 views with no template, of which 3 are ON SHEETS and named as issued - 'Cover - ON SHEET M000, no view template'. The issued ones are the half that matters on a drawing set.
+  negative_case: >
+    Project1: 18 views with no template and issued 0 - none of them is on a sheet, so none is an issue. The fragment separates 'working view with no template' from 'issued drawing with no template' rather than counting both as faults.
+  second_route: >
+    FIND_UNPLACED_VIEWS and LIST_SHEETS agree in the same run that Project1 has nothing on a sheet.
+  fingerprint: "6acb02f8a9918238"
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `View.ViewTemplateId`, `View.IsTemplate` and `ViewSheet.GetAllPlacedViews()`
+  are unchanged 2020 to 2027 - read off the reference assemblies at both ends.
+  No ElementId is built from an int, so 2024's 64-bit ids do not reach this
+  code.
+
+# ROUTING - repeated in APPLY_VIEW_TEMPLATE and FIND_SHEETS.
+#
+#   "which views have no template"  -> here
+#   "check the views before issue"  -> here
+#   "apply the template to these"   -> APPLY_VIEW_TEMPLATE - it is the fix, and
+#                                      this finds what needs fixing
+#   "list the sheets"               -> FIND_SHEETS
+
+utterances:
+  - which views have no template
+  - check the views before issue
+  - are all the views templated
+  - find the views missing a template
+  - which drawings are not on the standard

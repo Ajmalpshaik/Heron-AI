@@ -1,0 +1,272 @@
+heron-agent: HERON-REVIT-SCH-026
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-056
+semantic-identity: "what this schedule is set up to do - its columns, its sorting, its filters"
+kind: action
+domain: revit.schedules
+capability: REPORT_SCHEDULE_DEFINITION
+version: 3
+source: OFFICIAL
+risk: READ
+
+# VERSION 2 (2026-10-21, row 5b-1290). EVERY FILTER RULE, NUMBERED, ON ONE
+# LINE. On a real project in Revit 2020 two duplicated duct heater schedules
+# came back "filterCount 4" and nothing a modeller could read: the rules were
+# one line inside `findings`, and a list is cut to three entries before anyone
+# reads it - the filter line is the fourth. `filterRules` is a new result, one
+# string: each schedule's rules numbered in the order the schedule holds them,
+# each column by its printed heading, the match type in words and the value as
+# Revit shows it - a Level rule's level by NAME. The numbers are the ones
+# SET_SCHEDULE_FILTERS version 2 counts with in `ruleNumber`, so the rules can
+# be read before a change and after it. Only the filter part of the report
+# changed: the same rule wording is in `findings`, columns, sorting and totals
+# are as version 1 reported them. Version 2 was run and signed on Revit 2020
+# on 2026-10-21 (NEEDS-CHECKING Group IH, #721) - the proof below was that one then.
+
+purpose: >
+  Reads back how a schedule is CONFIGURED - the columns it carries, the order
+  they sit in, what it sorts and groups by, what it filters out, and whether it
+  totals. It changes nothing.
+
+  IT EXISTS BECAUSE EVERY QUESTION ABOUT A SCHEDULE WAS BEING ANSWERED BY THE
+  FRAGMENT THAT ADDS COLUMNS TO ONE. Measured against the library before this
+  batch, *"what columns does this schedule have"*, *"show the schedule filter
+  rules"* and *"what fields are in this schedule"* all resolved to
+  `ADD_SCHEDULE_FIELDS` or `FIND_SCHEDULES`. The first is a **write** answering
+  a question; the second finds the schedule and then has nothing to say about
+  it. A question must not be answered by a fragment that modifies anything.
+
+  **A HIDDEN COLUMN IS STILL A COLUMN, and that is the row worth reading.**
+  Revit keeps a hidden field in the definition - it is in the schedule, it is
+  simply not drawn. Somebody looking at the sheet and asking "where did the
+  Level column go" is looking at a schedule that still HAS the Level column.
+  Listing only what is visible would confirm their wrong guess, so hidden
+  columns are listed and marked rather than omitted.
+
+  **A FILTER'S NUMERIC VALUE IS REPORTED IN REVIT'S INTERNAL UNITS AND SAID TO
+  BE.** A double filter value could be a length, an airflow, a pressure or an
+  angle, and telling them apart needs the units API - which is the call that
+  breaks at Revit 2021 and is forbidden here. So the number is handed back raw
+  with the internal-units caveat attached rather than converted on a guess. A
+  number converted by the wrong rule is worse than a number nobody converted:
+  it looks finished.
+
+  **A FILTER VALUE IS READ THROUGH THE GETTER THAT MATCHES ITS KIND.** Asking
+  a string filter for its double value throws. Each filter is asked what kind
+  of value it holds first, which is also the honest way to report a filter that
+  holds no value at all - "has a value" and "is blank" are real filter types.
+
+  **EVERY FILTER RULE IS LISTED, NUMBERED, IN ONE LINE (version 2).**
+  `filterRules` holds each schedule's rules - "'DUCT HEATER SCHEDULE': 1. Type
+  Mark equals 'MFD'; 2. Level equals 'FIRST FLOOR'" - each column by the
+  heading it prints under (and its field name beside it when the heading was
+  renamed), the match type in words, the value as Revit shows it. An element
+  value - a Level rule holds the level, not its name - is shown by the
+  element's NAME. A schedule with no rules says so. The numbers are the ones
+  SET_SCHEDULE_FILTERS' `ruleNumber` counts with. One string, not a list,
+  because a list is cut to three entries before anyone reads it - which is how
+  four rules over two schedules came back as a count and nothing else.
+
+# VERSION 3 (2026-10-21, FRAGMENT-ISSUES row 5b-1292). Kept out of the purpose
+# on purpose: the purpose is searched. MEASURED: a two-line purpose paragraph
+# about prefixes and separators moved this card's own "show the schedule
+# filter rules" from first to second by nearness on the trained backend
+# (tools/check-routing.py), so it was taken out again.
+#
+#   Built so a combined column can be read back after ADD_SCHEDULE_COMBINED_
+#   FIELD edits it. On 2026-10-21, Revit 2020, the column that tool added to
+#   'DUCT HEATER SCHEDULE (ROOF FLOOR)' showed "20001300x" and nothing in
+#   Heron could say why: this report named the column and stopped. Now every
+#   combined column is listed in
+#   `combinedFields` - the schedule, its heading, its column number, how Revit
+#   draws it ('[Duct_Accessory_Width][Duct_Accessory_Height]x' showed that
+#   fault at a glance), and per part its parameter, prefix, suffix and the
+#   separator Revit draws AFTER it. An empty one is said "none", so a blank
+#   separator and a missing one do not read alike. Each parameter is named as
+#   the schedule offers it - matched on its id, never read as a number - so it
+#   can be typed straight back into ADD_SCHEDULE_FIELDS. The column
+#   line in `findings` carries the same drawn form, and the first line counts
+#   the combined columns. A column whose parts will not open is said so and
+#   the rest of the report goes on.
+#
+#   Built on version 2 (row 5b-1290, filter rules) and changing none of it.
+#   Still READ ONLY. Version 2's proof below (signed 2026-10-21, #721) no
+#   longer described the code and was kept as a record; the card was DRAFT at
+#   the time, until the version 3 proof (NEEDS-CHECKING Group IG) is signed.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: fieldNames
+      role: result
+      type: IList<string>
+    - name: hiddenFieldNames
+      # A HIDDEN COLUMN IS STILL A COLUMN, and that is the row worth reading -
+      # Revit keeps it in the definition where nothing on the drawing shows
+      # it.
+      role: result
+      type: IList<string>
+    - name: combinedFields
+      # VERSION 3. One line per combined column: schedule, heading, column
+      # number, how Revit draws it, and each part's parameter, prefix, suffix
+      # and the separator after it. ONE string, lines joined by "  ||  ", for
+      # filterRules' reason: a list is shown as three entries cut to sixty
+      # characters. Empty when no combined column was found.
+      role: result
+      type: string
+    - name: filterCount
+      role: result
+      type: int
+    - name: filterRules
+      # VERSION 2. Every schedule's filter rules, numbered, on one line - the
+      # column by its printed heading, the match type in words, the value as
+      # Revit shows it, an element value by name. Empty when no schedule was
+      # described.
+      role: result
+      type: string
+    - name: sortFieldCount
+      role: result
+      type: int
+    - name: skippedNotSchedules
+      type: int
+      # Handed in and not a schedule - a wall has no columns or sort order.
+      # A count of what was passed over, not of anything described.
+      role: accounting
+
+# WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
+# read that block's own date and fingerprint, not this comment, for what ran.
+# VERSION 2's PROOF, KEPT AS A RECORD - signed by Ajmal PS on 2026-10-21
+# (Group IH, #721). Version 3 changed impl/, so its fingerprint no longer
+# described the code and the card was DRAFT at the time, until
+# NEEDS-CHECKING Group IG proves version 3 (D-30).
+proof:
+  date: '2026-10-22'
+  by: Ajmal PS
+  model: Heron Capture Test (21,317 elements), Revit 2020, session 60544
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values. returned combinedFields
+    , combinedLines 0 item(s), fieldNames 8 item(s) [Mark, Manufacturer, Model, ...], filterCount
+    1, filterRuleLines 2 item(s) [''Level 2 WSHP Schedule'': 1. Mark begins with ''2-'', ''<Revision
+    Schedule> 4'': no filter rules], filterRules ''Level 2 WSHP Schedule'': 1. Mark begins
+    with ''2-''  ||  ''<Revision Schedule> 4'': no filter rules, findings 9 item(s) [2 schedule(s)
+    described. 8 column(s) in total, 1 of them hid..., ''Level 2 WSHP Schedule''  - 4 column(s),
+    in this order: Mark ...,     sorted by: nothing - the rows come back in Revit''s own o...,
+    ...], hiddenFieldNames 1 item(s) [Revision Sequence], matchWords Func`2, partName Func`3,
+    quoted Func`2, skippedNotSchedules 0, sortFieldCount 1. inputs came elements from the
+    selection (2). on Heron Capture Test'
+  negative_case: run arranged with categoryName=Title Blocks, inViewOnly=Mechanical Schedules
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running select-by-category-name, set-selection with this phase's
+    own values. returned combinedFields , combinedLines 0 item(s), fieldNames 0 item(s), filterCount
+    0, filterRuleLines 0 item(s), filterRules , findings 2 item(s) [0 schedule(s) described.
+    0 column(s) in total, 0 of them hid..., 1 of what was handed in was not a schedule and
+    was skipped], hiddenFieldNames 0 item(s), matchWords Func`2, partName Func`3, quoted Func`2,
+    skippedNotSchedules 1, sortFieldCount 0. inputs came elements from the selection (1).
+    on Heron Capture Test
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 2a9e817a77d303a3
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ViewSchedule.Definition`,
+  `ScheduleDefinition.GetFieldOrder`, `GetField(ScheduleFieldId)`,
+  `GetSortGroupFields`, `GetFilters`, `IsItemized`, `ShowGrandTotal`,
+  `ScheduleField.GetName`, `ColumnHeading`, `IsHidden`, and `ScheduleFilter`'s
+  `FilterType` and its five value getters are present and unchanged 2020
+  through 2027 - and so is every `ScheduleFilterType` member version 2 puts
+  into words, read off the shipped assemblies with `tools/api-surface
+  --members` on 2026-10-21.
+
+  **No units call is made anywhere, deliberately.** `ScheduleField.UnitType`
+  exists on 2020 and is GONE by 2027, where the replacement is `GetSpecTypeId`
+  - a member 2020 has never had. Naming either one would split this fragment in
+  two, and neither is needed to report what a schedule is set up to do.
+
+  Field identity is `ScheduleFieldId`, which is not an `ElementId`, so nothing
+  here reads an id as a number and 2024's 64-bit change does not reach it.
+
+  Version 3 adds `ScheduleField.IsCombinedParameterField`,
+  `GetCombinedParameters`, `TableCellCombinedParameterData`'s `ParamId`,
+  `Prefix`, `Suffix` and `Separator`, and `ScheduleDefinition.
+  GetSchedulableFields` - read off the shipped assemblies for 2020 to 2027 on
+  2026-10-21, present and unchanged on all eight. A part's parameter id is
+  compared with `==`, never read as a number.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "what columns does this schedule have"  -> here
+#   "show the schedule filter rules"        -> here
+#   "what filters does this schedule have"  -> here, VERSION 2 - `filterRules`
+#                                              lists every rule, numbered
+#   "change the schedule filter from MFD    -> SET_SCHEDULE_FILTERS version 2,
+#    to EDH"                                   filterAction change - a WRITE.
+#                                              This read first, when which
+#                                              column holds MFD is not known
+#   "add a column to the schedule"          -> ADD_SCHEDULE_FIELDS - a WRITE.
+#                                              This fragment is the question
+#                                              that one was answering
+#   "what is the size column made of"       -> here, VERSION 3 - a combined
+#                                              column's parts and separators
+#   "edit the size column to use width x    -> ADD_SCHEDULE_FIELDS, version 2 -
+#    height"                                   a WRITE, with editExisting
+#   "take a column out"                     -> REMOVE_SCHEDULE_FIELDS
+#   "sort the schedule by level"            -> SET_SCHEDULE_SORT_GROUP
+#   "filter the schedule to level 2"        -> SET_SCHEDULE_FILTERS
+#   "read me what is IN the schedule"       -> READ_SCHEDULE_CONTENTS - the
+#                                              ROWS, the data. This fragment
+#                                              reports the SET-UP, and those
+#                                              are different questions that
+#                                              sound alike
+#   "which schedules are there"             -> FIND_VIEWS, viewType Schedule, which is what
+#                                              hands the schedules to here
+#   "show units as mm in that column"       -> CANNOT BE DONE by any fragment
+#                                              here. The unit is `UnitType` on
+#                                              2020 and `GetSpecTypeId` from
+#                                              2022; the first is gone by 2027,
+#                                              the second never existed on 2020,
+#                                              and every fragment here is one
+#                                              implementation for all eight
+#                                              releases. Revit's route: the
+#                                              Formatting tab, Field Format.
+#                                              SET_SCHEDULE_APPEARANCE carries
+#                                              this same row
+#   "add a formula / calculated column"     -> CANNOT BE DONE either:
+#                                              ScheduleField carries no formula
+#                                              member on any release. Revit's
+#                                              route: the Fields tab, the fx
+#                                              Calculated Value button.
+#                                              ADD_SCHEDULE_FIELDS carries this
+#                                              same row
+
+utterances:
+  - what columns does this schedule have
+  - what fields are in this schedule
+  - show the schedule filter rules
+  - how is this schedule sorted
+  - what is this schedule filtered on
+  - is there a total on this schedule
+  - why is the level column not showing
+  - what is this schedule set up to do
+  # ADDED 2026-10-17, ON THE OWNER'S WORD - "do it the best only", the advised
+  # choices in docs/work-notes/investigations/2026-10-17-plain-questions-
+  # owner-call.md (FRAGMENT-ISSUES 5b-478). Measured reaching
+  # SET_SCHEDULE_FILTERS, a write, on the trained backend. Nothing on any
+  # frozen set became riskier (brain/retrieval-history.md, 2026-10-17).
+  - is this schedule filtered
+  # ADDED 2026-10-21 (row 5b-1290) - the question the modeller's request on
+  # project 4355-BHVD-3D-22S10-BL001A needed answered first.
+  - what filters does this schedule have

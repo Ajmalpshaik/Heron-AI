@@ -1,0 +1,142 @@
+heron-agent: HERON-QA-BIM-011
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-013
+semantic-identity: "two of these carry the same mark or number"
+kind: filter
+domain: revit.qa
+capability: FIND_DUPLICATE_VALUES
+version: 2
+source: OFFICIAL
+risk: READ
+
+# VERSION 2 (2026-11-11) - A NAME TWO PARAMETERS SHARE IS NEVER READ, and back
+# to DRAFT. Version 1 was PROVEN on 2026-09-08 (the proof block below, kept as
+# the record of what it proved). Its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group NK, NK8, is run (D-30). D-54 s3 and FRAGMENT-ISSUES row
+# 5b-203: version 1 took `LookupParameter`'s first match, which Autodesk's
+# reference calls random when two parameters on one element share the name. An
+# element carrying the name twice is now counted in `ambiguous` and named in
+# findings - never read, never compared, never called unique. Every other
+# element answers exactly as version 1 answered. Written here and not in
+# `purpose`: the purpose is routing text. A read: it still answers through
+# revit_read while DRAFT, and says DRAFT (D-117 item 4).
+
+purpose: >
+  Finds elements that share the SAME value in one named parameter - two doors
+  both marked D-101, two rooms numbered 05, two pieces of equipment with the
+  same tag. Read-only; it moves nothing and renumbers nothing.
+
+  **This is duplicate DATA, and FIND_DUPLICATE_ELEMENTS is duplicate GEOMETRY.**
+  Two elements stacked in the same place is a modelling accident. Two elements
+  in different rooms with the same mark is a scheduling error that survives
+  every visual check and comes out on the drawing. The two questions share the
+  word "duplicate" and nothing else, so both fragments carry the same routing
+  table.
+
+  **A blank is not a duplicate**, and that decision is the difference between a
+  usable report and 400 rows. On a real model most elements have no Mark at all;
+  grouping them together would report the whole model as one enormous clash.
+  Blanks are counted and named as a separate figure, because "180 of these have
+  no mark" is its own finding and often the more useful one.
+
+  **Values are compared as Revit renders them.** A number parameter reading
+  "150 mm" is compared as "150 mm", because that is what a schedule prints and
+  what somebody reads on a drawing. Comparing the raw internal double would
+  report two elements as different over a rounding difference nobody can see.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: parameterName
+      type: string
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: duplicated
+      role: result
+      type: IList<ElementId>
+    - name: blank
+      # A BLANK IS NOT A DUPLICATE, and blanks are named as a separate figure
+      # because "180 of these have no mark" is its own finding and often the
+      # more useful one.
+      role: result
+      type: IList<ElementId>
+    - name: noSuchParameter
+      # Elements not carrying that parameter, so it could not be compared. The
+      # evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: ambiguous
+      # VERSION 2. Elements carrying TWO OR MORE parameters by this name,
+      # where Revit's lookup would pick one at random. Not read and never
+      # compared: which one was meant is the modeller's to say (D-54 s3,
+      # FRAGMENT-ISSUES 5b-203). Turned down, never found (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-11-13'
+  by: Ajmal PS
+  model: Heron Reads Test (3,263 elements), Revit 2024, session 22684
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase's own values. returned ambiguous
+    0 item(s), blank 0 item(s), duplicated 2 item(s) [352517, 352545], findings 1 item(s)
+    ['A' is on 2 elements - 352517, 352545], noSuchParameter 0 item(s), seen 4 entry(ies).
+    inputs came elements from the selection (5); parameterName as given. on Heron Reads Test
+  negative_case: 'run with category=Walls, inViewOnly=FloorPlan: Level 1, parameterName=Comments
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running filter-elements-by-category, set-selection with this phase''s
+    own values. returned ambiguous 5 item(s) [352517, 352545, 352555, ...], blank 0 item(s),
+    duplicated 0 item(s), findings 1 item(s) [5 element(s) carry TWO OR MORE parameters called
+    ''Comments'' ...], noSuchParameter 0 item(s), seen 0 entry(ies). inputs came elements
+    from the selection (5); parameterName as given. on Heron Reads Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 591c268529a8d52a
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Element.LookupParameter`,
+  `Parameter.StorageType`, `AsString`, `AsValueString`, `AsInteger` and
+  `AsElementId` are unchanged 2020 through 2027. Nothing here constructs an
+  ElementId or touches a units API.
+
+# THE PARAMETER IS LOOKED UP BY THE NAME ON SCREEN, which is what the user says.
+# An element that simply does not carry that parameter is NOT a blank - it is a
+# different answer, and it is reported separately. Mixing the two would let
+# "none of these have a Mark parameter at all" read as "none of them are
+# duplicated", which is a clean bill of health for a question never asked.
+
+# ROUTING - repeated in FIND_DUPLICATE_ELEMENTS and RENUMBER_SEQUENTIAL.
+#
+#   "two doors have the same mark"    -> here
+#   "check for duplicate numbers"     -> here
+#   "are any room numbers repeated"   -> here
+#   "duplicate marks"                 -> here
+#   "there are two elements on top of
+#    each other"                      -> FIND_DUPLICATE_ELEMENTS - duplicate
+#                                       GEOMETRY, a different defect entirely
+#   "delete the duplicates"           -> FIND_DUPLICATE_ELEMENTS finds them;
+#                                       DELETE_ELEMENTS removes them. NOTHING
+#                                       here deletes anything
+#   "renumber them in order"          -> RENUMBER_SEQUENTIAL - the fix, once
+#                                       this has said which ones clash
+
+utterances:
+  - two doors have the same mark
+  - check for duplicate marks
+  - are any room numbers repeated
+  - find duplicate numbers
+  - the same tag is used twice
+  - check the marks are unique

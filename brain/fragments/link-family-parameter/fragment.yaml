@@ -1,0 +1,525 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-025
+semantic-identity: "associate a family parameter: link or unlink a parameter of elements in the family - by category, particular forms, nested copies, lines, regions or model text by id, or a nested type - or set a form's material, and read it back"
+kind: action
+domain: revit.families
+capability: LINK_FAMILY_PARAMETER
+# VERSION 4 (2026-11-11) - A FAMILY'S 2D TOO, and back to DRAFT. Version 3 was
+# PROVEN on 2026-11-02 (the proof block then below, kept as the record of what it
+# proved); its C# changed, so it was DRAFT again at the time until NEEDS-CHECKING Group NE
+# is run (D-30, D-117). Found missing (rows 4d and 6c) when Ajmal PS asked
+# on 2026-11-11 for a family's whole 2D side to be covered, building a
+# diffuser family's plan arrows: ids of detail lines, symbolic lines, filled
+# and masking regions and model text are now accepted in `forms`, for their
+# Visible on a Yes/No parameter or whatever else Revit lets be linked on them;
+# version 3 refused them as "neither a form nor a nested family". The owner's
+# yes to widening rather than a second card: "widen ... no duplicate tools,
+# same kind of work 2 tools no need". FRAGMENT-ISSUES row 5b-1497. Every other
+# path is version 3's, unchanged.
+version: 7
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 5 (2026-11-20) - A FORM'S EXTRUSION START AND END SAY WHICH WAY
+# THEY RUN, and back to DRAFT. FRAGMENT-ISSUES row 177, its second half
+# (issue Ajmalpshaik/Heron-AI#944). LINK_FAMILY_FORM_PARAMETER was merged into
+# this card; on 2026-10-04, Revit 2024, linking a form's Extrusion Start or
+# Extrusion End associated Revit's RAW value, which runs along the form's
+# SKETCH PLANE's normal, where CREATE_FAMILY_EXTRUSION takes start and end
+# along the model axis: on `Port Right`, whose plane faces -X, +1 at build is
+# raw -1, so a linked +1 put a thin cap on the other side and a connector made
+# on it pointed into the valve. Now, for every extrusion whose Extrusion Start
+# or End (EXTRUSION_START_PARAM, EXTRUSION_END_PARAM) is in the call,
+# `linkReport` says which way its sketch plane faces in model terms -
+# "Extrusion End runs along -X here: its sketch plane, on "Port Right", faces
+# -X, so a positive value goes left" - and, after the links and the
+# regenerate, where the form now reaches along that axis, read off its
+# geometry: "the form now runs X 48 to 49 mm". No new input or output; every
+# other path is version 4's. Version 4 was PROVEN (the proof block below, kept
+# as the record of what it proved); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group OT is run (D-30) - on the owner's word that a
+# fragment found wrong may be changed even though it is proven.
+
+# VERSION 6 (2026-11-22) - A REFERENCE POINT TOO, still DRAFT. The folded
+# pattern-panel tip: PLACE_ADAPTIVE_POINTS version 2 pushes a reference point
+# off another point's plane ("on point 7 normal 300"), and that distance is
+# the point's Offset (BuiltInParameter.POINT_ELEMENT_OFFSET, "Offset" in
+# Properties), which the modeller links to a Length family parameter such as
+# "Tip Depth" with Associate Family Parameter on the point's Offset row.
+# Version 5 refused a reference point in `forms` by name; now its id (or
+# `selected`) is accepted, and every check is version 5's unchanged - the
+# same kind on both sides, CanElementParameterBeAssociated, read back before
+# and after, all or nothing. The answer names it "Reference Point id N", as
+# Properties does - in a by-category inventory too, where version 5 printed
+# its Revit category. No new input or output. Version 4's proof below is
+# kept as the record; this version is unproven until NEEDS-CHECKING Group PQ
+# (PQ5, PQ6) is run (D-30).
+
+# VERSION 7 (2026-11-24) - A PLAIN ELEMENT ID IN `forms`, and back to DRAFT.
+# FRAGMENT-ISSUES row 5b-2013. Measured 2026-11-24, Revit 2020 session 29500,
+# add-in 0.3.0, a mechanical equipment family open in the Family Editor:
+# REPORT_PARAMETER_INVENTORY printed a nested fan copy as "ELEMENT id 9659268
+# ... unique id 79c6e3cb-...-00936384"; forms=9659268 was refused "No element
+# in this family has the id", forms=<the unique id> linked it. Version 6 read
+# every id with Document.GetElement(string), which knows unique ids only. Now
+# an id of digits alone is read as the element id Revit prints - built as a
+# 64-bit ElementId from Revit 2024 on, 32-bit before (REVIT2024_OR_GREATER) -
+# and anything else as a unique id, as before; an id naming nothing is still
+# refused, and the refusal now says both kinds of id are taken. No new input
+# or output; every other path is version 6's. Version 6 was PROVEN on
+# 2026-11-23 (the proof block below, kept as the record of what it proved);
+# its C# moved, so it is DRAFT again until NEEDS-CHECKING Group QE is run
+# (D-30).
+
+purpose: >
+  Links a parameter of elements ALREADY in the family open in the Family
+  Editor to one of the family's own parameters, or unlinks it, and reads every
+  link back - the "Associate Family Parameter" button at the end of a row in
+  Properties, for every element the call names at once. A duct connector's
+  Flow or size, a solid's Material or Visible: whatever Revit lets be linked.
+
+  **ONE TOOL FOR "ASSOCIATE FAMILY PARAMETER" (version 3, 2026-11-01).**
+  LINK_FAMILY_FORM_PARAMETER, SET_FAMILY_FORM_MATERIAL and
+  LINK_NESTED_TYPE_PARAMETER were merged into this card and are DEPRECATED.
+  The elements are named ONE way a call: by category, as before; or
+  PARTICULAR forms and nested copies by the ids the form tools or
+  PLACE_FAMILY_INSTANCES gave back, or `selected` (`forms`) - one form's Visible,
+  a revolve's End Angle, one copy's Thread Size, its other copies left alone;
+  or a nested family's TYPE by its family and type (`family`, `type`) - the
+  motor's Width following Motor Width. A form's Material is LINKED to a
+  family material parameter, or SET to a material the family holds
+  ("Material=Steel"), or put back with "Material=by category"; a field already
+  linked is unlinked before a material is written into it, and the answer
+  says so. A void has no material and is refused. A reporting parameter
+  cannot drive anything and is refused. A TYPE parameter asked of a nested
+  copy is refused naming family= and type=; an instance parameter asked of a
+  nested type is refused naming the copy. The Material-of-a-form word
+  conflict between those cards ends here: there is one tool.
+
+  **THE ELEMENTS ARE NAMED, NEVER GUESSED.** A category as Revit or the
+  Properties palette names it - "Duct Connector", "Pipe Connector",
+  "Extrusion", a nested family's name - or "all", and for connectors a system
+  classification such as "Return Air", or "all". A name that takes nothing is
+  refused with what the family has.
+
+  **THE LINKS ARE PAIRS**, element parameter = family parameter, semicolons
+  between; "none" in place of a family parameter unlinks.
+
+  **A LINK REVIT WOULD REFUSE IS REFUSED FIRST.** A family parameter that does
+  not exist, or holds a different kind of value - a Length cannot drive an Air
+  Flow - is refused naming both parameters and both kinds, with the ones that
+  could drive it, before anything changes. So is a parameter Revit does not
+  let be linked at all.
+
+  **EVERY LINK IS READ BACK**, before and after, per element, on one line. One
+  already as asked is reported "already linked" and not counted as a change.
+
+  **ALL OR NOTHING, ONE UNDO.** Everything is checked before the first link; a
+  refusal from Revit part-way fails the call, and Heron rolls the whole call
+  back. The links live in the family: a project's placed units follow them
+  only once the family is loaded into it again.
+
+  **VERSION 2 (2026-09-29, FRAGMENT-ISSUES 5b-260).** Three edge cases a
+  review found after version 1 was signed are fixed, and a fourth waits on a
+  measurement in Revit - NEEDS-CHECKING BD5. This is version 2; version 1's
+  proof no longer describes the code and is kept as a record, and the fragment
+  is DRAFT until it is proved again.
+
+  **VERSION 4 (2026-11-11, FRAGMENT-ISSUES 5b-1497): A FAMILY'S 2D TOO.**
+  The ids in `forms`, or what is `selected`, may also name a detail line
+  (straight, arc, ellipse or spline), a symbolic line, a filled or masking
+  region, or model text - a plan arrow's Visible linked to "Show Arrow", a
+  symbolic outline's Visible to a Yes/No - for whatever parameter Revit lets
+  be linked on it. Anything that is none of these, nor a form or a nested
+  copy, is still refused by name. The answer names them as the Properties
+  palette does ("Symbolic Line id N", "Masking Region id N"). This is version
+  4: version 3's proof is kept as the record, and the tool is DRAFT until
+  NEEDS-CHECKING Group NE proves it again.
+
+  **VERSION 6 (2026-11-22): A REFERENCE POINT TOO** - its Offset off the
+  plane it is hosted on, a folded pattern panel's tip, linked to a Length
+  family parameter such as "Tip Depth"; named "Reference Point id N".
+
+  **VERSION 7 (2026-11-24, FRAGMENT-ISSUES 5b-2013): A PLAIN ID TOO.** The
+  ids in `forms` may be the element id Revit and every read tool print - a
+  number such as 9659268 - as well as a unique id; version 6 took the unique
+  id only and refused the number as naming nothing. An id that names nothing
+  is still refused, and the refusal says both kinds are taken. DRAFT until
+  NEEDS-CHECKING Group QE proves it again.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # VERSION 3: for `forms=selected`, what is selected in the family's window.
+    - name: uidoc
+      type: UIDocument
+    # Which elements: a category as Revit or the Properties palette names it -
+    # "Duct Connector", "Pipe Connector", "Extrusion", a nested family's name -
+    # or "all". Matched exactly first, case aside; failing that with spaces
+    # ignored and a plural read as its singular, and refused when that loose
+    # match reaches two different sets of elements.
+    #
+    # VERSION 3: optional - left out it binds "none", not named this way. The
+    # elements are named ONE way a call: `category`, `forms`, or `family`
+    # with `type`; two ways together are refused.
+    - name: category
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # For connectors, the system classification - "Supply Air", "Return Air",
+    # "Hydronic Supply", "Fire Protection Wet", "Fitting" - or "all". Every
+    # classification Revit has is accepted but Undefined. Anything but "all"
+    # leaves out every element that is not a connector of that system. A blank
+    # is refused, never read as "all".
+    # VERSION 3: optional, "none" when left out - which, with a category, is
+    # refused as a blank always was; with forms or a nested type it is not
+    # wanted, and one given there is refused.
+    - name: system
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # VERSION 3, from LINK_FAMILY_FORM_PARAMETER and SET_FAMILY_FORM_MATERIAL:
+    # PARTICULAR forms and nested copies, by the ids the form tools or
+    # PLACE_FAMILY_INSTANCES gave back (PLACE_NESTED_FAMILY until 2026-11-01),
+    # commas between - or `selected`, what is
+    # selected in this family's window. Anything that is not a form or a
+    # nested copy refuses the call. Optional, "none" when left out.
+    # VERSION 4: a detail line, a symbolic line, a filled or masking region
+    # and model text are accepted too, by the ids DRAW_FAMILY_DETAIL_LINES,
+    # DRAW_FAMILY_SYMBOLIC_LINES and DRAW_FAMILY_FILLED_REGION gave back;
+    # anything else still refuses the call by name. The name and the binding
+    # are version 3's, so a version 3 caller binds unchanged.
+    # VERSION 6: a reference point too, by the id PLACE_ADAPTIVE_POINTS gave
+    # back - for its Offset ("Offset=Tip Depth") off the plane it is hosted on.
+    # VERSION 7: each id may be the element id Revit prints, a number such as
+    # 9659268 (what REPORT_PARAMETER_INVENTORY and Select by ID show), or the
+    # unique id; digits alone are read as the element id.
+    - name: forms
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # VERSION 3, from LINK_NESTED_TYPE_PARAMETER: a nested family's name, as
+    # loaded into this family, for its TYPE parameters. Given with `type`.
+    # Optional, "none" when left out.
+    - name: family
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # VERSION 3, from LINK_NESTED_TYPE_PARAMETER: the nested type whose
+    # parameters are linked. Given with `family`. Optional, "none" when left
+    # out.
+    - name: type
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # Element parameter = family parameter, SEMICOLONS between -
+    # "Flow=Actual_Supply_Air_Flow". "Flow=none" unlinks. The left name is the
+    # one in Properties, the right one the one in Family Types. VERSION 3: a
+    # form's Material may name a MATERIAL the family holds - "Material=Steel"
+    # SETS it - or "Material=by category" to put it back; a name that is both
+    # a family parameter and a material is refused. "none" still unlinks.
+    - name: links
+      type: IDictionary<string, string>
+      source: request
+  provides:
+    - name: linkReport
+      # Every link asked for, element by element, as it was before and as it
+      # reads after, on ONE line - a list is cut to three entries before anyone
+      # reads it, and the whole of this is the answer.
+      # VERSION 5: an extrusion whose Extrusion Start or End is in the call
+      # also says which way its sketch plane faces in model terms, and where
+      # the form reaches along that axis after the call.
+      role: result
+      type: string
+    - name: changed
+      # Links that read differently after the call than before it. One already
+      # as asked is not counted.
+      role: result
+      type: int
+    - name: alreadyLinked
+      # Asked for and already so: looked at, nothing done (D-52).
+      role: accounting
+      type: int
+    - name: matched
+      # How many elements the category and system took - or the forms named,
+      # or the one nested type (version 3). Work done, never a thing changed
+      # (D-52).
+      role: accounting
+      type: int
+    - name: linked
+      # VERSION 3, from SET_FAMILY_FORM_MATERIAL: true when the call left a
+      # parameter linked to a family parameter, false when it only unlinked or
+      # SET a value - a material linked rather than set.
+      role: result
+      type: bool
+    - name: notAFamily
+      # That the document in front is a project, not a family being edited.
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing changed, in plain words - with what the family has when
+      # nothing matched. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: TRG_Mechanical Equipment_Air Handling Unit_DX_SKM MAH-0202S2M (7,444 elements), Revit
+    2020, session 4872
+  positive_case: 'run ONCE on the live model on 2026-11-24 with NO Keep or Discard box - the
+    owner''s Ask to Delete switch was off in Revit (D-197) - so NOBODY LOOKED at the result
+    in Revit; Revit kept it as one undo step. returned alreadyLinked 0, asked 1 item(s) [(Material,
+    TRG_AHU_Spring White, False)], byCategory false, byForms true, byNested false, changed
+    4, chosen 4 item(s) [Free Form Element, Free Form Element, Free Form Element, ...], classificationOf
+    Func`2, dbNamespace Autodesk.Revit.DB, describe Func`2, ductFlow 1 item(s) [id -1013405],
+    everyCategory false, everySystem false, extrusionEndField 1 item(s) [id -1001801], extrusionStartField
+    1 item(s) [id -1001800], findings 3 item(s) [Family ''TRG_Mechanical Equipment_Air Handling
+    Unit_DX_SKM MA..., A Material SET holds that material in every type. Linked to ..., The
+    links are in the family only. Placed units in a project ...], flags BindingFlags, isExtrusionField
+    Func`2, isFlow Func`2, isMaterialField Func`2, isVoidForm Func`2, kindName Func`2, kindOf
+    Func`2, lacking 0 item(s), leftOut 0, linkReport Form id 8825: Material <By Category>
+    -> TRG_AHU_Spring White  ||  Form id 8826: Material <By Category> -> TRG_AHU_Spring White  ||  Form
+    id 8827: Material <By Category> -> TRG_AHU_Spring White  ||  Form id 8828: Material <By
+    Category> -> TRG_AHU_Spring White, linked false, matched 4, materialField 1 item(s) [id
+    -1002107], materialWords Func`2, modelAxis Func`2, nameOf Func`2, notAFamily false, pipeFlow
+    1 item(s) [id -1140213], planAlready 4 item(s) [False, False, False, ...], planBefore
+    4 item(s) [<By Category>, <By Category>, <By Category>, ...], plans 4 item(s) [(Autodesk.Revit.DB.FreeFormElement,
+    Autodesk.Revit.DB.Parame..., (Autodesk.Revit.DB.FreeFormElement, Autodesk.Revit.DB.Parame...,
+    (Autodesk.Revit.DB.FreeFormElement, Autodesk.Revit.DB.Parame..., ...], quoted Func`2,
+    reads Func`2, refused (null), revitAssembly RuntimeAssembly, saidCategory , saidFamily
+    , saidForms ac635ea5-cc0b-4d6b-a7bb-fc450e9481b5-00002279,ac635ea5-cc0b-4d6b-a7bb-fc450e9481b5-0000227a,ac635ea5-cc0b-4d6b-a7bb-fc450e9481b5-0000227b,ac635ea5-cc0b-4d6b-a7bb-fc450e9481b5-0000227c,
+    saidSystem , saidType , sameKind Func`3, sameSystem Func`3, sameWord Func`3, spaced Func`2,
+    squash Func`2, systemWords Func`2, unlessNone Func`2, ways 1, whatEachLacks Func`1. inputs
+    came category not given - "none", the card''s own default (optional); system not given
+    - "none", the card''s own default (optional); forms as given; family not given - "none",
+    the card''s own default (optional); type not given - "none", the card''s own default (optional);
+    links as given (1). on TRG_Mechanical Equipment_Air Handling Unit_DX_SKM MAH-0202S2M'
+  negative_case: run with links=Material=No_Such_Material instead - chosen because it should
+    not contain what this fragment reports - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyLinked 0, asked 1 item(s)
+    [(Material, No_Such_Material, False)], byCategory false, byForms false, byNested false,
+    changed 0, chosen 0 item(s), classificationOf Func`2, dbNamespace Autodesk.Revit.DB, describe
+    Func`2, ductFlow 1 item(s) [id -1013405], everyCategory false, everySystem false, extrusionEndField
+    1 item(s) [id -1001801], extrusionStartField 1 item(s) [id -1001800], findings 1 item(s)
+    [Nothing was changed. No elements were named - a category suc...], flags BindingFlags,
+    isExtrusionField Func`2, isFlow Func`2, isMaterialField Func`2, isVoidForm Func`2, kindName
+    Func`2, kindOf Func`2, lacking 0 item(s), leftOut 0, linkReport , linked false, matched
+    0, materialField 1 item(s) [id -1002107], materialWords Func`2, modelAxis Func`2, nameOf
+    Func`2, notAFamily false, pipeFlow 1 item(s) [id -1140213], planAlready 0 item(s), planBefore
+    0 item(s), plans 0 item(s), quoted Func`2, reads Func`2, refused Nothing was changed.
+    No elements were named - a category such as "Duct Connector" or "Extrusion", or "all"
+    (with a system); or forms, nested parts, detail and symbolic lines, regions, model text
+    and reference points by the ids the tools that made them gave back, or "selected"; or
+    a nested family and its type, for its type parameters., revitAssembly RuntimeAssembly,
+    saidCategory , saidFamily , saidForms , saidSystem , saidType , sameKind Func`3, sameSystem
+    Func`3, sameWord Func`3, spaced Func`2, squash Func`2, systemWords Func`2, unlessNone
+    Func`2, ways 0, whatEachLacks Func`1. inputs came category not given - "none", the card's
+    own default (optional); system not given - "none", the card's own default (optional);
+    forms not given - "none", the card's own default (optional); family not given - "none",
+    the card's own default (optional); type not given - "none", the card's own default (optional);
+    links as given (1). on TRG_Mechanical Equipment_Air Handling Unit_DX_SKM MAH-0202S2M
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: 76bb05d6be25750f
+  fingerprint: 4aeb48a648477a35
+  releases:
+  - release: '2024'
+    date: '2026-11-12'
+    by: Ajmal PS
+    model: R24 Generic, Revit 2024, session 13164 - the count is NOT recorded because 3,209
+      elements was measured on R24 Project, the document in front, and this ran against another
+      one (row 15)
+    positive_case: 'run as it would normally be run - run inside a transaction, and Revit
+      reported the transaction group ROLLED BACK afterwards. returned alreadyLinked 0, asked
+      1 item(s) [(Visible, Show Arrow, False)], byCategory false, byForms true, byNested false,
+      changed 3, chosen 3 item(s) [Symbolic Lines, Masking Region, 50 mm], classificationOf
+      Func`2, dbNamespace Autodesk.Revit.DB, describe Func`2, ductFlow 1 item(s) [id -1013405],
+      everyCategory false, everySystem false, findings 2 item(s) [Family ''R24 Generic'':
+      3 link(s) or value(s) changed and 0 al..., The links are in the family only. Placed
+      units in a project ...], flags BindingFlags, isFlow Func`2, isMaterialField Func`2,
+      isVoidForm Func`2, kindName Func`2, kindOf Func`2, lacking 0 item(s), leftOut 0, linkReport
+      Symbolic Line id 3319: Visible not linked -> Show Arrow (reads Yes)  ||  Masking Region
+      id 3359: Visible not linked -> Show Arrow (reads Yes)  ||  Model Text id 3326: Visible
+      not linked -> Show Arrow (reads Yes), linked true, matched 3, materialField 1 item(s)
+      [id -1002107], materialWords Func`2, nameOf Func`2, notAFamily false, pipeFlow 1 item(s)
+      [id -1140213], planAlready 3 item(s) [False, False, False], planBefore 3 item(s) [,
+      , ], plans 3 item(s) [(Autodesk.Revit.DB.SymbolicCurve, Autodesk.Revit.DB.Paramete...,
+      (Autodesk.Revit.DB.FilledRegion, Autodesk.Revit.DB.Parameter..., (Autodesk.Revit.DB.ModelText,
+      Autodesk.Revit.DB.Parameter, A...], quoted Func`2, reads Func`2, refused (null), revitAssembly
+      RuntimeAssembly, saidCategory , saidFamily , saidForms 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000cf7,
+      237ece53-33e4-4c24-b6df-d034f0c0c31f-00000d1f, 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000cfe,
+      saidSystem , saidType , sameKind Func`3, sameSystem Func`3, sameWord Func`3, spaced
+      Func`2, squash Func`2, systemWords Func`2, unlessNone Func`2, ways 1, whatEachLacks
+      Func`1. inputs came category not given - "none", the card''s own default (optional);
+      system not given - "none", the card''s own default (optional); forms as given; family
+      not given - "none", the card''s own default (optional); type not given - "none", the
+      card''s own default (optional); links as given (1). on R24 Generic'
+    negative_case: 'run with forms=237ece53-33e4-4c24-b6df-d034f0c0c31f-00000cf7, links=Visible=ZZZ
+      No Such Parameter instead - chosen because it should not contain what this fragment
+      reports - run inside a transaction, and Revit reported the transaction group ROLLED
+      BACK afterwards. returned alreadyLinked 0, asked 1 item(s) [(Visible, ZZZ No Such Parameter,
+      False)], byCategory false, byForms true, byNested false, changed 0, chosen 1 item(s)
+      [Symbolic Lines], classificationOf Func`2, dbNamespace Autodesk.Revit.DB, describe Func`2,
+      ductFlow 1 item(s) [id -1013405], everyCategory false, everySystem false, findings 1
+      item(s) [Nothing was changed. No family parameter is called "ZZZ No S...], flags BindingFlags,
+      isFlow Func`2, isMaterialField Func`2, isVoidForm Func`2, kindName Func`2, kindOf Func`2,
+      lacking 0 item(s), leftOut 0, linkReport , linked false, matched 1, materialField 1
+      item(s) [id -1002107], materialWords Func`2, nameOf Func`2, notAFamily false, pipeFlow
+      1 item(s) [id -1140213], planAlready 0 item(s), planBefore 0 item(s), plans 0 item(s),
+      quoted Func`2, reads Func`2, refused Nothing was changed. No family parameter is called
+      "ZZZ No Such Parameter". The ones that could drive "Visible" (Yes/No) on Symbolic Line
+      id 3319: Show Arrow, Show Handle., revitAssembly RuntimeAssembly, saidCategory , saidFamily
+      , saidForms 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000cf7, saidSystem , saidType , sameKind
+      Func`3, sameSystem Func`3, sameWord Func`3, spaced Func`2, squash Func`2, systemWords
+      Func`2, unlessNone Func`2, ways 1, whatEachLacks Func`1. inputs came category not given
+      - "none", the card''s own default (optional); system not given - "none", the card''s
+      own default (optional); forms as given; family not given - "none", the card''s own default
+      (optional); type not given - "none", the card''s own default (optional); links as given
+      (1). on R24 Generic'
+    fingerprint: dc19a14da945270c
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `FamilyManager.AssociateElementParameterToFamilyParameter`,
+  `GetAssociatedFamilyParameter`, `CanElementParameterBeAssociated` and
+  `Parameters`, `ConnectorElement.Domain` and `SystemClassification`, and the
+  `MEPSystemClassification` values read the same 2020 through 2027
+  (api-surface, read 2026-09-28). Revit's own rule - "the parameter types of
+  these two input parameter should be same" - is in RevitAPI.xml for 2020, 2024
+  and 2027 alike. A parameter's KIND moved at 2022: `Definition.ParameterType`
+  and `LabelUtils.GetLabelFor(ParameterType)` up to 2022,
+  `Definition.GetDataType()` and `LabelUtils.GetLabelForSpec` from 2022 - so
+  both are reached by reflection, newest first, the way SET_FAMILY_TYPE_VALUES
+  reads a kind. Nested families' TYPE parameters (Edit Type on a nested
+  family) were not reached until version 3: a nested TYPE, a `FamilySymbol`
+  found by `Family.GetFamilySymbolIds`, is named by `family` and `type`, as
+  LINK_NESTED_TYPE_PARAMETER named it. `BuiltInParameter.MATERIAL_ID_PARAM`,
+  `Parameter.Set(ElementId)` and `Selection.GetElementIds` read the same 2020
+  through 2027. Version 4's kinds - `DetailCurve` and `SymbolicCurve` (both
+  `: CurveElement`), `FilledRegion` with `IsMasking`, and `ModelText` (`:
+  Element`, not a form) - are the same classes 2020 through 2027 (api-surface,
+  read 2026-11-11). A filled region in a 3D family needs Revit 2023 and a
+  masking region 2024 to exist at all (DRAW_FAMILY_FILLED_REGION); linking one
+  that exists has no release limit of its own. Version 5 reads
+  `Extrusion.Sketch`, `Sketch.SketchPlane`, `SketchPlane.GetPlane()`,
+  `ReferencePlane.GetPlane()`, `Edge.Tessellate()` and the
+  EXTRUSION_START_PARAM and EXTRUSION_END_PARAM ids - the same on 2020 and
+  2027 (api-surface, read 2026-11-20), and built against all eight releases
+  the same day. Version 6's `ReferencePoint` is in RevitAPI.xml for every
+  release 2020 to 2027, and `BuiltInParameter.POINT_ELEMENT_OFFSET` is
+  summarised "Offset" in each (the reference packages' RevitAPI.xml, read
+  2026-11-22; the api-surface tool was not run - no assemblies cache).
+
+# 2026-11-01 - LINK_FAMILY_FORM_PARAMETER, SET_FAMILY_FORM_MATERIAL AND
+# LINK_NESTED_TYPE_PARAMETER WERE MERGED INTO THIS CARD (version 3) on the
+# owner's instruction ("make sure there is no duplicate tools"; a merge covers
+# every area), and are DEPRECATED. One job - Revit's Associate Family
+# Parameter button - for whatever element it sits on. Where their inputs and
+# outputs are now: their `forms` is `forms`; LINK_NESTED_TYPE_PARAMETER's
+# `family` and `type` by the same names; their `links` is `links`;
+# SET_FAMILY_FORM_MATERIAL's `material` is a `links` pair, "Material=<it>";
+# its `changed` list is the `linkReport` line, its `linked` is `linked`; their
+# `changed`, `alreadyLinked`, `notAFamily`, `refused` and `findings` by the
+# same names. Added in version 3: `uidoc`, `forms`, `family`, `type`, `linked`;
+# `category` and `system` optional.
+#
+# THE CONFLICT, AND THE SAFER RULE KEPT: SET_FAMILY_FORM_MATERIAL read
+# "none" as <By Category>; this card's "none" unlinks and keeps the value, so
+# "Material=none" unlinks - <By Category> is "Material=by category". Not
+# carried: LINK_FAMILY_FORM_PARAMETER's refusal of a form's Material, which
+# existed only because another tool owned it; this is that tool now.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "link the connector flow to a family parameter"  -> here
+#   "unlink the solid's material"                    -> here, Material=none
+#   "link the handle's visible to Show_Handle"       -> here, forms= its id
+#   "link the arrow's visible to Show Arrow"         -> here, forms= the
+#                                                       symbolic line's,
+#                                                       region's or nested
+#                                                       arrow's id (version 4)
+#   "link the tip point's offset to Tip Depth"       -> here, forms= the
+#                                                       reference point's id
+#                                                       (version 6); placing
+#                                                       the point is
+#                                                       PLACE_ADAPTIVE_POINTS
+#   "link the elbow's end angle to Bend Angle"       -> here, forms= its id
+#   "link this nested beam's length to Beam Length"  -> here, forms= ONE copy's id
+#   "link the nested type's width to Motor Width"    -> here, family= and type=
+#   "link the body material to Body Material"        -> here, Material=Body Material
+#   "make this extrusion steel"                      -> here, Material=Steel - a
+#                                                       SET, not a link
+#   "show this form only in fine"                    -> SET_FAMILY_FORM_VISIBILITY,
+#                                                       detail levels, no parameter
+#   "put a supply air connector on the neck"         -> ADD_FAMILY_CONNECTOR -
+#                                                       a connector it MAKES,
+#                                                       sized as it is made
+#   "label the width with the Width parameter"       -> LABEL_FAMILY_DIMENSION -
+#                                                       a dimension, not an
+#                                                       element's parameter
+#   "set the flow on these air terminals"            -> SET_AIR_TERMINAL_FLOW -
+#                                                       a VALUE, in a project
+#   "what parameters does this family have"          -> REPORT_FAMILY_PARAMETERS
+#   "is this connector supply or return"             -> REPORT_CONNECTORS, a
+#                                                       read. By words alone
+#                                                       this card ranks first;
+#                                                       the identity route
+#                                                       keeps it there
+#                                                       (measured 2026-09-28)
+
+utterances:
+  - link the supply connector flow to Actual_Supply_Air_Flow
+  - relink the return connector flow to Actual_Return_Air_Flow
+  - link the connector flow to a family parameter
+  - associate this element parameter with a family parameter
+  - change which family parameter drives the connector flow
+  - unlink the connector flow from its family parameter
+  - associate the extrusion material with a family parameter
+  - link the visibility of this solid to a yes no family parameter
+  # MOVED 2026-11-01 from LINK_FAMILY_FORM_PARAMETER, merged into this card.
+  - link the handle's visible to Show_Handle
+  - link the elbow's end angle to Bend Angle
+  - drive this extrusion's end with the Depth parameter
+  - link this form's visible field to a family parameter
+  - make this part optional in some types
+  - link this nested beam's length to Beam Length
+  - link only this copy's visible to Pipe 2 Visible
+  # VERSION 4 (2026-11-11): a family's 2D - the owner's words for the job.
+  - link the arrow's visible to Show Arrow
+  # VERSION 6 (2026-11-22): a pattern panel's tip point.
+  - link the tip point's offset to Tip Depth
+  - drive this reference point's offset from a family parameter
+  # MOVED 2026-11-01 from SET_FAMILY_FORM_MATERIAL, merged into this card.
+  - link the body material to Body Material
+  - make this extrusion steel
+  - give the neck its own material parameter
+  - set the material of these forms
+  - put this form back to by category material
+  # MOVED 2026-11-01 from LINK_NESTED_TYPE_PARAMETER, merged into this card.
+  - link the motor type's width to Motor Width
+  - drive the nested type's size from this family
+  - drive the nested motor's sizes from the air handler
+  - make the nested part's size follow this family's parameters

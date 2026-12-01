@@ -1,0 +1,280 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-074
+semantic-identity: "a curtain wall type's settings read back - grid layout and spacing, mullion types, Automatically Embed on or off, Join Condition"
+kind: action
+domain: revit.reporting
+capability: REPORT_CURTAIN_WALL_TYPE
+# VERSION 2 (2026-11-24) - AUTOMATICALLY EMBED AND JOIN CONDITION READ, and
+# back to DRAFT. Version 1 was PROVEN on 2026-10-18 (the proof block below,
+# kept as the record of what it proved); its C# changed, so it is DRAFT until
+# NEEDS-CHECKING Group QG is run (D-30). Why: a plain question - "is
+# automatically embed on for this curtain wall" - ranked the write
+# SET_CURTAIN_WALL_EMBED first on every routing backend, because no read card
+# held the words (FRAGMENT-ISSUES row 5b-2008, issue #1012; the owner chose
+# this widening, option (a), on 2026-11-24). The type's two Construction
+# settings are now read by id - ALLOW_AUTO_EMBED, and the Join Condition by
+# AUTO_JOIN_CONDITION_WALL, else AUTO_JOIN_CONDITION - and come back as
+# `automaticallyEmbed` and `joinCondition`, in `settings` and in `findings`.
+# A setting that cannot be read says NOT READ (D-52). The grid and mullion
+# reads are unchanged. Written in a cloud session with no Revit.
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Reads what a curtain wall TYPE is set to - for its Vertical Grid and its
+  Horizontal Grid, the Layout, the Spacing in millimetres and Adjust for
+  Mullion Size, and for its Vertical and Horizontal Mullions, the Interior,
+  Border 1 and Border 2 types by "Family: Type" name, or none - its
+  Construction settings, whether Automatically Embed is ticked and the Join
+  Condition, and how many placed walls use the type. It changes nothing.
+
+  **AUTOMATICALLY EMBED IS A QUESTION, SO IT IS ANSWERED HERE.** "Is
+  automatically embed on for this curtain wall type" is read, never handed to
+  SET_CURTAIN_WALL_EMBED, which ticks the box (D-86). The box is read by its
+  id, ALLOW_AUTO_EMBED, and answered yes, no or NOT READ - a box that could
+  not be read is never reported as unticked (D-52). The Join Condition is
+  printed as Revit displays it, beside the number it holds and the id that
+  answered: Revit labels two ids "Join Condition", AUTO_JOIN_CONDITION_WALL
+  and AUTO_JOIN_CONDITION, and which one a curtain wall type carries is asked
+  of the type, _WALL first, rather than assumed.
+
+  **IT EXISTS BECAUSE THE QUESTIONS WERE LANDING ON WRITES.** Measured through
+  the host's own find on 2026-09-24: once SET_CURTAIN_WALL_GRID and
+  SET_CURTAIN_WALL_MULLIONS existed, "what is the grid spacing on this curtain
+  wall" and "which mullion type is on the curtain wall borders" reached them
+  - a question handed to something that changes the model (D-86). Nothing read
+  these settings, so the writers' own cards were the nearest text.
+
+  **EVERY SETTING IS READ BY REVIT'S OWN PARAMETER ID, NEVER BY A NAME.** On a
+  curtain wall type each of these names appears twice, once per direction, and
+  a lookup by name returns one of the two with no rule for which (D-54 s3,
+  FRAGMENT-ISSUES 5b-203). READ_ELEMENT_PARAMETERS reads by name, so it cannot
+  answer these reliably; this reads SPACING_LAYOUT_VERT and _HORIZ,
+  SPACING_LENGTH_VERT and _HORIZ, CURTAINGRID_ADJUST_BORDER_VERT and _HORIZ,
+  and the six AUTO_MULLION ids.
+
+  **THE LAYOUT IS REPORTED TWICE, AND THE TWO ARE COMPARED.** Revit stores it
+  as a whole number. It is named here by what SpacingRuleLayout calls that
+  number - None 0, Fixed Distance 1, Fixed Number 2, Maximum Spacing 3,
+  Minimum Spacing 5 - and printed beside the words Revit displays for it. A
+  number displayed as a DIFFERENT layout is listed in `layoutsDisagreeing`:
+  SET_CURTAIN_WALL_GRID writes those numbers on the assumption that this
+  parameter uses them, and this is the read that can show the assumption
+  wrong without writing anything. A Spacing under a layout that does not use
+  one is said to do nothing. Under Fixed Number the count is each placed
+  wall's own Number, which a type does not hold, and the answer says so.
+
+  **THE TYPE IS NAMED, AS FOR THE TWO WRITERS** - "Curtain Wall: Storefront",
+  or the bare type name when no other wall type shares it (D-54).
+  REPORT_CURTAIN_ELEMENTS prints a placed wall's name, which is its type's. A
+  basic or stacked wall type is refused by name. A curtain SYSTEM is out of
+  scope: its type is a curtain system type, not a wall type, and the add-in
+  refuses its name before this runs - nothing reads a curtain system's
+  settings yet.
+
+  **THE REACH IS COUNTED**, as the two writers count it: how many placed walls
+  use the type, which is how many a change to any of these settings would
+  change.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # A curtain wall TYPE BY NAME - the same need, and the same name, as
+    # SET_CURTAIN_WALL_GRID (its grid and, since 2026-11-01, its mullions -
+    # SET_CURTAIN_WALL_MULLIONS was merged into it), so a proof can build
+    # a type with one and read it with this. Resolved among wall types by the
+    # add-in (D-54); a basic or stacked type binds and is refused here.
+    - name: curtainWallType
+      type: WallType
+      source: request
+  provides:
+    - name: gridsLaidOut
+      # Directions, of two, whose Layout is anything but None - the type puts
+      # grid lines on its walls that way. Something the read FOUND.
+      role: result
+      type: int
+    - name: mullionPositionsFilled
+      # Mullion positions, of six, holding a mullion type rather than none.
+      role: result
+      type: int
+    - name: layoutsDisagreeing
+      # Directions whose stored layout number Revit DISPLAYS as a different
+      # layout from the one SpacingRuleLayout gives that number. A finding:
+      # empty unless the assumption SET_CURTAIN_WALL_GRID writes on is wrong.
+      role: result
+      type: IList<string>
+    - name: automaticallyEmbed
+      # The type's Automatically Embed box: "yes", "no", or a line starting
+      # "NOT READ" saying why - never "no" for a box that was not read (D-52).
+      role: result
+      type: string
+    - name: joinCondition
+      # The type's Join Condition as Revit displays it, with the number it
+      # holds and the id that answered, or a line starting "NOT READ".
+      role: result
+      type: string
+    - name: settings
+      # EVERY SETTING READ, both directions, in words: layout (the enum's name,
+      # Revit's number and Revit's display), spacing in millimetres, adjust for
+      # mullion size, and the three mullion types; then Automatically Embed and
+      # Join Condition. A STRING, because a reply
+      # cuts a list to three items and this is the answer. Accounting: it is
+      # what the two counts above count, and a refusal leaves it empty.
+      role: accounting
+      type: string
+    - name: wallsOfType
+      # How many placed walls use the type - the reach a change to it would
+      # have. The size of what it touches, never a thing it found (D-52).
+      role: accounting
+      type: int
+    - name: refused
+      # Why nothing was read, in plain words. Empty when the read ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124, Revit 2024, session 26904 - the count is NOT recorded because 2,021
+    elements was measured on M_Desk, the document in front, and this ran against another one
+    (row 15)
+  positive_case: 'run as it would normally be run. returned MillimetresPerFoot 304.8, adjustIds
+    2 item(s) [CURTAINGRID_ADJUST_BORDER_VERT, CURTAINGRID_ADJUST_BORDER_HORIZ], automaticallyEmbed
+    yes, directions 2 item(s) [vertical, horizontal], findings 3 item(s) [''Curtain Wall:
+    Storefront'' is used by 0 walls in this model ..., 2 of 2 directions laid out with grid
+    lines, 6 of 6 mullion p..., Automatically Embed (Type Properties > Construction): ticked...],
+    fullName Func`2, gridsLaidOut 2, joinCondition ''Vertical Grid Continuous'' (Revit''s
+    value 1, read by AUTO_JOIN_CONDITION_WALL), label Curtain Wall: Storefront, layoutIds
+    2 item(s) [SPACING_LAYOUT_VERT, SPACING_LAYOUT_HORIZ], layoutShown 5 item(s) [None, Fixed
+    Distance, Fixed Number, ...], layoutValues 5 item(s) [0, 1, 2, ...], layoutWords 5 item(s)
+    [none, fixed distance, fixed number, ...], layoutsDisagreeing 0 item(s), mullionIds 6
+    item(s) [AUTO_MULLION_INTERIOR_VERT, AUTO_MULLION_BORDER1_VERT, AUTO_MULLION_BORDER2_VERT,
+    ...], mullionPositions 3 item(s) [interior, border 1, border 2], mullionPositionsFilled
+    6, plain Func`2, refused , settings vertical grid: layout Maximum Spacing (Revit''s value
+    3, shown as ''Maximum Spacing''); spacing 1524.0 mm; adjust for mullion size no. vertical
+    mullions: interior ''Rectangular Mullion: 50 x 150mm'', border 1 ''Rectangular Mullion:
+    50 x 150mm'', border 2 ''Rectangular Mullion: 50 x 150mm'' | horizontal grid: layout Fixed
+    Distance (Revit''s value 1, shown as ''Fixed Distance''); spacing 2400.0 mm; adjust for
+    mullion size no. horizontal mullions: interior ''Rectangular Mullion: 50 x 150mm'', border
+    1 ''Rectangular Mullion: 50 x 150mm'', border 2 ''Rectangular Mullion: 50 x 150mm'' |
+    construction: automatically embed yes; join condition ''Vertical Grid Continuous'' (Revit''s
+    value 1, read by AUTO_JOIN_CONDITION_WALL), spacingIds 2 item(s) [SPACING_LENGTH_VERT,
+    SPACING_LENGTH_HORIZ], wallsOfType 0. inputs came curtainWallType as given. on Night Rig
+    1124'
+  negative_case: 'run with curtainWallType=Generic - 200mm instead - chosen because it should
+    not contain what this fragment reports. returned MillimetresPerFoot 304.8, adjustIds 2
+    item(s) [CURTAINGRID_ADJUST_BORDER_VERT, CURTAINGRID_ADJUST_BORDER_HORIZ], automaticallyEmbed
+    , directions 2 item(s) [vertical, horizontal], findings 1 item(s) [''Basic Wall: Generic
+    - 200mm'' is a basic wall type, not a cu...], fullName Func`2, gridsLaidOut 0, joinCondition
+    , label Basic Wall: Generic - 200mm, layoutIds 2 item(s) [SPACING_LAYOUT_VERT, SPACING_LAYOUT_HORIZ],
+    layoutShown 5 item(s) [None, Fixed Distance, Fixed Number, ...], layoutValues 5 item(s)
+    [0, 1, 2, ...], layoutWords 5 item(s) [none, fixed distance, fixed number, ...], layoutsDisagreeing
+    0 item(s), mullionIds 6 item(s) [AUTO_MULLION_INTERIOR_VERT, AUTO_MULLION_BORDER1_VERT,
+    AUTO_MULLION_BORDER2_VERT, ...], mullionPositions 3 item(s) [interior, border 1, border
+    2], mullionPositionsFilled 0, plain Func`2, refused ''Basic Wall: Generic - 200mm'' is
+    a basic wall type, not a curtain wall type - it has no curtain grid or mullions to read.
+    REPORT_COMPOUND_STRUCTURE reads a layered wall''s build-up, settings , spacingIds 2 item(s)
+    [SPACING_LENGTH_VERT, SPACING_LENGTH_HORIZ], wallsOfType 0. inputs came curtainWallType
+    as given. on Night Rig 1124'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 67f030e83d38f3b9
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  ONE PATH FOR EVERY RELEASE, read rather than remembered - the same reading as
+  SET_CURTAIN_WALL_GRID and SET_CURTAIN_WALL_MULLIONS on 2026-09-24:
+  `WallType.Kind`, `Parameter.AsInteger`, `AsDouble`, `AsElementId` and
+  `AsValueString()` carry one signature on all eight releases, 2020 through
+  2027, and `SpacingRuleLayout` the same five values, cast from the enum. The
+  API reference text of all eight lists every parameter id read here -
+  CURTAINGRID_ADJUST_BORDER_VERT and _HORIZ as "Adjust for Mullion Size" among
+  them - and `CurtainSystemType` as its own class, derived from
+  HostObjAttributes and not from WallType, on all eight. No ElementId is
+  constructed and none is read as a number. Version 2 (2026-11-24): read the
+  same way with `tools/api-surface --members BuiltInParameter`,
+  ALLOW_AUTO_EMBED (-1001009), AUTO_JOIN_CONDITION_WALL (-1007395) and
+  AUTO_JOIN_CONDITION (-1007387) are on all eight releases; RevitAPI.xml (2024)
+  labels the first "Automatically Embed" and both others "Join Condition".
+
+# ROUTING - repeated in SET_CURTAIN_WALL_GRID and REPORT_CURTAIN_ELEMENTS.
+#
+#   "what is the grid spacing on this curtain wall"    -> here
+#   "which mullion type is on the curtain wall borders" -> here
+#   "show me the curtain wall type settings"           -> here
+#   "is automatically embed on for this curtain wall", "is automatically
+#    embed ticked on this curtain wall type", "what is the join condition
+#    of this curtain wall type"                        -> here, since version
+#                                            2 (row 5b-2008). A question never
+#                                            lands on a write (D-86)
+#   "tick automatically embed on this curtain wall type", "make this curtain
+#    wall embed in the brick wall"        -> SET_CURTAIN_WALL_EMBED. This one
+#                                            reads the box and changes nothing
+#   "set the curtain wall grid spacing"   -> SET_CURTAIN_WALL_GRID. This one
+#                                            reads the same settings and
+#                                            changes none
+#   "change the mullion type on the
+#    curtain wall"                        -> SET_CURTAIN_WALL_GRID, `mullions`
+#                                            (SET_CURTAIN_WALL_MULLIONS was
+#                                            merged into it on 2026-11-01)
+#   "what is in this curtain wall", "how many grid lines in this curtain wall"
+#                                         -> REPORT_CURTAIN_ELEMENTS. A placed
+#                                            WALL, counted: its panels, its
+#                                            mullions by type and its grid lines.
+#                                            This reads the TYPE they come from
+#   "what are the mullion types in this model"
+#                                         -> SELECT_TYPES, with the category
+#                                            Curtain Wall Mullions and both name
+#                                            filters left blank - a listing of
+#                                            every mullion type there is.
+#                                            This reads the six positions ONE
+#                                            curtain wall type uses, so it is not
+#                                            this one's question. Measured
+#                                            2026-09-24 it reached
+#                                            SET_CURTAIN_WALL_MULLIONS - see that
+#                                            card's row, kept as the record; that
+#                                            card was merged into
+#                                            SET_CURTAIN_WALL_GRID on 2026-11-01
+#   "what is the Number on this wall"     -> NOT HERE, and nothing reads it
+#                                            reliably yet. Under Fixed Number the
+#                                            count is each wall's own, and the
+#                                            name "Number" is worn by both
+#                                            directions (5b-203)
+#   "what is this wall made of"           -> REPORT_COMPOUND_STRUCTURE for a
+#                                            layered wall
+#   "the settings of this curtain system" -> NOT HERE, and nothing reads them
+#                                            yet. A curtain system's type is not
+#                                            a wall type
+
+# THE RE-RANKER READS THE FIRST EIGHT (D-134), so version 2's embed
+# questions sit among them; the order moves nothing else.
+utterances:
+  - what is the grid spacing on this curtain wall
+  - is automatically embed on for this curtain wall
+  - which mullion type is on the curtain wall borders
+  - is automatically embed ticked on this curtain wall type
+  - show me the curtain wall type settings
+  - does this curtain wall type embed in the wall it is drawn in
+  - what grid layout does this curtain wall type have
+  - what is the join condition of this curtain wall type
+  - what spacing are the curtain grid lines
+  - is this curtain wall fixed distance or maximum spacing
+  - what mullions are on this curtain wall type
+  - does a curtain wall of this type cut the wall it is drawn in

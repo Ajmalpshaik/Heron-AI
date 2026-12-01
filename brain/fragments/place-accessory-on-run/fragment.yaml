@@ -1,0 +1,162 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-040
+semantic-identity: "put a damper in this duct and keep the run connected"
+kind: action
+domain: revit.mep
+capability: PLACE_ACCESSORY_ON_RUN
+# VERSION 2 (2026-11-20) - row 5b-1119. Version 1 paired nearest ends, but
+# both halves end at the cut and the accessory's two ends sit the same distance
+# either side of it, so "nearest" was a tie settled by Revit's list order - and
+# on a lone duct each half's far end is free too. On Revit 2020 every lone duct
+# and pipe was rolled back with "modified to be in the opposite direction"
+# (the cause read from the code, not yet watched). The accessory is now turned
+# in plan until its two ends lie along the run, and each half's end at the cut
+# is joined to the accessory end on that half's side; a vertical run is not
+# turned, and notTurned says so. Version 1's proof below is kept as the
+# record; its C# moved, so it is DRAFT until NEEDS-CHECKING Group OR runs.
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Inserts an accessory - a volume damper, a fire damper, a valve, a strainer -
+  INTO an existing duct or pipe: the run is cut in two, the accessory is placed
+  at the cut, and both halves are joined to it so the system stays continuous.
+
+  **PLACING IT ON THE RUN AS A HOST DOES NOT BREAK THE RUN, AND NOTHING SAYS
+  SO.** The obvious call takes the run as a host and looks exactly like the
+  Revit command that does break it. It does not: the duct count stays the same,
+  the accessory has no host, and it sits loose on top of the duct with neither
+  connector joined - reported as a success. The correct sequence is to break
+  the curve first, place the accessory, then connect each half's free end.
+
+  **BREAKING SWAPS WHICH HALF KEEPS THE ID.** The original id stays with the
+  SECOND half and the new id is the first. Anything remembering ids across the
+  break is then holding the wrong element, which is why both halves are
+  re-fetched by id rather than kept as objects.
+
+  **THE TWO HALVES ARE NOT JOINED TO EACH OTHER BY THE BREAK.** That is what
+  leaves room for the accessory. If the accessory fails to place, the run is
+  left in two pieces - so a failure is reported per run with both ids, not
+  swallowed.
+
+  **THE ENDS ARE PAIRED BY SIDE, NEVER BY ORDER.** Which connector on the
+  accessory faces which half depends on how the family was built and how the
+  duct was drawn; the accessory is turned to the run, and each half's end at
+  the cut is joined to the accessory end on that half's side.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so the
+  break, the placement and both connections are one undo entry - which matters
+  here more than usual, because a half-done insert leaves a severed system.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: accessorySymbol
+      type: FamilySymbol
+      source: request
+    # Where along each run, 0 to 1. 0.5 is the middle; the caller decides.
+    - name: positionAlong
+      type: double
+      source: request
+  provides:
+    - name: placed
+      # STAYS A RESULT (row 5b-1968, #1242): it is the card's real answer - the
+      # accessories now on a run - and it lists one placed but not fully joined
+      # too, with its run in `leftSevered`. So a case where Revit places the
+      # accessory is not an empty D-30 leg; the negative is a set of things
+      # that are not runs (tests/cases.yaml), where `placed` is empty.
+      role: result
+      type: IList<ElementId>
+    - name: leftSevered
+      # Runs cut in two where the accessory then failed to place - REPORTED
+      # PER RUN WITH BOTH IDS, NOT SWALLOWED. A failure that left damage
+      # behind, never a placement (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notARun
+      # Handed in but not a duct or pipe run, so there was nothing here to act
+      # on. A count of what it was GIVEN and could not use, never a thing it
+      # found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notTurned
+      # Version 2. Runs whose accessory was left as placed - a vertical run,
+      # or Revit refusing the turn - one line each, with the run's id (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-11-14'
+  by: Ajmal PS
+  model: P1102 MEP, Revit 2020, session 26612 - the count is NOT recorded because 9,179 elements
+    was measured on P1102 STR, the document in front, and this ran against another one (row
+    15)
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned along 0.5, freeConnectorsOf
+    Func`2, leftSevered 0 item(s), notARun 0 item(s), placed 1 item(s) [1021195], positionAlong
+    0.5, refused 0 item(s). inputs came elements from the selection (1); accessorySymbol as
+    given; positionAlong as given. on P1102 MEP
+  negative_case: 'run with accessorySymbol=M_Gate Valve - 50-300 mm: 100 mm, positionAlong=0.5
+    arranged with elementIds=573595 instead - chosen because it should not contain what this
+    fragment reports - the arrangement was re-made first by running filter-elements-by-id,
+    set-selection with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned along 0.5, freeConnectorsOf Func`2,
+    leftSevered 0 item(s), notARun 1 item(s) [573595], placed 0 item(s), positionAlong 0.5,
+    refused 0 item(s). inputs came elements from the selection (1); accessorySymbol as given;
+    positionAlong as given. on P1102 MEP'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 563e7f520e80a583
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Ducts and pipes break through their own
+  utility - there is no shared call - and both are unchanged 2020 to 2027, as
+  are placing a family instance at a point and connecting two connectors. The
+  symbol is activated first, because an unactivated one makes the first
+  placement throw on every release.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "put a damper in this duct"          -> here. The run is cut and rejoined
+#   "add a valve to the pipe"            -> here
+#   "join these two duct ends"           -> FIT_MEP_JOINTS, which fits an
+#                                           elbow or a transition between ENDS
+#                                           that already exist
+#   "cut this duct in two"               -> SPLIT_MEP_RUN, the break alone
+#   "connect the open ends"              -> CONNECT_OPEN_ENDS
+#   "place these families"               -> PLACE_FAMILY_INSTANCES, which puts
+#                                           one at a point and joins nothing
+#   "is this run still connected"        -> TRACE_CONNECTIVITY
+#   "is there a break in this system"    -> TRACE_CONNECTIVITY. This one
+#                                           makes a break deliberately and
+#                                           closes it again
+#   "can i get at that valve"            -> CHECK_VALVE_ACCESSIBILITY, once
+#                                           it is in
+
+utterances:
+  - put a damper in this duct
+  - add a valve to the pipe
+  - insert a fire damper into the run
+  - place the VCD in the duct
+  - i need an accessory in this run

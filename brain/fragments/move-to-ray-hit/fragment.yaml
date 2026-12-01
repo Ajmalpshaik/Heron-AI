@@ -1,0 +1,117 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-004
+semantic-identity: "move each element until it meets whatever is in the direction given"
+kind: action
+domain: revit.geometry
+capability: MOVE_TO_RAY_HIT
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Fires one ray out of each element and moves it to whatever the ray meets,
+  plus a signed offset. The general *"snap this up to the thing above it"* job -
+  an air terminal up to the ceiling, a sprinkler up to the soffit, a hanger down
+  to the floor.
+
+  It exists because a fixed height is the wrong answer whenever the ceilings are
+  not all at one level, which is most real projects. Each element finds the
+  surface above ITSELF.
+
+  Every number is an input and none is assumed (D-33): the direction, how far to
+  look, and the offset that pulls the element back off the surface it hit.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view3d
+      type: View3D
+      source: request
+    - name: elements
+      type: IList<Element>
+    - name: direction
+      type: XYZ
+      source: request
+    - name: maxDistance
+      type: double
+      source: request
+    - name: offsetAlongRay
+      type: double
+      source: request
+  provides:
+    - name: snapped
+      role: result
+      type: int
+    - name: noHit
+      # Elements whose ray met nothing within range, so it could not be
+      # snapped. The evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notPointBased
+      # Handed in but not point-based, so there was nothing here to act on. A
+      # count of what it was GIVEN and could not use, never a thing it found
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,541 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
+    304.8, intersector ReferenceIntersector, maxDistance 164.041994750656, noHit 0 item(s),
+    notPointBased 0 item(s), offsetAlongRay 0, snapped 3, unit XYZ. inputs came view3d as
+    given; elements from the selection (3); direction as given; maxDistance as given; offsetAlongRay
+    as given. on test projject
+  negative_case: run with minMm=0,0,3500, maxMm=48000,31000,6000, exact=false, categories=Mechanical
+    Equipment, view3d={3D}, direction=0,0,1000, maxDistance=50000, offsetAlongRay=0 instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running select-in-region, set-selection with this phase's own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned MillimetresPerFoot 304.8, intersector ReferenceIntersector, maxDistance 164.041994750656,
+    noHit 3 item(s) [926504, 926505, 926506], notPointBased 0 item(s), offsetAlongRay 0, snapped
+    0, unit XYZ. inputs came view3d as given; elements from the selection (3); direction as
+    given; maxDistance as given; offsetAlongRay as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 9af005a089a354d1
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ReferenceIntersector`, `Find` and
+  `ReferenceWithContext.Proximity` are unchanged 2020 to 2027. `maxDistance`
+  and `offsetAlongRay` arrive in millimetres and are divided by 304.8 in the
+  code (D-71); from there they are used in Revit's internal feet, and no
+  units API is touched. (This note said distances "arrive and are used in
+  Revit's internal feet" until 2026-09-24, while the code and its own proof -
+  50000 in, 164.04 feet used - said millimetres.)
+
+# ROUTING - repeated in CHECK_SURFACE_FIT and SNAP_TO_GRID.
+#
+#   "drop these down onto the slab"      -> here - the MOVE
+#   "is the equipment sitting flat on the floor" -> CHECK_SURFACE_FIT - run it
+#                                        FIRST and leave the straddling ones
+#                                        out of the move. A centre ray is right
+#                                        in the middle of a surface and lies at
+#                                        the edges
+utterances:
+  - snap the terminals up to the ceiling
+  - move the sprinklers up to the soffit
+  - take them up to the slab
+  - drop the hangers to the floor
+  - put them against the ceiling
+  - raise them until they touch

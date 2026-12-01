@@ -1,0 +1,117 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-003
+semantic-identity: "hide these elements in this view, temporarily or for good"
+kind: action
+domain: revit.views
+capability: HIDE_ELEMENTS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Makes the elements given disappear from one view - a set of ducts, terminals,
+  fixtures, or everything of one family or name - while everything else stays as
+  it is: the opposite of isolate. A temporary hide is cleared by Revit's own
+  Reset Temporary Hide/Isolate; hiding for good is saved into the view and shows
+  on the printed sheet, so it is done only when asked for.
+
+# PURPOSE AS IT READ UNTIL 2026-11-26, kept word for word as the record (S7d card
+# audit). The purpose is routing text - the search reads every word of it - and
+# these paragraphs read as engineering notes rather than the one job a modeller
+# asks this card for. Nothing the card does changed; only where its notes live.
+#
+# Hides the given elements in one view - the opposite of isolating, in that
+# everything else stays visible and these disappear.
+#
+# **Temporary unless somebody asked for permanent, and the two are genuinely
+# different things.** A temporary hide is a look-at-this-for-a-moment and Revit's
+# own Reset clears it. A permanent hide is **saved into the view**: it survives
+# closing the model, it appears on the printed sheet, and the next person to open
+# that view has no idea why something is missing. Nothing infers which one was
+# meant - the flag is an input.
+#
+# The risk on this fragment is MODIFY because of that second mode. The temporary
+# path is far lighter, and a caller that only ever hides temporarily is welcome
+# to say so - but a capability's risk is the worst thing it can do.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: view
+      type: View
+      source: request
+    - name: elements
+      type: IList<Element>
+    - name: permanent
+      type: bool
+      source: request
+  provides:
+    - name: hidden
+      role: result
+      type: int
+    - name: cannotHide
+      # Elements this view will not hide. Given and unusable, never a thing it
+      # hid (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: viewRefused
+      # The view declined the change - a template owns the slot, or the view
+      # cannot take it at all. The evidence it looked and said no, never a
+      # change it made (D-52).
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-09-19'
+  by: Ajmal PS
+  model: test projject (3,594 elements), Revit 2024, session 36908
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned cannotHide 0
+    item(s), hidden 24, permanent false, viewRefused false. inputs came view as given; elements
+    from the selection (24); permanent as given. on test projject
+  negative_case: run with categoryName=Walls, inViewOnly=1 - Plumbing, permanent=False, view=HERON
+    DUCT SCHEDULE instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running select-by-category-name, set-selection
+    with this phase's own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned cannotHide 0 item(s), hidden 0, permanent false,
+    viewRefused true. inputs came view as given; elements from the selection (24); permanent
+    as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 095d5811a1549c38
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `HideElementsTemporary`,
+  `HideElements` and `Element.CanBeHidden` are unchanged 2020 to 2027, and the
+  view arrives as an object so no ElementId is built from an integer.
+
+utterances:
+  - hide these
+  - get rid of them in this view
+  - I do not want to see the ceilings here
+  - hide it on this drawing
+  - take them off the view
+  # ADDED 2026-11-26, row 5b-2049: a hide of a whole named set - every element
+  # of a category, or every family whose name holds a word - reached
+  # CONNECT_AIR_TERMINALS and LOAD_FAMILY, writes, on lexical and the model;
+  # nothing here said hide beside a set.
+  - hide all the lights in this view
+  - hide every conduit on this plan
+  - hide these elements in the active view
+  - hide the families whose name contains this word
+  - hide everything from this family
+  # ADDED 2026-11-26, row 5b-2049: the same, said of MEP terminals, which
+  # CONNECT_AIR_TERMINALS and SET_AIR_TERMINAL_FLOW took on both backends.
+  - hide the diffusers and grilles in this view
+  - hide all the sprinklers

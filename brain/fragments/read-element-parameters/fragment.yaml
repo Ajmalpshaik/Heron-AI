@@ -1,0 +1,499 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-001
+semantic-identity: "read the value of one parameter on each of these elements"
+kind: action
+domain: revit.parameters
+capability: READ_ELEMENT_PARAMETERS
+# Version 5 (2026-10-22, row 5b-1325) changed impl/: the answer is said in
+# words. `values` and `resolvedFrom` are dictionaries, and a dictionary
+# reached a chat as its count alone - on Revit 2020 (session 78736) one
+# parameter read on four connectors answered "values 4 entry(ies)" and not
+# one value. The add-in now sends a dictionary's first entries beside its
+# count (the same row); `findings`, a string, is the same answer in this
+# card's own words - each element's id, value and where it came from, the
+# first twelve, then how many more, then the blank and the absent ones by id -
+# so it holds whatever carries it. Nothing it read changed. Version 4's proof
+# below no longer describes the code: DRAFT until NEEDS-CHECKING Group IU
+# proves version 5 (D-30).
+#
+# Version 6 (2026-10-28, row 5b-1341) changed impl/: `findings` names EVERY
+# element read, and every blank and absent id - no longer the first twelve and
+# how many more. Asked for the 38 volume control dampers of a real project
+# (4355-BHVD-3D-21S10-BL001A, Revit 2020) with their Equipment Tag, one table
+# took some forty reads in groups of twelve or fewer. The add-in's
+# `providesEntries` lost its cap of twelve in the same change. DRAFT until
+# NEEDS-CHECKING Group JD proves version 6 (D-30).
+#
+# Version 7 (2026-11-11; D-54 s3, FRAGMENT-ISSUES row 5b-203) changed impl/: A
+# NAME TWO PARAMETERS SHARE IS NEVER READ, and the card is back to DRAFT.
+# Version 6 was PROVEN on 2026-10-28 (the proof block below, kept as the record of what it
+# proved). It took `LookupParameter`'s first match, which Autodesk's reference
+# calls random when two parameters on one element share the name. An element
+# carrying the name twice - on itself, or on the type the read falls through
+# to - is now in `ambiguous` and named in `findings` as NOT READ: no value,
+# not blank, not absent. Every other element reads exactly as version 6 read
+# it. Written here and not in `purpose`: the purpose is routing text. DRAFT
+# until NEEDS-CHECKING Group NK, NK8, is run (D-30). A read: it still answers
+# through revit_read while DRAFT, and says DRAFT (D-117 item 4).
+#
+# Version 8 (2026-11-20; FRAGMENT-ISSUES rows 5b-342 and 5b-335) changed impl/:
+# ASKED FOR "Level", THE FIRST LEVEL PARAMETER THAT HOLDS A LEVEL ANSWERS, and
+# the card is back to DRAFT. Version 7 was PROVEN on 2026-11-13 (the proof
+# block below, kept as the record of what it proved). Where LevelId is empty it
+# took the first of five level parameters that get_Parameter returned at all -
+# and on a work plane-based diffuser on a level's plane get_Parameter returns
+# an empty "Level" the element does not carry (measured 2026-10-06, Project2,
+# Revit 2024), so a diffuser whose Schedule Level holds Level 1 was answered
+# `absent`, "not on a level". Now the five are asked in turn and one that holds
+# no level is passed over - FILTER_ELEMENTS_BY_CATEGORY version 3's rule. Every
+# other name reads exactly as version 7 read it. Written here and not in
+# `purpose`: the purpose is routing text. DRAFT until the version 8 cases are
+# run (D-30); a read, so it still answers through revit_read and says DRAFT.
+version: 8
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Reads the value of one named parameter on each element given - Comments, Mark,
+  Description, a size or a type parameter - and says for each one whether
+  it has a value, has the parameter but left blank, or does not have that parameter
+  at all. The element's own value is read first, then its type's. On a text note,
+  Text is what the note says. Changes nothing.
+
+# PURPOSE AS IT READ UNTIL 2026-11-26, kept word for word as the record (S7d card
+# audit). The purpose is routing text - the search reads every word of it - and
+# these paragraphs read as engineering notes rather than the one job a modeller
+# asks this card for. Nothing the card does changed; only where its notes live.
+#
+# Reads one named parameter off every element, and says which of three things
+# was true for each: it had a value, it had the parameter but blank, or it did not
+# have the parameter at all.
+#
+# **VERSION 2 FIXED TWO WAYS THIS SAID `absent` WHILE THE VALUE WAS RIGHT
+# THERE.** Version 1 asked `LookupParameter` and nothing else, which is correct
+# for an instance parameter and wrong for most of what gets asked:
+#
+# | Asked for | v1 answered | Why it was wrong |
+# |---|---|---|
+# | A **type** parameter - size, fire rating, manufacturer | `absent`, every element | Most schedule columns live once on the type, not per instance |
+# | **"Level"** on walls or ducts | `absent` for both | A wall has no level-named parameter at all; a duct calls it "Reference Level" |
+#
+# The second is the dangerous one. Across a mixed set, air terminals answered
+# and walls and ducts did not, so the report read *"most of this model has no
+# level"* - which is not a thing that can be true, and looks like a modelling
+# problem rather than a reading one.
+#
+# The type is now asked **second**, never first, so an instance parameter of the
+# same name still wins - that is the one the modeller edited. `resolvedFrom`
+# records which answered, because *"they share one value"* and *"they each carry
+# the same value"* are different findings with different fixes.
+#
+# **THE ANSWER IS SAID IN WORDS** (version 5). `values` and `resolvedFrom`
+# are dictionaries, and a dictionary reached a chat as its count alone: one
+# parameter read on four connectors answered *"values 4 entry(ies)"* and not
+# one value (Revit 2020, 2026-10-22). The add-in now sends a dictionary's
+# first entries beside its count; `findings` is the same answer in this
+# card's own words - *"Allow Slope Adjustments": 4 of 4 carry a value, 0
+# blank, 0 absent. 14194: Yes (instance); 7492: Yes (instance); ...* - every
+# element read (version 6), then the blank and the absent ids. It is
+# one string, so no cut on the way to a chat can shorten it to a number.
+#
+# **LEVEL IS THE ONLY SPECIAL CASE.** Category, Family and Type are how a table
+# is labelled rather than something read off an element, and D-20 keeps that at
+# the edge where the user is.
+#
+# **"Text" on a text note is what the note says** (version 3): its wording,
+# with each paragraph's list type - and (version 4) whether it is a numbered
+# or bulleted list and which paragraphs are bold, italic or underlined.
+
+# VERSION 3 (2026-10-17, FRAGMENT-ISSUES 5b-520). Kept out of the purpose on
+# purpose: the purpose is searched, and a paragraph about notes and lists would
+# pull other cards' questions.
+#
+#   NO HERON TOOL READ WHAT A TEXT NOTE SAYS. Asked "read what the text notes in
+#   the open view say", the lookup answered LIST_DATES_ON_SHEETS and
+#   EXTRACT_DATES_FROM_TEXT, and the chat had to send scratch code. This card
+#   could not do it either: MEASURED 2026-10-17, Revit 2020, LookupParameter
+#   ("Text") on a TextNote is null and GetParameters("Text") is empty, so every
+#   note answered `absent`.
+#
+#   So parameterName Text on a TEXT NOTE reads the note itself, by the rule
+#   EDIT_TEXT_VALUES writes it by - its plain text without the closing carriage
+#   return Revit always adds. `values` holds that wording, `resolvedFrom` says
+#   "note", and `noteWording` (a string, because a dictionary reaches a chat as
+#   a count) shows each note on one line: paragraph ends as \r, soft line
+#   breaks (Shift+Enter) as \v and a backslash as \\ - the marks
+#   EDIT_TEXT_VALUES takes back - then each paragraph's list type, indent and
+#   start number, then any character a keyboard does not type plainly (the
+#   curly apostrophe U+2019 that was in the real note). Past 20,000 characters
+#   the rest are counted, not printed. Anything that is not a text note, and
+#   any other name, reads exactly as version 2 did.
+#
+#   Version 2's proof below no longer describes the code and is kept as a
+#   record; the card is DRAFT until the version 3 proof is signed.
+
+# VERSION 4 (2026-10-17, FRAGMENT-ISSUES 5b-737). EDIT_TEXT_VALUES version 5's
+# mode format can now SET a note's lists and its bold, italic and underline, so
+# the check reads all of it: `noteWording` adds each paragraph's bold, italic
+# and underline - "bold 1; partly bold 3; underline 5-6" - and every list's own
+# start number, where version 3 read the first paragraph's only. A note with
+# none of the three says nothing about them. RUN 2026-10-17 IN REVIT 2020,
+# rolled back, on "Heron Note Format Test" (a copy of the rst_basic sample):
+# NEEDS-CHECKING group FD row FD3 answered as looked for - "lists: 1-3 Bullet
+# || bold 2; underline 3" - and is the proof below, signed by Ajmal PS and
+# PROVEN on 2026-10-18 (FD10). Compiled for all eight releases; GetBoldStatus, GetItalicStatus and
+# GetUnderlineStatus read the same in RevitAPI 2020 to 2027 (tools/api-surface,
+# one release at a time); not run on 2021-2027. Version 3's proof draft, made
+# earlier on 2026-10-17, no longer describes this code.
+
+contract:
+  needs:
+    # THE COMMENT DIRECTLY ABOVE `parameterName` is printed under it by
+    # heron_resolve and heron_lookup (heron_fragment.need_notes), and is never
+    # searched, so it moves no routing (FRAGMENT-ISSUES 5b-975). This one sits
+    # above `elements`, which nobody types, and is never printed.
+    - name: elements
+      type: IList<Element>
+    # The parameter's name. Text on a text note reads what the note says:
+    # noteWording shows \r at a paragraph end, \v at a Shift+Enter line break
+    # and \\ for one backslash - typed the same way into EDIT_TEXT_VALUES. The
+    # text notes of one view: run FILTER_ELEMENTS_BY_CATEGORY with
+    # category=Text Notes and inViewOnly=<the view> first, then this with
+    # parameterName=Text and expect_from="filter-elements-by-category".
+    - name: parameterName
+      type: string
+      source: request
+  provides:
+    - name: values
+      role: result
+      type: IDictionary<ElementId, string>
+    - name: blank
+      # Elements that carry it and hold nothing. Also evidence it looked -
+      # an empty value is not a value found.
+      role: accounting
+      type: IList<ElementId>
+    - name: absent
+      # Elements handed in that do NOT carry the parameter at all. The
+      # evidence it looked, never a value it read (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: ambiguous
+      # VERSION 7. Elements carrying TWO OR MORE parameters by this name - on
+      # the element, or on its type when the read reached it - where Revit's
+      # lookup would pick one at random. Not read: which one was meant is the
+      # modeller's to say (D-54 s3, FRAGMENT-ISSUES 5b-203). Turned down,
+      # never found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: resolvedFrom
+      # Whether each value came off the instance or off its type. "THEY SHARE
+      # ONE VALUE" AND "THEY EACH CARRY THE SAME VALUE" ARE DIFFERENT FINDINGS
+      # WITH DIFFERENT FIXES, and this is what tells them apart. "note" for a
+      # text note's own wording (version 3), "level" for the Level case.
+      role: result
+      type: IDictionary<ElementId, string>
+    - name: noteWording
+      # Version 3. Every text note read with parameterName Text, one line each:
+      # the wording with \r and \v showing, each paragraph's list type, and any
+      # character not typed plainly. Version 4 adds each list's start number and
+      # the paragraphs that are bold, italic or underlined. Null when no note
+      # was read.
+      role: result
+      type: string
+    - name: findings
+      # Version 5. The answer in words, one string: "<parameter>": N of M carry
+      # a value, N blank, N absent, then each element's id, value (cut at 60
+      # characters) and where it came from - "14194: Yes (instance)" - every
+      # one (version 6, 5b-1341), then the blank and the absent ids. It
+      # survives the cut a dictionary takes on its way to a chat (5b-1325).
+      type: string
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124 (3,349 elements), Revit 2024, session 26904
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase''s own values. returned absent
+    0 item(s), ambiguous 0 item(s), askingForLevel false, askingText false, blank 0 item(s),
+    findings "Base Constraint": 6 of 6 carry a value, 0 blank, 0 absent. 352516: Level 1 (instance);
+    352517: Level 1 (instance); 352518: Level 1 (instance); 352519: Level 1 (instance); 352520:
+    Level 1 (instance); 352521: Level 1 (instance)., noteWording (null), readValue Func`2,
+    resolvedFrom 6 entry(ies), values 6 entry(ies). inputs came elements from the selection
+    (6); parameterName as given. on Night Rig 1124'
+  negative_case: 'run with categories=Walls, inViewOnly=FloorPlan: Level 1, parameterName=Heron
+    No Such Parameter 1124 instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running filter-elements-by-category, set-selection
+    with this phase''s own values. returned absent 6 item(s) [352516, 352517, 352518, ...],
+    ambiguous 0 item(s), askingForLevel false, askingText false, blank 0 item(s), findings
+    "Heron No Such Parameter 1124": 0 of 6 carry a value, 0 blank, 6 absent. Absent: 352516,
+    352517, 352518, 352519, 352520, 352521., noteWording (null), readValue Func`2, resolvedFrom
+    0 entry(ies), values 0 entry(ies). inputs came elements from the selection (6); parameterName
+    as given. on Night Rig 1124'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 1fe0befa76ebeb49
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `LookupParameter`, `Element.LevelId`
+  and the five level built-ins are unchanged 2020 to 2027, and no units call is
+  made - the value is read as Revit's own display text, which is already in the
+  project's units. `ElementId.InvalidElementId` is compared as an ElementId
+  rather than through its integer, which is what keeps this clear of the 2024
+  64-bit change.
+
+# ROUTING - repeated in REPORT_GLOBAL_PARAMETERS and ADD_PROJECT_PARAMETER.
+#
+#   "what parameters does this duct have" -> REPORT_PARAMETER_INVENTORY - the
+#                                           FULL LIST, before you know any
+#                                           names. Ask that fragment FIRST and
+#                                           this one second: this reads a
+#                                           parameter you can already name
+#   "what is the Mark on these"           -> here
+#   "read what the text notes in this view say" -> here, parameterName Text (version 3, 5b-520)
+#   "change the wording of this note but keep the numbering" -> EDIT_TEXT_VALUES
+#   "is this note numbered" / "which paragraphs of this note are bold" -> here,
+#                                           parameterName Text (version 4, 5b-737)
+#   "number the paragraphs of this note" / "make the first line bold" ->
+#                                           EDIT_TEXT_VALUES, mode format
+#
+#   THE TEXT NOTES OF ONE VIEW, as a chain: FILTER_ELEMENTS_BY_CATEGORY with
+#   category=Text Notes and inViewOnly=<the view>, the level left out - a note
+#   has none - then this with parameterName=Text and expect_from
+#   filter-elements-by-category. That card is version 5 and DRAFT. Measured
+#   2026-10-17 on the scratch copy "Heron note scratch", Revit 2020, through
+#   SELECT_VISIBLE_IN_VIEW (PROVEN then): 109 notes in the drafting view
+#   "Spread Footing", all 109 read. SELECT_BY_CATEGORY_NAME categoryName=Text
+#   Notes inViewOnly=<the view> handed on the same 109. Both were merged into
+#   FILTER_ELEMENTS_BY_CATEGORY on 2026-11-01.
+#   "which level are these walls on"      -> here, Level (5b-468)
+#   "what is the slope of this roof"      -> here, Slope - what the roof's
+#                                           Properties show (row 5b-1929)
+#   "what pitch is this roof", "how steep is this roof" -> REPORT_ROOF_SLOPES,
+#                                           each footprint line's slope, or a
+#                                           roof by extrusion's profile, which
+#                                           has no Slope parameter (5b-1940)
+#   "what is the base constraint of these walls" -> here, Base Constraint
+#   "change the walls' base level"        -> SET_ELEMENT_LEVEL, which
+#                                           re-hosts them without moving them
+#   "show me the global parameters in this model" -> REPORT_GLOBAL_PARAMETERS -
+#                                           a global belongs to the MODEL, not
+#                                           to any element, so nothing here can
+#                                           see one
+#   "add a parameter to all the doors"    -> ADD_PROJECT_PARAMETER
+#   "the section mark shows the wrong    -> REPORT_VIEW_REFERENCES. A section
+#    number"                                MARK is not the Mark parameter,
+#                                           and its text comes from the view
+#                                           it points at
+
+# JUDGED 2026-11-01 (a duplicate sweep's look-alike, on the owner's rule "if one
+# tool can safely do both, merge") AGAINST READ_ELEMENT_TABLE AND KEPT APART -
+# the next sweep should not reopen it unless one of these stops being true:
+#   - A DIFFERENT RESULT FOR A DIFFERENT READER. This reads ONE named parameter
+#     off every element and says, for each, value, blank or absent - in words,
+#     for the chat. That card builds a TABLE of many parameters for the Heron
+#     Companion page (D-108) as one JSON string - with each cell marked
+#     editable or not, and why - and tells the chat only its row count. The
+#     reading rule is the same on purpose (display string first) and the
+#     outputs share nothing.
+
+utterances:
+  - what is the Mark on these
+  - what is the system name on these
+  # MOVED UP 2026-11-20 (row 5b-1882 part 1): a question about insulation reached
+  # SET_MEP_INSULATION on every backend; the re-ranker reads only a card's first
+  # eight sentences (D-134). "read the mark values" moved below.
+  - what is the insulation thickness of this duct
+  - get the size parameter
+  - which ones have no value
+  # MOVED BACK UP 2026-11-23 (row 5b-1985, issue #1260): sitting fourteenth, past
+  # the re-ranker's eight, "please read the mark values for me" reached
+  # SELECT_BY_PARAMETER_VALUE on both re-ranked backends. "what is missing its
+  # mark" is the line it pushed to ninth; it is declared, so its own words still
+  # reach this card by identity.
+  - read the mark values
+  # ADDED 2026-09-20, ON THE OWNER'S EXPLICIT CALL, AND ALL FIVE ARE THE SAME
+  # JUDGEMENT: this fragment owns the questions that ask for ONE VALUE OFF AN
+  # ELEMENT. Each was measured answering a fragment that CHANGES THE MODEL -
+  # AUTO_SIZE_MEP, CREATE_PIPE, CREATE_WORKSET, AUTO_SIZE_MEP and AUTO_SIZE_PIPE -
+  # and in every case the READ the crossings tool named as beaten was the wrong
+  # owner: a duct WEIGHT is not a size, the pipe SEGMENT TYPES a project stocks
+  # are not this pipe's diameter, SELECT_BY_WORKSET answers the inverse question
+  # (workset in, elements out), READ_SPACE_LOADS is about spaces rather than
+  # ducts, and MEASURE_MEP_VELOCITY is a velocity in ducts rather than a flow
+  # rate in a pipe. FRAGMENT-ISSUES rows 116 and 146; row 146 said to TRY this
+  # fragment before writing anything new, and this is that being done.
+  # 
+  # THE PURPOSE ABOVE IS WHY IT FITS: version 2 exists because v1 answered
+  # `absent` for TYPE parameters and names SIZE as the first example. Instance is
+  # asked first and type second, so whichever carries the value answers and
+  # `resolvedFrom` says which.
+  # 
+  # WHAT THIS DOES NOT DO, said plainly: it reads a parameter the caller NAMES,
+  # so these sentences resolve to a READ that then needs `parameterName` bound -
+  # Size, Diameter, Workset, Flow. That is a binding step, not an answer, and it
+  # is the whole point: an unbound READ asks, where the writer it used to reach
+  # acted.
+  - what size is this duct
+  - what is the diameter of this pipe
+  # ADDED 2026-09-20. Measured: this sentence reached REPOINT_VIEW_REFERENCE, a
+  # MODIFY. The READ it beat was FIND_UNTAGGED_ELEMENTS, and that is the WRONG
+  # owner - a tag is an annotation, a Mark is an instance parameter, and an
+  # element can have one without the other. No capability in the library reads
+  # Mark by name; this one declares 'what is the Mark on these' and 'which ones
+  # have no value', which together ARE this question. Mark is an identifier and
+  # is never bulk-written, so a READ owning the sentence is the safe end of it.
+  - what is missing its mark
+  - what workset is this on
+  - what is the airflow in this duct
+  - what is the flow rate in this pipe
+  - what level are they on
+  - which level is each duct on
+  # REMOVED 2026-11-01 - "what parameters does this duct have". This card's
+  # own routing table sends it to REPORT_PARAMETER_INVENTORY, which declares
+  # it too, so the two declarations tied in the identity table and the
+  # sentence fell to ranking. The full list, before any name is known, is
+  # that card's answer; this one reads a parameter already named. Card text
+  # only - impl/ untouched, so the proof still describes the code.
+  # ADDED 2026-10-09 - the judgement above, ONE VALUE OFF AN ELEMENT, for two
+  # more questions measured reaching a write. "What is the insulation
+  # thickness" reached SET_MEP_INSULATION on both backends (FRAGMENT-ISSUES
+  # 146); "what is the sill height of these windows" reached
+  # PLACE_HOSTED_FAMILY on the trained model (5b-321). The parameters are
+  # "Insulation Thickness" - on a duct or pipe and on its insulation alike -
+  # and "Sill Height", as RevitAPI.xml names them for every release 2020 to
+  # 2027. That LookupParameter finds them by those names on a real duct and a
+  # real window is what a run in Revit has still to show.
+  - what is the insulation thickness
+  - what is the sill height of these windows
+  # ADDED 2026-10-14, FRAGMENT-ISSUES 5b-468 - the judgement above, ONE VALUE
+  # OFF AN ELEMENT, for two questions about walls measured reaching
+  # SET_WALL_CONSTRAINTS, a write that re-hosts walls, on every backend.
+  # "Which level" is parameterName Level, the special case that reads
+  # Element.LevelId - the only place a wall keeps its level. "Base Constraint"
+  # is the wall's own parameter as Properties names it; it holds a level, and
+  # that AsValueString gives that level's name is what a run in Revit has
+  # still to show. Not READ_ELEMENT_LEVEL: until its version 2 (DRAFT, the
+  # same day) it read no wall's Base Offset and put 0 mm beside every wall's
+  # level, and this card is the PROVEN one that reads a wall's level.
+  - which level are these walls on
+  - what is the base constraint of these walls
+  # ADDED 2026-10-17, 5b-520 - version 3 reads a text note's wording. The
+  # second is a QUESTION measured on main that day reaching a WRITE,
+  # CREATE_TEXT_NOTE, on all four backends. Two more measured the same way -
+  # "show me the wording of the text notes" and "read the text of these notes",
+  # both reaching EDIT_TEXT_VALUES - are NOT declared: declaring them sent "what
+  # level are these air terminals on" to SET_AIR_TERMINAL_FLOW on lexical and
+  # "read the comments parameter" to EDIT_PARAMETER_TEXT on model. Recorded in
+  # 5b-520 instead. The first is declared below since 5b-737. For the second,
+  # twelve wordings of this card's identity were measured instead (5b-1007): on
+  # main c2f2765a none moves it, or any other of the 89 sentences in
+  # tests/data/text-note-questions.tsv, on lexical or the trained model, so the
+  # identity was left as it is. The re-ranker, where the identity weighs most
+  # (D-134), is owed on the owner's PC.
+  - read what the text notes in this view say
+  - what does this text note say
+  # ADDED 2026-10-17, ON THE OWNER'S WORD - "do it the best only", the advised
+  # choices in docs/work-notes/investigations/2026-10-17-plain-questions-
+  # owner-call.md. FRAGMENT-ISSUES 5b-477 and 5b-478 measured these plain
+  # questions and left declaring them on this read, PROVEN then, as his call
+  # (version 3, #570 the same day, is DRAFT until it is proved again). ONE
+  # VALUE OFF AN ELEMENT, the judgement above, for ten more: Size, Flow,
+  # Insulation Type, Sheet Number, Drawn By, Name, Voltage, Room Bounding,
+  # Unconnected Height and Top Constraint. Measured reaching AUTO_SIZE_PIPE,
+  # AUTO_SIZE_MEP, SET_MEP_INSULATION, DUPLICATE_SHEETS or CREATE_SHEET,
+  # CREATE_PIPE, SYNC_SPACES_WITH_LINKED_ROOMS, SET_FAMILY_CONNECTOR_ROLES,
+  # SET_LINK_ROOM_BOUNDING, CREATE_WALL and SET_WALL_CONSTRAINTS - all writes.
+  # The flow is here and not on MEASURE_MEP_VELOCITY, which gives a velocity
+  # and needs a limit; the sheet number is here for ONE sheet, where
+  # LIST_SHEETS lists every sheet. All 23 declared that day, measured together
+  # on scratch stores and both backends: no answer on any frozen set became
+  # riskier (brain/retrieval-history.md, 2026-10-17).
+  - what size is this pipe
+  - what is the flow in this duct
+  - what is the insulation on this pipe
+  - what is the sheet number of this sheet
+  - who drew this sheet
+  - what is the name of this room
+  - what is the voltage of this outlet
+  - which walls are room bounding
+  - what is the height of this wall
+  - what is the top constraint of this wall
+  # ADDED 2026-10-17, 5b-737 - version 4 reads each paragraph's list and its
+  # bold, italic and underline, so a CHECK of a note's formatting is a read.
+  # Measured that day: once EDIT_TEXT_VALUES version 5 could format a note,
+  # these three questions reached it, a write - on main they reached
+  # CREATE_TEXT_NOTE, a write too. A check never needs the write (D-86).
+  - is this note numbered
+  - which paragraphs of this note are bold
+  - check the numbering of this note
+  # ADDED 2026-10-17, 5b-737 - ONE VALUE OFF AN ELEMENT again: measured on
+  # lexical reaching SET_AIR_TERMINAL_FLOW, a write, once the three above were
+  # declared, as row 520 measured it when two note questions were. Level is
+  # this card's special case.
+  - what level are these air terminals on
+  # ADDED 2026-10-17, 5b-737 - a QUESTION reaching EDIT_TEXT_VALUES, a write,
+  # on lexical and on the trained model, on main as on this branch. Row 520
+  # left it undeclared because declaring it then moved "what level are these
+  # air terminals on" onto a write; that one is declared above now.
+  - show me the wording of the text notes
+  # ADDED 2026-10-17, 5b-737 - four QUESTIONS measured on this branch reaching
+  # a write once the above were in: the first EDIT_TEXT_VALUES on the trained
+  # model, the other three CREATE_TEXT_NOTE (the trained model, and the trained
+  # model with the re-ranker). On main they reached two date reads and an
+  # ordering read - wrong reads, never this one. Written in this session, not
+  # said by the owner: a check of a note's lists and styles is this card's.
+  - does the first paragraph of this note use bold
+  - does this note have bullets
+  - tell me if this text note has a numbered list
+  - is the first line of this note bold
+  # ADDED 2026-11-01, FRAGMENT-ISSUES 5b-1371 - ONE VALUE OFF AN ELEMENT, the
+  # judgement above, for a QUESTION measured on main reaching SET_MEP_SIZE on
+  # lexical and SET_MEP_SYSTEM_TYPE on the trained model, both writes. The
+  # parameter is Diameter. This card's identity was tried naming size,
+  # diameter, mark and level and moved nothing on any frozen set, as twelve
+  # wordings did for row 5b-1007, so it is left as it is.
+  - what diameter are these pipes
+  # ADDED 2026-11-21, row 5b-1882 part (1) (GitHub issue #1127) - ONE VALUE OFF
+  # AN ELEMENT, the judgement above. Each reached SET_MEP_INSULATION, a write,
+  # on lexical and the model on main 4ae650e6. A duct or pipe carries
+  # "Insulation Thickness" and "Insulation Type" as parameters of its own,
+  # read here by name. Declared after the eighth line, so what the re-ranker
+  # reads of this card (D-134) is unchanged. The row's third, "how thick is
+  # the insulation on this duct", was declared beside them and measured: with
+  # all three, "what insulation does this duct have" (held out) went from
+  # SELECT_BY_INSULATION to SET_MEP_INSULATION on lexical - a near tie on main
+  # (0.02587 against 0.02581) - so it was taken back and is still open.
+  - what insulation thickness is on these pipes
+  - what insulation type is on this pipe
+  # ADDED 2026-11-21, row 5b-224 (GitHub issue #955). It reached
+  # SET_ROOM_LIMITS, a write, on lexical and the model on main 4ae650e6. A
+  # room's "Upper Limit" holds a level, read as the level's name - the same
+  # case as "what is the base constraint of these walls" above.
+  - what is the upper limit of these rooms
+  # ADDED 2026-11-21, row 5b-1929 (issue #1078): a roof's Slope is a parameter
+  # (BuiltInParameter ROOF_SLOPE, "Slope", 2020 to 2027); the question reached
+  # SLOPE_ROOF_EDGES or EXTEND_ROOF_TO_ROOF - writes - on every backend.
+  - what is the slope of this roof
+  # ADDED 2026-11-21, row 5b-1007 (issue #956), on the owner's word that day
+  # ("fix the remaining open rows in 956"). On main it reached EDIT_TEXT_VALUES (a
+  # write) or REPORT_TEXT_TYPES; a note's text is the parameter it reads. At the END, so the eight the
+  # re-ranker reads (D-134) are unchanged.
+  - read the text of these notes
+  # ADDED 2026-11-26, row 5b-2049: checking a text parameter such as
+  # Description reached SET_MEP_JUSTIFICATION and SET_DUCT_LINING, writes.
+  - check the description on these
+  - what does the description parameter say

@@ -1,0 +1,234 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-070
+semantic-identity: "how are the divided surfaces and divided paths laid out - grids, spacing, nodes"
+kind: action
+domain: revit.geometry
+capability: REPORT_DIVIDED_SURFACES
+# VERSION 2 (2026-10-29) - A SURFACE'S OWN SETTINGS AND ITS CUTS, read.
+# SET_DIVIDED_SURFACE_LAYOUT (NEEDS-CHECKING JL) writes a surface's all grid
+# rotation, component rotation, flip, mirror, the two pattern indents and the
+# levels or planes that cut it, and nothing read any of them except that
+# card's own readBack, after a change - so "is the divided surface flipped"
+# and "which levels cut the divided surface" ranked that WRITE first on the
+# cloud backend on 2026-10-28 (D-86); on 2026-10-29, before this change, the
+# second still did and the first was a coin toss. Each surface's line now
+# carries them, in the words that card's readBack uses. Version 1 was DRAFT,
+# so no proof went stale; DR5a and DR5b are the new rows of its plan.
+#
+# VERSION 3 (2026-11-21) - EACH RULE IN ITS OWN WORDS, REVIT'S GRIDLINE
+# COUNTS UNDER ITS OWN NAMES, and back to DRAFT. FRAGMENT-ISSUES row 5b-1908
+# (issue #1111): version 2 printed each count in brackets beside its
+# same-letter rule - "U FixedNumber 6, Center (6 gridlines)" - and row 5b-303
+# measured on a Revit 2024 mass that each count moved with the OTHER rule's
+# value, so that pairing could tell the modeller the other direction's lines.
+# Each surface's line now reads "U rule <rule>, V rule <rule>, Revit counts N
+# U-gridlines and M V-gridlines" - the same words as DIVIDE_FAMILY_SURFACE
+# version 2 - and a finding says which rule makes which lines is NEEDS-CHECKING
+# BV21's to settle by eye. And (row 5b-1911) each surface's and path's line
+# is kept inside the read, so it is no longer sent a third time as a numbered
+# list under `report` beside `divided` and `findings`; no output changed.
+# Version 2 was PROVEN (the proof block below, kept as
+# the record of what it proved); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group PB (PB1, PB2) is run (D-30) - on the owner's word that a
+# fragment found wrong may be changed even though it is proven.
+# VERSION 4 (2026-11-21, D-64, row 5b-1909, work-note item WN-7 of issue
+# #1005): `missingNodes` declares how many grid nodes gave no point, among the
+# nodes tried before each list stopped at 50, and a node list that stops at 50
+# says how many more it left out.
+# Its C# moved again, so it stays DRAFT until NEEDS-CHECKING Group PK runs,
+# with Group PB (D-30).
+version: 4
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Every divided surface - host, U and V grid layout (number or distance,
+# justification, rotation, offset), gridline counts, border tiles, the all
+# grid rotation, component rotation, flip and mirror, the U and V indents, and
+# each level, reference plane or other element that cuts it - and every
+# divided path - node count, layout, length, closed or open, how distance is
+# measured - in the document in front, a conceptual family or a project.
+# A surface setting Revit will not read is said so with its reason, never
+# shown as "no" or "none" (D-52).
+# withNodes adds the first 50 node positions of each, in millimetres: what an
+# adaptive component is placed on. A node's place comes from the point
+# Revit's geometry gives for it; one with none is counted, not guessed.
+#
+# DIVIDE_FAMILY_SURFACE divides a surface; PLACE_ADAPTIVE_COMPONENTS places
+# adaptive families on points or nodes.
+#
+# READ ONLY - opens no transaction.
+#
+# THE PURPOSE NAMES WHAT IT ALREADY READS (2026-10-28, nothing under impl/
+# moved). SET_DIVIDED_SURFACE_LAYOUT arrived saying "U grid", "rotation",
+# "offset" and "border tiles", and on the cloud backend questions about them -
+# "what are the border tiles on the divided surface", "what is the U grid
+# layout of the divided surface" - ranked that WRITE first while this card's
+# purpose said only "grid layout, spacing". A question must not land on a
+# write (D-86). Version 1 did not read the all grid rotation, component
+# rotation, flip and mirror, the indents or the levels cutting a surface;
+# version 2 (above) does, and the purpose names them in as few words as it can.
+purpose: >
+  Reads every divided surface and divided path - each U grid and V grid's
+  layout, spacing or number of divisions, rotation, offset and justification,
+  the border tiles, all grid rotation, component flip, mirror and rotation,
+  indents, the levels or planes cutting it, gridline and node counts, length -
+  and, when asked, where the nodes are.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: withNodes
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: divided
+      # ONE STRING, a part per surface and per path (D-52).
+      role: result
+      type: string
+    - name: surfaceCount
+      role: result
+      type: int
+    - name: pathCount
+      role: result
+      type: int
+    - name: missingNodes
+      # VERSION 4 (D-64). With withNodes true, the grid nodes over every
+      # surface that gave Revit no point, among the nodes tried before each
+      # list stopped at 50 - counted, never placed by a guess. 0 with
+      # withNodes false, when no node was asked for.
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-02'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: P1102 Box, P1102 Light24 - active was Snowdon
+    Towers Sample Structural, Revit 2024, session 59960'
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    divide-family-surface with this phase''s own values - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, componentRotationShown
+    4 entry(ies), cutWords Func`2, degreesText Func`2, divided divided surface 33361 on Form
+    30830: U FixedNumber 6, Center (6 gridlines), V FixedDistance 3000 mm, Center (9 gridlines),
+    border tiles Partial, all grid rotation 0 degrees, component rotation 0 degrees, component
+    flip no, component mirror no, U indent 0, V indent 0, cut by none, elementWords Func`2,
+    findings 2 item(s) [1 divided surface(s) and 0 divided path(s) read in "P1102 Bo..., divided
+    surface 33361 on Form 30830: U FixedNumber 6, Center...], held Func`2, invariant CultureInfo,
+    mm Func`2, options Options, pathCount 0, report 1 item(s) [divided surface 33361 on Form
+    30830: U FixedNumber 6, Center...], rule Func`2, sayComponentRotation Func`2, surfaceCount
+    1, withNodes false, yesNo Func`2. inputs came withNodes as given. on P1102 Box'
+  negative_case: run against 'P1102 Light24' with face=front, form=bcb0b59e-99d9-418b-a20c-4ca018a12198-0000786e,
+    pattern=, uGrid=6, vGrid=3000 mm, withNodes=False instead - chosen because it should not
+    contain what this fragment reports - the arrangement was re-made first by running divide-family-surface
+    with this phase's own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned MmPerFoot 304.8, componentRotationShown 4 entry(ies),
+    cutWords Func`2, degreesText Func`2, divided , elementWords Func`2, findings 1 item(s)
+    [0 divided surface(s) and 0 divided path(s) read in "P1102 Li...], held Func`2, invariant
+    CultureInfo, mm Func`2, options Options, pathCount 0, report 0 item(s), rule Func`2, sayComponentRotation
+    Func`2, surfaceCount 0, withNodes false, yesNo Func`2. inputs came withNodes as given.
+    on P1102 Light24
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 68dc177a2425799e
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. DividedSurface with Host,
+  USpacingRule, VSpacingRule, NumberOfUGridlines, NumberOfVGridlines,
+  BorderTile and GetGridNodeReference, GridNode, SpacingRule with Layout,
+  Number, Distance, Justification, GridlinesRotation and Offset, and
+  DividedPath with NumberOfPoints, SpacingRuleLayout, FixedNumberOfPoints,
+  Distance, TotalPathLength, IsClosedLoop and MeasurementType are present
+  2020 through 2027 - read off RevitAPI.xml in the Nice3point reference
+  packages for all eight releases on 2026-10-13. Version 2's DividedSurface
+  AllGridRotation (double), ComponentRotation, IsComponentFlipped,
+  IsComponentMirrored, UPatternIndent and VPatternIndent (int) and
+  GetAllIntersectionElements (ICollection<ElementId>), and the enum
+  ComponentRotation's Angle0, Angle90, Angle180 and Angle270, read one
+  signature on every release 2020 through 2027 with tools/api-surface
+  --members on 2026-10-29, as did Document.GetElement(ElementId), Element.Name
+  and Category, and ReferencePlane.Name. Each member is cast, never typed as a
+  number; angles are reported in degrees.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "how is this surface divided"              -> here
+#   "where are the nodes of the divided path"  -> here, withNodes
+#   "divide this surface 10 by 6"              -> DIVIDE_FAMILY_SURFACE
+#   "change the U grid to 20 divisions",
+#   "rotate the divided surface grid 45 degrees for a diamond pattern"
+#                                              -> SET_DIVIDED_SURFACE_LAYOUT, on a
+#                                                 surface already divided. A question
+#                                                 about the same grid stays here (D-86):
+#                                                 that card writes
+#   "what is the U grid spacing"               -> here - its U and V rows
+#   "what is the U grid layout of the divided surface",
+#   "what are the border tiles on the divided surface"
+#                                              -> here. MEASURED 2026-10-28 on the
+#                                                 cloud backend: a coin toss with
+#                                                 SET_DIVIDED_SURFACE_LAYOUT by ranking,
+#                                                 which is why the purpose names them
+#   "is the divided surface flipped",
+#   "which levels cut the divided surface"     -> here, since version 2 (2026-10-29):
+#                                                 each surface's line reads its
+#                                                 component flip and what cuts it.
+#                                                 Version 1 read neither, and
+#                                                 SET_DIVIDED_SURFACE_LAYOUT ranked
+#                                                 first for both on the cloud backend
+#                                                 (2026-10-28) - a write (D-86). Both
+#                                                 are now declared below. MEASURED
+#                                                 2026-10-29 on the cloud backend
+#                                                 through heron_brain.lookup on a
+#                                                 scratch store: both reach here by
+#                                                 identity, question mode on or off,
+#                                                 and so does "what is the all grid
+#                                                 rotation of the divided surface" by
+#                                                 ranking - which reached that write
+#                                                 the day before. "what cuts the
+#                                                 divided surface", declared by nobody,
+#                                                 still ranks the write first with
+#                                                 question mode off and reaches here
+#                                                 with it on (D-128) - JL12 asks again
+#                                                 on the PC
+#   "flip the panels on the divided surface",
+#   "divide the surface at every level"        -> SET_DIVIDED_SURFACE_LAYOUT. Changing
+#                                                 the flip or the cuts is that card's;
+#                                                 reading them is this one's. MEASURED
+#                                                 2026-10-29: tools/check-routing.py's
+#                                                 keyword route alone ranks this card
+#                                                 first for the second, since version
+#                                                 2 says "levels"; the host's lookup
+#                                                 still serves it to that card by
+#                                                 identity, as before
+
+utterances:
+  - how is this surface divided
+  - list the divided surfaces and their grids
+  - where are the nodes of this divided path
+  - how many nodes does the divided path have
+  - where are the nodes of the divided path
+  # DECLARED 2026-10-28 (D-86). The routing table above claims both, and a
+  # comment is not indexed: with SET_DIVIDED_SURFACE_LAYOUT in the library,
+  # tools/check-routing.py measured the first served by that WRITE.
+  - what are the border tiles on the divided surface
+  - what is the U grid layout of the divided surface
+  # DECLARED 2026-10-29 with version 2, which reads both. The routing tables
+  # here and in SET_DIVIDED_SURFACE_LAYOUT claim them for this card, and a
+  # comment is not indexed (D-86).
+  - is the divided surface flipped
+  - which levels cut the divided surface

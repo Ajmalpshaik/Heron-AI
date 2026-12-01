@@ -1,0 +1,105 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-009
+semantic-identity: "mirror these elements across a vertical plane"
+kind: action
+domain: revit.geometry
+capability: MIRROR_ELEMENTS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Mirrors elements across a vertical plane drawn through two points in plan -
+  the usual job being a room laid out as the reflection of the one next door.
+
+  It can mirror in place or leave the originals and produce mirrored copies.
+  The copy mode is the safer one and the one that composes: it hands back the
+  new ids, so the next step can work on the reflection alone.
+
+  **Mirroring CONNECTED MEP in place does not do what it looks like.** Revit
+  keeps the connections and re-fits the geometry around them, so a duct run
+  mirrored without its fittings comes back as a constrained shape rather than a
+  reflection. Include the fittings, or mirror as a copy.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: planeFrom
+      type: XYZ
+      source: request
+    - name: planeTo
+      type: XYZ
+      source: request
+    - name: asCopy
+      type: bool
+      source: request
+  provides:
+    - name: copies
+      role: result
+      type: IList<ElementId>
+    - name: mirrored
+      role: result
+      type: int
+    - name: degenerate
+      # That the two points given do not define a plane, so there was nothing
+      # to mirror across. A refusal, never a mirror it made (D-52).
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-09-10'
+  by: Ajmal PS
+  model: Project1 work_ajmal.al (3,471 elements), Revit 2024, session 24688
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned along XYZ, asCopy
+    true, copies 5 item(s) [926649, 926650, 926651, ...], degenerate false, flat XYZ, mirrored
+    5. inputs came elements from the selection (5); planeFrom as given; planeTo as given;
+    asCopy as given. on Project1 work_ajmal.al
+  negative_case: run with asCopy=True, categoryName=Ducts, inViewOnly=1 - Mech, planeFrom=0,0,0,
+    planeTo=0,0,0 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running select-by-category-name, set-selection
+    with this phase's own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned along XYZ, asCopy true, copies 0 item(s), degenerate
+    true, flat XYZ, mirrored 0. inputs came elements from the selection (5); planeFrom as
+    given; planeTo as given; asCopy as given. on Project1 work_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: ddbde8e6101de83b
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ElementTransformUtils.MirrorElements`
+  and `Plane.CreateByNormalAndOrigin` are unchanged 2020 to 2027, and the two
+  plan points arrive in internal feet with no units call.
+
+# ROUTING - the same rows are in the fragments named here. Added 2026-10-04
+# (docs/45): "is this door mirrored" ranked THIS fragment first, a question
+# answered by a write, until REPORT_MIRRORED_INSTANCES took the sentence.
+#
+#   "mirror these to the other room"      -> here. It CHANGES the model
+#   "is this door mirrored" / "which
+#    doors are mirrored"                  -> REPORT_MIRRORED_INSTANCES. It
+#                                            only reads
+#   "flip the door"                       -> FLIP_ELEMENTS
+
+utterances:
+  - mirror these to the other room
+  - flip this layout across
+  - the next room is a mirror of this one
+  - reflect them about the centre line
+  - copy it mirrored

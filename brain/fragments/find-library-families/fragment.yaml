@@ -1,0 +1,110 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-047
+semantic-identity: "find the family file for this in the library folders"
+kind: action
+domain: revit.families
+capability: FIND_LIBRARY_FAMILIES
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Every word searched for must be in the file name; sub-folders are searched;
+# the full path comes back so LOAD_FAMILY can load it. With no folder given,
+# Revit's own library folders (Options > File Locations > Places) are
+# searched. It stops at 200 matches or 50,000 files and says so.
+#
+# FIND_PURGEABLE_ELEMENTS and the revit_families tool read families already in
+# the model; this reads the disk.
+#
+# READ ONLY - opens no transaction and touches no model.
+purpose: >
+  Searches family library folders on disk for family files whose names hold
+  every word given, and returns their full paths ready to load.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `folder`. The words
+# beside each say what an empty value means, and the C# already reads empty
+# as not asked, so a value left out now binds as if typed empty - where the
+# binder refused it as one "the CALLER supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: app
+      type: Application
+    # Words that must all be in the file name - "gate valve".
+    - name: search
+      type: string
+      source: request
+    # A folder to search; an EMPTY value searches Revit's library folders.
+    - name: folder
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: files
+      role: result
+      type: IList<string>
+    - name: fileCount
+      # Family files looked at (D-52).
+      role: accounting
+      type: int
+    - name: foldersSearched
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,027 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run. returned MaxFiles 50000, MaxMatches 200,
+    fileCount 4040, files 4 item(s) [C:\ProgramData\Autodesk\RVT 2020\Libraries\US Imperial\Furni...,
+    C:\ProgramData\Autodesk\RVT 2020\Libraries\US Imperial\Furni..., C:\ProgramData\Autodesk\RVT
+    2020\Libraries\US Imperial\Furni..., ...], findings 1 item(s) [4 family file(s) match
+    "desk" among 4040 looked at in 2 fold...], foldersSearched 2 item(s) [C:\ProgramData\Autodesk\RVT
+    2020\Libraries\US Imperial\Detai..., C:\ProgramData\Autodesk\RVT 2020\Libraries\US Imperial\],
+    given , roots 2 item(s) [C:\ProgramData\Autodesk\RVT 2020\Libraries\US Imperial\Detai...,
+    C:\ProgramData\Autodesk\RVT 2020\Libraries\US Imperial\], stopped false, words 1 item(s)
+    [desk]. inputs came search as given; folder as given. on Project2
+  negative_case: 'run with categoryName=Text Notes, folder=, inViewOnly=FloorPlan: Level 1,
+    search=zzqx nothing instead - chosen because it should not contain what this fragment
+    reports. returned MaxFiles 50000, MaxMatches 200, fileCount 4040, files 0 item(s), findings
+    1 item(s) [0 family file(s) match "zzqx nothing" among 4040 looked at i...], foldersSearched
+    2 item(s) [C:\ProgramData\Autodesk\RVT 2020\Libraries\US Imperial\Detai..., C:\ProgramData\Autodesk\RVT
+    2020\Libraries\US Imperial\], given , roots 2 item(s) [C:\ProgramData\Autodesk\RVT 2020\Libraries\US
+    Imperial\Detai..., C:\ProgramData\Autodesk\RVT 2020\Libraries\US Imperial\], stopped false,
+    words 2 item(s) [zzqx, nothing]. inputs came search as given; folder as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: d782472b4ea826d7
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Application.GetLibraryPaths is present
+  2020 through 2027 - read off RevitAPI.xml in the Nice3point reference
+  packages for all eight releases on 2026-10-12. The rest is System.IO.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "find a gate valve family in the library" -> here
+#   "load this family"                        -> LOAD_FAMILY
+#   "which families are not used"             -> FIND_PURGEABLE_ELEMENTS
+
+utterances:
+  - find a gate valve family in the library
+  - search the family folders for a ceiling fan coil unit
+  - where is the fire damper family file
+  - look in the library for a pressure gauge family

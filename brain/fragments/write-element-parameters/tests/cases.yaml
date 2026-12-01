@@ -1,0 +1,201 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: 4 ducts and an editable text parameter (Comments)
+    expect: written = 4, and the value readable in Revit's own properties palette
+
+  - given: 4 Spaces and a NUMERIC parameter, value typed as the user would type it
+    expect: >
+      written = 4, and the number shown in Revit MATCHES WHAT WAS TYPED. This is
+      the case the whole design rests on - if a length comes back 304.8 times too
+      small or too large, SetValueString is not doing what this fragment claims.
+      Since version 2 the FRAGMENT checks this too rather than leaving it to the
+      person running the proof: `written` now means written AND read back
+
+  - given: the same numeric write, with the project's units set to something else
+    expect: >
+      still matches what the user typed, because the parse follows the document.
+      Without this row the units claim is untested
+
+  # THE CASE VERSION 3 COULD NOT HAVE PASSED, and the reason for version 4.
+  - given: >
+      a Yes/No parameter - 15 fan coil units whose instance tick box
+      Show_Clearance is ticked - and value "No". Version 3 answered refused 15,
+      written 0, with "No" and again with "0" (FRAGMENT-ISSUES 5b-247)
+    expect: >
+      written = 15, every box unticked in Properties, and snapped, refused and
+      alreadyThat empty. "0", "off", "False" and "Unticked" must do the same,
+      in any case
+
+  - given: the same 15, run again with the same value
+    expect: >
+      written = 0 and all 15 in `alreadyThat`. Nothing is written a second
+      time, and the model is exactly as the first run left it
+
+  # VERSION 6 - REMOVE_PARAMETER_VALUE merged in: clear=true. Each fails on
+  # version 5, which has no clear and writes an empty string as text.
+  - given: forty elements with a Mark value, clear true, value empty
+    expect: >
+      cleared 40, forty blanks - CHECKED in a schedule, because a blank cell and
+      a "0" cell look different there and that is the whole difference made
+
+  - given: a LENGTH parameter with a value (an editable instance one), clear true, value empty
+    expect: >
+      cleared, read back empty. Version 5 sent an empty value to SetValueString,
+      which refused it - an empty string cannot clear a number
+
+  - given: Comments on four walls, clear true
+    expect: >
+      cleared 4. Revit refuses ClearValue on that text built-in ("Cannot call
+      Clear..." - measured 2026-09-13), and the empty string is the fallback,
+      read back
+
+  - given: an element whose parameter is already empty, clear true
+    expect: in `alreadyEmpty`, not counted as cleared
+
+  # VERSION 7 (2026-11-16, FRAGMENT-ISSUES row 5b-1703). NOT RUN. On a scratch
+  # project Heron makes from English DefaultMetric.rte: one M_Rectangular
+  # Column (Columns, architectural) placed on Level 1, top as placed. FAILS on
+  # version 6, which refused it into `ambiguous`.
+  - given: >
+      that column, parameterName "Top Level {FAMILY_TOP_LEVEL_PARAM}",
+      value "Level 2"
+    expect: >
+      written 1, `ambiguous` empty; Properties shows Top Level = Level 2. The
+      other parameter called Top Level is untouched
+
+negative:
+  - given: 4 elements that do not have the named parameter at all
+    expect: >
+      written = 0 and all 4 in `absent`. NOT an exception, and NOT reported as a
+      successful write of nothing
+
+  - given: a read-only parameter, such as a computed area
+    expect: written = 0 and all in `readOnly`, kept apart from `absent`
+
+  - given: text that cannot be parsed as a number, on a numeric parameter
+    expect: >
+      written = 0 and the element in `refused`. SetValueString returns false
+      here rather than throwing, so a fragment that ignored the return value
+      would report a clean success having changed nothing - which is exactly
+      the failure D-30 exists to catch
+
+  - given: a parameter that stores an ElementId, such as a Level
+    expect: refused, by name. Never resolved from text by guessing
+
+  - given: >
+      the same 15 Yes/No boxes and value "Maybe" - not a Yes/No word
+    expect: >
+      written = 0, all 15 in `refused`, one line in `findings` naming 'Maybe'
+      and the words that are taken, and every box exactly as it was. Never
+      guessed at
+
+  - given: >
+      a TEXT parameter such as Comments, and value "No"
+    expect: >
+      written as the text "No" - the Yes/No words mean nothing to a text
+      parameter, and `alreadyThat` stays empty. Version 4 changed the road
+      for a tick box and nothing else
+
+  - given: >
+      a whole-number parameter that is NOT a Yes/No, and value "Yes"
+    expect: >
+      exactly what version 3 did with it - through SetValueString, whatever
+      that answers (not measured) - with `alreadyThat` and `findings` empty.
+      The tick-box words must not reach a whole number
+
+  # THE CASE VERSION 2 COULD NOT HAVE PASSED, and the reason for version 3.
+  - given: >
+      a name two parameters on one element share - a curtain wall TYPE and
+      `Spacing`, which it carries once under Vertical Grid and once under
+      Horizontal Grid (NEEDS-CHECKING AP5 confirms the pair first), on a type
+      DUPLICATE_TYPE has just made so nothing placed can change
+    expect: >
+      written = 0 and the type in `ambiguous`, and BOTH Spacings in Edit Type
+      exactly as they were. Before version 3 this answered written = 1 with one
+      of the two changed - which one, Revit's reference calls random
+
+  # THE CASE VERSION 1 COULD NOT HAVE PASSED, and the reason for version 2.
+  - given: >
+      a pipe or duct Diameter set to a size the type does NOT carry - 77 when the
+      type's size table holds 80. The set returns TRUE and nothing throws
+    expect: >
+      written = 0 and the element in `snapped`. NOT counted as written. This is
+      the whole point: a true return value is not evidence, and the earlier
+      library measured this exact number - 77 asked, 80 stored, true returned
+
+  - given: the same snap case, but read back BEFORE any regeneration
+    expect: >
+      the parameter still reports 77 - which is why the check regenerates first.
+      This row exists so that anybody 'simplifying' the regeneration away has to
+      delete a proof case saying it is load-bearing
+
+  - given: a batch of 40 elements where 3 snap and 37 do not
+    expect: >
+      written = 37, `snapped` carries exactly the 3 ids, and ONE regeneration
+      ran - not 40. Verify the count by timing if nothing else exposes it
+
+  # VERSION 6 - clear.
+  - given: Area or Volume named, clear true
+    expect: >
+      in `readOnly` and a finding saying READ-ONLY - THE FIRST CASE TO RUN.
+      Revit computes them, and "40 cleared" when none was is what nobody checks
+
+  - given: a parameter that lives on the TYPE, instances handed in, clear true
+    expect: >
+      every instance in `refused`, cleared 0, and the finding that clearing it
+      would empty every other instance of the type - the type's value unchanged
+
+  - given: clear true AND value "X"
+    expect: >
+      REFUSED before anything is touched - every element in `refused`, the
+      finding "two opposite asks", NOTHING WAS CHANGED
+
+  - given: an element deleted between the query and the call, clear true or a write
+    expect: counted in a finding and passed over, the rest of the batch done - no throw
+
+  # VERSION 7 (2026-11-16, row 5b-1703). NOT RUN.
+  - given: the same column, parameterName "Top Level" (no braces), value "Level 2"
+    expect: >
+      written 0, the column in `ambiguous`, and a finding naming how each is
+      reached - "'Top Level {FAMILY_TOP_LEVEL_PARAM}'; 'Top Level {...}'".
+      Version 6 put it in `ambiguous` and said nothing. Write down the second
+      name: it is the one row 5b-1703 left unread
+  - given: the same column, parameterName "Comments {FAMILY_TOP_LEVEL_PARAM}", value "Level 2"
+    expect: written 0, the column in `absent` - the built-in is not called Comments
+  - given: the same column, parameterName "Top Level {NOT_A_BUILT_IN}", value "Level 2"
+    expect: >
+      written 0, in `absent`, and a finding that '{NOT_A_BUILT_IN}' is not a
+      name Revit gives a built-in, so the whole text was looked up
+
+second_route:
+  - a Revit schedule of the same parameter, read after the write
+  - >
+    for a snap, read the size in Revit's own properties palette - it must show
+    the SNAPPED value, and `written` must not have counted it
+  - one Ctrl+Z must put every element back in a single step (Golden Rule 16)
+  - >
+    for a Yes/No write, the box itself in Revit's properties palette on three of
+    the elements - ticked or unticked as asked - or a schedule with the
+    parameter as a column
+
+# Version 5 (5b-1259): an element reference takes a NAME. NEEDS-CHECKING Group HZ.
+positive_by_name:
+  - given: >
+      a column type (M_Round Column : 305mm Diameter, Material <By Category>),
+      parameterName Material, value the exact name of a material in the model
+    expect: >
+      written 1, refused empty; Properties of the type shows that material, and
+      the id Revit holds is the one the name named (read back after the
+      regeneration, never assumed)
+  - given: two walls, parameterName Base Constraint, value "Level 2"
+    expect: written 2 and both walls on Level 2
+
+negative_by_name:
+  - given: the same type, Material, value "No Such Material"
+    expect: >
+      written 0, the type in `refused`, and one finding naming the value, the
+      parameter and "no material in this model is called" - the type keeps
+      <By Category>
+  - given: a name that is both a material's and a level's, on a parameter holding <By Category> whose kind Revit does not say
+    expect: refused, the finding saying two elements are called that - never a guess

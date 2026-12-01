@@ -1,0 +1,160 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-024
+semantic-identity: "make a new revision numbering sequence, numeric or alphanumeric, or duplicate one"
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# On 2026-09-28 the owner checked Manage > Sheet Issues/Revisions > Customize
+# Numbering > Numbering control by control in Revit 2024 and asked for every
+# one from chat. Nothing in the library touched RevisionNumberingSequence (a
+# search for the class found 0 files).
+#
+# NO EXAMPLE LETTERS IN `purpose`. "(A, B, C ...)" stood after "custom
+# sequence" there until the routing check of 2026-09-28 showed the lone "B"
+# pulling CREATE_REVISION's own "start revision B" here by words.
+kind: action
+domain: revit.sheets
+capability: CREATE_REVISION_NUMBERING_SEQUENCE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Makes a new revision numbering sequence - New and Duplicate in Sheet
+  Issues/Revisions > Customize Numbering. Numeric takes minimum digits, a
+  starting number, prefix and suffix; alphanumeric takes its custom sequence
+  of values, prefix and suffix. With `copyFrom` it duplicates a sequence,
+  keeping its type and every setting not given here.
+
+  **THE TYPE IS FIXED ONCE MADE**, so a value belonging to the other type is
+  refused by name rather than dropped.
+
+  **CHECKED BEFORE IT IS MADE, READ BACK AFTER**: the name must be new and
+  free of the characters Revit forbids, and Revit must call the settings
+  valid. A sequence that does not read back as asked is rolled back.
+
+  Empty leaves Revit's default or the copied value; <blank> writes an empty
+  prefix or suffix. Revit 2022 on - earlier releases have no named sequences.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `numberType`,
+# `copyFrom`. The words beside each say what an empty value means, and the
+# C# already reads empty as not asked, so a value left out now binds as if
+# typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The new sequence's name.
+    - name: name
+      type: string
+      source: request
+    # "numeric" or "alphanumeric". May be empty when copyFrom is given.
+    - name: numberType
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # A sequence to DUPLICATE, by name; empty makes a new one.
+    - name: copyFrom
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Numeric only: a whole number, 1 or more.
+    - name: minimumDigits
+      type: string
+      source: request
+    # Numeric only: a whole number, 0 or more.
+    - name: startingNumber
+      type: string
+      source: request
+    - name: prefix
+      type: string
+      source: request
+    - name: suffix
+      type: string
+      source: request
+    # Alphanumeric only: the values in order, commas between - "A, B, C".
+    - name: customSequence
+      type: string
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: findings
+      # The new sequence READ BACK - its type and every setting.
+      type: string
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward "did
+      # this come back empty" (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-10-23'
+  by: Ajmal PS
+  model: N23 Snowdon HVAC 2024, Revit 2024, session 83588 - the count is NOT recorded because
+    9,433 elements was measured on N23 Structure Night 2024, the document in front, and this
+    ran against another one (row 15)
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created 1 item(s) [id 1543006],
+    findings Read back: ''HERON NIGHT D Alpha'': alphanumeric, custom sequence A, B, C, prefix
+    (blank), suffix (blank). Used by no revision yet: EDIT_REVISION numbering=HERON NIGHT
+    D Alpha puts a revision on it., refused . inputs came name as given; numberType as given;
+    copyFrom as given; minimumDigits as given; startingNumber as given; prefix as given; suffix
+    as given; customSequence as given. on N23 Snowdon HVAC 2024'
+  negative_case: run with copyFrom=, customSequence=, minimumDigits=, name=Numeric, numberType=numeric,
+    prefix=, startingNumber=, suffix= instead - chosen because it should not contain what
+    this fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned created (null), findings , refused 'Numeric' is already
+    a numbering sequence in N23 Snowdon HVAC 2024 - it has Numeric, Custom. Nothing was created..
+    inputs came name as given; numberType as given; copyFrom as given; minimumDigits as given;
+    startingNumber as given; prefix as given; suffix as given; customSequence as given. on
+    N23 Snowdon HVAC 2024
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 43e060a0a58de64c
+
+revit: ["2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  2022 TO 2027, AND 2020 AND 2021 ARE LEFT OUT ON PURPOSE. `RevisionNumberingSequence`
+  - `CreateNumericSequence`, `CreateAlphanumericSequence`,
+  `GetAllRevisionNumberingSequences`, `SequenceName`, `NumberType`,
+  `Get/SetNumericRevisionSettings` and `Get/SetAlphanumericRevisionSettings` -
+  and `NumericRevisionSettings.MinimumDigits` exist from 2022, read with
+  tools/api-surface --members on every release's RevitAPI.dll. Revit 2020 and
+  2021 have no named sequences at all: a project has ONE numeric and ONE
+  alphanumeric scheme, held on `RevisionSettings`, so there is nothing to
+  create or duplicate there. Their two schemes are read by LIST_REVISIONS; a
+  tool to edit them on those releases is not built.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "make an alphabetic sequence"        -> here, numberType=alphanumeric
+#   "create a new revision numbering sequence" -> here
+#   "duplicate the numbering sequence"   -> here, copyFrom=<its name>
+#   "rename the numbering"               -> EDIT_REVISION_NUMBERING_SEQUENCE
+#   "delete the numbering sequence"      -> DELETE_REVISION_NUMBERING_SEQUENCE
+#   "use the Custom numbering on revision 2"
+#                                        -> EDIT_REVISION, numbering=Custom
+#   "number revisions per sheet"         -> SET_REVISION_SETTINGS
+
+utterances:
+  - make an alphabetic sequence
+  - create a new revision numbering sequence
+  - duplicate the numbering sequence
+  - add a numeric revision numbering with prefix R

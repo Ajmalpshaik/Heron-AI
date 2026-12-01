@@ -1,0 +1,140 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-038
+semantic-identity: "write this family's types as a type catalog - the .txt beside the family that makes Revit ask which types to load"
+kind: action
+domain: revit.families
+capability: REPORT_FAMILY_TYPE_CATALOG
+version: 2
+source: OFFICIAL
+risk: READ
+
+# VERSION 2 (2026-11-20) - A FAMILY NEVER SAVED IS NAMED BY ITS TITLE, and
+# back to DRAFT. FRAGMENT-ISSUES row 5b-304: on six new, never-saved families
+# in Revit 2024 `fileName` came back ".txt" and the first finding named a
+# family `""`, while each document's Title read Family1 to Family6 - the
+# fallback to `doc.Title` ran only when the owner family was null, not when
+# its name was empty. The name is now the family's own when it has one, else
+# the Title with any ".rfa" taken off, so an unsaved family's fileName reads
+# "Family1.txt". A saved family's fileName is still its path with .txt.
+# Version 1 was PROVEN (the proof block below, kept as the record of what it
+# proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING Group OT
+# is run (D-30) - on the owner's word that a fragment found wrong may be
+# changed even though it is proven.
+
+purpose: >
+  Reads every type of the family open in the Family Editor and gives back a
+  TYPE CATALOG - the text file, with the family's name and .txt, kept beside
+  the .rfa, that makes Revit show "Specify Types" when the family is loaded,
+  so a project takes the five sizes it needs out of fifty. The header line
+  starts with the delimiter and names each column "Name##KIND##UNIT"; each
+  next line is a type and its values.
+
+  **THE HEADER WORDS ARE REVIT'S, NEVER TYPED HERE.** Each column's kind and
+  unit come from Revit's own "string used in type catalogs" for the
+  parameter's kind and for the unit the family displays it in - Revit renamed
+  some unit words in 2021, which is why they are asked for rather than written
+  down.
+
+  **WHAT IS LEFT OUT IS SAID**: instance parameters, values a formula or a
+  dimension drives, values holding an element - a material, a nested type -
+  and a parameter blank in every type, each named.
+
+  **IT WRITES NOTHING.** The text and the file name come back; the family's own
+  path with .txt when it has been saved. It reads only; nothing is changed.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: catalogText
+      # The whole catalog, the header line first, lines ending CR LF.
+      role: result
+      type: string
+    - name: fileName
+      # Where it belongs: the family's path with .txt, or its name when unsaved.
+      role: result
+      type: string
+    - name: typeCount
+      role: result
+      type: int
+    - name: leftOut
+      # Every parameter left out and why, on ONE line.
+      role: accounting
+      type: string
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Night MEP Family, Night Rig 1126 - active
+    was Night Rig 1126, Revit 2020, session 50628'
+  positive_case: "run as it would normally be run. returned catalogText ,Voltage##ELECTRICAL_POTENTIAL##VOLTS,Number\
+    \ of Poles##OTHER##,Apparent Load##ELECTRICAL_APPARENT_POWER##VOLT_AMPERES,Default Elevation##LENGTH##MILLIMETERS,Total\
+    \ Cooling Capacity##HVAC_POWER##WATTS,Sensible Cooling Capacity##HVAC_POWER##WATTS,Unit\
+    \ Length##LENGTH##MILLIMETERS,Unit Height##LENGTH##MILLIMETERS,Supply Air Width##HVAC_DUCT_SIZE##MILLIMETERS,Supply\
+    \ Air Height##HVAC_DUCT_SIZE##MILLIMETERS,Return Air Width##HVAC_DUCT_SIZE##MILLIMETERS,C2\
+    \ Offset 1##LENGTH##MILLIMETERS,C1 Offset 1##LENGTH##MILLIMETERS,Assembly Code##OTHER##\r\
+    \n141 LPS,120,1,85,0,2637.64,2022.19,641.4,222.3,500,150,550,108,108,\r\n188 LPS,120,1,165,0,3897.85,3018.63,793.8,222.3,650,150,700,108,108,\r\
+    \n282 LPS,120,1,225,0,5275.28,4278.84,920.8,254,800,200,850,123.8,92.1,\r\n376 LPS,120,1,235,0,6623.41,4952.9,1098.6,254,950,200,1000,123.8,92.1,\r\
+    \n470 LPS,120,1,305,0,8059.45,6154.49,1454.2,254,1300,200,1400,85.7,123.8,\r\n564 LPS,120,1,435,0,9612.73,7326.78,1657.4,254,1500,200,1600,85.7,123.8,\r\
+    \n94 LPS,120,1,50,0,1758.43,1348.13,539.8,222.3,400,150,475,108,108,\r\n, cell Func`2,\
+    \ fileName C:\\Users\\ajmal\\AppData\\Local\\Temp\\heron-work\\night-1126\\model\\Night\
+    \ MEP Family.txt, findings 3 item(s) [7 type(s) and 14 column(s) read into a type catalog\
+    \ for \"Nig..., 14 parameter(s) left out: Load Classification (holds an elem..., Yes/No\
+    \ and whole-number values are written as numbers, under...], flags BindingFlags, invariant\
+    \ CultureInfo, leftOut Load Classification (holds an element), Nominal Air Flow (instance),\
+    \ Refrigerant Flow (instance), External Static Pressure (instance), Drain Flow (instance),\
+    \ CFU Material (holds an element), Type Image (holds an element), Keynote (blank in every\
+    \ type), Model (blank in every type), Manufacturer (blank in every type), Type Comments\
+    \ (blank in every type), URL (blank in every type), Description (blank in every type),\
+    \ Cost (blank in every type), measuredAs Func`2, notAFamily false, specOf Func`2, typeCount\
+    \ 7, units Units. on Night MEP Family"
+  negative_case: run against 'Night Rig 1126' instead - chosen because it should not contain
+    what this fragment reports. returned catalogText , cell Func`2, fileName , findings 1
+    item(s) [The document in front, "Night Rig 1126", is a project, not a...], flags BindingFlags,
+    invariant CultureInfo, leftOut , measuredAs Func`2, notAFamily true, specOf Func`2, typeCount
+    0, units Units. on Night Rig 1126
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 76e9bc8029b34586
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `UnitUtils.GetTypeCatalogStringForSpec` and `GetTypeCatalogStringForUnit`
+  with `Units.GetFormatOptions(ForgeTypeId)` from 2021, and
+  `UnitUtils.GetTypeCatalogString(UnitType)` and `(DisplayUnitType)` with
+  `FormatOptions.DisplayUnits` in 2020 and 2021 - the RevitAPI reference
+  assemblies and XML remarks, read 2026-10-01 - are picked by signature, so
+  2020 takes the older path. Revit has no call that writes or reads a type
+  catalog; how it reads Yes/No and integer cells, quoted cells and the file's
+  encoding are NEEDS-CHECKING BV10.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "make a type catalog for this family"         -> here
+#   "what parameters does this family have"       -> REPORT_FAMILY_PARAMETERS
+#   "make a 600 x 600 type"                       -> SET_FAMILY_TYPE_VALUES
+
+utterances:
+  - make a type catalog for this family
+  - write the type catalog txt for this family
+  - export the family types to a catalog
+  - create a type catalogue so I can pick types when loading

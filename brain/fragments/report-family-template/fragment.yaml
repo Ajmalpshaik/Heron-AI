@@ -1,0 +1,369 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-037
+semantic-identity: "what kind of family is open - wall, ceiling, floor, roof or face based, line based, adaptive, pattern based, profile, detail or annotation - what its template already holds, and its OmniClass Number and the codes that fit its category"
+kind: action
+domain: revit.families
+capability: REPORT_FAMILY_TEMPLATE
+# Version 5, 2026-11-20: an empty family name falls back to the document's
+# Title - see VERSION 5 under `risk:`. Version 4 (each adaptive point's
+# Orientation in pointList, VERSION 4 below) was PROVEN on 2026-11-02.
+version: 5
+source: OFFICIAL
+risk: READ
+
+# VERSION 5 (2026-11-20) - A FAMILY NEVER SAVED IS NAMED BY ITS TITLE, and
+# back to DRAFT. FRAGMENT-ISSUES row 5b-304: on six new, never-saved families
+# in Revit 2024 this printed `Family ""` in templateReport and `"" is a
+# detail item` in its first finding, while each document's Title read Family1
+# to Family6 - the fallback to `doc.Title` ran only when the owner family was
+# null, not when its name was empty. The name is now the family's own when it
+# has one, else the Title with any ".rfa" taken off. Nothing else changed.
+# `provides` already names only the real results; the helpers a proof lists
+# beside them (axisOf, countOf, mm, shown, stored, invariant) are listed by the
+# add-in's harness, which reports every top-level local whatever `provides`
+# says (RevitFragment.Report), so no code was renamed. Version 4 was PROVEN
+# (the proof block below, kept as the record of what it proved); its C# moved,
+# so it is DRAFT again until NEEDS-CHECKING Group OT is run (D-30) - on the
+# owner's word that a fragment found wrong may be changed even though it is
+# proven.
+
+purpose: >
+  Says what KIND of family is open in the Family Editor, and what its template
+  already holds, before anything is built in it: level-based, work-plane-based,
+  face-based, wall-, ceiling-, floor- or roof-based, line-based, a line-based
+  or ordinary detail item, an adaptive component, a pattern-based curtain
+  panel or a classic curtain wall panel - told apart by the reference points
+  only the pattern-based one can hold - a conceptual mass, a profile, an
+  annotation or a title block.
+
+  **THE TEMPLATE DECIDED IT AND NOTHING CHANGES IT.** A wall-based family cannot
+  become a face-based one, a line-based family takes its Length from two clicks,
+  a pattern-based panel is driven by its tile pattern's points. The method that
+  builds each kind differs, so the kind is READ - from the family's own
+  placement, its category, Revit's own flags and the host element the template
+  carries - never guessed from the name.
+
+  **WITH WHAT IS ALREADY THERE**, each on ONE line: the named reference planes,
+  where each sits, what it faces, its Is Reference and Defines Origin; the host
+  wall, ceiling, floor or roof; the built-in parameters with their values - a
+  line-based family's Length, a door's Width and Height; the family's own
+  switches, Host, Part Type, Profile Usage and a structural family's Material
+  for Model Behavior and Section Shape among them; the reference
+  lines and the lines drawn through points, with their ids; the adaptive
+  points with their placement numbers, ids and Orientation; a pattern panel's
+  tile pattern and spacing; the views; the types.
+
+  It reads only; nothing is changed.
+
+  **VERSION 2 (2026-10-11): THE OMNICLASS NUMBER AND TITLE** join the settings
+  (Classification Number and Title from Revit 2026), and it lists the codes
+  the classification file gives this family's category - what a family build
+  proposes the code from - or says why there are none.
+
+# VERSION 3 (2026-10-12): THE LENGTH UNITS join templateReport - which units
+# the family shows a length in, its symbol and rounding, and whether that is
+# metric - with a finding when it is not, so a template set to feet and
+# inches is caught at a family build's first step rather than after it. A
+# comment, not `purpose`, because `purpose` is searched: units words there
+# moved "which template was this family made from" from 2nd to 3rd
+# (check-routing, measured 2026-10-12). Version 2's proof was still owed then;
+# both were to be re-proved together (NEEDS-CHECKING DB15).
+#
+# VERSION 4 (2026-10-29, the owner's yes the same day): EACH ADAPTIVE POINT'S
+# ORIENTATION joins its pointList row, after the position - "placement point
+# 1 <id> at 0, 0, 0 mm, Orientation Host and Loop System (xyz)" - with one
+# finding saying the placement points' Orientations together. So what
+# SET_ADAPTIVE_POINT_ORIENTATION writes can be read back, and "what
+# orientation are the adaptive points" is answered by a READ rather than
+# landing on that write (D-86). The words are that card's own mapping, copied
+# exactly, so the two print the same words for one value. A PLACEMENT point
+# only is asked; a shape handle point reads "Orientation not read (shape
+# handle point)" with no call made, and a placement point Revit refuses
+# says Revit's reason - never a guessed value (D-52). Whether the point is a
+# placement point or a shape handle was already in each row (version 1).
+# Everything version 3 printed is printed as before; a family with no
+# adaptive points gets nothing new. Version 3's proof (2026-10-18) no longer
+# described the code and was kept below as a record; the card was DRAFT at
+# the time, until it is proved again (NEEDS-CHECKING Group JQ). A comment,
+# not `purpose`, because `purpose` is searched.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: familyKind
+      # The kind in a modeller's words - "wall-based - placed only on a wall,
+      # which the template carries".
+      role: result
+      type: string
+    - name: templateReport
+      # Category, kind, the length units (version 3) - "units: Length =
+      # Millimeters (mm), rounding 1 - metric", or "- IMPERIAL" - placement,
+      # host elements, the family's switches, the built-in parameters, counts
+      # of planes, lines, points, types, and the views - on ONE line.
+      role: result
+      type: string
+    - name: planeList
+      # Every reference plane on ONE line: name, the axis it faces, where it
+      # sits in millimetres, Is Reference, defines origin, pinned.
+      role: result
+      type: string
+    - name: pointList
+      # Every adaptive point on ONE line, in placement order: its kind, number,
+      # id and position in millimetres - and, version 4, its Orientation in
+      # Revit's Properties words ("Orientation Instance (xyz)"); a shape handle
+      # point "Orientation not read (shape handle point)". Empty for a family
+      # with none.
+      role: result
+      type: string
+    - name: lineList
+      # Every reference line, and every line drawn through points, on ONE line:
+      # its id, the points it runs through by placement number, its length. The
+      # ids a form on lines is built from.
+      role: result
+      type: string
+    - name: classificationCodes
+      # VERSION 2. The codes the classification file gives THIS family's
+      # category, on ONE line - "23.65.55.14.14 Isolation Valves for Liquid
+      # Services || ..." - then how many and the path read; a list would reach
+      # the reply cut to three. Where there are none, why, in words: no file
+      # (every path tried), the file holds no code for the category, or the
+      # sample Revit 2026 and later ship. Empty in a project.
+      role: result
+      type: string
+    - name: notAFamily
+      # That the document in front is a project, not a family being edited.
+      role: accounting
+      type: bool
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: M_Desk, Night Rig 1124 - active was M_Desk,
+    Revit 2024, session 26904'
+  positive_case: 'run as it would normally be run. returned axisLetters 3 item(s) [X, Y, Z],
+    axisOf Func`2, classificationCodes 23.40.10.11 Site Furnishings || 23.40.10.11.14 Exterior
+    Seating || 23.40.10.11.17 Exterior Tables || 23.40.10.14.14.14 Clocks || 23.40.10.17 Garden
+    and Park Furniture || 23.40.10.17.11 Garden/Patio Seating and Tables || 23.40.10.17.14
+    Garden Umbrellas || 23.40.20.00 General Furniture and Specialties || 23.40.20.11 Wardrobe
+    and Closet Specialties || 23.40.20.11.11 Wardrobes || 23.40.20.11.14 Chests of Drawers
+    || 23.40.20.11.17 Lockers || 23.40.20.11.21 Racks and Hangers || 23.40.20.11.21.11 Coat
+    Racks || 23.40.20.11.21.14 Hat Racks || 23.40.20.11.21.17 Shoe Trees || 23.40.20.11.21.21
+    Coat Hooks || 23.40.20.11.21.24 Coat Hangers and Rails || 23.40.20.11.24 Cloakroom Units
+    || 23.40.20.11.27 Umbrella Stands || 23.40.20.11.31 Checkroom Equipment || 23.40.20.11.31.11
+    Manual Checkroom Equipment || 23.40.20.11.31.14 Automated Checkroom Equipment || 23.40.20.14
+    Residential Furniture || 23.40.20.14.14 Residential Seating || 23.40.20.14.14.11 Chairs
+    || 23.40.20.14.14.14 Settees, Sofas || 23.40.20.14.14.17 Stools || 23.40.20.14.14.21 Benches
+    || 23.40.20.14.14.24 Chaises Lounges || 23.40.20.14.14.27 Sofa Beds, Chair Beds || 23.40.20.14.17
+    Residential Tables and Cabinets || 23.40.20.14.17.11 Dining Room Tables || 23.40.20.14.17.14
+    China Cabinets || 23.40.20.14.17.17 Sideboards || 23.40.20.14.17.21 End Tables || 23.40.20.14.17.24
+    Coffee Tables || 23.40.20.17 Bedroom Furniture || 23.40.20.17.14 Bedroom Furniture, Single
+    Units || 23.40.20.17.14.11 Beds || 23.40.20.17.14.14 Headboards, Footboards || 23.40.20.17.14.17
+    Cots, Cradles || 23.40.20.17.14.21 Bedside Units || 23.40.20.17.14.24 Dressing Tables
+    || 23.40.20.17.14.27 Nursery/Children''s Furniture || 23.40.20.17.14.31 Mattresses ||
+    23.40.20.21 Toilet and Bath Specialties || 23.40.20.24 Non-Clothes Storage Furniture ||
+    23.40.20.24.14 Chests || 23.40.20.24.17 Sideboards || 23.40.20.24.21 Dressers || 23.40.20.24.24
+    Filing Cabinets || 23.40.20.24.27 Plan/Map Chests || 23.40.20.24.31 Desk || 23.40.20.24.34
+    Bookcases || 23.40.20.24.41 Key Hangers || 23.40.20.27 Storage Shelving || 23.40.20.27.11
+    Shelves || 23.40.20.27.14 Supports || 23.40.20.27.17 Racking || 23.40.20.27.21 Mobile
+    Storage Units || 23.40.20.31 Refuse Disposal Furniture || 23.40.40.17 Restaurant Furniture
+    || 23.40.40.17.11 Bars and Serving Counters || 23.40.40.17.14 Restaurant Chairs || 23.40.40.17.17
+    Restaurant Tables || 23.40.40.17.21 Restaurant Booths || 23.40.40.17.24 Restaurant Seating
+    Units || 23.40.40.17.27 Bar Stools || 23.40.50.00 Educational, Cultural Equipment and
+    Furnishings || 23.40.50.11 Educational, Entertainment Equipment and Furnishings || 23.40.50.11.11
+    Auditorium Seating || 23.40.50.11.11.11 Fixed Audience Seating || 23.40.50.11.11.14 Portable
+    Audience Seating || 23.40.50.11.11.14.11 Folding Audience Chairs || 23.40.50.11.11.14.14
+    Interlocking Audience Chairs || 23.40.50.11.11.14.17 Stacking Audience Chairs || 23.40.50.11.14
+    Classroom Furniture || 23.40.50.11.14.11 Seat and Table Assemblies || 23.40.50.11.14.14
+    Modular Desks || 23.40.50.11.17 Multiple-Use Fixed Seating || 23.40.50.17.14 Planetarium
+    Seating || 23.40.50.27.11.11 Library Shelving || 23.40.50.27.21 Library Furniture || 23.40.50.27.21.11
+    Library Filing Furniture || 23.40.50.27.21.14 Library Display Furniture || 23.40.50.27.21.17
+    Study Carrels || 23.40.50.34.47 Spectator Stands, Seating || 23.40.50.34.47.11 Fixed Stadium
+    and Arena Seating || 23.40.50.34.47.14 Telescoping Stands || 23.40.50.34.47.14.11 Telescoping
+    Bleachers || 23.40.50.34.47.14.14 Telescoping Chair Platforms || 23.40.70.11.11.14 Laboratory
+    Furniture || 23.40.70.11.14.21 Health Care Furniture || 23.40.70.14 Retail and Commercial
+    Equipment and Furnishings || 23.40.70.14.11 Hospitality Equipment and Furnishings || 23.40.70.14.14
+    Registration Equipment || 23.40.70.14.17 Checkroom Equipment || 23.40.70.14.21 Hospitality
+    Furniture || 23.40.70.14.24 Hospitality Furnishings || 23.40.70.14.24.11 Hospitality Bath
+    Furnishings || 23.40.70.14.24.11.11 Hospitality Bath Linens and Towels || 23.40.70.14.24.11.14
+    Hospitality Bath Mats || 23.40.70.14.24.11.17 Hospitality Shower Curtains || 23.40.70.14.24.14
+    Hospitality Bedroom Furnishings || 23.40.72.14.21 Hospitality Bed Linens || 23.40.72.14.22
+    Hospitality Pillows || 23.40.70.14.27 Mercantile Equipment and Furnishings || 23.40.70.14.31
+    Barber Shop Equipment || 23.40.70.14.34 Beauty Shop Equipment || 23.40.70.14.37 Cash Registers
+    and Checkout Equipment || 23.40.70.14.41 Display Cases || 23.40.70.14.64 Retail and Commercial
+    Furnishings || 23.40.70.14.64.11 Office Furniture || 23.40.70.14.64.14 Retail and Commercial
+    Seating Furniture || 23.40.70.14.64.17 Office Storage and Filing Furniture || 23.40.70.14.64.17.11
+    Lateral Filing Cabinets || 23.40.70.14.64.17.14 Vertical Filing Cabinets  (118 code(s)
+    the classification file gives Furniture, read from C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit 2024\OmniClassTaxonomy.txt), clsCode BuiltInParameter, clsCodeLabel OmniClass Number,
+    clsFiledUnder Func`3, clsLabelFor Func`3, clsLoad Action, clsNewNames false, clsPath C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit 2024\OmniClassTaxonomy.txt, clsProblem (null), clsRows 2645 item(s) [(23.10.00.00,
+    Site Products, , ), (23.10.05.00, Ground Anchorages, , ), (23.10.05.10, Retaining/Stabilizing
+    Ground Anchors, , ), ...], clsSample false, clsTidy Func`2, clsTitle BuiltInParameter,
+    clsTitleLabel OmniClass Title, clsTried 1 item(s) [C:\Users\ajmal\AppData\Roaming\Autodesk\Revit\Autodesk
+    Revit...], countOf Func`2, familyKind level-based - not hosted, placed on a level, findings
+    2 item(s) ["M_Desk" is level-based - not hosted, placed on a level. Cat..., OmniClass
+    Number reads 23.40.20.24.31. The codes the classif...], invariant CultureInfo, lineList
+    , mm Func`2, notAFamily false, planeList Left: faces X, at X -0.5 mm, Is Reference Left  ||  (unnamed
+    18774a37-3df5-41f9-9160-4e3d9a8ca4bb-000390f2): faces X, at X 202.7 mm, Is Reference Not
+    a Reference  ||  Center (Left/Right): faces X, at X 762 mm, Is Reference Center (Left/Right),
+    defines origin  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-000390f3): faces X,
+    at X 1321.3 mm, Is Reference Not a Reference  ||  Right: faces X, at X 1524.5 mm, Is Reference
+    Right  ||  Drawer Edge: faces Y, at Y -12.7 mm, Is Reference Not a Reference  ||  Bottom:
+    faces Y, at Y 0 mm, Is Reference Bottom  ||  Center (Front/Back): faces Y, at Y 381 mm,
+    Is Reference Center (Front/Back), defines origin  ||  Top: faces Y, at Y 762 mm, Is Reference
+    Top  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-0003904c): faces Z, at Z 0 mm,
+    Is Reference Not a Reference  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-00039051):
+    faces Z, at Z 152 mm, Is Reference Not a Reference  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-000390fe):
+    faces Z, at Z 304.8 mm, Is Reference Weak Reference  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-000390ff):
+    faces Z, at Z 425.5 mm, Is Reference Weak Reference  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-00039120):
+    faces Z, at Z 546.1 mm, Is Reference Weak Reference  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-00039100):
+    faces Z, at Z 546.1 mm, Is Reference Weak Reference  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-00039121):
+    faces Z, at Z 666.7 mm, Is Reference Weak Reference  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-00039101):
+    faces Z, at Z 666.8 mm, Is Reference Weak Reference  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-00039050):
+    faces Z, at Z 723.9 mm, Is Reference Not a Reference  ||  (unnamed 18774a37-3df5-41f9-9160-4e3d9a8ca4bb-00039060):
+    faces Z, at Z 762 mm, Is Reference Not a Reference, pointList , shown Func`2, stored Func`2,
+    templateReport Family "M_Desk" | category Furniture | kind: level-based - not hosted,
+    placed on a level | units: Length = Millimeters (no symbol), rounding 1 - metric | placement
+    OneLevelBased | host elements in the template: none | settings: Host (blank), Work Plane-Based
+    No, Always Vertical Yes, Cut with Voids When Loaded No, Shared Yes, Room Calculation Point
+    No, Maintain Annotation Orientation No, Rotate with component No, Keep text readable No,
+    Part Type Normal, Profile Usage <Generic>, Material for Model Behavior Other, OmniClass
+    Number 23.40.20.24.31, OmniClass Title Desk | built-in parameters: Default Elevation [type]
+    = 0.0, Assembly Code [type], Keynote [type], Model [type], Manufacturer [type], Type Comments
+    [type], Type Image [type], URL [type], Description [type], Cost [type], Type IFC Predefined
+    Type [type], Export Type to IFC As [type] | own parameters: 7 | reference planes: 19 |
+    reference lines: 0 | adaptive points: 0 | types: 3, current "1525 x 762mm" | views: Ground
+    floor (FloorPlan), Ground floor (CeilingPlan), Back (Elevation), Front (Elevation), Left
+    (Elevation), Right (Elevation), View 1 (ThreeD). on M_Desk'
+  negative_case: run against 'Night Rig 1124' instead - chosen because it should not contain
+    what this fragment reports. returned axisLetters 3 item(s) [X, Y, Z], axisOf Func`2, classificationCodes
+    , clsCode BuiltInParameter, clsCodeLabel OmniClass Number, clsFiledUnder Func`3, clsLabelFor
+    Func`3, clsLoad Action, clsNewNames false, clsPath (null), clsProblem (null), clsRows
+    0 item(s), clsSample false, clsTidy Func`2, clsTitle BuiltInParameter, clsTitleLabel OmniClass
+    Title, clsTried 0 item(s), countOf Func`2, familyKind , findings 1 item(s) [The document
+    in front, "Night Rig 1124", is a project, not a...], invariant CultureInfo, lineList ,
+    mm Func`2, notAFamily true, planeList , pointList , shown Func`2, stored Func`2, templateReport
+    . on Night Rig 1124
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: ebdadf74122776ab
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Family.FamilyPlacementType`, `IsCurtainPanelFamily`, `IsConceptualMassFamily`,
+  `CurtainPanelTilePattern` and its two spacings, the
+  `AdaptiveComponentFamilyUtils` point queries, `ModelCurve.IsReferenceLine`,
+  and the built-in parameters `FAMILY_HOSTING_BEHAVIOR` ("Host"),
+  `FAMILY_ALLOW_CUT_WITH_VOIDS`, `FAMILY_CONTENT_PART_TYPE`,
+  `FAM_PROFILE_USAGE`, `FAMILY_STRUCT_MATERIAL_TYPE` and
+  `STRUCTURAL_SECTION_SHAPE` read the same 2020 through 2027 (the RevitAPI
+  reference assemblies and their XML documentation, read 2026-10-01 and
+  2026-10-02). Which words Revit shows for Host, whether a face-based
+  template's placement reads WorkPlaneBased with the Work Plane-Based switch
+  off, and whether `IsCurtainPanelFamily` reads true for a classic curtain wall
+  panel, and for a Generic Model Pattern Based family as well as a Curtain
+  Panel Pattern Based one, are Revit's - recorded in NEEDS-CHECKING BV1.
+  VERSION 2, THE OMNICLASS NUMBER (read 2026-10-11 with `tools/api-surface
+  --members BuiltInParameter` over the 2020 to 2027 reference assemblies):
+  `OMNICLASS_CODE` (-1002502) and `OMNICLASS_DESCRIPTION` (-1002503) on 2020
+  to 2025 were RENAMED `CLASSIFICATION_CODE` and `CLASSIFICATION_DESCRIPTION`
+  at 2026, same numbers, old names gone (tools/api-surface/changes.json). So
+  the name the running Revit has is found at run time with `Enum.IsDefined`
+  and `Enum.Parse` - one implementation, no #if - and shown with
+  `LabelUtils.GetLabelFor(BuiltInParameter)`, 2020-2027: "OmniClass Number"
+  and "OmniClass Title" up to 2025, "Classification Number" and
+  "Classification Title" from 2026. The classification file is a plain file
+  no API reads: only the per-user copy Revit itself reads, at
+  `Application.CurrentUsersDataFolderPath` (2020-2027),
+  "OmniClassTaxonomy.txt" to 2025 and "Classification_Taxonomy.txt" from
+  2026, the one matching the parameter's name first. Revit refills that copy
+  from its cache under ProgramData at start-up; the cache is not read here,
+  because only HeronPaths may resolve a Windows special folder
+  (tools/check-structure.py, docs/06 section 2). Rows are TAB separated - code, title, level,
+  BuiltInCategory, the last possibly empty - and '#' lines are comments. The
+  2020 to 2025 file holds Windows-1252 bytes and some titles end in a
+  non-breaking space, so it is decoded strict UTF-8, then 1252, then Latin-1
+  (28591, present on .NET 8 and 10 without a code-page provider), and every
+  char.IsWhiteSpace character is trimmed. Revit 2026 and 2027 ship only a
+  sample file filed under no category, and the answer says so. The category
+  column is compared as `new ElementId(BuiltInCategory)` with
+  `Family.FamilyCategory.Id` after `Enum.IsDefined` - never an ElementId read
+  as a number, and not `Category.BuiltInCategory`, which is 2023 and later.
+  VERSION 3, THE LENGTH UNITS (read 2026-10-12 with `tools/api-surface
+  --members` over the 2020 to 2027 reference assemblies): `SpecTypeId.Length`,
+  `ForgeTypeId.TypeId` and `ForgeTypeId.Empty()` exist 2021-2027 and not on
+  2020; `FormatOptions.Accuracy` 2020-2027. So it reads the way
+  REPORT_PROJECT_UNITS does, by reflection with one implementation: the
+  ForgeTypeId route where `SpecTypeId` exists, `UnitType.UT_Length` with
+  `DisplayUnits` and `UnitSymbol` on 2020. Metric is told from Revit's own id
+  for the unit - every metric length unit's names a metre
+  ("millimeters-1.0.1", DUT_METERS_CENTIMETERS) and no imperial one does -
+  never from the label, which Revit translates. Whether a family document's
+  Project Units read the same through these calls as a project's is Revit's,
+  and is part of the proof below.
+  VERSION 4, THE ORIENTATION (read 2026-10-29 with `tools/api-surface
+  --members` over the 2020 to 2027 reference assemblies, one signature on all
+  eight): `AdaptiveComponentFamilyUtils.GetPointOrientationType(Document,
+  ElementId)` and the enum `AdaptivePointOrientationType` - ToHost,
+  ToHostAndLoopSystem, ToGlobalZthenHost, ToGlobalXYZ, ToInstanceZthenHost,
+  ToInstance - beside the `IsAdaptivePlacementPoint`,
+  `IsAdaptiveShapeHandlePoint` and `GetPlacementNumber` calls version 1
+  already made. The RevitAPI.xml of all eight releases says the call is "of
+  an Adaptive Placement Point" and throws ArgumentException when the id "does
+  not correspond to an Adaptive Placement Point" or not to "an Adaptive
+  Family"; so it is asked of placement points only, and whether a
+  pattern-based panel's points answer it is Revit's (JQ, with JK9).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "what kind of family is this"                 -> here
+#   "is this a wall based or a face based family" -> here
+#   "what reference planes does this family template have" -> here
+#   "what parameters does this family have"       -> REPORT_FAMILY_PARAMETERS
+#   "what forms are in this family"               -> REPORT_FAMILY_FORMS
+#   "what is the omniclass number of this family" -> here (version 2)
+#   "which omniclass codes fit this family"       -> here - the file's codes
+#                                                    for its category
+#   "set the omniclass number of this family"     -> SET_FAMILY_SETTINGS - the
+#                                                    WRITE; this only reads
+#   "what units is this family in"              -> REPORT_PROJECT_UNITS - the
+#                                                    whole table; this gives
+#                                                    the length line only
+#   "set this family to millimetres"            -> SET_PROJECT_UNITS
+#   "which families have no omniclass number"     -> CHECK_FAMILY_STANDARDS -
+#                                                    a verdict per type, in a
+#                                                    project or a family
+#   "what orientation are the adaptive points"    -> here (version 4) - each
+#                                                    point's row in pointList;
+#                                                    it landed on the write
+#                                                    below until 2026-10-29
+#   "set the adaptive points orientation to host and loop system"
+#                                                 -> SET_ADAPTIVE_POINT_ORIENTATION -
+#                                                    the WRITE; this only reads
+
+utterances:
+  - what kind of family is this
+  - is this a wall based or a face based family
+  - which template was this family made from
+  - what reference planes does this family template have
+  - is this family line based or hosted
+  - what is the omniclass number of this family
+  - which omniclass codes fit this family
+  - what orientation are the adaptive points

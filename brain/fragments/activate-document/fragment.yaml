@@ -1,0 +1,220 @@
+heron-agent: HERON-REVIT-DOC-004
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-030
+# THE IDENTITY NAMES OPENING THE FILE since 2026-11-21 (row 5b-1943) - what
+# OpenAndActivateDocument does when the document is not open - so a request
+# to open a project or family file by its path finds this card. All three
+# routes read the identity; measured with tools/score-routing.py --sentences.
+semantic-identity: "make a document on disk the window in front, opening its file if it is not open, project or family alike"
+kind: action
+domain: revit.document
+capability: ACTIVATE_DOCUMENT
+version: 3
+source: OFFICIAL
+risk: EXECUTE
+
+# VERSION 3 (2026-11-18) - THE DOCUMENT LEFT BEHIND IS READ BEFORE AND AFTER,
+# and back to DRAFT. FRAGMENT-ISSUES row 5b-1851: on Revit 2020, on
+# 2026-11-18, the document in front was written to its file within about a
+# second of this card bringing another document forward, with no save asked -
+# 3 times out of 3 when the document brought forward ALREADY HAD A WINDOW, 0
+# out of 1 when it was opened from its file. This card calls no save, and the
+# trace found nothing of Heron's that saves around it: the write points at
+# Revit's own OpenAndActivateDocument on a document already open, which is not
+# proved. By the owner's rule for a cause that is Revit's, no behaviour
+# changes. What changes is the answer: whether the document left
+# behind has unsaved changes, and its file's time, are read before the call
+# and again after it, and `leftBehindWritten` and a finding say when it was
+# written - or a finding says it still has unsaved changes, with a caution
+# when the document brought forward was already open in a window. Reads only.
+# Version 2 was PROVEN on 2026-10-07 (the proof block below, kept as the
+# record of what it proved); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group OL is run (D-30). revit_show runs a DRAFT and says so.
+
+purpose: >
+  Makes the document at a given path the window in front in Revit - a project
+  or a family, already open or not.
+
+  **IT EXISTS BECAUSE THERE WAS NO WAY BACK OUT OF A FAMILY.**
+  SWITCH_ACTIVE_PROJECT moves between open PROJECTS and refuses from inside a
+  family document: "Changing the active view is not applicable to inactive
+  documents." So opening a family left every following fragment stuck in it -
+  and a fragment that looks for loaded families found none, because a family
+  document contains none. Measured 2026-09-16: five families were "opened",
+  all five failed, and five size tables were written into the one family that
+  happened to be in front.
+
+  **THE PATH IS THE HANDLE, NOT THE TITLE.** `OpenAndActivateDocument` takes a
+  file path and works whether or not the document is already open, which is
+  what makes it usable as a way back: the project is always on disk, and its
+  path is a fact the caller already has.
+
+  **IT REPORTS WHAT IS IN FRONT AFTERWARDS, ALWAYS.** The whole purpose is
+  which window is active, and the failure that matters is believing it moved
+  when it did not - that is precisely how five tables landed in the wrong
+  family. `activeAfter` is read back from Revit, never assumed from the
+  argument.
+
+  **IT CANNOT RUN INSIDE A TRANSACTION**, which is why it is EXECUTE.
+  Activating a document while the current one is modifiable is refused.
+
+  It changes no element in any document.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: uidoc
+      type: UIDocument
+    # Full path to the .rvt or .rfa to bring to the front.
+    - name: documentPath
+      type: string
+      source: request
+  provides:
+    - name: activated
+      role: result
+      type: bool
+    - name: activeAfter
+      # Read back from Revit once it finished, never assumed from the path.
+      # Believing a switch happened when it did not is the failure this exists
+      # to prevent.
+      role: result
+      type: string
+    - name: wasAlready
+      # It was already the document in front, so nothing moved. The evidence
+      # it looked, never a change it made (D-52).
+      role: accounting
+      type: bool
+    - name: leftBehindWritten
+      # VERSION 3 (row 5b-1851). The document that was in front was written
+      # to its file during the switch: its file's time moved - or, only where
+      # that time cannot be read, its unsaved changes are gone. Read before
+      # and after, never assumed. False when nothing was switched, when
+      # nothing showed a write, and when neither could be read - which a
+      # finding then says. A write a moment AFTER the job is not seen here;
+      # the finding cautions where that has been seen. Heron never asks for
+      # this save - it is reported because it happened (D-52).
+      role: accounting
+      type: bool
+    - name: problem
+      # Revit's own words when it refused, empty when it did not.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+# VERSION 2 PROVED 2026-10-07 on scratch families HeronNest_Car / HeronNest_Tyre
+# (Revit 2024), signed by Ajmal PS on his word - NEEDS-CHECKING CS1. Version 1
+# was PROVEN on 2026-09-16 on PIPE, Revit 2020; that record is in git history.
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Project1, Night Rig 1124 - active was Project1,
+    Revit 2024, session 26904'
+  positive_case: 'run as it would normally be run. returned activated true, activeAfter Night
+    Rig 1124, findings 2 item(s) [activated; in front now: Night Rig 1124, ''Night Rig 1124''
+    is now the document in front (was ''Project1...], leftBehindWritten false, path C:\Users\ajmal\AppData\Local\Temp\heron-work\night-1124\Night
+    Rig 1124.rvt, problem , wasAlready false. inputs came documentPath as given. on Project1'
+  negative_case: 'run with documentPath=C:\nope\missing-1124.rvt instead - chosen because
+    it should not contain what this fragment reports. returned activated false, activeAfter
+    , findings 2 item(s) [NOT activated; in front now: <unchanged>, There is no file at "C:\nope\missing-1124.rvt".],
+    leftBehindWritten false, path C:\nope\missing-1124.rvt, problem , wasAlready false. inputs
+    came documentPath as given. on Night Rig 1124'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 91b884fb7cf40eec
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `UIDocument.Application` and
+  `UIApplication.OpenAndActivateDocument(string)` are present 2020 through
+  2027, confirmed by reflection on the 2020 assemblies on 2026-09-16. No unit
+  is read, so the 2021 units move cannot reach it.
+
+# SWITCH_ACTIVE_PROJECT WAS MERGED INTO THIS CARD on 2026-11-01, on the
+# owner's instruction in conversation: "now merge the other duplicates also",
+# every conflict to keep the SAFER rule. It is DEPRECATED. CARD ONLY - no line
+# of impl/ changed, so the proof above still describes the code and the card
+# stays PROVEN. The same job, bring another document to the front, and only
+# this one does it: SWITCH_ACTIVE_PROJECT's RequestViewChange was refused by
+# Revit every way it was tried ("Changing the active view is not applicable to
+# inactive documents", FRAGMENT-ISSUES rows 90 and 94), and this card's
+# OpenAndActivateDocument was proved. Where each retired output is now:
+#
+#   switched        activated - and read back from Revit, where that card
+#                   could only say a switch was REQUESTED
+#   requestedTitle  activeAfter, Revit's own title of what is in front after
+#   activeBefore    findings, "(was '<title>')" once it moved
+#   candidates      REPORT_OPEN_DOCUMENTS - every open project and family with
+#                   its full path, which is what this card takes
+#   viewUsed        NOT CARRIED, with `viewName`: landing on a named view never
+#                   worked (row 5b-1310), and OPEN_VIEW opens one once the
+#                   project is in front
+#
+# THE SAFER RULE WHERE THEY DIFFERED. SWITCH_ACTIVE_PROJECT matched a TITLE
+# among open projects and never opened a file; this card takes a FULL PATH and
+# opens the file if it is not open - which the family-creation,
+# building-shell and tag-family-creation methods rely on to get back to a
+# saved project. Kept as it is: a title is not taken here at all, so two open
+# models called Project1 can never be guessed between, and a path names one
+# file. "Switch to the MEP project" is REPORT_OPEN_DOCUMENTS for its path,
+# then here. A project never saved has no path and cannot be brought forward
+# this way - nor could it by the retired card, which never switched anything.
+#
+# ROUTING - repeated in OPEN_FAMILY_FOR_EDITING, REPORT_OPEN_DOCUMENTS,
+# OPEN_VIEW and CREATE_FAMILY_DOCUMENT.
+#
+#   "go back to the project"      -> here, with the project's path
+#   "open the project file <path>" -> here, with that path - a project or a
+#                                    family file on disk (row 5b-1943)
+#   "switch to the other project" -> REPORT_OPEN_DOCUMENTS for its full path,
+#                                    then here
+#   "switch to the MEP project"   -> the same (SWITCH_ACTIVE_PROJECT's row, moved)
+#   "work in the other model now" -> the same (moved)
+#   "go to the architecture file" -> the same (moved)
+#   "open the Level 2 plan"       -> OPEN_VIEW, within the document in front
+#   "open that family for editing" -> OPEN_FAMILY_FOR_EDITING, which needs the
+#                                     PROJECT in front to find the family
+#   "which document is in front"   -> REPORT_OPEN_DOCUMENTS
+
+utterances:
+  - make that document the active one
+  # ADDED 2026-11-21, row 5b-1943: OPENING A FILE BY ITS PATH. On the owner's
+  # PC (model + re-ranker) "open the project file <path>\Ducts OI31.rvt"
+  # reached LOAD_KEYNOTE_FILE, a write, and this card - the one that opens a
+  # file - was not offered. Placed among the first eight on purpose: the
+  # re-ranker reads a card's identity and its first eight utterances (D-134).
+  - open the project file C:\Models\Tower Block.rvt
+  - go back to the project
+  - open this family file from disk
+  - bring this file to the front
+  - open a saved rvt or rfa by its full path
+  - activate the project window
+  # MOVED 2026-11-01 from SWITCH_ACTIVE_PROJECT, merged into this card.
+  - switch to the other project
+  - make the MEP model active
+  - work in the architecture project now
+  - change to my other open model
+  - go back to the first project
+  # ADDED 2026-11-01 WITH THE MERGE. SWITCH_ACTIVE_PROJECT's routing table
+  # claimed these three "-> here", and a comment is not indexed (row
+  # 5b-387's lesson), so with that card retired, ranking decided: on lexical
+  # "work in the other model now" reached SELECT_BY_WORKSET, and
+  # check-routing's own run sent "switch to the MEP project" to
+  # CREATE_PANEL_SCHEDULES, a write. The claim moved here with the card.
+  - switch to the MEP project
+  - work in the other model now
+  - go to the architecture file

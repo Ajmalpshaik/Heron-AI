@@ -1,0 +1,92 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: three walls of the same type differing only in length
+    expect: >
+      differing holds Length, Area and Volume and little else, with
+      identicalCount in the dozens. If fifty rows come back, the suppression is
+      not working and the fragment has returned the dump it exists to replace
+
+  - given: two elements whose ONLY difference is their type
+    expect: >
+      the differences come back, marked [type]. An instance-only comparison
+      reports these two as identical, which is a confident wrong answer to
+      exactly the question being asked
+
+  - given: a wall and a duct
+    expect: >
+      most rows differ, with "(not on this element)" on one side. Those rows
+      are the useful ones - "that one has no System Name at all" is usually what
+      the question meant
+
+  # Row 5b-203, added 2026-11-11 with version 2. NOT RUN - Group NK, NK8.
+  - given: >
+      two walls of one type, differing in Mark, on a model where no parameter
+      name is carried twice
+    expect: >
+      Mark in `differing` and `ambiguous` EMPTY - the count must not turn
+      down a name that occurs once
+
+  # Row 5b-1631, added 2026-11-13 with version 3. NOT RUN - NEEDS-CHECKING
+  # Group NX. Version 2 answered THREE findings here - 'Category', 'Comments'
+  # and 'Category [type]' - and the five walls in `ambiguous` for all three.
+  - given: >
+      NK8's five walls in the scratch project "Heron Reads Test" (Revit
+      2024), "Comments" bound to Walls a second time as a project parameter
+    expect: >
+      ONE finding, for 'Comments' - NOT READ, as version 2. No line for
+      'Category' or 'Category [type]': each is ONE reading (two built-ins,
+      the same category) and counted in identicalCount, never in `differing`.
+      The five walls in `ambiguous` for Comments alone
+
+negative:
+  - given: two ducts drawn at the same size, whose internal feet differ in noise
+    expect: >
+      that parameter counted as IDENTICAL, not as a difference. Comparing raw
+      doubles reports a difference here that nothing in the model can act on,
+      and one false row in a short list is worse than one in a long one
+
+  - given: TWO GENUINELY IDENTICAL ELEMENTS
+    expect: >
+      differing EMPTY and identicalCount well above zero. This is the case that
+      separates "checked them and they match" from "did not manage to check
+      anything" - an empty result alone cannot tell those apart, which is why
+      identicalCount is returned
+
+  - given: ONE element only
+    expect: >
+      tooFewToCompare true, differing empty, and no throw. A comparison of one
+      thing must say so; returning an empty difference list reads as "no
+      differences found", which would be a lie about work never done
+
+  - given: >
+      an element carrying a parameter that points at another element which has
+      since been deleted
+    expect: >
+      "(empty)" for that side rather than a throw or a raw id number. Reading
+      an ElementId as a number is also what breaks on Revit 2024
+
+  # Row 5b-203, added 2026-11-11 with version 2. NOT RUN - NEEDS-CHECKING
+  # Group NK, NK8; it needs a model that carries a duplicated name.
+  - given: >
+      two walls of one type, with "Comments" bound to Walls a second time as
+      a project parameter, each wall holding a different built-in Comments
+    expect: >
+      both walls in `ambiguous`, and a finding naming 'Comments' and saying
+      NOT READ - "Comments" is NOT in `differing` and NOT counted in
+      identicalCount: either answer would
+      be read from whichever parameter Revit returned first (row 5b-203).
+      Every name the walls carry once is compared as before
+
+  # Row 5b-1631, added 2026-11-13 with version 3. NOT RUN - Group NX.
+  - given: >
+      NK8's negative - the two room tags in "Heron Reads Test" (Revit 2024)
+    expect: >
+      differing EMPTY, `ambiguous` EMPTY and NO finding - version 2 put both
+      tags in `ambiguous` with 'Category' and 'Category [type]' NOT READ,
+      though neither name was ever in doubt
+
+second_route:
+  - >
+    select both elements in Revit at once - the Properties palette shows
+    <varies> against exactly the parameters this reports as differing

@@ -1,0 +1,145 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-066
+semantic-identity: "make terrain from this boundary and these survey heights"
+kind: action
+domain: revit.geometry
+capability: CREATE_TOPOSOLID
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# The boundary is kept as given - never hulled - and interior spot heights
+# shape the surface; heights are millimetres above the internal origin, as
+# reduced from a survey. The type is found by name, empty takes the first.
+#
+# REVIT 2024 brought toposolids, so the card declares 2024 on.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Creates a toposolid - native terrain - from a boundary of points with
+  heights and interior survey spot heights, all in millimetres.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `boundaryMm`,
+# `pointsMm`, `cadImport`, `cadLayers`, `typeName`. The words beside each
+# say what an empty value means, and the C# already reads empty as not
+# asked, so a value left out now binds as if typed empty - where the binder
+# refused it as one "the CALLER supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # "x,y,z; x,y,z; ..." in millimetres, the outline in order; an EMPTY
+    # value lets Revit draw the outline round the points.
+    - name: boundaryMm
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # "x,y,z; ..." interior spot heights; an EMPTY value is none.
+    - name: pointsMm
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # An imported or linked CAD drawing's id, its points read as survey
+    # heights; an EMPTY value reads none.
+    - name: cadImport
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The drawing's layers to read, comma separated; EMPTY reads every layer.
+    - name: cadLayers
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # A toposolid type by name; an EMPTY value takes the first.
+    - name: typeName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    - name: level
+      type: Level
+      source: request
+  provides:
+    - name: toposolid
+      role: result
+      type: Toposolid
+    - name: refused
+      # Why NOTHING WAS MADE, as one sentence; null otherwise (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-23'
+  by: Ajmal PS
+  model: N23 Snowdon Site 2024, Revit 2024, session 83588 - the count is NOT recorded because
+    9,433 elements was measured on N23 Structure Night 2024, the document in front, and this
+    ran against another one (row 15)
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, boundary 4 item(s)
+    [(2099.737532808, 0.000000000, 0.000000000), (2198.162729659, 0.000000000, 0.000000000),
+    (2198.162729659, 65.616797900, 4.921259843), ...], cadText , culture CultureInfo, findings
+    1 item(s) [Made a toposolid of "Toposolid 1" from 4 boundary point(s) a...], fromCad 0,
+    numberStyle NumberStyles, points 1 item(s) [(2148.950131234, 32.808398950, 8.202099738)],
+    read Func`2, refused (null), toposolid Toposolid, type ToposolidType, types 4 item(s)
+    [Toposolid 1, Grassland, Driveway - Concrete, ...], wantedType . inputs came boundaryMm
+    as given; pointsMm as given; cadImport as given; cadLayers as given; typeName as given;
+    level as given. on N23 Snowdon Site 2024
+  negative_case: run with boundaryMm=640000,0,0; 670000,0,0; 670000,20000,1500; 640000,20000,1500,
+    cadImport=, cadLayers=, level=Project, pointsMm=655000,10000,2500, typeName=No Such Toposolid
+    Type instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    MmPerFoot 304.8, boundary 4 item(s) [(2099.737532808, 0.000000000, 0.000000000), (2198.162729659,
+    0.000000000, 0.000000000), (2198.162729659, 65.616797900, 4.921259843), ...], cadText
+    , culture CultureInfo, findings 1 item(s) [No toposolid type is named "No Such Toposolid
+    Type". NOTHING...], fromCad 0, numberStyle NumberStyles, points 1 item(s) [(2148.950131234,
+    32.808398950, 8.202099738)], read Func`2, refused No toposolid type is named "No Such
+    Toposolid Type". NOTHING WAS MADE., toposolid (null), type (null), types 4 item(s) [Toposolid
+    1, Grassland, Driveway - Concrete, ...], wantedType No Such Toposolid Type. inputs came
+    boundaryMm as given; pointsMm as given; cadImport as given; cadLayers as given; typeName
+    as given; level as given. on N23 Snowdon Site 2024
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: d720c90cf1cf8feb
+
+revit: ["2024", "2025", "2026", "2027"]
+runtime: [net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  Toposolid.Create(Document, IList<CurveLoop>, IList<XYZ>, ElementId,
+  ElementId) and ToposolidType are present from 2024 and absent before - read
+  off RevitAPI.xml in the Nice3point reference packages for all eight releases
+  on 2026-10-12 - so the card declares 2024 to 2027 only.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "make the terrain from these spot levels"  -> here
+#   "make a toposolid from the survey dwg"     -> here, cadImport
+#   "lay this floor to the terrain"            -> EDIT_SLAB_SHAPE, follow
+#   "add a car park area to the terrain"       -> EDIT_TOPOSOLID, mode subdivide
+#                                                 (ADD_TOPOSOLID_SUBDIVISION
+#                                                 merged in, 2026-11-01)
+#   "make a floor"                             -> CREATE_FLOOR
+
+utterances:
+  - make a toposolid from these survey points
+  - create the site terrain from this boundary and spot heights
+  - model the ground from these levels
+  - add terrain for the site
+  - make a toposolid from the survey drawing

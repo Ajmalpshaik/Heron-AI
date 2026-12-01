@@ -1,0 +1,188 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-031
+semantic-identity: "which ducts and pipes are insulated, and which are still bare"
+kind: filter
+domain: revit.mep
+capability: SELECT_BY_INSULATION
+# VERSION 3 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
+# #1005) - insulation or lining whose host Revit will not give is counted in
+# `unresolvedCoverings`, where version 2 let the duct or pipe under it read as
+# bare; a sentence names it only when it is above 0. It was PROVEN at version
+# 2; that proof stays below as the record, and the card is DRAFT until its
+# NEEDS-CHECKING check runs and is signed (D-30).
+version: 3
+source: OFFICIAL
+risk: READ
+
+# LINKED MODELS, THE DETAIL - KEPT HERE BECAUSE `purpose` IS SEARCHED
+# (FRAGMENT-ISSUES 5b-1293, 2026-10-29). Version 2's paragraph on links
+# (D-59, 2026-09-29) was most of a hundred words of mechanics in the purpose,
+# and with SELECT_BY_CATEGORIES' it is the change tests/test_retrieve.py's
+# duct agreement check has failed on since: this card fell from 3rd to 6th
+# for "every duct in the model" on the trained model. It also said the card
+# was DRAFT until proved again, which stopped being true when version 2 was
+# proved. The purpose keeps what a modeller is told; the rest is here: with
+# `includeLinks` absent this answers for this model alone. `elements` stays
+# this model's own: the chain revives ids against this model, and a linked id
+# that happens to be in use here binds an unrelated element (FRAGMENT-ISSUES
+# row 75). Links nested inside a link are not read, and are counted in the
+# answer.
+purpose: >
+  Splits a duct or pipe category into what has insulation applied and what is
+  still bare - the sweep behind "which ducts still need insulating" and "show me
+  what is already done".
+
+  **It asks the insulation, not the duct.** A duct carries no reliable "am I
+  insulated" parameter; the truth is a separate element that records which host
+  it wraps. So this reads the wrappers and builds the set of hosts they name,
+  which is the real relationship rather than a parameter that might have been
+  filled in by hand.
+
+  **The lookup is built once, not per element.** Asking each duct "is anything
+  wrapping you" means a scan of the whole model per duct. Reading every wrapper
+  once and collecting the hosts it names is the same answer for the cost of one
+  pass, and on a real model that is the difference between a second and several
+  minutes.
+
+  **Lining is not insulation, and whether it counts is asked rather than
+  assumed.** External thermal insulation and internal acoustic lining are
+  different elements doing different jobs, and a modeller asking "which ducts
+  are insulated" may mean either. The report always says which was counted, so
+  two runs with different answers are not a contradiction.
+
+  **A bare duct and a duct that cannot carry insulation look the same from a
+  count.** Fittings, flex and equipment are in the same categories a modeller
+  names, so the bare list is the honest answer to "what has nothing on it" and
+  not a work list. Whether each one SHOULD be insulated is a judgement, and it
+  is the modeller's.
+
+  **LINKED MODELS ONLY WHEN ASKED (D-59).** Given `includeLinks`, each loaded
+  link's insulation is read in that link and its insulated or bare count given
+  per link in `linkedMatches`, and `linksSearched` says how many were read, 0
+  when none are loaded. Nothing from a link is ever selected.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: categories
+      type: IList<BuiltInCategory>
+      source: request
+    - name: wantInsulated
+      type: bool
+      source: request
+    - name: countLiningAsInsulated
+      type: bool
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: scanned
+      # How many elements were examined. A count of work DONE, not of things
+      # found - the evidence it ran, which is the opposite of a reason to
+      # doubt it (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then one line per link. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+    - name: unresolvedCoverings
+      # VERSION 3 (D-64). Host-model insulation or lining elements whose host
+      # Revit would not give, so what they wrap is counted bare. Always
+      # carried; a sentence in `findings` names it only when it is above 0.
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
+  positive_case: run as it would normally be run. returned collectHosts Action`1, collector
+    FilteredElementCollector, countLiningAsInsulated false, covered 0 item(s), elements 728
+    item(s) [Mitered Elbows / Taps, Mitered Elbows / Taps, Mitered Elbows / Taps, ...], findings
+    2 item(s) [728 of 728 scanned element(s) are BARE - nothing wrapping th..., This is what
+    has nothing on it, not a work list. Fittings, f...], includeLinks false, linkBlocked ,
+    linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s)
+    [Host model only - links not read], linkedTotal 0, linksSearched 0, nestedLinks 0, scanned
+    728, unresolvedCoverings 0, wantInsulated false. inputs came categories as given (1);
+    wantInsulated as given; countLiningAsInsulated as given; includeLinks not given - false
+    (optional). on Night Rig 1126
+  negative_case: run with categories=Ducts, countLiningAsInsulated=False, wantInsulated=True
+    instead - chosen because it should not contain what this fragment reports. returned collectHosts
+    Action`1, collector FilteredElementCollector, countLiningAsInsulated false, covered 0
+    item(s), elements 0 item(s), findings 1 item(s) [0 of 728 scanned element(s) are INSULATED.
+    0 host(s) in this...], includeLinks false, linkBlocked , linkDocs 0 item(s), linkPlacements
+    0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s) [Host model only - links not read],
+    linkedTotal 0, linksSearched 0, nestedLinks 0, scanned 728, unresolvedCoverings 0, wantInsulated
+    true. inputs came categories as given (1); wantInsulated as given; countLiningAsInsulated
+    as given; includeLinks not given - false (optional). on Night Rig 1126
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 4d673b7803e5adcc
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `DuctInsulation`, `DuctLining`,
+  `PipeInsulation` and `InsulationLiningBase.HostElementId` are present 2020
+  through 2027, compiled at both ends. Host ids are compared as ElementIds and
+  never read as numbers.
+
+# ROUTING - repeated in SET_MEP_INSULATION and CHECK_MINIMUM_CLEARANCE.
+#
+#   "which ducts still need insulating" -> here, wantInsulated false
+#   "show me what is insulated"      -> here, wantInsulated true
+#   "insulate these"                 -> SET_MEP_INSULATION - this one only
+#                                       reads, and is what to run first to see
+#                                       what is left
+#   "will the insulation fit"        -> CHECK_MINIMUM_CLEARANCE with
+#                                       includeInsulation - a
+#                                       clearance question, and it needs the
+#                                       insulation to exist before it can be
+#                                       asked
+#   "what insulation is on this
+#    duct"                           -> SELECT_BY_HOST with the duct as the
+#                                       host, which returns the wrapper itself
+#                                       rather than a yes or no
+
+utterances:
+  - which ducts still need insulating
+  - show me what is already insulated
+  - find the bare pipework
+  - select insulated ducts
+  - which pipes have no insulation

@@ -1,0 +1,237 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-070
+semantic-identity: "change one layer of a wall or floor type - its thickness, material or function"
+kind: action
+domain: revit.elements
+capability: SET_COMPOUND_LAYER_WIDTH
+# Version 2 (2026-10-13, FRAGMENT-ISSUES 5b-449): a layer's MATERIAL and its
+# FUNCTION as well as its width, a layer found by its function, and a read and
+# a check. Version 1 changed the width and nothing else. The name stays, so
+# every caller of version 1 still finds it; the two new values are blank for
+# "leave it", and its old inputs mean what they meant - except widthMm 0, which
+# version 1 refused and version 2 reads as "keep the width".
+# Version 3 (2026-11-07, FRAGMENT-ISSUES 5b-1469, issue #799 item 9): `material`
+# and `layerFunction` may be LEFT OUT - absent is "keep", the same as blank -
+# and "keep" typed for either is read as blank. Version 2 refused a call
+# without them although its own comment said blank leaves each as it is, and
+# refused "keep" as "not a layer function" (Villa 1, Revit 2024).
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Changes one layer in a wall, floor, roof or ceiling type's build-up - its
+  thickness, its material, its function, any of the three - and reports what it
+  was before. Or reads the layer, or checks it against values, and changes
+  nothing.
+
+  **A LAYER'S MATERIAL IS TYPE DATA, AND IT HAD NO ROUTE.** Version 1 set the
+  width alone, so a wall's colours went on by painting faces - which is not the
+  type, and schedules as nothing. The material is given by its name and must
+  already be in the project; a name that is not refuses the call, naming the
+  closest that are. `CREATE_STARTER_MATERIALS` makes one by name. `<By Category>` clears it.
+
+  **BLANK MEANS LEAVE IT.** `material` and `layerFunction` blank and `widthMm` 0
+  read the layer as it stands; `checkOnly` compares what is given and writes
+  nothing.
+
+  **`REPORT_COMPOUND_STRUCTURE` READS THE BUILD-UP AND NOTHING WROTE IT.** So
+  *"modify thickness"* - asked plainly, and the ordinary answer to a spec change -
+  had no route. `WRITE_ELEMENT_PARAMETERS` cannot reach a layer: a wall's
+  thickness is not an instance parameter, it is the sum of its layers.
+
+  **IT IS A TYPE CHANGE AND IT REACHES EVERY INSTANCE.** This is the thing to say
+  before running it, not after. Editing the build-up of *Basic Wall: 200 Blockwork*
+  changes every one of them in the model. If that is not wanted, `DUPLICATE_TYPE`
+  first and edit the copy - and the finding says so in every run.
+
+  **THE STRUCTURE IS READ, CHANGED AND WRITTEN BACK AS A WHOLE.** Revit hands out
+  a COPY of the compound structure, so changing it in place does nothing at all
+  until it is set back on the type. That silent no-op is the mistake this fragment
+  exists to make impossible.
+
+  **THE LAYER IS BY INDEX, AND THE INDEX IS REVIT'S** - 0 is the outside face.
+  `-1` finds it by its function instead, and two layers with that function are
+  refused by number rather than one guessed at.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: hostType
+      type: HostObjAttributes
+      source: request
+    - name: layerIndex
+      type: int
+      source: request
+    - name: widthMm
+      # MILLIMETRES. 0 leaves the width as it is (version 2; version 1 refused
+      # it). A negative width is refused.
+      type: double
+      source: request
+    - name: material
+      # Version 2. A material's NAME, as the project already holds it. BLANK
+      # LEAVES IT AS IT IS; "<By Category>" or "none" clears it. A name the
+      # project does not hold is refused, naming the closest it does - nothing
+      # is ever made here. A string and not a Material, because a Material
+      # cannot be left blank: an absent or unbindable value stops the call.
+      # VERSION 3: optional - left out it is "keep", read as blank.
+      type: string
+      source: request
+      optional: true
+      absent: keep
+    - name: layerFunction
+      # Version 2. Structure, Substrate, Thermal/Air Layer (or Insulation),
+      # Finish 1, Finish 2, Membrane Layer or Structural Deck - the dialog's
+      # words or the API's, the [n] optional. BLANK LEAVES IT. With layerIndex
+      # -1 it FINDS the layer and is not written. VERSION 3: optional - left
+      # out it is "keep", read as blank; "keep" typed is read as blank too.
+      type: string
+      source: request
+      optional: true
+      absent: keep
+    - name: checkOnly
+      # Version 2. Compare the layer with the values given and change nothing.
+      # Absent is false, so a caller of version 1 changes the layer as before
+      # (HeronBindingNote.AbsentValue - only an optional bool may be left out).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: applied
+      role: result
+      type: bool
+    - name: wasMm
+      role: result
+      type: double
+    - name: wasLayer
+      # The layer before this call, as one line - function, width, material.
+      # What was already there, never a thing it found (D-52).
+      role: accounting
+      type: string
+    - name: buildUp
+      # Every layer of the type after the call, as ONE string - numbered as
+      # layerIndex numbers them, the core marked. A string because a list
+      # reaches the reply cut to three lines of sixty characters, and the
+      # material name is what gets cut. Empty on a refusal.
+      role: result
+      type: string
+    - name: matches
+      # checkOnly: true when the layer already holds every value given.
+      role: result
+      type: bool
+    - name: differences
+      # checkOnly: what differs, in words. Empty when it matches.
+      role: result
+      type: string
+    - name: refused
+      # Why it declined, in the user's words - evidence it looked and said no.
+      # Never a thing it FOUND (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-07'
+  by: Ajmal PS
+  model: Test for Issue (6,120 elements), Revit 2024, session 41844
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned FunctionWords Structure, Substrate,
+    Thermal/Air Layer (or Insulation), Finish 1, Finish 2, Membrane Layer, Structural Deck,
+    MillimetresPerFoot 304.8, anythingAsked true, applied true, buildUp ''Basic Wall: Generic
+    - 200mm'', 1 layer(s) from the outside face, 250 mm in all: [0] Structure, 250 mm, <By
+    Category> (core) <-- this layer, byFunction false, changeMaterial false, checkOnly false,
+    complaints Func`2, differences (null), errorWords 10 entry(ies), findings 1 item(s) [Layer
+    0 of ''Basic Wall: Generic - 200mm'' was [0] Structure, ...], functionAsked , functionNamed
+    Func`2, functionShown Func`2, functionWanted (null), label ''Basic Wall: Generic - 200mm'',
+    layerIndex 0, layerLine Func`3, lettersApart Func`3, matches false, materialAsked , materialShown
+    Func`2, materialWanted (null), refused (null), structure CompoundStructure, target 0,
+    wasLayer [0] Structure, 200 mm, <By Category>, wasMm 200, wholeBuildUp Func`3, widthChange
+    true, widthMm 250, wordsOf Func`2. inputs came hostType as given; layerIndex as given;
+    widthMm as given; material not given - "keep", the card''s own default (optional); layerFunction
+    not given - "keep", the card''s own default (optional); checkOnly not given - false (optional).
+    on Test for Issue'
+  negative_case: 'run with hostType=Generic - 200mm, layerIndex=0, widthMm=250, layerFunction=keeping
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    FunctionWords Structure, Substrate, Thermal/Air Layer (or Insulation), Finish 1, Finish
+    2, Membrane Layer, Structural Deck, MillimetresPerFoot 304.8, anythingAsked true, applied
+    false, buildUp (null), byFunction false, changeMaterial false, checkOnly false, complaints
+    Func`2, differences (null), errorWords 10 entry(ies), findings 1 item(s) [''keeping''
+    is not a layer function. The functions are Structu...], functionAsked keeping, functionNamed
+    Func`2, functionShown Func`2, functionWanted (null), label ''Basic Wall: Generic - 200mm'',
+    layerIndex 0, layerLine Func`3, lettersApart Func`3, matches false, materialAsked , materialShown
+    Func`2, materialWanted (null), refused ''keeping'' is not a layer function. The functions
+    are Structure, Substrate, Thermal/Air Layer (or Insulation), Finish 1, Finish 2, Membrane
+    Layer, Structural Deck; blank leaves the function as it is, structure CompoundStructure,
+    target 0, wasLayer (null), wasMm 0, wholeBuildUp Func`3, widthChange true, widthMm 250,
+    wordsOf Func`2. inputs came hostType as given; layerIndex as given; widthMm as given;
+    material not given - "keep", the card''s own default (optional); layerFunction as given;
+    checkOnly not given - false (optional). on Test for Issue'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: d6645d22dcc51654
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  Version 2 adds `CompoundStructure.GetMaterialId` / `SetMaterialId`,
+  `GetLayerFunction` / `SetLayerFunction`, `IsValid(Document, out errors, out
+  pairs)`, `GetFirstCoreLayerIndex` / `GetLastCoreLayerIndex` and the eight
+  `MaterialFunctionAssignment` members - read off RevitAPI.xml for 2020 and 2027
+  on 2026-10-13, the same in both. `SetMaterialId`'s own remark is that the id
+  is NOT checked to be a material, so the name is found here and refused here.
+  `CompoundStructureError`'s members are read by NAME, never written in code, so
+  one added or dropped in a release cannot stop the file compiling.
+
+  `HostObjAttributes.GetCompoundStructure`, `HostObjAttributes.SetCompoundStructure`,
+  `CompoundStructure.GetLayerWidth`, `CompoundStructure.SetLayerWidth` and
+  `CompoundStructure.LayerCount` are present 2020 through 2027 - read off the
+  reference assemblies at both ends on 2026-09-18. Widths are internal FEET
+  inside Revit; 304.8 appears twice here and only at the edges, once in and once
+  out (D-20).
+
+# ROUTING - repeated in REPORT_COMPOUND_STRUCTURE and DUPLICATE_TYPE.
+#
+#   "set the material of a layer in a wall type" -> here (version 2)
+#   "paint this face of the wall"   -> PAINT_FACES - one face of one element,
+#                                      which is not the type
+#   "swap this material for that one everywhere" -> REPLACE_MATERIAL - every
+#                                      layer and parameter holding one material
+#   "make a new material"           -> CREATE_STARTER_MATERIALS - this only uses one
+#
+#   "make the insulation thicker"   -> SET_MEP_INSULATION. Said with no
+#                                      subject a modeller means the pipe or
+#                                      duct (row 134); the wall layer is
+#                                      "change the insulation layer in this
+#                                      wall type", here, with the index that
+#                                      one gives you
+#   "what is this wall made of"     -> REPORT_COMPOUND_STRUCTURE - and it is
+#                                      where the layer INDEX comes from
+#   "just for this wall"            -> DUPLICATE_TYPE first. There is no such
+#                                      thing as a per-instance build-up
+#   "what is in this curtain wall"  -> REPORT_CURTAIN_ELEMENTS - a curtain wall
+#                                      has no layers at all
+
+# ROUTING (2026-10-20, the material tools of Group IA, row 5b-1263)
+#
+#   "make these columns concrete"  -> SET_ELEMENT_MATERIAL - which sends a layered type here
+utterances:
+  - make this layer thicker
+  - change the insulation layer in this wall type
+  - set the wall layer width
+  - modify the thickness of this build up
+  # Version 2 - the two sentences that found nothing on 2026-10-13.
+  - set the material of a layer in a wall type
+  - assign a material to a floor type or wall type
+  - change the function of this wall layer

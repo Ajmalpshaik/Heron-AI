@@ -1,0 +1,238 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-055
+semantic-identity: "divide a face of a form in a mass or conceptual family into a U and V grid, and give it a tile pattern or a panel family"
+kind: action
+domain: revit.families
+capability: DIVIDE_FAMILY_SURFACE
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 3 (2026-11-23) - A PATTERN REVIT DOES NOT OFFER IS REFUSED, NOT
+# THROWN, and back to DRAFT. FRAGMENT-ISSUES row 5b-1989, found by reading,
+# not run: the pattern can be checked only against the surface's own
+# GetValidTypes, so version 2 looked it up after DividedSurface.Create and an
+# unknown name THREW - the whole call failed and was rolled back, which is a
+# failure, not D-30's refusal, so Group OT's Revit 2024 negative (pattern "Not
+# A Pattern", expected refused) could not pass as written. Now the division is
+# made inside a SubTransaction, the pattern is looked up the moment the surface
+# exists, and a name Revit does not offer - or one naming two types - rolls the
+# SubTransaction back and comes back as `refused`: "Nothing was divided. No
+# pattern or panel called ... - Revit offers ...". Everything else is version
+# 2's, in the same order. Version 2 was PROVEN on Revit 2020 (the proof block
+# below, kept as the record of what it proved); its C# moved, so it is DRAFT
+# again until NEEDS-CHECKING Group PY is run (D-30).
+
+# VERSION 2 (2026-11-20) - EACH RULE AS ASKED, REVIT'S GRIDLINE COUNTS UNDER
+# ITS OWN NAMES, and back to DRAFT. FRAGMENT-ISSUES row 5b-303: on a Revit
+# 2024 Mass family, a 3000 x 2000 x 2500 mm form, the top face with uGrid=20
+# vGrid=4 read "U number 20, 7 gridline(s); V number 4, 23 gridline(s)", and
+# the front face with uGrid=3 vGrid=1000 mm and uGrid=6 vGrid=500 mm read 6
+# and 6, 9 and 9 - each count moving with the OTHER rule's value. Version 1
+# paired USpacingRule with NumberOfUGridlines and VSpacingRule with
+# NumberOfVGridlines, so "U number 20, 7 gridlines" told the modeller
+# something false. The impl was checked first: uGrid is written to
+# USpacingRule and vGrid to VSpacingRule, not crossed, so the words were the
+# defect. `divided` now reads "U rule: Number 20; V rule: Number 4; Revit
+# counts 7 U-gridlines and 23 V-gridlines" - each rule as asked, the counts
+# under Revit's own names and beside no rule - and a finding says which rule
+# makes which lines is NEEDS-CHECKING BV21's to settle by eye. A rule that
+# does not read back as asked still fails the call, its words now naming
+# what it read and what was asked. Version 1 was PROVEN (the proof block
+# below, kept as the record of what it proved); its C# moved, so it is DRAFT
+# again until NEEDS-CHECKING Group OT is run (D-30) - on the owner's word
+# that a fragment found wrong may be changed even though it is proven.
+
+purpose: >
+  DIVIDES A SURFACE in a mass, an adaptive component or a pattern-based panel
+  open in the Family Editor - the conceptual Family Editor's Divide Surface:
+  a U and a V grid laid on one face of a form, so a pattern-based panel family
+  can fill every cell - a facade's panels, a canopy's glazing.
+
+  **THE FORM BY ITS ID, THE FACE BY WHICH WAY IT FACES.** The form is the id
+  CREATE_CONCEPTUAL_FORM gave back; the face is top, bottom, front, back, left
+  or right, or "largest" when not said - chosen only from the faces Revit's own
+  CanBeDivided accepts. A face already divided is refused with its surface's id.
+
+  **EACH GRID A NUMBER OR A DISTANCE.** "10" is Revit's Number for that
+  direction, "1500 mm" a fixed distance; empty leaves Revit's default layout.
+  Both centred, unrotated, with no offset. Whether Number counts the cells or
+  the lines between them is not promised: the gridline count Revit made is
+  reported, and BV21 records it.
+
+  **THE PATTERN OR PANEL, OPTIONAL**: a tile pattern by name - Rectangle,
+  Hexagon - or a loaded pattern-based panel family's type, "Panel : Glass",
+  chosen only from the types Revit lists as valid for this surface. A name
+  Revit does not offer is refused, naming what it does offer, and nothing is
+  kept (version 3).
+
+  **READ BACK, ALL OR NOTHING**: the surface's host, each grid's layout and
+  value, its gridline counts and its type are read again; one that does not
+  read as asked fails the call. The surface's id comes back.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `face`, `uGrid`,
+# `pattern`. The words beside each say what an empty value means, and the C#
+# already reads empty as not asked, so a value left out now binds as if
+# typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The form's unique id, from CREATE_CONCEPTUAL_FORM or REPORT_FAMILY_FORMS.
+    - name: form
+      type: string
+      source: request
+    # top, bottom, front, back, left, right - or empty for the largest face.
+    - name: face
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # "10" (Revit's Number) or "1500 mm" (a fixed distance). Empty: Revit's default.
+    - name: uGrid
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    - name: vGrid
+      type: string
+      source: request
+    # A tile pattern - "Rectangle" - or a loaded panel family's "Family : Type".
+    # Empty leaves Revit's default.
+    - name: pattern
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: surfaceId
+      # The divided surface's unique id.
+      role: result
+      type: string
+    - name: divided
+      # The face, each rule's layout and value as asked, Revit's U- and
+      # V-gridline counts under its own names and beside no rule (version 2,
+      # BV21), and the pattern - read back, on ONE line.
+      role: result
+      type: string
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was divided, in plain words - a pattern Revit does not
+      # offer among them, naming what it offers (version 3). Empty when the
+      # call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: PY Box 2020 (1,706 elements), Revit 2020, session 32484
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned chosenFace Reference, divided Divided
+    its top face, 81 m2 of form bcb0b59e-99d9-418b-a20c-4ca018a12198-0000786e: U rule: Number
+    20; V rule: Number 4; Revit counts 7 U-gridlines and 23 V-gridlines; pattern _No Pattern
+    - surface 27631b92-b2d7-405a-a3b6-6b01f7c2ce18-00008170, read back., faceWords its top
+    face, 81 m2, findings 2 item(s) [Divided its top face, 81 m2 of form bcb0b59e-99d9-418b-a20c-...,
+    Which rule makes which gridlines is not settled, so Revit''s ...], gridOf Func`3, host
+    Form, invariant CultureInfo, mm Func`2, notAFamily false, patternWord , problems 0 item(s),
+    refused (null), squash Func`2, surfaceId 27631b92-b2d7-405a-a3b6-6b01f7c2ce18-00008170,
+    uAsked Tuple`3, vAsked Tuple`3. inputs came form as given; face as given; uGrid as given;
+    vGrid as given; pattern as given. on PY Box 2020'
+  negative_case: run against 'PY Box 2020' with face=top, form=bcb0b59e-99d9-418b-a20c-4ca018a12198-0000786e,
+    pattern=Not A Pattern, uGrid=20, vGrid=4 instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned chosenFace Reference, divided , faceWords its top
+    face, 81 m2, findings 1 item(s) [Nothing was divided. No pattern or panel called "Not
+    A Patte...], gridOf Func`3, host Form, invariant CultureInfo, mm Func`2, notAFamily false,
+    patternWord Not A Pattern, problems 0 item(s), refused Nothing was divided. No pattern
+    or panel called "Not A Pattern" is offered for this surface - Revit offers _No Pattern,
+    Rectangle, Triangle (bent), Rhomboid, Hexagon, 1/2 Step, 1/3 Step, Triangle Checkerboard
+    (bent), Rectangle Checkerboard, Rhomboid Checkerboard, Triangle Step (bent), Arrows, Zig
+    Zag, Octagon, Octagon Rotate, Triangle (flat), Triangle Checkerboard (flat). A panel family
+    is loaded into this family first (LOAD_FAMILY)., squash Func`2, surfaceId , uAsked Tuple`3,
+    vAsked Tuple`3. inputs came form as given; face as given; uGrid as given; vGrid as given;
+    pattern as given. on PY Box 2020
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: de24dfb7b4d66617
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `DividedSurface.Create`, `CanBeDivided`, `GetDividedSurfaceForReference`,
+  `USpacingRule`, `VSpacingRule`, `NumberOfUGridlines`, `NumberOfVGridlines`
+  and `Host`, and `SpacingRule.SetLayoutFixedNumber` and
+  `SetLayoutFixedDistance` - whose remarks say a layout's number or distance,
+  justification, rotation and offset are set together - read the same 2020
+  through 2027 (the RevitAPI XML and reference assemblies, read 2026-10-02).
+  `SpacingRuleJustification` is Center, Beginning or End on every release.
+  The pattern is the element's type, from `GetValidTypes` and `ChangeTypeId`.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "divide the surface of this mass into panels" -> here
+#   "make a surface from these lines"             -> CREATE_CONCEPTUAL_FORM -
+#                                                    the form to divide
+
+
+# ROUTING (2026-10-13, the gap fill)
+#
+#   "how is this surface divided"            -> REPORT_DIVIDED_SURFACES
+#   "fill the divided surface cells with the adaptive panel" -> PLACE_ADAPTIVE_COMPONENTS
+#   "put a curtain system on the faces of this mass" -> CREATE_CURTAIN_SYSTEM
+#                                               (2026-10-28) - in the PROJECT, on
+#                                               a mass already placed; this one
+#                                               divides a surface INSIDE the
+#                                               mass family, in the Family Editor
+
+
+
+# ROUTING (2026-10-28, SET_DIVIDED_SURFACE_LAYOUT - comments only; nothing
+# under impl/ moved, so the proof above still stands)
+#
+#   "divide this face", "divide the surface of this mass into panels"
+#                                            -> here. A face not divided yet
+#   "change the divisions on the divided surface",
+#   "rotate the divided surface grid 45 degrees for a diamond pattern"
+#                                            -> SET_DIVIDED_SURFACE_LAYOUT. A face
+#                                               already divided is refused here with
+#                                               its surface's id; that card changes it
+#   "divide the surface at every level"      -> SET_DIVIDED_SURFACE_LAYOUT,
+#                                               intersect=levels - the levels cut a
+#                                               surface already divided
+#   "set the divided surface spacing to 1500 mm" -> here, as declared below, for a
+#                                               face being divided. On a surface
+#                                               already divided this refuses and
+#                                               SET_DIVIDED_SURFACE_LAYOUT changes it.
+#                                               MEASURED 2026-10-28 on the cloud
+#                                               backend: the exact sentence still
+#                                               reaches here by identity; by ranking
+#                                               SET_DIVIDED_SURFACE_LAYOUT is #1 and
+#                                               this card #2. Whether the sentence
+#                                               should move is NEEDS-CHECKING JL12,
+#                                               the owner's call
+utterances:
+  - divide the surface of this mass into panels
+  - divide the top face into a 10 by 8 grid
+  - apply the glass panel family to the divided surface
+  - set the divided surface spacing to 1500 mm

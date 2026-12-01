@@ -1,0 +1,498 @@
+positive:
+  - given: >
+      a Pipe Accessories valve family, facePlane "Port Left", system "Global",
+      sizeParameters "Nominal Diameter"
+    expect: >
+      a pipe connector reading Global, the pipe domain taken from the
+      category and said so. MEASURED 2026-10-04, Revit 2024, rolled back in
+      ABC_PLMB_VLV_PPR Gate Valve_GV_R0
+
+  - given: >
+      an Air Terminals family with a NON-SQUARE 400 x 300 neck locked between
+      planes, its top on Neck Top; facePlane "Neck Top", system "Supply Air",
+      sizeParameters "Neck Width, Neck Depth" holding 400 and 300
+    expect: >
+      a rectangular Supply Air duct connector whose width and height lie along
+      the neck's 400 and 300 sides, pointing up, at the neck top's centre -
+      LOOKED AT in the Family Editor by selecting the connector and reading its
+      Properties, and the report saying whether the two parameters were turned
+      to fit. Then Neck Width changed to 500 in Family Types and the connector
+      read again along the same side. A square neck cannot show a swap, which
+      is why this case is not square
+
+  - given: >
+      a stub on a Mechanical Equipment family, its end on the plane Drain End,
+      system "Sanitary", sizeParameters "Drain Size" holding 50
+    expect: a pipe connector of 50 mm diameter, pointing out of the stub
+
+  - given: >
+      a Sprinklers family with a pipe stub, its end on the plane Inlet End,
+      system "Fire Protection Wet" - the name Revit's System Classification
+      list shows, not the API's FireProtectWet - sizeParameters "Inlet Size"
+      holding 25
+    expect: >
+      a pipe connector of 25 mm diameter whose System Classification reads
+      Fire Protection Wet in Properties, and the report naming it Fire
+      Protection Wet (row 5b-297)
+
+  - given: >
+      VERSION 3, row 5b-410. A scratch Metric Generic Model: boxes A (rect
+      -150,-50 -50,50) and B (rect 50,-50 150,50), both Ref. Level 0 to 100,
+      and a void cylinder (circle 0,50 20 on Center (Left/Right), X -160 to
+      160) through both, all three combined by COMBINE_FAMILY_FORMS into one
+      combination. facePlane "Port Left" (X -150), system "Domestic Cold
+      Water", sizeParameters "Port Dia" holding 40
+    expect: >
+      a pipe connector, round 40 mm, at X -150, Y 0, Z 50, pointing left
+      (-X), sizedBy "connector diameter <- Port Dia", and `connector` saying
+      the face is one of joined or cut forms, naming the combination and WHAT
+      REVIT'S REFERENCE TO THE FACE NAMES - record that. Before version 3 the
+      same call refused "No solid face lies on "Port Left"". IF REVIT REFUSES
+      the connector on the joined face instead, the refusal must carry
+      Revit's own words, what the reference names and the way round (a thin
+      solid joined to nothing) - record it, and the card says so in place of
+      this case
+
+  - given: >
+      the same scratch family with a ring joined to nothing on box B's right
+      face - circle 0,50 35 | circle 0,50 20 on Center (Left/Right), X 149 to
+      150, solid - and facePlane "Port Right", system "Domestic Cold Water",
+      sizeParameters "Port Dia"
+    expect: >
+      the connector on the RING's face, as before version 3 - a form's own
+      face is used before a joined one - pointing right (+X) at X 150, and
+      `connector` ending "1 face(s) of joined or cut forms lie on the same
+      plane too". This is the way round row 5b-410 used, kept working
+
+  - given: >
+      a Cable Tray Fittings family with a 300 x 100 end face on "End Left";
+      facePlane "End Left", system "Cable Tray", sizeParameters "Tray Width, Tray Height"
+    expect: >
+      a cable tray connector, rectangular 300 x 100 mm, tied to both
+      parameters and read back (version 4)
+
+  - given: >
+      VERSION 5, row 5b-1334. A Duct Accessories family whose duct runs along
+      X: a 3 mm ring extrusion sketched on the end plane Casing Right (X 150),
+      outer 640 x 440 and opening 600 x 400 (Width x Height), its faces locked
+      to the ring and duct planes; nothing else lies on Casing Right.
+      facePlane "Casing Right", system "Supply Air", sizeParameters "Width,
+      Height" holding 600 and 400
+    expect: >
+      a rectangular Supply Air duct connector 600 x 400 mm at X 150, Y 0, Z 0,
+      pointing right (+X), `connector` saying it is centred in the ring face's
+      opening and sized by it. Then Length, Width and Height flexed and the
+      connector read again: it stays at the ring's centre on Casing Right and
+      reads the new Width and Height
+
+  # VERSION 6 (2026-11-20, issue #1029). NOT RUN. A scratch Pipe Accessories
+  # family on Revit 2020 shaped like the pump of the issue: a flange disc
+  # (Z 870 to 882, 200 mm across) with a raised face on it (Z 882 to 884,
+  # 150 mm across), each its own extrusion and joined to nothing; a small box
+  # "Lid Screw" 1 m away whose top is also at Z 884; reference planes
+  # "Discharge Face" at Z 884 and "Discharge Flange Top" at Z 882; a Length
+  # parameter "Discharge Dia" = 150. Each FAILS on version 5, which refuses
+  # both planes.
+  - given: >
+      facePlane "Discharge Face", system "Domestic Cold Water", sizeParameters
+      "Discharge Dia", form = the raised face extrusion's id
+    expect: >
+      a round pipe connector 150 mm at the raised face's centre, pointing up,
+      on the face lying on "Discharge Face"; findings "1 other face(s) lie on
+      "Discharge Face" and were left out by form=" - the screw's top
+  - given: the same as the first case with form and facing both left out
+    expect: >
+      refused - "2 solid faces lie on "Discharge Face" (facing up, up)" - each
+      face's form id, way and centre named, and form= or at= asked for;
+      nothing made. The same call with form= that id, or at= the raised
+      face's centre, then makes the connector
+
+  # VERSION 7 (2026-11-21, issue #1029). NOT RUN. The same scratch pump
+  # family. The first FAILS on version 6, which has no at=; the second is a
+  # regression guard - version 6 made it too, and version 7 must still. The
+  # rest guard the cases v7's always-on filters now pass through.
+  - given: >
+      facePlane "Discharge Face", system "Domestic Cold Water", sizeParameters
+      "Discharge Dia", at = the raised face's centre as the refusal above lists
+      it ("X, Y, 884")
+    expect: >
+      a round pipe connector 150 mm at that point, pointing up; findings "1
+      other face(s) lie on "Discharge Face" with their centre more than 1 mm
+      from the point given in at=, and were left out" - the screw's top
+  - given: >
+      the screw moved down so its top is off "Discharge Face" - the raised
+      face's top alone lies on it; facePlane "Discharge Face", nothing else
+      narrowing it
+    expect: >
+      the connector on the raised face's top, as version 6 made it - a face
+      that faces out is still taken with nothing given; no "facing into"
+      finding
+  - given: >
+      at = the raised face's centre written as the refusal prints it,
+      "X 0, Y 0, Z 884 mm"
+    expect: the same connector as at = "0, 0, 884"
+  - given: >
+      a 600 x 400 box whose top is on "Box Top" with a 400 x 300 neck
+      centred on it, the neck's top on "Neck Top"; facePlane "Neck Top"
+    expect: >
+      the connector on the neck top - and no finding that the box top faces
+      into the body (it is covered only in part)
+  - given: >
+      the version 5 ring (Casing Right), the version 3 joined face (Port
+      Left) and the thin-solid side step flush with a cut face, each exactly
+      as its own case above
+    expect: >
+      each made exactly as its own case says - no "facing into" finding and
+      no "covers its port" refusal
+
+  # VERSION 8 (2026-11-24, rows 5b-2031 and 5b-2032). NOT RUN. A scratch
+  # Mechanical Equipment family, Revit 2020 first: a 600 x 400 x 300 box; on
+  # its right face a flange ring sketched on the plane "Supply Face", opening
+  # 209 x 209, outside 249 x 249; a pipe stub whose end lies on "Drain End";
+  # shared parameters Supply_Air_Width and Supply_Air_Height (spec Duct Size,
+  # both 205), Condensate_Drain_Diameter (Pipe Size, 32) and Ring_Width and
+  # Ring_Height (Length, 209).
+  - given: >
+      facePlane "Supply Face", system "Supply Air", sizeParameters
+      "Ring_Width, Ring_Height" - Length parameters holding the opening's own
+      209 x 209
+    expect: >
+      a 209 x 209 Supply Air connector centred in the ring's opening, exactly
+      as version 7 made it - no clearance finding. This is the run that shows
+      the exact match was not changed
+  - given: >
+      facePlane "Supply Face", system "Supply Air", sizeParameters
+      "Supply_Air_Width, Supply_Air_Height" - Duct Size parameters holding
+      205 and 205, in the 209 x 209 opening
+    expect: >
+      a rectangular Supply Air connector 205 x 205 mm, centred in the opening,
+      its width and height associated to Supply_Air_Width and
+      Supply_Air_Height (Properties: the small = sign beside each), and a
+      finding "The port, 205 x 205 mm from its parameters, sits centred in the
+      ring face's opening of 209 x 209 mm - 2 and 2 mm clear each side".
+      Version 7 refused both: "not a length", and "would not fit". Then
+      Supply_Air_Width changed to 200 in Family Types and the connector read
+      200 wide
+  - given: >
+      facePlane "Drain End", system "Sanitary", sizeParameters
+      "Condensate_Drain_Diameter" - Pipe Size, 32
+    expect: >
+      a round pipe connector of 32 mm diameter, its Diameter associated to
+      Condensate_Drain_Diameter. Version 7 refused it "not a length"
+  - given: >
+      the same ring with sizeParameters holding 205 x 150 (a non-square port)
+      in the 209 x 209 opening
+    expect: >
+      made, 205 x 150, centred - the clearance finding says 2 and 29.5 mm;
+      the report says whether the parameters were turned
+  # VERSION 9 (2026-11-26, row 5b-2051). NOT RUN. Group QP's scratch family,
+  # the supply ring of the negative below: the making now runs in a
+  # SubTransaction, so the positive is owed again on version 9.
+  - given: >
+      the version 8 positive again - the same ring with 205 and 205
+    expect: >
+      made and kept, sized by both parameters, with the clearance finding
+      "2 and 2 mm clear each side" - the SubTransaction committed, the ties
+      and read-back run as in version 8
+
+  # VERSION 10 (2026-11-29, the owner's preference). NOT RUN. NO PLANE IS
+  # MADE FOR THE CONNECTOR. A scratch family from Revit 2020's metric Generic
+  # Model template, in %TEMP%\heron-work, never the owner's own work. Each its
+  # own solid extrusion, joined to nothing: "Body", a box X -200 to 200, Y -150
+  # to 150, Z 0 to 300; "Stub", a cylinder 60 mm across along X, X -260 to
+  # -200, centred Y 0, Z 150 - its -X end the only flat face of it pointing
+  # left; "Step", an L-shaped profile sketched on Center (Front/Back) and
+  # extruded Y -50 to 50, standing on the body's top: a tall leg X 0 to 100
+  # up to Z 500 and a short leg X 100 to 200 up to Z 380 - TWO flat faces of
+  # one form pointing up, at different heights (a plain box has no two). A
+  # Length parameter "Stub Dia" = 60. No reference plane lies at X -260, Z 380
+  # or Z 500. Every case below FAILS on version 9, which refuses an empty
+  # facePlane "No face was named".
+  - given: >
+      facePlane left out, form = the Stub's id, facing "left", system
+      "Domestic Cold Water", sizeParameters "Stub Dia"
+    expect: >
+      a round pipe connector 60 mm at X -260, Y 0, Z 150, pointing left (-X),
+      on the face lying on "the plane X -260 mm of the outermost face of an
+      extrusion <the Stub's id> facing left (-X)", sizedBy "connector diameter
+      <- Stub Dia", and the finding "No reference plane was needed: the face
+      was taken from an extrusion ... itself". READ BACK in the Family Editor:
+      the connector selected, Properties reads Diameter 60 with the = sign of
+      Stub Dia; the reference planes counted before and after are the same
+      number. Then Stub Dia changed to 80 and the connector read 80
+  - given: >
+      facePlane left out, form = the Step's id, facing "up", system "Power
+      Balanced", sizeParameters "" - the outermost of two faces pointing up
+    expect: >
+      an electrical connector at X 50, Y 0, Z 500 - the tall leg's top, the
+      outermost up - pointing up, and the finding listing the Step's other
+      face facing up, "centred at X 150, Y 0, Z 380 mm", with "at= one of
+      those centres takes that face instead". Never the lower face
+  - given: >
+      the same, with at = "150, 0, 380" - the other face's centre as the
+      finding above lists it
+    expect: >
+      an electrical connector at X 150, Y 0, Z 380, pointing up - the face at=
+      names, not the outermost; on the face lying on "the plane Z 380 mm of
+      the face through the point given in at= ..."
+  - given: >
+      the Stub and the Body combined by COMBINE_FAMILY_FORMS (a join), then
+      the first case again with at = "-260, 0, 150" - the Stub's own geometry
+      reads empty (row 5b-410), so a joined form needs at=
+    expect: >
+      the connector at X -260 as before, its plane taken from the
+      combination's faces - `connector` saying the face is one of joined or
+      cut forms and what Revit's reference to it names, and the finding
+      saying "The form is joined or cut, so its faces are the combination's;
+      at= named the one used". IF REVIT REFUSES the connector on the joined
+      face, its words, the reference and the way round come back exactly as
+      version 3's case says
+  - given: >
+      facePlane GIVEN - the version 9 positive of Group QP again ("Supply Air
+      Face", form = the ring's id, the 205 x 205 Duct Size parameters)
+    expect: >
+      exactly what version 9 made: the 205 x 205 port centred in the ring's
+      opening, 2 mm clear each side, and no "No reference plane was needed"
+      finding. Version 10 changes nothing when a plane is named
+
+negative:
+  - given: system "Global" in a Generic Models family
+    expect: refused - Global is a duct and a pipe system both; "Global pipe" or "Global duct" asked for
+
+  - given: system "Globl" (misspelt)
+    expect: refused, nothing made. MEASURED 2026-10-04
+
+  - given: system "Supply Air" and sizeParameters empty
+    expect: >
+      refused, nothing made - a duct connector with no size parameter would
+      stay at Revit's one-foot placeholder. Checked: no connector in the family
+
+  - given: facePlane "Box Top", where the body's top AND the neck's bottom both lie
+    expect: >
+      refused, nothing made. Not a connector put on whichever came first.
+      Since version 7 the neck's bottom faces into the body and is left out,
+      and the body's top is refused because the neck covers its centre - the
+      neck named, and its top asked for
+
+  - given: system "Suply Air" (misspelt)
+    expect: refused with close system names offered, nothing made
+
+  - given: system "Fire Protection Wett" (misspelt) on the Sprinklers family
+    expect: >
+      refused with Fire Protection Wet offered as close, nothing made. Checked:
+      no connector in the family
+
+  - given: system "Other"
+    expect: >
+      refused, nothing made, with Other Air (duct) and Other Pipe (pipe)
+      offered - both read as "Other" in Revit's lists, so the kind is not
+      picked for the modeller
+
+  - given: >
+      sizeParameters holding 600 and 600 on a 400 x 300 neck face
+    expect: >
+      refused with both sizes named - a port that does not fit its face - and
+      no connector in the family
+
+  - given: a facePlane that no solid face lies on
+    expect: refused naming EXTRUDE_BETWEEN_PLANES, nothing made
+
+  - given: a project in front
+    expect: notAFamily true and nothing made
+
+  - given: >
+      VERSION 3, row 5b-410, the scratch family of the joined-face positive:
+      facePlane "Box Top" (Z 100), where the tops of boxes A and B both lie -
+      two faces of ONE combination, neither a form's own
+    expect: >
+      refused, "2 faces of joined or cut forms lie on "Box Top" (facing up,
+      up)", sizedBy empty, and no connector in the family
+
+  - given: >
+      VERSION 5, the ring family of the positive, sizeParameters "Width,
+      Height" holding 640 and 440 - the ring's OUTER size, not its opening
+    expect: >
+      refused, "The opening of the ring face on "Casing Right" is 600 x 400
+      mm ...", nothing made - the port is the opening, never the flange
+
+  # VERSION 6 (2026-11-20, issue #1029). NOT RUN. The scratch pump family of
+  # the version 6 positives.
+  - given: >
+      facePlane "Discharge Face", form = the id of the reference plane
+      "Discharge Face" itself
+    expect: >
+      refused by name - "... given in form= is not a form - it is one of this
+      family's Reference Planes ..." - nothing made
+  - given: facePlane "Discharge Face", form = the id of a void extrusion in the family
+    expect: refused - "... is an extrusion that is a VOID - a connector goes on a solid's face" - nothing made
+  - given: >
+      facePlane "Discharge Face", form = the flange disc's id (whose top is at
+      Z 882, not on that plane)
+    expect: >
+      refused, "No solid face of the form named lies on "Discharge Face".
+      What does lie on it: ..." listing the raised face and the screw top
+      with their ids, ways and centres - nothing made, never the nearest face
+  - given: facePlane "Discharge Flange Top", facing "sideways"
+    expect: refused - "sideways" is not a way a face can point, the words that are listed - nothing made
+  - given: >
+      facePlane "Discharge Face", facing "up" - both faces on it point up
+    expect: >
+      still refused, "2 solid faces facing up lie on "Discharge Face" ...",
+      each listed with its form id and centre and form= asked for - a filter
+      that leaves two never picks one
+
+  # VERSION 7 (2026-11-21, issue #1029). NOT RUN. The scratch pump family.
+  - given: >
+      facePlane "Discharge Flange Top" (Z 882), system "Domestic Cold Water",
+      sizeParameters "Discharge Dia", nothing else - where the flange disc's
+      top (up) and the raised face's underside (down) both lie
+    expect: >
+      refused, nothing made: the raised face's underside faces into the disc
+      all over and is left out; the disc's top is covered at its centre by the
+      raised face, which is named by its id, and the plane of its outer face
+      asked for. Version 6 refused it "2 solid faces ... (facing up, down)"
+  - given: >
+      facePlane "Discharge Face", at = a point 1 m from every face on it, on
+      the plane
+    expect: >
+      refused, "No solid face centred at the point given in at= lies on
+      "Discharge Face". What does lie on it: ..." listing the raised face and
+      the screw top with their centres - nothing made, never the nearest face
+  - given: facePlane "Discharge Face", at = the raised face's centre with Z 900
+    expect: refused - the point is 16 mm off "Discharge Face" - nothing made
+  - given: facePlane "Discharge Face", at = "150, 0"
+    expect: refused - two numbers are not a point, three are asked for - nothing made
+  - given: >
+      the 600 x 400 box with its 400 x 300 neck, facePlane "Box Top"
+    expect: >
+      refused because the neck covers the box top's centre, the neck named -
+      NOT "no solid face that faces out of the body": the box top is open
+      round the neck, so it is not left out as facing into the body
+  - given: >
+      a bored flange ring (Z 870 to 882, 200 across, bore 150) with a bored
+      raised-face ring on it (Z 882 to 884, 170 across, bore 150), facePlane
+      "Discharge Flange Top"
+    expect: >
+      refused, nothing made: the raised ring's underside faces into the
+      flange and is left out; the flange top's port - the opening's edge -
+      is covered by the raised ring, which is named. Never a connector
+      inside the raised ring's bore
+
+  # VERSION 8 (2026-11-24). NOT RUN. The scratch family of the version 8
+  # positives. Version 8 THREW the first two (row 5b-2051); version 9's cases
+  # below are the ones a proof runs.
+  - given: >
+      facePlane "Supply Face", sizeParameters "Supply_Air_Width,
+      Supply_Air_Height" set to 215 and 205 - wider than the 209 opening
+    expect: >
+      refused, "a port sized by them would not fit inside that opening either
+      way round", nothing made - a port larger than the bore never fits
+  - given: >
+      a 400 x 300 neck face (a whole face, one loop, no ring), sizeParameters
+      holding 390 and 290 - smaller than the face, as the ring case is
+    expect: >
+      refused, "On a whole face the port must be the face's own size",
+      nothing made - the ring's allowance does NOT reach a whole face, where a
+      port of another size means the wrong parameters were given
+  - given: >
+      facePlane "Drain End", system "Sanitary", sizeParameters
+      "Supply_Air_Width" - a Duct Size parameter on a pipe connector
+    expect: >
+      refused, "is a Duct Size parameter, which sizes a duct connector, not a
+      pipe one", nothing made
+  - given: >
+      facePlane "Supply Face", system "Supply Air", sizeParameters naming a
+      Number or Air Flow parameter
+    expect: refused, "is not a Length, Duct Size or Pipe Size parameter", nothing made
+
+  # VERSION 9 (2026-11-26, row 5b-2051). NOT RUN. Group QP's scratch family:
+  # a copy of the owner's AHU family, the supply flange ring (opening 209 x
+  # 209) on "Supply Air Face", named by form= because a port plate shares the
+  # plane. Version 8 THREW this case (fragment_threw) with the right words.
+  - given: >
+      facePlane "Supply Air Face", system "Supply Air", sizeParameters
+      "Supply_Air_Width, Supply_Air_Height" set to 215 and 205 in the same
+      run, form = the ring's id - wider than the 209 opening
+    expect: >
+      the `refused` output, NEVER fragment_threw: "The opening of the ring
+      face on "Supply Air Face" is 209 x 209 mm ... would not fit inside
+      that opening either way round. NOTHING from this call was kept.";
+      connector empty, sizedBy empty. A rolled-back batch-prove run cannot
+      show the SubTransaction's own rollback - the host takes everything
+      back anyway - so ALSO one live revit_change on the scratch family with
+      the same values: its answer says nothing changed, no element added,
+      before Discard
+  - given: >
+      a 400 x 300 neck face (a whole face, one loop), sizeParameters holding
+      390 and 290
+    expect: >
+      the `refused` output, never fragment_threw: "... On a whole face the
+      port must be the face's own size", nothing made
+
+  # VERSION 10 (2026-11-29). NOT RUN. The scratch family of the version 10
+  # positives.
+  - given: >
+      facePlane left out, form = the Stub's id, facing left out, system
+      "Domestic Cold Water", sizeParameters "Stub Dia"
+    expect: >
+      refused, nothing made: "No face was named. Give facePlane, ... or form=
+      and facing= together ... form= was given without facing=."; connector
+      empty, sizedBy empty, no connector in the family
+  - given: >
+      facePlane left out, form = the Stub's id, facing "up" - a cylinder along
+      X has no flat face pointing up
+    expect: >
+      refused, nothing made: "No flat face of an extrusion <the Stub's id>
+      points up ..." - never the cylinder's side, never the nearest face, and
+      never the Body's top
+  - given: >
+      facePlane left out, form = the Step's id, facing "up", at = "150, 0,
+      440" - between its two tops, on no face's plane
+    expect: >
+      refused, nothing made: "No face of an extrusion ... facing up lies on a
+      plane through the point given in at= (Z 440 mm). Its faces facing that
+      way: centred at X 50, Y 0, Z 500 mm; centred at X 150, Y 0, Z 380 mm"
+      - never the outermost when at= names no face
+  - given: >
+      facePlane left out, facing "left", form left out
+    expect: >
+      refused, nothing made: "... form= and facing= together ... facing= was
+      given without form=." - the Body's and the Stub's faces pointing left
+      are never searched without a form named
+  - given: facePlane, form and facing all left out
+    expect: refused, nothing made - "No face was named. Give facePlane, ... or form= and facing= together"
+  - given: >
+      the Stub and the Body joined (as above), facePlane left out, form = the
+      Stub's id, facing "up", at left out - the combination's only face up is
+      the BODY's top (review, 2026-11-29)
+    expect: >
+      refused, nothing made: "The form named is joined or cut, so its faces
+      are those of the combination that holds it, and the outermost facing up
+      may belong to another form in it - it is not picked for you", listing
+      the face "centred at X 0, Y 0, Z 300 mm" - never a connector on the
+      Body's top
+  - given: >
+      the same joined Stub, facing "left", at left out
+    expect: >
+      refused, nothing made, the same words, listing the faces facing left
+      outermost first - a joined form is never given the outermost on its own
+  - given: >
+      facePlane left out, form = the Step's id, facing "up", at = "150, 0,
+      500" - on the Z 500 plane, but no face of the Step is centred there
+    expect: >
+      refused, nothing made - the Z 500 plane is taken, and version 7's at=
+      rule then leaves out the tall leg's top (its centre X 50 is 100 mm from
+      the point), so no face is left: "No solid face ... centred at the point
+      given in at= lies on ..." listing the face - never a connector at X 50
+
+second_route:
+  - >
+      Create, Duct Connector by hand on the same face in a copy of the family,
+      its width and height associated to the same parameters in Properties,
+      and the two connectors' readings compared
+  - >
+      VERSION 10: the first version 10 positive again by version 9's route,
+      in a copy of the scratch family - a reference plane "Stub End" made at
+      X -260 and locked to the Stub's end, facePlane "Stub End" with form=
+      the Stub's id - and the two connectors' position, direction and
+      diameter compared. They read the same; the plane is the only difference

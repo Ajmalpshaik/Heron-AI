@@ -1,0 +1,145 @@
+heron-agent: HERON-REVIT-DIM-031
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-032
+semantic-identity: "put a dimension between these ducts or pipes, showing how far apart the services are"
+kind: action
+domain: revit.views
+capability: DIMENSION_MEP_RUNS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_DIMENSION (create-dimension), on the owner's instruction
+# in conversation: "merge the 5 real duplicates". Constitution Article 1: kept,
+# never deleted, so its record and its proof stay readable and it can be
+# brought back. Nothing offers it now - retrieval leaves DEPRECATED out, and
+# its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to CREATE_DIMENSION. The proof below is the
+# record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_DIMENSION
+  why: >
+    The same job: one dimension string between the centrelines of ducts, pipes,
+    conduit or cable tray, reached through non-visible geometry with references
+    computed. CREATE_DIMENSION measures across the runs at any angle and refuses
+    runs out of parallel; its version 2 took what this card had that it lacked -
+    a named axis x or y (which reaches risers end-on in a plan), the read-back of
+    the references the dimension holds, a refusal by Revit caught, and a problem
+    sentence. dimensionId is its created, noReference is its refused. Not
+    carried, on purpose: this card took an arc or a flex run, and with an axis
+    named, runs out of parallel - there a run must be straight and parallel,
+    because the gap between runs that are not is not one number.
+
+purpose: >
+  Draws one dimension string between MEP runs - ducts, pipes, conduit, cable
+  tray - so the spacing between services reads on the drawing.
+
+  IT EXISTS BECAUSE THE FAMILY-INSTANCE ROUTE RETURNS NOTHING FOR A RUN, and
+  that fact was measured before it was understood. Duct fittings and accessories
+  publish no built-in references at all, and the first conclusion was *"MEP
+  cannot be dimensioned"*. That was too broad. A run's CENTRELINE is a
+  **non-visible object**, so it is reachable - but only if the geometry is asked
+  for with non-visible objects INCLUDED and references computed. Ask for
+  geometry the ordinary way and a duct genuinely offers nothing to dimension to.
+
+  | What you are dimensioning | Use |
+  |---|---|
+  | Ducts, pipes, conduit, cable tray | **this fragment** |
+  | Air terminals, fixtures, equipment — any family instance | `DIMENSION_FAMILY_INSTANCES` — built-in centre references, which a run does not have |
+
+  BOTH FRAGMENTS CARRY THIS TABLE, deliberately and identically. A
+  cross-reference written one way only routes whoever happens to land on the
+  newer file, and which one a search returns is not something either can choose.
+
+  FEWER THAN TWO REFERENCES CREATES NOTHING, and elements that yielded none are
+  reported by id. A one-reference dimension is degenerate: Revit may accept it
+  and drop it at commit, which looks like success until the sheet is opened.
+
+  THE READ-BACK MUST NOT USE `Dimension.Curve` - it throws *"The input curve is
+  not bound"* on a dimension just created. `NumberOfSegments` and `References`
+  are read instead.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: view
+      type: View
+      source: request
+    - name: axis
+      type: string
+      source: request
+    - name: offsetMm
+      type: double
+      source: request
+  provides:
+    - name: dimensionId
+      role: result
+      type: ElementId
+    - name: dimensionedCount
+      role: result
+      type: int
+    - name: noReference
+      # Runs whose centreline could not be reached as a reference, so there
+      # was nothing to dimension TO. Given and unusable (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: problem
+      # The sentence saying what stopped it. The evidence it looked and could
+      # not, never a dimension it made (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-09-09'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 32940
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction
+    and ROLLED BACK, so the model was left exactly as it was. returned dimensionId ElementId,
+    dimensionedCount 22, noReference 0 item(s), offsetMm 500, problem , wantedAxis x. inputs
+    came elements from the selection (22); view as given; axis as given; offsetMm as given.
+    on Snowdon-scratch_ajmal.al
+  negative_case: 'run with axis=X, categoryName=Duct Tags, inViewOnly=FloorPlan: M1, offsetMm=500,
+    view=FloorPlan: M1 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running select-by-category-name, set-selection
+    with this phase''s own values - run inside a transaction and ROLLED BACK, so the model
+    was left exactly as it was. returned dimensionId ElementId, dimensionedCount 0, noReference
+    9 item(s) [1491217, 1491220, 1491225, ...], offsetMm 500, problem fewer than two of these
+    gave up a centreline to dimension to, so nothing was drawn - a one-reference dimension
+    is degenerate and Revit drops it at commit. If these are air terminals or equipment, DIMENSION_FAMILY_INSTANCES
+    is the route that works, wantedAxis x. inputs came elements from the selection (9); view
+    as given; axis as given; offsetMm as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 38319809f7b7181b
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Options.IncludeNonVisibleObjects`,
+  `Options.ComputeReferences`, `Element.get_Geometry`, `Curve.Reference`,
+  `Document.Create.NewDimension` and `ReferenceArray` are unchanged 2020 to
+  2027. Millimetres become internal feet by dividing by 304.8 - plain
+  arithmetic, exact on every release, and deliberately not a units API call.
+
+utterances:
+  - dimension between the ducts
+  - how far apart are these pipes on the drawing
+  - put a dimension between the services
+  - dimension the duct spacing
+  - show the gap between the services
+  - dimension between the pipes

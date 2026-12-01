@@ -1,0 +1,140 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-065
+semantic-identity: "draw area boundary lines round the exterior walls, or along these loops"
+kind: action
+domain: revit.rooms
+capability: CREATE_AREA_BOUNDARY_LINES
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_ROOM_SEPARATION_LINES (create-room-separation-lines), on the owner's
+# instruction in conversation: "make sure there is no duplicate tools", then
+# "ok go ahead merge all" and "in every conflict keep the safer rule".
+# Constitution Article 1: kept, never deleted, so its record and its proof
+# stay readable and it can be brought back. Nothing offers it now - retrieval
+# leaves DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to CREATE_ROOM_SEPARATION_LINES. The
+# proof below is the record of what this card's code did, not a claim about
+# today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_ROOM_SEPARATION_LINES
+  why: >
+    The same job - lines drawn on a plan's level that bound a spatial
+    element. CREATE_ROOM_SEPARATION_LINES version 2 draws area boundary
+    lines: lineKind area, the area plan chosen by name (areaPlanName - an
+    area plan, never a floor plan), traceWalls inside, outside or centre
+    along every straight exterior wall on the plan's level with an arc wall
+    named and left, loopsMm closed loops in millimetres each closed
+    automatically with a loop under three points named and left out, a
+    point that is not one refusing the call with nothing drawn, a line Revit
+    refuses named and the rest drawn, every line read back by its id. The
+    kind must be said there. The lines lie on the sketch plane Revit makes
+    on the level, that card's rule, where this one used the level's
+    Elevation. Nothing of this card is left out.
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# TWO WAYS: traceWalls inside, outside or centre draws a line along every
+# exterior wall on the plan's level (type Function Exterior) at that face - a
+# gross or net measuring rule; loopsMm draws closed loops of points. An arc
+# wall is named and left: its face is not its centreline moved sideways.
+#
+# READ BACK: each line looked up by its id.
+#
+# CREATE_ROOM_SEPARATION_LINES draws room separation lines, not area
+# boundaries; PLACE_AREAS places the areas inside them.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Draws area boundary lines in an area plan - along the exterior walls at
+  their inside face, outside face or centreline, or along closed loops of
+  points.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: areaPlanName
+      type: string
+      source: request
+    # "inside", "outside" or "centre"; an EMPTY value traces no walls.
+    - name: traceWalls
+      type: string
+      source: request
+    # "x,y; x,y; x,y | x,y; ..." in millimetres; an EMPTY value draws no loops.
+    - name: loopsMm
+      type: string
+      source: request
+  provides:
+    - name: made
+      role: result
+      type: int
+    - name: lineIds
+      role: result
+      type: IList<ElementId>
+    - name: report
+      # ONE STRING with every wall or loop left out and why (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    create-area-plan with this phase's own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, curves 5 item(s)
+    [Autodesk.Revit.DB.Line, Autodesk.Revit.DB.Line, Autodesk.Revit.DB.Line, ...], findings
+    1 item(s) [5 area boundary line(s) drawn in "Heron Area Plan" and read ...], lineIds 5
+    item(s) [345853, 345854, 345855, ...], lines 0 item(s), made 5, plan ViewPlan, refusal
+    (null), report , trace outside. inputs came areaPlanName as given; traceWalls as given;
+    loopsMm as given. on Project2
+  negative_case: 'run with areaPlanName=Heron Area Plan, areaSchemeName=Gross Building, categoryName=Text
+    Notes, inViewOnly=FloorPlan: Level 1, level=Level 1, loopsMm=, traceWalls=, viewName=Heron
+    Area Plan instead - chosen because it should not contain what this fragment reports -
+    the arrangement was re-made first by running create-area-plan with this phase''s own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned MmPerFoot 304.8, curves 0 item(s), findings 1 item(s) [Neither walls to trace
+    nor loops were given. NOTHING WAS DRA...], lineIds 0 item(s), lines 1 item(s) [Neither
+    walls to trace nor loops were given. NOTHING WAS DRA...], made 0, plan ViewPlan, refusal
+    Neither walls to trace nor loops were given. NOTHING WAS DRAWN., report Neither walls
+    to trace nor loops were given. NOTHING WAS DRAWN., trace . inputs came areaPlanName as
+    given; traceWalls as given; loopsMm as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 7ec7cbb7a4832484
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Creation.Document.NewAreaBoundaryLine,
+  SketchPlane.Create(Document, ElementId), View.GenLevel, WallType.Function,
+  WallFunction.Exterior and Wall.Orientation are present 2020 through 2027 -
+  read off RevitAPI.xml in the Nice3point reference packages for all eight
+  releases on 2026-10-12.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "trace the exterior walls in the GIA plan" -> here
+#   "draw room separation lines"              -> CREATE_ROOM_SEPARATION_LINES
+#   "place the areas"                         -> PLACE_AREAS
+
+utterances:
+  - trace the outside face of the exterior walls in the gross area plan
+  - draw area boundary lines along the exterior walls
+  - add area boundaries at the inside face of the walls
+  - draw an area boundary round these points

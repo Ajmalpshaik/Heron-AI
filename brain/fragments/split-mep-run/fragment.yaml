@@ -1,0 +1,171 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-009
+semantic-identity: "cut this duct or pipe in two at a measured distance along it"
+kind: action
+domain: revit.mep
+capability: SPLIT_MEP_RUN
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Breaks a duct or a pipe into two at a distance measured from the start of the
+  run, leaving both halves in place and connected to whatever they were
+  connected to.
+
+  **Named for what it can actually do.** *"Split this at the wall"* is asked of
+  walls, floors and ducts alike, and only the MEP case has an API behind it -
+  Revit exposes a break for ducts and for pipes and for nothing else. Calling
+  this SPLIT_ELEMENT would promise a wall split that no release can perform, so
+  a modeller would ask for it, get a refusal, and have no idea why.
+
+  **The distance is measured from the element's own start, which is not always
+  the end a person is looking at.** A duct's start is whichever end it was
+  modelled from, and right-to-left is as normal as left-to-right. So a distance
+  that lands outside the length is refused with the length reported, giving the
+  number needed to correct it rather than just "no".
+
+  **VERSION 2 ASKS WHETHER THE TWO HALVES CAME BACK JOINED TO EACH OTHER, AND
+  JOINS THEM WHEN THEY DID NOT.** Version 1 broke the run and said nothing
+  about the joint: the far ends keep their connections, which is what the
+  sentence above describes, and the new joint in the middle is a different
+  question. The earlier library measured the break leaving that joint OPEN and
+  had to close it by hand - unverified here, which is why this reports what it
+  found rather than asserting it. A run split into two pieces that nothing
+  bridges looks perfect on screen and traces as two systems.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: distanceMm
+      type: double
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: IList<ElementId>
+    # VERSION 2: whether the two halves came back joined TO EACH OTHER.
+    - name: halvesJoined
+      # Halves that came back joined to each other, or were joined here when
+      # they did not. VERSION 1 BROKE THE RUN AND SAID NOTHING ABOUT THE
+      # JOINT, which is the defect this answers.
+      role: result
+      type: IList<ElementId>
+    - name: halvesLeftOpen
+      # Halves that could not be joined back to each other. What it could NOT
+      # do, never a joint it made (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notMepCurve
+      # Handed in but not duct or pipe. Revit exposes a break for those two
+      # and for nothing else, so a wall or a floor is named rather than
+      # attempted. A count of what it was GIVEN and could not use (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-09'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 17356
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction
+    and ROLLED BACK, so the model was left exactly as it was. returned connectorsNear Func`3,
+    created 8 item(s) [1544276, 1544278, 1544280, ...], distance 3.28083989501312, distanceMm
+    1000, halvesJoined 8 item(s) [1447725, 1447768, 1448439, ...], halvesLeftOpen 0 item(s),
+    notMepCurve 0 item(s), refused 14 item(s) [1447716, 1448416, 1448425, ...]. inputs came
+    elements from the selection (22); distanceMm as given. on Snowdon-scratch_ajmal.al
+  negative_case: 'run with categoryName=Duct Tags, inViewOnly=FloorPlan: M1, distanceMm=1000
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running select-by-category-name, set-selection with this phase''s
+    own values - run inside a transaction and ROLLED BACK, so the model was left exactly as
+    it was. returned connectorsNear Func`3, created 0 item(s), distance 3.28083989501312,
+    distanceMm 1000, halvesJoined 0 item(s), halvesLeftOpen 0 item(s), notMepCurve 9 item(s)
+    [1491217, 1491220, 1491225, ...], refused 0 item(s). inputs came elements from the selection
+    (9); distanceMm as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 111b5e51bf6e5573
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `MechanicalUtils.BreakCurve` and `PlumbingUtils.BreakCurve` both take
+  `(Document, ElementId, XYZ)` and return an `ElementId`, unchanged 2020 to
+  2027. They live in `Autodesk.Revit.DB.Mechanical` and
+  `Autodesk.Revit.DB.Plumbing`, both of which the wrapper already carries.
+
+  No ElementId is built from an int, so 2024's 64-bit ids do not reach this
+  code. The distance arrives in millimetres and is divided by 304.8 -
+  arithmetic, per D-20.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# Two things another tool saw on real models, mostly on Revit 2020:
+#
+#   1. Rewriting a run's curve DELETED the takeoffs on it and left their
+#      branches orphaned - while the terminal at the end of each branch still
+#      read as connected, because it is joined to its own branch and the
+#      branch no longer reaches the main. A break rewrites the original run's
+#      curve, so this fragment is one of the edits that can do it.
+#   2. Two halves joined back PLAIN - connector to connector, nothing between
+#      - later MERGED into one duct again. A UNION FITTING between them kept
+#      them two. Version 2 joins the halves plain (`ConnectTo`), which is the
+#      joint that was seen to merge.
+#
+# Neither has been reproduced here. A NOTE ONLY: the fragment is PROVEN, and
+# joining with a union instead would change its code and make the proof
+# stale, so that change is left for a decision rather than made in passing.
+# Until then, after a split: check each takeoff on the run is still there,
+# and check the two halves are still two after the next edit to either.
+# NEEDS-CHECKING AJ3.
+
+# ROUTING - repeated in CREATE_MEP_RUNS and OFFSET_ELEMENTS.
+#
+#   "split this duct"            -> here
+#   "cut the pipe here"          -> here
+#   "break it at the wall"       -> here, with the distance measured first
+#   "split this wall"            -> NOT here and nowhere. Revit exposes no wall
+#                                   split, and the name says MEP so the refusal
+#                                   is understandable when it comes
+#   "move it 200 across"         -> OFFSET_ELEMENTS. That is what "split this
+#                                   duct at the wall" resolved to before this
+#                                   fragment existed
+#   "draw a new duct"            -> CREATE_MEP_RUNS
+#   "draw the duct run"          -> CREATE_MEP_RUNS (CREATE_DUCT until it was
+#                                   merged in, 2026-11-01). Measured 2026-09-01 - this
+#                                   fragment took that sentence off
+#                                   CREATE_DUCT until its prose stopped
+#                                   using three forms of the word "draw" to
+#                                   explain which END the distance is from
+#   "build a wall between these points" -> CREATE_WALL
+#   "put a damper in this duct"          -> PLACE_ACCESSORY_ON_RUN, which
+#                                           breaks, places and rejoins. This
+#                                           one only breaks
+#   "jump this pipe over the beam"       -> OFFSET_MEP_SECTION - two breaks, the
+#                                           stretch between moved up or down and a
+#                                           leg drawn at each end (2026-10-14)
+
+utterances:
+  - split this duct
+  - cut the pipe here
+  - break this duct in two
+  - split it at the wall
+  - divide this run
+  - break the pipe

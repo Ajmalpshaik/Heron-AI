@@ -1,0 +1,51 @@
+positive:
+  - given: >
+      a new family from the metric Generic Model template, open in front;
+      workPlane "Ref. Level", baseProfile "rect -300,-200 300,200", topProfile
+      "circle 0,0 125", topMm 300, solid true
+    expect: >
+      a square-to-round transition read back as X -300 to 300, Y -200 to 200,
+      Z 0 to 300 mm with a volume above zero, and which profile Revit took
+      first said in the findings - LOOKED AT in 3D as a rectangle at the
+      bottom turning into a circle 250 across at the top
+
+  - given: >
+      workPlane "Ref. Level", baseProfile "rect -200,-200 200,200", topProfile
+      "rect -50,-50 50,50", topMm 400, solid true
+    expect: >
+      a frustum of a square pyramid: X and Y -200 to 200, Z 0 to 400 mm, volume
+      about 28.0 L (0.4 x (0.16 + 0.01 + 0.04) / 3 m cubed)
+
+  - given: >
+      (5b-369) a plane made by CREATE_REFERENCE_PLANES axis=left-right,
+      "Divider Plane=-2230" - it faces -X; baseProfile "rect 1040,150 1160,450",
+      topProfile "rect 1090,60 1110,90", topMm -330, solid true
+    expect: >
+      X -2560 to -2230 mm - the base's 120 x 300 outline on the plane at -2230,
+      the top's 20 x 30 at -2560 - and the findings naming the first way Revit
+      was offered the loops as deleted for reading X -2890 to -2560. Version 1
+      refused this call with exactly that reading.
+
+  - given: >
+      the same, on a plane made axis=front-back (it faces +Y) and on a height
+      plane, with topMm 330 and -330 each
+    expect: the base on the plane and the top topMm along the axis every time
+
+negative:
+  - given: baseProfile "rect -300,-200 300,200 | circle 0,0 50", a loop with a hole
+    expect: refused as more than one loop, and no form made
+
+  - given: topMm 0
+    expect: refused as having no height, and no form made
+
+  - given: workPlane "Ref. Level" and topProfile "0,0; 100,0; 200,0", a loop with no area
+    expect: refused as enclosing no area, and no form made
+
+  - given: a project in front
+    expect: notAFamily true and nothing built anywhere
+
+second_route:
+  - >
+      Create, Blend in the Family Editor by hand on the same work plane, with
+      the same base and top boundaries and Second End at the same height; the
+      two forms' extents and volumes read side by side

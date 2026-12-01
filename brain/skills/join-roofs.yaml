@@ -1,0 +1,160 @@
+heron-status: DRAFT
+heron-step: 17
+heron-since: 0.1.0
+heron-layer: brain
+
+id: join-roofs
+name: Join one roof to another - Revit's API has no Join/Unjoin Roof
+domain: revit.elements
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+risk: MODIFY
+
+# THE SHAPE OF THIS METHOD (2026-11-28). It follows the owner's standard for
+# a Heron job method - the one family-creation carries - in its short form:
+# objective, when to use it, what must be known first, the steps with a
+# Heron tool named after every one, verification, the report and the always
+# / never rules. It is short, so it is served whole. The steps keep their
+# numbers 0 to 2, which tests/test_brain_reachable.py reads in order.
+purpose: |
+  HERON AI - JOIN ONE ROOF TO ANOTHER. A job method on the owner's standard
+  (Ajmal PS, 2026-11-28). "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it and its card's status when this was written; the
+  list served after this method gives each one's status now, and that list
+  wins. A change goes through revit_change; every change is one entry in
+  Revit's undo list.
+
+  OBJECTIVE. What Heron answers when the modeller asks to join one roof to
+  another - Revit's Join/Unjoin Roof, which extends a roof until it meets the
+  face of another roof or of a wall - and the other way to the same result,
+  where one really gets there. The order below is the owner's answer to row
+  5b-1671 (issue #918, 2026-11-19).
+
+  **REVIT'S API HAS NO JOIN/UNJOIN ROOF, ON ANY RELEASE HERON SUPPORTS.** Read
+  on 2026-11-20 in the API documentation shipped with the Revit API reference
+  assemblies for 2020.2, 2021.1, 2022.1, 2023.1, 2024.3, 2025.4, 2026.4 and
+  2027.4: the only members that name a roof join are failure messages
+  (`CannotJoinRoof`, `JoinedRoofMissesTarget`), and `JoinGeometryUtils` is
+  Join Geometry - another command, which extends nothing. Revit's own
+  Join/Unjoin Roof command can be started from an add-in, but it then waits
+  for the modeller to pick the roof edge and the face, so an add-in cannot
+  finish it. No Heron tool makes Revit's own join. CREATE_EXTRUSION_ROOF and
+  CREATE_FLOOR are not it: each makes a NEW roof.
+
+  WHEN TO USE IT - AND WHEN NOT. For a roof to be joined to another roof, or
+  the walls under a roof brought up to it. Not for a new roof - that is
+  CREATE_FLOOR with a roof type, or CREATE_EXTRUSION_ROOF, and is never
+  offered in a joined roof's place.
+
+  BEFORE ANYTHING - WHAT MUST BE KNOWN: which roof is to be extended and
+  which it is to meet, or which walls are to meet which roof; the Revit
+  release; and, for a roof's end, a 3D view where the roof to be met shows.
+    -> revit_health names the release; the roofs and walls are the
+       modeller's selection, or asked in the chat.
+
+  THE STEPS
+  0. SAY IT FIRST, with the release revit_health reports: "Revit <release>'s
+     API has no Join/Unjoin Roof, so Heron cannot make this join the
+     standard way."
+     -> revit_health.
+  1. LOOK FOR ANOTHER WAY TO THE SAME RESULT, and offer it only where it
+     really gets there.
+     * Where the WALLS under the roof are what has to meet it: each wall's
+       profile edited so its top follows the underside of the roof above,
+       measured along the wall (Revit 2022 on) - the top is a sketch and
+       does not follow the roof if it moves.
+       -> SHAPE_WALL_TOPS_TO_ROOF (PROVEN).
+       Or the wall tops attached to the roof as Attach Top/Base does (Revit
+       2025 on).
+       -> ATTACH_WALLS (PROVEN).
+     * Where ONE ROOF has to meet ANOTHER and the roof to extend is a roof by
+       extrusion - or, from Revit 2022, a roof by footprint whose gable end
+       (a line that defines no slope) faces the other roof: rays cast from
+       its end to the other roof in a 3D view say how far the end has to go,
+       and nothing changes until it is asked again with a limit
+       (maxExtendMm); then the end moves - an extrusion's Extrusion Start or
+       End, a footprint's gable-end line in sketch edit mode, every line
+       keeping its slope - and is read back.
+       -> EXTEND_ROOF_TO_ROOF (PROVEN, version 2).
+       The end is flat and goes to its farthest point, so elsewhere it runs
+       through the other roof and on under it: the two roofs joined after it
+       clean where they overlap, and the part under the other roof stays -
+       say so.
+       -> JOIN_GEOMETRY (PROVEN, version 4).
+     * Name what each will change and ASK FIRST - run it only on the
+       modeller's yes for this one operation, through revit_change. The
+       distance EXTEND_ROOF_TO_ROOF measured is said to the modeller before
+       a limit is given.
+  2. WHEN NO OTHER WAY GETS THERE - a roof by footprint on Revit 2020 or 2021
+     (no sketch editing for an add-in before 2022), or one whose end facing
+     the other roof is not a gable end, is that case - say so, and say the
+     job is done by hand in Revit:
+     Modify > Join/Unjoin Roof, then pick the edge of the roof to extend and
+     the face it is to meet. Never offer a tool that makes a new roof in its
+     place.
+     -> no Heron tool yet: the modeller does it by hand.
+
+  VERIFY - never "done" without it. EXTEND_ROOF_TO_ROOF reads the moved end
+  back off the roof's geometry; SHAPE_WALL_TOPS_TO_ROOF and ATTACH_WALLS each
+  say what changed on every wall. Then look: a picture of the 3D view or a
+  section through the join with revit_view_image, which changes nothing.
+
+  REPORT TO THE MODELLER - short, plain: that the API has no Join/Unjoin Roof
+  on their release; the other way taken, or that it is done by hand; how far
+  the end moved, what still runs under the other roof, and that the end does
+  not stay joined - if the other roof moves, the end does not follow.
+  COMPLETED only when what was changed is read back and looked at; otherwise
+  PARTIALLY COMPLETED or FAILED, with the reason.
+
+  ALWAYS name the release and say the API has none before anything else;
+  ask before the other way runs. NEVER make a new roof in place of a join,
+  or say a roof is joined when its end was moved. A change is taken back
+  with Revit's own Undo, never with a second change.
+
+  EXTEND_ROOF_TO_ROOF is the owner's other way (row 5b-1877, issue #1087):
+  measure with a ray where one roof's end would meet the other roof, work out
+  how far to extend it, and extend it there. It was DRAFT until its Revit run
+  (NEEDS-CHECKING Group OY); its card is PROVEN at version 2 now. It does
+  not stay joined: if the other roof moves, the end does not follow.
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE.
+
+# The words a modeller says. Kept to the roof join itself: a lookup names a
+# method by the words it shares with the request, beside an answer whose
+# capability the method needs.
+utterances:
+  - join the main roof to the wing roof
+  - join this roof to the other roof
+  - join/unjoin roof
+
+# CAPABILITIES, never fragment ids - the other ways step 1 offers: the walls
+# to the roof, and a roof's end (by extrusion, or from Revit 2022 by
+# footprint - EXTEND_ROOF_TO_ROOF version 2) to the other roof, then the two
+# joined. Step 2 is by hand, so nothing for it is listed.
+needs:
+  - SHAPE_WALL_TOPS_TO_ROOF
+  - ATTACH_WALLS
+  - EXTEND_ROOF_TO_ROOF
+  - JOIN_GEOMETRY
+
+# What must be true BEFORE it runs, so it fails early with something
+# useful instead of deep inside a transaction (docs/09 s2).
+preconditions:
+  - the modeller has been told that Revit's API has no Join/Unjoin Roof on their release
+  - for step 1, the modeller has said yes to the other way, by name, for this one operation
+  - for EXTEND_ROOF_TO_ROOF, a 3D view where the roof to be met shows, and the distance it measured said to the modeller before a limit is given
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  Built 2026-11-20 for FRAGMENT-ISSUES 5b-1671: on Villa 2, Revit 2024,
+  "join the main roof to the wing roof" reached CREATE_EXTRUSION_ROOF, which
+  makes a new roof, and the roof was rebuilt by hand. The owner's answer: say
+  plainly the API has no Join/Unjoin Roof, naming the release; look for
+  another way, offer it and ask; otherwise say it is done by hand. These
+  words now reach SHAPE_WALL_TOPS_TO_ROOF, the other way for walls, and
+  this method beside it - tests/test_brain_reachable.py holds both. Rebuilt
+  on 2026-11-28 on the owner's standard for a job method, with the Heron
+  capability and its status under every step; the steps keep their numbers.

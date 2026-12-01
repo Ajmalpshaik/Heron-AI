@@ -1,0 +1,140 @@
+heron-agent: HERON-REVIT-LNK-015
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-035
+semantic-identity: "do the linked models agree with this model's shared coordinates"
+kind: action
+domain: revit.qa
+capability: CHECK_LINK_COORDINATES
+version: 2
+source: OFFICIAL
+risk: READ
+
+# VERSION 2 (2026-11-20, FRAGMENT-ISSUES row 5b-1122) - A LINK NOT CHECKED IS
+# NOT IN THE RESULT, and back to DRAFT. Version 1 wrote "not loaded - not
+# checked." into `coordinates`, its result, so a run that compared nothing
+# still returned a result: measured 2026-10-18 on Revit 2020, rounds 16 and 17
+# of batch-prove, `coordinates HeronLinkSource.rvt : 1 : location <Not
+# Shared>: not loaded - not checked.`, `mismatched 0`, judged PASS. Now
+# `coordinates` holds a line only for a link whose coordinates were compared;
+# a link not loaded, or whose project location could not be read, is named in
+# `notChecked` (accounting) with why, findings counts it apart from the ones
+# that agree, and when the model has links and none could be compared,
+# findings says NO LINK WAS CHECKED. Version 1 was PROVEN on 2026-10-18 (the
+# proof block below, kept as the record); its C# moved, so it is DRAFT until
+# the NEEDS-CHECKING run of this version (D-30).
+#
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Two points of each link - its internal origin and 30 m east of it - get
+# their shared coordinates in the link's own system and in this model's after
+# the link's placement. Within toleranceMm for both, the link sits where its
+# own shared coordinates say. Otherwise the E/W, N/S and elevation difference
+# is printed for both points; a difference that changes between them is a
+# rotation.
+#
+# A link placed origin to origin on purpose disagrees, which is true: it is
+# not where the survey says it is.
+#
+# REPORT_LOCATION reads this model's site and True North; this compares links
+# against it.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Checks every loaded Revit link against this model's shared coordinates and
+  names the links that do not sit where their own shared coordinates say, with
+  the difference in millimetres.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # How close counts as agreeing; 0 means 1 mm.
+    - name: toleranceMm
+      type: double
+      source: request
+  provides:
+    - name: coordinates
+      # ONE STRING, a line per link.
+      role: result
+      type: string
+    - name: mismatched
+      # Links that disagree beyond the tolerance (D-52).
+      role: result
+      type: IList<string>
+    - name: agreeing
+      role: accounting
+      type: int
+    # VERSION 2 (row 5b-1122): each link NOT compared - not loaded, or no
+    # project location read - with why. Never in `coordinates`, never counted
+    # as agreeing.
+    - name: notChecked
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Project1, Family1 - active was Project1,
+    Revit 2020, session 30308'
+  positive_case: 'run as it would normally be run. returned MmPerFoot 304.8, agreeing 0, coordinates
+    HeronLinkSource.rvt : 1 : location <Not Shared>: not loaded - not checked.
+
+    HeronLinkSource.rvt : 2 : location <Not Shared>: DISAGREES - at its origin E/W 5000, N/S
+    0, elevation 0 mm; 30 m east E/W 5000, N/S 0, elevation 0 mm., findings 1 item(s) [0 link(s)
+    agree with this model''s shared coordinates; 1 do n...], here ProjectLocation, lines 2
+    item(s) [HeronLinkSource.rvt : 1 : location <Not Shared>: not loaded ..., HeronLinkSource.rvt
+    : 2 : location <Not Shared>: DISAGREES -...], mismatched 1 item(s) [HeronLinkSource.rvt
+    : 2 : location <Not Shared>], tolerance 0.00328083989501312, toleranceMm 0. inputs came
+    toleranceMm as given. on Project1'
+  negative_case: run against 'Family1' with toleranceMm=0 instead - chosen because it should
+    not contain what this fragment reports. returned MmPerFoot 304.8, agreeing 0, coordinates
+    , findings 1 item(s) [The model has no Revit links.], here (null), lines 0 item(s), mismatched
+    0 item(s), tolerance 0.00328083989501312, toleranceMm 0. inputs came toleranceMm as given.
+    on Family1
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 114f813233b5d769
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Document.ActiveProjectLocation,
+  ProjectLocation.GetProjectPosition(XYZ) with ProjectPosition.EastWest,
+  NorthSouth and Elevation, RevitLinkInstance.GetLinkDocument and
+  Instance.GetTotalTransform are present 2020 through 2027 - read off
+  RevitAPI.xml in the Nice3point reference packages for all eight releases on
+  2026-10-12.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "check the links' shared coordinates"     -> here
+#   "is the structural model in the right place" -> here
+#   "where is this project"                   -> REPORT_LOCATION
+#   "set the project location"                -> SET_PROJECT_LOCATION
+#   "acquire coordinates from the architecture link" -> ACQUIRE_COORDINATES - the
+#                                                ADMIN change; run this read first
+#                                                (2026-10-14)
+#   "check our grids and levels line up with the linked architect's model"
+#                                             -> REPORT_LEVEL_ELEVATIONS
+#                                                (CHECK_DATUMS_AGAINST_LINK's from
+#                                                2026-11-17, merged in 2026-11-26)
+#                                                - the link's grids
+#                                                and levels against ours, not
+#                                                where the survey puts the link
+
+utterances:
+  - check the links against our shared coordinates
+  - is the structural link in the right place
+  - do the linked models line up with the survey point
+  - which links are not on shared coordinates
+  - is the structural model in the right place

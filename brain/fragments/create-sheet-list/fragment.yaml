@@ -1,0 +1,193 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 15
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-011
+semantic-identity: "create the drawing index schedule that lists every sheet, or the view list that lists every view"
+kind: action
+domain: revit.sheets
+capability: CREATE_SHEET_LIST
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_SCHEDULE (create-schedule), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools". Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable
+# and it can be brought back. Nothing offers it now - retrieval leaves
+# DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to CREATE_SCHEDULE. The proof
+# below is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_SCHEDULE
+  why: >
+    The same job: make a schedule view in the project. CREATE_SCHEDULE
+    version 2 makes this card's two lists by its listKind - sheets, a sheet
+    list through CreateSheetList, and views, a view list through
+    CreateViewList - with every rule of this card's: fields by the name
+    Revit shows, ignoring capitals, a field it cannot carry named with the
+    names it can, sortByField with a sort on a field that is not a column
+    said, an unknown kind refused with nothing created, a name already used
+    leaving Revit's name in place and said, the empty-columns warning, and
+    fieldsAdded. One rule was opposite and the safer was kept: a blank
+    listKind made a sheet list here; there blank or left out is a category
+    schedule, that card's proved job, and "sheets" makes the sheet list.
+
+purpose: >
+  Creates a Sheet List - the drawing index that goes on the cover sheet, listing
+  every sheet in the project with its number and name.
+
+  **IT IS A DIFFERENT API CALL FROM CREATE_SCHEDULE, NOT AN OPTION ON IT.** An
+  ordinary schedule schedules a CATEGORY of model elements - doors, ducts,
+  rooms. A sheet list schedules SHEETS, which are not model elements, so the
+  category route cannot produce one at all. Asking for a drawing index and being
+  given the schedule maker is the mis-route this fragment closes.
+
+  **THE FIELDS ARE SHEET PARAMETERS, NOT MODEL ONES.** Sheet Number, Sheet Name,
+  Current Revision, Sheet Issue Date. Ask for Size or Level and there is nothing
+  to give. A field the sheet list cannot carry is REPORTED with the schedulable
+  names listed, never quietly dropped - a silently short index looks finished
+  and is missing a column, and the person reading the printed sheet has no way
+  to know a column was ever asked for.
+
+  **A SHEET THAT DOES NOT EXIST YET CAN STILL BE ON THE INDEX.** Revit calls it
+  a placeholder sheet - a number and a name with no titleblock and no views -
+  and it appears on a sheet list like any other. That is how a drawing register
+  is set up before the drawings are. CREATE_SHEETS makes them, with
+  titleBlockName placeholder, since its version 5 (2026-11-21, WN-6 of issue
+  #1005) - until then this line said so and no card did; this lists them.
+
+  **A VIEW LIST IS THE SAME JOB, ONE CALL OVER.** `listKind` = `views` makes
+  Revit's View List through `ViewSchedule.CreateViewList` - a schedule of the
+  project's views - with the same fields-by-name, the same refusal listing the
+  real names, and the same sort. Its fields are VIEW parameters - View Name,
+  Sheet Number, Sheet Name, Title on Sheet, Detail Number are the names expected,
+  not yet read off a model; the refusal lists the real ones. Blank or `sheets` is
+  the sheet list this fragment has always made. Anything else is refused and
+  NOTHING is created - guessing would make the wrong index and report it made.
+
+  **"ONLY THE VIEWS PLACED ON A SHEET" IS A FILTER, NOT A SECOND LIST.** A view
+  list shows every view. Add Sheet Number as a column, then SET_SCHEDULE_FILTERS
+  with `matchType` = `has value` on Sheet Number keeps only the placed ones - a
+  view on no sheet has that column blank. The column has to be in the list for
+  the filter to find it.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: scheduleName
+      type: string
+      source: request
+    - name: fieldNames
+      type: IList<string>
+      source: request
+    - name: sortByField
+      type: string
+      source: request
+      optional: true
+    # BLANK MEANS A SHEET LIST, SO A CALLER THAT SENDS "" GETS TODAY'S JOB.
+    # "views" makes a view list. NOT marked `optional: true`, because nothing
+    # reads that key: the add-in refuses any `source: request` need that
+    # arrives with no value, marked or not (FRAGMENT-ISSUES 5b-227). Send it,
+    # blank or not.
+    - name: listKind
+      type: string
+      source: request
+  provides:
+    - name: sheetList
+      role: result
+      type: Element
+    - name: fieldsAdded
+      role: result
+      type: IList<string>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned fieldsAdded 4 item(s) [View Name,
+    Sheet Number, Sheet Name, ...], kindIsKnown true, kindWord view list, makeViews true,
+    refused 0 item(s), schedule ViewSchedule, sheetList ViewSchedule, wantedKind views. inputs
+    came scheduleName as given; fieldNames as given (4); sortByField as given; listKind as
+    given. on Project2
+  negative_case: 'run with categoryName=Text Notes, fieldNames=Flow, inViewOnly=FloorPlan:
+    Level 1, listKind=views, scheduleName=HERON VIEW LIST PROOF B, sortByField=Flow instead
+    - chosen because it should not contain what this fragment reports - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned fieldsAdded
+    0 item(s), kindIsKnown true, kindWord view list, makeViews true, refused 3 item(s) [''Flow''
+    is not a field a view list can carry. It can carry: C..., cannot sort by ''Flow'' - it
+    is not one of the columns. An ind..., the view list was created with NO columns - it will
+    print as...], schedule ViewSchedule, sheetList ViewSchedule, wantedKind views. inputs
+    came scheduleName as given; fieldNames as given (1); sortByField as given; listKind as
+    given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: dca27a474330350e
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ViewSchedule.CreateSheetList`,
+  `ViewSchedule.CreateViewList`, `ScheduleDefinition.GetSchedulableFields` and
+  `ScheduleSortGroupField` are present 2020 through 2027 - read off the
+  reference assemblies at both ends, and `CreateViewList(Document)` checked in
+  all eight releases' RevitAPI.xml on 2026-09-27 with the same one-argument
+  signature as `CreateSheetList`. A
+  schedulable field is matched by the NAME Revit gives it rather than by any
+  parameter id, which is what keeps one implementation working across the
+  release where parameter identity changed.
+
+# ROUTING - repeated in CREATE_SCHEDULE, CREATE_KEY_SCHEDULE, FIND_SHEETS and
+# CREATE_SHEETS.
+#
+#   "make a sheet list schedule"      -> here
+#   "I need a drawing index"          -> here
+#   "put a list of all the sheets on the cover" -> here
+#   "create a view list"              -> here, listKind=views. Until version 2
+#                                        this sentence landed here and could
+#                                        only make a SHEET list
+#   "schedule of the views on sheets" -> here, listKind=views, then
+#                                        SET_SCHEDULE_FILTERS Sheet Number
+#                                        has value. A view list shows every
+#                                        view until it is filtered
+#   "which views are not on a sheet"  -> FIND_UNPLACED_VIEWS - a READ, no
+#                                        schedule made
+#   "make a duct schedule"            -> CREATE_SCHEDULE - a CATEGORY of model
+#                                        elements; sheets are not model elements
+#                                        and the category route cannot make this
+#   "make a room finish schedule I can type into" -> CREATE_KEY_SCHEDULE
+#   "what sheets are in this model"   -> FIND_SHEETS - a READ, no view made
+#   "make me a new sheet"             -> CREATE_SHEETS
+#   "put the schedule on the sheet"   -> PLACE_SCHEDULE_ON_SHEET. NOT HERE.
+#                                        That sentence resolved to this
+#                                        fragment until 2026-09-04, and this
+#                                        one makes a NEW schedule listing every
+#                                        sheet in the project - a
+#                                        plausible-looking result with nothing
+#                                        to do with what was asked
+
+utterances:
+  - make a sheet list schedule
+  - I need a drawing index
+  - put a list of all the sheets on the cover
+  - create the drawing register schedule
+  - schedule every sheet in this project
+  - create a view list
+  - schedule of the views on sheets
+  - make a view list schedule of every view placed on a sheet

@@ -1,0 +1,221 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-057
+semantic-identity: "set Area and Volume Computations - switch between Areas only and Areas and Volumes, change where room areas are measured, make or rename area schemes"
+kind: action
+domain: revit.rooms
+capability: SET_AREA_VOLUME_COMPUTATIONS
+version: 1
+source: OFFICIAL
+risk: ADMIN
+
+# THE OPENING SAYS WHAT A RENAME IS (FRAGMENT-ISSUES 5b-337, 2026-10-09).
+# "change the area scheme name from rentable to lettable" went to
+# APPLY_COLOR_FILL_SCHEME, a different change, while this card said only
+# "renames". Rentable is the scheme Revit's templates ship with. No question
+# is quoted here: a first draft that quoted one answered it, a write (5b-337).
+purpose: >
+  Switches Revit's Volume Computations between Areas only and Areas and
+  Volumes, changes where every room's area is measured, and makes, renames or
+  re-describes area schemes - a new one, a new name for one, Rentable
+  say, or a new description - in Area and Volume Computations
+  (Architecture > Room & Area), both tabs, set in the words the dialog shows.
+  COMPUTATIONS: Volume Computations to Areas only or Areas and Volumes; Room
+  Area Computation to At wall finish, At wall center, At wall core layer or
+  At wall core center. AREA SCHEMES: a new scheme, a new name for one, or a
+  new description. Built on 2026-10-06: the model "Heron loads test" needed
+  Areas and Volumes before its Spaces had volumes, nothing in Heron could
+  change it, and the modeller did it by hand (FRAGMENT-ISSUES row 5b-327).
+
+  **ADMIN, BEHIND THE OWNER'S ADMIN SWITCH (D-106).** These are how the project
+  is set up, not an edit to an element. Room Area Computation re-measures
+  EVERY room in the project at once - every room schedule, tag and anything
+  reading a room's Area moves with it - and an area scheme is a
+  classification the whole team works inside, the reason CREATE_WORKSET is
+  ADMIN. One card carries one risk, so the whole dialog is ADMIN, renaming
+  included. A chat should say what a Room Area Computation change does to
+  every room before asking for it.
+
+  **NO DELETE.** Deleting an area scheme deletes its area plans and the areas
+  on them (Constitution Article 7), so it stays in the dialog, where Revit
+  says what goes with it.
+
+  **A NEW SCHEME IS A COPY OF AN ORDINARY ONE.** Revit's API has no call that
+  makes an area scheme from nothing, on any release 2020 to 2027. The
+  dialog's New makes an ordinary, non-Gross Building scheme, so one is copied
+  with ElementTransformUtils.CopyElement, renamed, given the description
+  asked for (or none), and checked: it must not be a Gross Building scheme,
+  and no area plan or area may come with it. A project holding only the Gross
+  Building scheme is refused by name - make the first ordinary scheme with
+  the dialog's New.
+
+  **EVERYTHING IS CHECKED FIRST, AND READ BACK AFTER.** A word the dialog does
+  not show, a scheme that is not there, a name Revit refuses or one already
+  taken stops the call with nothing changed. A setting already as asked is
+  counted and left alone. After the last write every setting and scheme is
+  read again; one that does not read as asked fails the call and the host
+  rolls the whole call back. When Volume Computations changes, the placed
+  rooms and spaces with a volume are counted before and after, so the answer
+  shows what the switch did to this model.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Setting = value, SEMICOLONS between, in the dialog's words. Name only
+    # the settings to change:
+    #   Volume Computations=Areas and Volumes      (the other choice: Areas only)
+    #   Room Area Computation=At wall center       (or At wall finish, At wall
+    #                                               core layer, At wall core center)
+    #   New Area Scheme=Net Lettable               (with a description:
+    #                                               Net Lettable : its description)
+    #   Rename Area Scheme=Rentable -> Net Lettable
+    #   Area Scheme Description=Rentable : the new description
+    # Several schemes in one entry take "|" between them -
+    # "New Area Scheme=Lettable | Net Internal : NIA". ":", "->" and "|" are
+    # characters Revit refuses in a name, so a name is never split wrongly;
+    # a description is everything after the first colon. A description cannot
+    # hold a semicolon, which ends the entry.
+    - name: settings
+      type: IDictionary<string, string>
+      source: request
+  provides:
+    - name: settingReport
+      # Every change, before -> after, as READ BACK - on one line. Empty when
+      # nothing needed changing.
+      role: result
+      type: string
+    - name: changed
+      role: result
+      type: int
+    - name: alreadyAsAsked
+      # Asked for and already so: looked at, nothing written (D-52).
+      role: accounting
+      type: int
+    - name: roomsWithVolume
+      # Placed rooms holding a volume AFTER the call - the read-back of what
+      # Volume Computations does in this model. Evidence, never a change.
+      role: accounting
+      type: int
+    - name: spacesWithVolume
+      role: accounting
+      type: int
+    - name: notAProject
+      # True when the document in front is a family, which has no such dialog.
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing changed, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (2,960 elements), Revit 2020, session 30308
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyAsAsked 0, badName Func`2,
+    boundaryAsked (null), boundaryChoices 4 item(s) [(Finish, At wall finish), (Center, At
+    wall center), (CoreBoundary, At wall core layer), ...], boundaryFrom Func`2, boundaryWords
+    Func`2, changed 1, computations AreaVolumeSettings, createsAsked 0 item(s), descriptionOf
+    Func`2, descriptionText Func`2, descriptionsAsked 0 item(s), findings 2 item(s) [1 setting(s)
+    changed and 0 already as asked, in "Project1" -..., Volumes now: 0 of 0 placed room(s)
+    and 0 of 0 placed space(s...], idsNamed Func`2, keyAliases 5 entry(ies), keys 5 item(s)
+    [(volumecomputations, Volume Computations), (roomareacomputation, Room Area Computation),
+    (newareascheme, New Area Scheme), ...], names 2 entry(ies), newNames 0 item(s), notAProject
+    false, planCreates 0 item(s), planDescriptions 0 item(s), planRenames 0 item(s), problems
+    0 item(s), refused (null), renamesAsked 0 item(s), roomsWithVolume 0, schemeList Func`1,
+    schemes 2 item(s) [Gross Building, Rentable], settingReport Volume Computations Areas
+    only -> Areas and Volumes, spacesWithVolume 0, squash Func`2, taken Func`2, volumeAsked
+    true, volumeChoices 3 entry(ies), volumeWords Func`2, volumesIn Func`2, whatIsCopied AreaScheme.
+    inputs came settings as given (1). on Project1'
+  negative_case: run with settings=Volume Computations=Areas only instead - chosen because
+    it should not contain what this fragment reports - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned alreadyAsAsked 1, badName
+    Func`2, boundaryAsked (null), boundaryChoices 4 item(s) [(Finish, At wall finish), (Center,
+    At wall center), (CoreBoundary, At wall core layer), ...], boundaryFrom Func`2, boundaryWords
+    Func`2, changed 0, computations AreaVolumeSettings, createsAsked 0 item(s), descriptionOf
+    Func`2, descriptionText Func`2, descriptionsAsked 0 item(s), findings 1 item(s) [0 setting(s)
+    changed and 1 already as asked, in "Project1" -...], idsNamed Func`2, keyAliases 5 entry(ies),
+    keys 5 item(s) [(volumecomputations, Volume Computations), (roomareacomputation, Room
+    Area Computation), (newareascheme, New Area Scheme), ...], names 2 entry(ies), newNames
+    0 item(s), notAProject false, planCreates 0 item(s), planDescriptions 0 item(s), planRenames
+    0 item(s), problems 0 item(s), refused (null), renamesAsked 0 item(s), roomsWithVolume
+    0, schemeList Func`1, schemes 2 item(s) [Gross Building, Rentable], settingReport , spacesWithVolume
+    0, squash Func`2, taken Func`2, volumeAsked (null), volumeChoices 3 entry(ies), volumeWords
+    Func`2, volumesIn Func`2, whatIsCopied AreaScheme. inputs came settings as given (1).
+    on Project1
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: e159275fc327d34e
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `AreaVolumeSettings.GetAreaVolumeSettings`,
+  `ComputeVolumes { get; set; }`, `Get-` and `SetSpatialElementBoundaryLocation`,
+  the four `SpatialElementBoundaryLocation` values, `SpatialElementType.Room`
+  and `Space`, `AreaScheme.IsGrossBuildingArea`,
+  `ElementTransformUtils.CopyElement` and `NamingUtils.IsValidName` are
+  present and unchanged 2020 through 2027 - looked up in every release's
+  reference assembly with tools/api-surface on 2026-10-06. `AreaScheme`
+  declares no Create on any of them, which is why a new scheme is a copy;
+  that CopyElement copies an area scheme is the route the Revit API forum
+  gives for it, and is NOT yet seen in a real Revit - the proof is the first
+  time (NEEDS-CHECKING group CF).
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "turn on volume computation"          -> here - Volume Computations=Areas
+#                                            and Volumes
+#   "set room area computation to wall center" -> here
+#   "create an area scheme called X"      -> here - New Area Scheme
+#   "rename the Rentable area scheme"     -> here - Rename Area Scheme
+#   "is volume computation on"            -> REPORT_AREA_VOLUME_COMPUTATIONS.
+#                                            A question; reading it needs no
+#                                            write (D-86)
+#   "list the area schemes"               -> REPORT_AREA_VOLUME_COMPUTATIONS
+#   "delete an area scheme"               -> nothing in Heron. It deletes the
+#                                            scheme's area plans and areas too
+#                                            (Article 7); done in the dialog
+#   "rename these views" / "find and replace in the names" -> EDIT_TEXT_VALUES field Name,
+#                                            which renames what is selected or
+#                                            handed to it. An area scheme can be
+#                                            neither, which is why its rename is
+#                                            here
+#   "make an area plan"                   -> no tool yet; View > Plan Views >
+#                                            Area Plan, choosing the scheme
+
+utterances:
+  - turn on volume computation
+  - set area and volume computations to areas and volumes
+  - switch volume computation to areas and volumes
+  - set room area computation to wall center
+  - measure room areas at the wall finish
+  - create a new area scheme
+  - rename the area scheme
+  - change the name of the area scheme
+  - change the area scheme name
+  - change the description of the area scheme
+  - change the room area computation
+  # ADDED 2026-11-21 (rows 5b-496 and 5b-337, GitHub issues #958 and #955), LAST
+  # so the re-ranker's eight are main's (D-134): "create a new area scheme called
+  # gross building" reached CREATE_AREA_PLAN on the model and both re-rankers.
+  - give an area scheme a new name
+  - make a new area scheme with a name of its own
+  # ADDED 2026-11-26, row 5b-2049: a rename that names Revit's own scheme names
+  # reached CREATE_AREA_PLAN, which makes a plan in a scheme and renames none,
+  # on the model.
+  - rename the gross building or rentable scheme
+  - rename an area scheme from one name to another

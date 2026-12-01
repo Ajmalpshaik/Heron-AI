@@ -1,0 +1,493 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-053
+semantic-identity: "put a duct, pipe or electrical connector on this face of the family - or on a flange ring's face, sized by its opening - sized by its parameters"
+kind: action
+domain: revit.families
+capability: ADD_FAMILY_CONNECTOR
+version: 10
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 10 (2026-11-29) - THE FACE MAY BE TAKEN FROM THE FORM ITSELF, NO
+# PLANE NEEDED. The owner's preference, 2026-11-29: a connector belongs on the
+# element's own face - the extrusion's, the stub's - and a reference plane
+# is made for a connector only when it is really needed. Seen the same day on
+# Revit 2020, two families built through Heron: a pump's suction raised face
+# (facing -X), its discharge raised face (up) and its terminal box gland
+# (front), and an AC outdoor unit's copper stubs (facing -X) and gland - each
+# needed a reference plane made only so this card could find the face.
+# `facePlane` is now optional (absent ""): left out, with form= naming the
+# form(s) and facing= the way the face points, the plane is taken from those
+# forms' own flat faces that point that way - the OUTERMOST along facing=, or
+# with at= the one whose plane holds that point within 1 mm (never the
+# outermost when at= names none). A form inside a combination reads no
+# geometry of its own (row 5b-410), so then the combination's faces are read,
+# and the outermost is the combination's own. Once that plane is chosen,
+# everything runs as version 9 runs it on a named plane - every rule of
+# versions 1 to 9 still holds - and the answer says the face was taken from
+# the form, with its other faces facing the same way and their centres for
+# at=. facePlane given is version 9 exactly; left out with form= or facing=
+# missing, it is refused. Version 9 was PROVEN (the proof block below, kept as
+# the record of what it proved); its C# moved, so it is DRAFT again until it
+# is proved on version 10 (D-30). Compiled for 2020 to 2027, never run in
+# Revit.
+#
+# VERSION 9 (2026-11-26) - A PORT THAT WILL NOT FIT IS REFUSED, NOT THROWN.
+# Row 5b-2051, seen on Revit 2020 running NEEDS-CHECKING Group QP check QP2
+# on a scratch copy of the owner's AHU family: a 215 x 205 port on a ring
+# whose opening is 209 x 209 came back with the right words but as
+# fragment_threw, so the negative could not count and version 8 was not
+# signed. The fit is measured on the connector once it is made, so the
+# making and the fit check now run in a SubTransaction: a port that fits is
+# committed and tied as before; one that does not is rolled back and the same
+# words come back through refused, nothing kept. The same refusal covers a
+# whole face whose port is not the face's own size. Compiled for 2020 to 2027,
+# never run in Revit; DRAFT until Group QP is run again (D-30).
+#
+# VERSION 8 (2026-11-24) - DUCT SIZE AND PIPE SIZE PARAMETERS SIZE A
+# CONNECTOR, AND A PORT MAY BE SMALLER THAN A RING'S OPENING. Rows 5b-2031 and
+# 5b-2032, seen on Revit 2020 building an air handling unit family: shared
+# parameters of spec Duct Size ("Supply_Air_Width") and Pipe Size
+# ("Condensate_Drain_Diameter") were refused as "not a length", though Revit's
+# Associate Family Parameter takes them for a duct connector's width and
+# height and a pipe connector's diameter; and a 205 x 205 port on a flange ring
+# whose opening is 209 x 209 was refused as "would not fit". Now a Duct Size
+# parameter sizes a duct connector and a Pipe Size one a pipe connector (Length
+# still sizes any; a Duct Size on a pipe connector is refused by name), and on
+# a ring face a port up to the opening's size is taken, either way round, with
+# the clearance said. WHY A RING AND NOT A WHOLE FACE: a ring's opening is a
+# bore, and a real flange is bored a little over its duct - the port must fit
+# inside it, centred, not equal it. On a whole face the face IS the port - a
+# neck's end - so a port of another size there means the wrong parameters were
+# given, and it is still refused. A port larger than the opening is refused as
+# before. Version 7 was PROVEN (the proof block below, kept as the record of
+# what it proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING
+# Group QP is run (D-30).
+#
+# VERSION 7 (2026-11-21) - ONLY A FACE THAT FACES OUT, AND AT THE POINT
+# GIVEN, COUNTS. Issue Ajmalpshaik/Heron-AI#1029 again: version 6 narrowed the
+# count only when form= or facing= was given, so with both left out the
+# issue's two refusals came back exactly as before. Now (1) a face that faces
+# into another solid all over - the raised face's underside sitting on the
+# flange top - is left out, counted and said, whatever was given: points spread
+# over the face, out to 4% from its edges, are stepped 0.5 to 1.5 mm out along
+# its normal, and only when
+# every one lands inside a solid of the family is the face inside the body;
+# (2) `at`, optional, the connector's centre "X, Y, Z" in mm - only a face whose
+# centre (the one a refusal lists) lies within 1 mm of it counts, so the lid
+# screws 1 m away drop out; a point more than 1 mm off the plane is refused;
+# (3) the connector is never put inside the body: where another solid covers
+# the chosen face at its own centre on the side it points - a flange top under
+# its raised face, a box top under its neck; for a ring, at the opening's edge -
+# nothing is made and that solid is named. An independent review the same day
+# found three faults in the first draft, all fixed before merge: two points
+# alone judged a rectangle, at= refused the refusal's own "X 0, Y 0, Z 884 mm",
+# and a bored ring's cover went unseen. Left out, `at` binds "none". The card was DRAFT at version 6, never
+# proved; it stays DRAFT at version 7 until NEEDS-CHECKING Group PO is run.
+#
+# VERSION 6 (2026-11-20) - form= AND facing= PICK THE FACE, and back to DRAFT.
+# Issue Ajmalpshaik/Heron-AI#1029, seen 2026-11-19 on Revit 2020 in a fixed
+# pump family: the discharge flange's raised face was refused twice - on its
+# top plane (Z 884) "2 solid faces lie on "Discharge Face" (facing up, up)",
+# the second the top of four terminal-box lid screws about 1 m away at the
+# same Z; on the flange top (Z 882) "(facing up, down)", the second the raised
+# face's own underside - and the workaround was a 1 mm ring hidden inside the
+# raised face on a new plane. Version 5 counts every solid face on the plane,
+# anywhere in the family. Two optional inputs now narrow that: `form`, the
+# unique id(s) of the form(s) whose face takes the connector - only their own
+# faces count, and of joined or cut geometry only a combination one of them is
+# in; an id that is not a solid form of this family is refused by name - and
+# `facing`, the way the face points, in this card's own words (up, down,
+# left, right, front, back, or +Z, -Z, -X, +X, -Y, +Y). A refusal for more
+# than one face now lists each with its form's id, the way it faces and its
+# centre in mm, and says to give form= or facing=, so one more call settles
+# it. Left out, both bind "none" and every face counts exactly as in version
+# 5; version 5's rules - joined and cut faces, a face with no reference, the
+# sizes - are unchanged. Version 5 was PROVEN (the proof block below, kept as
+# the record of what it proved); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group OT is run (D-30) - on the owner's word that a
+# fragment found wrong may be changed even though it is proven.
+
+purpose: >
+  Puts one MEP CONNECTOR on a face of the family open in the Family Editor -
+  the face lying on a named reference plane, "Neck Top" - for the system named,
+  and ties its size to the family's own parameters: a rectangular duct port to
+  Neck Width and Neck Depth, a round duct or a pipe to one diameter. The
+  connector sits at the centre of that face and points out of it.
+
+  **A NEW CONNECTOR DOES NOT TAKE ITS FACE'S SIZE.** It comes out at a generic
+  one foot, whatever face it is on - reported from an earlier family build, on
+  a 200 x 200 face and again on a 45 mm pipe stub. So a duct or pipe connector
+  is refused without the parameters that size it, and those are ASSOCIATED to
+  the connector's own width, height or diameter - so the port follows the
+  neck when the family is resized, instead of being right once. An electrical
+  connector has no size and takes none.
+
+  **CABLE TRAY AND CONDUIT** (version 4, 2026-10-13, the gap fill): a tray
+  port sized by width then height, a conduit port by its diameter.
+
+  **THE FACE IS NAMED BY THE PLANE IT LIES ON.** A face cannot be typed, but
+  every face of a box built by EXTRUDE_BETWEEN_PLANES lies on a named plane.
+  Exactly one solid face must lie on the plane named; none, or more than one,
+  is refused with the count, because a connector on the wrong face points the
+  wrong way and nothing about it looks wrong in plan.
+
+  **OR NO PLANE AT ALL (version 10).** The plane is optional: leave it out,
+  give `form` and `facing`, and the form's own outermost flat face pointing
+  that way is used - `at` picks another. Make a plane only when it is needed.
+  A JOINED OR CUT form is never given the outermost on its own: its faces are
+  the whole combination's, so the outermost could be another form's - without
+  `at` it is refused and the faces are listed. A REVOLVE's flat end is two
+  half-faces and is refused as before (row 5b-431): give the port an extruded
+  end, or a 2 mm extruded pad named by `form` - still no plane.
+
+  **ONLY A FACE THAT FACES OUT, AT THE POINT GIVEN (version 7, issue #1029).**
+  A plane is infinite, so on a real family more than one face lies on it - in
+  the issue's pump, the raised face's top and four lid screws a metre away at
+  the same height, and on the plane below, the flange top and the raised
+  face's own underside. A face that faces into another solid all over is
+  inside the body and never counts: it is left out and said. `at`, the
+  connector's centre in mm, leaves out every face whose centre is not within
+  1 mm of it; `form` and `facing` narrow it the same way. And where the face
+  chosen is covered at its own centre on the side it points - the flange top
+  under its raised face - nothing is made and the form covering it is named,
+  because a connector there would sit inside that form.
+
+  **A JOINED OR CUT FORM'S FACE IS FOUND TOO (version 3, row 5b-410).** Once a
+  form is joined or cut by COMBINE_FAMILY_FORMS - a flange cut by a bore void -
+  Revit keeps its faces in the combination's geometry and the form's own reads
+  empty, so a flange face exactly on its plane came back "no solid face". Every
+  combination's faces are now searched when no form's own face lies on the
+  plane, under the same rule: exactly one, or refused with the count. A form's
+  own face is still used first, so a thin solid joined to nothing, laid on a
+  cut face, takes the connector wherever Revit will not take it on the joined
+  face - and where a form's own face wins with joined faces on the same plane
+  too, the result says how many. What Revit's reference to a joined face names,
+  and whether Revit takes a connector on it, is reported as Revit answers; a
+  refusal names that way round.
+
+  **THE SYSTEM DECIDES THE KIND.** "Supply Air" makes a duct connector,
+  "Domestic Cold Water" a pipe one, "Power Balanced" an electrical one - matched
+  to Revit's own system names, spaces ignored, never guessed. The name Revit's
+  System Classification list shows is taken too where it differs from the API's
+  - "Fire Protection Wet", "Fire Protection Pre-Action", "Hydronic Supply" - so
+  what the modeller reads in Revit is what they can type (row 5b-297). A bare
+  "Other" is not taken: a duct has Other Air and a pipe Other Pipe. Revit has no
+  steam system; a steam connection is Other Pipe.
+
+  **GLOBAL AND FITTING ARE TAKEN TOO** - a valve body's two connectors are
+  Global so a system passes through it. Both are a duct and a pipe system, so
+  the domain comes from the words, "Global pipe", or else from the family's
+  category: Global on a Pipe Accessories family is a pipe connector. Where
+  Revit refuses one, its words are reported and nothing is kept.
+
+  **WHICH WAY ROUND IS MEASURED, NOT ASSUMED.** Revit takes a connector's own
+  width direction from the face, not from the family's X, so a parameter named
+  "Neck Width" can come out driving the port's height. The face is measured
+  along the connector's own axes and the two parameters are tied the way round
+  the face is built - a 400 x 300 neck gets a 400 x 300 port - and the report
+  says when they were turned. Parameters that fit the face neither way round
+  are refused: that port would not fit the face it sits on.
+
+  **DUCT SIZE AND PIPE SIZE PARAMETERS SIZE IT TOO (version 8, row
+  5b-2031).** A shared parameter of spec Duct Size sizes a duct connector's
+  width and height, and one of spec Pipe Size a pipe connector's diameter, as
+  Revit's own Associate Family Parameter allows; a Length parameter sizes any
+  connector. A Duct Size parameter given for a pipe connector, or the other
+  way, is refused by name.
+
+  **IN A RING'S OPENING, A PORT UP TO ITS SIZE (version 8, row 5b-2032).** A
+  flange is bored a little over its duct - a 205 x 205 duct in a 209 x 209
+  opening - so on a ring face the port must fit INSIDE the opening, centred,
+  either way round, and the answer says the clearance each side. On a whole
+  face the face is the port, and it is still matched exactly. A port larger
+  than the opening is refused.
+
+  **THE SIZE IS READ BACK, AND A MISMATCH IS NOT KEPT.** After the ties the
+  connector's width and height are read against the face, or its diameter
+  against its parameter; one that differs fails the call. Flow direction,
+  description and electrical load are left at Revit's defaults;
+  SET_FAMILY_CONNECTOR_ROLES changes them, and the system, afterwards.
+
+  **ALL OR NOTHING.** A connector that cannot be tied to its size is not left
+  behind at one foot: the call fails and nothing is kept.
+
+  **A FLANGE RING'S FACE IS MEASURED BY ITS OPENING (version 5, 2026-10-24,
+  row 5b-1334).** A duct accessory's port belongs on its flange: a ring round
+  the duct opening, 600 x 400 inside and 640 x 440 outside. Version 4 measured
+  the whole outline and refused the ring - "a port sized by them would not fit
+  the face it sits on". Now, when one inner loop of the face holds the
+  connector's centre, that loop - the opening - is measured, and the
+  connector must sit at its centre or nothing is kept; a face of one loop is
+  measured whole, exactly as before. Two openings round the centre are
+  refused. Measured first on Revit 2020 (rolled back, in the owner's volume
+  control damper): a ring sketched on the end plane took the connector at its
+  centre and moved with that plane when Length changed. A REFERENCE PLANE
+  ALONE TAKES NO CONNECTOR through the API - "oEdgeLoopRef.ptr() is NULL", and
+  a sketch plane made from it "is not a planar face" - and a nested family's
+  face took one off-centre that stayed put when the frame moved; the ring is
+  the way round both.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The reference plane or level the face lies on - "Neck Top". VERSION 10:
+    # OPTIONAL. Left out (empty), form= and facing= together name the face and
+    # the plane is taken from the form's own flat face pointing that way - its
+    # outermost, or with at= the one through that point. Left out with either
+    # of them missing, nothing is made. `absent: ""` binds it empty, as
+    # SAVE_DOCUMENT's documentPath does (row 5b-2065): without it a string
+    # left out is refused as a value the caller supplies.
+    - name: facePlane
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The system, as Revit names it - "Supply Air", "Return Air", "Domestic
+    # Cold Water", "Sanitary", "Fire Protection Wet", "Fire Protection Other",
+    # "Other Pipe", "Power Balanced", "Global" ("Global pipe" where the
+    # category does not say). A bare "Other" is refused - "Other Pipe" for a
+    # pipe, "Other Air" for a duct (row 5b-433).
+    - name: system
+      type: string
+      source: request
+    # The parameters that size it, comma separated: two for a rectangular
+    # duct port (width first, then height), one for a round duct or a pipe
+    # (the diameter), none for an electrical connector. Each is a Length, or
+    # (version 8) a Duct Size for a duct connector or a Pipe Size for a pipe
+    # connector. For an electrical connector TYPE IT EMPTY - sizeParameters=""
+    # - and never the word "none": "none" is read as the name of a parameter
+    # and refused ('"none" is not a parameter of this family'). Measured
+    # 2026-11-28 on Revit 2020, runs wf-20261128-061316-0031-a533 (refused)
+    # and wf-20261128-061322-0032-72ef (kept); row 5b-2076's test, issue #1492.
+    - name: sizeParameters
+      type: string
+      source: request
+    # VERSION 6 (#1029). The unique id(s) of the form(s) whose face takes the
+    # connector, as the form tools give them back, commas between. Only those
+    # forms' own faces on `facePlane` count, and of joined or cut geometry
+    # only a combination one of them is in. An id that is not a solid form of
+    # this family is refused by name. Left out ("none"): every solid form's
+    # face counts, version 5 exactly. VERSION 10: with facePlane left out,
+    # needed - with facing= it names the face, and the plane is its own.
+    - name: form
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # VERSION 6 (#1029). The way the face points out of its solid - up, down,
+    # left, right, front or back, or +Z, -Z, -X, +X, -Y, +Y, the words
+    # `connector` gives back. Only a face pointing that way counts. Left out
+    # ("none"): a face pointing any way counts, version 5 exactly. VERSION 10:
+    # with facePlane left out, needed - the form's outermost face pointing
+    # this way takes the connector.
+    - name: facing
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # VERSION 7 (#1029). The connector's centre, "X, Y, Z" in millimetres -
+    # the centre a refusal lists for each face, taken as it prints it ("X 0,
+    # Y 0, Z 884 mm") or as three bare numbers. Only a face whose centre lies
+    # within 1 mm of it counts; a point more than 1 mm off `facePlane` is
+    # refused. Left out ("none"): a face anywhere on the plane counts.
+    # VERSION 10: with facePlane left out, at= picks which of the form's
+    # faces pointing facing= gives the plane - the one whose plane holds the
+    # point within 1 mm - in place of the outermost; none there is refused.
+    - name: at
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: connector
+      # The connector as made, read back: its kind, system, shape and size,
+      # and which way it points.
+      role: result
+      type: string
+    - name: sizedBy
+      # Each tie made: the connector's own dimension and the parameter that now
+      # drives it.
+      role: result
+      type: IList<string>
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was made, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-30'
+  by: Ajmal PS
+  model: RI Connector Scratch 2 (1,523 elements), Revit 2020, session 46220
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned along Func`3, alsoJoined 0, atSaid
+    , axisOf Func`2, chosen Tuple`3, connector pipe connector, Domestic Cold Water, round
+    60 mm, at X -260, Y 0, Z 150, pointing left (-X), on the face lying on "the plane X -260
+    mm of the outermost face of an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84
+    facing left (-X)", dbNamespace Autodesk.Revit.DB, face PlanarFace, faceFromForm No reference
+    plane was needed: the face was taken from an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84
+    itself - its outermost face facing left (-X), on X -260 mm., faceIn (null), faceName the
+    plane X -260 mm of the outermost face of an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84
+    facing left (-X), facesIntoBody 0, facesLeftOut 0, facesNotAt 0, facingSaid left, findings
+    3 item(s) [Made a pipe connector, Domestic Cold Water, round 60 mm, at ..., No reference
+    plane was needed: the face was taken from an ex..., Flow direction, description and electrical
+    load are Revit''s ...], flags BindingFlags, formSaid 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84,
+    halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength Func`2, kindOf Func`2,
+    mm Func`2, notAFamily false, notOffered 2 item(s) [UndefinedSystemType, Undefined], oneMillimetre
+    0.00328083989501312, ownName Func`2, pointing Func`2, refused (null), revitAssembly RuntimeAssembly,
+    sameKind Func`3, shownAs 6 entry(ies), sideStep The way round it: a thin solid joined
+    or cut with nothing - 1 mm deep, sized to the flange or port, one face on the plane and
+    the rest inside the body - takes the connector, because a form''s own face is used before
+    a joined one. EXTRUDE_BETWEEN_PLANES makes one., sizeSpecOf Func`2, sizedBy 1 item(s)
+    [connector diameter <- Stub Dia], sizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter],
+    spaced Func`2, squash Func`2, systems 31 item(s) [(duct, SupplyAir, SupplyAir), (duct,
+    ReturnAir, ReturnAir), (duct, ExhaustAir, ExhaustAir), ...], unlessNone Func`2. inputs
+    came facePlane not given - "", the card''s own default (optional); system as given; sizeParameters
+    as given; form as given; facing as given; at not given - "none", the card''s own default
+    (optional). on RI Connector Scratch 2'
+  negative_case: 'run with facing=up, form=06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84,
+    sizeParameters=Stub Dia, system=Domestic Cold Water instead - chosen because it should
+    not contain what this fragment reports - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned along Func`3, alsoJoined 0, atSaid
+    , axisOf Func`2, chosen Tuple`3, connector , dbNamespace Autodesk.Revit.DB, face (null),
+    faceFromForm , faceIn (null), faceName , facesIntoBody 0, facesLeftOut 0, facesNotAt 0,
+    facingSaid up, findings 1 item(s) [Nothing was made. No flat face of an extrusion 06ccb2eb-ec69...],
+    flags BindingFlags, formSaid 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84, halfMillimetre
+    0.00164041994750656, invariant CultureInfo, isLength Func`2, kindOf Func`2, mm Func`2,
+    notAFamily false, notOffered 2 item(s) [UndefinedSystemType, Undefined], oneMillimetre
+    0.00328083989501312, ownName Func`2, pointing Func`2, refused Nothing was made. No flat
+    face of an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84 points up, so there
+    is no face of it to take the connector that way. Give facing= the way its end or port
+    face points, or facePlane the plane that face lies on., revitAssembly RuntimeAssembly,
+    sameKind Func`3, shownAs 6 entry(ies), sideStep The way round it: a thin solid joined
+    or cut with nothing - 1 mm deep, sized to the flange or port, one face on the plane and
+    the rest inside the body - takes the connector, because a form''s own face is used before
+    a joined one. EXTRUDE_BETWEEN_PLANES makes one., sizeSpecOf Func`2, sizedBy 0 item(s),
+    sizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], spaced Func`2, squash Func`2, systems
+    31 item(s) [(duct, SupplyAir, SupplyAir), (duct, ReturnAir, ReturnAir), (duct, ExhaustAir,
+    ExhaustAir), ...], unlessNone Func`2. inputs came facePlane not given - "", the card''s
+    own default (optional); system as given; sizeParameters as given; form as given; facing
+    as given; at not given - "none", the card''s own default (optional). on RI Connector Scratch
+    2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: ee1c3ab736ec7493
+  fingerprint: e26938d28a2b403d
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `ConnectorElement.CreateDuctConnector(document, DuctSystemType,
+  ConnectorProfileType, planarFace)`, `CreatePipeConnector(document,
+  PipeSystemType, planarFace)`, `CreateElectricalConnector(document,
+  ElectricalSystemType, planarFace)`, `FamilyManager
+  .AssociateElementParameterToFamilyParameter` and the built-in parameters
+  CONNECTOR_WIDTH, CONNECTOR_HEIGHT and CONNECTOR_DIAMETER read the same 2020
+  through 2027 (api-surface, read 2026-09-24). Global = 29 and Fitting = 28 are
+  in DuctSystemType and PipeSystemType 2020 through 2027, and
+  `new ElementId(BuiltInCategory)` is on every release (api-surface,
+  2026-10-04). The three system enums are read
+  by name at run time, so a system added in a later release is offered there
+  without a change here. Version 3 also reads
+  a `GeomCombination`'s geometry and `Reference.ElementId`, present in every
+  reference assembly 2020 through 2027 (RevitAPI.xml, read 2026-10-11).
+  Version 5 reads `PlanarFace.EdgeLoops`, `Edge.Tessellate`,
+  `ConnectorElement.CoordinateSystem` and `.Origin`, all already used by
+  version 4, on every release. Version 6 adds `GeomCombination.AllMembers`
+  (a `CombinableElementArray`), the same on 2020 and 2027 (api-surface, read
+  2026-11-20), and built against all eight releases the same day. Version 7
+  adds `Solid.IntersectWithCurve` with `SolidCurveIntersectionOptions`
+  (`CurveSegmentsInside`), `Face.Triangulate`, `Line.CreateBound` and
+  `Element.get_BoundingBox(null)`, built against all eight releases on
+  2026-11-21 (`tools/check-fragments-compile.py`). Version 8 reads a
+  parameter's spec behind `#if REVIT2020 || REVIT2021` -
+  `Definition.ParameterType` against `ParameterType.HVACDuctSize` and
+  `.PipeSize` - and from 2022 `Definition.GetDataType()` against
+  `SpecTypeId.DuctSize` and `.PipeSize` (RevitAPI.xml 2020, 2021, 2022 and
+  2027, read 2026-11-24); built against all eight releases the same day.
+  Version 9 adds `SubTransaction` - Start, Commit, RollBack, HasStarted and
+  HasEnded - on every release 2020 to 2027, as SET_FAMILY_FORMULA version 3
+  uses it; built against all eight releases on 2026-11-26.
+  Version 10 uses no API member versions 3 to 9 did not already use -
+  `GenericForm.get_Geometry`, `GeomCombination.AllMembers`,
+  `PlanarFace.FaceNormal`, `.Origin`, `.Reference` and `.EdgeLoops`,
+  `Edge.Tessellate` - and was built against all eight releases on
+  2026-11-29 (`tools/check-fragments-compile.py`).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "put a supply air connector on the neck"     -> here
+#   "link the connector flow to a parameter"     -> LINK_FAMILY_PARAMETER - a
+#                                                   connector ALREADY in the
+#                                                   family, any linkable
+#                                                   parameter
+#   "which connectors does this family have"     -> REPORT_FAMILY_CONNECTORS
+#   "set this connector to Global", "flip it"    -> SET_FAMILY_CONNECTOR_ROLES,
+#                                                   a connector already made
+#   "add an electrical connector to the family"  -> here; its voltage, poles,
+#                                                   load and power factor are
+#   "make the connector 3 phase 400 V"           -> SET_FAMILY_CONNECTOR_ROLES
+#                                                   after it is made (v3). By
+#                                                   one ranking route alone the
+#                                                   first sentence reaches that
+#                                                   card; the served answer is
+#                                                   this one (measured
+#                                                   2026-10-12, Revit 2020)
+#   "connect these ducts to the terminal"        -> CONNECT_AIR_TERMINALS, in a
+#                                                   project
+#   "report connector sizes in the model"        -> REPORT_CONNECTORS
+#   "delete the connector I just added"          -> REMOVE_FAMILY_CONNECTOR -
+#                                                   one already made, deleted
+#   "make the connector round", "make it oval"   -> SET_FAMILY_CONNECTOR_ROLES
+#                                                   v5 "shape=", a connector
+#                                                   already made - this card
+#                                                   makes round or rectangular
+#                                                   only; an oval one is made
+#                                                   rectangular here, then
+#                                                   turned there (row 5b-1566)
+#   "put the connector on the stub's own face,   -> here, v10: form= the
+#    no reference plane"                            stub's id and facing=,
+#                                                   facePlane left out
+#   "put the connector on the reference plane"   -> no solid face lies on a
+#                                                   bare plane, so this card
+#                                                   refuses it (measured, Revit
+#                                                   2020). Revit 2023 on: make
+#                                                   it on a face here, then
+#                                                   SET_FAMILY_CONNECTOR_ROLES
+#                                                   "host=<plane>" (row 5b-1567)
+#   "lock the connector to the planes"           -> NOTHING - an API limit
+#                                                   (rows 5b-1568, 5b-1580):
+#                                                   align and lock by hand
+
+utterances:
+  - put a supply air duct connector on the neck top
+  - add a connector to this family sized by Neck Width and Neck Depth
+  - add a domestic cold water pipe connector on this face
+  - add an electrical connector to the family
+  - add a fire protection wet pipe connector to the sprinkler family
+  - put a supply air connector on the neck
+  # ADDED 2026-11-28, row 5b-2076 (issue #1492): a plain "add a ... connector
+  # to the family" reached REMOVE_FAMILY_CONNECTOR and
+  # SET_FAMILY_CONNECTOR_ROLES first.
+  - add a duct connector to this family
+  - add a pipe connector to the family I am editing
+  - put a new connector on this family

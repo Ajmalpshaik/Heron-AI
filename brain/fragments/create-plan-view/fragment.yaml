@@ -1,0 +1,106 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 16
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-024
+semantic-identity: "make the floor or ceiling plan for this level"
+kind: action
+domain: revit.views
+capability: CREATE_PLAN_VIEW
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Creates a floor plan or a reflected ceiling plan for one level.
+
+  **It closes a hole CREATE_LEVELS opens.** A level made through the API comes
+  with no views - Revit's Level *tool* makes them, the level itself does not -
+  so the modeller adds a level, looks in the Project Browser, sees nothing and
+  concludes it failed. CREATE_LEVELS says so; this is the fragment that fixes it,
+  and the pair is the whole job: *"add 4 more floors"* means levels **and** the
+  plans to draw on.
+
+  **Floor or ceiling is asked for, not assumed.** An MEP modeller adding a level
+  usually wants both, and which one is wanted first is not something to guess:
+  a reflected ceiling plan looks upward and shows different things, and handing
+  somebody the wrong one wastes the trip.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: levelId
+      type: ElementId
+      source: request
+    - name: planKind
+      type: string
+      source: request
+    - name: viewName
+      type: string
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,432 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created 1 item(s) [id 925846],
+    kind floorplan, refused (null), wantCeiling false, wantFloor true. inputs came levelId
+    as given; planKind as given; viewName as given. on test projject
+  negative_case: run with levelId=Level 2, planKind=ZZZNOSUCHKIND, viewName=HERON TEST PLAN
+    2 instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    created (null), kind zzznosuchkind, refused say which plan - a floor plan or a reflected
+    ceiling plan. They are different drawings and an RCP looks upward, wantCeiling false,
+    wantFloor false. inputs came levelId as given; planKind as given; viewName as given. on
+    test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: fe316d4128ce5a2e
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `ViewPlan.Create(Document, ElementId, ElementId)` and the `ViewFamily`
+  enumeration are unchanged 2020 to 2027. The level arrives as an `ElementId`
+  from a live element, so nothing here builds one from an int and 2024's
+  64-bit ids do not reach this code.
+
+# ROUTING - repeated in CREATE_LEVELS, DUPLICATE_VIEWS and CREATE_3D_VIEW.
+#
+#   "make the plan for this level"  -> here
+#   "add the ceiling plan"          -> here, with ceiling asked for
+#   "add 4 more floors"             -> CREATE_LEVELS then here, once per level.
+#                                      Levels alone give nothing to draw on
+#   "duplicate this view"           -> DUPLICATE_VIEWS - copies a view that
+#                                      already exists
+#   "make a 3D view"                -> CREATE_3D_VIEW
+#   "make a section"                -> CREATE_SECTION_VIEW
+#   "make a drafting view"          -> CREATE_DRAFTING_VIEW
+#   "show me the floor below"        -> SET_VIEW_UNDERLAY
+#   "make the gross area plan for level 1" -> CREATE_AREA_PLAN - an AREA plan,
+#                                      in a named scheme (2026-10-14)
+
+utterances:
+  - make the plan for this level
+  - create the floor plan
+  - add the ceiling plan
+  - the new level has no plan
+  - make a plan view
+  - I need the RCP for this level

@@ -1,0 +1,171 @@
+positive:
+  - given: a project with a dozen MEP colour filters
+    expect: >
+      each named with its kind and the views using it - CHECKED against one
+      view's own Visibility/Graphics, Filters tab, before the list is believed
+
+  - given: a filter known to be on three views
+    expect: those three named, and no others
+
+  - given: viewName naming a view that carries filters (version 2)
+    expect: >
+      filterSettings reads back every filter's whole row of the Filters tab -
+      Enable Filter, Visibility, projection lines, surface foreground and
+      background patterns, transparency, cut lines and patterns, halftone - and
+      says whether the cut columns apply. First read on 2026-09-28 in "heron ai
+      bulding", Revit 2024: the three duct filters on two views, each "cut not
+      applicable" because none of the eight duct categories can be cut
+
+  - given: >
+      version 5 - a plan carrying more than 25 filters (Snowdon's L2 given
+      filters, or a real MEP plan's scratch copy), viewName that plan,
+      onlyCategory "Duct Accessories" (issue #1058 A2)
+    expect: >
+      the view's heading says how many filters it carries and how many of
+      them take Duct Accessories, and only those are written, each with its
+      place number in the whole list; the project line says how many of the
+      project's filters take the category. The answer fits the chat. Then
+      detail full on the same call: every line, pattern and colour back
+
+  - given: version 5 - the same plan, nothing narrowed, detail left out
+    expect: >
+      every filter in one short line - Enable Filter, Visibility, categories,
+      catches - and the heading saying so; filters on views counted in one
+      project line, not written one by one; every do-nothing finding still said
+
+  - given: >
+      version 5 - a plan whose template leaves V/G Overrides Filters out of
+      its control, then the same template controlling them (row 5b-1854)
+    expect: >
+      first: templateOwned false, no "owns the filters" line. Second:
+      templateOwned true, naming the template. Version 4 read the plan's own
+      include list and could say either
+
+  - given: >
+      VERSION 6. viewName "*" on the scratch copy with filters on views
+    expect: >
+      every view with a filter listed as version 5 lists them; skippedViews a
+      number, and no "passed over" sentence, because the answer lists views
+
+negative:
+  - given: version 5 - onlyCategory "Duct Accesories" (misspelt)
+    expect: >
+      the first finding says no category is called that, and no filter is
+      listed - never every filter as if nothing had been narrowed
+
+  - given: any project at all
+    expect: >
+      the report COMPLETES. THIS IS THE FIRST CASE TO RUN. The project browser
+      and system browser come back from the same collector as real views and
+      THROW when asked about filters - a version of this without a guard per view
+      dies partway through and reports whatever it had reached, which reads as a
+      short list rather than as a crash
+
+  - given: a filter applied to no view
+    expect: >
+      named as such, not omitted. That row is the point of the report: a leftover
+      filter and a tidy project look identical without it
+
+  - given: a filter used only inside a view TEMPLATE
+    expect: >
+      VERSION 4 REVERSES THIS CASE (2026-11-01, the safer rule): the filter is
+      IN USE, not in `unusedFilters`, and its finding names the template - see
+      the version 4 case below. Versions 1 to 3 expected what follows, kept as
+      the record: "reported as on no view. Templates are excluded deliberately -
+      a template is not where a drawing is - and this is the one case where
+      'unused' needs a second look before anybody deletes anything"
+
+  # VERSION 4 (2026-11-01). FAILS on version 3, which read real views only and
+  # listed this filter in `unusedFilters` as "ON NO VIEW. Either a leftover".
+  # NOT RUN.
+  - given: >
+      VERSION 4. A filter 'Template Only' applied to NO view directly but
+      carried by the view template 'Mech Plans', which three floor plans
+      follow (their V/G filters controlled by the template); viewName blank
+    expect: >
+      'Template Only' NOT in `unusedFilters`; its finding reads "IN USE through
+      a view template, on no view of its own; and through view template 'Mech
+      Plans' (3 view(s) follow it)", and the first finding counts it among the
+      ones "IN USE through a template". FIND_PURGEABLE_ELEMENTS on the same
+      model lists it as used - the two agree
+  - given: >
+      VERSION 4. The same filter, with the three plans' template removed so
+      no view follows 'Mech Plans' (and no view type names it as the default)
+    expect: >
+      still NOT in `unusedFilters`; its finding names 'Mech Plans' as followed
+      by NO view and says FIND_PURGEABLE_ELEMENTS lists it as used only by
+      unused templates - never "a leftover" while a template carries it
+
+  - given: a project with no filters
+    expect: a plain zero, not silence
+
+  - given: viewName naming a view that does not exist
+    expect: >
+      filterSettings says there is no view called that and nothing was read for
+      it - never an empty string that reads as "no filters". Measured 2026-09-28
+      with "No Such View"
+
+  - given: viewName blank
+    expect: >
+      filterSettings empty and the rest of the report exactly what version 1
+      gave - a caller that only wants the project-wide list is not handed more
+
+  - given: a Revit 2020 model and viewName
+    expect: >
+      the view's heading says Revit 2020 has no Enable Filter tick, and no row
+      claims one. GetIsFilterEnabled arrived at 2021 and is reached by name, so
+      the fragment still compiles and runs on 2020. NOT YET RUN on 2020
+
+  # VERSION 3 - from AUDIT_VIEW_FILTERS. Each FAILS on version 2, which had no
+  # priority, no rule text, no catch count and no verdicts.
+  - given: >
+      VERSION 3. viewName a plan carrying 'Mechanical - Supply' (System
+      Classification contains 'Supply', ducts) above 'Domestic' with its
+      Visibility off, on Revit 2021 or later
+    expect: >
+      filterSettings numbering them "1. 'Mechanical - Supply'" and "2.
+      'Domestic'" in the order the Filters tab lists them, each with its
+      categories, "rule: System Classification contains 'Supply'" and "catches
+      N host element(s) drawn here" - N matching what turns blue - and
+      'Domestic' in `hidden` with a finding naming the view
+
+  - given: VERSION 3. a filter applied with its Enable Filter tick OFF (2021 on)
+    expect: its id in `disabled`, a finding that it is in the list and does nothing
+
+  - given: VERSION 3. a filter added and never given an override
+    expect: >
+      its id in `blankOverride`. A filter carrying ONLY halftone is NOT in it -
+      every slot is asked, and one set is enough
+
+  - given: VERSION 3. a filter on Pipes in a view where Pipes is switched off
+    expect: its id in `nothingToActOn` - the rule is fine, the category is hidden
+
+  - given: VERSION 3. a view whose template controls the filters slot
+    expect: >
+      templateOwned true and a finding naming the template - the answer to "my
+      filter change did not save"
+
+  - given: VERSION 3. viewName a schedule
+    expect: >
+      a note that it does not accept graphic overrides at all - not "carries
+      no filters"
+
+  - given: VERSION 3. Revit 2020
+    expect: >
+      the heading says the order is Revit's, not the dialog's - GetOrderedFilters
+      is absent there - and `disabled` empty with the no-tick sentence, never
+      counted as passed
+
+  - given: >
+      VERSION 6, NEGATIVE. viewName "*" on a model where no view carries a
+      filter (a new project)
+    expect: >
+      filterSettings empty, skippedViews 0 - the project and system browsers,
+      which throw, take no graphic override and are not counted - and the
+      version 5 words exactly, "No view in this model has a filter on it."
+      The "passed over" sentence, or skippedViews above 0, is written down
+      with the views it came from
+
+second_route:
+  - Revit's own Manage then Filters for the list, and one view's Visibility/Graphics for the usage
+  - and that view's Filters tab, top to bottom, for the priority order and each tick

@@ -1,0 +1,128 @@
+heron-agent: HERON-REVIT-LNK-015
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-044
+semantic-identity: "make the Revit links relative, or absolute"
+kind: action
+domain: revit.document
+capability: SET_LINK_PATH_TYPE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO SET_LINK_ROOM_BOUNDING (set-link-room-bounding), on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools", then "ok go ahead merge all". Constitution Article 1: kept, never
+# deleted, so its record and its proof stay readable and it can be brought
+# back. Nothing offers it now - retrieval leaves DEPRECATED out, and its
+# sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to SET_LINK_ROOM_BOUNDING. A proof below is
+# the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: SET_LINK_ROOM_BOUNDING
+  why: >
+    The same tool: a Revit link TYPE's own settings, the same links found
+    the same way (`linkName`, the start of a name, empty for every link),
+    an already-set link never written again, every change read back.
+    SET_LINK_ROOM_BOUNDING since its version 2 takes this card's `pathType`
+    - relative or absolute, a Revit Server or cloud link named and left
+    alone, the model regenerated before the read-back - and its `report`;
+    Room Bounding and the path type are each optional, one at least
+    required. No rule of the two was opposite. Nothing of this card is left
+    out.
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Relative paths let a project folder move as one; absolute paths hold the
+# whole drive path. Revit forbids switching to or from Server, so Revit Server
+# and cloud links are named and left alone.
+#
+# READ BACK: each link type's path type after the change.
+#
+# RELOAD_LINKS reloads; LINK_FILES makes new links.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Switches how Revit links store their path - Relative or Absolute - for one
+  link or every link, as Manage Links' Path Type column does.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # One link by its name or the start of it; an EMPTY value is every link.
+    - name: linkName
+      type: string
+      source: request
+    # "relative" or "absolute".
+    - name: pathType
+      type: string
+      source: request
+  provides:
+    - name: changed
+      role: result
+      type: int
+    - name: alreadyThat
+      # Links already of that path type (D-52).
+      role: accounting
+      type: int
+    - name: report
+      # ONE STRING with every link left alone and why (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (2,954 elements), Revit 2020, session 30308
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyThat 1, asked 1 item(s)
+    [HeronLinkSource.rvt], changed 1, findings 1 item(s) [1 link(s) switched to Absolute and
+    read back; 1 already Abso...], lines 0 item(s), name HeronLinkSource.rvt, refusal (null),
+    report , target PathType, types 2 item(s) [HeronLinkSource.rvt, HeronLinkSource.rvt],
+    wanted absolute. inputs came linkName as given; pathType as given. on Project1
+  negative_case: run with linkName=No Such Link, pathType=absolute instead - chosen because
+    it should not contain what this fragment reports - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned alreadyThat 0, asked 0
+    item(s), changed 0, findings 1 item(s) [No Revit link's name starts "No Such Link". NOTHING
+    WAS CHAN...], lines 1 item(s) [No Revit link's name starts "No Such Link". NOTHING WAS
+    CHAN...], name No Such Link, refusal No Revit link's name starts "No Such Link". NOTHING
+    WAS CHANGED., report No Revit link's name starts "No Such Link". NOTHING WAS CHANGED.,
+    target PathType, types 0 item(s), wanted absolute. inputs came linkName as given; pathType
+    as given. on Project1
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 903c16c1ab54d3b8
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. RevitLinkType.PathType (get and set)
+  and PathType.Absolute, Relative and Server are present 2020 through 2027 -
+  read off RevitAPI.xml in the Nice3point reference packages for all eight
+  releases on 2026-10-12, whose remarks say a path cannot be switched to or
+  from Server.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "make all the links relative"             -> here
+#   "set the architect's link to absolute"    -> here
+#   "reload the links"                        -> RELOAD_LINKS
+#   "link the structural model"               -> LINK_FILES
+
+utterances:
+  - make all the links relative
+  - set the architect's link path to absolute
+  - change the link path type to relative
+  - switch every Revit link to relative paths

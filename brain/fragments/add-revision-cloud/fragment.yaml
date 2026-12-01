@@ -1,0 +1,136 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-002
+semantic-identity: "draw a revision cloud around these elements on this view"
+kind: action
+domain: revit.sheets
+capability: ADD_REVISION_CLOUD
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Draws a revision cloud around a set of elements in one view, tagged to a
+  revision the project already has.
+
+  **It belongs to the revision, not to the drawing.** A cloud carries a
+  revision id, and that id is what puts the change on the revision schedule in
+  the titleblock. A cloud on a view with no revision behind it is a shape on a
+  drawing that no register mentions - which is the failure mode this job has
+  when it is done by hand in a hurry.
+
+  **The revision comes from the request, and is not invented.** Picking "the
+  latest revision" automatically is wrong often enough to matter: the newest
+  revision in the sequence is frequently the one being prepared for next time,
+  and clouding this week's change onto it issues nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+    - name: elements
+      type: IList<Element>
+    - name: revisionId
+      type: ElementId
+      source: request
+    - name: paddingMm
+      type: double
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: IList<ElementId>
+    - name: refused
+      # The elements that got NO cloud, whatever the cause. The evidence it
+      # looked and said no, never a cloud it drew, so it must not count
+      # toward "did this come back empty" (D-52). The WORDS are in
+      # `refusalReasons`; this is the list of who missed out.
+      role: accounting
+      type: IList<ElementId>
+    - name: viewRefused
+      # THE VIEW cannot carry a cloud - a template, a 3D view, a schedule or
+      # a sheet. It says nothing about the revision: a missing revision is
+      # its own sentence in `refusalReasons`, because the fix is different.
+      # The evidence it looked and said no, never a cloud it drew (D-52).
+      role: accounting
+      type: bool
+    - name: refusalReasons
+      # WHY it declined, in the user's words - one sentence per cause, and
+      # the per-element causes carry their counts rather than repeating
+      # themselves. The evidence it looked and said no, never a thing it
+      # FOUND, so it must not count toward "did this come back empty"
+      # (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-09-14'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 29048
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned created 22 item(s)
+    [1543854, 1543861, 1543868, ...], handed 22, notVisibleHere 0, padding 0.984251968503937,
+    paddingMm 300, refusalReasons 0 item(s), refused 0 item(s), revision Revision, revisionMissing
+    false, revitDeclined 0, tooSmallToCloud 0, viewName 'M1', viewProblem (null), viewRefused
+    false. inputs came view as given; elements from the selection (22); revisionId as given;
+    paddingMm as given. on Snowdon-scratch_ajmal.al
+  negative_case: 'run with categoryName=Ducts, inViewOnly=FloorPlan: M1, view=3D HVAC Layout,
+    revisionId=Seq. 1 - Revision 1, paddingMm=300 instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    set-selection with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created 0 item(s), handed 22, notVisibleHere
+    0, padding 0.984251968503937, paddingMm 300, refusalReasons 1 item(s) [''3D HVAC Layout''
+    is a 3D view. A cloud is a 2D annotation an...], refused 22 item(s) [1447716, 1447725,
+    1447768, ...], revision Revision, revisionMissing false, revitDeclined 0, tooSmallToCloud
+    0, viewName ''3D HVAC Layout'', viewProblem ''3D HVAC Layout'' is a 3D view. A cloud is
+    a 2D annotation and has no plane to sit in there - Revit''s own Revision Cloud tool is
+    unavailable in a 3D view too, viewRefused true. inputs came view as given; elements from
+    the selection (22); revisionId as given; paddingMm as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 197e432b6c1bf5ed
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `RevisionCloud.Create(Document, View, ElementId, IList<Curve>)` is unchanged
+  2020 to 2027, as are `View.Origin`, `RightDirection` and `UpDirection`. No
+  ElementId is built from an int, so 2024's 64-bit ids do not reach this code.
+
+  Padding arrives in millimetres and is divided by 304.8 - arithmetic, per
+  D-20.
+
+# ROUTING - repeated in TAG_ELEMENTS_IN_VIEW and OVERRIDE_GRAPHICS_IN_VIEW.
+#
+#   "put a revision cloud around this" -> here
+#   "cloud this change"                -> here
+#   "mark this as revised"             -> here
+#   "tag these"                        -> TAG_ELEMENTS_IN_VIEW - a tag reads a
+#                                        parameter; a cloud marks a CHANGE
+#   "add a revision"                   -> CREATE_REVISION. This fragment needs
+#                                        a revision to EXIST and refuses to
+#                                        invent one; that is what makes one
+#   "which sheets have this revision"  -> LIST_REVISIONS
+#   "circle these in red"              -> OVERRIDE_GRAPHICS_IN_VIEW is the
+#                                        closest thing, and it is a different
+#                                        job: an override is a colour, a cloud
+#                                        is an annotation on the register
+
+utterances:
+  - put a revision cloud around this
+  - cloud this change
+  - add a revision cloud
+  - mark this as revised
+  - cloud these on the drawing
+  - draw a cloud round it

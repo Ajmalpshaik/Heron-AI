@@ -1,0 +1,209 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-119
+semantic-identity: "reinforce these slabs or walls with bars both ways, top and bottom"
+kind: action
+domain: revit.elements
+capability: PLACE_AREA_REINFORCEMENT
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# "T12 AT 200 BOTH WAYS TOP AND BOTTOM" IS THE SENTENCE FOR A SLAB, A RAFT OR
+# A WALL. Revit's area reinforcement covers the whole host to its own boundary,
+# inside its own rebar cover, in up to four layers. Every layer is the
+# modeller's, from his spec, and each must be said - "none" for one that is not
+# wanted - because leaving a top mesh out is a design decision (D-33):
+#   topMajor, topMinor        "<bar type> @ <spacing in mm>" or "none"
+#   bottomMajor, bottomMinor  the same
+#   majorDirection            a slab: x, y, or an angle in degrees from the
+#                             model's x axis; a wall: horizontal or vertical
+#   hook                      a hook for the bar ends at the boundary, or left
+#                             out: none
+#   areaReinforcementType     the type by name, or left out: the only one
+#                             loaded (Revit's default is made if there is none,
+#                             and said; two or more are named and asked)
+# ON A WALL "TOP" IS THE EXTERIOR FACE AND "BOTTOM" THE INTERIOR FACE, which
+# is how Revit names the layers there (Exterior Major Direction is
+# REBAR_SYSTEM_ACTIVE_FRONT_DIR_1, read off RevitAPI.xml 2026-10-19). The
+# answer prints each layer with Revit's own label so it is never in doubt.
+#
+# A BAR TYPE IS ITS EXACT NAME OR A DIAMETER IN MILLIMETRES (D-71).
+#
+# SKIPPED AND NAMED: anything but a floor or a wall; a non-structural or
+# non-concrete host; a host already holding area reinforcement (a second run
+# would double it); a curved wall asked for a horizontal major direction.
+#
+# EACH HOST IS ALL OR NOTHING - a layer Revit refuses removes that host's area
+# reinforcement again - and READ BACK after a regenerate: each layer on or
+# off, its bar type, spacing and number of lines.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Places area reinforcement over whole concrete slabs, foundation slabs and
+  walls - top and bottom (exterior and interior) layers, major and minor
+  directions - from the bar types, spacings and direction the modeller gives.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: majorDirection
+      type: string
+      source: request
+    - name: topMajor
+      type: string
+      source: request
+    - name: topMinor
+      type: string
+      source: request
+    - name: bottomMajor
+      type: string
+      source: request
+    - name: bottomMinor
+      type: string
+      source: request
+    - name: hook
+      type: string
+      source: request
+      optional: true
+      absent: none
+    - name: areaReinforcementType
+      type: string
+      source: request
+      optional: true
+      absent: only
+  provides:
+    - name: placed
+      # Area reinforcement elements made and read back.
+      role: result
+      type: IList<ElementId>
+    - name: hostsReinforced
+      role: result
+      type: IList<ElementId>
+    - name: skipped
+      role: accounting
+      type: IList<string>
+    - name: readBackWrong
+      role: accounting
+      type: IList<string>
+    - name: report
+      role: accounting
+      type: string
+    - name: refused
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-22'
+  by: Ajmal PS
+  model: Structure Night Test (9,179 elements), Revit 2020, session 60544
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name with this phase''s own values - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned areaType AreaReinforcementType,
+    areaTypeMade false, areaTypeText only, areaTypes 1 item(s) [Structural Area Reinforcement
+    1], barList Func`1, barTypeFrom Func`3, barTypes 11 item(s) [13M, 10M, 16M, ...], direction
+    horizontal, either Func`4, findings 2 item(s) [5 area reinforcement(s) placed and read
+    back in 5 host(s); 1..., Walls ''Exterior - 300mm Concrete'' (id 123276): already holds...],
+    floorIds 4 item(s) [Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[],
+    Autodesk.Revit.DB.BuiltInParameter[], ...], genericIds 4 item(s) [Autodesk.Revit.DB.BuiltInParameter[],
+    Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[], ...], hookText
+    none, hookType (null), hookTypes 5 item(s) [Standard - 90 deg., Standard - 180 deg., Stirrup/Tie
+    - 90 deg., ...], hostsReinforced 5 item(s) [123964, 124071, 124110, ...], invariant CultureInfo,
+    layerAsks 4 item(s) [(top major, 10M @ 150), (top minor, none), (bottom major, none),
+    ...], layerValues 4 item(s) [(Autodesk.Revit.DB.Structure.RebarBarType, 0.492125984251968...,
+    (, 0), (, 0), ...], lines 5 item(s) [Walls ''Exterior - 300mm Concrete'' (id 123964):
+    area reinforc..., Walls ''Exterior - 300mm Concrete'' (id 124071): area reinforc..., Walls
+    ''Exterior - 300mm Concrete'' (id 124110): area reinforc..., ...], mm Func`2, nominalOf
+    Func`2, param Func`3, placed 5 item(s) [272534, 272539, 272544, ...], readBackWrong 0
+    item(s), refused , report Walls ''Exterior - 300mm Concrete'' (id 123964): area reinforcement
+    id 272534, major direction horizontal, layout Maximum Spacing, 0 bar set(s) in it; Exterior
+    Major Direction ''10M'' @ 150 mm, 75 lines | Walls ''Exterior - 300mm Concrete'' (id 124071):
+    area reinforcement id 272539, major direction horizontal, layout Maximum Spacing, 0 bar
+    set(s) in it; Exterior Major Direction ''10M'' @ 150 mm, 75 lines | Walls ''Exterior -
+    300mm Concrete'' (id 124110): area reinforcement id 272544, major direction horizontal,
+    layout Maximum Spacing, 0 bar set(s) in it; Exterior Major Direction ''10M'' @ 150 mm,
+    75 lines | Walls ''Exterior - 300mm Concrete'' (id 138817): area reinforcement id 272549,
+    major direction horizontal, layout Maximum Spacing, 0 bar set(s) in it; Exterior Major
+    Direction ''10M'' @ 150 mm, 75 lines | Walls ''Exterior - 300mm Concrete'' (id 139121):
+    area reinforcement id 272554, major direction horizontal, layout Maximum Spacing, 0 bar
+    set(s) in it; Exterior Major Direction ''10M'' @ 150 mm, 75 lines, skipped 1 item(s) [Walls
+    ''Exterior - 300mm Concrete'' (id 123276): already holds...], styleFloat NumberStyles,
+    typeAndSpacing Func`3, wallIds 4 item(s) [Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[],
+    Autodesk.Revit.DB.BuiltInParameter[], ...]. inputs came elements from select-by-category-name
+    (6); majorDirection as given; topMajor as given; topMinor as given; bottomMajor as given;
+    bottomMinor as given; hook not given - "none", the card''s own default (optional); areaReinforcementType
+    not given - "only", the card''s own default (optional). on Structure Night Test'
+  negative_case: 'run with bottomMajor=none, bottomMinor=none, majorDirection=x, topMajor=10M
+    @ 150, topMinor=none arranged with categoryName=Walls, inViewOnly=ThreeD: {3D} instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running select-by-category-name with this phase''s own values - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    areaType AreaReinforcementType, areaTypeMade false, areaTypeText only, areaTypes 1 item(s)
+    [Structural Area Reinforcement 1], barList Func`1, barTypeFrom Func`3, barTypes 11 item(s)
+    [13M, 10M, 16M, ...], direction x, either Func`4, findings 7 item(s) [0 area reinforcement(s)
+    placed and read back in 0 host(s); 6..., Walls ''Exterior - 300mm Concrete'' (id 123276):
+    already holds..., Walls ''Exterior - 300mm Concrete'' (id 123964): a wall''s majo...,
+    ...], floorIds 4 item(s) [Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[],
+    Autodesk.Revit.DB.BuiltInParameter[], ...], genericIds 4 item(s) [Autodesk.Revit.DB.BuiltInParameter[],
+    Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[], ...], hookText
+    none, hookType (null), hookTypes 5 item(s) [Standard - 90 deg., Standard - 180 deg., Stirrup/Tie
+    - 90 deg., ...], hostsReinforced 0 item(s), invariant CultureInfo, layerAsks 4 item(s)
+    [(top major, 10M @ 150), (top minor, none), (bottom major, none), ...], layerValues 4
+    item(s) [(Autodesk.Revit.DB.Structure.RebarBarType, 0.492125984251968..., (, 0), (, 0),
+    ...], lines 0 item(s), mm Func`2, nominalOf Func`2, param Func`3, placed 0 item(s), readBackWrong
+    0 item(s), refused , report , skipped 6 item(s) [Walls ''Exterior - 300mm Concrete'' (id
+    123276): already holds..., Walls ''Exterior - 300mm Concrete'' (id 123964): a wall''s
+    majo..., Walls ''Exterior - 300mm Concrete'' (id 124071): a wall''s majo..., ...], styleFloat
+    NumberStyles, typeAndSpacing Func`3, wallIds 4 item(s) [Autodesk.Revit.DB.BuiltInParameter[],
+    Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[], ...]. inputs
+    came elements from select-by-category-name (6); majorDirection as given; topMajor as given;
+    topMinor as given; bottomMajor as given; bottomMinor as given; hook not given - "none",
+    the card''s own default (optional); areaReinforcementType not given - "only", the card''s
+    own default (optional). on Structure Night Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 0c96ff45f458cde3
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  AreaReinforcement.Create(Document, Element, XYZ, ElementId, ElementId,
+  ElementId) - the host-boundary form - GetRebarInSystemIds,
+  AreaReinforcementType.CreateDefaultAreaReinforcementType and every
+  REBAR_SYSTEM_* parameter used here, the _GENERIC ones included, are one
+  signature and one value on every release 2020-2027 (read off the shipped
+  assemblies 2026-10-19). BarDiameter on 2020-2021, BarNominalDiameter from
+  2022, for matching a diameter.
+
+# ROUTING - the same rows are in every rebar card.
+#
+#   "T12 at 200 both ways in this slab"         -> here
+#   "reinforce the raft top and bottom"         -> here
+#   "T10 at 150 both faces of these walls"      -> here
+#   "lay a mesh sheet in this slab"             -> PLACE_FABRIC_REINFORCEMENT
+#   "bars along this slab edge"                 -> PLACE_PATH_REINFORCEMENT
+#   "bottom mesh in these pad footings"         -> PLACE_FOOTING_REBAR
+utterances:
+  - put T12 at 200 both ways top and bottom in this slab
+  - reinforce these walls with T10 at 150 each face
+  - add area reinforcement to the raft
+  - place slab rebar bottom both ways
+  # ADDED 2026-11-21, row 5b-1347 (issue #956). Claimed for this card in
+  # CREATE_LEVELS' routing note; on main the model alone sent it to
+  # CREATE_WALLS_BY_FACE. Declared so identity answers it on every backend.
+  - T10 at 150 both faces of these walls

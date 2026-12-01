@@ -1,0 +1,163 @@
+heron-agent: HERON-REVIT-SCH-026
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-063
+semantic-identity: "put this schedule on a sheet - a different call from placing a view"
+kind: action
+domain: revit.schedules
+capability: PLACE_SCHEDULE_ON_SHEET
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO PLACE_VIEW_ON_SHEET (place-view-on-sheet), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools". Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable
+# and it can be brought back. Nothing offers it now - retrieval leaves
+# DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to PLACE_VIEW_ON_SHEET. The proof
+# below is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: PLACE_VIEW_ON_SHEET
+  why: >
+    The same job: put this on a sheet at a point and read back where it
+    landed. PLACE_VIEW_ON_SHEET version 4 places schedules as this card did
+    - ScheduleSheetInstance.Create, the point taken as the schedule's top-
+    left corner where a view's is its viewport's centre and layout saying
+    which, a schedule already on another sheet placed again since a schedule
+    may be on many sheets (Revit's rule), a schedule template refused by
+    name, Revit's refusal and a placement that made nothing said and never
+    counted, and placedAt read back in millimetres. Where the rules differed
+    the safer was kept: a placeholder sheet is refused by name, and several
+    schedules go on a grid rather than all at one point.
+
+purpose: >
+  Puts a schedule onto a sheet, at a given point, and reports where each one
+  actually landed.
+
+  **A SCHEDULE IS NOT PLACED THE WAY A VIEW IS, AND THAT IS THE WHOLE REASON
+  THIS EXISTS.** A view goes on a sheet as a `Viewport`; a schedule goes on as a
+  `ScheduleSheetInstance`, a different call. `PLACE_VIEW_ON_SHEET` already knows
+  this - it asks `Viewport.CanAddViewToSheet` first and names *"a schedule that
+  needs a different call"* among the refusals it expects. It was refusing
+  schedules correctly with nothing to hand them to. This is that call.
+
+  IT ALSO EXISTS BECAUSE THE SENTENCE WENT SOMEWHERE WORSE. Measured before this
+  batch, *"put the schedule on the sheet"* returned `CREATE_SHEET_LIST`, which
+  makes a NEW schedule listing every sheet in the project - a plausible-looking
+  result with nothing to do with what was asked.
+
+  **THE SAME SCHEDULE CAN GO ON MANY SHEETS, WHICH IS THE OPPOSITE OF A VIEW.**
+  A view can be on one sheet only and Revit refuses the second attempt; a
+  schedule can be placed repeatedly, so nothing here refuses a repeat. That
+  difference is worth stating because the view rule is the one people carry
+  over, and it makes an accidental double placement possible in a way it is not
+  for a drawing.
+
+  **THE POINT IS IN mm AND IS THE SHEET'S OWN COORDINATES.** Millimetres are
+  divided by 304.8 as plain arithmetic at the edge - no units API. The origin is
+  the sheet's, not the title block's, and the placed position is READ BACK in mm
+  rather than echoed, because that is the number somebody checks against the
+  drawing.
+
+  **A SCHEDULE HANGS FROM ITS TOP-LEFT.** The point given is where the corner
+  goes, so a schedule grows downwards and to the right from it. Stated because
+  the first guess is usually the centre, and a schedule placed by its centre sits
+  half off the sheet.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: sheetId
+      type: ElementId
+      source: request
+    - name: atXMm
+      type: double
+      source: request
+    - name: atYMm
+      type: double
+      source: request
+  provides:
+    - name: placed
+      role: result
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+    - name: placedAt
+      role: result
+      type: IList<string>
+
+proof:
+  date: '2026-09-14'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,644 elements), Revit 2024, session 33220
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    find-schedules with this phase's own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned atXMm 100, atYMm 200, placed 1
+    item(s) [1544310], placedAt 1 item(s) ['HERON DUCT SCHEDULE' on sheet 'Notes, Symbols
+    & Schedules' ...], refused 0 item(s), sheet ViewSheet. inputs came elements from find-schedules
+    (1); sheetId as given; atXMm as given; atYMm as given. on Snowdon-scratch_ajmal.al
+  negative_case: run with nameContains=ZZZ NO SUCH SCHEDULE, sheetId=M002, atXMm=100, atYMm=200
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running find-schedules with this phase's own values - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    atXMm 100, atYMm 200, placed 0 item(s), placedAt 0 item(s), refused 0 item(s), sheet ViewSheet.
+    inputs came elements from find-schedules (0); sheetId as given; atXMm as given; atYMm
+    as given. on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 27eae5370ba8e9a9
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ScheduleSheetInstance.Create(Document,
+  ElementId, ElementId, XYZ)` and its `ScheduleId` and `Point` properties are
+  present and unchanged 2020 through 2027, with the same argument counts.
+
+  The sheet arrives as an `ElementId` and is resolved with `doc.GetElement`, so
+  nothing here builds an id from a number or reads one as a number, and 2024's
+  64-bit change does not reach this code.
+
+  **No units API is called.** mm to internal feet by dividing by 304.8, and back
+  by multiplying, plain arithmetic at the edge - which is what D-20 requires and
+  what keeps this working across the 2021 units break.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "put the schedule on the sheet"    -> here. A SCHEDULE needs
+#                                         ScheduleSheetInstance, not a viewport
+#   "put this view on a sheet"         -> PLACE_VIEW_ON_SHEET, which refuses
+#                                         schedules on purpose and points here
+#   "make a sheet list"                -> CREATE_SHEET_LIST - a NEW schedule of
+#                                         every sheet, and what "put the
+#                                         schedule on the sheet" used to return
+#   "make a new sheet"                 -> CREATE_SHEETS. Creating the sheet and
+#                                         placing on it stay different jobs
+#   "which schedules are there"        -> FIND_SCHEDULES
+#   "export it instead"                -> EXPORT_SCHEDULE_TO_CSV
+
+utterances:
+  - put the schedule on the sheet
+  - place this schedule on the drawing
+  - add the schedule to the sheet
+  - drop the quantity schedule onto the sheet
+  - i need the schedule on this drawing
+  - put the door schedule on sheet A101

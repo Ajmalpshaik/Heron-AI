@@ -1,0 +1,342 @@
+heron-agent: HERON-REVIT-CAT-009
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-031
+semantic-identity: "what categories does this model actually have, and the object style of each one - its line weights, colours, pattern and material in Object Styles"
+# IDENTITY NAMES THE MATERIAL (2026-11-21, row 5b-1954, issue #1188): it said
+# "how it draws in Object Styles", and every object-style MATERIAL question
+# reached SET_OBJECT_STYLE, a write, on both re-ranked backends, which read
+# the identity and the first eight sentences. Measured on all four backends.
+kind: filter
+domain: revit.document
+capability: LIST_CATEGORIES
+# Version 2 (2026-10-14, FRAGMENT-ISSUES 5b-464): reads OBJECT STYLES as well -
+# every category's and subcategory's projection line colour, projection and cut
+# line weight and projection line pattern, as one string, one row per line; in
+# a family the family's own category and its subcategories first. Version 1
+# listed the names, the bindable count and the sub-category total, and those
+# three are unchanged. An optional `everySubcategory` lists every other
+# category's subcategories too; left out it is false. Nothing read a
+# category's own graphics before this, so "what colour is the signature
+# subcategory" was answered by a WRITE - the routing outcome D-86 does not
+# leave to judgement.
+# Version 3 (2026-10-17, FRAGMENT-ISSUES 5b-630): an optional `categories`
+# names the rows to report - "Generic Annotations", "Generic Annotations >
+# Signature", several with commas, capitals and extra spaces forgiven - and a
+# new count, `styleRows`, says how many rows came back. Left out it is "all",
+# version 2's answer exactly. A name the document has not got is answered with
+# the nearest names it has, and no table. Asking for one subcategory's colour
+# printed all 303 Object Styles rows of a family, twice in one chat. The
+# identity gained "the object style of each one": the re-ranker reads only
+# identity, capability and domain, and without those words "show the object
+# style of Generic Annotations" reached TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS,
+# a write, on both re-ranked backends (measured in row 5b-630).
+# Version 4 (2026-11-20, FRAGMENT-ISSUES 5b-1427, the owner's yes of
+# 2026-11-20 on Ajmalpshaik/Heron-AI#926): every Object Styles row ends with
+# two more columns - the Material Object Styles shows ("-" on an annotation
+# row, "none" where none is set) and the category's kind, Model, Annotation
+# or Analytical, which says which tab holds it. The first five columns are
+# unchanged. "What material is set for generic models in object styles" had
+# no material to answer with. Those are every column Object Styles has.
+# THE PURPOSE DOES NOT SAY "material", ON PURPOSE - measured 2026-11-20 with
+# tools/score-routing.py, main against this branch: with material in the
+# purpose, in either of two wordings, "set the material of generic models in
+# object styles" left SET_OBJECT_STYLE for this read on the model backend.
+# Without it nothing moved the wrong way on lexical or model; the material
+# question still reaches this card on model and SET_OBJECT_STYLE on lexical,
+# as on main. The re-ranked backends were NOT ASKED - none here.
+# Version 3 was PROVEN (the proof block below, kept as its record); the C#
+# moved, so it is DRAFT until NEEDS-CHECKING Group OQ is run (D-30).
+version: 4
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# NOTHING LISTED THEM. SELECT_BY_CATEGORY_NAME returned NEAR MISSES when a name
+# did not match, which was the closest thing in the library and is not a list -
+# it only answered once somebody had already guessed wrong. So the question a
+# modeller asks first, what is even in here, had no answer. (That card was
+# merged into FILTER_ELEMENTS_BY_CATEGORY on 2026-11-01, where a word that is
+# no category is refused and no near misses are listed - this list is where
+# the names are.)
+#
+# CATEGORY NAMES ARE LOCALISED AND THE INTERNAL IDENTIFIERS ARE NOT. On a
+# French or Arabic Revit the names come back in that language. That is not a
+# defect to work around: it is exactly why FILTER_ELEMENTS_BY_CATEGORY takes the
+# name Revit shows, and
+# this fragment is what tells somebody which names their machine will accept.
+#
+# IT LISTS WHAT THE DOCUMENT HAS, NOT WHAT REVIT KNOWS. Every release carries
+# hundreds of built-in categories whether or not the model uses them. This
+# reads Document.Settings.Categories, the document's own set, and reports
+# sub-categories with it because that is where an object style lives.
+#
+# OBJECT STYLES ARE READ OFF THE CATEGORY ITSELF (version 2) - Manage > Object
+# Styles in a project, the Model Objects and Annotation Objects tabs in the
+# Family Editor - never off a view. A view's override of a category is
+# REPORT_CATEGORY_OVERRIDES, and the two answer different questions: "what
+# colour is Walls" here, "why are the walls red in this view" there. The cut
+# line weight is given only where the category is cut (IsCuttable); "-"
+# otherwise. Solid is the solid pattern's own id; "none" is no pattern, no
+# weight or no colour set.
+#
+# ONE STRING, ONE LINE PER ROW: `objectStyles`. Its first line says what the
+# rows are and what was left out, its second names the columns. A reply shows a
+# list as its first three items, each cut to sixty characters, and a string
+# whole (RevitFragment.Describe), so the rows travel as text.
+#
+# LEFT OUT, NARROWED BY ONE SWITCH. In a family the family's own category
+# (doc.OwnerFamily.FamilyCategory) and every subcategory of it come first; every
+# other category follows as its own row, sorted by name, and its subcategories
+# only with `everySubcategory` - a project has hundreds, and a reply would carry
+# every one.
+#
+# NARROWED BY NAME (version 3). Row 5b-464 left this out because the add-in
+# then bound an absent value only for an optional bool. Since row 5b-488 a
+# need marked `optional: true` with `absent: <text>` is read, when left out,
+# as if that text had been typed (HeronBindingNote.DeclaredAbsent) - so
+# `categories` is a string with `absent: all`, and no caller of version 2 has
+# to send it. A category named alone is its own row and every subcategory of
+# it; "category > subcategory" is that one row; a bare name no category has is
+# every subcategory of that name, under whichever categories have one. Rows
+# come in the order asked, each once. `everySubcategory` does nothing to a
+# narrowed answer, and the first line says so when it is set.
+#
+# A NAME IT HAS NOT GOT IS ANSWERED WITH THE NEAREST NAMES, NEVER AN EMPTY
+# TABLE. A column line over no rows reads as "nothing there"; what is true is
+# "not by that name". With nothing matched, objectStyles is one line - what was
+# asked and up to five nearest names each, nearest by spelling, a name holding
+# the words first - and styleRows is 0. A category found but not its
+# subcategory is answered with that category's own subcategories; an internal
+# category is named as internal. A comma splits names, so a subcategory whose
+# own name holds a comma cannot be asked for by name.
+#
+# AN INTERNAL CATEGORY HAS NO ROW. Object Styles shows model, annotation and
+# analytical categories; an internal one is counted in the first line and left
+# out.
+#
+# ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
+purpose: >
+  Answers what categories this document has and how each category and
+  subcategory draws its lines in Object Styles - the projection line colour,
+  the projection and cut line weight and the line pattern. In a family, the
+  family's own category and its subcategories come first. Also counts the
+  categories that can carry a project parameter.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # true lists every subcategory of every category. Absent is false: in a
+    # family, the family's own category's subcategories and every other
+    # category's own row; in a project, one row per category. `optional: true`
+    # is what lets it be left out (HeronBindingNote.AbsentValue).
+    - name: everySubcategory
+      type: bool
+      source: request
+      optional: true
+    # VERSION 3. The categories and subcategories to report, comma separated -
+    # "Generic Annotations", "Generic Annotations > Signature". Capitals and
+    # extra spaces are forgiven. Left out it is "all" (`absent: all`,
+    # HeronBindingNote.DeclaredAbsent): every row, version 2's answer exactly;
+    # an empty value is the same.
+    - name: categories
+      type: string
+      source: request
+      optional: true
+      absent: all
+  provides:
+    - name: names
+      role: result
+      type: IList<string>
+    - name: bindable
+      # How many of them can carry a project parameter - the number that decides
+      # whether ADD_PROJECT_PARAMETER can reach a category at all. A thing it
+      # FOUND, so a result (D-52).
+      role: result
+      type: int
+    - name: objectStyles
+      # Object Styles, one row per line: "category > subcategory | projection
+      # line colour R,G,B | projection line weight | cut line weight (- not
+      # cut) | projection line pattern | material (- annotation) | category
+      # type" - the last two since version 4 - after a first line saying what the
+      # rows are and what was left out. A STRING because a reply cuts a list
+      # to three items of sixty characters.
+      role: result
+      type: string
+    - name: familySubcategories
+      # How many subcategories the family's own category has - the rows that
+      # follow its own row at the top of objectStyles. 0 in a project, and 0 in
+      # a family whose category has none: that is the proof's negative leg.
+      role: result
+      type: int
+    - name: styleRows
+      # VERSION 3. How many Object Styles rows objectStyles carries - 1 for one
+      # subcategory asked by name, 0 when nothing asked is in the document. A
+      # thing it FOUND, so a result.
+      role: result
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124 (3,349 elements), Revit 2024, session 26904
+  positive_case: 'run with categories=Walls - the first of 3 tracked inputs. returned askedText
+    Walls, bindable 145, everySubcategory false, familySubcategories 0, findings 2 item(s)
+    [381 category/categories in this document, 145 of which can c..., Object Styles, 15 row(s),
+    read off each category - not a vie...], names 381 item(s) [Abutment Foundation Tags, Abutment
+    Pile Tags, Abutment Tags, ...], narrowed true, objectStyles Object Styles, 15 row(s),
+    read off each category - not a view''s override. Only the name(s) asked: Walls.
+
+    category > subcategory | projection line colour R,G,B | projection line weight | cut line
+    weight (- not cut) | projection line pattern | material (- annotation) | category type
+
+    Walls | 0,0,0 | 1 | 3 | Solid | Default Wall | Model
+
+    Walls > <Hidden Lines> | 0,0,0 | 2 | - | Dash | none | Model
+
+    Walls > Common Edges | 0,0,0 | 2 | - | Solid | none | Model
+
+    Walls > Curtain Wall Grids | 0,0,0 | 1 | - | none | none | Model
+
+    Walls > Cut Pattern | 0,0,0 | 1 | - | none | none | Model
+
+    Walls > Finish 1 [4] | 0,0,0 | 2 | - | Solid | none | Model
+
+    Walls > Finish 2 [5] | 0,0,0 | 2 | - | Solid | none | Model
+
+    Walls > Membrane Layer | 0,0,0 | 1 | - | Solid | none | Model
+
+    Walls > Non-Core Layers | 0,0,0 | 1 | - | Solid | none | Model
+
+    Walls > Structure [1] | 0,0,0 | 1 | - | Solid | none | Model
+
+    Walls > Substrate [2] | 0,0,0 | 1 | - | Solid | none | Model
+
+    Walls > Surface Pattern | 0,0,0 | 1 | - | none | none | Model
+
+    Walls > Thermal/Air Layer [3] | 0,0,0 | 1 | - | Solid | none | Model
+
+    Walls > Wall Sweep - Cornice | 0,0,0 | 1 | - | Solid | Default Wall | Model
+
+    Walls > Wall Sweeps | 0,0,0 | 1 | - | none | none | Model, settings Settings, styleRows
+    15, subTotal 398. inputs came everySubcategory as given; categories as given. on Night
+    Rig 1124'
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). list-categories\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 3 different inputs:\n\n      categories=Walls -> styleRows 15\n      categories=Doors\
+    \ -> styleRows 12\n      categories=Furniture -> styleRows 4\n\n    Different inputs,\
+    \ exact matches every time. A fragment falling back to the active view, the whole model,\
+    \ or a previous run could not do that."
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 097734da8ff0214c
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Document.Settings.Categories`, `Category.Name`, `Category.SubCategories` and
+  `Category.AllowsBoundParameters` are present 2020 through 2027 - read off the
+  reference assemblies at both ends on 2026-09-18. `Categories` is iterated
+  rather than indexed, so nothing here depends on an ordering Revit does not
+  promise. Version 2 adds `Category.LineColor`, `GetLineWeight` (an `int?`),
+  `GetLinePatternId`, `IsCuttable` and `CategoryType`,
+  `LinePatternElement.GetSolidPatternId`, `Document.IsFamilyDocument`,
+  `Document.OwnerFamily` and `Family.FamilyCategory` - read off tools/api-surface
+  for all eight releases on 2026-10-14, each 2020-2027 with one signature; the
+  same members CREATE_LINE_STYLE and SET_FAMILY_FORM_SUBCATEGORY already call.
+  Version 3 adds no Revit member: narrowing by name and the nearest names are
+  string work on the names version 2 already reads.
+
+# ROUTING - repeated in FILTER_ELEMENTS_BY_CATEGORY and REPORT_FILTERABLE_PARAMETERS;
+# the object-style rows in CREATE_LINE_STYLE, SET_FAMILY_FORM_SUBCATEGORY and
+# DRAW_FAMILY_DETAIL_LINES.
+#
+#   "what categories are in this model" -> here
+#   "what colour is the signature subcategory" -> here - its Object Styles row
+#   "what line weight is the hidden lines subcategory" -> here
+#   "list the object styles in this family" -> here
+#   "what colour is the Signature subcategory" -> here, categories
+#                                          "Generic Annotations > Signature" -
+#                                          one row, not the whole table
+#   "show the object style of Generic Annotations" -> here, categories "Generic
+#                                          Annotations" - on the trained model and
+#                                          both re-ranked backends; on the lexical
+#                                          backend alone it still reaches
+#                                          REMAP_LINE_STYLES, a write, as on main.
+#                                          Declaring it moved another question onto
+#                                          a write (row 5b-630)
+#   "what colour are the lines in this family" -> here
+#   "everything in duct accessories"    -> FILTER_ELEMENTS_BY_CATEGORY - and this
+#                                          fragment is what tells you the name
+#                                          that machine will accept
+#   "which parameters can I filter on"  -> REPORT_FILTERABLE_PARAMETERS
+#   "what category overrides are on this view" -> REPORT_CATEGORY_OVERRIDES - a
+#                                          view's override, not the category's
+#                                          own style
+#   "make a red dashed line style"      -> CREATE_LINE_STYLE - the write
+#   "what are the object style settings for Pipes" -> here, categories "Pipes"
+#                                          - declared 2026-11-02 (row 5b-1425)
+#   "set the projection line weight of Doors to 3" -> SET_OBJECT_STYLE - the
+#                                          write to a category's own Object Styles
+#   "put this extrusion on the Hidden Lines subcategory" -> SET_FAMILY_FORM_SUBCATEGORY
+
+utterances:
+  - list the categories
+  - what categories are in this model
+  - show me all categories
+  - which categories can take a parameter
+  - what colour are the lines in this family
+  - what colour is the signature subcategory
+  - what line weight is the hidden lines subcategory
+  # EIGHTH ON PURPOSE (row 5b-1954, issue #1188): the re-ranker reads a card's
+  # first eight sentences (D-134), and with no material question among them
+  # every object-style material question reached SET_OBJECT_STYLE, a write, on
+  # both re-ranked backends. Moved up from the end.
+  - what material is set for generic models in object styles
+  - list the object styles in this family
+  # ADDED 2026-11-02, row 5b-1414 (FIXED). The routing table above claims it;
+  # it reached this card by ranking until REPORT_DIMENSION_TYPES - another read
+  # of a "style" - was added and took it. Declared, so identity answers it.
+  - show the object style of Generic Annotations
+  # ADDED 2026-11-02, row 5b-1425 (FIXED). Without the host's question flag
+  # it reached CREATE_LINE_STYLE, a write, while SET_OBJECT_STYLE was being
+  # built. Declared, so identity answers it here.
+  - what are the object style settings for Pipes
+  # ADDED 2026-11-20, row 5b-1873 (GitHub issue #1078). On lexical, CI's
+  # backend, it reached TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS, a write,
+  # though this read gives every row's weights and colours. Declared here
+  # (D-86). The row's two MATERIAL questions were declared beside it and
+  # measured: they sent "set the material of generic models in object
+  # styles" from SET_OBJECT_STYLE to this read on the model backend - the
+  # same trade the purpose was refused for - so they were taken back.
+  - list the categories with their line weights and colours
+  # ADDED 2026-11-21, row 5b-1873 (issue #1078): two questions about the Material
+  # column this card reads (version 4) that reached SET_OBJECT_STYLE or
+  # TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS, writes. Declared with SET_OBJECT_STYLE's
+  # "set the material of generic models in object styles" beside them, which the
+  # first try lost to this read on the model backend. The other of the two,
+  # "what material is set for generic models in object styles", was moved up
+  # to eighth the same day (row 5b-1954, above); this one stays here.
+  - which categories have a material in object styles
+  # ADDED 2026-11-21, row 5b-1954 (issue #1188). The material question in
+  # other words. At the END, so the eight the re-ranker reads (D-134) are
+  # unchanged; the row's own sentences are not declared.
+  - what material does each category use in object styles
+  - tell me the object style material of each category

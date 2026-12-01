@@ -1,0 +1,161 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-033
+semantic-identity: "the real schedules in this model, not Revit's own internal ones"
+kind: filter
+domain: revit.views
+capability: FIND_SCHEDULES
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO FIND_VIEWS (find-views), on the owner's
+# instruction in conversation: "make sure there is no duplicate tools", then
+# "ok go ahead merge all". Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to FIND_VIEWS. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FIND_VIEWS
+  why: >
+    The same job - which views are in the model, with the ones nobody means
+    counted and set aside; a schedule is a view. FIND_VIEWS version 2 returns
+    the real schedules when viewType Schedule is asked, schedule templates
+    counted in skippedTemplates and Revit's angle-bracketed internal ones in
+    skippedInternal, by name, the count reported so a wrong exclusion is
+    visible; matchedButExcluded as here. Where the rules differed the safer
+    was kept: schedules come back ONLY when asked for, never among the
+    drawings, which was this card's own reason for existing. Nothing was not
+    carried.
+
+purpose: >
+  Answers "which schedules" for everything that acts on one - adding columns,
+  exporting to CSV, placing on a sheet.
+
+  IT EXISTS BECAUSE `FIND_VIEWS` DELIBERATELY EXCLUDES SCHEDULES. A schedule is
+  a `View`, and returning it among the drawings would let an action that
+  duplicates or applies a template reach one. That exclusion left nothing able
+  to hand a schedule to anything - a gap created by a correct decision, and the
+  answer is this fragment rather than loosening the other one.
+
+  TWO KINDS OF SCHEDULE ARE NOT SCHEDULES A PERSON MEANS, and both come back
+  from a plain collector:
+
+  - **schedule templates** (`IsTemplate`), the same trap `FIND_VIEWS` has with
+    view templates
+  - **Revit's own internal ones**, which it creates for its bookkeeping and
+    names in angle brackets - a revision schedule being the common one
+
+  Both are EXCLUDED AND COUNTED, so a name that matched only an internal
+  schedule is distinguishable from a name that matched nothing. Those are
+  different situations and a bare zero cannot tell them apart.
+
+  **"THE DRAWING LIST" IS AMBIGUOUS AND BOTH ANSWERS ARE RIGHT.** In Revit a
+  sheet list IS a schedule, so that sentence can mean either the sheets
+  themselves or the schedule that lists them:
+
+  | What you meant | Use |
+  |---|---|
+  | The sheets — to place views on, renumber, export | `FIND_SHEETS` |
+  | The schedule that lists them — to add a column, export to CSV | **this fragment** |
+
+  `FIND_SHEETS` carries the same table. A cross-reference written one way only
+  routes whoever lands on the newer file, and which one a search returns is not
+  something either fragment chooses.
+
+  **THE THREE THINGS THIS HANDS SCHEDULES TO NOW ALL EXIST.** This fragment's
+  purpose named "adding columns, exporting to CSV, placing on a sheet" from the
+  day it was written, and two of the three had no fragment until 2026-09-04.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: nameContains
+      type: string
+      source: request
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: skippedTemplates
+      # Schedule templates passed over. How many it looked at and set
+      # aside, never a schedule it found.
+      role: accounting
+      type: int
+    - name: skippedInternal
+      # Revit's own internal schedules - revision schedules and the like.
+      # Evidence it looked, not a match.
+      role: accounting
+      type: int
+    - name: matchedButExcluded
+      # Schedules that matched the name but are templates or Revit's own
+      # internal ones - TWO KINDS OF SCHEDULE THAT ARE NOT SCHEDULES A PERSON
+      # MEANS. Deliberately not in the answer (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-09-08'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 1680
+  positive_case: run as it would normally be run. returned elements 1 item(s) [Space Schedule],
+    found 1 item(s) [Space Schedule], matchedButExcluded 0, skippedInternal 16, skippedTemplates
+    1, wanted Space. inputs came nameContains as given. on Snowdon-scratch_ajmal.al
+  negative_case: run with nameContains=ZZZNOTHINGHERE instead - chosen because it should not
+    contain what this fragment reports. returned elements 0 item(s), found 0 item(s), matchedButExcluded
+    0, skippedInternal 16, skippedTemplates 1, wanted ZZZNOTHINGHERE. inputs came nameContains
+    as given. on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 3ac903c817acc461
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ViewSchedule`, `View.IsTemplate` and
+  `View.Name` are unchanged 2020 to 2027 and no units call is made. The internal
+  schedules are recognised by their angle-bracket name rather than by a type
+  test, because Revit exposes no property that separates them - that is a fact
+  about the API rather than a shortcut, and it is why the count is reported so a
+  wrong exclusion would be visible rather than silent.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "which schedules are there"        -> here. This is what HANDS a schedule to
+#                                         every fragment below
+#   "what columns / filters has it"    -> REPORT_SCHEDULE_DEFINITION
+#   "read me what is in it"            -> READ_SCHEDULE_CONTENTS - the ROWS
+#   "add a column"                     -> ADD_SCHEDULE_FIELDS
+#   "remove or hide a column"          -> REMOVE_SCHEDULE_FIELDS
+#   "sort or group it"                 -> SET_SCHEDULE_SORT_GROUP
+#   "filter it"                        -> SET_SCHEDULE_FILTERS
+#   "heading text, width, alignment"   -> SET_SCHEDULE_APPEARANCE
+#   "export it to excel"               -> EXPORT_SCHEDULE_TO_CSV
+#   "put it on a sheet"                -> PLACE_VIEW_ON_SHEET (PLACE_SCHEDULE_ON_
+#                                         SHEET until it was merged there,
+#                                         2026-11-01)
+#   "make a new schedule"              -> CREATE_SCHEDULE
+
+utterances:
+  - which schedules are in this model
+  - list the schedules
+  - find the door schedule
+  - show me the schedules
+  - what schedules do we have
+  - the equipment schedule
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided: "which
+  # schedules are there": REPORT_PIPE_SCHEDULES on lexical answered it.
+  - which schedules are there

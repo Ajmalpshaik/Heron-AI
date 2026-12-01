@@ -1,0 +1,354 @@
+// NOT STANDALONE. Assumes `doc`, `elements`, `offset`, `toPoint` and
+// `stackOnOnePoint` are in scope, and leaves `moved`, `partly`, `blocked`,
+// `unverified`, `movedIds`, `notAtPoint`, `noLocationPoint`,
+// `notModelElements` and `findings` behind.
+//
+// VERSION 5 (2026-11-26) - ROW 5b-2069 (issue #1479), Revit 2020. Six
+// sprinklers handed in with offset 0,0,0 came back `moved 6` and "6 moved the
+// whole offset" while `movedIds` was empty - version 4 counted every element
+// as moved when asked to move it by nothing. A zero offset with no point is
+// now REFUSED before anything is attempted, in a plain sentence, moved 0 -
+// the rule the add-in's own move already keeps ("Moving something by zero
+// would change nothing") and ROTATE_ELEMENTS keeps for a zero turn.
+//
+// VERSION 4 (2026-11-26) - ROW 5b-2046, a family on Revit 2020. Version 3's
+// no-category refusal caught every FORM in a family document - an extrusion
+// or blend in the Family Editor can have no category of its own - so a fan
+// body could not be lifted at all. In a family document a GenericForm or a
+// CurveElement (model or symbolic line) is now accepted though it has no
+// category. Types and families are refused everywhere, as before. A form has
+// no location point or curve, so it is read before and after by its model box.
+//
+// VERSION 3 (2026-11-16) - TWO FIELD DEFECTS FROM ISSUE #853, villa 2,
+// Revit 2024:
+//
+//   A TYPE, A FAMILY OR AN ELEMENT WITH NO CATEGORY IS REFUSED BEFORE
+//   ANYTHING MOVES (row 5b-1707). The add-in binds a typed id against types
+//   and non-types alike, so `1609101` typed for `1594101` bound a
+//   `(no category)` "Bench" and version 2 "moved" it into `unverified`. Such
+//   a thing is never what "move these" means - it has no place in the model
+//   to move from - so one of them in the list is a wrong id, and the whole
+//   call stops with its id named in `notModelElements`. Refused in THIS card,
+//   not in the binder: the binder serves every card that takes typed ids, and
+//   some take types on purpose.
+//
+//   A TAG IS READ BY ITS HEAD (row 5b-1733). A tag has no Location and an
+//   annotation has no model box, so every tag moved by version 2 came back
+//   "could not be read back". `probe` now reads `TagHeadPosition` first for
+//   an IndependentTag or a room, space or area tag (SpatialElementTag), so a
+//   moved tag is checked like any other element.
+//
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). `offset` is in internal FEET,
+// converted by the add-in; `toPoint` is MILLIMETRES, converted below (D-71).
+//
+// VERSION 2 (2026-11-01) - MOVE_ELEMENTS_TO_POINT MERGED IN. As well as by an
+// offset, an element can now be put AT A POINT: `toPoint` "x,y,z" in
+// millimetres, and each element's offset is worked out from ITS OWN location
+// point, here, where the element is already in hand - so the subtraction
+// cannot go stale between two calls. What that card had, and its two rules
+// made safer:
+//
+//   AN ELEMENT POSITIONED BY A CURVE IS COUNTED, NOT MOVED. A wall, a duct, a
+//   line has no single point - its start, end and middle are three answers -
+//   so it is named in `noLocationPoint` rather than moved by a number nobody
+//   chose.
+//
+//   SEVERAL ELEMENTS TO ONE POINT IS REFUSED UNLESS THE CALLER SAYS SO.
+//   Putting two elements at one coordinate stacks them - a duplicate that
+//   looks right on screen and schedules twice. More than one element with a
+//   location point and `stackOnOnePoint` not true refuses the call before
+//   anything moves. MOVE_ELEMENTS_TO_POINT moved them all and said nothing.
+//
+//   REGENERATE BEFORE READING BACK. MOVE_ELEMENTS_TO_POINT read each position
+//   straight after the move; this card's own rule - positions do not update
+//   until the document regenerates - is the safer one, and holds here too.
+//   One that is not within a millimetre of the point is in `notAtPoint`.
+//
+// An offset and a point together are refused: two answers to "where to".
+//
+// WHY THIS FRAGMENT IS MOSTLY A COMPARISON.
+//
+// Revit's move call RETURNS NORMALLY AND MOVES NOTHING when an element cannot
+// be moved. No exception, no return value, no warning. The case that actually
+// reaches here is a member of a GROUP: it is not pinned, so every filter that
+// looks for pinning lets it through, and then it silently stays put.
+//
+// Counting "it did not throw" as "it moved" reports a clean success for
+// elements that have not shifted a millimetre. That was found by running the
+// code against a real model, not by reading it - which is the point, because
+// reading it looks fine.
+//
+// So the only evidence used here is the position itself, read before and read
+// again after. FOUR outcomes, kept apart because a user needs a different
+// answer to each:
+//
+//   moved       it is where it was asked to be
+//   partly      it moved, but not the whole way - held by a host or an
+//               attachment. Legitimate, and NOT a failure
+//   blocked     it did not move at all, and Revit reported no error
+//   unverified  its position could not be read either side, so this fragment
+//               will not claim either way
+//
+// `blocked` and `unverified` carry IDS rather than counts. "Three did not move"
+// is a fact nobody can act on; the ids are what a person selects in Revit to go
+// and look at.
+//
+// NOTHING IS ROLLED BACK HERE. A blocked element is a fact to report, and
+// undoing the ones that DID move because one did not would be its own surprise.
+// Whether the whole operation should fail is the caller's decision, made with
+// these four numbers in front of it.
+
+Func<Element, XYZ> probe = e =>
+{
+    if (e == null) return null;
+
+    // VERSION 3 (row 5b-1733): a tag's position is its HEAD - it has no
+    // Location, and an annotation has no box outside its own view.
+    var independentTag = e as IndependentTag;
+    if (independentTag != null) { try { return independentTag.TagHeadPosition; } catch { return null; } }
+    var spatialTag = e as SpatialElementTag;
+    if (spatialTag != null) { try { return spatialTag.TagHeadPosition; } catch { return null; } }
+
+    var point = e.Location as LocationPoint;
+    if (point != null) return point.Point;
+
+    // A duct or pipe keeps its position as a curve. The midpoint is stable
+    // under a translation, which is all this is used for.
+    var curve = e.Location as LocationCurve;
+    if (curve != null && curve.Curve != null) return curve.Curve.Evaluate(0.5, true);
+
+    try
+    {
+        var box = e.get_BoundingBox(null);
+        if (box != null) return (box.Min + box.Max) * 0.5;
+    }
+    catch
+    {
+        // An element with no geometry in the current view. Not knowing where
+        // something is is an ordinary outcome, and it is reported as one.
+    }
+    return null;
+};
+
+// One millimetre in feet: smaller than any move worth asking for, larger than
+// coordinate noise.
+var tolerance = 1.0 / 304.8;
+
+var moved = 0;
+var partly = 0;
+var blocked = new List<ElementId>();
+var unverified = new List<ElementId>();
+// VERSION 2, from MOVE_ELEMENTS_TO_POINT.
+var movedIds = new List<ElementId>();
+var notAtPoint = new List<ElementId>();
+var noLocationPoint = new List<ElementId>();
+var findings = new List<string>();
+// VERSION 3 (row 5b-1707). What was handed in that is not an element of the
+// model - a type, a family, or anything with no category.
+var notModelElements = new List<ElementId>();
+// VERSION 4 (row 5b-2046): IN A FAMILY DOCUMENT A FORM OR A LINE IS AN
+// ELEMENT TO MOVE, EVEN WITH NO CATEGORY. In the Family Editor an extrusion,
+// blend, sweep, revolution or swept blend (a GenericForm) can read Category
+// null, and version 3 refused all 31 forms of a fan body as mistyped ids
+// (Revit 2020, 2026-11-26). A form or a model or symbolic line (a
+// CurveElement) is let through there and nowhere else; a type and a family
+// are still refused in every document, and any other element with no
+// category is still a wrong id.
+var inFamily = doc.IsFamilyDocument;
+foreach (var element in elements)
+{
+    if (element == null) continue;
+    if (element is ElementType || element is Family)
+        notModelElements.Add(element.Id);
+    else if (element.Category == null
+             && !(inFamily && (element is GenericForm || element is CurveElement)))
+        notModelElements.Add(element.Id);
+}
+
+// THE POINT, IF ONE WAS ASKED FOR - three real numbers in millimetres inside
+// 100 km, the add-in's own bound for a point, to feet.
+var pointWord = (toPoint ?? "").Trim();
+var toAPoint = pointWord.Length > 0 && !string.Equals(pointWord, "none", StringComparison.OrdinalIgnoreCase);
+XYZ target = null;
+string stop = null;
+if (notModelElements.Count > 0)
+{
+    var named = notModelElements.Take(10).Select(id => id.ToString()).ToArray();
+    stop = string.Format("{0} of the {1} element(s) handed in are not elements of the model - a type, a family "
+        + "or something with no category (id {2}{3}) - so an id is probably mistyped. Nothing was moved. Check "
+        + "the ids, or select the elements in Revit and ask again", notModelElements.Count, elements.Count,
+        string.Join(", ", named), notModelElements.Count > named.Length ? ", ..." : "");
+}
+else if (toAPoint)
+{
+    var parts = pointWord.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+    var values = new double[3];
+    var ok = parts.Length == 3;
+    for (var i = 0; ok && i < 3; i++)
+    {
+        ok = double.TryParse(parts[i].Trim(), System.Globalization.NumberStyles.Float,
+                             System.Globalization.CultureInfo.InvariantCulture, out values[i])
+             && !double.IsNaN(values[i]) && !double.IsInfinity(values[i]) && Math.Abs(values[i]) <= 100000000.0;
+    }
+    if (!ok)
+        stop = "\"" + pointWord + "\" is not a point - three numbers in MILLIMETRES, \"12400, 8600, 3000\". "
+            + "Nothing was moved";
+    else if (offset != null && offset.GetLength() >= tolerance)
+        stop = "An offset AND a point were both given - two answers to where. Give the point to put the "
+            + "elements AT it, or the offset to shift them BY it. Nothing was moved";
+    else
+        target = new XYZ(values[0] / 304.8, values[1] / 304.8, values[2] / 304.8);
+}
+else if (offset == null || offset.GetLength() < tolerance)
+{
+    // VERSION 5 (row 5b-2069): a move by nothing is refused, never counted.
+    stop = "The offset is zero - under a millimetre in every direction - so there is nothing to move. "
+        + "Nothing was moved. Say how far and which way (\"0,0,200\" is 200 mm up), or give the point to put "
+        + "the elements at";
+}
+
+if (notModelElements.Count > 0)
+{
+    // VERSION 3 (row 5b-1707): refused before anything moved.
+    findings.Add(stop);
+}
+else if (stop != null && !toAPoint)
+{
+    // VERSION 5 (row 5b-2069): a zero offset, refused before anything moved.
+    findings.Add(stop);
+}
+else if (stop != null || toAPoint)
+{
+    // ------------------------------------------------------------------
+    // VERSION 2: TO A POINT.
+    // ------------------------------------------------------------------
+    var placed = new List<Element>();
+    if (stop == null)
+    {
+        foreach (var element in elements)
+        {
+            if (element == null) continue;
+            if (element.Location is LocationPoint) placed.Add(element);
+            else noLocationPoint.Add(element.Id);
+        }
+        if (placed.Count > 1 && !stackOnOnePoint)
+            stop = string.Format("{0} elements would all be put at ONE point, stacked on each other - a "
+                + "duplicate that looks right on screen and schedules twice. Say stackOnOnePoint true if "
+                + "that is meant, or move them by an offset instead. Nothing was moved", placed.Count);
+    }
+
+    if (stop != null)
+    {
+        findings.Add(stop);
+        noLocationPoint.Clear();
+    }
+    else
+    {
+        var shifted = new List<Element>();
+        foreach (var element in placed)
+        {
+            var from = ((LocationPoint)element.Location).Point;
+            var shift = target - from;
+            if (shift.GetLength() < tolerance) continue;   // already there - read back below
+            try
+            {
+                ElementTransformUtils.MoveElement(doc, element.Id, shift);
+                shifted.Add(element);
+            }
+            catch
+            {
+                // Revit refused the move outright - it did not move at all.
+                blocked.Add(element.Id);
+            }
+        }
+
+        // Positions do not update until the document regenerates.
+        doc.Regenerate();
+
+        foreach (var element in placed)
+        {
+            var after = element.Location as LocationPoint;
+            if (after != null && after.Point.DistanceTo(target) < tolerance)
+            {
+                moved++;
+                movedIds.Add(element.Id);
+            }
+            else notAtPoint.Add(element.Id);
+        }
+
+        findings.Add(string.Format(
+            "{0} are now at the point, {1} did not arrive ({2} of them Revit would not move at all - a "
+            + "constraint, a group or a pin holds them), {3} have no location point - positioned by a curve, "
+            + "or a family form, which has no location at all - and have no single answer to this",
+            moved, notAtPoint.Count, blocked.Count, noLocationPoint.Count));
+    }
+}
+else
+{
+var before = new Dictionary<ElementId, XYZ>();
+foreach (var element in elements)
+{
+    var at = probe(element);
+    if (at != null) before[element.Id] = at;
+}
+
+var attempted = new List<Element>();
+foreach (var element in elements)
+{
+    try
+    {
+        ElementTransformUtils.MoveElement(doc, element.Id, offset);
+        attempted.Add(element);
+    }
+    catch
+    {
+        // The element type refuses to be moved at all - some hosted and system
+        // elements do. That IS an exception, unlike the silent case above, and
+        // it is counted as blocked rather than lost.
+        blocked.Add(element.Id);
+    }
+}
+
+// Positions do not update until the document regenerates, so a comparison
+// before this would measure each element against itself and pass every time.
+doc.Regenerate();
+
+// A zero offset never reaches here - it is refused above (version 5, row
+// 5b-2069). Version 4 counted every element as moved when asked for zero, so
+// `moved` said 6 while `movedIds` was empty.
+var overshot = 0;
+
+foreach (var element in attempted)
+{
+    XYZ was;
+    var now = probe(element);
+    if (now == null || !before.TryGetValue(element.Id, out was))
+    {
+        unverified.Add(element.Id);
+        continue;
+    }
+
+    if (now.DistanceTo(was) < tolerance) blocked.Add(element.Id);
+    // VERSION 3: FURTHER than asked is not "part of it". A tag handed in with
+    // its own element can travel with that element AND by itself - the move
+    // is real and its end is not the one asked for, so it is not confirmed.
+    else if (now.DistanceTo(was) > offset.GetLength() + tolerance) { unverified.Add(element.Id); overshot++; }
+    else if (now.DistanceTo(was + offset) > tolerance) partly++;
+    else { moved++; movedIds.Add(element.Id); }
+}
+
+findings.Add(string.Format("{0} moved the whole offset, {1} part of it, {2} did not move, {3} could not "
+    + "be read back", moved, partly, blocked.Count, unverified.Count - overshot));
+// VERSION 4: in a family the usual cause is not a tag but a CONSTRAINT -
+// two forms locked to one reference plane, so moving the first carried the
+// second before it was moved itself.
+if (overshot > 0 && doc.IsFamilyDocument)
+    findings.Add(string.Format("{0} moved FURTHER than the offset - in a family, usually a form or line "
+        + "carried by a constraint it shares with another one handed in (both locked to one reference "
+        + "plane), then moved again itself. Each is in `unverified`; move the reference plane they are "
+        + "locked to instead, or unlock them and move them again", overshot));
+else if (overshot > 0)
+    findings.Add(string.Format("{0} moved FURTHER than the offset - usually a tag handed in with the element "
+        + "it tags, which carried it as well. Each is in `unverified`; move the elements without their "
+        + "tags, or the tags alone with MOVE_ANNOTATION", overshot));
+}

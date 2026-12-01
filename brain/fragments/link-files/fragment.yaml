@@ -1,0 +1,209 @@
+heron-agent: HERON-REVIT-LNK-015
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-043
+semantic-identity: "link this Revit model, these CAD drawings or this point cloud, or every model and drawing in this folder"
+kind: action
+domain: revit.document
+capability: LINK_FILES
+# VERSION 2 (2026-11-02), AT DRAFT: a point cloud (.rcp, .rcs) is linked too -
+# see the WIDENED block below.
+#
+# VERSION 3 (2026-11-20, FRAGMENT-ISSUES rows 5b-1124 and 5b-1121) - A REVIT
+# LINK IS READ BACK BY ITS INSTANCE, and back to DRAFT. Version 2 read back
+# only the link TYPE's GetLinkedFileStatus and answered "Loaded" - measured
+# 2026-10-18 on Revit 2020 (session 30308, a fresh scratch Project1 and the
+# owner's HeronLinkSource.rvt): an instance made here read GetLinkDocument()
+# NULL and drew nothing, while the same file linked by hand drew and read at
+# once. Now, after the regeneration, the INSTANCE's GetLinkDocument() is read
+# and its model elements counted; a Revit link counts in `linked` and
+# `linkedIds` only when its model attached. One whose document reads null is
+# named in `notAttached`, its line says no linked model could be read from it
+# during this run and to check the plan after Keep, and it is never called
+# Loaded. It is not removed - Keep or
+# Discard is the modeller's. WHETHER GetLinkDocument() ANSWERS INSIDE THE OPEN
+# TRANSACTION IS NOT KNOWN: nothing has read it there, so the NEEDS-CHECKING
+# run of this version says, beside the same file linked by hand. Reloading is
+# not the cure inside this card: RevitAPI.xml says RevitLinkType.Load and
+# LoadFrom need every transaction phase finished first. Two facts more are
+# said and change nothing: the LoadResult RevitLinkType.Create hands back, by
+# name, and how many documents of the file are open in this Revit before it is
+# linked (row 5b-1121 counted thirteen after rolled-back runs). A CAD link and
+# a point cloud read back exactly as version 2. Version 2 was PROVEN on
+# 2026-11-14 (the proof block below, kept as the record - its positive's
+# "Loaded" is the type's word this version stops trusting); its C# moved, so
+# it is DRAFT until that run (D-30).
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# ONE JOB, THE EXTENSION DECIDES: .rvt makes a Revit link type and one
+# instance; .dwg, .dxf and .dgn make a CAD link in the model (not this view
+# only). A folder links every such file in it.
+#
+# PLACEMENT: origin (the default) or shared - which the files must already
+# agree on; CHECK_LINK_COORDINATES says whether they do. A CAD link is placed
+# from a plan view's level; viewName names it, empty takes the first floor
+# plan.
+#
+# A FILE ALREADY LINKED IS LEFT OUT AND NAMED - twice is the building twice.
+# Nothing is IMPORTED; a link stays a link.
+#
+# READ BACK: each new link looked up by id; a Revit link by its instance's
+# own linked document since version 3 (above), never its type's status.
+#
+# RELOAD_LINKS acts on links already there - it reloads them, or unloads them.
+#
+# WIDENED 2026-11-02, AT DRAFT (it was DRAFT on main), for Revit's Insert >
+# Point Cloud - a gap on the Insert tab no card filled: a grep of every
+# fragment's C# that day found no PointCloudType or PointCloudInstance, and
+# brain/heron_retrieve.py sent "link this point cloud" to ADD_REVISION_CLOUD.
+# A second card that links files would be a second card for one job, so this
+# one gains the extension: .rcp or .rcs makes a point cloud type and one
+# instance, origin to origin, read back with its file's found status.
+# EVERYTHING VERSION 1 DID IS UNCHANGED - the needs, the outputs, the folder
+# (which still gathers only Revit and CAD files, so a point cloud is linked
+# when its file is named), and every sentence of the report for a Revit or
+# CAD file.
+#
+# NOT BUILT, AND SAID RATHER THAN FAKED. A point cloud by SHARED coordinates
+# is named and not linked (row 5b-1441). An IFC file is named and not linked:
+# Revit links an IFC through its IFC add-in, which writes a Revit file from it
+# first, and RevitLinkType.CreateFromIFC only links that file once it exists
+# (row 5b-1440).
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Links a Revit model or CAD drawings into the model - one file, several, or
+  every linkable file in a folder - origin to origin or by shared
+  coordinates, and a point cloud (.rcp or .rcs) origin to origin.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `placement`,
+# `viewName`. The words beside each say what an empty value means, and the
+# C# already reads empty as not asked, so a value left out now binds as if
+# typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Full paths separated by semicolons, or a folder. A folder gathers its
+    # .rvt, .dwg, .dxf and .dgn files; a point cloud is linked when its
+    # .rcp or .rcs file is named (version 2).
+    - name: paths
+      type: string
+      source: request
+    # "origin" or "shared"; an EMPTY value means origin. A point cloud is
+    # linked origin to origin only; with shared it is named, not linked.
+    - name: placement
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The floor plan CAD links are placed from; an EMPTY value takes the
+    # first floor plan. Not used for a Revit link.
+    - name: viewName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: linked
+      role: result
+      type: int
+    - name: linkedIds
+      role: result
+      type: IList<ElementId>
+    - name: alreadyLinked
+      # File names already linked, left out (D-52).
+      role: accounting
+      type: IList<string>
+    # VERSION 3 (rows 5b-1124, 5b-1121): each Revit link made whose model did
+    # NOT attach - GetLinkDocument() null after the regeneration - by file
+    # name and link id. Not in `linked` or `linkedIds`; left in the model for
+    # Keep or Discard.
+    - name: notAttached
+      role: accounting
+      type: IList<string>
+    - name: report
+      # ONE STRING, file by file (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-14'
+  by: Ajmal PS
+  model: P1102 MEP (21,438 elements), Revit 2020, session 26612
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyLinked 0 item(s), cadView
+    ViewPlan, files 1 item(s) [C:/Users/ajmal/AppData/Local/Temp/heron-work/prove-1102/P110...],
+    findings 2 item(s) [1 file(s) linked and read back; 0 already linked., P1102 ARCH.rvt:
+    linked, origin to origin, Loaded.], how origin, lines 1 item(s) [P1102 ARCH.rvt: linked,
+    origin to origin, Loaded.], linked 1, linkedIds 1 item(s) [1022092], place ImportPlacement,
+    present HashSet`1, report P1102 ARCH.rvt: linked, origin to origin, Loaded., wantedView
+    . inputs came paths as given; placement as given; viewName as given. on P1102 MEP'
+  negative_case: 'run with paths=C:/Users/ajmal/AppData/Local/Temp/heron-work/prove-1102/Zz
+    No Such.rvt, placement=origin, viewName= instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned alreadyLinked 0 item(s), cadView ViewPlan, files
+    1 item(s) [C:/Users/ajmal/AppData/Local/Temp/heron-work/prove-1102/Zz N...], findings
+    2 item(s) [0 file(s) linked and read back; 0 already linked., Zz No Such.rvt: no file
+    at C:/Users/ajmal/AppData/Local/Temp...], how origin, lines 1 item(s) [Zz No Such.rvt:
+    no file at C:/Users/ajmal/AppData/Local/Temp...], linked 0, linkedIds 0 item(s), place
+    ImportPlacement, present HashSet`1, report Zz No Such.rvt: no file at C:/Users/ajmal/AppData/Local/Temp/heron-work/prove-1102/Zz
+    No Such.rvt., wantedView . inputs came paths as given; placement as given; viewName as
+    given. on P1102 MEP'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 869841b752f2cc3a
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. RevitLinkType.Create(Document,
+  ModelPath, RevitLinkOptions), RevitLinkInstance.Create, ImportPlacement,
+  Document.Link with DWGImportOptions and DGNImportOptions (Placement and
+  ThisViewOnly on BaseImportOptions), CADLinkType, GetExternalFileReference
+  and ModelPathUtils are present 2020 through 2027 - read off RevitAPI.xml in
+  the Nice3point reference packages for all eight releases on 2026-10-12.
+  Version 2's PointCloudType.Create(Document, string, string), GetPath and
+  FoundStatus, PointCloudInstance.Create(Document, ElementId, Transform) and
+  SubTransaction are the same 2020 through 2027; PointCloudFoundStatus gains
+  Invalid in 2025 and is written out by name - read with tools/api-surface
+  --members on 2026-11-02. RevitLinkType.CreateFromIFC is present 2020
+  through 2027 but takes the Revit file the IFC add-in writes, so it is not
+  used (row 5b-1440). Not seen in Revit.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "link the architect's model"              -> here
+#   "link every dwg in this folder"           -> here
+#   "link a point cloud"                      -> here, the .rcp or .rcs named
+#   "link this ifc file"                      -> NOTHING HERE LINKS AN IFC -
+#                                                Revit's Insert > Link IFC
+#                                                (row 5b-1440)
+#   "reload the links"                        -> RELOAD_LINKS
+#   "unload the architecture link"            -> RELOAD_LINKS, unload true
+#   "which models are linked"                 -> LIST_LINKED_MODELS
+
+utterances:
+  - link the architect's model
+  - link every dwg in this folder by shared coordinates
+  - link this cad drawing into the model
+  - link these Revit models origin to origin
+  - link every dwg in this folder
+  # ADDED 2026-11-02 WITH VERSION 2: Revit's own command, Insert > Point
+  # Cloud, in the request that asked for it ("link point cloud").
+  - link a point cloud

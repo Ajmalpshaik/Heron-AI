@@ -1,0 +1,313 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-028
+semantic-identity: "the real views or schedules in this model, narrowed by type, by name, by whether they are on a sheet or have a template"
+kind: filter
+domain: revit.views
+capability: FIND_VIEWS
+# VERSION 3, BACK TO DRAFT ON 2026-11-07 (FRAGMENT-ISSUES row 5b-1474), and
+# PROVEN AGAIN ON 2026-11-08 - the proof block below is version 3's. On the
+# owner's model 4355-BHVD-3D-60A10-BL007A (Revit 2020) version 2 found 0 for
+# viewType "Floor Plan" and 0 for viewType "any", while the floor plan asked
+# for was on a sheet and in this card's own placedOn. viewType was compared
+# with the enum's spelling alone - FloorPlan - and "any" taken as a type name.
+version: 3
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Answers "which views" for everything that acts on views - applying a template,
+  duplicating, placing on a sheet, exporting. It is the filter half of that whole
+  family of jobs, which is why it is one fragment rather than a lookup copied into
+  each of them (D-45).
+
+  THE TRAP IT EXISTS FOR. Asking Revit for views returns far more than a person
+  means by "a view". View templates ARE views. Schedules and sheets ARE views. So
+  are the Project Browser and System Browser, which are real View elements nobody
+  ever wants back. A plain collector hands all of them over, and a template then
+  gets a template applied to it.
+
+  So the excluded ones are COUNTED AND REPORTED rather than silently dropped.
+  Asking for "Level 3" and getting nothing must be distinguishable from asking for
+  "Level 3" and matching only a template of that name - the first means the view
+  does not exist, the second means it does and this fragment refused it. A bare
+  zero cannot tell those apart, and the difference changes what the user does next.
+
+  **VERSION 2 ALSO FINDS SCHEDULES, UNPLACED VIEWS AND VIEWS WITH NO TEMPLATE**
+  (FIND_SCHEDULES, FIND_UNPLACED_VIEWS and FIND_VIEWS_WITHOUT_TEMPLATE merged
+  in). viewType Schedule returns the real schedules - only when asked, never
+  by default - with Revit's internal ones counted in skippedInternal.
+  placement unplaced or placed narrows by whether a view is on a sheet, read
+  through viewports AND schedule placements. withoutTemplate keeps the views
+  no template holds, the ones on sheets first with their sheet numbers.
+  byType counts the answer per view type.
+
+# NOT IN THE PURPOSE ON PURPOSE (2026-11-07): written there it moved routing on
+# the model backend - "which schedules are there" went to CREATE_PANEL_SCHEDULES,
+# a write. So the card's routing words stay version 2's, and this is a comment.
+# **VERSION 3 READS viewType THE WAY A MODELLER TYPES IT, AND SAYS WHAT IT
+# PASSED OVER.** "Floor Plan", "floor plans", "3D View", "Reflected Ceiling
+# Plan", "Structural Plan" and "Drafting View" are each the view type they
+# name; "", "any" or "all" is every type; a word that is none is refused, with
+# the words it takes, never a silent zero. Every answer says how many views
+# were passed over and why - templates, each kind of non-drawing view by its
+# type, another view type (skippedOtherType), the placement asked, a template
+# held - and an empty answer names the views whose name matched with the
+# reason each was passed over.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: viewType
+      type: string
+      source: request
+      # VERSION 3. Read as the Project Browser says it - spaces, hyphens,
+      # capitals and a plural ignored, "3D View" ThreeD, "Reflected Ceiling
+      # Plan" CeilingPlan, "Structural Plan" EngineeringPlan - or as the enum
+      # spells it. "", "any" or "all" is every type. Anything else is refused,
+      # nothing returned (row 5b-1474).
+    - name: nameContains
+      type: string
+      source: request
+    # VERSION 2, from FIND_UNPLACED_VIEWS. "unplaced" keeps the views on no
+    # sheet, "placed" the ones on a sheet; left out ("any"), both. On a sheet
+    # means a viewport, a schedule placement or a sheet's placed-view list
+    # shows it - a schedule is not placed through a viewport. Anything else is
+    # refused, nothing returned.
+    - name: placement
+      type: string
+      source: request
+      optional: true
+      absent: any
+    # VERSION 2, from FIND_VIEWS_WITHOUT_TEMPLATE. true keeps only the views
+    # with no view template - sheets, schedules and legends left out, none
+    # takes one - the views on sheets first. Absent binds false (row 5b-227).
+    - name: withoutTemplate
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: skippedTemplates
+      # What it passed over. The evidence it looked, never a thing it
+      # FOUND - so it must not count toward "did this come back empty"
+      # (D-52).
+      role: accounting
+      type: int
+    - name: skippedNonDrawing
+      # What it passed over. The evidence it looked, never a thing it
+      # FOUND - so it must not count toward "did this come back empty"
+      # (D-52).
+      role: accounting
+      type: int
+    - name: matchedButExcluded
+      # Views that matched the name but are templates or non-drawing views -
+      # COUNTED AND REPORTED RATHER THAN SILENTLY DROPPED. Deliberately not in
+      # the answer (D-52). Version 2: and, with viewType Schedule, Revit's
+      # internal schedules.
+      role: accounting
+      type: int
+    - name: skippedInternal
+      # VERSION 2, from FIND_SCHEDULES. With viewType Schedule, Revit's own
+      # internal schedules passed over - named in angle brackets, a revision
+      # schedule the common one. Recognised by NAME, as Revit exposes no
+      # property that separates them, so the count is reported. Evidence it
+      # looked, not a match (D-52).
+      role: accounting
+      type: int
+    - name: byType
+      # VERSION 2, from FIND_UNPLACED_VIEWS. How many of the answer are of each
+      # view type. A breakdown of `elements`, never more of them (D-52).
+      role: accounting
+      type: IDictionary<string, int>
+    - name: placedCount
+      # VERSION 2, from FIND_UNPLACED_VIEWS. How many views ARE on a sheet, by
+      # all three routes. The evidence it looked (D-52).
+      role: accounting
+      type: int
+    - name: onSheets
+      # VERSION 2, from FIND_VIEWS_WITHOUT_TEMPLATE. The answer's views that are
+      # on a sheet - a part of `elements`, never more of them (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: skippedOtherType
+      # VERSION 3. Drawings passed over for being another view type than the
+      # one asked. What it passed over, never a thing it FOUND (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      # VERSION 2. With withoutTemplate, each view on a sheet named with its
+      # sheet number, then a count of the working views on no sheet; with
+      # placement unplaced, the placed count beside it; a placement it cannot
+      # read, the refusal. VERSION 3: on every call, how many views were passed
+      # over and why, each reason by name; an empty answer names the views
+      # whose name matched and why each was passed over; a viewType it cannot
+      # read, the refusal.
+      role: accounting
+      type: IList<string>
+
+# VERSION 3's PROOF, signed by Ajmal PS 2026-11-08 (version 2's, signed
+# 2026-11-02, is in git history). Run on a copy of the rme_advanced sample in
+# Revit 2020: "Section 18" found as a Section, and the same name asked as a
+# Floor Plan found nothing with the section passed over - Group MR2's shape.
+# NOT exercised: MR2's dependent-copy case and MR3's spellings.
+proof:
+  date: '2026-11-08'
+  by: Ajmal PS
+  model: RenameProof-rme (21,446 elements), Revit 2020, session 2672
+  positive_case: run as it would normally be run. returned browserWords 12 entry(ies), byType
+    1 entry(ies), elements 1 item(s) [Section 18], findings 1 item(s) [Read viewType as Section,
+    name containing 'Section 18'; retu...], found 1 item(s) [Section 18], matchedButExcluded
+    0, nonDrawingByType 4 entry(ies), notDrawings HashSet`1, onSheets 1 item(s) [581310],
+    ordered 1 item(s) [Section 18], placedCount 23, placedOn 23 entry(ies), refusedByName
+    0 item(s), refusedOne Action`2, resolvedType Section, schedulesAsked false, skippedByPlacement
+    0, skippedHasTemplate 0, skippedInternal 0, skippedNonDrawing 23, skippedOtherType 107,
+    skippedTakesNoTemplate 0, skippedTemplates 46, squash Func`2, typeKey section, typeUnknown
+    false, typeWords 37 entry(ies), wantedName Section 18, wantedPlacement any, wantedType
+    Section, withoutTemplate false, working 0. inputs came viewType as given; nameContains
+    as given; placement as given; withoutTemplate as given. on RenameProof-rme
+  negative_case: 'run against ''RenameProof-rme'' with nameContains=Section 18, placement=any,
+    viewType=Floor Plan, withoutTemplate=false instead - chosen because it should not contain
+    what this fragment reports. returned browserWords 12 entry(ies), byType 0 entry(ies),
+    elements 0 item(s), findings 2 item(s) [Read viewType as FloorPlan, name containing ''Section
+    18''; re..., The name matched, but each was passed over: ''Section 18'' (id...], found
+    0 item(s), matchedButExcluded 0, nonDrawingByType 4 entry(ies), notDrawings HashSet`1,
+    onSheets 0 item(s), ordered 0 item(s), placedCount 23, placedOn 23 entry(ies), refusedByName
+    1 item(s) [''Section 18'' (id 581310) - a Section, and FloorPlan was aske...], refusedOne
+    Action`2, resolvedType FloorPlan, schedulesAsked false, skippedByPlacement 0, skippedHasTemplate
+    0, skippedInternal 0, skippedNonDrawing 23, skippedOtherType 70, skippedTakesNoTemplate
+    0, skippedTemplates 46, squash Func`2, typeKey floorplan, typeUnknown false, typeWords
+    37 entry(ies), wantedName Section 18, wantedPlacement any, wantedType Floor Plan, withoutTemplate
+    false, working 0. inputs came viewType as given; nameContains as given; placement as given;
+    withoutTemplate as given. on RenameProof-rme'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 3a0f75c752a00204
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `View`, `View.IsTemplate`, `View.ViewType`
+  and the `ViewType` enum members used here are unchanged 2020 to 2027, and no
+  units call is made. `viewType` is matched by NAME against the enum rather than
+  taking a typed enum value, so a release that adds a member needs no change here
+  and an unknown name is reported instead of silently matching nothing.
+
+  Version 2 adds the calls the three merged cards made, PROVEN on Revit 2024:
+  `ViewSchedule`, `Viewport.ViewId` and `SheetId`,
+  `ScheduleSheetInstance.ScheduleId` and `OwnerViewId`,
+  `ViewSheet.GetAllPlacedViews`, `ViewSheet.SheetNumber` and
+  `View.ViewTemplateId` - unchanged 2020 to 2027.
+
+  Version 3 adds `Enum.GetNames(typeof(ViewType))` - plain .NET - and no new
+  Revit call. The browser words map to members present on every release
+  2020 to 2027 (ThreeD, CeilingPlan, EngineeringPlan, DraftingView, Section,
+  Elevation, Detail, Schedule).
+
+# ROUTING - repeated in FIND_SHEETS, APPLY_VIEW_TEMPLATE and
+# PLACE_VIEW_ON_SHEET.
+#
+#   "a 3d view for each workset"         -> CREATE_WORKSET_3D_VIEWS. This one
+#                                           lists views that exist
+#   "which views are not on a sheet"     -> here, placement unplaced, since
+#                                           FIND_UNPLACED_VIEWS was merged in
+#                                           (version 2)
+#   "purge the unplaced views"           -> here first, placement unplaced. It
+#                                           reports and deletes nothing
+#   "which schedules are there"          -> here, viewType Schedule, since
+#                                           FIND_SCHEDULES was merged in
+#   "which views have no template"       -> here, withoutTemplate true, since
+#                                           FIND_VIEWS_WITHOUT_TEMPLATE was
+#                                           merged in
+#   "apply the template to these"        -> APPLY_VIEW_TEMPLATE - the fix
+#   "list the sheets"                    -> FIND_SHEETS
+#   "the drawing list"                   -> FIND_SHEETS for the sheets; here,
+#                                           viewType Schedule, for the sheet
+#                                           list schedule
+#   "what columns has it"                -> REPORT_SCHEDULE_DEFINITION
+#   "read me what is in it"              -> READ_SCHEDULE_CONTENTS
+#   "which families are unused"          -> FIND_PURGEABLE_ELEMENTS
+#   "delete these"                       -> DELETE_ELEMENTS, deliberately and
+#                                           with the list in front of you
+#   "show me the schematic for SA-01" /  -> here (2026-11-09): the drafting
+#    "is there already a schematic of        view DRAW_MEP_SCHEMATIC made,
+#    this system"                            found by name - never a new one
+#   "draw a schematic of supply air      -> DRAW_MEP_SCHEMATIC - the drawing
+#    system SA-01"
+
+# VERSION 2 (2026-11-01) - FIND_SCHEDULES, FIND_UNPLACED_VIEWS AND
+# FIND_VIEWS_WITHOUT_TEMPLATE WERE MERGED INTO THIS CARD on the owner's
+# instruction ("make sure there is no duplicate tools"; "merge means ... all
+# area need to be covered"), and are DEPRECATED. The same job - which views
+# are in the model, with the ones nobody means counted and set aside. What
+# they had and this one lacked is here now: schedules, through viewType
+# Schedule, templates and angle-bracketed internal ones counted
+# (skippedInternal); placement unplaced or placed, read by viewports AND
+# schedule placements AND each sheet's own list, placedCount, byType; a view
+# with no template, sheets, schedules and legends left out, the ones on sheets
+# first and named with their sheet numbers in findings, the working ones
+# counted; reporting and deleting nothing.
+#
+# THE SAFER RULE IN EACH CONFLICT IS KEPT (the owner: "in every conflict keep
+# the safer rule"). Schedules come back ONLY when viewType Schedule is asked:
+# never among the drawings by default, so an action that duplicates or
+# applies a template cannot reach one. FIND_UNPLACED_VIEWS counted a view on
+# a sheet by viewports and schedule placements, FIND_VIEWS_WITHOUT_TEMPLATE by
+# each sheet's list; all three are read. The no-template test now also leaves
+# out the browser and internal views this card always set aside, which that
+# card listed as untemplated working views. A placement it cannot read is
+# refused, nothing returned.
+#
+# NOT CARRIED, AS OPPOSITE: FIND_UNPLACED_VIEWS returned unplaced schedules
+# among the views by default - here they come back only with viewType
+# Schedule (placement unplaced, viewType Schedule). FIND_VIEWS_WITHOUT_TEMPLATE
+# and FIND_UNPLACED_VIEWS returned their lists unsorted; here the answer is in
+# this card's name order, views on sheets first with withoutTemplate.
+#
+# WHERE THEIR OUTPUTS ARE NOW: elements -> elements; FIND_SCHEDULES'
+# skippedTemplates, skippedInternal, matchedButExcluded -> the same names;
+# FIND_UNPLACED_VIEWS' byType, placedCount -> the same names;
+# FIND_VIEWS_WITHOUT_TEMPLATE's onSheets, findings -> the same names. Their
+# sentences moved here.
+
+utterances:
+  - which views are in this model
+  - list the floor plans
+  - find the sections
+  - show me the 3d views
+  - all the views with level in the name
+  - what plans do we have
+  # MOVED 2026-11-01 from FIND_SCHEDULES, merged into this card.
+  - which schedules are in this model
+  - list the schedules
+  - find the door schedule
+  - show me the schedules
+  - what schedules do we have
+  - the equipment schedule
+  - which schedules are there
+  # MOVED 2026-11-01 from FIND_UNPLACED_VIEWS, merged into this card.
+  - which views are not on a sheet
+  - find the unplaced views
+  - the project browser is full of working views
+  - what would purge unplaced views delete
+  # MOVED 2026-11-01 from FIND_VIEWS_WITHOUT_TEMPLATE, merged into this card.
+  - which views have no template
+  - check the views before issue
+  - are all the views templated
+  - find the views missing a template
+  - which drawings are not on the standard
+  # ADDED 2026-11-09 (row 5b-1479): asking to SEE a schematic finds the
+  # drafting view DRAW_MEP_SCHEMATIC made - it never draws a new one. The
+  # owner's words, from that card's routing table. Search with nameContains
+  # "Schematic - <system>" and viewType "Drafting View".
+  - show me the schematic for SA-01
+  - is there already a schematic of this system

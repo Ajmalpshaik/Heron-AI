@@ -1,0 +1,202 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-008
+semantic-identity: "put a tag on each of these elements in this view"
+kind: action
+domain: revit.views
+capability: TAG_ELEMENTS
+# Version 2 (2026-10-13, FRAGMENT-ISSUES 5b-454): an element Revit gives no
+# location - a door that is a curtain-wall panel - is tagged at the centre of
+# its extent in the view instead of refused. Same inputs, same results.
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO TAG_ELEMENTS_IN_VIEW (tag-elements-in-view),
+# on the owner's instruction in conversation: "now merge the other duplicates
+# also". Constitution Article 1: kept, never deleted, so its record and its
+# proof stay readable and it can be brought back. Nothing offers it now -
+# retrieval leaves DEPRECATED out, and its sentences claim nothing in the
+# identity table (heron_search RETIRED_FRAGMENTS). Its sentences moved to
+# TAG_ELEMENTS_IN_VIEW. The proof below is the record of what this card's code
+# did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: TAG_ELEMENTS_IN_VIEW
+  why: >
+    The same job: one tag per element in one view, never a second stacked on
+    an element already tagged, an element with no location tagged at the
+    centre of its extent. TAG_ELEMENTS_IN_VIEW also chooses the tag family per
+    category from the project's default, reads every tag's type back and
+    corrects it, skips risers and refuses rooms to TAG_ROOMS. Its version 6
+    took what this card had that it lacked: one EXACT tag type on every
+    element whatever its category (tagTypeId, a Multi-Category tag included),
+    an element skipped only when it already has a tag of that type in the view,
+    and the skipped ids. It reads the view's tags itself, so this card's
+    alreadyTagged list is not needed; addLeader is its leader, none or
+    straight. Not carried: tagging a room as an independent tag - the safer
+    rule, rooms go to TAG_ROOMS.
+
+purpose: >
+  Places one tag per element in one view. Tagging is most of what turns a
+  coordinated model into an issued drawing, and nothing here could do it.
+
+  **The tag type is an input and is never guessed.** A duct tag placed on a pipe
+  is not an error Revit reports - it places, it is empty, and it prints blank.
+  Choosing "the right tag" means knowing the office's title block standard, and
+  that is a question for whoever is drawing, not a default (D-33).
+
+  **One tag per element, and elements that already carry one are left alone.**
+  Running a tagging pass twice is the normal way to catch what was added since
+  the last one, and a fragment that stacked a second tag on every already-tagged
+  element would turn a routine re-run into a cleanup job - on a drawing where
+  the duplicates sit exactly on top of each other and are invisible until
+  somebody moves one.
+
+  **It places tags AT the element and does not lay them out.** Where a tag should
+  sit so it is readable, does not cover a duct and does not collide with the next
+  tag is a drafting judgement worth its own capability. Placing them all at their
+  host's own location is the honest, predictable starting point.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+    - name: elements
+      type: IList<Element>
+    - name: tagTypeId
+      type: ElementId
+      source: request
+    - name: addLeader
+      type: bool
+      source: request
+    - name: alreadyTagged
+      type: ICollection<ElementId>
+  provides:
+    - name: tagged
+      role: result
+      type: int
+    - name: skipped
+      # What it passed over. The evidence it looked, never a thing it
+      # FOUND - so it must not count toward "did this come back empty"
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-10-13'
+  by: Ajmal PS
+  model: Project1 (3,011 elements), Revit 2020, session 33484
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection, find-untagged-elements with this phase's own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned addLeader false, have HashSet`1, refused 0 item(s), skipped 0 item(s), tagged
+    3. inputs came view as given; elements from find-untagged-elements (3); tagTypeId as given;
+    addLeader as given; alreadyTagged from find-untagged-elements (0). on Project1
+  negative_case: 'run with categoryName=Doors, inViewOnly=FloorPlan: Level 1, view=HERON TEST
+    - 3D tags, tagTypeId=M_Door Tag, addLeader=false instead - chosen because it should not
+    contain what this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    set-selection, find-untagged-elements with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned addLeader false,
+    have HashSet`1, refused 3 item(s) [345728, 345747, 345749], skipped 0 item(s), tagged
+    0. inputs came view as given; elements from find-untagged-elements (3); tagTypeId as given;
+    addLeader as given; alreadyTagged from find-untagged-elements (0). on Project1'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 9b6f4c3cb7434529
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. The `IndependentTag.Create(Document,
+  ElementId, ElementId, Reference, bool, TagOrientation, XYZ)` overload exists
+  from 2018 through 2027 - later releases ADD multi-reference overloads without
+  removing this one. The tag type and view arrive as ElementId objects taken
+  from live elements, so nothing here builds an ElementId from an integer and
+  2024's move to 64-bit ids does not reach this code.
+
+  An element with no location is tagged at the centre of
+  `Element.get_BoundingBox(View)`, or of `get_BoundingBox(null)` when the view
+  gives none - one call, present and unchanged from 2020 through 2027. That a
+  curtain-panel door has no location was MEASURED on Revit 2020.2 only.
+
+# ROUTING - tagging is asked for in the same words as selecting and reporting,
+# and this table is repeated in SET_SELECTION.
+#
+#   "tag all the ducts"          -> FILTER_ELEMENTS_BY_CATEGORY then here
+#   "put tags on these"          -> here
+#   "show me the ducts"          -> SET_SELECTION - on screen, not on paper
+#   "which ones are not tagged"  -> a QA read; `alreadyTagged` is its input
+#   "cloud this change"          -> ADD_REVISION_CLOUD - a tag reads a
+#                                   PARAMETER, a cloud marks a CHANGE
+#   "dimension these"            -> CREATE_DIMENSION - a tag reads a
+#                                   parameter, a dimension measures a
+#                                   distance
+#
+# "SHOW" IS THE AMBIGUOUS WORD. "Show me the sizes" wants an answer in the chat,
+# "show the sizes on the drawing" wants tags. Landing on the wrong one produces
+# a confident answer to a question nobody asked, and one of the two writes to
+# the model.
+#   "put tags on these"                  -> here
+#   "centre the room tags"               -> CENTER_ROOM_TAGS, which only
+#                                           MOVES tags that already exist
+#   "tag the rooms"                      -> TAG_ROOMS, which makes Revit's own
+#                                           room-tag element (NewRoomTag). This
+#                                           one DID tag rooms on 2026-09-23 -
+#                                           "tagged 5, refused 0" in Project1's
+#                                           "1 - Mech" - but as IndependentTags
+#                                           (revit_annotation's count rose 0 to
+#                                           5). Whether those act as room tags
+#                                           (CENTER_ROOM_TAGS wants the RoomTag
+#                                           kind) is NOT yet checked
+#   "tag the spaces", "tag the hvac      -> TAG_ROOMS too, given a Space Tags
+#    zones"                                 or Zone Tags type (version 2,
+#                                           2026-10-03). This one's category
+#                                           map has neither
+#   "stack the tags at the side"         -> STACK_TAGS, for tags that already
+#                                           exist
+#   "copy the tags from the old units    -> COPY_TAGS_TO_REPLACEMENTS, which
+#    to the new units"                      takes each OLD TAG's view, type,
+#                                           head and leader, in every view.
+#                                           Weighed as a widening of this one
+#                                           on 2026-10-12 and kept apart: a
+#                                           different contract, and this one's
+#                                           proof would go stale
+
+utterances:
+  - tag these
+  - put tags on these
+  - put tags on the ducts
+  - tag all the ducts in this view
+  - add the size tags
+  - annotate these on the drawing
+
+# "tag the ones that are not tagged yet" WAS HERE AND WAS MOVED to
+# FIND_UNTAGGED_ELEMENTS on 2026-08-31, and it is not a rank being bought back.
+# That sentence is find-THEN-tag: a composition, which is the layer Steps 10 and
+# 11 already established no single fragment can win. Held here, it pulled
+# FIND_UNTAGGED_ELEMENTS' own read sentence - "check the tagging on this
+# drawing" - to this fragment, which WRITES. A question about a drawing was
+# being answered by something that puts tags on it.
+#
+# It now lands on the first step of the composition, which hands `elements`
+# straight to this one.

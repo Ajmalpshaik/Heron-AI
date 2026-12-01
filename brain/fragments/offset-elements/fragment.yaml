@@ -1,0 +1,136 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-011
+semantic-identity: "shift each linear run sideways by a perpendicular distance"
+kind: action
+domain: revit.geometry
+capability: OFFSET_ELEMENTS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Moves each linear run sideways by a perpendicular distance, in plan - a
+  parallel duct beside an existing one, a pipe moved clear of a wall. Unlike a
+  plain move it follows the run: an already-curved run stays parallel to itself
+  rather than being translated.
+
+  **Offsetting a connected MEP run breaks its connections.** The geometry moves
+  and the fittings do not follow, so the run comes apart at every joint. That is
+  Revit's behaviour rather than this fragment's, and the answer is to reconnect
+  afterwards or to offset the whole run including its fittings.
+
+  In place only. A parallel COPY is COPY_ELEMENTS followed by this - which is
+  the composition working, and is why there is no copy mode here.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+    - name: distance
+      type: double
+      source: request
+  provides:
+    - name: offset
+      role: result
+      type: int
+    - name: notLinear
+      # Handed in but not linear runs, so there was nothing here to act on. A
+      # count of what it was GIVEN and could not use, never a thing it found
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,436 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
+    304.8, distance 1.64041994750656, notLinear 0 item(s), offset 4, refused 0 item(s). inputs
+    came elements from the selection (4); distance as given. on test projject
+  negative_case: run with minMm=-1000,-1000,-1000, maxMm=9000,7000,3900, exact=false, categories=Rooms,
+    distance=500 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running select-in-region, set-selection with this
+    phase's own values - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, distance 1.64041994750656,
+    notLinear 1 item(s) [925710], offset 0, refused 0 item(s). inputs came elements from the
+    selection (1); distance as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 9618ea21a642106a
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Curve.CreateOffset` and assigning a
+  `LocationCurve.Curve` are unchanged 2020 to 2027. `distance` arrives in
+  millimetres and is divided by 304.8 in the code (D-71) - no units API is
+  touched. (This note said the distance "arrives in internal feet" until
+  2026-09-24, while the code and its own proof - 500 in, 1.64 feet used - said
+  millimetres.)
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# Two things another tool saw on real models, mostly on Revit 2020:
+#
+#   1. Rewriting a run's curve DELETED the takeoffs on it and left their
+#      branches orphaned - while the terminal at the end of each branch still
+#      read as connected, because it is joined to its own branch and the
+#      branch no longer reaches the main. This fragment rewrites the curve.
+#      Its purpose already says the run comes apart at its joints; a takeoff
+#      deleted part way along is worse, because nothing is left to rejoin.
+#   2. Two pieces reconnected PLAIN - connector to connector, nothing between
+#      - later MERGED into one duct. A UNION FITTING between them kept them
+#      two. That matters to the "reconnect afterwards" this card advises.
+#
+# Neither has been reproduced here. A NOTE ONLY - the fragment is PROVEN, and
+# a change to its code would make the proof stale. After offsetting a run that
+# carries takeoffs, look at each one, and do not take a terminal reading
+# "connected" as the answer. NEEDS-CHECKING AJ3.
+
+# ROUTING - repeated in SPLIT_MEP_RUN and MOVE_ELEMENTS.
+#
+#   "move it 200 across"        -> here - a shift perpendicular to the run
+#   "offset these ducts"        -> here
+#   "split this duct"           -> SPLIT_MEP_RUN. Cutting a run in two, not
+#                                  shifting it sideways. Before SPLIT_MEP_RUN
+#                                  existed, "split this duct at the wall"
+#                                  resolved HERE - a confident answer that
+#                                  moves the duct instead of cutting it
+#   "move these up 200"         -> MOVE_ELEMENTS - a named direction
+#   "add 3 parallel pipes to this run at 150 mm spacing"
+#                               -> CREATE_PARALLEL_RUNS (2026-11-02) - new
+#                                  pipe or conduit copies with their elbows
+#                                  re-made; this moves the run itself and
+#                                  leaves it apart at its joints
+
+# SENTENCES ADDED 2026-09-01 BECAUSE THE ROUTING TABLE ABOVE ALREADY CLAIMED
+# THEM. A routing table is a COMMENT and comments are not indexed - the search
+# reads semantic-identity, the utterances, the capability, the domain and the
+# purpose, and nothing else. So a table saying "-> here" recorded a decision
+# that retrieval could not act on, and these resolved elsewhere.
+
+utterances:
+  - offset these ducts
+  - run another duct parallel to this
+  - move the pipe over 300
+  - offset it sideways
+  - shift the run off the wall
+  - put it parallel
+  - move it 200 across

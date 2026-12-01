@@ -1,0 +1,159 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-029
+semantic-identity: "which fitting this pipe or duct type will insert, and at which sizes"
+kind: action
+domain: revit.mep
+capability: REPORT_ROUTING_PREFERENCES
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Reads the routing preferences table off a pipe or duct TYPE - which elbow,
+  tee, cross, transition, union and cap Revit will insert, and at which sizes.
+  The answer to *"why did it put THAT fitting in"*. It changes nothing.
+
+  IT EXISTS BECAUSE THE QUESTION WAS BEING ANSWERED BY `CREATE_MEP_SYSTEM_TYPE`.
+  Measured before this batch, both *"report the routing preferences of this pipe
+  type"* and *"which fittings does this pipe type use"* resolved there - a
+  fragment that CREATES a system type, for a question about an existing one.
+
+  **THE THING THAT MAKES A TYPE FAIL SILENTLY: A SIZE OUTSIDE EVERY RULE'S RANGE
+  GETS NO FITTING AT ALL.** Each rule carries a minimum and maximum size. Draw at
+  a size outside every window in a group and Revit inserts nothing - the run just
+  stays unconnected at that junction, **with no error and no warning.** That gap
+  is what this fragment is really for, so the covered size range per group is
+  reported explicitly rather than left to be worked out from a table of numbers.
+
+  **A RULE POINTING AT AN UNLOADED FAMILY LOOKS LIKE A BUG AND IS NOT.** The rule
+  is fine; the family is gone from the project. Same visible symptom as an empty
+  group - no fitting appears - and a completely different fix, so the two are
+  reported separately.
+
+  **AN EMPTY GROUP IS A REAL ANSWER.** A type with no cap rule cannot cap a run.
+  Reporting only the groups that have rules hides exactly the group somebody is
+  asking about when a run will not close.
+
+  Routing preferences are invisible until something goes wrong, and then they are
+  the whole explanation. Checking one before drawing with a type you did not
+  build costs nothing; finding out afterwards costs a redraw.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: findings
+      type: IList<string>
+    # Every rule of every type reported, on ONE line. `findings` is a list and
+    # a list is abbreviated to three entries before a reader sees it, so a
+    # type with eight rule groups read as though it had three. This is the
+    # line somebody reads when deciding whether one type's fittings can be
+    # copied onto another.
+    - name: summary
+      role: result
+      type: string
+    - name: typesReported
+      # How many types were read. The size of the sweep, never a rule it found
+      # (D-52).
+      role: accounting
+      type: int
+    - name: emptyGroups
+      # AN EMPTY GROUP IS A REAL ANSWER - a type with no cap rule cannot cap a
+      # run, and reporting only the groups that have rules hides exactly the
+      # one somebody is asking about.
+      role: result
+      type: IList<string>
+    - name: missingFamilies
+      # A rule pointing at a family nobody has loaded is precisely this
+      # finding. Named in heron_validate.py as the reason a blanket
+      # `missing*` pattern was rejected on 2026-09-07.
+      role: result
+      type: IList<string>
+    - name: notRoutable
+      # Types carrying no routing preferences, so it could not be reported on.
+      # The evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-09-16'
+  by: Ajmal PS
+  model: PIPE (3,332 elements), Revit 2020, session 8084
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-types, set-selection with this phase''s own values. returned emptyGroups 1 item(s)
+    [''TRG_Pipe_Copper_Refrigerant'' has NO MechanicalJoints rule], findings 27 item(s) [1
+    pipe/duct type(s) reported; 1 empty group(s), 0 rule(s) wi..., TYPE ''TRG_Pipe_Copper_Refrigerant'':,     Segments               1
+    rule(s):, ...], groups 8 item(s) [Segments, Elbows, Junctions, ...], missingFamilies 0
+    item(s), notRoutable 0 item(s), seenTypes HashSet`1, summary TRG_Pipe_Copper_Refrigerant:
+    Segments=TRG_Copper_Refrigerant, Elbows=TRG_Elbow_Copper_Refrigerant: Standard, Junctions=TRG_Tee_Copper_Reduced:
+    Standard, Junctions=TRG_Tee_Copper: Standard, Crosses=TRG_Cross_Copper: Standard, Crosses=TRG_Cross_Copper_Reduced:
+    Standard, Transitions=TRG_Transition_Copper: Standard, Unions=TRG_Union_Copper: Standard,
+    Caps=TRG_Cap_Copper: Standard, summaryRows 1 item(s) [TRG_Pipe_Copper_Refrigerant: Segments=TRG_Copper_Refrigerant...],
+    typesReported 1, typesToReport 1 item(s) [TRG_Pipe_Copper_Refrigerant]. inputs came elements
+    from set-selection (1). on PIPE'
+  negative_case: run with categories=Pipe Fittings, familyNameContains=, typeNameContains=TRG_Cap_Copper
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running select-types, set-selection with this phase's own values.
+    returned emptyGroups 0 item(s), findings 1 item(s) [0 pipe/duct type(s) reported; 0 empty
+    group(s), 0 rule(s) wi...], groups 8 item(s) [Segments, Elbows, Junctions, ...], missingFamilies
+    0 item(s), notRoutable 0 item(s), seenTypes HashSet`1, summary , summaryRows 0 item(s),
+    typesReported 0, typesToReport 0 item(s). inputs came elements from set-selection (0).
+    on PIPE
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: bb06df6577566aa9
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `MEPCurveType.RoutingPreferenceManager`,
+  `RoutingPreferenceManager.GetNumberOfRules(RoutingPreferenceRuleGroupType)` and
+  `GetRule(group, int)`, `RoutingPreferenceRule.MEPPartId`, `NumberOfCriteria`
+  and `GetCriterion(int)`, and `PrimarySizeCriterion.MinimumSize` and
+  `MaximumSize` are present and unchanged 2020 through 2027, with the same
+  argument counts.
+
+  **The rule's size window is reached through `GetCriterion(int)`, not through a
+  `GetCriteria()` collection** - that method does not exist on any release,
+  checked against the reference assemblies for 2020, 2024 and 2027.
+
+  **No units API is called.** Criterion sizes are Revit internal feet and are
+  multiplied by 304.8 to millimetres, plain arithmetic at the edge.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "what fittings does this type use"  -> here
+#   "why did it put that elbow in"      -> here
+#   "why is there no fitting at all"    -> here, and read the SIZE RANGE: a size
+#                                          outside every rule's window gets no
+#                                          fitting and no warning
+#   "make a new system type"            -> CREATE_MEP_SYSTEM_TYPE - a WRITE, and
+#                                          what both these questions resolved to
+#                                          until 2026-09-05
+#   "draw a pipe"                       -> CREATE_MEP_RUNS. Check this FIRST when
+#                                          drawing with a type you did not build
+#   "put a fitting in here"             -> FIT_MEP_JOINTS - one fitting, by
+#                                          hand, rather than the table that
+#                                          decides them automatically
+#   "the run is not connected"          -> FIND_DEAD_ENDS. A missing routing rule
+#                                          is one CAUSE of that, and this says
+#                                          whether it is this one
+
+utterances:
+  - report the routing preferences of this pipe type
+  - which fittings does this pipe type use
+  - why did it put that elbow in
+  - what elbow will this duct type use
+  - why is there no fitting on this junction
+  - check the routing preferences before I draw
+  - what sizes does this type have fittings for

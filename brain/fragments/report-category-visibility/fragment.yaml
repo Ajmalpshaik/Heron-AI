@@ -1,0 +1,133 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-054
+semantic-identity: "which categories are switched off in this view"
+kind: filter
+domain: revit.views
+capability: REPORT_CATEGORY_VISIBILITY
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO REPORT_CATEGORY_OVERRIDES (report-
+# category-overrides), on the owner's instruction in conversation: "make sure
+# there is no duplicate tools". Constitution Article 1: kept, never deleted,
+# so its record and its proof stay readable and it can be brought back.
+# Nothing offers it now - retrieval leaves DEPRECATED out, and its sentences
+# claim nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to REPORT_CATEGORY_OVERRIDES. ITS ONE RULE NOT CARRIED IS
+# THE ONE THE OWNER'S CONFLICT RULE DECIDED: it left out a category with
+# nothing in the model; REPORT_CATEGORY_OVERRIDES lists every hidden category,
+# empty ones included and marked so - the safer rule kept. The hidden-category
+# part there runs on every call, not only with allCategories. The proof below
+# is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: REPORT_CATEGORY_OVERRIDES
+  why: >
+    The same view, the same dialog: which categories the view's
+    Visibility/Graphics changes. REPORT_CATEGORY_OVERRIDES version 3 answers
+    this card's question on every call - hiddenCategories as ids, the whole
+    model asked and never only what the view draws, CanCategoryBeHidden
+    recorded and never used to skip, the template-owned count and the
+    template's name, and DIAGNOSE_VISIBILITY named when nothing is switched
+    off.
+
+purpose: >
+  Lists which CATEGORIES are switched off in one view - the read half of
+  `SET_CATEGORY_VISIBILITY`, which only ever sets. Read-only.
+
+  **BEFORE THIS, ASKING WHAT WAS TURNED OFF RESOLVED TO THE FRAGMENT THAT TURNS
+  THINGS OFF.** A question about a drawing answered by something that changes it.
+
+  **IT DELIBERATELY DOES NOT SCOPE TO THE VIEW, AND THAT IS THE OPPOSITE
+  DECISION FROM `REPORT_CATEGORY_OVERRIDES`.** A hidden category's elements do
+  not appear in a view-scoped collector AT ALL - so scoping this to what the view
+  shows would hide exactly the categories it exists to find. It looks at every
+  category with something in the MODEL instead. The two fragments look alike and
+  the difference is not a style choice.
+
+  **VISIBILITY IS NOT AN OVERRIDE**, and confusing them costs an afternoon.
+  A category switched off shows nothing; a category overridden shows differently.
+  Something missing from a drawing is this fragment's question;
+  something the wrong colour is the other one's.
+
+  **A CATEGORY WITH NOTHING IN THE MODEL IS NOT REPORTED.** It is switched off in
+  every view by default and listing hundreds of them buries the few that matter.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: hiddenCategories
+      role: result
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-08'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,688 elements), Revit 2024, session 1680
+  positive_case: run as it would normally be run. returned asked 68, byTemplate true, findings
+    20 item(s) [18 of 68 category(ies) present in this model are switched of..., Levels -
+    SWITCHED OFF, Elevations - SWITCHED OFF, ...], hiddenCategories 18 item(s) [-2000240,
+    -2000535, -2009609, ...], populated 68 entry(ies), templateOwned 68. inputs came view
+    as given. on Snowdon-scratch_ajmal.al
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). report-category-visibility\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 6 different inputs:\n\n      view \"FloorPlan: L2\" -> hiddenCategories 18\n\
+    \      view \"CeilingPlan: L2\" -> hiddenCategories 12\n      view \"Model Linking\" ->\
+    \ hiddenCategories 7\n      view \"{3D}\" -> hiddenCategories 5\n      view \"How to use\
+    \ this project 1\" -> hiddenCategories 2\n      view \"Cover Sheet\" -> hiddenCategories\
+    \ 1\n\n    Different inputs, exact matches every time. A fragment falling back to the\
+    \ active view, the whole model, or a previous run could not do that."
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: ad5a2e5603213cc9
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `View.GetCategoryHidden`,
+  `View.CanCategoryBeHidden` and `Document.Settings.Categories` are unchanged
+  2020 through 2027 - read off the reference assemblies at both ends. Categories
+  are compared by `ElementId`, never by a number.
+
+# ROUTING - repeated in SET_CATEGORY_VISIBILITY, REPORT_CATEGORY_OVERRIDES and
+# DIAGNOSE_VISIBILITY.
+#
+#   "which categories are turned off in this view" -> here - a READ
+#   "why can't I see the ceilings on this plan" -> here is the first thing to
+#                                           check
+#   "what did somebody switch off"       -> here
+#   "turn off the ceilings in this view" -> SET_CATEGORY_VISIBILITY - the WRITE,
+#                                           and it must not answer a question
+#                                           about a drawing
+#   "what category overrides are on this view" -> REPORT_CATEGORY_OVERRIDES - an
+#                                           override changes how something LOOKS;
+#                                           visibility decides whether it is
+#                                           there at all
+#   "why is this element not visible"    -> DIAGNOSE_VISIBILITY - one element,
+#                                           every possible cause
+
+utterances:
+  - which categories are turned off in this view
+  - why can't I see the ceilings on this plan
+  - what did somebody switch off
+  - list the hidden categories
+  - what is switched off in this view

@@ -1,0 +1,361 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-051
+semantic-identity: "put a ceiling or a floor in every room, the shape of the room, or line its walls with a finish"
+kind: action
+domain: revit.elements
+capability: CREATE_FROM_ROOM_BOUNDARIES
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 3 (2026-11-20, WN-1 - work note FRAGMENT-REVIEW-PLAN-CHATGPT-2026-09-07
+# C01, GitHub issue #1005). A ROOM WHOSE WHOLE BOUNDARY CANNOT BE BUILT GETS
+# NOTHING, SAID BEFORE ANYTHING IS MADE. Two changes on the floor and ceiling
+# path; wall finishes are untouched.
+#   1. Before Revit 2022 a floor is made from ONE loop. Version 2 built a room
+#      with a hole from its outline alone - a slab over the shaft, kept and
+#      counted in `created` - and then added "its hole was NOT cut" to
+#      `refused`. Now that room is refused before anything is built, the
+#      reason naming its holes and the release. Cutting the hole afterwards
+#      with an opening is a route no Revit run has checked, so it is not taken.
+#   2. A loop of the boundary that cannot be made - CurveLoop.Create refuses it,
+#      it does not close, or Revit reads no edge of it - stops that room, named
+#      in `refused` with the loop (its outline, or hole n). Version 2 passed
+#      over such a loop, and over any loop of fewer than three curves, and built
+#      from the rest: a dropped hole was a slab over it, a dropped outline made
+#      the first hole the floor's edge. A loop of one or two curves that closes
+#      - a round column's two half-circles - is now kept.
+# A room whose boundary is whole is built exactly as version 2 built it. The
+# card was DRAFT already (proof-held, below); the 2026-10-21 proof's
+# fingerprint no longer matches impl/ either. NEEDS-CHECKING Group OU.
+
+# BACK TO DRAFT 2026-11-16, ON THE OWNER'S ANSWER (FRAGMENT-ISSUES row
+# 5b-1643). Signed PROVEN on 2026-10-21 on a FLOOR case - wantFinish false,
+# finishWalls 0 - so the proof below never made a wall finish, the one thing
+# version 2 added. Asked whether the card goes back to DRAFT until Group HX
+# is run, Ajmal PS answered "go with you suggetions" to the suggestion that it
+# does. The proof block is kept as the record: its fingerprint still matches
+# impl/, and `proof-held:` says why it is not used, so check-signatures reads
+# it as held rather than as a forgotten promotion.
+proof-held: >
+  Back to DRAFT on 2026-11-16, on the owner's answer to row 5b-1643: the
+  2026-10-21 proof ran a floor and made no wall finish, the one thing version 2
+  added. NEEDS-CHECKING Group HX's HX1 to HX3, then a new proof whose positive
+  case makes wall finishes, before it is PROVEN again.
+
+# VERSION 2 (2026-10-19, row 5b-1255). A WALL TYPE LINES THE ROOM'S WALLS.
+# Floors and ceilings by room were here and proven; wall finishes by room - a
+# thin wall of plaster, tile or cladding on the inside face of every wall that
+# bounds the room, to a height - were not anywhere in the library. The owner
+# chose to widen this card rather than add a second one (2026-10-19): the room
+# already knows its shape, and the type already decides what is built, so a
+# wall type is the whole of the new mode. Three inputs are added, every one
+# optional, so every version 1 call runs as it did: `baseOffset` (left out, 0),
+# `rooms` (left out, all) and `joinToHost` (left out, false). Floors and
+# ceilings are built by version 1's lines; the one change on their path is the
+# `rooms` filter, which with nothing given passes every room.
+
+# THE OPENING SAYS IT BUILDS, AND THE OPENINGS AND THE AREA COME LAST
+# (FRAGMENT-ISSUES 5b-1293, 2026-10-28). The trained model reads only the first
+# 512 word-pieces of a card, and version 2's wall-finish paragraph put every
+# door, window and opening, and the room's area, inside them - so "count the
+# doors in these walls" reached this card, a change, over SELECT_BY_HOST. The
+# purpose now opens on what it makes; the doors and openings, the room's area
+# and what is skipped follow the transaction line, past what the model reads.
+# Every fact is still here and still shown to the host. Measured on phrasings
+# written before the wording, never by declaring the sentences that failed.
+purpose: >
+  Builds new floors, ceilings or wall finishes room by room, each one the
+  shape of its room - the room's own boundary gives the outline, holes
+  included, so no coordinates are typed. The type given decides what is
+  made: a floor type makes floors, a ceiling type makes ceilings, and a wall
+  type lines the room's walls with a thin new wall of plaster, tile or
+  cladding, to a height. There is no mode to get wrong, and a type that is none of the three
+  is refused before anything is attempted.
+
+  **THE HOLES ARE THE REASON THIS EXISTS.** A room's boundary comes back as
+  several loops: the first is the outside edge and every one after it is a
+  shaft, a core or a column the room wraps around. Building from the first loop
+  alone puts a slab straight over the shaft - which looks right in plan, passes
+  every check, and is found by the person who tries to run a riser through it.
+  The plain creators take ONE loop and say so; this is the fragment for the
+  real-room case.
+
+  **AN UNENCLOSED ROOM HAS NO USABLE BOUNDARY.** It reports no area and no
+  loops, so nothing can be built on it. Those rooms are named rather than
+  silently skipped - a floor of thirty rooms that produced twenty-eight
+  ceilings needs to say which two.
+
+  **A WALL TYPE LINES THE ROOM'S WALLS (version 2).** Every edge of the room
+  that is a wall gets a thin wall of that type on the wall's INSIDE face, from
+  the room's floor plus `baseOffset` up to `heightAboveLevel` above the room's
+  floor (its level plus the room's own Base Offset), with its exterior side,
+  where the first layer of a finish type sits, facing the room. Neighbouring
+  finishes meet at the corners. `joinToHost` joins each one to the wall behind
+  it. Straight walls and arc walls alike.
+
+  **A SECOND RUN LAYS A SECOND FINISH OVER THE FIRST.** Finishes are not room
+  bounding, so the room's boundary cannot show they are already there: look
+  for walls of the finish type in the room before running it again.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+  **THE FINISH STOPS AT EVERY OPENING IN THE WALL BEHIND.** Across every door,
+  window, wall opening and embedded curtain wall in the host wall, the finish
+  is built only above and below it - a gap to the floor at a door with the
+  finish carried on above its head, the finish kept below a sill and above a
+  head - so a finish is several walls, never one with an opening cut in it.
+
+  **THE ROOM'S AREA DOES NOT MOVE.** Every finish is made NOT room bounding,
+  so the room's area and every schedule reading it are unchanged.
+
+  **WHAT IS NOT LINED IS NAMED, NEVER PASSED OVER.** A curtain wall, a room or
+  space separation line, a wall in a linked model (its doors cannot be read
+  from here), a column or anything else that is not a wall, and an edge
+  neither straight nor an arc are each skipped, totalled by reason in
+  `skippedSummary` and in each room's line of `finishSummary`. A room with no
+  usable boundary is in `unenclosed`, as for floors and ceilings.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # A FloorType, a CeilingType or - version 2 - a WallType: which one decides
+    # what gets built. A wall type lines the walls; a curtain wall type, or one
+    # with no thickness, is refused.
+    - name: hostType
+      type: HostObjAttributes
+      source: request
+    # Ceilings only: how far above the room's level the ceiling sits, in
+    # MILLIMETRES. The code divides it by 304.8 once, before first use (D-71),
+    # and Set()s the feet into CEILING_HEIGHTABOVELEVEL_PARAM, which accepts
+    # any number without complaint. So the wrong unit still fails silently,
+    # the other way round now: a caller who types feet - 7.87 for a 2400
+    # ceiling - gets a ceiling about 8 mm above its level, and no error.
+    #
+    # THIS COMMENT SAID "INTERNAL FEET" UNTIL 2026-09-26, and the header of
+    # impl/any/fragment.cs still does (corrected 2026-09-24 on a branch that
+    # was never pushed). Both were true when written on
+    # 2026-09-09 and went stale on 2026-09-13, when D-71 put the division in
+    # (PR #138) - the proof below, taken that day, reads 2700 in and 8.858
+    # feet used. Measured 2026-09-24 in Project1, Revit 2024, session 32116:
+    # 2400 and 2800 read back through SELECT_BY_NUMERIC_PARAMETER on Ceilings,
+    # Height Offset From Level, as 7.874 ft and 9.186 ft - 2400 mm and 2800
+    # mm, within 1 mm.
+    #
+    # THE fragment.cs HEADER WAS LEFT WRONG ON PURPOSE until version 2. The
+    # proof fingerprint hashes every byte under impl/, comments included, so
+    # correcting it alone would have staled the PROVEN proof (FRAGMENT-ISSUES
+    # row 5b-69). Version 2 changes the file anyway, so the header now says
+    # millimetres, and the correction is re-proved with the rest.
+    #
+    # Stated 2026-09-09: tools/check-revit-gate.py asked question 11 of the
+    # fourteen against all 360 fragments and this was the only one that never
+    # said what its number meant.
+    #
+    # VERSION 2, WALL FINISHES: the TOP of the finish, millimetres above the
+    # room's floor - its level plus the room's own Base Offset, 0 on most
+    # rooms. 2400 tiles a wall to 2400.
+    - name: heightAboveLevel
+      type: double
+      source: request
+    # VERSION 2, wall finishes only. Where the finish STARTS, millimetres above
+    # the room's floor - 100 leaves room for a skirting. Left out, 0: from the
+    # floor. Floors and ceilings do not read it.
+    - name: baseOffset
+      type: double
+      source: request
+      optional: true
+      absent: 0
+    # VERSION 2, every type. Which of the rooms or spaces given to build on:
+    # their numbers or names, commas between - "101, 102, Corridor". A room is
+    # built on when its number, its name, or both together match a word,
+    # ignoring case. Left out, "all": every room given. A word that matches no
+    # room given is named in `refused`.
+    - name: rooms
+      type: string
+      source: request
+      optional: true
+      absent: all
+    # VERSION 2, wall finishes only. True joins each finish to the wall behind
+    # it (Join Geometry); one Revit will not join is counted in `notJoined`.
+    # Left out, false: nothing is joined.
+    - name: joinToHost
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: created
+      role: result
+      type: IDictionary<ElementId, ElementId>
+    - name: withHoles
+      # THE HOLES ARE THE REASON THIS EXISTS - the rooms whose ceiling was
+      # built with its shafts and columns cut out. What it made, not what it
+      # turned away.
+      role: result
+      type: IList<ElementId>
+    - name: unenclosed
+      # Rooms with no usable boundary, so nothing could be built on them. *No
+      # area and no loops* - given and unusable, never a ceiling it made
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+    - name: finishWalls
+      # VERSION 2. Every finish wall built, in every room - what a wall type
+      # made. A wall with a door and a window in it is several finishes: the
+      # stretches between them, and above and below each.
+      role: result
+      type: IList<ElementId>
+    - name: finishSummary
+      # VERSION 2. One line per room, "  ||  " between them, because a list
+      # reaches the chat cut to three entries: the room's number and name, how
+      # many finish walls, the doors it left a gap at, the windows it was
+      # built round and the edges it did not line - "101 Office: 9 finish
+      # walls, a gap at 1 door or opening to the floor, built round 2 windows
+      # or openings, 1 edge not lined". Empty when no wall type was given.
+      # ACCOUNTING (row 5b-1968, #1242): it reads back `finishWalls` and
+      # `skippedEdges` in words, and it is a line per room whatever was built
+      # - "0 finish walls, 4 edges not lined" is its answer for a room that got
+      # nothing - so it can never come back empty beside a wall type. What the
+      # card made is `finishWalls`, a list that IS empty on that room.
+      role: accounting
+      type: string
+    - name: skippedEdges
+      # VERSION 2. How many room edges were NOT lined - a curtain wall, a
+      # separation line, a linked wall, a column, a curve that is not an arc.
+      # What it declined, never what it made (D-52).
+      role: accounting
+      type: int
+    - name: skippedSummary
+      # VERSION 2. Why, counted by reason - "a curtain wall: 2; a room
+      # separation line: 3; rooms with no usable boundary, nothing built: 1" -
+      # with the pieces too short to build, the pieces Revit would not build,
+      # the openings whose size could not be read, the finishes not joined and
+      # the rooms left out by `rooms`.
+      role: accounting
+      type: string
+    - name: notJoined
+      # VERSION 2. With joinToHost, how many finishes Revit would not join to
+      # the wall behind - one in another person's workset, say. 0 without it.
+      role: accounting
+      type: int
+
+# WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
+# read that block's own date and fingerprint, not this comment, for what ran.
+# THE BLOCK BELOW IS HELD, NOT USED, SINCE 2026-11-16 (`proof-held:` above):
+# it is a floor case, and the card is DRAFT until Group HX proves version 2.
+# VERSION 1's PROOF, kept as the record. It describes floors and ceilings only,
+# before wall finishes (row 5b-1255), and is STALE by D-30's fingerprint, so
+# version 2 was DRAFT at the time and a change kept from it was refused (D-117)
+# - floors and ceilings by room included - until NEEDS-CHECKING Group HX is run
+# and signed.
+proof:
+  date: '2026-10-21'
+  by: Ajmal PS
+  model: Cinematic ID Test (5,262 elements), Revit 2020, session 68704
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-in-region with this phase's own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, baseOffset
+    0, ceilingCreate (null), created 1 entry(ies), filteredOut 0, finishSummary , finishType
+    (null), finishWalls 0 item(s), floorNewStyle (null), floorOldStyle RuntimeMethodInfo,
+    heightAboveLevel 0, invariant CultureInfo, isWanted Func`2, joinToHost false, labelOf
+    Func`2, nameOf Func`2, notJoined 0, numberOf Func`2, refused 0 item(s), roomWords 0 item(s),
+    roomsText all, skippedEdges 0, skippedSummary , unenclosed 0 item(s), wantCeiling false,
+    wantFinish false, wantFloor true, withHoles 0 item(s), wordsMatched HashSet`1. inputs
+    came elements from select-in-region (1); hostType as given; heightAboveLevel as given;
+    baseOffset not given - "0", the card's own default (optional); rooms not given - "all",
+    the card's own default (optional); joinToHost not given - false (optional). on Cinematic
+    ID Test
+  negative_case: 'run with heightAboveLevel=0, hostType=Floor: Generic 150mm arranged with
+    categories=Furniture, exact=false, maxMm=-1500,2200,750, minMm=-3600,-2600,0 instead -
+    chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running select-in-region with this phase''s own values - run inside a
+    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    MillimetresPerFoot 304.8, baseOffset 0, ceilingCreate (null), created 0 entry(ies), filteredOut
+    0, finishSummary , finishType (null), finishWalls 0 item(s), floorNewStyle (null), floorOldStyle
+    RuntimeMethodInfo, heightAboveLevel 0, invariant CultureInfo, isWanted Func`2, joinToHost
+    false, labelOf Func`2, nameOf Func`2, notJoined 0, numberOf Func`2, refused 10 item(s)
+    [Not a room or space: 989344, Not a room or space: 989521, Not a room or space: 990317,
+    ...], roomWords 0 item(s), roomsText all, skippedEdges 0, skippedSummary , unenclosed
+    0 item(s), wantCeiling false, wantFinish false, wantFloor true, withHoles 0 item(s), wordsMatched
+    HashSet`1. inputs came elements from select-in-region (10); hostType as given; heightAboveLevel
+    as given; baseOffset not given - "0", the card''s own default (optional); rooms not given
+    - "all", the card''s own default (optional); joinToHost not given - false (optional).
+    on Cinematic ID Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 6fc4aa3670f34e0d
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  The creation calls moved. A floor is made one way up to 2021 and another from
+  2022, and a ceiling cannot be made from code at all before 2022 - so both are
+  reached by looking the method up at run time rather than naming it, which is
+  what lets one file serve all eight releases. A release with no ceiling call
+  says so instead of failing to build. The boundary loops themselves are
+  unchanged 2020 to 2027.
+  Version 2's wall finishes call nothing that moved: Wall.Create with a type,
+  level, height and offset, Wall.Flip and Orientation, WallType.Kind and Width,
+  HostObject.FindInserts, Opening.BoundaryRect, BoundarySegment.ElementId and
+  LinkElementId, JoinGeometryUtils, Arc.Create through three points, Level.
+  ProjectElevation and SpatialElementBoundaryLocation.Finish are on every
+  release 2020 to 2027 - read off the reference assemblies with
+  tools/api-surface on 2026-10-19. Curve.Intersect is NOT used: deprecated at
+  2026 and gone at 2027, so where two finishes meet is worked out in the
+  fragment.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "put a ceiling in every room"        -> here, and the shafts stay open
+#   "make a slab under this block of     -> here
+#    rooms"
+#   "line the walls of every room with   -> here, version 2: a WALL type, the
+#    plaster up to 2400"                    height, and baseOffset for a
+#                                           skirting. One thin wall per stretch,
+#                                           on the inside face, gaps at doors
+#   "put a wall here", "build a wall     -> CREATE_WALL, which takes typed
+#    between these points"                  points and knows no room
+#   "paint the walls of this room"       -> PAINT_FACES - paint is a material on
+#                                           a face, not a wall of its own
+#   "change the finish layer of this     -> SET_COMPOUND_LAYER_WIDTH - a layer
+#    wall type"                             of the TYPE, every wall of it
+#   "make a floor from these points"     -> CREATE_FLOOR, which takes ONE typed
+#                                           loop and cuts no openings
+#   "make a ceiling from these points"   -> CREATE_FLOOR with a ceiling type,
+#                                           the same (CREATE_CEILING until
+#                                           2026-11-01)
+#   "what shape is this room"            -> READ_ROOM_GEOMETRY, which hands
+#                                           back the outline and the holes
+#                                           separately
+#   "which rooms are not enclosed"       -> SELECT_UNENCLOSED_ROOMS
+
+utterances:
+  - put a ceiling in every room
+  - make a slab under these rooms
+  - build the floor from the room shape
+  - i need ceilings in all the rooms
+  # ADDED 2026-10-19, version 2 (row 5b-1255): wall finishes by room. Measured
+  # against main before they went in - see the row.
+  - line the walls of every room with plaster
+  - add a tile finish to the room walls up to 2400
+  - put wall finishes in these rooms
+  # ADDED 2026-11-01 (row 5b-1372): claimed in the routing table above since
+  # before this date and reached here ranked, until CREATE_FOUNDATION_SLAB's
+  # card took it on 2024 and 2020. Declared so it reaches here by identity.
+  - make a slab under this block of rooms

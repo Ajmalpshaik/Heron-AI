@@ -1,0 +1,151 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 15
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-024
+semantic-identity: "make an HVAC zone and put spaces in it"
+kind: action
+domain: revit.mep
+capability: CREATE_HVAC_ZONE
+# A NAME ANOTHER ZONE ALREADY HAS IS REFUSED, AND NOTHING IS MADE. Version 2.
+# Version 1 made the zone anyway, and on Revit 2020 it took the asked name, so
+# two zones shared one and the only word was Revit's duplicate-name warning,
+# which Heron dismisses (row 5b-1654). Names are compared ignoring capitals,
+# across the project. This tool only makes new zones: spaces go into a zone
+# that is already there in Revit.
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Creates an HVAC Zone on a level and adds existing MEP Spaces to it - the
+  grouping layer above Spaces that the load and airflow work depends on.
+
+  **REVIT 2027 REMOVES THIS FROM THE API ALTOGETHER, AND THE FRAGMENT SAYS SO
+  RATHER THAN FAILING TO COMPILE.** Both the zone-creation call and
+  `Zone.AddSpaces` are gone from 2027's own assembly - checked there, not
+  assumed. So both are reached BY NAME, which keeps ONE source compiling on all
+  eight releases, working on 2020 through 2026, and reporting a plain reason on
+  2027 where the only route left is the Revit interface. Naming either call
+  directly would break the 2027 build, and a try/catch does not help: it never
+  gets to run.
+
+  **A SPACE CAN BELONG TO ONLY ONE ZONE, AND REVIT MOVES IT WITHOUT ASKING.** A
+  space already in another zone silently LEAVES that zone when added here. That
+  is reported per space, because the damage is to a zone nobody was looking at.
+
+  **THE ZONE AND ITS SPACES MUST SHARE A PHASE.** A mismatch is the usual reason
+  a space is rejected, and it reads as the space being wrong rather than the
+  phase.
+
+  **A NEW ZONE REPORTS ZERO AREA, AND THAT NUMBER MUST NOT BE PASSED ON.** Revit
+  computes it later. The space inside already knows its own area while the zone
+  still says nothing - so the read-back here reports what was ADDED, never the
+  zone's area, and anything wanting the area must ask again in a later call.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: zoneName
+      type: string
+      source: request
+    - name: level
+      type: Level
+      source: request
+    - name: phase
+      type: Phase
+      source: request
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: zone
+      role: result
+      type: Element
+    - name: added
+      role: result
+      type: int
+    - name: movedFromAnotherZone
+      # A SPACE CAN BELONG TO ONLY ONE ZONE, AND REVIT MOVES IT WITHOUT ASKING
+      # - these spaces silently LEFT another zone when they were added here. A
+      # consequence of what it did, which the caller has to know.
+      role: result
+      type: IList<string>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,448 elements), Revit 2020, session 50628
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase's own values - run inside a
+    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    added 33, creationFactory Document, movedFromAnotherZone 33 item(s) [WC 63 (id 380022)
+    LEFT zone '19', WC 62 (id 380024) LEFT zone '19', Meeting Room 59a (id 380041) LEFT zone
+    '20', ...], newZoneMethod RuntimeMethodInfo, refused 2 item(s) [33 space(s) were TAKEN
+    OUT of another zone to be put in this..., 33 space(s) added. The zone's AREA reads zero
+    until Revit re...], zone Zone. inputs came zoneName as given; level as given; phase as
+    given; elements from the selection (33). on Night Rig 1126
+  negative_case: run with category=Sprinklers, level=Level 2, levelId=Level 2, phase=New Construction,
+    zoneName=N1126 Zone B instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running filter-elements-by-category, set-selection
+    with this phase's own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned added 0, creationFactory Document, movedFromAnotherZone
+    0 item(s), newZoneMethod RuntimeMethodInfo, refused 7 item(s) [15 mm Pendent on Drop with
+    Guard (id 545673) is not a Space ..., 15 mm Pendent on Drop with Guard (id 545696) is
+    not a Space ..., 15 mm Pendent on Drop with Guard (id 545726) is not a Space ..., ...],
+    zone Zone. inputs came zoneName as given; level as given; phase as given; elements from
+    the selection (6). on Night Rig 1126
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 3542a70c9dcfd028
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  ONE implementation, and the only fragment here whose capability a release
+  REMOVES. Read off 2027's own reference assembly: the creation factory has no
+  zone method left, and `Zone.AddSpaces` and `RemoveSpaces` are gone from the
+  `Zone` class - while `Zone` itself, `Zone.Spaces` and `Zone.Area` remain. Both
+  vanished calls are therefore invoked by name through reflection, resolved once
+  at the top. On 2027 the lookup returns nothing and the fragment reports that
+  an HVAC zone must be made through the Revit interface, which is a true
+  statement rather than a failure. `Zone` lives in the mechanical namespace,
+  which the wrapper imports.
+
+# ROUTING - repeated in PLACE_ROOMS and READ_SPACE_LOADS.
+#
+#   "create an HVAC zone for these spaces" -> here
+#   "group these spaces into a zone"     -> here
+#   "make the zones for this floor"      -> here
+#   "place spaces in all the rooms"      -> PLACE_ROOMS - it places rooms OR
+#                                          spaces, and the spaces have to exist
+#                                          before any zone can hold them
+#   "what airflow does this space need"  -> READ_SPACE_LOADS
+#   "color the hvac zones"             -> APPLY_COLOR_FILL_SCHEME - COLOURING
+#   "colour the spaces by zone"          zones or spaces in a plan changes no
+#                                        zone, and must never reach this
+#                                        (FRAGMENT-ISSUES 5b-236)
+
+utterances:
+  - create an HVAC zone for these spaces
+  - group these spaces into a zone
+  - make the zones for this floor
+  - put these spaces in one zone
+  - add a new hvac zone

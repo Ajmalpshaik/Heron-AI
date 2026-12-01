@@ -1,0 +1,169 @@
+heron-agent: HERON-REVIT-DIM-031
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-031
+semantic-identity: "put one dimension string through these air terminals or equipment, along an axis"
+kind: action
+domain: revit.views
+capability: DIMENSION_FAMILY_INSTANCES
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_DIMENSION (create-dimension), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools". Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable
+# and it can be brought back. Nothing offers it now - retrieval leaves
+# DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to CREATE_DIMENSION. The proof
+# below is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_DIMENSION
+  why: >
+    The same job: one dimension string through a set, read back without
+    Dimension.Curve. CREATE_DIMENSION version 3 took this card's route
+    beside its centreline walk: family instances along a named axis by their
+    built-in centre references (x asks CenterLeftRight first, y
+    CenterFrontBack, then the strong reference), sorted along the axis,
+    offset square to it; noReference for an instance publishing none; and
+    "cannot dimension a room" said in its problem, naming DIMENSION_ROOMS.
+    Where the rules differed the safer was kept: a dimension holding fewer
+    than two references is deleted again rather than left in the
+    transaction, an axis pointing out of the view is refused, and a set
+    mixing runs and family instances is refused whole rather than half-done.
+    Not carried, as opposite: dimensionId as InvalidElementId when nothing
+    is drawn - created is null there.
+
+purpose: >
+  Draws ONE aligned dimension string through a set of family instances - air
+  terminals, fixtures, equipment - along a chosen axis, so the spacing reads on
+  the drawing.
+
+  **IT CANNOT DIMENSION A ROOM**, and "dimension the rooms" is a sentence that
+  reaches it:
+
+  | What you meant | What happens |
+  |---|---|
+  | "dimension the rooms", "put the room sizes on the plan" | **nothing here does that yet** - not this fragment |
+  | "how big is room 4", "what are the room sizes" - to know | `REPORT_ROOM_SPACE_DATA`, read-only |
+
+  A room's boundary is not a family instance and offers none of the references
+  this works from. Dimensioning the nearest thing it CAN reach - the fixtures
+  inside the room - would put a real dimension string on a real drawing that
+  nobody asked for, which is worse than doing nothing. That fragment carries the
+  same table.
+
+  DIMENSIONING NEEDS A GEOMETRY REFERENCE, NOT A POINT, and which reference is
+  available depends entirely on what kind of thing is being dimensioned. That is
+  why this is not one fragment but two, and why the wrong one returns nothing
+  rather than a worse dimension:
+
+  | What you are dimensioning | Use |
+  |---|---|
+  | Air terminals, fixtures, equipment — any family instance | **this fragment** |
+  | Ducts, pipes, conduit, cable tray | `CREATE_DIMENSION` — it walks the geometry, which is the only route that works for a run |
+
+  **MEASURED, AND THE MEASUREMENT'S FIRST CONCLUSION WAS TOO BROAD.** A family
+  instance exposes built-in centre references, and stock content really does
+  carry them - a supply diffuser reports one CenterLeftRight and one
+  CenterFrontBack. Duct fittings and accessories report **all four zero**, and
+  the conclusion drawn from that was *"MEP cannot be dimensioned"*. It was
+  wrong: that is true of THIS ROUTE, not of MEP as a subject. Ducts and pipes
+  are dimensionable by walking their geometry, which is what the other fragment
+  does. So a zero here means *"use the other one"*, never *"it cannot be done"*.
+
+  ELEMENTS WITH NO USABLE REFERENCE ARE REPORTED BY ID, and if fewer than two
+  survive, NO dimension is created. A one-reference dimension is degenerate:
+  Revit may accept it and drop it at commit, which is a change that appears to
+  work and is not there afterwards.
+
+  THE READ-BACK MUST NOT USE `Dimension.Curve`. It throws *"The input curve is
+  not bound"* on a dimension that was just created - the obvious way to check
+  the result is the one way that cannot be used. `NumberOfSegments` and
+  `References` are read instead.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: view
+      type: View
+      source: request
+    - name: axis
+      type: string
+      source: request
+    - name: offsetMm
+      type: double
+      source: request
+  provides:
+    - name: dimensionId
+      role: result
+      type: ElementId
+    - name: dimensionedCount
+      role: result
+      type: int
+    - name: noReference
+      # Instances publishing no centre reference, so there was nothing to
+      # dimension TO. *The wrong one returns nothing rather than a worse
+      # dimension* - given and unusable, never a dimension it made (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: problem
+      # The sentence saying what stopped it. The evidence it looked and could
+      # not, never a dimension it made (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-09-09'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 32940
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction
+    and ROLLED BACK, so the model was left exactly as it was. returned dimensionId ElementId,
+    dimensionedCount 10, noReference 0 item(s), offsetMm 500, problem , wantedAxis x. inputs
+    came elements from the selection (10); view as given; axis as given; offsetMm as given.
+    on Snowdon-scratch_ajmal.al
+  negative_case: 'run with axis=X, categoryName=Duct Tags, inViewOnly=FloorPlan: M1, offsetMm=500,
+    view=FloorPlan: M1 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running select-by-category-name, set-selection
+    with this phase''s own values - run inside a transaction and ROLLED BACK, so the model
+    was left exactly as it was. returned dimensionId ElementId, dimensionedCount 0, noReference
+    9 item(s) [1491217, 1491220, 1491225, ...], offsetMm 500, problem fewer than two of these
+    expose a reference a dimension can hold on to, so nothing was drawn - a one-reference
+    dimension is degenerate and Revit drops it at commit. If these are ducts or pipes, DIMENSION_MEP_RUNS
+    is the route that works, wantedAxis x. inputs came elements from the selection (9); view
+    as given; axis as given; offsetMm as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: bde08cb6dcd53e68
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `FamilyInstance.GetReferences`, the
+  `FamilyInstanceReferenceType` members used, `Document.Create.NewDimension` and
+  `ReferenceArray` are unchanged 2020 to 2027. Millimetres become Revit's
+  internal feet by dividing by 304.8 - plain arithmetic, exact on every release,
+  and deliberately NOT a units API call, which is what keeps this clear of the
+  2021 units move.
+
+utterances:
+  - dimension between the terminals
+  - put a dimension through these diffusers
+  - how far apart are these on the drawing
+  - add a dimension string to the equipment
+  - dimension the spacing of these
+  - show the spacing on the drawing

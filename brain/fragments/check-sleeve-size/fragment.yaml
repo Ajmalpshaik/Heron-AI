@@ -1,0 +1,228 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-016
+semantic-identity: "are the sleeves the right size for what passes through them"
+kind: filter
+domain: revit.qa
+capability: CHECK_SLEEVE_SIZE
+# VERSION 3 (2026-11-26): row 5b-1879 item 1, issue #1088 - every service
+# through a sleeve is checked, not the first the box test found; a sleeve with
+# two or more is in `combined`. The owner kept this card and AUDIT_MEP_OPENINGS
+# apart ("Keep two", row 5b-1878 (B)). Version 2's proof below - PROVEN
+# 2026-10-22 on Heron Capture Test - is kept as the record; its C# moved, so
+# the card is DRAFT until version 3 is proved on a real model (D-30),
+# NEEDS-CHECKING Group QY.
+version: 3
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Checks every sleeve against the service that actually passes through it - is
+  the hole big enough for the pipe plus its insulation plus the annular gap the
+  specification asks for, and is it not so oversized that fire-stopping becomes
+  the problem instead. Read-only.
+
+  **IT CHECKS SLEEVES THAT ALREADY EXIST. IT PLACES NOTHING AND CUTS NOTHING.**
+  *"Put the sleeves in"* and *"cut the holes for the ducts"* are a different job
+  with nothing yet in the model for this to read.
+
+  **THE SERVICE IS FOUND BY GEOMETRY, NOT BY A PARAMETER.** A sleeve family
+  almost never records what goes through it - that link is stored nowhere. So
+  the pairing is made by asking which service actually occupies the same space.
+
+  **A SLEEVE WITH NOTHING THROUGH IT IS A FINDING, NOT A BLANK ROW.** It is
+  either an orphan left behind when a run moved, or the run moved and the hole
+  did not. Both are real and both look like "no data" in a report that omits
+  them.
+
+  **THE REQUIRED SIZE IS ARITHMETIC AND EVERY TERM IS EXPLICIT**: the service's
+  outside size, plus twice its insulation, plus twice the annular clearance -
+  which is a per-request number and never a default (D-33). Insulation is read
+  from the real insulation element rather than assumed, because a 50 mm jacket
+  turns a comfortable sleeve into a tight one.
+
+  **OVERSIZE IS REPORTED AS WELL AS UNDERSIZE**, and that is not fussiness. A
+  hole far bigger than the service costs fire-stopping, weakens what it is cut
+  through, and gets queried on site.
+
+  **SLEEVE SIZE IS READ BY PARAMETER NAME AND FAMILIES DO NOT AGREE ON NAMES.**
+  A list of the usual ones is tried and the one that answered is REPORTED per
+  row, so a sleeve whose family calls it something else shows up as unreadable
+  rather than as passing.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, each sleeve's centre is looked for inside the
+  walls, floors, roofs, ceilings and structural members of every loaded
+  link, in each placement's own coordinates, and `linkedMatches` names what
+  it passes through - the link, the type, the element's id IN THE LINK and
+  its **Fire Rating**. That is the other half of this check: an oversized
+  sleeve through a 2-hour wall is a fire-stopping problem, and the wall is
+  usually the architect's. `linksSearched` says how many links were read:
+  set and 0 means "you asked, and none are loaded". "Passes through" is a
+  box test, so a sleeve near a corner can name both walls - every candidate
+  is listed. **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** -
+  `undersized` and `orphaned` stay this model's own; the chain revives ids
+  against this model, and a linked id that happens to be in use here binds
+  an unrelated element (FRAGMENT-ISSUES row 75). Only model elements are
+  read from a link, never its views or sheets. Links nested inside a link
+  are not read, and are counted in the answer. This is version 2; version
+  1's proof no longer describes the code, and the fragment is DRAFT until
+  it is proved again.
+
+  **EVERY SERVICE THROUGH A SLEEVE IS CHECKED (version 3).** Two pipes
+  through one sleeve are each judged on their own - size, insulation and the
+  annular gap - and the sleeve is undersized when either does not fit. Such a
+  sleeve is said COMBINED and listed in `combined`; whether they fit side by
+  side is not measured, so oversize is not judged for it. Version 3 is DRAFT
+  until proved.
+
+# A NAME TWO PARAMETERS SHARE IS NEVER READ: a sleeve whose size name, or whose
+# service's, is carried twice is `unreadable` with the name said - never read
+# from the next name in the list instead - and a linked wall's Fire Rating
+# carried twice reads NOT READ in `linkedMatches` (D-54 s3, FRAGMENT-ISSUES
+# 5b-203; added 2026-10-09). Written here and not in `purpose` on purpose: the
+# purpose is embedded for routing, and a sentence about this in it moved other
+# cards' utterances in check-routing, measured against the base commit.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: sleeves
+      type: IList<Element>
+    - name: annularClearance
+      type: double
+      source: request
+    - name: maxOversize
+      type: double
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: undersized
+      role: result
+      type: IList<ElementId>
+    - name: orphaned
+      role: result
+      type: IList<ElementId>
+    - name: combined
+      # VERSION 3, row 5b-1879 item 1: the sleeves two or more services pass
+      # through, each service judged on its own. Sometimes intended, so the
+      # evidence of what it read, never a sleeve it failed (D-52) - a sleeve
+      # one of them does not fit is in `undersized`.
+      role: accounting
+      type: IList<ElementId>
+    - name: unreadable
+      # What it was handed and could NOT read. The evidence it tried,
+      # never a thing it found (D-52). Since 2026-10-09 it also holds the
+      # sleeves whose size name, or whose service's, two parameters share -
+      # read by name, either would be Revit's random pick (D-54 s3,
+      # FRAGMENT-ISSUES 5b-203).
+      role: accounting
+      type: int
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then the links' own lines. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-22'
+  by: Ajmal PS
+  model: Heron Capture Test (21,317 elements), Revit 2020, session 60544
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values. returned LINKED_HOST_CATEGORIES
+    6 item(s) [OST_Walls, OST_Floors, OST_Roofs, ...], MillimetresPerFoot 304.8, SERVICE_CATEGORIES
+    4 item(s) [OST_PipeCurves, OST_DuctCurves, OST_CableTray, ...], SIZE_NAMES 9 item(s) [Diameter,
+    Sleeve Diameter, Nominal Diameter, ...], annularClearance 0.0820209973753281, findings
+    48 item(s) [47 sleeve(s) checked: 0 undersized, 44 with nothing through ..., sleeve 573692:
+    NOTHING passes through it. Either an orphan l..., sleeve 573693: NOTHING passes through
+    it. Either an orphan l..., ...], fireRatingOf Func`2, includeLinks false, linkDocs 0 item(s),
+    linkPlacements 0 item(s), linkTypes 0 item(s), linkedHostsAt Func`2, linkedMatches 1 item(s)
+    [Host model only - links not read], linkedTotal 0, linksSearched 0, maxOversize 0.164041994750656,
+    nameIsShared Func`3, nestedLinks 0, orphaned 44 item(s) [573692, 573693, 573694, ...],
+    readNamed Func`3, services 1235 item(s) [Standard, Standard, Standard, ...], undersized
+    0 item(s), unreadable 3. inputs came sleeves from the selection (47); annularClearance
+    as given; maxOversize as given; includeLinks not given - false (optional). on Heron Capture
+    Test'
+  negative_case: 'run with annularClearance=25, maxOversize=50 arranged with categoryName=Levels,
+    inViewOnly=Elevation: North - Mech instead - chosen because it should not contain what
+    this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    set-selection with this phase''s own values. returned LINKED_HOST_CATEGORIES 6 item(s)
+    [OST_Walls, OST_Floors, OST_Roofs, ...], MillimetresPerFoot 304.8, SERVICE_CATEGORIES
+    4 item(s) [OST_PipeCurves, OST_DuctCurves, OST_CableTray, ...], SIZE_NAMES 9 item(s) [Diameter,
+    Sleeve Diameter, Nominal Diameter, ...], annularClearance 0.0820209973753281, findings
+    5 item(s) [4 sleeve(s) checked: 0 undersized, 0 with nothing through th..., sleeve 378117:
+    no readable geometry - not checked, sleeve 378118: no readable geometry - not checked,
+    ...], fireRatingOf Func`2, includeLinks false, linkDocs 0 item(s), linkPlacements 0 item(s),
+    linkTypes 0 item(s), linkedHostsAt Func`2, linkedMatches 1 item(s) [Host model only -
+    links not read], linkedTotal 0, linksSearched 0, maxOversize 0.164041994750656, nameIsShared
+    Func`3, nestedLinks 0, orphaned 0 item(s), readNamed Func`3, services 1235 item(s) [Standard,
+    Standard, Standard, ...], undersized 0 item(s), unreadable 4. inputs came sleeves from
+    the selection (4); annularClearance as given; maxOversize as given; includeLinks not given
+    - false (optional). on Heron Capture Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 60d5e84123c925b4
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `InsulationLiningBase.GetInsulationIds`,
+  `Element.GetParameters(string)`,
+  `BoundingBoxXYZ` and the geometry options are unchanged 2020 through 2027 -
+  read off the reference assemblies at both ends. `annularClearance` and
+  `maxOversize` arrive in millimetres and are divided by 304.8 in the code
+  (D-71) - no units API is touched. (This note said they "arrive in internal
+  FEET", with the millimetres converted at the edge before this, citing D-20,
+  until 2026-09-24, while the code and its own proof - 25 and 50 in, 0.082 and
+  0.164 feet used - said millimetres.)
+
+# ROUTING - repeated in CHECK_MINIMUM_CLEARANCE and AUDIT_MEP_OPENINGS.
+#
+# KEPT APART FROM AUDIT_MEP_OPENINGS, the owner's answer to row 5b-1878 (B) on
+# 2026-11-26: "Keep two". Both pair a hole with what passes through it by box;
+# this one judges its SIZE, that one its PLACE and whether it is still needed.
+#
+#   "are the sleeves big enough for the pipes going through" -> here
+#   "check the sleeves against what goes through them"       -> here
+#   "is the hole the right size for that duct"               -> here
+#   "which of my openings are wrong now the ducts have moved" -> AUDIT_MEP_OPENINGS
+#                                        - that asks whether each opening is
+#                                          still in the right PLACE and still
+#                                          needed; this asks whether it is the
+#                                          right SIZE
+#   "what is too close to what"          -> CHECK_MINIMUM_CLEARANCE - a gap
+#                                          between two things that must NOT
+#                                          touch; a sleeve and its pipe must
+
+utterances:
+  - are the sleeves big enough for the pipes going through
+  - check the sleeves against what goes through them
+  - is the hole the right size for that duct
+  - check the sleeve sizes
+  - are my sleeves oversized

@@ -1,0 +1,211 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-018
+semantic-identity: "put that revision on these sheets, take it off, or swap it for another"
+
+# VERSION 2, BACK TO DRAFT ON 2026-11-07, AND THE PROOF BLOCK BELOW WAS KEPT
+# ON PURPOSE - it was the arrangement to re-prove from; its fingerprint no
+# longer matched. Version 1 answered `sheetsChanged 3, cloudDriven 0` on the
+# owner's model 4355-BHVD-3D-60A10-BL007A (Revit 2020) for a detach that left
+# Seq. 20 on two of the three sheets: there the revision was ticked AND
+# clouded, and the code counted the ticked list shrinking as success
+# (FRAGMENT-ISSUES row 5b-1463). Version 2 judges every sheet on what it
+# PRINTS afterwards, names the clouds that keep a revision on, and gained
+# `replaceWith` - one revision off, another on, in one undo entry. Left out,
+# it is version 1's job.
+kind: action
+domain: revit.sheets
+capability: SET_SHEET_REVISIONS
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Attaches a revision to sheets, detaches it, or SWAPS it for another - the
+  revision list that prints in a title block, without drawing a cloud.
+
+  **REPLACE: "make today's revision the last one on these sheets instead of
+  28-Oct".** With `replaceWith` naming revision B, the revisions handed in are
+  taken off and B is put on - only on the sheets that carried them, all in one
+  undo entry. Every other revision on the sheet stays.
+
+  **A SHEET CARRIES REVISIONS TWO WAYS AND THIS IS THE OTHER ONE.** A cloud on
+  a sheet puts its revision in the schedule automatically. A revision can also
+  be listed on a sheet with no cloud anywhere - which is how a whole-drawing
+  issue is recorded - and that list is what this writes.
+
+  **IT ADDS TO WHAT IS THERE, OR REMOVES FROM IT - IT NEVER OVERWRITES THE
+  LIST.** A swap moves one revision for another and keeps the rest. Overwriting
+  the list would silently drop every earlier issue off a title
+  block, and nobody reads a revision block to check that last month's entries
+  are still in it.
+
+  **WRITING THIS LIST CAN MAKE REVIT PURGE AN UNUSED REVISION.** A revision on
+  no sheet and in no cloud can vanish project-wide the next time sheet
+  revisions are written. That is Revit's behaviour, not this fragment's, and it
+  is why the revisions that still exist afterwards are read back and counted.
+
+  **A CLOUD-DRIVEN REVISION CANNOT BE REMOVED THIS WAY - AND A REVISION CAN BE
+  ON A SHEET BOTH WAYS AT ONCE.** After the write every sheet is read back for
+  what it PRINTS. A sheet that still prints a revision taken off is named in
+  `cloudDriven`, with the clouds that hold it in `cloudsHolding`, and is not
+  counted as changed. Those clouds are moved to another revision, or deleted,
+  by EDIT_REVISION_CLOUDS. A sheet the revision was never on is `notOnSheet`.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: revisionIds
+      type: IList<ElementId>
+      source: request
+    # true attaches, false detaches. With replaceWith given it is a swap and
+    # this is not used.
+    - name: attach
+      type: bool
+      source: request
+    # VERSION 2. The revision to put on where `revisionIds` come off - "Seq. 21",
+    # 21, its description or its date. Left out ("none"), version 1's attach or
+    # detach. Text, because only `revisionId(s)` are resolved to a revision by
+    # the add-in; the fragment resolves this one and refuses two matches.
+    - name: replaceWith
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: sheetsChanged
+      role: result
+      type: int
+    - name: cloudDriven
+      # Sheets that STILL PRINT a revision taken off, read back after the
+      # write - a cloud holds it there, whether or not it was also ticked
+      # (row 5b-1463). Never a sheet it counted changed (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: cloudsHolding
+      # One line per sheet in `cloudDriven`: the revision and the ids of the
+      # clouds that keep it on that sheet, " || " between lines - the input
+      # EDIT_REVISION_CLOUDS needs. Accounting, never a change (D-52).
+      role: accounting
+      type: string
+    - name: notOnSheet
+      # Sheets the revision to take off was never on. Version 1 put these in
+      # cloudDriven, which sent the modeller looking for clouds that are not
+      # there. Handed in and not acted on (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      # A refused replaceWith in the modeller's words, a sheet Revit would not
+      # read or write, and the note that attach was not used in a swap.
+      role: accounting
+      type: IList<string>
+    - name: notASheet
+      # Handed in but not sheets, so there was nothing here to act on. A count
+      # of what it was GIVEN and could not use, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: revisionsRemaining
+      # How many revisions the project still has afterwards. WRITING THIS LIST
+      # CAN MAKE REVIT PURGE AN UNUSED REVISION - one on no sheet and in no
+      # cloud can vanish project-wide, and this is the only number that shows
+      # it.
+      #
+      # ACCOUNTING, NOT A RESULT, AND THE TRIPWIRE ABOVE IS WHY RATHER THAN AN
+      # ARGUMENT AGAINST. It counts revisions the PROJECT still has - state
+      # that is there whether this fragment did anything or nothing, and it
+      # reads 2 on a run that changed two sheets and 2 on a run that changed
+      # none (measured 2026-09-13, both phases). A number that cannot tell
+      # those apart is not evidence of work, which is D-52's rule: never a
+      # thing it FOUND. What makes it useful is the COMPARISON across a call,
+      # and a reader still gets it - `accounting` is reported in full, it is
+      # only kept out of the judgement about whether the fragment did anything.
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-11-07'
+  by: Ajmal PS
+  model: Test for Issue (6,120 elements), Revit 2024, session 30316
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    find-sheets with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned DescribeRevision Func`2, allClouds
+    3 item(s) [1 - Revision 1, 1 - Revision 1, 1 - Revision 1], attach false, cloudDriven
+    2 item(s) [1593964, 1593970], cloudsHolding sheet S1: Seq. 1 ''Revision 1'' Date 1 still
+    printed, held by 1 cloud(s) 1594056. EDIT_REVISION_CLOUDS moves or deletes them || sheet
+    S2: Seq. 1 ''Revision 1'' Date 1 still printed, held by 1 cloud(s) 1594071. EDIT_REVISION_CLOUDS
+    moves or deletes them, cloudsOn Func`3, findings 2 item(s) [sheet S1: Seq. 2 ''Revision
+    2'' Date 2 was put on, but the rev..., sheet S2: Seq. 2 ''Revision 2'' Date 2 was put
+    on, but the rev...], holdingLines 2 item(s) [sheet S1: Seq. 1 ''Revision 1'' Date 1 still
+    printed, held by ..., sheet S2: Seq. 1 ''Revision 1'' Date 1 still printed, held by ...],
+    label Func`2, notASheet 0 item(s), notOnSheet 0 item(s), refusal (null), replacement Revision,
+    replacing true, revisionsRemaining 2, said Seq. 2, sheetsChanged 1, wanted 1 item(s) [75715].
+    inputs came elements from find-sheets (3); revisionIds as given (1); attach as given;
+    replaceWith as given. on Test for Issue'
+  negative_case: run with attach=false, replaceWith=Seq. 2, revisionIds=Seq. 1 - Revision
+    1, sheetNumbers=S5 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running find-sheets with this phase's own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned DescribeRevision Func`2, allClouds (null), attach false, cloudDriven 0 item(s),
+    cloudsHolding , cloudsOn Func`3, findings 0 item(s), holdingLines 0 item(s), label Func`2,
+    notASheet 0 item(s), notOnSheet 1 item(s) [1593988], refusal (null), replacement Revision,
+    replacing true, revisionsRemaining 2, said Seq. 2, sheetsChanged 0, wanted 1 item(s) [75715].
+    inputs came elements from find-sheets (1); revisionIds as given (1); attach as given;
+    replaceWith as given. on Test for Issue
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: dc9b3bf54701338e
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Reading and writing a sheet's
+  additional revisions, `ViewSheet.GetAllRevisionIds()`, and
+  `RevisionCloud.RevisionId` and `GetSheetIds()` are unchanged 2020 to 2027 -
+  read with tools/api-surface --members on each release on 2026-11-07. No
+  ElementId is built from an int. So is the fact that the ticked list holds only the revisions NOT put there by a cloud - which is why a
+  cloud-driven one cannot be removed through it.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "put that revision on these sheets"  -> here
+#   "take that revision off the sheets"  -> here, with attach false
+#   "replace the last revision on these sheets" -> here, with replaceWith
+#                                           (version 2). A sheet whose clouds
+#                                           keep the old one is named
+#   "move the clouds on these sheets to today's revision"
+#                                        -> EDIT_REVISION_CLOUDS. This list
+#                                           cannot move a cloud
+#   "why can't I untick this revision"   -> LIST_REVISION_CLOUDS - a question:
+#                                           the clouds that hold it on the
+#                                           sheet are the answer
+#   "cloud this change"                  -> ADD_REVISION_CLOUD, which puts the
+#                                           revision on the sheet as a side
+#                                           effect and is the other way in
+#   "make a new revision"                -> CREATE_REVISION
+#   "which sheets carry this revision"   -> LIST_REVISIONS
+#   "delete the revision itself"         -> DELETE_REVISION
+#   "create revisions for the dates on the sheets" -> CREATE_REVISIONS_FROM_SHEET_DATES -
+#                                         makes a revision per date typed on the
+#                                         sheets and adds each to its own sheets
+
+utterances:
+  - put that revision on these sheets
+  - add the revision to the drawing list
+  - take that revision off these sheets
+  - the revision is missing from the title block
+  # VERSION 2, 2026-11-07 - the owner's own words that day (row 5b-1463).
+  - replace the last revision on these sheets
+  - make today's revision the last one on these sheets instead of 28-Oct
+  - swap revision 20 for revision 21 on these sheets

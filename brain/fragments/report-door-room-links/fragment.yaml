@@ -1,0 +1,216 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-018
+semantic-identity: "which room each door leads from and to, checked against the geometry"
+kind: action
+domain: revit.geometry
+capability: REPORT_DOOR_ROOM_LINKS
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Says which room each door leads FROM and TO - and checks Revit's own answer
+  against where the rooms physically are. It changes nothing.
+
+  **IT EXISTS BECAUSE THE QUESTION WAS BEING ANSWERED BY `PLACE_ROOMS`.**
+  Measured before this batch, *"what rooms are on either side of this door"*
+  resolved to the fragment that CREATES ROOMS - a read question answered by
+  putting elements in the model.
+
+  **`FromRoom` AND `ToRoom` ARE DECIDED BY THE DOOR'S FACING, NOT BY THE ROOMS.**
+  This is the whole reason the fragment is more than two lines. Flip a door in
+  the model and the two swap - the plan still looks right, the schedule reads
+  backwards, and nothing warns you. So each one is CHECKED: take a point a short
+  way either side of the door along its own facing normal and ask each room
+  whether the point is inside it. **Where the geometry disagrees with the
+  property, the geometry wins and the disagreement is REPORTED, never silently
+  corrected** - a flipped door is a modelling problem worth knowing about, not
+  just a reporting one.
+
+  That is this project's standing rule in a new place: Revit's own data describes
+  INTENT, and intent and physical reality come apart. `TRACE_CONNECTIVITY` exists
+  for the same reason on the MEP side.
+
+  **FROM AND TO ARE PHASE-DEPENDENT, AND THE BARE PROPERTY ANSWERS FOR THE LAST
+  PHASE ONLY.** On a refurbishment - where the room on either side of a door is
+  exactly what changes - the bare property is wrong for every phase but one. The
+  phase actually used is named in every row, so a reader can see which answer
+  they were given.
+
+  **A DOOR WITH ONE ROOM IS CORRECT, NOT A FAILURE.** An entrance door has
+  outside on one side. That is reported as `(outside)`. A door with NEITHER side
+  in a room is a different thing - usually rooms not placed or not enclosed - and
+  is reported as that.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as
+  version 1 did. With it set, every loaded link is read too and
+  `linksSearched` says how many were: set and 0 means "you asked, and none
+  are loaded", which is a different answer from host-only. Every door in each link is checked against
+  that link's own rooms, on its phase of the same name, and reported in
+  `linkedMatches` - a selection cannot reach a linked door.
+  **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - the counts and lists stay this model's own doors; the chain
+  revives ids against this model, and a linked id that happens to be in
+  use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
+  nested inside a link are not read, and are counted in the answer.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: phaseName
+      type: string
+      source: request
+    - name: probeDistanceMm
+      type: double
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: doorsChecked
+      # How many doors were examined. A count of work DONE, not of things
+      # found - the evidence it ran, which is the opposite of a reason to
+      # doubt it (D-52).
+      role: accounting
+      type: int
+    - name: disagreements
+      role: result
+      type: IList<string>
+    - name: noRoomEitherSide
+      # Doors with no room on either side, so the geometric check had nothing
+      # to compare Revit's answer against. `disagreements` is the finding
+      # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: phaseUsed
+      # Which phase the FromRoom and ToRoom answers were read at, named in
+      # every row so a reader can see which answer they were given. A
+      # statement about the reading, not about the model (D-52).
+      role: accounting
+      type: string
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then one line per link. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-21'
+  by: Ajmal PS
+  model: MEP Night Test, Revit 2020, session 68704 - the count is NOT recorded because 5,262
+    elements was measured on Cinematic ID Test, the document in front, and this ran against
+    another one (row 15)
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values. returned disagreements
+    37 item(s) [Door 573692 (''88.5 x 2.26'') - Revit says (outside) -> Admin ..., Door 573693
+    (''88.5 x 2.26'') - Revit says Admin 47 -> Admin 4..., Door 573694 (''88.5 x 2.26'') -
+    Revit says (outside) -> Stock ..., ...], doorsChecked 47, findings 48 item(s) [47 door(s)
+    checked on phase ''New Construction''. 37 disagree ..., Door 573692 (''88.5 x 2.26''):
+    (outside) -> Admin 47   <-- DIS..., Door 573693 (''88.5 x 2.26''): Admin 47 -> Admin 47   <--
+    DISA..., ...], includeLinks false, linkBlocked , linkDocs 0 item(s), linkPhaseWanted New
+    Construction, linkPlacements 0 item(s), linkProbeFt 0.984251968503937, linkTypes 0 item(s),
+    linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched
+    0, nestedLinks 0, noRoomEitherSide 6 item(s) [Door 575897 (''Türelement 2-flg - Drehflügel
+    - Glas'') - no ro..., Door 576742 (''Türelement 1-flg - Drehflügel - Glas'') - no ro...,
+    Door 576790 (''Türelement 1-flg - Drehflügel - Glas'') - no ro..., ...], phase Phase,
+    phaseUsed New Construction, probeDistanceMm 300. inputs came elements from the selection
+    (47); phaseName as given; probeDistanceMm as given; includeLinks not given - false (optional).
+    on MEP Night Test'
+  negative_case: 'run with categoryName=Walls, inViewOnly=FloorPlan: Level 2, phaseName=New
+    Construction, probeDistanceMm=300 instead - chosen because it should not contain what
+    this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    set-selection with this phase''s own values. returned disagreements 0 item(s), doorsChecked
+    0, findings 1 item(s) [0 door(s) checked on phase ''New Construction''. 0 disagree wi...],
+    includeLinks false, linkBlocked , linkDocs 0 item(s), linkPhaseWanted New Construction,
+    linkPlacements 0 item(s), linkProbeFt 0.984251968503937, linkTypes 0 item(s), linkedMatches
+    1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched 0, nestedLinks
+    0, noRoomEitherSide 0 item(s), phase Phase, phaseUsed New Construction, probeDistanceMm
+    300. inputs came elements from the selection (86); phaseName as given; probeDistanceMm
+    as given; includeLinks not given - false (optional). on MEP Night Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 39f9933d840b60f2
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `FamilyInstance.get_FromRoom(Phase)`,
+  `get_ToRoom(Phase)`, `FacingOrientation`, `Document.Phases` and
+  `Room.IsPointInRoom(XYZ)` are present and unchanged 2020 through 2027, with
+  the same argument counts.
+
+  `Room` comes from `Autodesk.Revit.DB.Architecture`, which the wrapper imports.
+
+  **No units API is called.** The probe distance arrives in millimetres and is
+  divided by 304.8 to internal feet, plain arithmetic at the edge - which is what
+  D-20 requires and what keeps this working across the 2021 units break.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "which room does this door open into"  -> here
+#   "what rooms are either side of a door" -> here. It resolved to PLACE_ROOMS,
+#                                             which CREATES ROOMS, until
+#                                             2026-09-05
+#   "the door schedule reads backwards"    -> here - that is a FLIPPED DOOR, and
+#                                             this names which ones
+#   "which doors are mirrored or flipped"  -> REPORT_MIRRORED_INSTANCES - which
+#                                             ones; this names the rooms a
+#                                             flipped door reads backwards
+#   "place the rooms"                      -> PLACE_ROOMS. One reads, one makes
+#   "how big is this room"                 -> REPORT_ROOM_SPACE_DATA
+#   "what is in this room"                 -> FILTER_ELEMENTS_IN_ROOM
+#   "fix the from and to room on these
+#    doors"                                -> FLIP_ELEMENTS with fromToRoomOnly.
+#                                             It CHANGES the model; this names
+#                                             which doors need it
+#   "write it into the door parameters"    -> NOT here. This reports; it does not
+#                                             write. WRITE_ELEMENT_PARAMETERS
+#                                             takes the answer, and keeping the
+#                                             read read-only is what lets it be
+#                                             run on somebody else's model
+
+utterances:
+  - which room does each door open into
+  - what rooms are on either side of this door
+  - which room is this door in
+  - the door schedule rooms read backwards
+  - check the from and to room on these doors
+  - what room does this door lead to
+  - are any doors flipped the wrong way
+  # ADDED 2026-11-21, row 5b-1925 (GitHub issue #1130). The routing table above
+  # claims it, and a comment is not indexed, so ranking decided - on a near tie
+  # with FLIP_ELEMENTS, a write, settled by the PROVEN tie-break: whichever card
+  # was PROVEN took it. Declared, so identity answers it whatever either status.
+  - the door schedule reads backwards
+  # ADDED 2026-11-21, row 5b-321 (GitHub issue #955): it reached
+  # PLACE_HOSTED_FAMILY on lexical and FLIP_ELEMENTS on the model, both writes.
+  # The room a door swings into is its To Room, which this read gives.
+  - what room does this door swing into

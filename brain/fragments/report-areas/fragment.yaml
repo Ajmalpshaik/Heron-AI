@@ -1,0 +1,212 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-020
+semantic-identity: "the Areas in this model, per scheme, because schemes overlap on purpose"
+kind: action
+domain: revit.geometry
+capability: REPORT_AREAS
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Reports AREAS - the Area-plan kind, not Rooms - broken down by Area Scheme and
+  by level, with a total per scheme. Gross, rentable, common-area: the numbers a
+  landlord, a cost plan or a submission asks for. It changes nothing.
+
+  **AREAS ARE A THIRD SPATIAL ELEMENT AND NOTHING HERE COVERED THEM.** This
+  library has Rooms and Spaces thoroughly - `PLACE_ROOMS`,
+  `REPORT_ROOM_SPACE_DATA`, `READ_ROOM_GEOMETRY`, `READ_SPACE_LOADS`,
+  `FILTER_ELEMENTS_IN_ROOM` - and `OST_Areas` appeared in none of them. Asking a
+  room fragment for an area answer gets a confidently wrong number. Measured
+  before this batch, *"report the areas in this model"* resolved to
+  `REPORT_LEVEL_ELEVATIONS`.
+
+  **THE SCHEMES OVERLAP ON PURPOSE, AND THAT IS WHY THERE IS NO GRAND TOTAL.**
+  The same floor is measured twice - once under Gross Building and once under
+  Rentable - and both sets of Area elements sit in `OST_Areas` at the same time,
+  in the same place. Collect the category and sum it and the total is roughly
+  double the building and belongs to no scheme at all. **Every number here is
+  per scheme, and a total across schemes is deliberately not offered**, because
+  such a total has no meaning and would be believed.
+
+  **UNPLACED AND UNBOUNDED BOTH READ AS ZERO AND HAVE DIFFERENT FIXES**, so they
+  are separated:
+
+  | State | What is true | What to do |
+  |---|---|---|
+  | **Unplaced** | the Area exists in the schedule but sits nowhere in the model | place it, or delete the row |
+  | **Unbounded** | it IS placed, but its boundary lines do not close | close the boundary |
+
+  Both occupy a row in every area schedule and contribute nothing to the total.
+  A report that shows them as "0" alongside real areas hides the difference, and
+  the difference is the whole fix.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: schemeNameContains
+      type: string
+      source: request
+    - name: listEachArea
+      type: bool
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      #
+      # Areas are the case that makes this matter. In a federated job the
+      # AREAS ARE IN THE ARCHITECTURAL MODEL, which for an MEP coordinator is
+      # a link - so "report the areas" answered against the host alone comes
+      # back confidently empty on a model where every area exists.
+      #
+      # `optional: true` added 2026-09-28: without it the binder REFUSED any
+      # call that left this out, so "report the areas" alone never ran
+      # (FRAGMENT-ISSUES row 5b-252).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: schemeTotalsM2
+      role: result
+      type: IList<string>
+    - name: placedCount
+      # How many Areas are properly placed. The evidence it looked; the
+      # unplaced and unbounded ones are the findings (D-52).
+      role: accounting
+      type: int
+    - name: unplaced
+      # An Area in the schedule that sits nowhere in the model. The purpose
+      # gives it a row in a table of faults WITH ITS OWN FIX - *place it, or
+      # delete the row* - beside `unbounded`, whose fix is different. A
+      # finding.
+      role: result
+      type: IList<string>
+    - name: unbounded
+      # An Area that IS placed but whose boundary lines do not close. The
+      # second of the two faults, with its own fix - close the boundary - and
+      # the reason the pair is separated at all.
+      role: result
+      type: IList<string>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work. A boolean echo of
+      # `includeLinks` would repeat what was ASKED FOR, not what happened.
+      #
+      # It counts DOCUMENTS, not instances: a wing linked in twice is one
+      # model placed twice, and counting placements reports a job with four
+      # links as having nine. That is LIST_LINKED_MODELS' own rule, applied
+      # here rather than restated.
+      #
+      # `includeLinks` set and this at 0 means "you asked for links and none
+      # are loaded", which is a DIFFERENT answer from host-only and must not
+      # read the same.
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    create-area-plan, create-area-boundary-lines, place-areas with this phase's own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned areas 1 item(s) [[Project2, Autodesk.Revit.DB.Area]], findings 7 item(s) [1 placed
+    area(s) reported; 0 unplaced, 0 unbounded, Read THIS MODEL ONLY. Areas in a linked model
+    were not count..., SCHEME 'Gross Building' - 1 area element(s):, ...], includeLinks false,
+    linksSearched 0, listEachArea true, placedCount 1, schemeTotalsM2 1 item(s) [Gross Building
+    = 27.84 m2], sources 1 item(s) [[Project2, Autodesk.Revit.DB.Document]], unbounded 0 item(s),
+    unplaced 0 item(s). inputs came schemeNameContains as given; listEachArea as given; includeLinks
+    not given - false (optional). on Project2
+  negative_case: 'run with areaPlanName=Heron Area Plan, areaSchemeName=Gross Building, categoryName=Text
+    Notes, inViewOnly=FloorPlan: Level 1, level=Level 1, listEachArea=True, loopsMm=, names=Office,
+    numbers=A1, pointsMm=2500,3000, schemeNameContains=ZZZ NO SUCH SCHEME, traceWalls=outside,
+    viewName=Heron Area Plan instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running create-area-plan, create-area-boundary-lines,
+    place-areas with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned areas 1 item(s) [[Project2, Autodesk.Revit.DB.Area]],
+    findings 4 item(s) [0 placed area(s) reported; 0 unplaced, 0 unbounded, Read THIS MODEL
+    ONLY. Areas in a linked model were not count..., 1 Area element(s) in the model, but none
+    in a scheme whose n..., ...], includeLinks false, linksSearched 0, listEachArea true,
+    placedCount 0, schemeTotalsM2 0 item(s), sources 1 item(s) [[Project2, Autodesk.Revit.DB.Document]],
+    unbounded 0 item(s), unplaced 0 item(s). inputs came schemeNameContains as given; listEachArea
+    as given; includeLinks not given - false (optional). on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 40ebdf9d010f4bad
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Area`, `AreaScheme`,
+  `Area.AreaScheme`, `Area.Number`, `Area.Level` and `Area.Area` are present and
+  unchanged 2020 through 2027. `Area` and `AreaScheme` are in
+  `Autodesk.Revit.DB`, which the wrapper imports.
+
+  `Area` and `Number` come from `SpatialElement`, the base type - checking only
+  what `Area` declares reports a false absence, which is a trap this project has
+  hit before.
+
+  **No units API is called.** `Area.Area` is internal square feet and is
+  multiplied by 0.09290304 to square metres, plain arithmetic at the edge -
+  which is what D-20 requires and what keeps this working across the 2021 units
+  break.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "report the areas in this model"   -> here - AREA elements, per scheme
+#   "what is the gross floor area"     -> here, and read the SCHEME name: gross
+#                                         and rentable are different schemes over
+#                                         the same floor
+#   "how big is this room"             -> REPORT_ROOM_SPACE_DATA. A ROOM is not
+#                                         an AREA - they are different elements,
+#                                         placed separately, and a room fragment
+#                                         gives a confidently wrong area answer
+#   "what is the area of these rooms"  -> READ_ROOM_GEOMETRY / REPORT_ROOM_SPACE_DATA
+#   "the space loads"                  -> READ_SPACE_LOADS - Spaces, the third
+#                                         kind again, and an MEP element
+#   "make the area schedule"           -> CREATE_SCHEDULE. This reports numbers
+#                                         into the reply; that makes a view
+#   "list the rooms and their areas"     -> REPORT_ROOM_SPACE_DATA. Rooms
+#                                           and Spaces are not Areas, and
+#                                           the numbers do not agree
+#   "place a room in that area"          -> PLACE_ROOMS, `points`. An Area is
+#                                           not a Room and this fragment
+#                                           reports the Area-plan kind
+#   "list the area schemes"              -> REPORT_AREA_VOLUME_COMPUTATIONS,
+#                                           which collects every scheme for
+#                                           itself. This one reaches a scheme
+#                                           only through the Areas in it, so a
+#                                           scheme with none is invisible here
+#   "is volume computation on"           -> REPORT_AREA_VOLUME_COMPUTATIONS
+#   "create an area scheme"              -> SET_AREA_VOLUME_COMPUTATIONS
+
+
+# ROUTING (2026-10-12, the gap fill)
+#
+#   "place the areas in the GIA plan"       -> PLACE_ROOMS, placeKind area
+#   "trace the exterior walls for the areas" -> CREATE_ROOM_SEPARATION_LINES, lineKind area
+utterances:
+  - report the areas in this model
+  - what areas do we have
+  # 'list the area schemes' MOVED 2026-10-06 to REPORT_AREA_VOLUME_COMPUTATIONS,
+  # which lists every scheme the Area Schemes tab shows. This fragment groups
+  # the Areas it finds by scheme, so a scheme with no Areas yet never appeared
+  # in its answer - a list of schemes that leaves one out.
+  - what is the gross area per level
+  - how much rentable area is there
+  - show me the area breakdown
+  - are any areas not placed
+  # ADDED 2026-10-14. The routing table above has claimed this since it was
+  # written; on a scratch store, lexical, through `find`, it was served by
+  # CREATE_AREA_PLAN - a write - once that card existed (check-routing).
+  - what is the gross floor area

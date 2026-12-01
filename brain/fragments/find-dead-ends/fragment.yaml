@@ -1,0 +1,180 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-017
+semantic-identity: "the runs that stop and serve nothing - the accidents, not the deliberate ends"
+kind: action
+domain: revit.mep
+capability: FIND_DEAD_ENDS
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Finds runs that end at nothing - a duct stopping in mid-air, a branch left
+  behind when the layout changed, a spur drawn to a terminal that was later
+  deleted.
+
+  **MOST OPEN ENDS ARE MEANT TO BE THERE, AND THAT IS WHY A RAW OPEN-END LIST
+  GETS IGNORED.** A run ending at an air terminal, a fixture, a piece of
+  equipment or a cap is finished, not broken. Report all of those as faults and
+  the sweep gets switched off within a week. Every open end is classified first
+  and only the unexplained ones are the finding:
+
+  | Class | Meaning |
+  |---|---|
+  | `served` | the end sits at a terminal, fixture or equipment — fine |
+  | `capped` | a cap fitting closes it — fine |
+  | `stub` | very short and open — usually a deliberate future connection, reported quietly |
+  | `deadEnd` | a real run ending at nothing — **this is the finding** |
+
+  **"SERVES NOTHING" IS DECIDED BY WALKING, NOT BY LOOKING AT THE LAST
+  ELEMENT.** A branch can end at a fitting that ends at another fitting that
+  ends at nothing. Judging the last element alone calls that chain served,
+  because a fitting is something. The walk follows the chain from each open end
+  until it finds something served or runs out.
+
+  **A STUB IS REPORTED SEPARATELY RATHER THAN SUPPRESSED.** A short open spur is
+  usually deliberate and occasionally the whole problem. Folding it into
+  `deadEnd` produces false alarms; dropping it hides a real one. It gets its own
+  list and `stubLength` says what counted as short.
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+    - name: stubLength
+      type: double
+      source: request
+  provides:
+    - name: deadEnds
+      role: result
+      type: IList<ElementId>
+    - name: stubs
+      # Very short open ends - usually a deliberate future connection,
+      # REPORTED QUIETLY rather than dropped. One of the classes this fragment
+      # exists to separate.
+      role: result
+      type: IList<ElementId>
+    - name: served
+      # Open ends sitting at a terminal, fixture or equipment - FINE, and
+      # classified so they never reach the finding. The evidence it looked
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: capped
+      # Open ends closed by a cap fitting - FINE, and classified so they never
+      # reach the finding. The evidence it looked (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: openEndsFound
+      # How many open ends were classified at all. The size of the sweep -
+      # MOST OPEN ENDS ARE MEANT TO BE THERE, which is why the raw number is
+      # not the answer (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values. returned MillimetresPerFoot
+    304.8, capped 0 item(s), connectorsOf Func`2, deadEnds 1 item(s) [345448], isCap Func`2,
+    lengthOf Func`2, openEndsFound 2, plumbingEquipment BuiltInCategory, served 0 item(s),
+    servesSomething Func`2, stubLength 10, stubs 1 item(s) [345451], terminalCategories 4
+    item(s) [OST_DuctTerminal, OST_PlumbingFixtures, OST_MechanicalEquipment, ...]. inputs
+    came elements from the selection (2); stubLength as given. on Project2
+  negative_case: run with categoryName=Walls, inViewOnly=Heron 3D, stubLength=3048 instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running select-by-category-name, set-selection with this phase's own
+    values. returned MillimetresPerFoot 304.8, capped 0 item(s), connectorsOf Func`2, deadEnds
+    0 item(s), isCap Func`2, lengthOf Func`2, openEndsFound 0, plumbingEquipment BuiltInCategory,
+    served 0 item(s), servesSomething Func`2, stubLength 10, stubs 0 item(s), terminalCategories
+    4 item(s) [OST_DuctTerminal, OST_PlumbingFixtures, OST_MechanicalEquipment, ...]. inputs
+    came elements from the selection (5); stubLength as given. on Project2
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 6995a5bdb6b90522
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ConnectorManager`,
+  `Connector.IsConnected` and `Connector.AllRefs` are unchanged 2020 to 2027.
+  `stubLength` arrives in millimetres and is divided by 304.8 in the code
+  (D-71) - no units API is touched. (This note said "internal feet" until
+  2026-09-23, while the code and its own proof - 1000 in, 3.28 feet used -
+  said millimetres.) What counts as served is decided by CATEGORY rather than
+  by a type test, so one code path covers terminals, fixtures and equipment.
+  Plumbing Equipment is a category only from the 2023.1 API on, so it is
+  looked up by NAME at run time and added only where the release has it -
+  the spelled-out member would not compile on 2020 to 2022.
+
+# BACK TO DRAFT ON 2026-09-23, AND THE PROOF ABOVE WAS KEPT AS THE RECORD
+# OF WHAT WAS RUN.
+#
+# The proof was taken on the code as it stood. The code then changed: Plumbing
+# Equipment - new as a category from the 2023.1 API - now counts as SERVED, so
+# a run ending at a water heater or a pump is no longer reported as a dead end
+# on the releases that have it. Nothing that proof recorded was contradicted,
+# but it described code that no longer ran, so its fingerprint no longer
+# matched, and it was NOT to be re-stamped: re-taking it on a named model was
+# the only thing that would make this PROVEN again (D-30). NEEDS-CHECKING AJ6
+# says what to arrange. FRAGMENT-ISSUES 5b-177.
+#
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Another tool's check,
+# mostly on Revit 2020 models, decided "served" by a few category names and
+# missed the categories added since. Plumbing Equipment is the one this
+# change adds, and it was verified against the reference assemblies. Four more
+# categories arrived after 2020 that could end a run - Fire Protection, Food
+# Service Equipment, Medical Equipment and Mechanical Control Devices - and
+# whether a run ending at each is served is NOT decided here; a run ending at
+# one still reads as a dead end.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "where are the open ends"        -> here - it sorts the DELIBERATE ends
+#                                       from the mistakes
+#   "connect the open ends"          -> CONNECT_OPEN_ENDS - the fix, and it
+#                                       joins only ends already at one point
+#   "is this duct connected"         -> TRACE_CONNECTIVITY
+#   "why is my pressure drop zero"   -> REPORT_MEP_PRESSURE_DROP reports the
+#                                       system as UNCALCULATED, and an open
+#                                       end is the usual cause. This fragment
+#                                       finds it; that one shows the symptom
+
+#   "are all the sinks and toilets connected to the drainage" ->
+#                                        CHECK_FIXTURE_CONNECTIVITY - it
+#                                        starts at the FIXTURE. A fixture
+#                                        nobody piped produces no open end, so
+#                                        this one structurally cannot see it
+#   "which pipes are still open at the end" -> here - a READ. It classifies
+#                                        every open end and only the
+#                                        unexplained ones are the finding
+
+# ROUTING (2026-10-12, the gap fill)
+#
+#   "which beams have nothing under them"   -> CHECK_STRUCTURAL_SUPPORTS
+# JUDGED 2026-11-01 (a duplicate sweep's look-alike, on the owner's rule "if one
+# tool can safely do both, merge") AGAINST SELECT_BY_CONNECTION_STATUS AND KEPT APART -
+# the next sweep should not reopen it unless one of these stops being true:
+#   - A DIFFERENT KIND AND A DIFFERENT RESULT (D-29). This CLASSIFIES each open
+#     end and reports only the unexplained ones; that FILTERS categories into
+#     open and fully joined and hands the set on. See the same block on that
+#     card.
+
+utterances:
+  - which runs end in nothing
+  - find the dead ends
+  - is there a duct going nowhere
+  - which branch was left behind
+  - find the open ends that matter
+  - is anything not terminated
+  - where are the open ends
+  - which pipes are still open at the end

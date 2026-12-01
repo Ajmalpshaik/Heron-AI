@@ -1,0 +1,190 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-012
+semantic-identity: "put a different title block on these sheets"
+kind: action
+domain: revit.sheets
+capability: SET_SHEET_TITLE_BLOCK
+# Version 2 (2026-10-28, row 5b-1343) changed impl/: the title blocks are keyed
+# by the sheet they sit on BEFORE the first delete. Version 1 walked one list
+# of every title block for each sheet, so the second sheet of a cross-family
+# replace read the first sheet's title block after deleting it, and Revit's
+# "The referenced object is not valid" threw the whole call - seen on Revit
+# 2020 (session 33972), five sheets of a real BIM 360 project moved onto
+# another title block family, everything rolled back. Its proof replaced the
+# title block on ONE sheet that had none, so the second sheet never came.
+# A sheet handed in twice is read off the sheet again rather than touched after
+# its delete. What Revit deletes with a replace is asked in Revit first, by the
+# add-in (D-142), not by this card. PROVEN on Revit 2020 by NEEDS-CHECKING Group
+# JE (2026-10-28, three sheets replaced onto another family in the owner's
+# scratch Project2, signed by Ajmal PS); Revit 2024 and 2027 are owed as
+# `--release` entries (D-131), JE6 and JE7.
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Changes the title block on a set of sheets to one given type - the whole
+  drawing set moved onto a new border in one call.
+
+  IT EXISTS BECAUSE A TITLE BLOCK CHANGE IS A WHOLE-SET JOB DONE ONE SHEET AT A
+  TIME. A client changes their border, or a project moves off the old one, and
+  every sheet has to follow. The library could make sheets and list them and
+  could not change what they are drawn on.
+
+  **THERE ARE TWO DIFFERENT OPERATIONS HERE AND ONLY ONE OF THEM IS SAFE.**
+  If the new type is in the SAME family as what the sheet already has, the type
+  is swapped on the existing instance and every instance-level value on it is
+  kept. If it is a DIFFERENT family, the old title block is deleted and a new
+  one placed - and anything typed into the old instance is gone with it. So the
+  two are counted separately and the replaced sheets are named one by one,
+  because *"48 sheets updated"* hides the four that quietly lost data.
+
+  **WHAT SURVIVES A CROSS-FAMILY REPLACE, AND WHAT DOES NOT.** Sheet Number,
+  Sheet Name, issue date and every other sheet parameter live on the SHEET, not
+  on the title block, and are untouched either way. What is lost is anything
+  held on the title block INSTANCE - a per-sheet override typed into the border,
+  a moved revision schedule. That distinction is the one people get wrong, and
+  it is why the replaced list is worth reading before the next step.
+
+  **THE TYPE ARRIVES ALREADY FOUND.** The earlier library matched it inside the
+  same call by a name substring, which picks silently and can pick wrong when
+  two families carry the same type name. Finding the type is a filter's job in
+  this library, and handing in a `FamilySymbol` makes the choice visible before
+  anything is changed.
+
+  **A TYPE THAT IS NOT A TITLE BLOCK IS REFUSED**, because Revit will place
+  almost anything on a sheet and the result is a drawing with a door on it.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: symbol
+      type: FamilySymbol
+      source: request
+  provides:
+    - name: swappedInPlace
+      role: result
+      type: int
+    - name: replaced
+      # Sheets whose old title block was DELETED and a new one placed, so
+      # anything typed into it is gone. Named one by one because "48 sheets
+      # updated" hides the four that quietly lost data.
+      role: result
+      type: IList<string>
+    - name: notASheet
+      # Handed in but not sheets, so there was nothing here to act on. A count
+      # of what it was GIVEN and could not use, never a thing it found (D-52).
+      role: accounting
+      type: int
+    - name: alreadyCarried
+      # Sheets that were ALREADY on this exact type, so the assignment changed
+      # nothing. Evidence it looked and found the work already done - never a
+      # sheet it changed (D-52), and kept out of `swappedInPlace` because
+      # "1 sheet updated" to somebody whose set is untouched is a lie a count
+      # tells quietly.
+      role: accounting
+      type: int
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-28'
+  by: Ajmal PS
+  model: Project2 (3,321 elements), Revit 2020, session 33972
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    find-sheets with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyCarried 0, notASheet 0,
+    refused 0 item(s), replaced 3 item(s) [sheet JE-01 - ''C 17 x 22 Horizontal : C 17 x 22
+    Horizontal'' ..., sheet JE-02 - ''C 17 x 22 Horizontal : C 17 x 22 Horizontal'' ..., sheet
+    JE-03 - ''C 17 x 22 Horizontal : C 17 x 22 Horizontal'' ...], swappedInPlace 0. inputs
+    came elements from find-sheets (3); symbol as given. on Project2'
+  negative_case: 'run with symbol=C 17 x 22 Horizontal : C 17 x 22 Horizontal arranged with
+    numberOrNameContains=JE- instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running find-sheets with this phase''s
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned alreadyCarried 3, notASheet 0, refused 0 item(s), replaced 0
+    item(s), swappedInPlace 0. inputs came elements from find-sheets (3); symbol as given.
+    on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 7a2bb9c7f1223ace
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ViewSheet.SheetNumber`,
+  `FamilyInstance.Symbol`, `FamilyInstance.OwnerViewId`, `FamilySymbol.Family`,
+  `FamilySymbol.IsActive`, `FamilySymbol.Activate()`, `Document.Delete` and
+  `Document.Regenerate()` are present and unchanged 2020 through 2027.
+
+  **`doc.Create.NewFamilyInstance(XYZ, FamilySymbol, View)` is the overload used,
+  and it is inherited from `ItemFactoryBase` rather than declared on the
+  creation `Document`** - present on both 2020 and 2027, read off the reference
+  assemblies. That matters because the sibling overloads did move between those
+  two types across this range: `NewFamilyInstance(XYZ, FamilySymbol, Level,
+  StructuralType)` is on the creation `Document` at 2020 and on
+  `ItemFactoryBase` at 2027. A check that stopped at the declared type would
+  report a false absence here.
+
+  **Categories and families are compared as `ElementId` to `ElementId`**, never
+  as numbers, so 2024's 64-bit ids do not reach this code.
+
+# ROUTING - the same rows are in REPORT_SHEET_TITLE_BLOCKS and CREATE_SHEETS.
+#
+#   "change the title block on these sheets" -> here
+#   "put the new border on the whole set"    -> here, and READ the replaced
+#                                               list: a cross-family swap loses
+#                                               anything typed into the old
+#                                               title block instance. NOT an
+#                                               utterance, measured (row
+#                                               5b-387): declared, it sent the
+#                                               question "which sheets use the
+#                                               old border" to this write on
+#                                               both backends
+#   "what title block is on this sheet"      -> REPORT_SHEET_TITLE_BLOCKS, and
+#                                               it is the call to make FIRST -
+#                                               it says whether the change will
+#                                               be a same-family swap or a
+#                                               replace
+#   "change the sheet name or number"        -> those live on the SHEET, not the
+#                                               title block. WRITE_ELEMENT_PARAMETERS
+#   "make new sheets"                        -> CREATE_SHEETS, which places a
+#                                               title block as it goes
+#   "which sheets are there"                 -> FIND_SHEETS
+#
+#   "change the title block on these sheets" / "swap the title block"
+#                                       -> here, WHICH DECLARES
+#                                          BOTH. The report ranks above it on
+#                                          wording, because the two share almost
+#                                          every word and only one of them says
+#                                          change. Identity resolves it, and the
+#                                          crossing is written down here because
+#                                          the direction matters: a read
+#                                          answering a write request wastes a
+#                                          call, and the reverse silently
+#                                          replaces forty borders
+
+utterances:
+  - change the title block on these sheets
+  - swap the title block for a different one
+  - put the new border on all the sheets
+  - update the title block across the drawing set
+  - change the sheet border type
+  - move these sheets onto the new title block

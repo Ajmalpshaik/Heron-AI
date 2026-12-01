@@ -1,0 +1,175 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-018
+semantic-identity: "which of these elements are inside this room"
+kind: filter
+domain: revit.elements
+capability: FILTER_ELEMENTS_IN_ROOM
+version: 2
+source: OFFICIAL
+risk: READ
+
+# VERSION 2 (2026-11-20) - A DOOR OR WINDOW IN A WALL IS JUDGED BY ITS FROM
+# ROOM AND TO ROOM, and back to DRAFT. FRAGMENT-ISSUES row 5b-1485, the rooms
+# part: seen 2026-11-08 on Revit 2024, this put all 13 windows "outside" Room
+# 7, because a hosted window's (or door's) point sits in the wall, on the room
+# boundary, and the point test asked whether that point is in the room. A
+# family instance of Doors or Windows hosted in a wall now counts as in the
+# room when either its From Room or its To Room is that room, asked in the
+# room's own phase (its Phase, ROOM_PHASE_ID - this card names no phase, and
+# the point test always asked the room itself), and the new
+# `doorsAndWindows` says which side - "window W12 (id 351204): its To Room".
+# Where that cannot be asked - a Space, since From Room and To Room name
+# rooms; a room whose phase cannot be read; a room in another model; a From
+# and To Revit will not give - it keeps the point test and its line says why.
+# Every other element keeps the point test, unchanged. Version 1 was PROVEN
+# (the proof block below, kept as the record of what it proved); its C#
+# moved, so it is DRAFT again until NEEDS-CHECKING Group OT is run (D-30) -
+# on the owner's word that a fragment found wrong may be changed even though
+# it is proven.
+
+purpose: >
+  Narrows a set of elements to the ones inside a given room. The filter every
+  room-based MEP job needs — terminals in this room, the fittings in this
+  room, sprinklers in this room, what is served by this space — and
+  nothing here could do it.
+
+  **A room is a VOLUME, not a rectangle.** An L-shaped room's bounding box
+  covers ground that is not in the room, and a bounding-box test puts the
+  neighbour's diffuser in your schedule. Revit's own point-in-room test is used
+  instead, which follows the real boundary.
+
+  **It tests ONE point per element, and says so.** A duct crossing three rooms
+  belongs to whichever room contains the point tested. That is the honest limit:
+  deciding how much of a duct must be inside to count is a question about the
+  job — a takeoff wants length per room, a terminal count wants the point — and
+  a fragment that chose would be silently wrong for the other.
+
+  **The room's own level is not a filter.** A room is a volume with a height,
+  so an element above the ceiling can be genuinely inside it, and excluding by
+  level would drop exactly the services somebody is asking about.
+
+  **Version 2: a door or window in a wall goes by its From and To instead.**
+
+contract:
+  needs:
+    - name: room
+      type: SpatialElement
+      source: request
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: outside
+      # Elements handed in that the room does not contain - the rejects from
+      # the set it was given. `elements` is the answer (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: noPoint
+      # Elements with no point to test, so it could not be judged inside or
+      # out. The evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: doorsAndWindows
+      # VERSION 2. Each door and window in a wall handed in, one line each:
+      # which side made it this room's - "window W12 (id 351204): its To
+      # Room" - or that neither its From Room nor its To Room is, or why it
+      # was judged by its point instead. How each was judged, never a thing
+      # found (D-52); `elements` is the answer.
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124 (3,349 elements), Revit 2024, session 26904
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase's own values. returned asRoom
+    Room, asSpace (null), doorsAndWindows 0 item(s), doorsCategory 1 item(s) [id -2000023],
+    elements 1 item(s) [HN Cut Void], inside 1 item(s) [HN Cut Void], noPoint 0 item(s), outside
+    0 item(s), roomPhase Phase, windowsCategory 1 item(s) [id -2000014]. inputs came room
+    as given; elements from the selection (1). on Night Rig 1124
+  negative_case: run with categories=Structural Framing, inViewOnly=, room=Room 1 instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-category, set-selection with this phase's
+    own values. returned asRoom Room, asSpace (null), doorsAndWindows 0 item(s), doorsCategory
+    1 item(s) [id -2000023], elements 0 item(s), inside 0 item(s), noPoint 0 item(s), outside
+    2 item(s) [352589, 352591], roomPhase Phase, windowsCategory 1 item(s) [id -2000014].
+    inputs came room as given; elements from the selection (2). on Night Rig 1124
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 43af4f154aa40e9f
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Room.IsPointInRoom`, `LocationPoint`
+  and `LocationCurve` are unchanged 2020 to 2027, and no ElementId is built
+  from an integer. Version 2: `FamilyInstance.get_FromRoom(Phase)`,
+  `get_ToRoom(Phase)` and `Host`, `BuiltInParameter.ROOM_PHASE_ID` and
+  `ALL_MODEL_MARK`, and `Document.Equals(object)` are in the 2020 RevitAPI XML
+  and compile 2020 to 2027 (tools/check-fragments-compile.py, 2026-11-20);
+  categories are compared as `new ElementId(BuiltInCategory)`, never as
+  numbers.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# "Is it in the room" is a VOLUME test, and this fragment asks exactly that -
+# `IsPointInRoom` at the element's own point. Another tool, on real models and
+# mostly on Revit 2020, found a device in the ceiling void to be OUTSIDE its
+# room's volume. The purpose says an element above the ceiling "can be
+# genuinely inside" - true only where the room's volume reaches up into the
+# void. Where the room stops at the ceiling, the same element is outside and
+# this fragment leaves it out, and the positive case "a duct above the ceiling
+# of the room - it IS inside" depends on which of the two the room is.
+#
+# COUNT_BY_SPATIAL_CONTAINER tests at the room's own height and would count
+# that element IN; CHECK_ROOM_MEP_COMPLETENESS asks the volume question like
+# this one while its purpose says the opposite. FRAGMENT-ISSUES 5b-175 records
+# the disagreement; NEEDS-CHECKING AJ5 settles it with evidence. A note only:
+# this fragment was PROVEN and its code unchanged when it was written; version
+# 2 changed only how a door or window in a wall is judged.
+
+# ROUTING - repeated in READ_ROOM_GEOMETRY and COUNT_ELEMENTS.
+#
+#   "which elements are in this room"  -> here
+#   "what is inside this room"         -> here
+#   "how big is this room"             -> READ_ROOM_GEOMETRY
+#   "how many diffusers in here"       -> here, then COUNT_ELEMENTS
+#
+# THE ROOM'S SHAPE AND THE ROOM'S CONTENTS ARE DIFFERENT QUESTIONS asked with
+# the same words. One measures the space; this one narrows a set to it.
+#   "which rooms have no mep in them" -> CHECK_ROOM_MEP_COMPLETENESS - it
+#                                       checks against a RULE. This one hands
+#                                       back the elements to act on
+
+# SENTENCES ADDED 2026-09-01 BECAUSE THE ROUTING TABLE ABOVE ALREADY CLAIMED
+# THEM. A routing table is a COMMENT and comments are not indexed - the search
+# reads semantic-identity, the utterances, the capability, the domain and the
+# purpose, and nothing else. So a table saying "-> here" recorded a decision
+# that retrieval could not act on, and these resolved elsewhere.
+
+#   "put the room name on all the equipment" -> ASSIGN_LOCATION_DATA - the same
+#                                        question from the ELEMENT'S end, and
+#                                        it writes the answer down
+utterances:
+  - which elements are in this room
+  - what is inside this room
+  - the ducts in this room
+  - what is serving this space
+  - find everything in here
+  - how many diffusers in here
+  - how many fittings in here

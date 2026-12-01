@@ -1,0 +1,352 @@
+# D-30: the negative case is what catches "succeeded and did nothing" - and,
+# for a door, "succeeded and cut nothing". Rewritten 2026-09-24 for version 2.
+# Version 1's negative "no host" went with its `host` input: the wall is now
+# found from each point, so every case below is arranged by its POINTS.
+#
+# THE ARRANGEMENT. `points`, `toRoomAt` and `hingeAt` are typed in
+# MILLIMETRES, "x,y,z", several separated by semicolons, and they line up in
+# order: the first room point and the first hinge point belong to the first
+# door point. A door point sits on a straight wall's location line - or within
+# half the wall's width of it - away from the wall's ends. A room point sits
+# inside the room that door should swing toward, clear of the door's own
+# swing. A hinge point sits on the side of the door where its hinge belongs -
+# toward the side wall, when the open leaf should lie back along it.
+#
+# A DOOR IS PROVED BY ITS WALL, NEVER BY `placed`. On 2026-09-22 a door went
+# in free-standing and the answer still said "placed 1, failed 0". Read each
+# host wall's Volume before and after: a door that is really in its wall takes
+# its opening out of it. Measured 2026-09-24 in Project1 (Revit 2024): 14 x
+# M_Single-Flush 0915 x 2134mm took the walls from 299.36 to 293.893 m3 - 14 x
+# 0.3905 m3, which is 0.915 x 2.134 x the 0.2 m wall - so every door cut its
+# wall. That was a chat run, not this proof.
+#
+# VERSION 3 ADDS `sillHeight`, in millimetres or BLANK. Every version 2 case
+# below is run with it blank, and must come back exactly as before - plus a
+# `sills` line per door reading what Revit placed its sill at. The sill cases
+# are at the end of each list. A SILL IS PROVED BY READING IT, NEVER BY
+# `sills`: select the window and read Sill Height in Properties, and look at
+# it in a section through the wall, where the opening's bottom edge sits.
+#
+# THE HINGE IS READ OFF THE DRAWING. The centre of the door's plan swing arc,
+# in a floor plan of the level, is taken as the hinge. Read an arrangement's
+# hinge the same way in plan: the swing arc is centred on the hinged jamb.
+#
+# VERSION 4 ADDS `rotation`, in degrees or BLANK, and FLOORS, CEILINGS AND
+# ROOFS. Every case above version 4 is run with rotation blank and must come
+# back as before - but a WINDOW now faces its wall's exterior (row 5b-325) and
+# no hinge is read for it (row 5b-293). The version 4 cases are at the end of
+# each list, and were MEASURED on 2026-10-06 in Project2 (Revit 2024, session
+# 51820), a never-saved scratch project Ajmal opened for it: Level 1 at 0 and
+# Level 2 at 4000; four "Generic - 200mm" walls on Level 1 drawn clockwise
+# round (0,0)-(8000,6000), 4000 high; a flat "Basic Roof : Generic - 400mm"
+# on Level 2 over (-300,-300)-(8300,6300); a room inside; a "Floor : Generic
+# 150mm" on Level 1; a "Basic Ceiling : Generic" on Level 1 at 2700. Every
+# run rolled back unless it says KEPT. A FAMILY IN A ROOF IS PROVED BY THE
+# ROOF, never by `placed`: read its Volume and Area before and after.
+
+positive:
+  - given: >
+      a loaded door type - M_Single-Flush 0915 x 2134mm, or the single door
+      the test model has - the level the walls stand on, one point per door
+      on the location line of a straight wall on that level, and for each a
+      `toRoomAt` point inside the room that door should swing toward and a
+      `hingeAt` point on the side its hinge belongs, on a model whose rooms
+      are placed and enclosed and whose level has a floor plan
+    expect: >
+      one door INTO the wall found at each point. `placed` holds one id per
+      point, and the host walls' Volume drops by one opening per door - its
+      width x height x the wall's thickness. Each door's swing is drawn in the
+      room named for it, centred on the jamb on the `hingeAt` side, and its To
+      Room is that room: read the rooms in a door schedule with From Room and
+      To Room, or with REPORT_DOOR_ROOM_LINKS. `noWall`, `twoWalls`,
+      `alreadyThere`, `wrongRoom`, `wrongHinge` and `toRoomWrong` empty,
+      `failed` 0. `flipped`, `handFlipped` and `toRoomSwapped` count the doors
+      it had to turn - what it did to them, never a thing it found
+
+  - given: >
+      doors already in their walls, with `hingeAt` naming the jamb at the
+      other end of each opening from the one Revit hung some of them on
+    expect: >
+      every point in `alreadyThere` and nothing placed; each door hinged at
+      the jamb named, with `handFlipped` equal to the doors that were hung at
+      the other end - never more - and `wrongHinge` empty. The swing side and
+      the To Room do not move when the hand is flipped. Measured 2026-09-24 in
+      Project1 (Revit 2024) on 14 M_Single-Flush doors moved beforehand to sit
+      100 mm from their side walls: alreadyThere 14, placed 0, flipped 0,
+      handFlipped 5, toRoomSwapped 0, and wrongRoom, wrongHinge and
+      toRoomWrong empty. A read probe, deleted afterwards, found every hinge
+      at the jamb 100 mm from its side wall's face. A chat run, not this proof
+
+  - given: >
+      a loaded WINDOW type - M_Fixed 0915 x 1220mm, or the window the test
+      model has - two points on a straight wall 3000 mm high, room
+      and hinge points as for doors, and `sillHeight` "900"
+    expect: >
+      two windows in the wall, `sills` reading "sill asked 900 mm, reads 900
+      mm" for each, and `sillWrong`, `noSillParameter` and `sillTooHigh`
+      empty. Sill Height in Properties reads 900 on both, and a section
+      through the wall shows each opening's bottom 900 mm above the level
+
+  - given: the same window type and points with `sillHeight` blank
+    expect: >
+      two windows placed exactly as version 2 placed them, nothing set on
+      their sills, and `sills` naming what each reads, "left as Revit placed
+      it". That reading is the answer to whether a window placed this way
+      lands at 0 or at the family's default sill - say which, with the number
+
+  - given: >
+      VERSION 4. M_Skylight-Flat 1200 x 1200mm (Revit's US Metric library,
+      Windows - a Windows family whose Host reads Roof), `level` "Level 1",
+      one point over the middle of the flat roof on Level 2, `toRoomAt` and
+      `hingeAt` the same point again, `sillHeight` and `rotation` blank
+    expect: >
+      one skylight INTO that roof, found on Level 2 although Level 1 was
+      named: `readBack` "Host setting read off the family: Roof", the roof's
+      id, category Roofs, type and level 'Level 2', the skylight at its point
+      in plan, its Level reading 'Level 2'; `noHost`, `twoHosts`, `offPoint`
+      empty. MEASURED: placed 1, read back as said, insertion point at the
+      roof's base, 4000 mm, under its top face at 4400. KEPT once, the roof
+      read 22.243 m3 and 55.604 m2 against 22.704 m3 and 56.76 m2 uncut -
+      an opening of about 1.155 m2 - by SELECT_BY_NUMERIC_PARAMETER
+
+  - given: >
+      the same skylight at two points with `rotation` "90; 30"
+    expect: >
+      both in the roof, `hostedIn` reading "turned 90 degrees" and "turned 30
+      degrees", `rotationWrong` empty. MEASURED with a 1200 x 600mm type
+
+  - given: >
+      the same call again beside one KEPT - a point 22 mm from it - with
+      `rotation` "45", and a second point clear of it
+    expect: >
+      the first in `alreadyThere`, turned to 45 degrees and nothing doubled;
+      the second placed new. MEASURED. Before one already there was looked
+      for FIRST, this answered "no roof on any level is over it": the kept
+      skylight's own opening leaves no roof face under its point
+
+  - given: >
+      M_Fixed 0915 x 1220mm at a point on the south wall and one on the east
+      wall, each `toRoomAt` inside the room, `hingeAt` beside it, sill and
+      rotation blank - the arrangement that turned every window inside-out
+      in "Heron loads test" (row 5b-325)
+    expect: >
+      both windows in their walls FACING OUT: `readBack` giving each one's
+      FacingOrientation equal to its wall's exterior, Wall.Orientation, and
+      FacingFlipped False; `facingWrong` and `wrongHinge` empty, To Room the
+      room. MEASURED (0, -1) on the south wall and (1, 0) on the east, and
+      again (0, -1) and (0, 1) on the south and north walls. Version 3 run on
+      the same walls, rolled back: flipped 2 - both turned to face the room -
+      and both named in `wrongHinge` for want of a swing arc
+
+  - given: >
+      a CEILING-hosted family - M_Troffer Light - Parabolic Rectangular
+      0600x1200mm(2 Lamp) - 120V, from the Architectural lighting folder - at
+      a point under the ceiling on Level 1, `rotation` "90"
+    expect: >
+      in the ceiling, at its underside: `readBack` "Host setting read off the
+      family: Ceiling", category Ceilings, at 2700 mm, turned 90 degrees, its
+      Level 'Level 1'. MEASURED, and KEPT once in Project2
+
+  - given: >
+      a FLOOR-hosted family at a point over the slab on the level named
+    expect: >
+      in that floor, at its top face, read back as the roof and the ceiling
+      are. Read from the code and NOT yet seen on a model: no floor-hosted
+      family was in the library on this PC - the drains, outlets and
+      registers tried were face-based or level-based (the negatives below)
+
+  # VERSION 5, added 2026-11-20 (row 5b-294). NOT RUN. Row 5b-294's own
+  # arrangement: doors placed before any room exists.
+  - given: >
+      version 5 - Revit 2020 first: a scratch project with walls and NO rooms;
+      three door points on interior walls, each `toRoomAt` 600 mm into the
+      side it should swing into (two of them on the side Revit's default
+      placement does NOT face), hinge points at a jamb
+    expect: >
+      `placed` 3; `flipped` 2; `noRoomYet` 3, each "placed before any room
+      exists: swing set from the point given, To Room not set"; `wrongRoom`
+      empty; the FIRST finding "3 placed before any room exists ... the To
+      Room was NOT set ... run this again with the same values"; in plan each
+      door swings into the side of its point
+  - given: >
+      the same, after rooms are placed on both sides of each wall, run again
+      with the same values
+    expect: >
+      `alreadyThere` 3, `flipped` 0 (the swing already right), To Room set
+      where it was not - `toRoomSwapped` as Revit's default needed;
+      `noRoomYet` empty; `wrongRoom` and `toRoomWrong` empty
+
+negative:
+  - given: >
+      the same window type and wall with `sillHeight` "2500" - a sill whose
+      head, under the type's height, stands above the wall's top
+    expect: >
+      every point in `sillTooHigh`, naming the head and the wall's top in
+      millimetres, `placed` empty, and NOTHING new in the wall - its Volume
+      unchanged. The window placed by the positive at the same wall, with its
+      900 sill, is not touched: its Sill Height still reads 900
+
+  - given: >
+      a door type whose family has no Sill Height - or, failing one, the
+      check read from the code - with `sillHeight` "900"
+    expect: >
+      each point in `noSillParameter`, the door placed and REMOVED again in
+      the same undo, and no other parameter written. Read from the code and
+      NOT yet seen on a model: most door families do carry a Sill Height
+
+  - given: '`sillHeight` "nine hundred", with otherwise good points'
+    expect: >
+      nothing placed at all, and `findings` saying it is not a sill height,
+      to give millimetres or leave it blank. Never placed at a sill guessed
+      from the words
+
+  - given: >
+      the same call with one point moved off its wall into the middle of a
+      room, where no straight wall on the level passes within half its width
+    expect: >
+      that point in `noWall`, named with its coordinates, and no door placed
+      anywhere near it - `placed` short by exactly one. Every other point
+      still gets its door: one point that cannot take a door does not stop the
+      rest. For the proof's own negative, move EVERY point this way: `placed`
+      comes back empty and every point is in `noWall`, a set that was given
+      and could not be used rather than an empty one
+
+  - given: >
+      a point exactly as far from two walls' location lines as from each
+      other and within half a wall's width of both - two straight walls built
+      face to face, and the point on the line where their faces meet
+    expect: >
+      that point in `twoWalls` - "two walls are equally near, so which one is
+      not guessed" - and nothing placed for it. Read from the code and NOT yet
+      seen on a model: two walls that close are rare, so the test model has to
+      be built for this case
+
+  # VERSION 4's case, SUPERSEDED BY VERSION 5 (row 5b-294) and kept as the
+  # record: version 5 sets the swing from the point and counts the door in
+  # `noRoomYet` - the version 5 cases below replace it.
+  #   UP TO VERSION 4 - a door point on a wall as usual, with its `toRoomAt`
+  #   point in no room: the door PLACED and left exactly as Revit placed it,
+  #   that point in `wrongRoom` - "no room at the point it should open into" -
+  #   and nothing flipped, re-hung or swapped for it.
+
+  # VERSION 5, added 2026-11-20 (row 5b-294). NOT RUN. A door point whose
+  # toRoomAt lies ON the wall's line - no side to read.
+  - given: >
+      version 5 - a project with NO rooms placed; one door point on a wall,
+      its `toRoomAt` point on the wall's own location line
+    expect: >
+      the door placed; that point in `wrongRoom` - "that point is on the
+      wall's line, so which side it swings into is not guessed"; `flipped` 0
+      for it, nothing in `noRoomYet` for it
+
+  - given: the same points, room points and hinge points again, after the first run was KEPT
+    expect: >
+      `placed` empty and every point in `alreadyThere` - no second door on top
+      of the first, and the walls' Volume unchanged. Measured 2026-09-24 in
+      Project1: a re-run over 4 doors came back alreadyThere 4, placed 0,
+      toRoomSwapped 4, because that re-run also put right their To Room - which
+      is what a door found already there is brought into line for
+
+  - given: >
+      `points` and `toRoomAt` of different lengths - three door points and
+      two room points
+    expect: >
+      nothing placed at all, and `findings` saying every point needs a second
+      point inside the room it should open into, with both counts - "Nothing
+      was placed". Never the first two doors placed and the third dropped
+
+  - given: >
+      `points` and `hingeAt` of different lengths - three door points, three
+      room points and two hinge points
+    expect: >
+      nothing placed at all, and `findings` saying every point needs a third
+      point on the side its hinge belongs, with both counts - "Nothing was
+      placed". Never the first two doors hung and the third left to chance
+
+  - given: >
+      a `hingeAt` point level with the door's centre - the door's own point
+      given again as its hinge point, so it lies on neither side of the
+      opening
+    expect: >
+      the door placed in its wall, its swing and To Room set as usual, and its
+      hinge left where Revit put it: that point in `wrongHinge` - "the hinge
+      point is level with the door's centre, so which jamb is meant is not
+      guessed" - and `handFlipped` not counting it
+
+  - given: >
+      a double-leaf door type - M_Double-Flush, or whichever pair of leaves the
+      test model has loaded - with points, room points and hinge points as for
+      a single door
+    expect: >
+      each door placed in its wall and its swing and To Room set, and every
+      one in `wrongHinge` - "it draws two swing arcs a jamb apart - a pair of
+      leaves has no one hinge side" - with `handFlipped` 0. Read from the code
+      and NOT yet seen on a model: two leaves are hinged at both jambs, so
+      there is no one side to name
+
+  - given: >
+      VERSION 4. The skylight at a point with no roof over it - (20000,
+      20000), outside the building
+    expect: >
+      that point in `noHost` - "no roof on any level is over it" - `placed`
+      empty and nothing changed. MEASURED. For a floor or a ceiling the line
+      names the levels where one IS there, "(one on 'Level 2' is)", rather
+      than taking it
+
+  - given: >
+      a ceiling-hosted family at a point under TWO ceilings on the level - a
+      second ceiling at 2400 made under part of the 2700 one, in the same
+      rolled-back run (setup create-ceiling) - and a second point under the
+      2700 one alone
+    expect: >
+      the first in `twoHosts`, naming both ceilings and their level, nothing
+      placed there; the second placed. MEASURED
+
+  - given: >
+      a FACE-BASED family - M_Downlight - Round - LED, M_Floor Drain - Round
+    expect: >
+      refused before anything is placed: "is face-based - it goes ON a face,
+      not INTO a wall, a floor, a ceiling or a roof - so PLACE_FAMILY_ON_FACE
+      is what places it. Nothing was placed". MEASURED on both
+
+  - given: >
+      a family that is NOT HOSTED - M_Floor Drain-2D, M_Outlet Floor-Duplex,
+      M_Supply Register-Floor, all level-based
+    expect: >
+      refused before anything is placed, naming PLACE_FAMILY_INSTANCES and
+      its placement, OneLevelBased. MEASURED on all three
+
+  - given: >
+      a roof family with `sillHeight` "900", or a wall family with a
+      `rotation` other than 0
+    expect: >
+      refused whole before anything is placed - a sill is a door's or a
+      window's in a wall, and a door or window turns with its wall. MEASURED
+      for the sill on the roof
+
+second_route:
+  - >
+      VERSION 4. Revit's own Architecture > Window with M_Skylight-Flat, in a
+      roof plan, clicked into the same flat roof beside one this placed: both
+      must read the roof as their host when selected, both must cut the roof
+      by the same opening - its Volume drops by the same amount for each -
+      and both must move with the roof when its edge is moved. Then compare
+      their Level in Properties: this one reads the roof's own level. NOT
+      RUN - it needs a person at the keyboard
+  - >
+      Revit's own Architecture > Window: the same window type clicked by hand
+      into the same wall, its Sill Height read in Properties straight after
+      placing - the sill Revit gives a window placed by hand - then set to
+      900 there, and compared with the one this set. Both must read 900, and
+      in a section both openings' bottom edges sit at the same height
+  - >
+      Revit's own Architecture > Door: the same type clicked by hand into the
+      same wall, beside a door this placed, and the two compared. Both must
+      move with the wall when the wall is moved, both must cut the same
+      opening - the wall's Volume drops by the same amount for each - and both
+      must show the wall as their host when selected. Then flip the hand-placed
+      door with its facing arrows and read its To Room before and after: if it
+      does not change, the rule this fragment is built on - the swing and the
+      To Room are two settings - holds for a door placed by hand as well. Flip
+      its hand with the other arrows the same way: the swing arc moves to the
+      other jamb and stays on the same side of the wall

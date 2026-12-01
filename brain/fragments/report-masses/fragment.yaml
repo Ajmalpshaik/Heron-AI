@@ -1,0 +1,210 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-130
+semantic-identity: "how much floor area is in the massing - each mass, each mass floor, each use, and the plot ratio"
+kind: action
+domain: revit.elements
+capability: REPORT_MASSES
+# VERSION 2 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
+# #1005) - an element of the Mass category that is not a mass family instance
+# this reads (a DirectShape given the Mass category, say) is counted in
+# `skippedMasses`, and the empty answer says how many were passed over. It was
+# PROVEN at version 1; that proof stays below as the record, and the card is
+# DRAFT until its NEEDS-CHECKING check runs and is signed (D-30).
+version: 2
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# A massing study is read in numbers: how much floor area a scheme gives, on
+# which levels, for which use, and what that is against the site. Revit holds
+# them on the masses - Gross Volume, Gross Surface Area and Gross Floor Area,
+# and on each mass floor its area, perimeter, exterior surface, volume and
+# Usage - and shows them only one mass at a time or in a schedule somebody
+# has to build. This reads them all at once, with the totals by level and by
+# Usage.
+#
+# THE SITE IS GIVEN, NEVER GUESSED: a number of square metres, or "property
+# lines" for the Area of the project's property lines added up. Plot ratio
+# is total Gross Floor Area over the site; site coverage is each mass's
+# LOWEST mass floor over the site, and says so, because a mass with no mass
+# floors has no area for Revit and none here.
+#
+# OVERLAP IS MEASURED: two masses whose solids share volume and are not
+# joined both count it. Autodesk's help on joining mass instances: Join
+# Geometry removes the overlap and the gross volume and gross floor area
+# update. Each pair is named with the volume they share, so the study is not
+# reported larger than it is.
+#
+# withOutlines adds each mass floor's outline in millimetres, written as
+# CREATE_FLOOR's boundary takes it - corners and `arc MX,MY X,Y` - because
+# Floor by Face has NO API on any release, 2020 to 2027 (no face-floor or
+# face-roof class in the reference assemblies, read 2026-10-28). A slab drawn
+# from an outline does not follow the mass afterwards; Floor by Face does.
+#
+# The masses it read come back as `elements`, so CREATE_MASS_FLOORS,
+# SET_MASS_FLOOR_USAGE, CREATE_WALLS_BY_FACE and CREATE_CURTAIN_SYSTEM can take them through
+# expect_from.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Reads every conceptual mass in the project - Gross Volume, Gross Surface
+  Area, Gross Floor Area, height, its mass floors level by level with Usage -
+  and totals gross floor area by level and by use, with plot ratio and site
+  coverage when a site area is given.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `masses`,
+# `siteArea`. The words beside each say what an empty value means, and the
+# C# already reads empty as not asked, so a value left out now binds as if
+# typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Empty for every mass; otherwise ids, or words of a family or type name,
+    # commas between.
+    - name: masses
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Empty for none; square metres - "4500"; or "property lines".
+    - name: siteArea
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # True adds each mass floor's outline, written as CREATE_FLOOR's boundary.
+    - name: withOutlines
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: elements
+      # The masses read, for the mass tools after this one.
+      role: result
+      type: IList<Element>
+    - name: massCount
+      role: result
+      type: int
+    - name: grossFloorAreaM2
+      role: result
+      type: double
+    - name: report
+      # ONE STRING, mass by mass and floor by floor, then the totals (D-52).
+      role: result
+      type: string
+    - name: findings
+      type: IList<string>
+    - name: skippedMasses
+      # VERSION 2 (D-64). Elements of the Mass category passed over - not a
+      # family instance, or one whose type Revit would not give - counted
+      # whatever `masses` asks for. Always carried; a sentence in `findings`
+      # names it only on the empty answer.
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: P1102 MEP (21,446 elements), Revit 2020, session 32484
+  positive_case: 'run as it would normally be run. returned M2PerFt2 0.09290304, M3PerFt3
+    0.028316846592, MmPerFoot 304.8, asked 0 item(s), byLevel 0 entry(ies), byLevelHeight
+    0 entry(ies), byUsage 0 entry(ies), coverage 0, culture CultureInfo, elements 6 item(s)
+    [Sporthalle, Giebel, Giebel, ...], findings 13 item(s) [6 mass(es); Gross Floor Area 0.00
+    m2 in all., mass 579452 "Sporthalle1 : Sporthalle" (in-place): Gross Vol...,   no mass
+    floors - its Gross Floor Area stays 0 until CREATE..., ...], found 6 item(s) [Sporthalle,
+    Giebel, Giebel, ...], grossFloorAreaM2 0, levelElevation 4 entry(ies), levelName 4 entry(ies),
+    lines 12 item(s) [mass 579452 "Sporthalle1 : Sporthalle" (in-place): Gross Vol...,   no
+    mass floors - its Gross Floor Area stays 0 until CREATE..., mass 579920 "Giebel : Giebel"
+    (loaded family): Gross Volume ..., ...], m2 Func`2, m3 Func`2, massCount 6, mm Func`2,
+    options Options, outlineCount 0, overlapPairs 0, report mass 579452 "Sporthalle1 : Sporthalle"
+    (in-place): Gross Volume 2572.77 m3, Gross Surface Area 1406.29 m2, Gross Floor Area 0.00
+    m2, base 94 mm, top 5795 mm, height 5700 mm. |   no mass floors - its Gross Floor Area
+    stays 0 until CREATE_MASS_FLOORS adds them. | mass 579920 "Giebel : Giebel" (loaded family):
+    Gross Volume 769.88 m3, Gross Surface Area 525.52 m2, Gross Floor Area 0.00 m2, base 94
+    mm, top 9094 mm, height 9000 mm. |   no mass floors - its Gross Floor Area stays 0 until
+    CREATE_MASS_FLOORS adds them. | mass 579921 "Giebel : Giebel" (loaded family): Gross Volume
+    769.88 m3, Gross Surface Area 525.52 m2, Gross Floor Area 0.00 m2, base 94 mm, top 9094
+    mm, height 9000 mm. |   no mass floors - its Gross Floor Area stays 0 until CREATE_MASS_FLOORS
+    adds them. | mass 579922 "Giebel : Giebel" (loaded family): Gross Volume 769.88 m3, Gross
+    Surface Area 525.52 m2, Gross Floor Area 0.00 m2, base 94 mm, top 9094 mm, height 9000
+    mm. |   no mass floors - its Gross Floor Area stays 0 until CREATE_MASS_FLOORS adds them.
+    | mass 579923 "Giebel : Giebel" (loaded family): Gross Volume 769.88 m3, Gross Surface
+    Area 525.52 m2, Gross Floor Area 0.00 m2, base 94 mm, top 9094 mm, height 9000 mm. |   no
+    mass floors - its Gross Floor Area stays 0 until CREATE_MASS_FLOORS adds them. | mass
+    579943 "Körper 2 : Körper 1" (in-place): Gross Volume 28357.76 m3, Gross Surface Area
+    11641.74 m2, Gross Floor Area 0.00 m2, base 94 mm, top 8094 mm, height 8000 mm. |   no
+    mass floors - its Gross Floor Area stays 0 until CREATE_MASS_FLOORS adds them., siteM2
+    0, siteText , skippedMasses 0, solidsByMass 6 entry(ies), solidsOf Func`2, withOutlines
+    false. inputs came masses as given; siteArea as given; withOutlines as given. on P1102
+    MEP'
+  negative_case: run against 'P1102 MEP' with masses=NoSuchFamily, siteArea=, withOutlines=False
+    instead - chosen because it should not contain what this fragment reports. returned M2PerFt2
+    0.09290304, M3PerFt3 0.028316846592, MmPerFoot 304.8, asked 1 item(s) [NoSuchFamily],
+    byLevel 0 entry(ies), byLevelHeight 0 entry(ies), byUsage 0 entry(ies), coverage 0, culture
+    CultureInfo, elements 0 item(s), findings 2 item(s) [0 mass(es); Gross Floor Area 0.00
+    m2 in all., No mass matched "NoSuchFamily" - an id, or words of its fami...], found 0
+    item(s), grossFloorAreaM2 0, levelElevation 4 entry(ies), levelName 4 entry(ies), lines
+    0 item(s), m2 Func`2, m3 Func`2, massCount 0, mm Func`2, options Options, outlineCount
+    0, overlapPairs 0, report , siteM2 0, siteText , skippedMasses 0, solidsByMass 0 entry(ies),
+    solidsOf Func`2, withOutlines false. inputs came masses as given; siteArea as given; withOutlines
+    as given. on P1102 MEP
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 90cc51fb62186d62
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. MassInstanceUtils.GetGrossVolume,
+  GetGrossSurfaceArea, GetGrossFloorArea, GetMassLevelDataIds and
+  GetJoinedElementIds; MassLevelData's NLevelFafArea, NLevelPerimeter,
+  NExteriorSurfaceArea, NVolume, StrUsage and IsEmpty;
+  BooleanOperationsUtils.CutWithHalfSpace and ExecuteBooleanOperation;
+  JoinGeometryUtils.AreElementsJoined; and BuiltInParameter.PROPERTY_AREA are
+  present 2020 through 2027 - read with tools/api-surface on 2026-10-28.
+  MassLevelData is marked obsolete on 2023 alone, and not on 2024 to 2027;
+  PropertyLine.Area exists on 2027 only, so the Area parameter is read
+  instead.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "what is the gross floor area of the masses"   -> here
+#   "what is the plot ratio of this massing"       -> here, siteArea
+#   "list the mass floor outlines so I can draw slabs on them" -> here, withOutlines
+#   "add mass floors at every level"               -> CREATE_MASS_FLOORS
+#   "set the usage of the mass floors"             -> SET_MASS_FLOOR_USAGE
+#   "how much area do the rooms have"              -> REPORT_AREAS
+
+utterances:
+  - what is the gross floor area of the masses
+  - give me the area per level of this massing study
+  - what is the plot ratio of this massing on a 4500 m2 site
+  - report the masses with their mass floors and usage
+  - how much floor area does each use get in the massing
+  - what is the total GFA of the mass model
+  - show the area of every mass floor level by level
+  - list the mass floor outlines so I can draw slabs on them
+  - are any of the masses overlapping without being joined
+  # ADDED 2026-10-29, FRAGMENT-ISSUES row 5b-1349: each reached a write -
+  # REMOVE_MASS_FLOORS or CREATE_MASS_FLOORS - on spelling and the trained
+  # model. This read lists every mass floor, level by level, with its area.
+  - which levels have mass floors
+  - how many mass floors does this mass have
+  - show the area of each mass floor

@@ -1,0 +1,155 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-044
+semantic-identity: "run the flexible drop from the branch to the diffuser, along the points I give"
+kind: action
+domain: revit.mep
+capability: CREATE_FLEX_DUCT
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_FLEX_PIPE (create-flex-pipe), on the owner's instruction
+# in conversation: "now merge the other duplicates also". Constitution Article 1:
+# kept, never deleted, so its record and its proof stay readable and it can be
+# brought back. Nothing offers it now - retrieval leaves DEPRECATED out, and
+# its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to CREATE_FLEX_PIPE. The proof below is the
+# record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  # CREATE_FLEX_PIPE was itself merged into CREATE_MEP_RUNS later on
+  # 2026-11-01, so the tool that does this job now is CREATE_MEP_RUNS.
+  superseded-by: CREATE_MEP_RUNS
+  why: >
+    The same job: one flexible run along the points given, no route guessed, a
+    length limit enforced before anything is made, nothing connected.
+    CREATE_FLEX_PIPE keeps its name on the owner's choice and its version 2
+    makes flexible duct too - a flex duct type makes a FlexDuct on a duct system
+    - and checks the type and the system go together, by name, before Revit is
+    asked. This card's flexDuctType is its flexPipeType; created and lengthMm
+    are the same, and lengthMm is 0 whenever nothing was made.
+
+purpose: >
+  Creates ONE flexible duct along the points given. Rigid duct and direct tapping
+  cannot express a flexible drop, and that is the gap this fills.
+
+  **IT GUESSES NO ROUTE, DELIBERATELY.** Every point is given. A first version
+  that invented a path would produce flex that looks plausible, passes a clash
+  check, and is not what anybody would have drawn - and the person reviewing it
+  has no way to tell which parts were asked for and which were imagined.
+
+  **THE LENGTH LIMIT IS ENFORCED, NOT SUGGESTED.** Flexible duct has a maximum
+  run in most specifications, and it is exceeded by accident rather than on
+  purpose - two points further apart than they looked in plan. The limit is a
+  required input and a route over it is REFUSED before anything is created,
+  because a length that has to be found afterwards is one that ships.
+
+  **IT MAKES FLEX, NOT A CONNECTION.** The duct is created along the points; it
+  does not attach itself to whatever is at either end. Two things sharing an
+  endpoint are not connected in Revit, and this fragment does not claim otherwise
+  - CONNECT_OPEN_ENDS is what joins them and TRACE_CONNECTIVITY is what proves
+  it happened. A drop that reads correctly on a drawing and is open at both ends
+  is exactly the failure this wording exists to prevent.
+
+  **TWO POINTS ARE THE MINIMUM AND THE ORDER IS THE ROUTE.** Points are used as
+  given, in order, without sorting or simplification.
+
+  ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One operation is one undo entry,
+  and the caller owns it.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # RESOLVED OBJECTS, never ids. An ElementId built from an integer is what
+    # breaks in Revit 2024 (D-05); taking the objects makes the trap unreachable.
+    - name: systemType
+      type: MEPSystemType
+      source: request
+    - name: flexDuctType
+      type: FlexDuctType
+      source: request
+    - name: level
+      type: Level
+      source: request
+    - name: points
+      type: IList<XYZ>
+      source: request
+    # Millimetres. A route longer than this is refused before anything is made.
+    - name: maxLengthMm
+      type: double
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: FlexDuct
+    - name: lengthMm
+      # How long the flex actually came out, which is the number the length
+      # limit is about - the answer, not a count of it.
+      role: result
+      type: double
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,476 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created FlexDuct, findings 2 item(s)
+    [Created one flexible duct of 2000 mm along 2 point(s), withi..., IT IS NOT CONNECTED
+    TO ANYTHING. The duct was made along the...], lengthMm 2000, maxLengthMm 3000, mmPerFoot
+    304.8, refused 0 item(s). inputs came systemType as given; flexDuctType as given; level
+    as given; points as given (2); maxLengthMm as given. on test projject
+  negative_case: 'run with systemType=Supply Air, flexDuctType=Flex Duct Round: Flex - Round,
+    level=Level 1, points=0,70000,2500; 9000,70000,2500, maxLengthMm=3000 instead - chosen
+    because it should not contain what this fragment reports - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned created (null),
+    findings 1 item(s) [The route measures 9000 mm, over the 3000 mm limit given, so...],
+    lengthMm 0, maxLengthMm 3000, mmPerFoot 304.8, refused 1 item(s) [The route measures 9000
+    mm, over the 3000 mm limit given, so...]. inputs came systemType as given; flexDuctType
+    as given; level as given; points as given (2); maxLengthMm as given. on test projject'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 6c410af94724c694
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `FlexDuct.Create(Document, ElementId,
+  ElementId, ElementId, IList<XYZ>)` is unchanged 2020 to 2027 - checked by
+  compiling this fragment against the reference assemblies for all eight.
+
+  It takes ids, so the resolved objects handed in are asked for their `.Id` here
+  rather than an integer being turned into one at the call site.
+
+# ROUTING - cross-referenced in CREATE_DUCT and CONNECT_AIR_TERMINALS.
+#
+#   "run flex to that diffuser"        -> here
+#   "make the flexible drop"           -> here
+#   "draw duct along these points"     -> CREATE_DUCT, which makes RIGID duct
+#   "connect the terminal to the duct" -> CONNECT_AIR_TERMINALS. This one makes
+#                                         the flex and does NOT join it up
+#   "is it actually connected"         -> TRACE_CONNECTIVITY
+#   "make the flex drop to that sprinkler" -> CREATE_MEP_RUNS - flexible PIPE,
+#                                         on a piping system (2026-10-14)
+
+utterances:
+  - run a flexible duct along these points
+  - make the flex drop to that diffuser
+  - create flexible ductwork on this route

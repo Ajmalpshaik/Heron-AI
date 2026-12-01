@@ -1,0 +1,134 @@
+positive:
+  - given: >
+      a family open in the Family Editor, and Revit's shared parameter file set
+      to one holding "Heron Test Tag" (Text); parameterNames "Heron Test Tag",
+      instance false, parameterGroup "Identity Data"
+    expect: >
+      added 1, reading the parameter, Text, type, and the file's GUID; Family
+      Types showing it with the shared marker; a tag in a test project reading
+      it once the family is loaded
+
+  - given: the same call again
+    expect: added empty, alreadyThere 1
+
+  - given: >
+      replaceExisting true (version 2): a family with a type Length family
+      parameter "Width" labelling one dimension, a type Length "Half Width"
+      with the formula "Width / 2", two types holding Width 600 and 900, and
+      the shared parameter file holding "Heron Unit Width" (Length);
+      parameterNames "Width=Heron Unit Width", instance false, parameterGroup
+      empty
+    expect: >
+      replaced 1, "Width -> Heron Unit Width", Length, type, under the heading
+      Width had, the file's GUID; no family parameter called Width left; the
+      dimension labelled Heron Unit Width; formulasReadBack "Half Width = Heron
+      Unit Width / 2"; keptLinks naming 1 labelled dimension and both types'
+      values unchanged
+
+  - given: >
+      createMissing true (version 3): a family open in the Family Editor, and
+      Revit's shared parameter file set to a SCRATCH COPY holding no
+      "Refrigerant" group; parameterNames "Refrigerant: Heron Gas Pipe
+      Diameter [Pipe Size], Refrigerant: Heron Liquid Pipe Diameter [Pipe
+      Size]", instance false, parameterGroup "Mechanical"
+    expect: >
+      created 2, each with Pipe Size, group Refrigerant, a GUID and the file's
+      own word for the data type; added 2 with those same GUIDs; findings
+      naming the group made and that Undo does not reach the file; Manage >
+      Shared Parameters on the scratch copy showing both under Refrigerant
+
+  - given: >
+      createMissing and replaceExisting true: a family with type Length family
+      parameters "Gas Pipe Diameter" (12.7 mm) and "Liquid Pipe Diameter"
+      (6.35 mm), each driving a pipe connector's diameter, and the scratch file
+      without either name; parameterNames "Gas Pipe Diameter=Refrigerant: Gas
+      Pipe Diameter [Length]; Liquid Pipe Diameter=Refrigerant: Liquid Pipe
+      Diameter [Length]" - Length, as the family parameters hold; [Pipe Size]
+      is refused as another kind, before the file is written - parameterGroup
+      empty
+    expect: >
+      created 2, replaced 2 under the SAME names - or, if Revit refuses a
+      shared parameter of the same name in place, a throw naming what the file
+      now keeps and the family rolled back (DE6's question, answered here);
+      the connector sizes and both values kept
+
+  - given: the first createMissing call again
+    expect: >
+      created empty; "already in the shared parameter file" for each, nothing
+      written; alreadyThere 2
+
+negative:
+  - given: parameterNames "Not In The File"
+    expect: refused, naming the file and the close names, and nothing added
+
+  - given: no shared parameter file set in Revit
+    expect: refused - set the office's file in Manage > Shared Parameters - nothing added
+
+  - given: the family already has a family (not shared) parameter "Heron Test Tag"
+    expect: refused - two under one name - and nothing added
+
+  - given: a project in front
+    expect: notAFamily true, pointing to ADD_PROJECT_PARAMETER
+
+  - given: >
+      replaceExisting true, the same family and file, parameterNames "Width=Heron
+      Test Tag" - a Text shared parameter for a Length
+    expect: refused naming both kinds; replaced empty; Width still a family parameter
+
+  - given: >
+      replaceExisting true, "Heron Unit Width" already added beside Width and
+      Width given the formula "Heron Unit Width" - the two-per-size workaround
+    expect: >
+      refused, naming the formula on Width and that Heron Unit Width is already
+      in the family; replaced empty; nothing changed
+
+  - given: replaceExisting true, "Width=Not In The File"
+    expect: refused, naming the file and the close names; replaced empty
+
+  - given: >
+      createMissing true, the scratch file holding "Heron Test Tag" as Text;
+      parameterNames "Identity Data: Heron Test Tag [Length]"
+    expect: >
+      refused - already in the file holding Text, not Length, never changed;
+      created empty; the scratch file's bytes the same before and after
+
+  - given: >
+      createMissing true, "Heron New Thing [Length]" and "Refrigerant: Heron New
+      Thing []"
+    expect: refused twice - no group, no data type - neither chosen; nothing written to the file
+
+  - given: >
+      createMissing true, "Refrigerant: Heron Gas Pipe Diameter [Pipe Sise]"
+    expect: >
+      refused - not a data type this Revit offers - with Pipe Size among the
+      close ones; the file not written
+
+  - given: >
+      createMissing true, "Refrigerant: Heron Test Tag2 [Text]" while the
+      family already has a family parameter "Heron Test Tag2"
+    expect: >
+      refused - two under one name, pointing to replaceExisting - and the
+      scratch file NOT written: the family's own checks come before the file
+
+  - given: >
+      createMissing absent, "Refrigerant: Heron Gas Pipe Diameter [Pipe Size]"
+    expect: refused - createMissing is not on - nothing written
+
+  - given: createMissing true, the scratch file marked read-only
+    expect: refused - read-only - nothing written, nothing added
+
+second_route:
+  - >
+      Family Types in the Family Editor: the parameter listed as shared; Manage
+      > Shared Parameters shows the same name in the office's file
+
+  - >
+      After a replace, Family Types in the Family Editor: Heron Unit Width listed
+      with the shared marker where Width was, its values per type the same, and
+      the dimension's label reading Heron Unit Width
+
+  - >
+      After creating, the scratch shared parameter file opened in Notepad: a
+      GROUP line Refrigerant and a PARAM line for each new name carrying the
+      GUID `created` reported and that group's id; Manage > Shared Parameters
+      listing them under Refrigerant as Pipe Size

@@ -1,0 +1,130 @@
+# VERSION 2 ADDS `topLevelName` and `topOffset`, both BLANK for version 1's
+# behaviour - every version 1 case below is run with both blank and must come
+# back as before. A TOP IS PROVED BY READING IT, NEVER BY `tops`: select the
+# column and read Top Level and Top Offset in Properties, and look at it in a
+# section, where its top meets the level line.
+#
+# VERSION 4 (FRAGMENT-ISSUES 5b-1201) refuses a beam or a brace, and any
+# Structural Framing family, before anything is placed, naming
+# PLACE_LINE_BASED_FAMILY; and removes again, counted in `failed`, any
+# placement Revit leaves with no solid geometry. Every case written before it
+# must come back as before - a column, a footing, its top.
+
+positive:
+  - given: >
+      four points at grid intersections on Level 1, a loaded structural column
+      family type, and structuralType "column", on Revit 2024
+    expect: >
+      four columns, and EVERY ONE READING AS STRUCTURAL in the structural column
+      schedule. That last half is the whole point: PLACE_FAMILY_INSTANCES also
+      puts four things in the model and they are all non-structural
+
+  - given: the same points with structuralType "footing"
+    expect: footings, reading as footings in the schedule
+
+  - given: >
+      a model with Level 1 at 0 and Level 2 above it, two points on Level 1,
+      a structural column type, structuralType "column", `topLevelName`
+      "Level 2" and `topOffset` "-150"
+    expect: >
+      two columns, each reading Top Level "Level 2" and Top Offset -150 in
+      Properties, `tops` reading the same elevation asked and read, the
+      geometry's top within a slab's depth of it, and `topWrong` and
+      `topRefused` empty
+
+  - given: the same points and type with `topLevelName` and `topOffset` blank
+    expect: >
+      two columns placed as version 1 placed them, and a finding saying every
+      top was left as Revit placed it. Read Top Level in Properties: that is
+      the height version 1 left a column at
+
+  - given: >
+      VERSION 4, the geometry read-back on its own: a point-based family with
+      NO SOLID of its own - a Generic Model family holding only model lines -
+      at two points on Level 1, structuralType "non-structural". Count Generic
+      Models in the model first
+    expect: >
+      `placed` empty, `failed` 2, and one finding naming both points as left
+      with no solid geometry and removed again. The Generic Models count is
+      the same as before the run. A column of the first positive is NOT named
+      there - a real member keeps its solid
+
+negative:
+  - given: >
+      VERSION 3, row 128's own case: the model's structural column type
+      (305x305x97UC on Project1) at one point on Level 1 with structuralType
+      "beam"
+    expect: >
+      nothing placed, `placed` empty, and one finding naming the family as a
+      Structural Columns family and saying to ask for it as a column. Before
+      version 3 Revit placed it as a beam
+
+  - given: >
+      the same call with `topLevelName` "Level 1" - the base level itself -
+      after the positive was KEPT
+    expect: >
+      refused before anything is placed - "is not above the base level" -
+      and the two columns the positive left still read Top Level "Level 2",
+      Top Offset -150. Nothing new on Level 1
+
+  - given: '`topLevelName` "Level 9", a name no level carries'
+    expect: >
+      refused, "No level is named 'Level 9' exactly", and nothing placed.
+      Never the nearest-named level
+
+  - given: >
+      structuralType "footing" with `topLevelName` "Level 2"
+    expect: >
+      refused - a top level is set only on columns - and nothing placed
+
+  - given: '`topOffset` "300" with `topLevelName` blank'
+    expect: >
+      refused - which level the offset is measured from is not guessed - and
+      nothing placed
+
+  - given: an empty list of points
+    expect: nothing placed, nothing thrown, a finding saying there were no points
+
+  - given: structuralType "sprinkler"
+    expect: >
+      refused by name with the list of what Revit does know, and NOTHING placed.
+      A silent fall back to NonStructural here would recreate the exact defect
+      this fragment exists to fix
+
+  - given: >
+      VERSION 4, row 5b-1201's own case: a Structural Framing type ("M_Concrete-
+      Rectangular Beam : 400 x 800mm" on Revit 2020), structuralType "beam",
+      Level 1, points "23420,0,0; 23640.272,2142.771,4000;
+      23569.859,4319.298,8000". Count Structural Framing first
+    expect: >
+      nothing placed, `placed` empty, `failed` 0, and one finding naming the
+      family as Structural Framing and saying to ask PLACE_LINE_BASED_FAMILY
+      with `curves`. The Structural Framing count is the same as before. Before
+      version 4 this answered placed 3, failed 0, and Revit then deleted the
+      geometry of two - "Line is too short", "Can't create sweep" - leaving
+      zero-length beams in the model. (This case replaces one that said Revit
+      refuses the point overload for a line-based family: on Revit 2020.2 it
+      did not)
+
+  - given: the same Structural Framing type and points with structuralType "column"
+    expect: >
+      refused the same way - a Structural Framing family is never placed at a
+      point, whatever it is asked as - and nothing placed
+
+  - given: >
+      a family that is neither a column, a framing nor a foundation family,
+      asked as "brace"
+    expect: >
+      refused, "A brace is placed along a line between its two ends", naming
+      PLACE_LINE_BASED_FAMILY, and nothing placed
+
+second_route:
+  - >
+      Revit's own Structure > Column, with Height and Level 2 chosen on the
+      options bar, placed beside one this placed with the same top, and both
+      selected: Top Level and Top Offset read the same in Properties, and in
+      a section both tops stand at the same height
+  - >
+      Revit's own Structure then Column at the same grid intersections, and the
+      two compared in the structural column schedule - specifically the
+      Structural Usage column, not the count

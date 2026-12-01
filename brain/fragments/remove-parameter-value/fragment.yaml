@@ -1,0 +1,152 @@
+heron-agent: HERON-REVIT-PAR-011
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-012
+semantic-identity: "clear a parameter back to empty on many elements"
+kind: action
+domain: revit.parameters
+capability: REMOVE_PARAMETER_VALUE
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO WRITE_ELEMENT_PARAMETERS (write-element-parameters), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools". Constitution
+# Article 1: kept, never deleted, so its record and its proof stay readable and
+# it can be brought back. Nothing offers it now - retrieval leaves DEPRECATED
+# out, and its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to WRITE_ELEMENT_PARAMETERS. The proof below, where there
+# is one, is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: WRITE_ELEMENT_PARAMETERS
+  why: >
+    The same job: one named parameter on many elements, each element it could
+    not do named with the reason. WRITE_ELEMENT_PARAMETERS version 6 takes
+    clear=true and does this card's whole clear - Revit's own clear for every
+    storage kind, the empty string for a text built-in Revit will not clear,
+    read back; a type parameter reached from instances refused; alreadyEmpty;
+    a name two parameters share refused; read-only reported. Nothing not
+    carried; alreadyEmpty is a list of ids there, and an empty text value
+    counts as already empty.
+
+purpose: >
+  Clears one named parameter back to EMPTY on many elements, and reports every
+  element it could not clear and why.
+
+  **`WRITE_ELEMENT_PARAMETERS` CANNOT DO THIS, AND THE REASON IS ITS OWN BEST
+  DECISION.** That fragment takes the value as TEXT on purpose. Writing an empty
+  string clears a text parameter and does NOT clear a length, an airflow or one
+  that points at another element - those are different storage kinds and an empty
+  string is not a value they can hold. Clearing is its own call, and it works on
+  all four.
+
+  **AN EMPTY PARAMETER AND A ZERO ARE NOT THE SAME THING, and telling them apart
+  is the whole point.** A schedule with a blank means nobody has said; a schedule
+  with 0 means somebody said none. Writing "0" to clear a field is the mistake
+  this exists to make unnecessary.
+
+  **A READ-ONLY PARAMETER IS REPORTED, NEVER SKIPPED.** Most of the interesting
+  ones - Area, Volume, Length - are computed by Revit and cannot be cleared at
+  all. Silently passing over them makes a report of forty cleared elements when
+  none was.
+
+  **IT WILL NOT CLEAR A TYPE PARAMETER FROM AN INSTANCE LIST.** A type is shared,
+  so clearing one from a selection of forty instances changes every other
+  instance in the project too. That is refused by name rather than done quietly.
+
+  **A NAME TWO PARAMETERS SHARE IS REFUSED TOO.** A shared or project parameter
+  can be bound beside a built-in one of the same name, and Revit's lookup by name
+  then returns one of them at random, in Autodesk's own words - so clearing by
+  that name empties a field nobody chose. Those elements are counted and named in
+  `refused`, and neither parameter is touched (D-54 s3, FRAGMENT-ISSUES 5b-203).
+  This is version 2; version 1's proof no longer describes the code and is kept
+  as a record, and the fragment is DRAFT until it is proved again.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: parameterName
+      type: string
+      source: request
+  provides:
+    - name: cleared
+      role: result
+      type: int
+    - name: alreadyEmpty
+      # Elements whose parameter was ALREADY empty, so there was nothing to
+      # clear. The evidence it looked (D-52).
+      role: accounting
+      type: int
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection, write-element-parameters with this phase's own
+    values - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned alreadyEmpty 0, ambiguousName 0, cleared 5, missing 0, readOnly 0,
+    refused 1 item(s) [5 cleared, 0 already empty. An empty field and a zero are di...], typeLevel
+    0. inputs came elements from the selection (5); parameterName as given. on Project2
+  negative_case: 'run with categoryName=Walls, inViewOnly=FloorPlan: Level 1, parameterName=ZZZNOTHINGHERE,
+    value=HERON-TEST-VALUE instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running select-by-category-name, set-selection,
+    write-element-parameters with this phase''s own values - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned alreadyEmpty 0,
+    ambiguousName 0, cleared 0, missing 5, readOnly 0, refused 2 item(s) [5 element(s) have
+    no parameter called ''ZZZNOTHINGHERE'' at al..., 0 cleared, 0 already empty. An empty
+    field and a zero are di...], typeLevel 0. inputs came elements from the selection (5);
+    parameterName as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 812e6fa426259904
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Parameter.ClearValue`,
+  `Parameter.HasValue`, `Parameter.IsReadOnly` and `Element.LookupParameter` are
+  present 2020 through 2027 - read off the reference assemblies at both ends.
+  Storage kind is read from `StorageType`, which is unchanged, rather than from
+  any of the specification types that moved at Revit 2022.
+
+# ROUTING - repeated in WRITE_ELEMENT_PARAMETERS and DESCRIBE_BLANK_PARAMETERS.
+#
+#   "clear the value out of this parameter" -> here
+#   "empty this field on all of them"    -> here
+#   "take the mark off these"            -> here
+#   "set the mark on these"              -> WRITE_ELEMENT_PARAMETERS - it takes
+#                                           TEXT, and an empty string clears a
+#                                           text field but not a length or a
+#                                           number
+#   "which ones have no value"           -> DESCRIBE_BLANK_PARAMETERS - a READ,
+#                                           and the one to run before clearing
+#                                           anything
+#   "take the mark off these"            -> here for the Mark PARAMETER. A
+#                                           section mark on a drawing is
+#                                           REPORT_VIEW_REFERENCES
+
+utterances:
+  - clear the value out of this parameter
+  - empty this field on all of them
+  - take the mark off these
+  - blank this parameter
+  - remove the value from these

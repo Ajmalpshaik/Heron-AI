@@ -1,0 +1,207 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-128
+semantic-identity: "point this 3D view's camera from here to there, or make a perspective view"
+kind: action
+domain: revit.views
+capability: SET_VIEW_CAMERA
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO FRAME_ELEMENTS_IN_CAMERA (frame-
+# elements-in-camera), on the owner's instruction in conversation: "make sure
+# there is no duplicate tools". Constitution Article 1: kept, never deleted,
+# so its record and its proof stay readable and it can be brought back.
+# Nothing offers it now - retrieval leaves DEPRECATED out, and its sentences
+# claim nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to FRAME_ELEMENTS_IN_CAMERA. ITS ONE RULE NOT CARRIED IS THE
+# OPPOSITE ONE: its perspective switch turned an existing isometric view
+# perspective for good, and it moved an isometric view's camera;
+# FRAME_ELEMENTS_IN_CAMERA refuses an isometric view and never turns one - the
+# safer rule kept, on the owner's word. Its createIfMissing rule is kept there
+# on the typed road. The proof below is the record of what this card's code
+# did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FRAME_ELEMENTS_IN_CAMERA
+  why: >
+    The same job: point a perspective camera view. FRAME_ELEMENTS_IN_CAMERA
+    version 5 takes this card's eye and target typed in millimetres (eyeMm,
+    targetMm), the up direction derived the same way, levelName for heights
+    from a level with Eye Elevation and Target Elevation read back, farClipMm
+    off or on at a distance, createIfMissing to make a new perspective view of
+    that name, a template-controlled view refused, and the camera read back in
+    millimetres.
+
+# VERSION 2 (2026-10-20) - the rendering tools' widening, on the owner's word
+# ("for the rendering ... all the part should be covered"). Two OPTIONAL
+# inputs, so a version 1 call runs exactly as before: `levelName` - the eye's
+# and the target's heights measured from a level ("eye 1600 above Level 1"),
+# with Revit's Eye Elevation and Target Elevation read back - and `farClipMm` -
+# off, or the Far Clip Offset with Far Clip Active on, read back. A field of
+# view is NOT offered: Revit's API has no field-of-view value on any release
+# 2020 to 2027, and FRAME_ELEMENTS_IN_CAMERA fits the crop to elements instead.
+# Version 1's proof no longer described the code, so it was kept below as a
+# record and the card was DRAFT at the time, until it is proved again (D-30) -
+# D-117 refuses a kept camera from it until then.
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# ONE JOB WHETHER THE VIEW EXISTS OR IS NEW: an existing 3D view of that name
+# has its camera moved; with none and createIfMissing, a new PERSPECTIVE view
+# is made with that name first - what the ribbon's Camera tool makes.
+#
+# perspective true turns an isometric view perspective where Revit allows it.
+# Revit has no call turning a perspective view back to isometric, and none is
+# claimed.
+#
+# THE UP DIRECTION IS DERIVED: square to the line of sight in the vertical
+# plane through it, so the camera is level. Looking straight up or down,
+# north is up.
+#
+# A view a template controls is refused, not half-changed.
+#
+# READ BACK: eye, direction and perspective off the view, in millimetres.
+#
+# CREATE_3D_VIEW makes an isometric default 3D view and is PROVEN, so it was
+# not widened; SET_VIEW_SECTION_BOX boxes a 3D view round elements.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Sets a 3D view's camera from an eye point to a target point in millimetres,
+  turning it perspective if asked, or makes a new perspective view with that
+  camera - the Camera tool, without clicking.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The 3D view by name; with createIfMissing, the name of the new one.
+    - name: viewName
+      type: string
+      source: request
+    # "x,y,z" in millimetres.
+    - name: eyeMm
+      type: string
+      source: request
+    # "x,y,z" in millimetres - what the camera looks at.
+    - name: targetMm
+      type: string
+      source: request
+    # true turns an isometric view perspective; false, or not said, leaves
+    # its projection as it is.
+    - name: perspective
+      type: bool
+      source: request
+      optional: true
+    # true makes a new perspective view when none has the name; false, or
+    # not said, refuses.
+    - name: createIfMissing
+      type: bool
+      source: request
+      optional: true
+    # Version 2: the eye's and target's heights are measured from this level;
+    # keep, or not said, means from the project's origin as version 1.
+    - name: levelName
+      type: string
+      source: request
+      optional: true
+      absent: keep
+    # Version 2: off, or the far clip in millimetres from the camera.
+    - name: farClipMm
+      type: string
+      source: request
+      optional: true
+      absent: keep
+  provides:
+    - name: camera
+      role: result
+      type: View3D
+    - name: madeNew
+      role: result
+      type: bool
+    - name: readBack
+      # Eye, direction and projection read off the view afterwards.
+      role: result
+      type: string
+    - name: refused
+      # Why NOTHING WAS CHANGED, as one sentence; null otherwise (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+# VERSION 1's PROOF, KEPT AS A RECORD. Version 2 changed impl/, so its
+# fingerprint no longer described the code and the card was DRAFT at the
+# time, until the rendering tools' NEEDS-CHECKING group proves version 2
+# (D-30). A call with neither new input still takes the road this proof ran.
+proof:
+  date: '2026-10-20'
+  by: Ajmal PS
+  model: Materials IA Test (3,804 elements), Revit 2020, session 29012
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, asked Func`2,
+    camera View3D, createIfMissing true, eye XYZ, farClip 65.6167979002625, farOff false,
+    findings 1 item(s) [Made perspective view "Heron Camera IB2": eye 9500,-8000,700...],
+    fromLevel Level, madeNew true, name Heron Camera IB2, perspective false, point Func`2,
+    readBack eye 9500,-8000,7000 mm, looking -0.6468,0.6468,-0.4042, perspective, heights
+    from "Level 1" - Eye Elevation 7000 mm, Target Elevation 6877 mm, far clip on at 20000
+    mm, refused (null), target XYZ. inputs came viewName as given; eyeMm as given; targetMm
+    as given; perspective not given - false (optional); createIfMissing as given; levelName
+    as given; farClipMm as given. on Materials IA Test'
+  negative_case: run with viewName=Heron Camera IB2, eyeMm=9500,-8000,7000, targetMm=1500,0,2000,
+    createIfMissing=true, levelName=No Such Level instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned MmPerFoot 304.8, asked Func`2, camera (null), createIfMissing
+    true, eye XYZ, farClip (null), farOff false, findings 1 item(s) [No level is called "No
+    Such Level", so NOTHING WAS CHANGED.], fromLevel (null), madeNew false, name Heron Camera
+    IB2, perspective false, point Func`2, readBack , refused No level is called "No Such Level",
+    so NOTHING WAS CHANGED., target XYZ. inputs came viewName as given; eyeMm as given; targetMm
+    as given; perspective not given - false (optional); createIfMissing as given; levelName
+    as given; farClipMm not given - "keep", the card's own default (optional). on Materials
+    IA Test
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: a3df17065ec1dbda
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. View3D.CreatePerspective,
+  SetOrientation, GetOrientation, IsPerspective, ToggleToPerspective,
+  IsLocked and Unlock, ViewOrientation3D(XYZ, XYZ, XYZ) and
+  ViewFamily.ThreeDimensional are present 2020 through 2027 - read off
+  RevitAPI.xml in the Nice3point reference packages for all eight releases on
+  2026-10-12. Points are millimetres divided by 304.8 (D-20). Version 2 adds
+  Level.ProjectElevation and BuiltInParameter VIEWER_EYE_ELEVATION,
+  VIEWER_TARGET_ELEVATION, VIEWER_BOUND_ACTIVE_FAR and VIEWER_BOUND_OFFSET_FAR -
+  read off the shipped reference assemblies of 2020 through 2027 on
+  2026-10-20, alike on every release.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "make a perspective from the entrance looking at the lobby" -> here
+#   "move the camera of this 3D view"         -> here
+#   "far clip this camera at 20 m"            -> here, version 2
+#   "a close-up camera of these elements"     -> FRAME_ELEMENTS_IN_CAMERA,
+#                                                which takes a selection
+#   "make a 3D view"                          -> CREATE_3D_VIEW
+#   "box the 3D view round these"             -> SET_VIEW_SECTION_BOX
+
+utterances:
+  - make a perspective view from the entrance looking at the lobby
+  - move the camera of the 3D view to look at the plant room
+  - set the eye and target of this 3D view
+  - make a camera view from this point to that point
+  - make a perspective from the entrance looking at the lobby
+  - put the camera eye 1600 above level 1 looking at the reception desk
+  - turn the far clip of this camera on at 15000

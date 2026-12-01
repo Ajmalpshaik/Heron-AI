@@ -1,0 +1,121 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-093
+semantic-identity: "which views did nobody put on a sheet"
+kind: filter
+domain: revit.views
+capability: FIND_UNPLACED_VIEWS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO FIND_VIEWS (find-views), on the owner's
+# instruction in conversation: "make sure there is no duplicate tools", then
+# "ok go ahead merge all". Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to FIND_VIEWS. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: FIND_VIEWS
+  why: >
+    The same job - which views, narrowed by whether they are on a sheet.
+    FIND_VIEWS version 2 takes placement unplaced (or placed), a view counted
+    on a sheet when a viewport, a schedule placement or a sheet's own placed-
+    view list shows it; placedCount; byType for the answer; templates, browser
+    and internal views never listed; it reports and deletes nothing, and says
+    when the model has no sheets at all. Where the rules differed the safer
+    was kept: the on-a-sheet test reads all three routes. Not carried, as
+    opposite: unplaced schedules returned among the views by default - they
+    come back only with viewType Schedule, so an action on views cannot reach
+    one.
+
+purpose: >
+  Finds the views that are on no sheet - the working views nobody placed. The
+  list somebody wants before an issue, and before any tidy-up.
+
+  **A SCHEDULE IS NOT PLACED THROUGH A VIEWPORT, AND THAT IS WHY A NAIVE
+  VERSION OF THIS IS DANGEROUS.** Sheets carry schedules as a different kind of
+  element entirely. Collect viewports only, and every schedule in the project
+  comes back as unplaced - so a tidy-up built on that offers to delete the
+  drawing set's schedules. Both routes are read here.
+
+  **IT REPORTS AND DELETES NOTHING.** *"Purge the unplaced views"* is a real
+  request and the honest half of it is showing what would go: some working
+  views are somebody's live workspace, and one that is unplaced today is on a
+  sheet tomorrow. Deleting is one Revit command away for whoever decides.
+
+  **A VIEW TEMPLATE IS NOT AN UNPLACED VIEW.** Templates are views by type and
+  belong on no sheet by definition - counting them would put every template in
+  a deletion list. Neither are the browser views Revit keeps for itself.
+
+  ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: byType
+      role: result
+      type: IDictionary<string, int>
+    - name: placedCount
+      # How many views ARE on a sheet. The evidence it looked; the unplaced
+      # ones are the answer (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: >
+    Snowdon Towers Sample HVAC.rvt (9,628 elements) and Project1 (3,410 elements, unsaved default template), both open at once in Revit 2024.3
+  positive_case: >
+    Snowdon Towers: 7 views on no sheet against 42 that are placed - 'North - Mech', 'South - Mech', 'Model Linking'.
+  negative_case: >
+    Project1: placedCount 0. Nothing is on a sheet because the model has no sheets, and the fragment says so rather than reporting every view as an unplaced problem without context.
+  second_route: >
+    LIST_SHEETS independently found 17 sheets on Snowdon and 0 on Project1, which is what makes 42 placed and 0 placed the right answers.
+  fingerprint: "7a7ecbf7015918ee"
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Viewports and schedule sheet instances
+  are separate element kinds on all of them, and both carry the id of the view
+  they place, which is what makes the two routes readable the same way.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "which views are not on a sheet"     -> here
+#   "purge the unplaced views"           -> here first. It reports and deletes
+#                                           nothing: an unplaced view today is
+#                                           on a sheet tomorrow
+#   "which views are there"              -> FIND_VIEWS, narrowed by type and
+#                                           name rather than by placement
+#   "put these views on sheets"          -> PLACE_VIEW_ON_SHEET, the views
+#                                           named - since 2026-11-01 it does
+#                                           not take this card's elements
+#   "which families are unused"          -> FIND_PURGEABLE_ELEMENTS
+#   "what else is unused"                -> FIND_PURGEABLE_ELEMENTS, for view
+#                                           templates and filters
+#   "delete these"                       -> DELETE_ELEMENTS, deliberately and
+#                                           with the list in front of you
+
+utterances:
+  - which views are not on a sheet
+  - find the unplaced views
+  - the project browser is full of working views
+  - what would purge unplaced views delete

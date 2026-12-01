@@ -1,0 +1,178 @@
+heron-agent: HERON-REVIT-DIM-031
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-094
+semantic-identity: "park the tags down the sides so i can read the drawing"
+kind: action
+domain: revit.annotation
+capability: ARRANGE_TAGS_TO_VIEW_EDGES
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO STACK_TAGS (stack-tags), on the owner's
+# instruction in conversation: "make sure there is no duplicate tools".
+# Constitution Article 1: kept, never deleted, so its record and its proof
+# stay readable and it can be brought back. Nothing offers it now - retrieval
+# leaves DEPRECATED out, and its sentences claim nothing in the identity table
+# (heron_search RETIRED_FRAGMENTS). Its sentences moved to STACK_TAGS. Its
+# marginMm is marginMm there (text, so it can be left out on the point
+# layout); its gapMm is the same. Its side of a tag was read off the tag's
+# head; STACK_TAGS reads it off the tag's own element, as this card's purpose
+# said, and falls back to the head - the same rule kept, measured the way it
+# was described. Its tags with no head went to refused here and to noHead
+# there. The proof below is the record of what this card's code did, not a
+# claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: STACK_TAGS
+  why: >
+    The same job: gather tags into tidy columns, each still leadered to its
+    own element, the gap and margin in paper millimetres scaled by the view.
+    STACK_TAGS version 2 parks them in two columns at the view's edges with
+    layout edges - each tag to the side its element is on, each column ordered
+    by the elements up the view, the crop as the edge or the tags' own extent
+    (usedTagExtent), perSide, free leader ends put back, each head read back.
+
+purpose: >
+  Parks every tag in a column down the left and right edges of the view, each
+  still leadered back to its own element. The *"I cannot read the drawing for
+  tags"* fix on a busy services plan, where there is no room for tags anywhere
+  in the middle.
+
+  **EACH TAG GOES TO THE SIDE ITS OWN ELEMENT IS ON.** Sending them all to one
+  edge doubles the leader length and crosses every leader over the drawing.
+  Which half of the view the element sits in is the only rule that keeps the
+  leaders short.
+
+  **THE ORDER DOWN EACH COLUMN FOLLOWS THE ELEMENTS, NOT THE SET.** Tags are
+  placed in the order their elements sit up the view, so the leaders fan out
+  without crossing. Any other order produces the same tags in the same places
+  with a plate of spaghetti between them.
+
+  **THE MARGIN AND THE GAP ARE PAPER MILLIMETRES.** Both are judged on the
+  printed sheet, so both are multiplied by the view scale. A model-distance
+  margin puts the tags off the sheet at 1:200 and inside the building at 1:20.
+
+  **IT USES THE CROP WHEN THERE IS ONE.** An uncropped view has no edges to
+  park against, so the extent of the tagged elements is used instead and the
+  columns sit outside that - which is the same intent and a different number.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+    - name: elements
+      type: IList<Element>
+    # Paper millimetres from the edge, and between tags in the column.
+    - name: marginMm
+      type: double
+      source: request
+    - name: gapMm
+      type: double
+      source: request
+  provides:
+    - name: parked
+      role: result
+      type: int
+    - name: perSide
+      # How the parked tags were split between the view's edges. A
+      # breakdown of the answer, filled in whether anything moved or not.
+      role: accounting
+      type: IDictionary<string, int>
+    - name: usedTagExtent
+      # Whether the crop was used or the tagged elements' own extent stood in
+      # for it. Which method ran, never a tag it parked (D-52).
+      role: accounting
+      type: bool
+    - name: notTags
+      # What was handed in that is not a tag at all. The evidence it
+      # looked, never a tag it parked (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-09'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 17356
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction
+    and ROLLED BACK, so the model was left exactly as it was. returned MmToFeet 0.00328083989501312,
+    cropped true, gap 15.748031496063, gapMm 50, headOf Func`2, leftEdge -115.331935161094,
+    margin 31.496062992126, marginMm 100, notTags 0 item(s), parked 73, perSide 2 entry(ies),
+    refused 0 item(s), right XYZ, rightEdge 88.8521438567533, scale 96, tags 73 item(s) [Duct
+    Size Tag, Duct Size Tag, Duct Size Tag, ...], up XYZ, usedTagExtent false. inputs came
+    view as given; elements from the selection (73); marginMm as given; gapMm as given. on
+    Snowdon-scratch_ajmal.al
+  negative_case: 'run with categoryName=Ducts, inViewOnly=FloorPlan: L3, view=FloorPlan: L3,
+    marginMm=100, gapMm=50 instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running select-by-category-name, set-selection
+    with this phase''s own values - run inside a transaction and ROLLED BACK, so the model
+    was left exactly as it was. returned MmToFeet 0.00328083989501312, cropped true, gap 15.748031496063,
+    gapMm 50, headOf Func`2, leftEdge -115.331935161094, margin 31.496062992126, marginMm
+    100, notTags 307 item(s) [1395899, 1395935, 1395946, ...], parked 0, perSide 2 entry(ies),
+    refused 0 item(s), right XYZ, rightEdge 88.8521438567533, scale 96, tags 0 item(s), up
+    XYZ, usedTagExtent false. inputs came view as given; elements from the selection (307);
+    marginMm as given; gapMm as given. on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: e803b478da078c60
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  A compile-time split at 2022 for the leader end, which became a method taking
+  its reference. The crop box, its transform and the view's own right and up
+  directions are unchanged 2020 to 2027, and spatial tags are handled in their
+  own branch because they share no base with independent tags that carries a
+  head position.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# Another tool, on real models and mostly on Revit 2020, found that a ROOM TAG
+# moved out of its room needs a LEADER: without one Revit flags the tag as
+# outside its room, and on the sheet the tag reads as belonging to whatever
+# room it now sits over. This fragment parks room tags (`SpatialElementTag`)
+# at the view's edges along with element tags - outside their rooms by design
+# - and does not switch a room tag's leader on. Not reproduced here. A note
+# only: the fragment was PROVEN at the time, and a change to its code would
+# have made the proof stale. After parking room tags, check each one still
+# points at its room. NEEDS-CHECKING AJ9.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "park the tags at the sides"         -> here
+#   "i cannot read the drawing for tags" -> here
+#   "stack these tags in one column"     -> STACK_TAGS, at a point you choose.
+#                                           This one uses the view's own edges
+#                                           and both sides
+#   "spread the tags out"                -> ARRANGE_TAGS, which keeps them near
+#                                           their elements
+#   "which tags overlap"                 -> FIND_OVERLAPPING_TAGS
+#   "make the leaders L-shaped"          -> FORCE_TAG_LEADER_LSHAPE
+#   "put the tags in a column"           -> STACK_TAGS, at one point you
+#                                           choose. This one uses both edges
+
+utterances:
+  - park the tags down the sides
+  - i cannot read the drawing for tags
+  - move the tags to the edge of the view
+  - put the tags in columns at the sides

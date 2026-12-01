@@ -1,0 +1,368 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-031
+semantic-identity: "add the office's shared parameters, from its shared parameter file, to the family being edited, or replace family parameters with them - creating in that file the ones it does not have yet"
+kind: action
+domain: revit.families
+capability: ADD_FAMILY_SHARED_PARAMETERS
+version: 4
+# VERSION 4, 2026-10-20 - row 5b-1276, found running Group DF on Revit 2020.
+# Replacing a family parameter with the shared one OF THE SAME NAME - the
+# owner's own case, "Gas Pipe Diameter=Refrigerant: Gas Pipe Diameter" -
+# Revit refused with "Parameter replacement failed.", no formula reading it,
+# and a definition createMissing had just written stayed in the file. Renamed
+# first, the same replace took (measured, rolled back). Version 4 renames the
+# family parameter to a name the family does not have for that moment, then
+# replaces; the shared one takes the name. Nothing else changed.
+source: OFFICIAL
+# ADMIN FROM VERSION 3 (D-106): creating writes the office's shared parameter
+# file, which is outside the model and which Undo does not reach - D-106's own
+# "a parameter written into the shared parameter file stays in that file".
+# A card carries one risk, so adding and replacing without creating need the
+# Admin switch too. ADD_PROJECT_PARAMETER, which also writes that file, is ADMIN.
+# The owner kept it so, 2026-10-12: "keep it ADMIN" (NEEDS-CHECKING DF9).
+risk: ADMIN
+
+# DEPRECATED 2026-11-01 - MERGED INTO ADD_FAMILY_PARAMETERS (add-family-parameters), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to ADD_FAMILY_PARAMETERS. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: ADD_FAMILY_PARAMETERS
+  why: >
+    The same job: parameters added to the family being edited, read back all
+    or nothing. ADD_FAMILY_PARAMETERS runs this card's version 4 code
+    unchanged since its own version 4, as the SHARED kind - kind shared, or
+    replaceExisting or createMissing true: the office's shared parameter file
+    the only source and only read unless createMissing writes a definition
+    ("Group: Name [Data type]", read back by Revit and in the file's text on
+    disk, every refusal before the file is written); replaceExisting turning
+    family parameters into shared ones in place with every label, formula,
+    association and value kept; the same inputs and outputs by the same names.
+    Its risk went with it: the keeper is ADMIN (D-106) for every call now, a
+    plain family parameter included, which the owner accepted. The safer rule
+    kept where they differed is this card's: a name already in the family as a
+    different parameter refuses the whole call - the keeper used to leave it
+    alone, say so and add the rest.
+
+purpose: >
+  Adds SHARED parameters to the family open in the Family Editor - Family
+  Types' New Parameter with Shared parameter chosen, several at a time. A
+  project schedules a family's own value, and its labels read it, only when it
+  is a shared parameter with the same GUID in both; ADD_FAMILY_PARAMETERS
+  makes family parameters, which a project cannot read that way.
+
+  **THE OFFICE'S FILE IS THE ONLY SOURCE, AND IT IS ONLY READ** - unless
+  createMissing asks for a definition to be written into it (version 3,
+  below). Each name is found in the shared parameter file Revit is set to
+  (Manage > Shared Parameters), and that setting is never changed: a GUID made
+  here for a name the file already has would be a different parameter under
+  the office's name. No file set, or a name not in it, is refused with the
+  close names.
+
+  **THE KIND COMES FROM THE FILE.** Type or instance, and the Properties
+  palette heading, are asked for.
+
+  **A NAME ALREADY IN THE FAMILY** is left alone when it is this same shared
+  parameter, and refused when it is anything else.
+
+  **READ BACK, ALL OR NOTHING**: each is found again by name, shared, with the
+  file's GUID and the scope asked.
+
+  **REPLACING A FAMILY PARAMETER WITH A SHARED ONE (version 2).** With
+  replaceExisting true each name is a pair, Old=SharedName - "Width=Unit_Width;
+  Depth=Unit_Thickness" - and a family parameter already in the family becomes
+  the office's shared parameter in place, as Family Types > Modify > Shared
+  parameter > Select does. Every dimension label, formula and association that
+  pointed at the old one points at the shared one after, and each keeps its own
+  scope and every type's value. parameterGroup empty keeps each under its own
+  heading; instance is not used. Refused by name before anything changes: a
+  name not in the file, a kind that differs (a Length replaced by a Text), an
+  old parameter already shared or built in, a shared name already in the
+  family, and a formula that names the shared name - Revit refuses the replace
+  while one does. Read back, all or nothing: shared with the file's GUID, same
+  scope and heading, no family parameter left under the old name, every formula
+  that read it reading the shared name, every other formula unchanged, labels,
+  associations and values the same before and after.
+
+  This is the way to give an existing family the office's size parameters
+  without the two-per-size workaround (a shared one added beside a family one
+  driven by a formula), which leaves both in the Properties palette.
+
+  **CREATING THE DEFINITION FIRST (version 3, 2026-10-12).** With createMissing
+  true, a name the office's file does not have yet is written "Group: Name
+  [Data type]" - "Refrigerant: Gas Pipe Diameter [Pipe Size]" - and is created
+  in the file, as Manage > Shared Parameters > New Parameter does, before it is
+  added or replaced exactly as a name found there. Adding: "Refrigerant: Gas
+  Pipe Diameter [Pipe Size], Refrigerant: Liquid Pipe Diameter [Pipe Size]".
+  Replacing the family parameters of the same names: "Gas Pipe Diameter=
+  Refrigerant: Gas Pipe Diameter [Length]; Liquid Pipe Diameter=
+  Refrigerant: Liquid Pipe Diameter [Length]" - Length, because a replace
+  keeps the kind the family parameter holds, and a Pipe Size one is refused
+  for a Length before the file is written. The colon and the brackets
+  are read without ambiguity because Revit refuses both in a parameter's
+  name. **The group and the data type are never chosen for it** - either
+  missing is refused; the group is made in the file when it has none of that
+  name. The data type is matched by its label as that dialog shows it, by its
+  discipline and label, or by its internal name, and one that fits two
+  ("Velocity") is refused naming both. A name the file already has is used as
+  it is when it holds the data type written, and refused when it holds
+  another - an existing definition is never changed. A plain name not in the
+  file is refused as before, with how to write it. createMissing absent is
+  false - exactly version 2.
+
+  **EVERY REFUSAL COMES BEFORE THE FILE IS WRITTEN** - the family's own checks
+  included, a read-only file too. Then each new definition is READ BACK TWICE
+  - by Revit opening the file again, and in the file's own text on disk -
+  for its name, its group, its data type and its GUID, and `created` lists
+  each with the file's own word for its data type. Only then does the family
+  change. **The file is outside the model: Undo does not take a definition out
+  of it**, and a failure after it was written says what the file keeps. That
+  is why this card is ADMIN (D-106): with Changes and Admin on.
+
+  **VERSION 3's code shares the adding and replacing code of version 2**,
+  whose proof is kept below as a record; the card is DRAFT until it is proved
+  again (NEEDS-CHECKING Group DF), on a scratch copy of a shared parameter
+  file, never the office's own.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The shared parameters' names as the office's file has them, commas
+    # between.
+    - name: parameterNames
+      type: IList<string>
+      source: request
+    # true for instance parameters, false for type parameters.
+    - name: instance
+      type: bool
+      source: request
+    # The Properties palette heading - "Mechanical", "Identity Data".
+    # When replacing, empty keeps each parameter under its own heading.
+    - name: parameterGroup
+      type: string
+      source: request
+    # true REPLACES family parameters already in the family with the office's
+    # shared ones instead of adding new ones; each of parameterNames is then
+    # Old=SharedName, and semicolons separate the pairs. instance is not used -
+    # give it false, each keeps its own scope. Absent is false - adding,
+    # exactly as version 1 did. `optional: true` is what lets it be left out
+    # (HeronBindingNote.AbsentValue).
+    - name: replaceExisting
+      type: bool
+      source: request
+      optional: true
+    # true CREATES in the shared parameter file each name it does not have
+    # yet, written "Group: Name [Data type]" - in parameterNames, or as the
+    # SharedName of a pair when replacing - then adds or replaces it as one
+    # found there. The group and the data type are never defaulted. It WRITES
+    # the office's file, which Undo does not reach. Absent is false - nothing
+    # is written to the file, exactly as version 2.
+    - name: createMissing
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: added
+      # Each one added, with its kind, scope and GUID, read back.
+      role: result
+      type: IList<string>
+    - name: alreadyThere
+      # Already in the family as this same shared parameter: looked at,
+      # nothing done (D-52).
+      role: accounting
+      type: IList<string>
+    - name: replaced
+      # Each family parameter replaced, Old -> SharedName, read back with its
+      # kind, scope, heading and the file's GUID.
+      role: result
+      type: IList<string>
+    - name: created
+      # Each definition written into the shared parameter file - its name,
+      # data type, group, GUID and the file's own word for the data type -
+      # read back by Revit and in the file's text on disk. Empty unless
+      # createMissing wrote one.
+      role: result
+      type: IList<string>
+    - name: formulasReadBack
+      # Every formula that read an old name, and each replaced parameter's own
+      # formula, read back after replacing - "Width = Unit_Width * 2" - as one
+      # line.
+      role: accounting
+      type: string
+    - name: keptLinks
+      # What each replaced parameter was tied to, the same before and after:
+      # labelled dimensions, connector sizes, nested families, every type's
+      # value.
+      role: accounting
+      type: string
+    - name: sharedFile
+      # The shared parameter file that was read.
+      role: accounting
+      type: string
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was added or replaced, in plain words. Empty when the call
+      # ran. A refusal never leaves the shared parameter file written.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+# THE PROOF BELOW IS VERSION 2's, KEPT AS A RECORD. Version 3 (createMissing)
+# changed impl/, so it no longer described the code and the card was DRAFT at
+# the time, until NEEDS-CHECKING Group DF proves it again.
+#
+# VERSION 2 (replacing) PROVED 2026-10-12 on scratch Family4 (Revit 2020), signed by
+# Ajmal PS on his word - NEEDS-CHECKING DE. The adding mode of version 1 shares this
+# implementation; its own run is NEEDS-CHECKING BS (2026-10-03).
+proof:
+  date: '2026-10-20'
+  by: Ajmal PS
+  model: Heron Create Shared Test (1,504 elements), Revit 2020, session 29012
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned addParameter RuntimeMethodInfo,
+    added 2 item(s) [Heron Suction Pipe Diameter (Pipe Size, type, GUID 1cdd6c18-..., Heron
+    Discharge Pipe Diameter (Pipe Size, type, GUID e757976...], alreadyThere 0 item(s), createMissing
+    true, created 2 item(s) [Heron Suction Pipe Diameter (Pipe Size, group Refrigerant, G...,
+    Heron Discharge Pipe Diameter (Pipe Size, group Refrigerant,...], dbNamespace Autodesk.Revit.DB,
+    describeSpec Func`2, file DefinitionFile, fileKept Func`1, findings 4 item(s) [Wrote 2
+    new definition(s) into the shared parameter file "C:..., The shared parameter file is
+    outside the model: Undo in Revi..., Added 2 shared parameter(s) from "C:\Users\ajmal\AppData\Loc...,
+    ...], flags BindingFlags, formulasReadBack , fresh Func`2, groupType RuntimeType, groupValue
+    BuiltInParameterGroup, groups 117 item(s) [[Route Analysis, PG_ROUTE_ANALYSIS], [Geolocation,
+    PG_GEO_LOCATION], [Structural Section Geometry, PG_STRUCTURAL_SECTION_GEOMETRY..., ...],
+    instance false, keptLinks , kindLabel Func`2, names 2 item(s) [Refrigerant: Heron Suction
+    Pipe Diameter [Pipe Size], Refrigerant: Heron Discharge Pipe Diameter [Pipe Size]], notAFamily
+    false, optionsCtor RuntimeConstructorInfo, parseNew Func`2, pendingAdds 2 item(s) [Heron
+    Suction Pipe Diameter, Heron Discharge Pipe Diameter], pendingSwaps 0 item(s), plans 2
+    item(s) [(Heron Suction Pipe Diameter, Autodesk.Revit.DB.ExternalDefi..., (Heron Discharge
+    Pipe Diameter, Autodesk.Revit.DB.ExternalDe...], problems 0 item(s), refused (null), reopened
+    DefinitionFile, replaceExisting false, replaceParameter RuntimeMethodInfo, replaced 0
+    item(s), resolveSpec Func`3, revitAssembly RuntimeAssembly, sameKind Func`3, sharedFile
+    C:\Users\ajmal\AppData\Local\Temp\heron-work\df\heron-df-shared.txt, specOf Func`2, specType
+    RuntimeType, specs 134 item(s) [(Text, , Text, Text), (Integer, , Integer, Integer), (Number,
+    , Number, Number), ...], squash Func`2, swaps 0 item(s), toCreate 2 item(s) [(Refrigerant,
+    Heron Suction Pipe Diameter, (Pipe Size, , Pip..., (Refrigerant, Heron Discharge Pipe
+    Diameter, (Pipe Size, , P...], writePending Func`1, written 2 item(s) [Heron Suction Pipe
+    Diameter (Pipe Size, group Refrigerant, G..., Heron Discharge Pipe Diameter (Pipe Size,
+    group Refrigerant,...]. inputs came parameterNames as given (2); instance as given; parameterGroup
+    as given; replaceExisting not given - false (optional); createMissing as given. on Heron
+    Create Shared Test'
+  negative_case: 'run with parameterNames=Identity Data: Heron Test Tag [Length], instance=false,
+    parameterGroup=Mechanical, createMissing=true instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned addParameter RuntimeMethodInfo, added 0 item(s),
+    alreadyThere 0 item(s), createMissing true, created 0 item(s), dbNamespace Autodesk.Revit.DB,
+    describeSpec Func`2, file DefinitionFile, fileKept Func`1, findings 1 item(s) [Nothing
+    was added. Nothing was written to the shared paramet...], flags BindingFlags, formulasReadBack
+    , fresh Func`2, groupType RuntimeType, groupValue BuiltInParameterGroup, groups 117 item(s)
+    [[Route Analysis, PG_ROUTE_ANALYSIS], [Geolocation, PG_GEO_LOCATION], [Structural Section
+    Geometry, PG_STRUCTURAL_SECTION_GEOMETRY..., ...], instance false, keptLinks , kindLabel
+    Func`2, names 1 item(s) [Identity Data: Heron Test Tag [Length]], notAFamily false, optionsCtor
+    RuntimeConstructorInfo, parseNew Func`2, pendingAdds 0 item(s), pendingSwaps 0 item(s),
+    plans 0 item(s), problems 1 item(s) ["Heron Test Tag" is already in the shared parameter
+    file, un...], refused Nothing was added. Nothing was written to the shared parameter file.
+    "Heron Test Tag" is already in the shared parameter file, under Heron Test, holding Text
+    - not Length. An existing definition is never changed, and a second one of that name would
+    be a different parameter. Use it as it is, or choose another name., reopened (null), replaceExisting
+    false, replaceParameter RuntimeMethodInfo, replaced 0 item(s), resolveSpec Func`3, revitAssembly
+    RuntimeAssembly, sameKind Func`3, sharedFile C:\Users\ajmal\AppData\Local\Temp\heron-work\df\heron-df-shared.txt,
+    specOf Func`2, specType RuntimeType, specs 134 item(s) [(Text, , Text, Text), (Integer,
+    , Integer, Integer), (Number, , Number, Number), ...], squash Func`2, swaps 0 item(s),
+    toCreate 0 item(s), writePending Func`1, written 0 item(s). inputs came parameterNames
+    as given (1); instance as given; parameterGroup as given; replaceExisting not given -
+    false (optional); createMissing as given. on Heron Create Shared Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: d61152201bfbd446
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Application.SharedParametersFilename` - whose remark says the file is reached
+  only once that is set - `OpenSharedParameterFile`, `DefinitionFile.Groups`,
+  `ExternalDefinition.GUID`, `FamilyParameter.IsShared` and `GUID` read the
+  same 2020 through 2027. `FamilyManager.AddParameter(ExternalDefinition,
+  group, bool)` takes a BuiltInParameterGroup 2020 to 2024 and a ForgeTypeId
+  from 2022 (the RevitAPI reference assemblies and their XML remarks, read
+  2026-10-01), so the overload is picked by reflection, newest first.
+
+  **REPLACING (version 2)** is `FamilyManager.ReplaceParameter(FamilyParameter,
+  ExternalDefinition, group, bool)` - BuiltInParameterGroup 2020 to 2024
+  (obsolete in 2024), ForgeTypeId 2022 to 2027 - picked the same way. The old
+  parameter's heading is `Definition.ParameterGroup` 2020 to 2024 or
+  `GetGroupTypeId()` 2022 to 2027, read in whichever world the call takes; its
+  kind is `GetDataType()` 2022 to 2027 or `ParameterType` 2020 to 2022.
+  Every type's value is read with `FamilyType.HasValue`, `AsValueString`,
+  `AsString`, `AsDouble`, `AsInteger` and `AsElementId`, and
+  `FamilyParameter.IsReporting`, all 2020 to 2027 (api-surface, read
+  2026-10-12).
+
+  **CREATING (version 3)** is `DefinitionFile.Groups` and
+  `DefinitionGroups.Create(name)`, `DefinitionGroup.Definitions.Create(
+  ExternalDefinitionCreationOptions)` and `ExternalDefinition.GUID`, 2020 to
+  2027. `ExternalDefinitionCreationOptions(name, ParameterType)` is 2020 to
+  2022 (obsolete in 2022) and `(name, ForgeTypeId)` 2022 to 2027, so the
+  constructor is picked by reflection, ForgeTypeId first - the same world as
+  `Definition.GetDataType()` (2022 to 2027; `ParameterType` 2020 to 2022).
+  The data types offered are the `ParameterType` enum with
+  `LabelUtils.GetLabelFor(ParameterType)` 2020 to 2022, and from 2022
+  `SpecUtils.GetAllSpecs()` and `IsValidDataType`,
+  `LabelUtils.GetLabelForSpec` (2021 to 2027), `UnitUtils.IsMeasurableSpec`,
+  `GetDiscipline` and `LabelUtils.GetLabelForDiscipline` (2022 to 2027) and
+  `ForgeTypeId.TypeId` (2021 to 2027), all reached by reflection. A new name
+  is checked with `NamingUtils.IsValidName`, 2020 to 2027 (api-surface, read
+  2026-10-12 off all eight). The file is read back from disk as UTF-16 when
+  it starts with that mark, by its `*PARAM` and `*GROUP` headings rather than
+  fixed columns.
+
+# ROUTING - see SET_FAMILY_CATEGORY for the whole family-building table.
+#
+#   "add the shared parameter Equipment Tag to this family" -> here
+#   "add shared parameters from our file to this family"    -> here
+#   "replace the family parameter Width with the shared parameter Unit_Width"
+#                                          -> here, replaceExisting true
+#   "rename the family parameter Width"    -> ADD_FAMILY_PARAMETERS,
+#                                             renameExisting true
+#   "our shared parameter file has no Gas Pipe Diameter - create it and add it
+#    to this family"                       -> here, createMissing true
+#   (Measured 2026-10-12, 2020 and 2024: "make Gas Pipe Diameter and Liquid
+#    Pipe Diameter shared parameters, our file does not have them yet" goes to
+#    REPORT_PIPE_SEGMENTS, a read, on the pipe words - the declared utterance
+#    below is reached by identity. Recorded in Group DF, not chased.)
+#   "add a shared parameter to the project"       -> ADD_PROJECT_PARAMETER
+#   "add width and depth parameters to the family" -> ADD_FAMILY_PARAMETERS
+#   "which shared parameter file is Revit using"  -> REPORT_SHARED_PARAMETER_FILE,
+#                                     the read (D-86) - run it FIRST, before
+#                                     this, to see the file and its GUIDs
+#   "check the shared parameter GUIDs against this family"
+#                                  -> REPORT_SHARED_PARAMETER_FILE,
+#                                     compareWithDocument true
+
+utterances:
+  - add the shared parameter Equipment Tag to this family
+  - add shared parameters from our file to this family
+  - put the office shared parameters into this family
+  - add these shared parameters as type parameters under mechanical
+  - replace the family parameter Width with the shared parameter Unit_Width
+  - make the size parameters the shared parameters from our shared parameter file
+  - make the gas pipe and liquid pipe diameters shared parameters, our shared parameter file does not have them
+  - create the missing shared parameters in our shared parameter file and add them to this family

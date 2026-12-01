@@ -1,0 +1,142 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-069
+semantic-identity: "put this element at exactly this coordinate"
+kind: action
+domain: revit.elements
+capability: MOVE_ELEMENTS_TO_POINT
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO MOVE_ELEMENTS (move-elements), on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools". Constitution Article 1: kept, never deleted, so its record and its
+# proof stay readable and it can be brought back. Nothing offers it now -
+# retrieval leaves DEPRECATED out, and its sentences claim nothing in the
+# identity table (heron_search RETIRED_FRAGMENTS). Its sentences moved to
+# MOVE_ELEMENTS. A proof below is the record of what this card's code did, not
+# a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: MOVE_ELEMENTS
+  why: >
+    The same job: elements moved and checked that they arrived.
+    MOVE_ELEMENTS moves by an offset and, since its version 2, to a point
+    (`toPoint`, millimetres), each element's offset worked out from its own
+    location point inside the one call, with this card's rules: an element
+    positioned by a curve counted in `noLocationPoint`, never moved; one
+    that does not arrive in `notAtPoint`; an element already there counted
+    as moved. Two rules made safer: the document is regenerated before
+    anything is read back, and several elements to one point are refused
+    unless the caller says `stackOnOnePoint`. Nothing of this card is left
+    out.
+
+
+purpose: >
+  Moves each element so that its own location point lands ON the coordinate given.
+
+  **`MOVE_ELEMENTS` SHIFTS BY AN OFFSET AND CANNOT DO THIS.** Its
+  semantic-identity is *"shift these elements by one offset"*, which answers
+  *"move it 500 east"* and not *"put it at 12400, 8600, 3000"* - the setting-out
+  instruction a drawing actually carries. Composing the two needs the current
+  position, which comes from a different fragment, and then arithmetic between
+  two calls, which D-01 puts on the host. Doing that subtraction HERE, where the
+  element is already in hand, is one call instead of three and cannot go stale
+  between them.
+
+  **AN ELEMENT WITH NO LOCATION POINT IS REPORTED, NOT GUESSED AT.** A wall, a
+  duct and a line are positioned by a CURVE, not a point, and "put this wall at
+  that coordinate" has no single meaning - its start, its end or its middle are
+  three different answers. Those are counted rather than moved by a number
+  somebody invented.
+
+  **IT CHECKS THAT THE ELEMENT ACTUALLY ARRIVED.** A constraint can hold an
+  element still while the move reports no error, which is the same trap
+  `MOVE_ELEMENTS` documents and for the same reason.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: target
+      type: XYZ
+      source: request
+  provides:
+    - name: moved
+      role: result
+      type: IList<ElementId>
+    - name: notAtPoint
+      # Accepted the move and did not arrive - a constraint held them. Evidence
+      # it looked, never a thing it moved (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: noLocationPoint
+      # Positioned by a curve rather than a point, so "put it at this
+      # coordinate" has no single meaning. Given and unusable (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-19'
+  by: Ajmal PS
+  model: Project1 work_ajmal.al (3,529 elements), Revit 2024, session 20472
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned findings 1 item(s)
+    [8 are now at the point, 0 accepted the move and did not arri...], moved 8 item(s) [925657,
+    925663, 925708, ...], noLocationPoint 0 item(s), notAtPoint 0 item(s). inputs came elements
+    from the selection (8); target as given. on Project1 work_ajmal.al
+  negative_case: run with categoryName=Ducts, inViewOnly=1 - Mech, target=0,0,0 instead -
+    chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running select-by-category-name, set-selection with this phase's own
+    values - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned findings 1 item(s) [0 are now at the point, 0 accepted the move and
+    did not arri...], moved 0 item(s), noLocationPoint 9 item(s) [925641, 925646, 925658,
+    ...], notAtPoint 0 item(s). inputs came elements from the selection (9); target as given.
+    on Project1 work_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 71e6b5efa6555c22
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `ElementTransformUtils.MoveElement(Document, ElementId, XYZ)` is present 2020
+  through 2027 - read off the reference assemblies at both ends on 2026-09-18.
+  The target arrives in internal FEET, converted at the edge (D-20): a second
+  conversion here would divide every coordinate by 304.8.
+
+# ROUTING - repeated in MOVE_ELEMENTS.
+#
+#   "put it at 12400, 8600"    -> here
+#   "move it 500 east"         -> MOVE_ELEMENTS - an OFFSET, and the right
+#                                 answer for almost every nudge
+#   "move these to level 3"    -> SET_ELEMENT_LEVEL reassigns without moving;
+#                                 moving as well is this plus that
+#   "where is it now"          -> REPORT_LOCATION
+
+utterances:
+  - move this to these coordinates
+  - put it at this exact point
+  - set the location of these
+  - move to 0,0,0
+  - place this at the survey point
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided: "put it at
+  # 12400, 8600": PLACE_VIEW_ON_SHEET on lexical answered it.
+  - put it at 12400, 8600

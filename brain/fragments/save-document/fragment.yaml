@@ -1,0 +1,314 @@
+heron-agent: HERON-REVIT-DOC-004
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-033
+semantic-identity: "save an open document to its own file, and close its window - the model Heron is changing too, once its change is kept"
+kind: action
+domain: revit.document
+capability: SAVE_DOCUMENT
+version: 4
+source: OFFICIAL
+risk: PUBLISH
+
+# WHERE THE CARD STANDS (corrected 2026-11-28, row 5b-2085, issue #1510): it is
+# PROVEN, version 4. Its `proof:` block below is dated 2026-11-24, by Ajmal PS,
+# on Revit 2024 (session 26904, model Night Rig 1124), and its positive case
+# saved ANOTHER open document (M_Desk), after the group and on a preview; its
+# negative case was a path no open document has. It does NOT say the family in
+# front on Revit 2020 was saved: NEEDS-CHECKING Group EN's EN14 to EN16 (the
+# FAMILY in front, a never-saved family) have no recorded result in
+# docs/needs-checking/group-en.md, and whether they count as run is the
+# owner's decision. The comments below are the history of how the card got
+# here; where one says DRAFT it describes that day, not the card today.
+#
+# VERSION 4 (2026-11-21, DRAFT that day) - A CENTRAL MODEL OPENED DIRECTLY IS
+# REFUSED AS ANOTHER OPEN DOCUMENT TOO (row 5b-1833, issue #1216). Version 3
+# asked only the model Heron works in whether it is the central model itself,
+# so another open document that was one was saved - the file everybody on the
+# job works from - under a reply that said "local copy only". The run refuses
+# it now, and the add-in's SaveOtherNow asks again before it saves. Its Revit
+# check is NEEDS-CHECKING Group PP (PP1), whose text still says not run in Revit.
+#
+# VERSION 3 (2026-11-16) - THE MODEL HERON WORKS IN IS SAVED TOO, BY THE ADD-IN
+# AFTER ITS UNDO ENTRY HAS CLOSED, and back to DRAFT that day. OPEN-QUESTIONS Q-69,
+# answered by Ajmal PS that day in his own words, "go with you suggetions":
+# Shape 2 - save after the group closes, from the add-in, only when the
+# modeller asks; Heron never picks a name. Version 2 was PROVEN on 2026-10-07
+# (on scratch families HeronNest_Car / HeronNest_Hub, Revit 2024 - the save of
+# ANOTHER open document, and the refusal of the one Heron works in, which
+# version 3 now saves; that block was replaced by the 2026-11-24 one below);
+# its C# moved, so it was DRAFT again that day, to be
+# proved by NEEDS-CHECKING Group EN (D-30, D-117) - since proved by the
+# 2026-11-24 block below, on another open document. Rows 5b-365 and 5b-513.
+# Three new inputs:
+# `saveAsPath`, `replaceFile`, and the ambient `saveWhenKept`; `documentPath`
+# may now be left out, for a Save As. Recorded as D-171. A PREVIEW SAVES TOO:
+# asked whether a preview of "save my model" should really save, the owner
+# answered "okkey" on 2026-11-16 - only when the save was asked for, the reply
+# saying a save cannot be undone - so version 3 can be tried now, rolled
+# back, on a scratch model. Nothing of version 3 has run in Revit.
+#
+# ROW 5b-1824 (2026-11-16, still version 3, still DRAFT): ANOTHER OPEN
+# DOCUMENT'S SAVE MOVED AFTER THE GROUP TOO. Version 2's save of another
+# document - and the close of its window - ran inside the run, before Revit's
+# Keep or Discard box, so a Discard still wrote that file, against D-171 point
+# 5. The run now hands it to the add-in through a fourth new input, the ambient
+# `saveOtherWhenKept`, and writes and closes nothing itself; `saved`, `savedTo`
+# and `closed` went with it, `closeAsked` came. Same version: no rule of the
+# fragment library ties a version to a contract, and version 3 has never run in
+# Revit - its C# moved once already after it was written - the preview's save,
+# the same day - with no new version.
+
+purpose: >
+  Saves an open document - a family built in its own window, a tyre for a car -
+  to the file it was opened from, named by that file's path, and closes its
+  window when asked, so the family it belongs in can load it. Since version 3
+  it also saves the model Heron is changing: to its own file, or - never saved
+  yet - as the full path the modeller typed.
+
+  **THE MODEL HERON IS CHANGING IS SAVED BY THE ADD-IN, ONCE HERON'S UNDO
+  ENTRY HAS CLOSED** (version 3, Q-69, D-171). Revit will not save a document
+  while Heron's Undo entry is open in it, so this card never saves that one
+  itself - version 1 tried to, which Revit always refuses (row 5b-365). It
+  asks the add-in through `saveWhenKept`, and the reply's `save` block says
+  what the add-in wrote. **A kept change is saved, and so is a preview**: the
+  preview's change is rolled back and its save is NOT - the reply says both,
+  and that a save cannot be undone. **A Discard saves nothing**: the box is
+  answered before the save, so a save follows only a Keep. A model that has a
+  file keeps its name; a new one goes only to the path given, replacing a file
+  there only with `replaceFile=true`, and the chat follows the model to its
+  new name. Heron never closes that model's window.
+
+  **ANOTHER OPEN DOCUMENT IS SAVED THE SAME WAY, AFTER THE GROUP** (row
+  5b-1824): the card asks the add-in through `saveOtherWhenKept`, and the
+  add-in saves it to its own file and then closes its window when asked - after
+  a Keep, and after a preview; **a Discard saves and closes nothing**. Until
+  2026-11-16 this card saved it inside the run, before the Keep or Discard box.
+  The card itself writes and closes nothing.
+
+  **A LOCAL SAVE OF A WORKSHARED MODEL IS NOT A SYNC.** It reaches nobody
+  else on the job, so it says so - `SYNC_WITH_CENTRAL` is the other job. The
+  CENTRAL model opened directly is refused, and nothing here synchronises.
+
+  **IT IS `PUBLISH` RISK AND IT IS NOT UNDOABLE.** It never chooses a file name:
+  another document with no file is not found here at all.
+
+  **ONLY A WINDOW THAT IS NOT IN FRONT CAN BE CLOSED.** Revit lets no tool close
+  the window in front, so that one is saved and left open for the modeller to
+  close, and nothing with unsaved changes is ever closed.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: uidoc
+      type: UIDocument
+    # The full path of the OPEN document to save - the .rfa or .rvt it was
+    # opened from. Either document is saved by the add-in once the group has
+    # closed, after a Keep or a preview, never after a Discard - the one Heron
+    # is working in through saveWhenKept (version 3, D-171), another through
+    # saveOtherWhenKept (row 5b-1824). Left out only for a Save As
+    # (saveAsPath).
+    #
+    # ROW 5b-2065 (issue #1476, 2026-11-26): `absent: ""` on this need and on
+    # saveAsPath. Marked optional with no `absent:`, a string left out was
+    # refused as "a value the CALLER supplies" (HeronBindingNote.AbsentValue
+    # binds no string), so a plain save had to type saveAsPath= empty, and
+    # the word none reached the run as a path. The run already reads empty
+    # text as left out, so the card says so; its C# is unchanged.
+    - name: documentPath
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # VERSION 3. The full .rvt (or .rfa for a family) path THE MODELLER TYPED,
+    # for a Save As of the model Heron works in when it has NEVER been saved.
+    # Never a path Heron makes up; refused for a model that has a file.
+    - name: saveAsPath
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # VERSION 3. Off unless typed: replace a file already at saveAsPath -
+    # Revit's own SaveAsOptions default is not to. Say true only when the
+    # modeller said to replace it.
+    - name: replaceFile
+      type: bool
+      source: request
+      optional: true
+    # Off unless typed: after the save, close that document's window - only
+    # when it is NOT the window in front, which Revit lets no tool close, and
+    # never the window of the model Heron works in.
+    - name: closeWindow
+      type: bool
+      source: request
+      optional: true
+    # VERSION 3, Q-69: the add-in's save of the document Heron works in, done
+    # once the group has closed - after a Keep or a preview, never after a
+    # Discard (D-171) - null for its own file, or the Save As path; the bool
+    # is replaceFile.
+    - name: saveWhenKept
+      type: Action<string, bool>
+      source: ambient
+    # Row 5b-1824: the add-in's save of ANOTHER open document, by the same
+    # rule and also once the group has closed - its file, and the bool is
+    # closeWindow: close its window once it is saved. Until 2026-11-16 the
+    # card saved it inside the run, before the Keep or Discard box.
+    - name: saveOtherWhenKept
+      type: Action<string, bool>
+      source: ambient
+  provides:
+    # `saved`, `savedTo` and `closed` were version 2's results, and went on
+    # 2026-11-16 (row 5b-1824): the run writes and closes nothing itself, so
+    # it has nothing of its own to report. The reply's `save` block says what
+    # the add-in saved and closed.
+    - name: saveAsked
+      # True when the run asked the add-in to save a document once its Undo
+      # entry closes - the one Heron works in, or another open one with
+      # unsaved changes. Asking is not saving: the reply's `save` block says
+      # whether the add-in did - after a Keep or a preview, never after a
+      # Discard.
+      role: result
+      type: bool
+    - name: saveAskedTo
+      # The file that save goes to: the model's own, the Save As path given,
+      # or the other document's, spelt in full.
+      role: result
+      type: string
+    - name: closeAsked
+      # Row 5b-1824. True when the run asked the add-in to close another
+      # document's window after its save - never the window in front, never
+      # the model Heron works in. The `save` block's `closed` says whether it
+      # closed.
+      role: result
+      type: bool
+    - name: refused
+      # Why it declined, in the user's words - evidence it looked and said no.
+      # Never a thing it DID (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+# VERSION 2 PROVED 2026-10-07 on scratch families HeronNest_Car / HeronNest_Hub
+# (Revit 2024), signed by Ajmal PS on his word - NEEDS-CHECKING CS2. Version 1
+# was never run in Revit, and could not have saved (row 5b-365). That version 2
+# proof's negative case - the document Heron works in, refused - is the case
+# version 3 now saves, after the group; the `proof:` block below is the later
+# one, 2026-11-24.
+# Version 3 was to be proved by NEEDS-CHECKING Group EN EN6 to EN10, and EN11
+# and EN12 for another document's save after the group (row 5b-1824), and
+# EN14 to EN16 for the FAMILY in front (issue #1028, 2026-11-21 - the case a
+# chat once worked round with an empty "save-helper" family), as previews on
+# scratch models - a preview saves too (D-171).
+#
+# WHAT THE PROOF BELOW COVERS (2026-11-24, Revit 2024): the save of ANOTHER
+# open document on a preview, and the refusal of a path no open document has.
+# WHAT IT DOES NOT: EN14 to EN16 - the family in front, saved to its own file,
+# and a never-saved family saved as a typed path (Revit 2020 first) - have no
+# recorded result. One run on 2026-11-28, Revit 2020, saved the family in front
+# (run wf-20261128-061624-0046-88af); it was one run with no negative case and
+# was not written against EN14's values, so it is an observation, not a proof.
+# Whether Group EN is recorded as run, EN14 to EN16 with it, is the owner's
+# decision (row 5b-2085); nothing here changes that group.
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: Night Rig 1124, Revit 2024, session 26904 - the count is NOT recorded because 2,030
+    elements was measured on M_Desk, the document in front, and this ran against another one
+    (row 15)
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards - and the save asked for with it: SAVED  THE
+    CHANGE WAS ROLLED BACK - this run was a preview - AND THE SAVE WAS DONE: ''M_Desk'' was
+    saved as it is open now, which this run did not change. SAVED. ''M_Desk'' was saved to
+    C:\Users\ajmal\AppData\Local\Temp\heron-work\night-1124\fam\M_Desk.rfa once Heron''s Undo
+    entry had closed. A SAVE CANNOT BE UNDONE: the file on disk holds it now.. returned canonical
+    Func`2, closeAsked false, closeWindow true, findings 2 item(s) [''M_Desk'' is another
+    open document, so Heron saves it to C:\U..., ''M_Desk'' is the window in front, and Revit
+    lets no tool clos...], found Document, openTitles 3 item(s) [M_Desk, Project1, Night Rig
+    1124], refused (null), replaceFile false, saveAs , saveAsked true, saveAskedTo C:\Users\ajmal\AppData\Local\Temp\heron-work\night-1124\fam\M_Desk.rfa,
+    thisOne false, wanted C:\Users\ajmal\AppData\Local\Temp\heron-work\night-1124\fam\M_Desk.rfa.
+    inputs came documentPath as given; saveAsPath as given; replaceFile not given - false
+    (optional); closeWindow as given; saveWhenKept - Heron saves this model once its Undo
+    entry has closed, after a Keep or a preview, never after a Discard (Q-69, D-171); saveOtherWhenKept
+    - Heron saves that document once this run''s Undo entry has closed, and closes its window
+    when asked - after a Keep or a preview, never after a Discard (D-171, row 5b-1824). on
+    Night Rig 1124'
+  negative_case: 'run with documentPath=C:\nope\heron-missing-1124.rfa, closeWindow=false,
+    saveAsPath= instead - chosen because it should not contain what this fragment reports
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned canonical Func`2, closeAsked false, closeWindow false, findings 1 item(s) [No
+    document open in this Revit is saved at ''C:\nope\heron-mi...], found (null), openTitles
+    3 item(s) [M_Desk, Project1, Night Rig 1124], refused No document open in this Revit is
+    saved at ''C:\nope\heron-missing-1124.rfa'', so there is nothing to save. Open: M_Desk,
+    Project1, Night Rig 1124. A document that was never saved has no file and cannot be named
+    here - for the model Heron works in, give the path to save it as (saveAsPath), replaceFile
+    false, saveAs , saveAsked false, saveAskedTo (null), thisOne false, wanted C:\nope\heron-missing-1124.rfa.
+    inputs came documentPath as given; saveAsPath as given; replaceFile not given - false
+    (optional); closeWindow as given; saveWhenKept - Heron saves this model once its Undo
+    entry has closed, after a Keep or a preview, never after a Discard (Q-69, D-171); saveOtherWhenKept
+    - Heron saves that document once this run''s Undo entry has closed, and closes its window
+    when asked - after a Keep or a preview, never after a Discard (D-171, row 5b-1824). on
+    Night Rig 1124'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.3.0.0
+    addin_hash: b5c1b9426090689f
+  fingerprint: 8293a7fed907cee0
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Document.Save(SaveOptions)`, `Document.PathName`, `Document.IsReadOnly`,
+  `Document.IsModified`, `Document.IsWorkshared`, `Document.IsLinked`,
+  `Document.Close(bool)`, `Application.Documents` and
+  `UIApplication.ActiveUIDocument` are present 2020 through 2027. Save's remark
+  that it "may not be called unless all transactions, sub-transactions, and
+  transaction groups that were opened by the API code were closed", and Close's
+  that "the currently active document may not be closed by this function", read
+  the same in the 2020, 2024 and 2027 reference XML (2026-10-07).
+  `PostableCommand.Close` exists on all three and is documented as "Close
+  Revit" - the application - which is why no posted command is used to close a
+  window. `SaveAs` is deliberately not called here at all.
+
+  Version 3 calls `Document.IsFamilyDocument`,
+  `Document.GetWorksharingCentralModelPath()` and
+  `ModelPathUtils.ConvertModelPathToUserVisiblePath`, present 2020 through 2027,
+  and saves nothing of the document Heron works in: the add-in does, once the
+  group has closed, with `Document.Save(SaveOptions)` or
+  `Document.SaveAs(string, SaveAsOptions)` (`RevitFragmentSave.cs`). Since
+  2026-11-16 (row 5b-1824) the card saves and closes nothing at all: another
+  open document's `Document.Save(SaveOptions)` and `Document.Close(bool)` -
+  the same members, found in every release 2020 to 2027 by
+  `tools/check-api-surface.py` that day - are the add-in's too, after the group.
+
+# ROUTING - repeated in SYNC_WITH_CENTRAL and ACTIVATE_DOCUMENT.
+#
+#   "save the tyre family and close it" -> here, with its file and closeWindow
+#   "save the model"        -> here, with the model's file - the one Heron works
+#                              in is saved by the add-in once its Undo entry
+#                              has closed (version 3). Never saved yet:
+#                              saveAsPath, the full path the modeller typed
+#   "sync to central"       -> SYNC_WITH_CENTRAL - and on a workshared model a
+#                              save is NOT that, which is the confusion worth
+#                              preventing
+#   "go back to the car"    -> ACTIVATE_DOCUMENT, with the car's file
+#   "save it somewhere else"-> NOT HERE for a model that has a file, and nothing
+#                              does it. SaveAs can overwrite another model and
+#                              no fragment invents a path
+
+utterances:
+  - save the model
+  - save this file
+  - save my changes
+  - save the nested family and close it
+  - save that family and close its window

@@ -1,0 +1,212 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-039
+semantic-identity: "revolve a closed shape about an axis on a family plane, solid or void"
+kind: action
+domain: revit.families
+capability: CREATE_FAMILY_REVOLUTION
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_FAMILY_FORMS (create-family-forms), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to CREATE_FAMILY_FORMS. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_FAMILY_FORMS
+  why: >
+    The same building: a half-section turned about an axis on a named family
+    plane, solid or void, read back all or nothing. CREATE_FAMILY_FORMS builds
+    it as a list of one row - kind=revolve with this card's own fields,
+    workPlane, profile, axisLine, startDegrees, endDegrees and solid, written
+    exactly as this card took them, the corner within Revit's shortest line of
+    the axis put on it, a profile crossing its axis refused - or many forms in
+    one undo. Its version 2 took what this card said that it did not: the angles
+    and the axis in the read-back, the plane's facing, the part-turn's warning
+    to look which way it swept, and formId, the first form's id, so every step
+    written for this card's formId binds unchanged. Nothing was opposite.
+
+purpose: >
+  Builds a REVOLVE in the family open in the Family Editor - a closed shape
+  turned about an axis that lies on the same plane: a cone, a dome, a knob, a
+  flange, a round pipe bend, a ring. Create, Revolve in the Family Editor, with
+  the boundary and the axis typed rather than drawn, as a SOLID or a VOID.
+
+  **THE PROFILE IS HALF THE SECTION**, drawn from the axis outwards and wholly
+  on one side of it. A profile that crosses its axis, or lies on it, is
+  refused here by name - Revit refuses it too, in words nobody can place.
+  A corner within Revit's shortest line (about 0.8 mm) of the axis is put on
+  it exactly first: one rounded a hair across it made a revolve with no solid
+  in it (5b-318).
+
+  **THE PROFILE AND THE AXIS ARE WRITTEN THE SAME WAY**, in the plane's own
+  two model coordinates, millimetres from the family origin: X,Y on a level or
+  a horizontal plane, X,Z on a plane facing front or back, Y,Z on a plane
+  facing left or right. Loops `|` between - `circle CX,CY R`,
+  `rect X1,Y1 X2,Y2`, `polygon CX,CY R N`, or corners `X,Y; X,Y; arc MX,MY X,Y`
+  closed back to the first. The axis is two points, `X1,Y1 X2,Y2`: a vertical
+  axis through the family origin, on "Center (Front/Back)", turns the profile
+  into a body standing up.
+
+  **THE ANGLES ARE REVIT'S START AND END ANGLE**, in degrees, a full turn
+  being 360. Which way a part-turn sweeps is Revit's rule for the plane's
+  normal; it is read back in the extent and reported, never predicted.
+
+  **SKETCHED ON THE PLANE ITSELF**, from its element id, so it moves with it.
+  Nothing else ties it to the family's planes or parameters.
+
+  **A VOID CUTS NOTHING BY BEING MADE.** Through the API a void in an ordinary
+  family cuts a solid only once the two are combined - Revit's Cut Geometry -
+  so a void is built and said to cut nothing yet.
+
+  **READ BACK, ALL OR NOTHING.** A full turn about an axis that lies along a
+  model axis has a predictable extent - the profile's span along the axis, and
+  its furthest reach either side - and the form must read it; a solid must
+  hold a volume. Anything else, or any refusal from Revit, fails the call and
+  nothing is kept.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The reference plane or level the profile and the axis are drawn on, by
+    # name - usually a vertical one, "Center (Front/Back)".
+    - name: workPlane
+      type: string
+      source: request
+    # The half-section, as loops with `|` between - "circle CX,CY R",
+    # "rect X1,Y1 X2,Y2", "polygon CX,CY R N", or corners "X,Y; X,Y; arc MX,MY
+    # X,Y" closed back to the first, wholly on one side of the axis.
+    # "0,0; 150,0; 150,300; 0,300" beside a vertical axis is a cylinder 300
+    # across. Millimetres from the family origin, in the plane's two model
+    # coordinates: X,Y on a level or horizontal plane, X,Z on a plane facing
+    # front or back, Y,Z on one facing left or right.
+    - name: profile
+      type: string
+      source: request
+    # The axis it turns about, two points in the same coordinates -
+    # "0,0 0,1000".
+    - name: axisLine
+      type: string
+      source: request
+    # Start Angle in degrees - 0 for a full turn.
+    - name: startDegrees
+      type: double
+      source: request
+    # End Angle in degrees - 360 for a full turn.
+    - name: endDegrees
+      type: double
+      source: request
+    # true for a solid, false for a void.
+    - name: solid
+      type: bool
+      source: request
+  provides:
+    - name: formId
+      # The new form's unique id - what a later step names it by.
+      role: result
+      type: string
+    - name: built
+      # The form as Revit now holds it: solid or void, the plane, the angles,
+      # the axis, its extent on all three axes in millimetres and a solid's
+      # volume.
+      role: result
+      type: string
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was built, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-04'
+  by: Ajmal PS
+  model: M_Fixed, Revit 2024, session 18156 - the count is NOT recorded because 3,270 elements
+    was measured on Project2, the document in front, and this ran against another one (row
+    15)
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned along Func`3, axisFrom 2 item(s)
+    [-900, 3100], axisLetters 3 item(s) [X, Y, Z], axisOf Func`2, axisTo 2 item(s) [-2775,
+    6347.6], built Solid revolve on "Center" (facing left or right, X 0 mm): 1 loop(s) turned
+    from 0 to 360 degrees about the axis -900,3100 to -2775,6347.6. Reads X -305.37 to 305.37,
+    Y -1584.44 to -696.5, Z 2982.51 to 3980.12 mm; volume 150.464 L., datums 7 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    0, -5.67297240090785E-14,..., (Autodesk.Revit.DB.ReferencePlane, 0, -1.00065616797906,
+    Lef..., (Autodesk.Revit.DB.ReferencePlane, 0, 1.00065616797895, Righ..., ...], endDegrees
+    360, facing 3 item(s) [facing left or right, facing front or back, horizontal], findings
+    3 item(s) [1 corner(s) lay within 0.78 mm of the axis and were put on i..., Built: Solid
+    revolve on "Center" (facing left or right, X 0 ..., Its sketch is hosted on "Center" and
+    moves with it. Nothing ...], formId ddbbaa4a-cc38-4d6e-921b-897fd4c7f332-00056184, halfMillimetre
+    0.00164041994750656, inPlane 3 item(s) [System.Int32[], System.Int32[], System.Int32[]],
+    invariant CultureInfo, loopOf Func`3, loops 1 item(s) [System.Collections.Generic.List`1[System.Double[]]],
+    mm Func`2, notAFamily false, number Func`2, ownName Func`2, pair Func`2, plain Func`2,
+    plane Tuple`4, problems 0 item(s), refused (null), shortest 0.7803686370625, solid true,
+    startDegrees 0. inputs came workPlane as given; profile as given; axisLine as given; startDegrees
+    as given; endDegrees as given; solid as given. on M_Fixed'
+  negative_case: run with workPlane=Center, axisLine=-900.0,3100.0 -2775.0,6347.6, startDegrees=0,
+    endDegrees=360, solid=true, profile=-900,3100; -696.5,3217.5; -1096.5,3910.3; -1035.9,3945.3;
+    -1055.9,3979.9; -1324.33,3824.96 instead - chosen because it should not contain what this
+    fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned along Func`3, axisFrom 2 item(s) [-900, 3100], axisLetters
+    3 item(s) [X, Y, Z], axisOf Func`2, axisTo 2 item(s) [-2775, 6347.6], built , datums 7
+    item(s) [(Autodesk.Revit.DB.ReferencePlane, 0, -5.67297240090785E-14,..., (Autodesk.Revit.DB.ReferencePlane,
+    0, -1.00065616797906, Lef..., (Autodesk.Revit.DB.ReferencePlane, 0, 1.00065616797895,
+    Righ..., ...], endDegrees 360, facing 3 item(s) [facing left or right, facing front or
+    back, horizontal], findings 1 item(s) [Nothing was built. The profile crosses its axis.
+    A revolve's...], formId , halfMillimetre 0.00164041994750656, inPlane 3 item(s) [System.Int32[],
+    System.Int32[], System.Int32[]], invariant CultureInfo, loopOf Func`3, loops 1 item(s)
+    [System.Collections.Generic.List`1[System.Double[]]], mm Func`2, notAFamily false, number
+    Func`2, ownName Func`2, pair Func`2, plain Func`2, plane Tuple`4, problems 1 item(s) [The
+    profile crosses its axis. A revolve's profile lies wholl...], refused Nothing was built.
+    The profile crosses its axis. A revolve's profile lies wholly on one side of the axis
+    - draw half the section, from the axis outwards., shortest 0.7803686370625, solid true,
+    startDegrees 0. inputs came workPlane as given; profile as given; axisLine as given; startDegrees
+    as given; endDegrees as given; solid as given. on M_Fixed
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 7d1870b2c8a4ad53
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `FamilyItemFactory.NewRevolution(isSolid, profile, sketchPlane, axis,
+  startAngle, endAngle)` - angles in radians, the axis a Line lying in the
+  profile's plane - with `SketchPlane.Create(Document, ElementId)`,
+  `Line.CreateBound`, `Arc.Create(end0, end1, pointOnArc)` and
+  `Element.UniqueId`, reads the same 2020 through 2027 (the RevitAPI reference
+  assemblies and their own XML remarks, read 2026-10-01).
+
+# ROUTING - see SET_FAMILY_CATEGORY for the whole family-building table.
+#
+#   "make a revolve in the family"               -> here
+#   "revolve this profile around the axis"       -> here
+#   "array these round a circle"                 -> COPY_ELEMENTS, sweepDegrees -
+#                                                   copies, not a turned form
+#                                                   (ARRAY_ELEMENTS_RADIAL until
+#                                                   2026-11-01)
+
+utterances:
+  - make a revolve in the family
+  - revolve this profile around the axis
+  - make a cone with a revolve
+  - create a revolved dome in the family
+  - make a void revolve
+  - turn this half section into a round body

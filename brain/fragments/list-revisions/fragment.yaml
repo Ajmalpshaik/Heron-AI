@@ -1,0 +1,306 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-005
+semantic-identity: "every revision in the project and which sheets carry each one"
+
+# BACK TO DRAFT ON 2026-09-28, AND THE PROOF BLOCK BELOW WAS KEPT ON PURPOSE.
+# The code was widened to read the whole Sheet Issues/Revisions dialog, so the
+# 2026-09-13 fingerprint no longer matched it. What that proof recorded - the
+# sheet lines and `onNoSheets` - was unchanged and was the arrangement to
+# re-prove from. `can_promote` refuses to carry a stale proof forward.
+#
+# 2026-10-17, STILL DRAFT THAT DAY: A FAMILY IS ANSWERED, NOT THROWN ON. Asked
+# with a family in front on Revit 2020, this threw "ccda is not a project
+# document" (RevisionSettings.GetRevisionSettings) - FRAGMENT-ISSUES row
+# 5b-880. A family now answers that it holds no revisions, with nothing found.
+# That is also what makes a negative case possible at all: a PROJECT always
+# keeps at least one revision (Revit refuses to delete the last), so `elements`
+# and `revisionTable` can never come back empty from one.
+#
+# VERSION 2, BACK TO DRAFT ON 2026-11-07, AND THE PROOF BLOCK WAS KEPT - the
+# 2026-10-17 arrangement was still the one to re-prove the table from; its
+# fingerprint no longer matched. Version 2 adds the SHEET-BY-SHEET check: each
+# sheet's revisions in sequence with what each prints and whether it is
+# ticked, clouded or both, its current (last) revision, the sheets that do not
+# end on `expectedLast`, and the revisions only clouds hold. Asked for after
+# FRAGMENT-ISSUES row 5b-1463, where an untick "succeeded" on sheets whose
+# clouds kept the revision printing.
+kind: filter
+domain: revit.sheets
+capability: LIST_REVISIONS
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Lists the project's revisions in sequence, and for each one the sheets that
+  show it.
+
+  **The sheet list is the answer, not the revision list.** *"Which sheets go out
+  with this issue"* is the question somebody is actually asking, and it decides
+  what gets printed. A revision with no sheets against it is either not yet
+  clouded or was clouded on a view that is on no sheet - both are worth finding
+  before an issue rather than after.
+
+  **A sheet shows a revision two different ways.** A cloud on it puts the
+  revision there; so does ticking the revision on the sheet by hand, with no
+  cloud anywhere. Revit reports both together and so does this - because both
+  print, and a sheet that shows a revision is issued whichever way it got there.
+
+  **And sheet by sheet (version 2).** Every sheet in register order with its
+  revisions in sequence, the letter or number each PRINTS, whether each is
+  ticked on the sheet, held by a cloud, or both, and its CURRENT revision - the
+  last one. With `expectedLast` ("Seq. 21") the sheets that do not end on it
+  come back in `lastDiffers`. `cloudOnly` names every revision that only a
+  cloud keeps on a sheet - **which is why it cannot be unticked**; the clouds
+  themselves are LIST_REVISION_CLOUDS'.
+
+  **It also reads the Sheet Issues/Revisions dialog row by row**: each
+  revision's numbering, date, description, issued tick, issued to, issued by
+  and show setting, the number it actually prints on each sheet, the Per
+  Project / Per Sheet setting, every numbering sequence with its settings, and
+  the revision cloud arc length.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # VERSION 2. The revision every sheet should end on - "Seq. 21", 21, its
+    # description or date. Left out ("none"), no sheet is compared.
+    - name: expectedLast
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: findings
+      type: IList<string>
+    - name: onNoSheets
+      # Revisions that appear on no sheet at all. THE SHEET LIST IS THE
+      # ANSWER, NOT THE REVISION LIST - a revision nothing carries prints
+      # nowhere, which is what somebody planning an issue needs to know.
+      role: result
+      type: IList<ElementId>
+    - name: revisionTable
+      # The dialog's table, one row per revision with " || " between rows:
+      # sequence, numbering, date, description, issued, issued to, issued by,
+      # show, and what it PRINTS on each sheet carrying it. A STRING, because
+      # a list reaches the reply cut to three entries of sixty characters and
+      # this list is the answer.
+      role: result
+      type: string
+    - name: sheetTable
+      # VERSION 2. One line per sheet in register order, " || " between: each
+      # revision in sequence with what it prints and "ticked", "clouded only"
+      # or "ticked and clouded", then CURRENT and the last revision. A string
+      # for revisionTable's reason - this list is the answer.
+      role: result
+      type: string
+    - name: lastDiffers
+      # VERSION 2. Sheets whose current revision is not `expectedLast` -
+      # including a sheet with no revision. Empty when none was named. The
+      # sheets to hand to SET_SHEET_REVISIONS' replaceWith next.
+      role: result
+      type: IList<ElementId>
+    - name: cloudOnly
+      # VERSION 2. Per sheet, the revisions it prints that are NOT ticked - only
+      # a cloud holds them, so unticking cannot take them off (row 5b-1463).
+      role: result
+      type: string
+    - name: numbering
+      # Per Project or Per Sheet - the switch at the bottom of the dialog.
+      # Project state, there whether or not anything was found (D-52).
+      role: accounting
+      type: string
+    - name: numberingSequences
+      # Every numbering sequence with its type and settings, and which
+      # revisions use it. On 2020 and 2021 there are no named sequences: the
+      # project's one numeric and one alphanumeric scheme are read instead.
+      # Project state, never a thing found (D-52).
+      role: accounting
+      type: string
+    - name: arcLength
+      # The revision cloud arc length, in millimetres on paper, with Revit's
+      # internal feet beside it. Project state (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-11-07'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Test for Issue, mp-negative-blank - active
+    was mp-negative-blank, Revit 2024, session 30316'
+  positive_case: 'run as it would normally be run. returned arcLength 19.1 mm on paper (0.062664
+    ft, Revit''s internal value), cloudOnly S2: Seq. 1 ''Revision 1'' ''Date 1'' - held by
+    clouds only, so unticking cannot take it off || S4: Seq. 1 ''Revision 1'' ''Date 1'' -
+    held by clouds only, so unticking cannot take it off, elements 2 item(s) [Seq. 1 (Issued)
+    - Revision 1, Seq. 2 - Revision 2], findings 3 item(s) [Date 1  Revision 1  - 4 sheets:
+    S1, S2, S3, S4, Date 2  Revision 2  - ON NO SHEETS. Either not clouded yet, ..., 27 sheet(s)
+    do not end on Seq. 2 ''Revision 2'' ''Date 2'' - the...], lastDiffers 27 item(s) [359502,
+    600169, 600220, ...], numbering Per Project - every sheet prints a revision''s project-wide
+    number, numberingSequences ''Alphanumeric'': alphanumeric, custom sequence A, B, C, D,
+    E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z (26 values), prefix (blank),
+    suffix (blank) - used by no revision || ''Numeric'': numeric, minimum digits 1, starting
+    number 1, prefix (blank), suffix (blank) - used by Seq. 1, Seq. 2, onNoSheets 1 item(s)
+    [1593963], revisionTable Seq. 1: numbering Numeric, date ''Date 1'', description ''Revision
+    1'', ISSUED, issued to (blank), issued by (blank), show Cloud and Tag; S1 prints ''1'',
+    S2 prints ''1'', S3 prints ''1'', S4 prints ''1'' (id 75715) || Seq. 2: numbering Numeric,
+    date ''Date 2'', description ''Revision 2'', not issued, issued to (blank), issued by
+    (blank), show Cloud and Tag; would print ''2'', but it is on no sheet (id 1593963), sheetTable
+    A101 ''Architectural Floor Plans'': no revisions - CURRENT none || A102 ''Architectural
+    Floor Plans'': no revisions - CURRENT none || A201 ''Architectural Building Elevations'':
+    no revisions - CURRENT none || A202 ''Architectural Building Elevations'': no revisions
+    - CURRENT none || A203 ''Architectural Building Elevations'': no revisions - CURRENT none
+    || A204 ''Architectural Building Elevations'': no revisions - CURRENT none || A301 ''Architectural
+    Building Sections'': no revisions - CURRENT none || A401 ''Architectural Enlarged Views'':
+    no revisions - CURRENT none || A501 ''Architectural Details'': no revisions - CURRENT
+    none || A601 ''Architectural Schedules'': no revisions - CURRENT none || C101 ''Site Plan'':
+    no revisions - CURRENT none || E101 ''Power Plans'': no revisions - CURRENT none || E102
+    ''Power Plans'': no revisions - CURRENT none || E103 ''Lighting Plans'': no revisions
+    - CURRENT none || E104 ''Lighting Plans'': no revisions - CURRENT none || G100 ''Cover'':
+    no revisions - CURRENT none || M101 ''Mechanical Plans'': no revisions - CURRENT none
+    || M102 ''Mechanical Plans'': no revisions - CURRENT none || P101 ''Plumbing Plans'':
+    no revisions - CURRENT none || P102 ''Plumbing Plans'': no revisions - CURRENT none ||
+    S1 ''MP Sheet 1'': Seq. 1 ''Revision 1'' ''Date 1'' prints ''1'', ticked and clouded -
+    CURRENT Seq. 1 ''Revision 1'' ''Date 1'' || S101 ''Structural Plans'': no revisions -
+    CURRENT none || S102 ''Structural Plans'': no revisions - CURRENT none || S2 ''MP Sheet
+    2'': Seq. 1 ''Revision 1'' ''Date 1'' prints ''1'', clouded only - CURRENT Seq. 1 ''Revision
+    1'' ''Date 1'' || S3 ''MP Sheet 3'': Seq. 1 ''Revision 1'' ''Date 1'' prints ''1'', ticked
+    - CURRENT Seq. 1 ''Revision 1'' ''Date 1'' || S4 ''MP Sheet 4'': Seq. 1 ''Revision 1''
+    ''Date 1'' prints ''1'', clouded only - CURRENT Seq. 1 ''Revision 1'' ''Date 1'' || S5
+    ''MP Sheet 5'': no revisions - CURRENT none. inputs came expectedLast as given. on Test
+    for Issue'
+  negative_case: run against 'mp-negative-blank' with expectedLast=Seq. 2 instead - chosen
+    because it should not contain what this fragment reports. returned arcLength , cloudOnly
+    , elements 0 item(s), findings 1 item(s) ['mp-negative-blank' is a family, and a family
+    holds no revis...], lastDiffers 0 item(s), numbering , numberingSequences , onNoSheets
+    0 item(s), revisionTable , sheetTable . inputs came expectedLast as given. on mp-negative-blank
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 693cf95734847d59
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Revision.GetAllRevisionIds(Document)`, `ViewSheet.GetAllRevisionIds()` and
+  `GetRevisionNumberOnSheet(ElementId)` are unchanged 2020 to 2027 - read off
+  the reference assemblies at both ends rather than remembered. So are the
+  revision's `Description`, `RevisionDate`, `Issued`, `IssuedTo`, `IssuedBy`,
+  `Visibility`, `SequenceNumber` and `RevisionNumber`, and `RevisionSettings`'
+  `RevisionNumbering` and `RevisionCloudSpacing` (the arc length) - all read
+  with tools/api-surface --members on each release's RevitAPI.dll.
+
+  THE NUMBERING IS WHERE THE RELEASES PART. `RevisionNumberingSequence`,
+  `Revision.RevisionNumberingSequenceId` and `NumericRevisionSettings.MinimumDigits`
+  arrive in 2022; `Revision.NumberType` and `RevisionSettings`'
+  Get/SetNumericRevisionSettings and Get/SetAlphanumericRevisionSettings exist
+  2020 to 2022 and are gone from 2023. The add-in compiles fragments with no
+  release symbol defined, so a `#if` would take one branch on every release;
+  each of those members is reached by name and the one this Revit has is used.
+  Both routes have run on a model: 2022+ on Revit 2024 in September, and the
+  2020/2021 route on Revit 2020 on 2026-10-17, where it read the project's
+  Numeric scheme and its Alphanumeric A to Z. 2021 is compiled, not run.
+
+  `Document.IsFamilyDocument` and `Document.Title`, which answer a family, are
+  unchanged 2020 to 2027.
+
+  No ElementId is built from an int, so 2024's 64-bit ids do not reach this
+  code.
+
+  VERSION 2's members - `ViewSheet.GetCurrentRevision()`,
+  `GetAdditionalRevisionIds()`, `RevisionCloud.GetSheetIds()`, `RevisionId` and
+  `Element.OwnerViewId` - are unchanged 2020 to 2027, read with
+  tools/api-surface --members on 2026-11-07.
+
+# ROUTING - repeated in CREATE_REVISION, ADD_REVISION_CLOUD and FIND_SHEETS.
+#
+#   "which sheets have this revision"  -> here
+#   "list the revisions"               -> here
+#   "what goes out with this issue"    -> here
+#   "add a revision"                   -> CREATE_REVISION
+#   "put a revision cloud around this" -> ADD_REVISION_CLOUD
+#   "list the sheets"                  -> FIND_SHEETS - all of them, with no
+#                                         revision involved
+#   "show me the sheet issues and revisions table"
+#                                      -> here - every column, the numbering
+#                                         sequences, Per Project / Per Sheet
+#                                         and the arc length
+#   "set issued to"                    -> EDIT_REVISION, fed one revision by
+#                                         SELECT_BY_PARAMETER_VALUE
+#   "move revision 2 up"               -> REORDER_REVISION
+#   "merge revision 2 down"            -> MERGE_REVISION
+#   "what is the revision cloud arc length" -> here - a question; the setter
+#                                         is SET_REVISION_SETTINGS
+#   "number revisions per project"     -> SET_REVISION_SETTINGS
+#   "set the cloud arc length"         -> SET_REVISION_SETTINGS
+#   "make an alphabetic sequence"      -> CREATE_REVISION_NUMBERING_SEQUENCE
+#   "rename the numbering"             -> EDIT_REVISION_NUMBERING_SEQUENCE
+#   "sheets on revision 15"            -> FIND_SHEETS, revisionSequence (version
+#                                         3, which FIND_SHEETS_BY_REVISION_OR_
+#                                         NUMBER was merged into on 2026-11-01) -
+#                                         the sheets of ONE revision, picked
+#                                         for the next step (a sheet set, a
+#                                         PDF); this answers the question for
+#                                         every revision. Row 5b-550
+#   "list the revisions in the project with their dates" -> here - the
+#                                         dates are in revisionTable. Row 5b-1005
+#   "find the revision with date 04-Jun-2026" -> here - a question; it
+#                                         changes no revision. Row 5b-1005
+#   "what is the current revision on each sheet" -> here, sheetTable
+#                                         (version 2)
+#   "which sheets do not have revision 21 as the last one" -> here, with
+#                                         expectedLast; then SET_SHEET_REVISIONS
+#                                         replaceWith on lastDiffers
+#   "why can't I untick this revision" -> LIST_REVISION_CLOUDS names the clouds;
+#                                         cloudOnly here says which revisions
+#                                         only clouds hold. Row 5b-1463
+#   "which revision is this cloud"     -> LIST_REVISION_CLOUDS
+
+utterances:
+  - which sheets have this revision
+  - list the revisions
+  - what revisions are there
+  - what goes out with this issue
+  - show me the revision history
+  - which sheets are in this revision
+  - show me the sheet issues and revisions table
+  - what numbering sequences do the revisions use
+  - what is the revision cloud arc length
+  - are the revisions numbered per sheet or per project
+  - show me the revision numbering sequences
+  - what arc length do the revision clouds use
+  # ADDED 2026-10-14, FRAGMENT-ISSUES row 5b-478: in a second sweep of 60
+  # plain questions on the trained model, this went to SET_REVISION_SETTINGS,
+  # a write. This read answers it, so it is declared here and answered by
+  # identity (rows 116 and 146).
+  - what revisions are in the project
+  # ADDED 2026-10-17, FRAGMENT-ISSUES row 5b-1005: asked on 2026-10-14 with the
+  # Revit 2020 filter, these reached writes - the first CREATE_REVISIONS_FROM_
+  # SHEET_DATES on the trained model, the second EDIT_REVISION on the spelling
+  # route. Every revision's date is in revisionTable, so this read answers
+  # both, and they are declared here (rows 116 and 146: on the read).
+  - list the revisions in the project with their dates
+  - find the revision with date 04-Jun-2026
+  # VERSION 2, 2026-11-07 - the sheet-by-sheet check (row 5b-1463).
+  - what is the current revision on each sheet
+  - which sheets do not have revision 21 as the last one
+  - which revisions are only on the sheets because of clouds
+  - show the revisions on each sheet in order
+  # ADDED 2026-11-20, rows 5b-1874 (GitHub issue #1078) and 5b-246 (#955).
+  # Questions this read answers - each numbering sequence and the alphanumeric
+  # scheme's letters are read off RevisionSettings - that reached
+  # CREATE_REVISION_NUMBERING_SEQUENCE, EDIT_REVISION_NUMBERING_SEQUENCE and
+  # DELETE_REVISION_NUMBERING_SEQUENCE, all writes. Declared here (D-86).
+  - what letters does the alphanumeric revision numbering use
+  - list the revision numbering sequences
+  - which numbering sequences are there

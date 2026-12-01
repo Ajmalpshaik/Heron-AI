@@ -1,0 +1,126 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-038
+semantic-identity: "put these in order by where they are - left to right, reading order, clockwise, along a line"
+kind: filter
+domain: revit.selection
+capability: ORDER_ELEMENTS_BY_POSITION
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# The order a numbering, a schedule or a sheet set should follow, decided by
+# position and said out loud: left to right, right to left, top to bottom,
+# bottom to top, reading (rows from the top, each left to right), columns,
+# clockwise or anticlockwise round the set's middle from due north, along a
+# named line or curve, or level by level in reading order. rowMm says how far
+# apart two rows are before they are different rows. A viewport is placed by
+# its box on the sheet, so detail numbers can follow the sheet; an element by
+# its location point, its line's middle, or its box.
+#
+# RENUMBER_SEQUENTIAL numbers in the order it is handed and decides none, by
+# design - this is the step before it. SELECT_BY_PARAMETER_VALUE and the
+# other filters choose WHICH elements; this chooses their ORDER.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Puts elements in order by where they are - left to right, top to bottom,
+  reading order, clockwise or along a line - and hands them on in that order.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # "left to right", "right to left", "top to bottom", "bottom to top",
+    # "reading", "columns", "clockwise", "anticlockwise", "along <id>" or "level".
+    - name: order
+      type: string
+      source: request
+    # Rows closer than this are one row; 0 means 1000.
+    - name: rowMm
+      type: double
+      source: request
+  provides:
+    - name: elements
+      # The same elements, in the order asked - the pipeline's currency, so
+      # the next step takes them as they are.
+      role: result
+      type: IList<Element>
+    - name: sequence
+      # Their ids in that order, the first 200, as ONE string (D-52).
+      role: result
+      type: string
+    - name: findings
+      type: IList<string>
+    - name: noPlace
+      # 2026-11-24 (D-64, row 5b-1909, WN-7 of issue #1005) - CARD ONLY.
+      # Elements handed in with no point, line or box to order by, so left out
+      # of `ordered` - each named in `findings`. Empty when every element had
+      # a position. Its C# already counted and named it; it is declared now,
+      # so a caller sees it. No line of impl/ changed, so the proof below
+      # still describes the code and the card stays PROVEN.
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values. returned MmPerFoot
+    304.8, band 3.28083989501312, elements 5 item(s) [Generic - 200mm, Generic - 200mm, Generic
+    - 200mm, ...], findings 1 item(s) [5 element(s) put in order (reading) and handed on in
+    it.], how reading, noPlace 0 item(s), ordered 5 item(s) [Generic - 200mm, Generic - 200mm,
+    Generic - 200mm, ...], path (null), placedAt 5 item(s) [(Autodesk.Revit.DB.Wall, (16.404199475,
+    0.000000000, 0.00000..., (Autodesk.Revit.DB.Wall, (32.808398950, 9.842519685, 0.00000...,
+    (Autodesk.Revit.DB.Wall, (16.404199475, 19.685039370, 0.0000..., ...], refusal (null),
+    rowMm 1000, sequence 345434, 345435, 345436, 345433, 345432. inputs came elements from
+    the selection (5); order as given; rowMm as given. on Project2
+  negative_case: 'run with categoryName=Walls, inViewOnly=FloorPlan: Level 1, order=sideways,
+    rowMm=1000 instead - chosen because it should not contain what this fragment reports -
+    the arrangement was re-made first by running select-by-category-name, set-selection with
+    this phase''s own values. returned MmPerFoot 304.8, band 3.28083989501312, elements 0
+    item(s), findings 1 item(s) ["sideways" is not an order this knows - left to right, right...],
+    how sideways, noPlace 0 item(s), ordered 0 item(s), path (null), placedAt 0 item(s), refusal
+    "sideways" is not an order this knows - left to right, right to left, top to bottom, bottom
+    to top, reading, columns, clockwise, anticlockwise, along <id> or level., rowMm 1000,
+    sequence . inputs came elements from the selection (5); order as given; rowMm as given.
+    on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: a3be10c3e15f3469
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Viewport.GetBoxCenter, LocationPoint,
+  LocationCurve, CurveElement.GeometryCurve, Curve.Project and
+  IntersectionResult.Parameter, Element.LevelId and Level.Elevation are
+  present 2020 through 2027 - read off RevitAPI.xml in the Nice3point
+  reference packages for all eight releases on 2026-10-13.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "number the doors left to right"              -> here, then RENUMBER_SEQUENTIAL
+#   "put the viewports in reading order"          -> here, reading
+#   "order the rooms clockwise round the core"    -> here, clockwise
+#   "number these in the order I picked them"     -> RENUMBER_SEQUENTIAL
+
+utterances:
+  - put these in order from left to right
+  - order the rooms clockwise round the core
+  - sort these in reading order, top row first
+  - order the lights along this duct run
+  - put the viewports on each sheet in reading order

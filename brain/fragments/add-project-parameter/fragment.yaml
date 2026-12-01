@@ -1,0 +1,236 @@
+heron-agent: HERON-REVIT-PAR-011
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-010
+semantic-identity: "add a new project parameter to these categories"
+kind: action
+domain: revit.parameters
+capability: ADD_PROJECT_PARAMETER
+version: 3
+source: OFFICIAL
+risk: ADMIN
+
+# VERSION 3 (2026-11-11) - A FILE OR A PARAMETER THAT IS NOT THERE IS REFUSED
+# UNLESS IT WAS ASKED FOR, and back to DRAFT. Version 2 was PROVEN on
+# 2026-11-02 (the proof block below, kept as the record of what it proved - an
+# existing file and an existing definition, reused); its C# moved, so it is
+# DRAFT again until NEEDS-CHECKING Group NL is run (D-30, D-117).
+# FRAGMENT-ISSUES row 5b-1127, measured 2026-10-18 on Revit 2020: given a
+# shared parameter file path that did not exist, it created a file there,
+# wrote the definition, bound it and answered `bound true`; a name the file
+# did not have was written into it the same way. Two new inputs, one yes
+# each: `createMissing` for a parameter (and its group) inside a file that is
+# there, `createFile` for a new file. They are separate because one input for
+# both let "create a shared parameter" make a new FILE at a mistyped path -
+# the row's defect again (a review of this change, 2026-11-12). Nothing of
+# version 3 has run in Revit.
+
+purpose: >
+  Creates a shared parameter and binds it to one or more categories as a
+  project parameter - "add a parameter called AJ_Status to duct accessories".
+  Every other parameter fragment here writes VALUES into a parameter that
+  already exists; this one makes the parameter.
+
+  **It is ADMIN risk, not MODIFY, and the reason is worth stating.** A binding
+  changes the project's data structure for everybody who opens the file, it is
+  the thing a client's BIM execution plan governs, and un-binding a parameter
+  discards every value anybody typed into it. That is a different class of
+  change from moving a duct.
+
+  **The shared parameter file is asked for and never invented.** The earlier
+  library fell back to creating one under a temporary folder when the
+  application had none set. A shared parameter written to a path nobody knows
+  about is a parameter that cannot be re-used on the next project or matched by
+  a colleague - which defeats the whole point of it being SHARED. So the path
+  comes from the request. A path with no file, or a name the file does not
+  hold, is refused (version 3): `createMissing` true makes a new parameter in
+  a file that is there, `createFile` true makes a new file. What either one
+  writes to disk, Undo does not take back.
+
+  **Re-running it does not make a second parameter.** An existing definition of
+  that name in that group is reused, and an existing binding is extended rather
+  than replaced. Replacing a binding is how a category quietly loses a
+  parameter it had.
+
+  **The parameter is filed under Data.** The group only decides where it appears
+  in the properties palette, it can be changed in Revit's own Project Parameters
+  dialog afterwards, and asking a modeller for an internal group name buys
+  nothing.
+
+  **VERSION 2 PUTS REVIT'S SHARED PARAMETER FILE SETTING BACK, AND NAMES A
+  CATEGORY IT COULD NOT BIND** (FRAGMENT-ISSUES 5b-317). Version 1 pointed
+  Revit at the requested file and left it there. That setting belongs to the
+  Revit session, not to the project: no transaction holds it, so Undo cannot
+  reverse it, and Manage > Shared Parameters stayed pointed at Heron's path in
+  every project afterwards. The setting in force is now read first and put back
+  whatever happens, and `sharedParameterFileRestored` says whether it reads as
+  it did before. And version 1 reported only the categories that came back
+  bound, so a category Revit will not let a project parameter onto simply went
+  missing from the answer. Each one is now checked before it is added, every
+  category asked for is looked for in the binding afterwards, and any that is
+  not there is in `categoriesNotBound` with the reason. If none of them can
+  carry a parameter, nothing is done and the shared parameter file setting is
+  never touched.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: app
+      type: Application
+    - name: sharedParameterFile
+      type: string
+      source: request
+    - name: groupName
+      type: string
+      source: request
+    - name: parameterName
+      type: string
+      source: request
+    # RESOLVED categories, never BuiltInCategory names in a string. Resolving a
+    # BIM word to a category is its own job and belongs upstream.
+    - name: categories
+      type: IList<Category>
+      source: request
+    - name: instanceBinding
+      type: bool
+      source: request
+    # VERSION 3. true makes a NEW PARAMETER - and the group to hold it - in a
+    # shared parameter file that is ALREADY THERE, when the file's group does
+    # not hold the name. It never makes a file: a path with no file is refused
+    # whatever this says. Left out is false - a name the file does not hold is
+    # then refused, and nothing is written. Say true only when the modeller
+    # asked for a NEW parameter. What it writes into the file, Undo does not
+    # take back.
+    - name: createMissing
+      type: bool
+      source: request
+      optional: true
+    # VERSION 3. true makes a NEW SHARED PARAMETER FILE at the path when no
+    # file is there, and the parameter in it. Left out is false - a path with
+    # no file is refused, because a mistyped path is more likely than a
+    # missing file. Say true ONLY when the modeller asked, in words, for a new
+    # shared parameter file at that path. A file on disk is not removed by
+    # Undo.
+    - name: createFile
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: bound
+      role: result
+      type: bool
+    - name: boundCategories
+      role: result
+      type: IList<string>
+    - name: categoriesNotBound
+      # Categories asked for that the parameter is NOT on afterwards, each with
+      # the reason - Revit does not allow a project parameter there, or it was
+      # left out of the binding. Asked for and not delivered, never a thing
+      # it bound (D-52). Version 2.
+      role: accounting
+      type: IList<string>
+    - name: sharedParameterFileRestored
+      # True when Revit's shared parameter file setting reads, afterwards, as
+      # it did before the run. A session setting outside every transaction, so
+      # Undo cannot put it back. Bookkeeping about the run, never a finding
+      # (D-52). Version 2, 5b-317.
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-11-13'
+  by: Ajmal PS
+  model: Heron Reads Test (3,257 elements), Revit 2024, session 22684
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned bindMethod Func`2, bound true,
+    boundCategories 1 item(s) [Ducts], categoriesNotBound 0 item(s), createFile false, createMissing
+    false, dataGroup Func`2, dbNamespace Autodesk.Revit.DB, findings 3 item(s) ['HERON_P1102_TAG'
+    is bound as an INSTANCE parameter to 1 cat..., The definition already existed in group
+    'HERON' and was reus..., Revit's shared parameter file setting was put back to none, ...],
+    flags BindingFlags, instanceBinding true, optionsCtor RuntimeConstructorInfo, revitAssembly
+    RuntimeAssembly, sharedParameterFileRestored true, textSpec Func`2. inputs came sharedParameterFile
+    as given; groupName as given; parameterName as given; categories as given (1); instanceBinding
+    as given; createMissing not given - false (optional); createFile not given - false (optional).
+    on Heron Reads Test
+  negative_case: run with categories=Ducts, createMissing=True, groupName=HERON, instanceBinding=True,
+    parameterName=HERON_P1102_TAG, sharedParameterFile=C:/Users/ajmal/AppData/Local/Temp/heron-work/prove-1102/heron-p1102-shraed.txt
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    bindMethod Func`2, bound false, boundCategories 0 item(s), categoriesNotBound 0 item(s),
+    createFile false, createMissing true, dataGroup Func`2, dbNamespace Autodesk.Revit.DB,
+    findings 1 item(s) [There is no shared parameter file at 'C:/Users/ajmal/AppData...],
+    flags BindingFlags, instanceBinding true, optionsCtor RuntimeConstructorInfo, revitAssembly
+    RuntimeAssembly, sharedParameterFileRestored true, textSpec Func`2. inputs came sharedParameterFile
+    as given; groupName as given; parameterName as given; categories as given (1); instanceBinding
+    as given; createMissing as given; createFile not given - false (optional). on Heron Reads
+    Test
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: e7048aa7a2d7148e
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  THIS IS THE FRAGMENT THE VERSION RANGE ACTUALLY BITES, and it is why the two
+  moving calls are resolved at run time instead of being written down.
+
+  `ExternalDefinitionCreationOptions` took a spec ENUM until Revit 2021 and a
+  `ForgeTypeId` from 2022; the reference assemblies show its `Type` property
+  present on 2020 and GONE by 2024, replaced by `GetDataType`/`SetDataType`.
+  `BindingMap.Insert`'s group argument moved the same way, and Revit 2027
+  removed the old group enum for `GroupTypeId`. Neither name can appear in
+  source that must compile on 2020 AND on 2027, so the constructor is chosen by
+  its own second parameter type and the group is looked up by name. Note the
+  trap: 2021 SHIPS `ForgeTypeId` while this constructor there still takes the
+  old enum, so testing whether the type exists gives the wrong answer - the
+  constructor's own signature is the only reliable question.
+
+  Version 2 adds `Application.SharedParametersFilename` read as well as set,
+  `Category.AllowsBoundParameters` and `CategorySet.Contains(Category)`; the
+  reference assemblies show all three present and unchanged 2020 through 2027.
+
+  Version 3 calls no new Revit member: it asks whether the file exists before
+  the setting is touched (`System.IO.File.Exists`, already used), and reads
+  `DefinitionGroups.get_Item` before `Create` rather than in one expression.
+
+# ROUTING - repeated in WRITE_ELEMENT_PARAMETERS and COPY_PARAMETER_VALUE.
+#
+#   "add a project parameter"        -> here
+#   "create a shared parameter"      -> here, createMissing=true - a NEW
+#                                       parameter is made only when asked for,
+#                                       and only in a file that is there; a
+#                                       new FILE is createFile=true, its own
+#                                       yes (version 3)
+#   "the client wants an extra field on every element" -> here
+#   "fill in the mark"               -> WRITE_ELEMENT_PARAMETERS - the
+#                                       parameter already exists; this one
+#                                       makes one and writes no values at all
+#   "copy the comments into the
+#    mark"                           -> COPY_PARAMETER_VALUE
+#   "which ones are blank"           -> DESCRIBE_BLANK_PARAMETERS
+#   "which shared parameter file is Revit using"
+#                                    -> REPORT_SHARED_PARAMETER_FILE, the read
+#                                       (D-86) - run it first, to see the file,
+#                                       its groups and each name's GUID
+
+#   "show me the global parameters in this model" -> REPORT_GLOBAL_PARAMETERS -
+#                                        a global is ONE value for the whole
+#                                        model that drives geometry; a project
+#                                        parameter is a COLUMN, one value each
+utterances:
+  - add a project parameter
+  - create a shared parameter
+  - add a new parameter to this category
+  - bind this parameter to these categories
+  - the client wants an extra field on every element
+  - set up a project parameter for the model

@@ -1,0 +1,95 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-093
+semantic-identity: "merge these parts back into one"
+kind: action
+domain: revit.elements
+capability: MERGE_PARTS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Revit's own test decides whether the set can merge: touching, same material
+# and source. A set that cannot is refused with the reason, nothing changed.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Merges adjacent parts of the same material back into one part.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: merged
+      role: result
+      type: int
+    - name: mergedPart
+      role: result
+      type: ElementId
+    - name: refused
+      # Why NOTHING WAS MERGED, as one sentence; null otherwise (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-16'
+  by: Ajmal PS
+  model: rig (3,331 elements), Revit 2024, session 8292
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category with this phase's own values - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned findings 1 item(s)
+    [2 part(s) merged into one, read back.], merged 2, mergedPart 1 item(s) [id 352705], parts
+    2 item(s) [352524, 352525], refused (null). inputs came elements from filter-elements-by-category
+    (2). on rig
+  negative_case: run with category=Walls instead - chosen because it should not contain what
+    this fragment reports - the arrangement was re-made first by running filter-elements-by-category
+    with this phase's own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned findings 1 item(s) [Two parts or more are needed
+    to merge. NOTHING WAS MERGED.], merged 0, mergedPart (null), parts 0 item(s), refused
+    Two parts or more are needed to merge. NOTHING WAS MERGED.. inputs came elements from
+    filter-elements-by-category (6). on rig
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.2.0.0
+    addin_hash: 80819edd3983a0d5
+  fingerprint: 7580650ec40bc2c6
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. PartUtils.CreateMergedPart,
+  ArePartsValidForMerge and GetMergedParts are present 2020 through 2027 - read
+  off RevitAPI.xml in the Nice3point reference packages for all eight releases
+  on 2026-10-12.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "make parts from these walls"             -> CREATE_PARTS
+#   "divide the parts at the grids"           -> DIVIDE_PARTS
+#   "merge these parts"                       -> MERGE_PARTS
+#   "exclude these parts"                     -> SET_PARTS_EXCLUDED
+#   "offset the top of these parts"           -> OFFSET_PART_FACES
+
+utterances:
+  - merge these parts
+  - join these floor parts back into one
+  - combine the divided wall parts
+  - merge the parts on either side of the grid

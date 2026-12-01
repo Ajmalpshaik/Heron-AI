@@ -1,0 +1,158 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-066
+semantic-identity: "put a roof over this outline"
+kind: action
+domain: revit.elements
+capability: CREATE_ROOF
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_FLOOR (create-floor), on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools", then "ok go ahead merge all". Constitution Article 1: kept, never
+# deleted, so its record and its proof stay readable and it can be brought
+# back. Nothing offers it now - retrieval leaves DEPRECATED out, and its
+# sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to CREATE_FLOOR. A proof below is
+# the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_FLOOR
+  why: >
+    The same job: one closed boundary on one level, at the level's PROJECT
+    elevation. CREATE_FLOOR since its version 3 makes what the type is, and
+    a roof type makes a footprint roof by this card's rules: NewFootPrintRoof
+    on every release, its out array instantiated first; the roof left FLAT,
+    no pitch invented; `edges`, the model curves it hands back, and
+    `measuredMm`, its size on plan and base height read back off Revit -
+    the same names on the keeper. SLOPE_ROOF_EDGES still slopes the edges
+    afterwards. The signature held for want of a second route stays here as
+    the record. Nothing of this card is left out.
+
+purpose: >
+  Creates a footprint roof from a closed boundary on one level.
+
+  **FLOOR AND CEILING WERE BOTH HERE AND ROOF WAS NOT.** `CREATE_FLOOR` makes the
+  slab and `CREATE_CEILING` makes the ceiling; the third member of that family
+  was missing, so a building could be given every storey and no lid.
+
+  **THE FOOTPRINT ROOF IS FLAT UNTIL SOMEBODY SLOPES IT.** This makes the roof
+  and does NOT set a slope on any edge. Revit hands back the boundary's model
+  curves so a slope can be defined per edge afterwards, and that is a separate
+  decision about the design - a default pitch invented here would become a pitch
+  quietly relied on.
+
+  **THE BASE HEIGHT IS THE LEVEL'S PROJECT ELEVATION.** Every XYZ the API takes
+  is project-internal, while `Elevation` is measured from whatever the level
+  type's Elevation Base says. On a model set out to a survey datum the two
+  differ, and the wrong one puts the roof metres out with no error at all - the
+  same trap `CREATE_FLOOR` documents.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: level
+      type: Level
+      source: request
+    - name: roofType
+      type: RoofType
+      source: request
+    - name: boundary
+      type: IList<XYZ>
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: edges
+      # The boundary's model curves, handed back so a slope can be set per edge
+      # afterwards. A thing it MADE, so a result (D-52).
+      role: result
+      type: int
+    - name: measuredMm
+      # WHAT REVIT SAYS IS THERE, read back off the new element, in the units
+      # the caller typed. A STRING and not a list entry, because a reply
+      # truncates a list item at sixty characters and this sentence is the
+      # evidence - "5000 x 4000 mm on plan, base at 4000 mm" arrived as
+      # "5000 x 4000 mm on plan, base at 40...", which is not a measurement
+      # anybody can quote.
+      #
+      # ACCOUNTING, NOT A RESULT (D-52). `created` is the thing it made; this
+      # describes that thing. It must not count toward "did this come back
+      # empty" - on the negative leg nothing is made and there is correctly
+      # nothing to measure.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+# HELD ON PURPOSE, NOT FORGOTTEN. Signed on real evidence - the roof was read
+# back off Revit at 5000 x 4000 mm, base 4000 mm, on a level sitting at
+# 4000 mm - and NOT promoted, because `tests/cases.yaml` declares a second
+# route and nobody has run it: build the same footprint through Revit's own
+# Architecture > Roof by Footprint and compare the two IN A SECTION.
+#
+# THAT IS A PERSON'S JOB AND CANNOT BE DONE FROM HERE - it is Revit's user
+# interface, not an API call. Named by review on PR #198, which was right:
+# D-30 asks for a second route "where one exists", and this fragment's own
+# case file says one does.
+proof-held: >
+  waiting on the second route its own tests/cases.yaml declares - the same
+  footprint drawn through Revit's Architecture > Roof by Footprint, and the
+  two compared in a section. Everything else is recorded and signed.
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, created
+    1 item(s) [id 345591], edges 4, findings 2 item(s) [Roof created on 'Level 2' with 4 edge(s).
+    It is FLAT - no sl..., Measured back from Revit - see measuredMm], measuredMm 10000 x
+    6000 mm on plan, base at 4000 mm, level 'Level 2' sits at 4000 mm. inputs came level as
+    given; roofType as given; boundary as given (4). on Project2
+  negative_case: 'run with boundary=0,0,0; 10000,0,0, categoryName=Text Notes, inViewOnly=FloorPlan:
+    Level 1, level=Level 2, roofType=Generic - 400mm instead - chosen because it should not
+    contain what this fragment reports - run inside a transaction, and Revit reported the
+    transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, created (null),
+    edges 0, findings 1 item(s) [A roof needs at least three boundary points and 2 were given],
+    measuredMm . inputs came level as given; roofType as given; boundary as given (2). on
+    Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 18569b2411b7d3ea
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Document.Create.NewFootPrintRoof(CurveArray, Level, RoofType, out ModelCurveArray)`
+  is present 2020 through 2027 - read off the reference assemblies at both ends
+  on 2026-09-18, and unlike the floor call it did NOT change at 2022, so there is
+  one path rather than two. Lengths arrive in internal FEET (D-20).
+
+# ROUTING - repeated in CREATE_FLOOR and CREATE_CEILING.
+#
+#   "put a roof on it"        -> here
+#   "make the slab"           -> CREATE_FLOOR
+#   "put a ceiling in"        -> CREATE_CEILING
+#   "slope this roof"         -> SLOPE_ROOF_EDGES. This makes it flat; that one
+#                                slopes the edges of a selected footprint roof -
+#                                gable or hip, at the pitch the modeller gives
+
+utterances:
+  - put a roof over this
+  - create a roof
+  - make the roof on this level
+  - add a flat roof here

@@ -1,0 +1,327 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-048
+semantic-identity: "repeat one form or one nested family in a row - a linear array - in the family being edited, its count driven by a parameter"
+kind: action
+domain: revit.families
+capability: ARRAY_FAMILY_FORMS
+version: 6
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 6 (2026-11-23) - A FORM ALREADY IN AN ARRAY, OR IN A GROUP, IS
+# REFUSED IN A SENTENCE, and PROVEN again. FRAGMENT-ISSUES row 5b-1998:
+# measured 2026-11-23 on Revit 2020 (louvre-scratch, session 49564), a blade
+# arrayed (count Blade_Count, step Z 45, kept) was named again by its own id
+# with step X 45, and the call FAILED (`fragment_threw`) - the trial row's
+# failure was swallowed and the array after it threw - where the same step on
+# a loose blade came back as the clean refusal. Version 6 reads the form's
+# group before anything is tried: inside an array's member group it is
+# refused, naming the array, its count and label, and its original, and saying
+# to change that array's count or name a form in no array or group; inside a
+# plain model group it is refused naming the group. Version 5 was PROVEN
+# 2026-11-23 on louvre-scratch, Revit 2020; its C# moved, so it went back to
+# DRAFT. Version 6 was PROVEN 2026-11-24 on PX Box, Revit 2020, by
+# NEEDS-CHECKING Group PW (PW1 positive, PW2 an arrayed copy refused in
+# words) - the proof block below (D-30).
+#
+# VERSION 5 (2026-11-20) - A FORM ON A PLANE A PARAMETER MOVES IS SAID, and
+# THE FORM IN EACH COPY IS GIVEN BACK, and back to DRAFT. FRAGMENT-ISSUES row
+# 5b-1261: measured 2026-10-20 on Revit 2020, forms sketched on reference
+# planes a labelled dimension moves were arrayed, every arrayed form then read
+# its work plane as `<not associated>` (REPORT_FAMILY_FORMS), and at another
+# type the copies stayed at the old length or drifted - the modeller undid 15
+# steps; the trial row measures only the type in front and saw nothing.
+# Version 5 REFUSES NOTHING NEW: it adds two FINDINGS - before the array, the
+# reference plane the form's sketch plane lies on when a labelled dimension
+# names it, with that parameter; after it, how many forms in the row now read
+# their work plane as not associated where the original's named a plane -
+# each saying flex it with FLEX_FAMILY, and that a part a size stretches is
+# arrayed as a nested family (the family-creation method, step 10). NOT
+# KNOWN, and why neither refuses: whether a form on a plane no parameter
+# moves also reads `<not associated>` after an array, and which end of a
+# labelled dimension moves - the centre plane a size is measured from is
+# named by the same dimension and stays put. Row 5b-358: a new output,
+# `memberForms`, the unique id of the form (or nested family) inside each
+# group `members` names, in the same order. Version 4 was PROVEN (the proof
+# block below, kept as the record of what it proved); its C# moved, so it is
+# DRAFT again until NEEDS-CHECKING Group OT is run (D-30) - on the owner's
+# word that a fragment found wrong may be changed even though it is proven.
+#
+# VERSION 4 (2026-11-11) - A DETAIL ITEM NESTED IN A VIEW, and back to DRAFT.
+# Version 3 was PROVEN on 2026-10-18 (the proof block then below, kept as the
+# record of what it proved: a solid extrusion arrayed, and a row leaving its
+# sketch plane refused); its C# moved, so it was DRAFT again at the time until
+# NEEDS-CHECKING Group NF is run (D-30, D-117). A view-based nested family -
+# the owner's diffuser flow arrows, a detail item in the Ref. Level plan - is
+# not drawn in a 3D view, and version 3 made every array in the first 3D view
+# and read every extent with `get_BoundingBox(null)`, which is empty for it.
+# Version 4 arrays it in its OWNER VIEW and reads it by its insertion point;
+# forms and model families take exactly the path they took. Owner's yes to
+# widen rather than add a card: Ajmal PS, 2026-11-11. FRAGMENT-ISSUES row
+# 5b-1500.
+
+purpose: >
+  REPEATS ONE FORM IN A ROW in the family open in the Family Editor - a
+  grille's blades, a radiator's fins, a louvre's slots, a rack's shelves - as a
+  linear array: the Family Editor's Array, with its count LABELLED to an
+  Integer family parameter when the types must choose how many.
+
+  **A LINKED REVIT ARRAY, the kind COPY_ELEMENTS leaves out on purpose** -
+  that tool's loose copies cannot follow a count a type chooses.
+
+  **ONE FORM PER ARRAY** - a second form takes a second call, and both may
+  follow one count. Every member becomes a model group, the original included,
+  even for one form (measured 2026-10-07, row 5b-358), and `members` names
+  those groups.
+
+  **OR ONE NESTED FAMILY** (version 2, 2026-10-07) - a coil spring's turns
+  arrayed up. Measured on a scratch family: a level-based nested family
+  moved up, its Bottom locked to a plane, arrayed to its LAST member, and that
+  copy's Top locked to a second plane - the row re-spaced when the planes
+  moved and grew from 3 to 5 with its count. The copies come back IN ORDER
+  ALONG THE ROW, the last one last, for LOCK_NESTED_FAMILY_TO_PLANES.
+  Proved again 2026-10-07 on scratch SpringProof, signed by Ajmal PS.
+
+  **OR A DETAIL ITEM IN ITS VIEW** (version 4, 2026-11-11) - a view-based
+  nested family, such as a diffuser's flow arrow placed in the Ref. Level plan
+  by PLACE_DETAIL_COMPONENTS, is arrayed in that view, the one it is drawn in,
+  as Array is used on it by hand; where each copy sits is read from its
+  insertion point, since Revit gives it no extent outside its view. Its row
+  stays in the view's plane: a step out of the view is refused by name.
+
+  **THE COUNT** is a whole number, or an Integer family parameter's name -
+  its value in the current type is the count, and the label lets every type
+  choose. Revit labels an array only with an Integer parameter; a Yes/No is
+  refused by its kind.
+
+  **THE STEP** is an axis and a distance in millimetres: each member that far
+  on from the one before - or, ending "last", the last member that far from
+  the first and the rest spread evenly between, the one to lock to a plane so
+  the spacing follows a length.
+
+  **READ BACK, ALL OR NOTHING**: the count, the label and every copy's place
+  are read again. The array's id and the copies' ids come back; copies of a
+  void cut nothing until COMBINE_FAMILY_FORMS combines them.
+
+  **A DETAIL ITEM WITH NO VIEW** (row 5b-1574, measured 2026-11-12 on Revit
+  2020): nested in a family, Revit places a detail item on a plane and gives it
+  no Owner View; arrayed in a 3D view it failed with "An internal error has
+  occurred". It is arrayed in the floor plan of the level it stands on, read by
+  its insertion point - four arrows 200 mm apart in Ref. Level, read back.
+
+  **A FORM ON A PLANE A PARAMETER MOVES** (version 5, row 5b-1261) is arrayed
+  as before, and a finding names the plane and its parameter - and, after the
+  array, any form in the row whose work plane now reads not associated - with
+  FLEX_FAMILY as the next step. `memberForms` gives each copy's own form.
+
+  **A FORM ALREADY IN AN ARRAY** (version 6, row 5b-1998) is refused before
+  anything is tried - every member of an array is a group, so it is read by
+  its group: the array that holds it is named with its count, its label and
+  its original, and the way on is that array's count, or a form in no array
+  or group. A form in a plain model group is refused naming the group.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: uidoc
+      type: UIDocument
+    # ONE form or ONE nested family, by the id its tool gave back - or
+    # `selected`, with it selected alone. Version 4: a nested detail item or
+    # annotation too, by the instanceId PLACE_DETAIL_COMPONENTS gave back.
+    - name: form
+      type: string
+      source: request
+    # A whole number 2 to 200, or an Integer family parameter's name -
+    # "Blade Count".
+    - name: count
+      type: string
+      source: request
+    # An axis and millimetres - "X 150", or "X 900 last". A row whose copies
+    # cannot leave the plane the form is sketched on - a reference plane or
+    # level facing that axis - is refused before anything is kept, measured by
+    # a rolled-back trial row (5b-357). Version 3: the trial row is THREE, so
+    # a middle copy is measured - a form whose face is locked along the row,
+    # or whose top is locked to a plane, leaves the middle copies behind while
+    # the last one moves - and a refusal lists the form's own locks and the
+    # way round (5b-374).
+    - name: step
+      type: string
+      source: request
+  provides:
+    - name: arrayId
+      # The array's unique id.
+      role: result
+      type: string
+    - name: members
+      # The copies' model GROUPS' unique ids - each copy is a group, even
+      # for one form (row 5b-358) - commas between, in order along the row;
+      # the last is the far end. The original is not one of them.
+      role: result
+      type: string
+    - name: memberForms
+      # Version 5 (row 5b-358): the FORM inside each group `members` names -
+      # or the nested family, for a row of one - its unique id, commas
+      # between, in the same order, so a later tool can be given the form
+      # itself: COMBINE_FAMILY_FORMS a void copy. The original keeps the id
+      # it was given by. Empty when nothing was arrayed.
+      role: result
+      type: string
+    - name: labelled
+      # True when the count follows a family parameter. ACCOUNTING, not a
+      # result: it says HOW the count was given, not whether anything was
+      # arrayed - a row of a typed count is labelled false and still made.
+      # Declared a result, this flag outranked arrayId and members (D-51) and
+      # the 2026-10-18 proof's positive - two copies made - read as empty.
+      role: accounting
+      type: bool
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was arrayed, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-24'
+  by: Ajmal PS
+  model: PX Box (1,576 elements), Revit 2020, session 29500
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned arrayId 3601d8ce-680f-4a04-996d-4da53c07106e-00000b07,
+    arrayView Func`1, axis 2, axisLetters 3 item(s) [X, Y, Z], dbNamespace Autodesk.Revit.DB,
+    describe Func`2, driver FamilyParameter, faceWord Func`3, findings 2 item(s) [Arrayed
+    the solid extrusion 6fcb91fb-164c-4fa4-9ca4-17488d88..., When a type's count changes,
+    Revit remakes the copies, and t...], flags BindingFlags, groupedIn Func`2, halfMillimetre
+    0.00164041994750656, heldBy Func`2, insertionOf Func`2, invariant CultureInfo, isInteger
+    Func`2, labelled true, labelledPlaneOf Func`2, lowest Func`3, memberForms 3601d8ce-680f-4a04-996d-4da53c07106e-00000aff,3601d8ce-680f-4a04-996d-4da53c07106e-00000b0d,3601d8ce-680f-4a04-996d-4da53c07106e-00000b17,3601d8ce-680f-4a04-996d-4da53c07106e-00000b21,
+    members 3601d8ce-680f-4a04-996d-4da53c07106e-00000b06,3601d8ce-680f-4a04-996d-4da53c07106e-00000b14,3601d8ce-680f-4a04-996d-4da53c07106e-00000b1e,3601d8ce-680f-4a04-996d-4da53c07106e-00000b28,
+    n 5, notAFamily false, original Extrusion, originalForm Extrusion, ownerView (null), ownerless
+    false, plain Func`2, problems 0 item(s), refused (null), revitAssembly RuntimeAssembly,
+    sameKind Func`3, shapeOf Func`2, sketchPlaneOf Func`2, stepMm 45, toLast false, unitAlong
+    Func`2, unnamedPlane Func`2. inputs came form as given; count as given; step as given.
+    on PX Box
+  negative_case: 'run with form=3601d8ce-680f-4a04-996d-4da53c07106e-00000acb, count=Blade_Count,
+    step=X 45 instead - chosen because it should not contain what this fragment reports -
+    run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned arrayId , arrayView Func`1, axis 0, axisLetters 3 item(s) [X, Y, Z], dbNamespace
+    Autodesk.Revit.DB, describe Func`2, driver FamilyParameter, faceWord Func`3, findings
+    1 item(s) [Nothing was arrayed. The solid extrusion 3601d8ce-680f-4a04-...], flags BindingFlags,
+    groupedIn Func`2, halfMillimetre 0.00164041994750656, heldBy Func`2, insertionOf Func`2,
+    invariant CultureInfo, isInteger Func`2, labelled false, labelledPlaneOf Func`2, lowest
+    Func`3, memberForms , members , n 5, notAFamily false, original Extrusion, originalForm
+    Extrusion, ownerView (null), ownerless false, plain Func`2, problems 1 item(s) [The solid
+    extrusion 3601d8ce-680f-4a04-996d-4da53c07106e-000...], refused Nothing was arrayed. The
+    solid extrusion 3601d8ce-680f-4a04-996d-4da53c07106e-00000acb is already a copy in the
+    array 3601d8ce-680f-4a04-996d-4da53c07106e-00000ad3 - 3 in all - and sits inside the group
+    "Array Group 1" 3601d8ce-680f-4a04-996d-4da53c07106e-00000ad2, that array''s member. A
+    form already in an array is not arrayed again. The array''s original is the solid extrusion
+    6fcb91fb-164c-4fa4-9ca4-17488d88393c-00000a90. To change how many there are, change the
+    array''s count: the number Revit shows on the array when a copy is selected. For a second
+    row, name a form that is in no array or group., revitAssembly RuntimeAssembly, sameKind
+    Func`3, shapeOf Func`2, sketchPlaneOf Func`2, stepMm 45, toLast false, unitAlong Func`2,
+    unnamedPlane Func`2. inputs came form as given; count as given; step as given. on PX Box'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: dc82efa01aa2e93e
+  fingerprint: 39f8741ebad6e9a7
+  releases:
+  - release: '2024'
+    date: '2026-11-12'
+    by: Ajmal PS
+    model: R24 Generic, Revit 2024, session 13164 - the count is NOT recorded because 3,209
+      elements was measured on R24 Project, the document in front, and this ran against another
+      one (row 15)
+    positive_case: 'run as it would normally be run - run inside a transaction, and Revit
+      reported the transaction group ROLLED BACK afterwards. returned arrayId 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000d3b,
+      arrayView Func`1, axis 0, axisLetters 3 item(s) [X, Y, Z], dbNamespace Autodesk.Revit.DB,
+      describe Func`2, driver (null), faceWord Func`3, findings 1 item(s) [Arrayed the nested
+      family "R24 Arrow : R24 Arrow" 237ece53-3...], flags BindingFlags, halfMillimetre 0.00164041994750656,
+      heldBy Func`2, insertionOf Func`2, invariant CultureInfo, isInteger Func`2, labelled
+      false, lowest Func`3, members 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000d3a,237ece53-33e4-4c24-b6df-d034f0c0c31f-00000d41,237ece53-33e4-4c24-b6df-d034f0c0c31f-00000d44,
+      n 4, notAFamily false, original FamilyInstance, originalForm (null), ownerView ViewPlan,
+      ownerless true, plain Func`2, problems 0 item(s), refused (null), revitAssembly RuntimeAssembly,
+      sameKind Func`3, shapeOf Func`2, sketchPlaneOf Func`2, stepMm 200, toLast false, unitAlong
+      Func`2. inputs came form as given; count as given; step as given. on R24 Generic'
+    negative_case: 'run with form=237ece53-33e4-4c24-b6df-d034f0c0c31f-00000d1b, count=3,
+      step=Z 100 instead - chosen because it should not contain what this fragment reports
+      - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+      returned arrayId , arrayView Func`1, axis 2, axisLetters 3 item(s) [X, Y, Z], dbNamespace
+      Autodesk.Revit.DB, describe Func`2, driver (null), faceWord Func`3, findings 1 item(s)
+      [Nothing was arrayed. The nested family "R24 Arrow : R24 Arro...], flags BindingFlags,
+      halfMillimetre 0.00164041994750656, heldBy Func`2, insertionOf Func`2, invariant CultureInfo,
+      isInteger Func`2, labelled false, lowest Func`3, members , n 3, notAFamily false, original
+      FamilyInstance, originalForm (null), ownerView ViewPlan, ownerless true, plain Func`2,
+      problems 1 item(s) [The nested family "R24 Arrow : R24 Arrow" 237ece53-33e4-4c24...],
+      refused Nothing was arrayed. The nested family "R24 Arrow : R24 Arrow" 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000d1b
+      is drawn in "Ref. Level" and stays in that view''s plane, so a row along Z - out of
+      the view - cannot be made. A row along X or Y stays in it. For a row along Z, draw it
+      in a view that looks across Z., revitAssembly RuntimeAssembly, sameKind Func`3, shapeOf
+      Func`2, sketchPlaneOf Func`2, stepMm 100, toLast false, unitAlong Func`2. inputs came
+      form as given; count as given; step as given. on R24 Generic'
+    fingerprint: 8cd0313e7ef4050c
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `LinearArray.Create(Document, View, ElementId, int, XYZ, ArrayAnchorMember)`
+  - "between 0 and 200 in family documents" - and `BaseArray.Label`,
+  `NumMembers` and `GetCopiedMemberIds` read the same 2020 through 2027 (the
+  RevitAPI reference assemblies and their XML remarks, read 2026-10-01). The
+  label's own remark: only in a family, and only an Integer parameter. That
+  kind is read by reflection: `SpecTypeId.Int.Integer` from 2022,
+  `ParameterType.Integer` before, gone from 2023. The trial row runs in a
+  `SubTransaction` (`Start`, `HasStarted`, `HasEnded`, `RollBack`), and the
+  plane it names is read from `Extrusion.Sketch`, `Revolution.Sketch` or
+  `Blend.BottomSketch`, then `Sketch.SketchPlane` and `SketchPlane.GetPlane` -
+  all ten in every reference assembly 2020 through 2027, read 2026-10-07.
+  None says what a sketch plane is hosted on, which is why the trial measures.
+  Version 3 lists what holds a form with `Dimension.References`, `IsLocked`
+  and `FamilyLabel`, `Element.GetGeometryObjectFromReference`,
+  `PlanarFace.FaceNormal` and `FamilyInstance.GetReferenceName` - every one
+  in the reference assemblies 2020 through 2027, read 2026-10-08. Version
+  4's `Element.OwnerViewId`, `ElementId.InvalidElementId`,
+  `View.ViewDirection`, `View.IsTemplate`, `Group.GetMemberIds`,
+  `LocationPoint.Point` and `LinearArray.Create` with its `View` read the
+  same 2020 through 2027 (`tools/api-surface --members --inherited`,
+  2026-11-11). Version 5's `ReferencePlane.GetPlane`, `SketchPlane.GetPlane`,
+  `Group.GetMemberIds` and `BaseArray.GetCopiedMemberIds` read the same 2020
+  through 2027 (`tools/api-surface --members`, 2026-11-20). Version 6's
+  `Element.GroupId`, `BaseArray.GetOriginalMemberIds`, `GetCopiedMemberIds`,
+  `NumMembers` and `Label` compile on every release 2020 through 2027
+  (`tools/check-fragments-compile.py`, 2026-11-23).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "array the blade along X with Blade Count"    -> here
+#   "repeat this fin along the width"             -> here
+#   "array the nested family up with the count"   -> here, version 2
+#   "array the arrows in the plan"                -> here, version 4 - a nested
+#                                                    detail item, in its own view
+#   "place the flow arrow in the Ref. Level view" -> PLACE_DETAIL_COMPONENTS,
+#                                                    the one to array
+#   "array them along the corridor"               -> COPY_ELEMENTS, loose
+#                                                    copies in a project
+
+utterances:
+  - array the blade along X with Blade Count
+  - repeat this fin along the width
+  - make a row of these slots with a count parameter
+  - array this form so the types choose how many
+  - array the nested family up with its count on a parameter
+  - array the arrows in the plan

@@ -1,0 +1,181 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: 4 air terminals, offset 3 m sideways
+    expect: >
+      4 ids in `copies`, notCopied 0, and 8 terminals in the model. Check the
+      copies are 3 m away and not on top of the originals - an offset that
+      silently came through as zero looks like a successful copy until somebody
+      tries to select one
+
+  - given: a duct AND its fitting, copied together in one call
+    expect: >
+      the copies are still CONNECTED to each other. This is why the fragment
+      takes a list rather than looping: copied one at a time they arrive
+      unjoined, and that is invisible until somebody traces the system
+
+  - given: >
+      version 2 - one slab and four walls on Level 1, toLevels "Level 2, Level 3",
+      turnDegrees 5, turnCentreMm "0, 0", offset 0,0,0
+    expect: >
+      ten copies; copiedTo says 5 of 5 belong to Level 2 and 5 of 5 to Level 3
+      at their originals' offsets, and the four wall points sit where a turn of
+      5 deg (Level 2) and 10 deg (Level 3) puts them. Read back from outside
+      too: the walls' Base Constraint is Level 2 and Level 3, not Level 1 with
+      an offset of a storey
+
+  - given: version 2 with toLevels, turnDegrees and turnCentreMm all blank
+    expect: >
+      exactly version 1 - one copy at the offset, copiedTo empty, refused empty
+
+  - given: >
+      version 3, a NEW project made workshared with two user worksets, A and B
+      (A active) - four generic model instances on B, toWorkset "source",
+      offset 3 m sideways
+    expect: >
+      four copies; onWorksets reads back "B 4" and "4 of 4 copies whose workset
+      can be set are on the workset asked for". Read back from outside too: the
+      copies' Workset property says B in the Properties palette, though A is
+      the active workset
+
+  - given: >
+      version 3, the same project - two instances on A and two on B, one call,
+      toWorkset "source"
+    expect: >
+      each copy on its own original's workset - "A 2, B 2" read back - and the
+      two on A are the copies of the two on A, found by their place in plan
+
+  - given: version 3, four instances on A with A active, toWorkset "B"
+    expect: >
+      every copy on B - onWorksets reads back "B 4", says the copy was made
+      with B active, and A is the active workset again after the call
+
+  - given: version 3, toWorkset left out, in the workshared project
+    expect: >
+      exactly version 2 - the copies on the active workset A, onWorksets empty,
+      refused empty; the binding note says toWorkset not given - "active"
+
+  # VERSION 6 (2026-11-21, row 5b-1949, issue #1175) - toLevels,
+  # turnDegrees and turnCentreMm may be left out. FAILS on version 5, which
+  # refused it `needs_request_values`. NOT RUN - NEEDS-CHECKING Group PJ
+  # (PJ1, PJ2).
+  - given: >
+      VERSION 6, one roof selected, offset "0,30000,0" and nothing else - the
+      call refused on 2026-11-21
+    expect: >
+      one copy 30 m along, kept; `copies` its id; `copiedTo` empty and
+      `notCopied` 0 - the same copy as the call with toLevels=, turnDegrees=
+      and turnCentreMm= typed blank, which version 5 needed
+
+negative:
+  - given: an empty element list
+    expect: >
+      `copies` EMPTY and notCopied 0, reported as nothing to do rather than as
+      a successful copy of nothing
+
+  - given: an element Revit refuses to duplicate
+    expect: >
+      it is missing from `copies` and counted in `notCopied`. The two lists must
+      not be assumed to line up - a caller pairing originals with copies by
+      index would pair the wrong ones from that point on
+
+  - given: version 2 - toLevels names a level the model does not have
+    expect: >
+      `copies` EMPTY, refused names the unknown level and lists the model's
+      own, and ends "Nothing was copied" - the element count is unchanged
+
+  - given: version 2 - a turn given with toLevels blank
+    expect: refused, nothing copied - a turn is never silently ignored
+
+  - given: >
+      version 3 - toWorkset "source" in a project that is NOT workshared (a new
+      project from the default template, never made workshared)
+    expect: >
+      `copies` EMPTY, onWorksets empty, refused says the model is not
+      workshared and ends "Nothing was copied" - the element count is
+      unchanged. The same call with toWorkset left out copies as version 2
+
+  - given: version 3 - toWorkset names a workset the workshared model does not have
+    expect: >
+      `copies` EMPTY, refused names the workset asked for and lists the model's
+      user worksets, and ends "Nothing was copied"
+
+  - given: version 3 - toWorkset names a workset that is CLOSED in this session
+    expect: refused, nothing copied, and the active workset unchanged
+
+  # VERSION 4 (2026-11-01) - ARRAY_ELEMENTS merged in. Each FAILS on version
+  # 3, which had no `count` or `spacingMm`. NOT RUN.
+  - given: one diffuser, offset "1,0,0" along the corridor, spacingMm 3000, count 8
+    expect: >
+      copies holds 7 ids and copiesEach is 7 - eight diffusers in all, the
+      original included. MEASURED between two of them in Revit at 3000 mm
+  - given: offset as the vector between two points 12 m apart, spacingMm 3000, count 3
+    expect: the pitch still 3000 - the direction is normalised - never 36 m
+  - given: count 1
+    expect: refused, nothing copied - a count of one is an array of nothing
+  - given: a duct and its fitting together, count 3, spacingMm 2000
+    expect: >
+      two copies of the pair, each copy CONNECTED to its fitting - the set is
+      copied together at every step. ARRAY_ELEMENTS copied them one by one
+  - given: count 3 with toLevels named
+    expect: refused - a run is copied by the offset only - nothing copied
+  - given: count and spacingMm left out, an offset of 3000,0,0
+    expect: one copy 3 m over - version 3 exactly, copiesEach 1
+
+  # VERSION 5 (2026-11-01) - ARRAY_ELEMENTS_RADIAL merged in. Each FAILS on
+  # version 4, which had no `sweepDegrees` and refused a turn off the level
+  # path. NOT RUN.
+  - given: one bollard, offset 0,0,0, turnCentreMm the turning head's centre, sweepDegrees 360, count 8
+    expect: >
+      copies holds 7 ids, copiesEach 7, stepDegrees 45 - the sweep divided by
+      the COUNT, because the last gap closes back to the start. MEASURED in
+      Revit: eight bollards at 0, 45 ... 315 degrees, NONE on top of the
+      original, and copiedTo says the full-circle rule ran
+  - given: one seat, sweepDegrees 90, count 8, a centre given
+    expect: >
+      stepDegrees 12.857 - the sweep divided by the count LESS ONE, both ends
+      occupied - seven copies, the last at 90 degrees; copiedTo says the part
+      sweep rule ran
+  - given: four sprinklers as one set, a centre on a column, sweepDegrees 360, count 6
+    expect: >
+      20 copies, copiesEach 5 - the whole set copied and turned together each
+      time, so it keeps its shape
+  - given: two walls joined at a corner, sweepDegrees 360, count 4, a centre given
+    expect: >
+      three turned copies of the pair, no "Can't keep elements joined" -
+      made a kilometre aside and brought back, never copied in place
+  - given: sweepDegrees 720 with count 8
+    expect: >
+      refused, nothing copied - more than one turn stands copies on top of
+      each other. ARRAY_ELEMENTS_RADIAL accepted it and stacked four
+  - given: sweepDegrees 360 with turnCentreMm blank
+    expect: refused, nothing copied - a sweep needs the point to go round
+  - given: sweepDegrees 0
+    expect: refused, nothing copied - every copy would land on the original
+  - given: sweepDegrees 360 with toLevels named, or with turnDegrees 5, or with spacingMm 3000, or offset 3000,0,0
+    expect: refused in each case, nothing copied - one way to say the run
+  - given: pinned elements, sweepDegrees 360, count 4
+    expect: >
+      if Revit will not move or turn a copy the whole call goes back and the
+      element count is unchanged - no copy is left on top of an original
+  - given: somebody who meant "rotate these round the column" and reached this
+    expect: >
+      the originals stay where they are and copies appear - rotating what is
+      there is ROTATE_ELEMENTS
+
+  # VERSION 6 (2026-11-21, row 5b-1949, issue #1175) - leaving toLevels
+  # out reads as blank, never as a level. Its positive is under `positive:`.
+  # NOT RUN - NEEDS-CHECKING Group PJ (PJ3).
+  - given: >
+      VERSION 6, one roof selected, offset "0,30000,0", turnDegrees "15" and
+      toLevels left out
+    expect: >
+      refused as version 5 refused it - a turn is applied only when copying
+      onto levels - nothing copied. Leaving toLevels out reads as blank, never
+      as a level
+
+second_route:
+  - a count of that category before and after, differing by exactly the number copied
+  - version 3 - select the copies and read each one's Workset in the Properties palette, or
+    View > Visibility/Graphics > Worksets with one workset hidden at a time
+  - one Ctrl+Z removes every copy in a single step (Golden Rule 16)

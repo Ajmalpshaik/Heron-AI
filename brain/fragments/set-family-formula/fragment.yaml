@@ -1,0 +1,178 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-024
+semantic-identity: "drive this family parameter by a formula, or clear its formula"
+kind: action
+domain: revit.families
+capability: SET_FAMILY_FORMULA
+# VERSION 2 (2026-11-23) - AN INTEGER OR YES/NO VALUE READ BACK, and back to
+# DRAFT. Version 1 was PROVEN on 2026-10-03 (the proof block below, kept as the
+# record of what it proved); its C# changed, so it is DRAFT until
+# NEEDS-CHECKING Group PX is run (D-30). Found building a parametric louvre
+# family in Revit 2020 on 2026-11-23: an Integer formula read back blank -
+# "Blade_Count" = rounddown((Test_Height - 36 mm) / 45 mm) "... it gives ." -
+# and the same for Blades_Up, both instance parameters, while a flex read 5,
+# 7, 12 and 25 blades. Version 1 read every value with AsValueString; a whole
+# number is now read as one, a Yes/No as Yes or No, a text as its text, and a
+# length or other measured value as before. FRAGMENT-ISSUES row 5b-2001.
+# Nothing else changed.
+#
+# VERSION 3 (2026-11-24) - REVIT'S REFUSAL COMES BACK AS `refused`, still
+# DRAFT. Proving version 2 on Revit 2020 (session 29500, scratch family PX
+# Box), "Neck Top + 10 mm" on Neck Top itself ended `fragment_threw` - the
+# right words, leaving as an exception, which is how a crash looks - so the
+# loop negative of NEEDS-CHECKING Group PX row PX5 failed. The formula and the
+# regenerate now run in a SubTransaction rolled back on Revit's refusal, and
+# the same words come back through `refused` and `findings`, nothing kept.
+# FRAGMENT-ISSUES row 5b-2010. Nothing else changed.
+#
+# VERSION 4 (2026-11-24) - THE SET PATH HAS A COUNT, `formulaSet`, still
+# DRAFT. Setting a formula, the card's main job, could not be signed: its only
+# count result was `cleared`, false whenever a formula is set, and beside a
+# count `heron_validate accept` does not count the sentences `formulaNow` and
+# `valueNow` (D-51) - "POSITIVE EMPTY - every declared result came back zero
+# (cleared)", measured on Revit 2024 with Leg Height = Height / 5 on M_Desk.
+# `formulaSet` is 1 when a formula was asked for and the family, read back
+# afterwards, holds one; 0 on a clear, a refusal or nothing to do. `cleared`
+# stays the clear path's result. FRAGMENT-ISSUES row 5b-2009, issue #1322.
+# Nothing else changed.
+version: 4
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Gives one parameter of the family open in the Family Editor a FORMULA - "Neck
+  Top = Height + Neck Depth", "Neck Width = Width - 100 mm" - or clears the one
+  it has, which is the Formula column of the Family Types dialog.
+
+  **A FORMULA NEEDS A TYPE TO HOLD ITS RESULT.** A new family has no type, and
+  Revit refuses a formula there with "There is no valid family type" - reported
+  from an earlier family build, where that refusal also took down the
+  parameters added in the same step. So this refuses until a type exists and
+  names SET_FAMILY_TYPE_VALUES, which makes the first one.
+
+  **NAMES ARE WRITTEN BARE, SPACES AND ALL.** `Height + Neck Depth` works;
+  `Height + "Neck Depth"` is rejected by Revit as an invalid formula with no
+  word about why - reported from the same build, found only by trying each
+  name alone. A formula that puts one of the family's own parameter names in
+  quotes is refused here with that reason, before Revit is asked. A unit may
+  follow a number - `Height + 60 mm` - and text formulas keep their quoted
+  strings, which are not parameter names.
+
+  **AN EMPTY FORMULA CLEARS IT**, and the parameter keeps the value the formula
+  last gave it and becomes editable again - the way to type a value into a
+  parameter a formula drove.
+
+  **A FORMULA OF A PLAIN VALUE LOCKS A SIZE.** `600 mm` greys the parameter out,
+  so a manufacturer's product cannot be dragged to a size it is not made in,
+  and it still labels its dimension. That is a deliberate use, not an error.
+
+  **REVIT'S WORDS COME BACK WHEN IT REFUSES**, through `refused` - never as
+  a thrown error (version 3) - and nothing is kept. The
+  formula and the value it produces in the current type are read back from
+  the family afterwards - by the parameter's kind (version 2): a whole number
+  for an Integer (a blade count), Yes or No for a Yes/No, the text for a
+  text, and a length or other measured value as Revit shows it. An instance
+  parameter reads the same way: the current type holds its value too.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: parameterName
+      type: string
+      source: request
+    # The formula as the Family Types dialog takes it - "Height + Neck Depth".
+    # Empty clears the formula the parameter has.
+    - name: formula
+      type: string
+      source: request
+  provides:
+    - name: formulaNow
+      # The parameter's formula read back afterwards. Empty when it has none.
+      role: result
+      type: string
+    - name: valueNow
+      # What the formula gives in the family's current type, as Revit shows it:
+      # a whole number for an Integer, Yes or No for a Yes/No (version 2).
+      role: result
+      type: string
+    - name: formulaSet
+      # 1 when a formula was asked for and the family, read back afterwards,
+      # holds a formula on the parameter - the set path's count (version 4).
+      # 0 when it was cleared, refused, or there was nothing to do.
+      role: result
+      type: int
+    - name: cleared
+      role: result
+      type: bool
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing changed, in plain words. Empty when the formula was set.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: pt-ahu (7,750 elements), Revit 2020, session 32484
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned cleared false, findings 1 item(s)
+    ["Control_Box_Depth" = Unit_Height / 5, read back from the fa...], formulaNow Unit_Height
+    / 5, formulaSet 1, had , isYesNo Func`2, notAFamily false, nothingToDo false, refused
+    (null), target FamilyParameter, valueIn Func`3, valueNow 180.0, wantedFormula Unit_Height
+    / 5, wantedName Control_Box_Depth, yesNoProperty (null), yesNoSpec (null), yesNoSpecs
+    (null). inputs came parameterName as given; formula as given. on pt-ahu
+  negative_case: run with formula=Unit_Height / 5, parameterName=Heron No Such Parameter 1124
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    cleared false, findings 1 item(s) ["Heron No Such Parameter 1124" is not a parameter of
+    this fa...], formulaNow , formulaSet 0, had , isYesNo Func`2, notAFamily false, nothingToDo
+    false, refused "Heron No Such Parameter 1124" is not a parameter of this family, so no
+    formula was set. ADD_FAMILY_PARAMETERS makes one., target (null), valueIn Func`3, valueNow
+    , wantedFormula Unit_Height / 5, wantedName Heron No Such Parameter 1124, yesNoProperty
+    (null), yesNoSpec (null), yesNoSpecs (null). inputs came parameterName as given; formula
+    as given. on pt-ahu
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 1b4b35abf0fb1985
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `FamilyManager.SetFormula`, `FamilyParameter.CanAssignFormula / Formula /
+  IsDeterminedByFormula` and `FamilyType.AsValueString` read the same 2020
+  through 2027 (api-surface, read 2026-09-24). Nothing here depends on a
+  parameter's kind, so the move at 2022 does not reach it.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "neck top is height plus neck depth"   -> here
+#   "lock the width at 600"                -> here, a formula of "600 mm"
+#   "put 600 into Width"                   -> SET_FAMILY_TYPE_VALUES
+#   "what formulas does this family use"   -> REPORT_FAMILY_PARAMETERS
+
+utterances:
+  - set the formula for Neck Top to Height plus Neck Depth
+  - give this family parameter a formula
+  - make Neck Width equal Width minus 100
+  - clear the formula on Width
+  - neck top is height plus neck depth
+  - lock the width at 600

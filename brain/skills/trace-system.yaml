@@ -1,0 +1,161 @@
+heron-status: DRAFT
+heron-step: 14
+heron-since: 0.1.0
+heron-layer: brain
+
+id: trace-system
+name: What connects to what
+domain: revit.mep
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+risk: ANALYZE
+
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to; the note's rules, which heron_method never served, are in it too.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read. "-> no Heron tool yet:" is a
+  step Heron cannot do - it says what the modeller does by hand, or what is
+  asked. A DRAFT read is not refused: revit_read runs it and its answer says
+  DRAFT, so confirm what matters another way. Nothing in this job changes the
+  model.
+
+
+  1. OBJECTIVE
+
+  Walk a real duct or pipe system outward from ONE element and report what it
+  actually reaches - which unit feeds it, where the pipe goes - from the
+  joins and the geometry, not from the names and tags.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when the modeller asks what an element is connected to, or when the
+  naming and the tags disagree with the pipework.
+  Not this method:
+    * "Is the ductwork still connected", loose ends across a whole category:
+      the check-connectivity method.
+    * The systems in the model and what each holds: the tool revit_systems,
+      a tool and not a capability, which reads only.
+    * Joining what is open: CONNECT_OPEN_ENDS is a change, another job.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know the starting element before anything is read: the one the
+     modeller has selected in Revit, or its id as Properties shows it. Never
+     guess which element is meant; with none selected and no id given, ask.
+     -> no Heron tool yet: the modeller selects it in Revit, or says its id.
+     * Ask how close two connector ends may be and still count as joined -
+       TRACE_CONNECTIVITY's tolerance. It is a judgement about this model and
+       is never assumed (D-33).
+
+  STAGE 1 - FIND THE START
+  1. Turn the id into the element, so a stale id is said rather than
+     dropped.
+     -> FILTER_ELEMENTS_BY_ID (PROVEN): `missing` names an id that resolves
+        to nothing - the element was deleted, or the change that made it was
+        undone. Say so and stop; never trace from a different element.
+
+  STAGE 2 - WALK THE SYSTEM
+  2. Walk outward from that element, along the declared connections AND by
+     geometry.
+     -> TRACE_CONNECTIVITY (PROVEN), with `start` the element and the
+        tolerance the modeller gave: `reached` is what it really reaches,
+        `openEnds` where it stops, and `joinedByGeometry` how often the
+        connector's own flag said "not connected" while the ends touch.
+     * NAMES AND TAGS DESCRIBE INTENT, NOT PHYSICAL REALITY, and both have
+       been proven wrong on a real model. Connector.IsConnected has been too
+       - that is why the walk checks geometry as a second route.
+
+  STAGE 3 - VERIFY
+  3. Compare what was reached with what the tags and system names say.
+     Where they disagree, the walk is the answer and the disagreement is a
+     finding, said in full.
+     -> READ_ELEMENT_PARAMETERS (PROVEN) on what was reached, for its
+        System Name or the parameter the tag shows.
+  4. Where the answer will be acted on, the modeller looks at the run in
+     Revit: what was reached is selected for them.
+     -> SET_SELECTION (PROVEN), through revit_show. Changes only what is
+        on screen.
+
+  STAGE 4 - REPORT
+  5. Say what was found, in Revit words.
+     -> REPORT_FINDINGS (PROVEN): what was checked, what was found, and -
+        said out loud - when nothing was found.
+
+
+  4. REPORT TO THE MODELLER
+
+  Short and plain: the element it started from, what it reaches - the unit
+  that feeds it, the terminals at the end - where it stops open, and every
+  place the tags or names say otherwise. A step skipped, or done by hand, is
+  named with who did it or why. End with COMPLETED when the walk ran and was
+  read back, PARTIALLY COMPLETED with what is left, or FAILED with the
+  reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always trace the geometry, and report what was found.
+    * Always say so plainly when the walk contradicts a tag or a name.
+    * Never answer from a system name, a tag or the connector flag alone.
+    * Never assume the joining tolerance - it is asked.
+    * Never change the model in this job: it is a read from start to end.
+
+
+  6. CORE PRINCIPLE
+
+  READ -> VERIFY -> REPORT. The joins and the geometry are the answer; the
+  names are a claim to be checked against them.
+
+# The words Ajmal actually says, not the words the technique is named after.
+utterances:
+  - what is this connected to
+  - trace the system from here
+  - which unit feeds this
+  - follow the pipe and tell me where it goes
+
+# CAPABILITIES, never fragment ids. A fragment can be replaced, split or
+# retired without this file changing - that is what the registry is for.
+needs:
+  - FILTER_ELEMENTS_BY_ID
+  - TRACE_CONNECTIVITY
+  - REPORT_FINDINGS
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): capabilities the
+  # steps use, so the list served beside the method carries each one's
+  # status - every one held back below, so no request is offered this
+  # method through it and its routing is as it was.
+  - READ_ELEMENT_PARAMETERS
+  - SET_SELECTION
+
+# Needs above that a request never offers this method through - each is a
+# tool the steps use along the way, not what a request for this job asks
+# for (heron_skill.methods_for). Still served with the method, with its
+# status.
+not-offered-by:
+  - READ_ELEMENT_PARAMETERS
+  - SET_SELECTION
+
+# What must be true BEFORE it runs, so it fails early with something
+# useful instead of deep inside a transaction (docs/09 s2).
+preconditions:
+  - a starting element is selected or its id is given
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  Rewritten 2026-11-28 on the owner's standard for a job method. The rule this
+  note held - names and tags describe intent, not physical reality, so the
+  geometry is traced and a contradiction is said plainly - is in the purpose
+  now, under the step it belongs to, because heron_method serves the purpose
+  and not this note. DRAFT until the whole job has been run on a real model
+  with a negative case (D-30).

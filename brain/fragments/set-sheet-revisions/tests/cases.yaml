@@ -1,0 +1,105 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: twelve sheets and one revision, attach true
+    expect: >
+      the revision in every sheet's revision block. Look at a title block on a
+      sheet - that block is the deliverable
+
+  - given: sheets that already carried earlier revisions
+    expect: >
+      those still listed afterwards. Adding must never replace: nobody reads a
+      revision block to check last month's entries are still in it
+
+  - given: attach false with a revision that was listed
+    expect: >
+      it gone from those sheets, and the others untouched
+
+  - given: a revision already on a sheet, attach true
+    expect: >
+      no change counted for that sheet
+
+  - given: >
+      VERSION 2, replaceWith - two sheets carrying Seq. A ticked, revisionIds
+      Seq. A, replaceWith "Seq. B", and a third sheet that never carried A
+    expect: >
+      on the two, A gone and B on, every other revision still listed, one undo
+      entry, sheetsChanged 2; the third sheet untouched and in `notOnSheet`
+
+  - given: >
+      ROW 5b-1471 - group MP's MP4 on the test copy `Test for Issue`, Revit
+      2024: Seq. 1 off S1, S2, S3 with replaceWith "Seq. 2", attach false, where
+      S3 has Seq. 1 TICKED ONLY and no cloud anywhere
+    expect: >
+      S3 counted - sheetsChanged 1 - Seq. 1 gone from what it prints and Seq. 2
+      on, and S3 NOT in `cloudDriven`. The same with replaceWith left out:
+      S3 counted, Seq. 1 gone. The code before the rebuild answered
+      sheetsChanged 0 and put S3 in `cloudDriven` - "still printed, why is not
+      known" - because it read the sheet back as it was before the write
+
+negative:
+  - given: >
+      ROW 5b-1471, the same run - S1, where Seq. 1 is ticked AND held by a cloud
+      in a plan placed on it, and S5, which carries no revision
+    expect: >
+      after the rebuild S1 still in `cloudDriven` with its cloud in
+      `cloudsHolding` and NOT counted; S5 in `notOnSheet`, nothing changed. A
+      rebuild that let a cloud-held sheet count would be row 5b-1463 again
+
+  - given: attach false on a revision that a CLOUD puts on the sheet
+    expect: >
+      the sheet id in `cloudDriven` and the revision still there. That list
+      holds only revisions with no cloud; the cloud is what has to go
+
+  - given: >
+      ROW 5b-1463 - the owner's run, 2026-11-07, 4355-BHVD-3D-60A10-BL007A,
+      Revit 2020: attach false, Seq. 20, on three sheets where on two of them
+      Seq. 20 is BOTH ticked and held by revision clouds
+    expect: >
+      the two sheets in `cloudDriven`, each line in `cloudsHolding` naming
+      Seq. 20 and the cloud ids, NOT counted in `sheetsChanged` (1, not 3) -
+      and LIST_REVISIONS read back agreeing sheet for sheet. Version 1 answered
+      sheetsChanged 3, cloudDriven 0 here
+
+  - given: >
+      replaceWith "Seq. B" on a sheet where Seq. A is ticked AND held by a cloud
+    expect: >
+      Seq. B ticked on, Seq. A still printed: the sheet in `cloudDriven`, the
+      cloud in `cloudsHolding`, NOT counted, and a finding saying B went on
+      while A is still printed
+
+  - given: attach true for a revision a cloud already prints on the sheet
+    expect: >
+      ticked, but NOT counted in `sheetsChanged` - the title block does not
+      change - and a finding saying so
+
+  - given: replaceWith "21" where Seq. 21 prints "22" and another revision prints "21"
+    expect: >
+      nothing changed, and a finding naming both revisions - "21" points at two
+
+  - given: attach false on a sheet the revision was never on
+    expect: >
+      the sheet in `notOnSheet`, NOT in `cloudDriven` - version 1 called it
+      cloud-driven
+
+  - given: replaceWith naming a revision that does not exist, or two of them
+    expect: >
+      nothing changed on any sheet, one finding naming the revisions it matched
+
+  - given: a project revision on no sheet and in no cloud
+    expect: >
+      `revisionsRemaining` possibly SMALLER afterwards. Revit purges it when
+      sheet revisions are written, and that number is the only place it shows
+
+  - given: a view or a schedule in the element list
+    expect: >
+      its id in `notASheet` and the real sheets still done
+
+  - given: an empty revision list
+    expect: >
+      nothing changed on any sheet
+
+second_route:
+  - >
+    open a sheet and read its revision block, and check Manage - Sheet Issues
+    and Revisions for the project list afterwards

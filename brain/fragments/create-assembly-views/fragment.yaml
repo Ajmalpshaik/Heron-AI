@@ -1,0 +1,140 @@
+heron-agent: HERON-REVIT-GRP-033
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-091
+semantic-identity: "make the shop drawing views for this assembly"
+kind: action
+domain: revit.views
+capability: CREATE_ASSEMBLY_VIEWS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Turns each assembly into its own set of shop-drawing views: a 3D
+  orthographic, detail sections from the sides you ask for, a part list and a
+  material takeoff. The prefabrication deliverable, which is otherwise a long
+  manual sequence repeated per assembly.
+
+  **AN ASSEMBLY IS THE ONLY THING IN REVIT THAT GENERATES ITS OWN DRAWINGS, AND
+  THAT IS WHY THIS IS WORTH A FRAGMENT.** The views it makes are OWNED by the
+  assembly: they show only its members, they orient to the assembly's own
+  origin rather than to project north, and they follow it if it moves. Nothing
+  built by hand reproduces that - a section drawn across an assembly is just a
+  section.
+
+  **THE ASSEMBLY HAS TO BE COMPLETE FIRST.** An assembly whose type is not
+  settled refuses to make views, and the refusal is per assembly rather than
+  fatal - a set of twenty usually has one that was left half made.
+
+  **IT DOES NOT MAKE THE SHEET.** Revit can make one, and placing views on
+  sheets is a job this library already does properly - with title blocks,
+  positions and a naming convention that belong to the office rather than to
+  this call. The views are created and named; the sheet is the next fragment.
+
+  **IT DOES NOT RE-MAKE VIEWS THAT ARE ALREADY THERE.** Running it twice on the
+  same assembly would otherwise leave two of everything, which on a
+  prefabrication job means two drawings claiming to be the same part.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: withPartList
+      type: bool
+      source: request
+    - name: withMaterialTakeoff
+      type: bool
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: IDictionary<ElementId, int>
+    - name: alreadyHadViews
+      # Elements that were ALREADY in the state asked for, so there was
+      # nothing to do. The evidence it looked, never a change it made
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notAnAssembly
+      # Handed in but not an assembly, so there was nothing here to act on. A
+      # count of what it was GIVEN and could not use, never a thing it found
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-11-16'
+  by: Ajmal PS
+  model: rig (3,341 elements), Revit 2024, session 8292
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category with this phase's own values - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned alreadyHadViews
+    0 item(s), alreadyOwning HashSet`1, created 1 entry(ies), notAnAssembly 0 item(s), refused
+    0 item(s), withMaterialTakeoff true, withPartList true. inputs came elements from filter-elements-by-category
+    (1); withPartList as given; withMaterialTakeoff as given. on rig
+  negative_case: run with category=Floors, withMaterialTakeoff=True, withPartList=True instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-category with this phase's own values - run
+    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned alreadyHadViews 0 item(s), alreadyOwning HashSet`1, created 0 entry(ies), notAnAssembly
+    2 item(s) [352528, 352544], refused 0 item(s), withMaterialTakeoff true, withPartList
+    true. inputs came elements from filter-elements-by-category (2); withPartList as given;
+    withMaterialTakeoff as given. on rig
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.2.0.0
+    addin_hash: 80819edd3983a0d5
+  fingerprint: d6a4247accb32276
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. The assembly view utility and its
+  orthographic, detail-section, part-list and material-takeoff calls are
+  unchanged 2020 to 2027, as is asking an assembly whether its type is
+  complete.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "make the shop drawings for this     -> here
+#    assembly"
+#   "put them on a sheet"                -> CREATE_SHEETS then
+#                                           PLACE_VIEW_ON_SHEET. The title
+#                                           block and the numbering are the
+#                                           office's, not this call's
+#   "group these elements"               -> GROUP_ELEMENTS. A group is not an
+#                                           assembly and generates no drawings
+#   "what is in this assembly"           -> SELECT_GROUP_MEMBERS, a read that opens
+#                                           the assembly (row 5b-470)
+#   "make a 3d view"                     -> CREATE_3D_VIEW, which is not owned
+#                                           by anything and shows the model
+
+
+# ROUTING (2026-10-12, the gap fill)
+#
+#   "make an assembly from these"           -> CREATE_ASSEMBLY, first
+utterances:
+  - make the shop drawing views for this assembly
+  - create the assembly views
+  - i need the fabrication drawings for these
+  - part list and views for the assembly

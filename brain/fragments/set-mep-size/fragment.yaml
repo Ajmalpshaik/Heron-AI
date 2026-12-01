@@ -1,0 +1,161 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-004
+semantic-identity: "set the width, height or diameter on these MEP runs"
+kind: action
+domain: revit.mep
+capability: SET_MEP_SIZE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Sets duct or pipe size - width and height for rectangular, diameter for round
+  - on elements that already exist, and reports what Revit actually stored.
+
+  **Revit changes the number and says yes.** A size that is not in the type's
+  size table is snapped to the nearest one that is: ask a run for 77 and it
+  comes out 80, the set returns true, and nothing is thrown. Reporting the
+  requested number as the result is how a schedule ends up disagreeing with the
+  model, and nobody finds out until somebody measures. `snapped` is that case,
+  carrying ids and what each one became.
+
+  **The wrong size for the shape is skipped, not forced.** Width on a round duct
+  and diameter on a rectangular one are simply not there, and that is reported
+  rather than treated as a failure - it is usually the caller having one list of
+  mixed shapes, which is a normal thing to have.
+
+  It is separate from CREATE_MEP_RUNS on purpose: resizing duct that already exists
+  is at least as common as sizing it at creation, and the snap check should have
+  one home.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # MILLIMETRES, all three, divided by 304.8 in the code before first use
+    # (D-71). This comment said "Internal units." until 2026-09-24, while the
+    # code and its own proof - 400 and 300 in, 1.31 and 0.98 feet used - said
+    # millimetres. Zero means "leave this one alone", so one call can set a
+    # diameter without also being asked what the width should be.
+    - name: width
+      type: double
+      source: request
+    - name: height
+      type: double
+      source: request
+    - name: diameter
+      type: double
+      source: request
+  provides:
+    - name: sized
+      role: result
+      type: int
+    - name: snapped
+      # Runs whose size Revit changed to the nearest one in the type's size
+      # table - ask for 77 and it comes out 80, THE SET RETURNS TRUE AND
+      # NOTHING IS THROWN. Carries the ids and what each one became, which is
+      # the only place that says so.
+      role: result
+      type: IList<ElementId>
+    - name: notApplicable
+      # Width on a round duct, diameter on a rectangular one. *The wrong size
+      # for the shape is SKIPPED, NOT FORCED* - usually the caller having one
+      # list of mixed shapes, which is normal. Never a size it set (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,436 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
+    304.8, diameter 0, height 0.984251968503937, notApplicable 0 item(s), numericValue Func`2,
+    pending 6 item(s) [Radius Elbows / Taps, Radius Elbows / Taps, Radius Elbows / Taps, ...],
+    pendingAsked 6 item(s) [1.31233595800525, 0.984251968503937, 1.31233595800525, ...], pendingParam
+    6 item(s) [RBS_CURVE_WIDTH_PARAM, RBS_CURVE_HEIGHT_PARAM, RBS_CURVE_WIDTH_PARAM, ...],
+    refused 0 item(s), sized 3, snapped 0 item(s), width 1.31233595800525. inputs came elements
+    from the selection (3); width as given; height as given; diameter as given. on test projject
+  negative_case: run with minMm=-1000,-1000,-1000, maxMm=9000,7000,4000, exact=false, categories=Walls,
+    width=400, height=300, diameter=0 instead - chosen because it should not contain what
+    this fragment reports - the arrangement was re-made first by running select-in-region,
+    set-selection with this phase's own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, diameter
+    0, height 0.984251968503937, notApplicable 8 item(s) [925629, 925630, 925631, ...], numericValue
+    Func`2, pending 0 item(s), pendingAsked 0 item(s), pendingParam 0 item(s), refused 0 item(s),
+    sized 0, snapped 0 item(s), width 1.31233595800525. inputs came elements from the selection
+    (8); width as given; height as given; diameter as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: c37a4c2babec5fb9
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. The sizes are reached by
+  `BuiltInParameter` - `RBS_CURVE_WIDTH_PARAM`, `RBS_CURVE_HEIGHT_PARAM` and
+  `RBS_CURVE_DIAMETER_PARAM` - which are unchanged 2020 to 2027 and, unlike a
+  name lookup, do not depend on the language Revit is running in. A fragment
+  that looked up "Width" by name would work in English and silently find
+  nothing on a French install.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# Another tool, on real models and mostly on Revit 2020, resized a connected
+# pipe run and Revit left the FITTINGS at the old size and added transitions:
+# 22 pipes became 41 elements, and unions became two transitions back to back
+# with connectors left open. Every pipe still read its new size - and this
+# fragment's whole check is that size read back after the regeneration, so
+# `sized` would be right while the run is broken. Nothing in this repository
+# has reproduced it yet.
+#
+# A NOTE ONLY. This fragment is PROVEN, and a change to its code would make
+# the proof stale. AUTO_SIZE_PIPE, which was DRAFT, now counts the open
+# connectors before and after a resize; nothing here does yet. Until it does,
+# look at the joints of a CONNECTED run after resizing it. NEEDS-CHECKING AJ2.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "make it 100 mm"                 -> here - and this is where Revit SNAPS
+#                                       a size to the nearest one the type
+#                                       allows while reporting success
+#   "run a pipe from here to there"  -> CREATE_MEP_RUNS - it draws pipe too
+#                                       since 2026-11-01 (CREATE_PIPE until
+#                                       then), a size optional and read back
+#   "draw a duct from here to there" -> CREATE_MEP_RUNS
+#   "draw a cable tray"              -> CREATE_MEP_RUNS, with a tray type -
+#                                       a size optional and read back there;
+#                                       this resizes a run that exists
+#   "size the ducts from the flow"   -> AUTO_SIZE_MEP - it works the size
+#                                       out from the air. This one applies a
+#                                       size you have already decided
+
+utterances:
+  - change these ducts to 400 by 250
+  - make the pipe 100 diameter
+  - resize the duct
+  - set the duct size
+  - change the diameter on these
+  - make it 100 mm
+  # ADDED 2026-11-28, row 5b-2076 (issue #1492): "change the duct size to ..."
+  # reached CONVERT_TO_FLEX_DUCT.
+  - change the duct size to 400 by 300
+  - change the size of this duct

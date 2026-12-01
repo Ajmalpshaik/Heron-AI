@@ -1,0 +1,250 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-001
+semantic-identity: "walk a real system outward from one element and report what it reaches - or split the whole set into its separate networks and name the ones nothing feeds"
+kind: action
+domain: revit.mep
+capability: TRACE_CONNECTIVITY
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Walks a duct or pipe system outward from one element and reports what it
+  ACTUALLY reaches - not what the system name says it reaches, and not what
+  Connector.IsConnected says.
+
+  Both of those have been wrong in real work, on the same model, at the same
+  time: tag names implied one pairing and the flag reported nothing connected,
+  end to end, while the pipework was plainly joined. So this fragment walks the
+  declared connections AND checks geometry, and reports the difference as a
+  number - `joinedByGeometry` is how often the flag was wrong.
+
+  **Or the whole set, split into its networks (version 2, 2026-11-01).**
+  FIND_SYSTEM_ISLANDS was merged in. Leave `start` out and the set handed in
+  is partitioned instead of walked: how many separate networks it is really
+  in, each one's size, and - the finding - which networks contain no
+  equipment, so nothing feeds them. A system that looks like one network on
+  screen is very often three, and a walk from inside the main run never learns
+  the orphaned branch exists. The islands are Revit's OWN joins, inside the
+  set; connector ends touching within the tolerance that Revit leaves open are
+  counted in `joinedByGeometry` beside them and never merge two islands - the
+  two answers are kept apart, never added into one count.
+
+  The tolerance is an input and is never assumed (D-33). How close two
+  connector ends have to be before they count as joined is a judgement about a
+  particular model, and a number invented here would be a number tuned later.
+
+contract:
+  needs:
+    # Version 2: OPTIONAL. Given, the walk outward from it, as version 1.
+    # Left out, the whole set is split into its networks - FIND_SYSTEM_ISLANDS'
+    # job. Absent binds null (HeronBindingNote.AbsentValue).
+    - name: start
+      type: Element
+      source: request
+      optional: true
+    # `elements`, NOT `candidates`. Both filters provide `elements`, and
+    # composition here is by name - the first draft called this `candidates`
+    # and the orphan check caught it immediately as "an action nothing can
+    # feed". The noun has to match what the other half actually leaves behind.
+    - name: elements
+      type: IList<Element>
+    - name: tolerance
+      type: double
+      source: request
+  provides:
+    - name: reached
+      role: result
+      type: IList<Element>
+    - name: openEnds
+      # How many ends the walk stopped at. The shape of the sweep, never an
+      # element it reached (D-52).
+      role: accounting
+      type: int
+    - name: joinedByGeometry
+      # Joints the declared connections do not carry but the geometry does.
+      # Both Connector.IsConnected and the system name HAVE BEEN WRONG IN REAL
+      # WORK ON THE SAME MODEL AT THE SAME TIME, and this number is the
+      # difference between them.
+      role: result
+      type: int
+    # VERSION 2 - THE WHOLE-SET PARTITION, FIND_SYSTEM_ISLANDS' four answers
+    # under their own names. Empty when `start` is given.
+    - name: islandOf
+      # Each element's network, by Revit's own joins inside the set.
+      role: result
+      type: IDictionary<ElementId, int>
+    - name: islandSizes
+      # How many elements each network holds. A sourceless island of two is a
+      # leftover; one of ninety is a main run that lost the plant.
+      role: result
+      type: IDictionary<int, int>
+    - name: sourceless
+      # THE FINDING: the networks holding no Mechanical, Electrical or Plumbing
+      # Equipment and no Plumbing Fixture - fed by nothing.
+      role: result
+      type: IList<int>
+    - name: islandCount
+      # How many separate networks there are. Two is normal - supply and
+      # return are two (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-11-16'
+  by: Ajmal PS
+  model: night-scratch (3,213 elements), Revit 2024, session 8292
+  positive_case: 'run with runs=400x200: 0,10000,2700; 2000,10000,2700 - the first of 3 tracked
+    inputs - the arrangement was re-made first by running create-mep-runs with this phase''s
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned MillimetresPerFoot 304.8, islandCount 1, islandOf 1 entry(ies),
+    islandSizes 1 entry(ies), joinedByGeometry 0, managerOf Func`2, openEnds 2, queue 0 item(s),
+    reached 1 item(s) [Duct], seen HashSet`1, sourceless 1 item(s) [0], start (null), tolerance
+    0.00328083989501312. inputs came start not given - null (optional); elements from create-mep-runs
+    (1); tolerance as given. on night-scratch'
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). trace-connectivity\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 3 different inputs:\n\n      runs=400x200: 0,10000,2700; 2000,10000,2700 -> islandSizes\
+    \ 1 entry(ies)\n      runs=400x200: 0,10000,2700; 2000,10000,2700; 4000,10000,2700 ->\
+    \ islandSizes 2 entry(ies)\n      runs=400x200: 0,10000,2700; 2000,10000,2700; 4000,10000,2700;\
+    \ 6000,10000,2700 -> islandSizes 3 entry(ies)\n\n    Different inputs, exact matches every\
+    \ time. A fragment falling back to the active view, the whole model, or a previous run\
+    \ could not do that."
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.2.0.0
+    addin_hash: 80819edd3983a0d5
+  fingerprint: 42f434769a245837
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ConnectorManager`, `Connector.AllRefs`
+  and `Connector.Origin` are unchanged 2020 to 2027. Elements are keyed by
+  `UniqueId` rather than by `ElementId` - a string that is stable on every
+  release, which sidesteps 2024's widening of ElementId to 64 bits entirely
+  rather than relying on it hashing the same way before and after.
+
+  Version 2's partition is FIND_SYSTEM_ISLANDS' code: `Connector.AllRefs` and
+  equipment by CATEGORY, Plumbing Equipment looked up BY NAME at run time
+  because it is a category only from the 2023.1 API on and its spelled-out
+  member does not compile on 2020 to 2022. Its islands are keyed by
+  `ElementId`, as FIND_SYSTEM_ISLANDS' were, and an id is only compared, never
+  built from a number.
+
+# VERSION 2 (2026-11-01) - FIND_SYSTEM_ISLANDS WAS MERGED INTO THIS CARD on the
+# owner's instruction ("make sure there is no duplicate tools", "in every
+# conflict keep the safer rule"), and is DEPRECATED. Its `elements` is this
+# card's `elements`, with `start` left out; its islandOf, islandSizes,
+# sourceless and islandCount are here under the same names. Its `doc` was never
+# read and is not carried.
+#
+# THE OPPOSITE RULE, AND THE SAFER ONE KEPT: FIND_SYSTEM_ISLANDS trusted
+# Revit's own joins and stated it as a limit; this card follows touching
+# connectors too. One tool cannot both merge two islands on a touch and refuse
+# to. KEPT: Revit's own joins decide the islands, and touching within the
+# tolerance is reported SEPARATELY in `joinedByGeometry` - never added in.
+# Folding a touch into the count would read "one network" where Revit, and
+# its flow calculation, sees two.
+
+# ROUTING - repeated in FIT_MEP_JOINTS and MEP_CONNECTIVITY checks.
+#
+#   "how many separate pieces is this in" -> here, with no start - the whole
+#                                   set split (FIND_SYSTEM_ISLANDS until
+#                                   2026-11-01)
+#   "which branch is not connected to anything" -> here, with no start
+#   "put a damper in this duct"  -> PLACE_ACCESSORY_ON_RUN, which breaks and
+#                                   rejoins a run on purpose. This finds breaks
+#                                   nobody meant
+#   "is this duct connected"     -> here - a READ
+#   "what does this connect to"  -> here
+#   "what connects to what"      -> here - a READ. Since 2026-11-02
+#                                   ADD_ELECTRICAL_ANALYTICAL_NODE, which
+#                                   connects analytical nodes, ranks first for
+#                                   it on the keyword route alone; identity
+#                                   answers it here
+#   "connect these two ducts"    -> FIT_MEP_JOINTS. A request to CHANGE
+#                                   the model, and it used to resolve here -
+#                                   a read-only report answering an
+#                                   instruction to build something
+#   "join these two"             -> FIT_MEP_JOINTS
+#   "they are touching but not connected" -> CONNECT_OPEN_ENDS - the FIX. This
+#                                       one reads and must not answer a request
+#                                       to change the model
+#   "connect the open ends"          -> CONNECT_OPEN_ENDS
+#   "connect the diffusers to the duct" -> CONNECT_AIR_TERMINALS - a TAP cut
+#                                       into the duct side, and often what a
+#                                       zero-flow run is really missing
+
+#   "are the equipment connectors the right size for the duct" ->
+#                                        REPORT_CONNECTORS - one joint
+#                                        compared, not a network walked
+#                                        (CHECK_EQUIPMENT_CONNECTORS until
+#                                        2026-11-01)
+#   "are all the sinks and toilets connected to the drainage" ->
+#                                        CHECK_FIXTURE_CONNECTIVITY
+utterances:
+  - what connects to what
+  - trace this system
+  - what is this duct connected to
+  - follow the pipe
+  - is this still connected
+  - where does this run go
+  - check the connectivity
+  # ADDED 2026-09-19. Measured: this sentence reached CONNECT_AIR_TERMINALS,
+  # a MODIFY - it CONNECTS ductwork when asked whether the ductwork is
+  # connected. This fragment already declares "is this still connected" and
+  # "check the connectivity", so the ownership was 90% here; the word
+  # "ductwork" was all that pushed it into the ranked route. Row 116's fix
+  # is declaring, not demoting.
+  - is the ductwork still connected
+  # ADDED 2026-09-20. Measured through mcp/server/heron_brain.lookup: this
+  # sentence already answers TRACE_CONNECTIVITY, so nothing about today's
+  # behaviour changes - but it arrived by `hybrid`, a RANKED GUESS, and this
+  # is the sentence that reached MIRROR_ELEMENTS (a MODIFY) on an earlier
+  # index. Declared so it resolves by `identity` and short-circuits before
+  # ranking, which is the only route no re-rank can move. FRAGMENT-ISSUES
+  # row 133; the owner authorised pinning where the ranking already picks
+  # the READ. Row 116's fix is declaring, not demoting.
+  - check the connections
+  # MOVED 2026-11-01 from FIND_SYSTEM_ISLANDS, merged into this card.
+  - is this system all connected
+  - how many separate pieces is this in
+  - which branch is not connected to anything
+  - why is the flow not calculating
+  - find the disconnected run
+  - is there a break in this system
+  # ADDED 2026-11-01, row 5b-387. The routing table above claims both - "is
+  # this duct connected -> here - a READ", "what does this connect to ->
+  # here" - and a comment is not indexed, so ranking decided. Measured that
+  # day on a private store of this checkout: "is this duct connected" answered
+  # AUTO_SIZE_MEP, a write, on the trained backend (model2vec potion-base-8M),
+  # and "what does this connect to" answered REPORT_CONNECTORS on lexical.
+  # Declaring, not demoting (row 116).
+  - is this duct connected
+  - what does this connect to
+  # ADDED 2026-11-20, row 132 (GitHub issue #959). The trace-system skill's
+  # own sentence, and this read is the step of its plan that answers it; it
+  # reached AUTO_SIZE_PIPE, a write, on lexical and model
+  # (tools/check-skill-routing.py). Declared on the read (D-86).
+  - follow the pipe and tell me where it goes
+  # ADDED 2026-11-21, row 132 (GitHub issue #959). The trace-system skill's
+  # own sentence: the unit that feeds an element is reached by walking its
+  # network, which is this read's whole job and the step of the skill's plan
+  # that answers it. It reached REPORT_PROJECT_UNITS ("unit") on lexical and
+  # SET_PROJECT_UNITS, an ADMIN write, through check-skill-routing.py.
+  # Declared on the read that answers it (D-86).
+  - which unit feeds this

@@ -1,0 +1,159 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-025
+semantic-identity: "does what is plugged into the equipment match its spigots"
+kind: filter
+domain: revit.mep
+capability: CHECK_EQUIPMENT_CONNECTORS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO REPORT_CONNECTORS (report-connectors), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to REPORT_CONNECTORS. The proof below, where there is one, is the record
+# of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: REPORT_CONNECTORS
+  why: >
+    The same connectors, read once. REPORT_CONNECTORS since its version 3
+    grades every joint on a placed family as this card did - DOMAIN MISMATCH
+    its own class, a round-to-rectangular joint a SHAPE CHANGE said and not
+    measured, same shape compared per shape within `sizeTolerance` in
+    millimetres (now optional, left out compared exactly), NOTHING PLUGGED IN
+    counted in `unconnectedSpigots`, the element named in `mismatched`, the
+    summary warning that sizes are what the family declares, "not a placed
+    family instance" and "no MEP model at all" said - beside its description
+    of each connector. Two rules were opposite and the keeper's, the safer,
+    was kept: this card took the first ref in AllRefs not owned by the unit as
+    the partner, so the logical MEPSystem could be graded as the duct on the
+    other side, and it trusted IsConnected to say a spigot was plugged in;
+    the keeper drops the system and the element's own refs first, and a spigot
+    with no physical partner is open whatever the flag says. That defect is
+    the likeliest reason a tolerance of 0 and of 99999 gave nearly the same
+    `mismatched` on Snowdon (FRAGMENT-ISSUES sections 3c and 3i).
+
+purpose: >
+  Checks every connector on a piece of equipment against what is actually
+  plugged into it - size, shape and domain - and reports the mismatches. The
+  *"the AHU has a 600x400 supply spigot and somebody ran 400x300 off it"*
+  defect, which Revit will happily build with a transition and nobody sees until
+  the airflow does not arrive. Read-only.
+
+  **IT REPORTS THE UNCONNECTED SPIGOTS TOO, AND THOSE ARE USUALLY THE BIGGER
+  FINDING.** An AHU with four connectors and two joined to nothing is a
+  coordination gap that no clash test and no connectivity walk will flag - the
+  system that IS connected traces perfectly. Every connector is listed with its
+  state, so a missing service shows up as an absence.
+
+  **SIZE COMPARISON IS SHAPE-AWARE, and this is where a check like this produces
+  confident nonsense if it is not.** A round connector reports a diameter and a
+  rectangular one reports width and height; comparing them as one number is
+  wrong. Round to round compares diameters, rectangular to rectangular compares
+  both, and a round-to-rectangular joint is reported as a SHAPE CHANGE rather
+  than measured - a transition there may be right, but it should be a decision
+  rather than an accident.
+
+  **DOMAIN MISMATCH IS ITS OWN CLASS because it is a different kind of wrong.** A
+  pipe joined to a duct connector is not a tolerance problem; it usually means
+  the wrong family was placed.
+
+  **IT READS WHAT THE FAMILY DECLARES.** If the equipment family's connectors
+  were drawn at the wrong size, everything here agrees with itself and is wrong
+  together. Check the first unit of each type against its datasheet once; after
+  that the check is worth trusting for the rest of that type.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: equipment
+      type: IList<Element>
+    - name: sizeTolerance
+      type: double
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: mismatched
+      role: result
+      type: IList<ElementId>
+    - name: unconnectedSpigots
+      # IT REPORTS THE UNCONNECTED SPIGOTS TOO, AND THOSE ARE USUALLY THE
+      # BIGGER FINDING - a gap no clash test and no connectivity walk will
+      # flag, because the system that IS connected traces perfectly.
+      role: result
+      type: int
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,533 elements), Revit 2024, session 40932
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values. returned MillimetresPerFoot
+    304.8, describe Func`2, findings 19 item(s) [3 unit(s) checked: 0 with a mismatched joint,
+    18 spigot(s) w..., 03 (id 926501) connector 1 [round 10 mm dia]: NOTHING PLUGGE..., 03
+    (id 926501) connector 2 [round 19 mm dia]: NOTHING PLUGGE..., ...], mismatched 0 item(s),
+    sizeTolerance 0.00328083989501312, unconnectedSpigots 18. inputs came equipment from the
+    selection (3); sizeTolerance as given. on test projject'
+  negative_case: 'run with categoryName=Walls, inViewOnly={3D}, sizeTolerance=1 instead -
+    chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running select-by-category-name, set-selection with this phase''s own
+    values. returned MillimetresPerFoot 304.8, describe Func`2, findings 20 item(s) [19 unit(s)
+    checked: 0 with a mismatched joint, 0 spigot(s) w..., Exterior - Brick on Mtl. Stud (id
+    925629): not a placed fami..., Exterior - Brick on Mtl. Stud (id 925630): not a placed
+    fami..., ...], mismatched 0 item(s), sizeTolerance 0.00328083989501312, unconnectedSpigots
+    0. inputs came equipment from the selection (19); sizeTolerance as given. on test projject'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: cce6f85ca9eff4fc
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Connector.Shape`, `Radius`, `Width`,
+  `Height`, `Domain`, `IsConnected`, `AllRefs` and `ConnectorProfileType` are
+  unchanged 2020 through 2027 - read off the reference assemblies at both ends.
+  `Domain.DomainStructuralAnalytical` is deliberately NOT named: it arrives at a
+  later release and naming it would break the 2020 build for a domain no duct or
+  pipe ever carries. `sizeTolerance` arrives in millimetres and is divided by
+  304.8 in the code (D-71) - no units API is touched. (This note said it
+  "arrives in internal FEET" until 2026-09-24, while the code and its own
+  proof - 1 in, 0.0033 feet used - said millimetres.)
+
+# ROUTING - repeated in TRACE_CONNECTIVITY, CONNECT_OPEN_ENDS and
+# REPORT_CONNECTOR_LOADS.
+#
+#   "are the equipment connectors the right size for the duct" -> here
+#   "check the spigots on this AHU"      -> here
+#   "which connectors on this unit are not used" -> here
+#   "what connects to what"              -> TRACE_CONNECTIVITY - it walks the
+#                                           network; this compares one joint
+#   "join these open ends up"            -> CONNECT_OPEN_ENDS - a WRITE
+#   "what flow does this connector carry" -> REPORT_CONNECTOR_LOADS - the
+#                                           number on it, not whether it matches
+#   "what connectors does this AHU have" -> REPORT_CONNECTORS - it
+#                                           DESCRIBES every connector,
+#                                           size, direction and partner.
+#                                           This one GRADES what is joined
+#   "which spigots are open"             -> REPORT_CONNECTORS
+#   "what size is the spigot"            -> REPORT_CONNECTORS
+
+utterances:
+  - are the equipment connectors the right size for the duct
+  - check the spigots on this AHU
+  - which connectors on this unit are not used
+  - does the duct match the equipment connection
+  - check the equipment connectors

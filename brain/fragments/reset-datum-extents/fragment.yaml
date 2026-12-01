@@ -1,0 +1,152 @@
+heron-agent: HERON-REVIT-LVL-027
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-049
+semantic-identity: "somebody dragged a grid end and now it is short in this view only"
+kind: action
+domain: revit.datums
+capability: RESET_DATUM_EXTENTS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO SET_DATUM_EXTENT_TYPE
+# (set-datum-extent-type), on the owner's instruction in conversation: "make
+# sure there is no duplicate tools". Constitution Article 1: kept, never
+# deleted, so its record and its proof stay readable and it can be brought
+# back. Nothing offers it now - retrieval leaves DEPRECATED out, and its
+# sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to SET_DATUM_EXTENT_TYPE. A proof
+# below is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: SET_DATUM_EXTENT_TYPE
+  why: >
+    The same write in one direction: a dragged, view-specific datum end back
+    to the shared 3D extent. SET_DATUM_EXTENT_TYPE sets either direction and
+    reports what it found first; with viewSpecific false it is this card's
+    job, and its version 2 took this card's rules it lacked: many views at
+    once (`views`), a datum not shown in a view skipped there without a
+    refusal, refusals per datum in `refused` - which also fixed its own
+    dropped failed write - ends counted in `endsChanged`, datums already
+    shared in `alreadyAsAsked`, and grids and levels only. Nothing of this
+    card is left out.
+
+
+purpose: >
+  Puts grids and levels back on their shared 3D extent in the views given,
+  throwing away the per-view override somebody made by dragging an end.
+
+  **IT IS THE OTHER HALF OF MAXIMIZING THE EXTENTS.** A datum end that was
+  dragged short in a view keeps its own extent there, and it OVERRIDES the
+  shared one - so maximizing the grids changes nothing in exactly the view
+  somebody is looking at, and the fix reads as broken. This clears the override
+  so the shared length comes through.
+
+  **IT LOOKS LIKE A PER-VIEW CHANGE AND IT IS NOT ONLY THAT.** Handing an end
+  back to the shared extent means the line moves in the view being looked at
+  AND stops being independent there ever after. That is the point of it, and it
+  is why this is a bulk change worth stating in numbers - how many datums, in
+  how many views - before it is run.
+
+  **AN END ALREADY ON THE SHARED EXTENT IS NOT A CHANGE.** Counting those would
+  report every grid reset on a set where nothing was overridden, and the count
+  is what somebody checks the drawings against.
+
+  Both ends are handled separately, because only one is usually dragged.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: views
+      type: IList<View>
+      source: request
+  provides:
+    - name: endsReset
+      role: result
+      type: int
+    - name: datumsChanged
+      role: result
+      type: IList<ElementId>
+    - name: alreadyShared
+      # Elements that were ALREADY in the state asked for, so there was
+      # nothing to do. The evidence it looked, never a change it made
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notADatum
+      # Handed in but not a grid or a level, so there was nothing here to act
+      # on. A count of what it was GIVEN and could not use, never a thing it
+      # found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-09'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 17356
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values - run inside a transaction
+    and ROLLED BACK, so the model was left exactly as it was. returned alreadyShared 1 item(s)
+    [1362876], datumsChanged 10 item(s) [30, 9946, 1362552, ...], ends 2 item(s) [End0, End1],
+    endsReset 10, notADatum 0 item(s), refused 0 item(s). inputs came elements from the selection
+    (11); views as given (1). on Snowdon-scratch_ajmal.al
+  negative_case: 'run with categoryName=Ducts, inViewOnly=FloorPlan: M1, views=Elevation:
+    North - Mech instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running select-by-category-name, set-selection
+    with this phase''s own values - run inside a transaction and ROLLED BACK, so the model
+    was left exactly as it was. returned alreadyShared 0 item(s), datumsChanged 0 item(s),
+    ends 2 item(s) [End0, End1], endsReset 0, notADatum 22 item(s) [1447716, 1447725, 1447768,
+    ...], refused 0 item(s). inputs came elements from the selection (22); views as given
+    (1). on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 74bb000fe8d03dcf
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Asking an end which extent type it uses
+  in a view, and setting it back to the shared one, are both on the shared
+  datum type and unchanged 2020 to 2027 - and neither needs the datum's curve,
+  which only a grid has.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "the grid is short in this view      -> here
+#    only"
+#   "someone dragged the grid ends"      -> here
+#   "the grids only go half way"         -> MAXIMIZE_DATUM_EXTENTS, which
+#                                           lengthens the SHARED extent. Run
+#                                           this first where a view overrides
+#                                           it, or that fix shows nothing there
+#   "the bubbles are on the wrong side"  -> SET_DATUM_BUBBLES, which is per
+#                                           view and per end and is a different
+#                                           property entirely
+#   "list the grids"                     -> LIST_GRIDS
+
+utterances:
+  - the grid is short in this view
+  - reset the grid extents
+  - someone dragged the grid ends in this view
+  - put the levels back to model extent
+  - the grids look different in every view
+  - someone dragged the grid ends

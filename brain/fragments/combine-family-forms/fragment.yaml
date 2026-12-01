@@ -1,0 +1,183 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-043
+semantic-identity: "join solid forms, or cut a solid form with a void, in the family being edited"
+kind: action
+domain: revit.families
+capability: COMBINE_FAMILY_FORMS
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 3 (2026-11-20) - AN ARRAY'S COPY BY ITS GROUP'S ID, and back to
+# DRAFT. FRAGMENT-ISSUES row 5b-358: every member of an ARRAY_FAMILY_FORMS
+# row is a model group, even for one form, and that tool's `members` gives
+# the groups' ids - so a void copy named by it was refused as "not a form".
+# Version 3 takes the form(s) inside a model group named (`Group.GetMemberIds`)
+# and says so in a finding; a group holding no form is refused by name. Whether
+# Revit combines a form inside a group at all is UNTRIED: if it refuses, the
+# call throws in plain words - the form is inside an array's group; ungroup
+# that copy, then name the form by its own id (ARRAY_FAMILY_FORMS
+# `memberForms`) - and nothing is kept. "separate" is unchanged. Version 2 was
+# PROVEN (the proof block below, kept as the record of what it proved); its C#
+# moved, so it is DRAFT again until NEEDS-CHECKING Group OT is run (D-30) -
+# on the owner's word that a fragment found wrong may be changed even though
+# it is proven.
+
+purpose: >
+  CUTS a solid form with a void, or JOINS solid forms, in the family open in
+  the Family Editor, by combining the forms named into one combination: a void
+  in it cuts the solids, and the solids are made one. The step that turns a
+  void built by a form tool into a hole. Version 2 also lists the family's
+  combinations and takes named ones apart again.
+
+  **THE ONLY ROUTE THE API HAS IN AN ORDINARY FAMILY.** The solid-cut utility
+  refuses any document that is not a project, a conceptual mass, a curtain
+  panel or an adaptive component, and the project utility's own remarks say it
+  is not available for family documents, 2020 to 2027. A combination is what
+  the Family Editor's own Cut and Join make, and Document.CombineElements makes
+  one. A void made through the API cuts nothing until this - a void drawn by
+  hand cuts what it touches when its sketch is finished, one made by the API
+  does not, which an earlier family build measured five ways.
+
+  **THE FORMS ARE NAMED BY THEIR IDS** - the ones the form tools gave back,
+  commas between - or SELECTED in the family's window and called `selected`.
+  At least two, and at least one a solid.
+
+  **THE CUT IS MEASURED, NOT ASSUMED.** The solids' volume is read before and
+  the combination's after: a void that took nothing away fails the call -
+  it misses the solid, or Revit did not cut with it - and so does a join that
+  came out bigger than its parts. Every solid named must be in the result, read
+  back point by point: one Revit leaves out of the combination refuses the
+  call, found by a trial combination taken back first.
+
+  **A SOLID ALREADY IN A COMBINATION IS NAMED BY ITS COMBINATION.** Revit's
+  remarks: a solid belongs to at most one, so naming a member would quietly
+  merge two; it is refused with the combination's id. A void may cut several -
+  run this once per body to cut two bodies with one void and keep them apart.
+
+  **AN ARRAY'S COPY MAY BE NAMED BY ITS GROUP** (version 3, row 5b-358) - the
+  id ARRAY_FAMILY_FORMS gives in `members` stands for the form inside it, and
+  a finding says so. If Revit will not combine a form inside a group, the call
+  is refused in plain words and nothing is kept.
+
+  Nothing from a call that fails is kept, and Undo, Unjoin Geometry or Uncut
+  Geometry take a combination apart again.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: uidoc
+      type: UIDocument
+    # The forms, by the ids the form tools gave back, commas between - or
+    # `selected` for what is selected in the family's own window.
+    # The forms' ids, commas between, or "selected"; "list" says every
+    # combination; "separate <ids>" takes apart the ones named (version 2).
+    # Version 3: an array copy's model group id stands for the form in it.
+    - name: forms
+      type: string
+      source: request
+  provides:
+    - name: combinationId
+      # The combination's unique id - what a later step names it by.
+      role: result
+      type: string
+    - name: combined
+      # What was joined or cut, and the solids' volume before and after.
+      role: result
+      type: string
+    - name: cut
+      # True when a void was among the forms and took volume away.
+      role: result
+      type: bool
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was joined or cut, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-27'
+  by: Ajmal PS
+  model: Night MEP Family (1,686 elements), Revit 2020, session 50628
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned act combine, combinationId 77f5da17-b7b1-405e-af0f-ed9ad6473711-00000fe2,
+    combined Cut 1 solid(s) with 1 void(s): 3.787 L before, 3.68 L after - 107723.2 mm³ taken
+    away. Read back form by form: all 1 solid(s) are in the result - 6 point(s) inside them
+    that no void covers, every one found in it., cut true, describe Func`2, findings 3 item(s)
+    [Cut 1 solid(s) with 1 void(s): 3.787 L before, 3.68 L after ..., Combined: solid extrusion
+    a0683e65-4584-4c07-94d1-ebbad3e464..., Undo, or Revit''s Unjoin Geometry and Uncut Geometry,
+    take it...], invariant CultureInfo, members 2 item(s) [Extrusion, Void Extrusion], notAFamily
+    false, partOfVolume 1E-09, problems 0 item(s), refused (null), separateText , spoken a0683e65-4584-4c07-94d1-ebbad3e4649b-000009cb,46129ac0-84cf-4d47-8421-5079d19852d4-00000fd9,
+    volume Func`3, volumeOf Func`2. inputs came forms as given. on Night MEP Family'
+  negative_case: run with forms=list instead - chosen because it should not contain what this
+    fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned act list, combinationId , combined , cut false, describe
+    Func`2, findings 1 item(s) [0 combination(s) of joined or cut forms in this family.],
+    invariant CultureInfo, members 0 item(s), notAFamily false, partOfVolume 1E-09, problems
+    0 item(s), refused (null), separateText , spoken list, volume Func`3, volumeOf Func`2.
+    inputs came forms as given. on Night MEP Family
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 65d6f408572abc9e
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Document.CombineElements(CombinableElementArray)` returning a
+  `GeomCombination`, `CombinableElement.Combinations`, `GenericForm.IsSolid`,
+  `Selection.GetElementIds` and `Document.GetElement(string)` read the same
+  2020 through 2027 (the RevitAPI reference assemblies and their own XML
+  remarks, read 2026-10-01). The same remarks are the evidence that
+  `SolidSolidCutUtils.AddCutBetweenSolids` and `JoinGeometryUtils.JoinGeometry`
+  refuse an ordinary family document on every release. The read-back added
+  for 5b-405 - `SubTransaction`, `SolidUtils.Clone`, `Solid.IntersectWithCurve`,
+  `Face.Triangulate`, `Face.Project` and `Face.ComputeNormal` - compiles on
+  every release 2020 to 2027 (tools/check-fragments-compile.py, 2026-10-08);
+  how it behaves was measured on Revit 2024 only. The spare directions a ray
+  Revit cannot cast is replaced by (5b-1001) compile on every release too
+  (the same tool, 2026-10-17); measured on Revit 2024 only. Version 3's
+  `Group.GetMemberIds` and `Element.GroupId` read the same 2020 through 2027
+  (`tools/api-surface --members`, 2026-11-20).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "cut the solid with the void"                -> here
+#   "join these solids in the family"            -> here
+#   "join these walls together"                  -> JOIN_GEOMETRY, a project
+#                                                   join, not a family form
+#   "make an opening in this wall"               -> CREATE_OPENING
+#   "cut the column with the void family"        -> CUT_GEOMETRY (2026-11-02),
+#                                                   a cut between elements
+#                                                   placed in a project
+#   "cut geometry in the family"                 -> here - declared here and
+#                                                   answered by identity;
+#                                                   ranking alone puts
+#                                                   CUT_GEOMETRY first on it
+#                                                   (FRAGMENT-ISSUES 5b-1416)
+
+utterances:
+  - cut the solid with the void
+  - join these solids in the family
+  - cut geometry in the family
+  - join these family forms
+  - unjoin these forms in the family
+  - which forms are joined in this family

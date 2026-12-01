@@ -1,0 +1,170 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-065
+semantic-identity: "draw wires in this plan between these devices, or along these points"
+kind: action
+domain: revit.mep
+capability: CREATE_WIRES
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here (measured 2026-10-12: the
+# word "switch" took "switch to the MEP project").
+#
+# TWO WAYS. Given points, ONE wire through them, each end on a device's
+# electrical connector when one lies within snapMm of it in plan, otherwise
+# free and counted. Given no points, a wire from each device to the next,
+# walked nearest-first from the first device handed in, the order printed.
+#
+# AN ARC between two devices gets one point off the middle, a fifth of the
+# span to the side; otherwise Revit draws it straight.
+#
+# EVERY WIRE IS READ BACK - an end counts on a device only if the wire's own
+# connector says so. A view that is not a floor plan or ceiling plan is
+# refused first: Revit puts a wire in one such view.
+#
+# A wire is drawn annotation, not the circuit: CREATE_MEP_SYSTEM makes
+# the circuit, CREATE_MEP_RUNS the tray and conduit.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Draws electrical wires in a floor plan or reflected ceiling plan between
+  sockets, lights and other devices, or along given points - arc or chamfer
+  wiring, as the Wire tool draws.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `pointsMm`,
+# `wireType`, `wiringStyle`. The words beside each say what an empty value
+# means, and the C# already reads empty as not asked, so a value left out
+# now binds as if typed empty - where the binder refused it as one "the
+# CALLER supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The devices - sockets, lights, switches. Each needs an electrical
+    # connector; one without is named and left out.
+    - name: elements
+      type: IList<Element>
+    # The floor plan or reflected ceiling plan the wires live in.
+    - name: view
+      type: View
+      source: request
+    # Points in millimetres as text - "0,0,0; 2000,1000,0" - two or more draw
+    # one wire through them. An EMPTY value draws device to device. Text, not a
+    # list of points, because a list need cannot be left out.
+    - name: pointsMm
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # A wire type by name; an EMPTY value takes the project's first.
+    - name: wireType
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # "arc" or "chamfer"; an EMPTY value means arc.
+    - name: wiringStyle
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # How near in plan a device's connector must be to an end point for the
+    # wire to land on it; 0 means 300 mm.
+    - name: snapMm
+      type: double
+      source: request
+  provides:
+    - name: made
+      role: result
+      type: int
+    - name: wireIds
+      role: result
+      type: IList<ElementId>
+    - name: looseEnds
+      # Wire ends on no device, read off the wire's own connectors (D-52).
+      role: accounting
+      type: int
+    - name: report
+      # ONE STRING, wire by wire, with the chain's order and every refusal
+      # (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (3,151 elements), Revit 2020, session 2648
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8,
+    devices 2 item(s) [Standard, Standard], draw Action`4, electrical Func`2, findings 3 item(s)
+    [1 wire(s) drawn in "Level 1", 0 end(s) left on no device., Order walked nearest-first
+    from the first device: 354207 > 3..., 354207 to 354210: wire 354212, 2 of 2 ends on a
+    device.], lines 2 item(s) [Order walked nearest-first from the first device: 354207 >
+    3..., 354207 to 354210: wire 354212, 2 of 2 ends on a device.], looseEnds 0, made 1, noConnector
+    0 item(s), planDistance Func`3, pointProblem (null), pointText , points (null), refusal
+    (null), report Order walked nearest-first from the first device: 354207 > 354210 | 354207
+    to 354210: wire 354212, 2 of 2 ends on a device., shape WiringType, snap 0.984251968503937,
+    snapMm 300, style arc, typeElement WireType, wantedType , wireIds 1 item(s) [354212].
+    inputs came elements from the selection (2); view as given; pointsMm as given; wireType
+    as given; wiringStyle as given; snapMm as given. on Project1'
+  negative_case: 'run with categoryName=Walls, inViewOnly=FloorPlan: Level 1, pointsMm=, snapMm=300,
+    view=FloorPlan: Level 1, wireType=, wiringStyle=arc instead - chosen because it should
+    not contain what this fragment reports - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8,
+    devices 0 item(s), draw Action`4, electrical Func`2, findings 3 item(s) [0 wire(s) drawn
+    in "Level 1", 0 end(s) left on no device., With no points, wires are drawn from device
+    to device, and f..., No electrical connector, so left out: 345432, 345433, 345434...],
+    lines 2 item(s) [With no points, wires are drawn from device to device, and f..., No electrical
+    connector, so left out: 345432, 345433, 345434...], looseEnds 0, made 0, noConnector 6
+    item(s) [345432, 345433, 345434, ...], planDistance Func`3, pointProblem (null), pointText
+    , points (null), refusal With no points, wires are drawn from device to device, and fewer
+    than two devices with an electrical connector were handed in - so NO WIRE WAS DRAWN.,
+    report With no points, wires are drawn from device to device, and fewer than two devices
+    with an electrical connector were handed in - so NO WIRE WAS DRAWN. | No electrical connector,
+    so left out: 345432, 345433, 345434, 345435, 345436, 345557, shape WiringType, snap 0.984251968503937,
+    snapMm 300, style arc, typeElement WireType, wantedType , wireIds 0 item(s). inputs came
+    elements from the selection (6); view as given; pointsMm as given; wireType as given;
+    wiringStyle as given; snapMm as given. on Project1'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: e70eb61029f72d8c
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Wire.Create(Document, ElementId,
+  ElementId, WiringType, IList<XYZ>, Connector, Connector), WireType,
+  WiringType.Arc and Chamfer, and Wire.ConnectorManager are present 2020
+  through 2027 - read off RevitAPI.xml in the Nice3point reference packages
+  for all eight releases on 2026-10-12. Points arrive as text in millimetres
+  and are made feet here, divided by 304.8 (D-20), read with the invariant
+  culture so a decimal point is a point on every PC.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "wire these sockets together"             -> here
+#   "draw a wire from this socket to the next one" -> here
+#   "circuit these sockets"                   -> CREATE_MEP_SYSTEM - the
+#                                                circuit, not the drawn wire
+#   "run conduit / cable tray"                -> CREATE_MEP_RUNS
+
+utterances:
+  - draw wires between these sockets
+  - wire these lights together in this plan
+  - draw a wire from this socket to the next one
+  - add arc wiring between the devices

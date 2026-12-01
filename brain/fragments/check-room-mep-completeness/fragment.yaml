@@ -1,0 +1,222 @@
+heron-agent: HERON-QA-BIM-011
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-014
+semantic-identity: "which rooms are missing the mep they should have"
+kind: filter
+domain: revit.qa
+capability: CHECK_ROOM_MEP_COMPLETENESS
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Checks each room against a rule of what it should contain - a diffuser and an
+  extract in every toilet, a sprinkler in every enclosed space, a detector per
+  room - and reports per room what is missing. Read-only.
+
+  **The rules are the input and there is no sensible default set.** What a room
+  needs depends on the project, the discipline and the authority. A toilet needs
+  extract in every specification; a store room needs it in some. So the rules
+  come from the request and this fragment supplies none.
+
+  **A device is IN a room by Revit's own boundary test, not by a bounding box.**
+  An L-shaped room does not claim a device standing in the notch outside it -
+  which a box would, and that is the whole reason a purpose-built test is used.
+
+  **A device is placed by its insertion point, so one in the ceiling void above
+  the room still counts.** That is what anybody wants for a diffuser and it is
+  said out loud rather than left to be discovered.
+
+  **Rooms with no area are excluded and counted, never failed.** An unplaced or
+  unenclosed room has no boundary, so every test against it comes back false and
+  it would report as missing everything - dozens of false failures burying the
+  real ones. That is a different defect and it is reported as a count.
+
+  **A room matching no rule is counted and listed, not passed.** Rules match on
+  the room's NAME, so "WC 1" and "Toilet 3" need rules that catch both. A
+  naming mismatch must never read as a clean result.
+
+  **Devices in LINKED models are not counted.** If the sprinklers live in a
+  separate fire model this reports every room as missing them, so the total
+  found per category is printed first - a category with zero found anywhere is
+  a link problem, not a modelling one.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, every loaded link's rooms are checked with
+  the same rules against the same devices - each device's insertion point
+  carried into each placement's own coordinates and put to Revit's own
+  boundary test in the link - and `linkedMatches` gives each link's count,
+  then each short linked room with what it is short of. An MEP model places
+  devices under the architect's rooms, so this is the answer a host-only
+  run cannot give. Unenclosed linked rooms and linked rooms matching no
+  rule are counted per link. `linksSearched` says how many links were
+  read: set and 0 means "you asked, and none are loaded". **NOTHING FROM A
+  LINK IS CARRIED** - `shortRooms`, `unbounded` and `noRule` stay this
+  model's own (FRAGMENT-ISSUES row 75). Only model elements are read from a
+  link, never its views or sheets. Links nested inside a link are not
+  read, and are counted in the answer. This is version 2; version 1's proof
+  no longer describes the code, and the fragment is DRAFT until it is
+  proved again.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The rooms or spaces to check.
+    - name: elements
+      type: IList<Element>
+    # The devices to look for, already collected. Handing them in keeps the
+    # question of which model they come from with whoever knows the answer.
+    - name: devices
+      type: IList<Element>
+      source: request
+    # One rule per line: a room-name fragment, a category name to count, and the
+    # minimum required. An empty name fragment matches every room.
+    - name: ruleRoomNames
+      type: IList<string>
+      source: request
+    - name: ruleCategories
+      type: IList<string>
+      source: request
+    - name: ruleMinimums
+      type: IList<int>
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: shortRooms
+      role: result
+      type: IList<ElementId>
+    - name: unbounded
+      # Rooms with no area, EXCLUDED AND COUNTED, NEVER FAILED - every test
+      # against a room with no boundary comes back false and would report it
+      # as missing everything (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: noRule
+      # Rooms the rule set says nothing about. *The rules are the input and
+      # there is no sensible default set*, so an unruled room is not a short
+      # room - it is one nobody asked about. Never a finding (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then the links' own lines. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (3,126 elements), Revit 2020, session 2648
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values. returned findings
+    4 item(s) [''Air Terminals'': 3 found across everything handed in, Room 1  - short of:
+    Air Terminals (1 of 2), Room 2  - short of: Air Terminals (1 of 2), ...], includeLinks
+    false, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s),
+    linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched
+    0, nestedLinks 0, noRule 0 item(s), ruleCount 1, shortRooms 2 item(s) [345437, 345439],
+    unbounded 0 item(s). inputs came elements from the selection (2); devices as given (3);
+    ruleRoomNames as given (1); ruleCategories as given (1); ruleMinimums as given (1); includeLinks
+    as given. on Project1'
+  negative_case: 'run with categoryName=Rooms, devices=Air Terminals, inViewOnly=FloorPlan:
+    Level 1, includeLinks=False, ruleCategories=Air Terminals, ruleMinimums=1, ruleRoomNames=Room
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running select-by-category-name, set-selection with this phase''s
+    own values. returned findings 2 item(s) [''Air Terminals'': 3 found across everything
+    handed in, 0 room(s) short of what the rules ask for. 0 had no area and...], includeLinks
+    false, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s),
+    linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched
+    0, nestedLinks 0, noRule 0 item(s), ruleCount 1, shortRooms 0 item(s), unbounded 0 item(s).
+    inputs came elements from the selection (2); devices as given (3); ruleRoomNames as given
+    (1); ruleCategories as given (1); ruleMinimums as given (1); includeLinks as given. on
+    Project1'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 168a4d94490708b2
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Room.IsPointInRoom`, `SpatialElement.Area`
+  and `LocationPoint` are present 2020 through 2027 - read off the reference
+  assemblies at both ends rather than remembered. `Room` lives in the
+  architecture namespace, which the wrapper already carries. Categories are
+  compared by NAME because a rule written by a person names a category the way
+  Revit shows it, not by an enum.
+
+# A ROOM CAN MATCH SEVERAL RULES AND ALL OF THEM APPLY. "Every room needs a
+# detector" and "every toilet needs extract" are both true of a toilet, and a
+# first-match-wins rule table would silently drop the second.
+
+# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+#
+# "Is it in the room" is a VOLUME test in Revit, and another tool, on real
+# models and mostly on Revit 2020, found a device in the ceiling void to be
+# OUTSIDE its room's volume. The purpose above says a device "in the ceiling
+# void above the room still counts". The code asks `room.IsPointInRoom` at
+# the device's own insertion point - the volume test - so where the room's
+# volume stops at the ceiling, that device is NOT counted and the room reads
+# as short of it. THE PURPOSE AND THE CODE DISAGREE, and the purpose is NOT
+# corrected here: which is right on a real model is to be measured, not
+# argued. COUNT_BY_SPATIAL_CONTAINER counts the same diffuser IN the room,
+# because it tests at the room's own height; FILTER_ELEMENTS_IN_ROOM agrees
+# with the code here. FRAGMENT-ISSUES 5b-175; NEEDS-CHECKING AJ5.
+#
+# AND THE SIGNED PROOF NEVER REACHED THE ROOM TEST. Its positive handed in 8
+# DUCTS as the devices. A duct has a location CURVE and this code counts only
+# a location POINT, so no duct was tested against any room - every room was
+# short of ducts whatever the model held. The proof is left as the record of
+# that day (its fingerprint covers the code, which is unchanged); what it did
+# and did not exercise is written beside it in 5b-175. A note only.
+
+# ROUTING - repeated in FILTER_ELEMENTS_IN_ROOM and PLACE_ROOMS.
+#
+#   "which rooms have no mep in them" -> here
+#   "check every toilet has extract"  -> here
+#   "what is missing from these rooms" -> here
+#   "which rooms are missing services" -> here. COUNT_BY_SPATIAL_CONTAINER's
+#                                        table said so already (5b-426)
+#   "which ducts are in room 5"      -> FILTER_ELEMENTS_IN_ROOM - the elements
+#                                        as a set to act on, with no rule
+#   "the rooms are missing"           -> PLACE_ROOMS. Nothing here can check a
+#                                        room that does not exist
+
+utterances:
+  - which rooms have no mep in them
+  - check every toilet has an extract
+  - what is missing from these rooms
+  - check the rooms have their devices
+  - which rooms are missing a sprinkler
+  # ADDED 2026-10-09, FRAGMENT-ISSUES 5b-426. COUNT_BY_SPATIAL_CONTAINER's
+  # routing table sends this sentence here, and a comment is not indexed, so
+  # ranking decided: PLACE_ROOMS, a change that places rooms, on both
+  # backends. "Services" are the MEP a room should have; which ones is the
+  # rule set, and that comes from the request as it does for every sentence
+  # above.
+  - which rooms are missing services

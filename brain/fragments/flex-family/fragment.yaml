@@ -1,0 +1,176 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-033
+semantic-identity: "flex the family through these sizes, read the geometry back, and put everything back"
+kind: action
+domain: revit.families
+capability: FLEX_FAMILY
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 3 (2026-11-20) - EVERY NESTED FAMILY IS MEASURED, and back to
+# DRAFT. FRAGMENT-ISSUES row 5b-367: seen 2026-10-07 flexing a spring family
+# on Revit 2024, every trial reported "across 4 solid(s)" - the family's own
+# forms - while 4 to 8 arrayed one-turn nested families were never measured,
+# so a nested part that failed to follow would have passed. Version 3 reads
+# each nested family's own box per trial, in model coordinates as a solid's
+# is, says how many beside the solids ("across 4 solid(s) and 6 nested
+# families"), marks NOT HELD a trial whose labelled planes moved while no
+# nested family did, and checks that every nested family comes back where it
+# started - by its own id, or for an array's copy Revit remade with a new id
+# by the same box matched one to one (version 2's rule). A detail item or
+# annotation with no extent outside its view is counted, not measured. A family
+# with no nested family reads exactly as before. Version 2 was PROVEN (the
+# proof block below, kept as the record of what it proved); its C# moved, so it
+# is DRAFT again until NEEDS-CHECKING Group OT is run (D-30) - on the
+# owner's word that a fragment found wrong may be changed even though it is
+# proven.
+
+purpose: >
+  FLEXES the family open in the Family Editor: tries it at each set of sizes
+  given - "Width=900; Depth=500 | Width=400; Depth=700" - reads the geometry
+  back at every one, then puts every value back as it was and proves it did.
+  The test a modeller runs by typing new sizes into Family Types and watching
+  the family follow, with the watching done by measurement.
+
+  **IT MEASURES THE GEOMETRY, NOT THE PLANES.** Planes that move prove the
+  dimensions work, not that anything followed them - reported from an earlier
+  family build, where a box drawn without locks looked parametric right up to
+  its first flex. So each trial reads EVERY solid's own extent - a neck moving
+  inside a body that does not is invisible in the whole - and every labelled
+  dimension and every connector tied to a parameter is compared with what that
+  parameter holds. When the labelled planes moved and no solid did, that is
+  said in those words.
+
+  **AND EVERY NESTED FAMILY** (version 3, row 5b-367) - each one's own extent
+  is read beside the solids, judged the same way, and must come back where it
+  started; a spring's arrayed turns are measured, not only its end forms.
+
+  **EACH TRIAL STARTS FROM THE FAMILY AS IT WAS**, plus only the values that
+  trial names. Use sizes that are really different and not square - a square
+  trial alone hides a width and a depth swapped.
+
+  **IT CHANGES THE FAMILY AND CHANGES IT BACK, AND SAYS SO.** It writes values,
+  so it is a MODIFY: it is not a read and does not pretend to be one. Every
+  value it touched is written back afterwards and read back, and the solid is
+  measured again against how it started. If the family does not come back
+  exactly as it was, the call fails and nothing from it is kept.
+
+  **A TRIAL REVIT CANNOT SOLVE FAILS THE CALL**, naming the trial and the
+  dimension that could not reach its value, and nothing is kept - constraints
+  that cannot be satisfied at some size are exactly what a flex exists to find,
+  and Revit itself may only warn about them.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The trials. Within a trial, parameter=value pairs with SEMICOLONS
+    # between; between trials, a PIPE - "Width=900; Depth=500 | Width=400;
+    # Depth=700". Lengths in millimetres, angles in degrees.
+    - name: trials
+      type: string
+      source: request
+  provides:
+    - name: allHeld
+      # Every labelled dimension and every tied connector read its parameter
+      # in every trial, and the solid moved whenever its planes did - and,
+      # from version 3, a nested family did too, where there are any. A
+      # statement about the checks this made, not a proof of anything else.
+      role: result
+      type: bool
+    - name: trialResults
+      # One line per trial: the sizes tried and what the geometry read.
+      role: result
+      type: IList<string>
+    - name: restored
+      # Every value put back and the solid measured the same as before the
+      # first trial - each solid by its own id, and an array's copies that
+      # Revit remade with new ids when a trial changed the count by shape:
+      # the same boxes, matched one to one (version 2, 5b-373). The findings
+      # say how many were judged each way. Version 3 (5b-367): every nested
+      # family's own extent too, by the same rule.
+      role: result
+      type: bool
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was tried, in plain words. Empty when the flex ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-23'
+  by: Ajmal PS
+  model: louvre-scratch (1,598 elements), Revit 2020, session 49564
+  positive_case: 'run ONCE on the live model through the Keep or Discard box in Revit (D-119)
+    on 2026-11-23; the modeller saw the result in Revit and pressed Keep, and Revit kept it
+    as one undo step. returned allHeld true, dbNamespace Autodesk.Revit.DB, findings 4 item(s)
+    [Flexed 2 size(s) and put the family back: solid 400 x 40 x 2..., Trial 1 (Test_Height=600):
+    solid 400 x 40 x 537.8 mm, centre..., Trial 2 (Test_Height=200): solid 400 x 40 x 132.8
+    mm, centre..., ...], flags BindingFlags, invariant CultureInfo, kindOf Func`2, kindsNew
+    5 item(s) [[length, ], [angle, ], [number, ], ...], kindsOld 5 entry(ies), mm Func`2,
+    notAFamily false, originals 1 entry(ies), planned 2 item(s) [System.Collections.Generic.List`1[System.Tuple`3[Autodesk.Re...,
+    System.Collections.Generic.List`1[System.Tuple`3[Autodesk.Re...], refused (null), restored
+    true, revitAssembly RuntimeAssembly, sameKind Func`3, specNamed Func`3, tolerance 3.28083989501312E-05,
+    touched 1 entry(ies), trialResults 2 item(s) [Trial 1 (Test_Height=600): solid 400 x 40
+    x 537.8 mm, centre..., Trial 2 (Test_Height=200): solid 400 x 40 x 132.8 mm, centre...].
+    inputs came trials as given. on louvre-scratch'
+  negative_case: run with trials=No_Such_Size=600 instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned allHeld false, dbNamespace Autodesk.Revit.DB, findings
+    1 item(s) [Nothing was tried. "No_Such_Size" is not a parameter of this...], flags BindingFlags,
+    invariant CultureInfo, kindOf Func`2, kindsNew 5 item(s) [[length, ], [angle, ], [number,
+    ], ...], kindsOld 5 entry(ies), mm Func`2, notAFamily false, originals 0 entry(ies), planned
+    0 item(s), refused Nothing was tried. "No_Such_Size" is not a parameter of this family.,
+    restored false, revitAssembly RuntimeAssembly, sameKind Func`3, specNamed Func`3, tolerance
+    3.28083989501312E-05, touched 0 entry(ies), trialResults 0 item(s). inputs came trials
+    as given. on louvre-scratch
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: 3545dba0dc8cd0c7
+  fingerprint: 45c07425cb0038db
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `FamilyManager.Set / CurrentType / GetAssociatedFamilyParameter`,
+  `Dimension.FamilyLabel / Value`, `Element.get_BoundingBox(null)` and
+  `GenericForm.IsSolid` read the same 2020 through 2027 (api-surface, read
+  2026-09-24). A parameter's kind moved at 2022 and is read by reflection, the
+  same way SET_FAMILY_TYPE_VALUES reads it. Version 2 also reads
+  `BaseArray.GetOriginalMemberIds / GetCopiedMemberIds` and
+  `Group.GetMemberIds`, present in every reference assembly 2020 through
+  2027 (read 2026-10-08). Version 3 reads a nested `FamilyInstance` by the
+  same `Element.get_BoundingBox(null)` (`tools/api-surface --members`,
+  2020 through 2027, 2026-11-20).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "flex the family"                         -> here
+#   "try it at 900 wide and put it back"      -> here
+#   "make it 900 wide"                        -> SET_FAMILY_TYPE_VALUES - kept
+#   "check the family meets our standard"     -> CHECK_FAMILY_STANDARDS
+
+utterances:
+  - flex the family
+  - flex this family at 900 by 500 and 400 by 700
+  - try the family at different sizes and put it back
+  - resize test the family and check the geometry follows
+  - try it at 900 wide and put it back

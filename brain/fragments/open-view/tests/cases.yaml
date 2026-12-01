@@ -1,0 +1,93 @@
+positive:
+  - given: the exact name of a floor plan that exists and is not on screen
+    expect: >
+      the change requested, the view type named, and the finding saying plainly
+      that Revit has not performed it yet
+
+  - given: the name of a sheet
+    expect: >
+      it opens the same way. A sheet is a view, and "show me that sheet" is the
+      same request as "open that plan"
+
+  - given: the name of the view already on screen
+    expect: >
+      success having moved nothing, and said so. Re-opening the current view
+      would be a visible flicker for no reason
+
+  - given: a name differing only in capitals from a real view
+    expect: >
+      it still matches. A modeller types the name they remember, not the one
+      stored
+
+  - given: >
+      a name two views share, written "Kind: name" - "DrawingSheet: Site",
+      "CeilingPlan: Level 1"
+    expect: >
+      that one opens - the spelling every fragment taking a view accepts. Run
+      2026-10-13 on Revit 2020 (5b-456)
+
+  - given: any view at all, sent through revit_change
+    expect: >
+      the change requested, not refused. Version 1 ran inside Heron's
+      transaction and Revit refused every view there: "Cannot change the
+      active view of a modifiable document" (5b-456)
+
+  - given: >
+      VERSION 4, row 5b-1470 (a): viewName "Floor Plan: L1 - Architectural" on
+      a model where a floor plan and a ceiling plan share that name
+    expect: >
+      the FLOOR plan opened, not the ceiling plan - and "Ceiling Plans: L1 -
+      Architectural" opens the ceiling plan. Version 3 opened neither: it read
+      the kind only in the enum's spelling, "FloorPlan"
+
+negative:
+  - given: the name of a VIEW TEMPLATE
+    expect: >
+      REFUSED, naming the template as the reason, and "NOTHING HAS BEEN SENT TO
+      REVIT". THIS IS THE CASE THAT MATTERS. A template shares the name list and
+      is the most likely wrong answer to "open the ceiling plan" - failing
+      obscurely inside Revit instead would look like a broken tool
+
+  - given: a view name that does not exist in this project
+    expect: >
+      refused, nothing sent, AND NOTHING CREATED. Creating a view for a mistyped
+      name would leave a stray in the project for every typo
+
+  - given: two openable views sharing the same name
+    expect: >
+      refused with both listed and their types shown, rather than one picked.
+      Guessing which was meant puts the user somewhere they did not ask to be.
+      The refusal STARTS with the spellings to send instead, because a
+      finding reaches the chat cut to about sixty characters
+
+  - given: an empty view name
+    expect: >
+      refused with the instruction to name one, not a silent no-op
+
+  - given: any run at all
+    expect: >
+      NO TRANSACTION OPEN, NOTHING CREATED, NOTHING CLOSED. This puts an
+      existing view on screen and does nothing else
+
+  - given: >
+      a sheet's number, or Revit's title-bar spelling "Sheet: OV1 - name"
+    expect: >
+      "no view called" - neither is a name this reads. Measured 2026-10-13
+
+  - given: >
+      VERSION 4, row 5b-1470 (a): viewName "Section: L1 - Architectural" where
+      no section has that name
+    expect: >
+      nothing opened, and the answer naming the kinds that name IS under -
+      the browser's words never widen a match onto another kind of view
+
+second_route:
+  - >
+    The view tab bar in Revit after the operation completes. The requested view
+    should be the active tab - and if it is not, the request was refused rather
+    than silently ignored
+
+  - >
+    The Project Browser, for the refusals. A name that this reported as missing
+    should be missing there too, and a name it called a template should show as
+    one

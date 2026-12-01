@@ -1,0 +1,145 @@
+heron-agent: HERON-QA-BIM-011
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-034
+semantic-identity: "which family instances of these categories are mirrored, and which are only flipped"
+kind: action
+domain: revit.qa
+capability: REPORT_MIRRORED_INSTANCES
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Lists the doors, fixtures, equipment - any family instances of the
+  categories you name - that have been MIRRORED, and separately the ones whose
+  flip arrows have been used, counted per category and per *"Family: Type"*,
+  with every element's id. It changes nothing.
+
+  **A MIRRORED DOOR SCHEDULES THE WRONG HANDING.** Mirroring reflects the
+  geometry: a left-hand door now draws as a right-hand one while its type,
+  its schedule row and anything ordered from that schedule still say left.
+  Nothing in Revit warns about it, so it is found by looking, and this is the
+  looking.
+
+  **MIRRORED AND FLIPPED ARE DIFFERENT, AND ARE NEVER FOLDED TOGETHER.** A flip
+  uses the family's own hand or facing arrows - the family author allowed it,
+  and a flipped door is NOT a mirrored door. One instance can be mirrored AND
+  flipped. So each of the three flags is counted on its own and printed per
+  element, and `mirrored`, `handFlipped` and `facingFlipped` are three lists. A
+  facing flip matters too: it leaves the door's From Room and To Room as they
+  were (FRAGMENT-ISSUES row 5b-212), and REPORT_DOOR_ROOM_LINKS is what checks
+  those against the rooms.
+
+  **FAMILY INSTANCES ONLY, AND A CATEGORY WITH NONE IS SAID.** Ducts, pipes and
+  walls are not families and carry no such flag. A category named with no
+  family instances in it is reported as that - never as a zero that reads like
+  a pass.
+
+  **WHAT IS NOT CHECKED:** linked models; whether a mirrored instance is
+  actually wrong (some families are drawn to be mirrored); and a nested shared
+  component, which turns with the family it sits in - such a row names the
+  family it is nested in and is NOT counted in any total, so one mistake is
+  not counted twice.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # RESOLVED categories, by name in Revit - "Doors, Plumbing Fixtures".
+    - name: categories
+      type: IList<Category>
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: mirrored
+      # Instances whose Mirrored flag is set - the answer.
+      role: result
+      type: IList<ElementId>
+    - name: handFlipped
+      # Instances whose hand flip arrow has been used. Kept apart from
+      # `mirrored`: a flip is not a mirror.
+      role: result
+      type: IList<ElementId>
+    - name: facingFlipped
+      # Instances whose facing flip arrow has been used. A facing flip leaves
+      # From Room and To Room unchanged (row 5b-212).
+      role: result
+      type: IList<ElementId>
+    - name: instancesChecked
+      # How many family instances were examined. A count of work DONE, not of
+      # things found (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection, mirror-elements with this phase''s own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned categoryIds 1 item(s) [-2000080], categoryNames 1 item(s) [Furniture], facingFlipped
+    2 item(s) [345459, 345460], findings 10 item(s) [2 family instance(s) checked in Furniture:
+    2 MIRRORED, 0 han..., BY CATEGORY - instances / MIRRORED / hand flipped / facing f...,   Furniture:
+    2 / 2 / 0 / 2, ...], handFlipped 0 item(s), instancesChecked 2, mirrored 2 item(s) [345459,
+    345460], rowsShown 200. inputs came categories as given (1). on Project2'
+  negative_case: 'run with asCopy=False, categories=Walls, categoryName=Furniture, inViewOnly=FloorPlan:
+    Level 1, planeFrom=5000,0,0, planeTo=5000,6000,0 instead - chosen because it should not
+    contain what this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    set-selection, mirror-elements with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned categoryIds
+    1 item(s) [-2000011], categoryNames 1 item(s) [Walls], facingFlipped 0 item(s), findings
+    9 item(s) [0 family instance(s) checked in Walls: 0 MIRRORED, 0 hand fl..., BY CATEGORY
+    - instances / MIRRORED / hand flipped / facing f...,   Walls: NO FAMILY INSTANCES - none
+    placed, or a category ma..., ...], handFlipped 0 item(s), instancesChecked 0, mirrored
+    0 item(s), rowsShown 200. inputs came categories as given (1). on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: afaee89d7b0f91b0
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `FamilyInstance.Mirrored`,
+  `HandFlipped`, `FacingFlipped`, `Symbol`, `SuperComponent` and
+  `ElementType.FamilyName` were each read with tools/api-surface as present and
+  unchanged 2020 through 2027. `ElementMulticategoryFilter` and
+  `OfClass(typeof(FamilyInstance))` are the same on every release. No units API
+  is called and no `ElementId` is read as a number.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "which doors are mirrored"            -> here. Until this card it resolved
+#                                            to MIRROR_ELEMENTS, which CHANGES
+#                                            the model - a question answered by
+#                                            a write
+#   "are any doors flipped"               -> here when the question is which
+#                                            ones; REPORT_DOOR_ROOM_LINKS when it
+#                                            is whether From/To Room read
+#                                            backwards
+#   "mirror these to the other room"      -> MIRROR_ELEMENTS. One reads, one
+#                                            changes
+#   "flip the door" / "the handing is
+#    wrong, fix it"                       -> FLIP_ELEMENTS
+#   "check the model against our naming
+#    standard"                            -> CHECK_MODEL_STANDARDS - names and
+#                                            data, not handing
+
+utterances:
+  - which doors are mirrored
+  - are any of the fixtures mirrored
+  - list the mirrored family instances
+  - which doors have been mirrored or flipped
+  - are the doors mirrored
+  - which fixtures have been mirrored
+  - is this door mirrored
+  - is this fixture mirrored
+  - is anything mirrored in this model

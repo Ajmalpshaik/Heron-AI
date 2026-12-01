@@ -1,0 +1,38 @@
+# Heron - what the Python side REQUIRES.
+#
+# INSTALLING BY HAND? Use the lock, not this file - it is what Setup runs:
+#
+#     python -m pip install --user --require-hashes -r requirements-lock.txt
+#
+# requirements-lock.txt is THE SOURCE OF VERSIONS: every package pinned and
+# hashed, PyYAML and the MCP package together. This file alone installs only
+# PyYAML, unpinned - enough for brain/ and the CLI tools, NOT for the chat:
+# `mcp` is in requirements-optional.txt, because brain/ runs without it.
+#
+# In plain words - everything a PC needs for Heron, Python first:
+#     docs/WHAT-TO-INSTALL.md
+#
+# Per-user, no administrator rights: D-01. The optional packages are in
+# requirements-optional.txt, and every one of them degrades rather than
+# breaks - run `python tools/check-dependencies.py` to see which are here.
+#
+# THIS FILE IS THE LIST. brain/README.md points at it rather than repeating
+# it, because a list typed in two places is a list that goes stale in one.
+#
+# Each entry is preceded by a line of the form
+#     # <import name> | <what Heron uses it for> | <what happens without it>
+# and tools/check-dependencies.py reads it. Keep the shape if you add one.
+#
+# NO VERSION FLOORS ARE ASSERTED. Nothing here has been measured against an
+# older release, so a floor would be a guess wearing a number. When one is
+# measured, write it on the package's own line (`PyYAML>=6.0`): pip reads it,
+# and tools/check-dependencies.py holds the installed version against it and
+# against the pin in requirements-lock.txt, and reports an older one as NEEDS
+# AN UPDATE (R-78, built 2026-11-20).
+#
+# THE VERSIONS THE INSTALLER PUTS ON A PC are in requirements-lock.txt - one
+# measured set, pinned and hashed, for the one-step install (2026-10-17). This
+# file stays the list; that one is an answer to "which versions".
+
+# yaml | reading fragment.yaml, the skill definitions, and every generated report | nothing in brain/ or tools/ runs
+PyYAML

@@ -1,0 +1,177 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-081
+semantic-identity: "attach the tops of these walls to the roof or floor above, or detach them"
+kind: action
+domain: revit.elements
+capability: ATTACH_WALLS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# EACH WALL FINDS ITS OWN TARGET: the nearest roof, floor or ceiling whose plan
+# extent overlaps it, above its top or below its base. A wall with nothing
+# there is named and left - nothing guessed across the building.
+#
+# REVIT 2025 opened wall attachment to code (Wall.AddAttachment,
+# RemoveAttachment, GetAttachmentIds), so the card declares 2025 on. On older
+# releases the attachment is done by hand.
+#
+# READ BACK: each wall's attachments at that end read again.
+#
+# SET_ELEMENT_LEVEL sets a wall's levels and offsets; this attaches it to an
+# element, which follows that element when it moves.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Attaches the tops or bases of walls to the roof, floor or ceiling above or
+  below each one, or a base to the terrain - Attach Top/Base - or detaches
+  them.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `where`. The words
+# beside each say what an empty value means, and the C# already reads empty
+# as not asked, so a value left out now binds as if typed empty - where the
+# binder refused it as one "the CALLER supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # "top" or "base"; an EMPTY value means top.
+    - name: where
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # true removes the attachments at that end instead; false, or not said,
+    # attaches.
+    - name: detach
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: attached
+      role: result
+      type: int
+    - name: attachedIds
+      role: result
+      type: IList<ElementId>
+    - name: noTarget
+      # Walls with no roof, floor or ceiling over or under them (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: report
+      # ONE STRING, wall by wall (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-07'
+  by: Ajmal PS
+  model: Attach Walls Scratch 2026 (3,332 elements), Revit 2026, session 35148
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-in-region with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned attached 4, attachedIds 4 item(s)
+    [354975, 354976, 354977, ...], detach false, end top, findings 5 item(s) [4 wall(s) attached
+    at the top and read back; 0 with nothing ..., wall 354975: top attached to Roofs 354983.,
+    wall 354976: top attached to Roofs 354983., ...], hosts 1 item(s) [(Autodesk.Revit.DB.FootPrintRoof,
+    Autodesk.Revit.DB.Bounding...], lines 4 item(s) [wall 354975: top attached to Roofs 354983.,
+    wall 354976: top attached to Roofs 354983., wall 354977: top attached to Roofs 354983.,
+    ...], location AttachmentLocation, noTarget 0 item(s), refusal (null), report wall 354975:
+    top attached to Roofs 354983. | wall 354976: top attached to Roofs 354983. | wall 354977:
+    top attached to Roofs 354983. | wall 354978: top attached to Roofs 354983., tried 4 item(s)
+    [(Autodesk.Revit.DB.Wall, 354983), (Autodesk.Revit.DB.Wall, 354983), (Autodesk.Revit.DB.Wall,
+    354983), ...]. inputs came elements from select-in-region (4); where as given; detach
+    not given - false (optional). on Attach Walls Scratch 2026'
+  negative_case: 'run with minMm=19500,-500,-100, maxMm=26500,4500,3500, categories=Walls,
+    exact=false, includeLinks=false, where=top instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running select-in-region
+    with this phase''s own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned attached 0, attachedIds 0 item(s), detach false,
+    end top, findings 2 item(s) [0 wall(s) attached at the top and read back; 2 with nothing
+    ..., Nothing to attach to above: 354979, 354980], hosts 1 item(s) [(Autodesk.Revit.DB.FootPrintRoof,
+    Autodesk.Revit.DB.Bounding...], lines 1 item(s) [Nothing to attach to above: 354979, 354980],
+    location AttachmentLocation, noTarget 2 item(s) [354979, 354980], refusal (null), report
+    Nothing to attach to above: 354979, 354980, tried 0 item(s). inputs came elements from
+    select-in-region (2); where as given; detach not given - false (optional). on Attach Walls
+    Scratch 2026'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 00aa6ad7173600ca
+
+revit: ["2025", "2026", "2027"]
+runtime: [net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  Wall.AddAttachment, RemoveAttachment, GetAttachmentIds and AttachmentLocation
+  are present from 2025 and absent in 2020 to 2024 - read off RevitAPI.xml in
+  the Nice3point reference packages for all eight releases on 2026-10-12 - so
+  the card declares 2025 to 2027 only.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "attach these walls to the roof"          -> here
+#   "detach the wall tops"                    -> here, detach
+#   "attach the wall bases to the terrain"    -> here, base
+#   "set the wall top to level 2"             -> SET_ELEMENT_LEVEL, topLevelId
+#   "attach these columns to the roof"        -> ATTACH_COLUMNS - columns,
+#                                                with the target selected
+#   "which walls are attached to the roof"    -> REPORT_WALL_ATTACHMENTS - a
+#                                                question, read (row 5b-1924)
+#   "attach all walls to the roof"            -> SHAPE_WALL_TOPS_TO_ROOF on
+#                                                Revit 2022 to 2024, a profile
+#                                                edited to the roof; here from
+#                                                2025 (measured 2026-11-16)
+#
+# ON 2020 TO 2024 THIS CARD IS NOT OFFERED, so its sentences rank another
+# card there. Measured 2026-11-01 (brain/heron_retrieve.py, scratch store,
+# model backend): four of them now rank ATTACH_COLUMNS first, where before
+# they ranked PLACE_HOSTED_FAMILY, PLACE_AREA_REINFORCEMENT, PAINT_FACES and
+# CREATE_FROM_ROOM_BOUNDARIES - none of which attaches a wall either. Handed walls, ATTACH_COLUMNS changes
+# nothing and says none of them is a column. On those releases a wall is
+# attached by hand.
+#
+# NO ROUTE BEFORE 2025, CHECKED AGAIN 2026-11-15 for issue #852 (Villa 2,
+# Revit 2024). Read off RevitAPI.xml and RevitAPIUI.xml in the Nice3point
+# reference packages 2020.2.90, 2021.1.100, 2022.1.80, 2023.1.90, 2024.0.0
+# and 2025.4.60: no Wall attachment member before 2025; the wall's "top is
+# attached" parameter is read-only; and Revit's own Attach Top/Base is not a
+# command an add-in can post (no Attach entry in the posted-command list of
+# 2020 or 2024). So on 2020 to 2024 Heron cannot attach a wall at all, and
+# the lookup now opens its answer with "NOT ON REVIT 2024" above the tool it
+# offers (#853 item C6). The fallback #852 asks for - shaping a wall's top
+# to a gable - is row 5b-1672; the question is Q-91.
+#
+# Q-91 ANSWERED 2026-11-16 (Ajmal PS, shape 2): SHAPE_WALL_TOPS_TO_ROOF,
+# DRAFT, declared 2022 to 2024 only, edits each wall's profile so its top
+# follows the roof above it - a sketch that does NOT follow the roof when it
+# changes, which its answer says. Not a widening of this card: a different
+# call and result, on releases this card cannot run on. Measured 2026-11-16
+# (heron_brain.lookup, scratch store, model backend): "attach all walls to
+# the roof" reaches it by identity on 2022 and 2024 and this card on 2025
+# and 2026; on 2021 the answer opens "NOT ON REVIT 2021" and names this
+# card, so a wall there is still attached by hand.
+
+utterances:
+  # ADDED 2026-11-07, issue #799 routing table: ranked DIMENSION_ELEMENT_FACES
+  # first on Villa 1. On Revit 2024 this card is not offered (no API for it
+  # before 2025) and the answer names it as another release's (#801).
+  - extend wall height up to the underside of the roof
+  - attach these walls to the roof above
+  - attach the wall tops to the slab
+  - detach the tops of these walls
+  - attach the bases of these walls to the floor below
+  - attach the bottom of these walls to the toposolid

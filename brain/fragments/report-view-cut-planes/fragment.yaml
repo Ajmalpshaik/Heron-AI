@@ -1,0 +1,120 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-129
+semantic-identity: "where does each section and elevation cut, which way does it look, how deep is its far clip"
+kind: action
+domain: revit.views
+capability: REPORT_VIEW_CUT_PLANES
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO REPORT_VIEW_SETTINGS (report-view-
+# settings), on the owner's instruction in conversation: "make sure there is
+# no duplicate tools". Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to REPORT_VIEW_SETTINGS. Its viewName became the views list
+# there, which takes 'Section: Section 1' the same way; left out it reads
+# every section, elevation and detail view, as an empty viewName did here. Its
+# viewCount is cutViewCount there. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: REPORT_VIEW_SETTINGS
+  why: >
+    The same kind of job: read how a view is set up, and never change it.
+    REPORT_VIEW_SETTINGS version 2 lists, for each section, elevation and
+    detail view named - or every one in the model when none is - a point on
+    its cut plane in millimetres, the direction it looks (the opposite of
+    ViewDirection) and its far clip, on or off and how deep, in cutPlanes and
+    cutViewCount; a plan named is not listed there.
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# "LOOKING" IS THE OPPOSITE OF ViewDirection: Revit's ViewDirection points
+# from the model OUT towards the viewer, so a section looking north has a
+# ViewDirection of south. The answer prints the looking direction.
+#
+# The far clip is Revit's own text, on or off and how deep.
+#
+# A view name may carry its kind - "Section: Section 1"; empty reads every
+# section, elevation and detail view.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Lists each section, elevation and detail view with a point on its cut plane
+  in millimetres, the direction it looks, and whether its far clip is on and
+  how deep.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # One view by name, or "Section: Section 1"; an EMPTY value reads every
+    # section, elevation and detail view.
+    - name: viewName
+      type: string
+      source: request
+  provides:
+    - name: cutPlanes
+      # ONE STRING, a line per view, because a list reaches the chat cut to
+      # three entries.
+      role: result
+      type: string
+    - name: viewCount
+      role: result
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: 'run as it would normally be run. returned MmPerFoot 304.8, bare Section
+    1, colon 7, cutPlanes Section: Section 1 | cuts through -600,600,-500 mm | looking 1,0,0
+    | far clip (not read), 11200, findings 1 item(s) [1 section, elevation or detail view(s)
+    read.], lines 1 item(s) [Section: Section 1 | cuts through -600,600,-500 mm | looking...],
+    mm Func`2, unit Func`2, viewCount 1, wanted Section: Section 1, wantedKind Section. inputs
+    came viewName as given. on Project2'
+  negative_case: 'run with categoryName=Walls, inViewOnly=Heron 3D, viewName=Section: No Such
+    Section instead - chosen because it should not contain what this fragment reports. returned
+    MmPerFoot 304.8, bare No Such Section, colon 7, cutPlanes , findings 1 item(s) [No section,
+    elevation or detail view is named "Section: No S...], lines 0 item(s), mm Func`2, unit
+    Func`2, viewCount 0, wanted Section: No Such Section, wantedKind Section. inputs came
+    viewName as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: c20abe73f2a365b7
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. View.Origin and ViewDirection and the
+  parameters VIEWER_BOUND_FAR_CLIPPING and VIEWER_BOUND_OFFSET_FAR are present
+  2020 through 2027 - read off RevitAPI.xml in the Nice3point reference
+  packages for all eight releases on 2026-10-12.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "where does section 3 cut"                -> here
+#   "which way does this elevation look"      -> here
+#   "move the section 500 mm north"           -> MOVE_VIEW_CUT_PLANE
+#   "make a section through these"            -> CREATE_SECTION_VIEW
+
+utterances:
+  - where does section 3 cut the model
+  - which way does this elevation look
+  - list the sections with their far clip depth
+  - where are the cut lines of the sections

@@ -1,0 +1,149 @@
+positive:
+  - given: spacings 6000, 6000, 7500, 6000 across and 8000, 8000 up
+    expect: >
+      FIVE lettered grids A to E and THREE numbered 1 to 3 - CHECKED by
+      dimensioning between two of them in the model, because the count being
+      right and the positions being wrong is the failure this fragment guards
+
+  - given: firstLetter "A" and firstNumber 1
+    expect: A, B, C, D, E and 1, 2, 3 - the sequence a drawing uses
+
+  - given: a run long enough to pass Z
+    expect: >
+      AA, AB after Z - not a stop, and not A1. Letters increment the way a
+      drawing does
+
+  # VERSION 4 (2026-11-21, row 5b-1948, issue #1174) - what was made is
+  # said in `findings`, and `refused` holds a refusal and nothing else. Each
+  # FAILS on version 3, which put the line saying what was made in `refused`.
+  # NOT RUN - NEEDS-CHECKING Group PI (PI1 to PI3).
+  - given: >
+      VERSION 4, gridLines "4000,-6000,0; 8000,-6000,0" and gridNames "Wing"
+      - the call seen on 2026-11-21 - kept
+    expect: >
+      one grid named Wing; `refused` EMPTY; `findings` one line, "1 grid
+      line(s) drawn between the points given, each one level"
+  - given: VERSION 4, spacingsAcross "6000, 6000" and spacingsUp "6000, 6000"
+    expect: >
+      six grids; `refused` empty; `findings` "2 spacing(s) across gave 3
+      lettered grid(s), and 2 spacing(s) up gave 3 numbered grid(s) ..."
+  - given: >
+      VERSION 4, centreMm "0,0", radiiMm "6000", spokeAnglesDegrees "0, 180",
+      sweep 0 to 90
+    expect: >
+      one arc and two spokes; `refused` empty; `findings` the line naming
+      the arcs and spokes and the names Revit gave, and a line saying the 180
+      spoke lies outside the sweep
+
+negative:
+  - given: four spacings across
+    expect: >
+      FIVE grids, not four. THIS IS THE FIRST CASE TO RUN. Spacings are GAPS,
+      and reading them as positions gives one grid too few and every line in the
+      wrong place - and both readings look sensible to somebody checking the code
+
+  # VERSION 5 (2026-11-26, D-207) - A NAME ALREADY TAKEN IS SKIPPED AND THE
+  # REST ARE MADE. The first two cases below were versions 2 to 4's "refused before
+  # any grid is made"; each now expects the skip, and each FAILS on version 4,
+  # which makes nothing and has no `skipped`. NOT RUN - NEEDS-CHECKING Group QZ.
+  - given: >
+      VERSION 5. A scratch project that already has a grid called "B";
+      firstLetter "A", spacingsAcross "6000,6000", no spacings up
+    expect: >
+      grids A and C made where they fall - A at the start, C 12000 mm on - and
+      no grid between them; B NOT made -
+      `skipped` one line, "'B' - grid 'B' in this project already has that
+      name; not made"; `findings` saying 1 grid skipped and 2 made; `refused`
+      EMPTY. The Grids count up by two, not three and not none
+  - given: VERSION 5. A project with a grid "b", firstLetter "A" across two gaps
+    expect: >
+      B skipped exactly as above - names are compared ignoring capitals, as
+      Revit compares them - and A and C made
+  - given: >
+      VERSION 5, the whole call skipped. gridLines one line, gridNames "B", in
+      the project that has "B"
+    expect: >
+      NOTHING MADE; `skipped` naming B, and `refused` "NO GRID WAS CREATED:
+      every grid asked for was skipped because its name is taken ...". The
+      answer must not read as a change
+
+  - given: empty spacings in both directions
+    expect: refused before anything is created
+
+  - given: spacings in one direction only
+    expect: >
+      that direction set out, the other left alone, and the overhang still
+      sensible rather than zero-length lines
+
+  # VERSION 2 (2026-11-01) - CREATE_GRID merged in. Each FAILS on version 1,
+  # which had no `gridLines`. NOT RUN.
+  - given: >
+      gridLines "0,0,0; 30000,0,0" and gridNames "13", the other inputs left
+      out
+    expect: one grid named 13, 30 m long, seen on every plan at that place
+  - given: gridLines "0,0,0; 30000,0,0.5" - half a millimetre apart in height
+    expect: >
+      still created, both ends forced onto one height. Refusing a millionth of
+      a foot would be correct and useless
+  - given: gridLines "0,0,0; 30000,0,500"
+    expect: >
+      REFUSED, naming 500 mm and saying a grid is a vertical plane; nothing
+      created - Revit's own exception names a curve, not a height
+  - given: gridLines "0,0,0; 0,0,0"
+    expect: refused - there is no direction for the grid to run in
+  - given: gridLines "0,0,0; 30000,0,0" and gridNames "5" in a project with grid 5
+    expect: refused before creation; the Grids count unchanged
+  - given: gridLines and spacingsAcross "6000" together
+    expect: refused - one or the other - nothing created
+  - given: VERSION 2, spacingsAcross "6000, 0, 6000"
+    expect: refused - a gap of 0 puts two grids on one line - nothing created
+  - given: VERSION 2, spacingsAcross "6000, 6000" with spacingsUp blank or left out
+    expect: >
+      three lettered grids and NO numbered grid. Version 1 put a numbered grid
+      on the origin here (it read the list as one position)
+
+  # VERSION 3 (2026-11-01) - CREATE_RADIAL_GRIDS merged in. Each FAILS on
+  # version 2, which had no radial input. NOT RUN.
+  - given: >
+      centreMm "0,0", radiiMm "6000, 12000", spokeAnglesDegrees "0, 30, 60,
+      90", startDegrees 0, endDegrees 90, everything else left out
+    expect: >
+      6 grids created - two quarter-circle arcs and four spokes 12 m long -
+      and namedAs as Revit numbered them, read back; one Ctrl+Z removes all six
+  - given: the same with startDegrees 0 and endDegrees 360
+    expect: two arcs drawn just short of a closed circle - a grid cannot be closed
+  - given: the same with a spoke at 180 degrees and the sweep 0 to 90
+    expect: >
+      the 180 spoke drawn, and `findings` saying it lies outside the arcs'
+      sweep - never dropped. (`refused` until version 4, row 5b-1948)
+  - given: radiiMm empty, spokeAnglesDegrees "0, 90", centreMm "0,0", sweep 0 to 90
+    expect: refused - spokes need a radius to run to - and no grid made
+  - given: radiiMm "0", centreMm "0,0", sweep 0 to 90
+    expect: refused before anything is made
+  - given: centreMm "0,0", radiiMm "6000", the sweep left out
+    expect: >
+      refused - the sweep is asked, never assumed - nothing made. (On
+      CREATE_RADIAL_GRIDS it could not be left out at all.)
+  - given: centreMm "0,0", radiiMm "6000", sweep 0 to 90, and spacingsAcross "6000"
+    expect: refused - one input at a time - nothing made
+  - given: a radial grid with gridNames "R1"
+    expect: refused - radial grids are named by Revit - nothing made
+  - given: >
+      a radial grid one of whose arcs Revit refuses (a radius too small for
+      Revit's shortest curve, beside a good one)
+    expect: >
+      NOTHING kept - refused before anything is made where the curve itself
+      cannot be built, or the call throws and the whole change rolls back
+      where Revit refuses the grid. CREATE_RADIAL_GRIDS kept the others; not
+      carried, on purpose
+
+  # VERSION 4 (2026-11-21, row 5b-1948, issue #1174) - a refusal says
+  # nothing was made. Its positives are under `positive:`. NOT RUN -
+  # NEEDS-CHECKING Group PI (PI4).
+  - given: VERSION 4, gridLines "0,0,0; 30000,0,500"
+    expect: >
+      refused as version 3 refused - 500 mm named, nothing created - and
+      `findings` EMPTY: a refusal says nothing was made, and nothing says it was
+
+second_route:
+  - Dimension between two adjacent grids in the model and compare against the spacing that was asked for

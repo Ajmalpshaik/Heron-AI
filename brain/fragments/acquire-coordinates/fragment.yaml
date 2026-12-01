@@ -1,0 +1,111 @@
+heron-agent: HERON-REVIT-DOC-004
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-049
+semantic-identity: "acquire coordinates from this linked model, so ours match the architect's"
+kind: action
+domain: revit.document
+capability: ACQUIRE_COORDINATES
+version: 1
+source: OFFICIAL
+risk: ADMIN
+
+purpose: >
+  Acquires coordinates from one linked Revit model: the link's shared system,
+  origin and True North become this model's, based on where the link sits now.
+  Manage > Coordinates > Acquire Coordinates - the step that puts an MEP model
+  on the architect's survey system.
+
+  **NO ELEMENT IS SHIFTED, AND WHERE EVERYTHING IS SAID TO BE CHANGES.** No element's
+  internal position changes; every shared position, spot reading and exported
+  position does. So the shared position of the internal origin is
+  read BEFORE and AFTER, east/west, north/south, elevation and angle to True
+  North, and both are reported - the evidence of what changed.
+
+  **IT IS ADMIN, AND IT IS THE LINK THAT DECIDES.** A link placed in the wrong
+  spot hands over the wrong system, and everything exported afterwards carries
+  it. CHECK_LINK_COORDINATES is the read to run first.
+
+  **A REVIT LINK ONLY.** Acquiring from a CAD link takes a different id and is
+  not done here. Publishing INTO a link changes the linked file and is not
+  done here either.
+
+  ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The link to acquire from, by its instance name as the Project Browser's
+    # Revit Links shows it.
+    - name: linkInstance
+      type: RevitLinkInstance
+      source: request
+  provides:
+    - name: acquired
+      role: result
+      type: bool
+    - name: before
+      # The shared position of this model's internal origin before: E/W and
+      # N/S and elevation in mm, angle to True North in degrees.
+      role: accounting
+      type: string
+    - name: after
+      # The same, read back from Revit after acquiring - never assumed.
+      role: result
+      type: string
+    - name: refused
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (2,960 elements), Revit 2020, session 30308
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned acquired true, after E/W -5000
+    mm, N/S 0 mm, elevation 0 mm, angle to True North 0 degrees, before E/W 0 mm, N/S 0 mm,
+    elevation 0 mm, angle to True North 0 degrees, findings 3 item(s) [Acquired shared coordinates
+    from ''HeronLinkSource.rvt : 2 : ..., This model''s internal origin, in shared coordinates
+    - before..., NO ELEMENT MOVED. Every shared coordinate, spot coordinate a...], origin
+    Func`1, refused 0 item(s). inputs came linkInstance as given. on Project1'
+  negative_case: 'run with linkInstance=HeronLinkSource.rvt : 1 : location <Not Shared> instead
+    - chosen because it should not contain what this fragment reports - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned acquired false,
+    after , before , findings 1 item(s) [''HeronLinkSource.rvt : 1 : location <Not Shared>''
+    is not loa...], origin Func`1, refused 1 item(s) [''HeronLinkSource.rvt : 1 : location
+    <Not Shared>'' is not loa...]. inputs came linkInstance as given. on Project1'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 72d0e08226c642cf
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Document.AcquireCoordinates(ElementId)`,
+  `Document.ActiveProjectLocation` and `ProjectLocation.GetProjectPosition` with
+  `ProjectPosition`'s four values are present 2020 through 2027, read with
+  tools/api-surface on 2026-10-14. Feet to millimetres by 304.8 (D-20).
+
+# ROUTING - the same rows are in CHECK_LINK_COORDINATES and SET_PROJECT_LOCATION.
+#
+#   "acquire coordinates from the architecture link" -> here
+#   "check the links' shared coordinates"   -> CHECK_LINK_COORDINATES - a read,
+#                                              and the one to run first
+#   "set the project location"              -> SET_PROJECT_LOCATION - the site's
+#                                              place on the earth, not the link's
+#   "where is the project"                  -> REPORT_LOCATION
+
+utterances:
+  - acquire coordinates from the architecture link
+  - take the survey system from the linked model
+  - get our coordinates from the architect's model
+  - acquire shared coordinates from this link

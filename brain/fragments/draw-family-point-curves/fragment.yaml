@@ -1,0 +1,121 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-051
+semantic-identity: "draw lines or splines through the points of an adaptive or pattern-based family, so they move with the points"
+kind: action
+domain: revit.families
+capability: DRAW_FAMILY_POINT_CURVES
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Draws LINES AND SPLINES THROUGH POINTS in an adaptive component, a
+  pattern-based panel or a mass open in the Family Editor - Spline Through
+  Points, or a line picked between two points. A curve drawn through the
+  points is hosted by them and moves when they move, which is what makes a
+  panel follow the cell it is placed in and an adaptive beam follow its two
+  clicks. A form built on these curves follows in turn.
+
+  **THE POINTS ARE NAMED BY PLACEMENT NUMBER** - "1,2" - or by unique id, one
+  curve per group, `|` between groups: "1,2 | 2,3 | 3,4 | 4,1" is the four
+  edges of a panel. Two points make a line, three or more a spline through all
+  of them in the order given.
+
+  **REFERENCE LINES OR MODEL LINES, THE CALLER'S CHOICE.** A reference line
+  builds geometry and is not seen in a project; a model line is.
+
+  **READ BACK, ALL OR NOTHING**: each curve's points are read again in order;
+  one that does not run through the points asked fails the call. The curves'
+  ids come back for CREATE_CONCEPTUAL_FORM.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Points by placement number or id, commas between, `|` between curves -
+    # "1,2 | 2,3 | 3,4 | 4,1".
+    - name: curves
+      type: string
+      source: request
+    # True for reference lines, false for model lines.
+    - name: referenceLines
+      type: bool
+      source: request
+  provides:
+    - name: curveIds
+      # The new curves' unique ids, commas between, in the order given.
+      role: result
+      type: string
+    - name: drawnCurves
+      # Every curve as read back - line or spline, id, the points, length - on
+      # ONE line.
+      role: result
+      type: string
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was drawn, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-03'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Family3, Project1 - active was Family1,
+    Revit 2024, session 32340'
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned curveIds 6259fe7f-66c3-4c54-9f5f-1cb8c3f8520b-00001d92,6259fe7f-66c3-4c54-9f5f-1cb8c3f8520b-00001d93,6259fe7f-66c3-4c54-9f5f-1cb8c3f8520b-00001d94,6259fe7f-66c3-4c54-9f5f-1cb8c3f8520b-00001d95,
+    drawnCurves line 6259fe7f-66c3-4c54-9f5f-1cb8c3f8520b-00001d92 through 1,2, 1000 mm  ||  line
+    6259fe7f-66c3-4c54-9f5f-1cb8c3f8520b-00001d93 through 2,3, 1000 mm  ||  line 6259fe7f-66c3-4c54-9f5f-1cb8c3f8520b-00001d94
+    through 3,4, 1000 mm  ||  line 6259fe7f-66c3-4c54-9f5f-1cb8c3f8520b-00001d95 through 4,1,
+    1000 mm, findings 2 item(s) [4 model curve(s) drawn through the points and read back.
+    Eac..., A surface or a solid on these curves is CREATE_CONCEPTUAL_FO...], groups 4 item(s)
+    [(System.Collections.Generic.List`1[Autodesk.Revit.DB.Referen..., (System.Collections.Generic.List`1[Autodesk.Revit.DB.Referen...,
+    (System.Collections.Generic.List`1[Autodesk.Revit.DB.Referen..., ...], invariant CultureInfo,
+    mm Func`2, notAFamily false, problems 0 item(s), referenceLines false, refused (null).
+    inputs came curves as given; referenceLines as given. on Family3
+  negative_case: run against 'Project1' instead - chosen because it should not contain what
+    this fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned curveIds , drawnCurves , findings 1 item(s) [The document
+    in front, "Project1", is a project, not a famil...], groups 0 item(s), invariant CultureInfo,
+    mm Func`2, notAFamily true, problems 0 item(s), referenceLines false, refused The document
+    in front, "Project1", is a project, not a family open in the Family Editor. Lines through
+    points are drawn inside an adaptive or pattern-based family - open it first.. inputs came
+    curves as given; referenceLines as given. on Project1
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 85c9771e00769aae
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `FamilyItemFactory.NewCurveByPoints(ReferencePointArray)` - which Autodesk's
+  remarks say throws outside a conceptual family - and
+  `CurveByPoints.IsReferenceLine` and `GetPoints` read the same 2020 through
+  2027 (the RevitAPI reference assemblies and XML remarks, read 2026-10-01).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "draw lines between the adaptive points"      -> here
+#   "draw a spline through these points"          -> here
+#   "add four adaptive points to this family"     -> PLACE_ADAPTIVE_POINTS
+#   "make a surface from these lines"             -> CREATE_CONCEPTUAL_FORM
+
+utterances:
+  - draw lines between the adaptive points
+  - connect points 1 2 3 and 4 with reference lines
+  - draw a spline through these points
+  - join the panel points with lines

@@ -1,0 +1,186 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-032
+semantic-identity: "the View/Sheet Sets this project holds - each set's name, and the sheets and views in it"
+kind: action
+domain: revit.sheets
+capability: LIST_SHEET_SETS
+# VERSION 2 (2026-10-17, FRAGMENT-ISSUES 5b-545): two sets that hold exactly
+# the same sheets and views are flagged - in their rows, in `sameSets` and in
+# a finding. Found 2026-10-14 on BL001A: a seventh set was made there holding
+# the same 8 sheets as the first, and this read named both without a word.
+# Version 1 was run and PROVEN the same day as this was written (2026-10-17,
+# NEEDS-CHECKING EA1, "Project1", Revit 2020). Its proof below was kept as the
+# record it is; its fingerprint no longer matched this code, so the card was
+# DRAFT again at the time, on Ajmal PS's choice that day, until Group FA's FA5
+# re-proves it.
+version: 2
+source: OFFICIAL
+risk: READ
+
+# WRITTEN 2026-10-14 FOR FRAGMENT-ISSUES ROW 5b-465. Ajmal PS asked "how many
+# sets are there" on his Revit 2020 job model 4355-BHVD-3D-21S10-BL001A, and
+# Heron had nothing that read a saved View/Sheet Set: "how many view/sheet
+# sets are there in the model" reached REPORT_VIEWPORT_TYPES, weakly, and the
+# one fragment that touches a set, MANAGE_SHEET_SETS, is a write that makes,
+# renames and deletes them. The answer that day - six sets, one of them empty
+# - came from a scratch read under another fragment's contract.
+#
+# A NEW CARD, NOT A WIDENING OF LIST_SHEETS. LIST_SHEETS is the obvious host -
+# a READ that needs only the document - and it is PROVEN: any change under its
+# impl/ makes its proof stale, and "list the sheets", one of the most asked
+# questions in the library, would go back to DRAFT for an answer about a
+# different element. A saved set is not a sheet either: four of the six sets
+# on that model held views and no sheet at all. One job, one fragment.
+#
+# A WRITE'S WORDS ARE KEPT OUT OF THE INDEXED TEXT - identity, purpose and
+# utterances - so "make a print set" and "save these sheets as a named set"
+# stay with MANAGE_SHEET_SETS. "SAVED" AND "NAMED" ARE LEFT OUT ON PURPOSE.
+# Measured 2026-10-14 on both backends: a first wording that called them "the
+# saved View/Sheet Sets" and "the named sets" took "save the sheets as a set",
+# "store these sheets as a set named IFC" and "save the selected views as a
+# view/sheet set" onto this read on the trained model, and "save these sheets
+# as a set" on the spelling route - change requests answered by a read. This
+# wording moves none of them; its cost is that "show me the saved print sets"
+# stays with MANAGE_SHEET_SETS, where main sends it. Row 5b-465.
+purpose: >
+  Answers which View/Sheet Sets the project holds - the sets the Print and
+  Export dialogs list - and what is in each set: its sheets by number and
+  name, its other views by name and view type, how many of each, and which
+  sets hold nothing at all. A question, read and never changed; it
+  opens no transaction.
+
+  **AN EMPTY SET IS FLAGGED.** A set whose sheets and views have all gone
+  still appears in the dialog, and holds nothing. It is listed, marked
+  EMPTY, and listed again in `emptySets`.
+
+  **TWO SETS HOLDING EXACTLY THE SAME SHEETS AND VIEWS ARE FLAGGED.** Each is
+  marked SAME with the other's name, and the pair is listed in `sameSets`.
+
+  **THE IN-SESSION SET IS NOT COUNTED.** It lives only in the Revit session,
+  not in the model, so a project with no other set answers none.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: sheetSets
+      # The answer, ONE string with " || " between sets, because a list
+      # reaches the reply cut to three entries of sixty characters. Each set:
+      # its name, how many sheets and views it holds, then every sheet as
+      # "number - name" and every view as "name (view type)", "; " between
+      # them. An empty set reads "<name> - EMPTY: no sheet and no view".
+      # Since version 2, a set holding exactly what another holds reads
+      # "<name> - SAME sheets and views as <other> - " and then its counts.
+      # Sorted by set name; sheets by number, views by name.
+      role: result
+      type: string
+    - name: setCount
+      # How many saved sets the project has - the number the dialog's list
+      # shows once its in-session entry is set aside.
+      role: result
+      type: int
+    - name: emptySets
+      # The names of the sets that hold nothing, ", " between them. Empty
+      # when every set holds something.
+      role: result
+      type: string
+    - name: sameSets
+      # Version 2. The sets that hold exactly the same sheets and views,
+      # member for member - each group as "A = B", "; " between groups, in
+      # name order. Compared by element, never by name or count, and not by
+      # print order. Empty sets are not compared (they are in emptySets).
+      # Empty when no two sets match.
+      role: result
+      type: string
+    - name: findings
+      type: IList<string>
+    - name: unread
+      # 2026-11-24 (D-64, row 5b-1909, WN-7 of issue #1005) - CARD ONLY. Sheet
+      # sets whose sheets and views Revit would not hand back - each named in
+      # `findings` and its row, never counted empty. Empty when every set was
+      # read. Its C# already counted and named it; it is declared now, so a
+      # caller sees it. No line of impl/ changed, so the proof below still
+      # describes the code and the card stays PROVEN.
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Project1, Family1 - active was Project1,
+    Revit 2020, session 2648'
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    find-sheets, manage-sheet-sets with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned compared 1 item(s)
+    [(0, Heron Set, System.Collections.Generic.HashSet`1[Autodesk...], empties 0 item(s),
+    emptySets , findings 1 item(s) [1 View/Sheet Set saved in Project1: 1 of sheets only,
+    0 of v...], groups 1 item(s) [System.Collections.Generic.List`1[System.Tuple`4[System.Int3...],
+    mixed 0, nameOf Func`2, rows 1 item(s) [Heron Set - 2 sheets, 0 views - sheets: A101 -
+    Heron Test Sh...], sameRows 0 item(s), sameSets , setCount 1, sets 1 item(s) [ViewSheetSet],
+    sheetSets Heron Set - 2 sheets, 0 views - sheets: A101 - Heron Test Sheet; A102 - Heron
+    Empty Sheet, sheetsOnly 1, typeWords Func`2, unread 0 item(s), viewsOnly 0. on Project1'
+  negative_case: 'run against ''Family1'' with categoryName=Text Notes, inViewOnly=FloorPlan:
+    Level 1, mode=create, newName=, numberOrNameContains=A10, setName=Heron Set instead -
+    chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running find-sheets, manage-sheet-sets with this phase''s own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned compared 0 item(s), empties 0 item(s), emptySets , findings 1 item(s) [No View/Sheet
+    Set is saved in Family1. The print and export ...], groups 0 item(s), mixed 0, nameOf
+    Func`2, rows 0 item(s), sameRows 0 item(s), sameSets , setCount 0, sets 0 item(s), sheetSets
+    , sheetsOnly 0, typeWords Func`2, unread 0 item(s), viewsOnly 0. on Family1'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 1ee1bd70dd5c54f3
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ViewSheetSet`, `ViewSheetSet.Name`,
+  `ViewSheetSet.Views` (a `ViewSet`, walked by its enumerator), `ViewSheet`,
+  `ViewSheet.SheetNumber`, `View.ViewType`, `View.Name` and
+  `Document.Title` are present with the same signatures 2020 through 2027 -
+  looked up with tools/api-surface --members on every release on
+  2026-10-14. 2023 added `IsAutomatic`, `OrderedViewList`,
+  `SheetOrganizationId` and `ViewOrganizationId` to a set, which say how
+  the dialog ORDERS a set's members; none is read, so every release answers
+  the same way and no 2023-only member is called. No ElementId is read as a
+  number, so 2024's 64-bit ids do not reach this code - version 2 compares
+  members as sets of ElementId by the type's own Equals and GetHashCode,
+  present 2020 through 2027 (api-surface --members, 2026-10-17). The same
+  collector and member walk answered on Revit 2020 on 2026-10-14 as a
+  scratch read - that is not this fragment's proof.
+
+# ROUTING - the first two rows are also in MANAGE_SHEET_SETS and FIND_SHEETS.
+#
+#   "how many sheet sets are there"      -> here. A QUESTION
+#   "list the view/sheet sets"           -> here
+#   "which print sets are there"         -> here
+#   "save these sheets as a named set"   -> MANAGE_SHEET_SETS. A CHANGE: it
+#                                           creates, renames and deletes a
+#                                           set, and reads none back
+#   "add these sheets to the set"        -> MANAGE_SHEET_SETS, mode add. A
+#                                           CHANGE - since its version 2
+#                                           (2026-10-17, row 5b-466). This
+#                                           read is its read-back
+#   "take these sheets out of the set"   -> MANAGE_SHEET_SETS, mode remove
+#   "list the sheets"                    -> FIND_SHEETS - every sheet, which
+#                                           is not the same as every set
+#   "what views are on this sheet"       -> LIST_VIEWS_ON_SHEET
+#   "print these to PDF"                 -> EXPORT_SHEETS_TO_PDF. A PUBLISH
+#   "what is in that filter i saved earlier"
+#                                        -> SELECT_FROM_SAVED_SET. A saved
+#                                           SELECTION set is a different thing
+#                                           with one word
+
+utterances:
+  - how many sheet sets are there
+  - list the view/sheet sets
+  - which print sets are there

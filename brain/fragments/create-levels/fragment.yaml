@@ -1,0 +1,229 @@
+heron-agent: HERON-REVIT-EXP-018
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-008
+semantic-identity: "add storeys to the project"
+kind: action
+domain: revit.datums
+capability: CREATE_LEVELS
+# VERSION 3 (2026-11-26, D-207, row 5b-1879 item 4) - a name already taken is
+# SKIPPED and the rest made, where version 2 refused the whole call. C# changed,
+# so DRAFT until NEEDS-CHECKING Group QZ is run (D-30); version 2's proof is
+# kept below as the record.
+version: 3
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Creates levels at the elevations given - one level or many - and reports what
+  each one ended up at and what it ended up called.
+
+  **A NAME ALREADY TAKEN IS SKIPPED, AND THE REST ARE MADE** (version 3, the
+  owner's one rule for levels, grids and project reference planes, D-207). A
+  level whose name a level in the project already has, or an earlier level in
+  the same call, is not made; `skipped` names each one, its height and the
+  level that holds the name, and every other level asked for is made. Only
+  when every level asked for is skipped is nothing made, and `refused` says so.
+
+  **A NAME ALREADY TAKEN WAS REFUSED BEFORE ANY LEVEL WAS CREATED** (version 2,
+  when CREATE_LEVEL was merged in). Every name asked for is checked against
+  the project's levels and against the other names in the call, ignoring
+  capitals as Revit does, and one clash creates nothing: `refused` says which
+  name clashed with which level. Version 1 created the level first and named it
+  second, so a clash left a real level in the model under whatever Revit called
+  it - `Level 7` when `Level 3` was asked for. `namedAs` still returns the name
+  each level actually has, and `nameRefused` the ones whose name did not take.
+
+  **A LEVEL REVIT WILL NOT CREATE IS NAMED, NEVER DROPPED** (version 2). Each
+  refusal is recorded against its height and the whole job is then undone -
+  nothing kept, one request one change (Article 8). Version 1 let it vanish
+  and returned one level fewer with nothing said. It makes the levels and
+  nothing else - `noViewsMade`, and the note below the contract.
+
+  **THE ELEVATION IS READ BACK AS `ProjectElevation`.** That is the one in the
+  same space as everything else in the model. `Elevation` is measured from
+  whatever the level type's base says, so reading it back would confirm a number
+  that was never in question and miss a survey offset entirely.
+  `REPORT_LEVEL_ELEVATIONS` is the fragment that says whether the two differ on
+  this model.
+
+  **AN ELEVATION THAT ALREADY HAS A LEVEL IS SKIPPED, NOT STACKED.** Two levels
+  at the same height is legal in Revit and is almost never wanted - it makes
+  every view range and every "which level is this on" answer ambiguous, and it
+  is the shape a re-run of this job takes if nothing guards it.
+
+  **IT DOES NOT SPACE THEM.** *"Four more floors at 3.5 m"* is arithmetic, and
+  arithmetic between two Revit calls belongs to the host (D-01). Handing this
+  fragment a count and a spacing would put a second idea of what a storey height
+  is inside the library.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elevations
+      type: IList<double>
+      source: request
+    - name: names
+      type: IList<string>
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: IList<ElementId>
+    - name: namedAs
+      role: result
+      type: IDictionary<ElementId, string>
+    - name: elevationOf
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: nameRefused
+      # Levels Revit would not let take the name asked for. The evidence it
+      # tried and was refused; the name each one ACTUALLY carries is in
+      # `namedAs`, which is the result. Never a level it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: alreadyThere
+      # Elements that were ALREADY in the state asked for, so there was
+      # nothing to do. The evidence it looked, never a change it made
+      # (D-52).
+      role: accounting
+      type: IList<double>
+    - name: skipped
+      # Version 3 (D-207). One line for each level NOT made because its name
+      # was taken - by a level in the project or an earlier one in this call -
+      # with its height and the level that holds the name: "Level 2 at
+      # 3000 mm - level "Level 2" already has that name; not made. What it
+      # was asked for and did not do, never a thing it made (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Version 2, from CREATE_LEVEL, narrowed by version 3: the sentence
+      # saying NO level was created because every level asked for was skipped
+      # by its name. Null whenever anything was made - a level skipped beside
+      # levels made is in `skipped`, not here. Why it declined, never a thing
+      # it made (D-52).
+      role: accounting
+      type: string
+    - name: noViewsMade
+      # Version 2, from CREATE_LEVEL. Always true: no floor plan and no ceiling
+      # plan were made, which is this fragment stating what it deliberately
+      # does NOT do. Never a thing it created (D-52).
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, SameHeight
+    0.00164041994750656, alreadyThere 0 item(s), askedMm 2 item(s) [15000, 18000], clashes
+    0 item(s), created 2 item(s) [1020220, 1020221], elevationOf 2 entry(ies), elevations
+    2 item(s) [49.2125984251969, 59.0551181102362], existing 6 item(s) [0.308962391333159,
+    12.4671916010495, 23.9501312335954, ...], existingNames 4 item(s) [Level 1, Level 2, Level
+    3, ...], nameRefused 0 item(s), namedAs 2 entry(ies), noViewsMade true, planned 2 item(s)
+    [0, 1], plannedNames 2 item(s) [HERON L15, HERON L18], refused (null), skipped 0 item(s).
+    inputs came elevations as given (2); names as given (2). on Night Rig 1126
+  negative_case: run with elevations=, names= instead - chosen because it should not contain
+    what this fragment reports - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, SameHeight 0.00164041994750656,
+    alreadyThere 0 item(s), askedMm 0 item(s), clashes 0 item(s), created 0 item(s), elevationOf
+    0 entry(ies), elevations 0 item(s), existing 4 item(s) [0.308962391333159, 12.4671916010495,
+    23.9501312335954, ...], existingNames 4 item(s) [Level 1, Level 2, Level 3, ...], nameRefused
+    0 item(s), namedAs 0 entry(ies), noViewsMade true, planned 0 item(s), plannedNames 0 item(s),
+    refused (null), skipped 0 item(s). inputs came elevations as given (0); names as given
+    (0). on Night Rig 1126
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 896a6dd8edc84357
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Level.Create`, `Level.Name` and
+  `Level.ProjectElevation` are unchanged 2020 to 2027. `elevations` arrive in
+  millimetres and are divided by 304.8 in the code (D-71); what comes back -
+  `elevationOf` and `alreadyThere` - stays in Revit's internal feet. No units
+  API is touched, which is what keeps this clear of the 2021 units move. (This
+  note said "Elevations arrive and are returned in Revit's internal feet",
+  with D-20 keeping the millimetre conversion at the edge, until 2026-09-24,
+  while the code and its own proof - 4000 in, 13.12 feet used - said
+  millimetres. The returning half was true all along.)
+
+# VERSION 2 (2026-11-01) - CREATE_LEVEL WAS MERGED INTO THIS CARD on the
+# owner's instruction ("now merge the other duplicates also"), and is
+# DEPRECATED. The same job - a level at a height, named - and this card already
+# made one or many, skipped a height that has a level, and read back the name
+# and the height each one ended with. What CREATE_LEVEL had and this one lacked
+# is here now: a name already taken refused BEFORE anything is created,
+# ignoring capitals, with a sentence (`refused`); `noViewsMade`; and "Revit
+# declined" when Level.Create returns null - which, with a level Revit throws
+# on, is now named and undoes the job rather than vanishing in a catch. Its
+# `created` (one id) is one entry of this card's `created`; its `elevationMm`
+# and `levelName` are one entry of `elevations` and `names`. Row 5b-1347's
+# contest between the two level cards for "add four more floor levels" ends
+# here: there is one level card.
+#
+# NOT CARRIED, ON PURPOSE: CREATE_LEVEL took a base-point shift off the height
+# (`existing.ProjectElevation - existing.Elevation`, measured on any level)
+# before Level.Create. This card passes the height straight in and reads it
+# back as ProjectElevation. Which of Elevation and ProjectElevation is measured
+# from where is FRAGMENT-ISSUES row 5b-180, OPEN until a real Revit answers it
+# on a model whose base point has moved - so this card's reading stays as it
+# was, and the shift is not carried until that row is settled.
+#
+# WHAT IT MAKES, AND WHAT IT DOES NOT (carried from CREATE_LEVEL, and kept out
+# of `purpose` for the reason it gave). Revit's Level TOOL creates a floor plan
+# and a ceiling plan alongside the level, because the tool does that - not
+# because the level does. Created here the level exists, appears in every
+# elevation, and is offered on every Level parameter, with NO PLAN VIEW AT ALL.
+# The modeller looks in the Project Browser, finds nothing, and reports that it
+# failed. It did not. `noViewsMade` is always true and exists to be said out
+# loud, and CREATE_PLAN_VIEW is the other half of the job. That paragraph sat in
+# CREATE_LEVEL's `purpose` until 2026-09-01, where it is INDEXED, and it took
+# "the new level has no plan" off CREATE_PLAN_VIEW.
+
+# ROUTING - repeated in CREATE_GRIDS, REPORT_LEVEL_ELEVATIONS and SET_ELEMENT_LEVEL.
+#
+#   "add a level"                        -> here, one level
+#   "add four more floor levels"         -> here - many at once
+#   "list the levels"                    -> REPORT_LEVEL_ELEVATIONS
+#   "move these to level 3"              -> SET_ELEMENT_LEVEL - reassigns
+#                                           EXISTING elements; it creates
+#                                           nothing
+#   "make the plan for it"               -> CREATE_PLAN_VIEW. A level created
+#                                           through the API has no views; that
+#                                           fragment makes them, and the two
+#                                           together are what "add 4 more
+#                                           floors" actually means
+#   "make a grid series across the building" -> CREATE_GRIDS - the same
+#                                        one-versus-many pair, for grids
+utterances:
+  - add more levels
+  - create the floor levels
+  - add four more floors
+  - make a level at 12 metres
+  - set up the storeys
+  # MOVED 2026-11-01 from CREATE_LEVEL, merged into this card.
+  - add a new level at this height
+  - add a level
+  - create a new level
+  - add another floor level
+  - I need a level at this height
+  - make a new level
+  - add 4 more floors
+  # ADDED 2026-11-28, row 5b-2076 (issue #1492): a count of levels with the
+  # height between them reached REPORT_MASSES, a read.
+  - create 10 levels each 4000 apart
+  - create the levels with the same floor to floor height

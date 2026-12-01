@@ -1,0 +1,102 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: 4 free-standing air terminals, 90 degrees, no pivot
+    expect: >
+      rotated = 4, and each one has turned about ITSELF - the row is where it
+      was, every terminal facing a new way. Read one Rotation value back
+
+  - given: the same 4 with a pivot at the room corner
+    expect: >
+      the whole row SWINGS about that corner and ends up somewhere else
+      entirely. This and the case above are different jobs, and a pivot that
+      was quietly defaulted would turn one into the other
+
+  - given: a DUCT rotated about its own centre
+    expect: >
+      counted as rotated. Its midpoint has not moved at all, so a position
+      probe would call this blocked - which is why rotation reads an endpoint
+      rather than reusing the move fragment's check
+
+  # VERSION 3 (2026-11-01, the review of the merges). NOT RUN. Each FAILS on
+  # version 2, whose XYZ pivot the add-in refused when it was left out.
+  - given: 4 free-standing air terminals, 90 degrees as radians, pivot LEFT OUT
+    expect: >
+      bound as "pivot not given - \"none\", the card's own default", and all 4
+      rotated about THEMSELVES - each terminal facing a new way and the row
+      where it was, `findings` saying "a vertical axis through each one's own
+      point". Version 2 never ran: the add-in refused the call for want of
+      pivot (needs_request_values)
+  - given: the same 4, pivot "itself"
+    expect: the same answer as left out
+
+  # VERSION 4 (2026-11-16, FRAGMENT-ISSUES row 5b-1708). NOT RUN. Each FAILS
+  # on version 3, which printed "normalised" and said no angle in `findings`.
+  - given: one free-standing door or column, angleRadians -1.5707963, pivot left out
+    expect: >
+      rotated 1, and `findings` reads "Asked to turn 90 degrees clockwise seen
+      from above, about a vertical axis through each one's own point: 1
+      turned, ...". NO line
+      named `normalised` and none named `full` in the reply - version 3 printed
+      "normalised 1.5707963", which read as a +90 degree turn. Read the
+      element's rotation back: 270 degrees, as REPORT_LOCATION read on 2026-11-11
+  - given: the same element, angleRadians 1.5707963
+    expect: >
+      `findings` reads "Asked to turn 90 degrees anticlockwise seen from above" - the
+      sign of the angle is the direction in the sentence
+
+negative:
+  - given: 2 of the terminals put inside a REVIT GROUP
+    expect: >
+      those 2 in `blocked` BY ID, the others rotated. Revit returns normally and
+      turns nothing for a group member - five grouped terminals once stayed at
+      0.00 degrees while the code reported rotating five
+
+  - given: 0 degrees, or exactly 360
+    expect: >
+      VERSION 2: REFUSED by name, nothing attempted, `rotated` 0 and nothing
+      in `blocked` - the message saying that is not the same as nothing being
+      turnable. (Version 1 counted both as rotated; the merge with
+      ROTATE_ELEMENTS_ABOUT_AXIS kept the safer rule, so this case FAILS on
+      version 1)
+
+  - given: a curve-based element with no pivot given
+    expect: >
+      its id in `unverified` - there is no location point to turn it about, and
+      this fragment will not invent one
+
+  # VERSION 2 (2026-11-01) - ROTATE_ELEMENTS_ABOUT_AXIS merged in. Each FAILS
+  # on version 1. NOT RUN.
+  - given: >
+      three face-based panels and axisLine a HORIZONTAL line through their
+      common edge, 15 degrees as radians
+    expect: >
+      all three TILTED 15 degrees - checked in a section against a protractor,
+      not read off the count. A vertical-axis turn would leave them flat
+  - given: >
+      one family instance and axisLine a horizontal line THROUGH ITS OWN
+      INSERTION POINT
+    expect: >
+      counted as rotated - its point does not move, its placement's axes do.
+      ROTATE_ELEMENTS_ABOUT_AXIS's position-only check called this "did not
+      move"
+  - given: the same elements, pinned
+    expect: all in `refused`, none in `blocked` and none rotated - refused is kept apart from did-not-move
+  - given: axisLine "0,0,0; 0,0,0"
+    expect: refused - a line needs two points - nothing turned
+
+  # VERSION 3 (2026-11-01, the review of the merges). NOT RUN.
+  - given: pivot "the corner"
+    expect: >
+      refused in `findings` - a pivot is three numbers in millimetres or none
+      - rotated 0, nothing attempted, nothing in blocked or refused
+
+  # VERSION 4 (2026-11-16, row 5b-1708). NOT RUN.
+  - given: the same element, angleRadians 6.283185307179586 (a whole turn, to the tolerance the card tests - row 5b-1780)
+    expect: >
+      refused - "The angle is zero, or a whole turn" - rotated 0, nothing
+      attempted, and no `normalised` line in the reply (version 3 printed one)
+
+second_route:
+  - the element's own Rotation in Revit's properties palette, read after
+  - one Ctrl+Z puts the whole rotation back in a single step (Golden Rule 16)

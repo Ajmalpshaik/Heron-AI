@@ -1,0 +1,557 @@
+// NOT STANDALONE. Assumes `doc`, `elements` and `toleranceMm` are in scope;
+// leaves `fitted`, `created`, `summary`, `freeEnds`, `ontoOutlets`,
+// `notMepCurve`, `noOpenEnd`, `gaps` and `refused` behind.
+//
+// VERSION 3 (2026-11-01) took in PLACE_MEP_FITTING, which joined ONE joint a
+// call and is DEPRECATED, merged into this card. What it did that this did
+// not is carried here: two open ends that are APART are named with the gap
+// ("40 mm apart") rather than only counted as free ends; a run handed in with
+// no open end is named (`noOpenEnd`); and when nothing at all is fitted the
+// reason is said in `refused` in that card's words - no duct or pipe, no open
+// end, the gap, or a single run whose ends meet nothing. Its two-to-four rule
+// is a rule about ONE JOINT here: a point where five or more ends meet fails
+// the job, as it did. Its transition, built in whichever order the ends came,
+// is NOT carried: the larger end goes first, the rule measured below.
+//
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
+//
+// MILLIMETRES TO FEET BY ARITHMETIC (D-20).
+//
+// EVERY JOINT IN ONE CALL. PLACE_MEP_FITTING builds one fitting per call, so a
+// run drawn as straight segments needed a selection and a call for every
+// joint - 45 of each for five small rooms on 2026-09-23, most of an hour for
+// work whose shape was fully known the moment the ducts were drawn. Here the
+// runs are handed in once and every point where two, three or four open ends
+// meet gets its fitting.
+//
+// THE FITTING IS CHOSEN FROM THE GEOMETRY, by the same rules as
+// PLACE_MEP_FITTING, which are the rules Revit follows when one duct is dragged
+// onto another:
+//
+//   2 ends, in line, same size        union
+//   2 ends, in line, different size   transition
+//   2 ends, at an angle               elbow
+//   3 ends                            tee    - the most nearly head-on pair is
+//                                              the main, the odd one the branch
+//   4 ends                            cross
+//   1 end on the SIDE of another run  tap    - the main is not cut; see
+//                                              tapTarget below
+//
+// A LONE END IS NOT A JOINT - unless it lands on the side of another run. An end with nothing meeting it - the one at a
+// unit's outlet, the one sitting on a diffuser's neck - is counted in
+// `freeEnds` and left alone. Joining those to equipment and terminals is
+// CONNECT_OPEN_ENDS, which needs no fitting.
+//
+// EXCEPT WHERE THE SIZE CHANGES AT THE UNIT OR TERMINAL. An end sitting on the
+// open connector of a unit, a terminal or an accessory of a DIFFERENT size
+// needs a transition, and CONNECT_OPEN_ENDS builds none. So the transition is
+// built here, with the duct's end passed FIRST, so it sits in the duct and
+// straight on the outlet - which is how Revit itself joins a duct to a unit.
+// The run is drawn from the outlet at the main's own size.
+//
+// NEVER A SHORT OUTLET-SIZED PIECE INSTEAD. Measured 2026-09-28 on heron ai
+// bulding, Office 01, Revit 2024: the run had been drawn with a 700 mm piece
+// of 850x195 out of the unit, which the 664 mm transition left 36 mm long.
+// Revit's own Duct Sizing resized that piece to the main's size and deleted the
+// main carrying both taps, leaving two of three diffusers on open ends. A run
+// Revit had built itself, transition straight on the unit, sized cleanly.
+//
+// ALL OR NOTHING - ARTICLE 8. If any joint cannot be fitted, this THROWS, and
+// the whole job is rolled back with every failed joint named in the message.
+// Keeping forty-four fittings of forty-five leaves a run that looks finished
+// and carries no air past the gap, which is the partial change Article 8
+// forbids. The message is what the next attempt is built from.
+//
+// NOTHING IS MOVED TO CLOSE A GAP. Ends are grouped only when they already sit
+// within the tolerance of one another. Ends that are apart stay apart and
+// simply do not form a joint.
+//
+// EVERY FITTING IS READ BACK. A fitting call returning without an exception is
+// not the same as the runs being joined to it, so each joint's ends are asked
+// afterwards whether they are connected, and a joint whose ends say no is a
+// failure like any other.
+
+var mmPerFoot = 304.8;
+var tolerance = toleranceMm / mmPerFoot;
+
+var fitted = 0;
+var created = new List<ElementId>();
+string summary = null;
+var freeEnds = 0;
+var notMepCurve = new List<ElementId>();
+// VERSION 3, from PLACE_MEP_FITTING: the runs with no open end, the gaps
+// between free ends that are apart, and why nothing was fitted.
+var noOpenEnd = new List<ElementId>();
+var gaps = new List<string>();
+string refused = null;
+var invariantCulture = System.Globalization.CultureInfo.InvariantCulture;
+
+// Every open end of every run handed in, with the run it belongs to.
+var ends = new List<Connector>();
+var owners = new List<ElementId>();
+var runs = new List<MEPCurve>();
+var runCount = 0;
+
+foreach (var element in elements)
+{
+    if (element == null) continue;
+
+    var run = element as MEPCurve;
+    if (run == null) { notMepCurve.Add(element.Id); continue; }
+    runCount++;
+    runs.Add(run);
+
+    var manager = run.ConnectorManager;
+    var openHere = 0;
+
+    if (manager != null)
+    {
+        foreach (Connector connector in manager.Connectors)
+        {
+            if (connector == null) continue;
+            if (connector.ConnectorType != ConnectorType.End) continue;
+            if (connector.IsConnected) continue;
+
+            ends.Add(connector);
+            owners.Add(run.Id);
+            openHere++;
+        }
+    }
+
+    // A RUN WITH NO OPEN END - every connector already carrying something - has
+    // nothing to join. PLACE_MEP_FITTING refused it; here it is named, because
+    // in a whole layout it is a run already fitted, and another run's branch
+    // may still be tapped onto its side.
+    if (openHere == 0) noOpenEnd.Add(run.Id);
+}
+
+// The joints: every end within the tolerance of a group's first end, one end
+// per run. Two ends of the same run never meet at a point, and letting them
+// would build a fitting from a run to itself.
+var taken = new bool[ends.Count];
+var joints = new List<List<Connector>>();
+
+for (var i = 0; i < ends.Count; i++)
+{
+    if (taken[i]) continue;
+    taken[i] = true;
+
+    var joint = new List<Connector> { ends[i] };
+    var runsHere = new List<ElementId> { owners[i] };
+
+    for (var j = i + 1; j < ends.Count; j++)
+    {
+        if (taken[j]) continue;
+        if (runsHere.Contains(owners[j])) continue;
+        if (ends[i].Origin.DistanceTo(ends[j].Origin) > tolerance) continue;
+
+        taken[j] = true;
+        joint.Add(ends[j]);
+        runsHere.Add(owners[j]);
+    }
+
+    joints.Add(joint);
+}
+
+Func<XYZ, string> placeOf = p => string.Format("({0:0}, {1:0}, {2:0}) mm",
+    p.X * mmPerFoot, p.Y * mmPerFoot, p.Z * mmPerFoot);
+
+// A LONE END ON THE SIDE OF ANOTHER RUN IS A BRANCH TO TAP IN. Drawn to a
+// point on another run's axis, clear of both its ends, the end gets a TAP -
+// Revit's takeoff - and the run it lands on is NOT cut. That is how a duct
+// type whose routing preference is "Taps" wants its branches: the owner's
+// correction on 2026-09-23 was "tap, not tee". Which tap family is built is
+// the duct type's own routing preference, never chosen here. Only a straight
+// run can be tapped this way; its axis is where the end has to land.
+Func<Connector, MEPCurve> tapTarget = end =>
+{
+    MEPCurve best = null;
+    var bestDistance = double.MaxValue;
+
+    foreach (var candidate in runs)
+    {
+        if (candidate.Id == end.Owner.Id) continue;
+
+        var location = candidate.Location as LocationCurve;
+        if (location == null) continue;
+        var line = location.Curve as Line;
+        if (line == null) continue;
+
+        var projected = line.Project(end.Origin);
+        if (projected == null || projected.Distance > tolerance) continue;
+
+        var onAxis = projected.XYZPoint;
+        if (onAxis.DistanceTo(line.GetEndPoint(0)) <= tolerance) continue;
+        if (onAxis.DistanceTo(line.GetEndPoint(1)) <= tolerance) continue;
+
+        if (projected.Distance < bestDistance) { bestDistance = projected.Distance; best = candidate; }
+    }
+
+    return best;
+};
+
+// The open connectors of units, terminals and accessories that a lone end sits
+// on - ALL of them, so the caller can refuse a guess. Fittings are left out BY
+// CATEGORY: an end meeting another fitting is a run problem, not an outlet, and
+// an accessory - a damper, a valve - can carry a MechanicalFitting MEP model
+// just as a fitting does, so the model's class cannot tell the two apart.
+// Searched in the model rather than among `elements`, because what is handed
+// in is the ducts just drawn and the unit is not one of them.
+var fittingCategories = new List<ElementId>
+{
+    new ElementId(BuiltInCategory.OST_DuctFitting),
+    new ElementId(BuiltInCategory.OST_PipeFitting),
+    new ElementId(BuiltInCategory.OST_CableTrayFitting),
+    new ElementId(BuiltInCategory.OST_ConduitFitting),
+};
+
+Func<Connector, List<Connector>> outletsUnder = end =>
+{
+    var found = new List<Connector>();
+    var at = end.Origin;
+    var reach = new XYZ(tolerance, tolerance, tolerance);
+    var near = new FilteredElementCollector(doc)
+        .OfClass(typeof(FamilyInstance))
+        .WherePasses(new BoundingBoxIntersectsFilter(new Outline(at - reach, at + reach)));
+
+    foreach (var element in near)
+    {
+        var instance = element as FamilyInstance;
+        if (instance == null || instance.MEPModel == null) continue;
+        if (instance.Category != null && fittingCategories.Contains(instance.Category.Id)) continue;
+
+        var manager = instance.MEPModel.ConnectorManager;
+        if (manager == null) continue;
+
+        foreach (Connector connector in manager.Connectors)
+        {
+            if (connector == null) continue;
+            if (connector.ConnectorType != ConnectorType.End) continue;
+            if (connector.Domain != end.Domain) continue;
+            if (connector.IsConnected) continue;
+            if (connector.Origin.DistanceTo(at) > tolerance) continue;
+            found.Add(connector);
+        }
+    }
+
+    return found;
+};
+
+// Shape before size, as below: reading Radius off a rectangular connector throws.
+Func<Connector, Connector, bool> sameSizeAs = (a, b) =>
+{
+    if (a.Shape != b.Shape) return false;
+    if (a.Shape == ConnectorProfileType.Round) return Math.Abs(a.Radius - b.Radius) < 1e-6;
+    return Math.Abs(a.Width - b.Width) < 1e-6 && Math.Abs(a.Height - b.Height) < 1e-6;
+};
+
+var failures = new List<string>();
+var dangling = new List<Connector>();
+var ontoOutlets = 0;
+var jointCount = 0;
+int elbows = 0, unions = 0, transitions = 0, tees = 0, crosses = 0, taps = 0;
+
+foreach (var joint in joints)
+{
+    if (joint.Count == 1)
+    {
+        var target = tapTarget(joint[0]);
+        if (target == null)
+        {
+            var outlets = outletsUnder(joint[0]);
+            if (outlets.Count > 1)
+            {
+                // Two units or terminals overlapping at one outlet. Taking
+                // whichever Revit enumerates first would build the transition
+                // against a guess and report it as done.
+                jointCount++;
+                failures.Add(placeOf(joint[0].Origin) + ": " + outlets.Count + " open outlets meet "
+                    + "this end - two units or terminals overlap there, so no transition was built "
+                    + "against a guess");
+                continue;
+            }
+
+            var outlet = outlets.Count == 1 ? outlets[0] : null;
+            if (outlet == null || sameSizeAs(joint[0], outlet))
+            {
+                freeEnds++;
+                // An end on NOTHING - no outlet under it, no run to tap - is
+                // where a gap may be; see `gaps` below.
+                if (outlet == null) dangling.Add(joint[0]);
+                continue;
+            }
+            jointCount++;
+
+            var ontoAt = placeOf(joint[0].Origin);
+            FamilyInstance onto = null;
+
+            // The duct's end FIRST: a transition sits on the side of the
+            // connector passed first, and a unit cannot make room for it.
+            try { onto = doc.Create.NewTransitionFitting(joint[0], outlet); }
+            catch (Exception failure)
+            {
+                failures.Add(ontoAt + ": Revit would not build the transition onto the outlet - " + failure.Message);
+                continue;
+            }
+
+            if (onto == null) { failures.Add(ontoAt + ": Revit returned no transition onto the outlet"); continue; }
+
+            var ontoJoined = false;
+            try { ontoJoined = joint[0].IsConnected && outlet.IsConnected; } catch { ontoJoined = false; }
+            if (!ontoJoined)
+            {
+                failures.Add(ontoAt + ": the transition was built but the duct end or the outlet does not report being joined to it");
+                continue;
+            }
+
+            created.Add(onto.Id);
+            fitted++;
+            transitions++;
+            ontoOutlets++;
+            continue;
+        }
+        jointCount++;
+
+        var tapAt = placeOf(joint[0].Origin);
+        FamilyInstance tap = null;
+
+        try { tap = doc.Create.NewTakeoffFitting(joint[0], target); }
+        catch (Exception failure)
+        {
+            failures.Add(tapAt + ": Revit would not build the tap - " + failure.Message);
+            continue;
+        }
+
+        if (tap == null) { failures.Add(tapAt + ": Revit returned no tap"); continue; }
+
+        var tapJoined = false;
+        try { tapJoined = joint[0].IsConnected; } catch { tapJoined = false; }
+        if (!tapJoined)
+        {
+            failures.Add(tapAt + ": the tap was built but the branch end does not report being joined to it");
+            continue;
+        }
+
+        created.Add(tap.Id);
+        fitted++;
+        taps++;
+        continue;
+    }
+    jointCount++;
+
+    var at = placeOf(joint[0].Origin);
+
+    if (joint.Count > 4)
+    {
+        failures.Add(at + ": " + joint.Count + " ends meet there, and no fitting joins more than four");
+        continue;
+    }
+
+    FamilyInstance fitting = null;
+    var kind = "fitting";
+
+    try
+    {
+        if (joint.Count == 2)
+        {
+            var first = joint[0];
+            var second = joint[1];
+
+            // Facing each other means the run carries straight on through; any
+            // other angle turns. Measured on the connectors' own outward
+            // directions, never on the curves, whose direction depends on
+            // which end they were drawn from.
+            var facing = first.CoordinateSystem.BasisZ.DotProduct(second.CoordinateSystem.BasisZ);
+
+            if (facing > -0.999)
+            {
+                kind = "elbow";
+                fitting = doc.Create.NewElbowFitting(first, second);
+            }
+            else
+            {
+                // Shape before size: reading Radius off a rectangular
+                // connector throws, and round meeting rectangular is a
+                // transition whatever the numbers say.
+                var sameSize = false;
+                if (first.Shape == second.Shape)
+                {
+                    if (first.Shape == ConnectorProfileType.Round)
+                        sameSize = Math.Abs(first.Radius - second.Radius) < 1e-6;
+                    else if (first.Shape == ConnectorProfileType.Rectangular
+                          || first.Shape == ConnectorProfileType.Oval)
+                        sameSize = Math.Abs(first.Width - second.Width) < 1e-6
+                                && Math.Abs(first.Height - second.Height) < 1e-6;
+                }
+
+                // THE TRANSITION IS BUILT INTO THE LARGER RUN, ON PURPOSE.
+                // Measured 2026-09-23 on Project1, Revit 2024: an 850x195 to
+                // 300x300 transition came out 664 mm long and sat wholly on
+                // the side of the connector passed FIRST. Left to the order
+                // the ends were found in, it landed in whichever run happened
+                // to come first, and a 600 mm run shorter than the fitting was
+                // turned inside out - Revit's "modified to be in the opposite
+                // direction". Passing the larger end first puts it where a
+                // modeller expects it: in the run leaving the equipment.
+                if (!sameSize && first.Shape != ConnectorProfileType.Round
+                    && second.Shape != ConnectorProfileType.Round
+                    && first.Width * first.Height < second.Width * second.Height)
+                {
+                    var larger = second;
+                    second = first;
+                    first = larger;
+                }
+                else if (!sameSize && first.Shape == ConnectorProfileType.Round
+                         && second.Shape == ConnectorProfileType.Round
+                         && first.Radius < second.Radius)
+                {
+                    var larger = second;
+                    second = first;
+                    first = larger;
+                }
+
+                kind = sameSize ? "union" : "transition";
+                fitting = sameSize
+                    ? doc.Create.NewUnionFitting(first, second)
+                    : doc.Create.NewTransitionFitting(first, second);
+            }
+        }
+        else
+        {
+            // The MAIN is the pair facing each other most nearly head-on, so a
+            // tee is never built sideways because of the order ends were found.
+            var mainA = 0;
+            var mainB = 1;
+            var mostOpposed = double.MaxValue;
+
+            for (var a = 0; a < joint.Count; a++)
+                for (var b = a + 1; b < joint.Count; b++)
+                {
+                    var facing = joint[a].CoordinateSystem.BasisZ
+                                     .DotProduct(joint[b].CoordinateSystem.BasisZ);
+                    if (facing < mostOpposed) { mostOpposed = facing; mainA = a; mainB = b; }
+                }
+
+            var branches = new List<Connector>();
+            for (var k = 0; k < joint.Count; k++)
+                if (k != mainA && k != mainB) branches.Add(joint[k]);
+
+            kind = joint.Count == 3 ? "tee" : "cross";
+            fitting = joint.Count == 3
+                ? doc.Create.NewTeeFitting(joint[mainA], joint[mainB], branches[0])
+                : doc.Create.NewCrossFitting(joint[mainA], joint[mainB], branches[0], branches[1]);
+        }
+    }
+    catch (Exception failure)
+    {
+        failures.Add(at + ": Revit would not build the " + kind + " - " + failure.Message);
+        continue;
+    }
+
+    if (fitting == null)
+    {
+        failures.Add(at + ": Revit returned no " + kind);
+        continue;
+    }
+
+    var allJoined = true;
+    foreach (var end in joint)
+    {
+        try { if (!end.IsConnected) allJoined = false; }
+        catch { allJoined = false; }
+    }
+
+    if (!allJoined)
+    {
+        failures.Add(at + ": the " + kind + " was built but not every run end reports being joined to it");
+        continue;
+    }
+
+    created.Add(fitting.Id);
+    fitted++;
+
+    if (kind == "elbow") elbows++;
+    else if (kind == "union") unions++;
+    else if (kind == "transition") transitions++;
+    else if (kind == "tee") tees++;
+    else crosses++;
+}
+
+if (failures.Count > 0)
+{
+    throw new InvalidOperationException(string.Format(
+        "{0} of {1} joint(s) could not be fitted, so NOTHING was kept - one request is one "
+        + "change, whole or not at all (Article 8). {2}",
+        failures.Count, jointCount, string.Join(" | ", failures)));
+}
+
+// THE GAPS, NAMED - PLACE_MEP_FITTING's "the nearest open ends are 40 mm
+// apart". Two free ends of DIFFERENT runs, each the other's nearest, with
+// nothing under either - not an outlet, not another run's side - are two ends
+// that were meant to meet and do not. Nothing is moved to close the gap:
+// where the services run is a decision, not a detail. Only mutual nearest
+// pairs, so a long layout names each gap once and not every end's distance
+// to every other.
+Func<Connector, Connector> nearestOf = end =>
+{
+    Connector best = null;
+    var bestDistance = double.MaxValue;
+    foreach (var other in dangling)
+    {
+        if (other == end || other.Owner.Id == end.Owner.Id) continue;
+        var distance = end.Origin.DistanceTo(other.Origin);
+        if (distance < bestDistance) { bestDistance = distance; best = other; }
+    }
+    return best;
+};
+
+var nearestGapMm = double.MaxValue;
+for (var i = 0; i < dangling.Count; i++)
+{
+    var partner = nearestOf(dangling[i]);
+    if (partner == null || nearestOf(partner) != dangling[i]) continue;
+    if (dangling.IndexOf(partner) < i) continue;
+
+    var apartMm = dangling[i].Origin.DistanceTo(partner.Origin) * mmPerFoot;
+    nearestGapMm = Math.Min(nearestGapMm, apartMm);
+    gaps.Add(string.Format(invariantCulture, "{0} and {1}: two open ends {2:0.#} mm apart - nothing was moved to close it",
+        placeOf(dangling[i].Origin), placeOf(partner.Origin), apartMm));
+}
+
+// WHY NOTHING WAS FITTED, in PLACE_MEP_FITTING's words, when nothing was. A
+// layout that fitted some joints needs none of this: `summary` says what was
+// done and `gaps` what was not.
+if (fitted == 0)
+{
+    if (runCount == 0)
+        refused = string.Format(
+            "no duct or pipe was handed in - {0} element(s), none of them a run. A fitting joins two, three or "
+            + "four runs: two make an elbow, a union or a transition, three a tee, four a cross",
+            notMepCurve.Count);
+    else if (noOpenEnd.Count == runCount)
+        refused = "every connector on " + (runCount == 1 ? "this run" : "these runs") + " is already carrying "
+                + "something, so there is no open end here to join";
+    else if (gaps.Count > 0)
+        refused = string.Format(invariantCulture,
+            "the nearest open ends are {0:0.#} mm apart and a fitting is built where they MEET. Nothing is "
+            + "moved to close that - where the services run is a decision, not a detail", nearestGapMm);
+    else if (noOpenEnd.Count > 0)
+        refused = string.Format(
+            "{0} of the {1} run(s) have no open end - every connector on them is already carrying something - "
+            + "and no other end meets anything, so there is nothing here to join", noOpenEnd.Count, runCount);
+    else if (runCount == 1)
+        refused = "one run was given and neither of its ends meets anything - a fitting joins two, three or four "
+                + "runs, or one run onto an outlet of another size or onto the side of another run";
+}
+
+summary = string.Format(
+    "{0} joint(s) among {1} run(s), and all {2} fitted: {3} elbow(s), {4} tee(s), "
+    + "{5} tap(s), {6} transition(s) - {10} of them straight onto a unit's or terminal's "
+    + "outlet - {7} union(s), {8} cross(es). {9} free end(s) left open - an end with nothing "
+    + "meeting it, or on an outlet of its own size, is not a joint; CONNECT_OPEN_ENDS joins "
+    + "those to equipment and terminals",
+    jointCount, runCount, fitted, elbows, tees, taps, transitions, unions, crosses, freeEnds,
+    ontoOutlets)
+    + (gaps.Count > 0 ? ". " + gaps.Count + " gap(s) between free ends, named: " + string.Join(" | ", gaps) : "")
+    + (noOpenEnd.Count > 0 ? ". " + noOpenEnd.Count + " run(s) handed in had no open end at all" : "")
+    + (refused != null ? ". Nothing fitted: " + refused : "");

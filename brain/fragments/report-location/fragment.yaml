@@ -1,0 +1,331 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-025
+semantic-identity: "where the project is on the earth - its latitude, longitude, time zone and the angle between project north and true north - and where exactly these elements are"
+kind: action
+domain: revit.geometry
+capability: REPORT_LOCATION
+version: 5
+source: OFFICIAL
+risk: READ
+
+# VERSION 5 (2026-11-16) - A TAG IS WHERE ITS HEAD IS, and back to DRAFT.
+# FRAGMENT-ISSUES row 5b-1733 (Sruthina, Revit 2024, model `villa 2`,
+# Ajmalpshaik/Heron-AI#854 item d): a tag has no Location and an annotation
+# has no model box, so every tag answered "no position and no bounding box".
+# An IndependentTag or a room, space or area tag is now reported by its
+# TagHeadPosition - "TAG HEAD AT" - with its free leader end where it has one,
+# and any other annotation by the centre of its box in its OWN view
+# (OwnerViewId), named as that. Model elements are read as version 4 read
+# them. Version 4 was PROVEN (the proof block below, kept as the record of
+# what it proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING
+# Group OC is run (D-30) - on the owner's word of 2026-11-11 that a fragment
+# found wrong may be changed even though it is proven. SIGNED 2026-11-16:
+# version 5 ran on Revit 2024 (model Heron OC Tags) and Ajmal PS signed it
+# PROVEN - the proof below.
+
+# HOW IT ANSWERS, VERSION BY VERSION - comments, not `purpose`, because
+# `purpose` is searched (FRAGMENT-ISSUES rows 5b-356 and 5b-476). Until
+# 2026-10-14 these paragraphs were the purpose: 809 words, most of them on
+# element positions. The trained model reads the first 512 word-pieces of a
+# card, and version 4's paragraph on the site began at word-piece 512, so it
+# was never read; the words route's length penalty fell on every site word.
+# Questions about True North went to SET_PROJECT_LOCATION, an Admin write, on
+# four of five paraphrases written before this change, and to ROTATE_ELEMENTS
+# on the fifth. Moved here word for word; the behaviour is unchanged.
+#
+# **AN ELEMENT HAS ONE OF THREE KINDS OF POSITION AND THE REPORT SAYS WHICH.** A
+# piece of equipment is at a point. A duct runs from one place to another and
+# has no single position at all. A wall assembly, a group, an in-place element
+# may have neither. Reporting all three as "the location" and printing one set
+# of coordinates makes the second kind a lie - the midpoint of a thirty-metre
+# run is a place the duct passes through, not where it is.
+#
+# **The bounding-box centre is named as a fallback every time it is used**, and
+# never dressed up as a location. It is the centre of a box around the thing,
+# which for anything L-shaped or sloped is a point in fresh air.
+#
+# **Coordinates are Revit's internal ones, converted to millimetres.** They are
+# measured from the project's internal origin, which is not necessarily the
+# survey point or the project base point - so these numbers are for comparing
+# elements with each other, and a coordinate to hand to a surveyor is a
+# different question.
+#
+# **A POINT-PLACED ELEMENT ALSO REPORTS WHICH WAY IT IS TURNED (version 2).**
+# Its rotation in degrees, and the facing direction of a family instance.
+# Two units at the same point facing opposite ways are not the same
+# placement, and copying a layout from one room to the next needs both
+# halves. Measured 2026-09-28 on "heron ai bulding": an FCU the modeller had
+# turned by hand read "turned 180 degrees", and one left alone read 0. This
+# is version 2; version 1's proof no longer described the code, and the
+# fragment was DRAFT at the time, until it is proved again.
+#
+# **SHARED COORDINATES, TRUE NORTH AND THE TWO SITE POINTS (version 3).**
+# Version 2's paragraph above calling a surveyor's coordinate "a different
+# question" is kept as the record of what it did; it is no longer the
+# answer. The internal origin stays the DEFAULT, and every reply says
+# which coordinates it gives. With `sharedCoordinates` set, every position
+# is ALSO given as east / north / elevation in the model's shared
+# coordinates, through the active project location, and a facing direction
+# in true north beside project north. Which way the location's transform
+# runs is not assumed: it is tried both ways against the project base point
+# and the survey point, whose own internal and shared positions Revit
+# reports, and used only if one direction reproduces both - otherwise the
+# reply says shared coordinates could not be given, and why. Every reply
+# now also names the angle from project north to true north, where the
+# project base point and the survey point are (internal and shared), and
+# how far the farthest reported position is from the internal origin, in
+# metres. That distance is a number, not a verdict: it is flagged only
+# beyond the 20 miles (about 32 km) Revit's own help gives as the limit for
+# geometry from the internal origin. A facing direction without the switch
+# is said to be in project north, which v2 printed without saying. This is
+# version 3; version 2 was never proved, version 1's proof did not describe
+# this code, and the fragment was DRAFT at the time, until it is proved
+# again.
+#
+# **WHERE THE PROJECT IS, WITH NOTHING SELECTED (version 4).** The site is
+# now the whole of Manage > Location too - place name, latitude and
+# longitude, time zone, daylight saving, weather station and site elevation -
+# and True North in the Site tab's words, degrees East or West of project
+# north, beside the angle Revit stores. Its side is MEASURED from where Revit
+# puts two points along project north, never taken from the sign of the
+# stored angle, which the API documentation does not state; that also holds
+# when both base points sit on the internal origin, where version 3's
+# transform check cannot tell its two directions apart. It comes back as ONE
+# string, `site`, because a list reaches the chat cut to three lines.
+# `elements` is optional: with nothing selected the add-in binds an empty
+# list and the answer is the site alone, so "where is this project" needs no
+# selection - an add-in older than this version still refuses, as before.
+# SET_PROJECT_LOCATION writes the same settings in the same words. Versions
+# 1 to 3's proofs did not describe this code; it was DRAFT at the time, until
+# proved again.
+
+purpose: >
+  Answers WHERE. Where the project is on the earth - which place its site is
+  named, what latitude and longitude, which time zone and whether daylight
+  saving is used, and how far True North is turned East or West of project
+  north, as Manage > Location shows them - with nothing selected. And where
+  each selected element is in the model, in millimetres: a point for the
+  things that have one, both ends for the things that run somewhere, the
+  centre of the bounding box for everything else. It reads and never changes.
+
+  With nothing selected the answer is the site alone, as one string: place
+  name, latitude and longitude, time zone, daylight saving, weather station,
+  site elevation, True North East or West of project north, and where the
+  project base point and survey point are. Element positions are measured
+  from the internal origin unless `sharedCoordinates` is set, which adds
+  east, north and elevation in shared coordinates and a facing in true north;
+  every reply says which it gave, and how far the farthest position is from
+  the internal origin. A bounding-box centre is always named as a fallback,
+  never as a location.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      # Version 4. OPTIONAL: nothing selected and nothing chained binds an
+      # EMPTY list (RevitFragment's binder, HeronBindingNote.EmptyWhenAbsent),
+      # and the answer is the project's site alone. A selection still fills
+      # it exactly as before.
+      type: IList<Element>
+      optional: true
+    - name: sharedCoordinates
+      # Version 3. ABSENT MEANS INTERNAL ONLY - what versions 1 and 2 did, and
+      # what the reply says it gave. Set, each position is given in shared
+      # coordinates as well. `optional: true` on a bool is what lets it be
+      # left out: the add-in binds it false (HeronBindingNote.AbsentValue,
+      # FRAGMENT-ISSUES row 5b-252). A string choice of internal / shared /
+      # both would be refused whenever it was left out (row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: locations
+      role: result
+      type: IList<string>
+    - name: withoutLocation
+      # Elements with none of the three kinds of position. A count of what
+      # it was GIVEN and could not report on (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: site
+      # Version 4. Where the project is, as ONE string: the project location,
+      # place name, latitude and longitude, time zone, daylight saving,
+      # weather station and elevation, True North East or West of project
+      # north with the angle Revit stores, and the project base point and
+      # survey point, internal and shared. Filled with or without elements -
+      # it is what the reply answers "where is this project" with.
+      role: result
+      type: string
+
+proof:
+  date: '2026-11-16'
+  by: Ajmal PS
+  model: Heron OC Tags (3,232 elements), Revit 2024, session 18772
+  positive_case: 'run with categories=Walls - the first of 3 tracked inputs - the arrangement
+    was re-made first by running filter-elements-by-category with this phase''s own values.
+    returned MillimetresPerFoot 304.8, RevitOriginLimitFeet 105600, Tolerance 0.00164041994750656,
+    asMm Func`2, asShared Func`2, farthest 39.5065438936755, farthestWhat id 352519, findings
+    4 item(s) [6 element(s): 0 at a point, 6 running between two, 0 tag(s) ..., An element
+    that RUNS has no single position. Both ends are g..., These are measured from the project''s
+    INTERNAL origin (the d..., ...], locations 6 item(s) [id 352514: RUNS from (0, 0, 0) mm
+    to (8000, 0, 0) mm, id 352515: RUNS from (8000, 0, 0) mm to (8000, 5000, 0) mm, id 352516:
+    RUNS from (8000, 5000, 0) mm to (0, 5000, 0) mm, ...], measure Action`2, projectBase BasePoint,
+    sharedCoordinates false, sharedPart Func`2, sharedWhyNot , site SITE  ||  project location
+    ''Default Site'' (the active one)  ||  place name ''Boston, MA''  ||  latitude 42.358662°
+    N, longitude 71.056740° W  ||  time zone UTC-05:00, daylight saving not used  ||  weather
+    station ''53159_2004'', site elevation 4.877 m  ||  true north 0° - project north is true
+    north (Revit''s stored angle 0 degrees)  ||  project base point (0, 0, 0) mm from the
+    internal origin (0.0 m away), shared E 0, N 0, elev 0 mm  ||  survey point (0, 0, 0) mm
+    from the internal origin (0.0 m away), shared E 0, N 0, elev 0 mm, survey BasePoint, toShared
+    Transform, trueNorthDegrees 0, wantShared false, withoutLocation 0. inputs came elements
+    from filter-elements-by-category (6); sharedCoordinates as given. on Heron OC Tags'
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). report-location\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 3 different inputs:\n\n      categories=Walls -> locations 6 item(s) [id 352514:\
+    \ RUNS from (0, 0, 0) mm to (8000, 0, 0) mm, id 352515: RUNS from (8000, 0, 0) mm to (8000,\
+    \ 5000, 0) mm, id 352516: RUNS from (8000, 5000, 0) mm to (0, 5000, 0) mm, ...]\n    \
+    \  categories=Door Tags -> locations 3 item(s) [id 352527: TAG HEAD AT (3000, 2500, 0)\
+    \ mm, id 352528: TAG HEAD AT (7000, 5000, 0) mm, id 352529: TAG HEAD AT (4000, 8550, 0)\
+    \ mm]\n      categories=Text Notes -> locations 1 item(s) [id 352533: no position of its\
+    \ own - the CENTRE OF ITS BOX IN...]\n\n    Different inputs, exact matches every time.\
+    \ A fragment falling back to the active view, the whole model, or a previous run could\
+    \ not do that."
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 96606e05f71fcfab
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `LocationPoint`, `LocationCurve`,
+  `Curve.GetEndPoint` and `Element.get_BoundingBox` are present 2020 through
+  2027, compiled at both ends. Version 3's members were looked up in the
+  reference assemblies of every release, 2020 to 2027, on 2026-10-04:
+  `Document.ActiveProjectLocation`, `ProjectLocation.GetTotalTransform` and
+  `GetProjectPosition`, `ProjectPosition.Angle`, `BasePoint.GetProjectBasePoint`,
+  `GetSurveyPoint`, `Position` and `SharedPosition`, and `Transform.Inverse`,
+  `OfPoint` and `OfVector` are present on all eight - so no release needs the
+  base point's east/west and north/south parameters as a fallback. Feet become millimetres by multiplying by 304.8
+  as plain arithmetic - no units API, which is what changed shape at 2021.
+  Version 4's members were read the same way on 2026-10-06 and are present on
+  all eight: `SiteLocation.Latitude`, `Longitude`, `TimeZone`, `PlaceName`,
+  `WeatherStationName` and `Elevation`, `SunAndShadowSettings.UsesDST` and
+  `ProjectLocationId`, `Element.Name` on the project location, and
+  `ProjectLocation.GetProjectPosition` on two points for True North's side.
+  Degrees, hours and feet are plain arithmetic here too. The optional
+  `elements` needs the add-in's binder from the same change
+  (`HeronBindingNote.EmptyWhenAbsent`), which is release-independent C#.
+
+# ROUTING - repeated in MEASURE_DISTANCE, REPORT_BOUNDING_BOX and
+# ADD_SPOT_ELEVATIONS.
+#
+#   "where exactly is this"          -> here
+#   "what are the coordinates"       -> here
+#   "where does this duct run from and to" -> here - both ends, because a run
+#                                       has no single position
+#   "how far apart are these"        -> MEASURE_DISTANCE, which answers with a
+#                                       gap rather than two positions
+#   "how big is this"                -> REPORT_BOUNDING_BOX - the extents, not
+#                                       the position
+#   "put the level on the drawing"   -> ADD_SPOT_ELEVATIONS, which annotates
+#                                       instead of reporting
+#   "what are the shared coordinates of this" -> here, with sharedCoordinates
+#                                       set - the same positions, in the
+#                                       surveyor's coordinates as well
+#   "is the level height trustworthy" -> REPORT_LEVEL_ELEVATIONS - a LEVEL's
+#                                       two heights and the survey offset, not
+#                                       an element's position
+#   "what are the coordinates of this point" -> here - a question, answered
+#                                       without drawing
+#   "put a spot coordinate on this point" -> ADD_SPOT_COORDINATES, which draws
+#                                       the north and east on the view instead
+#                                       of reporting them
+#   "unload this link"                   -> RELOAD_LINKS, unload true. A link's position
+#                                           is what this reports; unloading
+#                                           keeps it and drops the geometry
+#
+# VERSION 4 - the project's own location. Repeated in SET_PROJECT_LOCATION,
+# REPORT_PROJECT_UNITS and SET_PROJECT_UNITS.
+#
+#   "where is this project"              -> here, with nothing selected - the
+#                                           site alone
+#   "what latitude is the site set to"   -> here
+#   "which way is true north"            -> here - East or West of project
+#                                           north, as the Site tab says it
+#   "is daylight saving on"              -> here
+#   "set the project location to Doha"   -> SET_PROJECT_LOCATION. A question
+#                                           above never reaches that write
+#                                           (D-86), and this never sets it
+#   "rotate true north 30 degrees"       -> SET_PROJECT_LOCATION
+#   "what units is this project in"      -> REPORT_PROJECT_UNITS - how the
+#                                           project measures, not where it is
+
+
+# ROUTING (2026-10-12, the gap fill)
+#
+#   "do the links agree with our coordinates" -> CHECK_LINK_COORDINATES
+utterances:
+  # THE FIRST EIGHT ARE WHAT THE RE-RANKER READS (D-134), SO THE SITE AND TRUE
+  # NORTH LEAD (FRAGMENT-ISSUES 5b-1293, 2026-10-29). In the old order every
+  # true-north sentence sat past the eighth, and "is project north rotated from
+  # true north" went to SET_PROJECT_LOCATION, an Admin write, on the owner's
+  # backend; the identity above now names the angle for the same reason.
+  # Reordered - nothing added, nothing removed.
+  - where is the project located
+  - which way does true north point
+  - is project north the same as true north
+  - has project north been rotated
+  - how far is true north rotated from project north
+  - where exactly are these
+  - what are the coordinates of this
+  - what is the site latitude and longitude
+  - where does this duct run from and to
+  - report the location of these elements
+  - what position is this at
+  - what time zone is the project in
+  - what is the angle to true north
+  - what latitude is the project at
+  - which city is the project site in
+  - what is the project location set to
+  # ADDED 2026-10-14. The routing table above has claimed both since it was
+  # written; on a scratch store, lexical, through `find`, main served them with
+  # CHECK_LINK_COORDINATES (a read about LINKS) and the gap-pass branch with
+  # ACQUIRE_COORDINATES, an ADMIN write - a question answered by the tool that
+  # changes the shared coordinates (check-routing, claimed and not reached).
+  - what are the coordinates
+  - what are the shared coordinates of this
+  # ADDED 2026-10-14, FRAGMENT-ISSUES rows 5b-356 and 5b-476: questions about
+  # True North reached SET_PROJECT_LOCATION, an Admin write, on the trained
+  # backend. More of this card's own words are about the site now. Two of
+  # the four lead the list since 2026-10-29 (row 5b-1293).
+  - which direction is true north in this model
+  - is true north turned in this project
+  # ADDED 2026-10-14, FRAGMENT-ISSUES row 5b-477: in a sweep of 60 plain
+  # questions on the trained model, the first went to CREATE_MEP_SYSTEM and
+  # the second to SPLIT_MEP_RUN - both writes. This read answers both, so
+  # they are declared here and answered by identity (rows 116 and 146).
+  - where is this fan coil unit
+  - where does this pipe start and end
+  # ADDED 2026-11-01, FRAGMENT-ISSUES row 5b-1377: ADD_SPOT_COORDINATES, a
+  # write that draws spot coordinates, took this question on a scratch store
+  # (CHECK_LINK_COORDINATES, a read about links, had it before). It is a
+  # question about where a point is, and this read answers it.
+  - what are the coordinates of this point
+  # ADDED 2026-11-02, FRAGMENT-ISSUES row 5b-1438: this card's routing table
+  # has claimed it since it was written, and it rode the ranked route; adding
+  # ADD_WIRE_TYPE, ADD_AREA_BASED_LOAD and ADD_ELECTRICAL_ANALYTICAL_NODE moved
+  # it, without the question flag, from this read to SET_PROJECT_LOCATION, an
+  # Admin write. Declared so the identity route answers it here.
+  - what latitude is the site set to

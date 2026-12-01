@@ -1,0 +1,141 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 14
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-006
+semantic-identity: "how long is each of these, and how much is there altogether"
+kind: action
+domain: revit.reporting
+capability: MEASURE_ELEMENT_LENGTHS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO MEASURE_RUN_QUANTITIES (measure-run-quantities), on the owner's instruction
+# in conversation: "now merge the other duplicates also". Constitution Article 1:
+# kept, never deleted, so its record and its proof stay readable and it can be
+# brought back. Nothing offers it now - retrieval leaves DEPRECATED out, and
+# its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to MEASURE_RUN_QUANTITIES. The proof below is the
+# record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: MEASURE_RUN_QUANTITIES
+  why: >
+    The same reading: how long each element is, with anything that has no length
+    named rather than counted as zero. MEASURE_RUN_QUANTITIES also gives a duct
+    or pipe's surface area and hands the chosen measure on as quantities for
+    SUM_BY_GROUP, and its version 2 took this card's rules - totalMm and
+    lengthsMm in millimetres, an element handed in twice measured once, the
+    location curve for an element with no length parameter, a zero length named,
+    any element with a length. Its noLength is lengthUnknown there. Not taken on
+    purpose: this card read the location curve first; the keeper reads the
+    parameter Revit schedules first and the curve only where there is none.
+
+purpose: >
+  The length of every element handed in, in millimetres, and the total. This is
+  the takeoff question - "how many metres of duct is there" - and before this
+  fragment the search answered it with CREATE_DUCT, which is not a near miss but
+  the opposite of the job.
+
+  **It reports lengths, not a breakdown, and that is deliberate.** "How much
+  300x300 duct" is this fragment composed with READ_ELEMENT_PARAMETERS and
+  GROUP_AND_COUNT, per D-29 - one fragment reading geometry, one reading a size,
+  one grouping. A single fragment that did all three would be the one that has
+  to be rewritten the first time somebody wants it grouped by level instead.
+
+  **Anything without a length is named, never counted as zero.** A fitting, a
+  piece of equipment and an accessory all have no length, and quietly scoring
+  them 0 mm produces a total that looks complete and is short. `noLength` is what
+  lets the answer say "and 34 fittings, which have no length" - which is also
+  the true statement a quantity surveyor needs.
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: lengthsMm
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: totalMm
+      role: result
+      type: double
+    - name: noLength
+      # Fittings, equipment and accessories, which have no length. *Named,
+      # never counted as zero* - scoring them 0 mm makes a total that looks
+      # complete and is short. What the total rests on, never part of it
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-07'
+  by: Ajmal PS
+  model: Snowdon Towers Sample HVAC (9,641 elements), Revit 2024, session 42676
+  positive_case: 4 walls selected in Snowdon Towers Sample HVAC - 'Exterior - Brick on Mtl.
+    Stud', drawn in the host model because the sample's own walls are in a LINKED model, which
+    the executor skips deliberately - run as it would normally be run. returned MillimetresPerFoot
+    304.8, lengthsMm 4 entry(ies), noLength 0 item(s), totalMm 18597.6643033885. inputs came
+    elements from the selection (4). on Snowdon Towers Sample HVAC
+  negative_case: 12 sheets selected in Snowdon Towers Sample HVAC - Plan HVAC L0 Parking,
+    L1, L2 and others - a sheet has no length to measure, so the answer had to be empty. returned
+    MillimetresPerFoot 304.8, lengthsMm 0 entry(ies), noLength 12 item(s) [1363532, 1363547,
+    1363562, ...], totalMm 0. inputs came elements from the selection (12). on Snowdon Towers
+    Sample HVAC
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 3872f51eb4f539f5
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `LocationCurve`, `Curve.Length` and
+  `BuiltInParameter.CURVE_ELEM_LENGTH` are unchanged 2020 to 2027, and the
+  feet-to-millimetres conversion is arithmetic rather than `UnitUtils`
+  (D-20) - so 2021's unit API rewrite does not reach this code and there is
+  nothing here for Autodesk to move under it.
+
+# ROUTING - the counting and measuring questions sit very close together and
+# this table is repeated in COUNT_ELEMENTS and GROUP_AND_COUNT.
+#
+#   "how many ducts"                        -> COUNT_ELEMENTS
+#   "how many metres of duct" / "how long"  -> here
+#   "what sizes are the ducts"              -> READ_ELEMENT_PARAMETERS, grouped
+#   "how much 300x300 duct is there"        -> a COMPOSITION:
+#                                              READ_ELEMENT_PARAMETERS for
+#                                              the size, this card for the
+#                                              lengths, SUM_BY_GROUP keyed on
+#                                              size. GROUP_AND_COUNT only
+#                                              counts, and "how much" is a
+#                                              length
+#   "how far apart are they"                -> here. A NUMBER in the reply
+#   "dimension these ducts"                 -> CREATE_DIMENSION - the same
+#                                              distance, put ON THE DRAWING.
+#                                              Asking a question must not
+#                                              annotate the model
+#
+# A COUNT AND A LENGTH ARE DIFFERENT ANSWERS TO SENTENCES THAT SOUND THE SAME.
+# "How many" wants a number of elements; "how much" wants a quantity. Getting
+# this wrong gives a confident answer to a question nobody asked.
+
+# SENTENCES ADDED 2026-09-01 BECAUSE THE ROUTING TABLE ABOVE ALREADY CLAIMED
+# THEM. A routing table is a COMMENT and comments are not indexed - the search
+# reads semantic-identity, the utterances, the capability, the domain and the
+# purpose, and nothing else. So a table saying "-> here" recorded a decision
+# that retrieval could not act on, and these resolved elsewhere.
+
+utterances:
+  - how many metres of duct is there
+  - what is the total length
+  - how long are these
+  - measure these
+  - total length of pipe
+  - how much ductwork is in this
+  - how far apart are they

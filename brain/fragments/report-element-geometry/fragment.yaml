@@ -1,0 +1,145 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-068
+semantic-identity: "what is the shape of this element - its faces, edges and volume in numbers"
+kind: action
+domain: revit.geometry
+capability: REPORT_ELEMENT_GEOMETRY
+version: 1
+source: OFFICIAL
+risk: READ
+
+# DEPRECATED 2026-11-01 - MERGED INTO MEASURE_ELEMENT_VOLUME
+# (measure-element-volume), on the owner's instruction in conversation: "make
+# sure there is no duplicate tools". Constitution Article 1: kept, never
+# deleted, so its record and its proof stay readable and it can be brought
+# back. Nothing offers it now - retrieval leaves DEPRECATED out, and its
+# sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to MEASURE_ELEMENT_VOLUME. A proof
+# below is the record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: MEASURE_ELEMENT_VOLUME
+  why: >
+    The same read: an element's solids, nested ones as placed, and the ones
+    with none named. MEASURE_ELEMENT_VOLUME totals the volume and surface
+    area, measures an element handed in twice once, and since its version 2
+    lists the shape this card listed - `geometry`, solids, faces, edges,
+    volume and box in millimetres, each edge or face with `detail`, stopping
+    at 200 lines - with `solidCount` and `findings`. Both now read at Fine
+    detail, this card's level; whether the old card's numbers move at Fine
+    is NEEDS REAL REVIT. Nothing of this card is left out.
+
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# summary: solids, faces and their area, edges and their length, volume and
+# box; edges: each line with its ends or arc with centre and radius; faces:
+# each flat face with its normal and area. Detailed lists stop at 200 lines.
+# A family instance is read as placed and turned.
+#
+# REPORT_BOUNDING_BOX gives the box only; MEASURE_ELEMENT_VOLUME the volume
+# only; REPORT_GEOMETRY_COMPLEXITY counts for model health.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Reads the geometry of elements in millimetres - solids, faces and their
+  area, edges and their length, volume and box - and, when asked, each edge
+  or face.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # "summary", "edges" or "faces"; an EMPTY value means summary.
+    - name: detail
+      type: string
+      source: request
+  provides:
+    - name: geometry
+      # ONE STRING, a line per element and, when asked, per edge or face.
+      role: result
+      type: string
+    - name: solidCount
+      role: result
+      type: int
+    - name: noGeometry
+      # Elements with no solid geometry - annotation, lines (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,027 elements), Revit 2020, session 13520
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values. returned CubicMetresPerCubicFoot
+    0.028316846592, MaxLines 200, MmPerFoot 304.8, SquareMetresPerSquareFoot 0.09290304, culture
+    CultureInfo, detailLines 0, findings 1 item(s) [5 solid(s) read from 5 element(s); 0 with
+    no solid geometry.], geometry Walls 345432 | 1 solid(s), 6 face(s) 66.48 m2, 12 edge(s)
+    46400 mm, volume 6.12 m3 | box -100,-100,0 to 10100,100,3000 mm
+
+    Walls 345433 | 1 solid(s), 6 face(s) 39.6 m2, 8 edge(s) 30000 mm, volume 3.6 m3 | box
+    9900,0,0 to 10100,6100,3000 mm
+
+    Walls 345434 | 1 solid(s), 6 face(s) 65.2 m2, 10 edge(s) 45600 mm, volume 6 m3 | box -100,5900,0
+    to 10000,6100,3000 mm
+
+    Walls 345435 | 1 solid(s), 6 face(s) 38.32 m2, 6 edge(s) 29200 mm, volume 3.48 m3 | box
+    -100,0,0 to 100,6000,3000 mm
+
+    Walls 345436 | 1 solid(s), 6 face(s) 38.32 m2, 8 edge(s) 35200 mm, volume 3.48 m3 | box
+    4900,0,0 to 5100,6000,3000 mm, how summary, lines 5 item(s) [Walls 345432 | 1 solid(s),
+    6 face(s) 66.48 m2, 12 edge(s) 46..., Walls 345433 | 1 solid(s), 6 face(s) 39.6 m2, 8
+    edge(s) 3000..., Walls 345434 | 1 solid(s), 6 face(s) 65.2 m2, 10 edge(s) 456..., ...],
+    mm Func`2, noGeometry 0 item(s), options Options, point Func`2, solidCount 5, solidsOf
+    Func`2. inputs came elements from the selection (5); detail as given. on Project2'
+  negative_case: 'run with categoryName=Text Notes, detail=summary, inViewOnly=FloorPlan:
+    Level 1 instead - chosen because it should not contain what this fragment reports - the
+    arrangement was re-made first by running select-by-category-name, set-selection with this
+    phase''s own values. returned CubicMetresPerCubicFoot 0.028316846592, MaxLines 200, MmPerFoot
+    304.8, SquareMetresPerSquareFoot 0.09290304, culture CultureInfo, detailLines 0, findings
+    1 item(s) [0 solid(s) read from 0 element(s); 1 with no solid geometry.], geometry , how
+    summary, lines 0 item(s), mm Func`2, noGeometry 1 item(s) [345497], options Options, point
+    Func`2, solidCount 0, solidsOf Func`2. inputs came elements from the selection (1); detail
+    as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 1ca86c755ba97c4f
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Element.get_Geometry with Options,
+  Solid.Faces, Edges and Volume, Face.Area, Edge.AsCurve and
+  ApproximateLength, GeometryInstance.GetInstanceGeometry, Arc.Center and
+  Radius, and PlanarFace.FaceNormal are present 2020 through 2027 - read off
+  RevitAPI.xml in the Nice3point reference packages for all eight releases on
+  2026-10-12.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "what shape is this element"              -> here
+#   "list the edges of this beam"             -> here, detail edges
+#   "how big is the box round these"          -> REPORT_BOUNDING_BOX
+#   "what is the volume of these"             -> MEASURE_ELEMENT_VOLUME
+
+utterances:
+  - what are the faces and edges of this element
+  - list the edges of this beam with their coordinates
+  - read the geometry of these elements
+  - give me the face areas of this family instance
+  - list the edges of this beam

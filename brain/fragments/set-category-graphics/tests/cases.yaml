@@ -1,0 +1,102 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: Walls, Floors and Ceilings, with a grey halftone override, on a plan
+    expect: >
+      the whole architectural background recedes and the services stay solid.
+      This is the grayout's background half - look at it, do not count it
+
+  - given: >
+      the same override applied, then A NEW WALL DRAWN in that view
+    expect: >
+      THE NEW WALL IS GREY TOO. That is the whole reason a grayout uses
+      categories rather than elements: an element-by-element version leaves it
+      at full strength and the drawing quietly stops matching itself
+
+  - given: an EMPTY settings object passed for the same categories
+    expect: the override is cleared - apply and undo are the same call here
+
+  - given: >
+      Walls, projection-line-colour=200,30,30 and projection-line-weight=5, on
+      a floor plan
+    expect: >
+      `overridden` 1, counted because GetCategoryOverrides reads back
+      200,30,30 and 5 - not because the Set was called (5b-453)
+
+  - given: >
+      VERSION 3. Walls, surface-colour=230,230,230 and cut-colour=230,230,230,
+      solidFill true, on a plan where the wall material carries NO surface
+      pattern
+    expect: >
+      the walls come out washed light grey on paper, `solidPattern` names the
+      solid fill ("<Solid fill>"), and `overridden` 1 because the read-back
+      holds the colours AND the stamped pattern on surface and cut. Version 2
+      has no switch, stores the colour against no pattern and paints nothing -
+      LOOK AT IT, because both read back the colour (SET_CATEGORY_SOLID_FILL's
+      case)
+
+  - given: >
+      VERSION 3. the same Walls and surface colour with solidFill NOT given
+    expect: >
+      NO pattern stamped - `solidPattern` empty, the read-back holds no solid
+      fill, and the walls print as before. A surface colour alone never stamps
+      a fill: BUILDERS_WORK_LAYOUT's first step greys the architecture this way
+      and must not paint it solid
+
+  - given: >
+      VERSION 3. a NON-CUTTABLE category - Furniture or Mechanical Equipment -
+      with solidFill true
+    expect: >
+      the surface half lands and is counted, and the category's NAME is in
+      `notCuttable`. Revit stores a cut pattern on a category it never cuts and
+      draws nothing with it, so the cut half is not set there
+
+  - given: VERSION 3. an EMPTY settings object with solidFill true, on Walls
+    expect: >
+      the solid fill alone stamped on surface and cut, read back and counted.
+      The switch is an explicit ask, so it is honoured with nothing beside it;
+      with the switch off the same empty object is still the clear
+
+negative:
+  - given: >
+      Rooms, the same override, on a floor plan in Revit 2020 - Revit takes it
+      without an exception and reads back nothing (5b-453)
+    expect: >
+      `overridden` 0 and `refused` carries "Revit took the override and stored
+      nothing for Rooms". Version 1 answered "overridden 1" here
+
+  - given: >
+      a category that keeps PART of the override - Ducts on Revit 2024 kept
+      the projection line colour of four settings asked for (row 175)
+    expect: >
+      not counted, and `notKept` names each setting that did not land with
+      what was read back, e.g. "Ducts: not kept - surface colour asked
+      255,0,0, read back none"
+
+  - given: a view whose TEMPLATE controls graphics
+    expect: >
+      the category names in `refused`, nothing changed, no exception. "That view
+      has a template" is an answer somebody can act on
+
+  - given: a category that cannot be controlled in this view
+    expect: its NAME in `notControllable` - by name, never as a count
+
+  - given: VERSION 3. a model whose solid fill pattern has been PURGED, solidFill true
+    expect: >
+      `refused` carries the sentence, `solidPattern` reads "none found",
+      `overridden` 0 AND NOTHING IS WRITTEN on any category. Writing the
+      colours anyway is the failure the switch exists to prevent, so a partial
+      success here is worse than the refusal. Version 2 has no switch, so this
+      FAILS on it
+
+  - given: >
+      a category that already has a colour override, then a settings object
+      carrying only halftone
+    expect: >
+      THE COLOUR IS GONE. This replaces rather than merges, exactly like the
+      per-element version. Read the current overrides and modify them if the
+      rest must survive
+
+second_route:
+  - Visibility/Graphics on the view, read by hand
+  - a second view of the same model, which must be unaffected

@@ -1,0 +1,106 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: a plan with several tags stacked on top of each other, all leaderless
+    expect: >
+      nothing overlapping afterwards, `stillOverlapping` empty, and each tag
+      near where it started. Look at the plan - this is judged by eye
+
+  - given: a mix of leadered and leaderless tags
+    expect: >
+      `measuredFrom` equal to the number of LEADERLESS tags, and sensible
+      spacing. If tags fly metres apart, the size is being taken from a
+      leadered tag's box, which wraps the leader as well
+
+  - given: a clashing pair where one tag has a straight leader and one is bent
+    expect: >
+      the straight one moving and the bent one staying exactly where it was.
+      A bent leader was already threaded past something
+
+  - given: two clashing tags that both have straight leaders
+    expect: >
+      both moving about half the separation each
+
+  # VERSION 2 (2026-11-16) - row 5b-1732. FAILS on version 1. NOT RUN.
+  # Arranged on Heron's own scratch project (NEEDS-CHECKING Group OC).
+  - given: >
+      a plan with a door tag placed on top of a room tag, both leaderless,
+      both handed in
+    expect: >
+      moved at least 1, `notTags` EMPTY, and FIND_OVERLAPPING_TAGS on the
+      same plan afterwards finding no tag over tag. Version 1 put the room
+      tag in `notTags` and moved nothing
+  - given: the same pair with roomTagsStayPut true
+    expect: >
+      the room tag's head exactly where it was (REPORT_LOCATION), its id in
+      `keptInPlace`, and the door tag moved clear of it
+
+  # VERSION 3 (2026-11-20) - row 5b-240. FAILS on version 2. NOT RUN.
+  # NEEDS-CHECKING Group OQ.
+  - given: >
+      two leaderless door tags on top of each other on a 1:100 plan, with
+      minGapMm 2
+    expect: >
+      the two tag boxes about 2 mm apart ON THE SHEET - 200 mm in the model,
+      `gap` 0.656 ft in the run record. Version 2 left them touching: it
+      read 2 as 2 model millimetres, 0.02 mm on the sheet
+
+negative:
+  - given: >
+      version 4 - duct tags and diffuser tags of very different sizes, one
+      filter of both categories, one call (row 5b-1652, NR1)
+    expect: >
+      no diffuser tag left over a duct tag that version 3's one median size
+      left there; FIND_OVERLAPPING_TAGS after it finds fewer pairs, and none
+      of "M_Diffuser Tag over M_Bottom Elevation Duct Tag" where there was room
+
+  # VERSION 3 - a gap already scaled by the caller is scaled again.
+  - given: the same pair with minGapMm 200, the figure a caller scaled for version 2
+    expect: >
+      `gap` 65.6 ft - 20 m in the model, 200 mm on the sheet - and the
+      tags thrown far apart. The card is scaled once, by the card: a
+      caller never multiplies first (brain/skills/annotate-a-view.yaml)
+  # VERSION 2 - room tags alone, each in its own room, nothing clashing.
+  - given: the two room tags of that plan alone
+    expect: moved 0, `notTags` empty - they are tags now, and nothing clashes
+  - given: a room tag WITH a leader, clashing with a door tag
+    expect: >
+      the room tag's head moved and its leader end still in its room - look
+      at the plan; what Revit does with that end is not checked in code
+
+  - given: a set where EVERY tag has a leader, so nothing can be measured
+    expect: >
+      `measuredFrom` = 0 and the caller's stated size used. A size somebody
+      chose beats a measured number that is silently wrong - and the report
+      must say which happened
+
+  - given: a tag boxed in by bent-leader neighbours with nowhere to go
+    expect: >
+      its id in `bothHadToMove` after the second phase. A preference must not
+      silently block a real clash, and must not be silently dropped either
+
+  - given: a tag whose leader end is FREE
+    expect: >
+      the arrow still on the element it was pointing at after the move. A free
+      end travels with the head, and a bulk tidy-up otherwise pulls every arrow
+      off its element across the whole drawing
+
+  - given: a tag whose leader end is ATTACHED
+    expect: >
+      the leader following its element with nothing written back. Writing an
+      end to an attached leader is a change nobody asked for
+
+  - given: a text note or a dimension in the set
+    expect: >
+      its id in `notTags` and every real tag still arranged. Since version 2
+      a room tag is a real tag and is never in `notTags`
+
+  - given: tags too crowded for any arrangement to separate
+    expect: >
+      the ones still clashing named in `stillOverlapping`, not silence. The
+      alternative is somebody finding them on the printed sheet
+
+second_route:
+  - >
+    run FIND_OVERLAPPING_TAGS on the same view afterwards - it is a separate
+    mechanism asking the same question - and look at the plan

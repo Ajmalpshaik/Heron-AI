@@ -1,0 +1,173 @@
+heron-agent: HERON-REVIT-EXP-018
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-017
+semantic-identity: "get these parameters out into a spreadsheet"
+kind: action
+domain: revit.parameters
+capability: EXPORT_PARAMETERS_TO_CSV
+version: 2
+source: OFFICIAL
+risk: PUBLISH
+
+# VERSION 2 (2026-11-20, FRAGMENT-ISSUES rows 5b-203 and 5b-1551) - back to
+# DRAFT. Two repairs, both in what is read and said; the file's shape, its
+# quoting and its id column are version 1's, statement for statement.
+#
+#   A NAME TWO PARAMETERS SHARE IS NOT READ (row 5b-203, D-54 s3). Version 1
+#   took LookupParameter's first match, which Autodesk's reference says "is
+#   determined at random" when an element carries two parameters by one name -
+#   a shared or project parameter bound beside a built-in one, or a curtain
+#   wall type's doubled mullion settings. The name is now counted with
+#   GetParameters on the element, and on its type where the read falls
+#   through; carried twice, that cell is left EMPTY - never a marker, which a
+#   file brought back would carry into the model - and the element goes in
+#   `ambiguous`, named in findings as NOT READ.
+#
+#   A COLUMN BLANK ON EVERY ELEMENT IS NOT A NAME THAT DOES NOT EXIST (row
+#   5b-1551). Version 1 called every column with no value anywhere "a parameter
+#   name that does not exist on these" - so a Mark exported in order to be
+#   filled in was reported as a wrong name. Each column is now counted on how
+#   many elements the parameter was found (instance or type) and on how many it
+#   held a value: found on none is `notCarried`, found and empty on every one
+#   is `blankEverywhere`, and findings says each in its own words.
+#
+# Version 1 was PROVEN on 2026-09-13 (the proof block below, kept as the record
+# of what it proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING
+# runs it (D-30). Until then revit_change refuses it, so the
+# parameters-csv-round-trip method's export step waits on that proof.
+
+purpose: >
+  Writes chosen parameters of a set of elements to a CSV file - one row per
+  element, the element id always first - so the values can be edited in a
+  spreadsheet and brought back.
+
+  **THE ELEMENT ID IS THE FIRST COLUMN AND IT IS NOT OPTIONAL.** A round trip
+  needs a key: without one, an edited file cannot be matched back to the
+  elements it came from except by a name that may not be unique and may itself
+  have been what somebody edited.
+
+  **Values are written the way Revit DISPLAYS them, not the way it stores
+  them.** A length goes out as the millimetres somebody recognises rather than
+  as decimal feet. That is what makes the file editable by a human - and it is
+  the same convention anything reading the file back has to use, or the numbers
+  change meaning on the way home.
+
+  **Fields containing a comma, a quote or a line break are quoted properly.** A
+  Comments field with a comma in it silently splits a row into two columns
+  otherwise, and every column after it is wrong for that element only - which
+  is the hardest kind of error to see in a spreadsheet.
+
+  **It writes a file, which is why it is PUBLISH.** The model is untouched; a
+  file appears somewhere other people can open, and the path is reported because
+  somebody has to be told where.
+
+  **A parameter an element does not carry is written as empty, not skipped.**
+  Every row has the same columns, or the file is not a table.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: parameterNames
+      type: IList<string>
+      source: request
+    - name: csvPath
+      type: string
+      source: request
+  provides:
+    - name: rows
+      role: result
+      type: int
+    - name: findings
+      type: IList<string>
+    # VERSION 2 (5b-203). Elements on which a column's name is carried by TWO
+    # OR MORE parameters - on the element, or on its type when the read reached
+    # it - so that cell was NOT READ and left empty. Turned down, never found
+    # (D-52, D-54 s3).
+    - name: ambiguous
+      role: accounting
+      type: IList<ElementId>
+    # VERSION 2 (5b-1551). Columns no element given carries, on itself or on
+    # its type - a name to check the spelling of.
+    - name: notCarried
+      role: accounting
+      type: IList<string>
+    # VERSION 2 (5b-1551). Columns found on the elements and empty on every
+    # one - the parameter is there, the values are blank. Never called a wrong
+    # name.
+    - name: blankEverywhere
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,509 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values. returned findings
+    2 item(s) [19 row(s) and 1 parameter column(s) written to 'C:/Users/Ajm..., Values are
+    written as Revit DISPLAYS them - a length as mill...], rows 19. inputs came elements from
+    the selection (19); parameterNames as given (1); csvPath as given. on test projject
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). export-parameters-to-csv\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 4 different inputs:\n\n      selection \"Ducts in {3D}\" (6) -> rows 6\n    \
+    \  selection \"Walls in {3D}\" (19) -> rows 19\n      selection \"Pipes in {3D}\" (2)\
+    \ -> rows 2\n      selection \"Ducts in {3D}\" (6), parameter name the model has not got\
+    \ - still one row per ELEMENT -> rows 6\n\n    Different inputs, exact matches every time.\
+    \ A fragment falling back to the active view, the whole model, or a previous run could\
+    \ not do that."
+  second_route: the CSV files these runs wrote were read back OFF DISK and their data lines
+    counted, independently of anything the fragment reported - the file is the work, and counting
+    it does not take the fragment's word for what it did. returned ducts.csv 6 data line(s),
+    fragment said 6, none.csv 6 data line(s), fragment said 6, pipes.csv 2 data line(s), fragment
+    said 2, walls.csv 19 data line(s), fragment said 19. inputs came the four files written
+    by the runs above. on test projject (3,509 elements), Revit 2024, session 40932
+  fingerprint: 8df4c1d806624229
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Element.LookupParameter`,
+  `Parameter.AsValueString`, `AsString` and `AsInteger` are present 2020 through
+  2027, compiled at both ends. The element id is written through `ToString`, so
+  nothing depends on its width - which is what 2024's move to 64-bit ids would
+  otherwise have reached.
+
+# ROUTING - repeated in EXPORT_SCHEDULE_TO_CSV, READ_ELEMENT_PARAMETERS and
+# WRITE_ELEMENT_PARAMETERS.
+#
+#   "get these parameters into a spreadsheet" -> here
+#   "export the marks to csv"        -> here
+#   "export this schedule"           -> EXPORT_SCHEDULE_TO_CSV - a schedule
+#                                       Revit already built, with its own
+#                                       fields, sorting and totals
+#   "what are these parameters"      -> READ_ELEMENT_PARAMETERS, which reports
+#                                       without writing a file
+#   "set these values"               -> WRITE_ELEMENT_PARAMETERS. Nothing here
+#                                       changes the model
+#   "bring the edited file back in"  -> SET_PARAMETER_VALUES_BY_ID, with
+#                                       csvPath naming the file and blankCells
+#                                       skip or clear - the other half of this
+#                                       round trip since 2026-11-01, when
+#                                       IMPORT_PARAMETER_VALUES was merged into
+#                                       it. This row said "not a fragment yet"
+#                                       until 2026-11-11. The method
+#                                       parameters-csv-round-trip has the order
+#                                       and what stops a file coming back
+
+utterances:
+  - get these parameters into a spreadsheet
+  - export the marks to csv
+  - write these parameter values to a file
+  - export parameters to csv
+  - get this data out to excel

@@ -1,0 +1,161 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-049
+semantic-identity: "read the graphic overrides already on these elements in a view"
+kind: filter
+domain: revit.views
+capability: READ_GRAPHIC_OVERRIDES
+version: 2
+source: OFFICIAL
+risk: READ
+
+# VERSION 2 (2026-11-11) - THE FILL IS READ TOO, and back to DRAFT. Version 1
+# was PROVEN on 2026-09-10 (the proof block below, kept as the record of what
+# it proved - two fittings overridden by a line colour). Its C# moved, so it is
+# DRAFT again until NEEDS-CHECKING Group NK, NK7, is run (D-30).
+# FRAGMENT-ISSUES row 5b-154: version 1 read no pattern at all, so an element
+# overridden ONLY by a surface fill pattern, or only by a cut pattern or cut
+# colour, was reported "NO per-element override in this view". The surface
+# pattern, the cut pattern and the cut pattern's colour are read now, the way
+# REPORT_CATEGORY_OVERRIDES reads them (row 173), and `overrideList` carries
+# every overridden element's line in full as one string. The same change
+# reads the rest of what the Override Graphics in View box holds, each of
+# which alone had read as "NO override" too: the detail level (which the
+# purpose below has always claimed), the projection and cut line patterns,
+# the cut line weight, the background patterns and their colours, and a
+# pattern switched off for the element. The `overrides`
+# object handed on is unchanged - it was always Revit's own. A read: it still
+# answers through revit_read while DRAFT, and says DRAFT (D-117 item 4).
+
+purpose: >
+  Reads back the graphic overrides ALREADY on elements in one view - line
+  colour, surface pattern and its colour, transparency, halftone, detail level -
+  and hands the settings object on. Read-only.
+
+  **IT IS THE HALF THAT WAS MISSING, AND ITS ABSENCE HAD A MEASURED COST.**
+  `OVERRIDE_GRAPHICS_IN_VIEW` takes settings ALREADY BUILT, which is what makes
+  one implementation work on eight releases. Nothing could produce those
+  settings from an element that already looked right, so *"make this pipe look
+  the same as that one"* - a normal sentence on any drawing - had no answer in
+  this library at all and was resolving to `CREATE_PIPE`.
+
+  **MATCHING IS THIS FRAGMENT PLUS THE WRITER, and that is the point of the
+  split.** Read the source element's look here, hand the object to
+  `OVERRIDE_GRAPHICS_IN_VIEW`, and every element handed to it matches. Neither
+  half has to know what colour anything is.
+
+  **AN ELEMENT WITH NO OVERRIDE STILL RETURNS A SETTINGS OBJECT**, and it is the
+  empty one. That is not a failure and it is not nothing: applying it to
+  something else CLEARS that thing's override, which is a real use. The report
+  says which elements carried an override and which did not, because "matched to
+  something with no override" and "the call did nothing" look identical
+  afterwards.
+
+  **What it reads is the PER-ELEMENT override only.** A category override or a
+  filter override in the same view is a different setting, is not read here, and
+  survives untouched - which is why an element can be grey in the view and come
+  back with nothing on it.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: view
+      type: View
+      source: request
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: overrides
+      role: result
+      type: OverrideGraphicSettings
+    - name: findings
+      type: IList<string>
+    - name: withOverride
+      role: result
+      type: int
+    - name: overrideList
+      # VERSION 2 (row 5b-154). EVERY ELEMENT THAT CARRIES AN OVERRIDE, ITS
+      # LINE IN FULL, JOINED - line colours, patterns and weights, the surface
+      # and cut patterns and their colours, foreground and background, a
+      # pattern switched off, transparency, halftone, detail level. A STRING, as
+      # REPORT_CATEGORY_OVERRIDES' is: a list reaches a reply as its first
+      # three entries, each cut at sixty characters, and a fill starts past
+      # the sixtieth once the line colours are set. Empty when no element
+      # handed in carries a per-element override.
+      role: result
+      type: string
+
+proof:
+  date: '2026-11-13'
+  by: Ajmal PS
+  model: Heron Reads Test (3,263 elements), Revit 2024, session 22684
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase''s own values. returned findings
+    6 item(s) [1 of 5 element(s) carry a per-element override in ''Level 1'', Generic - 200mm
+    (id 352517): NO per-element override in this..., Heron Made (id 352545): NO per-element
+    override in this view..., ...], lines 1 item(s) [Generic - 200mm (id 352555): surface
+    pattern Diagonal crossh...], overrideList Generic - 200mm (id 352555): surface pattern
+    Diagonal crosshatch, overrides OverrideGraphicSettings, withOverride 1. inputs came view
+    as given; elements from the selection (5). on Heron Reads Test'
+  negative_case: 'run with category=Generic Models, inViewOnly=FloorPlan: Level 1, view=FloorPlan:
+    Level 1 instead - chosen because it should not contain what this fragment reports - the
+    arrangement was re-made first by running filter-elements-by-category, set-selection with
+    this phase''s own values. returned findings 2 item(s) [0 of 1 element(s) carry a per-element
+    override in ''Level 1'', Type 1 (id 353482): NO per-element override in this view. If...],
+    lines 0 item(s), overrideList , overrides OverrideGraphicSettings, withOverride 0. inputs
+    came view as given; elements from the selection (1). on Heron Reads Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 1c08b8a751d74240
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release, and this is the half of
+  `OverrideGraphicSettings` that did NOT move. The SETTERS were renamed - the
+  fill-pattern calls became surface-pattern calls, foreground and background
+  split - which is why `OVERRIDE_GRAPHICS_IN_VIEW` refuses to build the object.
+  The GETTERS carry the surface names on 2020 as well as on 2027:
+  `SurfaceForegroundPatternColor`, `SurfaceBackgroundPatternColor`,
+  `ProjectionLineColor`, `CutLineColor`, `Transparency`, `Halftone` and
+  `DetailLevel` were all read off the reference assemblies at both ends and are
+  present on each. So the reader needs no branch where the writer would.
+  Version 2 reads more getters and no setter: `SurfaceForegroundPatternId`,
+  `SurfaceBackgroundPatternId`, `CutForegroundPatternId`,
+  `CutForegroundPatternColor`, `CutBackgroundPatternId`,
+  `CutBackgroundPatternColor`, `ProjectionLinePatternId`, `CutLinePatternId`,
+  `CutLineWeight`, the four `Is...PatternVisible` flags and
+  `ViewDetailLevel.Undefined` are each in the reference XML of every release
+  2020 to 2027 (read 2026-11-11).
+
+# ROUTING - repeated in OVERRIDE_GRAPHICS_IN_VIEW and RESET_GRAPHIC_OVERRIDES.
+#
+#   "make this pipe look the same as that one" -> here FIRST, then
+#                                        OVERRIDE_GRAPHICS_IN_VIEW with what it
+#                                        returns. Matching is a read and a
+#                                        write, and this is the read
+#   "what colour is this one overridden to"   -> here
+#   "why does this look different in this view" -> here - and if it comes back
+#                                        empty, the cause is a CATEGORY or a
+#                                        FILTER override, which this does not
+#                                        read
+#   "make these red"                     -> OVERRIDE_GRAPHICS_IN_VIEW
+#   "put it back how it was"             -> RESET_GRAPHIC_OVERRIDES
+
+#   "what category overrides are on this view" -> REPORT_CATEGORY_OVERRIDES -
+#                                        this one reads the PER-ELEMENT
+#                                        override only and cannot see a
+#                                        category one
+utterances:
+  - make this pipe look the same as that one
+  - copy the graphics from this element to those
+  - what colour is this one overridden to
+  - why does this look different in this view
+  - read the overrides on these elements

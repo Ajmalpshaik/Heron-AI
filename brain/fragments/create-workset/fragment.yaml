@@ -1,0 +1,106 @@
+heron-agent: HERON-REVIT-WRK-014
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-012
+semantic-identity: "add a new workset to this model"
+kind: action
+domain: revit.document
+capability: CREATE_WORKSET
+version: 1
+source: OFFICIAL
+risk: ADMIN
+
+purpose: >
+  Creates user worksets on a workshared model - the thing SET_ELEMENT_WORKSET
+  needs to exist before it can put anything on one.
+
+  **ADMIN risk, not MODIFY, and the reason is worth stating.** A workset is
+  project structure that everybody on the job sees and works inside. It is
+  named in the client's BIM execution plan, it decides what people can check
+  out, and a stray one called "New Workset" is visible to the whole team until
+  somebody notices.
+
+  **A workset is not an element**, and this fragment is the reason to say so:
+  it has no ElementId, so nothing downstream can be handed "the worksets that
+  were made". What comes back is the names and whether each was created or
+  already there.
+
+  **A name that already exists is reported, never duplicated.** Revit refuses a
+  duplicate workset name, and a batch that threw on the third of five would
+  leave two made and three not, with nothing saying which.
+
+  **On a model that is not workshared it does nothing and says so.** That is
+  the common case for a small job, and enabling worksharing is a decision with
+  consequences - a central file, local copies, a different way of working - so
+  it is never done as a side effect of asking for a workset.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: worksetNames
+      type: IList<string>
+      source: request
+  provides:
+    - name: createdNames
+      role: result
+      type: IList<string>
+    - name: alreadyThere
+      # Elements that were ALREADY in the state asked for, so there was
+      # nothing to do. The evidence it looked, never a change it made
+      # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-11'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 24688
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyThere 0 item(s), createdNames
+    2 item(s) [HERON WS A, HERON WS B], findings 1 item(s) [2 workset(s) created: HERON WS
+    A, HERON WS B]. inputs came worksetNames as given (2). on Snowdon-scratch_ajmal.al'
+  negative_case: run with worksetNames= instead - chosen because it should not contain what
+    this fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned alreadyThere 0 item(s), createdNames 0 item(s), findings
+    1 item(s) [0 workset(s) created]. inputs came worksetNames as given (0). on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: d46321c2a8f5417c
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Workset.Create`,
+  `FilteredWorksetCollector`, `WorksetKind.UserWorkset` and
+  `Document.IsWorkshared` are present 2020 through 2027 - read off the reference
+  assemblies at both ends rather than remembered.
+
+# ROUTING - repeated in LIST_WORKSETS and SET_ELEMENT_WORKSET.
+#
+#   "add a new workset"              -> here
+#   "make a workset for the ducts"   -> here, then SET_ELEMENT_WORKSET to put
+#                                       them on it
+#   "what worksets are there"        -> LIST_WORKSETS - a READ, and it must not
+#                                       answer a request to make one
+#   "put these on the MEP workset"   -> SET_ELEMENT_WORKSET - the workset
+#                                       already exists
+#   "who owns this element"          -> REPORT_ELEMENT_OWNERSHIP
+
+#   "rename this workset"                -> RENAME_WORKSET
+utterances:
+  - add a new workset
+  - create a workset
+  - make a workset for the ducts
+  - set up the worksets for this model
+  - i need another workset

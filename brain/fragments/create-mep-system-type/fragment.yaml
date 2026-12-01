@@ -1,0 +1,135 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 15
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-027
+semantic-identity: "make a new duct or pipe system type"
+kind: action
+domain: revit.mep
+capability: CREATE_MEP_SYSTEM_TYPE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Makes a new duct or pipe SYSTEM type - Supply Air, Chilled Water Return,
+  Sanitary - by duplicating one that already exists and setting its abbreviation
+  and its colour.
+
+  **THERE IS NO CREATE CALL FOR A SYSTEM TYPE ON ANY RELEASE, AND THAT IS THE
+  WHOLE SHAPE OF THIS FRAGMENT.** One is made by duplicating an existing one,
+  checked against the reference assemblies at both ends. So the fragment's real
+  job is choosing a sensible parent: the new type inherits its
+  classification - supply, return, sanitary - from whatever it was copied from,
+  and that classification cannot be changed afterwards. Copy a Return to make a
+  Supply and it behaves as a Return forever, while reading correctly on every
+  drawing.
+
+  **IT IS NOT `DUPLICATE_TYPE`.** That duplicates the type behind the ELEMENTS
+  handed to it - a duct's Duct Type, its size and shape. A system type is a
+  different object: the thing that decides colour, abbreviation and which system
+  a run belongs to. Asking for one and getting the other is the mis-route this
+  closes.
+
+  **THE ABBREVIATION IS WHAT APPEARS ON THE DRAWING**, in system names and tags,
+  and Revit will accept a duplicate one without complaint - two systems then tag
+  identically. Existing abbreviations are checked and a clash is reported.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: copyFromName
+      type: string
+      source: request
+    - name: newName
+      type: string
+      source: request
+    - name: abbreviation
+      type: string
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: Element
+    - name: classification
+      # What the new type inherited - supply, return, sanitary - from the one
+      # it was copied from. It CANNOT BE CHANGED AFTERWARDS, so it is the fact
+      # that decides whether the right parent was chosen.
+      role: result
+      type: string
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,509 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned available 14 item(s) [Supply Air
+    [SupplyAir], Return Air [ReturnAir], Exhaust Air [ExhaustAir], ...], classification SupplyAir,
+    created MechanicalSystemType, parent MechanicalSystemType, refused 1 item(s) ['HERON TEST
+    SYSTEM' was copied from 'Supply Air' and is clas...], takenAbbreviations 0 item(s), takenNames
+    14 item(s) [Supply Air, Return Air, Exhaust Air, ...]. inputs came copyFromName as given;
+    newName as given; abbreviation as given. on test projject
+  negative_case: run with copyFromName=ZZZ NO SUCH SYSTEM, newName=HERON TEST SYSTEM 2, abbreviation=HT2
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    available 14 item(s) [Domestic Cold Water [DomesticColdWater], Domestic Hot Water [DomesticHotWater],
+    Exhaust Air [ExhaustAir], ...], classification , created (null), parent (null), refused
+    1 item(s) [no system type called 'ZZZ NO SUCH SYSTEM'. There is NO crea...], takenAbbreviations
+    0 item(s), takenNames 14 item(s) [Supply Air, Return Air, Exhaust Air, ...]. inputs came
+    copyFromName as given; newName as given; abbreviation as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 84f1dcf450079b51
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `MEPSystemType`, its `Abbreviation` and
+  `SystemClassification`, and `ElementType.Duplicate` are unchanged 2020 through
+  2027 - read off the reference assemblies at both ends, which is also where the
+  ABSENCE of any create call was confirmed. `SystemClassification` is turned into
+  text with `ToString()` rather than compared against named members, so a release
+  adding a new classification cannot break the build.
+
+# ROUTING - repeated in DUPLICATE_TYPE, READ_MEP_SYSTEM and CREATE_MEP_RUNS.
+#
+#   "make a duct system type"            -> here
+#   "I need a new system for the chilled water return" -> here
+#   "set up the system types for this project" -> here
+#   "make a new duct type at 300 wide"   -> DUPLICATE_TYPE - a DUCT type is size
+#                                           and shape. A SYSTEM type is colour,
+#                                           abbreviation and which system a run
+#                                           belongs to
+#   "what system is this on"             -> READ_MEP_SYSTEM
+#   "draw a duct here"                   -> CREATE_MEP_RUNS
+#   "which fittings does this type use"  -> REPORT_ROUTING_PREFERENCES - a READ
+#                                           of an EXISTING type's fitting table.
+#                                           Both that sentence and "report the
+#                                           routing preferences" resolved HERE,
+#                                           to a fragment that creates a type,
+#                                           until 2026-09-05
+#   "what is the pressure drop"          -> REPORT_MEP_PRESSURE_DROP
+#   "make a supply air system from these" -> CREATE_MEP_SYSTEM - a system OF
+#                                           elements, not a type (2026-10-12)
+#   "change these ducts to return air"   -> SET_MEP_SYSTEM_TYPE
+
+utterances:
+  - make a duct system type
+  - I need a new system for the chilled water return
+  - set up the system types for this project
+  - create a pipe system type
+  - add a new mep system type

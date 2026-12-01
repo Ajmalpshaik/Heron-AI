@@ -1,0 +1,118 @@
+heron-agent: HERON-QA-BIM-011
+heron-step: 15
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-005
+semantic-identity: "which of these are the same thing placed twice in the same spot"
+kind: filter
+domain: revit.qa
+capability: FIND_DUPLICATE_ELEMENTS
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Finds elements of the same type sitting at the same place, and hands back the
+  EXTRA ones - every member of each cluster except one.
+
+  **A double-placed element is invisible and counts twice.** Two diffusers in
+  the same spot look like one on every drawing and in every view, and appear as
+  two in the schedule, in the count and in the quantity take-off. Nobody sees it
+  by looking; it is found by counting, or by somebody on site.
+
+  **It is a READ, and before this fragment that sentence got a WRITE.** *"Find
+  duplicate elements"* resolved to RENAME_ELEMENTS. This one deletes nothing -
+  it narrows `elements` to the extras so the next step can select them, isolate
+  them, or delete them **as a separate decision somebody makes**.
+
+  **Same TYPE and same PLACE, both required.** Two different diffuser types at
+  one point is a design clash, not a duplicate, and reporting it here would put
+  a real coordination problem in a list people bulk-delete from.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: toleranceMm
+      type: double
+      source: request
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: findings
+      type: IList<string>
+    - name: noPoint
+      # Elements with no point to compare, so it could not be judged a
+      # duplicate. The evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-08'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 32312
+  positive_case: run as it would normally be run. returned buckets 4 entry(ies), cell 328.080708661417,
+    claimed HashSet`1, clusters 1, elements 306 item(s) [Tees, Tees, Tees, ...], extras 306
+    item(s) [Tees, Tees, Tees, ...], findings 2 item(s) [Tees x307 at the same point - 306
+    extra, 1 cluster(s), 306 extra element(s). ONE of each cluster is k...], noPoint 0 item(s),
+    placed 307 entry(ies), tolerance 328.080708661417, toleranceMm 99999. inputs came elements
+    from the selection (307); toleranceMm as given. on Snowdon-scratch_ajmal.al
+  negative_case: run with toleranceMm=0 instead - chosen because it should not contain what
+    this fragment reports. returned buckets 307 entry(ies), cell 1E-09, claimed HashSet`1,
+    clusters 0, elements 0 item(s), extras 0 item(s), findings 0 item(s), noPoint 0 item(s),
+    placed 307 entry(ies), tolerance 0, toleranceMm 0. inputs came elements from the selection
+    (307); toleranceMm as given. on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 38818dcf6edda22e
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Element.GetTypeId()`, `LocationPoint` and `LocationCurve` are unchanged 2020
+  to 2027. Millimetres to feet is arithmetic - divide by 304.8, per D-20.
+
+  No ElementId is built from an int, so 2024's 64-bit ids do not reach this
+  code.
+
+# THE TOLERANCE IS A REQUEST INPUT AND HAS NO DEFAULT, deliberately. A hand-
+# placed duplicate is usually within a millimetre or two; a copied-and-nudged
+# one can be 50 mm out and is still a duplicate; two legitimately close
+# sprinklers on a tight grid can be 100 mm apart and are not. There is no value
+# that is right without knowing the job, and picking one silently decides
+# whether real elements end up in a list somebody deletes from.
+
+# ROUTING - repeated in FIND_CLASHES and DELETE_ELEMENTS.
+#
+#   "find duplicate elements"    -> here
+#   "are there any duplicates"   -> here
+#   "why does the count look high" -> here
+#   "does anything clash"        -> FIND_CLASHES - two DIFFERENT things
+#                                   overlapping, which is a coordination
+#                                   problem; a duplicate is one thing twice
+#   "delete the duplicates"      -> here, then DELETE_ELEMENTS. This fragment
+#                                   deletes nothing on its own, and that split
+#                                   is deliberate
+#   "two doors have the same mark"   -> FIND_DUPLICATE_VALUES - duplicate DATA,
+#                                       a different defect from two elements
+#                                       stacked in one place
+#   "are any room numbers repeated"  -> FIND_DUPLICATE_VALUES
+#   "find the lines drawn on top of each other" -> FIND_OVERLAPPING_LINES -
+#                                       stacked LINES, which need collinear
+#                                       grouping rather than a position test
+
+utterances:
+  - find duplicate elements
+  - are there any duplicates
+  - is anything placed twice
+  - check for double placed elements
+  - find the duplicates
+  - why is the count higher than it should be

@@ -1,0 +1,380 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-098
+semantic-identity: "copy these elements from the other open file into this one - family to family, project to project - or the labels of a seed tag or title block family, view to view"
+kind: action
+domain: revit.elements
+capability: COPY_ELEMENTS_BETWEEN_DOCUMENTS
+# VERSION 2 (2026-11-01): COPY_FROM_LINK was merged into this card on the
+# owner's instruction - "make sure there is no duplicate tools" - and is
+# DEPRECATED; see the merge block above `utterances`. Version 1's proof below
+# is kept as the record; it no longer describes the code, so the card is DRAFT
+# until version 2 is proved on a real model (D-30).
+#
+# VERSION 2, THE DETAIL. With `fromLink` true, `sourceDocumentTitle` names a
+# LINK in this model - part of its name as Manage Links shows it, or of its
+# file's title - the ids are ids INSIDE the link, and the copies land where the
+# link puts them: the placement's total transform, then the offset. One
+# placement only: words matching two are refused with both named. A link not
+# loaded is refused naming RELOAD_LINKS. The copies are ours and stop tracking
+# the link, said in the answer. Without `fromLink` a LINKED document is never
+# a source - version 1 could match one in Application.Documents and copy out of
+# it with no transform - and words matching only a link are refused pointing
+# at `fromLink`. Fewer arriving than were picked is said.
+#
+# VERSION 3 (2026-11-01): COPY_LABELS_FROM_FAMILY was merged into this card on
+# the owner's instruction and is DEPRECATED - `labels` true copies a seed
+# family's labels into the tag, annotation or title block family in front,
+# view to view, same category only, each read back against its seed. See the
+# merge block above `utterances`. DRAFT until version 3 is proved (D-30);
+# version 2 was never proved either.
+#
+# VERSION 4 (2026-11-11, rows 5b-1123 and 5b-1516): the words must find ONE
+# open document, never a guessed one. Versions 1 to 3 took the first open
+# document whose title held the words and said nothing - measured 2026-10-18
+# on Revit 2020 with thirteen open documents of one title, right there only
+# because all were one file. Now the words take the document whose WHOLE
+# title they are when there is one ("Project1" beside "Project10"), otherwise
+# the one whose title holds them; when more than one is left, nothing is
+# copied and each is named with its title and its path (or "not saved yet"),
+# as a link placed twice is refused on the other route. The answer says what
+# to do by what tells them apart: their titles (give the whole title), their
+# paths alone (close the ones not meant), or nothing (close them in Revit).
+#
+# THE TITLE IS REVIT'S, AND IT DIFFERS BY RELEASE. RevitAPI.xml on
+# Document.Title: 2022 to 2027 "not including the filename extension"; 2020
+# and 2021 "Extension will be present, depending on user settings". So a
+# project and a family saved under one name are titled alike on 2022 and
+# later, and on 2020 and 2021 only where extensions are hidden - this card's
+# 2020 proof record shows them hidden on the owner's PC. The refusal does not
+# hang on it: two matches are refused whether or not their titles come out
+# alike. Not yet seen in any Revit.
+#
+# The document in front and linked documents are not counted - neither is
+# ever a source. Label mode finds its seed by the same lines, so it refuses
+# the same way. COMPILED ON EVERY RELEASE, NOT RUN IN ANY REVIT (NEEDS-CHECKING
+# Group DR, DR10a to DR10c). DRAFT as before: versions 2 and 3 were never
+# proved either.
+version: 4
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# Copy to Clipboard in one window and Paste Aligned in the other, for model
+# elements: from another document open in the same Revit into the one in
+# front, either side a project or a family - the forms of one family into
+# another, model elements from one project into this one. Picked by category
+# name (or "all" model elements) or by id in the other document; an offset
+# moves them on the way. View-specific elements are left and counted: Revit
+# copies those view to view. Types and materials come along as Revit's own
+# paste brings them.
+#
+# COPY_ELEMENTS copies within this model; this card copies out of a linked
+# model too since version 2, with fromLink; the TRANSFER_*_BETWEEN_DOCUMENTS
+# cards carry views, filters,
+# materials, line and object styles and project parameters.
+#
+# READ BACK: every id Revit returns is looked up in this document.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Copies model elements from another open document - a project or a family -
+  into the one in front, by category or by id, aligned or moved by an offset.
+
+  **OR OUT OF A LINKED MODEL, WITH ITS TRANSFORM (version 2).** With `fromLink`
+  the source is a link, and the copies land where the link puts them - and
+  stop tracking it. Version 2 is DRAFT until proved.
+
+  **OR A SEED FAMILY'S LABELS, VIEW TO VIEW (version 3).** View-specific
+  elements stay out unless asked: with `labels` true, labels set up once in
+  Edit Label in a seed family are copied into the tag, annotation or title
+  block family in front - the route to a new label, which Revit's API cannot
+  make. Same category only; the first lands at `placeAtMm`; each copy is read
+  back against its seed, on Revit 2027 parameter by parameter.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `categories`,
+# `elementIds`, `offsetMm`. The words beside each say what an empty value
+# means, and the C# already reads empty as not asked, so a value left out
+# now binds as if typed empty - where the binder refused it as one "the
+# CALLER supplies". impl/ is unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: app
+      type: Application
+    - name: sourceDocumentTitle
+      type: string
+      source: request
+    # Category names, comma separated, or "all"; EMPTY when ids are given.
+    - name: categories
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Ids in the other document, comma separated; an EMPTY value is none.
+    # With `labels` true, label ids in the SEED, as REPORT_FAMILY_LABELS lists
+    # them on the seed; EMPTY or "all" is every label.
+    - name: elementIds
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # "x,y,z" in millimetres; an EMPTY value keeps them aligned.
+    - name: offsetMm
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # VERSION 2, from COPY_FROM_LINK: true when the source is a LINK in this
+    # model - sourceDocumentTitle then names the link, the ids are ids in the
+    # link, and the link's own transform places the copies. Left out it binds
+    # false: another open document, never a link.
+    - name: fromLink
+      type: bool
+      source: request
+      optional: true
+    # VERSION 3, from COPY_LABELS_FROM_FAMILY: true copies LABELS from a seed
+    # family open in this Revit - sourceDocumentTitle names it - into the tag,
+    # annotation or title block family in front, view to view, the same
+    # category only. categories is then empty, "all" or "labels", offsetMm
+    # empty and fromLink false. Left out it binds false: view-specific
+    # elements stay out, version 2 exactly.
+    - name: labels
+      type: bool
+      source: request
+      optional: true
+    # VERSION 3, label mode. Part of a label's text - or, on 2027, of a
+    # parameter's name, sample, prefix or suffix - "Diameter"; several with
+    # commas between. Left out, "all".
+    - name: labelContains
+      type: string
+      source: request
+      optional: true
+      absent: all
+    # VERSION 3, label mode. "x,y" in millimetres: where the first label
+    # picked - the top left one - lands; the rest keep their spacing. Left
+    # out, "keep": where they are in the seed.
+    - name: placeAtMm
+      type: string
+      source: request
+      optional: true
+      absent: keep
+  provides:
+    - name: copied
+      role: result
+      type: int
+    - name: copiedIds
+      role: result
+      type: IList<ElementId>
+    - name: kept
+      # VERSION 3, label mode: copies that read back showing exactly what their
+      # seed shows. 0 outside label mode. A reading of what was copied, never a
+      # thing found (D-52).
+      role: accounting
+      type: int
+    - name: readBack
+      # VERSION 3, label mode: one line per copy, joined by "  ||  ": its id,
+      # its seed's id, where it landed, and what it shows - or DIFFERS with
+      # both sides. Empty outside label mode.
+      role: accounting
+      type: string
+    - name: report
+      # ONE STRING: picked, arrived by category, view-specific left (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-13'
+  by: Ajmal PS
+  model: Heron Repairs Test (3,221 elements), Revit 2024, session 22684
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MmPerFoot 304.8, copied 3, copiedIds
+    3 item(s) [352547, 352548, 352549], culture CultureInfo, findings 2 item(s) [3 element(s)
+    copied from another open document., 3 element(s) picked in "Heron Copy Source"; 3 arrived
+    in "He...], fromLink false, kept 0, labels false, lines 1 item(s) [3 element(s) picked
+    in "Heron Copy Source"; 3 arrived in "He...], linkRefusal (null), linkedTitleMatched false,
+    numberStyle NumberStyles, offset XYZ, offsetText 0,20000,0, openDocuments 6 item(s) [Autodesk.Revit.DB.Document,
+    Autodesk.Revit.DB.Document, Autodesk.Revit.DB.Document, ...], openPaths 6 item(s) [C:\Users\ajmal\AppData\Local\Temp\heron-work\dqdr\Heron
+    Twin..., C:\Users\ajmal\AppData\Local\Temp\heron-work\nk\Heron Reads ..., C:\Users\ajmal\AppData\Local\Temp\heron-work\nk\Snowdon
+    Towe..., ...], openTitles 6 item(s) [Heron Twin, Heron Reads Test, Snowdon Towers Sample
+    Architectural, ...], picked 3 item(s) [353339, 353340, 353341], placed Transform, readBack
+    , refusal (null), report 3 element(s) picked in "Heron Copy Source"; 3 arrived in "Heron
+    Repairs Test" and read back: Generic Models 3., source Document, titleRefusal (null),
+    viewOwned 0, wanted Heron Copy Source. inputs came sourceDocumentTitle as given; categories
+    as given; elementIds as given; offsetMm as given; fromLink not given - false (optional);
+    labels not given - false (optional); labelContains not given - "all", the card''s own
+    default (optional); placeAtMm not given - "keep", the card''s own default (optional).
+    on Heron Repairs Test'
+  negative_case: 'run with categories=Generic Models, elementIds=, offsetMm=0,20000,0, sourceDocumentTitle=Heron
+    Twin instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    MmPerFoot 304.8, copied 0, copiedIds 0 item(s), culture CultureInfo, findings 2 item(s)
+    [0 element(s) copied from another open document., 2 open documents match "Heron Twin"
+    - "Heron Twin" (C:\Users...], fromLink false, kept 0, labels false, lines 1 item(s) [2
+    open documents match "Heron Twin" - "Heron Twin" (C:\Users...], linkRefusal (null), linkedTitleMatched
+    false, numberStyle NumberStyles, offset XYZ, offsetText 0,20000,0, openDocuments 6 item(s)
+    [Autodesk.Revit.DB.Document, Autodesk.Revit.DB.Document, Autodesk.Revit.DB.Document, ...],
+    openPaths 6 item(s) [C:\Users\ajmal\AppData\Local\Temp\heron-work\dqdr\Heron Twin...,
+    C:\Users\ajmal\AppData\Local\Temp\heron-work\nk\Heron Reads ..., C:\Users\ajmal\AppData\Local\Temp\heron-work\nk\Snowdon
+    Towe..., ...], openTitles 6 item(s) [Heron Twin, Heron Reads Test, Snowdon Towers Sample
+    Architectural, ...], picked 0 item(s), placed Transform, readBack , refusal 2 open documents
+    match "Heron Twin" - "Heron Twin" (C:\Users\ajmal\AppData\Local\Temp\heron-work\dqdr\Heron
+    Twin.rvt); "Heron Twin" (C:\Users\ajmal\AppData\Local\Temp\heron-work\dqdr\Heron Twin.rfa).
+    Some of them share a title, so a title cannot say which one to copy from: close the ones
+    you do not mean and ask again. NOTHING WAS COPIED., report 2 open documents match "Heron
+    Twin" - "Heron Twin" (C:\Users\ajmal\AppData\Local\Temp\heron-work\dqdr\Heron Twin.rvt);
+    "Heron Twin" (C:\Users\ajmal\AppData\Local\Temp\heron-work\dqdr\Heron Twin.rfa). Some
+    of them share a title, so a title cannot say which one to copy from: close the ones you
+    do not mean and ask again. NOTHING WAS COPIED., source (null), titleRefusal 2 open documents
+    match "Heron Twin" - "Heron Twin" (C:\Users\ajmal\AppData\Local\Temp\heron-work\dqdr\Heron
+    Twin.rvt); "Heron Twin" (C:\Users\ajmal\AppData\Local\Temp\heron-work\dqdr\Heron Twin.rfa).
+    Some of them share a title, so a title cannot say which one to copy from: close the ones
+    you do not mean and ask again. NOTHING WAS COPIED., viewOwned 0, wanted Heron Twin. inputs
+    came sourceDocumentTitle as given; categories as given; elementIds as given; offsetMm
+    as given; fromLink not given - false (optional); labels not given - false (optional);
+    labelContains not given - "all", the card''s own default (optional); placeAtMm not given
+    - "keep", the card''s own default (optional). on Heron Repairs Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: a92998cda6d251ec
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. ElementTransformUtils.CopyElements(
+  Document, ICollection<ElementId>, Document, Transform, CopyPasteOptions),
+  Application.Documents, Element.OwnerViewId, Category.Parent and
+  CategoryType are present 2020 through 2027 - read off RevitAPI.xml in the
+  Nice3point reference packages for all eight releases on 2026-10-13.
+  Version 3 adds COPY_LABELS_FROM_FAMILY's calls:
+  ElementTransformUtils.CopyElements(View, ICollection<ElementId>, View,
+  Transform, CopyPasteOptions), Family.FamilyCategory, Element.GetTypeId,
+  View.ViewType, TextElement.Coord and Text, all eight releases (tools/api-
+  surface --members, 2026-10-21); the parameter-by-parameter comparison reads
+  AnnotationLabel under #if REVIT2027_OR_GREATER - 2020 to 2026 compare text
+  and type only. Built on all eight releases on 2026-11-01.
+  Version 4 adds Document.PathName, all eight releases (tools/api-surface
+  --members, 2026-11-11); compiled for each on 2026-11-11. Document.Title is
+  on all eight, but what it holds differs: with the file extension
+  "depending on user settings" on 2020 and 2021, without it from 2022
+  (RevitAPI.xml, each release). NOT RUN in any Revit.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "copy the extrusions from the valve family into this one" -> here
+#   "copy the furniture over from the other project"          -> here
+#   "copy these walls 3 m to the east"                        -> COPY_ELEMENTS
+#   "copy the ducts out of the linked model"                  -> here since
+#                                         version 2, fromLink=true - it was
+#                                         COPY_FROM_LINK's, merged in
+#   "bring the grids in from the architect"                   -> here, fromLink.
+#                                         On the ranked routes CHECK_DATUMS_AGAINST_LINK
+#                                         (a read) came first and this second on
+#                                         2026-11-17; identity sends it here
+#   "check our grids and levels line up with the linked architect's model"
+#                                                             -> REPORT_LEVEL_ELEVATIONS -
+#                                         a read; it copies nothing
+#                                         (CHECK_DATUMS_AGAINST_LINK's until
+#                                         it was merged there, 2026-11-26)
+#   "what links are in this model"                            -> LIST_LINKED_MODELS
+#   "reload the links"                                        -> RELOAD_LINKS -
+#                                         and the copies made from a link do
+#                                         NOT update when it does
+#   "copy the diameter label from the seed pipe tag into this tag" -> here,
+#                                         labels=true - COPY_LABELS_FROM_FAMILY
+#                                         until 2026-11-01
+#   "read the labels in this tag family"                      -> REPORT_FAMILY_LABELS
+#   "move the diameter label up 2 mm"                         -> SET_FAMILY_LABEL_LAYOUT
+#
+# VERSION 2 (2026-11-01) - COPY_FROM_LINK WAS MERGED INTO THIS CARD on the
+# owner's instruction in conversation: "make sure there is no duplicate
+# tools", every conflict to keep the SAFER rule. It is DEPRECATED - DRAFT,
+# never proved. The same CopyElements across documents; a link is one more
+# kind of source document, with a transform. Where each retired input and
+# output is now:
+#
+#   COPY_FROM_LINK                      here, fromLink=true
+#     linkInstance                      sourceDocumentTitle, naming the link -
+#                                       one placement, refused when two match
+#     linkedElementIds                  elementIds, ids in the link - or
+#                                       categories
+#     the link's total transform        applied, then offsetMm
+#     created                           copiedIds, read back; copied
+#     findings                          findings - placed through the link's
+#                                       transform, ours and not tracking it,
+#                                       fewer arrived said, a link not loaded
+#                                       refused naming RELOAD_LINKS
+#
+# THE SAFER RULE WHERE THEY DIFFERED. COPY_FROM_LINK copied whatever ids it
+# was given; this card leaves view-specific elements and counts them - Revit
+# copies those view to view - and that is kept. Version 1 here could copy out
+# of a link's document by title with no transform; that is closed.
+#
+# VERSION 3 (2026-11-01) - COPY_LABELS_FROM_FAMILY WAS MERGED INTO THIS CARD,
+# same instruction, and is DEPRECATED - DRAFT, never proved. Where each of its
+# inputs and outputs is now:
+#
+#   COPY_LABELS_FROM_FAMILY             here, labels=true
+#     sourceDocumentTitle               sourceDocumentTitle - the seed family,
+#                                       open in this Revit, never a link
+#     labelIds                          elementIds - label ids in the seed;
+#                                       empty or "all" is every label
+#     labelContains, placeAtMm          the same names, the same absent words
+#     copied, copiedIds, kept,          the same names
+#     readBack, report, findings
+#
+# THE DEFAULT STAYS: view-specific elements are left unless `labels` is said -
+# a label is view-specific, and nothing else of a view's comes along. The
+# category rule, the seed-by-seed read-back (2027 parameter by parameter) and
+# the type-name clash named before the copy are that card's, moved whole.
+# THE SAFER RULE WHERE THEY DIFFERED: that card skipped a label Revit refused,
+# or one with no view of its kind here, and kept the rest; here such a call
+# copies NOTHING - it throws and is rolled back, as every copy this card makes
+# is all or nothing. A copy that DIFFERS from its seed is named, never counted
+# kept - both cards' rule.
+
+utterances:
+  - copy the forms from the other family into this family
+  - copy the furniture from the other open project into this one
+  - copy the extrusions from the valve family into this one
+  - copy the furniture over from the other project
+  - copy these element ids from the other file into this one
+  - paste the generic models from the template project here
+  # MOVED 2026-11-01 from COPY_FROM_LINK, merged into this card.
+  - copy these out of the link
+  - bring the grids in from the architect
+  - take the elements out of the linked model
+  - copy from the link into our model
+  - i need a real copy of what is in the link
+  # MOVED 2026-11-01 from COPY_LABELS_FROM_FAMILY, merged into this card.
+  - copy the diameter label from the seed pipe tag into this tag family
+  - add a label for bottom elevation from our seed tag family
+  - copy the sheet number label from our seed title block
+  - create a label in this tag family from the seed family
+  # ...and COPY_LABELS_FROM_FAMILY's semantic identity, which nothing else declares:
+  - copy labels already set up in a seed tag or title block family, open in the same Revit, into the family in front - same category only, at a point - and read each copy back against its seed
+  # ADDED 2026-11-21, row 5b-1848 (issue #1039). Both reached
+  # CHECK_DATUMS_AGAINST_LINK, a read that only compares, on lexical and
+  # model; a copy was asked for. Declared at the END, so the re-ranker's
+  # eight (D-134) are unchanged. Either one alone sent "bring the edited
+  # spreadsheet back into the model" here on lexical (score-routing,
+  # 2026-11-21); that sentence is declared on SET_PARAMETER_VALUES_BY_ID,
+  # the card that brings a file back (row 5b-1524).
+  - get the levels and grids from the structural link into this model
+  - bring the architect's levels into our model
+  # ADDED 2026-11-21, row 5b-1946 (issue #956), on the owner's word that day
+  # ("fix the remaining open rows in 956"). Levels taken over from a link. At the END, so the eight the
+  # re-ranker reads (D-134) are unchanged.
+  - copy the levels across from the link

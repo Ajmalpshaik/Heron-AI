@@ -1,0 +1,348 @@
+heron-agent: HERON-REVIT-DIM-031
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-101
+# "- FOR BUILDERS WORK TOO" ADDED 2026-10-17, row 5b-1032. The re-ranker reads
+# a card's identity and its first eight utterances (D-134), and this card's
+# builders work sentence - row 5b-650's, at the end of the list below - is
+# twelfth, so with the re-ranker installed, on the spelling backend or the
+# trained one, this card fell out of the five for "set up the builders work
+# layout" and "do the builders work for this layout", and heron_lookup named
+# no builders work method. Versions 3 and 4 were built for that job - builders
+# work openings dimensioned from the grid - so the identity names it, the way
+# REPORT_SPACE_ENVELOPE's names its load calculation.
+#
+# NOT BY MOVING THAT SENTENCE INTO THE FIRST EIGHT, measured: its words
+# "builders work layout" then took the question "which openings are in the
+# builders work layout" from SELECT_OPENINGS, a read, to this write on both
+# re-ranked backends. And NOT "layout" here: "- for a builders work layout
+# too" also sent "set up the electrical layout" to this card on the spelling
+# backend. This card dimensions; it lays nothing out.
+semantic-identity: "dimension between these grids, levels, planes, lines or wall faces, on this view - for builders work too"
+kind: action
+domain: revit.annotation
+capability: CREATE_LINEAR_DIMENSION
+# VERSION 3 (2026-10-15, FRAGMENT-ISSUES 5b-482): `between` reaches a FAMILY
+# INSTANCE. On a real project (Revit 2020) the modeller asked for a
+# builders-work opening - a Generic Model family - to be dimensioned in a
+# section from its level and its grid, and by its own width and height. The
+# family published only CenterLeftRight, CenterFrontBack and nine weak
+# references, and version 2's words - grid, level, plane, line, wall - reach
+# none of them, so no tool in the library could draw it. Two words more:
+#   family ID WHICH - the instance's own reference: Left, Right, Top, Bottom,
+#                     Front, Back, CenterLeftRight, CenterFrontBack,
+#                     CenterElevation, or a reference plane's NAME (strong or
+#                     weak). One it does not publish is refused with the list
+#                     it does publish.
+#   face ID SIDE    - the element's flat solid face pointing most toward
+#                     left, right, top or bottom OF THE VIEW (near, far:
+#                     toward and away from whoever looks). Any element, even a
+#                     family with no named reference - read from the geometry
+#                     the view shows, with references computed.
+# And the same point given twice for lineFrom and lineTo runs the string
+# THROUGH that point, square to what it measures; it was refused before, so no
+# caller is changed. Every version 2 word reads exactly as it did. The purpose
+# below is version 2's, word for word, so the search reads the same text -
+# its "a face ... is not offered" means a face picked with the mouse; a face
+# named by its side is offered since version 3. DRAFT at the time, until
+# version 3 is run in Revit: NEEDS-CHECKING Group EF.
+#
+# VERSION 4 (2026-10-15, FRAGMENT-ISSUES 5b-486): `between` reaches INTO A
+# LOADED LINK. On the same real project the openings were Generic Model
+# cut-outs in a LINKED model, tagged in the host's builders-work plans, and
+# every word above looked only in the host - so none could be named. One word
+# more, in front of any other:
+#   link LINK WORD ...   LINK is the placed link's id as Revit shows it, its
+#                        unique id, or the linked model's name with or without
+#                        ".rvt" (in "quotes" when it holds one of these words);
+#                        WORD is grid, level, plane, line, wall, family or
+#                        face, read exactly as above but inside the link's own
+#                        document - "link 6347789 face 6667244 left",
+#                        "grid C | link Structure face 6667244 bottom".
+# The face is judged in THIS view's directions through the link's placement,
+# and the reference found is carried across with Reference.CreateLinkReference.
+# A link not loaded, or hidden in the view, is refused naming the links the
+# model places; an id not in the link is refused naming where it IS when it is
+# anywhere - this model or another loaded link. Every version 3 word reads as
+# it did; the purpose is still version 2's, word for word. DRAFT at the time,
+# until NEEDS-CHECKING Group EH runs it on a new project linking a saved test
+# one.
+#
+# VERSION 5 (2026-11-01) - GRIDS AND LEVELS ARE THIS CARD'S ALONE. After
+# CREATE_DIMENSION's version 4 (DIMENSION_GRIDS_AND_LEVELS merged in) two
+# cards dimensioned grids and levels; on the owner's instruction ("make sure
+# there is no duplicate tools", "ok go ahead merge all", "in every conflict
+# keep the safer rule") the job is given to this card, and CREATE_DIMENSION
+# keeps runs and family instances and refuses a grid or a level handed in,
+# naming this card. What that route had and this card lacked, carried in
+# impl/: a grid or a level of this model the view is NOT SHOWING found and
+# named before anything is drawn (its notVisibleInView - Revit throws on one
+# and does not say which); an ARC grid refused, named; grids OUT OF PARALLEL
+# refused, named; LEVELS IN A PLAN refused with the reason; a level placed by
+# its ProjectElevation, never its Elevation (row 5b-179 - version 4 used
+# Elevation for the one-point string); grids or levels all at one position
+# drawing nothing. THE SAFER RULE ON MIXING: a GRID WITH A LEVEL is refused,
+# naming both, as CREATE_DIMENSION refused it; a grid or a level WITH A FACE,
+# a wall, a family's reference, a line or a plane is still one string - the
+# builders-work opening dimensioned from its grid and its level (5b-482).
+#
+# NOT CARRIED, AND WHY: CREATE_DIMENSION placed the string automatically
+# offsetMm clear of the grid ends, from a selection; here where the string
+# sits is the caller's (D-33) - two points, or one point twice for the string
+# to run through it square to the grids - and the datums are named, "grid A |
+# grid B". And it drew the datums the view shows while setting aside the rest;
+# here one not shown refuses the string, nothing drawn, as any reference that
+# cannot be used does on this card - the safer rule. Its six grid and level
+# sentences moved here.
+#
+# THE PROOF BELOW WAS NOT STALE before version 5. The comment above it said it
+# was version 2's; `python brain/heron_fragment.py` and Fragment.proof_is_stale
+# measured its fingerprint, 6155c5d9503d6351, equal to version 4's impl/ on
+# 2026-11-01 - it was taken on version 4's code on 2026-10-18 (its returned
+# values carry the link variables only version 4 has), though its cases ran
+# grids in a floor plan only. Version 5 changed impl/, so it was then the
+# record and this card was DRAFT at the time, until version 5 is proved on a
+# real model (D-30).
+version: 5
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Draws one linear dimension along a line, between the references given.
+
+  **THE PLAIN DIMENSION, WHICH THE LIBRARY DID NOT HAVE.** `CREATE_DIMENSION`
+  reads as the general one and is not: its own purpose calls it *"the duct-spacing
+  dimension, and that is the whole of its scope"* - centre to centre, across
+  parallel linear elements. Every other dimension fragment is similarly specific -
+  grids and levels, rooms, wall openings, family instances, MEP runs. Measured
+  2026-09-18, none of them answers *"dimension from this to that"*.
+
+  **THE REFERENCES ARE THE CALLER'S AND ARE NOT GUESSED.** A face, an edge, a
+  centreline and a grid are four different references on the same wall, and which
+  one a drawing should dimension to is a drafting decision, not something to
+  infer (D-33). Working them out is the composing skill's job; this draws the
+  dimension.
+
+  **TWO REFERENCES IS THE MINIMUM AND MORE IS A STRING.** Three or more on one
+  line gives the chained dimension a drawing actually carries, which is why the
+  input is a list rather than a pair.
+
+  **VERSION 2 TAKES WHAT CAN BE TYPED (2026-10-03).** Version 1 asked for Revit
+  `Reference` objects and a `Line`, which no request can carry, so nothing could
+  run it - FRAGMENT-ISSUES section 6 and D-72. It now takes, `|` between them:
+  `grid A`, `level Level 2`, `plane Box Left`, `line <id>` (a model or detail
+  line) and `wall <id> exterior` or `interior` - an id as Revit shows it, or a
+  unique id. A face picked with the mouse still cannot be said and is not
+  offered. The line the string sits on is two points in millimetres.
+
+  **READ BACK.** The dimension's references are counted and each segment's value
+  is read again, so `measured` is what Revit measured, not what was asked.
+
+  **VERSION 5 IS THE ONE TOOL FOR GRIDS AND LEVELS.** A grid or level this view
+  does not show, an arc grid, or a grid with a level is refused, nothing drawn.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The view to draw it in, as the Project Browser names it - "Level 1", or
+    # "FloorPlan: Level 1" where a floor and a ceiling plan share the name.
+    - name: view
+      type: View
+      source: request
+    # What it measures between, `|` between them, two or more: "grid A | grid B",
+    # "level Level 1 | level Level 2", "plane Box Left | plane Box Right",
+    # "line 123456 | wall 234567 exterior". On a family instance (an id as
+    # Revit shows it): "family 345678 Left" - Left, Right, Top, Bottom, Front,
+    # Back, CenterLeftRight, CenterFrontBack, CenterElevation or a reference
+    # plane's name - and on any element "face 345678 top" - its flat face
+    # toward left, right, top or bottom of this view: "grid D | face 345678
+    # left", "level Level 1 | face 345678 bottom | face 345678 top".
+    # Inside a loaded link, the link first - its id or its model's name - then
+    # any of those words, read in the link: "grid C | link 456789 face 345678
+    # bottom | link 456789 face 345678 top", "link Structure grid 4".
+    - name: between
+      type: string
+      source: request
+    # Where the dimension string sits: one end, in millimetres - "0,-1000,0".
+    # The SAME point for both ends runs the string through that point, square
+    # to what it measures - a point beside the element is enough.
+    - name: lineFrom
+      type: XYZ
+      source: request
+    # ...and the other end - "6000,-1000,0".
+    - name: lineTo
+      type: XYZ
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: measured
+      # What Revit measured, read back - "6000 mm", or "3000 mm + 3000 mm" for a
+      # chained string.
+      role: result
+      type: string
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and said
+      # no. Never a thing it FOUND (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+# WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
+# read that block's own date and fingerprint, not this comment, for what ran.
+# THIS PROOF RAN GRIDS IN A FLOOR PLAN ONLY, and never reached a family
+# instance, a solid face, a string run through one point or a link. (This
+# comment said it was version 2's and stale; on 2026-11-01 its fingerprint
+# matched version 4's impl/ - see the version 5 note at the top.) Version 5
+# changed impl/; Groups EF and EH, and the version 5 cases, replace it.
+proof:
+  date: '2026-11-02'
+  by: Ajmal PS
+  model: P1102 MEP (21,446 elements), Revit 2020, session 59096
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    create-grids with this phase's own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned anyById Func`2, byId Func`3, created
+    1 item(s) [id 1020265], elsewhere Func`2, fileOf Func`2, findings 1 item(s) [Dimension
+    drawn on 'Level 1 HVAC Plan' across 2 reference(s)...], hostPoint Func`2, hostVector Func`2,
+    inLink , lastNormal XYZ, lastPoint XYZ, lastWord grid, linkCalled Func`2, linkSaid Func`2,
+    linkWords , linkedAsked 0, links Func`1, measured 6000 mm, mm Func`2, problems 0 item(s),
+    referenceOf Func`2, refused (null), shownDatums HashSet`1, shownHere Func`2, source Document,
+    toHost Transform, viaLink (null). inputs came view as given; between as given; lineFrom
+    as given; lineTo as given. on P1102 MEP
+  negative_case: run with between=grid Q | grid Nope, firstLetter=Q, firstNumber=91, lineFrom=-3000,-54000,0,
+    lineTo=15000,-54000,0, origin=0,-60000,0, spacingsAcross=6000,6000, spacingsUp=6000,6000,
+    view=Level 1 HVAC Plan instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running create-grids with this phase's
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned anyById Func`2, byId Func`3, created (null), elsewhere Func`2,
+    fileOf Func`2, findings 1 item(s) [Nothing was drawn. No grid is called "Nope".], hostPoint
+    Func`2, hostVector Func`2, inLink , lastNormal (null), lastPoint (null), lastWord grid,
+    linkCalled Func`2, linkSaid Func`2, linkWords , linkedAsked 0, links Func`1, measured
+    , mm Func`2, problems 1 item(s) [No grid is called "Nope".], referenceOf Func`2, refused
+    Nothing was drawn. No grid is called "Nope"., shownDatums HashSet`1, shownHere Func`2,
+    source Document, toHost Transform, viaLink (null). inputs came view as given; between
+    as given; lineFrom as given; lineTo as given. on P1102 MEP
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: a5fd65178a0e5cb1
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `NewDimension(View, Line, ReferenceArray)` on the base item factory is present
+  2020 through 2027 - read off the reference assemblies at both ends on
+  2026-09-18 - and is reached through `doc.Create`, which inherits it.
+
+  **IT IS NOT `NewLinearDimension`, AND THAT COST A COMPILE HERE.** The
+  obvious-sounding name belongs to the FAMILY EDITOR's creation object and is not
+  reachable from a project document at all. The same is true of `NewRadialDimension`, `NewDiameterDimension` and
+  `NewArcLengthDimension` - see CREATE_RADIAL_DIMENSION, which has to use a
+  different call and is only available from Revit 2025. The 2025 dimension subclasses (LinearDimension, RadialDimension,
+  ArcLengthDimension) changed what comes BACK, not how it is made, and nothing
+  here names a subclass, so one path serves every release.
+
+  Version 3's members are the same on every release too, read off the
+  reference assemblies with tools/api-surface --members one release at a time
+  on 2026-10-15: FamilyInstance.GetReferences, GetReferenceName,
+  GetReferenceByName and GetReferenceType, the FamilyInstanceReferenceType
+  values Left (0) to NotAReference (11), Options.ComputeReferences and
+  Options.View, all present 2020 through 2027. An element is still found by
+  matching its Id.ToString(), never by constructing an ElementId - the int
+  and long constructors split at 2024 and 2026.
+
+  Version 4's are the same on every release as well, read the same way on
+  2026-10-15: Reference.CreateLinkReference(RevitLinkInstance) and
+  Reference.LinkedElementId, RevitLinkInstance.GetLinkDocument and
+  GetTotalTransform, Options.DetailLevel, all present 2020 through 2027. A
+  linked element is found by the same Id.ToString() match, inside the link's
+  own document.
+
+# ROUTING - repeated in CREATE_DIMENSION.
+#
+#   "dimension from this to that"    -> here
+#   "dimension this opening from the level and the grid" -> here, version 3:
+#                                       family and face references
+#   "dimension the opening's width and height in this section" -> here
+#                                       (reached by ranking on the spelling
+#                                       backend only - not declared, see below)
+#   "dimension the linked cut-outs to the grid" -> here, version 4: a
+#                                       reference inside a loaded link
+#   "dimension the duct spacing"     -> CREATE_DIMENSION - centrelines of
+#                                       parallel MEP runs
+#   "dimension the grids"            -> here, version 5 - "grid A | grid B",
+#                                       or level to level in a section. It was
+#                                       CREATE_DIMENSION's version 4 too
+#                                       (DIMENSION_GRIDS_AND_LEVELS merged
+#                                       there) until 2026-11-01, when the job
+#                                       was given to this card alone
+#   "dimension between the levels"   -> here, version 5, in a section
+#   "dimension the rooms"            -> DIMENSION_ROOMS
+#   "dimension the doors in this wall"-> DIMENSION_ELEMENT_FACES, along
+#                                       (DIMENSION_WALL_OPENINGS until it was
+#                                       merged there, 2026-11-01)
+#   "dimension to a radius"          -> CREATE_RADIAL_DIMENSION
+#   "dimension the length of this arc"-> CREATE_ARC_LENGTH_DIMENSION, Revit
+#                                       2025+ - along a curve, not straight
+
+utterances:
+  - dimension between grid A and grid B
+  - dimension from level 1 to level 2
+  - dimension between these two
+  - put a dimension from here to here
+  - dimension these references
+  - add a linear dimension
+  - dimension across these
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims this
+  # sentence, and a comment is not indexed, so ranking decided: "dimension
+  # from this to that": CREATE_DIMENSION answered it on both backends.
+  - dimension from this to that
+  # ADDED 2026-10-15, row 5b-482 - version 3's job, a family instance
+  # dimensioned from a datum and by its own faces, asked on a real project
+  # for a builders-work opening in a section. Before version 3 it went to
+  # DIMENSION_GRIDS_AND_LEVELS on the trained backends.
+  #
+  # NOT DECLARED, ON PURPOSE: "dimension the opening's width and height in
+  # this section". Declared here it reached this card on all three backends,
+  # and it also sent the QUESTION "which dimensions are in Section-03" from
+  # SELECT_DIMENSIONS_BY_VALUE to this write on the trained model without the
+  # re-ranker (seen by the session of row 5b-483, re-measured here) - and a
+  # question must not reach a write (D-86). Left undeclared it reaches this
+  # card on the spelling backend by ranking, and stays where main sends it on
+  # the trained ones: LABEL_FAMILY_DIMENSION, DIMENSION_WALL_OPENINGS.
+  - dimension this opening from the level and the grid
+  # ADDED 2026-10-15, row 5b-486 - version 4's job: openings in a LINKED
+  # model, tagged in the host's builders-work plans, dimensioned from a grid.
+  - dimension the linked cut-outs to the grid
+  - dimension the openings in the electrical link from the grid
+  # ADDED 2026-10-17, row 5b-650 - the only card that says "builders work".
+  # The builders-work-layout method is offered only beside a lookup whose
+  # candidates include one of its needs, and before this neither "set up the
+  # builders work layout" nor "do the builders work for this layout" reached
+  # any of them on any backend measured: words alone found curtain walls and
+  # worksets. This is what this card already does for a builders work layout
+  # (versions 3 and 4), said in the words the modeller uses for the job.
+  #
+  # NOT "openings", ON PURPOSE. "dimension the openings on the builders work
+  # layout from the grid" took "dimension the wall openings" from
+  # DIMENSION_WALL_OPENINGS to this card on the model2vec backend; without
+  # the word it stays there on both backends measured.
+  - dimension the builders work layout from the grid
+  # MOVED 2026-11-01 from CREATE_DIMENSION, with the grid and level route
+  # (version 5). They came to that card from DIMENSION_GRIDS_AND_LEVELS the
+  # same day.
+  - dimension the grids
+  - put the setting out dimensions on this plan
+  - dimension between the levels
+  - grid to grid dimension
+  - add a dimension string across the grid lines
+  - dimension the floor to floor heights

@@ -1,0 +1,321 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-039
+semantic-identity: "the panels, mullions and grid lines a curtain wall or a curtain system is actually made of"
+kind: action
+domain: revit.reporting
+capability: REPORT_CURTAIN_ELEMENTS
+# VERSION 2 (2026-10-29, the owner's word that day - "build the three widenings
+# too" - for the row doc 45 section 6 and the facade plan recorded as waiting):
+# the panels are also grouped by SIZE - width x height in millimetres, as Revit
+# gives each panel, within a tolerance (5 mm unless the modeller gives one), per
+# wall and across every wall handed in - so "how many different panel sizes does
+# this facade have" is answered. Only ADDED: every line version 1 wrote is still
+# written, in its words and its order, and every name it left behind is still
+# left. A size Revit does not give is named in sizesNotRead, never guessed.
+# Version 1's proof below no longer described the code and was kept as a record;
+# the card was DRAFT at the time, until NEEDS-CHECKING Group JR proves version 2
+# and the owner signs.
+#
+# VERSION 3 (2026-11-26, row 5b-2028, issue #1365, the owner's choice that day -
+# "Teach it (Revit later)"): a CURTAIN SYSTEM is read too. One made By Face on a
+# mass is not a Wall, so version 2 named it "not a wall", and its questions -
+# "how many panels are on this curtain system" - reached tools that change
+# curtain panels. Each face's grid is now read as a curtain wall's grid is, and
+# a run on curtain walls alone answers word for word as version 2 did.
+# impl/ moved, so the card is DRAFT again: version 2's proof below is kept as the
+# record until NEEDS-CHECKING Group QU proves version 3 and the owner signs.
+version: 3
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Reads what a curtain wall or a curtain system is built from - its panels,
+  its mullions by type, and how many grid lines run each way. It changes
+  nothing.
+
+  **A CURTAIN SYSTEM IS READ FACE BY FACE (version 3).** A curtain system made
+  By Face on a mass holds one curtain grid for each face, and each face is read
+  the way a curtain wall is - how many panels a curtain system has, its
+  mullions and its panel sizes - under its own heading, "face 1 of 3". It
+  answers the panels of a curtain system that already exists; making one is
+  CREATE_CURTAIN_SYSTEM's.
+
+  **IT EXISTS BECAUSE THE QUESTION WAS BEING ANSWERED BY `CREATE_WALL`.**
+  Measured before this batch, *"what panels and mullions are in this curtain
+  wall"* resolved to the fragment that BUILDS A WALL - a question about an
+  existing element answered by making a new one.
+
+  **A CURTAIN WALL IS THE ONE WALL WITH NO LAYERS, AND THIS IS ITS OTHER HALF.**
+  `REPORT_COMPOUND_STRUCTURE` correctly reports that a curtain wall has no
+  build-up. That is a true answer and an unhelpful one on its own: the wall IS
+  made of something, and it is panels and mullions. The two fragments carry each
+  other's row for that reason.
+
+  **A PANEL IS NOT ALWAYS A `Panel`.** A curtain grid cell can hold a basic wall
+  instead of a curtain panel family - that is how a solid infill or a spandrel
+  is normally modelled - and it comes back in `GetPanelIds` like any other cell.
+  Counting only `Panel` elements under-reports the wall and makes a glazing
+  takeoff look short. Both kinds are counted, and the wall-as-panel ones are
+  named separately because they are the ones a glass order must not include.
+
+  **AN EMPTY CELL IS A REAL STATE.** A grid cell whose panel has been deleted
+  returns an id that resolves to nothing. It is a hole in the elevation, and it
+  is reported as one rather than skipped - a skipped null and a solid wall look
+  identical in a count.
+
+  **MULLIONS ARE GROUPED BY TYPE, WHICH IS WHAT GETS ORDERED.** Forty mullions
+  is not a purchase order; twelve of one profile and twenty-eight of another is.
+
+  **PANEL SIZES (version 2).** Each panel's Width and Height, read off Revit,
+  grouped within a tolerance - per wall, and across every wall handed in. A
+  panel whose size Revit does not give is named, never guessed.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # VERSION 2. How far apart, in millimetres, two panels' widths - and their
+    # heights - may be and still be one size: "within 3 mm", "to the nearest
+    # 10 mm". Left out, 5 mm. 0 is exact. Never negative.
+    - name: toleranceMm
+      type: double
+      source: request
+      optional: true
+      absent: 5
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: curtainWallsFound
+      # How many curtain walls were read. The size of the sweep, never a panel
+      # or mullion it found (D-52).
+      role: accounting
+      type: int
+    - name: curtainSystemsFound
+      # VERSION 3. How many curtain systems were read, each face by face. The
+      # size of the sweep, never a panel or mullion it found (D-52).
+      role: accounting
+      type: int
+    - name: panelCount
+      role: result
+      type: int
+    - name: mullionCount
+      role: result
+      type: int
+    - name: emptyCells
+      # AN EMPTY CELL IS A REAL STATE - a grid cell whose panel has been
+      # deleted returns an id that resolves to nothing, and it looks like
+      # nothing at all on the drawing.
+      role: result
+      type: int
+    - name: notCurtain
+      # Handed in but not curtain walls, so there was nothing here to act on.
+      # A count of what it was GIVEN and could not use, never a thing it found
+      # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: differentPanelSizes
+      # VERSION 2. How many different panel sizes - width x height within the
+      # tolerance - across EVERY curtain wall handed in. A size two walls share
+      # is one size. Each wall's own count is on its line in findings.
+      role: result
+      type: int
+    - name: panelSizes
+      # VERSION 2. One line per size across every wall, "6 at 1500 x 3000 mm",
+      # a range where the members differ, and "(1 of them a door)" for a cell
+      # that is not a curtain panel.
+      role: result
+      type: IList<string>
+    - name: sizesNotRead
+      # VERSION 2. Each panel whose Width or Height Revit did not give, with the
+      # wall, the cell and the reason - in no size, never guessed (D-52). An
+      # EMPTY cell is not here: it is counted in emptyCells.
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase''s own values. returned MillimetresPerFoot
+    304.8, SameMm 0.001, allSized 591 item(s) [(29274.0472609947, 145.000000000001, ), (1569.04725935326,
+    3040, ), (1990.00000000001, 3040, ), ...], allUnsized 341, curtainSystemsFound 0, curtainWallsFound
+    22, differentPanelSizes 139, doorsCategory 1 item(s) [id -2000023], emptyCells 0, findings
+    113 item(s) [22 curtain wall(s): 932 panel cell(s), 1297 mullion(s), 0 em..., ''Standard''
+    (id 573596):,     189 curtain panel(s), ...], groupSizes Func`2, invariant CultureInfo,
+    kindOf Func`2, lengthOf Func`3, mullionCount 1297, notCurtain 48 item(s) [''STB 30.0 Rot''
+    is a wall but not a CURTAIN wall - its build-..., ''STB 30.0'' is a wall but not a CURTAIN
+    wall - its build-up i..., ''STB 30.0 Rot'' is a wall but not a CURTAIN wall - its build-...,
+    ...], panelCount 932, panelSizes 139 item(s) [2 at 621.1 x 2840 mm, 1 at 621.1 x 3040
+    mm, 2 at 636 x 2840 mm, ...], panelsCategory 1 item(s) [id -2000170], readGrid Action`4,
+    readWhat 22 curtain wall(s), sayMm Func`2, sizesNotRead 341 item(s) [''Standard'' (id
+    573596): cell 573944 ''Verglasung'' - Revit giv..., ''Standard'' (id 573596): cell 573937
+    ''Verglasung'' - Revit giv..., ''Standard'' (id 573596): cell 573930 ''Verglasung'' -
+    Revit giv..., ...], span Func`3, systemGrids 0, tolerance 5, toleranceMm 5, toleranceUsable
+    true. inputs came elements from the selection (70); toleranceMm not given - "5", the card''s
+    own default (optional). on Night Rig 1126'
+  negative_case: 'run with category=Ducts, inViewOnly=Callout of Level 1 HVAC WSHP TYP instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-category, set-selection with this phase''s
+    own values. returned MillimetresPerFoot 304.8, SameMm 0.001, allSized 0 item(s), allUnsized
+    0, curtainSystemsFound 0, curtainWallsFound 0, differentPanelSizes 0, doorsCategory 1
+    item(s) [id -2000023], emptyCells 0, findings 1 item(s) [0 curtain wall(s): 0 panel cell(s),
+    0 mullion(s), 0 empty ce...], groupSizes Func`2, invariant CultureInfo, kindOf Func`2,
+    lengthOf Func`3, mullionCount 0, notCurtain 10 item(s) [''Mitered Elbows / Taps'' is not
+    a wall or a curtain system, ''Mitered Elbows / Taps'' is not a wall or a curtain system,
+    ''Mitered Elbows / Taps'' is not a wall or a curtain system, ...], panelCount 0, panelSizes
+    0 item(s), panelsCategory 1 item(s) [id -2000170], readGrid Action`4, readWhat 0 curtain
+    wall(s), sayMm Func`2, sizesNotRead 0 item(s), span Func`3, systemGrids 0, tolerance 5,
+    toleranceMm 5, toleranceUsable true. inputs came elements from the selection (10); toleranceMm
+    not given - "5", the card''s own default (optional). on Night Rig 1126'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 6ca5fb50a31ea4fe
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Wall.CurtainGrid`,
+  `CurtainGrid.GetPanelIds`, `GetMullionIds`, `GetUGridLineIds`,
+  `GetVGridLineIds`, and the `Panel` and `Mullion` types are present and
+  unchanged 2020 through 2027.
+
+  Every id is an `ElementId` resolved with `doc.GetElement`; nothing reads an id
+  as a number, so 2024's 64-bit change does not reach this code. No units call is
+  made.
+
+  Version 2 reads each panel's size with `Element.get_Parameter(BuiltInParameter)`
+  for `CURTAIN_WALL_PANELS_WIDTH` and `CURTAIN_WALL_PANELS_HEIGHT`, then
+  `Parameter.HasValue`, `StorageType` and `AsDouble` - feet, times 304.8 for
+  millimetres - and tells a door from a curtain panel by comparing `Category.Id`
+  with `new ElementId(BuiltInCategory.OST_Doors)` and `OST_CurtainWallPanels`.
+  Read with `tools/api-surface --members` on all eight releases on 2026-10-29:
+  each is present with one signature 2020 to 2027. No units call is made:
+  internal units are feet on every release.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "what is in this curtain wall"      -> here
+#   "how many panels and mullions"      -> here
+#   "how much glass is in this facade"  -> here for the COUNT, and note the
+#                                          panels that are basic walls are named
+#                                          separately - they are not glass
+#   "what is this wall made of"         -> REPORT_COMPOUND_STRUCTURE for a normal
+#                                          wall. A curtain wall has NO layer
+#                                          build-up, and that fragment says so
+#                                          and points here
+#   "build me a curtain wall"           -> CREATE_WALL. One reads, one makes -
+#                                          and this question resolved to that
+#                                          fragment until 2026-09-05
+#   "what area is the glazing"          -> MEASURE_ELEMENT_VOLUME on the panels,
+#                                          which reports surface area
+#   "set the curtain wall grid spacing" -> SET_CURTAIN_WALL_GRID. This one READS
+#                                          a curtain wall; that one changes its
+#                                          TYPE's grid, and so every wall of the
+#                                          type. Asked through heron_lookup on
+#                                          2026-09-24, before that fragment
+#                                          existed, the sentence resolved here
+#   "change the mullion type on the     -> SET_CURTAIN_WALL_GRID, `mullions`
+#    curtain wall"                         (SET_CURTAIN_WALL_MULLIONS until
+#                                          2026-11-01) - and that sentence
+#                                          resolved here too
+#   "set this curtain wall's grid"      -> SET_CURTAIN_WALL_GRID, which takes the
+#                                          TYPE by name. This one prints each
+#                                          wall under its own name, and a wall's
+#                                          name is its type's
+#   "divide this curtain wall into six panels" -> ADD_CURTAIN_GRID_LINES, which
+#                                          ADDS grid lines to one wall. This one
+#                                          counts the lines, panels and mullions
+#                                          a wall has - before and after it
+#   "what is the grid spacing on this curtain wall" -> REPORT_CURTAIN_WALL_TYPE,
+#                                          which reads the TYPE's Layout, Spacing
+#                                          and mullion types by Revit's ids. This
+#                                          one counts what a placed wall has - its
+#                                          grid lines, panels and mullions
+#   "put a curtain system on the faces  -> CREATE_CURTAIN_SYSTEM (2026-10-28),
+#    of this mass", "make a facade on      which MAKES one. A question about a
+#    the mass faces"                       facade - "what is this facade made
+#                                          of", "how much glass is in this
+#                                          facade" - stays here and never lands
+#                                          on that write (D-86). This one reads a
+#                                          curtain WALL; a curtain SYSTEM handed
+#                                          in is "not a wall"
+
+#   "change the bottom row of panels on this curtain wall to solid panels"
+#                                       -> SET_CURTAIN_PANEL_TYPE (written
+#                                          2026-10-28). Measured through the
+#                                          retriever that day, before it existed,
+#                                          the sentence reached HERE - a write
+#                                          answered by a reader. Its answer counts
+#                                          the wall's panels by type before and
+#                                          after; asking which types are on a
+#                                          wall stays a question for here, which
+#                                          names the basic walls among the panels
+#                                          and does not yet name the curtain
+#                                          panel types
+#   "which panel types are on this wall" -> here, a question (D-86). Measured
+#                                          by the retriever on 2026-10-28, with
+#                                          SET_CURTAIN_PANEL_TYPE's first
+#                                          wording, it reached that WRITE first,
+#                                          this card second. The answer here counts the
+#                                          wall's curtain panels and names the
+#                                          basic walls among them; naming each
+#                                          curtain panel type is not done yet
+#   "how many different panel sizes are     -> here, a question, since version 2
+#    on this curtain wall"                     (2026-10-29): each panel's Width
+#                                              and Height as Revit gives them,
+#                                              grouped within a tolerance. Asked
+#                                              of the retriever that day, before
+#                                              it was declared, the sentence
+#                                              reached here with
+#                                              SET_CURTAIN_PANEL_TYPE, a WRITE,
+#                                              second; declared, it is answered
+#                                              here (D-86)
+
+utterances:
+  - what panels and mullions are in this curtain wall
+  - what is in this curtain wall
+  - how many curtain panels are there
+  - list the mullions on this facade
+  - how many grid lines in this curtain wall
+  # ADDED 2026-10-28 with ADD_CURTAIN_GRID_LINES (FRG-ELE-129). SET_CURTAIN_WALL_GRID's
+  # table sends this sentence here, and a comment is not indexed: on a scratch store
+  # built with that card in the library, find answered it with ADD_CURTAIN_GRID_LINES,
+  # a MODIFY - words #3 + nearness #1, against this card's words #1 + nearness #4.
+  # A question must not land on a write (D-86); declared, it is answered here.
+  - how many grid lines are in this curtain wall
+  - break down this curtain wall
+  - what is this facade made of
+  # ADDED 2026-10-28. The routing table above claims this sentence ("here for
+  # the COUNT"), and a comment is not indexed, so ranking decided: it reached
+  # here until CREATE_CURTAIN_SYSTEM's "make a facade on the mass faces" was
+  # declared, and then that WRITE answered it on the trained backend - a
+  # question landing on a write (D-86). Declared verbatim, as row 5b-387 did.
+  - how much glass is in this facade
+  # DECLARED 2026-10-28 (D-86): the question reached SET_CURTAIN_PANEL_TYPE,
+  # a write, until it was declared here. See the row above.
+  - which panel types are on this wall
+  # DECLARED 2026-10-29 with version 2 - the row doc 45 section 6 recorded as
+  # "how many different panel sizes a facade has". Before it, ranking alone
+  # brought it here, with SET_CURTAIN_PANEL_TYPE - a write - second.
+  - how many different panel sizes are on this curtain wall
+  # VERSION 3 (row 5b-2028): a curtain system's panels are read face by face.
+  # Before it, on all four backends, this question reached SET_CURTAIN_PANEL_TYPE
+  # or ADD_CURTAIN_GRID_LINES - writes (D-86) - for want of a read that knew a
+  # curtain system.
+  - how many panels are on this curtain system
+  - what is this curtain system made of

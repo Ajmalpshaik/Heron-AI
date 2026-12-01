@@ -1,0 +1,191 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-022
+semantic-identity: "are the ceiling devices actually sitting in the ceiling"
+kind: filter
+domain: revit.qa
+capability: CHECK_CEILING_COORDINATION
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Checks ceiling-mounted devices against the ceiling they are supposed to be in
+  - is there a ceiling above each one at all, and is the device sitting AT it or
+  floating above or hanging below. The sweep before a reflected ceiling plan is
+  issued. Read-only.
+
+  **THE FAULT THIS CATCHES IS INVISIBLE IN PLAN.** A diffuser 40 mm above the
+  ceiling and a diffuser exactly in it look identical from above and both look
+  fine in the browser. It shows up as a site query, or on a section nobody cut.
+  Every device's own height is compared against the ceiling actually over it and
+  the difference is reported in millimetres.
+
+  **BEFORE THIS, THE QUESTION RESOLVED TO `SNAP_TO_GRID` - which MOVES things.**
+  A question about whether the model is right, answered by something that
+  changes it.
+
+  **THE CEILING IS FOUND BY CASTING A RAY UPWARD, and that is the technique that
+  works.** A device placed unhosted is not "hosted by" the ceiling in any
+  readable way, and a room cannot tell you its own ceiling. The ray needs a real
+  3D view; if the project has none, that is REPORTED rather than returned as
+  zero findings.
+
+  **"NO CEILING ABOVE" IS A FINDING, NOT AN ERROR.** A device in an open-soffit
+  area is fine; a device that should be in a ceiling and has none is either in
+  the wrong place or the ceiling is missing from the model. Counted separately,
+  because those two cases look identical in every other check.
+
+  **THE RAY GOES UP FROM THE INSERTION POINT**, and for a family whose insertion
+  point is off its own centre - some linear diffusers, some light fittings - it
+  can miss the ceiling beside it. A large NO CEILING count in an area known to
+  have one is usually that, and the report says so rather than letting it read
+  as a hundred real faults.
+
+  **CEILINGS IN LINKS ARE NOT HIT UNLESS ASKED FOR.** Architecture is normally linked, so a host
+  model with no ceilings reports everything as uncovered - said on the summary
+  line, because it looks exactly like a real finding.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, a second ray is cast with Revit's own
+  FindReferencesInRevitLinks, and every device whose nearest ceiling above
+  is a LINKED one gets a line in `linkedMatches`: the gap, the verdict
+  against the same tolerance, and the ceiling's type and id IN THE LINK -
+  on an MEP model the ceilings are the architect's, so this is the answer
+  the host-only run warns it cannot give. **The ray sees a link only where
+  the 3D view shows it**, and the answer names that view. `linksSearched`
+  says how many links are loaded: set and 0 means "you asked, and none are
+  loaded". **NOTHING FROM A LINK IS CARRIED** - `outOfPlane` and
+  `noCeilingAbove` stay this model's answer (FRAGMENT-ISSUES row 75). Only
+  model elements are read from a link, never its views or sheets. Links
+  nested inside a link are not read, and are counted in the answer. This
+  is version 2; version 1's proof no longer describes the code, and the
+  fragment is DRAFT until it is proved again.
+
+# A NAME TWO PARAMETERS SHARE IS NEVER READ: a linked element whose Fire Rating
+# two parameters carry - a shared or project "Fire Rating" bound beside the
+# built-in one, on the element or on the type the lookup falls through to -
+# reads "Fire Rating NOT READ - N parameters share that name" in
+# `linkedMatches`, never either value (D-54 s3, FRAGMENT-ISSUES 5b-203; added
+# 2026-10-09). Written here and not in `purpose`, as on check-sleeve-size's
+# card: the purpose is embedded for routing, and on that card's change a
+# purpose sentence about this moved other cards' utterances in check-routing,
+# measured against d9b27f03 (row 5b-203's 2026-10-09 note). Not measured for
+# this card.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: devices
+      type: IList<Element>
+    - name: tolerance
+      type: double
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: outOfPlane
+      role: result
+      type: IList<ElementId>
+    - name: noCeilingAbove
+      # Devices with no ceiling over them at all. THE FIRST OF THE TWO
+      # QUESTIONS THIS FRAGMENT ASKS - *is there a ceiling above each one at
+      # all*, then is it sitting at it. A `no*` name, and the finding.
+      role: result
+      type: IList<ElementId>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then the links' own lines. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75). Since 2026-10-09 a Fire
+      # Rating two parameters share reads NOT READ there, never either
+      # value (D-54 s3, FRAGMENT-ISSUES 5b-203).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (3,101 elements), Revit 2020, session 30308
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase''s own values. returned MillimetresPerFoot
+    304.8, describeLinked Func`3, findings 2 item(s) [1 device(s) checked against 2 host-model
+    ceiling(s): 1 out o..., 600 x 600 Face 300 x 300 Connection (id 348258): 600 mm BELO...],
+    fireRatingOf Func`2, hostCeilings 2, includeLinks false, linkAt 0, linkBlocked , linkDocs
+    0 item(s), linkNone 0, linkOff 0, linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches
+    1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched 0, nestedLinks
+    0, noCeilingAbove 0 item(s), outOfPlane 1 item(s) [348258], rayView View3D, tolerance
+    0.0328083989501312. inputs came devices from the selection (1); tolerance as given; includeLinks
+    as given. on Project1'
+  negative_case: 'run with categoryName=Walls, inViewOnly=FloorPlan: Level 1, includeLinks=False,
+    tolerance=10 arranged with categories=Air Terminals, exact=False, maxMm=8000,3500,2800,
+    minMm=7000,2500,2400 instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running select-in-region, set-selection
+    with this phase''s own values. returned MillimetresPerFoot 304.8, describeLinked Func`3,
+    findings 2 item(s) [1 device(s) checked against 2 host-model ceiling(s): 0 out o..., 600
+    x 600 Face 300 x 300 Connection (id 348259): AT the ceil...], fireRatingOf Func`2, hostCeilings
+    2, includeLinks false, linkAt 0, linkBlocked , linkDocs 0 item(s), linkNone 0, linkOff
+    0, linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s) [Host model
+    only - links not read], linkedTotal 0, linksSearched 0, nestedLinks 0, noCeilingAbove
+    0 item(s), outOfPlane 0 item(s), rayView View3D, tolerance 0.0328083989501312. inputs
+    came devices from the selection (1); tolerance as given; includeLinks as given. on Project1'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: b117d749ca33ac65
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ReferenceIntersector`,
+  `FindReferenceTarget`, `ReferenceWithContext.Proximity` and `View3D` are
+  unchanged 2020 through 2027 - read off the reference assemblies at both ends.
+  `tolerance` arrives in millimetres and is divided by 304.8 in the code
+  (D-71) - no units API is touched. (This note said it "arrives in internal
+  FEET", with the millimetres converted at the edge before this, until
+  2026-09-24, while the code and its own proof - 100000 in, 328.08 feet used -
+  said millimetres.)
+
+# ROUTING - repeated in READ_CEILING_GRID, SNAP_TO_GRID and
+# MEASURE_CEILING_HEIGHT.
+#
+#   "are the light fittings sitting properly in the ceiling tiles" -> here
+#   "are the diffusers in the ceiling"   -> here
+#   "check the devices before the RCP goes out" -> here
+#   "line these up with the ceiling grid" -> SNAP_TO_GRID - it MOVES things.
+#                                           This one only measures, and a
+#                                           question about the model must not be
+#                                           answered by something that changes it
+#   "where are the ceiling tile lines"   -> READ_CEILING_GRID
+#   "how high is the ceiling"            -> MEASURE_CEILING_HEIGHT - floor to
+#                                           ceiling, per room, not device to
+#                                           ceiling
+
+utterances:
+  - are the light fittings sitting properly in the ceiling tiles
+  - are the diffusers in the ceiling
+  - check the devices before the RCP goes out
+  - is anything floating above the ceiling
+  - check the ceiling devices

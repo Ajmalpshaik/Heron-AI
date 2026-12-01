@@ -1,0 +1,100 @@
+positive:
+  - given: >
+      a new family from the metric Generic Model template; a solid extrusion
+      "rect -300,-200 300,200" on Ref. Level from 0 to 20 and a VOID extrusion
+      "circle 0,0 50" on Ref. Level from -10 to 30, both made by
+      create-family-forms; forms = the two ids it gave back
+    expect: >
+      cut true; the solid measured 4.800 L before and about 4.643 L after -
+      0.157 L, the hole, taken away; combinationId set - LOOKED AT in 3D as a
+      plate with a round hole right through it
+
+  - given: >
+      two overlapping solid boxes, "rect 0,0 400,400" and "rect 200,200 600,600"
+      on Ref. Level from 0 to 100; forms = both ids
+    expect: >
+      cut false; 32.000 L apart and 28.000 L joined - the 4.000 L overlap
+      counted once - and no line between them in 3D
+
+  - given: >
+      a seat - a solid extrusion on Center (Front/Back), profile "-160,835;
+      -140,895; arc -100,925 -40,932; 500,905; arc 545,885 560,850; 560,790",
+      Y -185 to 185 - and a VOID on Ref. Level, Z 700 to 1000, an outer rect
+      "-300,-300 700,300" round a rounded rect 80 mm at the corners whose sides
+      lie on the seat's faces, its arcs typed exactly (536.5685,-161.5685 ...)
+    expect: >
+      cut true; 27.461 L before, 27.091 L after - the four corners rounded off;
+      every solid read back in the result (5b-405)
+
+  - given: a family with one solid cut by one void, forms list, then forms separate and the solid's id
+    expect: >
+      list names the one combination and its two forms and changes nothing;
+      separate takes it apart and both forms read back as still in the family
+      (version 2)
+
+  - given: >
+      VERSION 3 (5b-358) - the plate "rect -300,-200 300,200" on Ref. Level, 0
+      to 20, and a VOID "circle -200,0 20" on Ref. Level, -10 to 30, arrayed by
+      ARRAY_FAMILY_FORMS count "3", step "X 200"; forms = the plate's id and
+      the FIRST id in the array's `members` (a model group)
+    expect: >
+      EITHER cut true - a finding saying that id is a model group and the void
+      inside it was named, one hole more than before taken away - OR, if Revit
+      will not combine a form inside a group, refused in plain words naming the
+      group and the way round (ungroup that copy, then the form's own id from
+      `memberForms`), and no combination left in the family. Which one is the
+      answer this case exists to find; record it
+
+negative:
+  - given: >
+      VERSION 3 - forms = the plate's id and the id of a model group that
+      holds no form (two model lines grouped by hand)
+    expect: >
+      refused before anything is combined - the group named as holding no
+      form - and no combination left in the family
+
+  - given: >
+      VERSION 3 - forms = the void array's group id from `members` and no
+      solid
+    expect: >
+      refused as every form a void, after the finding that the group's void
+      was named - a group is taken apart into its forms, not let through
+
+  - given: the same solid with a VOID that misses it, "circle 1000,0 50"
+    expect: refused as the void taking nothing away, cut false and no combination left in the family
+
+  - given: >
+      a coil: 24 solid revolves on Center (Front/Back) about "0,0 0,100", each
+      15 degrees (0-15, 15-30 ... 345-360) of six circles "circle 60,Z 8" a
+      pitch of 24 mm apart, each revolve's circles 1 mm higher than the last;
+      two VOIDS on Ref. Level, "rect -90,-90 90,90", Z -20 to 3.5 and 152.5 to
+      176; forms = all 26
+    expect: >
+      refused naming the 12 revolves Revit leaves out of the combination (every
+      other one) - "Can't keep elements joined" - cut false, no combinationId,
+      and no combination left in the family even when the call is kept. Before
+      5b-405 this reported "0.455 L before, 0.225 L after - 0.23 L taken away"
+      and kept a coil with every other segment gone
+
+  - given: >
+      the seat with the same void, its corner arcs typed to whole millimetres
+      ("arc 537,-162 560,-105" ...) - the sides still on the seat's faces
+    expect: >
+      refused naming the seat as left out - before 5b-405, "Revit made a
+      combination with no solid in it to measure". The same void with its sides
+      a millimetre past the faces cuts: 27.461 L before, 27.113 L after
+
+  - given: forms = two voids and no solid
+    expect: refused as every form a void, and nothing combined
+
+  - given: forms = one id only
+    expect: refused as needing two forms, and nothing combined
+
+  - given: a project in front
+    expect: notAFamily true and nothing combined anywhere
+
+second_route:
+  - >
+      Modify, Cut Geometry in the Family Editor by hand on a copy, picking the
+      same solid and the same void; the two solids' volumes read side by side
+      in a schedule or Properties

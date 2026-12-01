@@ -1,0 +1,179 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-030
+semantic-identity: "every duct and pipe on one system, or on one kind of system"
+kind: filter
+domain: revit.mep
+capability: SELECT_BY_MEP_SYSTEM
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Gathers the ducts, pipes and their fittings that belong to one MEP system -
+  either one named run, or every run of one system type - as a set the next
+  fragment can act on.
+
+  **System NAME and system TYPE are different questions, and this fragment
+  makes the caller say which.** The type is the classification: Supply Air,
+  Domestic Cold Water, or whatever short code the project renamed it to. The
+  name is the particular run: `SA 1`, `DXS 2`. Several separately named systems
+  share one type, which is exactly the difference somebody is checking when
+  they ask. Guessing between them would answer a different question than the
+  one asked and look identical - the same decision READ_MEP_SYSTEM makes for a
+  single element, and CREATE_MEP_RUNS makes between tray and conduit.
+
+  **They are read from different parameters, and getting that wrong is silent.**
+  The name is on `RBS_SYSTEM_NAME_PARAM`. The type is an ElementId-valued
+  parameter pointing at the system type element, so it is read through its
+  display name - which is where a project's short code actually lives. Reading
+  the name parameter first and falling back to the type never reaches the
+  fallback, because the name parameter is present on nearly every duct and
+  pipe: the fragment then matches names while reporting types.
+
+  **The four categories are gathered in ONE pass, not united.** Uniting four
+  collectors is the obvious shape and it has a trap in it:
+  `FilteredElementCollector.UnionWith` does not carry each side's own quick
+  filters into the merged result, so an instances-only filter applied per side
+  is silently lost and TYPE elements land in the answer beside real ones -
+  measured at 52 returned where 4 were right, every extra one a type. Taking
+  all four categories in a single multi-category filter cannot have the
+  problem, so the knowledge is kept here and the hazard is not.
+
+  **Matching is a contains, because that is how these are named.** A project
+  types `DXS` and means every `DXS 1`, `DXS 2`, `DXS 3`.
+
+  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+  `includeLinks` absent this answers for this model alone, exactly as the
+  proof measured. With it set, every loaded link is read too and
+  `linksSearched` says how many were: set and 0 means "you asked, and none
+  are loaded", which is a different answer from host-only. The same system match runs on each link's
+  own ducts and pipes, and its matches are counted per link in
+  `linkedMatches`.
+  **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
+  revives ids against this model, and a linked id that happens to be in
+  use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
+  nested inside a link are not read, and are counted in the answer.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: matchOn
+      type: string
+      source: request
+    - name: systemText
+      type: string
+      source: request
+    - name: includeLinks
+      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
+      # which is what this fragment did before and what its proof measured.
+      # `optional: true` is what lets it be left out: the binder refuses an
+      # absent request need unless it is a bool marked optional, which binds
+      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      type: bool
+      source: request
+      optional: true
+  provides:
+    - name: elements
+      role: result
+      type: IList<Element>
+    - name: withoutSystem
+      # Elements carrying no system at all. The evidence it looked;
+      # `elements` is the answer (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+    - name: linksSearched
+      # D-59's second field, and the one that does the work: how many
+      # linked DOCUMENTS were actually read - a file placed twice is one.
+      # `includeLinks` set and this at 0 means "asked, and none are
+      # loaded", which must not read the same as host-only.
+      role: accounting
+      type: int
+    - name: linkedMatches
+      # What was found in the links, as TEXT - the first line says which of
+      # D-59's three cases this is, then one line per link. Text on
+      # purpose: a linked element or id carried to the next step is looked
+      # up in THIS model (FRAGMENT-ISSUES row 75).
+      role: accounting
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,027 elements), Revit 2020, session 13520
+  positive_case: run as it would normally be run. returned elements 1 item(s) [Default], findings
+    1 item(s) [1 of 3 scanned duct/pipe element(s) have a system type conta...], how type,
+    includeLinks false, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes
+    0 item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0,
+    linksSearched 0, needle Supply Air, nestedLinks 0, withoutSystem 0. inputs came matchOn
+    as given; systemText as given; includeLinks not given - false (optional). on Project2
+  negative_case: 'run with categoryName=Text Notes, inViewOnly=FloorPlan: Level 1, matchOn=type,
+    systemText=ZZZNOTHINGHERE instead - chosen because it should not contain what this fragment
+    reports. returned elements 0 item(s), findings 1 item(s) [0 of 3 scanned duct/pipe element(s)
+    have a system type conta...], how type, includeLinks false, linkBlocked , linkDocs 0 item(s),
+    linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s) [Host model only
+    - links not read], linkedTotal 0, linksSearched 0, needle ZZZNOTHINGHERE, nestedLinks
+    0, withoutSystem 0. inputs came matchOn as given; systemText as given; includeLinks not
+    given - false (optional). on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 5b954b52e3f0f374
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `BuiltInParameter.RBS_SYSTEM_NAME_PARAM`,
+  `RBS_PIPING_SYSTEM_TYPE_PARAM` and `RBS_DUCT_SYSTEM_TYPE_PARAM` are present
+  2020 through 2027, compiled at both ends. The system type parameter holds an
+  ElementId and is read through `AsValueString` - never as a number, which is
+  what would have made 2024's 64-bit ids matter here. Categories go to
+  `ElementMulticategoryFilter` as BuiltInCategory values.
+
+# ROUTING - repeated in READ_MEP_SYSTEM and TRACE_CONNECTIVITY.
+#
+#   "select everything on DXS 1"     -> here, matching the NAME
+#   "all the supply air"             -> here, matching the TYPE
+#   "show only the supply ducts
+#    in it"                          -> SET_SCHEDULE_FILTERS. That is a
+#                                       schedule being narrowed, not a set of
+#                                       elements being gathered - this fragment
+#                                       takes the sentence on keywords alone
+#                                       and should not
+#   "show me the chilled water"      -> here, matching the TYPE
+#   "what system is this duct on"    -> READ_MEP_SYSTEM - one element, both its
+#                                       name and its type, not a sweep
+#   "what connects to what"          -> TRACE_CONNECTIVITY - the geometry side.
+#                                       This is the data side, and a duct can
+#                                       carry a system name while being
+#                                       physically disconnected
+#   "which bits are orphaned"        -> TRACE_CONNECTIVITY, no start. An element with no
+#                                       system at all is counted here but not
+#                                       diagnosed here
+#   "rename this system"             -> not this one. This only reads
+#   "all the ductwork"                   -> FILTER_ELEMENTS_BY_CATEGORY, when the
+#                                           categories are what is meant
+#                                           rather than one named system
+
+utterances:
+  - select everything on this system
+  - find all the supply air ductwork
+  - all the supply air
+  - show me the chilled water pipes
+  - select every duct on DXS 1
+  - filter by mep system
+  # ADDED 2026-10-09, row 5b-387. The routing table above claims these
+  # sentences, and a comment is not indexed, so ranking decided: "select
+  # everything on DXS 1": SELECT_BY_ELECTRICAL_CIRCUIT on lexical answered it;
+  # "show me the chilled water": AUTO_SIZE_PIPE on lexical and
+  # CHECK_INSULATION_CLEARANCE on the trained backend answered it.
+  - select everything on DXS 1
+  - show me the chilled water

@@ -1,0 +1,256 @@
+positive:
+  - given: >
+      a new family from the metric Generic Model template, open as a scratch
+      family of its own; forms a list of ten rows given in the value - five
+      extrusions and five revolves, two of them voids, on "Ref. Level",
+      "Center (Front/Back)" and "Center (Left/Right)", one extrusion with
+      material "by category" and one with detailLevels "medium, fine"
+    expect: >
+      formCount 10, formIds ten ids in the order listed, each read back -
+      the extrusions' extents along and across their planes, each full
+      revolve's extent about its axis, a volume for every solid - and ONE
+      entry in the undo list; REPORT_FAMILY_FORMS lists the ten with the same
+      ids, and one Undo takes all ten away
+
+  - given: >
+      the same ten rows written to a file under %TEMP%\heron-work, one row per
+      line with a # comment line, and forms the file's full path
+    expect: >
+      the same ten forms built and read back, the comment line ignored
+
+  - given: >
+      Revit running with its temporary folder a GUID-named sub-folder of the
+      user's (%LOCALAPPDATA%\Temp\<guid>\, as on the owner's laptop), and
+      the ten rows in a file under the user's own %TEMP%\heron-work - the
+      folder the chat writes to - forms the file's full path (5b-430)
+    expect: >
+      the same ten forms built and read back on the FIRST call, with no copy
+      into Revit's own folder
+
+  # VERSION 2 (2026-11-01), from CREATE_FAMILY_EXTRUSION and
+  # CREATE_FAMILY_REVOLUTION. Each FAILS on version 1, which gave no `formId`
+  # and said nothing of loops, angles or axis.
+  - given: >
+      CREATE_FAMILY_EXTRUSION's case as ONE row: kind=extrusion workPlane=Ref.
+      Level profile=rect -300,-200 300,200 | circle 0,0 50 startMm=0 endMm=20
+      solid=true
+    expect: >
+      formCount 1, formId the same id as formIds, and built reading "2 loop(s)
+      (1 outline, 1 hole inside it) from 0 to 20 mm", the plane "horizontal, Z
+      0 mm", the plate's extent and volume - the hole a hole, read by where it
+      lies
+
+  - given: two circles side by side in one extrusion row - circle -200,0 50 | circle 200,0 50
+    expect: built reading "2 loop(s) (2 separate outlines)" - two bodies in one form
+
+  - given: >
+      CREATE_FAMILY_REVOLUTION's case as ONE row: kind=revolve
+      workPlane=Center (Front/Back) profile=0,0; 150,0; 0,300 axisLine=0,0
+      0,1000 startDegrees=0 endDegrees=180 solid=true
+    expect: >
+      formId the new form's id, built reading "1 loop(s) turned from 0 to 180
+      degrees about the axis 0,0 to 0,1000", and a finding that a part-turn's
+      sweep is Revit's rule for the plane - look at it
+
+  - given: a method step written for CREATE_FAMILY_EXTRUSION, binding `formId` from this card's answer into LOCK_FORM_TO_PLANES
+    expect: the lock reaches the form just built - formId binds as it did
+
+  # VERSION 3 (2026-11-01), from CREATE_FAMILY_BLEND, CREATE_FAMILY_SWEEP and
+  # CREATE_FAMILY_SWEPT_BLEND - each their own card's positive case as ONE row.
+  # Each FAILS on version 2, which refused every kind but extrusion and revolve.
+  - given: >
+      kind=blend workPlane=Ref. Level baseProfile=rect -300,-200 300,200
+      topProfile=circle 0,0 125 topMm=300 solid=true
+    expect: >
+      formCount 1; built reading a solid blend, "the top profile 300 mm along
+      Z", X -300 to 300, Y -200 to 200, Z 0 to 300 mm and a volume above zero;
+      a finding naming which way Revit took the profiles - LOOKED AT in 3D as
+      a rectangle at the bottom turning into a circle 250 across at the top
+
+  - given: >
+      (5b-369) a plane made by CREATE_REFERENCE_PLANES axis=left-right,
+      "Divider Plane=-2230", facing -X; kind=blend workPlane=Divider Plane
+      baseProfile=rect 1040,150 1160,450 topProfile=rect 1090,60 1110,90
+      topMm=-330 solid=true
+    expect: >
+      X -2560 to -2230 mm - the base on the plane, the top at -2560 - and the
+      findings naming the first way Revit was offered the loops as deleted
+      for reading X -2890 to -2560
+
+  - given: >
+      kind=sweep workPlane=Ref. Level path=0,0; 1000,0; arc 1300,300 1000,600
+      profile=circle 0,0 25 | circle 0,0 20 solid=true
+    expect: >
+      a tube 50 mm across with a 40 mm bore, built reading "a path of 2
+      piece(s)"; a finding giving the profile's area and area x length -
+      LOOKED AT in 3D as one hollow piece with no kink at the join
+
+  - given: >
+      kind=sweep workPlane=Ref. Level path=0,0; 1000,0 profile=circle -40,0 10 |
+      circle 40,0 10 solid=true - two circles side by side
+    expect: >
+      two rods, volume about 0.628 L, and the comparison finding giving about
+      628.3 square millimetres (5b-276: neither circle taken for a hole)
+
+  - given: >
+      SET_FAMILY_SWEEP_PROFILE run after it with sweeps = the sweep row's id
+      from formIds and a loaded profile family
+    expect: the sweep takes the profile - the chain CREATE_FAMILY_SWEEP's formId fed binds unchanged
+
+  - given: >
+      kind=swept blend workPlane=Ref. Level path=0,0; arc 424.26,175.74 600,600
+      bottomProfile=rect -150,-100 150,100 topProfile=circle 0,0 100 solid=true
+    expect: >
+      built reading "an arc path" and its length, an extent and a volume -
+      LOOKED AT in 3D as one piece, rectangular where the path starts and
+      round where it ends
+
+  - given: >
+      the ten version-1 rows and one row of each new kind in ONE list
+    expect: formCount 13, ONE entry in the undo list, every form read back
+
+  # VERSION 5 (2026-11-21, row 5b-1921, NEEDS-CHECKING PB5). Must pass the
+  # new self-crossing check: no side meets a side not next to it.
+  - given: >
+      an L-shaped outline and a slot with two arcs in one row:
+      kind=extrusion workPlane=Ref. Level profile=0,0; 600,0; 600,200;
+      200,200; 200,500; 0,500 startMm=0 endMm=100 solid=true, and a second
+      row kind=extrusion workPlane=Ref. Level profile=0,1000; 600,1000;
+      arc 700,1100 600,1200; 0,1200; arc -100,1100 0,1000 startMm=0
+      endMm=100 solid=true
+    expect: >
+      formCount 2, each built and read back as version 4 would - neither
+      refused as crossing itself
+
+  # VERSION 4 (2026-11-20). Each answers as version 3 did - the check must
+  # let these through.
+  - given: >
+      (row 5b-296) a ring drawn the right way, an outer loop with an inner
+      loop inside it touching nothing: kind=extrusion workPlane=Ref. Level
+      profile=rect -300,-300 300,300 | rect -200,-200 200,200 startMm=0
+      endMm=100 solid=true
+    expect: >
+      formCount 1, built reading "2 loop(s) (1 outline, 1 hole inside it)" -
+      a hole wholly inside its outline is not taken for loops that touch
+
+  - given: >
+      (issue #1051 A3) a louvre panel of about 300 loops in one call: a file
+      under %TEMP%\heron-work holding two extrusion rows, each an outer rect
+      -1000,-1000 1000,1000 with 149 slot rects inside it, 10 mm apart and
+      touching neither the frame nor each other
+    expect: >
+      formCount 2, each built reading "150 loop(s) (1 outline, 149 holes
+      inside it)" - 300 loops is within the budget - and the seconds the
+      call took written down beside the measurement of #1051 A3
+
+negative:
+  - given: >
+      the ten rows with row 7's workPlane "Ref Lvl", a name the family does
+      not have
+    expect: >
+      refused naming row 7 and listing the family's planes and levels; formCount
+      0, no form made - the family's form count read back unchanged
+
+  - given: the ten rows with row 3's startMm -148.5 and endMm -148, 0.5 mm deep
+    expect: refused naming row 3, 0.5 mm deep and the least depth that builds, and no form made
+
+  # VERSION 3: "blend" is a kind now (it was this negative until 2026-11-01).
+  - given: a row whose kind is "loft"
+    expect: refused naming the row and the five kinds a row may be, and no form made
+
+  # VERSION 3, each the retired card's own negative as one row. Each FAILS on
+  # version 2, which refused the row for its kind rather than for this.
+  - given: kind=blend with baseProfile "rect -300,-200 300,200 | circle 0,0 50", a loop with a hole
+    expect: refused naming the row as more than one loop, and no form made
+
+  - given: kind=blend with topMm 0
+    expect: refused naming the row as having no height, and no form made
+
+  - given: kind=sweep with path "0,0" alone
+    expect: refused naming the row as a path with no length, and no form made
+
+  - given: kind=sweep with path "0,0; 1000,0; arc 2000,0 3000,0"
+    expect: refused naming the row's arc as not an arc, and no form made
+
+  - given: kind=swept blend with path "0,0; 600,0; 600,600", two pieces
+    expect: refused naming the row as more than one piece, naming kind=sweep, and no form made
+
+  - given: kind=sweep with startMm=0 given as well
+    expect: refused naming startMm as another kind's field, and no form made
+
+  - given: forms the full path of a file outside the temporary folder
+    expect: refused naming the temporary folder, and nothing read or made
+
+  - given: >
+      Revit's temporary folder a GUID-named sub-folder as above, and forms the
+      full path of a file in the user's temporary folder but OUTSIDE
+      heron-work - %TEMP%\elsewhere\rows.txt - or in a folder whose name only
+      begins heron-work, %TEMP%\heron-workshop\rows.txt
+    expect: >
+      refused naming both folders read - Revit's own and the user's
+      heron-work - and nothing read or made (5b-430)
+
+  - given: a project in front
+    expect: notAFamily true and nothing built anywhere
+
+  # VERSION 4 (2026-11-20). Each FAILS on version 3, which sent the loops (or
+  # the whole list) to Revit: the first two answered only "unexpected
+  # internal error: code 1", the last ran past the time one call is given.
+  - given: >
+      (row 5b-296) a ring drawn as four rectangles sharing sides, as row 2 of
+      the ten rows: profile=rect -300,-300 300,-200 | rect 200,-200 300,200 |
+      rect -300,200 300,300 | rect -300,-200 -200,200 startMm=0 endMm=100
+    expect: >
+      refused naming row 2 and "loops 1 and 2" first, the other touching
+      pairs beside it, and "a ring is drawn as an outer loop with an inner
+      loop inside it, not as pieces that share edges; crossing strips are
+      forms of their own"; formCount 0 - the family's form count read back
+      unchanged, none of the ten made
+
+  - given: >
+      strips crossing a spine in one row: profile=rect -500,-50 500,50 | rect
+      -50,-500 50,500 startMm=0 endMm=20
+    expect: refused naming the row and loops 1 and 2 as crossing, and no form made
+
+  - given: two squares meeting at one corner only - profile=rect 0,0 100,100 | rect 100,100 200,200
+    expect: refused naming loops 1 and 2 as touching, and no form made
+
+  # VERSION 5 (2026-11-21, row 5b-1921, NEEDS-CHECKING PB6). FAILS on version
+  # 4, which tested loops against each other only and sent this one to Revit.
+  - given: >
+      a figure-of-eight with area (a symmetric one has none, and the older
+      area check refuses it first), one loop whose corners cross: kind=extrusion
+      workPlane=Ref. Level profile=0,0; 400,400; 400,0; 0,200 startMm=0
+      endMm=100 solid=true
+    expect: >
+      refused before anything is made: the row, "the profile crosses or
+      touches itself", side 1 (from 0,0) and side 3 (from 400,0) named as
+      meeting though not next to each other; formCount 0, the family's form
+      count read back unchanged
+
+  - given: >
+      (issue #1051 A3) 601 loops in one call - three extrusion rows of 200
+      slot rects each plus one row of a single rect, none touching
+    expect: >
+      refused saying the list carries 601 loops, one call sends at most 600,
+      and to split the rows across calls of about 300 loops - the
+      measurement of #1051 A3 named as the reason and 600 as Heron's budget,
+      not Revit's; formCount 0 and no form made
+
+second_route:
+  - >
+      The same ten forms built one call at a time with CREATE_FAMILY_EXTRUSION
+      and CREATE_FAMILY_REVOLUTION on a second scratch family; the two
+      families' REPORT_FAMILY_FORMS read side by side - the same kinds,
+      extents and volumes - and the undo list read: ten entries there, one here
+  - >
+      2026-11-01: CREATE_FAMILY_EXTRUSION and CREATE_FAMILY_REVOLUTION are
+      DEPRECATED and offered by nothing, so the route above is now Revit's own:
+      the same ten forms drawn by hand with Create > Extrusion and Create >
+      Revolve on a second scratch family, read side by side with
+      REPORT_FAMILY_FORMS
+  - >
+      Version 3 (2026-11-01): CREATE_FAMILY_BLEND, CREATE_FAMILY_SWEEP and
+      CREATE_FAMILY_SWEPT_BLEND are DEPRECATED too - Create > Blend, Sweep and
+      Swept Blend by hand on a second scratch family, with the same profiles
+      and paths, read side by side with REPORT_FAMILY_FORMS

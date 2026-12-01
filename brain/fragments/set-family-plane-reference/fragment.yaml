@@ -1,0 +1,221 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-047
+semantic-identity: "set Is Reference, Defines Origin and Subcategory on the reference planes of the family being edited"
+kind: action
+domain: revit.families
+capability: SET_FAMILY_PLANE_REFERENCE
+# VERSION 2 (2026-11-17, FRAGMENT-ISSUES 5b-1849) - THE SUBCATEGORY ROW.
+# The owner's standing rule, 2026-11-17: in every family the outline and centre
+# planes stay on Reference Planes (green by default) and every other plane goes
+# on a gray subcategory - "Secondary References", 128,128,128. No tool set a
+# plane's Subcategory. `subcategories` now sets it per plane, and
+# `otherPlanesSubcategory` puts every plane that is not an outline or centre
+# plane on one subcategory; the subcategory is made, with its colour, by
+# CREATE_LINE_STYLE version 3 with parentCategory "Reference Planes". `planes`
+# became optional (an empty table) so a call may set only subcategories. The
+# identity gained "Subcategory". Back to DRAFT: version 1 was PROVEN on
+# 2026-10-03 (the proof block below, kept as the record of what it proved);
+# its C# moved, so it is DRAFT until NEEDS-CHECKING Group OK is run (D-30).
+version: 2
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Sets IS REFERENCE and DEFINES ORIGIN on named reference planes in the family
+  open in the Family Editor - the two rows of a plane's Properties that decide
+  how the family behaves once placed: which of its planes a project can
+  dimension and snap to, and which planes fix its insertion point, the point
+  it is placed by.
+
+  **WHAT EACH PLANE IS GIVEN** - Left, Right, Front, Back, Top, Bottom or one of
+  the three centres, each held by one plane at a time; Strong or Weak
+  Reference for any other plane a project should reach; Not a Reference for a
+  plane only the build needs. Sides and centres go on planes that face their
+  way - Left on a plane facing left or right, Top on a horizontal one.
+
+  **ONE ALREADY HELD IS REFUSED**, naming the plane that holds it: what that
+  plane becomes is said in the same call, never decided here.
+
+  **"origin" MOVES THE ORIGIN** onto a plane, from the one facing the same way
+  that had it, and both are reported. A project's units already placed take
+  the new origin when the family is loaded into it again.
+
+  **NONE OF REVIT'S NUMBERS IS ASSUMED.** Each value is written and read back
+  in Revit's own words, and one whose words never come back fails the call.
+  Every other plane is read before and after, and anything the call did not
+  ask that moved is put back.
+
+  **SUBCATEGORY** - which subcategory of Reference Planes a plane is drawn in,
+  and so its colour - is set per plane, or for every plane that is not an
+  outline or centre plane at once. The subcategory must already exist.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Plane name = what it becomes, SEMICOLONS between - "Box Left=Left;
+    # Box Right=Right; Insert=Strong Reference, origin". Short forms: strong,
+    # weak, none. "origin" alone moves the origin and leaves Is Reference.
+    # Version 2: optional - left out it is an empty table (";"), and then
+    # subcategories or otherPlanesSubcategory must ask something.
+    - name: planes
+      type: IDictionary<string, string>
+      source: request
+      optional: true
+      absent: ';'
+    # VERSION 2. Plane name = the subcategory of Reference Planes it goes on,
+    # SEMICOLONS between - "Insert=Secondary References; Box Left=Reference
+    # Planes". "Reference Planes", or "none", is the category itself. The
+    # subcategory must exist (CREATE_LINE_STYLE, parentCategory Reference
+    # Planes). Left out (";", an empty table) no plane is named here.
+    - name: subcategories
+      type: IDictionary<string, string>
+      source: request
+      optional: true
+      absent: ';'
+    # VERSION 2. One subcategory of Reference Planes for EVERY plane that is
+    # not an outline or centre plane - one named, or whose Is Reference reads,
+    # Left, Right, Front, Back, Top, Bottom, Center (Left/Right) or Center
+    # (Front/Back) - and is not named in subcategories. Outline and centre
+    # planes are never moved by it. "none", or not said, moves none.
+    - name: otherPlanesSubcategory
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: planeReport
+      # Every plane that changed, before and after, on ONE line - a list is cut
+      # to three entries before anyone reads it.
+      role: result
+      type: string
+    - name: changed
+      # Planes that read differently after the call, the plane that gave up
+      # the origin among them.
+      role: result
+      type: int
+    - name: alreadySet
+      # Settings asked for and already so: looked at, nothing done (D-52).
+      role: accounting
+      type: int
+    - name: onSubcategory
+      # Version 2: planes whose Subcategory read differently after the call.
+      role: result
+      type: int
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing changed, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-23'
+  by: Ajmal PS
+  model: fp-scratch2 (1,506 elements), Revit 2020, session 35764
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadySet 0, axisOf Func`2, before
+    6 item(s) [(Autodesk.Revit.DB.ReferencePlane, Center (Front/Back), 1, 4..., (Autodesk.Revit.DB.ReferencePlane,
+    , 2, 12, Not a Reference,..., (Autodesk.Revit.DB.ReferencePlane, Center (Left/Right),
+    0, 1..., ...], changed 4, facing 3 item(s) [faces left or right, faces front or back,
+    is horizontal], findSubcategory Func`2, findings 4 item(s) [4 plane(s) changed and 0 setting(s)
+    already as asked - every..., Is Reference was written as Left 0, Right 2 - the numbers
+    Re..., 2 plane(s) moved to another subcategory of Reference Planes,..., ...], isReferenceOf
+    Func`2, keptElsewhere 0 item(s), keptOnOwn 4 item(s) ["Center (Front/Back)", "Center (Left/Right)",
+    "Box Left", ...], label Func`3, noSubcategoryRow 0, notAFamily false, onCategoryItself
+    Func`2, onSubcategory 2, originOf Func`2, otherAsked Secondary References, outlineKeys
+    HashSet`1, ownName Func`2, planeReport an unnamed plane (id 47): Subcategory Reference
+    Planes -> Secondary References  ||  "Box Left": Is Reference Weak Reference -> Left  ||  "Box
+    Right": Is Reference Weak Reference -> Right  ||  "Insert": Subcategory Reference Planes
+    -> Secondary References, planeSubcategories 1 item(s) [Autodesk.Revit.DB.Category], planesCategory
+    Category, planesCategoryName Reference Planes, plans 2 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Box Left, (left, Left, 0,..., (Autodesk.Revit.DB.ReferencePlane, Box Right, (right, Right,...],
+    problems 0 item(s), refused (null), sameSubcategory Func`3, settings 12 item(s) [(notareference,
+    Not a Reference, -1, NotAReference), (strongreference, Strong Reference, -1, StrongReference),
+    (weakreference, Weak Reference, -1, WeakReference), ...], shorthand 4 entry(ies), squash
+    Func`2, stored Func`2, subPlans 2 item(s) [(Autodesk.Revit.DB.ReferencePlane, , 2682,
+    Secondary Referen..., (Autodesk.Revit.DB.ReferencePlane, Insert, 2682, Secondary R...],
+    subcategoryBefore 6 entry(ies), subcategoryName Func`2, subcategoryNow Func`2, subcategoryOf
+    Func`2, words Func`2, yesNo Func`2. inputs came planes as given (2); subcategories not
+    given - ";", the card''s own default (optional); otherPlanesSubcategory as given. on fp-scratch2'
+  negative_case: run with planes=Box Left=Left; Box Right=Right, otherPlanesSubcategory=No
+    Such Subcategory instead - chosen because it should not contain what this fragment reports
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned alreadySet 0, axisOf Func`2, before 6 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Center (Front/Back), 1, 4..., (Autodesk.Revit.DB.ReferencePlane, , 2, 12, Not a Reference,...,
+    (Autodesk.Revit.DB.ReferencePlane, Center (Left/Right), 0, 1..., ...], changed 0, facing
+    3 item(s) [faces left or right, faces front or back, is horizontal], findSubcategory Func`2,
+    findings 1 item(s) [Nothing was changed. Reference Planes has no subcategory nam...],
+    isReferenceOf Func`2, keptElsewhere 0 item(s), keptOnOwn 0 item(s), label Func`3, noSubcategoryRow
+    0, notAFamily false, onCategoryItself Func`2, onSubcategory 0, originOf Func`2, otherAsked
+    No Such Subcategory, outlineKeys HashSet`1, ownName Func`2, planeReport , planeSubcategories
+    1 item(s) [Autodesk.Revit.DB.Category], planesCategory Category, planesCategoryName Reference
+    Planes, plans 2 item(s) [(Autodesk.Revit.DB.ReferencePlane, Box Left, (left, Left, 0,...,
+    (Autodesk.Revit.DB.ReferencePlane, Box Right, (right, Right,...], problems 1 item(s) [Reference
+    Planes has no subcategory named "No Such Subcatego...], refused Nothing was changed. Reference
+    Planes has no subcategory named "No Such Subcategory" - this family has Reference Planes,
+    Secondary References. CREATE_LINE_STYLE with parentCategory "Reference Planes" makes one,
+    with its colour. (otherPlanesSubcategory), sameSubcategory Func`3, settings 12 item(s)
+    [(notareference, Not a Reference, -1, NotAReference), (strongreference, Strong Reference,
+    -1, StrongReference), (weakreference, Weak Reference, -1, WeakReference), ...], shorthand
+    4 entry(ies), squash Func`2, stored Func`2, subPlans 0 item(s), subcategoryBefore 6 entry(ies),
+    subcategoryName Func`2, subcategoryNow Func`2, subcategoryOf Func`2, words Func`2, yesNo
+    Func`2. inputs came planes as given (2); subcategories not given - ";", the card's own
+    default (optional); otherPlanesSubcategory as given. on fp-scratch2
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: 3545dba0dc8cd0c7
+  fingerprint: f50d47df8575f3c6
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `BuiltInParameter.ELEM_REFERENCE_NAME` and `ELEM_REFERENCE_NAME_2D_XZ` ("Is
+  Reference"), `DATUM_PLANE_DEFINES_ORIGIN` ("Defines Origin") and
+  `DATUM_TEXT`, `ReferencePlane.Normal`, and the `FamilyInstanceReferenceType`
+  enum - Left 0 to Top 8, Strong 9, Weak 10, Not a Reference 11 - read the same
+  2020 through 2027 (the RevitAPI reference assemblies, read 2026-10-01 with
+  tools/api-surface). Whether the parameter STORES those numbers is not
+  documented, so they are a first try and never trusted: every write is read
+  back in Revit's words (NEEDS-CHECKING BP4). Version 2 adds
+  `BuiltInParameter.CLINE_SUBCATEGORY` (a plane's Subcategory, an ElementId),
+  `BuiltInCategory.OST_CLines` and `Category.SubCategories`, compiled for all
+  eight on 2026-11-17. What Revit stores for "the category itself" is not
+  documented: no subcategory is tried, then the category's own id, and each is
+  read back (NEEDS-CHECKING OK3).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "set the left plane's is reference to left"   -> here
+#   "set this plane to not a reference"           -> here
+#   "add reference planes at these distances"     -> CREATE_REFERENCE_PLANES,
+#                                                    which leaves Is Reference
+#                                                    at Revit's default
+#   "put the other reference planes on Secondary References" -> here,
+#                                                    otherPlanesSubcategory
+#   "make a gray subcategory for reference planes" -> CREATE_LINE_STYLE,
+#                                                    parentCategory Reference Planes
+
+utterances:
+  - set the left plane's is reference to left
+  - set the reference planes' is reference to strong
+  - make this plane not a reference
+  - move the family origin to the Insert plane
+  - set is reference left right front and back on these planes
+  - put the other reference planes on the Secondary References subcategory

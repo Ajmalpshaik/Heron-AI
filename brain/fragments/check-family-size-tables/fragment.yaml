@@ -1,0 +1,194 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-078
+semantic-identity: "does every size_lookup in this family find its table and its column"
+kind: action
+domain: revit.families
+capability: CHECK_FAMILY_SIZE_TABLES
+version: 2
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Checks the lookup tables of the family open in front against the formulas
+  that read them, and names every size_lookup that cannot find what it asks
+  for - the table, the column, or (version 2) a row for the type's size -
+  type by type. The check to run after a table is imported or renamed, and
+  before the family is loaded into a job.
+
+  **A LOOKUP THAT MISSES IS SILENT.** size_lookup answers with its DEFAULT
+  when the table it names is not in the family, or the column it asks for is
+  not in that table. The family then builds at the default size, Revit says
+  nothing, and the first sign is a fitting the wrong size in a project weeks
+  later. Reading the table alone (REPORT_FAMILY_TABLES_IN_PROJECT) cannot see this:
+  the table is fine, it is the formula's way to it that is broken.
+
+  **THE TABLE NAME IS READ PER TYPE.** The first argument of size_lookup is a
+  Text parameter holding the table's name (seen in Revit 2024, docs/43 section
+  5), and that value can differ between types. One type naming a table that
+  is not there is one type building wrong, so every finding names the type.
+
+  **WHAT IT FINDS:** a table name that is blank or names no table in the
+  family; a first argument that is not a parameter, or not a Text one; a
+  column that is not in the table; a table or column name that differs only
+  in letter case; a table with no rows; a column other than the first with
+  no name; and, as a note rather than a problem, a table no type names.
+  Each problem is said once however many types share it.
+
+  **VERSION 2: A ROW FOR EVERY TYPE'S SIZE.** A table and a column that are
+  both there still answer with the default when no row holds the type's
+  size. Each key that is a TYPE parameter holding a number is read in every
+  type, converted into the unit its column's header declares - the unit the
+  table itself is written in - and looked for in the rows, to 0.0001 of
+  that unit. A miss is a NO ROW problem naming the type, the table, the key
+  values and every formula left at its default. Keys are matched from the
+  table's SECOND column on, the first column holding row names: the reading
+  seen in Revit 2024 (docs/43 section 5), with FRAGMENT-ISSUES row 5b-281
+  still open on its negative half.
+
+  **WHAT IT STILL DOES NOT CHECK, AND SAYS SO** - each a ROWS NOT CHECKED
+  note, never a pass: a key that is an INSTANCE parameter, whose value is
+  set where the family is placed (a pipe fitting's Nominal Diameter, most
+  often - for those the sizes to check are the pipe segment's, in the
+  project); a key that is an expression rather than one parameter; a key
+  that is text; and a measured key against a column whose header declares
+  no unit, where comparing would mean guessing the unit.
+
+  **IT NEEDS THE FAMILY OPEN FOR EDITING.** With a project in front it says
+  so rather than reporting no problems, because "nothing wrong" and "you are
+  looking at the wrong document" are different answers.
+
+  Changes nothing and opens no transaction.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: problemCount
+      # Distinct problems found. 0 with lookupsChecked above 0 is the clean
+      # answer; 0 with nothing checked is not, and the findings say which.
+      role: result
+      type: int
+    - name: report
+      # Every problem, then every note, on one line each. A string, because a
+      # list is abbreviated to three entries before a reader sees it.
+      # ACCOUNTING, NOT RESULT (row 5b-1410): its notes - ROWS NOT CHECKED,
+      # UNUSED TABLE - fill it on a family with no problem at all, so it can
+      # never read empty; problemCount is the result.
+      role: accounting
+      type: string
+    - name: lookupsChecked
+      # size_lookup calls found in the family's formulas. Work DONE, never a
+      # thing found (D-52).
+      role: accounting
+      type: int
+    - name: rowSearches
+      # Type-by-formula searches for a row (version 2). 0 with lookups found
+      # means every key was one this cannot check - the report says why.
+      role: accounting
+      type: int
+    - name: tablesChecked
+      role: accounting
+      type: int
+    - name: typesRead
+      role: accounting
+      type: int
+    - name: notAFamily
+      # The document in front is a project. The evidence it looked in the
+      # wrong place, never a clean result (D-52).
+      role: accounting
+      type: bool
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-02'
+  by: Ajmal PS
+  model: P1102 Elbow24, Revit 2024, session 59960 - the count is NOT recorded because 1,801
+    elements was measured on P1102 Furn24, the document in front, and this ran against another
+    one (row 15)
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    write-family-size-table with this phase''s own values - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned findings 1 item(s)
+    [family ''P1102 Elbow24''; 1 size_lookup formula(s) and 1 table...], lookupsChecked 1,
+    notAFamily false, notes 1 item(s) [ROWS NOT CHECKED: ''Fitting Outside Diameter'' - its
+    key ''Nomi...], problemCount 1, problems 2 item(s) [MISSING COLUMN: ''Fitting Outside
+    Diameter'' asks table ''M_Pip..., MISSING COLUMN: ''Fitting Outside Diameter'' asks table
+    ''M_Pip...], report MISSING COLUMN: ''Fitting Outside Diameter'' asks table ''M_Pipe Fitting
+    - Generic'' for "FOD", which it has not got - its columns are  | ND | XOD  ||  ROWS NOT
+    CHECKED: ''Fitting Outside Diameter'' - its key ''Nominal Diameter'' is an instance parameter,
+    whose value is set where the family is placed, rowSearches 0, tablesChecked 1, typesRead
+    2. on P1102 Elbow24'
+  negative_case: 'run with csvPath=C:/Users/ajmal/AppData/Local/Temp/heron-work/prove-1102/fam/p1102-other-table.csv,
+    tableName=P1102 Other Table instead - chosen because it should not contain what this fragment
+    reports - the arrangement was re-made first by running write-family-size-table with this
+    phase''s own values - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned findings 2 item(s) [family ''P1102 Elbow24''; 1 size_lookup
+    formula(s) and 2 table..., No problem found in the tables or the formulas that read the...],
+    lookupsChecked 1, notAFamily false, notes 2 item(s) [ROWS NOT CHECKED: ''Fitting Outside
+    Diameter'' - its key ''Nomi..., UNUSED TABLE: ''p1102-other-table'' is in the family but
+    no ty...], problemCount 0, problems 0 item(s), report ROWS NOT CHECKED: ''Fitting Outside
+    Diameter'' - its key ''Nominal Diameter'' is an instance parameter, whose value is set
+    where the family is placed  ||  UNUSED TABLE: ''p1102-other-table'' is in the family but
+    no type''s size_lookup names it, rowSearches 0, tablesChecked 2, typesRead 2. on P1102
+    Elbow24'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 1dacdb5181c7e77a
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `FamilySizeTableManager.
+  GetFamilySizeTableManager`, `GetAllSizeTableNames`, `GetSizeTable`,
+  `FamilySizeTable.NumberOfRows`, `NumberOfColumns`, `GetColumnHeader`,
+  `FamilySizeTableColumn.Name`, `FamilyManager.GetParameters`, `Types`,
+  `CurrentType`, `FamilyParameter.Formula`, `Definition`, `StorageType` and
+  `FamilyType.AsString` and `Name` are 2020 through 2027, read with
+  `tools/api-surface --members` over the reference assemblies on 2026-10-12.
+  No number is read or converted - names and text only - so the 2021 units
+  move cannot reach it. The formula is parsed as text: whether Revit itself
+  matches a column name with or without regard to letter case is not
+  established, and neither is it for a table name, so a case-only
+  difference in either is reported, not judged.
+  VERSION 2, THE ROW CHECK (read 2026-10-13 with `tools/api-surface
+  --members`): a cell is only readable as text, `FamilySizeTable.
+  AsValueString` (2020-2027), and is parsed invariant first, then in the
+  machine's own culture. A column's unit is `FamilySizeTableColumn.
+  DisplayUnitType` on 2020 (gone after 2021) and `GetUnitTypeId()` from 2021,
+  so one `#if REVIT2020`; `UnitUtils.ConvertFromInternalUnits` takes the
+  matching argument on each side. A unitless column is DUT_GENERAL,
+  DUT_UNDEFINED or DUT_CUSTOM on 2020 and an empty ForgeTypeId or one whose
+  TypeId begins `autodesk.unit.unit:general` from 2021. `FamilyType.
+  AsDouble`, `AsInteger` and `FamilyParameter.IsInstance` are 2020-2027.
+  That AsValueString writes a cell in its column's own unit was seen on
+  Revit 2020 (REPORT_FAMILY_SIZE_TABLE's proof: an ND column in millimetres
+  read 6.350000), not on every release; and whether Revit's own match uses
+  the same tolerance is not established.
+
+# ROUTING - repeated in REPORT_FAMILY_TABLES_IN_PROJECT (and in
+# REPORT_FAMILY_SIZE_TABLE until it was merged into that card). Each sentence below measured through the
+# host lookup on 2026-10-12.
+#
+#   "check the lookup tables in this family" -> here - formulas against
+#                                               tables, in the family in front
+#   "what is in this family's lookup table"  -> REPORT_FAMILY_TABLES_IN_PROJECT - the
+#                                               rows, no verdict
+#   "check the lookup tables of all the families"
+#                                            -> REPORT_FAMILY_TABLES_IN_PROJECT,
+#                                               from the project
+#   "write a table back"                     -> WRITE_FAMILY_SIZE_TABLE
+
+utterances:
+  - check the lookup tables in this family
+  - does every size lookup find its table
+  - why does this family ignore its lookup table
+  - check the size_lookup formulas

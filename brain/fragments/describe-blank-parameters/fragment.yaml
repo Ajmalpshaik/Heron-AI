@@ -1,0 +1,72 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 14
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-002
+semantic-identity: "turns blank and absent parameter results into findings"
+kind: action
+domain: revit.qa
+capability: DESCRIBE_BLANK_PARAMETERS
+# VERSION 2 (2026-11-26, FRAGMENT-ISSUES row 5b-2067, issue #1477) - `flagged`,
+# a count beside `findings`. Version 1 answered in sentences alone, and a phase
+# of nothing but prose is never read as empty (D-51), so its negative - every
+# element has a value, `findings` 0 item(s) - was judged "returned content" on
+# Revit 2020 and the card could not be proved. impl/ changed, so still DRAFT,
+# owing NEEDS-CHECKING Group RD (D-30).
+version: 2
+source: OFFICIAL
+risk: ANALYZE
+
+purpose: >
+  The missing link between reading a parameter and reporting on it: turns the
+  blank and absent lists into sentences a modeller can act on, keeping the two
+  apart because they go to different people.
+
+  It exists because the graph said so. REPORT_FINDINGS needed `findings` and
+  nothing in the library produced any - the orphan check named it, which is
+  what a dependency graph is for.
+
+contract:
+  needs:
+    - name: blank
+      type: IList<ElementId>
+    - name: absent
+      type: IList<ElementId>
+    - name: parameterName
+      type: string
+      source: request
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: flagged
+      # VERSION 2. How many elements the findings name - `blank` and `absent`
+      # together. 0 exactly when `findings` is empty, so the empty leg D-30
+      # asks for has a number to read (row 5b-2067).
+      role: result
+      type: int
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+# ROUTING - repeated in WRITE_ELEMENT_PARAMETERS.
+#
+#   "which ones are blank"               -> here - a READ
+#   "clear the value out of this parameter" -> WRITE_ELEMENT_PARAMETERS clear=true - the
+#                                        WRITE; this one only finds the blanks
+# CLAIMED ON 2026-09-17 SO THE IDENTITY ROUTE ANSWERS THESE, and it is
+# not a rank being bought. An undeclared sentence never reaches
+# short_circuit at all: it falls through to the fused ranking, and
+# tools/check-risk-crossings.py measured where that lands. Each line
+# below was answered by a MODIFY before it was claimed here.
+#   "which parameters are empty" answered REMOVE_PARAMETER_VALUE (MODIFY),
+#   merged into WRITE_ELEMENT_PARAMETERS on 2026-11-01.
+# Asking which are blank would have emptied more of them.
+utterances:
+  - which parameters are empty
+  - which ones are blank
+  - what is missing
+  - describe the empty parameters
+  - list the ones with no value

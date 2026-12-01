@@ -1,0 +1,175 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-QA-008
+semantic-identity: "what is actually different between these two elements"
+kind: action
+domain: revit.qa
+capability: COMPARE_ELEMENTS
+version: 3
+source: OFFICIAL
+risk: READ
+
+# VERSION 2 (2026-11-11) - A NAME TWO PARAMETERS SHARE IS NEVER READ, and back
+# to DRAFT. Version 1 was PROVEN on 2026-09-09 (the proof block below, kept as
+# the record of what it proved). Its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group NK, NK8, is run (D-30). D-54 s3 and FRAGMENT-ISSUES row
+# 5b-203: version 1 took `LookupParameter`'s first match, which Autodesk's
+# reference calls random when two parameters on one element share the name. A
+# name carried twice on any compared element, or on its type, is now never
+# read, never counted identical and never reported as differing: the elements
+# are in `ambiguous` and `findings` says which name. Where Revit will not
+# count the name at all, it is said as not read too - never looked up anyway.
+# Every other row is exactly version 1's. Written here and not in
+# `purpose`: the purpose is routing text. A read: it still answers through
+# revit_read while DRAFT, and says DRAFT (D-117 item 4).
+#
+# VERSION 3 (2026-11-13) - BUILT-IN TWINS THAT AGREE ARE ONE READING.
+# FRAGMENT-ISSUES row 5b-1631, found by NK8 on Revit 2024: Revit gives every
+# element two built-in parameters named "Category" (ELEM_CATEGORY_PARAM and
+# ELEM_CATEGORY_PARAM_MT), so version 2 said "'Category' - NOT READ" - and
+# "'Category [type]'" - on every element in every model, beside the arranged
+# Comments line, and never compared Category at all. Where EVERY parameter
+# carrying the name is built-in and all of them read the same, that one value
+# is compared like any other; a shared or project parameter among them, or
+# built-ins that read differently, stays NOT READ as version 2 says. The
+# owner's decision D-164 (2026-11-14), refining D-54 item 3 for exactly this
+# case: the first repair read such a name inside the refusal, CI's
+# tests/test_same_name_guard.py failed it, it was withdrawn and he was asked.
+# The reading is its own step now, before the refusal, which is unchanged.
+# Still DRAFT; COMPILED, NOT RUN IN ANY REVIT (NEEDS-CHECKING Group NX).
+
+purpose: >
+  Given two or more elements, reports only the parameters whose values DIFFER
+  between them, and which value each one holds. The answer to "why is this duct
+  behaving differently from that one" - a question that a full parameter dump
+  cannot answer, because the difference is three rows hidden among fifty
+  identical ones.
+
+  **THE SUPPRESSION IS THE FEATURE.** A real element carries fifty to eighty
+  parameters and on two elements of the same type nearly all of them match.
+  Printing all of them and leaving a person to spot the difference is the same
+  work they came here to avoid. `differing` holds only what actually differs;
+  `identicalCount` says how many were checked and matched, so "they are the
+  same" is a stated finding rather than an empty result that might be a failure.
+
+  **VALUES ARE COMPARED AS REVIT DISPLAYS THEM, NOT AS DOUBLES.** Two ducts both
+  drawn at 2500 mm can hold internal feet that differ in the twelfth decimal
+  place. Compared as numbers they differ; compared as the text Revit shows,
+  they match - and matching is the true answer, because nothing in the model
+  behaves differently because of that noise. The cost is that a real difference
+  smaller than the project's display rounding is invisible here, which is
+  stated rather than hidden.
+
+  **A PARAMETER MISSING FROM ONE ELEMENT IS A DIFFERENCE, AND THE MOST USEFUL
+  ONE.** Comparing a wall against a duct, most parameters exist on only one
+  side. Those are reported as differences with the absent side marked, rather
+  than skipped for not being comparable - "this one has no System Name at all"
+  is usually the answer being looked for.
+
+  **TYPE PARAMETERS ARE INCLUDED AND MARKED.** If two elements differ only in
+  their type, every difference lives on the type, and a comparison of instance
+  parameters alone reports them as identical - a confident wrong answer to
+  exactly the question asked.
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+    - name: doc
+      type: Document
+      source: ambient
+  provides:
+    - name: differing
+      role: result
+      type: IDictionary<string, IList<string>>
+    - name: identicalCount
+      # How many parameters were checked and matched. A count of what was
+      # LOOKED AT - `differing` is what finding something looks like, and this
+      # is named in tools/jobs/example.yaml as the reason that job file says
+      # `expect: differing` (D-52).
+      role: accounting
+      type: int
+    - name: comparedCount
+      # How many parameters were compared at all. A count of what was LOOKED
+      # AT, never a difference it found (D-52).
+      role: accounting
+      type: int
+    - name: ambiguous
+      # VERSION 2. The compared elements that carry TWO OR MORE parameters by
+      # one name, on themselves or on their type - since version 3, NOT when
+      # every one of them is built-in and all read the same, which is one
+      # reading (row 5b-1631). That name is not read:
+      # Revit's lookup would pick one at random, so its row is neither
+      # identical nor differing, and `findings` says which name (D-54 s3,
+      # FRAGMENT-ISSUES 5b-203). Turned down, never found (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      # VERSION 2. One sentence for each name that was NOT READ - carried
+      # twice on a compared element, or one Revit would not count - naming
+      # the elements. Empty when every name was read.
+      type: IList<string>
+    - name: tooFewToCompare
+      # That fewer than two elements arrived, so there was nothing to compare.
+      # The evidence it looked and declined (D-52).
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-11-14'
+  by: Ajmal PS
+  model: Heron Reads Test (3,267 elements), Revit 2024, session 3592
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase's own values. returned Absent
+    (not on this element), Empty (empty), TypeMarker  [type], ambiguous 5 item(s) [352517,
+    352545, 352555, ...], builtInTwinsAgree Func`3, comparedCount 5, comparing 5 item(s) [Generic
+    - 200mm, Heron Made, Generic - 200mm, ...], differing 11 entry(ies), findings 1 item(s)
+    [5 element(s) carry TWO OR MORE parameters called 'Comments' ...], identicalCount 56,
+    readValue Func`2, tooFewToCompare false. inputs came elements from the selection (5).
+    on Heron Reads Test
+  negative_case: 'run with category=Room Tags, inViewOnly=FloorPlan: Level 1 instead - chosen
+    because it should not contain what this fragment reports - the arrangement was re-made
+    first by running filter-elements-by-category, set-selection with this phase''s own values.
+    returned Absent (not on this element), Empty (empty), TypeMarker  [type], ambiguous 0
+    item(s), builtInTwinsAgree Func`3, comparedCount 2, comparing 2 item(s) [Room Tag, Room
+    Tag], differing 0 entry(ies), findings 0 item(s), identicalCount 19, readValue Func`2,
+    tooFewToCompare false. inputs came elements from the selection (2). on Heron Reads Test'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 59bba57e3e791006
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Element.Parameters`,
+  `Definition.Name`, `AsValueString` and `AsString` are unchanged 2020 to 2027.
+  Nothing here reads an ElementId as a number, which is what keeps it clear of
+  the 2024 64-bit change - a parameter pointing at another element is resolved
+  by name through the document instead, which is also what a person would want
+  to read.
+
+# ROUTING - the same rows are in COMPARE_MODELS.
+#
+#   "what changed between them"          -> here. TWO ELEMENTS, inside ONE model
+#   "what is different between these two"-> here
+#   "what changed since the last issue"  -> COMPARE_MODELS - two MODELS, and it
+#                                           needs a FILE PATH. A sentence that
+#                                           names no file cannot be that
+#                                           question, which is how the two are
+#                                           told apart. Added 2026-09-06, when
+#                                           COMPARE_MODELS was built and started
+#                                           outranking this fragment on its own
+#                                           declared sentence
+
+utterances:
+  - what is different between these two
+  - why is this one different
+  - compare these elements
+  - these two look the same but behave differently
+  - what changed between them

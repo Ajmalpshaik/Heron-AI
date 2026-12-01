@@ -1,0 +1,118 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-016
+semantic-identity: "joints where the flow contradicts itself - two outs meeting, or two ins"
+kind: action
+domain: revit.mep
+capability: CHECK_FLOW_DIRECTION
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Checks that the flow through a system agrees with itself. Every joined pair of
+  connectors should be one **out** meeting one **in**. Two connectors both
+  pushing out at the same joint, or both pulling in, is a system that cannot
+  work as drawn.
+
+  **IT IS INVISIBLE ON SCREEN AND THAT IS WHY IT NEEDS A CHECK.** The ducts
+  touch, the fittings look right, the run reads as finished. Nothing about a
+  contradictory joint draws differently, and Revit does not refuse it - it
+  simply stops calculating sensible flow past that point, which is then blamed
+  on the equipment.
+
+  **IT IS THE OTHER HALF OF `TRACE_CONNECTIVITY`'s whole-set split** (FIND_SYSTEM_ISLANDS
+  until 2026-11-01). That one asks whether the
+  pieces are joined at all. This asks whether the joins make sense. A system can
+  be perfectly whole and still have two pumps facing each other, and a
+  connectivity check reports it as one healthy network.
+
+  **BIDIRECTIONAL CONNECTORS ARE NOT A FAULT AND ARE NOT COUNTED.** Plenty of
+  fittings and accessories carry them legitimately, and flagging them would fill
+  the report with pairs nobody can act on - after which nobody reads it.
+
+
+  **"THE ARROWS ARE WRONG" MEANS TWO DIFFERENT JOBS AND ONE OF THEM CHANGES THE
+  MODEL:**
+
+  | What you meant | Use |
+  |---|---|
+  | "is the flow going the right way", "are the arrows pointing the right way" - to check | `CHECK_FLOW_DIRECTION`, read-only |
+  | "the diffuser is the wrong way round", "turn it around" - to change | `FLIP_ELEMENTS`, which flips real elements |
+
+  A question about direction must never flip anything. Both fragments carry this
+  table - written one way it only routes whoever lands on the newer file.
+
+  **IT REPORTS THE JOINT, NOT A VERDICT ON THE SYSTEM.** Which end is wrong is
+  not something the geometry can settle: a reversed pump and a reversed branch
+  produce the same contradictory joint. The pair is named and the fix is the
+  modeller's call.
+
+contract:
+  needs:
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: bothOut
+      # A joint with two connectors both pushing out. THE CONTRADICTION THIS
+      # FRAGMENT EXISTS TO FIND - it matches the bookkeeping shape and is the
+      # ANSWER. A `both*` name is a question, not a verdict.
+      role: result
+      type: IList<string>
+    - name: bothIn
+      # A joint with two connectors both pulling in. The other half of the
+      # answer, and a result for the same reason as `bothOut`.
+      role: result
+      type: IList<string>
+    - name: jointsChecked
+      # How many joints were examined. A work counter - D-52 amended on
+      # 2026-09-07 to cover exactly these.
+      role: accounting
+      type: int
+    - name: bidirectionalSkipped
+      # Joints where both connectors are bidirectional, so direction cannot
+      # be judged. The evidence it looked, never a fault it found (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-09-10'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 24688
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase's own values. returned bidirectionalSkipped
+    571, bothIn 0 item(s), bothOut 7 item(s) [1431100 | 1510229, 1433909 | 1510065, 1443013
+    | 1443675, ...], connectorsOf Func`2, jointsChecked 165, seen HashSet`1. inputs came elements
+    from the selection (307). on Snowdon-scratch_ajmal.al
+  negative_case: 'run with categoryName=Ducts, inViewOnly=FloorPlan: M1 instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running select-by-category-name, set-selection with this phase''s own values. returned
+    bidirectionalSkipped 31, bothIn 0 item(s), bothOut 0 item(s), connectorsOf Func`2, jointsChecked
+    19, seen HashSet`1. inputs came elements from the selection (22). on Snowdon-scratch_ajmal.al'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: a3b42a219a98f2bb
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Connector.Direction`,
+  `FlowDirectionType` and `Connector.AllRefs` are unchanged 2020 to 2027 and no
+  units call is made. Reading `Direction` throws on a connector whose domain has
+  no flow - an electrical one - so it is guarded per connector rather than per
+  element, which is the difference between a report and a crash on a mixed set.
+
+utterances:
+  - is the flow going the right way
+  - check the flow direction
+  - why is the system not calculating flow
+  - are the arrows pointing the right way
+  - two pumps facing each other
+  - the direction is wrong somewhere

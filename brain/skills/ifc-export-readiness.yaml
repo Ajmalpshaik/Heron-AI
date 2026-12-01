@@ -1,0 +1,223 @@
+heron-status: DRAFT
+heron-step: 18
+heron-since: 0.1.0
+heron-layer: brain
+
+id: ifc-export-readiness
+name: Check the model before it goes out as IFC
+domain: revit.qa
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+risk: READ
+
+# THE SHAPE OF THIS METHOD (2026-11-28): the owner's standard for a Heron job
+# method, in the general form family-creation's gives it - objective, when to
+# use, an information gate, stages with a Heron tool named on every step,
+# verify, report, the rules. Its rules from before are under the step they
+# belong to, with the step numbers the preconditions name; the note's
+# unmeasured points, which heron_method never served, are in it too.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read. "-> no Heron tool yet:" is a
+  step Heron cannot do - it says what the modeller does by hand, or what is
+  asked. A DRAFT read is not refused: revit_read runs it and its answer says
+  DRAFT, so confirm what matters another way. Every step reads; nothing is
+  changed.
+
+
+  1. OBJECTIVE
+
+  A sweep of the live model for the things that go wrong in an IFC file and
+  cannot be seen in Revit: an element filed under the wrong storey, one filed
+  under none, an element that arrives as an anonymous proxy or not at all,
+  two objects with one identity, and MEP pieces that leave their system
+  behind. Nothing is called ready - a step that passes means the values it
+  checked were met (docs/45 s3).
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it before an IFC goes out: "check the model before I export IFC",
+  "which elements will come out as proxies", "find duplicate IFC GUIDs",
+  "which levels are not building storeys".
+  Not this method:
+    * The export itself - see stage 4.
+    * A general check before issue, not IFC's: the find-blank-parameters
+      method, or the health-audit-cleanup method.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know before anything is read: that the model in front is a project, not
+     a family, and the one that will be exported; which categories to sweep
+     (or every model category, and the answer says that it was); and the
+     parameters the receiving party asked to be filled - fire rating, load
+     bearing, classification - named by the modeller, never by Heron
+     (D-33). Without them step 6 is left out and says so.
+     -> no Heron tool yet: these are the modeller's answers.
+
+  STAGE 1 - STOREYS
+  1. Each level's Building Story tick, and how many elements sit on a level
+     without it. The exporter makes a storey only from a ticked level, so
+     what sits on an unticked one is filed somewhere else.
+     -> REPORT_LEVEL_ELEVATIONS (DRAFT): `storeys` - how many levels are
+        ticked, then one line per unticked level with its element count;
+        `unreadable` names a level whose tick would not read. Which storey
+        an element on an unticked level is filed under is NOT MEASURED
+        (Group CD, CD9) - say so beside the count.
+  2. The elements that belong to no level at all - they arrive with no
+     storey, and most viewers do not show them.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), with `withoutLevel` and the
+        model categories (given alone, it reads every model category).
+
+  STAGE 2 - IDENTITY AND CLASS
+  3. Two elements in one place are two objects in the file, and both are
+     counted downstream.
+     -> FIND_DUPLICATE_ELEMENTS (PROVEN): same type AND same place; its
+        `elements` are the extras. It reads no phase or design option, so
+        what it lists is to LOOK at.
+  4. The IFC identity parameter (Revit's own "IfcGUID"), ONLY when the model
+     has it. Copy and paste carries a stored value with it, and two objects
+     with one identity overwrite each other in whatever reads the file.
+     -> FIND_DUPLICATE_VALUES (PROVEN) on that parameter.
+  5. Revit's "Export to IFC As" and "Export to IFC" parameters, per
+     category, ONLY when the model has them - for Generic Models and
+     anything else whose IFC class is blank (a proxy), and for elements set
+     not to export, which leave the file with no sign.
+     -> For EACH of the two parameters, one chain of its own:
+        FILTER_ELEMENTS_BY_CATEGORY (PROVEN), then READ_ELEMENT_PARAMETERS
+        (PROVEN) with `parameterName` that one parameter, then
+        GROUP_AND_COUNT (PROVEN) on what was read - each expect_from naming
+        the call straight before it, because expect_from names only the one
+        call that ran last.
+     * A PARAMETER THE MODEL DOES NOT HAVE IS NOT CHECKED, NEVER ZERO.
+       Steps 4 and 5 read parameters that only exist once Revit's IFC
+       parameters have been added to the project; on a model without them
+       those steps answer NOT CHECKED and say why, because "0 duplicates"
+       would read as a pass. What Revit names these parameters on each
+       release from 2020 is NOT MEASURED (Group CD, CD9) - read the name
+       off the model, never assume it.
+
+  STAGE 3 - DATA AND SYSTEMS
+  6. The parameters the receiving party asked to be filled.
+     -> CHECK_MODEL_STANDARDS (PROVEN), with those as `requiredParameters`
+        and `requiredOn` the categories. A section with no rule answers NOT
+        CHECKED, never zero.
+  7. MEP pieces on no system, and runs cut off from their source - they lose
+     their system grouping in the file.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the MEP categories, then
+        READ_MEP_SYSTEM (PROVEN): `noSystem`; then the same find again and
+        TRACE_CONNECTIVITY (PROVEN) with no start element - the whole set
+        split into its networks - `islandCount` and `sourceless`. Each
+        expect_from names the find straight before it.
+  8. The export questions that are not IFC's alone: unloaded links,
+     placeholder sheets.
+     -> revit_export_check, a Heron tool and not a capability, which reads
+        only.
+
+  STAGE 4 - VERIFY, AND THE EXPORT LEFT TO THE MODELLER
+  9. Each step's answer beside what it read: a count with the categories
+     and levels it covered, NOT CHECKED with its reason. Where the modeller
+     wants to look, the elements of a finding are put on screen with the
+     select-elements method.
+     -> no Heron tool yet: the chat lays the steps' answers side by side.
+     * NOT HERE: the export itself. EXPORT_MODEL_TO_IFC takes the schema by
+       its name in Revit's list - IFC2x3, IFC4 and the rest - since its
+       version 2, but its card is DRAFT, and revit_change refuses a DRAFT
+       change, so the export is the modeller's own File > Export > IFC.
+       When it is PROVEN it is its own job, asked for by the modeller, with
+       the owner's Publish switch on (Article 10, D-107).
+
+
+  4. REPORT TO THE MODELLER
+
+  Short and plain, one line per step: levels not ticked and what sits on
+  them, elements with no level, duplicates, duplicate identities, proxies
+  and elements set not to export, required parameters left empty, MEP pieces
+  on no system and networks with no source, links and sheets. Each NOT
+  CHECKED with why. Never "ready" or "compliant". End with COMPLETED when
+  every step ran or said why not, PARTIALLY COMPLETED with what is left, or
+  FAILED with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always say NOT CHECKED for a parameter the model has not got.
+    * Always name what the receiving party asked for as theirs, from the
+      modeller (D-33).
+    * Never call the model ready for IFC.
+    * Never export in this job, and never change the model: it reads only.
+
+
+  6. CORE PRINCIPLE
+
+  READ -> VERIFY -> REPORT. What a step could not check is said as plainly as
+  what it found.
+
+# The words the modeller says before sending an IFC.
+utterances:
+  - check the model before I export IFC
+  - is anything going to be lost in the IFC
+  - which elements will come out as proxies
+  - find duplicate IFC GUIDs
+  - which levels are not building storeys
+
+# CAPABILITIES, never fragment ids - in the order the purpose gives.
+needs:
+  - REPORT_LEVEL_ELEVATIONS
+  # SELECT_WITHOUT_LEVEL until it was merged into this one, 2026-11-01.
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - FIND_DUPLICATE_ELEMENTS
+  # Only when the model has the IFC identity parameter - step 4.
+  - FIND_DUPLICATE_VALUES
+  # Only when the model has the IFC class parameters - step 5.
+  - GROUP_AND_COUNT
+  - CHECK_MODEL_STANDARDS
+  - READ_MEP_SYSTEM
+  # FIND_SYSTEM_ISLANDS until it was merged into this one, 2026-11-01 -
+  # asked with no start element, it splits the whole set into its networks.
+  - TRACE_CONNECTIVITY
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): step 5 reads the
+  # two IFC parameters before they are grouped, so the list served beside
+  # the method carries its status - held back below, so no request is
+  # offered this method through it and its routing is as it was.
+  - READ_ELEMENT_PARAMETERS
+
+# Needs above that a request never offers this method through - a tool a
+# step uses along the way, not what a request for this job asks for
+# (heron_skill.methods_for). Still served with the method, with its status.
+not-offered-by:
+  - READ_ELEMENT_PARAMETERS
+
+# What must be true BEFORE it runs, so it fails early with something
+# useful instead of deep inside a transaction (docs/09 s2).
+preconditions:
+  - a project, not a family, is open in front, and it is the model that will be exported
+  - the parameters the receiving party requires have been named for THIS request, or step 6 is left out and says so (D-33)
+  - the categories to sweep have been named, or every model category is read and the answer says that it was
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  WRITTEN FROM A STUDY, NOT FROM A JOB - docs/45, 2026-10-04. Every step is a
+  capability Heron already has. Which level an element on an unticked level
+  is filed under, and what Revit names its IFC parameters on each release
+  from 2020, are not measured: Group CD (CD9) measures them on a scratch
+  model, and this recipe stays DRAFT until then.
+
+  Rewritten 2026-11-28 on the owner's standard for a job method. Corrected
+  then from the cards: step 1's Building Story count is REPORT_LEVEL_ELEVATIONS
+  at version 8 (DRAFT), not version 3; EXPORT_MODEL_TO_IFC takes its schema as
+  text since its version 2 (row 5b-1402), so the export is left to the
+  modeller because that card is DRAFT, not because a chat cannot type its
+  schema. Step 2's read was SELECT_WITHOUT_LEVEL until that card was merged
+  into FILTER_ELEMENTS_BY_CATEGORY on 2026-11-01 at version 5; the purpose no
+  longer names the retired card. The unmeasured points above are in the
+  purpose too, at steps 1 and 5, because heron_method serves the purpose and
+  not this note. Step 5's read of the two parameters, READ_ELEMENT_PARAMETERS,
+  is named now - the old text grouped values it never said how it read.

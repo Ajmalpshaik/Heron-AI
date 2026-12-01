@@ -1,0 +1,368 @@
+heron-agent: HERON-REVIT-CMP-021
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-014
+semantic-identity: "every parameter this element actually has, before you know any of their names"
+kind: action
+domain: revit.parameters
+capability: REPORT_PARAMETER_INVENTORY
+version: 3
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Lists every parameter an element ACTUALLY carries - name, storage type,
+  instance or type, whether it is built-in or shared, read-only or not, and its
+  current value. The discovery step before any bulk read or write. It changes
+  nothing.
+
+  **IT ANSWERS THE QUESTION YOU HAVE BEFORE YOU KNOW THE NAMES.**
+  `READ_ELEMENT_PARAMETERS` reads a parameter you can already name. This one
+  answers *"what parameters does this duct even have"* - and the two get asked in
+  that order. Guessing a plausible name and finding it absent is the commonest
+  wasted round trip in this whole library, and it is avoidable by looking first.
+
+  IT EXISTS BECAUSE THE QUESTION WAS GOING TO `REPORT_GLOBAL_PARAMETERS`.
+  Measured before this batch, both *"list every parameter that exists on this
+  element"* and *"what parameters can I filter on"* resolved there. **A global
+  parameter is one value for the whole model**; this is the list of columns on
+  one element. That fragment's own purpose already says they get mixed up and
+  that mixing them up wastes a session.
+
+  **THE PARAMETER GROUP IS DELIBERATELY NOT REPORTED**, and the reason is worth
+  keeping: `Definition.ParameterGroup` is gone by Revit 2027 and its replacement
+  `GetGroupTypeId` has never existed on 2020. Neither works at both ends, and
+  every fragment here is one implementation for all eight releases. The group is
+  a sorting convenience in a dialog; nothing about reading or writing a value
+  needs it.
+
+  **THREE KINDS, AND ONLY THREE CAN HONESTLY BE TOLD APART.** Built-in, Shared,
+  and *"project or family - not shared"*. Revit's API carries no flag separating
+  a parameter defined inside the Family Editor from one added through Project
+  Parameters once both are on an element. Reporting a guess as a fact is worse
+  than reporting the bucket, so the third is named as the bucket it is.
+
+  **SAMPLING ONE ELEMENT IS THE DEFAULT AND THE UNION IS THE OPTION.** One
+  element answers the question fast and is representative of its type. A mixed
+  set of different families genuinely varies, and `sampleOnly` off is how that
+  variation is found - at the cost of reading everything.
+
+  **VERSION 2: EACH PARAMETER WITH ITS GUID, AND THE FULL RECORD.** Two
+  parameters sharing a name are both listed, and sameNameTwice names them;
+  fullRecord gives the whole record as one string. See the note above the
+  contract.
+
+# VERSION 2 - THE FULL RECORD, AND WHY IT IS A COMMENT. These paragraphs were the
+# purpose's until check-routing measured them, 2026-10-12: the longer purpose
+# dropped "list every parameter that exists on this element" and "what
+# parameters does this duct have" from #1 to #2 here. With them here, two of
+# this card's sentences that were not #1 anyway slip one place (#2 to #3, #5
+# to #6) and nothing else in the library moves. A shorter purpose line lost
+# "what parameters does this duct have" again.
+# A comment is not searched. heron_method and heron_lookup print the purpose,
+# so the purpose keeps the two sentences above.
+#
+# **THE FULL RECORD (version 2).** With fullRecord true, `record` is ONE
+# string holding, for each element read: its id, category and type; its
+# location (point and rotation, or curve ends) and bounding box in mm; which
+# way a family instance faces and hands, and whether it is flipped or
+# mirrored; EVERY instance parameter and, with includeTypeParameters, every
+# type parameter once per type - name, storage, kind, read-only, the GUID of a
+# shared one, and the value as Revit shows it; and with includeTags every tag
+# on it - tag id, view, tag type, head position and leader. One string because
+# a Heron reply cuts a list to three items of 60 characters. NOT CAPPED: give
+# sampleOnly false only for the few elements whose record is wanted. This is
+# the record a swap reads before anything changes and compares after.
+#
+# **A PARAMETER IS KNOWN BY WHAT IT IS, NEVER BY ITS NAME ALONE.** A project
+# can carry two shared parameters with the same name. Seen 2026-10-12 on Revit
+# 2020: two called "Equipment Tag", GUID e133774c... filled and GUID
+# cb0704fc... empty; a by-name read showed the empty one. Version 1 kept one
+# line per name and dropped the second without a word. Every line is now keyed
+# by the parameter itself, a shared one carries its GUID, and `sameNameTwice`
+# names every name an element or type carries more than once - read, copy and
+# compare those by GUID.
+#
+# VERSION 3 (2026-10-17, FRAGMENT-ISSUES row 5b-489, NEEDS-CHECKING Group EK) -
+# ONE READ-ONLY CALL THAT DESCRIBES UP TO 50 ELEMENTS FULLY. Widened, not
+# added: same capability, same FRG id.
+#
+# - **IDS TYPED AS DIGITS.** `elementIds` takes ids as Revit shows them,
+#   comma separated, and the ids decide over the selection. An id that names
+#   nothing lands in `missing` and the rest are still described.
+# - **A LINK'S IDS.** `linkName` names a placed link - its id, or any part of
+#   its name - and the ids are looked up in that link's own document. Its
+#   locations are given in the link's coordinates with this model's beside
+#   them; tags are not read there. Version 2's ids from a link found nothing.
+# - **FIRST 50 OF N.** The record holds at most 50 elements and says how many
+#   it left out and which id is next.
+# - **PER ELEMENT, NEW:** unique id; level - LevelId, then the five level
+#   parameters READ_ELEMENT_PARAMETERS asks, naming which one answered; owner
+#   view by name; workset by name in a workshared model only; a curve's
+#   length in mm; for a placed link, the linked model's title.
+# - **PER PARAMETER, NEW:** sorted by name ignoring case; the built-in name
+#   (FAMILY_LEVEL_PARAM); and the RAW value by storage type, labelled as
+#   Revit's internal units (feet, radians), beside the value as shown.
+# - **A SIZE IT SAYS.** 50 elements of about 150 parameters at about 100
+#   characters a line is some 750,000 characters, and 535 elements came back
+#   as 6.2 MB (Group DI). The record stops at `maxChars` - 60,000 left out -
+#   with a last line naming every element not written and how to get it;
+#   `parameterFilter` keeps only parameters whose name or built-in name holds
+#   one of its words.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      # Version 3. OPTIONAL: with ids typed in elementIds and nothing
+      # selected it binds EMPTY (HeronBindingNote.EmptyWhenAbsent) and the
+      # ids decide. With neither, the answer says nothing was handed in. A
+      # selection still fills it exactly as before.
+      type: IList<Element>
+      optional: true
+    - name: sampleOnly
+      type: bool
+      source: request
+    - name: includeTypeParameters
+      type: bool
+      source: request
+    # true fills `record` - every value with its GUID, the location, the
+    # bounding box and the facing, as one string. Absent is false: the
+    # inventory alone, exactly as version 1. `optional: true` is what lets it
+    # be left out (HeronBindingNote.AbsentValue).
+    - name: fullRecord
+      type: bool
+      source: request
+      optional: true
+    # true adds every tag on each element to `record` - one pass over every
+    # tag in the model. Absent is false. Read only with fullRecord.
+    - name: includeTags
+      type: bool
+      source: request
+      optional: true
+    # VERSION 3. Element ids as Revit shows them, digits only, comma separated
+    # - "8453537, 8453556". Typed ids decide over the selection. Each is
+    # matched as TEXT against every element's own id in the model looked in,
+    # so no ElementId is built from a number; one that names nothing goes to
+    # `missing` and the rest are described. A STRING ON PURPOSE: the add-in's
+    # typed-id list (row 5b-441) refuses the whole call for one unknown id and
+    # looks only in the host. Left out: "none" - the selection is read.
+    - name: elementIds
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # VERSION 3. The placed link whose OWN ids elementIds are - its id, or any
+    # part of its name ("Structural", "Structural.rvt"). Left out: "host" -
+    # this model. A link not loaded, or words matching two different linked
+    # models, look nothing up and say why. Read only with elementIds.
+    - name: linkName
+      type: string
+      source: request
+      optional: true
+      absent: host
+    # VERSION 3. The most characters `record` may hold. Past it, the last line
+    # names every element not written. Below 5000 it is raised to 5000.
+    - name: maxChars
+      type: int
+      source: request
+      optional: true
+      absent: 60000
+    # VERSION 3. Comma-separated words; the record keeps a parameter whose
+    # name or built-in name holds any of them, ignoring case - "level, mark,
+    # offset". Left out: "all" - every parameter. The inventory in `findings`
+    # is not filtered.
+    - name: parameterFilter
+      type: string
+      source: request
+      optional: true
+      absent: all
+  provides:
+    - name: findings
+      type: IList<string>
+    - name: parameterNames
+      role: result
+      type: IList<string>
+    - name: instanceCount
+      role: result
+      type: int
+    - name: typeCount
+      role: result
+      type: int
+    - name: elementsRead
+      # How many elements were inventoried. The size of the sweep, never a
+      # parameter it found (D-52).
+      role: accounting
+      type: int
+    - name: record
+      # The full record as ONE string, a line per fact (see the purpose).
+      # Empty unless fullRecord is true. A string because a collection reaches
+      # the chat as its count and its first three items cut at 60 characters
+      # (RevitFragment.Describe) - the cut part is where the GUIDs are.
+      # Written in full whatever it finds, so accounting: a negative with no
+      # pair and no tag still has a record (D-52).
+      role: accounting
+      type: string
+    - name: sameNameTwice
+      # Every name an element or type read carries more than once, with each
+      # one's GUID - "instance id 123: 'Equipment Tag' x2 (e133..., cb07...)".
+      # A thing it FOUND, so a result (D-52). Filled with or without the record.
+      role: result
+      type: IList<string>
+    - name: tagsFound
+      # How many tags were found on the elements recorded. 0 unless fullRecord
+      # and includeTags are both true.
+      role: result
+      type: int
+    - name: missing
+      # VERSION 3. Each value typed in elementIds that named no element in the
+      # model looked in - the host, or the link linkName named - as typed; a
+      # part that is not an id says so. TEXT, because an id that names nothing
+      # cannot become an ElementId without building one from a number. What
+      # it was GIVEN and could not use, never a thing it found (D-52).
+      role: accounting
+      type: IList<string>
+
+# WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
+# read that block's own date and fingerprint, not this comment, for what ran.
+# WHEN THIS WAS WRITTEN VERSION 3 HAD NOT RUN IN REVIT - compiled only;
+# NEEDS-CHECKING Group EK was its proof plan. VERSION 2 RAN 2026-10-12 on
+# 4355-BHVD-3D-60A10-BL003A (Revit 2020), read only, both legs held -
+# NEEDS-CHECKING DI, row 5b-443 - and was never signed. The proof below was then
+# version 1's, kept as it was signed: the code had changed since, so it read
+# STALE until version 3 was signed (D-30).
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project1 (3,067 elements), Revit 2020, session 2648
+  positive_case: 'run with categoryName=Walls - the first of 3 tracked inputs - the arrangement
+    was re-made first by running select-by-category-name, set-selection with this phase''s
+    own values. returned builtInOf Func`2, elementsRead 1, findings 34 item(s) [32 parameter(s):
+    32 on the instance, 0 on the type. Read fro..., INSTANCE parameters, from ''Generic -
+    200mm'' (id 345432):,   Family                                   ElementId built-i...,
+    ...], fullRecord false, guidOf Func`2, handedIn 6, identityOf Func`2, idsTyped false,
+    includeTags false, includeTypeParameters false, instanceCount 32, invariant CultureInfo,
+    inventoryOf Action`2, kindOf Func`2, leastBudget 5000, linkAsked false, linkProblem (null),
+    linkWord host, maxChars 4000, missing 0 item(s), missingWhere named no element in ''Project1'',
+    mm 304.8, nameOf Func`2, pairsOf Func`3, parameterNames 32 item(s) [Family, Unconnected
+    Height, Phase Created, ...], parametersOf Func`2, placements 0, rawOf Func`2, readIn Document,
+    record , recordCap 50, sameNameTwice 0 item(s), sameWord Func`3, sampleOnly true, seen
+    HashSet`1, source 6 element(s) handed in - the selection or the step before, tagsFound
+    0, targets 6 item(s) [Generic - 200mm, Generic - 200mm, Generic - 200mm, ...], throughLink
+    (null), titleOf Func`2, typeCount 0, typeLabelOf Func`2, typed 0 item(s), typedOnce HashSet`1,
+    typedText none, typedTwice 0, valueOf Func`3. inputs came elements from the selection
+    (6); sampleOnly as given; includeTypeParameters as given; fullRecord as given; includeTags
+    as given; elementIds not given - "none", the card''s own default (optional); linkName
+    not given - "host", the card''s own default (optional); maxChars as given; parameterFilter
+    not given - "all", the card''s own default (optional). on Project1'
+  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). report-parameter-inventory\
+    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
+    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
+    \ about a set it was not given - is caught here by the answer following the input exactly\
+    \ across 3 different inputs:\n\n      categoryName=Walls -> instanceCount 32\n      categoryName=Floors\
+    \ -> instanceCount 28\n      categoryName=Rooms -> instanceCount 51\n\n    Different inputs,\
+    \ exact matches every time. A fragment falling back to the active view, the whole model,\
+    \ or a previous run could not do that."
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 8101596d6dcb7d5b
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Element.Parameters`,
+  `Parameter.Definition`, `Definition.Name`, `InternalDefinition.BuiltInParameter`,
+  `Parameter.IsShared`, `StorageType`, `IsReadOnly`, `AsValueString` and
+  `AsString` are present and unchanged 2020 through 2027.
+
+  Version 2 adds `Parameter.GUID` (asked only when `IsShared`),
+  `LocationPoint.Point` and `Rotation`, `LocationCurve.Curve`,
+  `get_BoundingBox`, `FamilyInstance.FacingOrientation`, `HandOrientation`,
+  `FacingFlipped`, `HandFlipped` and `Mirrored`, and `IndependentTag`'s
+  `TagHeadPosition`, `HasLeader` and `OwnerViewId` - all on every release.
+  **What a tag points at changed at 2022**: `GetTaggedLocalElementIds` and
+  `GetLeaderEnd(Reference)` from 2022, `TaggedLocalElementId` and `LeaderEnd`
+  on 2020 and 2021. Both are looked up by name at run time rather than by a
+  `#if` (row 5b-181), as `COPY_TAGS_TO_REPLACEMENTS` does.
+
+  Version 3 adds `Element.UniqueId`, `LevelId`, `OwnerViewId` and
+  `WorksetId`, `Document.IsWorkshared`, `GetWorksetTable`,
+  `WorksetTable.GetWorkset(WorksetId)`, `Workset.Name`, `Curve.Length`,
+  `RevitLinkInstance.GetLinkDocument` and `GetTotalTransform`,
+  `Transform.OfPoint`, `Parameter.AsDouble`, `AsInteger` and `AsElementId`,
+  and `ElementIsElementTypeFilter` with `LogicalOrFilter` for the id walk -
+  each read off the reference assemblies as the same on all eight releases
+  with `tools/api-surface --members` (2026-10-17). A typed id is matched by
+  `ElementId.ToString()`, never built with the constructor that became
+  `long` at 2024, and no `IntegerValue` is read.
+
+  **`Definition.ParameterGroup` is NOT named, and that is a version decision
+  rather than an omission.** It exists on 2020 and is GONE by 2027; the
+  replacement `Definition.GetGroupTypeId` does not exist on 2020. Naming either
+  would split this fragment in two - checked against the reference assemblies for
+  2020, 2024 and 2027.
+
+  No units API is called. Values come back through `AsValueString`, which is
+  Revit's own formatting in the project's units - the same reason
+  `READ_SCHEDULE_CONTENTS` reads printed text. The raw value beside it is
+  Revit's internal number, never converted; points, lengths and boxes are
+  feet times 304.8, millimetres (D-20, D-71).
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "what parameters does this have"     -> here - the LIST, before you know the
+#                                           names
+#   "what parameters can I filter on"    -> here. A schedule or a view filter can
+#                                           only use a parameter the element
+#                                           carries, and this is that list
+#   "what is the Mark on these"          -> READ_ELEMENT_PARAMETERS - a parameter
+#                                           you can already NAME. Ask this
+#                                           fragment first, that one second
+#   "which of these are blank"           -> DESCRIBE_BLANK_PARAMETERS
+#   "the global parameters"              -> REPORT_GLOBAL_PARAMETERS - ONE value
+#                                           for the whole model, not a column on
+#                                           an element. Both these sentences
+#                                           resolved there until 2026-09-05
+#   "add a project parameter"            -> ADD_PROJECT_PARAMETER - a write
+#   "set the value"                      -> WRITE_ELEMENT_PARAMETERS
+#   "what group is it in"                -> NOT ANSWERED HERE, on purpose. The
+#                                           group member is gone by 2027 and its
+#                                           replacement never existed on 2020
+#   "which parameters can I build a      -> REPORT_FILTERABLE_PARAMETERS.
+#    view filter on"                        Present on the element and
+#                                           legal in a filter are different
+#                                           questions
+#   "describe these elements fully"      -> here, with fullRecord (version 3).
+#                                           Every field of up to 50 elements.
+#                                           NOT an utterance, measured
+#                                           2026-10-17: declaring it, or any
+#                                           other sentence, tipped "what
+#                                           parameters does this duct have"
+#                                           to READ_ELEMENT_PARAMETERS, which
+#                                           declares that sentence too while
+#                                           its own table gives it here. Owed
+#                                           to the owner - rows 5b-473, 5b-489
+#   "what is this" / "what family and    -> DESCRIBE_ELEMENTS - category,
+#    type is this"                          family, type and id, nothing more.
+#                                           Identity, not the full record
+#   "the elements carrying these ids"    -> FILTER_ELEMENTS_BY_ID, which HANDS
+#                                           them on to the next step. Typed ids
+#                                           here are described, never handed on
+
+utterances:
+  - list every parameter that exists on this element
+  - what parameters can I filter on
+  - what parameters does this duct have
+  - show me all the parameters on this
+  - what fields are available on this category
+  - what can I schedule on these
+  - i do not know the parameter name
+  # ADDED 2026-11-26, row 5b-2049: keeping a record of every value before a
+  # change sat within a hair of SET_PARAMETER_VALUES_BY_ID, a write, on lexical.
+  - keep a record of all the parameters and values on this before changing it

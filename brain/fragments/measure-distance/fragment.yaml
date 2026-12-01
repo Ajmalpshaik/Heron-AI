@@ -1,0 +1,190 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-023
+semantic-identity: "how far apart are these two"
+kind: action
+domain: revit.geometry
+capability: MEASURE_DISTANCE
+# VERSION 2 (2026-11-21, row 5b-1363 item 4, issue #950): words only - the
+# finding for two elements that touch names FIND_CLASHES, where it named
+# SELECT_TOUCHING, retired into it on 2026-11-01, and no longer says that card
+# tells touching from overlapping: neither does. Nothing runs differently;
+# still DRAFT until proved - NEEDS-CHECKING Group PE (D-30).
+# VERSION 3 (2026-11-26, row 5b-2006, issue #1308): the two elements can be
+# handed in at last. `first` and `second` were single-element needs, and the
+# add-in's one word for those (`selected`) means exactly one element and binds
+# it to both, so every call measured an element against itself. Now the two
+# selected in Revit, or two ids typed in `elementIds` - the typed ids decide -
+# the shape REPORT_PARAMETER_INVENTORY takes ids in. One, three or none is
+# refused, saying how many came. The owner, 2026-11-26: "select both in revit
+# or type id which is the best one as per job you can decide and do it". C#
+# changed; DRAFT until NEEDS-CHECKING Group QX is run (D-30).
+version: 3
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Reports how far apart two elements are - the straight-line distance, and the
+  horizontal and vertical parts of it separately, in millimetres.
+
+  **Asking how far apart two things are used to reach FIND_NEAREST_ELEMENTS**,
+  which finds the nearest one and does not measure. That was measured. A
+  finder and a measure are different jobs, and the question here already knows
+  which two elements it is about.
+
+  **Three numbers, because a modeller needs all three.** The straight-line
+  distance is what a tape measure gives; the horizontal distance is what a plan
+  drawing shows; the vertical is the one that decides whether a duct clears a
+  beam. Reporting only the first makes the reader do trigonometry to get the
+  other two, and they are what the question was usually about.
+
+  **The distance is measured between the two nearest points of the elements'
+  bounding boxes, and the report says so.** An element is not a point: a
+  thirty-metre duct has no single position, and measuring centre to centre
+  would call two touching runs thirty metres apart. Where both are point-placed
+  the two definitions agree, and the report still names which was used.
+
+  **Touching or overlapping elements report zero**, which is a real answer and
+  not a failure. FIND_CLASHES is what says whether they overlap.
+
+  **Millimetres out, by multiplying by 304.8.** Internal feet are not what
+  anybody asked, and stating the unit in the answer is what stops a number being
+  read as the wrong one.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # VERSION 3. The TWO elements selected in Revit, or handed on by a step
+    # before. Optional, so that two ids typed in elementIds need no selection.
+    # Exactly two: one, three or none is refused, saying how many came.
+    - name: elements
+      type: IList<Element>
+      optional: true
+    # VERSION 3. Two element ids as Revit shows them, digits only, comma
+    # separated - "352516, 352517". Typed ids decide over the selection. Each
+    # is matched as TEXT against every element's own id in this model, so no
+    # ElementId is built from a number; one that names nothing is refused by
+    # its id. Left out (or "none", or "selected"): the selection is used.
+    - name: elementIds
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: straightMm
+      role: result
+      type: double
+    - name: horizontalMm
+      role: result
+      type: double
+    - name: verticalMm
+      role: result
+      type: double
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
+  positive_case: 'run as it would normally be run. returned MillimetresPerFoot 304.8, findings
+    3 item(s) [The 3 element(s) selected were NOT used - ids were typed, an..., 4795.2 mm
+    apart in a straight line: 4795.2 mm horizontally a..., A bounding box is axis-aligned
+    and is larger than a sloped o...], first Element, handedIn 3 item(s) [WC Trennwand 5.0,
+    WC Trennwand 5.0, MW 17.5], horizontalMm 4795.22499999991, idsTyped true, notTwo (null),
+    sameWord Func`3, second Element, straightMm 4795.22499999991, typedText 802669, 802670,
+    verticalMm 0. inputs came elements from the selection (3); elementIds as given. on Night
+    Rig 1126'
+  negative_case: run with elementIds=802669, 802669 instead - chosen because it should not
+    contain what this fragment reports. returned MillimetresPerFoot 304.8, findings 2 item(s)
+    [The 3 element(s) selected were NOT used - ids were typed, an..., Both sides are the same
+    element, so the distance is zero by ...], first Element, handedIn 3 item(s) [WC Trennwand
+    5.0, WC Trennwand 5.0, MW 17.5], horizontalMm 0, idsTyped true, notTwo (null), sameWord
+    Func`3, second Element, straightMm 0, typedText 802669, 802669, verticalMm 0. inputs came
+    elements from the selection (3); elementIds as given. on Night Rig 1126
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 5df6506153ba97a7
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Element.get_BoundingBox`,
+  `LocationPoint` and `XYZ.DistanceTo` are present 2020 through 2027, compiled
+  at both ends. Feet become millimetres by multiplying by 304.8 as plain
+  arithmetic - no units API, which is what changed shape at 2021.
+
+# ROUTING - repeated in FIND_NEAREST_ELEMENTS, CHECK_MINIMUM_CLEARANCE and
+# FIND_CLASHES.
+#
+#   "how far apart are these two"    -> here
+#   "what is the gap between these"  -> here
+#   "how much clearance is there between them" -> here for the NUMBER;
+#                                       CHECK_MINIMUM_CLEARANCE for whether it
+#                                       passes, which needs a standard to
+#                                       compare against
+#   "what is nearest to this"        -> FIND_NEAREST_ELEMENTS. That searches;
+#                                       this measures two things already known
+#   "are they touching"              -> FIND_CLASHES. This reports zero for
+#                                       touching AND for overlapping, and
+#                                       cannot tell them apart
+#   "how far is the nearest thing"       -> PROBE_AROUND_ELEMENTS, which
+#                                           casts a ray. This one measures
+#                                           between two named elements
+#   "how much headroom is left"      -> here, between the run and what is
+#                                       above it. Declared 2026-10-17 (row
+#                                       5b-943): SET_MEP_JUSTIFICATION's row
+#                                       sent it here, and the search did not -
+#                                       READ_ELEMENT_MATERIAL on main, and
+#                                       SHOW_ANALYSIS_HEATMAP, a change, once
+#                                       a card elsewhere changed status
+#   "does this roof reach the other roof" -> REPORT_ROOF_REACH (2026-11-24,
+#                                       row 5b-1953). Two roofs' bounding
+#                                       boxes overlap when the roofs do not
+#                                       meet, so this would say 0; that card
+#                                       measures with rays
+
+utterances:
+  # MOVED 2026-11-01 from MEASURE_ELEMENT_LENGTHS (merged into MEASURE_RUN_QUANTITIES,
+  # which measures lengths, not the gap between two elements - this card does).
+  - how far apart are they
+  - how far apart are these two
+  - what is the gap between these
+  - measure the distance between these two elements
+  - how much clearance is there between them
+  - what is the vertical distance between these
+  - how much headroom is left
+  # EIGHTH ON PURPOSE (row 5b-1940, issue #1161): the re-ranker reads a card's
+  # first eight sentences (D-134), and two roofs touching reached
+  # CONNECT_OPEN_ENDS or EXTEND_ROOF_TO_ROOF there.
+  - do these two roofs meet
+  # MOVED 2026-11-20 from CREATE_DIMENSION (row 158, GitHub issue #954). Both
+  # are questions this read answers as a number, drawing nothing; on the
+  # write they resolved by identity to a tool that annotates the model
+  # (D-86: a write keeps a question only when answering it needs the write).
+  - how far apart are these pipes on the drawing
+  - how far apart are these on the drawing
+  # ADDED 2026-11-21, row 5b-1929 (issue #1078): how far apart two roofs are, and
+  # whether they touch, is this card's gap; both questions reached roof writes
+  # on every backend.
+  - how far is the wing roof from the main roof
+  - does the wing roof touch the main roof
+  # ADDED 2026-11-21, row 5b-1940 (issue #1161): the same two questions said
+  # another way reached SHAPE_WALL_TOPS_TO_ROOF, EXTEND_ROOF_TO_ROOF or
+  # TRIM_EXTEND_ELEMENTS - writes.
+  - is the wing roof touching the main roof
+  - what is the distance between these two roofs
+  - how far apart are the two roofs

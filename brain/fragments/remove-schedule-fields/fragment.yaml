@@ -1,0 +1,199 @@
+heron-agent: HERON-REVIT-SCH-026
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-058
+semantic-identity: "take these columns out of the schedule, or hide them and keep the field"
+kind: action
+domain: revit.schedules
+capability: REMOVE_SCHEDULE_FIELDS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Takes named columns out of a schedule - or HIDES them and keeps the field -
+  and reports which of the two actually happened to each one.
+
+  **IT EXISTS BECAUSE "REMOVE A COLUMN" WAS RESOLVING TO THE FRAGMENT THAT ADDS
+  ONE.** Measured before this batch, *"remove a column from the schedule"* and
+  *"take the level column out"* both returned `ADD_SCHEDULE_FIELDS`, which is
+  not a near miss - it is the opposite operation, and it would have quietly put
+  the column back that somebody asked to have taken away.
+
+  **HIDING AND REMOVING ARE DIFFERENT JOBS AND BOTH ARE RIGHT ANSWERS.**
+
+  | What you want | What to use |
+  |---|---|
+  | The column off the drawing, the data still available to sort and filter on | `hideOnly` - the field stays |
+  | The field out of the schedule altogether | the default - it is gone |
+
+  Somebody who sorts by Level but does not want a Level column wants the first
+  one, and a fragment offering only the second breaks their schedule while doing
+  exactly what they asked.
+
+  **A FIELD USED BY A SORT OR A FILTER IS REFUSED, NOT SILENTLY CASCADED.**
+  Revit will not let go of a field a rule still points at. Removing that rule
+  too is often the right thing - but it is a SECOND change to the schedule that
+  nobody asked for, and a schedule quietly losing its filter is exactly how a
+  drawing goes out listing every level. So the rules are named, the removal is
+  refused, and `removeDependentRules` is the caller saying yes to it.
+
+  **THE FIELD ORDER IS RE-READ AFTERWARDS.** An absence of exception is not
+  evidence that a field went - the standing lesson from the move and parameter
+  paths. What is reported is what a second read found.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
+  clearing four columns off three schedules is one undo entry.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: fieldNames
+      type: IList<string>
+      source: request
+    - name: hideOnly
+      type: bool
+      source: request
+    - name: removeDependentRules
+      type: bool
+      source: request
+  provides:
+    - name: removed
+      role: result
+      type: int
+    - name: hidden
+      role: result
+      type: int
+    - name: notPresent
+      # Field names the schedule does not carry, so it could not be removed.
+      # The evidence it looked, never a thing it found (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refusedInUse
+      # Fields a sort or filter still points at, so the removal was refused
+      # rather than cascaded. The evidence it looked and said no, never a
+      # field it removed (D-52).
+      role: accounting
+      type: IList<string>
+    - name: rulesRemoved
+      # Sort and filter rules taken out with the field, which the caller had
+      # to say yes to. A second change to the schedule, and the one that would
+      # otherwise send a drawing out listing every level.
+      role: result
+      type: int
+    - name: presentFields
+      # The fields on the schedule when it was re-read afterwards. THE FIELD
+      # ORDER IS RE-READ because an absence of exception is not evidence a
+      # field went - the verification, filled in whether anything was removed
+      # or not (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+
+proof:
+  date: '2026-09-09'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 43652
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values - run inside a transaction
+    and ROLLED BACK, so the model was left exactly as it was. returned askedFor 1, handed
+    3, hidden 1, hideOnly true, notPresent 2 item(s) [''Mark'' on ''Space Schedule'', ''Mark''
+    on ''<Revision Schedule> 15''], presentFields 14 item(s) [Heat Recovery Unit Summary:
+    Space: Number, Heat Recovery Unit Summary: Space: Name, Heat Recovery Unit Summary: Mark
+    [hidden], ...], refused (null), refusedInUse 0 item(s), removeDependentRules false, removed
+    0, rulesRemoved 0, scheduleBehind Func`2, schedulesSeen 3. inputs came elements from the
+    selection (3); fieldNames as given (1); hideOnly as given; removeDependentRules as given.
+    on Snowdon-scratch_ajmal.al'
+  negative_case: run with categoryName=Title Blocks, fieldNames=Mark, hideOnly=True, inViewOnly=Notes,
+    Symbols & Schedules, removeDependentRules=False instead - chosen because it should not
+    contain what this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    set-selection with this phase's own values - run inside a transaction and ROLLED BACK,
+    so the model was left exactly as it was. returned askedFor 1, handed 1, hidden 0, hideOnly
+    true, notPresent 0 item(s), presentFields 0 item(s), refused not one of the 1 element(s)
+    handed in is a schedule, so NOTHING WAS CHANGED. A schedule is a VIEW and cannot be selected
+    in the model; what CAN be selected is a schedule PLACED ON A SHEET, which this now reads
+    through to the schedule behind it. Click the schedule on the sheet, or select the category
+    'Schedule Graphics', refusedInUse 0 item(s), removeDependentRules false, removed 0, rulesRemoved
+    0, scheduleBehind Func`2, schedulesSeen 0. inputs came elements from the selection (1);
+    fieldNames as given (1); hideOnly as given; removeDependentRules as given. on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: de292c01c2ad8618
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `ScheduleDefinition.GetFieldOrder`,
+  `GetField(ScheduleFieldId)`, `RemoveField(ScheduleFieldId)`, `GetFilters`,
+  `RemoveFilter(int)`, `GetSortGroupFields`, `RemoveSortGroupField(int)` and
+  `ScheduleField.IsHidden`, `GetName` and `ColumnHeading` are present and
+  unchanged 2020 through 2027, with the same argument counts.
+
+  Field identity is `ScheduleFieldId`, not an `ElementId`, so nothing here reads
+  an id as a number and 2024's 64-bit change does not reach it. No units call is
+  made.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "remove a column from the schedule"   -> here
+#   "take the level column out"           -> here
+#   "hide a column but keep the field"    -> SET_SCHEDULE_APPEARANCE, hideOrShow
+#                                            hide (2026-11-01). This card's
+#                                            hideOnly still works, and is no
+#                                            longer where the sentence goes:
+#                                            two cards claimed it, and the
+#                                            safer owner is the one that can
+#                                            never remove the field - here
+#                                            hideOnly left false REMOVES it
+#   "add a column to the schedule"        -> ADD_SCHEDULE_FIELDS - the opposite,
+#                                            and what these sentences used to
+#                                            resolve to
+#   "what columns are there"              -> REPORT_SCHEDULE_DEFINITION, which
+#                                            lists hidden columns too and is
+#                                            how you find the name to pass here
+#   "stop sorting by level"               -> SET_SCHEDULE_SORT_GROUP. Removing
+#                                            the COLUMN is not how you remove
+#                                            the SORT, and this fragment
+#                                            refuses rather than assume so
+
+# JUDGED 2026-11-01 (a duplicate sweep's look-alike, on the owner's rule "if one
+# tool can safely do both, merge") AGAINST SET_SCHEDULE_APPEARANCE (hiding a column) AND KEPT APART -
+# the next sweep should not reopen it unless one of these stops being true:
+#   - hideOnly STAYS, AND THAT IS THE SAFER RULE. Hiding is coded on both
+#     cards, but here it is the in-call ALTERNATIVE to removing: a removal
+#     refused because a sort or a filter uses the field says "or hide it
+#     instead and it keeps working", and the proving job
+#     (tools/jobs/reprove-refusals.yaml) proves this card with hideOnly true
+#     because a proof should not need the stronger of two operations. Taking
+#     hideOnly out would leave this card able only to remove - strictly more
+#     destructive - and stale a PROVEN proof for no behaviour a modeller gains.
+#   - THE DOUBLE SENTENCE CLAIM WAS THE DEFECT, and it is settled: every "hide
+#     a column" sentence is SET_SCHEDULE_APPEARANCE's (hideOrShow hide), the
+#     card that can never remove a field. hideOnly is reached only by a caller
+#     who came here to remove and chose to hide.
+#   - A DIFFERENT JOB: this takes fields out of the definition (and, said yes
+#     to, the rules on them); that sets how a column looks.
+
+utterances:
+  - remove a column from the schedule
+  - take the level column out of the schedule
+  - delete this field from the schedule
+  - i do not want that column any more
+  # "hide a column in the schedule but keep the field" and "hide that column
+  # on the sheet" MOVED 2026-11-01 to SET_SCHEDULE_APPEARANCE, the one owner
+  # of hiding a column now - see the routing row above.
+  - take these fields off the schedule

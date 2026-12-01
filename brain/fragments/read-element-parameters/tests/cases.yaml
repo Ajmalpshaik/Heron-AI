@@ -1,0 +1,149 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+
+positive:
+  - given: 4 ducts, all with a System Name filled in
+    expect: 4 in values, 0 blank, 0 absent
+
+  - given: the same 4 ducts, reading Comments which nobody has filled in
+    expect: >
+      0 in values, 4 BLANK, 0 absent - the parameter exists and is empty, which
+      is a different finding from not having it
+
+  - given: >
+      a set holding WALLS, DUCTS and AIR TERMINALS that are all on Level 1,
+      reading "Level"
+    expect: >
+      all of them in values with the level name, 0 absent, and resolvedFrom
+      "level" for each. THIS IS THE VERSION 2 CASE. Version 1 answered `absent`
+      for the walls and the ducts and got it right only for the terminals - a
+      wall has no level-named parameter at all and a duct calls it "Reference
+      Level". Check the count against the walls and ducts you can see on that
+      level, not against the fragment's own total
+
+  - given: >
+      several instances of one family whose SIZE is held on the TYPE, reading
+      that parameter name
+    expect: >
+      every one in values with the type's value, 0 absent, and resolvedFrom
+      "type" for each. Version 1 answered `absent` for all of them because it
+      only ever asked the instance
+
+  - given: >
+      VERSION 3. A text note whose 8 paragraphs are a 1-2-3 list, reading
+      "Text"
+    expect: >
+      the note's wording in values with no closing carriage return,
+      resolvedFrom "note", and `noteWording` showing each paragraph end as \r,
+      the soft line breaks as \v, "lists: 1-8 ArabicNumbers from 1" and the
+      curly apostrophe named as U+2019. Version 2 answered `absent` - a note's
+      wording is no parameter
+
+  - given: >
+      the text notes of one view, collected with FILTER_ELEMENTS_BY_CATEGORY
+      category=Text Notes inViewOnly=<the view>, reading "Text"
+    expect: >
+      every note in values and one line each in `noteWording`; a note in no
+      list says "no list"
+
+  - given: >
+      VERSION 4. A text note whose three paragraphs are a bulleted list,
+      paragraph 2 bold and paragraph 3 underlined, parameterName Text
+    expect: >
+      its `noteWording` line ends "lists: 1-3 Bullet || bold 2; underline 3",
+      and a plain note beside it says "no list" and nothing about styles. NOT
+      RUN: it needs Revit (NEEDS-CHECKING FD3)
+
+  - given: >
+      VERSION 5. Four duct connectors (FILTER_ELEMENTS_BY_ID), reading "Allow
+      Slope Adjustments"
+    expect: >
+      `findings` reads '"Allow Slope Adjustments": 4 of 4 carry a value, 0
+      blank, 0 absent. <id>: Yes (instance); <id>: Yes (instance); ...' - every
+      id and value in words - and the chat's reply shows the four entries of
+      `values` under its count, not "4 entry(ies)" alone. This is the case of
+      2026-10-22 (5b-1325)
+
+  - given: >
+      VERSION 6. The 38 volume control dampers of 4355-BHVD-3D-21S10-BL001A
+      (SELECT_BY_FAMILY familyName=VCD), reading "Equipment Tag"
+    expect: >
+      `findings` names all 38 by id and value, VCD001 to VCD038, with no
+      "... and N more"; the chat shows all 38 entries of `values` under
+      "38 entry(ies)". Version 5 named the first twelve and said "... and 26
+      more" - the case of 2026-10-28 (5b-1341)
+
+  # Row 5b-203, added 2026-11-11 with version 7. NOT RUN - Group NK, NK8.
+  - given: the same walls read on "Mark", a name each carries once
+    expect: >
+      every Mark in `values` or `blank` as version 6 gave it, and `ambiguous`
+      EMPTY - the count must not turn down a name that occurs once
+
+  # VERSION 8 (rows 5b-342, 5b-335) - parameterName Level. NOT RUN.
+  - given: >
+      VERSION 8. parameterName Level on three ceiling diffusers placed on
+      Level 1's plane (work plane-based: their family "Level" empty, their
+      Schedule Level Level 1), on a scratch copy of a sample model
+    expect: >
+      each reads "Level 1", resolvedFrom "level"; absent empty. Version 7
+      answered all three `absent`
+
+negative:
+  - given: the same 4 ducts, reading a parameter name that does not exist
+    expect: >
+      0 in values, 0 blank, 4 ABSENT - and it must not throw. This is the case
+      that proves blank and absent are genuinely separated rather than merged,
+      and that the version 2 type fallback did not turn every miss into a hit.
+      VERSION 5: `findings` reads '"<name>": 0 of 4 carry a value, 0 blank, 4
+      absent. Absent: <the four ids>.' - no value invented for any of them
+
+  - given: >
+      an element carrying BOTH an instance and a type parameter of the same
+      name, with DIFFERENT values
+    expect: >
+      the INSTANCE value, and resolvedFrom "instance". The type must not win -
+      the instance value is the one the modeller edited, and returning the type's
+      would report the change as never made
+
+  - given: >
+      reading "Level" on something genuinely not on a level - a drafting view's
+      annotation, or a level itself
+    expect: >
+      ABSENT, not blank and not a throw. The level chain must be able to come
+      back empty; a fallback that always finds something is a fallback that has
+      started inventing
+
+  - given: >
+      VERSION 3. The same text notes, reading a name no note carries
+    expect: >
+      every one ABSENT and `noteWording` null - "Text" is the only name that
+      reads a note's wording, and any other name reads as version 2 did
+
+  - given: "\"Text\" on elements that are not text notes"
+    expect: >
+      looked up as a parameter, exactly as version 2 - absent where there is
+      none, and never a wording invented for them
+
+  # Row 5b-203, added 2026-11-11 with version 7. NOT RUN - NEEDS-CHECKING
+  # Group NK, NK8; it needs a model that carries a duplicated name.
+  - given: >
+      walls read on "Comments", with "Comments" bound to Walls a second time
+      as a project parameter - or "Interior Type" on a curtain wall, whose
+      type shows it twice
+    expect: >
+      every such wall in `ambiguous` and named in findings as NOT READ, two
+      or more parameters sharing the name - NOT in `values`, `blank` or
+      `absent`: any of the three would be read from whichever parameter Revit
+      returned first (row 5b-203)
+
+  - given: >
+      VERSION 8, the negative. parameterName Level on a model element whose
+      every level parameter is empty, and on a level itself
+    expect: >
+      both `absent` - a parameter that holds no level is passed over and
+      never answered with, and nothing reads a level that is not one
+
+second_route:
+  - open one element's properties in Revit and read the value by eye
+  - >
+    for the Level case, compare against Revit's own Level column in a schedule
+    of that category - the schedule resolves it the same way a person would

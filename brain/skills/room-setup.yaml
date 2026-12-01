@@ -1,0 +1,413 @@
+heron-status: DRAFT
+heron-step: 17
+heron-since: 0.1.0
+heron-layer: brain
+
+id: room-setup
+name: Set up the rooms - numbered, named and tagged, then floors and ceilings from their boundaries
+domain: revit.rooms
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+risk: MODIFY
+
+# THE SHAPE OF THIS METHOD (2026-11-28). It follows the owner's standard for
+# a Heron job method - the one family-creation carries: objective, when to
+# use it, an information gate, stages with a Heron tool named after every
+# step, verification, a report after each stage and a final COMPLETED /
+# PARTIALLY COMPLETED / FAILED, and the always / never rules. Every rule of
+# the ten-step method this replaced is kept under the step it belongs to;
+# the pull request lists each, and the few a card proved wrong. The purpose
+# is a literal block, so it is served line for line.
+purpose: |
+  HERON AI - SET UP THE ROOMS. A job method on the owner's standard (Ajmal
+  PS, 2026-11-28), with the Heron tool for every step under it.
+
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written;
+  the list of uses served after this method gives each one's status now, and
+  that list wins. A change goes through revit_change, a read through
+  revit_read. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. A DRAFT capability that
+  CHANGES the model is refused by revit_change until it is proved, and so is
+  a card whose proof is older than its code (D-117); the step says what to
+  do meanwhile. A DRAFT READ is not refused: revit_read runs it and says
+  DRAFT, so confirm what matters another way. Every Heron change is one
+  entry in Revit's undo list.
+
+  STEPS OTHER METHODS NAME. Before 2026-11-28 this method had steps 0 to 9:
+  step 0 is Stage 0 item 1; step 1 is Stage 0 items 2 and 3; step 2 is
+  Stage 0 item 4; step 3 is Stage 1; step 4 is Stage 2; step 5 is Stage 3;
+  step 6 is Stage 4; step 7 is Stage 5; step 8 is Stage 6; step 9 is Stage 7.
+
+
+  1. OBJECTIVE
+
+  A level of walls turned into rooms that schedule: a room in every enclosed
+  area, the ones that did not enclose found and said, the rooms put in the
+  order the modeller reads the plan for numbering, named, and tagged in
+  their plan - and then, when asked, a floor or a ceiling in each room, the
+  shape of the room, shafts and columns cut out. For an MEP model the same
+  steps make Spaces; which of the two is always said, never guessed.
+
+
+  2. WHEN TO USE IT - AND WHEN NOT
+
+  Use it once the walls that bound the rooms stand - in this model, or in a
+  linked model that is loaded.
+  NOT HERE: a room schedule on a sheet - CREATE_SCHEDULE and the drawing-set
+  method. Room finishes as parameters, areas and area plans, colouring the
+  rooms on a plan, and an MEP model's Spaces kept in step with an
+  architect's rooms (SYNC_SPACES_WITH_LINKED_ROOMS) are separate changes
+  with cards of their own. Deleting an unplaced room is a delete: the
+  modeller's yes for that one operation, and Revit's own box (Article 7,
+  D-142). The walls themselves are the building-shell method.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION, AND A FILE TO GO BACK TO
+  1. A FILE TO GO BACK TO. Whether the model has a file and when it was last
+     saved; one that was never saved is said to the modeller ONCE before
+     Stage 1.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
+        DRAFT; confirm another way - Date modified in File Explorer.
+     * Saved by the modeller's Ctrl+S, or on their word SAVE_DOCUMENT
+       (PROVEN, Publish) - saveAsPath the full .rvt path they type for a
+       model never saved (D-171). The save is checked on disk, as the
+       building-shell method's Stage 0 item 4 says.
+  2. WHAT IS THERE - READ: the rooms, spaces and areas the model already
+     holds, the unplaced and the not enclosed counted apart; the levels by
+     name; the phases by their exact names.
+     -> revit_rooms; revit_levels; revit_phases.
+  3. WHEN THE WALLS ARE IN A LINKED MODEL - the usual case for an MEP model -
+     rooms and spaces stop at them only while that link is Room Bounding.
+     -> LIST_LINKED_MODELS (PROVEN, version 3) reads whether each link's
+        type is Room Bounding; SET_LINK_ROOM_BOUNDING (DRAFT, version 3)
+        with linkName and roomBounding on: revit_change refuses it while it
+        is DRAFT, so meanwhile the modeller ticks Room Bounding in the link's
+        Type Properties.
+     * It is the link TYPE's setting and touches a linked model, so the
+       modeller is asked for that one change first (Constitution Article 7).
+  4. ASK WHAT IS WANTED, ONCE (D-33): rooms or spaces; which levels and which
+     phase; how the rooms are numbered - the prefix, the first number, how
+     many digits, and the ORDER (left to right, reading order, clockwise);
+     each room's name; the room tag type; and, for floors and ceilings, the
+     type of each, which rooms, and a ceiling's height above its level in
+     millimetres (D-71). None is assumed.
+     -> no Heron tool yet: asked in the chat.
+  Report: what the model holds, the link's Room Bounding, the values agreed.
+
+  STAGE 1 - PLACE
+  1. One call for each level.
+     -> PLACE_ROOMS (PROVEN, version 3): levelId the level by its name,
+        placeKind rooms or spaces, phaseId the phase by its name. It fills
+        every enclosed area; `unbounded` are the ones that got nothing. Or at
+        chosen points, with `points` in millimetres.
+     * IT PLACES AND DOES NOT NUMBER OR NAME: `names` and `numbers` are for
+       areas only, and given with rooms or spaces the whole call is refused
+       and nothing is placed. Each room takes the number Revit gives it.
+  Report: rooms or spaces placed per level, and `unbounded`.
+
+  STAGE 2 - THE ONES THAT DID NOT ENCLOSE
+  1. Find them.
+     -> SELECT_UNENCLOSED_ROOMS (PROVEN, version 3) with includeRooms or
+        includeSpaces: `unplaced` were never put in the model; `unenclosed`
+        were placed where the boundary does not close - a gap, a wall that
+        is not room bounding, an open archway.
+     * They are named to the modeller, never deleted and never left out
+       quietly.
+  2. Across an opening the modeller points at, a separation line; then Stage
+     1 for that area and this stage again.
+     -> CREATE_ROOM_SEPARATION_LINES (PROVEN, version 2) with lineKind room
+        or space and the points in millimetres.
+  Report: every room not enclosed, named, and the lines drawn.
+
+  STAGE 3 - NUMBER THEM
+  One level at a time.
+  1. The rooms of that level in the order the modeller gave, read to the
+     modeller.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Rooms and that
+        levelId, then ORDER_ELEMENTS_BY_POSITION (PROVEN) with the order the
+        modeller gave and rowMm, expect_from naming the filter: its
+        `sequence` is the rooms in the order they would be numbered.
+  2. The running numbers, after the modeller's yes for that one write - a
+     bulk parameter write (Constitution Article 7).
+     -> RENUMBER_SEQUENTIAL (PROVEN, version 3 - proved on 2026-11-14)
+        through revit_change with parameterName=Number, the prefix, startAt
+        and width, expect_from="order-elements-by-position".
+     * existingValues is an INPUT the card does not read for itself: the
+       room numbers already taken in the scope the modeller means - this
+       level, the whole building. A clash with one of those stops the whole
+       batch before anything is written; left empty, nothing outside the
+       batch is checked, and Stage 4's FIND_DUPLICATE_VALUES is what finds a
+       number used twice.
+  3. WHILE THE LIST SERVED AFTER THIS METHOD SAYS RENUMBER_SEQUENTIAL IS
+     DRAFT - its card sent back - revit_change refuses it (D-117), and ITS
+     TRY-ONCE IS NOT A WAY ROUND FOR THIS JOB. A version is kept ONCE and a
+     second run is refused, so the next level could never be numbered; it
+     acts on whatever is selected in Revit, not on an order worked out before
+     it; and while Revit's Keep or Discard box is up nothing else can be
+     opened to judge the numbers by - the rooms are not tagged yet. That one
+     run is the card's proof (D-119, D-120), its author's to start (D-122),
+     and not a step of this method. Then THE MODELLER TYPES THE NUMBERS.
+     -> revit_edit_table with parameters "Number, Name", expect_from naming a
+        filter of that level's rooms, opens them as a table in the Heron
+        Companion: they type each number there and press Apply - their own
+        act, one entry in Revit's undo list, and nothing is written if a row
+        changed in Revit since the table was read. Whether the table's rows
+        come in the order above is not measured. Or they number in Revit's
+        own room schedule. Heron does not work the numbers out and write
+        them itself then.
+  Report: the order read, the numbers written, any clash.
+
+  STAGE 4 - NAME THEM
+  By their numbers - in Stage 3's table as they are numbered, or in one
+  write.
+  1. For the write: read the modeller the list, each number and the name it
+     gets, and get their yes for this one write - a bulk parameter write
+     (Article 7). Then the names exactly as the modeller gave them.
+     -> SET_PARAMETER_VALUES_BY_ID (PROVEN, version 11) with rows keyed on
+        the number -
+        "key=Number|in=Rooms;101|Name=Lift Lobby;102|Name=Staircase 1".
+     * A number that matches no room, or several, is refused for that row
+       alone and named.
+  2. Two rooms with one number survive every look at the plan, so check.
+     -> FIND_DUPLICATE_VALUES (PROVEN, version 2) on Number, expect_from
+        naming a filter of the rooms.
+  Report: the names written, every row refused, every number used twice.
+
+  STAGE 5 - TAG THEM
+  One level at a time.
+  1. The rooms of that level tagged in its plan.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Rooms and that
+        levelId, then TAG_ELEMENTS_IN_VIEW (PROVEN, version 7) with view that
+        level's plan - "FloorPlan: Level 1" when a ceiling plan shares the
+        name - and tagTypeId the room tag type the modeller named,
+        expect_from naming the filter.
+     * It uses Revit's own room tag and never puts a second tag on a room
+       already tagged there.
+  2. Tags that end up off centre.
+     -> CENTER_ROOM_TAGS (PROVEN) on those tags, which finds a point inside
+        an L-shaped room.
+  3. Look at the plan.
+     -> revit_view_image of that plan, which changes nothing.
+  Report: tags placed per level, tags moved to centre.
+
+  STAGE 6 - FLOORS AND CEILINGS FROM THE ROOM BOUNDARIES
+  Only when asked for.
+  1. The rooms of that level, then a floor or a ceiling in each, the shape of
+     the room.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for that level's rooms, then
+        CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3), expect_from naming
+        the filter: revit_change refuses it while it is DRAFT - its version
+        2 waited on NEEDS-CHECKING Group HX (FRAGMENT-ISSUES row 5b-1643) - so
+        its change is not kept from a chat; say so. Meanwhile CREATE_FLOOR
+        (PROVEN) draws one floor, or on Revit 2022 and later one ceiling,
+        from an outline the modeller gives, one per room - its holes not
+        cut; or the modeller places them with Revit's own Floor and Ceiling
+        tools.
+     * The hostType decides what is made - a floor type makes floors, a
+       ceiling type makes ceilings - so floors and ceilings are two calls.
+     * heightAboveLevel is the ceiling's height in millimetres; `rooms`
+       narrows to the numbers or names given.
+     * Each room's own boundary is the outline, its holes included.
+       `unenclosed` names every room nothing was built on, and `refused` why.
+  Report: floors and ceilings made per room, or what was done by hand.
+
+  STAGE 7 - VERIFICATION: THE CHECK
+  The check is the proof - the calls not failing is not.
+  1. The rooms again, and Stage 2 again.
+     -> revit_rooms; SELECT_UNENCLOSED_ROOMS (PROVEN).
+  2. Each room's number, name, level and area as a schedule would print
+     them.
+     -> REPORT_ROOM_SPACE_DATA (PROVEN, version 2), expect_from naming a
+        filter of the rooms.
+  3. Two rooms in one enclosed region is a warning Revit raises itself.
+     -> READ_MODEL_WARNINGS (PROVEN).
+  Report: the final report below.
+
+  WORKSHARED MODELS. A room, a tag or a wall another person owns is skipped
+  and named, never taken (Article 12): a level named or tagged with some
+  rooms left out says which. Nothing here synchronises with central
+  (Article 10).
+
+  TWO CHATS ON ONE REVIT. expect_from with "where" -
+  expect_from="filter-elements-by-category where category=Rooms" - refuses
+  values the other chat left. Read the model before repeating a change whose
+  answer never came: rooms placed twice are two rooms in one region.
+
+
+  4. RULES FOR THIS JOB
+
+  Heron must always:
+    * Say rooms or spaces, never guess which.
+    * Name every room not enclosed, and every row refused or skipped.
+    * Read the order to the modeller before numbering.
+    * Ask the modeller's yes for each bulk write of numbers or names, and
+      for the link's Room Bounding change.
+    * Check for numbers used twice.
+  Heron must never:
+    * Assume a level, a phase, a numbering, a name, a tag type or a height.
+    * Delete an unplaced or unenclosed room unasked.
+    * Use a DRAFT capability's try-once to number rooms.
+    * Take an element another person owns.
+  And Heron's own: a change is taken back with Revit's own Undo, never with
+  a second change.
+
+
+  5. COMMUNICATION WITH THE MODELLER
+
+  Short, plain, in Revit words. After every stage, report what was
+  completed, what was verified and what remains. When an operation fails,
+  say exactly what failed and stop the stages that hang off it.
+  Final report:
+    1. The model and its file.
+    2. Rooms or spaces placed per level, and every one not enclosed.
+    3. The numbering - order, prefix, first number, width - and any clash.
+    4. The names written.
+    5. The tags.
+    6. Floors and ceilings, if asked, and what was done by hand.
+    7. Each room's number, name, level and area read back.
+    8. Warnings, and every element skipped as another person's.
+  Only report COMPLETED when every room asked for is placed, enclosed,
+  numbered, named, tagged and read back. Otherwise PARTIALLY COMPLETED or
+  FAILED, with the reason.
+
+
+  6. CORE PRINCIPLE
+
+  MODEL -> VERIFY -> REPORT -> CONTINUE
+
+# HOW heron_method SERVES THE PURPOSE ABOVE - ONE STAGE AT A TIME, as
+# family-creation is served (the owner's choice, 2026-11-28): a summary
+# first - everything here that is not a stage - and each stage when asked by
+# its `stage`. Each entry names the purpose line its part starts at, exactly
+# as written; heron_skill.validate refuses a line missing, written twice or
+# out of order, so a heading reworded above has to be reworded here too.
+stages:
+  - {starts: "3. STAGES"}
+  - {stage: "0", starts: "STAGE 0 - INFORMATION, AND A FILE TO GO BACK TO"}
+  - {stage: "1", starts: "STAGE 1 - PLACE"}
+  - {stage: "2", starts: "STAGE 2 - THE ONES THAT DID NOT ENCLOSE"}
+  - {stage: "3", starts: "STAGE 3 - NUMBER THEM"}
+  - {stage: "4", starts: "STAGE 4 - NAME THEM"}
+  - {stage: "5", starts: "STAGE 5 - TAG THEM"}
+  - {stage: "6", starts: "STAGE 6 - FLOORS AND CEILINGS FROM THE ROOM BOUNDARIES"}
+  - {stage: "7", starts: "STAGE 7 - VERIFICATION: THE CHECK"}
+  - {starts: "4. RULES FOR THIS JOB"}
+
+# WRITTEN FOR THIS METHOD on 2026-11-11, from the words of the brief it was
+# asked for in - "room set-up - place rooms, renumber, tag, ceilings/floors
+# from room boundaries". None of the three is the brief's sentence as it
+# stood, and none is from the owner's own question log; his own way of
+# asking is added on his word. No question is declared: this method is above
+# the write line (D-86), and which rooms are not enclosed or what area each
+# has is a read with a card of its own.
+#
+# THE NAME AND THESE KEEP OFF "place", "this" AND "them", AND THE NAME SAYS
+# "numbered" AND "tagged", ON PURPOSE, as delete-by-id keeps off "form": a
+# lookup names a method by the words it shares with the request, when the
+# method needs one of the lookup's answers, and heron_skill._words reads
+# "this" as "thi" and never drops it. Measured 2026-11-11 on the model
+# backend with the first wording - "place, number, name and tag them" in the
+# name, "on this level" and "place the rooms" here: the owner's "Place
+# sprinklers in all the rooms." was offered this method AHEAD of
+# sprinkler-layout, and his "Tag all the ducts in the active view." was
+# offered it too. With this wording neither is. "room", "number" and "tag"
+# stay here - they are the job - so a request to number anything, or about
+# any room, may still be offered this method beside its answer: "number the
+# sprinklers along the branch" and the owner's "Create the piping for all
+# the rooms." were, that day.
+utterances:
+  - set up the rooms
+  - number and tag the rooms
+  - floors and ceilings from the room boundaries
+
+# CAPABILITIES, never fragment ids - in the order the purpose gives.
+needs:
+  # Stage 0's check that the model has a file to go back to.
+  - REPORT_OPEN_DOCUMENTS
+  # Only when the walls are in a linked model - Stage 0.
+  - LIST_LINKED_MODELS
+  - SET_LINK_ROOM_BOUNDING
+  - PLACE_ROOMS
+  - SELECT_UNENCLOSED_ROOMS
+  # Only across an opening the modeller points at - Stage 2.
+  - CREATE_ROOM_SEPARATION_LINES
+  - FILTER_ELEMENTS_BY_CATEGORY
+  - ORDER_ELEMENTS_BY_POSITION
+  # Stage 3's numbers. PROVEN at version 3 on 2026-11-14; it was DRAFT when
+  # this was written, and Stage 3 still says what is done while the list
+  # served with the method says DRAFT (row 5b-1981).
+  - RENUMBER_SEQUENTIAL
+  # The names, by room number - Stage 4.
+  - SET_PARAMETER_VALUES_BY_ID
+  - FIND_DUPLICATE_VALUES
+  - TAG_ELEMENTS_IN_VIEW
+  # Only for tags that end up off centre - Stage 5.
+  - CENTER_ROOM_TAGS
+  # Only when floors or ceilings are asked for - Stage 6.
+  - CREATE_FROM_ROOM_BOUNDARIES
+  # The check. Never skipped.
+  - READ_MODEL_WARNINGS
+  # BACK 2026-11-28 WITH `not-offered-by` (row 5b-2090).
+  # REPORT_ROOM_SPACE_DATA, Stage 7's other read, was left off on purpose,
+  # as update-general-notes left off its read: a lookup names a method whose
+  # needs hold one of its answers. Measured 2026-11-11 on the model backend,
+  # with it here: the owner's "Make the dimension in room 4." was offered
+  # this method through it alone. PROVEN, version 2, that day. It is in
+  # `needs` now, so its status is served, and under `not-offered-by`, so it
+  # offers nothing. With it, the save on the modeller's word (D-171) and
+  # Stage 6's fallback, each used along the way.
+  - REPORT_ROOM_SPACE_DATA
+  - SAVE_DOCUMENT
+  - CREATE_FLOOR
+
+# Needs above that a request never offers this method through - each is a
+# tool a stage uses along the way, not what a room request asks for
+# (heron_skill.methods_for). Still served with the method, with its status.
+not-offered-by:
+  - REPORT_ROOM_SPACE_DATA
+  - SAVE_DOCUMENT
+  - CREATE_FLOOR
+
+# What must be true BEFORE it runs, so it fails early with something
+# useful instead of deep inside a transaction (docs/09 s2).
+preconditions:
+  - a project is open in front, it is the model the modeller means, and the walls that bound the rooms are in it - or in a linked model that is loaded
+  - each level has its floor plan - the tags go in it
+  - the modeller has said rooms or spaces, the levels, the phase, the numbering - prefix, first number, digits and order - each room's name, the tag type and, for floors and ceilings, each type and the ceiling height - and none is assumed (D-33)
+  - every length is in millimetres (D-71)
+  - the owner has Changes on - a refusal that names the switch is the answer
+  - while RENUMBER_SEQUENTIAL is DRAFT, the modeller types the room numbers - in the Heron Companion's table, which must be switched on in Revit, or in Revit's own schedule - and Heron writes none
+  - the modeller has said yes to each bulk write of names, and to the link's Room Bounding change, for that one operation (Article 7)
+  - on a workshared model, what the modeller cannot edit is skipped and named - nothing is checked out or synchronised for them (Articles 10 and 12)
+  - the model has a file and has been saved before Stage 1
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  WRITTEN 2026-11-11 IN A CLOUD SESSION, NOT RUN. No Revit was reachable. No
+  new capability. On the day it was written two of the capabilities it names
+  were DRAFT: the read REPORT_OPEN_DOCUMENTS, and RENUMBER_SEQUENTIAL - back
+  to DRAFT on 2026-11-07 for its version 3 (FRAGMENT-ISSUES row 5b-215,
+  NEEDS-CHECKING Group MR) - which was the one step of this method no chat
+  tool could keep until it was proved; it was proved on 2026-11-14. The
+  first draft of this method said PLACE_ROOMS numbers rooms placed at
+  points; it does not - its `names` and `numbers` are for areas, and with
+  rooms the call is refused, "Nothing was placed". It also sent the
+  numbering level by level through try-once, which keeps one run a version.
+  Both corrected the same day, on review. Heron could not save the model it
+  works in then (OPEN-QUESTIONS Q-69); since SAVE_DOCUMENT version 3 (D-171)
+  it can, on the modeller's word.
+
+  The order - place, find what did not enclose, number, name, tag, then the
+  floors and ceilings - is common Revit practice; it has not been measured
+  on a model here.
+
+  Rebuilt on 2026-11-28 on the owner's standard for a job method, with the
+  Heron capability and its status under every step. DRAFT until the whole
+  order has been run on a saved scratch copy and read back with
+  REPORT_ROOM_SPACE_DATA; no NEEDS-CHECKING group holds that run yet.

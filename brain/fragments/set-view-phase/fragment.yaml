@@ -1,0 +1,209 @@
+heron-agent: HERON-REVIT-PHS-032
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-095
+semantic-identity: "set the phase and phase filter on these views"
+kind: action
+domain: revit.views
+capability: SET_VIEW_PHASE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO SET_VIEW_PROPERTIES (set-view-
+# properties), on the owner's instruction in conversation: "make sure there is
+# no duplicate tools". Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to SET_VIEW_PROPERTIES. Its elements became the views list
+# there, so something that is not a view can no longer be handed in. A view
+# template handed in is refused there, where this card would have tried to
+# write to one - the safer rule kept. The proof below is the record of what
+# this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: SET_VIEW_PROPERTIES
+  why: >
+    The same job: set a view property across many views, refuse what a
+    template holds, read the value back. SET_VIEW_PROPERTIES version 4 took
+    phaseId and phaseFilterId with this card's rules - an id that is not a
+    Phase or a Phase Filter refused before anything is written, the two set
+    separately because they fail separately, each read back - and its outputs
+    phaseSet, phaseFilterSet, alreadySet, templateControlled and unsupported.
+
+purpose: >
+  Sets the Phase and the Phase Filter on many views at once - what makes a view
+  a demolition plan, an existing plan or a new-work plan.
+
+  **THIS CHANGES WHAT THE DRAWING SHOWS, NOT WHAT THE MODEL CONTAINS, AND THE
+  TWO GET CONFUSED CONSTANTLY.** SET_ELEMENT_PHASE moves an element from one
+  phase to another - it changes the building. This changes which phase a VIEW
+  is looking from, so walls demolished later appear or disappear and nothing in
+  the model has moved. Reaching for the wrong one of these is how a request to
+  fix a drawing rewrites the construction sequence.
+
+  **THE TWO PROPERTIES ARE SET SEPARATELY BECAUSE THEY FAIL SEPARATELY.** A
+  schedule carries a phase and no phase filter; a drafting view and a legend
+  carry neither; a view under a template that controls them refuses both. Set
+  as one block, a single refusal leaves the other property unset with nothing
+  saying which. Each is set on its own and each is counted on its own.
+
+  **A VIEW CONTROLLED BY A TEMPLATE WILL REFUSE, AND THAT IS A REASON RATHER
+  THAN A FAILURE.** It is the commonest thing to hit here. The answer is not to
+  try harder - it is REPORT_VIEW_TEMPLATE_CONTROL to see what the template
+  holds, then change the template or release the property. Those views are
+  named in `templateControlled` rather than folded into a failure count.
+
+  **EVERY VALUE IS READ BACK AFTER WRITING.** A view parameter can refuse
+  without raising anything, so a count taken from "we called Set" reports views
+  changed that were not. The counts here are of values that came back reading
+  as asked.
+
+  **AN ID THAT IS NOT A PHASE IS REFUSED BEFORE ANYTHING IS WRITTEN.** Setting
+  an element id parameter to an id of the wrong kind is accepted by some views
+  and produces a view pointing at nonsense. Both ids are resolved and checked
+  first, and if one is wrong nothing is attempted with it.
+
+  **NOTHING GIVEN IS NOTHING TOUCHED.** An invalid id for either property means
+  leave that property alone. A fragment that wrote a default into whichever
+  property was omitted would re-phase a whole drawing set.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # InvalidElementId means leave that property alone. Resolved ids, never
+    # names - matching a phase name is its own job and belongs upstream.
+    - name: phaseId
+      type: ElementId
+      source: request
+    - name: phaseFilterId
+      type: ElementId
+      source: request
+  provides:
+    - name: phaseSet
+      role: result
+      type: IList<ElementId>
+    - name: phaseFilterSet
+      role: result
+      type: IList<ElementId>
+    - name: alreadySet
+      # Elements that were ALREADY in the state asked for, so there was
+      # nothing to do. The evidence it looked, never a change it made
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: templateControlled
+      # Views whose template holds the phase, so they refuse - A REASON RATHER
+      # THAN A FAILURE, and the commonest one. Never a view it changed (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: unsupported
+      # Views that carry no phase or no phase filter at all - a drafting view,
+      # a legend. Given and unusable (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,494 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    find-views, set-selection with this phase's own values - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned alreadySet 0 item(s),
+    findings 0 item(s), phaseFilterSet 7 item(s) [142575, 142583, 215078, ...], phaseSet 7
+    item(s) [142575, 142583, 215078, ...], templateControlled 0 item(s), unsupported 0 item(s),
+    wantPhase true, wantPhaseFilter true. inputs came elements from the selection (7); phaseId
+    as given; phaseFilterId as given. on test projject
+  negative_case: run with nameContains=1 - Mech, viewType=, phaseId=Existing, phaseFilterId=Show
+    Complete instead - chosen because it should not contain what this fragment reports - the
+    arrangement was re-made first by running find-views, set-selection with this phase's own
+    values - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned alreadySet 1 item(s) [312], findings 1 item(s) [1 view(s) refused
+    the phase or the phase filter - the value ...], phaseFilterSet 0 item(s), phaseSet 0 item(s),
+    templateControlled 1 item(s) [312], unsupported 0 item(s), wantPhase true, wantPhaseFilter
+    true. inputs came elements from the selection (1); phaseId as given; phaseFilterId as
+    given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  caveat: >-
+    THE CASE ITS FILE CALLS FIRST IS WHAT THIS PROOF USES, and the fragment was fixed to make
+    it reportable. tests/cases.yaml asks for views whose view template controls the Phase
+    Filter, expecting them in templateControlled with a finding naming the fix and NOT in a
+    failure count. Before 2026-09-13 they appeared NOWHERE: `else if (refused && !touched)`
+    dropped the refusal whenever the PHASE had gone through in the same call, so '1 - Mech'
+    answered phaseSet 1, phaseFilterSet 0, templateControlled 0, findings 0 - a clean success
+    one value short. FRAGMENT-ISSUES row 38. The negative leg here is that same view with HERON
+    PLAN TEMPLATE holding the Phase Filter: phaseSet 0 and phaseFilterSet 0 with alreadySet
+    [312] for the phase it already had and templateControlled [312] for the filter it could not
+    take. WHAT IS NOT PROVED is the second declared negative - a phaseId that is actually the
+    id of a level - because OneIdNamed resolves phaseId among Phases only, so a level's name
+    cannot reach that argument.
+  fingerprint: f152682680843d84
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `BuiltInParameter.VIEW_PHASE` and
+  `BuiltInParameter.VIEW_PHASE_FILTER`, `Element.get_Parameter(BuiltInParameter)`,
+  `Parameter.IsReadOnly`, `Parameter.Set(ElementId)` and
+  `Parameter.AsElementId()` are unchanged 2020 to 2027.
+
+  Every id is carried and compared as `ElementId` and none is read as a number,
+  so nothing here meets the 2024 widening to 64-bit or the removal of
+  `IntegerValue` by 2026.
+
+# ROUTING - repeated in SET_ELEMENT_PHASE, SET_VIEW_PROPERTIES and
+# REPORT_VIEW_TEMPLATE_CONTROL.
+#
+#   "set the phase on these views"        -> here
+#   "make this a demolition plan"         -> here - the phase filter is what
+#                                            makes it one
+#   "show existing only on this view"     -> here
+#   "move these walls to the new phase"   -> SET_ELEMENT_PHASE. That one
+#                                            changes the BUILDING; this one
+#                                            changes what the drawing looks
+#                                            from. The sentence "put these on
+#                                            the existing phase" means either,
+#                                            and the difference is whether
+#                                            "these" are elements or views
+#   "set the scale on these views"        -> SET_VIEW_PROPERTIES - scale,
+#                                            detail level and visual style,
+#                                            deliberately not phase
+#   "it will not let me change the phase" -> REPORT_VIEW_TEMPLATE_CONTROL
+#   "what phases are in this model"       -> REPORT_PHASES
+#   "make a phase filter called As-Built" -> CREATE_PHASE_FILTER - this one
+#                                            puts a filter that exists on
+#                                            views; that one makes the filter
+#   "what phase filters are there"        -> REPORT_PHASE_FILTERS - the exact
+#                                            names this one's phaseFilterId
+#                                            is resolved from
+
+utterances:
+  - set the phase on these views
+  - change the phase filter on these views
+  - make this a demolition plan
+  - show existing construction only on this view
+  # DECLARED BECAUSE THE TABLE ABOVE ALREADY CLAIMED IT, 2026-09-06. The shorter
+  # phrasing resolved to READ_ELEMENT_PHASE, which reads an ELEMENT's phase and
+  # changes nothing.
+  - show existing only on this view
+  - put these views on the new construction phase
+  - set the view phase in bulk
+  # DECLARED 2026-10-31 WITH CREATE_PHASE_FILTER, whose own words ("a phase
+  # filter called As-Built") pulled this sentence to that write on the model
+  # backend - it MAKES a filter; this one puts a filter that exists on views.
+  - put the As-Built phase filter on these views

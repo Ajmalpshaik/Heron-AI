@@ -1,0 +1,130 @@
+heron-agent: HERON-REVIT-PHS-032
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-007
+semantic-identity: "put these elements on a different phase"
+kind: action
+domain: revit.phases
+capability: SET_ELEMENT_PHASE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Moves elements onto a different created-phase, or sets when they are
+  demolished.
+
+  **Before this, *"set the phase"* resolved to SET_ELEMENT_WORKSET** - a write,
+  to the wrong property, that looks like it worked. A workset and a phase are
+  both invisible groupings that decide what a view shows, and confusing them
+  silently moves work into another team's ownership while leaving it in the
+  wrong phase.
+
+  **Changing a phase changes what every view shows, not just this one.** A
+  view has a phase and a phase filter; an element on the wrong phase vanishes
+  from some views, appears as demolished in others, and comes out of the wrong
+  schedule. That is the whole point of phases and it is why this is a bulk
+  change worth confirming before running.
+
+  **Demolishing is a separate field from creating**, and setting the wrong one
+  is how existing work disappears. Which one is being set is required, never
+  inferred from the phase's name.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    - name: phaseId
+      type: ElementId
+      source: request
+    - name: whichPhase
+      type: string
+      source: request
+  provides:
+    - name: changed
+      role: result
+      type: IList<ElementId>
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: readOnly
+      # Elements whose phase parameter will not take a write. Given and
+      # unusable, never a change it made (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: alreadySet
+      # Elements that were ALREADY in the state asked for, so there was
+      # nothing to do. The evidence it looked, never a change it made
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,432 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    select-in-region, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned alreadySet 0
+    item(s), changed 4 item(s) [925629, 925630, 925631, ...], field created, phase Phase,
+    readOnly 0 item(s), refused 0 item(s), wantCreated true, wantDemolished false. inputs
+    came elements from the selection (4); phaseId as given; whichPhase as given. on test projject
+  negative_case: run with minMm=-1000,-1000,-1000, maxMm=9000,7000,4000, exact=false, categories=Walls,
+    phaseId=New Construction, whichPhase=created instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running select-in-region,
+    set-selection with this phase's own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadySet 4 item(s) [925629, 925630,
+    925631, ...], changed 0 item(s), field created, phase Phase, readOnly 0 item(s), refused
+    0 item(s), wantCreated true, wantDemolished false. inputs came elements from the selection
+    (4); phaseId as given; whichPhase as given. on test projject
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  caveat: >-
+    THE LEG ITS OWN TEST FILE DECLARES WAS NOT RUN. tests/cases.yaml asks for a request naming
+    a phase but not saying created or demolished, and expects everything refused - because
+    putting an element ON the existing phase and DEMOLISHING it in the existing phase are
+    opposite instructions. whichPhase was 'created' in both legs here, so that guard is
+    untested. What is proved is the phase write itself: 4 walls moved to Existing, and the same
+    4 asked for the phase they already carry came back changed 0 with all four in alreadySet.
+  fingerprint: ec50f7fd0c15bd5b
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `BuiltInParameter.PHASE_CREATED` and `PHASE_DEMOLISHED` are unchanged 2020 to
+  2027, and both are `ElementId` parameters set with `Parameter.Set(ElementId)`.
+  No ElementId is built from an int, so 2024's 64-bit ids do not reach this
+  code.
+
+# ROUTING - repeated in READ_ELEMENT_PHASE and SET_ELEMENT_WORKSET.
+#
+#   "set the phase"              -> here
+#   "move these to New Construction" -> here
+#   "mark these as demolished"   -> here, with the demolished field asked for
+#   "which phase is this on"     -> READ_ELEMENT_PHASE - a QUESTION
+#   "put these on the MEP workset" -> SET_ELEMENT_WORKSET. A WORKSET is who
+#                                     owns the work; a PHASE is when it exists.
+#                                     Both are invisible groupings that change
+#                                     what a view shows, and "set the phase"
+#                                     resolved to the workset fragment until
+#                                     2026-09-02 - a write, to the wrong
+#                                     property, that looks like it worked
+
+utterances:
+  - set the phase
+  - move these to New Construction
+  - change the phase on these
+  - mark these as demolished
+  - these are on the wrong phase
+  - put these in the existing phase

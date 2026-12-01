@@ -1,0 +1,134 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-063
+semantic-identity: "change the system type of these ducts, pipes or systems, and check it held"
+kind: action
+domain: revit.mep
+capability: SET_MEP_SYSTEM_TYPE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here (measured 2026-10-12: the
+# first wording took "change SUP to SUPPLY" and "make a duct system type").
+#
+# EACH KIND IS CHANGED THE WAY REVIT CHANGES IT: a duct or pipe by its own
+# SetSystemType call; a flex duct or flex pipe, which has none on any release,
+# by its System Type parameter; a system element by ChangeTypeId, as the
+# System Browser does. Fittings, accessories, terminals and equipment take
+# their system from what they connect to, so they are named and left alone.
+#
+# A DUCT IS NEVER GIVEN A PIPE SYSTEM TYPE, nor a pipe a duct one.
+#
+# ONLY THE MODEL SAYS IT CHANGED: every element is read back after a
+# regeneration. Revit may keep the old type, or carry the change along the
+# whole connected run, which the answer says. Elements already of that type
+# are counted apart, so a second run changes nothing.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Moves existing ducts, pipes, flex ducts, flex pipes or whole systems onto
+  another duct or piping system classification - return air instead of
+  exhaust, hot water instead of cold - and reads each one back.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+    # A duct or pipe system type by its Project Browser name.
+    - name: systemType
+      type: MEPSystemType
+      source: request
+  provides:
+    - name: changed
+      role: result
+      type: int
+    - name: changedIds
+      # Read back as the asked type after a regeneration.
+      role: result
+      type: IList<ElementId>
+    - name: alreadyThat
+      # Already of the asked type before anything was written. The prior
+      # state, never a change (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notChanged
+      # Left alone or refused or held at the old type by Revit; each reason
+      # is in `report` (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: report
+      # ONE STRING, element by element, because a list reaches the chat cut
+      # short and the reasons are the part that matters (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-10-18'
+  by: Ajmal PS
+  model: Project2 (3,035 elements), Revit 2020, session 13520
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    select-by-category-name, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned alreadyThat
+    0 item(s), attempted 2 item(s) [Default, Default], changed 2, changedIds 2 item(s) [345448,
+    345451], currentType Func`2, findings 2 item(s) [System type "Exhaust Air": 2 changed
+    and read back, 0 alread..., Revit can carry a system type along the whole connected run,...],
+    isDuctType true, isPipeType false, label Func`2, lines 0 item(s), notChanged 0 item(s),
+    report . inputs came elements from the selection (2); systemType as given. on Project2'
+  negative_case: 'run with categoryName=Pipes, inViewOnly=Heron 3D, systemType=Exhaust Air
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running select-by-category-name, set-selection with this phase''s
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned alreadyThat 0 item(s), attempted 0 item(s), changed 0, changedIds
+    0 item(s), currentType Func`2, findings 2 item(s) [System type "Exhaust Air": 0 changed
+    and read back, 0 alread..., Pipes 345455: left alone - "Exhaust Air" is a duct system
+    ty...], isDuctType true, isPipeType false, label Func`2, lines 1 item(s) [Pipes 345455:
+    left alone - "Exhaust Air" is a duct system ty...], notChanged 1 item(s) [345455], report
+    Pipes 345455: left alone - "Exhaust Air" is a duct system type and this is a pipe.. inputs
+    came elements from the selection (1); systemType as given. on Project2'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: d9685e263fe550b8
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Duct.SetSystemType and
+  Pipe.SetSystemType, Element.ChangeTypeId, FlexDuct, FlexPipe and the
+  RBS_DUCT_SYSTEM_TYPE_PARAM and RBS_PIPING_SYSTEM_TYPE_PARAM parameters are
+  present 2020 through 2027 - read off RevitAPI.xml in the Nice3point reference
+  packages for all eight releases on 2026-10-12. No set-system-type call exists
+  on FlexDuct or FlexPipe on any release, which is why their parameter is
+  written instead.
+
+# ROUTING - the same rows are in the fragments named here.
+#
+#   "change these ducts to return air"        -> here
+#   "this pipe should be hot water"           -> here
+#   "make a system from these"                -> CREATE_MEP_SYSTEM
+#   "remove this pipe run from Domestic Cold
+#    Water 1"                                 -> EDIT_MEP_SYSTEM (2026-11-01),
+#                                                which names a run and points
+#                                                back here for its system type
+#   "change the duct type to rectangular"     -> CHANGE_ELEMENT_TYPE - the
+#                                                duct's own type, not its
+#                                                system
+#   "what system is this on"                  -> READ_MEP_SYSTEM
+
+utterances:
+  - change these ducts to return air
+  - set the system type of these pipes to domestic hot water
+  - this pipe should be hot water
+  - change the system of this run to exhaust

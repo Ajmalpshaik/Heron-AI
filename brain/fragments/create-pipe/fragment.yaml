@@ -1,0 +1,162 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-018
+semantic-identity: "draw straight pipe between these points"
+kind: action
+domain: revit.mep
+capability: CREATE_PIPE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_MEP_RUNS (create-mep-runs), on the owner's instruction
+# in conversation: "make sure there is no duplicate tools", every conflict to
+# keep the safer rule. Constitution Article 1: kept, never deleted, so its
+# record and its proof stay readable and it can be brought back. Nothing
+# offers it now - retrieval leaves DEPRECATED out, and its sentences claim
+# nothing in the identity table (heron_search RETIRED_FRAGMENTS). Its
+# sentences moved to CREATE_MEP_RUNS. The proof below is the record of what this
+# card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_MEP_RUNS
+  why: >
+    The same drawing in the other domain: straight pipe between consecutive
+    points, a system type, a pipe type and a level, nothing connected.
+    CREATE_MEP_RUNS draws straight duct or straight pipe since its version 2,
+    the type class deciding as it does for CREATE_FLEX_PIPE: a pipe type with a
+    piping system draws pipe, one run of points or every run of a layout, in one
+    undo. This card's pipeType is its ductType, its points a run in millimetres,
+    its created its elements. Two rules were opposite and the safer was kept:
+    all or nothing (Article 8), where this card kept the segments that worked
+    and counted the rest; and a size is optional per run and read back, so
+    Revit's snap to the segment's sizes fails the job by name rather than being
+    left to SET_MEP_SIZE.
+
+purpose: >
+  Draws straight pipe between consecutive points - one segment per pair, so two
+  points give one pipe and five points give four. The plain "run a pipe from
+  here to there", not a system build.
+
+  **Written to the same shape as straight duct on purpose** (CREATE_DUCT, merged
+  into CREATE_MEP_RUNS on 2026-11-01). The earlier library
+  drew ONE pipe between two points and drew duct as a run; the same job in two
+  different shapes is how a composition that works for duct fails for pipe. Two
+  points is the single-segment case, so nothing is lost by making the run the
+  general form.
+
+  **It does NOT connect anything.** Segments come out as bare pipe. Whether two
+  that share an endpoint arrive joined is not claimed here - TRACE_CONNECTIVITY
+  is how that is found out, and CONNECT_OPEN_ENDS is what fixes it. A run that
+  looks right on screen and has an open end at every joint is the failure this
+  warning exists for.
+
+  **Size is NOT set here, and that split cost the earlier library a lesson.**
+  The pipe comes out at its type's own size and SET_MEP_SIZE applies a diameter
+  afterwards. Revit SNAPS a requested diameter to the nearest size the pipe
+  type's segment table allows AND RETURNS SUCCESS WHILE DOING IT - 77 mm asked
+  for, 80 mm delivered, `Set()` reporting true. The check for that belongs in
+  one place, and that place also has to serve resizing pipe that already exists.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # RESOLVED OBJECTS, never ids - same reason as CREATE_MEP_RUNS. A fragment
+    # taking an integer id would have to build an ElementId from it, and that
+    # constructor is what breaks at Revit 2024 (D-05). Taking the object makes
+    # the trap unreachable.
+    - name: systemType
+      type: PipingSystemType
+      source: request
+    - name: pipeType
+      type: PipeType
+      source: request
+    - name: level
+      type: Level
+      source: request
+    # Internal units, like every other geometric fragment here. Millimetres are
+    # converted by whoever read the user's sentence, once, upstream (D-20).
+    - name: points
+      type: IList<XYZ>
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: IList<Element>
+    - name: tooShort
+      # Point pairs closer together than Revit's own tolerance, so no segment
+      # could exist there. Given and unusable, never a pipe it drew (D-52).
+      role: accounting
+      type: int
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: int
+
+proof:
+  date: '2026-09-13'
+  by: Ajmal PS
+  model: test projject (3,432 elements), Revit 2024, session 40932
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created 2 item(s) [Pipe, Pipe],
+    refused 0, shortest 0.00256026455729167, tooShort 0. inputs came systemType as given;
+    pipeType as given; level as given; points as given (3). on test projject
+  negative_case: 'run with systemType=Hydronic Supply, pipeType=Pipe Types: Standard, level=Level
+    1, points=0,50000,2000; 0,50000,2000 instead - chosen because it should not contain what
+    this fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned created 0 item(s), refused 0, shortest 0.00256026455729167,
+    tooShort 1. inputs came systemType as given; pipeType as given; level as given; points
+    as given (2). on test projject'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: ee66b06f0d2f9862
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Pipe.Create` taking a piping system
+  type, a pipe type, a level and two points is present 2020 through 2027 - read
+  off the reference assemblies at both ends rather than remembered. This
+  fragment touches no units API and constructs no ElementId, which are the two
+  things that moved across the range.
+
+# ROUTING - repeated in CREATE_MEP_RUNS, SET_MEP_SIZE and CONNECT_OPEN_ENDS.
+#
+#   "run a pipe from here to there" -> here
+#   "draw the pipe"                 -> here
+#   "add a drain line"              -> here - it is still a pipe
+#   "draw a duct from here"         -> CREATE_MEP_RUNS. Same job, other domain
+#   "make it 100 mm"                -> SET_MEP_SIZE - the pipe already exists,
+#                                      and that is where Revit's SNAP to the
+#                                      nearest allowed size is caught
+#   "give it a fall of 1 in 100"    -> SET_MEP_SLOPE - drawn flat, then sloped
+#   "join these two"                -> PLACE_MEP_FITTING - a fitting between two
+#                                      runs is not a new run
+#   "they are touching but not
+#    connected"                     -> CONNECT_OPEN_ENDS
+#   "draw a cable tray"              -> CREATE_MEP_RUNS
+#   "draw a conduit"                 -> CREATE_MEP_RUNS
+#   "run a flexible pipe to that sprinkler" -> CREATE_MEP_RUNS - FLEXIBLE pipe,
+#                                      the drop to a head (2026-10-14)
+
+utterances:
+  - run a pipe from here to there
+  - draw a pipe between these points
+  - draw the pipe run
+  - add a pipe
+  - put a drain line in
+  - add a drain line
+  - draw the chilled water pipe

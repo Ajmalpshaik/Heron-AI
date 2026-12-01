@@ -1,0 +1,128 @@
+positive:
+  - given: a 200 mm sleeve round a 150 mm pipe, 25 mm annular clearance asked for
+    expect: >
+      ok with 0 mm spare exactly - CHECKED by hand against a section, because the
+      arithmetic is the fragment and a wrong term shows up nowhere else
+
+  - given: the same pipe with a 25 mm insulation jacket
+    expect: >
+      UNDERSIZED by 50 mm. The jacket is read from the real insulation element,
+      not assumed, and it is what turns a comfortable sleeve into a tight one
+
+  - given: a 400 mm sleeve round the same 150 mm pipe, maxOversize 50 mm
+    expect: >
+      OVERSIZED, with the figure. A generous hole costs fire-stopping and gets
+      queried on site, so it is a finding rather than a pass
+
+  # D-59, added 2026-09-28 with version 2. NOT RUN.
+  - given: >
+      sleeves in this MEP model through a wall of the architectural link
+      whose type carries Fire Rating "2 hr", includeLinks true
+    expect: >
+      `undersized` and `orphaned` unchanged from the host-only run; each
+      sleeve's line in `linkedMatches` reads "through <link> - Walls
+      '<type>' (id N in the link), Fire Rating 2 hr", checked by picking the
+      wall in the link with Tab
+
+  # VERSION 3, added 2026-11-26 - row 5b-1879 item 1, issue #1088. NOT RUN -
+  # NEEDS-CHECKING Group QY. Each FAILS on version 2, which stopped at the
+  # first service its box test found.
+  - given: >
+      one 200 mm sleeve with TWO pipes through it - a 100 mm pipe and a 160 mm
+      pipe - annularClearance 25
+    expect: >
+      the sleeve in `undersized` and in `combined`, a COMBINED line naming both
+      pipes, and one row per pipe: the 100 mm "ok", the 160 mm "UNDERSIZED by
+      10 mm". Version 2 judged one of them, whichever the collector met first,
+      and could call this sleeve ok
+
+  - given: >
+      the same sleeve with two 100 mm pipes, annularClearance 25, maxOversize 20
+    expect: >
+      both rows "ok" - never OVERSIZED, because oversize is not judged for a
+      sleeve with more than one service - and the COMBINED line saying that
+      whether they fit side by side is not measured
+
+  - given: >
+      two pipes through one sleeve, only the second carrying 25 mm insulation
+    expect: >
+      each row reads its own pipe's insulation - "(no insulation)" on one,
+      "+ 25 mm insulation" on the other. A jacket is never borrowed from the
+      pipe beside it
+
+negative:
+  - given: a sleeve with no service passing through it
+    expect: >
+      named in orphaned as a FINDING. THIS IS THE FIRST CASE TO RUN. It is
+      either a leftover from a run that moved, or a run moved and the hole did
+      not - and a report that omits the row makes both invisible while looking
+      complete
+
+  - given: a sleeve family whose size parameter is called something unusual
+    expect: >
+      counted in unreadable WITH the names that were tried. A version that
+      returns zero and moves on reports a wrong sleeve as checked
+
+  - given: a service that carries no insulation at all
+    expect: >
+      "no insulation" said in the row and the check completing. Asking for
+      insulation ids on such an element throws, and that exception IS the
+      filter - it must not end the sleeve's row
+
+  - given: a sleeve with no readable geometry
+    expect: counted in unreadable, not silently passed
+
+  # Row 5b-203, added 2026-10-09. NOT RUN - it needs a model that carries a
+  # duplicated name, and none has been arranged yet.
+  - given: >
+      a sleeve carrying TWO parameters named Diameter - an instance project
+      parameter "Diameter" bound to the sleeve's category beside the
+      family's own - with a pipe through it
+    expect: >
+      counted in unreadable, its row naming Diameter and saying two
+      parameters share it - NOT a size read from either, and NOT a size
+      read from Sleeve Diameter or any later name instead (row 5b-203)
+
+  - given: an empty sleeves list
+    expect: a plain zero, not silence
+
+  # D-59, added 2026-09-28 with version 2. NONE OF THESE HAS BEEN RUN.
+  - given: includeLinks ABSENT, on a model that HAS loaded links
+    expect: >
+      the same answer as version 1, and linksSearched 0 with the first
+      line of linkedMatches reading "Host model only - links not read". The
+      switch left out must bind false, not refuse - if the run refuses with
+      needs_request_values, the add-in in Revit is older than this change
+
+  - given: includeLinks true on a model with NO links, or with every link unloaded
+    expect: >
+      linksSearched 0 and "Links asked for, NONE loaded - host only". It must
+      NOT read like the absent case: one means there was nothing else to read,
+      the other means reload them in Manage Links and ask again
+
+  - given: one linked file placed TWICE, with includeLinks true
+    expect: >
+      linksSearched 1, not 2 - it counts files, not placements
+
+  - given: a sleeve in a wall whose type has NO Fire Rating value, includeLinks true
+    expect: >
+      "Fire Rating not set" on its line - never a rating borrowed from
+      another wall, and never the line left out
+
+  # Row 5b-203, added 2026-10-09. NOT RUN.
+  - given: >
+      a sleeve in a linked wall whose type carries Fire Rating twice - a
+      shared "Fire Rating" bound to Walls beside the built-in one - with
+      includeLinks true
+    expect: >
+      "Fire Rating NOT READ - 2 parameters share that name" on its line,
+      never either rating (row 5b-203)
+
+  # VERSION 3, added 2026-11-26 (row 5b-1879 item 1). NOT RUN - Group QY.
+  - given: a sleeve with ONE pipe through it, the first positive case again
+    expect: >
+      exactly version 2's row, `combined` empty, and "0 with more than one
+      service through them" on the first line. THE FIRST VERSION 3 CASE TO RUN
+
+second_route:
+  - Cut a section through one sleeve and dimension the annular gap by hand

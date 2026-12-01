@@ -1,0 +1,196 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-174
+semantic-identity: "move this mullion, or the curtain grid line it sits on, along one curtain wall - by a distance or to a position"
+kind: action
+domain: revit.elements
+capability: MOVE_CURTAIN_GRID_LINE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# VERSION 1 (2026-11-24) - written in a cloud session with no Revit, for
+# WN-11 in GitHub issue #1005 (the facade note's "a mullion moved"). Not
+# tested in Revit. NEEDS-CHECKING Group QB, rows QB5 to QB7.
+
+purpose: >
+  MOVES A CURTAIN GRID LINE ON ONE CURTAIN WALL, and the mullions on it and
+  the panels either side with it - Revit's Move on a curtain grid line,
+  typed: "move this mullion 300 mm", "move the grid line at 1500 to 1800",
+  "shift this transom up 200".
+
+  **A MULLION IS MOVED BY ITS GRID LINE.** In Revit a mullion follows the
+  grid line under it, so a mullion handed in names the line of the same wall
+  that runs its way within 5 mm of it, and that line moves. A mullion on the
+  wall's border sits on no grid line: named in `notMovable`, never moved. A
+  grid line can be handed in itself, or the curtain wall with `direction`
+  and `lineAt` naming the line by where it is, the way ADD_CURTAIN_GRID_LINES
+  places one. Everything handed in must be on ONE straight curtain wall.
+
+  **`move` IS A DISTANCE OR A PLACE, IN MILLIMETRES.** "300" or "+300" moves
+  each line 300 mm toward the wall's END (the end it was drawn to) for a
+  vertical line, or UP for a horizontal one; "-300" the other way; "to 1800"
+  puts ONE line 1800 mm along from the grid's start, or above its base. Left
+  and right depend on the view, so they are never taken.
+
+  **NO LINE ONTO OR PAST ANOTHER, NONE AT THE EDGE.** A move that would put a
+  line onto or past a line that is not moving, or within 100 mm of the grid's
+  edge, is refused before anything moves - panels would merge or change
+  order, and a number typed in metres would move a line by a fraction of a
+  millimetre. A PINNED line - one a curtain wall type laid out at its spacing
+  - is refused by name: unpin it first (SET_PIN_STATE), or change the type
+  (SET_CURTAIN_WALL_GRID). This wall only: nothing on its type is written.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). Every
+  refusal is made before the first write. After one regeneration every line
+  is measured: within 1 mm of where it was sent, with the same number of
+  mullions on it as before - or the call stops and nothing it did is kept.
+  ASSUMPTION for the proof: that Revit's move of an unpinned grid line by the
+  API carries its mullions as its Move tool does; the read-back settles it. In
+  a shared model a wall another user holds is refused naming them.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The mullions or curtain grid lines to move - or the one curtain wall,
+    # with `direction` and `lineAt` naming the line.
+    - name: elements
+      type: IList<Element>
+    # MILLIMETRES: "300" or "+300" toward the wall's end or up, "-300" the
+    # other way, or "to 1800" - one line put at that position.
+    - name: move
+      type: string
+      source: request
+    # Only when the curtain wall itself is handed in: "vertical" or
+    # "horizontal" - which way the line to move runs.
+    - name: direction
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # Only when the curtain wall itself is handed in: where the line is, in
+    # millimetres along the wall from its start or above its base.
+    - name: lineAt
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: moved
+      # Grid lines moved, each MEASURED where it landed after Revit rebuilt the
+      # wall, with its mullions on it.
+      role: result
+      type: int
+    - name: notMovable
+      # Handed in and left alone - a border mullion, an angled line, something
+      # that is not a mullion or a grid line - each with why (D-52).
+      role: accounting
+      type: IList<string>
+    - name: readBack
+      # Each line's position before and after, its mullions, and the wall's
+      # panels before and after. A STRING - the evidence. Empty on a refusal.
+      role: accounting
+      type: string
+    - name: refused
+      # Why nothing was changed, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-26'
+  by: Ajmal PS
+  model: Night Rig 1126 (21,448 elements), Revit 2020, session 50628
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    create-wall, add-curtain-grid-lines with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned InsideEdgeMm
+    100, MillimetresPerFoot 304.8, MostMoveMm 100000, PlacedWithinMm 1, SameLineMm 5, allLines
+    Func`1, alongMax 29.5275590551181, alongMin 0, amountMm 300, findings 2 item(s) [Moved
+    the vertical line from 3000 to 3300 mm on curtain wall..., Read back from Revit - see
+    readBack], flat XYZ, fullName Func`2, handedLines 0 item(s), handedMullions 0 item(s),
+    invariant CultureInfo, known 5 item(s) [(Autodesk.Revit.DB.CurtainGridLine, 0, 4.92125984251968),
+    (Autodesk.Revit.DB.CurtainGridLine, 0, 9.84251968503937), (Autodesk.Revit.DB.CurtainGridLine,
+    0, 14.7637795275591), ...], label curtain wall 1020413 (''Curtain Wall: Standard''), level
+    0.00174532836589831, lineIdsOf Func`2, lines 1 item(s) [(Autodesk.Revit.DB.CurtainGridLine,
+    0, 9.84251968503937)], moved 1, mullionsAt Func`3, mullionsBefore 1 item(s) [0], nameOf
+    Func`2, notMovable 0 item(s), plain Func`2, positionOf Func`3, readBack curtain wall 1020413
+    (''Curtain Wall: Standard''): moved the vertical line from 3000 to 3300 mm, each measured
+    along the wall from the grid''s start after Revit rebuilt the wall. Panels 6 before, 6
+    now, refused , run Line, runs Func`2, sayMm Func`2, start XYZ, steep 0.999998476913288,
+    targets 1 item(s) [10.8267716535433], toPlace false, wall Wall, walls 1 item(s) [Wall],
+    wayWords 4 item(s) [vertical, horizontal, at an angle, ...], zMax 10.1514820763725, zMin
+    0.308962391333159. inputs came elements from add-curtain-grid-lines as ''created'' (1);
+    move as given; direction as given; lineAt as given. on Night Rig 1126'
+  negative_case: 'run with direction=vertical, height=3000, level=Level 1, lineAt=3000, move=300,
+    points=0,-60000,0; 9000,-60000,0, positions=equal 6, structural=false, wallType=Basic
+    Wall: MW 17.5 instead - chosen because it should not contain what this fragment reports
+    - the arrangement was re-made first by running create-wall, add-curtain-grid-lines with
+    this phase''s own values - run inside a transaction, and Revit reported the transaction
+    group ROLLED BACK afterwards. returned InsideEdgeMm 100, MillimetresPerFoot 304.8, MostMoveMm
+    100000, PlacedWithinMm 1, SameLineMm 5, allLines Func`1, alongMax -1.79769313486232E+308,
+    alongMin 1.79769313486232E+308, amountMm 0, findings 1 item(s) [No curtain wall holds
+    what was given - ''MW 17.5'' (id 1020433...], flat (null), fullName Func`2, handedLines
+    0 item(s), handedMullions 0 item(s), invariant CultureInfo, known 0 item(s), label , level
+    0.00174532836589831, lineIdsOf Func`2, lines 0 item(s), moved 0, mullionsAt Func`3, mullionsBefore
+    0 item(s), nameOf Func`2, notMovable 1 item(s) [''MW 17.5'' (id 1020433, Walls) is not
+    a curtain wall, a curta...], plain Func`2, positionOf Func`3, readBack , refused No curtain
+    wall holds what was given - ''MW 17.5'' (id 1020433, Walls) is not a curtain wall, a curtain
+    grid line or a mullion - left alone. Select the mullion or the curtain grid line to move.
+    Nothing was changed, run (null), runs Func`2, sayMm Func`2, start (null), steep 0.999998476913288,
+    targets 0 item(s), toPlace false, wall (null), walls 0 item(s), wayWords 4 item(s) [vertical,
+    horizontal, at an angle, ...], zMax -1.79769313486232E+308, zMin 1.79769313486232E+308.
+    inputs came elements from add-curtain-grid-lines as ''created'' (1); move as given; direction
+    as given; lineAt as given. on Night Rig 1126'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: df0d401c52ca05f4
+  fingerprint: 0c984d5be1fcc822
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  ONE PATH FOR EVERY RELEASE, read rather than remembered. On 2026-11-24
+  tools/api-surface read the reference assemblies of all eight releases, 2020
+  through 2027, and found one signature on every one for each member this
+  calls: `ElementTransformUtils.MoveElement(Document, ElementId, XYZ)`;
+  `CurtainGridLine.FullCurve`; `Mullion.LocationCurve`; `CurtainGrid`'s
+  `GetUGridLineIds`, `GetVGridLineIds`, `GetMullionIds`, `GetPanelIds` and
+  `GetCurtainCells`; `CurtainCell.CurveLoops`; `Element.Pinned`;
+  `Wall.CurtainGrid`; `WorksharingUtils.GetCheckoutStatus` with its owner;
+  `Document.Regenerate` and the application's `AngleTolerance`. No ElementId is
+  constructed and none is read as a number.
+
+# ROUTING
+#
+#   "move this mullion 300 mm"                -> here, the mullion selected,
+#                                                move "300"
+#   "move the grid line at 1500 to 1800"      -> here, the wall, vertical,
+#                                                lineAt 1500, move "to 1800"
+#   "shift this transom up 200"               -> here, move "200"
+#   "move these elements 500 mm east"         -> MOVE_ELEMENTS - anything, in
+#                                                space. A mullion follows its
+#                                                grid line, which this moves
+#                                                along its own wall
+#   "change this one mullion"                 -> CHANGE_ELEMENT_TYPE
+#   "make this mullion continuous"            -> SET_MULLION_JOIN
+#   "remove this grid line"                   -> EDIT_CURTAIN_GRID_SEGMENTS
+#   "change the curtain wall grid spacing"    -> SET_CURTAIN_WALL_GRID
+
+utterances:
+  - move this mullion 300 mm to the left
+  - move the curtain grid line at 1500 to 1800
+  - shift this curtain grid line up 200 mm
+  - move the transom on this curtain wall to 1100

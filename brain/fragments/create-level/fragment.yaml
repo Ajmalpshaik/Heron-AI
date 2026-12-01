@@ -1,0 +1,144 @@
+heron-agent: HERON-REVIT-LVL-027
+heron-step: 15
+heron-status: DEPRECATED
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-022
+semantic-identity: "add a new level at this height"
+kind: action
+domain: revit.datums
+capability: CREATE_LEVEL
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# DEPRECATED 2026-11-01 - MERGED INTO CREATE_LEVELS (create-levels), on the owner's instruction
+# in conversation: "now merge the other duplicates also". Constitution Article 1:
+# kept, never deleted, so its record and its proof stay readable and it can be
+# brought back. Nothing offers it now - retrieval leaves DEPRECATED out, and
+# its sentences claim nothing in the identity table (heron_search
+# RETIRED_FRAGMENTS). Its sentences moved to CREATE_LEVELS. The proof below is the
+# record of what this card's code did, not a claim about today.
+deprecated:
+  date: '2026-11-01'
+  by: Ajmal PS
+  superseded-by: CREATE_LEVELS
+  why: >
+    The same job: a level at a height, named. CREATE_LEVELS makes one or many,
+    skips a height that already has a level, and reads back the name and the
+    height each one ended with. Its version 2 took this card's rules it lacked -
+    a name already taken refused before anything is created, ignoring capitals,
+    with a sentence; noViewsMade; and Revit declining a level named, never
+    dropped. Not taken on purpose: this card's base-point shift before
+    Level.Create, because which of Elevation and ProjectElevation is measured
+    from where is FRAGMENT-ISSUES row 5b-180, open until a real Revit settles
+    it.
+
+purpose: >
+  Creates one level at a given height and names it.
+
+  **What it makes is the datum and nothing else** - see the note below the
+  contract, which is the thing people get caught by and is deliberately not
+  repeated here in the words CREATE_PLAN_VIEW needs to be found by.
+
+  **The height is measured the way the level heads read**, from the project's
+  elevation base, so a level asked for at 4500 shows 4500 on the drawing. The
+  API's own property is measured from the internal origin instead, and the two
+  differ the moment somebody moves the base point - see LIST_LEVELS, which
+  reports both.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elevationMm
+      type: double
+      source: request
+    - name: levelName
+      type: string
+      source: request
+  provides:
+    - name: created
+      role: result
+      type: ElementId
+    - name: refused
+      # Why it declined, in the user's words - the evidence it looked and
+      # said no. Never a thing it FOUND, so it must not count toward
+      # "did this come back empty" (D-52).
+      role: accounting
+      type: string
+    - name: noViewsMade
+      # That no plan views were made, which is this fragment stating what it
+      # deliberately does NOT do. Never a thing it created (D-52).
+      role: accounting
+      type: bool
+
+proof:
+  date: '2026-09-08'
+  by: Ajmal PS
+  model: Snowdon-scratch_ajmal.al (9,628 elements), Revit 2024, session 1680
+  positive_case: run as it would normally be run - run inside a transaction and ROLLED BACK,
+    so the model was left exactly as it was. returned baseShiftFt 0, clash (null), created
+    ElementId, elevationMm 41000, name HERON TEST L9, noViewsMade true, refused (null), wantedMm
+    41000. inputs came elevationMm as given; levelName as given. on Snowdon-scratch_ajmal.al
+  negative_case: run with elevationMm=41000, levelName=L2 instead - chosen because it should
+    not contain what this fragment reports - run inside a transaction and ROLLED BACK, so
+    the model was left exactly as it was. returned baseShiftFt 0, clash L2, created (null),
+    elevationMm 41000, name L2, noViewsMade true, refused a level called "L2" already exists
+    - Revit refuses a duplicate name, and creating it first and renaming after leaves a wrongly-named
+    level at the right height, wantedMm 41000. inputs came elevationMm as given; levelName
+    as given. on Snowdon-scratch_ajmal.al
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: bf07e62a1a02579d
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Level.Create(Document, double)` and `Level.ProjectElevation` are unchanged
+  2020 to 2027. Millimetres to feet is arithmetic - divide by 304.8, per D-20.
+
+  No ElementId is built from an int, so 2024's 64-bit ids do not reach this
+  code.
+
+# WHAT IT MAKES, AND WHAT IT DOES NOT. Revit's Level TOOL creates a floor plan
+# and a ceiling plan alongside the level, because the tool does that - not
+# because the level does. Created here the level exists, appears in every
+# elevation, and is offered on every Level parameter, with NO PLAN VIEW AT ALL.
+# The modeller looks in the Project Browser, finds nothing, and reports that it
+# failed. It did not. `noViewsMade` is always true and exists to be said out
+# loud, and CREATE_PLAN_VIEW is the other half of the job.
+#
+# This paragraph sat in `purpose` until 2026-09-01, where it is INDEXED - and it
+# took "the new level has no plan" off CREATE_PLAN_VIEW, which is the fragment
+# that fixes exactly that complaint.
+
+# ROUTING - repeated in LIST_LEVELS and SET_ELEMENT_LEVEL.
+#
+#   "add a level"                -> here
+#   "add 4 more floors"          -> here, once per level
+#   "list the levels"            -> LIST_LEVELS
+#   "move these to level 3"      -> SET_ELEMENT_LEVEL - reassigns EXISTING
+#                                   elements; it creates nothing
+#   "make the plan for it"       -> CREATE_PLAN_VIEW. A level created through
+#                                   the API has no views; that fragment is what
+#                                   makes them, and the two together are what
+#                                   "add 4 more floors" actually means
+
+# SENTENCES ADDED 2026-09-01 BECAUSE THE ROUTING TABLE ABOVE ALREADY CLAIMED
+# THEM. A routing table is a COMMENT and comments are not indexed - the search
+# reads semantic-identity, the utterances, the capability, the domain and the
+# purpose, and nothing else. So a table saying "-> here" recorded a decision
+# that retrieval could not act on, and these resolved elsewhere.
+
+utterances:
+  - add a level
+  - create a new level
+  - add another floor level
+  - I need a level at this height
+  - make a new level
+  - add 4 more floors

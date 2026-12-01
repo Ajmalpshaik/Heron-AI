@@ -1,0 +1,183 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 14
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-058
+semantic-identity: "what parameters this open family has, and what the current type sets them to"
+kind: action
+domain: revit.families
+capability: REPORT_FAMILY_PARAMETERS
+version: 3
+source: OFFICIAL
+risk: READ
+
+# VERSION 2 (2026-11-11) - A YES/NO READS Yes OR No, and back to DRAFT. Version
+# 1 was PROVEN on 2026-09-16 (the proof block below, kept as the record of what
+# it proved - its own positive case shows the defect: "Use Annotation Scale
+# [Integer/type] = <blank>"). Its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group NK, NK4, is run (D-30). FRAGMENT-ISSUES row 5b-351:
+# every formula-driven Yes/No printed <blank> on Revit 2024 (2026-10-06),
+# because Revit's own string for a tick box is empty. Where that string is
+# empty and the parameter is a Yes/No, the stored whole number is read: 0 is
+# No, anything else Yes. Every other parameter reads exactly as version 1
+# read it - a whole number that is not a Yes/No keeps Revit's string, blank
+# included. NOT ESTABLISHED until NK4 runs: that Revit gives the stored number
+# for a FORMULA-driven tick box; where it gives none the row still reads
+# <blank>. A read: it still answers through revit_read while DRAFT, and says
+# DRAFT (D-117 item 4).
+#
+# VERSION 3 (2026-11-13) - EVERY WHOLE NUMBER READS ITS NUMBER. FRAGMENT-ISSUES
+# row 5b-1629, found by NK4 on Revit 2024: an Integer "Count" holding 1 printed
+# "Count [Integer/type] = <blank>", because in the Family Editor Revit's own
+# string for a plain whole number is empty too, and version 2 kept it. Where
+# Revit's string is empty and the parameter stores a whole number, the stored
+# number is printed - Yes or No for a tick box, as version 2, and the number
+# itself otherwise ("Count ... = 1"). Only a whole number Revit holds NO value
+# for stays <blank>. Version 2's sentence above, "a whole number that is not a
+# Yes/No keeps Revit's string, blank included", is what this version changes.
+# Still DRAFT; COMPILED, NOT RUN IN ANY REVIT (NEEDS-CHECKING Group NX).
+
+purpose: >
+  Lists the parameters of the family open for editing - name, storage type,
+  whether it is an instance or a type parameter, any formula, and what the
+  current type sets it to. The question asked before changing anything inside
+  a family.
+
+  **IT IS THE ANSWER TO "WHERE DOES THIS FAMILY GET ITS MATERIAL".** A fitting
+  family usually carries a MATERIAL PARAMETER, and its geometry is tied to
+  that rather than to a material directly - so the project can drive it per
+  type. Painting a material onto the geometry instead hard-codes it, and the
+  family can then never be anything else. Which of the two a family does is
+  not visible from outside it, and getting it wrong is not a small mistake, so
+  it is read before it is changed.
+
+  **A FORMULA MEANS THE VALUE IS NOT YOURS TO SET.** A parameter driven by a
+  formula refuses a written value, and the refusal reads like a failure of the
+  write rather than a fact about the parameter. So the formula is reported
+  beside the value.
+
+  **EVERY PARAMETER COMES BACK AS ONE STRING.** A list is abbreviated to its
+  first three entries before a reader sees it, and a family with forty
+  parameters then reads as though it had three.
+
+  **IT NEEDS THE FAMILY OPEN FOR EDITING.** Parameters belong to the family
+  document. Run it with a project in front and it says so rather than
+  reporting nothing, because "no parameters" and "you are looking at the wrong
+  document" are different answers.
+
+  Changes nothing and opens no transaction.
+
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `nameContains`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Narrows to parameters whose NAME contains this. Empty reports them all.
+    - name: nameContains
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: parameterCount
+      role: result
+      type: int
+    - name: parameterList
+      # Every matching parameter on ONE line - name, storage type, instance or
+      # type, value, formula. A string, for the reason in the purpose.
+      role: result
+      type: string
+    - name: materialParameters
+      # The parameters that hold a MATERIAL, named. The ones that decide what
+      # the family is made of, which is the usual reason for asking.
+      role: result
+      type: string
+    - name: currentTypeName
+      # Which family type the reported values belong to. Values without a type
+      # beside them are values from nowhere in particular.
+      role: result
+      type: string
+    - name: scanned
+      # How many parameters were examined before narrowing. Work DONE, never a
+      # thing found (D-52).
+      role: accounting
+      type: int
+    - name: notAFamily
+      # That the document in front is a project, not a family being edited.
+      role: accounting
+      type: bool
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-11-14'
+  by: Ajmal PS
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Heron Flag Test, Heron Reads Test - active
+    was Heron Reads Test, Revit 2024, session 3592'
+  positive_case: 'run as it would normally be run. returned currentTypeName Type 1, findings
+    2 item(s) [family ''Heron Flag Test''; 16 parameter(s) reported of 16, va..., NO material
+    parameter was found. This family does not take i...], isYesNo Func`2, materialParameters
+    , materialRows 0 item(s), needle , notAFamily false, parameterCount 16, parameterList
+    Default Elevation [Double/type] = 0.0  ||  Count [Integer/type] = 1  ||  Derived [Integer/type]
+    = No (formula: not(Flag))  ||  Flag [Integer/type] = Yes  ||  Plain [Integer/type] = No  ||  Type
+    Image [ElementId/type] = <none>  ||  Keynote [String/type] = <blank>  ||  Model [String/type]
+    = <blank>  ||  Manufacturer [String/type] = <blank>  ||  Type Comments [String/type] =
+    <blank>  ||  URL [String/type] = <blank>  ||  Description [String/type] = <blank>  ||  Assembly
+    Code [String/type] = <blank>  ||  Cost [Double/type] = <blank>  ||  Type IFC Predefined
+    Type [String/type] = <blank>  ||  Export Type to IFC As [String/type] = <blank>, rows
+    16 item(s) [Default Elevation [Double/type] = 0.0, Count [Integer/type] = 1, Derived [Integer/type]
+    = No (formula: not(Flag)), ...], scanned 16, yesNoProperty RuntimePropertyInfo, yesNoSpec
+    ForgeTypeId, yesNoSpecs RuntimeType. inputs came nameContains as given. on Heron Flag
+    Test'
+  negative_case: run against 'Heron Reads Test' with nameContains= instead - chosen because
+    it should not contain what this fragment reports. returned currentTypeName , findings
+    2 item(s) [NOT a family document; 0 parameter(s) reported of 0, values ..., The document
+    in front is a project, not a family being edite...], isYesNo Func`2, materialParameters
+    , materialRows 0 item(s), needle , notAFamily true, parameterCount 0, parameterList ,
+    rows 0 item(s), scanned 0, yesNoProperty RuntimePropertyInfo, yesNoSpec ForgeTypeId, yesNoSpecs
+    RuntimeType. inputs came nameContains as given. on Heron Reads Test
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  fingerprint: 503e6d702756de38
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Document.FamilyManager`,
+  `FamilyManager.GetParameters`, `CurrentType`, `FamilyParameter.Definition`,
+  `StorageType`, `IsInstance`, `Formula` and the `FamilyType.AsString`,
+  `AsValueString`, `AsElementId` readers were confirmed present on the 2020
+  assembly on 2026-09-15. Version 2's `FamilyType.AsInteger(FamilyParameter)`
+  is in the reference XML of every release 2020 to 2027 (read 2026-11-11).
+  What a Yes/No IS is asked by reflection, because the member moved:
+  `Definition.ParameterType` on 2020 and 2021, `Definition.GetDataType()`
+  against `SpecTypeId.Boolean.YesNo` from 2022 - the check
+  IMPORT_PARAMETER_VALUES and CREATE_SHEETS_FROM_TABLE already carry.
+
+  `FamilyParameter.DisplayUnitType` is DELIBERATELY NOT READ. It is the
+  property that became ForgeTypeId at 2021, and touching it is what makes one
+  implementation impossible. Values cross as Revit's own strings instead, so
+  no unit is named here at all.
+
+# ROUTING - repeated in REPORT_FAMILY_TABLES_IN_PROJECT.
+#
+#   "where does this family get its material" -> here
+#   "what parameters does this family have"   -> here
+#   "what sizes does the lookup table hold"   -> REPORT_FAMILY_TABLES_IN_PROJECT
+#   "what material is this element"           -> REPORT_MATERIAL_TAKEOFF, in a project
+
+utterances:
+  - what parameters does this family have
+  - where does this family get its material
+  - list the family parameters
+  - does this family have a material parameter
+  - what does the current type set
