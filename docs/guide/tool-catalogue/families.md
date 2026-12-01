@@ -80,7 +80,7 @@ Puts one MEP CONNECTOR on a face of the family open in the Family Editor - the f
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **face plane** - text; optional<br>**system** - text<br>**size parameters** - text<br>**form** - text; optional, left out means *none*<br>**facing** - text; optional, left out means *none*<br>**at** - text; optional, left out means *none* |
+| **You say** | **face plane** - text; optional<br>**system** - text<br>**size parameters** - text; optional<br>**form** - text; optional, left out means *none*<br>**facing** - text; optional, left out means *none*<br>**at** - text; optional, left out means *none* |
 | **You get** | connector, sized by, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
