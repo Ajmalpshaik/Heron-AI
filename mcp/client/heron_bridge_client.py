@@ -1306,10 +1306,17 @@ def discover(prune=True):
             with open(path, "r", encoding="utf-8") as fh:
                 record = json.load(fh)
         except (OSError, ValueError):
+            record = None
+        if not isinstance(record, dict):
             # An unreadable file is NOT proof of a dead bridge - it may be
             # locked, or half-written this instant. Deleting it here removed a
             # live Revit from the list, and nothing ever re-announces it. Same
             # rule as everywhere else: prove the process is gone first.
+            #
+            # VALID JSON THAT IS NOT AN OBJECT (`null`, `[]`, a bare number) IS
+            # THE SAME CASE. It used to reach `Bridge(record, path)`, which
+            # raised AttributeError on `record.get` and stopped the loop - every
+            # other live Revit in the folder went unlisted (row 5b-2102).
             pid = pid_from_filename(name)
             if pid is not None and bridge_process_is_running(pid) is False:
                 stale.append(path)
@@ -1339,6 +1346,18 @@ def discover(prune=True):
                 # Alive, or we cannot tell - and "cannot tell" is never
                 # treated as dead, the same rule as everywhere else here.
                 mismatched.append(bridge)
+            continue
+
+        # A RECORD WITH NO PIPE NAME HAS NOTHING TO CALL. `pipe_path` joins the
+        # name to a string, so a missing or empty one raised TypeError out of
+        # `request("ping")` and ended the loop for every session after it
+        # (row 5b-2102). Same liveness rule as a ping with no reply: process
+        # gone -> stale, running or unknown -> starting, never deleted on a guess.
+        if not (isinstance(bridge.pipe_name, str) and bridge.pipe_name):
+            if bridge_process_is_running(bridge.pid) is False:
+                stale.append(path)
+            else:
+                starting.append(bridge)
             continue
 
         # `could_read`, not "is not None": an answer that arrived and could not
@@ -3183,14 +3202,22 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
     # exactly what was missing when a run intended for one model came back
     # reading another.
     opening = bridge.request("count_elements")
-    if opening is not None and opening.get("ok"):
+    if opening is None:
+        # NO ANSWER IS NOT A MODEL. This branch used to be missing, so a Revit
+        # that did not reply fell through to the step loop with no named
+        # model - where `plan` and `validate` already refused (row 5b-2101).
+        print("Could not identify the active model: Revit did not answer at all.")
+        print("Refusing to prove anything against a model that will not name itself.")
+        bridge.close()
+        return 1
+    if opening.get("ok"):
         print("active: %s%s" % (opening.get("document"),
                                 "  (unsaved changes)" if opening.get("unsaved") else ""))
         if opening.get("documentPath"):
             print("path:   %s" % opening.get("documentPath"))
         print("size:   %s elements" % "{:,}".format(opening.get("count", 0)))
         print("")
-    elif opening is not None and not opening.get("ok"):
+    else:
         print("could not identify the active model: %s"
               % (opening.get("message") or opening.get("error")))
         print("Refusing to prove anything against a model that will not name itself.")

@@ -145,6 +145,78 @@ def run():
         bridge_client.bridge_process_is_running = original_running
         shutil.rmtree(folder, ignore_errors=True)
 
+    # A MALFORMED RECORD MUST NOT END THE LOOP - row 5b-2102.
+    #
+    # `discover()` caught only an unreadable file. Valid JSON that is not an
+    # object (`null`, `[]`) raised AttributeError in `Bridge(...)`, and a record
+    # with the right protocol but no `pipeName` raised TypeError out of the
+    # ping - either one stopped discovery, so a good Revit listed after the bad
+    # file in the folder was never found. Files are read in sorted order, so the
+    # bad ones are named to come first and the good one last.
+    folder = tempfile.mkdtemp(prefix="heron-discovery-bad-")
+    try:
+        bridge_client.DISCOVERY_DIR = folder
+        bridge_client.bridge_process_is_running = lambda pid: True
+        pings = []
+        original_request = bridge_client.Bridge.request
+        bridge_client.Bridge.request = (
+            lambda self, op, *a, **k: pings.append(self.pid) or {"ok": True})
+        try:
+            for name, text in (("100.json", "null"), ("101.json", "[]"),
+                               ("102.json", "7")):
+                with io.open(os.path.join(folder, name), "w",
+                             encoding="utf-8") as fh:
+                    fh.write(text)
+            for pid, pipe in ((103, None), (104, ""), (105, 42)):
+                path = write_entry(folder, pid, bridge_client.PROTOCOL_VERSION)
+                with io.open(path, "r", encoding="utf-8") as fh:
+                    record = json.load(fh)
+                record["pipeName"] = pipe
+                if pipe is None:
+                    del record["pipeName"]
+                with io.open(path, "w", encoding="utf-8") as fh:
+                    json.dump(record, fh)
+            write_entry(folder, 999, bridge_client.PROTOCOL_VERSION)
+            try:
+                live, starting, stale, mismatched = bridge_client.discover(
+                    prune=True)
+            except (AttributeError, TypeError) as exc:
+                failures.append("a malformed discovery record stopped "
+                                "discovery: %s: %s" % (type(exc).__name__, exc))
+            else:
+                if [b.pid for b in live] != [999]:
+                    failures.append("the good session after the malformed "
+                                    "records was not found - live is %r"
+                                    % [b.pid for b in live])
+                if pings != [999]:
+                    failures.append("a record with no usable pipe name was "
+                                    "pinged: %r" % pings)
+                if sorted(b.pid for b in starting) != [103, 104, 105]:
+                    failures.append("a live process with no usable pipe name "
+                                    "was not left as still starting - %r"
+                                    % [b.pid for b in starting])
+                if stale:
+                    failures.append("a malformed record was called stale "
+                                    "while its process could not be proved "
+                                    "gone: %r" % stale)
+            # THE OTHER HALF: gone is gone. A non-object file named for a dead
+            # pid, and a record with no pipe name whose process is dead, are
+            # pruned like any other dead entry.
+            bridge_client.bridge_process_is_running = lambda pid: False
+            live, starting, stale, mismatched = bridge_client.discover(
+                prune=True)
+            # 999 still answers the faked ping, so it is live and stays.
+            left = sorted(os.listdir(folder))
+            if left != ["999.json"]:
+                failures.append("dead malformed records were not pruned, or "
+                                "the answering one was: %r" % left)
+        finally:
+            bridge_client.Bridge.request = original_request
+    finally:
+        bridge_client.DISCOVERY_DIR = original_dir
+        bridge_client.bridge_process_is_running = original_running
+        shutil.rmtree(folder, ignore_errors=True)
+
     # FINDING A MISMATCH IS HALF THE JOB; SAYING SO IS THE OTHER HALF.
     #
     # Added 2026-09-21. `discover()` has separated mismatched bridges since the
@@ -238,6 +310,8 @@ def run():
     print("  PASS  a dead bridge on another protocol is pruned, not reported")
     print("  PASS  a LIVE bridge on another protocol is still reported")
     print("  PASS  cannot-tell is never treated as dead")
+    print("  PASS  a non-object file or a record with no pipe name does not "
+          "stop discovery")
     print("  PASS  all %d still-starting branches report a protocol mismatch"
           % seen)
     print("  PASS  %s are the only lease-exempt ops, and counting asks who "

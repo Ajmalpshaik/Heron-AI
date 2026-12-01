@@ -29,7 +29,10 @@ WHAT THIS HOLDS, THROUGH A FAKE REVIT
      not hand anything on - and says each one after the failure answers from
      what was left before it.
   4. A PLAN WHOSE STEPS ALL RUN is unchanged: every step sent, exit 0.
-  5. The command line takes `--keep-going`, and the skill job files'
+  5. NO ANSWER TO THE OPENING count_elements REFUSES - row 5b-2101. A Revit
+     that does not name the model is not proved against: nothing is sent, the
+     run exits 1, as `plan` and `validate` do.
+  6. The command line takes `--keep-going`, and the skill job files'
      `prove` line does not pass it.
 
 WHAT IT CANNOT DO
@@ -192,7 +195,34 @@ def section_4():
 
 
 def section_5():
-    print("5. the command line")
+    print("5. no answer to the opening model check refuses")
+
+    class Mute(FakeBridge):
+        def request(self, op, op_args=None, **kwargs):
+            if op == "count_elements":
+                return None
+            return FakeBridge.request(self, op, op_args=op_args, **kwargs)
+
+    bridge = Mute({})
+    saved = (CLIENT.refuse_off_windows, CLIENT.discover)
+    CLIENT.refuse_off_windows = lambda: False
+    CLIENT.discover = lambda prune=True: ([bridge], [], [], [])
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            code = CLIENT.cmd_prove([FILTER, COUNT])
+            kept = CLIENT.cmd_prove([FILTER, COUNT], keep_going=True)
+    finally:
+        CLIENT.refuse_off_windows, CLIENT.discover = saved
+    check(bridge.ran == [] and code == 1 and kept == 1,
+          "no step is sent and the run exits 1, with or without --keep-going "
+          "(sent %r, exit %r and %r)" % (bridge.ran, code, kept))
+    check("Refusing to prove" in out.getvalue(),
+          "and it says it refused, rather than going quiet")
+
+
+def section_6():
+    print("6. the command line")
     with fake_revit({FILTER: REFUSED, COUNT: STALE}) as (bridge, out):
         code = CLIENT.main(["heron_bridge_client.py", "prove", FILTER, COUNT,
                             "--keep-going"])
@@ -205,7 +235,8 @@ def section_5():
 
 
 def main():
-    for section in (section_1, section_2, section_3, section_4, section_5):
+    for section in (section_1, section_2, section_3, section_4, section_5,
+                    section_6):
         section()
         print("")
     if FAILURES:
