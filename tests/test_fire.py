@@ -1297,6 +1297,16 @@ def layout_any_shape():
           in angle[0]["reference"] and wall,
           "the branch angle is asked with the longest wall's offered, and the least wall "
           "distance is required")
+    # Row 5b-2105: a hole over an outline corner - the corner is not floor either.
+    shaft = [[5000, 5000], [7000, 5000], [7000, 7000], [5000, 7000]]
+    far_all = F.farthest_point(square, [(0, 0.0, 0.0)], 250.0)
+    far_hole = F.farthest_point(square, [(0, 0.0, 0.0)], 250.0, holes=[shaft])
+    check(abs(far_all[1] - 6000) < 1e-6 and abs(far_all[2] - 6000) < 1e-6,
+          "with no hole, the farthest point from a head in one corner is the opposite corner")
+    check(not F.inside(shaft, far_hole[1], far_hole[2]) and far_hole[0] < far_all[0]
+          and all(d <= far_hole[0] + 1e-9 for d in far_hole[3]),
+          "a shaft over that opposite corner: the farthest point reported is not inside the "
+          "shaft (row 5b-2105)")
     print()
 
 
