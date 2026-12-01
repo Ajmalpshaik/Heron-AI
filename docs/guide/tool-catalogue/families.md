@@ -167,7 +167,7 @@ Adds one or more FAMILY parameters to the family open in the Family Editor - Wid
 |---|---|
 | **Kind** | Changes project-wide settings (`ADMIN`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **parameter names** - a list - comma separated<br>**kind** - text<br>**instance** - yes or no - true or false<br>**parameter group** - text<br>**switch existing** - yes or no - true or false; optional<br>**rename existing** - yes or no - true or false; optional<br>**replace existing** - yes or no - true or false; optional<br>**create missing** - yes or no - true or false; optional |
+| **You say** | **parameter names** - a list - comma separated<br>**kind** - text; optional<br>**instance** - yes or no - true or false<br>**parameter group** - text; optional<br>**switch existing** - yes or no - true or false; optional<br>**rename existing** - yes or no - true or false; optional<br>**replace existing** - yes or no - true or false; optional<br>**create missing** - yes or no - true or false; optional |
 | **You get** | added, switched, renamed, replaced, created, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -196,7 +196,7 @@ Makes a FAMILY TYPE parameter in the family open in the Family Editor - the Fami
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **parameter name** - text<br>**category** - text<br>**instance** - yes or no - true or false<br>**parameter group** - text<br>**elements** - text<br>**type values** - name=value, SEMICOLONS between - "view=*-Mech*; sheet=A-*"; a value holding a ";" goes in double quotes - Note="a; b" |
+| **You say** | **parameter name** - text<br>**category** - text<br>**instance** - yes or no - true or false<br>**parameter group** - text; optional<br>**elements** - text<br>**type values** - name=value, SEMICOLONS between - "view=*-Mech*; sheet=A-*"; a value holding a ";" goes in double quotes - Note="a; b"; optional |
 | **You get** | parameter report, linked, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
@@ -303,7 +303,7 @@ Makes a FORM ON LINES in an adaptive component, a pattern-based panel or a mass 
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **profiles** - text<br>**depth mm** - text<br>**path** - text<br>**axis** - text<br>**angle degrees** - text<br>**solid** - yes or no - true or false |
+| **You say** | **profiles** - text<br>**depth mm** - text; optional<br>**path** - text; optional<br>**axis** - text; optional<br>**angle degrees** - text; optional<br>**solid** - yes or no - true or false |
 | **You get** | form id, built, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
@@ -354,7 +354,7 @@ Makes ONE SMOOTH FORM in the family open in the Family Editor where the classic 
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **kind** - text<br>**profiles** - text<br>**path** - text<br>**solid** - yes or no - true or false |
+| **You say** | **kind** - text<br>**profiles** - text<br>**path** - text; optional<br>**solid** - yes or no - true or false |
 | **You get** | form id, built, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -441,7 +441,7 @@ DIVIDES A SURFACE in a mass, an adaptive component or a pattern-based panel open
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **form** - text<br>**face** - text<br>**u grid** - text<br>**v grid** - text<br>**pattern** - text |
+| **You say** | **form** - text<br>**face** - text; optional<br>**u grid** - text; optional<br>**v grid** - text<br>**pattern** - text; optional |
 | **You get** | surface id, divided, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -644,7 +644,7 @@ Searches family library folders on disk for family files whose names hold every 
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **search** - text<br>**folder** - text |
+| **You say** | **search** - text<br>**folder** - text; optional |
 | **You get** | files, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -701,7 +701,7 @@ Dimensions two parallel reference planes of the family open in the Family Editor
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **from plane** - text<br>**to plane** - text<br>**parameter name** - text<br>**centre plane** - text<br>**pin free end** - yes or no - true or false; optional |
+| **You say** | **from plane** - text<br>**to plane** - text<br>**parameter name** - text<br>**centre plane** - text; optional<br>**pin free end** - yes or no - true or false; optional |
 | **You get** | labelled, free end, pinned end, equalised, angle degrees, distance mm, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020, 2024 |
@@ -1102,7 +1102,7 @@ Lists the parameters of the family open for editing - name, storage type, whethe
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name contains** - text |
+| **You say** | **name contains** - text; optional |
 | **You get** | parameter count, parameter list, material parameters, current type name, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1241,7 +1241,7 @@ Sets the ORIENTATION of an adaptive component's points, in the family open in th
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **orientation** - text<br>**points** - text |
+| **You say** | **orientation** - text<br>**points** - text; optional |
 | **You get** | changed, changed points, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1293,13 +1293,13 @@ Other ways to ask: *"change the U grid to 20 divisions"* · *"set the V grid to 
 
 **What it does:** edit a connector already in the family being edited - set its system classification, flow, size parameters, voltage, poles, load and power factor, tick or untick its Allow Slope Adjustments and Utility boxes, set a fitting connector's angle, a preset flow or flow factor, flip it, make it primary, link a pair.
 
-Edits a connector that is ALREADY in the family open in the Family Editor - the settings ADD_FAMILY_CONNECTOR leaves at Revit's defaults, and the ones a modeller changes later: System Classification (Global and Fitting too), Flow Direction, Flow Configuration, Loss Method with its coefficient or pressure drop, Description, the family parameters driving its size, which way it points (a flip), which connector is PRIMARY and which pairs are LINKED - and, from version 3, an ELECTRICAL connector's Voltage, Number of Poles, Apparent Load, Power Factor and Load Classification. **`settings` IS ONE VALUE** - "system=Global; flowDirection=In; flip=true" - holding only what should change, for every connector `connectors` names. Keys: system, flowDirection, flowConfiguration, lossMethod, lossCoefficient, pressureDrop (Pa), description, flip, sizeParameters, utility (yes/no); on a pipe connector allowSlopeAdjustments (yes/no); on a duct or pipe connector flowFactor and presetFlow (L/s); on a fitting's connector angle (degrees); and on an electrical connector voltage, poles, apparentLoad, powerFactor, powerFactorState and loadClassification. **AN ELECTRICAL VALUE IS A NUMBER, A FAMILY PARAMETER, OR BOTH** - "voltage=400 V; poles=3; apparentLoad=1.5 kVA; powerFactor=0.85" sets the values; "voltage=[Voltage]" drives the connector's Voltage from the family parameter Voltage, making it - a type parameter of the field's own kind, under Electrical - Loads, as Revit's Associate Family Parameter dialog does with New Parameter - when the family has none; "voltage=400 V [Voltage]" does both and writes 400 V into the current type. A project schedules a family's value only through a SHARED parameter: add it first with ADD_FAMILY_PARAMETERS, kind shared, and name it in the brackets. Voltage in V or kV, Apparent Load in VA or kVA, Number of Poles 1 to 3 (a three-phase connector is 3), Power Factor above 0 to 1 or a percentage. Revit keeps a voltage and a load in its own internal units; the conversion is checked against Revit's own on the release that runs, and every value is read back with what Revit shows. Load Classification is a classification's name in the family, set as a value only. **VERSION 4 (2026-10-22).** A connector's TICK BOXES and the other typed values its Properties show: "allowSlopeAdjustments=yes" on a PIPE connector - the box a drain family's connectors need ticked before the pipework from them can be given a fall - "utility=yes", a fitting connector's "angle=90", a duct or pipe connector's "flowFactor=0.5" and "presetFlow=12 L/s" (each a value, a [family parameter] or both, as the electrical values are), and an electrical connector's "powerFactorState=Lagging". A KEY ANOTHER DOMAIN'S CONNECTOR HAS NOT GOT IS REFUSED naming the connector and its domain - Allow Slope Adjustments asked of a duct connector changes nothing. Version 4 was proved on Revit 2020 on 2026-10-24 (the proof below). **VERSION 5 (2026-11-11): THE SHAPE, AND A REFERENCE PLANE TO HOST ON** (FRAGMENT-ISSUES rows 5b-1566 and 5b-1567). "shape=Round", Rectangular or Oval changes a DUCT connector's Shape - a connector placed by hand comes in Rectangular, and sizeParameters with one name was refused on it. The shape is written through the connector's Shape parameter, only where that reads the same number as the connector's own shape, and read back; sizeParameters in the same call is counted against the NEW shape, so "shape=Round; sizeParameters=Neck Diameter; system=Supply Air; flowDirection=In; flowConfiguration=Preset; presetFlow=[Designed_Air_Flow]" finishes a connector in ONE call. Where Revit keeps the shape read-only the refusal says so, with the way round. "host=Neck Top" moves a connector onto the REFERENCE PLANE named, with no solid face under it - Revit's Place on Work Plane - so the solid it was made on can be deleted without taking the connector with it. Revit 2023 and later only (ChangeHostReference); on 2020 to 2022 it is refused with the ways round - a thin solid with Visible off, or the modeller places it on the work plane and this card sets the rest by its id. The plane must be square to the way the connector points; it is put back where it sat and pointing the way it pointed, read back. It is NOT locked to planes there (row 5b-1568). Version 5 was PROVED on Revit 2020 on 2026-11-12 (Group NO, NO1 - the shape and its size; NO2, NO3, NO7 and NO8 held as well, row 5b-1577), signed by Ajmal PS; its proof replaced version 4's below. The work-plane host is NOT in that proof - it needs Revit 2023 or later. RUN ON REVIT 2024 the same day, rolled back (NO4, NO5, row 5b-1578): Revit took a reference plane's reference, the connector was put back where it sat, and with it hosted the box could be deleted and the connector stayed - without the host it went with the box. **A CONNECTOR'S VALUES ARE SET BY ID HERE** (row 5b-1569). A connector is named by the id REPORT_FAMILY_CONNECTORS prints, or its UniqueId; SET_PARAMETER_VALUES_BY_ID writes elements found by category or UniqueId and finds no category for a family's connectors. **REVIT DECIDES WHICH SYSTEM A CONNECTOR MAY TAKE.** Each connector is asked (IsSystemClassificationValid) before anything changes, so a system Revit keeps from it is refused with the systems it does take. **A LINKED PAIR PASSES A SYSTEM THROUGH THE FAMILY** - a coil, a pump, a valve body. The sources docs/43 §10 records say it does so only when both connectors are Global, so a linked pair that is not is reported with the setting that fixes it; give "system=Global" in the same call to set it. **A CONNECTOR IS NAMED BY THE PLANE ITS FACE LIES ON** - "Port Left", the way ADD_FAMILY_CONNECTOR places one - by its id, or "all". A plane holding more than one connector is refused with their ids. **NOTHING ASKED CHANGES NOTHING**; REPORT_FAMILY_CONNECTORS is the read. **CHECKED FIRST, READ BACK AFTER, ALL OR NOTHING.** Every setting is read back on every connector named - a flip must point the other way, a size must follow its parameter - and one that differs fails the whole call. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+Edits a connector that is ALREADY in the family open in the Family Editor - the settings ADD_FAMILY_CONNECTOR leaves at Revit's defaults, and the ones a modeller changes later: System Classification (Global and Fitting too), Flow Direction, Flow Configuration, Loss Method with its coefficient or pressure drop, Description, the family parameters driving its size, which way it points (a flip), which connector is PRIMARY and which pairs are LINKED - and, from version 3, an ELECTRICAL connector's Voltage, Number of Poles, Apparent Load, Power Factor and Load Classification. **`settings` IS ONE VALUE** - "system=Global; flowDirection=In; flip=true" - holding only what should change, for every connector `connectors` names. Keys: system, flowDirection, flowConfiguration, lossMethod, lossCoefficient, pressureDrop (Pa), description, flip, sizeParameters, utility (yes/no); on a pipe connector allowSlopeAdjustments (yes/no); on a duct or pipe connector flowFactor and presetFlow (L/s); on a fitting's connector angle (degrees); and on an electrical connector voltage, poles, apparentLoad, powerFactor, powerFactorState and loadClassification. **AN ELECTRICAL VALUE IS A NUMBER, A FAMILY PARAMETER, OR BOTH** - "voltage=400 V; poles=3; apparentLoad=1.5 kVA; powerFactor=0.85" sets the values; "voltage=[Voltage]" drives the connector's Voltage from the family parameter Voltage, making it - a type parameter of the field's own kind, under Electrical - Loads, as Revit's Associate Family Parameter dialog does with New Parameter - when the family has none; "voltage=400 V [Voltage]" does both and writes 400 V into the current type. A project schedules a family's value only through a SHARED parameter: add it first with ADD_FAMILY_PARAMETERS, kind shared, and name it in the brackets. Voltage in V or kV, Apparent Load in VA or kVA, Number of Poles 1 to 3 (a three-phase connector is 3), Power Factor above 0 to 1 or a percentage. Revit keeps a voltage and a load in its own internal units; the conversion is checked against Revit's own on the release that runs, and every value is read back with what Revit shows. Load Classification is a classification's name in the family, set as a value only. **VERSION 4 (2026-10-22).** A connector's TICK BOXES and the other typed values its Properties show: "allowSlopeAdjustments=yes" on a PIPE connector - the box a drain family's connectors need ticked before the pipework from them can be given a fall - "utility=yes", a fitting connector's "angle=90", a duct or pipe connector's "flowFactor=0.5" and "presetFlow=12 L/s" (each a value, a [family parameter] or both, as the electrical values are), and an electrical connector's "powerFactorState=Lagging". A KEY ANOTHER DOMAIN'S CONNECTOR HAS NOT GOT IS REFUSED naming the connector and its domain - Allow Slope Adjustments asked of a duct connector changes nothing. Version 4 was proved on Revit 2020 on 2026-10-24 (the proof below). **VERSION 5 (2026-11-11): THE SHAPE, AND A REFERENCE PLANE TO HOST ON** (FRAGMENT-ISSUES rows 5b-1566 and 5b-1567). "shape=Round", Rectangular or Oval changes a DUCT connector's Shape - a connector placed by hand comes in Rectangular, and sizeParameters with one name was refused on it. The shape is written through the connector's Shape parameter, only where that reads the same number as the connector's own shape, and read back; sizeParameters in the same call is counted against the NEW shape, so "shape=Round; sizeParameters=Neck Diameter; system=Supply Air; flowDirection=In; flowConfiguration=Preset; presetFlow=[Designed_Air_Flow]" finishes a connector in ONE call. Where Revit keeps the shape read-only the refusal says so, with the way round. "host=Neck Top" moves a connector onto the REFERENCE PLANE named, with no solid face under it - Revit's Place on Work Plane - so the solid it was made on can be deleted without taking the connector with it. Revit 2023 and later only (ChangeHostReference); on 2020 to 2022 it is refused with the ways round - a thin solid with Visible off, or the modeller places it on the work plane and this card sets the rest by its id. The plane must be square to the way the connector points; it is put back where it sat and pointing the way it pointed, read back. It is NOT locked to planes there (row 5b-1568). Version 5 was PROVED on Revit 2020 on 2026-11-12 (Group NO, NO1 - the shape and its size; NO2, NO3, NO7 and NO8 held as well, row 5b-1577), signed by Ajmal PS; its proof replaced version 4's below. The work-plane host is NOT in that proof - it needs Revit 2023 or later. RUN ON REVIT 2024 the same day, rolled back (NO4, NO5, row 5b-1578): Revit took a reference plane's reference, the connector was put back where it sat, and with it hosted the box could be deleted and the connector stayed - without the host it went with the box. **A CONNECTOR'S VALUES ARE SET BY ID HERE** (row 5b-1569). A connector is named by the id REPORT_FAMILY_CONNECTORS prints, or its UniqueId; SET_PARAMETER_VALUES_BY_ID writes elements found by category or UniqueId and finds no category for a family's connectors. **REVIT DECIDES WHICH SYSTEM A CONNECTOR MAY TAKE.** Each connector is asked (IsSystemClassificationValid) before anything changes, so a system Revit keeps from it is refused with the systems it does take. **A LINKED PAIR PASSES A SYSTEM THROUGH THE FAMILY** - a coil, a pump, a valve body. The sources docs/43 §10 records say it does so only when both connectors are Global, so a linked pair that is not is reported with the setting that fixes it; give "system=Global" in the same call to set it. **A CONNECTOR IS NAMED BY THE PLANE ITS FACE LIES ON** - "Port Left", the way ADD_FAMILY_CONNECTOR places one - by its id, or "all". A plane holding more than one connector is refused with their ids. **NOTHING ASKED CHANGES NOTHING**; REPORT_FAMILY_CONNECTORS is the read. **ANY OF `connectors`, `settings`, `primary` AND `links` MAY BE LEFT OUT, AND LEFT OUT MEANS NOT ASKED** (row 5b-2109) - the same run as typed empty. A connector's own values need only `connectors` and `settings`. **CHECKED FIRST, READ BACK AFTER, ALL OR NOTHING.** Every setting is read back on every connector named - a flip must point the other way, a size must follow its parameter - and one that differs fails the whole call. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 | | |
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **connectors** - text<br>**settings** - text<br>**primary** - text<br>**links** - text |
+| **You say** | **connectors** - text; optional<br>**settings** - text; optional<br>**primary** - text; optional<br>**links** - text; optional |
 | **You get** | connector report, changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020, 2024 |
@@ -1444,7 +1444,7 @@ Defines the LIGHT SOURCE of a lighting fixture family open in the Family Editor 
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **shape** - text<br>**distribution** - text<br>**intensity** - text<br>**color temperature** - text<br>**type name** - text<br>**light loss factor** - text<br>**dimming** - text<br>**color filter** - text<br>**position** - text<br>**aim** - text |
+| **You say** | **shape** - text; optional<br>**distribution** - text; optional<br>**intensity** - text; optional<br>**color temperature** - text; optional<br>**type name** - text; optional<br>**light loss factor** - text; optional<br>**dimming** - text; optional<br>**color filter** - text; optional<br>**position** - text; optional<br>**aim** - text; optional |
 | **You get** | light report, changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1589,7 +1589,7 @@ Writes values into one TYPE of the family open in the Family Editor - "600 x 600
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **type name** - text<br>**values** - name=value, SEMICOLONS between - "view=*-Mech*; sheet=A-*"; a value holding a ";" goes in double quotes - Note="a; b"<br>**delete type** - yes or no - true or false; optional |
+| **You say** | **type name** - text<br>**values** - name=value, SEMICOLONS between - "view=*-Mech*; sheet=A-*"; a value holding a ";" goes in double quotes - Note="a; b"; optional<br>**delete type** - yes or no - true or false; optional |
 | **You get** | type used, type created, written, drives, types written, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1618,7 +1618,7 @@ Imports a CSV over a family's lookup table - adding the sizes it was missing, or
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **csv path** - text<br>**table name** - text |
+| **You say** | **csv path** - text<br>**table name** - text; optional |
 | **You get** | imported, rows before, rows after, table created, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

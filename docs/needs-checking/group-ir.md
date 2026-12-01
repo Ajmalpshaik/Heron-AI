@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#981](https://github.com/Ajmalpshaik/Heron-AI/issues/981) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+Tracked as GitHub issue [#1568](https://github.com/Ajmalpshaik/Heron-AI/issues/1568) since 2026-11-30: check IR15 - tick it there.
+
 From [row 5b-1317](../fragment-issues/section-5b-rows-1301-1325.md). On 2026-10-22 the owner built a nested
 floor-drain family through Heron on Revit 2020 - four Sanitary pipe connectors, one DN82 outlet and three
 DN50 inlets - and asked whether to tick *Allow Slope Adjustments* on them. Yes: drain pipes are laid to a
@@ -81,3 +83,40 @@ back unless it says kept. Asked for by the owner to set his volume control dampe
 
 The proof draft is batch-prove's IR2, fingerprint `ef654c3c5f1453e8`. Not run: IR4, IR5, IR7, IR8, IR10, IR11, IR13
 (Revit 2024 and 2027), and `REPORT_FAMILY_CONNECTORS`' own signature.
+
+### Added 2026-11-30 - IR15: version 5's four values left out ([row 5b-2109](../fragment-issues/row-5b-2109.md))
+
+One thing this group's runs never asked. On 2026-11-30, on the owner's PC (Revit 2020, through the chat),
+three `SET_FAMILY_CONNECTOR_ROLES` calls that gave only `connectors` and `settings` were refused before
+anything ran - `primary` and `links` named as values *"the CALLER supplies"*. Typed empty, the same three
+calls ran and were kept: runs `wf-20261130-165318-0042-d923`, `wf-20261130-165319-0043-98bb` and
+`wf-20261130-165320-0044-b34d`. The fix is in the card only, by pull request
+[#1569](https://github.com/Ajmalpshaik/Heron-AI/pull/1569), which closes issue [#1566](https://github.com/Ajmalpshaik/Heron-AI/issues/1566):
+[`fragment.yaml`](../../brain/fragments/set-family-connector-roles/fragment.yaml) - still version 5 and
+PROVEN, `impl/` unchanged, its proof standing - marks `connectors`, `settings`, `primary` and `links`
+`optional: true` with `absent: ""`, so a value left out binds empty text, which the run already reads as
+not asked. **None of it has run in Revit.**
+
+**Where:** Revit 2020 only - the owner's Windows PC; nothing in the cloud can run it. Heron from the branch
+of pull request #1569, or `main` once it merges, its add-in built from it. IR1's scratch family *Heron Connector
+Ticks Test* (or a fresh one arranged as IR1: two pipe connectors on "Outlet Face" and "Inlet Face") for (a),
+(c) and (d); for (b), DD1's *Heron Connector Load Test* and its electrical connector on "Box Top" (or an
+electrical connector added to IR1's family with `ADD_FAMILY_CONNECTOR`). Every run rolled back - Discard in
+Revit's Keep or Discard box, or the command line without `--apply`. **Left out means not typed at all** - not
+`primary=` and not `primary=""`, which is what already ran. Through the chat (`revit_change`), the route the
+three refused calls took, or the command line with the group's settings above; write down which route:
+
+```bash
+C="python mcp/client/heron_bridge_client.py fragment --in"
+$C "Heron Connector Ticks Test" set-family-connector-roles --write --set "connectors=Outlet Face, Inlet Face" --set "settings=flowDirection=In" < /dev/null
+```
+
+| # | Run | Look for |
+|---|---|---|
+| **IR15** | Revit 2020: `SET_FAMILY_CONNECTOR_ROLES` version 5 with the values a call does not ask for LEFT OUT (row 5b-2109), each part rolled back. **(a)** connectors "Outlet Face, Inlet Face", settings "flowDirection=In", `primary` and `links` left out. **(b)** connectors "Box Top" (DD1's electrical connector), settings "voltage=400 V; poles=3; apparentLoad=230 kVA; powerFactor=0.85", `primary` and `links` left out. **(c)** primary alone - the pipe connector plane that is NOT primary now (`REPORT_FAMILY_CONNECTORS` says which) - with `connectors`, `settings` and `links` left out. **(d)** the negative: connectors "Port Middle", where no connector lies on such a plane, settings "flowDirection=In", `primary` and `links` left out | **(a)** runs, never refused as values *"the CALLER supplies"*; the binding note says `primary` and `links` were not given (the card's own default); both connectors read flow **In**; the primary and the links as they were. **(b)** runs; connectorReport reads 400 V, 3 poles, 230 kVA, power factor 0.85; the primary and the links unchanged. **(c)** `changed` says that connector was *"made primary"* and it reads **PRIMARY**; no connector's settings and no link changed - write down what the other pipe connector reads after. **(d)** refused **by the card**, naming the family's connectors, nothing changed - not by the binder in the *"CALLER supplies"* words. **A FAIL proves something:** (a), (b) or (c) refused in the *"CALLER supplies"* words means the add-in did not take the card's `absent: ""` - first check the Heron folder holds the fix (the card's purpose says *"ANY OF `connectors`, `settings`, `primary` AND `links` MAY BE LEFT OUT"*); if it does, the binder does not honour `absent: ""` on a text value, rows 5b-2065 and 5b-2079 (the same form) are in doubt too, and it is a new 5b row. (d) refused in the binder's words means the negative never reached the card - not a pass |
+
+**Not run either, and not made a check of its own:** the same sweep gave `optional: true` with `absent:` to
+needs on other cards whose C# already read empty as not asked - each named FIXED in
+[`tests/test_left_out_values.py`](../../tests/test_left_out_values.py) - and none of those left-out calls has
+been run in Revit. **Not asked here:** Revit 2021 to 2027; a call leaving out all four (the card's read mode,
+a case in its `tests/cases.yaml`).

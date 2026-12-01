@@ -108,6 +108,12 @@ purpose: >
 
   ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `parameterName`,
+# `colours`, `schemeToUse`, `legend`. The words beside each say what an
+# empty value means, and the C# already reads empty as not asked, so a value
+# left out now binds as if typed empty - where the binder refused it as one
+# "the CALLER supplies". impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -131,24 +137,32 @@ contract:
     - name: parameterName
       type: string
       source: request
+      optional: true
+      absent: ""
     # VERSION 2 - each of the three below is EMPTY for version 1's behaviour.
     # The colours: a band (vivid, pastel or neon) and/or one per value,
     # "Kitchen=255,200,200; Bath=#C8DCFF". EMPTY leaves the scheme's colours.
     - name: colours
       type: string
       source: request
+      optional: true
+      absent: ""
     # The scheme to use, or to make by copying when there is none by that
     # name. EMPTY means one already colouring by the parameter, else a copy
     # called "<category> by <parameter>".
     - name: schemeToUse
       type: string
       source: request
+      optional: true
+      absent: ""
     # EMPTY places a legend beside the crop region; "none" places none; "keep"
     # leaves the legends as they are (and keeps them when clearing); "x,y" in
     # millimetres places it at that point of the model, or moves the one there.
     - name: legend
       type: string
       source: request
+      optional: true
+      absent: ""
     # Takes the category's scheme off the views, and its legends unless legend
     # says keep. Not mentioned is off (D-59), so version 1's callers are safe.
     - name: clearScheme

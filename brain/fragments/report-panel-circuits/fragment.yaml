@@ -36,6 +36,12 @@ purpose: >
   name, rating, poles, apparent load, voltage and devices - with the panel's
   connected and demand load. One panel by its Panel Name, or all of them.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `panelName`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
 contract:
   needs:
     - name: doc
@@ -44,6 +50,8 @@ contract:
     - name: panelName
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: schedule
       # ONE STRING, a line per panel and per circuit, because a list reaches

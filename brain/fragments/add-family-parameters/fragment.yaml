@@ -88,6 +88,12 @@ purpose: >
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `kind`,
+# `parameterGroup`. The words beside each say what an empty value means, and
+# the C# already reads empty as not asked, so a value left out now binds as
+# if typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -104,6 +110,8 @@ contract:
     - name: kind
       type: string
       source: request
+      optional: true
+      absent: ""
     # true for instance parameters, false for type parameters. When
     # switching, the scope the named parameters are moved TO.
     - name: instance
@@ -118,6 +126,8 @@ contract:
     - name: parameterGroup
       type: string
       source: request
+      optional: true
+      absent: ""
     # true SWITCHES parameters already in the family to the scope `instance`
     # names, instead of adding new ones; parameterNames may then be `all`.
     # Absent is false - adding, exactly as version 1 did. `optional: true` is

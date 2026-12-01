@@ -35,6 +35,12 @@ purpose: >
   Moves a section's, detail's or elevation's cut plane forward or back along
   the way it looks, by a distance or so that it passes through a point.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `throughMm`. The
+# words beside each say what an empty value means, and the C# already reads
+# empty as not asked, so a value left out now binds as if typed empty -
+# where the binder refused it as one "the CALLER supplies". impl/ is
+# unchanged.
 contract:
   needs:
     - name: doc
@@ -53,6 +59,8 @@ contract:
     - name: throughMm
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: movedMm
       # How far the plane moved along its looking direction, read back.

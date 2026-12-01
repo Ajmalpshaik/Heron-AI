@@ -176,7 +176,7 @@ Colour-fills plans the way Revit's own Color Fill does it: sets the views' Color
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**category** - resolved BY NAME in Revit; a name matching twice is refused<br>**parameter name** - text<br>**colours** - text<br>**scheme to use** - text<br>**legend** - text<br>**clear scheme** - yes or no - true or false; optional |
+| **You say** | **view** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**category** - resolved BY NAME in Revit; a name matching twice is refused<br>**parameter name** - text; optional<br>**colours** - text; optional<br>**scheme to use** - text; optional<br>**legend** - text; optional<br>**clear scheme** - yes or no - true or false; optional |
 | **You get** | scheme name, scheme source, scheme applied, views changed, rows recoloured, legend placed, legends in view, legend at mm, entries |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -495,7 +495,7 @@ Creates an area plan view for one level - the Gross Building or the Rentable pla
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**area scheme name** - text<br>**view name** - text |
+| **You say** | **level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**area scheme name** - text<br>**view name** - text; optional |
 | **You get** | created, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -613,7 +613,7 @@ Creates a fill pattern - parallel lines at an angle and spacing, or a crosshatch
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **pattern name** - text<br>**target** - text<br>**angle degrees** - a number - digits only - 250 or 250.5, not 250mm<br>**spacing mm** - a number - digits only - 250 or 250.5, not 250mm<br>**cross spacing mm** - a number - digits only - 250 or 250.5, not 250mm<br>**replace existing** - yes or no - true or false; optional |
+| **You say** | **pattern name** - text<br>**target** - text; optional<br>**angle degrees** - a number - digits only - 250 or 250.5, not 250mm<br>**spacing mm** - a number - digits only - 250 or 250.5, not 250mm<br>**cross spacing mm** - a number - digits only - 250 or 250.5, not 250mm<br>**replace existing** - yes or no - true or false; optional |
 | **You get** | pattern, made new, read back, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -931,7 +931,7 @@ Draws one dimension string per element through every face of it that faces one w
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**direction** - text<br>**offset mm** - a number - digits only - 250 or 250.5, not 250mm<br>**with overall** - yes or no - true or false; optional<br>**side** - text; optional, left out means *keep* |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**direction** - text; optional<br>**offset mm** - a number - digits only - 250 or 250.5, not 250mm<br>**with overall** - yes or no - true or false; optional<br>**side** - text; optional, left out means *keep* |
 | **You get** | created, segments disagree, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1256,7 +1256,7 @@ Moves a section's, detail's or elevation's cut plane forward or back along the w
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view name** - text<br>**offset mm** - a number - digits only - 250 or 250.5, not 250mm<br>**through mm** - text |
+| **You say** | **view name** - text<br>**offset mm** - a number - digits only - 250 or 250.5, not 250mm<br>**through mm** - text; optional |
 | **You get** | moved mm, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1791,7 +1791,7 @@ Lists the views that show a Revit link By Linked View or Custom rather than By H
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **link name** - text |
+| **You say** | **link name** - text; optional |
 | **You get** | usage, not by host, findings |
 | **Built for Revit** | 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |

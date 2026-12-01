@@ -33,6 +33,12 @@ purpose: >
   Edits railings already placed - a new path, a new host or none, another
   railing type, flipped to the other side, or reset to the host's path.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `pathMm`, `host`,
+# `railingTypeName`. The words beside each say what an empty value means,
+# and the C# already reads empty as not asked, so a value left out now binds
+# as if typed empty - where the binder refused it as one "the CALLER
+# supplies". impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -43,14 +49,20 @@ contract:
     - name: pathMm
       type: string
       source: request
+      optional: true
+      absent: ""
     # An element id to host the railings, "none" to free them; EMPTY keeps it.
     - name: host
       type: string
       source: request
+      optional: true
+      absent: ""
     # A railing type by name; an EMPTY value keeps the type.
     - name: railingTypeName
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: flip
       type: bool
       source: request

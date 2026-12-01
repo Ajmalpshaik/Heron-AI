@@ -281,7 +281,7 @@ Attaches the tops or bases of walls to the roof, floor or ceiling above or below
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **where** - text<br>**detach** - yes or no - true or false; optional |
+| **You say** | **where** - text; optional<br>**detach** - yes or no - true or false; optional |
 | **You get** | attached, attached ids, findings |
 | **Built for Revit** | 2025, 2026, 2027 |
 | **Proved on Revit** | 2026 |
@@ -425,7 +425,7 @@ Copies model elements from another open document - a project or a family - into 
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **source document title** - text<br>**categories** - text<br>**element ids** - text<br>**offset mm** - text<br>**from link** - yes or no - true or false; optional<br>**labels** - yes or no - true or false; optional<br>**label contains** - text; optional, left out means *all*<br>**place at mm** - text; optional, left out means *keep* |
+| **You say** | **source document title** - text<br>**categories** - text; optional<br>**element ids** - text; optional<br>**offset mm** - text; optional<br>**from link** - yes or no - true or false; optional<br>**labels** - yes or no - true or false; optional<br>**label contains** - text; optional, left out means *all*<br>**place at mm** - text; optional, left out means *keep* |
 | **You get** | copied, copied ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -486,7 +486,7 @@ Creates an assembly from the elements handed in - Create Assembly in the ribbon 
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **assembly name** - text<br>**naming category** - text |
+| **You say** | **assembly name** - text; optional<br>**naming category** - text; optional |
 | **You get** | assembly, member ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -766,7 +766,7 @@ Gives conceptual masses their mass floors - Mass Floors in the ribbon - so each 
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **level names** - text |
+| **You say** | **level names** - text; optional |
 | **You get** | added, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -885,7 +885,7 @@ Places railings - on every side of the stairs or ramps handed in, on the treads 
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **railing type name** - text<br>**placement** - text<br>**path mm** - text<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **railing type name** - text<br>**placement** - text; optional<br>**path mm** - text; optional<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused |
 | **You get** | made, railing ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1439,7 +1439,7 @@ Edits railings already placed - a new path, a new host or none, another railing 
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **path mm** - text<br>**host** - text<br>**railing type name** - text<br>**flip** - yes or no - true or false; optional<br>**reset** - yes or no - true or false; optional |
+| **You say** | **path mm** - text; optional<br>**host** - text; optional<br>**railing type name** - text; optional<br>**flip** - yes or no - true or false; optional<br>**reset** - yes or no - true or false; optional |
 | **You get** | edited, edited ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1710,7 +1710,7 @@ Makes one Revit group from the given elements — a repeated toilet block, a typ
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **name** - text |
+| **You say** | **name** - text; optional |
 | **You get** | group id, grouped, group name, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -2138,7 +2138,7 @@ Hosts a FACE-BASED family on the face it finds looking up to a ceiling, down to 
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **symbol** - by name, as Revit writes it<br>**points mm** - text<br>**ray** - text<br>**view3 d** - a 3D view BY NAME - "{3D}". A plan or a section is refused: the fragment casts a ray through the view<br>**facing** - text<br>**search links** - yes or no - true or false; optional |
+| **You say** | **symbol** - by name, as Revit writes it<br>**points mm** - text<br>**ray** - text; optional<br>**view3 d** - a 3D view BY NAME - "{3D}". A plan or a section is refused: the fragment casts a ray through the view<br>**facing** - text; optional<br>**search links** - yes or no - true or false; optional |
 | **You get** | created, placed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -2435,7 +2435,7 @@ Places a wall sweep or reveal along each wall handed in - skirting at the base, 
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **sweep type name** - text<br>**side** - text<br>**height mm** - a number - digits only - 250 or 250.5, not 250mm<br>**reveal** - yes or no - true or false; optional |
+| **You say** | **sweep type name** - text<br>**side** - text; optional<br>**height mm** - a number - digits only - 250 or 250.5, not 250mm<br>**reveal** - yes or no - true or false; optional |
 | **You get** | made, sweep ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -3445,7 +3445,7 @@ Sets up a railing type - its top rail type and height, its handrail type, height
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **railing type name** - text<br>**duplicate as** - text<br>**top rail type name** - text<br>**top rail height mm** - a number - digits only - 250 or 250.5, not 250mm<br>**handrail type name** - text<br>**handrail height mm** - a number - digits only - 250 or 250.5, not 250mm<br>**handrail side** - text |
+| **You say** | **railing type name** - text<br>**duplicate as** - text; optional<br>**top rail type name** - text; optional<br>**top rail height mm** - a number - digits only - 250 or 250.5, not 250mm<br>**handrail type name** - text; optional<br>**handrail height mm** - a number - digits only - 250 or 250.5, not 250mm<br>**handrail side** - text; optional |
 | **You get** | railing type, changed type id, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |

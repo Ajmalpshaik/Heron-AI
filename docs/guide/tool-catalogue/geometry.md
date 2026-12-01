@@ -143,7 +143,7 @@ Creates a toposolid - native terrain - from a boundary of points with heights an
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **boundary mm** - text<br>**points mm** - text<br>**cad import** - text<br>**cad layers** - text<br>**type name** - text<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **boundary mm** - text; optional<br>**points mm** - text; optional<br>**cad import** - text; optional<br>**cad layers** - text; optional<br>**type name** - text; optional<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused |
 | **You get** | toposolid, findings |
 | **Built for Revit** | 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -231,7 +231,7 @@ Edits the shape of floors, roofs and toposolids - adds points or split lines, ra
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **mode** - text<br>**shape mm** - text |
+| **You say** | **mode** - text<br>**shape mm** - text; optional |
 | **You get** | edited, edited ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -591,7 +591,7 @@ Places adaptive components by their placement points - on points given in millim
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **family type** - by name, as Revit writes it<br>**points mm** - text<br>**on nodes of** - text |
+| **You say** | **family type** - by name, as Revit writes it<br>**points mm** - text; optional<br>**on nodes of** - text; optional |
 | **You get** | placed, placed ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -621,7 +621,7 @@ Works out the cheapest way to connect a loose set of elements and reports the OR
 | **Kind** | Answers a question (`ANALYZE`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **mode** - text<br>**group keys** - a list - comma separated<br>**orthogonal distance** - yes or no - true or false |
+| **You say** | **mode** - text<br>**group keys** - a list - comma separated; optional<br>**orthogonal distance** - yes or no - true or false |
 | **You get** | order, links, total length mm, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1002,7 +1002,7 @@ Turns walls, grids, model and detail lines, reference planes, room separation an
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **snap degrees** - a number - digits only - 250 or 250.5, not 250mm<br>**max off degrees** - a number - digits only - 250 or 250.5, not 250mm |
+| **You say** | **snap degrees** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0*<br>**max off degrees** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0* |
 | **You get** | straightened, straightened ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

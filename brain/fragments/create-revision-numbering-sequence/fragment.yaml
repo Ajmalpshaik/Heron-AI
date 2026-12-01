@@ -42,6 +42,12 @@ purpose: >
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `numberType`,
+# `copyFrom`. The words beside each say what an empty value means, and the
+# C# already reads empty as not asked, so a value left out now binds as if
+# typed empty - where the binder refused it as one "the CALLER supplies".
+# impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -54,10 +60,14 @@ contract:
     - name: numberType
       type: string
       source: request
+      optional: true
+      absent: ""
     # A sequence to DUPLICATE, by name; empty makes a new one.
     - name: copyFrom
       type: string
       source: request
+      optional: true
+      absent: ""
     # Numeric only: a whole number, 1 or more.
     - name: minimumDigits
       type: string

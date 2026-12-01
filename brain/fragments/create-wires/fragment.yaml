@@ -38,6 +38,12 @@ purpose: >
   sockets, lights and other devices, or along given points - arc or chamfer
   wiring, as the Wire tool draws.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `pointsMm`,
+# `wireType`, `wiringStyle`. The words beside each say what an empty value
+# means, and the C# already reads empty as not asked, so a value left out
+# now binds as if typed empty - where the binder refused it as one "the
+# CALLER supplies". impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -56,14 +62,20 @@ contract:
     - name: pointsMm
       type: string
       source: request
+      optional: true
+      absent: ""
     # A wire type by name; an EMPTY value takes the project's first.
     - name: wireType
       type: string
       source: request
+      optional: true
+      absent: ""
     # "arc" or "chamfer"; an EMPTY value means arc.
     - name: wiringStyle
       type: string
       source: request
+      optional: true
+      absent: ""
     # How near in plan a device's connector must be to an end point for the
     # wire to land on it; 0 means 300 mm.
     - name: snapMm

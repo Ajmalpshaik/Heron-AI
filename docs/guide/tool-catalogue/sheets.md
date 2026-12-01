@@ -143,7 +143,7 @@ Creates a revision in the project and fills in its description, date, issued by,
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **description** - text<br>**revision date** - text<br>**issued by** - text<br>**issued to** - text<br>**show** - text<br>**numbering** - text<br>**issue state** - text |
+| **You say** | **description** - text<br>**revision date** - text<br>**issued by** - text<br>**issued to** - text<br>**show** - text; optional<br>**numbering** - text; optional<br>**issue state** - text; optional |
 | **You get** | created, sequence, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -172,7 +172,7 @@ Makes a new revision numbering sequence - New and Duplicate in Sheet Issues/Revi
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name** - text<br>**number type** - text<br>**copy from** - text<br>**minimum digits** - text<br>**starting number** - text<br>**prefix** - text<br>**suffix** - text<br>**custom sequence** - text |
+| **You say** | **name** - text<br>**number type** - text; optional<br>**copy from** - text; optional<br>**minimum digits** - text<br>**starting number** - text<br>**prefix** - text<br>**suffix** - text<br>**custom sequence** - text |
 | **You get** | created, findings |
 | **Built for Revit** | 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -201,7 +201,7 @@ Makes one revision for each distinct date typed in a text note on a sheet, and a
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **description** - text<br>**date format** - text<br>**only dates** - text<br>**issued by** - text<br>**issued to** - text<br>**numbering** - text<br>**issue state** - text |
+| **You say** | **description** - text<br>**date format** - text<br>**only dates** - text<br>**issued by** - text; optional<br>**issued to** - text<br>**numbering** - text; optional<br>**issue state** - text; optional |
 | **You get** | dates found, revisions created, revisions reused, revisions added to sheets, sheets changed, date revisions |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -383,7 +383,7 @@ Changes one revision numbering sequence - the Edit button in Sheet Issues/Revisi
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name** - text<br>**new name** - text<br>**minimum digits** - text<br>**starting number** - text<br>**prefix** - text<br>**suffix** - text<br>**custom sequence** - text |
+| **You say** | **name** - text; optional<br>**new name** - text; optional<br>**minimum digits** - text<br>**starting number** - text<br>**prefix** - text<br>**suffix** - text<br>**custom sequence** - text |
 | **You get** | changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -733,7 +733,7 @@ Sets the paper size, orientation and fit, and saves them as a named print settin
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **paper size name** - text<br>**orientation** - text<br>**zoom to fit** - yes or no - true or false<br>**save as name** - text |
+| **You say** | **paper size name** - text; optional<br>**orientation** - text<br>**zoom to fit** - yes or no - true or false<br>**save as name** - text; optional |
 | **You get** | applied, saved as |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -762,7 +762,7 @@ Sets the two project-wide revision settings in Sheet Issues/Revisions: the Numbe
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **numbering** - text<br>**arc length mm** - text |
+| **You say** | **numbering** - text; optional<br>**arc length mm** - text; optional |
 | **You get** | changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

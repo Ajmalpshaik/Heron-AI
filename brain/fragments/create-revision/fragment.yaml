@@ -40,6 +40,12 @@ purpose: >
   back.** A value that does not read back after the revision exists throws,
   and the add-in rolls the whole call back - never a half-filled row.
 
+# ROW 5b-2109 (2026-11-30, issue #1566; the sweep of every card for row
+# 5b-2065's shape): `optional: true` and `absent: ""` on `show`,
+# `numbering`, `issueState`. The words beside each say what an empty value
+# means, and the C# already reads empty as not asked, so a value left out
+# now binds as if typed empty - where the binder refused it as one "the
+# CALLER supplies". impl/ is unchanged.
 contract:
   needs:
     - name: doc
@@ -61,16 +67,22 @@ contract:
     - name: show
       type: string
       source: request
+      optional: true
+      absent: ""
     # 2022 on, a numbering sequence's name ("Numeric", "Custom"). 2020 and
     # 2021 have no named sequences: "numeric", "alphanumeric" or "none".
     # Empty leaves Revit's default.
     - name: numbering
       type: string
       source: request
+      optional: true
+      absent: ""
     # "issue" issues it after every other column is written. Empty does not.
     - name: issueState
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: created
       role: result
