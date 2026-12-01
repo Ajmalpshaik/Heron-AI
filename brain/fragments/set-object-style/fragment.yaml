@@ -241,3 +241,11 @@ utterances:
   # declaring LIST_CATEGORIES' two material questions sent to the read on the
   # model backend the first time they were tried.
   - set the material of generic models in object styles
+  # ADDED 2026-12-01, row 5b-1954 (issue #1188). On lexical "change the
+  # furniture category's material in object styles to oak" - a request -
+  # reached LIST_CATEGORIES, the read. Lines tried here before pulled the
+  # read's questions to this write on the re-ranked backends, since removed
+  # (D-201, D-203); on lexical these two moved no question. Neither is a
+  # measured sentence.
+  - change the Casework category's material to Walnut
+  - change the Plumbing Fixtures category's material to Porcelain in Object Styles
