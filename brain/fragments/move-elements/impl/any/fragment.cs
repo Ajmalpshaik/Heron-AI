@@ -3,6 +3,15 @@
 // `unverified`, `movedIds`, `notAtPoint`, `noLocationPoint`,
 // `notModelElements` and `findings` behind.
 //
+// VERSION 6 (2026-12-01) - ROW 5b-2054 (issue #1445), Revit 2020. In a family,
+// free extrusions sketched on Ref. Level moved sideways but not up, and the
+// answer said only "2 did not move". A family form that did not move now gets
+// a finding with the likely reason - held to the plane it is sketched on, or
+// locked to a reference plane - and the next step: its own start and end in
+// Properties, or a move of that plane. Said as LIKELY: the Revit rule is not
+// confirmed. What moves is unchanged; making this card do the lift itself is
+// the owner's question (docs/OPEN-QUESTIONS.md), not built.
+//
 // VERSION 5 (2026-11-26) - ROW 5b-2069 (issue #1479), Revit 2020. Six
 // sprinklers handed in with offset 0,0,0 came back `moved 6` and "6 moved the
 // whole offset" while `movedIds` was empty - version 4 counted every element
@@ -351,4 +360,63 @@ else if (overshot > 0)
     findings.Add(string.Format("{0} moved FURTHER than the offset - usually a tag handed in with the element "
         + "it tags, which carried it as well. Each is in `unverified`; move the elements without their "
         + "tags, or the tags alone with MOVE_ANNOTATION", overshot));
+
+// VERSION 6 (row 5b-2054, issue #1445): IN A FAMILY, A FORM THAT DID NOT MOVE
+// IS GIVEN A REASON AND A NEXT STEP. On Revit 2020 two free extrusions
+// sketched on Ref. Level moved 100 mm sideways and not at all 100 mm up, and
+// boxes locked to reference planes did not go up either; version 5 said only
+// "2 did not move". The Revit rule is not confirmed, so the reason is said as
+// LIKELY. Nothing here changes what moves - the forms stay `blocked`.
+if (doc.IsFamilyDocument && blocked.Count > 0)
+{
+    var offPlane = new List<ElementId>();     // the offset leaves the plane it is sketched on
+    var onPlane = new List<ElementId>();      // the offset stays on that plane
+    var planeUnknown = new List<ElementId>(); // a sweep, or a sketch that could not be read
+    foreach (var id in blocked)
+    {
+        var form = doc.GetElement(id) as GenericForm;
+        if (form == null) continue;
+        XYZ normal = null;
+        try
+        {
+            // An extrusion's or a revolve's sketch, a blend's base - as
+            // ARRAY_FAMILY_FORMS reads them. A sweep's path may be picked
+            // rather than sketched, so it is not guessed at.
+            var sketch = form is Extrusion ? ((Extrusion)form).Sketch
+                : form is Revolution ? ((Revolution)form).Sketch
+                : form is Blend ? ((Blend)form).BottomSketch : null;
+            if (sketch != null && sketch.SketchPlane != null) normal = sketch.SketchPlane.GetPlane().Normal;
+        }
+        catch (Exception)
+        {
+            // A sketch that cannot be read is not a reason to stop the answer;
+            // the form is named without the plane test.
+            normal = null;
+        }
+        if (normal == null) planeUnknown.Add(id);
+        else if (Math.Abs(offset.DotProduct(normal)) >= tolerance) offPlane.Add(id);
+        else onPlane.Add(id);
+    }
+
+    Func<List<ElementId>, string> idList = ids =>
+    {
+        var shown = ids.Take(10).Select(i => i.ToString()).ToArray();
+        return string.Join(", ", shown) + (ids.Count > shown.Length ? ", ..." : "");
+    };
+    if (offPlane.Count > 0)
+        findings.Add(string.Format("{0} family form(s) did not move (id {1}). The offset leaves the plane each "
+            + "one is sketched on, and in a family a form is most likely held to that plane - a move along it "
+            + "works, a move off it does nothing here. To lift or lower one, change its own start and end "
+            + "(an extrusion's Extrusion Start and Extrusion End in Properties), or move the reference plane or "
+            + "level it is sketched on or locked to", offPlane.Count, idList(offPlane)));
+    if (onPlane.Count > 0)
+        findings.Add(string.Format("{0} family form(s) did not move although the offset stays on the plane "
+            + "each one is sketched on (id {1}) - most likely held by a lock to a reference plane or by a "
+            + "labelled dimension. Move the reference plane it is locked to, or unlock it and move it again",
+            onPlane.Count, idList(onPlane)));
+    if (planeUnknown.Count > 0)
+        findings.Add(string.Format("{0} family form(s) did not move (id {1}) - most likely held to the plane "
+            + "it is drawn on or to a reference plane it is locked to. Move that plane, or change the form's "
+            + "own extents in Properties", planeUnknown.Count, idList(planeUnknown)));
+}
 }

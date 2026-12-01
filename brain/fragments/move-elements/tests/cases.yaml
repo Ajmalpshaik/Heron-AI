@@ -66,7 +66,46 @@ positive:
       category, version 3 moved it too, and the CurveElement half of the rule
       stays unexercised - say so
 
+  # VERSION 6 (2026-12-01) - row 5b-2054, issue #1445. Each FAILS on version 5,
+  # which answered only "2 did not move" with no reason. NOT RUN. NEEDS-CHECKING
+  # QS11, in the same scratch family as Group QS. Run on version 4 (QS2, QS3,
+  # QS8), the two free extrusions and the locked boxes all came back `blocked`
+  # on 0,0,100 - the first version 4 case above FAILED as written there. Version
+  # 6 does not change what moves; it says why.
+  - given: >
+      the two free extrusions sketched on Ref. Level, ids from
+      REPORT_FAMILY_FORMS which=solid, offset 0,0,100
+    expect: >
+      both in `blocked` as before, moved 0, AND a finding naming both ids that
+      says the offset leaves the plane each is sketched on, that a form is
+      most likely held to that plane, and to change its Extrusion Start and
+      Extrusion End or move the plane it is sketched on or locked to. If they
+      MOVE instead, the version 4 case above holds and this finding must not
+      appear - write that down
+  - given: one box with its faces locked to reference planes, offset 0,0,100
+    expect: >
+      in `blocked`, NOT in `movedIds`, with the same finding naming its id -
+      the offset leaves its sketch plane
+  - given: the same locked box, offset 100,0,0 (along its sketch plane)
+    expect: >
+      write down what it did. If `blocked`, the finding that the offset stays
+      on its sketch plane and a lock to a reference plane most likely holds
+      it - never the "leaves the plane" sentence. If moved, no family-form
+      finding at all
+
 negative:
+  # VERSION 6 (2026-12-01) - row 5b-2054. NOT RUN. NEEDS-CHECKING QS11. The
+  # reason is for a family form that did not move, and for nothing else.
+  - given: the two free extrusions, offset 100,0,0 - sideways, as QS2 moved them on version 4
+    expect: >
+      moved 2, `movedIds` both, and NO family-form finding - only the
+      outcome sentence. A reason printed when nothing was blocked is the defect
+  - given: >
+      in a PROJECT, 2 of 4 ducts inside a Revit group, offset 0,0,200
+    expect: >
+      the 2 group members in `blocked` by id, and NO family-form finding - the
+      reason is said in a family document only
+
   # VERSION 5 (2026-11-26) - row 5b-2069, issue #1479. FAILS on version 4,
   # which answered `moved 6` and "6 moved the whole offset" with `movedIds`
   # empty. NOT RUN. NEEDS-CHECKING QS10.
