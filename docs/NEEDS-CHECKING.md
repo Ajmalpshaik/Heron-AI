@@ -1791,3 +1791,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RH - the job methods rewritten on the owner's standard on 2026-11-28: the family method run stage by stage with him, and the two tool steps that wrote down they have never been run (2026-11-28)
 
 **Its own file:** [`needs-checking/group-rh.md`](needs-checking/group-rh.md)
+
+## Group RI - ADD_FAMILY_CONNECTOR version 10: the connector on the form's own face, no reference plane made for it - DRAFT until proved (2026-11-29)
+
+**Its own file:** [`needs-checking/group-ri.md`](needs-checking/group-ri.md)
