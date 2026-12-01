@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#981](https://github.com/Ajmalpshaik/Heron-AI/issues/981) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+Tracked as GitHub issue [#1571](https://github.com/Ajmalpshaik/Heron-AI/issues/1571) since 2026-12-01: check IR16 - tick it there.
+
 Tracked as GitHub issue [#1568](https://github.com/Ajmalpshaik/Heron-AI/issues/1568) since 2026-11-30: check IR15 - tick it there.
 
 From [row 5b-1317](../fragment-issues/section-5b-rows-1301-1325.md). On 2026-10-22 the owner built a nested
@@ -120,3 +122,34 @@ needs on other cards whose C# already read empty as not asked - each named FIXED
 [`tests/test_left_out_values.py`](../../tests/test_left_out_values.py) - and none of those left-out calls has
 been run in Revit. **Not asked here:** Revit 2021 to 2027; a call leaving out all four (the card's read mode,
 a case in its `tests/cases.yaml`).
+
+### Added 2026-12-01 - IR16: version 6's Pressure Drop on a pipe connector ([row 5b-2111](../fragment-issues/row-5b-2111.md))
+
+Another thing this group's runs never asked: `pressureDrop`. On 2026-12-01, on the owner's PC (Revit 2020,
+through the chat, a fan coil unit family), `SET_FAMILY_CONNECTOR_ROLES` version 5 refused `pressureDrop=25000`
+on a Hydronic Supply pipe connector - *"has no Pressure Drop in this Revit"* - with `lossMethod=Specific Loss` in
+the same call and again after Specific Loss was kept; `LINK_FAMILY_PARAMETER` found the connector's Pressure Drop
+by its name and linked it. Version 5 asked every connector for `RBS_PRESSURE_DROP`, and checked the pressure
+before the call's own loss method was written. Version 6 (FRG-MEP-055, DRAFT; version 5's proof kept as a
+record) looks a connector's Pressure Drop up by its domain - a pipe connector's `RBS_PIPE_PRESSUREDROP_PARAM`
+first, a duct connector's `RBS_PRESSURE_DROP` first, then the other "Pressure Drop" parameters of the Revit 2020
+API reference, the first the connector has as a number - with one lookup for the check, the write and the
+read-back; it looks the pressure up again after a `lossMethod` in the same call is written, and rolls the whole
+call back if the connector still has none. An electrical connector stays refused. **None of it has run in Revit.**
+
+**Where:** Revit 2020 only - the owner's Windows PC; nothing in the cloud can run it. Heron from the branch of
+the pull request that carries row 5b-2111's fix, or `main` once it merges, its add-in built from it. A scratch
+Mechanical Equipment family from `Metric Mechanical Equipment.rft`, in `%TEMP%\heron-work\group-ir` - never a
+job model and never the owner's own family - with a Hydronic Supply pipe connector (round, Flow Configuration
+Preset), a duct connector and an electrical connector; IR1's *Heron Connector Ticks Test* with those added by
+`ADD_FAMILY_CONNECTOR` will do. Every part rolled back unless the owner chooses Keep. Through the chat
+(`revit_change`), the route the refused calls took, or the command line in IR15's form; write down which route.
+IR15 (issue [#1568](https://github.com/Ajmalpshaik/Heron-AI/issues/1568)) asks for the same kind of family and
+can be run in the same sitting.
+
+| # | Run | Look for |
+|---|---|---|
+| **IR16** | Revit 2020: `SET_FAMILY_CONNECTOR_ROLES` version 6's `pressureDrop` (row 5b-2111), each part rolled back unless the owner chooses Keep. **(a)** the Hydronic Supply pipe connector, settings "lossMethod=Specific Loss; pressureDrop=25000", in ONE call. **(b)** after (a) kept, or on a pipe connector already at Specific Loss: "pressureDrop=12000" alone. **(c)** "pressureDrop=25000" alone on a pipe connector whose Loss Method is Not Defined. **(d)** the negative: "pressureDrop=25000" on the ELECTRICAL connector. **(e)** the duct connector: "lossMethod=Specific Loss; pressureDrop=50" | **(a)** runs; `changed` says Loss Method **Specific Loss** and Pressure Drop **25000 Pa**; the connector's Properties show Loss Method Specific Loss and Pressure Drop 25000 Pa (25 kPa). **(b)** runs and reads back **12000 Pa**. **(c)** refused or failed naming the read-only Pressure Drop and saying to set `lossMethod` in the same call; nothing changed. **(d)** refused before anything changes - *"has no Pressure Drop"* - nothing changed. **(e)** record what it does - set and read back, or refused, in its words: Group BZ's BZ6 asks this of a duct connector and is NOT RUN, so this is its first measurement. **A FAIL proves something:** (a) or (b) refused *"has no Pressure Drop"* means none of the three Revit 2020 "Pressure Drop" parameters is the pipe connector's - RevitLookup the connector, write down which parameter its Properties "Pressure Drop" is, and that is a new 5b row. (a) refused as read-only after the loss method was written means Revit 2020 does not make the Pressure Drop writable in the call that sets Specific Loss - record it in Revit's words. **Then**, and only on the owner's word, after the proof draft: `python brain/heron_validate.py accept set-family-connector-roles --by "Ajmal PS"` |
+
+**Not asked here:** Revit 2021 to 2027; `lossCoefficient` on a pipe connector, which may have the same shape
+and is IR11's question, unchanged by version 6.

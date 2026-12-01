@@ -73,6 +73,15 @@
 // Revit says a connector on a plane alone "may be moved later along" it, so it
 // is NOT locked there; that is row 5b-1568.
 //
+// VERSION 6 (2026-12-01): A PIPE CONNECTOR'S PRESSURE DROP (row 5b-2111).
+// "pressureDrop" looked for RBS_PRESSURE_DROP on every connector, and a family
+// pipe connector in Revit 2020 has not got it, so the setting was refused on
+// a Hydronic Supply connector whose Pressure Drop was there in Properties. It
+// is looked up by domain now (pressureOf), the same way in the check, the
+// write and the read-back; and when lossMethod comes in the same call, the
+// pressure is looked up after the loss method is written and Revit has
+// regenerated.
+//
 // `settings` IS ONE VALUE, "system=Global; flowDirection=In; flip=true". The
 // binder refuses an absent string need (HeronBindingNote.AbsentValue), so ten
 // separate optional settings would have to be typed empty on every call; one
@@ -196,6 +205,35 @@ Func<ConnectorElement, Tuple<BuiltInParameter, Type>> powerFactorStateOf = c =>
 
 Func<ConnectorElement, Tuple<BuiltInParameter, Type>, Parameter> parameterOf = (c, which) =>
     which == null ? null : c.get_Parameter(which.Item1);
+
+// VERSION 6: A CONNECTOR'S PRESSURE DROP, by domain. Versions 2 to 5 asked
+// every connector for RBS_PRESSURE_DROP alone, and a family PIPE connector in
+// Revit 2020 has not got it: "pressureDrop=25000" was refused "has no Pressure
+// Drop in this Revit" on a Hydronic Supply connector whose Pressure Drop
+// LINK_FAMILY_PARAMETER found by its name and linked (row 5b-2111). The Revit
+// 2020 API reference labels three built-in parameters "Pressure Drop" -
+// RBS_PRESSURE_DROP, RBS_DUCT_PRESSURE_DROP and RBS_PIPE_PRESSUREDROP_PARAM. A
+// pipe connector is asked for the pipe one first, a duct connector for
+// RBS_PRESSURE_DROP first, as before; then the other two. The first the
+// connector carries as a number is its Pressure Drop. Which one a pipe
+// connector carries is measured by Group IR's IR16, not here.
+Func<ConnectorElement, Parameter> pressureOf = c =>
+{
+    BuiltInParameter[] order;
+    if (c.Domain == Domain.DomainPiping)
+        order = new[] { BuiltInParameter.RBS_PIPE_PRESSUREDROP_PARAM, BuiltInParameter.RBS_PRESSURE_DROP,
+            BuiltInParameter.RBS_DUCT_PRESSURE_DROP };
+    else if (c.Domain == Domain.DomainHvac)
+        order = new[] { BuiltInParameter.RBS_PRESSURE_DROP, BuiltInParameter.RBS_DUCT_PRESSURE_DROP,
+            BuiltInParameter.RBS_PIPE_PRESSUREDROP_PARAM };
+    else return null;
+    foreach (var bip in order)
+    {
+        var p = c.get_Parameter(bip);
+        if (p != null && p.StorageType == StorageType.Double) return p;
+    }
+    return null;
+};
 
 // An enum parameter's value as its name - "In", "Preset" - or null.
 Func<ConnectorElement, Tuple<BuiltInParameter, Type>, string> enumRead = (c, which) =>
@@ -924,7 +962,13 @@ else
             canTake("Power Factor State", "an electrical connector's", powerFactorStateOf(c), wantPowerFactorState);
             if (wantCoefficient.HasValue && c.get_Parameter(BuiltInParameter.RBS_LOSS_COEFFICIENT) == null)
                 problems.Add(label(c) + " has no Loss Coefficient in this Revit.");
-            if (wantPressure.HasValue && c.get_Parameter(BuiltInParameter.RBS_PRESSURE_DROP) == null)
+            // VERSION 6: by domain (pressureOf). With lossMethod in the same call
+            // the Pressure Drop is looked up again AFTER the loss method is
+            // written, so a connector whose field appears only then is not
+            // refused here; one that has none even then fails the call there.
+            if (wantPressure.HasValue && c.Domain != Domain.DomainHvac && c.Domain != Domain.DomainPiping)
+                problems.Add(label(c) + " is a " + domainWords(c) + " connector - Pressure Drop is a duct or pipe connector's.");
+            else if (wantPressure.HasValue && wantLossMethod == null && pressureOf(c) == null)
                 problems.Add(label(c) + " has no Pressure Drop in this Revit.");
             if (wantDescription != null && c.get_Parameter(BuiltInParameter.RBS_CONNECTOR_DESCRIPTION) == null)
                 problems.Add(label(c) + " has no Description in this Revit.");
@@ -1207,12 +1251,16 @@ else if (refused == null)
         changed.Add(label(c) + ": " + what + " " + (now == null ? "" : spaced(now) + " -> ") + spaced(name) + ".");
     };
 
-    Action<ConnectorElement, BuiltInParameter, double, string, string> setNumber = (c, bip, value, what, unit) =>
+    Action<ConnectorElement, Parameter, double, string, string> setNumber = (c, p, value, what, unit) =>
     {
-        var p = c.get_Parameter(bip);
         if (p.IsReadOnly)
-            throw new InvalidOperationException(label(c) + "'s " + what + " is read-only - set lossMethod in the same "
-                + "call first. The call failed, and Heron rolls the whole call back.");
+        {
+            var lossNow = enumRead(c, lossMethodOf(c));
+            throw new InvalidOperationException(label(c) + "'s " + what + " is read-only"
+                + (lossNow == null ? "" : " while its Loss Method reads " + spaced(lossNow))
+                + " - set lossMethod in the same call to the one that uses it. The call failed, and Heron rolls the "
+                + "whole call back.");
+        }
         attempt(what + " on " + label(c), () => p.Set(value));
         changed.Add(label(c) + ": " + what + " " + unit + ".");
     };
@@ -1278,12 +1326,22 @@ else if (refused == null)
         if (wantFlowDirection != null) setEnum(c, "Flow Direction", flowDirectionOf(c), wantFlowDirection);
         if (wantFlowConfiguration != null) setEnum(c, "Flow Configuration", flowConfigurationOf(c), wantFlowConfiguration);
         if (wantLossMethod != null) setEnum(c, "Loss Method", lossMethodOf(c), wantLossMethod);
+        // VERSION 6: the loss method decides which number the connector takes,
+        // so Revit regenerates before the coefficient or the pressure is
+        // looked up and written.
+        if (wantLossMethod != null && (wantCoefficient.HasValue || wantPressure.HasValue)) doc.Regenerate();
         if (wantCoefficient.HasValue)
-            setNumber(c, BuiltInParameter.RBS_LOSS_COEFFICIENT, wantCoefficient.Value, "Loss Coefficient",
+            setNumber(c, c.get_Parameter(BuiltInParameter.RBS_LOSS_COEFFICIENT), wantCoefficient.Value, "Loss Coefficient",
                 wantCoefficient.Value.ToString(invariant));
         if (wantPressure.HasValue)
-            setNumber(c, BuiltInParameter.RBS_PRESSURE_DROP, wantPressure.Value, "Pressure Drop",
+        {
+            var pressure = pressureOf(c);
+            if (pressure == null)
+                throw new InvalidOperationException(label(c) + " has no Pressure Drop in this Revit, even with its Loss "
+                    + "Method set. The call failed, and Heron rolls the whole call back.");
+            setNumber(c, pressure, wantPressure.Value, "Pressure Drop",
                 (wantPressure.Value / pascal).ToString(invariant) + " Pa");
+        }
         if (wantDescription != null)
         {
             var p = c.get_Parameter(BuiltInParameter.RBS_CONNECTOR_DESCRIPTION);
@@ -1456,7 +1514,7 @@ else if (refused == null)
             && Math.Abs(c.get_Parameter(BuiltInParameter.RBS_LOSS_COEFFICIENT).AsDouble() - wantCoefficient.Value) > 1e-6)
             wrong(label(c) + "'s Loss Coefficient does not read " + wantCoefficient.Value.ToString(invariant) + ".");
         if (wantPressure.HasValue
-            && Math.Abs(c.get_Parameter(BuiltInParameter.RBS_PRESSURE_DROP).AsDouble() - wantPressure.Value) > 1e-6)
+            && (pressureOf(c) == null || Math.Abs(pressureOf(c).AsDouble() - wantPressure.Value) > 1e-6))
             wrong(label(c) + "'s Pressure Drop does not read what was set.");
         if (wantDescription != null && (c.get_Parameter(BuiltInParameter.RBS_CONNECTOR_DESCRIPTION).AsString() ?? "") != wantDescription)
             wrong(label(c) + "'s Description does not read \"" + wantDescription + "\".");
