@@ -700,6 +700,15 @@ namespace Heron.Revit.Addin
             // for - and two copies of this would drift.
             Func<string> bindAndCompile = () =>
             {
+                // EVERY BIND STARTS FROM THE THREE THE HOST ALWAYS HAS - row
+                // 5b-2100. D-142's second run calls this again, and the set the
+                // first run left named its selection need as bound already, so
+                // BindNeeds counted no need the selection could answer and the
+                // second run came back needs_unbound - with setup steps or
+                // without. The same three `bound` is made with above.
+                bound.Clear();
+                bound.UnionWith(new[] { "doc", "uidoc", "app" });
+
                 if (needs != null)
                 {
                     string binding;
@@ -1298,6 +1307,15 @@ namespace Heron.Revit.Addin
                     if (deleteRefused != null) return deleteRefused;
                     if (deleteAgain)
                     {
+                        // NOTHING THE FIRST RUN WAS HANDED IS HANDED AGAIN - row
+                        // 5b-2100. What it bound are elements the rollback has
+                        // put back as other objects; the second run binds its
+                        // own, and a need it binds without one (an optional list
+                        // left empty) must not leave the first run's behind for
+                        // the read-back to report as handed. Empty, as it was
+                        // before the first run bound anything; the second run's
+                        // setup steps and its bind fill it again.
+                        globals.__heron.Clear();
                         said = new HeronFailureNote();
                         goto runAgain;
                     }
