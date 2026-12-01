@@ -166,7 +166,7 @@ Version 7 (FRG-MEP-055, DRAFT) takes Fixture Units, still takes Demand, and name
 **None of it has run in Revit.**
 
 **Where:** Revit 2020 only - the owner's Windows PC; nothing in the cloud can run it. Heron from the branch of the
-pull request that carries row 5b-2112's fix (stacked on [#1573](https://github.com/Ajmalpshaik/Heron-AI/pull/1573)),
+pull request [#1601](https://github.com/Ajmalpshaik/Heron-AI/pull/1601), which carries row 5b-2112's fix (stacked on [#1573](https://github.com/Ajmalpshaik/Heron-AI/pull/1573)),
 or `main` once both merge, its add-in built from it. A scratch Mechanical Equipment family from
 `Metric Mechanical Equipment.rft`, in `%TEMP%\heron-work\group-ir` - never a job model and never the owner's own
 family - with a Sanitary pipe connector (round, Flow Configuration Calculated) and a duct connector; IR16's family
