@@ -158,6 +158,17 @@ compatibility-note: >
 #                                       TAP into the side of a duct; this one
 #                                       joins two ends already at one point
 
+# ELEMENTS KNOWN BY ID (2026-12-01, Revit 2020). Joining two known elements
+# took FILTER_ELEMENTS_BY_ID, then SET_SELECTION, then this - the selection
+# step is not needed: FILTER_ELEMENTS_BY_ID leaves `elements`, and this takes
+# them with expect_from="filter-elements-by-id where elementIds=<ids>". Asked
+# whether this card should take typed ids itself, the owner kept the binder's
+# rule - typed ids on a READ only (row 5b-441, HeronBindingNote.TypedIdsOnAWrite)
+# - so heron_resolve and the "never supplied" refusal now say the two-call
+# route instead. A comment only: impl/ is untouched and the proof stands.
+# A run drawn by CREATE_MEP_RUNS onto a connector can be joined there, with
+# its `joinEnds` (version 4), without this card at all.
+
 utterances:
   - they are touching but not connected
   - connect the open ends
