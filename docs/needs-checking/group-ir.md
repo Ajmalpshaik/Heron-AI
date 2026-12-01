@@ -138,7 +138,7 @@ read-back; it looks the pressure up again after a `lossMethod` in the same call 
 call back if the connector still has none. An electrical connector stays refused. **None of it has run in Revit.**
 
 **Where:** Revit 2020 only - the owner's Windows PC; nothing in the cloud can run it. Heron from the branch of
-the pull request that carries row 5b-2111's fix, or `main` once it merges, its add-in built from it. A scratch
+pull request [#1573](https://github.com/Ajmalpshaik/Heron-AI/pull/1573), which carries row 5b-2111's fix, or `main` once it merges, its add-in built from it. A scratch
 Mechanical Equipment family from `Metric Mechanical Equipment.rft`, in `%TEMP%\heron-work\group-ir` - never a
 job model and never the owner's own family - with a Hydronic Supply pipe connector (round, Flow Configuration
 Preset), a duct connector and an electrical connector; IR1's *Heron Connector Ticks Test* with those added by
