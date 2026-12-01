@@ -1521,3 +1521,18 @@ No option is recommended here: the session that found this was asked to record t
 **Nothing is changed until this is answered.** **Not checked:** the routing under (a) or (c) - no sentence was reworded; whether the host's cleaning turns *GFA* and *FAR* into plain words (that is the host's, not seen here); the 17 other all-capitals sentences' own routing; any sentence on a card, not a method.
 
 ---
+
+### 🟡 Q-106 — In a family, should Move elements LIFT a form itself, by changing its own start and end, when a plain move leaves it where it was? *(asked 2026-12-01, from row 5b-2054)*
+
+**Tracked as GitHub issue [#1609](https://github.com/Ajmalpshaik/Heron-AI/issues/1609) since 2026-12-01** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2054](../fragment-issues/row-5b-2054.md), issue [#1445](https://github.com/Ajmalpshaik/Heron-AI/issues/1445). On Revit 2020 (NEEDS-CHECKING [Group QS](../needs-checking/group-qs.md), QS2, QS3, QS8), in a scratch family, two free extrusions sketched on *Ref. Level* moved 100 mm sideways with [`MOVE_ELEMENTS`](../../brain/fragments/move-elements/fragment.yaml) but not at all 100 mm up, and boxes locked to reference planes did not go up either. So your fan body still cannot be lifted 240 mm onto its stand this way. Version 6 of the card (2026-12-01) now **says why** - a form is most likely held to the plane it is sketched on - and names the next step (its Extrusion Start and Extrusion End, or moving that plane). **It still does not lift anything.**
+
+**The question, in a modeller's words: when you ask Heron to move a family's forms up or down and they stay put, should Heron change each form's own start and end for you, so the form goes up - or only tell you, as it does now?**
+
+- **(a) Lift it** - for an extrusion, add the vertical part of the move to its Extrusion Start and Extrusion End when the form is sketched on a level; say each one it changed. **Cost:** a move tool that changes a form's own settings is a different job from moving; a form locked to reference planes or driven by a labelled parameter would fight it, and every kind of form (blend, sweep, revolve) needs its own rule - none of which has been seen in Revit.
+- **(b) Only say why** - as version 6 does; the lift is done in Properties or by moving the plane. **Cost:** your fan-body job stays a manual step.
+
+No option is recommended here: the session that found this was asked to record the choice, not to make it.
+
+**Nothing is changed until this is answered.** **Not checked:** the Revit rule itself (that a form is held to its sketch plane by the API move), a form on a vertical plane, a blend, sweep or revolve, Revit 2021 to 2027, and your fan family.
