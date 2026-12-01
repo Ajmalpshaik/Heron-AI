@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,20 @@ semantic-identity: "give these elements a material - on the element, its type or
 kind: action
 domain: revit.elements
 capability: SET_ELEMENT_MATERIAL
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 3 (2026-12-01, row 5b-1363 item 4, issue #950) - ONE SENTENCE. Its
+# refusal with nothing handed in said to pick the elements with
+# SELECT_BY_CATEGORY_NAME - a card merged into FILTER_ELEMENTS_BY_CATEGORY on
+# 2026-11-01 and refused since. It now names FILTER_ELEMENTS_BY_CATEGORY.
+# Nothing else in the C# moved. The owner's "wait" (2026-11-20) put this off to
+# the card's next change of C#; that was version 2, which left it, so it is
+# done now. Version 2 was PROVEN (the proof block below, kept as the record of
+# what it proved); its implementation's fingerprint moved, so this is DRAFT
+# until NEEDS-CHECKING Group RP is run (D-30).
+#
 # VERSION 2 (2026-11-26, row 5b-2035, issue #1380) - ONE SENTENCE. Its refusal
 # in a family said a form's material is SET_FAMILY_FORM_MATERIAL - a card
 # merged into LINK_FAMILY_PARAMETER on 2026-11-01 and refused since. It now

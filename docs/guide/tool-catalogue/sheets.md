@@ -231,7 +231,7 @@ Creates sheets with the numbers and names given, on a chosen title block. **A SH
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **numbers** - a list - comma separated; optional, left out means *none*<br>**names** - a list - comma separated; optional, left out means *none*<br>**title block name** - text; optional, left out means *from the source sheets*<br>**number suffix** - text; optional, left out means *none*<br>**name prefix** - text; optional, left out means *none*<br>**sheets** - text; optional, left out means *none*<br>**preview only** - yes or no - true or false; optional |
+| **You say** | **numbers** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none*<br>**names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none*<br>**title block name** - text; optional, left out means *from the source sheets*<br>**number suffix** - text; optional, left out means *none*<br>**name prefix** - text; optional, left out means *none*<br>**sheets** - text; optional, left out means *none*<br>**preview only** - yes or no - true or false; optional |
 | **You get** | created, numbered as, named as, values set, preview, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

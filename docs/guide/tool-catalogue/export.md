@@ -84,7 +84,7 @@ Writes views and sheets out as PNG, JPG, TIFF, BMP or TGA images at a chosen wid
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**folder** - text<br>**file prefix** - text<br>**pixel width** - a whole number - digits only - 250, not 250mm; optional, left out means *0*<br>**file type** - text; optional, left out means *png*<br>**dpi** - text; optional, left out means *keep* |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**folder** - text<br>**file prefix** - text<br>**pixel width** - a whole number - digits only - 250, not 250mm; optional, left out means *0*<br>**file type** - text; optional, left out means *png*<br>**dpi** - text; optional, left out means *keep* |
 | **You get** | exported, files written, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -113,7 +113,7 @@ Exports a set of views or sheets to DWG, one file each, into a folder. **The fir
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**folder** - text<br>**setup name** - text |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**folder** - text<br>**setup name** - text |
 | **You get** | created |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -142,7 +142,7 @@ Exports 3D views to FBX - the handover format for visualisation and coordination
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**folder** - text<br>**file name** - text |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**folder** - text<br>**file name** - text |
 | **You get** | exported |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |

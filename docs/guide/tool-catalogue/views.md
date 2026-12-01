@@ -115,7 +115,7 @@ Adds named columns to every schedule handed in, and separates THREE OUTCOMES the
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **field names** - a list - comma separated; optional, left out means *none*<br>**column name** - text; optional, left out means *none*<br>**part fields** - a list - comma separated; optional, left out means *keep*<br>**part separators** - a list - comma separated; optional, left out means *keep*<br>**edit existing** - yes or no - true or false; optional<br>**position** - text; optional, left out means *keep* |
+| **You say** | **field names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none*<br>**column name** - text; optional, left out means *none*<br>**part fields** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *keep*<br>**part separators** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *keep*<br>**edit existing** - yes or no - true or false; optional<br>**position** - text; optional, left out means *keep* |
 | **You get** | added, edited, column now, applied order |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -176,7 +176,7 @@ Colour-fills plans the way Revit's own Color Fill does it: sets the views' Color
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**category** - resolved BY NAME in Revit; a name matching twice is refused<br>**parameter name** - text; optional<br>**colours** - text; optional<br>**scheme to use** - text; optional<br>**legend** - text; optional<br>**clear scheme** - yes or no - true or false; optional |
+| **You say** | **view** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**category** - resolved BY NAME in Revit; a name matching twice is refused<br>**parameter name** - text; optional<br>**colours** - text; optional<br>**scheme to use** - text; optional<br>**legend** - text; optional<br>**clear scheme** - yes or no - true or false; optional |
 | **You get** | scheme name, scheme source, scheme applied, views changed, rows recoloured, legend placed, legends in view, legend at mm, entries |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -234,7 +234,7 @@ Applies one view template to a set of views. The office's standard, applied the 
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**template id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**template id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind |
 | **You get** | applied |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -292,7 +292,7 @@ Puts a named Scope Box onto views - the view's own Scope Box property - or clear
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**scope box name** - text |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**scope box name** - text |
 | **You get** | assigned |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -321,7 +321,7 @@ Closes open view TABS in the active project. It deletes nothing: the views thems
 |---|---|
 | **Kind** | Changes only what Revit shows - a selection, a zoom, a view (`EXECUTE`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view names** - a list - comma separated |
+| **You say** | **view names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | closed, closed names, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -408,7 +408,7 @@ Copies the whole Graphic Display Options dialog of one view - or of a view templ
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **source view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**target views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**sun settings** - text; optional, left out means *copy* |
+| **You say** | **source view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**target views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**sun settings** - text; optional, left out means *copy* |
 | **You get** | views copied, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -437,7 +437,7 @@ Copies the filters from one view onto other views - each filter WITH the overrid
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **source view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**target views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**only filter named** - text; optional |
+| **You say** | **source view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**target views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**only filter named** - text; optional |
 | **You get** | views changed, filters applied |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -790,7 +790,7 @@ Creates a filter that tests one parameter - or several, all or any of them (vers
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**filter name** - a list - comma separated; optional, left out means *none*<br>**category ids** - comma separated, resolved BY NAME in Revit; a name matching twice is refused; optional, left out means *INVALID*<br>**parameter name** - text<br>**match value** - text; optional, left out means *none*<br>**more rules** - text; optional, left out means *none*<br>**combine** - text; optional, left out means *and*<br>**colour** - text; optional, left out means *none*<br>**per value** - yes or no - true or false; optional<br>**name prefix** - text; optional, left out means *none* |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**filter name** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none*<br>**category ids** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *INVALID*<br>**parameter name** - text<br>**match value** - text; optional, left out means *none*<br>**more rules** - text; optional, left out means *none*<br>**combine** - text; optional, left out means *and*<br>**colour** - text; optional, left out means *none*<br>**per value** - yes or no - true or false; optional<br>**name prefix** - text; optional, left out means *none* |
 | **You get** | created, created ids, read back, values found |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1372,7 +1372,7 @@ Fills a legend view with a symbol legend - one legend component for each door, w
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**only used** - yes or no - true or false; optional, left out means *true*<br>**spacing mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *10*<br>**labels** - yes or no - true or false; optional, left out means *true* |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**only used** - yes or no - true or false; optional, left out means *true*<br>**spacing mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *10*<br>**labels** - yes or no - true or false; optional, left out means *true* |
 | **You get** | placed, placed ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1402,7 +1402,7 @@ Places views onto a sheet as viewports. The last step of drawing production, and
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **sheet id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused; optional<br>**at** - a point - MILLIMETRES, "x,y,z"; optional, left out means *0,0,0*<br>**old view id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**split into** - text; optional, left out means *none*<br>**segment** - text; optional, left out means *none* |
+| **You say** | **sheet id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional<br>**at** - a point - MILLIMETRES, "x,y,z"; optional, left out means *0,0,0*<br>**old view id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**split into** - text; optional, left out means *none*<br>**segment** - text; optional, left out means *none* |
 | **You get** | placed, swapped, placed count, distinct positions, placed at |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1570,7 +1570,7 @@ Takes a filter off a view - or, when asked, deletes it from the project entirely
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**filter names** - a list - comma separated<br>**delete from project** - yes or no - true or false |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**filter names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**delete from project** - yes or no - true or false |
 | **You get** | removed, deleted |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1599,7 +1599,7 @@ Detaches the view template from a set of views. The settings the template was ho
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | detached, detached from |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1628,7 +1628,7 @@ Moves one filter up or down a view's filter list - the order Visibility/Graphics
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**filter name** - text<br>**position** - text; optional, left out means *top*<br>**current order** - a list - comma separated; optional, left out means *none* |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**filter name** - text<br>**position** - text; optional, left out means *top*<br>**current order** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none* |
 | **You get** | moved, order before, order after, re added |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1735,7 +1735,7 @@ Answers which Color Scheme each view shows - for Rooms, Spaces, HVAC Zones, Area
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | schemes, legends |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1904,7 +1904,7 @@ Answers how each view named is shown: its detail level, its visual style, its di
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused; optional |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional |
 | **You get** | view settings, read, findings, view scales, scaled, cut planes, cut view count |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1932,7 +1932,7 @@ For each view, says which view template it follows and which of its settings tha
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | findings, controlled parameters |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1960,7 +1960,7 @@ Answers which work plane each view named is on, as the Work Plane dialog names i
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused; optional |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional |
 | **You get** | work planes, with plane, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -2076,7 +2076,7 @@ Applies a graphic override to entire CATEGORIES in one view rather than to a lis
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**overrides** - settings separated by semicolons - "halftone=true; transparency=50; projection-line-colour=255,0,0", or none for no override. Also takes detail-level, projection-line-weight, projection-line-pattern, surface-foreground-pattern, surface-foreground-colour, surface-foreground-visible, surface-background-pattern, surface-background-colour, surface-background-visible, cut-line-colour, cut-line-weight, cut-line-pattern, cut-foreground-pattern, cut-foreground-colour, cut-foreground-visible, cut-background-pattern, cut-background-colour, cut-background-visible, surface-colour and cut-colour. A pattern is its name as Revit shows it, or solid; a colour is three numbers 0-255<br>**solid fill** - yes or no - true or false; optional |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**overrides** - settings separated by semicolons - "halftone=true; transparency=50; projection-line-colour=255,0,0", or none for no override. Also takes detail-level, projection-line-weight, projection-line-pattern, surface-foreground-pattern, surface-foreground-colour, surface-foreground-visible, surface-background-pattern, surface-background-colour, surface-background-visible, cut-line-colour, cut-line-weight, cut-line-pattern, cut-foreground-pattern, cut-foreground-colour, cut-foreground-visible, cut-background-pattern, cut-background-colour, cut-background-visible, surface-colour and cut-colour. A pattern is its name as Revit shows it, or solid; a colour is three numbers 0-255<br>**solid fill** - yes or no - true or false; optional |
 | **You get** | overridden |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -2105,7 +2105,7 @@ Turns entire categories on or off in one view - the visibility column in Visibil
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**visible** - yes or no - true or false |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**visible** - yes or no - true or false |
 | **You get** | changed |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -2134,7 +2134,7 @@ Switches three crop flags across many views at once - cropping on or off, the cr
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**crop active** - text<br>**crop visible** - text<br>**annotation crop** - text |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**crop active** - text<br>**crop visible** - text<br>**annotation crop** - text |
 | **You get** | changed |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -2311,7 +2311,7 @@ Edits rule-based view filters already in the project - renames one, changes its 
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **filter names** - a list - comma separated<br>**categories** - a list - comma separated<br>**new name** - text<br>**parameter name** - text<br>**match value** - text |
+| **You say** | **filter names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**categories** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**new name** - text<br>**parameter name** - text<br>**match value** - text |
 | **You get** | changed |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -2340,7 +2340,7 @@ Sets or changes the scale, detail level, visual style, phase, phase filter and a
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**scale** - a whole number - digits only - 250, not 250mm; optional, left out means *0*<br>**detail level** - text; optional, left out means *keep*<br>**visual style** - text; optional, left out means *keep*<br>**phase id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**phase filter id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**top mm** - text; optional, left out means *keep*<br>**cut mm** - text; optional, left out means *keep*<br>**bottom mm** - text; optional, left out means *keep* |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**scale** - a whole number - digits only - 250, not 250mm; optional, left out means *0*<br>**detail level** - text; optional, left out means *keep*<br>**visual style** - text; optional, left out means *keep*<br>**phase id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**phase filter id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**top mm** - text; optional, left out means *keep*<br>**cut mm** - text; optional, left out means *keep*<br>**bottom mm** - text; optional, left out means *keep* |
 | **You get** | changed, findings, phase set, phase filter set, view range set |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -2400,7 +2400,7 @@ Changes which settings a view template includes. A setting the template includes
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **template** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**parameter names** - a list - comma separated<br>**include** - yes or no - true or false |
+| **You say** | **template** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**parameter names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**include** - yes or no - true or false |
 | **You get** | now held, now free, views following |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -2429,7 +2429,7 @@ Sets - or clears - the underlay on plan views: the ghosted level shown behind th
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**base level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**top level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**looking down** - yes or no - true or false |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**base level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**top level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**looking down** - yes or no - true or false |
 | **You get** | changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -2487,7 +2487,7 @@ Turns worksets on and off in ONE view - the Worksets tab of Visibility/Graphics,
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**visible workset names** - a list - comma separated<br>**hide all others** - yes or no - true or false |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**visible workset names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**hide all others** - yes or no - true or false |
 | **You get** | shown, hidden |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |

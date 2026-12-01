@@ -286,6 +286,17 @@ def main():
     # quotes, and the hint is where a host learns that before it is refused.
     check("double quotes" in HF.how_to_type("IDictionary<string,string>"),
           "the text-table hint says a value holding a ';' goes in double quotes")
+    # Row 5b-1364: the same for a comma list of names - ListParts keeps a
+    # quoted name whole - and a number list, which no name ever enters, is
+    # not told it.
+    for kind in ("IList<string>", "IList<View>", "IList<Category>"):
+        hint = HF.how_to_type(kind)
+        check("comma separated" in hint and "double quotes" in hint
+              and '""Smith, John""' in hint,
+              "%s says a name holding a comma goes in double quotes: %r" % (kind, hint))
+    for kind in ("IList<int>", "IList<double>"):
+        check("double quotes" not in HF.how_to_type(kind),
+              "%s, a list of numbers, is not told about quoted names" % kind)
 
     # --- 4. the plain-value traps, in FromRequest's own words ---------------
     print()

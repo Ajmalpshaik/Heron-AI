@@ -386,7 +386,7 @@ Checks that every plumbing fixture is actually plumbed - each of its connectors,
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: fixtures |
-| **You say** | **required services** - a list - comma separated |
+| **You say** | **required services** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | findings, missing service, no connectors |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -967,7 +967,7 @@ Turns the duct and pipe linework of a linked or imported CAD background into rea
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: imports |
-| **You say** | **cad name** - text; optional, left out means *none*<br>**layer names** - a list - comma separated<br>**draw as** - text<br>**system type** - by name, as Revit writes it<br>**run type** - by name, as Revit writes it<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**middle elevation mm** - a number - digits only - 250 or 250.5, not 250mm<br>**default size** - text<br>**sizes** - text; optional, left out means *none*<br>**mode** - text; optional, left out means *auto*<br>**size step mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *50*<br>**min width mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *100*<br>**max width mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *2500*<br>**tolerance mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *25*<br>**bridge mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *1000*<br>**hint reach mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *1500*<br>**min length mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *100*<br>**max runs** - a whole number - digits only - 250, not 250mm; optional, left out means *500*<br>**preview only** - yes or no - true or false; optional<br>**all or nothing** - yes or no - true or false; optional |
+| **You say** | **cad name** - text; optional, left out means *none*<br>**layer names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**draw as** - text<br>**system type** - by name, as Revit writes it<br>**run type** - by name, as Revit writes it<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**middle elevation mm** - a number - digits only - 250 or 250.5, not 250mm<br>**default size** - text<br>**sizes** - text; optional, left out means *none*<br>**mode** - text; optional, left out means *auto*<br>**size step mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *50*<br>**min width mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *100*<br>**max width mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *2500*<br>**tolerance mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *25*<br>**bridge mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *1000*<br>**hint reach mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *1500*<br>**min length mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *100*<br>**max runs** - a whole number - digits only - 250, not 250mm; optional, left out means *500*<br>**preview only** - yes or no - true or false; optional<br>**all or nothing** - yes or no - true or false; optional |
 | **You get** | created, fittings, runs found, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
@@ -1963,7 +1963,7 @@ Splits a duct, pipe or fitting category into what has at least one OPEN end and 
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**want open ends** - yes or no - true or false<br>**include links** - yes or no - true or false; optional |
+| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**want open ends** - yes or no - true or false<br>**include links** - yes or no - true or false; optional |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -2019,7 +2019,7 @@ Splits a duct or pipe category into what has insulation applied and what is stil
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**want insulated** - yes or no - true or false<br>**count lining as insulated** - yes or no - true or false<br>**include links** - yes or no - true or false; optional |
+| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**want insulated** - yes or no - true or false<br>**count lining as insulated** - yes or no - true or false<br>**include links** - yes or no - true or false; optional |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

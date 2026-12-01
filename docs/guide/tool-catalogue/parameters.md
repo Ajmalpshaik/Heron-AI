@@ -42,7 +42,7 @@ Creates a shared parameter and binds it to one or more categories as a project p
 |---|---|
 | **Kind** | Changes project-wide settings (`ADMIN`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **shared parameter file** - text<br>**group name** - text<br>**parameter name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**instance binding** - yes or no - true or false<br>**create missing** - yes or no - true or false; optional<br>**create file** - yes or no - true or false; optional |
+| **You say** | **shared parameter file** - text<br>**group name** - text<br>**parameter name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**instance binding** - yes or no - true or false<br>**create missing** - yes or no - true or false; optional<br>**create file** - yes or no - true or false; optional |
 | **You get** | findings, bound, bound categories |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -194,7 +194,7 @@ Writes chosen parameters of a set of elements to a CSV file - one row per elemen
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **parameter names** - a list - comma separated<br>**csv path** - text |
+| **You say** | **parameter names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**csv path** - text |
 | **You get** | written, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
@@ -299,7 +299,7 @@ Writes a RUNNING SEQUENCE into one parameter, across a batch, in the order the e
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **parameter name** - text<br>**prefix** - text<br>**start at** - a whole number - digits only - 250, not 250mm<br>**existing values** - comma separated<br>**width** - a whole number - digits only - 250, not 250mm; optional, left out means *0* |
+| **You say** | **parameter name** - text<br>**prefix** - text<br>**start at** - a whole number - digits only - 250, not 250mm<br>**existing values** - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**width** - a whole number - digits only - 250, not 250mm; optional, left out means *0* |
 | **You get** | renumbered |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

@@ -94,7 +94,7 @@ Creates levels at the elevations given - one level or many - and reports what ea
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **elevations** - numbers - comma separated<br>**names** - a list - comma separated |
+| **You say** | **elevations** - numbers - comma separated<br>**names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | created, named as, elevation of |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -269,7 +269,7 @@ Reads whether each grid or level end is on its shared 3D extent or on a view-spe
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused; optional<br>**view specific** - yes or no - true or false |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional<br>**view specific** - yes or no - true or false |
 | **You get** | changed, findings, ends changed |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

@@ -1803,3 +1803,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RM - ADD_FAMILY_CONNECTOR: sizeParameters left out for an electrical connector (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rm.md`](needs-checking/group-rm.md)
+
+## Group RP - a comma inside double quotes stays in one list item; SET_ELEMENT_MATERIAL version 3 names the live card - DRAFT until proved (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rp.md`](needs-checking/group-rp.md)

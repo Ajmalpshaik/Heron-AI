@@ -408,7 +408,7 @@ Draws new dimension strings on the duct, pipe, cable tray and conduit runs of on
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused; optional<br>**rules** - text<br>**dimension type** - text; optional<br>**offset mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *10*<br>**min run mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0*<br>**skip vertical** - yes or no - true or false; optional, left out means *true*<br>**skip dimensioned** - yes or no - true or false; optional, left out means *true*<br>**chain** - text; optional, left out means *one* |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional<br>**rules** - text<br>**dimension type** - text; optional<br>**offset mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *10*<br>**min run mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0*<br>**skip vertical** - yes or no - true or false; optional, left out means *true*<br>**skip dimensioned** - yes or no - true or false; optional, left out means *true*<br>**chain** - text; optional, left out means *one* |
 | **You get** | dimensioned, new dimensions, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -529,7 +529,7 @@ Moves every tag handed in to the same offset from ITS OWN element - so many pape
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**tag categories** - a list - comma separated<br>**offset right mm** - a number - digits only - 250 or 250.5, not 250mm<br>**offset up mm** - a number - digits only - 250 or 250.5, not 250mm<br>**add leader** - text<br>**orient horizontal** - yes or no - true or false; optional<br>**orient vertical** - yes or no - true or false; optional<br>**orient model** - yes or no - true or false; optional<br>**orient to host** - yes or no - true or false; optional<br>**keep head** - yes or no - true or false; optional |
+| **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**tag categories** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**offset right mm** - a number - digits only - 250 or 250.5, not 250mm<br>**offset up mm** - a number - digits only - 250 or 250.5, not 250mm<br>**add leader** - text<br>**orient horizontal** - yes or no - true or false; optional<br>**orient vertical** - yes or no - true or false; optional<br>**orient model** - yes or no - true or false; optional<br>**orient to host** - yes or no - true or false; optional<br>**keep head** - yes or no - true or false; optional |
 | **You get** | moved, turned, leaders on |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1035,7 +1035,7 @@ Places new tags in one view or many in a single pass, following a rule per categ
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused; optional<br>**rules** - text<br>**min gap mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *2*<br>**skip tagged** - yes or no - true or false; optional, left out means *true* |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional<br>**rules** - text<br>**min gap mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *2*<br>**skip tagged** - yes or no - true or false; optional, left out means *true* |
 | **You get** | tagged, new tags, leaders drawn, type corrections, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |

@@ -190,7 +190,7 @@ Narrows the model to the elements belonging to ONE named design option - "show m
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **option name** - text<br>**option set name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **option name** - text<br>**option set name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -218,7 +218,7 @@ Finds the doors and windows already cut into a wall - selects them, and counts t
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **host** - ONE PARTICULAR element - SELECT IT IN REVIT and type `selected`. Exactly one: none or several are refused, and so is a typed name, because an instance has no name of its own<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **host** - ONE PARTICULAR element - SELECT IT IN REVIT and type `selected`. Exactly one: none or several are refused, and so is a typed name, because an instance has no name of its own<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -246,7 +246,7 @@ Narrows the model to the elements that use one named material - "which walls are
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **material name** - text<br>**include paint** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**include links** - yes or no - true or false; optional |
+| **You say** | **material name** - text<br>**include paint** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**include links** - yes or no - true or false; optional |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -274,7 +274,7 @@ Selects the elements of one TYPE by its name, or whose named parameter matches a
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **parameter name** - text<br>**match text** - text<br>**match mode** - text; optional<br>**include type parameters** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**include links** - yes or no - true or false; optional<br>**exact match** - yes or no - true or false; optional<br>**compare value** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**compare value max** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**tolerance** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0* |
+| **You say** | **parameter name** - text<br>**match text** - text<br>**match mode** - text; optional<br>**include type parameters** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**include links** - yes or no - true or false; optional<br>**exact match** - yes or no - true or false; optional<br>**compare value** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**compare value max** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**tolerance** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0* |
 | **You get** | elements, findings, matched families, found |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -302,7 +302,7 @@ Narrows the model to the elements whose Phase Created, or Phase Demolished, is o
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **created phase name** - text<br>**demolished phase name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**include links** - yes or no - true or false; optional |
+| **You say** | **created phase name** - text<br>**demolished phase name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**include links** - yes or no - true or false; optional |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -330,7 +330,7 @@ Narrows the model to the elements that ARE pinned, or to the ones that are NOT, 
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **want pinned** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **want pinned** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -358,7 +358,7 @@ Narrows the model to the elements on ONE named user workset, optionally bounded 
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **workset name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **workset name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -414,7 +414,7 @@ Reaches inside a loaded Revit link and returns the elements in it - "how many be
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **link name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **link name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -500,7 +500,7 @@ Narrows the model to the elements that TOUCH a rectangular volume given by two c
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **min mm** - a point - MILLIMETRES, "x,y,z"<br>**max mm** - a point - MILLIMETRES, "x,y,z"<br>**exact** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**include links** - yes or no - true or false; optional |
+| **You say** | **min mm** - a point - MILLIMETRES, "x,y,z"<br>**max mm** - a point - MILLIMETRES, "x,y,z"<br>**exact** - yes or no - true or false<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**include links** - yes or no - true or false; optional |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -584,7 +584,7 @@ Returns the TYPE elements themselves - a family type, a duct type, a pipe type, 
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**family name contains** - text; optional<br>**type name contains** - text; optional |
+| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**family name contains** - text; optional<br>**type name contains** - text; optional |
 | **You get** | elements, matched names, found |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -729,7 +729,7 @@ Zooms the active view to elements INSIDE A LOADED REVIT LINK - "zoom to the beam
 |---|---|
 | **Kind** | Changes only what Revit shows - a selection, a zoom, a view (`EXECUTE`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **link name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**also select** - yes or no - true or false; optional |
+| **You say** | **link name** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**also select** - yes or no - true or false; optional |
 | **You get** | shown, selected, view after, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

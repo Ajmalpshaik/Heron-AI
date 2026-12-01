@@ -167,7 +167,7 @@ Adds one or more FAMILY parameters to the family open in the Family Editor - Wid
 |---|---|
 | **Kind** | Changes project-wide settings (`ADMIN`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **parameter names** - a list - comma separated<br>**kind** - text; optional<br>**instance** - yes or no - true or false<br>**parameter group** - text; optional<br>**switch existing** - yes or no - true or false; optional<br>**rename existing** - yes or no - true or false; optional<br>**replace existing** - yes or no - true or false; optional<br>**create missing** - yes or no - true or false; optional |
+| **You say** | **parameter names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**kind** - text; optional<br>**instance** - yes or no - true or false<br>**parameter group** - text; optional<br>**switch existing** - yes or no - true or false; optional<br>**rename existing** - yes or no - true or false; optional<br>**replace existing** - yes or no - true or false; optional<br>**create missing** - yes or no - true or false; optional |
 | **You get** | added, switched, renamed, replaced, created, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -412,7 +412,7 @@ Deletes FAMILY parameters, by name, from the family open in the Family Editor - 
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **parameter names** - a list - comma separated<br>**unlabel first** - yes or no - true or false; optional |
+| **You say** | **parameter names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**unlabel first** - yes or no - true or false; optional |
 | **You get** | deleted, unlabelled, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -586,7 +586,7 @@ Builds a rectangular SOLID extrusion in the family open in the Family Editor, ex
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **side planes** - a list - comma separated<br>**base plane** - text<br>**top plane** - text |
+| **You say** | **side planes** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**base plane** - text<br>**top plane** - text |
 | **You get** | form id, elements, size, locked, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -817,7 +817,7 @@ ALIGNS AND LOCKS a family's 2D LINES to named reference planes, so they stretch 
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **lines** - text<br>**planes** - a list - comma separated |
+| **You say** | **lines** - text<br>**planes** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | locked, ends, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020, 2024 |
@@ -846,7 +846,7 @@ ALIGNS AND LOCKS the SKETCH a form is drawn from to named reference planes and l
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **form** - text<br>**planes** - a list - comma separated |
+| **You say** | **form** - text<br>**planes** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | locked, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -875,7 +875,7 @@ ALIGNS AND LOCKS a form's flat faces to named reference planes and levels in the
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **form** - text<br>**planes** - a list - comma separated |
+| **You say** | **form** - text<br>**planes** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | locked, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

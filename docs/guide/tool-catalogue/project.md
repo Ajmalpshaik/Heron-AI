@@ -154,7 +154,7 @@ Creates user worksets on a workshared model - the thing SET_ELEMENT_WORKSET need
 |---|---|
 | **Kind** | Changes project-wide settings (`ADMIN`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **workset names** - a list - comma separated |
+| **You say** | **workset names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | created names, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -438,7 +438,7 @@ What a `.rvt` file actually is - which Revit saved it, whether it is a central o
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **paths** - a list - comma separated |
+| **You say** | **paths** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | saved format, is central, owner, saved to central, is newer than this revit |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -1188,7 +1188,7 @@ Opens each family, template or project file given, saves it into a destination f
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **source files** - a list - comma separated<br>**destination folder** - text<br>**allow project files** - yes or no - true or false<br>**max files** - a whole number - digits only - 250, not 250mm |
+| **You say** | **source files** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**destination folder** - text<br>**allow project files** - yes or no - true or false<br>**max files** - a whole number - digits only - 250, not 250mm |
 | **You get** | upgraded, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |

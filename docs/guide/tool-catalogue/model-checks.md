@@ -85,7 +85,7 @@ Finds elements that ARE one thing but were MODELLED as another: the family or ty
 |---|---|
 | **Kind** | Answers a question (`ANALYZE`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name keywords** - a list - comma separated<br>**expected category** - resolved BY NAME in Revit; a name matching twice is refused<br>**include links** - yes or no - true or false; optional |
+| **You say** | **name keywords** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**expected category** - resolved BY NAME in Revit; a name matching twice is refused<br>**include links** - yes or no - true or false; optional |
 | **You get** | elements, found in |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -175,7 +175,7 @@ The checks go by CATEGORY and PART TYPE, never by the family's name: pipe and du
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name pattern** - text; optional<br>**required parameters** - a list - comma separated<br>**must have connectors** - yes or no - true or false |
+| **You say** | **name pattern** - text; optional<br>**required parameters** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**must have connectors** - yes or no - true or false |
 | **You get** | findings, warned, off standard |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -261,7 +261,7 @@ Checks the model against the project's own naming and data conventions - view na
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name patterns** - name=value, SEMICOLONS between - "view=*-Mech*; sheet=A-*"; a value holding a ";" goes in double quotes - Note="a; b"<br>**required on** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**required parameters** - a list - comma separated<br>**suspect names** - a list - comma separated<br>**skip view templates** - yes or no - true or false<br>**max rows** - a whole number - digits only - 250, not 250mm |
+| **You say** | **name patterns** - name=value, SEMICOLONS between - "view=*-Mech*; sheet=A-*"; a value holding a ";" goes in double quotes - Note="a; b"<br>**required on** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**required parameters** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**suspect names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**skip view templates** - yes or no - true or false<br>**max rows** - a whole number - digits only - 250, not 250mm |
 | **You get** | findings, failures, offenders |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -320,7 +320,7 @@ Checks each room against a rule of what it should contain - a diffuser and an ex
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **devices** - a CATEGORY name - "Ducts", or "Ducts, Duct Fittings" for more than one - and it means every one in the MODEL, not in a view. This is the SECOND set, so `selected` is refused: the first set is what is selected<br>**rule room names** - a list - comma separated<br>**rule categories** - a list - comma separated<br>**rule minimums** - whole numbers - comma separated<br>**include links** - yes or no - true or false; optional |
+| **You say** | **devices** - a CATEGORY name - "Ducts", or "Ducts, Duct Fittings" for more than one - and it means every one in the MODEL, not in a view. This is the SECOND set, so `selected` is refused: the first set is what is selected<br>**rule room names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**rule categories** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**rule minimums** - whole numbers - comma separated<br>**include links** - yes or no - true or false; optional |
 | **You get** | findings, short rooms |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -498,7 +498,7 @@ Compares the open model against another `.rvt` on disk - what was added, what wa
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **other model path** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**parameter names** - a list - comma separated<br>**max rows** - a whole number - digits only - 250, not 250mm |
+| **You say** | **other model path** - text<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**parameter names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**max rows** - a whole number - digits only - 250, not 250mm |
 | **You get** | findings, added, removed, changed |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -586,7 +586,7 @@ Finds lines and other curve-driven elements that are shorter than a stated lengt
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused<br>**shorter than mm** - a number - digits only - 250 or 250.5, not 250mm |
+| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**shorter than mm** - a number - digits only - 250 or 250.5, not 250mm |
 | **You get** | elements, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -880,7 +880,7 @@ Lists the doors, fixtures, equipment - any family instances of the categories yo
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused |
+| **You say** | **categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | findings, mirrored, hand flipped, facing flipped |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
