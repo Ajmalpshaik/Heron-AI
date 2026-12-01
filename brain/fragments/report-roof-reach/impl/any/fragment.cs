@@ -52,7 +52,7 @@ var invariant = System.Globalization.CultureInfo.InvariantCulture;
 Func<double, string> mm = feet => Math.Round(feet * MillimetresPerFoot).ToString("0", invariant);
 
 var meets = 0;
-var gapMm = double.NaN;
+var gapMm = "";
 var report = "";
 var findings = new List<string>();
 
@@ -257,7 +257,7 @@ else
     if (overlapping)
     {
         meets = 1;
-        gapMm = 0.0;
+        gapMm = "0";
         findings.Insert(0, string.Format("YES - {0} and {1} already overlap, so one reaches the other "
             + "and goes into it. Nothing was changed", labelOf(roofs[0]), labelOf(roofs[1])));
     }
@@ -272,7 +272,7 @@ else
     }
     else
     {
-        gapMm = closest.Item4 * MillimetresPerFoot;
+        gapMm = (closest.Item4 * MillimetresPerFoot).ToString("0.##", invariant);
         if (closest.Item4 <= oneMillimetre)
         {
             meets = 1;

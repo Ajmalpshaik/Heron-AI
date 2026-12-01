@@ -71,6 +71,7 @@ FAILURES = []
 # say what an empty value means and its C# reads empty as not asked.
 FIXED = {
     "SET_FAMILY_CONNECTOR_ROLES": ["connectors", "settings", "primary", "links"],
+    "ADD_FAMILY_CONNECTOR": ["sizeParameters"],
     "ADD_FAMILY_PARAMETERS": ["kind", "parameterGroup"],
     "ADD_FAMILY_TYPE_PARAMETER": ["parameterGroup", "typeValues"],
     "APPLY_COLOR_FILL_SCHEME": ["parameterName", "colours", "schemeToUse", "legend"],
@@ -173,11 +174,9 @@ NOT_THE_SHAPE = {
     ("PLACE_HOSTED_FAMILY", "toRoomAt"): "its words say the add-in refuses an empty point list",
 }
 
-# RECORDED, NOT FIXED here - each with its row and issue.
-RECORDED = {
-    ("ADD_FAMILY_CONNECTOR", "sizeParameters"):
-        "row 5b-2110, issue #1567 - the card is being rewritten by pull request #1554",
-}
+# RECORDED, NOT FIXED here - each with its row and issue. None now: row 5b-2110
+# (issue #1567, ADD_FAMILY_CONNECTOR.sizeParameters) moved to FIXED above.
+RECORDED = {}
 
 # The words that say what an empty or left-out value means.
 SAYS_EMPTY = re.compile(r"\bempty\b|left out|leave (?:it|them|this) out|leaving (?:it|them) out"

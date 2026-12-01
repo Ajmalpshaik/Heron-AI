@@ -72,7 +72,10 @@ second copy, and two copies drift.
   while a chat is mid-job on the same model, the panel's run is refused until that chat lets go.
 - **Where Python is:** each chat's MCP process writes `commands\runner.json` at start-up naming
   `sys.executable` and the Heron folder. A command can only have been saved by a chat, so the note exists
-  before the first command does.
+  before the first command does. From the Claude Code plugin ([D-210](decisions/D-210.md)), whose every version
+  has a folder of its own named for it, the note also names that folder of versions, and the panel runs the
+  **newest** version there that carries the runner - not the folder of whichever chat started last
+  ([row 5b-2083](fragment-issues/row-5b-2083.md)).
 - **The panel never waits on Revit's thread.** It starts the process and returns; Revit stays free to
   run the job and ask Keep or Discard. Both output streams are read on a worker thread.
 

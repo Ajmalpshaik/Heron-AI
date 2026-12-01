@@ -770,6 +770,50 @@ namespace Heron.Revit.Addin
                  + "where elementIds=<the same ids>\". NOTHING WAS BOUND.";
         }
 
+        /// <summary>
+        /// Who left one carried name - rows 5b-2056 and 5b-2025.
+        ///
+        /// THE NAME'S OWN PRODUCER, NOT THE CHAIN'S NEWEST. A chain keeps the
+        /// names an earlier run left beside the ones a later run writes, and
+        /// it held one `By` - the newest. So four Levels an earlier read left
+        /// under `elements` read "elements from create-text-note (4)" once a
+        /// setup step had run, and the binding note, which a proof is judged
+        /// on, named the wrong source. `madeBy` is recorded per name when it
+        /// is kept; a name with no record falls back to the chain's `By`, as
+        /// before.
+        /// </summary>
+        internal static string LeftBy(IDictionary<string, string> madeBy, string name, string chainBy)
+        {
+            string by;
+            if (madeBy != null && name != null && madeBy.TryGetValue(name, out by)
+                && !string.IsNullOrEmpty(by))
+                return by;
+            return string.IsNullOrEmpty(chainBy) ? "the previous fragment" : chainBy;
+        }
+
+        /// <summary>
+        /// Whether what THIS run's own setup made comes before the Revit
+        /// selection - row 5b-2025.
+        ///
+        /// A creator leaves `created` and a consumer asks for `elements`, and
+        /// that hand-over was asked AFTER the selection. So a selection left in
+        /// Revit by an earlier job - 61 furniture pieces - was moved instead of
+        /// the one note the setup had just made, and only the next phase, after
+        /// the rollback cleared the selection, bound the note. A setup step is
+        /// the arrangement a run is built on; what it made inside this run's
+        /// own group is the case, and a selection from before it is not.
+        ///
+        /// ONLY INSIDE THE RUN WHOSE SETUP MADE IT: `openGroup` is the chain's
+        /// mark that a setup step of the run in progress left what is there,
+        /// and `createdBySetup` that `created` is one of those names. A
+        /// `created` an earlier request left still comes after the selection,
+        /// exactly as before.
+        /// </summary>
+        internal static bool CreatedBeforeSelection(bool openGroup, bool createdBySetup)
+        {
+            return openGroup && createdBySetup;
+        }
+
         private static string[] ToArray(IList<string> items)
         {
             var copy = new string[items.Count];

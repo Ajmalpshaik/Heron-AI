@@ -22,6 +22,12 @@
   upper face, and Revit's Boolean of the two solids for an overlap, changing nothing. Written in a cloud
   container with no Revit; it compiles on 2020 to 2027 (`tools/check-fragments-compile.py`, 2026-11-24).
   **Nothing of it has run in Revit.** No add-in code changed: the card travels as source.
+- **2026-12-01, version 2** ([row 5b-2074](../fragment-issues/row-5b-2074.md), issue
+  [#1484](https://github.com/Ajmalpshaik/Heron-AI/issues/1484)): on 2026-11-27 (Revit 2020) the negative gave the right
+  rightly - *"NOT MEASURED"*, `meets` 0, `gapMm` NaN - and the proof judge read NaN as a measurement. `gapMm` is now
+  text, **empty when nothing was measured** (`"0"` for an overlap, the millimetres otherwise), so the negative reads
+  as empty and a real gap still counts. The C# moved, so the card is DRAFT at version 2 and **QJ1 to QJ4 are owed
+  again on the new version** - above all QJ2, where `gapMm` must read empty. **Not run in Revit.**
 - Row [5b-1944](../fragment-issues/row-5b-1944.md), GitHub issue
   [#1169](https://github.com/Ajmalpshaik/Heron-AI/issues/1169): setting a run's offset from its level is
   `WRITE_ELEMENT_PARAMETERS`' job - the offset is one parameter, the built-in `RBS_OFFSET_PARAM`, called
@@ -38,7 +44,7 @@ renamed it was not settled in the cloud.
 | ID | Do this | Pass looks like |
 |---|---|---|
 | **QJ1** | *THE CASE THAT MATTERS, RUN FIRST.* The wing roof and the main roof selected, view3d {3D}: *"does this roof reach the other roof"*. Then `MEASURE_DISTANCE` on the same two, and write both answers down | `meets` 0; `gapMm` more than 3000 and less than 7000; the first finding *"NO - the end of roof by extrusion ... stops short of roof by footprint ..."*. **Not 0 and not touching** - `MEASURE_DISTANCE` on the same pair is expected to say 0, box to box. The same distance `EXTEND_ROOF_TO_ROOF` says for this pair without `maxExtendMm` |
-| **QJ2** | *Negative.* The far roof and the main roof selected, {3D} | `meets` 0, `gapMm` NaN; *"NOT MEASURED - no end of either roof faces the upper face of the other ... not the same as the roofs being apart"* - never *"NO"* with a gap |
+| **QJ2** | *Negative.* The far roof and the main roof selected, {3D} | `meets` 0, `gapMm` empty (version 2: text, empty when nothing was measured; version 1 said NaN - row 5b-2074); *"NOT MEASURED - no end of either roof faces the upper face of the other ... not the same as the roofs being apart"* - never *"NO"* with a gap |
 | **QJ3** | *Negative.* (a) The wing roof alone. (b) The QJ1 pair with the main roof hidden in {3D} - put it back after | (a) *"Nothing was measured: ... it takes exactly TWO roofs, and 1 were selected"*. (b) *"NOT MEASURED ... Is the other roof showing in that view"* |
 | **QJ4** | *Overlap.* In a copy saved as *roofjoin-qj-met*, `EXTEND_ROOF_TO_ROOF` on the QJ1 pair with `maxExtendMm` 10000, KEPT; then this card on the same pair | `meets` 1, `gapMm` 0; *"YES - ... already overlap"* and the report's *"OVERLAP - ... m3"*. Edit > Undo shows no entry from this card's run |
 | **QJ5** | *Row 5b-1944's owed run.* The duct selected: `WRITE_ELEMENT_PARAMETERS` with `parameterName` the name Properties shows for the offset on this release and `value` 2700 | `written` 1; Properties shows the duct at 2700 mm from its level, both ends moved together; one entry in the undo list |

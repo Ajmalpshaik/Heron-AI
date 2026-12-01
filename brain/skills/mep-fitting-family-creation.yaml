@@ -188,7 +188,7 @@ purpose: |
      * The table's name goes in a TYPE TEXT parameter - "Lookup Table Name" -
        because size_lookup refuses the bare name (seen in Revit 2024, docs/43
        §5).
-     -> SET_FAMILY_TYPE_VALUES (PROVEN): a real size and a real angle before
+     -> SET_FAMILY_TYPE_VALUES (DRAFT): a real size and a real angle before
         any form is drawn.
   3. THE SIZE TABLE.
      -> WRITE_FAMILY_SIZE_TABLE (PROVEN) imports the modeller's CSV - headers
@@ -308,7 +308,7 @@ purpose: |
         degrees.
      * Each points OUT of the fitting along its leg.
   2. Its roles.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6) - while DRAFT,
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7) - while DRAFT,
         revit_change refuses it; do what family-creation Stage 7 says
         meanwhile. Once proved:
        - `primary` naming the end plane of the connector lying on the X axis -
@@ -401,7 +401,7 @@ purpose: |
         or not fitted, says the fitting was not offered at that size. Or the
         modeller draws the run by hand.
      -> FIND_DEAD_ENDS (PROVEN) on the run names any end the fitting left
-        open, and REPORT_CONNECTORS (PROVEN) on a placed fitting shows its
+        open, and REPORT_CONNECTORS (DRAFT) on a placed fitting shows its
         sizes taken from the run.
   4. A project already holding many fittings.
      -> REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads every fitting's table

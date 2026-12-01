@@ -268,9 +268,16 @@ contract:
     # and refused ('"none" is not a parameter of this family'). Measured
     # 2026-11-28 on Revit 2020, runs wf-20261128-061316-0031-a533 (refused)
     # and wf-20261128-061322-0032-72ef (kept); row 5b-2076's test, issue #1492.
+    # ROW 5b-2110 (issue #1567): MAY BE LEFT OUT. An electrical connector takes
+    # no size, so left out is the same as typed empty - the C# reads
+    # `(sizeParameters ?? "")`. `absent: ""` binds it empty, as facePlane's
+    # does (row 5b-2065): without it a string left out is refused as a value
+    # the caller supplies. Contract only - impl/ did not move.
     - name: sizeParameters
       type: string
       source: request
+      optional: true
+      absent: ""
     # VERSION 6 (#1029). The unique id(s) of the form(s) whose face takes the
     # connector, as the form tools give them back, commas between. Only those
     # forms' own faces on `facePlane` count, and of joined or cut geometry

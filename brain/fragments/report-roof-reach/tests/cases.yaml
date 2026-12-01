@@ -51,7 +51,7 @@ negative:
       the far roof faces the main roof, and the main roof's two gable ends
       face east and west, away from it
     expect: >
-      meets 0, gapMm NaN; the first finding "NOT MEASURED - no end of either
+      meets 0, gapMm empty (nothing measured); the first finding "NOT MEASURED - no end of either
       roof faces the upper face of the other ... That is not the same as the
       roofs being apart ..." - NOT a gap in millimetres made up from the
       nearest points, and NOT "no"
@@ -59,7 +59,7 @@ negative:
   - given: >
       the wing roof alone selected
     expect: >
-      meets 0, gapMm NaN, report empty; the first finding "Nothing was
+      meets 0, gapMm empty (nothing measured), report empty; the first finding "Nothing was
       measured: this asks whether one roof reaches ANOTHER, so it takes
       exactly TWO roofs, and 1 were selected - roof by extrusion <wing id>
       ..."
@@ -68,7 +68,7 @@ negative:
       the first case's pair, with the main roof hidden in {3D} (Hide in View
       > Elements) - put it back after
     expect: >
-      meets 0, gapMm NaN, "NOT MEASURED ... Is the other roof showing in that
+      meets 0, gapMm empty (nothing measured), "NOT MEASURED ... Is the other roof showing in that
       view" - the rays see only what the view shows; never "NO" with a gap
 
 second_route:

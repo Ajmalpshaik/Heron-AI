@@ -227,3 +227,35 @@ negative_spaces:
     expect: >
       written - Width reads 600 mm and Show_Filter reads true: a quoted number or
       yes/no is still read from its trimmed text, exactly as version 6 read it
+
+# VERSION 8 (row 5b-2117) - A MEASURED VALUE IS READ BACK AS HELD, not in the
+# family's display rounding. The first case fails on version 7, which read
+# Full_Load_Ampere=0.92 A back as "1 A" on Revit 2020 (2026-12-01, run
+# wf-20261201-081301-0014-8125). The negatives pass on both versions.
+positive_held_precision:
+  - given: >
+      a SAVED scratch family with a type shared Current parameter
+      "Full_Load_Ampere" whose family units show Current in whole amperes,
+      values "Full_Load_Ampere=0.92 A"
+    expect: >
+      written - the read-back says Full_Load_Ampere = 0.92 A (the family shows
+      it rounded as 1 A); REPORT_FAMILY_PARAMETERS and Family Types (with the
+      units' rounding raised) agree it holds 0.92 A
+
+  - given: the same family, values "Full_Load_Ampere=0.925"
+    expect: >
+      the read-back says 0.925 A with the rounded clause - never "1 A" alone and
+      never 0.92 or 0.93
+
+negative_held_precision:
+  - given: the same family, values "Full_Load_Ampere=2 A"
+    expect: >
+      the read-back says Full_Load_Ampere = 2 A once, with NO "rounded as"
+      clause - the display already shows what is held
+
+  - given: >
+      the same family with a type length "Width" and an Air Flow "Nominal Air
+      Flow" shown to one decimal, values "Width=600; Nominal Air Flow=94.4 L/s"
+    expect: >
+      Width reads 600 mm exactly as version 7 read it, and Nominal Air Flow reads
+      94.4 L/s with no rounded clause

@@ -178,6 +178,27 @@ def note(home):
     check(C.write_runner_note("p", "r", home=blocked) is None,
           "never fatal: a home it cannot write in answers None, it does not raise")
     os.remove(blocked)
+    check("versions" not in kept, "a folder that is not a plugin version names no folder of versions")
+
+    # Row 5b-2083: a Claude Code plugin version's folder is named for its
+    # version, beside the others, and carries .claude-plugin/plugin.json.
+    versions = os.path.join(home, "cache", "heron", "heron")
+    plugin = os.path.join(versions, "0.3.1")
+    os.makedirs(os.path.join(plugin, ".claude-plugin"))
+    with io.open(os.path.join(plugin, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as fh:
+        fh.write(u'{"name": "heron", "version": "0.3.1"}')
+    with io.open(C.write_runner_note("p", plugin, home=home), encoding="utf-8") as fh:
+        kept = json.load(fh)
+    check(kept.get("versions") == versions,
+          "a plugin version's note names the folder of versions, for the panel to take the newest")
+    renamed = os.path.join(home, "Heron AI")
+    os.rename(plugin, renamed)
+    check(C.plugin_versions_folder(renamed) is None,
+          "a folder whose name is not the version its plugin.json says is not a plugin version")
+    with io.open(os.path.join(renamed, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as fh:
+        fh.write(u"{not json")
+    check(C.plugin_versions_folder(renamed) is None and C.plugin_versions_folder(None) is None,
+          "  nor one whose plugin.json cannot be read - never raises")
 
 
 class _FakeServer(object):

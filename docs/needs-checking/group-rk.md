@@ -1,0 +1,40 @@
+# Needs checking — Group RK
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file since 2026-12-01 so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there.
+
+## Group RK - three cards repaired after a fan coil unit build on Revit 2020: SET_FAMILY_TYPE_VALUES version 8, REPORT_CONNECTORS version 5, ADD_FAMILY_MODEL_TEXT version 4 - DRAFT until proved (2026-12-01)
+
+**Tracked as GitHub issue [#1591](https://github.com/Ajmalpshaik/Heron-AI/issues/1591) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**Why:** on 2026-12-01 a ducted fan coil unit family was built through Heron on Revit 2020 on the owner's PC and
+tested in a project, `FCU-project-test`. Three answers came back wrong, each recorded with its repair in the same
+change: a written 0.92 A read back as *"1 A"* ([row 5b-2117](../fragment-issues/row-5b-2117.md)); the unit's power
+connector reported *"DomainElectrical, Invalid, size unavailable"* ([row 5b-2118](../fragment-issues/row-5b-2118.md));
+and half-millimetre model text said to reach 233.25 mm through its plane, measured by the element's bounding box
+([row 5b-2119](../fragment-issues/row-5b-2119.md)). These rows are the Revit run each repair is owed.
+
+**What is done and what is not.** The three cards' code is changed on the branch that wrote this group. **Never run
+in Revit.** Each card was PROVEN and its C# moved, so each is DRAFT - SET_FAMILY_TYPE_VALUES at version 8,
+REPORT_CONNECTORS at version 5, ADD_FAMILY_MODEL_TEXT at version 4 - and `revit_change` refuses a DRAFT card until
+its rows here are run and signed (D-117). All three COMPILE on every release 2020 to 2027 (`tools/check-fragments-compile.py`, 2026-12-01) - the API surface
+agreeing, not a proof.
+
+**Every row is LOCAL - the owner's Windows PC, Revit 2020 first.** Nothing here can run in a cloud session.
+
+**The models.** RK1, RK2, RK5 and RK6: a scratch family, never the working one - a copy of the fan coil unit family
+or a new one from the Metric Generic Model template, saved in the session's scratch folder. RK3 and RK4: the
+project `FCU-project-test` with the fan coil unit placed in it - a read only, nothing changed; a scratch copy if
+the project is a job's.
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **RK1** | **LOCAL, Revit 2020.** `SET_FAMILY_TYPE_VALUES` version 8 in the scratch family: a Current parameter (a shared one, as `Full_Load_Ampere` was) whose family display shows whole amperes - Manage > Project Units, Electrical, Current, rounding 0 decimal places - written `0.92 A`. Then `REPORT_FAMILY_PARAMETERS` on the same type | The read-back says *"0.92 A (the family shows it rounded as 1 A)"* - the held value first, the family's rounding named. `REPORT_FAMILY_PARAMETERS` reads 0.92 A. Write down the read-back's exact words. **FAIL:** *"1 A"* alone, as version 7 said - or any read-back that is not 0.92 |
+| **RK2** | **LOCAL, Revit 2020. Negative.** The same parameter written `2 A`; then a Length parameter of the same family written a value its display shows exactly (for example 300 mm) | *"2 A"* printed once, with no *"rounded"* words; the length reads back exactly as version 7 read it, with no *"rounded"* words. **FAIL:** a *"rounded"* clause where the display already shows the value, or a length read back in other words than before |
+| **RK3** | **LOCAL, Revit 2020.** `REPORT_CONNECTORS` version 5 on the placed fan coil unit (Mechanical Equipment) in `FCU-project-test` - its electrical connector, set in the family to Power Balanced, 230 V, 1 pole, on no circuit | The electrical connector reads *"DomainElectrical PowerBalanced, no profile, no size, ..."* - or whatever electrical system type Revit 2020 gives a connector on no circuit: **write it down as read**, word for word. **FAIL:** *"Invalid"* anywhere in that connector's line, or no system after *"DomainElectrical"* |
+| **RK4** | **LOCAL, Revit 2020. Negative.** The same read, a duct connector on the same unit | *"DomainHvac <its system>, Round"* or *"Rectangular"*, then its size - exactly as version 4 read it. **FAIL:** any word of a duct connector's line changed |
+| **RK5** | **LOCAL, Revit 2020.** `ADD_FAMILY_MODEL_TEXT` version 4 in the scratch family: `depthMm=0.5` on `Center (Front/Back)` with `offsetMm=-231.5`, as on 2026-12-01. Then in the Family Editor, in a section or 3D view, measure the letters | Write down: whether the answer says the letters were *"measured on its solids"* or that Revit gave *"no solid"* - and, with no solid, that it says the depth was NOT measured and names the box as the element's, not the letters'; whether a *"placed a second time"* finding appears, and by how much; how deep the letters really stand and between which Y values; whether they stand against the plane at Y -231.5, where they were asked. **FAIL:** a box span said as the letters' depth, or letters that do not stand 0.5 mm deep at the plane |
+| **RK6** | **LOCAL, Revit 2020. Negative.** The same card, `depthMm=0.5` on a front-back reference plane with no `offsetMm` | The letters' thickness read on their solids, as version 3 read it - *"measured on its solids"*, 0.5 mm. **FAIL:** a *"no solid"* finding where version 3 measured solids |

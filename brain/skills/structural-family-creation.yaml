@@ -115,7 +115,7 @@ purpose: |
   2. The section's parameters, as TYPE lengths - depth, width, web and
      flange thickness.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN), every value before
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT), every value before
         any label.
   3. A whole steel range.
      -> WRITE_FAMILY_SIZE_TABLE (PROVEN) from the modeller's CSV, with
