@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `systemType`, `ductType`, `level`, `runs`,
-// `maxLengthMm` and `runKind` are in scope; leaves `elements`, `runsDrawn`,
-// `segments`, `sized`, `lengthMm` and `summary` behind.
+// `maxLengthMm`, `runKind` and `joinEnds` are in scope; leaves `elements`,
+// `runsDrawn`, `segments`, `sized`, `lengthMm`, `joined`, `joints`,
+// `endsOpen` and `summary` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -60,7 +61,9 @@
 // IT GUESSES NO ROUTE. Every point is given, in order, and used as given. The
 // thinking about where ducts go happens before this call, not in it.
 //
-// IT DOES NOT CONNECT ANYTHING. Segments that share a point are NOT joined
+// IT DOES NOT CONNECT ANYTHING - unless `joinEnds` is true (version 4,
+// below), and then ONLY a run's first and last point, to an open connector of
+// something already in the model. Segments that share a point are NOT joined
 // here. FIT_MEP_JOINTS puts the fittings in, and it can take these ducts
 // straight from here: the new ducts are left as `elements` for exactly that.
 // A flex run sharing an endpoint with a diffuser or a sprinkler is not joined
@@ -70,6 +73,37 @@
 // worked and COUNTED the refused ones is NOT carried - the conflict, and the
 // safer rule kept. CREATE_ELECTRICAL_RUN and CREATE_FLEX_PIPE set no size and
 // left the snap to SET_MEP_SIZE; here a size is optional per run and read back.
+//
+// JOIN THE ENDS (version 4, 2026-12-01). On Revit 2020 a fan coil unit family
+// was tested in a project: each duct and pipe drawn from exactly a connector's
+// point answered "NOTHING IS CONNECTED", and every connector test then needed
+// a select step and CONNECT_OPEN_ENDS - four or five calls where one would do.
+// With `joinEnds` true, each run's FIRST and LAST point that lands on an OPEN
+// connector of an element this call did not make - equipment, a fitting, a
+// terminal, another run's free end - is joined to it. OFF BY DEFAULT: left
+// out, nothing is joined, exactly as version 3.
+//
+// CONNECT_OPEN_ENDS' TESTS, all of them, and two of them tighter, because
+// here nothing is read before it is joined:
+//
+//   1  BOTH OPEN      a connector already joined is never joined again
+//   2  SAME DOMAIN    duct to duct, pipe to pipe - never across
+//   3  SAME SIZE      same shape, and width and height (or diameter) within
+//                     1 mm. CONNECT_OPEN_ENDS lets the caller set this; here
+//                     it is fixed. A size change is a fitting, not a joint
+//   4  FACING         the two point INTO each other within 5 degrees - a run
+//                     arriving from the side of a connector is not a joint
+//
+// AND THE GAP IS 2 MM, FIXED. It covers a point typed to the millimetre from
+// a connector read to the tenth; it does not cover a modelling gap. Nothing is
+// moved - ConnectTo joins two connectors where they already are - so a wider
+// gap would buy a model that REPORTS connected and is not (CONNECT_OPEN_ENDS'
+// own warning).
+//
+// EVERY JOINT IS READ BACK, and an end that is not joined is REPORTED, never
+// thrown: the run itself was drawn as asked, so the drawing stands and
+// `endsOpen` says which end stayed open and why. A free end with nothing
+// under it is normal and is said as such.
 //
 // ALL OR NOTHING - ARTICLE 8. A run that cannot be read, a segment too short to
 // exist, a duct Revit will not create, a flex run over its limit, or a size the
@@ -86,6 +120,9 @@ var runsDrawn = 0;
 var segments = 0;
 var sized = 0;
 var lengthMm = 0.0;
+var joined = 0;
+var joints = new List<string>();
+var endsOpen = new List<string>();
 string summary = null;
 
 var problems = new List<string>();
@@ -276,6 +313,11 @@ var pendingParam = new List<BuiltInParameter>();
 var pendingAsked = new List<double>();
 var pendingLabel = new List<string>();
 
+// Version 4: each run's first and last piece, for `joinEnds`.
+var runFirstPiece = new List<MEPCurve>();
+var runLastPiece = new List<MEPCurve>();
+var runEndLabel = new List<string>();
+
 for (var r = 0; r < runPoints.Count; r++)
 {
     var points = runPoints[r];
@@ -375,6 +417,10 @@ for (var r = 0; r < runPoints.Count; r++)
     // `lengthMm`, now for every kind).
     if (made.Count > 0)
     {
+        runFirstPiece.Add(made[0].Value);
+        runLastPiece.Add(made[made.Count - 1].Value);
+        runEndLabel.Add(label);
+
         var routeFt = 0.0;
         for (var i = 1; i < points.Count; i++) routeFt += points[i].DistanceTo(points[i - 1]);
         lengthMm += routeFt * mmPerFoot;
@@ -426,10 +472,188 @@ if (problems.Count > 0)
         problems.Count, string.Join(" | ", problems)));
 }
 
+// VERSION 4 - JOIN EACH RUN'S FIRST AND LAST POINT TO AN OPEN CONNECTOR IT
+// LANDS ON, when asked. See the header for the four tests and the fixed gap.
+if (joinEnds)
+{
+    doc.Regenerate();
+
+    var joinGap = 2.0 / mmPerFoot;
+    var sizeTolerance = 1.0 / mmPerFoot;
+    var facingLimit = -Math.Cos(5.0 * Math.PI / 180.0);
+
+    var madeIds = new HashSet<ElementId>();
+    foreach (var piece in elements) madeIds.Add(piece.Id);
+
+    Func<Element, ConnectorManager> managerOf = e =>
+    {
+        var curve = e as MEPCurve;
+        if (curve != null) return curve.ConnectorManager;
+        var instance = e as FamilyInstance;
+        if (instance != null && instance.MEPModel != null) return instance.MEPModel.ConnectorManager;
+        return null;
+    };
+
+    Func<Connector, string> sizeLabel = c =>
+    {
+        try
+        {
+            if (c.Shape == ConnectorProfileType.Round)
+                return "d" + (c.Radius * 2.0 * mmPerFoot).ToString("0.#", invariant);
+            return (c.Width * mmPerFoot).ToString("0.#", invariant) + "x"
+                + (c.Height * mmPerFoot).ToString("0.#", invariant);
+        }
+        catch { return "size unreadable"; }
+    };
+
+    Func<Connector, Connector, bool> sameSize = (a, b) =>
+    {
+        try
+        {
+            if (a.Shape != b.Shape) return false;
+            if (a.Shape == ConnectorProfileType.Round)
+                return Math.Abs(a.Radius - b.Radius) * 2.0 <= sizeTolerance;
+            return Math.Abs(a.Width - b.Width) <= sizeTolerance
+                && Math.Abs(a.Height - b.Height) <= sizeTolerance;
+        }
+        catch { return false; }
+    };
+
+    for (var r = 0; r < runFirstPiece.Count; r++)
+    {
+        for (var side = 0; side < 2; side++)
+        {
+            var piece = side == 0 ? runFirstPiece[r] : runLastPiece[r];
+            var where = runEndLabel[r] + (side == 0 ? ", first point" : ", last point");
+            var point = side == 0 ? runPoints[r][0] : runPoints[r][runPoints[r].Count - 1];
+
+            // The new piece's own open end at that point.
+            Connector mine = null;
+            var mineGap = double.MaxValue;
+            try
+            {
+                foreach (Connector c in piece.ConnectorManager.Connectors)
+                {
+                    if (c.ConnectorType != ConnectorType.End) continue;
+                    var gap = c.Origin.DistanceTo(point);
+                    if (gap < mineGap) { mineGap = gap; mine = c; }
+                }
+            }
+            catch { mine = null; }
+            if (mine == null || mineGap > joinGap)
+            {
+                endsOpen.Add(where + ": the new " + drawn + "'s own end could not be read there");
+                continue;
+            }
+            if (mine.IsConnected) continue;
+
+            // What else has an open end connector within the gap.
+            var reach = new XYZ(joinGap, joinGap, joinGap);
+            var near = new FilteredElementCollector(doc)
+                .WhereElementIsNotElementType()
+                .WherePasses(new BoundingBoxIntersectsFilter(new Outline(point - reach, point + reach)))
+                .ToElements();
+
+            Connector best = null;
+            Element bestOwner = null;
+            var bestGap = double.MaxValue;
+            var refused = new List<string>();
+
+            foreach (var other in near)
+            {
+                if (other == null || madeIds.Contains(other.Id)) continue;
+                var manager = managerOf(other);
+                if (manager == null) continue;
+                try
+                {
+                    foreach (Connector theirs in manager.Connectors)
+                    {
+                        if (theirs.ConnectorType != ConnectorType.End) continue;
+                        if (theirs.Domain == Domain.DomainUndefined) continue;
+                        var gap = theirs.Origin.DistanceTo(mine.Origin);
+                        if (gap > joinGap) continue;
+
+                        if (theirs.IsConnected)
+                        {
+                            refused.Add(other.Id + " is already joined there");
+                            continue;
+                        }
+                        if (theirs.Domain != mine.Domain)
+                        {
+                            refused.Add(other.Id + " is " + theirs.Domain + " and this is " + mine.Domain);
+                            continue;
+                        }
+                        if (!sameSize(mine, theirs))
+                        {
+                            refused.Add(other.Id + " is " + sizeLabel(theirs) + " and this is " + sizeLabel(mine)
+                                + " - a size or shape change is a fitting, not a joint");
+                            continue;
+                        }
+                        var facing = mine.CoordinateSystem.BasisZ.Normalize()
+                            .DotProduct(theirs.CoordinateSystem.BasisZ.Normalize());
+                        if (facing > facingLimit)
+                        {
+                            refused.Add(other.Id + " does not face this end - "
+                                + (Math.Acos(Math.Max(-1.0, Math.Min(1.0, -facing))) * 180.0 / Math.PI).ToString("0", invariant)
+                                + " degrees off");
+                            continue;
+                        }
+                        if (gap < bestGap) { bestGap = gap; best = theirs; bestOwner = other; }
+                    }
+                }
+                catch (Exception unreadable)
+                {
+                    refused.Add(other.Id + ": its connectors could not be read - " + unreadable.Message);
+                }
+            }
+
+            if (best == null)
+            {
+                endsOpen.Add(where + (refused.Count == 0
+                    ? ": nothing open within 2 mm - a free end"
+                    : ": not joined - " + string.Join("; ", refused)));
+                continue;
+            }
+
+            try
+            {
+                mine.ConnectTo(best);
+
+                // READ IT BACK. A call that returned is not a joint.
+                var reallyJoined = false;
+                try { reallyJoined = mine.IsConnected && best.IsConnected; }
+                catch { reallyJoined = false; }
+
+                if (!reallyJoined)
+                {
+                    endsOpen.Add(where + ": Revit accepted the join to " + bestOwner.Id
+                        + " and both ends are STILL open - refused quietly");
+                    continue;
+                }
+
+                joined++;
+                joints.Add(where + " (" + piece.Id + ") joined to " + bestOwner.Id + " "
+                    + (bestOwner.Category == null ? "" : bestOwner.Category.Name + " ")
+                    + "\"" + bestOwner.Name + "\" - " + sizeLabel(mine) + ", gap "
+                    + (bestGap * mmPerFoot).ToString("0.#", invariant) + " mm");
+            }
+            catch (Exception failure)
+            {
+                endsOpen.Add(where + ": Revit would not join it to " + bestOwner.Id + " - " + failure.Message);
+            }
+        }
+    }
+}
+
 summary = string.Format(
-    "{0} run(s) drawn as {1} {3} piece(s), {4} mm along the points given; {2} sized as asked. "
-    + "NOTHING IS CONNECTED - sharing a point is not a joint in Revit. ",
+    "{0} run(s) drawn as {1} {3} piece(s), {4} mm along the points given; {2} sized as asked. ",
     runsDrawn, segments, sized, drawn, Math.Round(lengthMm).ToString(invariant))
+    + (joinEnds
+        ? joined + " run end(s) joined to an open connector they land on"
+          + (joints.Count > 0 ? ": " + string.Join("; ", joints) : "")
+          + ". " + (endsOpen.Count > 0 ? endsOpen.Count + " left open: " + string.Join("; ", endsOpen) + ". " : "")
+          + "The pieces of a run are NOT joined to each other - sharing a point is not a joint in Revit. "
+        : "NOTHING IS CONNECTED - sharing a point is not a joint in Revit. ")
     + (isFlex
         ? "CONNECT_OPEN_ENDS joins a flex end to its " + (isFlexDuct ? "diffuser or branch" : "sprinkler or tee")
           + ", and TRACE_CONNECTIVITY proves it"

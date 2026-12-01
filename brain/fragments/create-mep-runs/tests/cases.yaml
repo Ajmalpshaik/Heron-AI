@@ -68,6 +68,27 @@ positive:
       ONE flexible duct through all four points in the order given - not three
       pieces, and no sorting or simplification - segments 1
 
+  # VERSION 4 (2026-12-01), joinEnds. Each FAILS on version 3, which joined
+  # nothing and had no `joinEnds` to bind.
+  - given: >
+      the 2026-12-01 case: a fan coil unit placed in a project, its 800x200
+      supply duct connector at 0,-280,2943 pointing along -Y; a Supply Air duct
+      run `800x200: 0,-280,2943; 0,-1500,2943` with joinEnds true
+    expect: >
+      joined 1, `joints` naming the first point, the new duct, the unit by id
+      and name, 800x200 and the gap; the last point in `endsOpen` as a free
+      end. Then TRACE_CONNECTIVITY (or Select Connected) from the duct reaches
+      the unit - read fresh, not from this count
+
+  - given: >
+      the same unit's 20 mm pipe connector at -625,120,2870 pointing along -X;
+      a pipe run `d20: -625,120,2870; -1200,120,2870`, a piping system, joinEnds
+      true
+    expect: joined 1, the pipe joined to the unit's pipe connector, read back
+
+  - given: a run whose LAST point lands on an open duct end of an existing duct of the same size, facing it
+    expect: joined 1 at the last point - an existing run's free end counts as well as equipment
+
 negative:
   - given: one run of twenty with a point written 3075;-2100 instead of x,y,z
     expect: >
@@ -139,7 +160,38 @@ negative:
       THROWS with Revit's words, NONE kept - CREATE_ELECTRICAL_RUN kept the
       other three and counted one; that rule is not carried
 
+  # VERSION 4 (2026-12-01), joinEnds. Run these FIRST: a wrong joint is a
+  # system that reads continuous where it is not.
+  - given: the 800x200 run from the unit's connector with joinEnds LEFT OUT
+    expect: >
+      joined 0, nothing joined, the summary saying NOTHING IS CONNECTED -
+      exactly version 3. The switch is off by default
+
+  - given: a 600x200 run from the unit's 800x200 connector point, joinEnds true
+    expect: >
+      drawn, NOT joined - `endsOpen` names the unit, 800x200 against 600x200,
+      and says a size change is a fitting. The duct is kept (it was drawn as
+      asked); joined 0
+
+  - given: a run whose first point is 5 mm from the unit's connector, joinEnds true
+    expect: not joined - outside the fixed 2 mm gap, a free end - and nothing moved
+
+  - given: a run that leaves the connector's point SIDEWAYS (along X from a connector pointing along -Y), joinEnds true
+    expect: not joined - `endsOpen` says it does not face the end, 90 degrees off
+
+  - given: a PIPE run whose first point is exactly on the unit's DUCT connector, joinEnds true
+    expect: not joined - different domain, named
+
+  - given: a run starting on a connector that is already joined to a duct, joinEnds true
+    expect: not joined - already joined there - and the existing joint untouched
+
+  - given: two runs of the same call meeting at one point, joinEnds true
+    expect: >
+      NOT joined to each other - pieces made by this call are skipped; that
+      meeting wants a fitting from FIT_MEP_JOINTS
+
 second_route:
   - CREATE_DUCT once per run followed by SET_MEP_SIZE per size, over the same points - the ducts are the same, segment for segment. CREATE_DUCT is DEPRECATED since 2026-11-01 and offered by nothing, so this route is Revit's own Duct tool over the same points
   - select the new duct in Revit and read Length in the properties palette - it must match the distance between the points asked for
   - Revit's own Cable Tray, Conduit, Flex Duct and Flex Pipe tools drawn between the same points, and the two compared - Length in the Properties palette agreeing with lengthMm
+  - after joinEnds, select the new duct in Revit and use Select Connected (Tab) - the equipment it was joined to highlights; or the unit's connector reads Connected in its tooltip
