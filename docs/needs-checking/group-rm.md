@@ -8,6 +8,8 @@
 
 ## Group RM - ADD_FAMILY_CONNECTOR: sizeParameters left out for an electrical connector (2026-12-01)
 
+**Tracked as GitHub issue [#1607](https://github.com/Ajmalpshaik/Heron-AI/issues/1607) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** [row 5b-2110](../fragment-issues/row-5b-2110.md), GitHub issue
 [#1567](https://github.com/Ajmalpshaik/Heron-AI/issues/1567). The card says an electrical connector takes no size
 and to type `sizeParameters` empty; left out, the binder refused it as a value *"the caller supplies"*. The fix is in
