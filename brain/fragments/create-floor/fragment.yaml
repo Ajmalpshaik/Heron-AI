@@ -162,21 +162,16 @@ contract:
       type: IList<string>
 
 proof-held: >
-  Back to DRAFT on 2026-11-26, on the owner's answer to row 5b-1967 ("Re-run,
-  then sign"): the 2026-11-21 proof's positive ran a roof type, Generic -
-  400mm, not the plain floor NEEDS-CHECKING Group OU's OU21 asks for. OU21's
-  (a), a 10 x 6 m plain floor on Level 1 whose reply reads word for word as
-  version 3's, and its (b), the Foundation Slab refusal, run as written, then
-  a new proof signed, before it is PROVEN again. impl/ is unchanged since
-  this proof.
+  History, and no hold now (row 5b-2095, issue #1545): the card went back to DRAFT
+  on 2026-11-26, on the owner's answer to row 5b-1967 ("Re-run, then sign"),
+  because the 2026-11-21 proof's positive ran a roof type, not the plain floor
+  NEEDS-CHECKING Group OU's OU21 asks for. It is PROVEN again: the proof below,
+  2026-11-27 (Night OU21, Revit 2020), has a plain floor for its positive - a
+  10 x 6 m boundary on Level 1, Floor: Generic 150mm - and a Foundation Slab
+  refused for its negative. Not read here: whether that reply matches version 3's
+  word for word, and whether the owner counts that proof as OU21's run - row
+  5b-2096, his decision. impl/ is unchanged since this proof.
 
-# THE PROOF BELOW IS VERSION 4's, signed 2026-11-21 (Group OU's OU21, Revit
-# 2024, roofjoin-oy - a roof type, Level 2, 12000 x 8000 mm). Before it the
-# block held VERSION 2's PROOF (NEEDS-CHECKING Group HM, Revit 2020, 2026-10-19). The
-# positive is the run kept through try-once (D-120): a round slab of radius
-# 5000 mm through the pre-2022 call, its Area between 78.50 and 78.58 m2 by
-# SELECT_BY_NUMERIC_PARAMETER - a circle, not the 77.25 m2 20-sided polygon.
-# Version 1's proof (2026-09-10) described the code before arcs (row 5b-1216).
 proof:
   date: '2026-11-27'
   by: Ajmal PS

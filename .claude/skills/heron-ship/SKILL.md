@@ -38,7 +38,7 @@ invalidation**.
 
 ```bash
 python tools/check-change.py --intent "one line saying exactly what should change" \
-                             --area brain --risk low
+                             --area brain --risk low --base origin/main
 ```
 
 It compares the diff against the parts the change said it would touch, and names any file that is in
@@ -48,8 +48,13 @@ pass**, so it is run twice: once early to see the scope, once at the end with `-
 ```bash
 python tools/change-evidence.py capture --out before.json --tests all   # before
 python tools/change-evidence.py capture --out after.json --tests all --against before.json
-python tools/check-change.py --intent "..." --area brain --risk low --evidence after.json
+python tools/check-change.py --intent "..." --area brain --risk low --base origin/main --evidence after.json
 ```
+
+**Give `--base origin/main` on a branch whose work is committed.** With no `--base` the tool judges
+uncommitted files; on a clean tree it falls back to the branch against `origin/main` and says so under
+`Scope:` - read that line. A pass whose `Scope:` line says only uncommitted files were looked at, and
+none exist, compared no file ([row 5b-2097](../../../docs/fragment-issues/row-5b-2097.md)).
 
 `change-evidence` never changes anything — it measures, compares, and rules `KEEP`, `REVERT` or
 **`NO CHANGE MEASURED`**, which is the honest answer for a change whose effect nothing it can see moved.

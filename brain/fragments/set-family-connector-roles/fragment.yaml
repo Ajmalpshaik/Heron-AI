@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "edit a connector already in the family being edited - set it
 kind: action
 domain: revit.families
 capability: SET_FAMILY_CONNECTOR_ROLES
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -87,6 +87,18 @@ purpose: >
   (NO4, NO5, row 5b-1578): Revit took a reference plane's reference, the
   connector was put back where it sat, and with it hosted the box could be
   deleted and the connector stayed - without the host it went with the box.
+
+  **VERSION 6 (2026-12-01): A PIPE CONNECTOR'S PRESSURE DROP** (row
+  5b-2111). "lossMethod=Specific Loss; pressureDrop=25000" was refused on a
+  Hydronic Supply pipe connector, Revit 2020, "has no Pressure Drop in this
+  Revit", though its Properties show one and LINK_FAMILY_PARAMETER linked
+  it: version 5 asked every connector for the duct connector's Pressure
+  Drop field. A pipe connector's Pressure Drop is now looked up as a pipe
+  connector's, a duct connector's as before, in the check, the write and
+  the read-back alike; and with lossMethod in the same call the pressure
+  is looked up after the loss method is written. An electrical connector
+  is refused, naming its domain. Pressure Drop in pascals. DRAFT until run
+  on Revit 2020 (Group IR, IR16); version 5's proof below is the record.
 
   **A CONNECTOR'S VALUES ARE SET BY ID HERE** (row 5b-1569). A connector is
   named by the id REPORT_FAMILY_CONNECTORS prints, or its UniqueId;
@@ -405,6 +417,23 @@ compatibility-note: >
   where a release has not got it. With that, NO1-NO3, NO7 and NO8 held on
   Revit 2020, rolled back. ChangeHostReference on a reference plane is still
   unmeasured - Group NO's NO4-NO6, Revit 2024.
+  Version 6 adds the built-in parameters RBS_PIPE_PRESSUREDROP_PARAM and
+  RBS_DUCT_PRESSURE_DROP beside RBS_PRESSURE_DROP - the three the Revit
+  2020 RevitAPI.xml labels "Pressure Drop" (Nice3point.Revit.Api.RevitAPI
+  2020.2.90, read 2026-12-01) - and `InternalDefinition.BuiltInParameter`;
+  all compile on 2020 to 2027 (tools/check-fragments-compile.py,
+  2026-12-01). A pipe connector is asked for RBS_PIPE_PRESSUREDROP_PARAM,
+  then RBS_PRESSURE_DROP; a duct connector RBS_PRESSURE_DROP, then
+  RBS_DUCT_PRESSURE_DROP; never another domain's. Last, the connector's
+  own built-in number parameter named "Pressure Drop" in Properties - how
+  LINK_FAMILY_PARAMETER found it (English Revit only). The findings name
+  the one written. `Document.Regenerate` runs between the loss method and
+  the number it governs. The pipe loss methods on 2020 are Not Defined,
+  Table, Specific Loss and Coefficient; the duct ones Not Defined, Specific
+  Loss and Coefficient (tools/api-surface --members, 2026-12-01). MEASURED
+  2026-12-01, Revit 2020 (row 5b-2111): a family pipe connector has NO
+  RBS_PRESSURE_DROP. Which parameter it does carry, and whether it is
+  writable at Specific Loss, is what IR16 measures.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
