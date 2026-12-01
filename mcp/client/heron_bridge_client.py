@@ -1348,16 +1348,17 @@ def discover(prune=True):
                 mismatched.append(bridge)
             continue
 
-        # A RECORD WITH NO PIPE NAME HAS NOTHING TO CALL. `pipe_path` joins the
-        # name to a string, so a missing or empty one raised TypeError out of
-        # `request("ping")` and ended the loop for every session after it
-        # (row 5b-2102). Same liveness rule as a ping with no reply: process
-        # gone -> stale, running or unknown -> starting, never deleted on a guess.
+        # A RECORD WITH NO PIPE NAME HAS NOTHING TO CALL, NOW OR LATER. `pipe_path`
+        # joins the name to a string, so a missing or empty one raised TypeError
+        # out of `request("ping")` and ended the loop for every session after it
+        # (row 5b-2102). It is filed like an unreadable file, not as "still
+        # starting": nothing will ever make it answer, and `starting` tells the
+        # owner to wait. Gone -> stale; running or unknown -> left alone on disk,
+        # never deleted on a guess. Its pid falls back to the file name's.
         if not (isinstance(bridge.pipe_name, str) and bridge.pipe_name):
-            if bridge_process_is_running(bridge.pid) is False:
+            pid = bridge.pid if bridge.pid else pid_from_filename(name)
+            if pid is not None and bridge_process_is_running(pid) is False:
                 stale.append(path)
-            else:
-                starting.append(bridge)
             continue
 
         # `could_read`, not "is not None": an answer that arrived and could not

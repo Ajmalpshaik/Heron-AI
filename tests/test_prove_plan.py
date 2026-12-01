@@ -220,6 +220,34 @@ def section_5():
     check("Refusing to prove" in out.getvalue(),
           "and it says it refused, rather than going quiet")
 
+    # THE ANSWER THAT ARRIVES AND SAYS NO is refused the same way, and the
+    # reason Revit gave is the one printed.
+    class Refuses(FakeBridge):
+        closed = False
+
+        def request(self, op, op_args=None, **kwargs):
+            if op == "count_elements":
+                return {"ok": False, "message": "another chat holds this Revit"}
+            return FakeBridge.request(self, op, op_args=op_args, **kwargs)
+
+        def close(self):
+            self.closed = True
+
+    bridge = Refuses({})
+    CLIENT.refuse_off_windows = lambda: False
+    CLIENT.discover = lambda prune=True: ([bridge], [], [], [])
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            code = CLIENT.cmd_prove([FILTER, COUNT])
+    finally:
+        CLIENT.refuse_off_windows, CLIENT.discover = saved
+    check(bridge.ran == [] and code == 1 and bridge.closed,
+          "an opening answer of ok:false sends nothing, exits 1 and closes the "
+          "bridge (sent %r, exit %r, closed %r)" % (bridge.ran, code, bridge.closed))
+    check("another chat holds this Revit" in out.getvalue(),
+          "and Revit's own reason is the one said")
+
 
 def section_6():
     print("6. the command line")

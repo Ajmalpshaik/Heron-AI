@@ -191,14 +191,42 @@ def run():
                 if pings != [999]:
                     failures.append("a record with no usable pipe name was "
                                     "pinged: %r" % pings)
-                if sorted(b.pid for b in starting) != [103, 104, 105]:
-                    failures.append("a live process with no usable pipe name "
-                                    "was not left as still starting - %r"
+                if starting:
+                    failures.append("a record with no usable pipe name was "
+                                    "filed as still starting, which tells the "
+                                    "owner to wait for a session that can "
+                                    "never answer - %r"
                                     % [b.pid for b in starting])
+                kept = sorted(os.listdir(folder))
+                if len(kept) != 7:
+                    failures.append("a damaged record was deleted while its "
+                                    "process could not be proved gone: %r"
+                                    % kept)
                 if stale:
                     failures.append("a malformed record was called stale "
                                     "while its process could not be proved "
                                     "gone: %r" % stale)
+            # CANNOT-TELL IS NOT DEAD for a damaged record either.
+            bridge_client.bridge_process_is_running = lambda pid: None
+            live, starting, stale, mismatched = bridge_client.discover(
+                prune=True)
+            if stale or len(os.listdir(folder)) != 7:
+                failures.append("a damaged record was pruned when the process "
+                                "could not be checked")
+            # A record with no pid asks about the pid in its FILE NAME.
+            asked = []
+            bridge_client.bridge_process_is_running = (
+                lambda pid: asked.append(pid) or False)
+            nopid = os.path.join(folder, "321.json")
+            with io.open(nopid, "w", encoding="utf-8") as fh:
+                json.dump({"protocolVersion": bridge_client.PROTOCOL_VERSION},
+                          fh)
+            live, starting, stale, mismatched = bridge_client.discover(
+                prune=False)
+            if nopid not in stale or 321 not in asked:
+                failures.append("a record with no pid did not fall back to the "
+                                "pid in its file name (asked %r)" % asked)
+            os.remove(nopid)
             # THE OTHER HALF: gone is gone. A non-object file named for a dead
             # pid, and a record with no pipe name whose process is dead, are
             # pruned like any other dead entry.
