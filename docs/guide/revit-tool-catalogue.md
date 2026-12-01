@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **617 live tools**: **537 are usable in a chat**, 26 are not proved yet but run because they change nothing in the model, and 54 are refused until they are proved. 137 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **617 live tools**: **536 are usable in a chat**, 26 are not proved yet but run because they change nothing in the model, and 55 are refused until they are proved. 137 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
