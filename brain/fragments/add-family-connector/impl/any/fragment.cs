@@ -2,6 +2,24 @@
 // `form`, `facing` and `at` are in scope; leaves `connector`, `sizedBy`,
 // `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 10 (2026-11-29, the owner's preference) - THE FACE MAY BE TAKEN FROM
+// THE FORM ITSELF, NO PLANE NEEDED. Seen on Revit 2020 the same day building a
+// pump and an AC outdoor unit family: every connector - the suction and
+// discharge raised faces, the terminal box gland, the copper stubs - needed a
+// reference plane made only so this card could find the face. Now `facePlane`
+// may be left out (it binds ""): with form= naming the form(s) and facing= the
+// way the face points, the plane is taken from the forms' own flat faces that
+// point that way - the OUTERMOST one along facing=, or with at= the one whose
+// plane holds that point within 1 mm (never the outermost when at= names none).
+// A form inside a combination reads no geometry of its own (row 5b-410), so
+// then the combination's faces are read and the outermost is the
+// combination's. Once that plane is chosen, everything below runs exactly as
+// version 9 runs it on a named plane - every face on it, form=, facing=, at=,
+// the faces into the body, a ring's opening, the sizes, the covered port - and
+// `faceName` carries words for the plane so no message reads `on ""`.
+// facePlane given is version 9 exactly. facePlane left out with form= or
+// facing= missing is refused, saying to give facePlane, or the two together.
+//
 // VERSION 9 (2026-11-26, row 5b-2051) - A PORT THAT WILL NOT FIT IS REFUSED,
 // NOT THROWN. Seen on Revit 2020 in Group QP's check QP2: a 215 x 205 port on a
 // ring whose opening is 209 x 209 came back with the right words but as
@@ -85,7 +103,8 @@
 //
 // THE FACE IS FOUND BY THE PLANE IT LIES ON. Exactly one solid face may lie on
 // the plane named; the connector goes at that face's centre and points out of
-// it, as Revit places it.
+// it, as Revit places it. Since version 10 the plane may be left unnamed and
+// taken from the form's own face instead (above).
 //
 // A JOINED OR CUT FORM'S FACE IS FOUND IN ITS COMBINATION (version 3, row
 // 5b-410). Revit keeps such a form's faces in the GeomCombination's geometry,
@@ -302,6 +321,9 @@ var facesIntoBody = 0;
 var facesNotAt = 0;
 // Within this of at=, a face's centre is the connector's place: 1 mm.
 var oneMillimetre = 1.0 / 304.8;
+// VERSION 10: what the face taken from the form is, said with the connector.
+// Empty when a plane was named.
+var faceFromForm = "";
 
 if (!doc.IsFamilyDocument)
 {
@@ -404,6 +426,9 @@ else
     // VERSION 6 (issue #1029): THE FORMS NAMED, by the unique ids the form
     // tools give back - only a SOLID form of this family; anything else is
     // refused by name.
+    // VERSION 10: whether form= or facing= was refused below, so a face left
+    // unnamed is not refused twice for the same thing.
+    var problemsBeforeForm = problems.Count;
     var onlyForms = new List<GenericForm>();
     foreach (var formToken in formSaid.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0))
     {
@@ -442,6 +467,7 @@ else
             problems.Add("\"" + facingSaid + "\" is not a way a face can point - say up, down, left, right, front or "
                 + "back, or +Z, -Z, -X, +X, -Y or +Y.");
     }
+    var formOrFacingRefused = problems.Count > problemsBeforeForm;
 
     // VERSION 7: THE CONNECTOR'S CENTRE, "X, Y, Z" in millimetres - the
     // numbers a refusal lists for each face.
@@ -465,22 +491,192 @@ else
                 + "numbers in millimetres, X, Y, Z, as a refusal lists each face's centre.");
     }
 
-    // THE FACE, by the plane it lies on.
-    if (faceName.Length == 0) problems.Add("No face was named - the reference plane or level it lies on, \"Neck Top\".");
+    // THE FACE, by the plane it lies on - or, since version 10, by the form's
+    // own face when no plane is named.
+    var fromForm = faceName.Length == 0;
+    if (fromForm && (formSaid.Length == 0 || facingSaid.Length == 0))
+        problems.Add("No face was named. Give facePlane, the reference plane or level the face lies on (\"Neck Top\"), "
+            + "or form= and facing= together - the id of the form whose face takes the connector and the way that "
+            + "face points - and the face is taken from the form itself, with no plane made for it."
+            + (formSaid.Length == 0 && facingSaid.Length == 0 ? ""
+                : formSaid.Length == 0 ? " facing= was given without form=." : " form= was given without facing=."));
     else
     {
         var datums = new List<Tuple<int, double, string>>();
-        foreach (var rp in new FilteredElementCollector(doc).OfClass(typeof(ReferencePlane)).Cast<ReferencePlane>())
+        if (!fromForm)
         {
-            var axisIndex = axisOf(rp.Normal);
-            if (axisIndex >= 0 && string.Equals(ownName(rp), faceName, StringComparison.OrdinalIgnoreCase))
-                datums.Add(Tuple.Create(axisIndex, along(rp.GetPlane().Origin, axisIndex), ownName(rp)));
+            foreach (var rp in new FilteredElementCollector(doc).OfClass(typeof(ReferencePlane)).Cast<ReferencePlane>())
+            {
+                var axisIndex = axisOf(rp.Normal);
+                if (axisIndex >= 0 && string.Equals(ownName(rp), faceName, StringComparison.OrdinalIgnoreCase))
+                    datums.Add(Tuple.Create(axisIndex, along(rp.GetPlane().Origin, axisIndex), ownName(rp)));
+            }
+            foreach (var level in new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>())
+                if (string.Equals(level.Name, faceName, StringComparison.OrdinalIgnoreCase))
+                    datums.Add(Tuple.Create(2, level.Elevation, level.Name));
         }
-        foreach (var level in new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>())
-            if (string.Equals(level.Name, faceName, StringComparison.OrdinalIgnoreCase))
-                datums.Add(Tuple.Create(2, level.Elevation, level.Name));
+        else if (onlyForms.Count > 0 && wantedFacing != null)
+        {
+            // VERSION 10: THE PLANE TAKEN FROM THE FORM'S OWN FACE. The flat
+            // faces of the forms named that point the way facing= says - their
+            // own faces first, as the search below takes a form's own face
+            // first; a form in a combination reads none of its own (row
+            // 5b-410), so for each form that gave none, the faces of every
+            // combination that holds it. Of those, the OUTERMOST along facing= - for -X the one
+            // furthest to the left - or, with at=, the one whose plane holds
+            // that point within 1 mm, never the outermost when at= names
+            // none. Only the plane is taken here: which face on it takes the
+            // connector is decided below exactly as for a named plane.
+            var axisWanted = axisOf(wantedFacing);
+            var axisLetter = axisWanted == 0 ? "X" : axisWanted == 1 ? "Y" : "Z";
+            var formFaces = new List<PlanarFace>();
+            var formFacesJoined = false;
+            var formOptions = new Options { ComputeReferences = true };
+            // A form named that gave no face of its own that way - joined or
+            // cut, as a rule - is read through its combination below.
+            var formsReadJoined = new List<GenericForm>();
+            foreach (var formNamed in onlyForms)
+            {
+                var ownBefore = formFaces.Count;
+                var formGeometry = formNamed.get_Geometry(formOptions);
+                if (formGeometry == null) { formsReadJoined.Add(formNamed); continue; }
+                foreach (GeometryObject formPiece in formGeometry)
+                {
+                    var formSolid = formPiece as Solid;
+                    if (formSolid == null) continue;
+                    foreach (Face formFace in formSolid.Faces)
+                    {
+                        var formFlat = formFace as PlanarFace;
+                        if (formFlat != null && formFlat.Reference != null
+                                && formFlat.FaceNormal.DotProduct(wantedFacing) > 0.9999)
+                            formFaces.Add(formFlat);
+                    }
+                }
+                if (formFaces.Count == ownBefore) formsReadJoined.Add(formNamed);
+            }
+            var ownFaceCount = formFaces.Count;
+            if (formsReadJoined.Count > 0)
+            {
+                foreach (var holding in new FilteredElementCollector(doc).WhereElementIsNotElementType().ToElements()
+                    .OfType<GeomCombination>())
+                {
+                    var holdsOne = false;
+                    try
+                    {
+                        foreach (CombinableElement holdingMember in holding.AllMembers)
+                            if (formsReadJoined.Any(named => named.Id == holdingMember.Id)) holdsOne = true;
+                    }
+                    catch (Exception) { }
+                    if (!holdsOne) continue;
+                    var holdingGeometry = holding.get_Geometry(formOptions);
+                    if (holdingGeometry == null) continue;
+                    foreach (GeometryObject holdingPiece in holdingGeometry)
+                    {
+                        // Only a piece holding volume, as the search below reads one.
+                        var holdingSolid = holdingPiece as Solid;
+                        if (holdingSolid == null || holdingSolid.Volume <= 0) continue;
+                        foreach (Face holdingFace in holdingSolid.Faces)
+                        {
+                            var holdingFlat = holdingFace as PlanarFace;
+                            if (holdingFlat != null && holdingFlat.FaceNormal.DotProduct(wantedFacing) > 0.9999)
+                            {
+                                formFaces.Add(holdingFlat);
+                                formFacesJoined = true;
+                            }
+                        }
+                    }
+                }
+            }
 
-        if (datums.Count == 0) problems.Add("No reference plane or level is called \"" + faceName + "\".");
+            var formsWords = onlyForms.Count == 1 ? kindOf(onlyForms[0]) + " " + onlyForms[0].UniqueId
+                : "the " + onlyForms.Count + " forms named";
+            var ofWhat = !formFacesJoined ? formsWords
+                : ownFaceCount == 0 ? "the joined or cut forms that hold " + formsWords
+                : formsWords + " and the joined or cut forms that hold " + formsReadJoined.Count + " of them";
+            var facingWords = pointing(wantedFacing);
+            Func<double, string> planeWords = position => axisLetter + " " + mm(position) + " mm";
+            // A face's middle, as the refusals below print it, so at= can name it.
+            Func<PlanarFace, string> middleWords = flat =>
+            {
+                var outlinePoints = new List<XYZ>();
+                try
+                {
+                    foreach (EdgeArray edgeLoop in flat.EdgeLoops)
+                        foreach (Edge loopEdge in edgeLoop)
+                            outlinePoints.AddRange(loopEdge.Tessellate());
+                }
+                catch (Exception) { outlinePoints.Clear(); }
+                if (outlinePoints.Count == 0) return "on " + planeWords(along(flat.Origin, axisWanted));
+                return "centred at X " + mm((outlinePoints.Min(q => q.X) + outlinePoints.Max(q => q.X)) / 2)
+                    + ", Y " + mm((outlinePoints.Min(q => q.Y) + outlinePoints.Max(q => q.Y)) / 2)
+                    + ", Z " + mm((outlinePoints.Min(q => q.Z) + outlinePoints.Max(q => q.Z)) / 2) + " mm";
+            };
+
+            // Outermost first, so every list below reads the same way round
+            // whatever order Revit gives the faces in (review, 2026-11-29).
+            formFaces = formFaces.OrderByDescending(flat => flat.Origin.DotProduct(wantedFacing)).ToList();
+
+            if (formFaces.Count == 0)
+                problems.Add("No flat face of " + formsWords + " points " + facingWords + ", so there is no face of it "
+                    + "to take the connector that way. Give facing= the way its end or port face points, or "
+                    + "facePlane the plane that face lies on.");
+            // A JOINED OR CUT FORM IS NEVER GIVEN THE OUTERMOST FACE ON ITS OWN
+            // (review, 2026-11-29): its faces are the whole combination's, so
+            // the outermost could be ANOTHER member's - a discharge flange
+            // joined to a motor would take the motor's top. Without at= it is
+            // refused and every face is listed; at= names the one meant.
+            else if (formFacesJoined && wantedAt == null)
+                problems.Add("The form named is joined or cut, so its faces are those of the combination that holds "
+                    + "it, and the outermost facing " + facingWords + " may belong to another form in it - it is not "
+                    + "picked for you. The faces of " + ofWhat + " facing that way: "
+                    + string.Join("; ", formFaces.Select(middleWords)) + " - give at= the centre of the one meant, or "
+                    + "facePlane the plane it lies on.");
+            else
+            {
+                PlanarFace picked = null;
+                if (wantedAt != null)
+                {
+                    var atAlong = along(wantedAt, axisWanted);
+                    picked = formFaces.Where(flat => Math.Abs(along(flat.Origin, axisWanted) - atAlong) <= oneMillimetre)
+                        .OrderBy(flat => Math.Abs(along(flat.Origin, axisWanted) - atAlong)).FirstOrDefault();
+                    if (picked == null)
+                        problems.Add("No face of " + ofWhat + " facing " + facingWords + " lies on a plane through the "
+                            + "point given in at= (" + planeWords(atAlong) + "). Its faces facing that way: "
+                            + string.Join("; ", formFaces.Select(middleWords)) + " - give at= one of those centres.");
+                }
+                else picked = formFaces.First();
+
+                if (picked != null)
+                {
+                    var pickedAlong = along(picked.Origin, axisWanted);
+                    var label = "the plane " + planeWords(pickedAlong) + " of the "
+                        + (wantedAt == null ? "outermost face" : "face through the point given in at=") + " of "
+                        + ofWhat + " facing " + facingWords;
+                    datums.Add(Tuple.Create(axisWanted, pickedAlong, label));
+                    faceName = label;
+                    var otherFaces = formFaces.Where(flat => Math.Abs(along(flat.Origin, axisWanted) - pickedAlong)
+                        >= halfMillimetre).ToList();
+                    faceFromForm = "No reference plane was needed: the face was taken from " + ofWhat + " itself - "
+                        + (wantedAt == null ? "its outermost face" : "its face through the point given in at=")
+                        + " facing " + facingWords + ", on " + planeWords(pickedAlong) + "."
+                        + (otherFaces.Count == 0 ? ""
+                            : " Its other face(s) facing that way: " + string.Join("; ", otherFaces.Select(middleWords))
+                                + " - at= one of those centres takes that face instead.")
+                        + (formFacesJoined ? " The form is joined or cut, so its faces are the combination's; at= "
+                            + "named the one used." : "");
+                }
+            }
+        }
+        // form= named nothing that could be read, and no refusal said why.
+        else if (!formOrFacingRefused)
+            problems.Add("No face was named, and form= names no form - give facePlane, or form= the id of the form "
+                + "whose face takes the connector with facing=.");
+
+        if (datums.Count == 0)
+        {
+            // Taken from the form, the reason is already said above.
+            if (!fromForm) problems.Add("No reference plane or level is called \"" + faceName + "\".");
+        }
         else if (datums.Count > 1) problems.Add("\"" + faceName + "\" names " + datums.Count + " planes - rename one first.");
         else
         {
@@ -857,8 +1053,11 @@ else
                     problems.Add("The connector would go at the centre of the face on \"" + datum.Item3 + "\" ("
                         + centreOf(face) + ", facing " + pointing(face.FaceNormal) + "), and " + kindOf(over) + " "
                         + over.UniqueId + " covers its port there on the side the face points - the port would sit "
-                        + "inside it. The face meant is probably that one's own outer face: name the plane it lies on"
-                        + (wantedAt == null && formSaid.Length == 0 ? "" : ", and give form= or at= for it") + ".");
+                        + "inside it. The face meant is probably that one's own outer face: "
+                        // VERSION 10: taken from a form, the way to it is that form's id.
+                        + (fromForm ? "give form= that one's id, with facing=" + (wantedAt == null ? "" : " and at= on it")
+                            : "name the plane it lies on"
+                                + (wantedAt == null && formSaid.Length == 0 ? "" : ", and give form= or at= for it")) + ".");
                     face = null;
                     faceIn = null;
                 }
@@ -1135,6 +1334,8 @@ if (refused == null)
         findings.Add("Made a " + connector + " - read back from the connector." + (sizedBy.Count > 0
             ? " Its size follows the family: " + string.Join("; ", sizedBy) + "."
             : ""));
+        // VERSION 10: the face taken from the form, and its others facing the same way.
+        if (faceFromForm.Length > 0) findings.Add(faceFromForm);
         // VERSION 6: what form= and facing= left out on the same plane.
         if (facesLeftOut > 0)
             findings.Add(facesLeftOut + " other face(s) lie on \"" + faceName + "\" and were left out by "

@@ -156,11 +156,26 @@ purpose: |
   6. Collect all dimensions from the modeller, manufacturer drawings or
      supplied references.
      -> no Heron tool: asked for, once, in the one list of item 7.
+     * WHERE THE SIZES COME FROM - ASKED FIRST when the modeller gives a
+       picture or a name and no sizes (the owner's rule, 2026-11-29): "Do you
+       have a submittal or a maker's drawing for it, or may I check the
+       maker's data on the internet?" A submittal given: its written sizes
+       are used. The internet allowed: the maker's own published sheet is
+       read, and named in item 7's list as the source. Neither - or the
+       modeller says to go ahead without one - the family is built from
+       TYPICAL sizes for that kind of product, in proportion to the
+       pictures, each marked typical in item 7's list for the modeller to
+       accept (D-33). Never search the internet unasked, and never hold the
+       build waiting for a submittal the modeller has not got: reading a
+       submittal takes time, and typical sizes are a fair start.
+     * TYPICAL SIZES NEVER MEAN LESS DETAIL: whatever the sizes' source, the
+       family is built as DETAILED as the pictures show, part by part.
      * A PICTURE GIVES SHAPE AND PROPORTION, NEVER SIZE: every size,
        parameter name and type name is the modeller's, asked for once, and
-       never assumed or scaled off the image (D-33). Where the picture cannot
-       show something - the back, the inside, a hidden neck - ask rather
-       than invent it.
+       never assumed or scaled off the image (D-33) - typical sizes come in
+       only as the proposals above, which the modeller accepts. Where the
+       picture cannot show something - the back, the inside, a hidden neck -
+       ask rather than invent it.
   7. Prepare a dimension register.
      -> no Heron tool: the chat writes it, and says it back to the modeller
         in ONE list - what the thing is and its category; every SIZE that
@@ -314,6 +329,18 @@ purpose: |
      where applicable.
      -> SET_FAMILY_PLANE_REFERENCE (PROVEN), and CREATE_LINE_STYLE (PROVEN)
         for the gray subcategory below.
+     * THE OUTLINE PLANES ARE MADE IN EVERY FAMILY, a fixed-size one too
+       (the owner's rule, 2026-11-29): Left, Right, Front, Back, Top and
+       Bottom at the outer extents of everything the family builds - the box
+       round it - so a project can dimension and align to the family's
+       outside. CREATE_REFERENCE_PLANES (PROVEN) makes them, named Left,
+       Right, Front, Back, Top and Bottom, at the extents Stage 0's list
+       gives, BEFORE Stage 3 (planes before forms); SET_FAMILY_PLANE_REFERENCE
+       gives each its own Is Reference - Left, Right, Front, Back, Top,
+       Bottom - which keeps it on Reference Planes, green. Where the family's
+       lowest point sits on Ref. Level, the level stands for Bottom. After
+       Stage 3, REPORT_FAMILY_FORMS' overall extents are checked against
+       them, and a plane the forms do not reach, or pass, is said.
      * THE OWNER'S STANDING RULE FOR PLANE COLOURS (2026-11-17), every
        family - the owner's rule, kept as he gave it while his decision on
        it is pending: the outline planes (Left, Right, Front, Back, Top,
@@ -322,9 +349,16 @@ purpose: |
        every other plane goes on a gray subcategory of Reference Planes.
        Once, before the first such plane is coloured: CREATE_LINE_STYLE,
        parentCategory "Reference Planes", styleName "Secondary References",
-       colour "128,128,128" (updateExisting true when the family has it
-       already). Then, in the same SET_FAMILY_PLANE_REFERENCE call that sets
-       Is Reference, otherPlanesSubcategory "Secondary References" - and
+       colour "128,128,128", and patternName the SAME line pattern the green
+       planes have (updateExisting true when the family has it already).
+       ONLY THE COLOUR CHANGES (the owner's rule, 2026-11-29): a gray plane
+       is drawn dash-dot like a green one, never solid. Read the green
+       planes' pattern first - LIST_CATEGORIES (PROVEN), categories
+       "Reference Planes", its projection line pattern column; Revit 2020's
+       Metric Mechanical Equipment template read "Aligning Line" - and give
+       that name; never type one from memory. Then, in the same
+       SET_FAMILY_PLANE_REFERENCE call that sets Is Reference,
+       otherPlanesSubcategory "Secondary References" - and
        again after any later step makes a plane (EXTRUDE_POLYGON_BETWEEN_PLANES
        makes its own side planes), a fixed-size family's planes included.
        Its findings name every outline or centre plane it left on Reference
@@ -675,8 +709,17 @@ purpose: |
   1. Identify connector locations from supplied drawings.
      -> no Heron tool: from the drawings, in Stage 0's list.
   2. Establish the correct reference planes or faces.
-     -> CREATE_REFERENCE_PLANES (PROVEN): each connector face gets a plane
-        of its own.
+     -> THE FORM'S OWN FACE, NO PLANE, by default (the owner's rule,
+        2026-11-29): the connector is taken from the element itself - the
+        extruded stub, neck or flange face the service leaves by (a revolve's
+        flat end takes a pad, below) -
+        with ADD_FAMILY_CONNECTOR's form= and facing= and facePlane left out
+        (item 3). CREATE_REFERENCE_PLANES (PROVEN) makes a plane for a
+        connector ONLY where one is really needed: a port a project must
+        dimension or align to, a face that can only be found by the plane it
+        lies on (the nested frame's ring below), or a connector moved onto a
+        plane with no solid under it (item 4). A plane made for that is gray
+        (Stage 2 item 6).
      * EXACTLY ONE SOLID FACE may lie on the plane a connector is named by,
        so a connector face never shares its plane with another flange: make
        the spigot end the only face there, and set a flange back off that
@@ -685,8 +728,14 @@ purpose: |
        the one plane, and the connector is refused with "2 solid faces lie
        on" it (row 5b-431). Put a pad on it: a 2 mm EXTRUDED disc -
        kind=extrusion, a circle the flange's size, startMm and endMm 2 mm
-       apart - its outer face on a NEW plane 2 mm beyond the flange, and name
-       the connector by that plane.
+       apart, its outer face 2 mm beyond the flange - and name the connector
+       by the pad: form= the pad's id and facing= the way it points, no plane
+       made for it (ADD_FAMILY_CONNECTOR version 10).
+     * A JOINED OR CUT FORM (Stage 6) is never given its outermost face on its
+       own: its faces are the combination's, so the outermost could be
+       another form's - the discharge flange's connector on the motor's top.
+       Version 10 refuses it without at= and lists the faces; give at= the
+       centre of the one meant.
      * A form's own face is used first; a face inside a combination (Stage
        6) is searched too, but whether Revit takes a connector there is not
        yet proved - keep a connector's flange out of every combination, or
@@ -699,12 +748,18 @@ purpose: |
        - and name the connector by that end plane: a ring face is measured by
        its opening and the port centred in it.
   3. Place connectors on appropriate faces where possible.
-     -> ADD_FAMILY_CONNECTOR (PROVEN): facePlane the plane its face lies on,
-        system as Revit names it ("Supply Air", "Domestic Cold Water",
-        "Power Balanced", "Global"), sizeParameters, and form= the id of the
-        form whose face takes it and facing= the way it points (up, down,
-        left, right, front, back) to settle which face; at= its centre in mm
-        where more than one face still qualifies.
+     -> ADD_FAMILY_CONNECTOR (PROVEN): form= the id of the form whose face
+        takes it and facing= the way it points (up, down, left, right, front,
+        back), with facePlane LEFT OUT - the form's outermost flat face that
+        way is the one (version 10) - or facePlane the plane its face lies
+        on, where item 2 made one; system as Revit names it ("Supply Air",
+        "Domestic Cold Water", "Power Balanced", "Other Pipe"), and
+        sizeParameters; at= its centre in mm where more than one face still
+        qualifies.
+     * GLOBAL NEEDS ITS DOMAIN in a family whose category does not say it -
+       "Global pipe" or "Global duct". A bare "Global" in a Mechanical
+       Equipment family was refused ("a duct and a pipe system both - say
+       which"), Revit 2020, 2026-11-29; "Global pipe" was then made.
      * On the face its service leaves by, sized by the parameters so the
        port follows the neck. A new connector does not take its face's size,
        so a duct or pipe connector is refused without the parameters that
@@ -1184,8 +1239,11 @@ purpose: |
   1. Read the template and confirm units.
      -> Stage 0 items 1 to 4 (REPORT_FAMILY_TEMPLATE, PROVEN).
   2. Collect all supplied dimensions.
-     -> Stage 0 items 6 to 11 - the one list, its groups, its connectors and
-        their sizes; typical proportions marked typical.
+     -> Stage 0 items 6 to 11 - first where the sizes come from (a
+        submittal, the maker's data on the internet, or typical sizes from
+        the pictures - asked, item 6), then the one list, its groups, its
+        connectors and their sizes; typical proportions marked typical, and
+        the build as detailed as the pictures whatever the source.
   3. Save the family.
      -> Stage 0 item 5 (SAVE_DOCUMENT, PROVEN, Publish).
   4. Set category and confirm OmniClass.
@@ -1199,10 +1257,15 @@ purpose: |
         any connector is made.
   7. Establish only the reference planes required for geometry and
      connectors.
-     -> CREATE_REFERENCE_PLANES (PROVEN): a plane a form is sketched on, and
-        ONE PLANE PER CONNECTOR at the face it will sit on; then
-        SET_FAMILY_PLANE_REFERENCE (PROVEN) otherPlanesSubcategory
-        "Secondary References", so the port planes go gray (the owner's
+     -> CREATE_REFERENCE_PLANES (PROVEN): the six OUTLINE planes at the
+        extents of the whole family, green (Stage 2 item 6 - every family
+        has them, the owner's rule of 2026-11-29); a plane a form is
+        sketched on where a centre plane will not do; and a connector plane
+        ONLY where Stage 7 item 2 says one is needed - otherwise the
+        connector takes the form's own face. Then SET_FAMILY_PLANE_REFERENCE
+        (PROVEN): the outline planes' Is Reference, and
+        otherPlanesSubcategory "Secondary References" so every other plane
+        goes gray, drawn with the green planes' own line pattern (the owner's
         plane colour rule, Stage 2 item 6).
   8. Build geometry using suitable Revit solid form tools.
      -> CREATE_STARTER_MATERIALS (PROVEN) FIRST, so every form row can name
@@ -1211,15 +1274,17 @@ purpose: |
      * Which way each plane runs (Stage 3 D item 13): Ref. Level, profile X,Y,
        start and end along Z; Center (Front/Back), profile X,Z, along +Y;
        Center (Left/Right), profile Y,Z, along +X.
-     * On each connector plane, make the spigot end the ONLY solid face
-       there, and set a flange back off it (Stage 7 item 2).
+     * At each port, make the spigot end the ONLY solid face there - an
+       EXTRUDED end, never a revolve's - and set a flange back off it
+       (Stage 7 item 2).
   9. Create required voids and arrays.
      -> Stage 6 (COMBINE_FAMILY_FORMS, ARRAY_FAMILY_FORMS, each PROVEN).
   10. Add nested components if required.
      -> Stage 8.
   11. Add MEP connectors if applicable.
      -> ADD_FAMILY_CONNECTOR (PROVEN), with form= the spigot's id and
-        facing= the way it points; an electrical connector's sizeParameters
+        facing= the way it points, facePlane left out (Stage 7 items 2 and
+        3); an electrical connector's sizeParameters
         given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (PROVEN): flow direction,
         links, Allow Slope Adjustments, and an electrical connector's values
         (Stage 7).
