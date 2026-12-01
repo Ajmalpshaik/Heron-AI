@@ -400,7 +400,7 @@ def replay(server):
                                       "_ignored_lines(undeclared, takeable)",
                                       "runs.shown_values(reply, capability, _BATCH)",
                                       '_provides_lines(shown, reply.get("providesEntries"), '
-                                      'reply.get("providesItems"))',
+                                      'reply.get("providesItems"),',
                                       "runs.unchanged_line(same)",
                                       "runs.verdict_line(reply, _BATCH)")]
     check(all(o > 0 for o in order) and order == sorted(order),
