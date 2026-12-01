@@ -7,10 +7,63 @@
 # where this file was written. The second is what this file is for.
 #
 # WHAT THE SKILL SAYS IT DOES:
-#   Answers a bare count question with a bare number. The commonest thing
-#   anybody asks a model, and the one where a wrong answer is least visible -
-#   a count that silently filtered to nothing looks exactly like a model with
-#   nothing in it.
+#   HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+#   capability that does it, and its card's status when this was written; the
+#   list of uses served after this method gives each one's status now, and
+#   that list wins. A read goes through revit_read. "-> no Heron tool yet:" is
+#   a step Heron cannot do - it says what the modeller does by hand, or what
+#   is asked. A DRAFT read is not refused: revit_read runs it and its answer
+#   says DRAFT, so confirm what matters another way. Nothing in this job
+#   changes the model. 1. OBJECTIVE Answer a bare count question - "how many
+#   ducts are there" - with a bare number, and the filter that produced it.
+#   The commonest thing anybody asks a model, and the one where a wrong answer
+#   is least visible: a count that silently filtered to nothing looks exactly
+#   like a model with nothing in it. 2. WHEN TO USE - AND WHEN NOT Use it for
+#   "how many", "count the", "the number of", over one category or several,
+#   the whole model, one level or one view. Not this method: * How many of
+#   each size or type: the size-breakdown method. * Which of them is missing a
+#   value: the find-blank-parameters method. * Seeing them on screen: the
+#   select-elements method, after the count. * The model's overview - every
+#   category, level and workset at once: REPORT_MODEL_DASHBOARD, or the tool
+#   revit_model_dashboard. 3. STAGES STAGE 0 - INFORMATION GATE 0. Know what
+#   is counted before anything is read: which category or categories (or what
+#   the modeller has selected), the whole model or one level or one view, and
+#   whether linked models are included. A category named in the request is
+#   used as named; one that cannot be told from the words is asked, never
+#   guessed. Links are read only when the modeller asks for them (D-59). -> no
+#   Heron tool yet: these are the modeller's answers. * "Ductwork" is several
+#   categories - ducts, fittings, accessories, flex ducts, insulation. Say
+#   which were counted. STAGE 1 - FIND 1. Find the elements of those
+#   categories. -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), with `categories` (or
+#   `categoryName` for the words as said), `levelId` for one level,
+#   `inViewOnly` for one view, `includeLinks` only when asked. `resolvedTo`
+#   says which Revit categories the words were read as - check it is the
+#   category meant before the count is believed. `perCategory` gives each
+#   category asked for, one at 0 included. STAGE 2 - COUNT 2. Count what the
+#   find handed on. -> COUNT_ELEMENTS (PROVEN), expect_from naming the find:
+#   `count`, and `countedNothing` when the filter matched nothing. STAGE 3 -
+#   VERIFY 3. A count of zero is reported as zero AND as which filter produced
+#   it - the category as `resolvedTo` read it, the level, the view, links or
+#   not. A filter that matches nothing while reporting success is the defect
+#   that survives a thousand runs (D-30), so a zero is checked against the
+#   words: the category spelt as the modeller meant, the level or view the
+#   right one, and - for one level - `unresolvedLevel`, how many had no level
+#   found at all, not the whole of what was found. ->
+#   FILTER_ELEMENTS_BY_CATEGORY (PROVEN): its `resolvedTo`, `perCategory` and
+#   `unresolvedLevel` are this check. * Where the number will be acted on,
+#   offer to put them on screen - the select-elements method. STAGE 4 - REPORT
+#   4. Say the number, in Revit words. -> no Heron tool yet: the chat says it
+#   - nothing more is needed. 4. REPORT TO THE MODELLER Short and plain: the
+#   number, what was counted (the categories as Revit names them), and where
+#   (whole model, level, view, links or not). A zero says the filter that gave
+#   it. End with COMPLETED when the count ran and was checked, PARTIALLY
+#   COMPLETED with what is left, or FAILED with the reason. 5. ALWAYS / NEVER
+#   * Always say which filter produced the number, and always for a zero. *
+#   Always check `resolvedTo` - a word can bind to another category. * Never
+#   answer a count from memory or from an earlier read (Article 12c). * Never
+#   read links unless the modeller asked for them. * Never change the model in
+#   this job: it reads only. 6. CORE PRINCIPLE FIND -> COUNT -> VERIFY ->
+#   REPORT. A number without the filter that made it is not an answer.
 #
 # THE WORDS IT CLAIMS, AND WHERE EACH ONE ACTUALLY LANDED:
 #   NOT MEASURED on this run - see --plan-only. Run without it
