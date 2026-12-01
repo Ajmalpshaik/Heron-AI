@@ -148,6 +148,9 @@ utterances:
   # ADDED 2026-12-01 (row 5b-1952, issue #1177): "is C:\Models\Site Works.rvt a
   # central or a local" still reached CREATE_WORKSET (ADMIN) on lexical - this
   # card first by words and 15th by nearness, the workset cards holding central
-  # and local throughout. Two more central-or-local questions, one by path.
+  # and local throughout. Two more central-or-local questions, one by path -
+  # and the row's last open question, "which Revit was this file saved in",
+  # which reached REPORT_OPEN_DOCUMENTS (a read of the models open now).
   - is C:\Jobs\Mall\Arch.rvt a central or a local copy
   - is this rvt a central model or a local one
+  - which Revit saved this file

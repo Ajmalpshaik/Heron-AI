@@ -1556,3 +1556,19 @@ No option is recommended here: the session that found this was asked to record t
 No option is recommended here: the session that found this was asked to record the choice, not to make it.
 
 **Nothing is changed until this is answered.** **Not checked:** the Revit rule itself (that a form is held to its sketch plane by the API move), a form on a vertical plane, a blend, sweep or revolve, Revit 2021 to 2027, and your fan family.
+
+### 🟡 Q-108 — "Select the level called Level 3" reaches a tool that CREATES levels, and words alone cannot move it. Make the select tool's long description shorter, or declare such sentences one by one? *(asked 2026-12-01, from rows 5b-2124 and 5b-2125)*
+
+**Tracked as GitHub issue [#1625](https://github.com/Ajmalpshaik/Heron-AI/issues/1625) since 2026-12-01** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2124](../fragment-issues/row-5b-2124.md) and [row 5b-2125](../fragment-issues/row-5b-2125.md), issue [#1616](https://github.com/Ajmalpshaik/Heron-AI/issues/1616). On the one search every PC uses ([D-203](../decisions/D-203.md)), *"select the level called Level 3"* reaches `CREATE_LEVELS` and *"pick the grid named B"* `CREATE_LINEAR_DIMENSION` - both changes. The tool that does the job, [`SELECT_BY_PARAMETER_VALUE`](../../brain/fragments/select-by-parameter-value/fragment.yaml), already says in its description that a level or grid picked by its name is "Name equals that text". Session S26 added four example sentences to it on 2026-12-01 and measured: even when it is first by words, it is 13th by nearness, so the creating tool still wins. Its description is long - several pages of rules - and the search compares one summary of the whole card, so a few sentences barely move it. The same limit keeps `SET_ELEMENT_MATERIAL` from *"make these doors timber"* ([row 5b-2123](../fragment-issues/row-5b-2123.md)) and `PLACE_HOSTED_FAMILY` hanging on to *"put a door in the wall"* by a hair ([row 5b-2122](../fragment-issues/row-5b-2122.md)).
+
+**The question, in a modeller's words: when a tool's description is so long that the search cannot find it from a short request, should Heron shorten that description, or keep it and add the exact request it missed?**
+
+- **(a) Shorten the description** - move the long rules of `SELECT_BY_PARAMETER_VALUE` out of the text the search reads, into a note beside it (the card already keeps one rule there for this reason), and measure every sentence before and after. **Cost:** a change to the card's contract text, not just its words; the card's routing moves for every sentence, so it needs a full measurement and may move other answers.
+- **(b) Declare the exact sentences** - write *"select the level called Level 3"* and *"pick the grid named B"* into the card, so the search matches them word for word. **Cost:** it fixes only those two wordings; *"pick the level named Roof"* and the next modeller's own words still miss, and the test sentences stop testing anything.
+- **(c) Leave it** - a selection that reaches a change still stops at Revit's Keep or Discard box. **Cost:** the modeller is offered the wrong tool.
+
+**Recommended: (a)** - it is the only one that helps wordings nobody has written down yet, and the card already shows the way.
+
+**Nothing is changed until this is answered.** **Not checked:** what (a) moves on the other cards' sentences; the owner's PC (it ranks on the same search and should answer the same).
