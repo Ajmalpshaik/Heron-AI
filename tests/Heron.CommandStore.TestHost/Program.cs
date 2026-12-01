@@ -14,8 +14,9 @@ namespace Heron.CommandStore.TestHost
     /// <summary>
     /// `parse FILE` prints what the panel reads from one command file, one
     /// field a line, or "null". `quote ARG...` prints the command line the
-    /// panel would build from those arguments. tests/test_command_store.py
-    /// reads both.
+    /// panel would build from those arguments. `runner` prints how the panel
+    /// would start the runner from the note under HERON_DATA, or "null|why".
+    /// tests/test_command_store.py reads all three.
     /// </summary>
     internal static class Program
     {
@@ -41,7 +42,20 @@ namespace Heron.CommandStore.TestHost
                 Console.WriteLine(line.ToString());
                 return 0;
             }
-            Console.Error.WriteLine("usage: parse FILE | quote ARG...");
+            if (args.Length >= 1 && args[0] == "runner")
+            {
+                // The runner note is read from HERON_DATA, which the test sets.
+                string why;
+                var start = HeronCommandStore.RunnerStart("Count", 1234,
+                    new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, string>>(),
+                    out why);
+                if (start == null) { Console.WriteLine("null|" + why); return 0; }
+                Console.WriteLine("python=" + start.FileName);
+                Console.WriteLine("folder=" + start.WorkingDirectory);
+                Console.WriteLine("arguments=" + start.Arguments);
+                return 0;
+            }
+            Console.Error.WriteLine("usage: parse FILE | quote ARG... | runner");
             return 2;
         }
     }
