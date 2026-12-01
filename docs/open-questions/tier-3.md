@@ -1541,3 +1541,25 @@ No option is recommended here: the session that found this was asked to record t
 **Nothing is changed until this is answered.** **Not checked:** what the three no-category elements are, and whether one room alone takes any of them or only the last ones do (NEEDS-CHECKING [Group QT](../needs-checking/group-qt.md), QT6); whether a preview of a DRAFT `DELETE_ELEMENTS` through `revit_change` is put back without a Keep or Discard box on every release.
 
 ---
+
+### 🟡 Q-107 — "Check the model before I export IFC" reaches the IFC export, a PUBLISH. May the first step of the IFC readiness method claim it, so the method is offered instead? *(asked 2026-12-01, row 132)*
+
+**Tracked as GitHub issue [#1623](https://github.com/Ajmalpshaik/Heron-AI/issues/1623) since 2026-12-01** - the owner answers there.
+
+**Where it comes from.** [Row 132](../fragment-issues/section-5-rows-126-150.md), issue [#959](https://github.com/Ajmalpshaik/Heron-AI/issues/959). The [`ifc-export-readiness`](../../brain/skills/ifc-export-readiness.yaml) skill lists *"check the model before I export IFC"* first among the words a modeller says. On lexical, the one search since [D-203](../DECISIONS.md), it reaches `EXPORT_MODEL_TO_IFC` (PUBLISH, DRAFT) - and so do *"check my model before exporting to IFC"*, *"is the model OK to send as IFC"*, *"what will go wrong when I export to IFC"* and *"is the model ready for the IFC export"*. Because no capability the method needs is among the answers, the method is **not offered** for any of them. A skill's own words cannot change this: a method is offered only through a capability it needs that a lookup returned ([`methods_for`](../../brain/heron_skill.py)), and only a card's own sentences resolve a request by identity.
+
+**Why nobody has declared it.** [D-86](../DECISIONS.md) says a sentence is declared on the read that answers it, and no single read answers this one - the whole sweep does. The nearest read is the method's first step, [`REPORT_LEVEL_ELEVATIONS`](../../brain/fragments/report-level-elevations/fragment.yaml) (DRAFT): each level's Building Story tick, which is how the exporter makes its storeys. It answers part of the question, not all of it. Row 132 left it for you on 2026-11-21.
+
+**What was measured (2026-12-01, lexical, main `9f730456` against a scratch copy with the one sentence added; 714 sentences - every committed routing set, with this session's, de-duplicated; nothing was committed):**
+
+- **(a) Declare the sentence on `REPORT_LEVEL_ELEVATIONS`.** One answer changed that this edit caused: the sentence, `EXPORT_MODEL_TO_IFC` (PUBLISH) -> `REPORT_LEVEL_ELEVATIONS` (READ). Nothing moved to a worse tool. The lookup then names the method, and the card is DRAFT, so the answer says *offered, not run*. **Cost:** the lookup says "would need the level report" for a request that asks for the whole sweep, so a host that skips the method line reads one step as the answer. The four other sentences above still reach the export.
+- **(b) Declare it on `CHECK_MODEL_STANDARDS`** (the method's step 6, PROVEN, which already declares *"is this model ready to submit"*). The sentence and *"check the model before the IFC goes out"* reach it, but one neighbour moved (*"which parameters are still empty"*, `DESCRIBE_BLANK_PARAMETERS` -> `REPORT_FILTERABLE_PARAMETERS`, read to read). **Cost:** it is PROVEN, so *"may run without asking"* - a host can run a naming check and call it the IFC check.
+- **(c) Leave it.** The sentence keeps reaching the export; its card is DRAFT and `revit_change` refuses a DRAFT change, so nothing is exported, and the lookup already says *check this is a change you meant to make*. **Cost:** the method is never offered for these five sentences.
+
+**The question, in a modeller's words: when someone says "check the model before I export IFC", should Heron answer with the level report and name the IFC readiness method beside it?**
+
+**Recommended: (a)** - the one change that fixes the sentence without moving another, on a DRAFT card that cannot run unasked. It is a card edit on a report that another session was changing the same day, so it was not made here.
+
+**Nothing is changed until this is answered.** **Not checked:** the model and neither backend but lexical (no encoder since D-203); what a host does with the method line - that is the host's; the other four sentences above under (a) - a card holds one sentence each, and declaring all five is the same question five times.
+
+---
