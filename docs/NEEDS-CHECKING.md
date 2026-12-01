@@ -1819,3 +1819,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RO - checks left owed by rows closed or answered in the 2026-12-01 tidy: a real chat's instructions, a camera view in a family, and six open questions from the duplicate merges (2026-12-01)
 
 **Its own file:** [`needs-checking/group-ro.md`](needs-checking/group-ro.md)
+
+## Group RP - a comma inside double quotes stays in one list item - the add-in's binder (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rp.md`](needs-checking/group-rp.md)

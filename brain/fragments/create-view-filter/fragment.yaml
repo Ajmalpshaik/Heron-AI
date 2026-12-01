@@ -107,6 +107,9 @@ contract:
     # values in `matchValue` in the same order. A name already a filter in the
     # project, a selection filter's included, is skipped and named in
     # `alreadyExists`, never overwritten.
+    # A name holding a comma goes in double quotes - "Smith, John", Level 2 -
+    # the binder's list rule since 2026-12-01 (row 5b-1364); unquoted, every
+    # comma still starts a new name.
     #
     # Version 5: OPTIONAL, because one filter per value names each filter
     # after its value. Left out it reads `none` - no name - and a call that is
@@ -146,7 +149,8 @@ contract:
     # parameter is only ever asked for in words (version 4).
     #
     # ONE PER FILTER NAME, in the same order (version 4). TEXT, divided by the
-    # card and not the binder, whose lists split at every comma: with ONE
+    # card and not the binder, whose lists split at every comma (until
+    # 2026-12-01, when the binder kept a quoted comma too - row 5b-1364): with ONE
     # filter name the whole text is the value, commas and all ("Smith, John"),
     # as version 3 read it; with several it is divided at the commas, and a
     # value holding a comma goes in double quotes - Supply Air, "Return,

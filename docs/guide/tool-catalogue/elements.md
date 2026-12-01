@@ -1111,7 +1111,7 @@ Adds the office starter set of twelve materials - each made with its own appeara
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name prefix** - text; optional<br>**starter pick** - text; optional, left out means *auto*<br>**library looks** - text; optional, left out means *none*<br>**material names** - a list - comma separated; optional, left out means *none*<br>**colours** - text; optional, left out means *none*<br>**transparencies** - text; optional, left out means *none* |
+| **You say** | **name prefix** - text; optional<br>**starter pick** - text; optional, left out means *auto*<br>**library looks** - text; optional, left out means *none*<br>**material names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none*<br>**colours** - text; optional, left out means *none*<br>**transparencies** - text; optional, left out means *none* |
 | **You get** | created material ids, starter report, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1532,7 +1532,7 @@ Reads the geometry of an imported or linked CAD file and redraws the curves on c
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: imports |
-| **You say** | **layer names** - a list - comma separated<br>**as detail lines** - yes or no - true or false<br>**view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**max curves** - a whole number - digits only - 250, not 250mm<br>**list only** - yes or no - true or false; optional |
+| **You say** | **layer names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**as detail lines** - yes or no - true or false<br>**view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**max curves** - a whole number - digits only - 250, not 250mm<br>**list only** - yes or no - true or false; optional |
 | **You get** | created, layer counts, coordinates, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |
@@ -1562,7 +1562,7 @@ Answers "which elements" for one Revit category or several, in the active docume
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **category** - resolved BY NAME in Revit; a name matching twice is refused; optional, left out means *INVALID*<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused; optional, left out means *INVALID*<br>**category name** - text; optional, left out means *none*<br>**level id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**in view only** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**not showing in** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**without level** - yes or no - true or false; optional<br>**cut by view** - yes or no - true or false; optional<br>**include links** - yes or no - true or false; optional |
+| **You say** | **category** - resolved BY NAME in Revit; a name matching twice is refused; optional, left out means *INVALID*<br>**categories** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *INVALID*<br>**category name** - text; optional, left out means *none*<br>**level id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**in view only** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**not showing in** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**without level** - yes or no - true or false; optional<br>**cut by view** - yes or no - true or false; optional<br>**include links** - yes or no - true or false; optional |
 | **You get** | elements, found, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |

@@ -273,6 +273,7 @@ namespace Heron.BindingNote.TestHost
             MixedIds();
             Typed();
             NamedList();
+            CommaList();
             Parts();
             TakenBack();
             StoppedPartWay();
@@ -531,6 +532,96 @@ namespace Heron.BindingNote.TestHost
                   && after.Item2.IndexOf("'Size'", StringComparison.Ordinal) >= 0
                   && after.Item2.IndexOf("after its closing quote", StringComparison.Ordinal) >= 0,
                   "text after a closing quote is refused, not guessed at - got \"" + after.Item2 + "\"");
+        }
+
+        /// <summary>
+        /// FRAGMENT-ISSUES row 5b-1364, items 2 and 3: every comma list the
+        /// binder takes was split on EVERY comma, so a name holding one - a view
+        /// filter called "Smith, John" - bound as two names, and nothing could
+        /// keep it whole.
+        ///
+        /// AN ITEM IN DOUBLE QUOTES KEEPS ITS COMMAS AND ITS SPACES, and \"
+        /// inside it is a quote - NamedEntries' rule, on a comma list. An
+        /// unquoted list splits exactly as before.
+        ///
+        /// By reflection for Foreign's reason: on the code before the row the
+        /// rule does not exist, and these fail as checks, not as a build error.
+        /// </summary>
+        private static void CommaList()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A comma list keeps a comma inside double quotes (row 5b-1364)");
+
+            const BindingFlags Rule = BindingFlags.NonPublic | BindingFlags.Static;
+            var rule = typeof(HeronBindingNote).GetMethod("ListParts", Rule);
+            Check(rule != null, "the binder has ONE rule for splitting a comma list (row 5b-1364)");
+            if (rule == null) return;
+
+            Func<string, Tuple<List<string>, string>> split = text =>
+            {
+                var args = new object[] { text, null };
+                var items = (List<string>)rule.Invoke(null, args);
+                return Tuple.Create(items, (string)args[1]);
+            };
+            Func<List<string>, string> said = items =>
+            {
+                if (items == null) return "(null)";
+                var parts = new List<string>();
+                foreach (var item in items) parts.Add("[" + item + "]");
+                return string.Join(" ", parts.ToArray());
+            };
+
+            // THE ROW'S OWN CASE. Every comma split it; quoted, it is one name.
+            var row = split("\"Smith, John\", Level 2");
+            Check(row.Item2 == null && said(row.Item1) == "[Smith, John] [Level 2]",
+                  "a quoted name keeps its comma, and the item after it is its own - got "
+                  + said(row.Item1) + " / " + row.Item2);
+            var alone = split("\"Smith, John\"");
+            Check(alone.Item2 == null && said(alone.Item1) == "[Smith, John]",
+                  "one quoted name alone is one item - got " + said(alone.Item1));
+
+            // UNQUOTED LISTS SPLIT EXACTLY AS BEFORE.
+            var bare = split("Smith, John");
+            Check(bare.Item2 == null && said(bare.Item1) == "[Smith] [John]",
+                  "unquoted, every comma still splits - got " + said(bare.Item1));
+            var plain = split("  Ducts ,,Pipes , ");
+            Check(plain.Item2 == null && said(plain.Item1) == "[Ducts] [Pipes]",
+                  "trimmed, and an empty item dropped as a typing slip - got " + said(plain.Item1));
+            var inch = split("12\" duct, 24\" x 24\" grille");
+            Check(inch.Item2 == null && said(inch.Item1) == "[12\" duct] [24\" x 24\" grille]",
+                  "a quote that does not OPEN an item is text, as before - got " + said(inch.Item1));
+            Check(split("").Item2 == null && split("").Item1 != null && split("").Item1.Count == 0
+                  && split(null).Item1 != null && split(null).Item1.Count == 0
+                  && split(" , ").Item1 != null && split(" , ").Item1.Count == 0,
+                  "an empty list is no items, not a refusal, as before");
+            var numbers = split("5000, 3000, 2800");
+            Check(numbers.Item2 == null && said(numbers.Item1) == "[5000] [3000] [2800]",
+                  "a point's three numbers still split at each comma - got " + said(numbers.Item1));
+
+            // QUOTED: SPACES KEPT, A BLANK DROPPED, AN ESCAPED QUOTE, A BACKSLASH.
+            var kept = split("\" L1 \", \"\", \"12\\\" duct\", \"C:\\temp\"");
+            Check(kept.Item2 == null && said(kept.Item1) == "[ L1 ] [12\" duct] [C:\\temp]",
+                  "quoted: spaces kept, \"\" dropped, \\\" is a quote, a lone backslash stays - got "
+                  + said(kept.Item1));
+            var tail = split("\"a, b\"   , c");
+            Check(tail.Item2 == null && said(tail.Item1) == "[a, b] [c]",
+                  "spaces between the closing quote and the comma are allowed - got " + said(tail.Item1));
+            var last = split("a, \"b,c\"");
+            Check(last.Item2 == null && said(last.Item1) == "[a] [b,c]",
+                  "a quoted item can be the last one - got " + said(last.Item1));
+
+            // REFUSED, IN WORDS: A QUOTE NEVER CLOSED, OR TEXT AFTER IT.
+            var open = split("\"Smith, John, Level 2");
+            Check(open.Item1 == null && open.Item2 != null
+                  && open.Item2.IndexOf("never closes", StringComparison.Ordinal) >= 0
+                  && open.Item2.IndexOf("NOTHING WAS BOUND", StringComparison.Ordinal) >= 0,
+                  "a quote opened and never closed is refused, not bound as one long name - got \""
+                  + open.Item2 + "\"");
+            var after = split("\"12\" duct, b");
+            Check(after.Item1 == null && after.Item2 != null
+                  && after.Item2.IndexOf("after its closing quote", StringComparison.Ordinal) >= 0
+                  && after.Item2.IndexOf("\"duct\"", StringComparison.Ordinal) >= 0,
+                  "text after a closing quote is refused, naming it - got \"" + after.Item2 + "\"");
         }
 
         /// <summary>

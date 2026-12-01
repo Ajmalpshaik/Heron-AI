@@ -814,6 +814,105 @@ namespace Heron.Revit.Addin
             return openGroup && createdBySetup;
         }
 
+        /// <summary>
+        /// A comma list split into its items, in the order typed - or null,
+        /// with the reason in PROBLEM. RevitFragment.Parts asks this for every
+        /// list the binder takes.
+        ///
+        /// FRAGMENT-ISSUES ROW 5b-1364, ITEMS 2 AND 3. Every list was split on
+        /// EVERY comma, with no way to keep one inside an item: a view filter
+        /// called "Smith, John" bound as the two names "Smith" and "John", and
+        /// CREATE_VIEW_FILTER had to divide its values itself to get round it.
+        ///
+        /// AN ITEM WRITTEN WHOLE IN DOUBLE QUOTES KEEPS ITS COMMAS AND ITS
+        /// SPACES - "Smith, John", Level 2 is two items - and \" inside it is a
+        /// quote. Only an item that BEGINS with a quote, after any spaces, is
+        /// read this way: the rule NamedEntries keeps for a semicolon list (row
+        /// 5b-1994), and the one CREATE_VIEW_FILTER's own values follow. A
+        /// backslash before anything else is kept, so a path reads as typed.
+        ///
+        /// AN UNQUOTED LIST SPLITS EXACTLY AS BEFORE: every comma ends an item,
+        /// each is trimmed, an empty one is dropped ("Ducts,,Pipes" is a typing
+        /// slip), and a quote anywhere but at the start of an item is text -
+        /// 12" duct, 24" x 24" grille.
+        ///
+        /// A QUOTED ITEM THAT HOLDS NOTHING IS DROPPED TOO, for the reason the
+        /// empty one is: a blank name resolves to nothing useful in any list the
+        /// binder fills.
+        ///
+        /// A QUOTE OPENED AND NEVER CLOSED IS REFUSED, and so is text after a
+        /// closing quote. Either way where the item ends cannot be told, and a
+        /// guess would bind the rest of the list as one name.
+        ///
+        /// Nothing here touches an Autodesk type, so it is proved without
+        /// Revit in Heron.BindingNote.TestHost.
+        /// </summary>
+        internal static List<string> ListParts(string text, out string problem)
+        {
+            problem = null;
+            text = text ?? "";
+
+            var parts = new List<string>();
+            var at = 0;
+            while (at <= text.Length)
+            {
+                var first = at;
+                while (first < text.Length && char.IsWhiteSpace(text[first])) first++;
+
+                if (first < text.Length && text[first] == '"')
+                {
+                    var item = new System.Text.StringBuilder();
+                    var close = -1;
+                    for (var i = first + 1; i < text.Length; i++)
+                    {
+                        if (text[i] == '\\' && i + 1 < text.Length && text[i + 1] == '"')
+                        {
+                            item.Append('"');
+                            i++;
+                            continue;
+                        }
+                        if (text[i] == '"') { close = i; break; }
+                        item.Append(text[i]);
+                    }
+
+                    if (close < 0)
+                    {
+                        problem = "An item in the list opens a double quote and never closes "
+                                + "it, so where it ends cannot be told and NOTHING WAS BOUND. "
+                                + "Close the quote - \"Smith, John\", Level 2 - and write a "
+                                + "quote that belongs to the name as \\\".";
+                        return null;
+                    }
+
+                    var next = close + 1;
+                    while (next < text.Length && char.IsWhiteSpace(text[next])) next++;
+                    if (next < text.Length && text[next] != ',')
+                    {
+                        var rest = text.IndexOf(',', next);
+                        if (rest < 0) rest = text.Length;
+                        problem = "\"" + item + "\" in the list has text after its closing "
+                                + "quote - \"" + text.Substring(next, rest - next).Trim()
+                                + "\". Put the whole item inside the quotes, and write a quote "
+                                + "that belongs to the name as \\\": \"12\\\" duct\". "
+                                + "NOTHING WAS BOUND.";
+                        return null;
+                    }
+
+                    if (item.Length > 0) parts.Add(item.ToString());
+                    at = next + 1;
+                    continue;
+                }
+
+                var stop = text.IndexOf(',', at);
+                if (stop < 0) stop = text.Length;
+                var trimmed = text.Substring(at, stop - at).Trim();
+                if (trimmed.Length > 0) parts.Add(trimmed);
+                at = stop + 1;
+            }
+
+            return parts;
+        }
+
         private static string[] ToArray(IList<string> items)
         {
             var copy = new string[items.Count];

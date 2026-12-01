@@ -830,6 +830,14 @@ def how_to_type(declared, need_name=None):
         # that kind and the ambiguity a bare `Element` type name carries
         # largely goes away. What is left worth saying is how to write it.
         hints.append('by name, as Revit writes it')
+    # A NAME HOLDING A COMMA GOES IN DOUBLE QUOTES (row 5b-1364):
+    # HeronBindingNote.ListParts keeps it whole, and \" is a quote. ONE such
+    # name alone takes two pairs, because revit_change takes the outer pair
+    # off a value written whole in quotes (_values_array). Last, so the
+    # separator and the name rule read first; never for a list of numbers.
+    if "<" in wanted and not re.search(r"<(int|Int32|double|Double)>$", wanted):
+        hints.append('a name holding a comma in double quotes - "Smith, John", '
+                     'Level 2; one such name alone in two pairs - ""Smith, John""')
     return ", ".join(hints)
 
 

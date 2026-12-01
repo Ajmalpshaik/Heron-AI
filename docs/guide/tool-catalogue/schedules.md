@@ -38,7 +38,7 @@ Inserts data rows into a key table that already exists - one row per Key Name gi
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **key names** - a list - comma separated |
+| **You say** | **key names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John"" |
 | **You get** | added, added keys |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -68,7 +68,7 @@ Creates a schedule view of one category, with the fields asked for, that lives i
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **category id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**field names** - a list - comma separated; optional, left out means *none*<br>**schedule name** - text<br>**list kind** - text; optional, left out means *schedule*<br>**sort by field** - text; optional, left out means *none*<br>**key parameter name** - text; optional, left out means *none*<br>**area scheme** - text; optional, left out means *none*<br>**note block family** - text; optional, left out means *none* |
+| **You say** | **category id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**field names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none*<br>**schedule name** - text<br>**list kind** - text; optional, left out means *schedule*<br>**sort by field** - text; optional, left out means *none*<br>**key parameter name** - text; optional, left out means *none*<br>**area scheme** - text; optional, left out means *none*<br>**note block family** - text; optional, left out means *none* |
 | **You get** | created, fields added, findings, made as |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -190,7 +190,7 @@ Takes named columns out of a schedule - or HIDES them and keeps the field - and 
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **field names** - a list - comma separated<br>**hide only** - yes or no - true or false<br>**remove dependent rules** - yes or no - true or false |
+| **You say** | **field names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**hide only** - yes or no - true or false<br>**remove dependent rules** - yes or no - true or false |
 | **You get** | removed, hidden, rules removed |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |
@@ -374,7 +374,7 @@ Sets what a schedule sorts and groups by - in order - and whether each level get
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **sort field names** - a list - comma separated<br>**descending** - yes or no - true or false<br>**show header** - yes or no - true or false<br>**show footer** - yes or no - true or false<br>**show grand total** - yes or no - true or false<br>**itemized** - yes or no - true or false<br>**show footer title** - text; optional, left out means *leave*<br>**show footer count** - text; optional, left out means *leave*<br>**show blank line** - text; optional, left out means *leave*<br>**level options** - text; optional, left out means *none*<br>**grand total title** - text; optional, left out means *leave*<br>**show grand total title** - text; optional, left out means *leave*<br>**show grand total count** - text; optional, left out means *leave* |
+| **You say** | **sort field names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**descending** - yes or no - true or false<br>**show header** - yes or no - true or false<br>**show footer** - yes or no - true or false<br>**show grand total** - yes or no - true or false<br>**itemized** - yes or no - true or false<br>**show footer title** - text; optional, left out means *leave*<br>**show footer count** - text; optional, left out means *leave*<br>**show blank line** - text; optional, left out means *leave*<br>**level options** - text; optional, left out means *none*<br>**grand total title** - text; optional, left out means *leave*<br>**show grand total title** - text; optional, left out means *leave*<br>**show grand total count** - text; optional, left out means *leave* |
 | **You get** | sorted, applied order |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

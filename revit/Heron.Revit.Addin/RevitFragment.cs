@@ -6113,7 +6113,8 @@ namespace Heron.Revit.Addin
         {
             problem = null;
 
-            var parts = Parts(text);
+            var parts = Parts(text, out problem);
+            if (parts == null) return null;
             if (parts.Count != 3)
             {
                 problem = "A point is three numbers in MILLIMETRES, separated by commas - "
@@ -7290,7 +7291,8 @@ namespace Heron.Revit.Addin
         {
             problem = null;
 
-            var parts = Parts(text);
+            var parts = Parts(text, out problem);
+            if (parts == null) return null;
             if (parts.Count != 3)
             {
                 problem = "\"" + text + "\" is not a colour. Type three numbers from 0 to "
@@ -7909,7 +7911,8 @@ namespace Heron.Revit.Addin
                 return null;
             }
 
-            var named = Parts(text);
+            var named = Parts(text, out problem);
+            if (named == null) return null;
             var elements = new List<Element>();
             var already = new List<ElementId>();
 
@@ -8075,21 +8078,23 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// A list value, split on commas.
+        /// A list value, split on commas - or null, with the reason in PROBLEM.
         ///
         /// An empty entry is dropped rather than passed on: "Ducts,,Pipes" is a
         /// typing slip, and a blank name resolves to nothing useful in every
         /// branch below.
+        ///
+        /// AN ITEM IN DOUBLE QUOTES KEEPS ITS COMMAS (FRAGMENT-ISSUES row
+        /// 5b-1364): "Smith, John", Level 2 is two names. Until then every
+        /// comma split, so a name holding one could not be given at all. An
+        /// unquoted list splits exactly as before; a quote opened and never
+        /// closed, or text after a closing quote, is refused rather than
+        /// guessed at. The rule is HeronBindingNote.ListParts, kept there so it
+        /// is proved without Revit.
         /// </summary>
-        private static List<string> Parts(string text)
+        private static List<string> Parts(string text, out string problem)
         {
-            var parts = new List<string>();
-            foreach (var piece in (text ?? "").Split(','))
-            {
-                var trimmed = piece.Trim();
-                if (trimmed.Length > 0) parts.Add(trimmed);
-            }
-            return parts;
+            return HeronBindingNote.ListParts(text, out problem);
         }
 
         /// <summary>
@@ -8443,7 +8448,8 @@ namespace Heron.Revit.Addin
                 }
 
                 var ids = new List<ElementId>();
-                foreach (var part in Parts(text))
+                var listed = Parts(text, out problem); if (listed == null) return null;
+                foreach (var part in listed)
                 {
                     var one = OneIdNamed(doc, need, part, out problem) as ElementId;
                     if (one == null) return null;
@@ -8528,12 +8534,13 @@ namespace Heron.Revit.Addin
 
             if (wanted == "IList<string>" || wanted == "List<string>"
                 || wanted == "ICollection<string>" || wanted == "IEnumerable<string>")
-                return Parts(text);
+                return Parts(text, out problem);
 
             if (wanted == "IList<int>" || wanted == "List<int>")
             {
                 var numbers = new List<int>();
-                foreach (var part in Parts(text))
+                var listed = Parts(text, out problem); if (listed == null) return null;
+                foreach (var part in listed)
                 {
                     int whole;
                     if (!int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture,
@@ -8551,7 +8558,8 @@ namespace Heron.Revit.Addin
             if (wanted == "IList<double>" || wanted == "List<double>")
             {
                 var numbers = new List<double>();
-                foreach (var part in Parts(text))
+                var listed = Parts(text, out problem); if (listed == null) return null;
+                foreach (var part in listed)
                 {
                     double number;
                     if (!double.TryParse(part, NumberStyles.Float, CultureInfo.InvariantCulture,
@@ -8570,7 +8578,8 @@ namespace Heron.Revit.Addin
                 || wanted == "ICollection<View>" || wanted == "IEnumerable<View>")
             {
                 var views = new List<View>();
-                foreach (var part in Parts(text))
+                var listed = Parts(text, out problem); if (listed == null) return null;
+                foreach (var part in listed)
                 {
                     string trouble;
                     var one = OneView(doc, part, out trouble) as View;
@@ -8590,7 +8599,8 @@ namespace Heron.Revit.Addin
                 || wanted == "ICollection<BuiltInCategory>")
             {
                 var categories = new List<BuiltInCategory>();
-                foreach (var part in Parts(text))
+                var listed = Parts(text, out problem); if (listed == null) return null;
+                foreach (var part in listed)
                 {
                     BuiltInCategory one;
                     if (!OneBuiltInCategory(doc, part, out one))
@@ -8615,7 +8625,8 @@ namespace Heron.Revit.Addin
                 || wanted == "ICollection<Category>")
             {
                 var categories = new List<Category>();
-                foreach (var part in Parts(text))
+                var listed = Parts(text, out problem); if (listed == null) return null;
+                foreach (var part in listed)
                 {
                     if (takesSubcategories)
                     {

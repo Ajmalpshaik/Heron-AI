@@ -621,7 +621,7 @@ Works out the cheapest way to connect a loose set of elements and reports the OR
 | **Kind** | Answers a question (`ANALYZE`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **mode** - text<br>**group keys** - a list - comma separated; optional<br>**orthogonal distance** - yes or no - true or false |
+| **You say** | **mode** - text<br>**group keys** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional<br>**orthogonal distance** - yes or no - true or false |
 | **You get** | order, links, total length mm, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2024 |

@@ -313,6 +313,45 @@ def mixed_ids_are_recorded(text):
     ]
 
 
+def lists_split_by_one_rule(text):
+    """FRAGMENT-ISSUES row 5b-1364, items 2 and 3: every comma list the binder
+    takes is split by ONE rule, HeronBindingNote.ListParts, which keeps a comma
+    inside double quotes and refuses a quote never closed.
+
+    The host proves what ListParts answers; only RevitFragment.cs shows that
+    `Parts` asks it rather than splitting on every comma itself, and that every
+    caller stops on the refusal instead of walking a null list. Read as text -
+    the binder calls Revit. Seen to FAIL on Parts as it stood, which split
+    with `.Split(',')` and took no `problem`."""
+    at = text.find("private static List<string> Parts(string text, out string problem)")
+    body = text[at:at + 1500] if at >= 0 else ""
+    end = body.find("\n        }\n")
+    body = body[:end] if end >= 0 else body
+    asks = "return HeronBindingNote.ListParts(text, out problem);" in body
+    splits = ".Split(',')" in body
+    bare = re.findall(r"\bParts\(text\)", text)
+    calls = [m.start() for m in re.finditer(r"\bParts\(text, out problem\)", text)]
+    unchecked = []
+    for start in calls:
+        line_end = text.find("\n", start)
+        line = text[text.rfind("\n", 0, start) + 1:line_end]
+        # The check is on the same line or the next one.
+        after = text[start:text.find("\n", line_end + 1)]
+        if line.strip().startswith("return "):
+            continue
+        if not re.search(r"\);\s*if \((parts|named|listed) == null\) return null;", after):
+            unchecked.append(line.strip())
+    return [
+        (at >= 0 and asks and not splits,
+         "Parts asks HeronBindingNote.ListParts, and splits on no comma itself "
+         "(row 5b-1364)"),
+        (not bare and len(calls) >= 10 and not unchecked,
+         "every list the binder splits goes through it and stops on its refusal - "
+         "%d call(s), %d without `problem`, unchecked: %s"
+         % (len(calls), len(bare), unchecked or "none")),
+    ]
+
+
 def one_id_is_a_list(text):
     """FRAGMENT-ISSUES 5b row 1406, 2026-11-20: one ElementId handed to a need
     that wants a list is shaped as a list of one, never handed on to throw a
@@ -694,7 +733,7 @@ def _suite(handed, block):
     linked_ok = all(ok_here for ok_here, _ in linked)
 
     typed = (typed_ids_only_on_a_read(text) + one_id_is_a_list(text)
-             + mixed_ids_are_recorded(text))
+             + mixed_ids_are_recorded(text) + lists_split_by_one_rule(text))
     for ok_here, said_here in typed:
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     typed_ok = all(ok_here for ok_here, _ in typed)
