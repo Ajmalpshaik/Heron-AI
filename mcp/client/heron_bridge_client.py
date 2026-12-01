@@ -1355,7 +1355,7 @@ def discover(prune=True):
         # starting": nothing will ever make it answer, and `starting` tells the
         # owner to wait. Gone -> stale; running or unknown -> left alone on disk,
         # never deleted on a guess. Its pid falls back to the file name's.
-        if not (isinstance(bridge.pipe_name, str) and bridge.pipe_name):
+        if not has_pipe_name(bridge):
             pid = bridge.pid if bridge.pid else pid_from_filename(name)
             if pid is not None and bridge_process_is_running(pid) is False:
                 stale.append(path)
@@ -1382,6 +1382,16 @@ def discover(prune=True):
                 pass
 
     return live, starting, stale, mismatched
+
+
+def has_pipe_name(bridge):
+    """True when the record names a pipe at all - a non-empty string.
+
+    `pipe_path` joins the name to a string, so a missing, empty or non-string
+    one cannot be called. Asked by `discover()` and `cmd_doctor`, so the two
+    agree on what a record with nothing to call is (rows 5b-2102, 5b-2120).
+    """
+    return isinstance(bridge.pipe_name, str) and bool(bridge.pipe_name)
 
 
 def pid_from_filename(name):
@@ -4616,6 +4626,16 @@ def cmd_doctor():
             print("  %s  UNREADABLE: %s" % (name, exc))
             continue
 
+        # VALID JSON THAT IS NOT AN OBJECT (`null`, `[]`, a bare number) IS
+        # UNREADABLE TOO. It used to reach `Bridge(record, path)`, which raised
+        # AttributeError on `record.get` - a traceback from the one command that
+        # exists to say what is wrong, with every file after it left unreported
+        # (row 5b-2120; the same shape `discover()` handles, row 5b-2102).
+        if not isinstance(record, dict):
+            print("  %s  UNREADABLE: the file holds %s, not a record"
+                  % (name, type(record).__name__))
+            continue
+
         bridge = Bridge(record, path)
         print("  %s" % name)
         print("    pipe          %s" % bridge.pipe_name)
@@ -4628,6 +4648,13 @@ def cmd_doctor():
                  "" if agreed else "   MISMATCH - restart that Revit"))
         if not agreed:
             print("    ping          not attempted; Heron will not talk across protocols")
+            continue
+
+        # NO PIPE NAME, NOTHING TO CALL: `request` would raise TypeError out of
+        # `pipe_path` (row 5b-2120), the same record `discover()` files as
+        # damaged rather than starting.
+        if not has_pipe_name(bridge):
+            print("    ping          not attempted; the record has no usable pipe name")
             continue
 
         reply = bridge.request("ping")

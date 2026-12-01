@@ -202,7 +202,85 @@ positive:
   - given: the same family; nothing given at all - connectors, settings, primary and links all left out
     expect: every connector listed, nothing changed - the read mode, the same as all four typed empty
 
+  # VERSION 6, ROW 5b-2111 (2026-12-01): a PIPE connector's Pressure Drop.
+  # Version 5 refused the first two "has no Pressure Drop in this Revit"
+  # (runs wf-20261201-082036-0109-0aec and -082042-0111-1cb0, Revit 2020),
+  # so they fail on the old C#; the duct case only records. Group IR, IR16.
+  - given: >
+      VERSION 6. A scratch Mechanical Equipment family from Metric Mechanical
+      Equipment.rft with a Hydronic Supply pipe connector, round 20 mm, Flow
+      Configuration Preset, on a face lying on "CHW Supply Port", Loss Method
+      Not Defined; connectors "CHW Supply Port", settings "lossMethod=Specific
+      Loss; pressureDrop=25000" in ONE call
+    expect: >
+      runs; changed names Loss Method Not Defined -> Specific Loss, then
+      Pressure Drop 25000 Pa - in that order, the pressure looked up after
+      the loss method is written; the connector's Properties read Loss
+      Method Specific Loss and Pressure Drop 25000 Pa (25 kPa); a finding
+      names the Revit parameter written - RECORD it. Before the fix:
+      refused, nothing changed
+
+  - given: >
+      the same connector at Loss Method Specific Loss (kept from the case
+      above, or set by hand); settings "pressureDrop=12000" alone
+    expect: >
+      runs; Pressure Drop reads 12000 Pa in the read-back and in the
+      connector's Properties; the loss method unchanged
+
+  - given: >
+      a duct connector on the same family; settings "lossMethod=Specific
+      Loss; pressureDrop=50"
+    expect: >
+      RECORD what Revit does - set and read back 50 Pa, or refused with the
+      words why (Group BZ's BZ6 never ran; the duct side is first measured
+      here)
+
+  - given: >
+      the pipe connector at Not Defined; settings "lossMethod=Coefficient;
+      lossCoefficient=0.5" in one call (the coefficient is now written after
+      Revit regenerates)
+    expect: >
+      RECORD what Revit does - set and read back 0.5, or failed and rolled
+      back with Loss Method still Not Defined (IR11's K Coefficient
+      question; version 6 changed only the order)
+
 negative:
+  - given: >
+      VERSION 6. The same scratch family's electrical connector (added with
+      ADD_FAMILY_CONNECTOR "Power Balanced"); settings "pressureDrop=25000"
+    expect: >
+      refused before anything changes - "is an electrical connector -
+      Pressure Drop is a duct or pipe connector's" - and nothing changed.
+      Version 5 refused it too, in the words "has no Pressure Drop"
+
+  - given: >
+      the Hydronic Supply pipe connector at Loss Method Not Defined; settings
+      "pressureDrop=25000" alone
+    expect: >
+      either refused before anything changes - "has no Pressure Drop in this
+      Revit while its Loss Method reads Not Defined - give lossMethod=Specific
+      Loss in the same call", with the connector's number values - or failed
+      and rolled back, its Pressure Drop "read-only while its Loss Method
+      reads Not Defined"; nothing changed either way - RECORD which. RECORD
+      too if it ran instead: Revit then lets Pressure Drop be written at Not
+      Defined
+
+  - given: >
+      the pipe connector at Not Defined; settings "lossMethod=Coefficient;
+      pressureDrop=25000" in one call - the path where the loss method is
+      WRITTEN before the pressure fails
+    expect: >
+      fails and the WHOLE call rolls back - Pressure Drop read-only, or not
+      there, with Loss Method Coefficient; afterwards Loss Method still reads
+      Not Defined in Properties and in REPORT_FAMILY_CONNECTORS. Version 5
+      refused this before anything changed. A Loss Method left at
+      Coefficient is a FAIL: the rollback did not hold
+
+  - given: settings "pressureDrop=-5" on the pipe connector
+    expect: >
+      refused - a number of pascals, zero or more - nothing changed (as in
+      version 5; kept so the number check stays)
+
   - given: connectors "Port Middle", where no connector lies on such a plane
     expect: refused, naming the family's connectors - nothing changed. MEASURED 2026-10-04
 
