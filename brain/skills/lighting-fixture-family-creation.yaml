@@ -117,7 +117,7 @@ purpose: |
         guessed (D-33).
   3. The body's parameters, values and formulas.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN); SET_FAMILY_FORMULA
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT); SET_FAMILY_FORMULA
         (PROVEN).
 
   STAGES 2 TO 6 - THE BODY
@@ -186,7 +186,7 @@ purpose: |
      * A shape size or angle that must DIFFER by type is linked to a family
        type parameter first - LINK_FAMILY_PARAMETER (PROVEN) naming the Light
        Source element - then set per type with SET_FAMILY_TYPE_VALUES
-       (PROVEN).
+       (DRAFT).
      * NEEDS-CHECKING Group IK (issue #981) is still owed on a real family:
        until it runs, item 1, the move and aim of item 2 and the wattage of
        item 3 each fail safe - nothing kept, the reason said - where Revit
@@ -237,7 +237,7 @@ purpose: |
      -> CREATE_MEP_SYSTEM (PROVEN): its circuitType power, a circuit from the
         placed fixture on the `panel` the modeller names - never a panel
         Heron picks - reading back its number and panel; then
-        REPORT_CONNECTORS (PROVEN) reads the joint, as family-creation Stage
+        REPORT_CONNECTORS (DRAFT) reads the joint, as family-creation Stage
         12 item 8.
 
   STAGE 13 - FINAL SAVE AND DELIVERY

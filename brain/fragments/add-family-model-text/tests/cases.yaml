@@ -112,6 +112,31 @@ negative:
       placed, letters Y 0 to -2 measured on the solids, NO bounding-box
       finding - a box finding here would mean the solids are measured wrong
 
+positive_no_solid:
+  - given: >
+      VERSION 4 (row 5b-2119). On Revit 2020, a SAVED scratch family:
+      'text=FCU workPlane=Center (Front/Back) at=0,300 heightMm=40
+      depthMm=0.5 align=center offsetMm=-231.5' - the row that on 2026-12-01
+      said "Revit gave no solid to measure, and its bounding box reaches
+      233.25 mm through the plane where 0.5 mm deep was asked" (run
+      wf-20261201-081637-0050-b53e)
+    expect: >
+      either the letters are measured on their solids (Y -231.5 to -232,
+      no box-depth finding), or the answer says Revit gave no solid, the
+      depth was NOT measured, the Depth reads 0.5 mm, and the box's span is
+      named as the element's box, not the letters' - never a box span
+      written as if it were the letters' depth. Record which, and look in
+      the Family Editor at how deep the letters really stand and where
+
+negative_no_solid:
+  - given: >
+      VERSION 4, NEGATIVE. the same family, the same text on Center
+      (Front/Back) with no offsetMm
+    expect: >
+      placed and measured on its solids, Y 0 to -0.5, exactly as version 3
+      measured it - the per-solid walk changed nothing where the solids were
+      already read
+
 second_route:
   - >
       In the Family Editor: the Front and Right elevations and the Ref. Level

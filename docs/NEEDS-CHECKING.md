@@ -1795,3 +1795,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RI - ADD_FAMILY_CONNECTOR version 10: the connector on the form's own face, no reference plane made for it - DRAFT until proved (2026-11-29)
 
 **Its own file:** [`needs-checking/group-ri.md`](needs-checking/group-ri.md)
+
+## Group RK - three cards repaired after a fan coil unit build on Revit 2020: SET_FAMILY_TYPE_VALUES version 8, REPORT_CONNECTORS version 5, ADD_FAMILY_MODEL_TEXT version 4 - DRAFT until proved (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rk.md`](needs-checking/group-rk.md)

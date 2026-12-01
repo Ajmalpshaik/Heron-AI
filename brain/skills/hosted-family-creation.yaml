@@ -128,7 +128,7 @@ purpose: |
         guessed (D-33).
   3. Parameters, values and formulas, as family-creation Stage 1.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN) before any label;
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT) before any label;
         SET_FAMILY_FORMULA (PROVEN).
 
   STAGE 2 - REFERENCE FRAMEWORK

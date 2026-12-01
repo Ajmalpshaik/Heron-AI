@@ -108,7 +108,7 @@ purpose: |
         guessed (D-33).
   2. The section's parameters and values, first.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN).
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT).
   3. A count that follows the length.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin), an Integer; SET_FAMILY_FORMULA
         (PROVEN): "Bracket Count = rounddown(Length / Bracket Spacing) + 1".
