@@ -1811,3 +1811,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RN - CONVERT_CAD_TO_DIRECTSHAPE version 2: each skip counted for its own reason, and no empty direct shape left - DRAFT until proved (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rn.md`](needs-checking/group-rn.md)
+
+## Group RO - checks left owed by rows closed or answered in the 2026-12-01 tidy: a real chat's instructions, a camera view in a family, and six open questions from the duplicate merges (2026-12-01)
+
+**Its own file:** [`needs-checking/group-ro.md`](needs-checking/group-ro.md)
