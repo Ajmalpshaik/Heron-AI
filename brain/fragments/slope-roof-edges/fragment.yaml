@@ -293,3 +293,10 @@ utterances:
   # rank apart; four held-out wordings of a pitch request reach this card on
   # every backend. Tenth, after the eight the re-ranker reads (D-134).
   - give this roof a 25 degree pitch
+  # ADDED 2026-12-01 (row 5b-2126, issue #1617): "make this roof pitch 35
+  # degrees" - a request - reached REPORT_ROOF_SLOPES, a read, on lexical: this
+  # card was first by words and third by nearness. Three requests to change a
+  # pitch, none a word away from a measured sentence.
+  - make this roof pitch shallower
+  - make this roof's pitch match the other roof
+  - regrade this roof to a different pitch

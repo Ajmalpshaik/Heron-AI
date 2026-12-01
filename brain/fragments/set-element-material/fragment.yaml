@@ -199,3 +199,10 @@ utterances:
   - give these ducts the galvanised material
   - assign the copper material to these pipes
   - set the material of all the furniture to oak
+  # ADDED 2026-12-01 (row 5b-2123, issue #1613): "make these chairs oak" - a
+  # short material request - reached CREATE_SCHEDULE, a write that does
+  # something else, on lexical; this card was not in the shortlist, its long
+  # purpose keeping it far down by nearness. Three short requests of that shape.
+  - make these desks oak
+  - make these beams steel
+  - make these benches beech

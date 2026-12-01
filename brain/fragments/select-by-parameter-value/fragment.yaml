@@ -447,3 +447,11 @@ utterances:
   # ADDED 2026-11-26, row 5b-2049: one placed element of a named family, asked
   # to look at, reached SET_AIR_TERMINAL_FLOW and SET_FAMILY_SETTINGS.
   - select one of these grilles so I can look at it
+  # ADDED 2026-12-01, row 5b-2012 (issue #1328): "select all elements of type
+  # curtain wall" reached SET_CURTAIN_PANEL_TYPE, a write, on lexical - this
+  # card second by words. One general line, not a word away from that sentence
+  # (tests/test_routing_phrases.py keeps it as a guard); a second line cost
+  # "find the grid called C and select it". Lines for a level or a grid picked
+  # by its name (rows 5b-2124, 5b-2125) were tried and moved nothing: this card
+  # stays 13th by nearness there, its long purpose outweighing any line.
+  - pick out every element of one curtain wall type
