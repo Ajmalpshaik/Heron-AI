@@ -335,10 +335,11 @@ def lists_split_by_one_rule(text):
     for start in calls:
         line_end = text.find("\n", start)
         line = text[text.rfind("\n", 0, start) + 1:line_end]
-        following = text[line_end + 1:text.find("\n", line_end + 1)]
+        # The check is on the same line or the next one.
+        after = text[start:text.find("\n", line_end + 1)]
         if line.strip().startswith("return "):
             continue
-        if not re.match(r"\s*if \((parts|named|listed) == null\) return null;", following):
+        if not re.search(r"\);\s*if \((parts|named|listed) == null\) return null;", after):
             unchecked.append(line.strip())
     return [
         (at >= 0 and asks and not splits,

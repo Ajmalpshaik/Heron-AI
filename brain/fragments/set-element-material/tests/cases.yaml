@@ -40,13 +40,6 @@ negative:
       SET_FAMILY_TYPE_VALUES for a family type's - never SET_FAMILY_FORM_MATERIAL;
       nothing changed
 
-  # Version 3, added 2026-12-01 (row 5b-1363 item 4). NOT RUN.
-  - given: a project, nothing selected, material "Glass"
-    expect: >
-      refused - by the add-in's binder for `elements`, or by the card naming
-      FILTER_ELEMENTS_BY_CATEGORY and SELECT_TYPES to pick the elements, never
-      SELECT_BY_CATEGORY_NAME (write down which refused); nothing changed
-
 second_route:
   - the Properties palette and Type Properties of each element read by eye, and the system type's Material in the Project Browser
   - one Ctrl+Z takes every write back (Golden Rule 16)

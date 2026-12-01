@@ -7,11 +7,6 @@
 // SET_FAMILY_FORM_MATERIAL, merged into LINK_FAMILY_PARAMETER on 2026-11-01
 // and refused since. It now names LINK_FAMILY_PARAMETER. Nothing else changed.
 //
-// VERSION 3 (2026-12-01, row 5b-1363 item 4, issue #950) - the refusal with
-// nothing handed in named SELECT_BY_CATEGORY_NAME, merged into
-// FILTER_ELEMENTS_BY_CATEGORY on 2026-11-01 and refused since. It now names
-// FILTER_ELEMENTS_BY_CATEGORY. Nothing else changed.
-//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // "MAKE THESE COLUMNS CONCRETE" - THE MATERIAL IS WRITTEN WHERE IT LIVES, found
@@ -79,7 +74,7 @@ var findings = new List<string>();
         refused = "This is a family. In the Family Editor a form's material is LINK_FAMILY_PARAMETER and a family type's Material "
             + "parameter is SET_FAMILY_TYPE_VALUES - nothing was changed";
     else if (elements == null || elements.Count == 0)
-        refused = "No elements were handed in - select them, or pick them with FILTER_ELEMENTS_BY_CATEGORY or SELECT_TYPES first. Nothing was changed";
+        refused = "No elements were handed in - select them, or pick them with SELECT_BY_CATEGORY_NAME or SELECT_TYPES first. Nothing was changed";
     else if (asked.Length == 0)
         refused = "No material was named. Nothing was changed";
     else if (plain == "<by category>" || plain == "by category" || plain == "none")

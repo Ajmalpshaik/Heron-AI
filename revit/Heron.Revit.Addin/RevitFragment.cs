@@ -8448,8 +8448,7 @@ namespace Heron.Revit.Addin
                 }
 
                 var ids = new List<ElementId>();
-                var listed = Parts(text, out problem);
-                if (listed == null) return null;
+                var listed = Parts(text, out problem); if (listed == null) return null;
                 foreach (var part in listed)
                 {
                     var one = OneIdNamed(doc, need, part, out problem) as ElementId;
@@ -8540,8 +8539,7 @@ namespace Heron.Revit.Addin
             if (wanted == "IList<int>" || wanted == "List<int>")
             {
                 var numbers = new List<int>();
-                var listed = Parts(text, out problem);
-                if (listed == null) return null;
+                var listed = Parts(text, out problem); if (listed == null) return null;
                 foreach (var part in listed)
                 {
                     int whole;
@@ -8560,8 +8558,7 @@ namespace Heron.Revit.Addin
             if (wanted == "IList<double>" || wanted == "List<double>")
             {
                 var numbers = new List<double>();
-                var listed = Parts(text, out problem);
-                if (listed == null) return null;
+                var listed = Parts(text, out problem); if (listed == null) return null;
                 foreach (var part in listed)
                 {
                     double number;
@@ -8581,8 +8578,7 @@ namespace Heron.Revit.Addin
                 || wanted == "ICollection<View>" || wanted == "IEnumerable<View>")
             {
                 var views = new List<View>();
-                var listed = Parts(text, out problem);
-                if (listed == null) return null;
+                var listed = Parts(text, out problem); if (listed == null) return null;
                 foreach (var part in listed)
                 {
                     string trouble;
@@ -8603,8 +8599,7 @@ namespace Heron.Revit.Addin
                 || wanted == "ICollection<BuiltInCategory>")
             {
                 var categories = new List<BuiltInCategory>();
-                var listed = Parts(text, out problem);
-                if (listed == null) return null;
+                var listed = Parts(text, out problem); if (listed == null) return null;
                 foreach (var part in listed)
                 {
                     BuiltInCategory one;
@@ -8630,8 +8625,7 @@ namespace Heron.Revit.Addin
                 || wanted == "ICollection<Category>")
             {
                 var categories = new List<Category>();
-                var listed = Parts(text, out problem);
-                if (listed == null) return null;
+                var listed = Parts(text, out problem); if (listed == null) return null;
                 foreach (var part in listed)
                 {
                     if (takesSubcategories)
