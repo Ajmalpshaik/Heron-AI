@@ -3930,6 +3930,12 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
             if step_risk in ("MODIFY", "PUBLISH", "ADMIN"):
                 deferred_setup.add(step)
 
+    # EVERY STEP DEFERRED: arrange() then sends nothing, so its reset on the
+    # first step is never sent and the fragment's request carries it instead
+    # (row 5b-2056, see run_fragment).
+    setup_all_deferred = bool(setup) and all(step in deferred_setup
+                                             for step in setup)
+
     # A DEFERRED STEP CANNOT BE GIVEN ITS OWN VALUES - refused above, before
     # Revit was reached, by setup_values_refusal (row 5b-917).
 
@@ -4067,7 +4073,14 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
         chosen = values if using is None else using
         if chosen:
             args["values"] = chosen
-        if reset:
+        # A SETUP MADE ONLY OF STEPS THAT CHANGE THE MODEL RESETS HERE, even
+        # with --keep-chain - row 5b-2056. arrange() resets on the first step
+        # it sends, and it sends none of them: every one travels inside this
+        # request. So nothing in the run reset the chain, and an `elements` an
+        # unrelated fragment left earlier in the conversation outranked the
+        # setup's own `created`. The add-in resets before it runs the steps it
+        # is carrying, so what they make is kept and only the older values go.
+        if reset or setup_all_deferred:
             args["chain"] = "reset"
         if document:
             args["document"] = document

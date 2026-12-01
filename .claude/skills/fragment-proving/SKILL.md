@@ -179,7 +179,11 @@ Three things the shape of the file is doing:
   Revit's own selection and a chain reset cannot touch that; every proof that chains
   `select-in-region → set-selection` works without the flag and hides the problem. With it:
   `values from read-element-parameters (25)`. The flag is deliberately opt-in — see `cmd_validate`
-  and defect row 11 — because a kept chain outranks the selection.
+  and defect row 11 — because a kept chain outranks the selection. **A setup made only of steps that
+  change the model still resets with the fragment**, before the add-in runs those steps, so a value an
+  older fragment in the conversation left cannot outrank what they make; and what such a step makes under
+  `created` is bound before a selection left in Revit. The binding note names the fragment that left
+  each value ([rows 5b-2025 and 5b-2056](../../../docs/fragment-issues/row-5b-2056.md), not run in Revit).
 - **On a write proof, every setup step that only reads comes before every step that CHANGES the
   model - or the job is refused.** A change step runs inside the fragment's own transaction group,
   after the read steps, so a selector typed after it looked at the model before the change existed:

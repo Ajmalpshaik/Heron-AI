@@ -4487,17 +4487,38 @@ namespace Heron.Revit.Addin
             public readonly Dictionary<string, List<string>> Elsewhere =
                 new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
+            // ROW 5b-2056: WHO LEFT EACH NAME. A chain keeps the names an
+            // earlier run left beside the ones a later run writes, and `By`
+            // below is only the newest - so an older `elements` was labelled
+            // with the setup step that ran after it. Written only through Keep,
+            // from `By` as it stands when the name is kept.
+            public readonly Dictionary<string, string> MadeBy =
+                new Dictionary<string, string>(StringComparer.Ordinal);
+
+            // ROW 5b-2025: THE NAMES A SETUP STEP OF THE RUN IN PROGRESS LEFT,
+            // inside that run's open group (OpenGroup). What such a step made
+            // under `created` is bound before the Revit selection
+            // (HeronBindingNote.CreatedBeforeSelection). Emptied by the run's
+            // own Remember at its end, so it never speaks for a later request.
+            public readonly HashSet<string> FromSetup =
+                new HashSet<string>(StringComparer.Ordinal);
+
             public void Keep(string name, object value, List<string> elsewhere)
             {
                 Values[name] = value;
                 if (elsewhere != null && elsewhere.Count > 0) Elsewhere[name] = elsewhere;
                 else Elsewhere.Remove(name);
+                MadeBy[name] = By;
+                if (OpenGroup) FromSetup.Add(name);
+                else FromSetup.Remove(name);
             }
 
             public void Clear()
             {
                 Values.Clear();
                 Elsewhere.Clear();
+                MadeBy.Clear();
+                FromSetup.Clear();
             }
 
             public string Document;         // whose elements these are - its TITLE, for the words
@@ -5421,13 +5442,19 @@ namespace Heron.Revit.Addin
                 // need's own name: the variable, the globals key, the prologue.
                 var wanted = Binds(need, name);
 
+                // RULE 3's CONDITIONS, asked once: rule 2 asks them too since
+                // row 5b-2025. `chain` is never null while `carried` is not.
+                var createdFits = name == "elements" && wanted == name && IsElementList(type)
+                                  && carried != null && carried.ContainsKey("created");
+
                 // 1. THE CHAIN. What the previous fragment THIS CHAT ran
                 //    left behind, under that name, in THIS document.
                 if (carried != null && carried.ContainsKey(wanted))
                 {
                     value = carried[wanted];
                     carriedAs = wanted;
-                    origin = "from " + (chain.By ?? "the previous fragment");
+                    // WHO LEFT THIS NAME, not who ran last - row 5b-2056.
+                    origin = "from " + HeronBindingNote.LeftBy(chain.MadeBy, wanted, chain.By);
                     // NAME THE ALIAS IN THE READ-BACK. A proof is judged on
                     // this line (fragment-proving rule 5), and "targets from
                     // select-by-categories" hides the one thing a reader of a
@@ -5436,8 +5463,14 @@ namespace Heron.Revit.Addin
                     if (wanted != name) origin += " as '" + wanted + "'";
                 }
 
-                // 2. THE SELECTION, and only when it is unambiguous.
-                else if (selected != null && IsElementList(type) && selectable == 1)
+                // 2. THE SELECTION, and only when it is unambiguous - and NOT
+                //    when a setup step of THIS run made the elements (row
+                //    5b-2025): that is the case the run was arranged for, and a
+                //    selection an earlier job left in Revit is not. Asked as
+                //    rule 3's own conditions, so nothing else moves.
+                else if (selected != null && IsElementList(type) && selectable == 1
+                         && !(createdFits && HeronBindingNote.CreatedBeforeSelection(
+                                 chain.OpenGroup, chain.FromSetup.Contains("created"))))
                 {
                     value = selected;
                     origin = "from the selection";
@@ -5472,12 +5505,11 @@ namespace Heron.Revit.Addin
                 //
                 // The read-back names it, so a proof judged on the binding
                 // note (rule 5) still shows where the elements came from.
-                else if (name == "elements" && wanted == name && IsElementList(type)
-                         && carried != null && carried.ContainsKey("created"))
+                else if (createdFits)
                 {
                     value = carried["created"];
                     carriedAs = "created";
-                    origin = "from " + (chain.By ?? "the previous fragment")
+                    origin = "from " + HeronBindingNote.LeftBy(chain.MadeBy, "created", chain.By)
                            + " as 'created'";
                 }
 
@@ -5653,6 +5685,10 @@ namespace Heron.Revit.Addin
             chain.Inputs = ranWith;
             chain.TakenBack = takenBack;
             chain.OpenGroup = insideOpenGroup;   // row 5b-1743 - see Chain.OpenGroup
+
+            // ROW 5b-2025: AT THE RUN'S OWN END, NOTHING HERE IS "THIS RUN'S
+            // SETUP" ANY LONGER - see Chain.FromSetup.
+            if (!insideOpenGroup) chain.FromSetup.Clear();
 
             foreach (var variable in state)
             {

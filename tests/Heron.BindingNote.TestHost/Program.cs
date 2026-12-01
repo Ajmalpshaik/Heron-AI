@@ -276,6 +276,7 @@ namespace Heron.BindingNote.TestHost
             Parts();
             TakenBack();
             StoppedPartWay();
+            SetupFirst();
 
             Console.WriteLine();
             if (Failures.Count > 0)
@@ -901,6 +902,56 @@ namespace Heron.BindingNote.TestHost
                   && refused.IndexOf("NOTHING WAS BOUND", StringComparison.Ordinal) >= 0,
                   "the next request expecting the step's values is refused in those words, "
                   + "and binds nothing - got \"" + refused + "\"");
+        }
+
+        /// <summary>
+        /// ROWS 5b-2025 AND 5b-2056, 2026-12-01: what a run's own setup made
+        /// comes before a selection an earlier job left, and every carried
+        /// name is labelled with the fragment that really left it. By
+        /// reflection, as TakenBack: on the code before the rows were fixed
+        /// both rules are missing, and these fail as checks rather than as a
+        /// build error. That RevitFragment.cs asks them, where, is
+        /// tests/test_setup_chain_reset.py's to read.
+        /// </summary>
+        private static void SetupFirst()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A run binds what its own setup made, and names who left each value (5b-2025, 5b-2056)");
+
+            const BindingFlags Rule = BindingFlags.NonPublic | BindingFlags.Static;
+            var first = typeof(HeronBindingNote).GetMethod("CreatedBeforeSelection", Rule);
+            Check(first != null, "the binder has a rule for what this run's setup made against the selection");
+            Func<bool, bool, bool?> before = (open, bySetup) =>
+                first == null ? (bool?)null : (bool)first.Invoke(null, new object[] { open, bySetup });
+
+            Check(before(true, true) == true,
+                  "`created` a setup step of THIS run left comes before the selection (5b-2025)");
+            Check(before(false, true) == false,
+                  "not once the run that made it has ended - an earlier request's `created` "
+                  + "still comes after the selection, as before");
+            Check(before(true, false) == false,
+                  "nor a `created` an earlier run left, while this run's setup made something else");
+            Check(before(false, false) == false, "and nothing changes with no setup at all");
+
+            var left = typeof(HeronBindingNote).GetMethod("LeftBy", Rule);
+            Check(left != null, "the binder has a rule for who left one carried name");
+            Func<IDictionary<string, string>, string, string, string> by = (made, name, chainBy) =>
+                left == null ? "(no rule)" : (string)left.Invoke(null, new object[] { made, name, chainBy });
+
+            var made = new Dictionary<string, string>
+            {
+                { "elements", "report-level-elevations" },
+                { "created", "create-text-note" },
+            };
+            Check(by(made, "elements", "create-text-note") == "report-level-elevations",
+                  "four Levels an earlier read left are labelled with that read, not with the "
+                  + "setup step that ran last (5b-2056) - got \"" + by(made, "elements", "create-text-note") + "\"");
+            Check(by(made, "created", "create-text-note") == "create-text-note",
+                  "and what the setup step made, with the setup step");
+            Check(by(made, "values", "create-text-note") == "create-text-note",
+                  "a name with no record falls back to the chain's newest, as before");
+            Check(by(null, "elements", null) == "the previous fragment",
+                  "and with nothing recorded at all the words are the old ones");
         }
     }
 }
