@@ -56,6 +56,13 @@ Revit's panel has no Python of its own. Each chat's MCP process leaves
 the panel starts the runner with exactly those. A command can only have been
 saved by a chat, so the note is there before the first command is.
 
+A CLAUDE CODE PLUGIN puts each version in a folder of its own, named for the
+version, beside the others (D-210). The note then also names that folder of
+versions - `versions` - and the panel runs the newest version in it that
+carries the runner, not the folder of whichever chat started last. So an
+update reaches the panel without a chat, and a chat still open on the older
+version cannot write the panel back to it (row 5b-2083).
+
 Stdlib only. Nothing here talks to Revit.
 """
 
@@ -341,11 +348,36 @@ def write_runner_note(python, root, home=None, now=None):
             "runner": os.path.join(root, "mcp", "server", "heron_command_run.py"),
             "written": now or time.strftime("%Y-%m-%dT%H:%M:%S"),
         }
+        versions = plugin_versions_folder(root)
+        if versions:
+            note["versions"] = versions
         path = os.path.join(where, RUNNER_NOTE)
         write_whole(path, note)
         return path
     except (OSError, ImportError):
         return None
+
+
+def plugin_versions_folder(root):
+    """The folder holding every installed version of the Heron plugin, when
+    `root` is one of them - or None for a checkout or Setup's folder.
+
+    One of them means: `root` carries the plugin's own
+    `.claude-plugin/plugin.json`, and its folder is named exactly the version
+    that file says - the layout Claude Code installs a version into, one folder
+    per version beside the others (design of 2026-11-27, section 11). A
+    checkout carries no plugin.json at its root, and Setup's folder is not
+    named for a version, so neither is mistaken for one. Never raises."""
+    try:
+        folder = os.path.normpath(os.path.abspath(root))
+        with io.open(os.path.join(folder, ".claude-plugin", "plugin.json"),
+                     encoding="utf-8") as fh:
+            version = json.load(fh).get("version")
+    except (OSError, ValueError, AttributeError, TypeError):
+        return None
+    if not version or not isinstance(version, str) or os.path.basename(folder) != version:
+        return None
+    return os.path.dirname(folder)
 
 
 def describe(command):

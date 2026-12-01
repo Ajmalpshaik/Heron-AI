@@ -121,8 +121,9 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// How to start the runner: the Python and runner script the chat
-        /// named, or null with `why` saying what is missing.
+        /// How to start the runner: the Python the chat named and its runner
+        /// script - the newest plugin version's when the note names a folder
+        /// of versions - or null with `why` saying what is missing.
         /// </summary>
         internal static ProcessStartInfo RunnerStart(string commandName, int revitPid,
                                                      IList<KeyValuePair<string, string>> inputs,
@@ -142,6 +143,19 @@ namespace Heron.Revit.Addin
             var python = note == null ? null : Json.ReadString(note, "python");
             var runner = note == null ? null : Json.ReadString(note, "runner");
             var root = note == null ? null : Json.ReadString(note, "root");
+
+            // A PLUGIN'S NEWEST VERSION, NOT THE LAST CHAT'S (row 5b-2083): a
+            // note written from the Claude Code plugin names its folder of
+            // versions, and the panel runs the newest one there - so an update
+            // reaches it without a chat, and a chat on an older version cannot
+            // write it back. Nothing newest found: the note's own runner.
+            var versions = note == null ? null : Json.ReadString(note, "versions");
+            var newest = NewestPluginVersion(versions);
+            if (newest != null)
+            {
+                root = newest;
+                runner = HeronPaths.CommandRunnerIn(newest);
+            }
             if (string.IsNullOrEmpty(python) || string.IsNullOrEmpty(runner) ||
                 !File.Exists(python) || !File.Exists(runner))
             {
@@ -176,6 +190,41 @@ namespace Heron.Revit.Addin
             };
             start.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
             return start;
+        }
+
+        /// <summary>
+        /// The newest installed version of the Heron plugin in `versions` -
+        /// the folder Claude Code keeps one folder per version in, each named
+        /// for its version - or null. A folder counts only when its name reads
+        /// as a version and it carries both the plugin's manifest and the
+        /// runner, so a half-written or foreign folder is never chosen.
+        /// </summary>
+        internal static string NewestPluginVersion(string versions)
+        {
+            if (string.IsNullOrEmpty(versions)) return null;
+            string[] folders;
+            try
+            {
+                if (!Directory.Exists(versions)) return null;
+                folders = Directory.GetDirectories(versions);
+            }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+            catch (ArgumentException) { return null; }
+
+            string best = null;
+            Version bestVersion = null;
+            foreach (var folder in folders)
+            {
+                Version version;
+                if (!Version.TryParse(Path.GetFileName(folder), out version)) continue;
+                if (bestVersion != null && version <= bestVersion) continue;
+                if (!File.Exists(HeronPaths.CommandRunnerIn(folder)) ||
+                    !File.Exists(HeronPaths.PluginManifestIn(folder))) continue;
+                best = folder;
+                bestVersion = version;
+            }
+            return best;
         }
 
         /// <summary>
