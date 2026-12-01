@@ -245,6 +245,79 @@ def run():
         bridge_client.bridge_process_is_running = original_running
         shutil.rmtree(folder, ignore_errors=True)
 
+    # THE DOCTOR READS THE SAME FOLDER AND MUST SURVIVE THE SAME FILES - row
+    # 5b-2120. `cmd_doctor` loaded each file with the `except (OSError,
+    # ValueError)` that `discover()` had, then built `Bridge(record, path)`:
+    # `null` or `[]` raised AttributeError, and a record with the right protocol
+    # and no `pipeName` raised TypeError out of the ping - a traceback from the
+    # command that exists to say what is wrong. It must report each damaged file
+    # and carry on to the good one named after them.
+    folder = tempfile.mkdtemp(prefix="heron-doctor-bad-")
+    original_off_windows = bridge_client.refuse_off_windows
+    original_request = bridge_client.Bridge.request
+    original_stdout = sys.stdout
+    try:
+        bridge_client.DISCOVERY_DIR = folder
+        bridge_client.refuse_off_windows = lambda: False
+        bridge_client.bridge_process_is_running = lambda pid: True
+        pinged = []
+        bridge_client.Bridge.request = (
+            lambda self, op, *a, **k: pinged.append(self.pid) or {"ok": True})
+        for name, text in (("100.json", "null"), ("101.json", "[]"),
+                           ("102.json", "7")):
+            with io.open(os.path.join(folder, name), "w",
+                         encoding="utf-8") as fh:
+                fh.write(text)
+        for pid, pipe in ((103, None), (104, ""), (105, 42)):
+            path = write_entry(folder, pid, bridge_client.PROTOCOL_VERSION)
+            with io.open(path, "r", encoding="utf-8") as fh:
+                record = json.load(fh)
+            if pipe is None:
+                del record["pipeName"]
+            else:
+                record["pipeName"] = pipe
+            with io.open(path, "w", encoding="utf-8") as fh:
+                json.dump(record, fh)
+        write_entry(folder, 999, bridge_client.PROTOCOL_VERSION)
+        captured = io.StringIO()
+        sys.stdout = captured
+        try:
+            code = bridge_client.cmd_doctor()
+        except (AttributeError, TypeError) as exc:
+            code = None
+            failures.append("a malformed discovery record crashed the doctor: "
+                            "%s: %s" % (type(exc).__name__, exc))
+        finally:
+            sys.stdout = original_stdout
+        if code is not None:
+            report = captured.getvalue()
+            if code != 0:
+                failures.append("the doctor did not finish on damaged records "
+                                "(exit %r)" % code)
+            for name in ("100.json", "101.json", "102.json"):
+                if not re.search(r"%s\s+UNREADABLE" % re.escape(name), report):
+                    failures.append("the doctor did not report %s as "
+                                    "UNREADABLE" % name)
+            for name in ("103.json", "104.json", "105.json"):
+                if name not in report:
+                    failures.append("the doctor did not list %s" % name)
+            if report.count("no usable pipe name") != 3:
+                failures.append("the doctor did not say a record with no "
+                                "usable pipe name was not pinged")
+            if pinged != [999]:
+                failures.append("the doctor pinged a record with no usable "
+                                "pipe name: %r" % pinged)
+            if "999.json" not in report or "heron.2024.999" not in report:
+                failures.append("the doctor did not carry on to the good "
+                                "session after the damaged files")
+    finally:
+        sys.stdout = original_stdout
+        bridge_client.Bridge.request = original_request
+        bridge_client.refuse_off_windows = original_off_windows
+        bridge_client.DISCOVERY_DIR = original_dir
+        bridge_client.bridge_process_is_running = original_running
+        shutil.rmtree(folder, ignore_errors=True)
+
     # FINDING A MISMATCH IS HALF THE JOB; SAYING SO IS THE OTHER HALF.
     #
     # Added 2026-09-21. `discover()` has separated mismatched bridges since the
@@ -340,6 +413,8 @@ def run():
     print("  PASS  cannot-tell is never treated as dead")
     print("  PASS  a non-object file or a record with no pipe name does not "
           "stop discovery")
+    print("  PASS  the doctor reports a non-object file or a record with no "
+          "pipe name and carries on")
     print("  PASS  all %d still-starting branches report a protocol mismatch"
           % seen)
     print("  PASS  %s are the only lease-exempt ops, and counting asks who "
