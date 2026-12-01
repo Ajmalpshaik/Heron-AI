@@ -37,7 +37,7 @@ This is the part that is easy to get wrong, and it is written down nowhere else.
 |---|---|---|
 | **0** | Every check passed | **PASS** |
 | **1** | A check failed | **FAIL** — investigate it |
-| **3** | The suite **could not run** for want of an optional dependency, and says so | **NOT RUN** — it proves nothing either way |
+| **3** | The suite **could not run** for want of an optional dependency, or **ran and is waiting on the owner**, and says which | **NOT RUN** / **WAITING** — it proves nothing either way |
 
 **Exit 3 is deliberate and is not a pass.** `test_mcp_serves.py` uses it when the MCP SDK is absent.
 (`test_routing_phrases.py` used it when the trained embedding was absent, until D-203 removed that
@@ -45,7 +45,10 @@ embedding on 2026-11-26. It runs on the one built-in search everywhere now, and 
 reason: **waiting on the owner** - every guard is asked, and while each failure is one of the guards
 recorded open in [row 5b-2053](../docs/fragment-issues/row-5b-2053.md) it waits rather than passes; any
 other failure exits 1.)
-`tools/check-gaps.py` reads 3 as *waiting for a machine* rather than counting it green. A suite
+A suite waiting on anything but a package prints one line, `WAITING-ON: <who> - <why>`;
+`tools/check-gaps.py` files it under that and says it ran. A suite that exits 3 and prints no such line
+is read as missing a package ([row 5b-2064](../docs/fragment-issues/row-5b-2064.md)).
+`tools/check-gaps.py` reads 3 as *waiting* rather than counting it green. A suite
 that cannot run must never be allowed to look like one that ran.
 
 **Every suite that cannot run says so with 3** - `test_bridge_roundtrip.py` and `test_served_claims.py`
@@ -106,7 +109,8 @@ a suite (tests/test_*.py)
   exit 0  PASS      -> counted in neither list
   exit 1  FAIL      -> UNFINISHED   could be done here, today (any code but 0 and 3)
   HUNG (past SUITE_TIMEOUT) -> UNFINISHED
-  exit 3  NOT RUN   -> WAITING      needs an optional dependency this machine has not got
+  exit 3  NOT RUN   -> WAITING      needs an optional dependency this machine has not got,
+                                    or the suite printed WAITING-ON: and names who (the owner)
 
 also UNFINISHED: one of the four gates fails, a Step 7+ with no module in brain/ or no test,
                  a fragment library or capability registry that does not hold together
@@ -122,7 +126,7 @@ check-gaps.py exits 1 while UNFINISHED holds anything, 0 otherwise. WAITING neve
 |---|---|---|---|
 | **PASS** | A suite exits 0 | Neither list — printed `ok` | Yes, for what the suite checks. Never a proof against a model |
 | **FAIL** | A suite exits 1 - or any code but 0 and 3 - or does not return in time (`HUNG`) | **UNFINISHED** | No — the change, not the machine |
-| **NOT RUN** | A suite exits 3, saying what it lacks | **WAITING** — *an optional dependency* | No. Proves nothing either way |
+| **NOT RUN** | A suite exits 3, saying what it lacks | **WAITING** — *an optional dependency*, or what its `WAITING-ON:` line names (the owner's decision) | No. Proves nothing either way |
 | **NEEDS REAL REVIT** | No suite says it. An open row in [NEEDS-CHECKING](../docs/NEEDS-CHECKING.md), or a fragment below `PROVEN` | **WAITING** — *a real Revit*, or whatever the row's own words name | No. Owed a recorded run on a named model ([D-30](../docs/DECISIONS.md)) |
 
 ## `check-gaps.py` runs every suite on disk

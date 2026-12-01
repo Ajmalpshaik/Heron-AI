@@ -70,6 +70,27 @@ negative:
       three walls in `standalone`, and `goesTotal` 3 (the walls themselves -
       accounting, the number DELETE_ELEMENTS would be handed)
 
+  # VERSION 4 (row 5b-2061, issue #1463). Fails on version 3, which swallowed
+  # a throw from GetDependentElements and called the element standalone.
+  - given: >
+      an element whose dependents Revit will not give - GetDependentElements
+      throws for it or gives nothing
+    expect: >
+      its id in `dependentsUnread` and NOT in `standalone`, and no key for it
+      in `dependents`. "Revit would not say" is never read as "nothing goes
+      with it"
+
+  - given: >
+      the 78 Rooms of Revit 2020's MEP sample, a scratch copy - the model row
+      5b-2061 was seen on, where Revit's own delete takes 81 (NEEDS-CHECKING
+      QT6)
+    expect: >
+      either the rooms in `dependentsUnread` - Revit would not give their
+      list - or `dependentsUnread` empty and `goesTotal` the room count; write
+      down which. `goesTotal` is what Revit lists, not what its delete of all
+      of them takes: DELETE_ELEMENTS with expectedCount= this `goesTotal`
+      refuses, deletes nothing and names Revit's own count and every extra
+
   - given: a PINNED element with no dependents
     expect: >
       its id in `undeletable` and NOT in `standalone`. Zero dependents does not

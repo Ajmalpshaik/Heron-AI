@@ -431,6 +431,66 @@ def main():
     check(out.returncode == 2, "so is a change with no intent at all")
 
     print()
+    print("A clean tree with committed work is judged against main, and says so (5b-2097)")
+    # ROW 5b-2097. With no --base the tool looked at uncommitted files only, so
+    # on a committed branch it said "No files changed. Nothing to judge." and an
+    # --evidence run could end PASS having compared no file.
+    struct = CHANGE.layering()
+    scratch = tempfile.mkdtemp(prefix="heron-base-")
+    real_root, real_layering = CHANGE.ROOT, CHANGE.layering
+
+    def sgit(*args):
+        return subprocess.run(["git", "-C", scratch, "-c", "user.name=t",
+                               "-c", "user.email=t@t", "-c", "core.autocrlf=false"]
+                              + list(args), capture_output=True, text=True)
+
+    def judged(*extra):
+        said, real_out = io.StringIO(), sys.stdout
+        sys.stdout = said
+        try:
+            code = CHANGE.main(["--intent", "x", "--area", "tools", "--risk", "low",
+                                "--json"] + list(extra))
+        finally:
+            sys.stdout = real_out
+        return code, json.loads(said.getvalue())
+
+    try:
+        sgit("init", "-q", "-b", "main")
+        os.makedirs(os.path.join(scratch, "tools"))
+        io.open(os.path.join(scratch, "tools", "a.py"), "w", encoding="utf-8").write(u"x = 1\n")
+        sgit("add", ".")
+        sgit("commit", "-qm", "base")
+        sgit("checkout", "-q", "-b", "work")
+        io.open(os.path.join(scratch, "tools", "a.py"), "w", encoding="utf-8").write(u"x = 2\n")
+        sgit("add", ".")
+        sgit("commit", "-qm", "work")
+        CHANGE.ROOT = scratch
+        CHANGE.layering = lambda: struct
+
+        code, result = judged()
+        check([r["path"] for r in result["files"]] == ["tools/a.py"],
+              "a clean tree on a committed branch, no --base: the committed file is judged "
+              "(%s)" % [r["path"] for r in result["files"]])
+        check("main" in result.get("scope_note", ""),
+              "and the note says it was judged against main (%r)" % result.get("scope_note"))
+
+        sgit("checkout", "-q", "main")
+        code, result = judged()
+        check(not result["files"] and "--base origin/main" in result.get("scope_note", ""),
+              "on main itself nothing differs, and the note says only uncommitted files "
+              "were looked at and names --base (%r)" % result.get("scope_note"))
+
+        sgit("checkout", "-q", "work")
+        io.open(os.path.join(scratch, "tools", "b.py"), "w", encoding="utf-8").write(u"y = 1\n")
+        code, result = judged()
+        check([r["path"] for r in result["files"]] == ["tools/b.py"]
+              and not result.get("scope_note"),
+              "an uncommitted file is still what an empty call judges, with no note")
+    finally:
+        CHANGE.ROOT, CHANGE.layering = real_root, real_layering
+        shutil.rmtree(scratch, ignore_errors=True)
+
+    print()
     print("Evidence: what moved, decided on sets rather than totals")
     before = {"gates": {"check-docs": {"result": "PASS"},
                         "tests": {"result": "PASS"}},
