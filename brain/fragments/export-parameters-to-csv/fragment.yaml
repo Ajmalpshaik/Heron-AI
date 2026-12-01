@@ -9,10 +9,30 @@ semantic-identity: "get these parameters out into a spreadsheet"
 kind: action
 domain: revit.parameters
 capability: EXPORT_PARAMETERS_TO_CSV
-version: 2
+version: 3
 source: OFFICIAL
 risk: PUBLISH
 
+# VERSION 3 (2026-12-01, FRAGMENT-ISSUES row 5b-2027, issue #1360) - still
+# DRAFT. Two repairs, the file's shape unchanged:
+#
+#   "LEVEL" IS READ THE WAY READ_ELEMENT_PARAMETERS READS IT. On Revit 2024's
+#   Snowdon Towers sample the 61 furniture pieces on L2 read their level
+#   through READ_ELEMENT_PARAMETERS and came out of version 2 with the Level
+#   column blank on every row, each turned down as carrying two parameters
+#   called Level. A column named Level is now read as the read card reads it -
+#   the element's own level, then the first of five built-in level parameters
+#   that holds a level, each by its built-in id - and findings says which of
+#   them each element's cell came from.
+#
+#   `written` IS THE RESULT. Version 2's one result was `rows`, one per element
+#   whatever the columns held - 61 for Level and 61 for a name nothing carries -
+#   so it could never come back empty and the card could never pass a D-30
+#   negative on it. `written` counts the values written beside the ids, 0 when
+#   no cell holds one; `rows` stays, as accounting.
+#
+# NEEDS-CHECKING Group OU, check OU7, now describes version 3.
+#
 # VERSION 2 (2026-11-20, FRAGMENT-ISSUES rows 5b-203 and 5b-1551) - back to
 # DRAFT. Two repairs, both in what is read and said; the file's shape, its
 # quoting and its id column are version 1's, statement for statement.
@@ -68,6 +88,15 @@ purpose: >
   **A parameter an element does not carry is written as empty, not skipped.**
   Every row has the same columns, or the file is not a table.
 
+  **"Level" is the element's level, read as READ_ELEMENT_PARAMETERS reads it**
+  - its own level first, then the first of its level parameters that holds a
+  level - and the answer says which one each cell came from. Level is not one
+  parameter, and counting the name alone turns most elements down.
+
+  **The answer counts the values written, not only the rows.** Every element
+  gets a row, so a file of empty rows looks like a full one until it is opened;
+  `written` is 0 when no cell beside the ids holds a value.
+
 contract:
   needs:
     - name: doc
@@ -81,8 +110,16 @@ contract:
       type: string
       source: request
   provides:
-    - name: rows
+    # VERSION 3 (5b-2027). The values written beside the element ids, in a
+    # file that was written - 0 when no cell holds one, so a negative can be
+    # an empty D-30 leg.
+    - name: written
       role: result
+      type: int
+    # One per element given, whatever its cells hold. The result until
+    # version 3, which could never come back empty (5b-2027).
+    - name: rows
+      role: accounting
       type: int
     - name: findings
       type: IList<string>

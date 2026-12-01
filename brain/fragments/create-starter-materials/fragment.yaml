@@ -177,11 +177,16 @@ contract:
       type: IList<string>
 
 proof-held: >
-  Back to DRAFT on 2026-11-26, on the owner's word ("Yes, remove it", row 5b-2062): version 5's
-  namePrefix has no default where version 4's was the owner's office prefix, so the 2026-11-02
-  proof no longer describes what a modeller gets when no prefix is given. impl/ did not change,
-  so the fingerprint still matches; NEEDS-CHECKING Group RB (RB1 to RB3) owes the run, then the
-  owner signs.
+  History, and no hold now (row 5b-2095, issue #1545): the card went back to DRAFT
+  on 2026-11-26, on the owner's word ("Yes, remove it", row 5b-2062), because
+  version 5's namePrefix has no default where version 4's was the owner's office
+  prefix, so the 2026-11-02 proof no longer described what a modeller gets with
+  no prefix. It is PROVEN again: the proof below, 2026-11-27 (Night Rig 1126,
+  Revit 2020), ran with namePrefix not given and made two starter materials, so
+  it describes version 5's default. Not read here: whether the owner counts it as
+  NEEDS-CHECKING Group RB's RB1 to RB3 run - row 5b-2096, his decision. impl/ did
+  not change, so the fingerprint still matches.
+
 proof:
   date: '2026-11-27'
   by: Ajmal PS

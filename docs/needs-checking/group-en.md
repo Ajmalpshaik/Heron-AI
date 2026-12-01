@@ -35,8 +35,12 @@ Save As this run did ([`heron_write.py`](../../mcp/server/heron_write.py) `after
 *"okkey"* - only when the save was asked for, and the reply says a save cannot be undone. So a preview's change
 is rolled back and its save is not, and the reply says both; a **Discard** saves nothing (D-171 point 5).
 Compiled for Revit 2020 to 2027 and tested in a cloud container (`tests/test_save_after_group.py`,
-`tests/test_document_pin.py`, `tests/test_fragment_ambient.py`) - **NOT RUN IN REVIT.** The card is DRAFT again,
-so `revit_change` refuses it (D-117) - but **EN6, EN8, EN9 and EN10 run TODAY as previews, on a scratch model**,
+`tests/test_document_pin.py`, `tests/test_fragment_ambient.py`) - **NOT RUN IN REVIT** when this was written. **Where the
+card stands now (2026-12-01, row 5b-2085, issue #1510):** `save-document` reads PROVEN, version 4 - its proof is dated
+2026-11-24, Revit 2024, and its positive case saved ANOTHER open document, not the family in front. No EN row below
+has a recorded result, EN14 to EN16 (the family in front, Revit 2020) included; whether any counts as run is the
+owner's decision. The next sentence is that day's: the card was DRAFT again then,
+so `revit_change` refused it (D-117) - but **EN6, EN8, EN9 and EN10 ran as previews, on a scratch model**,
 through the proving client with the Publish switch on and Changes on:
 `heron_bridge_client.py fragment save-document --write --set ...` with no `--apply` (row 5b-1063's command),
 or `validate save-document --write --allow-publish` for the proof itself; both print the `save` block under
@@ -79,11 +83,11 @@ contract and no decision changed.**
 - **[D-192](../decisions/D-192.md)'s `noGroupOpen` is not the route.** It is for a job that works only outside
   the model it is aimed at; a save is of that model's own file, and D-171 point 5 keeps the group as it is.
   Using it would change two accepted decisions for nothing - the card would still be DRAFT. Not proposed.
-- **Why a chat still cannot save it today:** version 3 is DRAFT. [D-117](../decisions/D-117.md) refuses a
+- **Why a chat could not save it on the day this was written (2026-10/11; the card is PROVEN, version 4, since the 2026-11-24 proof):** version 3 was DRAFT. [D-117](../decisions/D-117.md) refused a
   DRAFT's kept run from `revit_change`; [D-119](../decisions/D-119.md)'s one try is offered only for a change
-  to the model (`ask_needs_change_path`); D-155 keeps a chat from previewing a Publish job. Until it is
-  PROVEN only the proving client runs it - and a preview saves too (D-171 point 6), which is how EN6 to EN16
-  run.
+  to the model (`ask_needs_change_path`); D-155 keeps a chat from previewing a Publish job. Until it was
+  PROVEN only the proving client ran it - and a preview saves too (D-171 point 6), which is how EN6 to EN16
+  were to be run.
 - **What the owner switches on: Changes and Publish**, in Heron > Settings ([D-106](../decisions/D-106.md),
   [D-150](../decisions/D-150.md)), on an add-in that offers `saveWhenKept` - `python tools/heron-ready.py` and
   a Revit restart, where issue [#1051](https://github.com/Ajmalpshaik/Heron-AI/issues/1051) item D found the

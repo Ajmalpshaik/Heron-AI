@@ -645,6 +645,8 @@ def farthest_point(pts, points, step, k=1, holes=None):
             y += step
         x += step
     for (x0, y0) in pts:                 # the corners themselves
+        if any(inside(h, x0, y0) for h in holes or ()):
+            continue                     # a corner under a column or shaft is not floor
         d = _reach(x0, y0, points, k)
         samples.append(d)
         if d > worst[0]:
