@@ -940,8 +940,6 @@ class SprinklerPanel(object):
 
     GONE = LoadsPanel.GONE
     REPORT_KINDS = LoadsPanel.REPORT_KINDS
-    OVERTAKEN = ("the chat opened another sprinkler system while this was being worked out, so "
-                 "this Calculate was dropped - ask for it again on the system now open")
 
     def __init__(self):
         self._lock = threading.Lock()
@@ -958,35 +956,30 @@ class SprinklerPanel(object):
         self.folder_hook = pick_folder
 
     def open(self, document, answer, identity=None, read_at=None):
-        with self._lock:
-            self._show(document, answer, identity, read_at)
-
-    def _show(self, document, answer, identity, read_at):
-        """Hold an answer - called with the lock held."""
         result = answer.get("result") or {}
-        self._network = answer.get("network")
-        self._held = {
-            "document": document, "at": time.strftime("%H:%M:%S"),
-            "read_at": read_at or time.strftime("%H:%M:%S"),
-            "identity": list(identity) if identity else None,
-            "system": result.get("system"), "status": result.get("status"),
-            "qa": list(answer.get("qa") or []), "asked": list(answer.get("asked") or []),
-            "refused": list(result.get("refused") or []),
-            "inputs": result.get("inputs"), "source": result.get("source"),
-            "types": answer.get("types") or {}, "fittings": answer.get("fittings") or {},
-            "sources": answer.get("sources") or [],
-            "fields": answer.get("fields") or [],
-            "water_fields": answer.get("water_fields") or {},
-            "water_parts": answer.get("water_parts") or [],
-            "hazard_classes": answer.get("hazard_classes") or [],
-            "spacing_fields": answer.get("spacing_fields") or [],
-            "spacing_offers": answer.get("spacing_offers") or {},
-            "spacing": result.get("spacing"), "water": result.get("water"),
-            "answer": result.get("answer"), "notes": list(result.get("notes") or []),
-            "run_id": result.get("run_id"), "said": answer.get("said"),
-            "confirmed": bool(answer.get("confirmed")), "report": None,
-            "report_folder": answer.get("report_folder"), "view": answer.get("view"),
-            "result": result}
+        with self._lock:
+            self._network = answer.get("network")
+            self._held = {
+                "document": document, "at": time.strftime("%H:%M:%S"),
+                "read_at": read_at or time.strftime("%H:%M:%S"),
+                "identity": list(identity) if identity else None,
+                "system": result.get("system"), "status": result.get("status"),
+                "qa": list(answer.get("qa") or []), "asked": list(answer.get("asked") or []),
+                "refused": list(result.get("refused") or []),
+                "inputs": result.get("inputs"), "source": result.get("source"),
+                "types": answer.get("types") or {}, "fittings": answer.get("fittings") or {},
+                "sources": answer.get("sources") or [],
+                "fields": answer.get("fields") or [],
+                "water_fields": answer.get("water_fields") or {},
+                "water_parts": answer.get("water_parts") or [],
+                "hazard_classes": answer.get("hazard_classes") or [],
+                "spacing_fields": answer.get("spacing_fields") or [],
+                "spacing_offers": answer.get("spacing_offers") or {},
+                "spacing": result.get("spacing"), "water": result.get("water"),
+                "answer": result.get("answer"), "notes": list(result.get("notes") or []),
+                "run_id": result.get("run_id"), "said": answer.get("said"),
+                "confirmed": bool(answer.get("confirmed")), "report": None,
+                "report_folder": None, "view": answer.get("view"), "result": result}
 
     def current(self):
         with self._lock:
@@ -1046,16 +1039,7 @@ class SprinklerPanel(object):
         answer = hook(network, inputs, identity)
         if not isinstance(answer, dict) or answer.get("network") is None:
             return {"ok": False, "said": (answer or {}).get("said") or self.GONE}
-        with self._lock:
-            # A NEWER SYSTEM WINS: the chat may have opened another system while this
-            # was being worked out (the same guard as LayoutPanel.preview). Checked and
-            # shown in one step, so nothing can come in between.
-            if self._network is not network:
-                return {"ok": False, "said": self.OVERTAKEN}
-            # The folder the modeller chose for the report is kept through a Recalculate
-            # (FRAGMENT-ISSUES 5b-2103), as LoadsPanel keeps it.
-            folder = self._held.get("report_folder") if self._held else None
-            self._show(document, dict(answer, report_folder=folder), identity, read_at)
+        self.open(document, answer, identity, read_at)
         return {"ok": True, "said": answer.get("said"), "sprinkler": self.current()}
 
     def suggest(self, body):
@@ -2233,17 +2217,6 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             return self._report_file(path)
         return self._refuse(404, "not found")
 
-    def _read_json(self, limit):
-        """The request body as JSON, never more than `limit` bytes of it.
-
-        A Content-Length below zero is refused (ValueError, which every route
-        answers 400 "unreadable"): `min(-1, limit)` is -1 and `rfile.read(-1)`
-        reads to the end of the stream with no cap (FRAGMENT-ISSUES 5b-2108)."""
-        length = int(self.headers.get("Content-Length", "0"))
-        if length < 0:
-            raise ValueError("a negative Content-Length")
-        return json.loads(self.rfile.read(min(length, limit)).decode("utf-8") or "{}")
-
     def do_POST(self):
         if not self._host_ok():
             return self._refuse(421, "wrong host")
@@ -2253,7 +2226,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(4096)
+                length = min(int(self.headers.get("Content-Length", "0")), 4096)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             session = self.owner.redeem(str(body.get("code", "")))
@@ -2267,7 +2241,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(1048576)
+                length = min(int(self.headers.get("Content-Length", "0")), 1048576)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
                 table_id = int(body.get("id"))
             except (ValueError, TypeError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
@@ -2277,7 +2252,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(65536)
+                length = min(int(self.headers.get("Content-Length", "0")), 65536)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
                 card_id = int(body.get("id"))
             except (ValueError, TypeError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
@@ -2288,7 +2264,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(1048576)
+                length = min(int(self.headers.get("Content-Length", "0")), 1048576)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             if path.endswith("/recalculate"):
@@ -2304,7 +2281,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(1048576)
+                length = min(int(self.headers.get("Content-Length", "0")), 1048576)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             if path.endswith("/calculate"):
@@ -2319,7 +2297,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(1048576)
+                length = min(int(self.headers.get("Content-Length", "0")), 1048576)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             if path.endswith("/preview"):
@@ -2330,7 +2309,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(4096)
+                length = min(int(self.headers.get("Content-Length", "0")), 4096)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, DASHBOARD_PANEL.refresh(body))
@@ -2344,7 +2324,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(4096)
+                length = min(int(self.headers.get("Content-Length", "0")), 4096)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, DASHBOARD_PANEL.load3d(body))
@@ -2353,7 +2334,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(4096)
+                length = min(int(self.headers.get("Content-Length", "0")), 4096)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, DASHBOARD_PANEL.colour(body))
@@ -2362,7 +2344,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(4096)
+                length = min(int(self.headers.get("Content-Length", "0")), 4096)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, DASHBOARD_PANEL.show(body))
@@ -2371,7 +2354,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(4096)
+                length = min(int(self.headers.get("Content-Length", "0")), 4096)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             if path.endswith("/run"):
@@ -2388,7 +2372,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             if why:
                 return self._refuse(403, why)
             try:
-                body = self._read_json(4096)
+                length = min(int(self.headers.get("Content-Length", "0")), 4096)
+                body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
             except (ValueError, UnicodeDecodeError):
                 return self._refuse(400, "unreadable")
             return self._json(200, CHANGES.load(str(body.get("kind", ""))))
