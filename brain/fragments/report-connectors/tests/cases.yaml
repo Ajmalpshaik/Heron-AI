@@ -189,6 +189,26 @@ negative:
       position and facing and NO diameterMm, widthMm or heightMm - never a size
       of 0
 
+positive_electrical_system:
+  - given: >
+      VERSION 5 (row 5b-2118). In FCU-project-test on Revit 2020, the placed
+      fan coil unit (Mechanical Equipment) whose family's electrical connector
+      is Power Balanced, 230 V, 1 pole - the connector version 4 read as
+      "DomainElectrical, Invalid, size unavailable"
+    expect: >
+      its fact line and connectorKinds read "DomainElectrical <the electrical
+      system type Revit gives>" - PowerBalanced, or the word Revit uses for an
+      unconnected one, recorded as read - then "no profile", "no size"; the
+      word Invalid appears nowhere in it
+
+negative_electrical_system:
+  - given: >
+      VERSION 5, NEGATIVE. the same fan coil unit's duct connectors
+    expect: >
+      each reads "DomainHvac <SupplyAir/ReturnAir/...>, Round or Rectangular,
+      <size> ft" word for word as version 4 read it - the electrical change
+      moved nothing on a duct or pipe connector
+
 second_route:
   - >
     open the element in Revit, click the connector and read the properties

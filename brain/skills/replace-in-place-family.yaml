@@ -295,7 +295,7 @@ purpose: |
        unit by a spot ONLY IT occupies - SELECT_IN_REGION (PROVEN) on a small
        box inside it that nothing else touches - and use
        expect_from="select-in-region where minMm=<that box>" instead.
-     -> For equipment, REPORT_CONNECTORS (PROVEN) on it says which way its
+     -> For equipment, REPORT_CONNECTORS (DRAFT) on it says which way its
         connectors point; they should face the pipes found in Stage 3.
   7. THEN THE WORKSET AND THE PHASE. A copy and a placement land on the
      ACTIVE workset, not the old one's.

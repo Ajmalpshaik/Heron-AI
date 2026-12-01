@@ -92,7 +92,7 @@ purpose: |
   STAGE 1 - PARAMETERS
   family-creation Stage 1 items 4 to 14, in this family:
   -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, then ADD_FAMILY_PARAMETERS
-     (PROVEN, Admin) for the sizes; SET_FAMILY_TYPE_VALUES (PROVEN) - their
+     (PROVEN, Admin) for the sizes; SET_FAMILY_TYPE_VALUES (DRAFT) - their
      values FIRST, before any label; SET_FAMILY_FORMULA (PROVEN) for a size
      that follows another.
 
@@ -161,7 +161,7 @@ purpose: |
      -> FLEX_FAMILY (PROVEN): it measures every labelled dimension against
         its parameter, and solids, which a 2D family has none of - so it does
         NOT show that the lines followed. For that: SET_FAMILY_TYPE_VALUES
-        (PROVEN) to the second size, REPORT_FAMILY_FORMS which=2d again - the
+        (DRAFT) to the second size, REPORT_FAMILY_FORMS which=2d again - the
         ends where the planes now are - and LOCK_FAMILY_LINES_TO_PLANES
         (PROVEN) run again, every lock said as already there (row 5b-1493);
         then the real values back.

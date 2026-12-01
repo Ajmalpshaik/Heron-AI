@@ -93,8 +93,22 @@
 // undefined - yet an OPEN connector read SupplyAir in Project1 on Revit
 // 2024 (2026-09-23). What the open end of a duct says has not been read
 // on a real model yet; `UndefinedSystemType` is Revit's word for none, and it
-// is printed as it comes. An electrical connector gets nothing added - its
-// system type is a different property, and nothing here asks for it.
+// is printed as it comes.
+//
+// VERSION 5 (2026-12-01, row 5b-2118) - AN ELECTRICAL CONNECTOR SAYS ITS
+// SYSTEM, AND "Invalid" IS NO LONGER PRINTED AS ITS SHAPE. On Revit 2020 the
+// Power Balanced connector (230 V, 1 pole) of a placed fan coil unit read
+// "DomainElectrical, Invalid, size unavailable". The "Invalid" was not a
+// system at all: it was `Connector.Shape`, which on a connector with no
+// profile returns `ConnectorProfileType.Invalid` rather than throwing, and
+// was printed in the shape's place - while the electrical system type was
+// never asked (until version 4 this note said so). Now an electrical
+// connector carries `Connector.ElectricalSystemType` after its domain, asked
+// only inside that domain as the duct and pipe ones are ("DomainElectrical
+// PowerBalanced"); a profile Revit calls Invalid is said as "no profile", and
+// a connector with no profile has "no size" rather than "size unavailable" -
+// nothing failed to read, there is nothing to read. Every other connector
+// reads word for word as version 4 read it.
 //
 // THE WHOLE ANSWER ALSO COMES BACK AS ONE STRING.
 //
@@ -263,10 +277,12 @@ foreach (var element in elements)
         string system = "";
         bool hvac = false;
         bool piping = false;
+        bool electrical = false;
         try
         {
             hvac = connector.Domain == Domain.DomainHvac;
             piping = connector.Domain == Domain.DomainPiping;
+            electrical = connector.Domain == Domain.DomainElectrical;
         }
         catch { }
         if (hvac)
@@ -279,13 +295,24 @@ foreach (var element in elements)
             system = "system unavailable";
             try { system = connector.PipeSystemType.ToString(); } catch { }
         }
+        else if (electrical)
+        {
+            // VERSION 5: the electrical system type, asked only in its domain.
+            system = "system unavailable";
+            try { system = connector.ElectricalSystemType.ToString(); } catch { }
+        }
         if (system.Length > 0) domain += " " + system;
 
         string shape = "no profile";
         string size = "size unavailable";
         try
         {
-            shape = connector.Shape.ToString();
+            // VERSION 5: a connector with no profile is said to have none -
+            // Revit returns Invalid for it rather than throwing.
+            if (connector.Shape == ConnectorProfileType.Invalid)
+                size = "no size";
+            else
+                shape = connector.Shape.ToString();
             if (connector.Shape == ConnectorProfileType.Round)
                 size = "radius " + connector.Radius.ToString("0.###") + " ft";
             else if (connector.Shape == ConnectorProfileType.Rectangular ||

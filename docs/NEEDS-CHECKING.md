@@ -1796,6 +1796,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ri.md`](needs-checking/group-ri.md)
 
+## Group RK - three cards repaired after a fan coil unit build on Revit 2020: SET_FAMILY_TYPE_VALUES version 8, REPORT_CONNECTORS version 5, ADD_FAMILY_MODEL_TEXT version 4 - DRAFT until proved (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rk.md`](needs-checking/group-rk.md)
+
 ## Group RL - shorter replies from the doors: a card's constants and code tables named, one report printed once - one family build on the owner's PC (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rl.md`](needs-checking/group-rl.md)

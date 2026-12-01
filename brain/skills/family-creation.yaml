@@ -276,16 +276,16 @@ purpose: |
   9. Set parameter groups.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - parameterGroup.
   10. Create the first family type.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN) - it makes the type if it is new.
+     -> SET_FAMILY_TYPE_VALUES (DRAFT) - it makes the type if it is new.
   11. Enter all supplied parameter values.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN).
+     -> SET_FAMILY_TYPE_VALUES (DRAFT).
      * BEFORE any dimension is labelled: a new length reads 0, and a label
        on a 0 drives its planes onto each other.
      * The SAME values into several types - typeName "all", or a comma list
        of types the family has - is ONE call, never one per type (row
        5b-1504).
   12. Create additional types only when required.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN), a new typeName - it also renames or
+     -> SET_FAMILY_TYPE_VALUES (DRAFT), a new typeName - it also renames or
         deletes a type.
   13. Add formulas for genuine dimensional relationships.
      -> SET_FAMILY_FORMULA (PROVEN).
@@ -389,7 +389,7 @@ purpose: |
         No Heron read lists which dimension holds a plane in a 3D family:
         item 11 and Stage 11 show it by moving them.
   11. Test the reference framework before geometry creation.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN) with other sizes, then
+     -> SET_FAMILY_TYPE_VALUES (DRAFT) with other sizes, then
         REPORT_FAMILY_TEMPLATE (PROVEN): every labelled plane must have moved
         to its new size; then the real values back.
   Do not create unnecessary reference planes.
@@ -969,7 +969,7 @@ purpose: |
      -> DRAW_FAMILY_FILLED_REGION (PROVEN) - in a 3D family from Revit 2023,
         a masking region from 2024.
   4. Add labels and text.
-     -> ADD_FAMILY_MODEL_TEXT (PROVEN) - a nameplate, a panel's legend, a
+     -> ADD_FAMILY_MODEL_TEXT (DRAFT) - a nameplate, a panel's legend, a
         label that must stand out in 3D: one call for every text, each on a
         named plane at a point in that plane's own two model coordinates,
         its height, depth and material on the row, so it stays editable text.
@@ -1102,7 +1102,7 @@ purpose: |
      -> FLEX_FAMILY (PROVEN): tries the family at each set of sizes, reads
         the geometry back - every solid and every nested family - and puts
         everything back. The connectors at another size:
-        SET_FAMILY_TYPE_VALUES (PROVEN) to that size, REPORT_FAMILY_CONNECTORS
+        SET_FAMILY_TYPE_VALUES (DRAFT) to that size, REPORT_FAMILY_CONNECTORS
         (PROVEN), then the real values back.
      * Last, at sizes that are really different and not square - the only
        step that PROVES the family follows. "The calls did not fail" is not
@@ -1149,7 +1149,7 @@ purpose: |
      -> CREATE_MEP_RUNS (PROVEN) draws a duct or pipe run to the connector
         (its card routes by reading connectors; whether it starts from a new
         family's connector is not yet checked - say what it did);
-        REPORT_CONNECTORS (PROVEN) grades every joint on the placed family -
+        REPORT_CONNECTORS (DRAFT) grades every joint on the placed family -
         what is really plugged in, size, shape and domain; TRACE_CONNECTIVITY
         (PROVEN) walks the system; CONNECT_OPEN_ENDS (PROVEN) joins an end
         that touches but is not joined.
@@ -1261,7 +1261,7 @@ purpose: |
         sized by - a Length, or a Duct Size or Pipe Size parameter - and any
         a project must schedule.
   6. Create the first type and enter supplied values.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN): the connector sizes' values, before
+     -> SET_FAMILY_TYPE_VALUES (DRAFT): the connector sizes' values, before
         any connector is made.
   7. Establish only the reference planes required for geometry and
      connectors.
