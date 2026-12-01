@@ -54,7 +54,7 @@ semantic-identity: "is there a gap between two roofs: how far the end of one roo
 kind: action
 domain: revit.elements
 capability: REPORT_ROOF_REACH
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -83,15 +83,19 @@ contract:
     - name: meets
       # 1 when an end of one roof meets the other's upper face (its farthest
       # point within 1 mm) or the two roofs overlap; else 0 - which is NOT
-      # "they are apart" when no end faces the other roof (gapMm NaN).
+      # "they are apart" when no end faces the other roof (gapMm empty).
       role: result
       type: int
     - name: gapMm
-      # MILLIMETRES - the farthest point of the end nearest the other roof,
-      # from that roof's upper face; 0 when they overlap; NaN when no end
-      # faces it, so nothing was measured.
+      # MILLIMETRES, AS TEXT - the farthest point of the end nearest the other
+      # roof, from that roof's upper face; "0" when they overlap; EMPTY when no
+      # end faces it, so nothing was measured. VERSION 2 (row 5b-2074, issue
+      # #1484): it was a double that started at NaN, and the proof judge read
+      # NaN as a measurement (NaN is never 0), so the negative could not read
+      # as empty. A string result is read as text - found, or nothing - the
+      # way every other sentence-or-number result is; a real gap still counts.
       role: result
-      type: double
+      type: string
     - name: report
       # ONE STRING: each end that faces the other roof - how many of its
       # points do, and the nearest and farthest distance - and an overlap,
