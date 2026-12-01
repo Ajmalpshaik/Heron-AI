@@ -43,7 +43,9 @@ import io
 import json
 import os
 import re
+import shutil
 import socket
+import subprocess
 import sys
 import tempfile
 import time
@@ -2196,6 +2198,122 @@ def test_sprinkler_panel():
           "Space names and their results reach the page as text only (Golden Rule 19)")
 
 
+def _js_function(src, name):
+    """The source text of one top-level function of companion.js, by name (braces
+    counted outside string literals) - so a test runs the page's own code."""
+    start = -1
+    for lead in ("async function %s(" % name, "function %s(" % name):
+        start = src.find("\n" + lead)
+        if start >= 0:
+            start += 1
+            break
+    if start < 0:
+        return None
+    depth, i, quote = 0, src.index("{", start), None
+    while i < len(src):
+        c = src[i]
+        if quote:
+            if c == "\\":
+                i += 1
+            elif c == quote:
+                quote = None
+        elif c in "\"'`":
+            quote = c
+        elif c == "/" and src[i + 1:i + 2] == "/":
+            i = src.index("\n", i)
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return src[start:i + 1]
+        i += 1
+    return None
+
+
+def test_dashboard_buttons_and_pick():
+    """FRAGMENT-ISSUES 5b-2104: dashShow, the colour box's send and the 3D load handler
+    switched every dashboard button off and then every one ON, turning on Material
+    (a read with no materials) and Refresh (a read still running); qaSelect did the
+    same to #qa. And the element picked in the 3D view stayed on the page when the
+    dashboard moved to another model or another 3D read, with its Select in Revit."""
+    print()
+    print("The page: a button that was off stays off, and a pick does not outlive its model")
+    js = io.open(PAGE_JS, encoding="utf-8").read()
+    names = ("holdButtons", "dashShow", "dashColourBox", "dash3dControls", "dashboard_", "qaSelect")
+    code = {n: _js_function(js, n) for n in names}
+    check(all(code.values()), "the functions the checks read are found in companion.js")
+    for n in ("dashShow", "dashColourBox", "dash3dControls", "qaSelect"):
+        body = code.get(n) or ""
+        check("holdButtons(" in body and "b.disabled = false" not in body,
+              "%s puts its buttons back as they were, never all on" % n)
+    check("dashPickScope" in (code.get("dashboard_") or "") and "dashPicked = null" in
+          (code.get("dashboard_") or ""),
+          "dashboard_ drops the pick when the document or the 3D read changes")
+    node = shutil.which("node")
+    if node is None:
+        print("  NOT RUN  the page's own functions were not run: no node on this machine "
+              "(the structural checks above did run)")
+        return
+    harness = r"""
+const assert = require("assert");
+let dashBusy = false, qaBusy = false, dashShown = null, dashLast = null;
+let dashPicked = null, dashPickScope = null;
+const HEADER = {};
+const said = { className: "", textContent: "", scrollIntoView() {} };
+const $ = id => said;
+const state = { buttons: [], answer: { ok: true, said: "ok" }, D: null, seen: [] };
+global.document = { querySelectorAll: sel => state.buttons.filter(b => sel.startsWith(b.root)) };
+global.window = {};
+async function qaPost() {}
+function dashPick() {}
+function renderDashboard(D) { state.seen.push(dashPicked); }
+function dash3dControls() {}
+@@CODE@@
+const mk = (root, disabled) => ({ root, disabled });
+(async () => {
+  // dashShow: Refresh (a read running) and Material (no materials) are off on purpose
+  state.buttons = [mk("#dashboard", true), mk("#dashboard", false), mk("#dashboard", true), mk("#dashboard", false)];
+  const during = [];
+  global.fetch = async () => { during.push(state.buttons.map(b => b.disabled)); return { json: async () => state.answer }; };
+  await dashShow("select", "r1", null, null, null);
+  assert.deepStrictEqual(during[0], [true, true, true, true], "every button is off while Revit is asked");
+  assert.deepStrictEqual(state.buttons.map(b => b.disabled), [true, false, true, false], "dashShow restores each button");
+  // qaSelect: Run starts off (no checklists) and a Select in Revit button is on
+  state.buttons = [mk("#qa", true), mk("#qa", false)];
+  await qaSelect("2", "run");
+  assert.deepStrictEqual(state.buttons.map(b => b.disabled), [true, false], "qaSelect restores each button");
+  // dashboard_: the pick belongs to its document and its 3D read
+  global.fetch = async () => ({ ok: true, json: async () => ({ dashboard: state.D }) });
+  const show = (document_, key, at) => {
+    state.D = { at, document: document_, view3d: key ? { key } : null };
+    dashShown = null; state.seen = [];
+    return dashboard_().then(() => state.seen[0]);
+  };
+  await show("A", "k1", "1");
+  dashPicked = { id: "5", category: "Walls" };
+  assert.deepStrictEqual(await show("A", "k1", "2"), { id: "5", category: "Walls" }, "a refresh of the same model and read keeps the pick");
+  assert.strictEqual(await show("A", "k2", "3"), null, "another 3D read drops the pick");
+  dashPicked = { id: "7", category: "Doors" };
+  assert.strictEqual(await show("B", "k2", "4"), null, "another document drops the pick");
+  dashPicked = { id: "9", category: "Doors" };
+  state.D = null; dashShown = null; state.seen = [];
+  await dashboard_();
+  assert.strictEqual(dashPicked, null, "no dashboard at all drops the pick");
+  console.log("ALL OK");
+})().catch(e => { console.log("FAILED: " + e.message); process.exit(1); });
+""".replace("@@CODE@@", "\n".join(code[n] for n in ("holdButtons", "dashShow", "dashboard_", "qaSelect")
+                                  if code.get(n)))
+    path = os.path.join(tempfile.mkdtemp(prefix="heron-js-"), "dash.js")
+    with io.open(path, "w", encoding="utf-8") as fh:
+        fh.write(harness)
+    done = subprocess.run([node, path], capture_output=True, encoding="utf-8", timeout=60)
+    check(done.returncode == 0 and "ALL OK" in done.stdout,
+          "run in node, the page's own dashShow, qaSelect and dashboard_ keep a button off that "
+          "was off and drop a pick that outlived its model (%s)"
+          % ((done.stdout + done.stderr).strip().splitlines() or ["no output"])[-1][:200])
+
+
 def test_page_is_in_the_brand():
     """The page's own colours are the brand kit's (D-149, docs/40 s21.19). The palette
     is read from docs/brand/README.md, as tools/check-brand.py reads it; the paint
@@ -2351,6 +2469,10 @@ def main():
         test_sprinkler_panel()
     except Exception as why:                    # noqa: BLE001 - reported, not hidden
         check(False, "the Sprinkler panel checks ran to the end (they raised %r)" % (why,))
+    try:
+        test_dashboard_buttons_and_pick()
+    except Exception as why:                    # noqa: BLE001 - reported, not hidden
+        check(False, "the dashboard button and pick checks ran to the end (they raised %r)" % (why,))
     try:
         test_dashboard_panel()
     except Exception as why:                    # noqa: BLE001 - reported, not hidden

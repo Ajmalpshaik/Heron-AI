@@ -1522,6 +1522,26 @@ No option is recommended here: the session that found this was asked to record t
 
 ---
 
+### 🟡 Q-105 — Before the yes on a delete, may Heron try the delete and put it back, so the number it asks about is Revit's own? *(asked 2026-12-01, row 5b-2061)*
+
+**Tracked as GitHub issue [#1604](https://github.com/Ajmalpshaik/Heron-AI/issues/1604) since 2026-12-01** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2061](../fragment-issues/row-5b-2061.md), issue [#1463](https://github.com/Ajmalpshaik/Heron-AI/issues/1463). On 2026-11-26, Revit 2020, a scratch copy of the MEP sample: [`REPORT_ELEMENT_DEPENDENCIES`](../../brain/fragments/report-element-dependencies/fragment.yaml) said the model's 78 rooms take 78 elements with them; Revit's own delete took **81** - the rooms and three elements with no category that no list named. The job methods ask the yes on the report's number (`goesTotal`), and [`DELETE_ELEMENTS`](../../brain/fragments/delete-elements/fragment.yaml) then tries the delete, puts it back, sees 81, deletes nothing and names the 81 - so the yes is asked a second time, with the right number. Nothing goes wrong, but the first yes names a wrong count.
+
+**Why the report cannot fix this by itself.** It is a read, and a read opens no transaction - Heron refuses one that tries ([D-115](../decisions/D-115.md); the check is in the add-in's run path). It can only add up what Revit lists element by element, and here Revit's list held nothing for any room. Only a delete that is tried and rolled back counts what Revit really takes. Version 4 of the report (2026-12-01) no longer calls an element *standalone* when Revit would not give its list, and no longer says its number is Revit's - but on that model it would still say 78.
+
+**The question, in a modeller's words: should the first yes on a delete already name Revit's own count?**
+
+- **(a) Yes - try the delete before asking.** The job methods run `DELETE_ELEMENTS` once as a preview through `revit_change` (Revit deletes, Heron reads what went by category, and puts it all back - nothing kept), then ask the yes on that number and send the real delete with it as `expectedCount`. Uses what exists; changes the methods, not the read path. **Cost:** one more step in every delete method, and Revit runs the delete twice.
+- **(b) Yes - let the report try it.** `REPORT_ELEMENT_DEPENDENCIES` runs only as a change from then on, tries the delete inside it and rolls it back. **Cost:** a read tool becomes a change tool, against the rule that a read opens no transaction.
+- **(c) No - keep it as it is.** The report counts what Revit lists; `DELETE_ELEMENTS` stops and names the real count when Revit takes more, and the yes is asked again. **Cost:** on a model like this one, every such delete asks twice.
+
+**Recommended: (a)** - it gives the right number at the first yes without changing what a read may do. The session that found this did not make the change: it moves every delete method, which is your call.
+
+**Nothing is changed until this is answered.** **Not checked:** what the three no-category elements are, and whether one room alone takes any of them or only the last ones do (NEEDS-CHECKING [Group QT](../needs-checking/group-qt.md), QT6); whether a preview of a DRAFT `DELETE_ELEMENTS` through `revit_change` is put back without a Keep or Discard box on every release.
+
+---
+
 ### 🟡 Q-106 — In a family, should Move elements LIFT a form itself, by changing its own start and end, when a plain move leaves it where it was? *(asked 2026-12-01, from row 5b-2054)*
 
 **Tracked as GitHub issue [#1609](https://github.com/Ajmalpshaik/Heron-AI/issues/1609) since 2026-12-01** - the owner answers there.

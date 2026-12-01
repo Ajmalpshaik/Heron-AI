@@ -308,7 +308,9 @@ purpose: |
         degrees.
      * Each points OUT of the fitting along its leg.
   2. Its roles.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN):
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6) - while DRAFT,
+        revit_change refuses it; do what family-creation Stage 7 says
+        meanwhile. Once proved:
        - `primary` naming the end plane of the connector lying on the X axis -
          Autodesk's help puts a fitting's primary there, and the tool reports
          one that is not; a tee's or cross's is a RUN end.
