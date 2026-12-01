@@ -390,7 +390,9 @@ purpose: |
        two loaded families have a type of that name (version 2, rows 5b-1120
        and 5b-1549).
   3. A run drawn through it, at three sizes and the angles above.
-     -> CREATE_MEP_RUNS (PROVEN) draws the straight pieces of each run, at its
+     -> CREATE_MEP_RUNS (DRAFT, version 4 until NEEDS-CHECKING group RJ
+        proves it - revit_change refuses a DRAFT, D-117; it runs once behind
+        Keep or Discard, D-119) draws the straight pieces of each run, at its
         size, meeting where the fitting belongs - it connects nothing; then
         FIT_MEP_JOINTS (PROVEN) fits the joints, and the type's routing
         preference picks the fitting, so a joint fitted with another family,

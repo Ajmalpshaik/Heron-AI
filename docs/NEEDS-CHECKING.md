@@ -1795,3 +1795,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RI - ADD_FAMILY_CONNECTOR version 10: the connector on the form's own face, no reference plane made for it - DRAFT until proved (2026-11-29)
 
 **Its own file:** [`needs-checking/group-ri.md`](needs-checking/group-ri.md)
+
+## Group RJ - CREATE_MEP_RUNS version 4 joins a run's ends to the connector it is drawn onto, and CONNECT_OPEN_ENDS by id with no selection step - DRAFT until proved (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rj.md`](needs-checking/group-rj.md)

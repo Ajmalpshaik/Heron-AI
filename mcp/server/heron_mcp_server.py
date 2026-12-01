@@ -5580,6 +5580,10 @@ def _contract_lines(capability, separator=True, notes=True):
                'ran with - before binding anything. Left empty, the call starts '
                'clean, the safe default.'] if chained else [])
 
+    # ELEMENTS NAMED BY ID, SAID WHERE THEY ARE NEEDED (2026-12-01, the owner's
+    # answer: keep typed ids read-only, say the route). See _by_id_lines.
+    expect = expect + _by_id_lines(needs)
+
     if not asked:
         return ["", "  It asks you for nothing - every value comes from the "
                     "model, the selection, or the fragment before it."] + expect
@@ -5617,6 +5621,41 @@ def _contract_lines(capability, separator=True, notes=True):
     return out + expect
 
 
+def _by_id_lines(needs):
+    """
+    The route for elements the caller knows by ID - or [] when no need of
+    this card takes elements from the selection or the fragment before it.
+
+    THE GAP (2026-12-01, Revit 2020, a fan coil unit family tested in a
+    project). Joining two known elements by id took FILTER_ELEMENTS_BY_ID,
+    then SET_SELECTION, then CONNECT_OPEN_ENDS - because the connect call
+    refused "'elements' was never supplied. Nothing is selected" and nothing
+    said the selection step is not needed. FILTER_ELEMENTS_BY_ID leaves
+    `elements`, and expect_from hands them on: two calls, no selection.
+
+    TYPED IDS STAY READ-ONLY. The add-in matches typed ids on a READ only
+    (HeronBindingNote.TypedIdsOnAWrite, FRAGMENT-ISSUES row 5b-441), so what
+    each id names is seen before a change uses it. The owner kept that rule on
+    2026-12-01 when asked whether CONNECT_OPEN_ENDS should take ids itself;
+    this line says the route instead of widening any write.
+    """
+    # The element-list types the binder fills from the selection or a chain.
+    # Here, not at module level: tests/test_how_to_type.py lifts this function
+    # out of the source without the MCP SDK, and a lifted def sees no globals.
+    lists = ("IList<Element>", "List<Element>", "ICollection<Element>",
+             "IEnumerable<Element>")
+    for need in needs or []:
+        kind = (need or {}).get("type") or ""
+        source = (need or {}).get("source")
+        if kind in lists and source not in ("request", "ambient"):
+            return ['  Elements you know by ID: run FILTER_ELEMENTS_BY_ID with '
+                    'elementIds=<ids> through revit_read first, then this with '
+                    'expect_from="filter-elements-by-id where elementIds=<the '
+                    'same ids>" - no selection step. Typed ids are taken on a '
+                    'read only, so what each one names is seen first.']
+    return []
+
+
 def _what_to_type(failure, capability):
     """
     The contract block, under a refusal for values the caller left out - or "".
@@ -5631,7 +5670,19 @@ def _what_to_type(failure, capability):
     only for this one refusal: every other failure is about something other
     than what to type.
     """
-    if failure is None or getattr(failure, "code", None) != "needs_request_values":
+    code = getattr(failure, "code", None) if failure is not None else None
+    if code == "needs_unbound":
+        # ELEMENTS NEVER SUPPLIED: say the by-id route, and only that
+        # (2026-12-01, see _by_id_lines). Every other line of the contract is
+        # about what to TYPE, which this refusal is not about.
+        folder, _status = _fragment_for(capability)
+        if folder is None:
+            return ""
+        needs = bridge.fragment_needs(os.path.join(
+            _repo_root(), "brain", "fragments", folder, "fragment.yaml"))
+        lines = _by_id_lines(needs)
+        return ("\n" + "\n".join(lines)) if lines else ""
+    if code != "needs_request_values":
         return ""
     block = _contract_lines(capability)
     return ("\n" + "\n".join(block)) if block else ""

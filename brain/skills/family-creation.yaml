@@ -1138,9 +1138,14 @@ purpose: |
   7. Check Type and Instance parameters.
      -> REPORT_PARAMETER_INVENTORY (PROVEN) on the placed instance.
   8. Check MEP connector connectivity where applicable.
-     -> CREATE_MEP_RUNS (PROVEN) draws a duct or pipe run to the connector
-        (its card routes by reading connectors; whether it starts from a new
-        family's connector is not yet checked - say what it did);
+     -> CREATE_MEP_RUNS (DRAFT, version 4 until NEEDS-CHECKING group RJ
+        proves it - revit_change refuses a DRAFT, D-117; it runs once behind
+        Keep or Discard, D-119) draws a duct or pipe run from the connector's
+        point, size first: `800x200: 0,-280,2943; 0,-1500,2943` or
+        `d20: -625,120,2870; -1200,120,2870`. With joinEnds=true it joins the
+        run's end to the connector it lands on and names the joint - one
+        call, no select step (2026-12-01, Revit 2020: a run drawn there
+        without it is NOT joined; say what it did);
         REPORT_CONNECTORS (PROVEN) grades every joint on the placed family -
         what is really plugged in, size, shape and domain; TRACE_CONNECTIVITY
         (PROVEN) walks the system; CONNECT_OPEN_ENDS (PROVEN) joins an end
