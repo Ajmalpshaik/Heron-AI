@@ -145,3 +145,9 @@ utterances:
   - what Revit version is C:\Jobs\Hotel\Arch.rvt
   - is the file at D:\Shared\Model.rvt a central or a local
   - which Revit release was that file saved with
+  # ADDED 2026-12-01 (row 5b-1952, issue #1177): "is C:\Models\Site Works.rvt a
+  # central or a local" still reached CREATE_WORKSET (ADMIN) on lexical - this
+  # card first by words and 15th by nearness, the workset cards holding central
+  # and local throughout. Two more central-or-local questions, one by path.
+  - is C:\Jobs\Mall\Arch.rvt a central or a local copy
+  - is this rvt a central model or a local one

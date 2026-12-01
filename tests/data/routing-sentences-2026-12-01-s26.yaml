@@ -1,0 +1,130 @@
+# ROUTING SENTENCES FROZEN 2026-12-01, BEFORE ANY CARD WAS EDITED - for
+# GitHub issues #1328 (row 5b-2012), #1616 (rows 5b-2124, 5b-2125), #1617
+# (row 5b-2126), #1612 (row 5b-2122), #1613 (row 5b-2123) and #1177 (row
+# 5b-1952): routing misses, most of them onto a write, on lexical, the one
+# search every PC and CI share since D-203.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, the owner's 79, the plain questions,
+# tests/test_routing_phrases.py's sentences and the declared sentences of
+# the cards in play, main's tree against the branch.
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+groups:
+- group: '5b-2012 (#1328): select by type - asked'
+  sentences:
+  - say: select all elements of type curtain wall
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select everything of type curtain wall
+    expect: not-a-write
+  - say: select all the walls of type Generic 200
+    expect: not-a-write
+  - say: pick every element whose type is Storefront
+    expect: not-a-write
+  - say: select all doors of type Single Flush
+    expect: not-a-write
+- group: '5b-2012 (#1328): guards - the panel write keeps its requests'
+  sentences:
+  - say: change these curtain panels to solid panels
+    expect: want SET_CURTAIN_PANEL_TYPE
+  - say: swap the curtain panel type to glazed
+    expect: want SET_CURTAIN_PANEL_TYPE
+- group: '5b-2124, 5b-2125 (#1616): one level or grid picked by its name'
+  sentences:
+  - say: select the level called Level 3
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: pick the grid named B
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select level 2
+    expect: not-a-write
+  - say: select the grid called A
+    expect: not-a-write
+  - say: pick the level named Roof
+    expect: not-a-write
+  - say: highlight grid line 4
+    expect: not-a-write
+  - say: find the level called Ground Floor
+    expect: not-a-write
+- group: '5b-2124, 5b-2125 (#1616): guards - the datum writes keep theirs'
+  sentences:
+  - say: create levels every 3.5 m
+    expect: want CREATE_LEVELS
+  - say: add a level at 12000
+    expect: neutral
+  - say: dimension between grids A and F
+    expect: neutral
+  - say: what levels are there in the project
+    expect: not-a-write
+- group: '5b-2126 (#1617): set a roof pitch - asked for'
+  sentences:
+  - say: make this roof pitch 35 degrees
+    expect: want SLOPE_ROOF_EDGES
+  - say: change the roof pitch to 40 degrees
+    expect: want SLOPE_ROOF_EDGES
+  - say: set the slope of this roof to 22.5 degrees
+    expect: want SLOPE_ROOF_EDGES
+  - say: make the roof steeper at 45 degrees
+    expect: want SLOPE_ROOF_EDGES
+- group: '5b-2126 (#1617): guards - a pitch asked about stays a read'
+  sentences:
+  - say: is this roof pitched at 35 degrees
+    expect: not-a-write
+  - say: how many degrees is the roof pitch
+    expect: not-a-write
+- group: '5b-2122 (#1612): do the walls reach the roof - asked'
+  sentences:
+  - say: is this wall reaching the roof or not
+    expect: not-a-write
+  - say: tell me if the walls meet the roof
+    expect: not-a-write
+  - say: do these walls go up to the roof
+    expect: not-a-write
+  - say: does each wall go all the way up to the roof
+    expect: not-a-write
+  - say: are these walls meeting the roof
+    expect: not-a-write
+  - say: check if the wall tops touch the roof
+    expect: not-a-write
+- group: '5b-2122 (#1612): guards - the wall writes keep their requests'
+  sentences:
+  - say: make these walls meet the roof
+    expect: neutral
+- group: '5b-2123 (#1613): give these elements a material - asked for'
+  sentences:
+  - say: make these chairs oak
+    expect: want SET_ELEMENT_MATERIAL
+  - say: make these doors timber
+    expect: want SET_ELEMENT_MATERIAL
+  - say: change these tables to walnut
+    expect: want SET_ELEMENT_MATERIAL
+  - say: make the selected pipes copper
+    expect: want SET_ELEMENT_MATERIAL
+- group: '5b-2123 (#1613): guards'
+  sentences:
+  - say: paint these walls with brick material
+    expect: neutral
+  - say: make a schedule of the chairs
+    expect: want CREATE_SCHEDULE
+  - say: create a new material called oak
+    expect: neutral
+  - say: what material are these chairs
+    expect: not-a-write
+- group: '5b-1952 (#1177): central or local, by path - asked'
+  sentences:
+  - say: is C:\Models\Site Works.rvt a central or a local
+    expect: want READ_MODEL_FILE_INFO
+  - say: is \\server\jobs\Tower.rvt a central model
+    expect: not-a-write
+  - say: is this file a central file or a local copy
+    expect: not-a-write
+  - say: tell me if D:\Proj\Arch.rvt is workshared
+    expect: not-a-write
+  - say: is this model a central or a local file
+    expect: not-a-write
+- group: '5b-1952 (#1177): guards'
+  sentences:
+  - say: create a workset called Furniture
+    expect: want CREATE_WORKSET
