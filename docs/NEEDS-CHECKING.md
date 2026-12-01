@@ -1799,3 +1799,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RL - shorter replies from the doors: a card's constants and code tables named, one report printed once - one family build on the owner's PC (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rl.md`](needs-checking/group-rl.md)
+
+## Group RM - checks left owed by rows closed or answered in the 2026-12-01 tidy: a real chat's instructions, a camera view in a family, and six open questions from the duplicate merges (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rm.md`](needs-checking/group-rm.md)
