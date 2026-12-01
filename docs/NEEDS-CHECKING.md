@@ -1799,3 +1799,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RL - shorter replies from the doors: a card's constants and code tables named, one report printed once - one family build on the owner's PC (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rl.md`](needs-checking/group-rl.md)
+
+## Group RM - ADD_FAMILY_CONNECTOR: sizeParameters left out for an electrical connector (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rm.md`](needs-checking/group-rm.md)

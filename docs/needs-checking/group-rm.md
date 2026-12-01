@@ -1,0 +1,27 @@
+# Needs checking — Group RM
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file since 2026-12-01 so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there.
+
+## Group RM - ADD_FAMILY_CONNECTOR: sizeParameters left out for an electrical connector (2026-12-01)
+
+**Why:** [row 5b-2110](../fragment-issues/row-5b-2110.md), GitHub issue
+[#1567](https://github.com/Ajmalpshaik/Heron-AI/issues/1567). The card says an electrical connector takes no size
+and to type `sizeParameters` empty; left out, the binder refused it as a value *"the caller supplies"*. The fix is in
+the card only: [`fragment.yaml`](../../brain/fragments/add-family-connector/fragment.yaml) - still version 10 and
+PROVEN, `impl/` unchanged (it reads `(sizeParameters ?? "")`), its proof standing - marks `sizeParameters`
+`optional: true` with `absent: ""`, the form of rows 5b-2065, 5b-2079 and 5b-2109. **None of it has run in Revit.**
+
+**Where:** Revit 2020 - the owner's Windows PC; nothing in the cloud can run it. Heron from the branch that made
+this group, or `main` once it merges, its add-in built from it. A scratch family, never a working one - any family
+with a face to take the connector. Rolled back: Discard in Revit's Keep or Discard box. **Left out means not typed
+at all** - not `sizeParameters=` and not `sizeParameters=""`, which is what already ran (row 5b-2076's test, runs
+`wf-20261128-061316-0031-a533` and `wf-20261128-061322-0032-72ef`).
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **RM1** | **LOCAL, Revit 2020.** `ADD_FAMILY_CONNECTOR` for an electrical connector on a face of the scratch family, system "Power Balanced", `sizeParameters` **left out** (not typed). Rolled back | Runs; never refused as a value *"the caller supplies"*; the binding note says `sizeParameters` was not given, the card's own default; an electrical connector is made on that face, exactly as with `sizeParameters=""` typed. **FAIL:** refused in the *"caller supplies"* words - the add-in did not take `absent: ""` on this card; first check the Heron folder holds the fix, then it is a new 5b row (rows 5b-2065, 5b-2079 and 5b-2109, the same form, are then in doubt too) |
+| **RM2** | **LOCAL, Revit 2020. Negative.** A duct connector (system "Supply Air") on a face, `sizeParameters` left out. Rolled back | No size is read from nothing: the connector is made at the default size or the card refuses it in its own words - write down which. Never a size taken from a parameter that was not named. **FAIL:** a size appears that no parameter was asked for |
