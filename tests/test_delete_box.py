@@ -198,8 +198,8 @@ def wiring():
     check(re.search(r"if\s*\(\s*confirmed\s*!=\s*null\s*\)\s*\{\s*askToKeep\s*=\s*false;\s*"
                     r"keptUnderGrant\s*=\s*null;", run) is not None,
           "a confirmed delete is never called kept without asking, and is not asked twice")
-    check(re.search(r"if\s*\(\s*deleteAgain\s*\)\s*\{\s*said\s*=\s*new HeronFailureNote\(\);"
-                    r"\s*goto runAgain;", run) is not None
+    check(re.search(r"if\s*\(\s*deleteAgain\s*\)\s*\{\s*(?:globals\.__heron\.Clear\(\);\s*)?"
+                    r"said\s*=\s*new HeronFailureNote\(\);\s*goto runAgain;", run) is not None
           and before(run, "runAgain:", "new TransactionGroup(target, label)"),
           "on Delete the whole run is made again, from a new group, with a fresh failure note")
     check("if (confirmed != null) answer = confirmed.OnReply(answer);" in run,
@@ -313,6 +313,115 @@ def wiring():
           "unless its own setup steps chose the selection")
 
 
+def comments_out(text):
+    """C# with its comments removed and its strings KEPT - code_only blanks them,
+    and the names `bound` is reset to are strings."""
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        two = text[i:i + 2]
+        if two == "//":
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if two == "/*":
+            end = text.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+            out.append(" ")
+            continue
+        if text[i] == '"':
+            end = i + 1
+            while end < n and text[end] != '"':
+                end += 2 if text[end] == "\\" else 1
+            # Its braces blanked, so a brace in a string never moves where a
+            # body is found to end; its words, which are what is read, kept.
+            out.append(re.sub(r"[{}]", " ", text[i:end + 1]))
+            i = end + 1
+            continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
+
+
+def names_in(listed):
+    """The quoted names of a C# initializer list - `"doc", "uidoc", "app"` - as a set."""
+    return set(re.findall(r'"(\w+)"', listed))
+
+
+def bound_at_bind(body, start):
+    """What `bound` holds when BindNeeds is called from `body`, given it held `start`
+    as the lambda was entered: every statement on `bound` before the call, run on a
+    Python set. (None, why) for a statement this cannot read, or one that sits in a
+    block the call is not inside - a reset that may not run is not a reset."""
+    call = body.find("BindNeeds(")
+    if call < 0:
+        return None, "BindNeeds is not called from bindAndCompile"
+    held = set(start)
+    at = 0
+    for statement in body[:call].split(";"):
+        where = body.find(statement, at)
+        at = where + len(statement)
+        said = statement.strip().lstrip("{}").strip()
+        if not re.search(r"\bbound\b", said):
+            continue
+        between = body[where:call]
+        depth = 0
+        for c in between:
+            depth += 1 if c == "{" else -1 if c == "}" else 0
+            if depth < 0:
+                return None, "'%s' is in a block the call to BindNeeds is not in" % said
+        if re.fullmatch(r"bound\.Clear\(\)", said):
+            held = set()
+        elif re.fullmatch(r'bound\.Add\(\s*"(\w+)"\s*\)', said):
+            held.add(re.fullmatch(r'bound\.Add\(\s*"(\w+)"\s*\)', said).group(1))
+        elif re.fullmatch(r'bound\.Remove\(\s*"(\w+)"\s*\)', said):
+            held.discard(re.fullmatch(r'bound\.Remove\(\s*"(\w+)"\s*\)', said).group(1))
+        else:
+            m = (re.fullmatch(r"bound\.UnionWith\(\s*new\s*(?:string\s*)?\[\s*\]\s*\{([^}]*)\}\s*\)", said)
+                 or re.fullmatch(r"bound\s*=\s*new\s+HashSet<string>\([^)]*\)\s*\{([^}]*)\}", said))
+            if m is None:
+                return None, "'%s' is a statement on `bound` this check cannot read" % said
+            held = (held | names_in(m.group(1))) if said.startswith("bound.") else names_in(m.group(1))
+    return held, None
+
+
+def rebind():
+    print("\n11. the run made again binds from the three the host has, never the set the first run left (5b-2100)")
+    # The first run's bind left its selection need in `bound`; BindNeeds skips a
+    # name already there when it counts the needs the selection could answer,
+    # so the second run counted none, never took the selection, and came back
+    # needs_unbound - the confirmed run rolled back. Run on what the code does to
+    # the set, not on a line being present.
+    raw = comments_out(read(EXECUTOR))
+    run = NOTE_SUITE.body_of(raw, "public static string Run(")
+    made = re.search(r"var\s+bound\s*=\s*new\s+HashSet<string>\(StringComparer\.Ordinal\)\s*\{([^}]*)\}\s*;", run)
+    first = names_in(made.group(1)) if made else set()
+    check(first == {"doc", "uidoc", "app"},
+          "Run makes `bound` with the three the host always has: %s" % sorted(first))
+    lam = NOTE_SUITE.body_of(run, "Func<string> bindAndCompile = () =>")
+    check(lam != "" and run.count("BindNeeds(") == 1 and "BindNeeds(" in lam,
+          "the fragment's needs are bound in one place, bindAndCompile, and nowhere else in Run")
+    check("var early = bindAndCompile();" in run and "var late = bindAndCompile();" in run
+          and before(run, "runAgain:", "var late = bindAndCompile();"),
+          "both binds - before the group, and inside it after setup steps or a confirmed "
+          "Delete - go through it, so one reset covers both paths")
+    left = first | {"elements", "targets"}
+    held, why = bound_at_bind(lam, left)
+    check(why is None and held == first,
+          "handed the set a first run left (%s), BindNeeds is called with exactly %s - %s"
+          % (", ".join(sorted(left)), sorted(first),
+             why if why else "it was called with %s" % sorted(held)))
+    held, why = bound_at_bind(lam, first)
+    check(why is None and held == first,
+          "and the first run's own bind is unchanged: it is called with %s" % sorted(first))
+
+    code_run = NOTE_SUITE.body_of(code(EXECUTOR), "public static string Run(")
+    check(re.search(r"if\s*\(\s*deleteAgain\s*\)\s*\{\s*globals\.__heron\.Clear\(\);", code_run) is not None
+          and code_run.count("__heron.Clear()") == 1,
+          "what the first run was handed is emptied before the second run, and only there - "
+          "never under the first run's own early bind")
+
+
 def ahead():
     print("\n8. row 5b-1992: a preview that deletes says the box is coming; a timed-out box says how long")
     batch = RUNS.Batch()
@@ -358,6 +467,7 @@ def main():
     timeout()
     reply()
     wiring()
+    rebind()
     ahead()
     print()
     if FAILURES:

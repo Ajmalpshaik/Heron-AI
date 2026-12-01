@@ -13,6 +13,9 @@ The values a fragment door sends, and the lines it prints of what came back:
                        add-in reads (D-54: values cross as text)
     _ignored_lines     the values a capability did not take, said as IGNORED
     _provides_lines    what a fragment left in its reply, as lines a person reads
+    _script_constants  which of what it left its own script set once from
+                       literals and never changed - named, not printed (5b-2113);
+                       `_card_constants` asks it for one card on disk
 
 NOT RUN, AND NO TOOL HERE. The doors - revit_change, revit_read, revit_show -
 call all three, and revit_offer_settings, heron_commands and heron_checklist
@@ -117,7 +120,7 @@ def _ignored_lines(undeclared, takeable):
     ]
 
 
-def _provides_lines(provides, entries=None, items=None):
+def _provides_lines(provides, entries=None, items=None, constants=None):
     """
     What a fragment left behind, one aligned line each - both doors, one copy.
 
@@ -178,6 +181,28 @@ def _provides_lines(provides, entries=None, items=None):
     2026-11-07 on Revit 2024: APPLY_VISUAL_PRESET's finding "Replaced what
     '{3D}' had: Visual Style Hidden Line -> Realis..." - the sentence group
     MQ's MQ5 checks - could not be read anywhere (FRAGMENT-ISSUES 5b-1467).
+
+    WHAT IS THE SCRIPT'S AND NOT THE MODEL'S IS NAMED, NOT PRINTED, AND ONE
+    REPORT IS PRINTED ONCE, SINCE 2026-12-01 (row 5b-2113, issue #1576). One
+    fan coil unit family build on Revit 2020 sent the chat 165 replies, and its
+    context grew from about 127k to 648k tokens; SET_FAMILY_CONNECTOR_ROLES
+    averaged 9,634 characters a reply. Four more shapes go, each said by name:
+
+      - `constants`, the names `_script_constants` read as set once from
+        literals in the card's own script and never changed - unit factors,
+        field lists, lookup tables. Their own line names them. A name the card
+        declares as an output is never among them.
+      - a table whose entries hold a delegate's text (`System.Func`2[...]`
+        inside a tuple, `typedKeys`, `tickKeys`), and an API handle printed as
+        its type's name (`FamilyManager`, `Document`): code, on the code line.
+      - a dictionary entry whose value is code (`List`1[System.String]`)
+        prints its key and not the type's name.
+      - a list item that is word for word another value printed in full here
+        says so instead of printing it again; and one whose "; "-separated
+        parts are, two or more, word for word parts of such a value names
+        those parts - `[parts 1-4 of connectorReport, word for word]` - and
+        prints only the parts that differ. "Before: ..." beside the read-back
+        keeps every connector that changed, whole.
     """
     if not isinstance(provides, dict) or not provides:
         return []
@@ -198,14 +223,36 @@ def _provides_lines(provides, entries=None, items=None):
             return True
         if text.startswith(("System.", "Autodesk.")):
             return True
-        return text in ("CultureInfo", "BindingFlags", "RuntimeAssembly",
+        return text in ("FamilyManager", "FamilyItemFactory", "Document", "UIDocument",
+                        "UIApplication", "Application", "FilteredElementCollector",
+                        "Transaction", "SubTransaction", "TransactionGroup",
+                        "CultureInfo", "BindingFlags", "RuntimeAssembly",
                         "RuntimeMethodInfo", "RuntimeType", "RuntimePropertyInfo",
                         "RuntimeFieldInfo", "RuntimeConstructorInfo", "Regex",
                         "StringBuilder", "StringComparer", "Stopwatch", "Random")
 
-    code = sorted(str(name) for name in provides if is_code(provides[name]))
+    def holds_delegate(text):
+        text = str(text)
+        return any(("System.%s`" % kind) in text for kind in
+                   ("Func", "Action", "Predicate", "Comparison", "Converter"))
+
+    def table_of_code(name):
+        """A dictionary or list the add-in sent whole, any of whose entries
+        holds a delegate - a lookup of helpers, never data."""
+        for sent_all in (entries, items):
+            sent = sent_all.get(str(name)) if isinstance(sent_all, dict) else None
+            if isinstance(sent, dict) and any(holds_delegate(key) or holds_delegate(value)
+                                              for key, value in sent.items()):
+                return True
+        return False
+
+    code = sorted(str(name) for name in provides
+                  if is_code(provides[name]) or table_of_code(name))
+    fixed_names = set(str(name) for name in (constants or ()))
+    fixed = sorted(str(name) for name in provides
+                   if str(name) in fixed_names and str(name) not in code)
     data = dict((name, provides[name]) for name in provides
-                if str(name) not in code)
+                if str(name) not in code and str(name) not in fixed)
 
     def dictionary_size(value):
         """How many entries a value's "N entry(ies)" says, or None when it
@@ -303,7 +350,65 @@ def _provides_lines(provides, entries=None, items=None):
         else:
             kept_lists.append(name)
 
+    def said_once(line, owner):
+        """(One list item, or what stands for it where it repeats a value
+        printed whole in this reply - word for word, nothing summarised; and
+        True when it stands for PARTS of that value.)"""
+        if len(line) >= 80:
+            for other in sorted(texts):
+                if other != owner and texts[other].strip() == line.strip():
+                    return "[word for word %s, printed in this reply]" % other, False
+        cut = line.rstrip()
+        tail = "." if cut.endswith(".") and not cut.endswith("..") else ""
+        parts = (cut[:-1] if tail else cut).split("; ")
+        if len(parts) < 2:
+            return line, False
+        for other in sorted(texts):
+            if other == owner:
+                continue
+            ref = texts[other].rstrip()
+            ref_parts = (ref[:-1] if ref.endswith(".") else ref).split("; ")
+
+            def match(part):
+                for j, whole_part in enumerate(ref_parts):
+                    if whole_part == part or (whole_part.endswith(part)
+                                              and whole_part[:-len(part)].endswith(": ")):
+                        return j
+                return None
+
+            marks = []
+            for k, part in enumerate(parts):
+                head, j = "", match(part)
+                if j is None and k == 0 and ": " in part[:40]:
+                    head, rest = part.split(": ", 1)
+                    head += ": "
+                    j = match(rest) if len(rest) >= 40 else None
+                marks.append((j, head))
+            same = set(k for k, (j, _head) in enumerate(marks)
+                       if j is not None and len(parts[k]) - len(marks[k][1]) >= 40)
+            if len(same) < 2:
+                continue
+            out, k = [], 0
+            while k < len(parts):
+                j, head = marks[k]
+                if k not in same:
+                    out.append(parts[k])
+                    k += 1
+                    continue
+                last = k
+                while last + 1 in same and not marks[last + 1][1] \
+                        and marks[last + 1][0] == marks[last][0] + 1:
+                    last += 1
+                first_no, last_no = j + 1, marks[last][0] + 1
+                out.append("%s[%s of %s, word for word]" % (
+                    head, "part %d" % first_no if first_no == last_no
+                    else "parts %d-%d" % (first_no, last_no), other))
+                k = last + 1
+            return "; ".join(out) + tail, True
+        return line, False
+
     lines = [""]
+    parted = []
     if data:
         width = max(len(str(name)) for name in data)
         for name in sorted(data):
@@ -315,7 +420,10 @@ def _provides_lines(provides, entries=None, items=None):
                              % (len(whole), " and ".join(where)))
             elif whole:
                 for number in whole:
-                    lines.append("    %s. %s" % (number, whole[number]))
+                    shown, in_parts = said_once(str(whole[number]), str(name))
+                    if in_parts:
+                        parted.append(str(name))
+                    lines.append("    %s. %s" % (number, shown))
                 count = list_size(data[name])
                 if count and count > len(whole):
                     lines.append("    ... and %d more: the first %d of %d are shown."
@@ -324,15 +432,26 @@ def _provides_lines(provides, entries=None, items=None):
             sent = arrived(name) if size else None
             if not sent:
                 continue
+            coded = [key for key in sent if is_code(sent[key])]
             for key in sent:
-                lines.append("    %s: %s" % (key, sent[key]))
+                if key not in coded:
+                    lines.append("    %s: %s" % (key, sent[key]))
+            if coded:
+                lines.append("    %s: each holds code rather than data - not printed."
+                             % ", ".join(str(key) for key in coded))
             if size > len(sent):
                 lines.append("    ... and %d more: the first %d of %d are shown. "
                              "Read fewer at a time to see every one."
                              % (size - len(sent), len(sent), size))
+    if parted:
+        lines.append("  A [part N of X] in %s is the Nth \"; \"-separated part of X, printed "
+                     "in this reply - word for word." % " and ".join(sorted(set(parted))))
     if code:
         lines.append("  NOT PRINTED, holding code rather than data: %s."
                      % ", ".join(code))
+    if fixed:
+        lines.append("  NOT PRINTED, set once in the card's script and never changed: %s."
+                     % ", ".join(fixed))
 
     held = []
     for name in sorted(data):
@@ -347,3 +466,275 @@ def _provides_lines(provides, entries=None, items=None):
                         ", ".join(held[:-1]) + " and " + held[-1],
                         "it holds" if one else "each holds"))
     return lines
+
+
+def _card_constants(source, card_path):
+    """
+    `_script_constants` for the card at `card_path` and the script the door
+    sent - or nothing, when the card cannot be read or the reading fails. A
+    reply is never stopped, or shortened, by this: what cannot be read for
+    certain is printed whole, as before (row 5b-2113).
+    """
+    import io
+    try:
+        with io.open(card_path, "r", encoding="utf-8") as handle:
+            card_text = handle.read()
+    except (OSError, UnicodeDecodeError):
+        return []
+    try:
+        return _script_constants(source, card_text)
+    except Exception:                                  # noqa: BLE001 - see above
+        return []
+
+
+def _declared_outputs(card_text):
+    """
+    The names a card's `contract: provides:` declares, read from the card's
+    text - or None when no such block can be found, and then nothing is ever
+    left out as a constant (`_script_constants`).
+
+    STDLIB AND HAND-READ, like heron_bridge_client.fragment_needs, because the
+    server runs where PyYAML may not. tests/test_reply_size.py compares it with
+    PyYAML across the whole library.
+    """
+    contract = provides = False
+    names = set()
+    for raw in (card_text or "").splitlines():
+        line = raw.rstrip()
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent == 0:
+            if provides:
+                break
+            contract = stripped == "contract:"
+            continue
+        if not contract:
+            continue
+        if indent == 2:
+            if provides:
+                break
+            provides = stripped == "provides:"
+            continue
+        if provides and stripped.startswith("- name:"):
+            name = stripped[len("- name:"):].split("#", 1)[0].strip().strip("'\"")
+            if name:
+                names.add(name)
+    return names if provides else None
+
+
+def _script_constants(source, card_text):
+    """
+    The top-level variables of a card's C# script that are SET ONCE FROM
+    LITERALS AND NEVER CHANGED - so what they hold is the script's, the same
+    on every call, and says nothing about the model (row 5b-2113, issue #1576).
+
+    `Report` hands back every variable a script declares, and a card keeps its
+    unit factors and lookup tables there: `pascal 0.3048`, `perVolt
+    10.7639104167097`, `halfMillimetre`, `shownAs` (6 lines), `fieldNames`
+    (17 lines), `kindFields`, `everyKind`, `ductFlow id -1013405`. Measured on
+    2026-12-01, a fan coil unit family build on Revit 2020: the chat carried
+    them on every one of 165 calls.
+
+    BY THE SCRIPT, NOT BY THE VALUE. `0.3048` or `id -1013405` can be a real
+    answer; only the source can say it was typed there. A name counts only
+    when ALL of these hold, and anything this cannot read for certain counts
+    as data and is printed as before:
+
+      - it is declared at the left margin, outside every brace - a variable
+        `Report` can hand back - by `var`, a type or `const`, with one
+        declarator;
+      - what it is set to holds only literals, `new`, keywords, names that
+        start with a capital (types and their static members, never the clock,
+        a file or chance) and constants declared above it - no lowercase
+        variable, so nothing read from the model, and no `=>` or `$"`;
+      - it is not an empty `new X()`, which a script fills later;
+      - nowhere in the script is it assigned, stepped, indexed into, passed by
+        ref or out, or sent a method that changes a collection;
+      - the card does not declare it as an output. A declared output is always
+        printed, and with no `provides:` block read, nothing is left out.
+    """
+    import re
+
+    declared = _declared_outputs(card_text)
+    if declared is None or not source:
+        return []
+
+    # THE SCRIPT WITH ITS COMMENTS AND THE INSIDE OF EVERY TEXT BLANKED, same
+    # length - so a brace, a word or an `=` inside a string is not code. An
+    # interpolated string keeps its `$`, which makes what holds it impure.
+    text = source
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if c == "/" and nxt == "/":
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            out.append(" " * (end - i))
+            i = end
+        elif c == "/" and nxt == "*":
+            end = text.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            out.append("".join(ch if ch == "\n" else " " for ch in text[i:end]))
+            i = end
+        elif c == '"' or (c == "@" and nxt == '"') or (c == "$" and nxt in '"@'):
+            start = i
+            verbatim = False
+            while i < n and text[i] in "$@":
+                verbatim = verbatim or text[i] == "@"
+                i += 1
+            out.append(text[start:i] + '"')
+            i += 1
+            while i < n:
+                if verbatim and text[i] == '"' and i + 1 < n and text[i + 1] == '"':
+                    out.append("  ")
+                    i += 2
+                elif not verbatim and text[i] == "\\":
+                    out.append("  ")
+                    i += 2
+                elif text[i] == '"':
+                    break
+                else:
+                    out.append("\n" if text[i] == "\n" else " ")
+                    i += 1
+            out.append('"')
+            i += 1
+        elif c == "'":
+            end = i + 1
+            while end < n and text[end] != "'":
+                end += 2 if text[end] == "\\" else 1
+            out.append("'" + " " * max(0, min(end, n) - i - 1) + "'")
+            i = end + 1
+        else:
+            out.append(c)
+            i += 1
+    code = "".join(out)[:n]
+
+    declaration = re.compile(
+        r"(?:const\s+)?(?:var|[A-Za-z_][\w.]*(?:<[^;=(){}]*>)?(?:\[\])*\??)"
+        r"\s+([A-Za-z_]\w*)\s*=(?![=>])")
+    not_a_type = ("return", "else", "case", "goto", "throw", "await", "yield",
+                  "new", "using", "if", "while", "for", "foreach", "switch", "lock")
+    allowed_words = ("new", "true", "false", "null", "string", "int", "double",
+                     "float", "decimal", "long", "short", "byte", "bool", "char",
+                     "object", "uint", "ulong", "ushort", "sbyte", "typeof",
+                     "nameof", "default", "sizeof", "checked", "unchecked")
+    unsteady = ("DateTime", "DateTimeOffset", "Guid", "Environment", "Random",
+                "File", "Directory", "Path", "Process", "Stopwatch", "Thread",
+                "Task", "Console", "AppDomain", "Activator", "Interlocked",
+                "Timer", "TimeZoneInfo")
+    changers = ("Add", "AddRange", "Insert", "InsertRange", "Remove", "RemoveAt",
+                "RemoveAll", "RemoveRange", "RemoveWhere", "Clear", "Sort",
+                "Reverse", "Push", "Pop", "Enqueue", "Dequeue", "TryAdd",
+                "TryRemove", "UnionWith", "ExceptWith", "IntersectWith",
+                "SymmetricExceptWith", "SetValue", "Fill", "Resize", "Set")
+
+    found = []
+    depth = 0
+    position = 0
+    for line in code.split("\n"):
+        start = position
+        position += len(line) + 1
+        if depth == 0 and line[:1] not in (" ", "\t", ""):
+            match = declaration.match(line)
+            head = line.split(None, 1)[0] if line.split() else ""
+            if match and head not in not_a_type:
+                found.append((match.group(1), start + match.end()))
+        for ch in line:
+            if ch in "({[":
+                depth += 1
+            elif ch in ")}]":
+                depth = max(0, depth - 1)
+
+    constants = []
+    for name, begin in found:
+        if name in declared or name in constants:
+            continue
+        # What it is set to: up to the `;` that ends the statement.
+        level, end = 0, begin
+        while end < n:
+            ch = code[end]
+            if ch in "({[":
+                level += 1
+            elif ch in ")}]":
+                level -= 1
+            elif ch == ";" and level <= 0:
+                break
+            elif ch == "," and level == 0 and re.match(r"\s*[A-Za-z_]\w*\s*=(?![=>])", code[end + 1:end + 80]):
+                end = -1        # a second declarator: `int a = 1, b = 2;`
+                break
+            end += 1
+        if end < 0 or end >= n:
+            continue
+        value = code[begin:end].strip()
+        if not value or "=>" in value or "$" in value:
+            continue
+        if re.match(r"^new\s[^({]*\(\s*\)$", value) or re.match(r"^new\s[^({]*\{\s*\}$", value) \
+                or re.match(r"^new\s[^({\[]*\[[^\]]+\]$", value):
+            continue        # empty, or an array made to a size - both filled later
+        pure = True
+        tokens = list(re.finditer(r"\d[\w.]*|[A-Za-z_]\w*|\S", value))
+        for k, token in enumerate(tokens):
+            word = token.group(0)
+            if not (word[0].isalpha() or word[0] == "_"):
+                continue
+            if k > 0 and tokens[k - 1].group(0) == ".":
+                continue
+            if word in allowed_words or word in constants:
+                continue
+            if word[0].isupper() and word not in unsteady:
+                continue
+            pure = False
+            break
+        if not pure:
+            continue
+        # NEVER CHANGED, anywhere in the script.
+        own = r"(?<![\w.])" + re.escape(name) + r"\b"
+        changed = False
+        for hit in re.finditer(own, code):
+            if hit.end() <= begin and re.match(r"\s*=$", code[hit.end():begin]):
+                continue        # the declaration itself
+            # WHAT FOLLOWS THE NAME, past any index and member read - so
+            # `placedBefore[0].Add(x)` and `table[k].Count += 1` are changes too.
+            after = code[hit.end():hit.end() + 300]
+            before = code[max(0, hit.start() - 40):hit.start()]
+            member = None
+            while True:
+                step = re.match(r"\s*\[[^\]\n]*\]", after) or re.match(r"\s*\.\s*(\w+)", after)
+                if not step:
+                    break
+                member = step.group(1) if step.re.groups else None
+                after = after[step.end():]
+            if re.match(r"\s*(=(?![=>])|\+=|-=|\*=|/=|%=|&=|\|=|\^=|<<=|>>=|\?\?=|\+\+|--)", after) \
+                    or (member in changers and re.match(r"\s*\(", after)) \
+                    or re.search(r"(\+\+|--|\bref\s|\bout\s)\s*$", before) \
+                    or re.search(r"\bArray\s*\.\s*\w+\s*\(\s*$", before):
+                changed = True
+                break
+            # HANDED WHOLE TO ONE OF THE SCRIPT'S OWN HELPERS, which may fill
+            # it - `measureLines(countsBefore, placedBefore)`. A helper is a
+            # lowercase name; `string.Join(", ", names)` and the like read only.
+            if value.startswith("new") and re.match(r"\s*[,)]", after) \
+                    and re.search(r"[(,]\s*$", code[max(0, hit.start() - 40):hit.start()]):
+                level, back = 0, hit.start() - 1
+                while back >= 0:
+                    if code[back] == ")":
+                        level += 1
+                    elif code[back] == "(":
+                        if level == 0:
+                            break
+                        level -= 1
+                    back -= 1
+                callee = re.search(r"([A-Za-z_]\w*)\s*$", code[max(0, back - 60):max(0, back)])
+                word = callee.group(1) if callee else ""
+                preceded = code[max(0, back - 60):max(0, back)][:callee.start(1)] if callee else ""
+                if word and word[0].islower() and word not in allowed_words \
+                        and not preceded.rstrip().endswith("."):
+                    changed = True
+                    break
+        if not changed:
+            constants.append(name)
+    return sorted(constants)

@@ -431,13 +431,20 @@ compatibility-note: >
   Version 6 adds the built-in parameters RBS_PIPE_PRESSUREDROP_PARAM and
   RBS_DUCT_PRESSURE_DROP beside RBS_PRESSURE_DROP - the three the Revit
   2020 RevitAPI.xml labels "Pressure Drop" (Nice3point.Revit.Api.RevitAPI
-  2020.2.90, read 2026-12-01). A pipe connector is asked for
-  RBS_PIPE_PRESSUREDROP_PARAM first, a duct connector RBS_PRESSURE_DROP
-  first, then the other two; the first it carries as a number is used.
-  `Document.Regenerate` runs between the loss method and the number it
-  governs. MEASURED 2026-12-01, Revit 2020 (row 5b-2111): a family pipe
-  connector has NO RBS_PRESSURE_DROP. Which of the other two it carries,
-  and whether it is writable at Specific Loss, is what IR16 measures.
+  2020.2.90, read 2026-12-01) - and `InternalDefinition.BuiltInParameter`;
+  all compile on 2020 to 2027 (tools/check-fragments-compile.py,
+  2026-12-01). A pipe connector is asked for RBS_PIPE_PRESSUREDROP_PARAM,
+  then RBS_PRESSURE_DROP; a duct connector RBS_PRESSURE_DROP, then
+  RBS_DUCT_PRESSURE_DROP; never another domain's. Last, the connector's
+  own built-in number parameter named "Pressure Drop" in Properties - how
+  LINK_FAMILY_PARAMETER found it (English Revit only). The findings name
+  the one written. `Document.Regenerate` runs between the loss method and
+  the number it governs. The pipe loss methods on 2020 are Not Defined,
+  Table, Specific Loss and Coefficient; the duct ones Not Defined, Specific
+  Loss and Coefficient (tools/api-surface --members, 2026-12-01). MEASURED
+  2026-12-01, Revit 2020 (row 5b-2111): a family pipe connector has NO
+  RBS_PRESSURE_DROP. Which parameter it does carry, and whether it is
+  writable at Specific Loss, is what IR16 measures.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
