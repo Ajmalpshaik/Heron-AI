@@ -248,3 +248,20 @@ utterances:
   # SET_PROJECT_UNITS, an ADMIN write, through check-skill-routing.py.
   # Declared on the read that answers it (D-86).
   - which unit feeds this
+  # MOVED 2026-12-01 from READ_MEP_SYSTEM, row 132 (GitHub issue #959). The
+  # check-connectivity skill's own sentence: whether the system is complete is
+  # whether it is joined end to end and reaches a plant, which is islandCount
+  # and `sourceless` here - the step of that skill's plan that answers it. READ_MEP_SYSTEM
+  # declared it from 2026-09-20 (row 133, to keep it off AUTO_SIZE_MEP) and
+  # answered with a system name. Still declared, so it still resolves by
+  # `identity` and no ranking can move it (D-86). The two held-out forms of it
+  # that READ_MEP_SYSTEM's declaration had been keeping off a write - measured
+  # 2026-12-01 on the move alone, "is the duct system complete" went to
+  # AUTO_SIZE_MEP and "is the pipe system complete" to AUTO_SIZE_PIPE - are
+  # declared with it, and a third, "check the duct system is complete", from
+  # a second held-out batch written after that measure, which went the same way
+  # - so the move leaves no neighbour on a worse tool.
+  - check the system is complete
+  - is the duct system complete
+  - is the pipe system complete
+  - check the duct system is complete

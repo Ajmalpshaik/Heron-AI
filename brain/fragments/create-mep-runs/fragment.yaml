@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -19,7 +19,12 @@ domain: revit.mep
 # Hydronic Supply, d50, 1 / 2 / 3 segments for 2 / 3 / 4 points, `drawn pipe`, rolled
 # back each time. Tray and conduit have not met a model yet.
 capability: CREATE_MEP_RUNS
-version: 3
+# VERSION 4 (2026-12-01) - `joinEnds`: a run's first and last point joined to
+# an open connector it lands on. Its C# moved, so the version 3 proof below no
+# longer describes the code (it reads STALE) and the card is DRAFT again until
+# a Revit run signs version 4 - NEEDS-CHECKING, owed LOCAL (D-30). The proof
+# block is kept as the record of what version 3 proved.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -70,9 +75,13 @@ purpose: >
   where ducts go - reading the connectors, leaving room for an elbow or a
   transition - happens before this call.
 
-  **It connects nothing.** The new ducts are left as `elements`, so
-  FIT_MEP_JOINTS can take them straight from here, and CONNECT_OPEN_ENDS joins
-  the free ends to equipment and terminals after that.
+  **It connects nothing - unless asked to join the ends (version 4).** The new
+  ducts are left as `elements`, so FIT_MEP_JOINTS can take them straight from
+  here. With `joinEnds` true, each run's first and last point that lands on an
+  OPEN connector of equipment, a fitting, a terminal or another run's free end
+  - within 2 mm, same domain, same shape and size within 1 mm, facing within 5
+  degrees - is joined to it, and each joint is named. Off by default; left out,
+  CONNECT_OPEN_ENDS joins the free ends after that.
 
   **All or nothing.** A run it cannot read, a segment too short to exist, a duct
   Revit will not create, or a size the duct type snaps to something else - any
@@ -113,9 +122,15 @@ contract:
     - name: level
       type: Level
       source: request
-    # The runs as the caller typed them - millimetres, converted here once
-    # (D-20). A string on purpose: many runs, each with its own size, is not
-    # something a list of points can say.
+    # HOW TO WRITE IT (2026-12-01): an optional SIZE, a colon, then the
+    # points - x,y,z in millimetres, separated by ; - and runs separated by | .
+    # The size comes FIRST: WxH for a rectangular duct or tray, d and the
+    # diameter for a round duct, pipe or conduit. Rectangular duct:
+    # `800x200: 0,-280,2943; 0,-1500,2943`. Pipe:
+    # `d20: -625,120,2870; -1200,120,2870`. No size: the points alone, at the
+    # type's own size. A size after the points (`...; 0,-1500,2943 @ 800x200`)
+    # and a bare number for a pipe (`20: ...`) are refused - write d20.
+    # Millimetres, converted here once (D-20).
     - name: runs
       type: string
       source: request
@@ -138,6 +153,16 @@ contract:
       source: request
       optional: true
       absent: any
+    # VERSION 4 (2026-12-01). true joins each run's FIRST and LAST point to an
+    # open connector of something already in the model that it lands on -
+    # within 2 mm, same domain, same shape and size within 1 mm, facing within
+    # 5 degrees - and names each joint in `joints`. Left out it is false and
+    # nothing is joined, as version 3. The pieces of one run are never joined
+    # to each other here - that is FIT_MEP_JOINTS.
+    - name: joinEnds
+      type: bool
+      source: request
+      optional: true
   provides:
     # The new ducts or pipes, named `elements` on purpose so FIT_MEP_JOINTS
     # can take them straight from here with expect_from. CREATE_PIPE's
@@ -160,6 +185,22 @@ contract:
     - name: lengthMm
       role: result
       type: double
+    # Version 4: how many run ends `joinEnds` joined - each read back as
+    # connected on both sides, never counted from the call.
+    - name: joined
+      role: result
+      type: int
+    # Version 4: each joint made - the run end, the piece, what it was joined
+    # to (id, category, name), the size and the gap.
+    - name: joints
+      role: result
+      type: IList<string>
+    # Version 4: each run end `joinEnds` left open, and why - a free end with
+    # nothing under it, or what was there and which test it failed. Examined
+    # and not joined, never a joint it made (D-52).
+    - name: endsOpen
+      role: accounting
+      type: IList<string>
     # The whole answer as ONE string, because a string reaches the reader whole.
     - name: summary
       role: result

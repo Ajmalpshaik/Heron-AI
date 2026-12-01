@@ -204,6 +204,14 @@ def lift(text, names, space):
     return space
 
 
+def note_of_need(lines, name):
+    """The note heron_resolve prints under need `name`, or ""."""
+    for at, line in enumerate(lines[:-1]):
+        if line.split()[:1] == [name] and lines[at + 1].startswith(" " * 8):
+            return lines[at + 1].strip()
+    return ""
+
+
 def main():
     import heron_bridge_client as CLIENT
     import heron_fragment as HF
@@ -378,6 +386,10 @@ def main():
     sys.path.insert(0, os.path.join(ROOT, "mcp", "server"))
     import heron_tools as TOOLS
     server = TOOLS.server_text()
+    # _contract_lines calls _by_id_lines since 2026-12-01. Lifted only where it
+    # exists, so on the code as it stood before, section 10a FAILS by itself
+    # rather than every section that lifts _contract_lines (heron-ship s2a).
+    BY_ID = ["_by_id_lines"] if "\ndef _by_id_lines(" in server else []
     check("rather than listed short" in server,
           "an unreadable contract is reported, not printed as 'nothing to type'")
 
@@ -463,7 +475,7 @@ def main():
         except Exception as exc:                            # noqa: BLE001
             return ["(it raised %s: %s)" % (type(exc).__name__, exc)]
 
-    space = lift(server, ["_fragment_for", "_contract_lines"],
+    space = lift(server, ["_fragment_for"] + BY_ID + ["_contract_lines"],
                  {"os": os, "io": io, "sys": sys, "bridge": CLIENT,
                   "_repo_root": lambda: ROOT})
     check(space is not None,
@@ -498,7 +510,7 @@ def main():
         def fragment_needs(_path):
             return TwoElements().needs()
 
-    alone = lift(server, ["_contract_lines"],
+    alone = lift(server, BY_ID + ["_contract_lines"],
                  {"os": os, "io": io, "sys": sys, "bridge": OneFragment,
                   "_repo_root": lambda: ROOT,
                   "_fragment_for": lambda _capability: ("two-elements",
@@ -522,7 +534,7 @@ def main():
             raise ImportError("planted: heron_fragment will not load")
         return real_import(name, *args, **kwargs)
 
-    no_reader = lift(server, ["_contract_lines"],
+    no_reader = lift(server, BY_ID + ["_contract_lines"],
                      {"os": os, "io": io, "sys": sys, "bridge": OneFragment,
                       "_repo_root": lambda: ROOT,
                       "_fragment_for": lambda _capability: ("two-elements", "DRAFT"),
@@ -848,6 +860,48 @@ def main():
               "and no other failure does")
     else:
         check(False, "_what_to_type can be lifted out of the server")
+
+    # --- 10a. elements known by id: the route, under the card and the refusal
+    #
+    # 2026-12-01 (rows 5b-2115, 5b-2116). Joining two known elements took
+    # FILTER_ELEMENTS_BY_ID -> SET_SELECTION -> CONNECT_OPEN_ENDS, because
+    # nothing said expect_from carries the filter's `elements` straight on.
+    # The owner kept typed ids read-only, so the route is SAID instead - and
+    # CREATE_MEP_RUNS' `runs` note now carries its format with examples.
+    print()
+    print("Elements known by id, and the runs format, reach the caller")
+    by_id = "Elements you know by ID: run FILTER_ELEMENTS_BY_ID"
+    block = contract_lines(space, "CONNECT_OPEN_ENDS") if space is not None else []
+    check(any(by_id in line and 'expect_from="filter-elements-by-id where '
+              'elementIds=' in line for line in block),
+          "heron_resolve CONNECT_OPEN_ENDS names the by-id route: %r" % block[-1:])
+    block = contract_lines(space, "FILTER_ELEMENTS_BY_ID") if space is not None else []
+    check(block and not any(by_id in line for line in block),
+          "and FILTER_ELEMENTS_BY_ID, which takes no elements, does not")
+    block = contract_lines(space, "CREATE_MEP_RUNS") if space is not None else []
+    runs_note = note_of_need(block, "runs")
+    check("800x200: 0,-280,2943; 0,-1500,2943" in runs_note
+          and "d20: -625,120,2870; -1200,120,2870" in runs_note
+          and "write d20" in runs_note,
+          "heron_resolve CREATE_MEP_RUNS prints the runs format with both "
+          "examples under `runs`: %r" % runs_note[:120])
+    check(not any(by_id in line for line in block),
+          "and CREATE_MEP_RUNS, whose `elements` it MAKES, gets no by-id line")
+    unbound = lift(server, ["_by_id_lines", "_what_to_type"],
+                   {"os": os, "bridge": CLIENT, "_repo_root": lambda: ROOT,
+                    "_fragment_for": (space or {}).get("_fragment_for"),
+                    "_contract_lines": lambda capability: []})
+    if unbound is not None and space is not None:
+        class Unbound(object):
+            code = "needs_unbound"
+        said = unbound["_what_to_type"](Unbound(), "CONNECT_OPEN_ENDS")
+        check(by_id in said,
+              "a needs_unbound refusal from CONNECT_OPEN_ENDS names the by-id route: %r"
+              % said[:80])
+        check(unbound["_what_to_type"](Unbound(), "CREATE_MEP_RUNS") == "",
+              "and one from a card with no element list says nothing more")
+    else:
+        check(False, "_what_to_type and _by_id_lines can be lifted out of the server")
 
     # --- 11. a text note's marks and its view's chain, where a chat reads ---
     #

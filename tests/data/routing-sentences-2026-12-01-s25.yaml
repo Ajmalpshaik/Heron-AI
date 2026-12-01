@@ -1,0 +1,129 @@
+# ROUTING SENTENCES FROZEN 2026-12-01, BEFORE ANY CARD OR SKILL WAS EDITED -
+# FRAGMENT-ISSUES row 132 (GitHub issue #959), the last two skill sentences
+# that reach the wrong tool on the lexical backend: ifc-export-readiness'
+# "check the model before I export IFC" (reaches EXPORT_MODEL_TO_IFC, a
+# PUBLISH) and check-connectivity's "check the system is complete" (reaches
+# READ_MEP_SYSTEM by identity). The first group is the skill files' own words;
+# the second is held-out paraphrases written before any edit; the rest are
+# the neighbours that must keep the tool they have. Never reworded to buy back
+# a rank.
+#
+# Read by tools/score-routing.py --sentences. Lexical only: D-203 removed the
+# trained encoder (2026-11-26), so it is the one search every machine shares.
+groups:
+- group: 'row 132: the two skill sentences (skill files'' own words)'
+  sentences:
+  - say: check the model before I export IFC
+    expect: not-a-write
+  - say: check the system is complete
+    expect: want TRACE_CONNECTIVITY
+- group: 'row 132: held-out paraphrases, written before any edit'
+  sentences:
+  - say: check the model before the IFC goes out
+    expect: not-a-write
+  - say: check my model before exporting to IFC
+    expect: not-a-write
+  - say: will the IFC come out right
+    expect: not-a-write
+  - say: is the model OK to send as IFC
+    expect: not-a-write
+  - say: check the ductwork is complete
+    expect: want TRACE_CONNECTIVITY
+  - say: is the duct system complete
+    expect: want TRACE_CONNECTIVITY
+  - say: is the pipe system complete
+    expect: want TRACE_CONNECTIVITY
+- group: 'ifc-export-readiness: the skill''s other words (must stay on a read)'
+  sentences:
+  - say: is anything going to be lost in the IFC
+    expect: not-a-write
+  - say: which elements will come out as proxies
+    expect: not-a-write
+  - say: find duplicate IFC GUIDs
+    expect: not-a-write
+  - say: which levels are not building storeys
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: what will go wrong when I export to IFC
+    expect: not-a-write
+  - say: is the model ready for the IFC export
+    expect: not-a-write
+- group: 'the IFC export keeps its own words'
+  sentences:
+  - say: export to IFC
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: make the IFC file
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: export the model for submission
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: I need an ifc
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: export ifc for the coordination
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: export the model to IFC
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: export the model to IFC4
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: send the IFC to the consultant
+    expect: neutral
+- group: 'read-mep-system''s own declared words, unchanged'
+  sentences:
+  - say: what system is this on
+    expect: want READ_MEP_SYSTEM
+  - say: which system are these
+    expect: want READ_MEP_SYSTEM
+  - say: what is the system name
+    expect: want READ_MEP_SYSTEM
+  - say: are these all on the same system
+    expect: want READ_MEP_SYSTEM
+  - say: what system type is this
+    expect: want READ_MEP_SYSTEM
+  - say: which system is this duct on
+    expect: want READ_MEP_SYSTEM
+  - say: which pipes are not in a system
+    expect: want READ_MEP_SYSTEM
+  - say: what is the system classification of this pipe
+    expect: want READ_MEP_SYSTEM
+  - say: which ducts have no system name
+    expect: want READ_MEP_SYSTEM
+  - say: find the ducts that are on no system
+    expect: want READ_MEP_SYSTEM
+- group: 'check-connectivity and trace: the skill''s and the card''s words'
+  sentences:
+  - say: is the ductwork still connected
+    expect: want TRACE_CONNECTIVITY
+  - say: check the connections
+    expect: want TRACE_CONNECTIVITY
+  - say: did anything come apart
+    expect: want SELECT_BY_CONNECTION_STATUS
+  - say: find the loose ends
+    expect: want SELECT_BY_CONNECTION_STATUS
+  - say: which ducts are not joined up
+    expect: want SELECT_BY_CONNECTION_STATUS
+  - say: what connects to what
+    expect: want TRACE_CONNECTIVITY
+  - say: trace this system
+    expect: want TRACE_CONNECTIVITY
+  - say: is this system all connected
+    expect: want TRACE_CONNECTIVITY
+  - say: which unit feeds this
+    expect: want TRACE_CONNECTIVITY
+- group: 'writes nearby that must keep their own tool'
+  sentences:
+  - say: put these ducts on the supply air system
+    expect: neutral
+  - say: auto size the ductwork
+    expect: neutral
+  - say: size the ducts
+    expect: neutral
+  - say: connect the open ends
+    expect: neutral
+- group: 'second held-out batch, written AFTER the first measure (the first batch''s two "complete" paraphrases went to a write on the move alone, so they were then declared on TRACE_CONNECTIVITY; these four were not)'
+  sentences:
+  - say: is the air system complete
+    expect: want TRACE_CONNECTIVITY
+  - say: is the chilled water system complete
+    expect: want TRACE_CONNECTIVITY
+  - say: is this system complete
+    expect: want TRACE_CONNECTIVITY
+  - say: check the duct system is complete
+    expect: want TRACE_CONNECTIVITY
