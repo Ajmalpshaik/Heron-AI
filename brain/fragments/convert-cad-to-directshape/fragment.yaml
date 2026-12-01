@@ -9,7 +9,7 @@ semantic-identity: "the contractor sent a 3D dwg and revit treats it as one lump
 kind: action
 domain: revit.elements
 capability: CONVERT_CAD_TO_DIRECTSHAPE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -39,6 +39,19 @@ purpose: >
   elements from a hundred pieces was probably exported as surfaces, which is a
   conversation with whoever sent it rather than a bug here.
 
+  **EACH SKIP IS COUNTED FOR ITS OWN REASON, AND SAID IN A LINE (version 2).**
+  No faces or no volume, a volume below 0 (a solid turned inside out), a
+  piece Revit could not read, and a solid Revit would not hold - each has its
+  own count, and `findings` says what it means and what to ask for. The first
+  few skipped pieces are read back with their faces and volume. Version 1 said
+  only `skippedSolids 91` on a DWG of 91 solids, and nobody could tell which
+  of the four it was (row 5b-2073).
+
+  **A SHAPE REVIT REFUSES LEAVES NOTHING BEHIND (version 2).** The element is
+  made, Revit is asked whether it will hold the solid, and the element is
+  deleted again when it will not - version 1 left it in the model, empty. The
+  only thing ever deleted is a direct shape this made a moment before.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so a
   whole import is one undo entry.
 
@@ -56,9 +69,30 @@ contract:
       role: result
       type: IList<ElementId>
     - name: skippedSolids
-      # What it passed over. The evidence it looked, never a thing it
-      # FOUND - so it must not count toward "did this come back empty"
-      # (D-52).
+      # What it passed over - the total of the four counts below, kept so
+      # nothing that read it before breaks. The evidence it looked, never a
+      # thing it FOUND - so it must not count toward "did this come back
+      # empty" (D-52).
+      role: accounting
+      type: int
+    - name: noVolume
+      # Pieces with no faces or a volume of 0 - surfaces, not solids
+      # (version 2). Accounting, as skippedSolids is (D-52).
+      role: accounting
+      type: int
+    - name: insideOut
+      # Pieces read with a volume below 0 - a solid turned inside out
+      # (version 2). Accounting (D-52).
+      role: accounting
+      type: int
+    - name: unreadable
+      # Pieces whose faces or volume Revit threw on reading (version 2).
+      # Accounting (D-52).
+      role: accounting
+      type: int
+    - name: refusedByRevit
+      # Real solids Revit would not hold as a direct shape; the element made
+      # for each was deleted again (version 2). Accounting (D-52).
       role: accounting
       type: int
     - name: notAnImport
@@ -73,6 +107,10 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+    - name: findings
+      # What happened in the modeller's words: each skip reason with what to
+      # do about it, and the first skipped pieces read back (version 2).
+      type: IList<string>
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

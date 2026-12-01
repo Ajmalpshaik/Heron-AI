@@ -1807,3 +1807,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RM - ADD_FAMILY_CONNECTOR: sizeParameters left out for an electrical connector (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rm.md`](needs-checking/group-rm.md)
+
+## Group RN - CONVERT_CAD_TO_DIRECTSHAPE version 2: each skip counted for its own reason, and no empty direct shape left - DRAFT until proved (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rn.md`](needs-checking/group-rn.md)
