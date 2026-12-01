@@ -43,7 +43,9 @@ import io
 import json
 import os
 import re
+import shutil
 import socket
+import subprocess
 import sys
 import tempfile
 import time
@@ -2152,6 +2154,266 @@ def test_sprinkler_panel():
           "Space names and their results reach the page as text only (Golden Rule 19)")
 
 
+def _raw_post(port, path, headers, body, wait=3):
+    """A POST sent by hand so its Content-Length can be anything, then the write side
+    closed: a server that reads to the end of the stream (a negative length) comes
+    back with an answer to the whole body rather than hanging the test."""
+    sock = socket.create_connection(("127.0.0.1", port), timeout=wait)
+    try:
+        lines = ["POST %s HTTP/1.1" % path, "Host: 127.0.0.1:%d" % port]
+        lines += ["%s: %s" % kv for kv in headers.items()]
+        sock.sendall(("\r\n".join(lines) + "\r\n\r\n").encode("ascii") + body)
+        sock.shutdown(socket.SHUT_WR)
+        got = b""
+        while True:
+            part = sock.recv(4096)
+            if not part:
+                break
+            got += part
+    finally:
+        sock.close()
+    status = int(got.split(b" ", 2)[1]) if got.startswith(b"HTTP/") else 0
+    return status, got
+
+
+def test_negative_content_length(tmp):
+    """FRAGMENT-ISSUES 5b-2108: `min(-1, limit)` is -1 and `rfile.read(-1)` reads to the
+    end of the stream with no cap, so a POST with a negative Content-Length was read
+    whole and answered as if it were fine. Every POST route reads its body through
+    one helper now, and a length below zero is answered 400 "unreadable"."""
+    print()
+    print("Protection: a negative Content-Length is refused on every POST route")
+    companion = hc.Companion(bound_pid=lambda: 100, folder=os.path.join(tmp, "live-cl"),
+                             discovery_dir=os.path.join(tmp, "bridges-cl"),
+                             is_alive=lambda pid: True)
+    real_stdout, sys.stdout = sys.stdout, io.StringIO()
+    answers = {}
+    try:
+        address = companion.pairing_address()
+        port = companion.port
+        origin = "http://127.0.0.1:%d" % port
+        code = address.split("?pair=", 1)[1]
+        base = {"X-Heron-Companion": "1", "Origin": origin, "Content-Type": "application/json"}
+        good = json.dumps({"code": code}).encode("utf-8")
+        answers["pair_negative"] = _raw_post(port, "/api/pair", dict(base, **{"Content-Length": "-1"}), good)
+        answers["pair_junk"] = _raw_post(port, "/api/pair", dict(base, **{"Content-Length": "abc"}), good)
+        answers["pair_ok"] = _raw_post(port, "/api/pair", dict(base, **{"Content-Length": str(len(good))}), good)
+        # A second code buys the session the paired routes below need, whatever became of the first.
+        other = json.dumps({"code": companion.pairing_address().split("?pair=", 1)[1]}).encode("utf-8")
+        session = _raw_post(port, "/api/pair", dict(base, **{"Content-Length": str(len(other))}), other)
+        cookie = ""
+        for line in session[1].split(b"\r\n"):
+            if line.lower().startswith(b"set-cookie:"):
+                cookie = line.split(b":", 1)[1].strip().split(b";", 1)[0].decode("ascii")
+        paired = dict(base, Cookie=cookie)
+        for route in ("/api/dashboard/refresh", "/api/changes/load", "/api/sprinkler/report",
+                      "/api/loads/recalculate", "/api/layout/preview", "/api/checklist/show",
+                      "/api/table/apply", "/api/change/apply"):
+            answers[route] = _raw_post(port, route, dict(paired, **{"Content-Length": "-1"}), b"{}")
+    finally:
+        sys.stdout = real_stdout
+        companion.stop()
+    check(answers["pair_negative"][0] == 400,
+          "pairing with Content-Length -1 is answered 400, not read to the end of the stream "
+          "(got %s)" % answers["pair_negative"][0])
+    check(answers["pair_junk"][0] == 400, "a Content-Length that is not a number is still 400")
+    check(answers["pair_ok"][0] == 200 and cookie,
+          "the code the negative request carried was NOT spent, and a proper length still pairs "
+          "(got %s)" % answers["pair_ok"][0])
+    check(bool(cookie), "a second code pairs a session for the routes below")
+    for route in ("/api/dashboard/refresh", "/api/changes/load", "/api/sprinkler/report",
+                  "/api/loads/recalculate", "/api/layout/preview", "/api/checklist/show",
+                  "/api/table/apply", "/api/change/apply"):
+        check(answers[route][0] == 400, "%s with Content-Length -1 is answered 400 (got %s)"
+              % (route, answers[route][0]))
+    source = io.open(SOURCE, encoding="utf-8").read()
+    post = source[source.index("    def do_POST(self):"):source.index("    def do_OPTIONS(self):")]
+    check("rfile.read" not in post and "Content-Length" not in post
+          and post.count("self._read_json(") >= 12,
+          "no POST route reads the socket itself - each goes through the one reader")
+    at = source.find("    def _read_json(self, limit):")
+    helper = source[at:source.find("    def do_POST(self):")] if at >= 0 else ""
+    check("length < 0" in helper and "min(length, limit)" in helper,
+          "the one reader refuses a length below zero and caps the rest at the route's limit")
+
+
+def test_sprinkler_recalculate_keeps_folder_and_drops_overtaken():
+    """FRAGMENT-ISSUES 5b-2103: Calculate ended with open(), which set report_folder to
+    None, so the Save folder window forgot where the modeller had been saving; and it
+    never checked that the system it started on was still the one open, so a Calculate
+    still working could open its answer over a newer system the chat had just opened."""
+    print()
+    print("The Sprinkler panel: Recalculate keeps the report folder, and an overtaken one is dropped")
+    sys.path.insert(0, os.path.join(ROOT, "brain"))
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    import heron_brain as brain_seam
+    import test_sprinkler_run as RUNS
+    network = json.dumps(RUNS.NET.net())
+    first = brain_seam.sprinkler_hydraulics(network, {}, save=False)
+    body = RUNS.given(operating=["401", "402"])
+    panel = hc.SprinklerPanel()
+    panel.open("Project1", first, ("Project1", "", "11"), read_at="08:00:00")
+    panel.calculate_hook = lambda net, inputs, identity: brain_seam.sprinkler_hydraulics(
+        net, inputs, save=False)
+    chosen = tempfile.mkdtemp(prefix="heron-sprinkler-folder-")
+    panel.report_hook = lambda n, r, f: brain_seam.sprinkler_report(n, r, folder=chosen)
+    panel.folder_hook = lambda start, title=None: {"folder": chosen}
+    panel.calculate(body)
+    check(panel.report({"ask": True})["ok"] and panel.current()["report_folder"] == chosen,
+          "the report was saved to a folder the modeller chose, and the panel remembers it")
+    starts = []
+    panel.folder_hook = lambda start, title=None: starts.append(start) or {"folder": chosen}
+    again = panel.calculate(body)
+    check(again["ok"] and panel.current()["report_folder"] == chosen
+          and again["sprinkler"]["report_folder"] == chosen,
+          "a Recalculate keeps the folder the modeller chose")
+    check(panel.current()["report"] is None,
+          "...but not the old report's key: the new numbers have no report yet")
+    panel.report({"ask": True})
+    check(starts == [chosen], "the next Save folder window opens where the last one went")
+
+    newer = brain_seam.sprinkler_hydraulics(network, {}, save=False)
+
+    def overtaken(net, inputs, identity):
+        panel.open("Project1", newer, ("Project1", "", "11"))     # the chat opens another system
+        return brain_seam.sprinkler_hydraulics(net, inputs, save=False)
+    panel.calculate_hook = overtaken
+    kept_network = {}
+    said = panel.calculate(body)
+    kept_network["now"] = panel._network
+    check(said["ok"] is False and "another sprinkler system" in (said.get("said") or ""),
+          "a Calculate overtaken by a newer system answers that it was dropped")
+    check(kept_network["now"] is newer.get("network") and panel.current()["status"] == "missing",
+          "the page still holds the newer system, not what the overtaken Calculate worked out")
+    check(panel.current()["report_folder"] is None,
+          "a newer system the chat opened starts with no remembered folder")
+    panel.calculate_hook = lambda net, inputs, identity: brain_seam.sprinkler_hydraulics(
+        net, inputs, save=False)
+    check(panel.calculate(body)["ok"], "a Calculate nothing overtook is shown, as before")
+    source = io.open(SOURCE, encoding="utf-8").read()
+    calc = source[source.index("    def calculate(self, body):", source.index("class SprinklerPanel")):
+                  source.index("    def suggest(self, body):")]
+    check("self._network is not network" in calc and calc.index("self._lock") <
+          calc.index("self._network is not network") < calc.index("self._show("),
+          "the check and the show are one step under the panel's lock")
+
+
+def _js_function(src, name):
+    """The source text of one top-level function of companion.js, by name (braces
+    counted outside string literals) - so a test runs the page's own code."""
+    start = -1
+    for lead in ("async function %s(" % name, "function %s(" % name):
+        start = src.find("\n" + lead)
+        if start >= 0:
+            start += 1
+            break
+    if start < 0:
+        return None
+    depth, i, quote = 0, src.index("{", start), None
+    while i < len(src):
+        c = src[i]
+        if quote:
+            if c == "\\":
+                i += 1
+            elif c == quote:
+                quote = None
+        elif c in "\"'`":
+            quote = c
+        elif c == "/" and src[i + 1:i + 2] == "/":
+            i = src.index("\n", i)
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return src[start:i + 1]
+        i += 1
+    return None
+
+
+def test_dashboard_buttons_and_pick():
+    """FRAGMENT-ISSUES 5b-2104: dashShow, the colour box's send and the 3D load handler
+    switched every dashboard button off and then every one ON, turning on Material
+    (a read with no materials) and Refresh (a read still running); qaSelect did the
+    same to #qa. And the element picked in the 3D view stayed on the page when the
+    dashboard moved to another model or another 3D read, with its Select in Revit."""
+    print()
+    print("The page: a button that was off stays off, and a pick does not outlive its model")
+    js = io.open(PAGE_JS, encoding="utf-8").read()
+    names = ("holdButtons", "dashShow", "dashColourBox", "dash3dControls", "dashboard_", "qaSelect")
+    code = {n: _js_function(js, n) for n in names}
+    check(all(code.values()), "the functions the checks read are found in companion.js")
+    for n in ("dashShow", "dashColourBox", "dash3dControls", "qaSelect"):
+        body = code.get(n) or ""
+        check("holdButtons(" in body and "b.disabled = false" not in body,
+              "%s puts its buttons back as they were, never all on" % n)
+    check("dashPickScope" in (code.get("dashboard_") or "") and "dashPicked = null" in
+          (code.get("dashboard_") or ""),
+          "dashboard_ drops the pick when the document or the 3D read changes")
+    node = shutil.which("node")
+    if node is None:
+        print("  NOT RUN  the page's own functions were not run: no node on this machine "
+              "(the structural checks above did run)")
+        return
+    harness = r"""
+const assert = require("assert");
+let dashBusy = false, qaBusy = false, dashShown = null, dashLast = null;
+let dashPicked = null, dashPickScope = null;
+const HEADER = {};
+const said = { className: "", textContent: "", scrollIntoView() {} };
+const $ = id => said;
+const state = { buttons: [], answer: { ok: true, said: "ok" }, D: null, seen: [] };
+global.document = { querySelectorAll: sel => state.buttons.filter(b => sel.startsWith(b.root)) };
+global.window = {};
+async function qaPost() {}
+function dashPick() {}
+function renderDashboard(D) { state.seen.push(dashPicked); }
+function dash3dControls() {}
+@@CODE@@
+const mk = (root, disabled) => ({ root, disabled });
+(async () => {
+  // dashShow: Refresh (a read running) and Material (no materials) are off on purpose
+  state.buttons = [mk("#dashboard", true), mk("#dashboard", false), mk("#dashboard", true), mk("#dashboard", false)];
+  const during = [];
+  global.fetch = async () => { during.push(state.buttons.map(b => b.disabled)); return { json: async () => state.answer }; };
+  await dashShow("select", "r1", null, null, null);
+  assert.deepStrictEqual(during[0], [true, true, true, true], "every button is off while Revit is asked");
+  assert.deepStrictEqual(state.buttons.map(b => b.disabled), [true, false, true, false], "dashShow restores each button");
+  // qaSelect: Run starts off (no checklists) and a Select in Revit button is on
+  state.buttons = [mk("#qa", true), mk("#qa", false)];
+  await qaSelect("2", "run");
+  assert.deepStrictEqual(state.buttons.map(b => b.disabled), [true, false], "qaSelect restores each button");
+  // dashboard_: the pick belongs to its document and its 3D read
+  global.fetch = async () => ({ ok: true, json: async () => ({ dashboard: state.D }) });
+  const show = (document_, key, at) => {
+    state.D = { at, document: document_, view3d: key ? { key } : null };
+    dashShown = null; state.seen = [];
+    return dashboard_().then(() => state.seen[0]);
+  };
+  await show("A", "k1", "1");
+  dashPicked = { id: "5", category: "Walls" };
+  assert.deepStrictEqual(await show("A", "k1", "2"), { id: "5", category: "Walls" }, "a refresh of the same model and read keeps the pick");
+  assert.strictEqual(await show("A", "k2", "3"), null, "another 3D read drops the pick");
+  dashPicked = { id: "7", category: "Doors" };
+  assert.strictEqual(await show("B", "k2", "4"), null, "another document drops the pick");
+  dashPicked = { id: "9", category: "Doors" };
+  state.D = null; dashShown = null; state.seen = [];
+  await dashboard_();
+  assert.strictEqual(dashPicked, null, "no dashboard at all drops the pick");
+  console.log("ALL OK");
+})().catch(e => { console.log("FAILED: " + e.message); process.exit(1); });
+""".replace("@@CODE@@", "\n".join(code[n] for n in ("holdButtons", "dashShow", "dashboard_", "qaSelect")
+                                  if code.get(n)))
+    path = os.path.join(tempfile.mkdtemp(prefix="heron-js-"), "dash.js")
+    with io.open(path, "w", encoding="utf-8") as fh:
+        fh.write(harness)
+    done = subprocess.run([node, path], capture_output=True, encoding="utf-8", timeout=60)
+    check(done.returncode == 0 and "ALL OK" in done.stdout,
+          "run in node, the page's own dashShow, qaSelect and dashboard_ keep a button off that "
+          "was off and drop a pick that outlived its model (%s)"
+          % ((done.stdout + done.stderr).strip().splitlines() or ["no output"])[-1][:200])
+
+
 def test_page_is_in_the_brand():
     """The page's own colours are the brand kit's (D-149, docs/40 s21.19). The palette
     is read from docs/brand/README.md, as tools/check-brand.py reads it; the paint
@@ -2283,6 +2545,7 @@ def main():
     test_live_files(tmp)
     sound = loopback_sound()
     server_section(sound, "server's protection", test_server, tmp)
+    server_section(sound, "Content-Length", test_negative_content_length, tmp)
     test_switch(tmp)
     test_activity()
     test_changes()
@@ -2307,6 +2570,14 @@ def main():
         test_sprinkler_panel()
     except Exception as why:                    # noqa: BLE001 - reported, not hidden
         check(False, "the Sprinkler panel checks ran to the end (they raised %r)" % (why,))
+    try:
+        test_sprinkler_recalculate_keeps_folder_and_drops_overtaken()
+    except Exception as why:                    # noqa: BLE001 - reported, not hidden
+        check(False, "the Sprinkler Recalculate checks ran to the end (they raised %r)" % (why,))
+    try:
+        test_dashboard_buttons_and_pick()
+    except Exception as why:                    # noqa: BLE001 - reported, not hidden
+        check(False, "the dashboard button and pick checks ran to the end (they raised %r)" % (why,))
     try:
         test_dashboard_panel()
     except Exception as why:                    # noqa: BLE001 - reported, not hidden
