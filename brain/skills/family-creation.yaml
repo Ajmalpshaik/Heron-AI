@@ -706,8 +706,9 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   For MEP families, identify every required connector.
   * SET_FAMILY_CONNECTOR_ROLES IS DRAFT since version 6 (row 5b-2111, a
-    pipe connector's Pressure Drop): revit_change refuses it until it is
-    proved again (NEEDS-CHECKING Group IR, IR16). Meanwhile ADD_FAMILY_CONNECTOR
+    pipe connector's Pressure Drop; version 7, row 5b-2112, its Flow
+    Configuration "Fixture Units"): revit_change refuses it until it is
+    proved again (NEEDS-CHECKING Group IR, IR16 and IR17). Meanwhile ADD_FAMILY_CONNECTOR
     still makes each connector with its system and size, and the modeller
     sets the rest in the connector's Properties and with the Family Editor's
     own connector tools (flip, primary, link); a connector value a family
@@ -775,14 +776,14 @@ purpose: |
      * An ELECTRICAL connector has no size: its sizeParameters is given EMPTY
        (the word none was refused on 2026-11-28).
   4. Use suitable work planes when required.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6), host=<reference plane>, moves a
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7), host=<reference plane>, moves a
         connector already made onto a reference plane with no solid face
         under it, so the solid it was made on can go - Revit 2023 and later
         only. On Revit 2020 to 2022 no Heron tool puts a connector on a
         reference plane: use a thin solid with Visible off, or the modeller
         places it on the work plane by hand.
   5. Set connector shape.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6), shape=Round, Rectangular or
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7), shape=Round, Rectangular or
         Oval on a duct connector - in the same call as its sizeParameters.
   6. Set connector dimensions.
      -> ADD_FAMILY_CONNECTOR (PROVEN), sizeParameters: two for a rectangular
@@ -796,13 +797,13 @@ purpose: |
        and nothing is kept.
   7. Set system classification.
      -> ADD_FAMILY_CONNECTOR (PROVEN) system=; SET_FAMILY_CONNECTOR_ROLES
-        (DRAFT, version 6) system= to change it.
+        (DRAFT, version 7) system= to change it.
   8. Set flow direction.
   9. Set flow configuration where applicable.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6): flowDirection, flowConfiguration,
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7): flowDirection, flowConfiguration,
         presetFlow (a value or a [family parameter]).
   10. Set appropriate connector parameters.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6).
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7).
      * An ELECTRICAL connector is made with Revit's defaults and no load;
        this gives it its Voltage, Number of Poles, Apparent Load and Power
        Factor - "voltage=400 V; poles=3; apparentLoad=1.5 kVA;
@@ -813,18 +814,18 @@ purpose: |
        the pipework drawn from them can be given a fall:
        "allowSlopeAdjustments=yes" on each - a pipe connector's box only.
   11. Configure primary connectors where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6), primary=.
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7), primary=.
   12. Check connector orientation.
   13. Check connector elevation and alignment.
      -> REPORT_FAMILY_CONNECTORS (PROVEN): where each sits and points;
-        SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6) flip=true turns one round.
+        SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7) flip=true turns one round.
   14. Associate connector dimensions with family parameters where
       appropriate.
      -> ADD_FAMILY_CONNECTOR (PROVEN) ties them as it makes the connector and
-        reads the size back; SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6)
+        reads the size back; SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7)
         sizeParameters changes them.
   15. Configure connector relationships where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6), links= "Inlet > Outlet" - a
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7), links= "Inlet > Outlet" - a
         linked pair passes a system through a coil, a pump or a valve body,
         and only when both are Global ("system=Global" in the same call).
   Connector verification
@@ -1293,7 +1294,7 @@ purpose: |
      -> ADD_FAMILY_CONNECTOR (PROVEN), with form= the spigot's id and
         facing= the way it points, facePlane left out (Stage 7 items 2 and
         3); an electrical connector's sizeParameters
-        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 6): flow direction,
+        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 7): flow direction,
         links, Allow Slope Adjustments, and an electrical connector's values
         (Stage 7).
   12. Configure Object Styles and Subcategories.
