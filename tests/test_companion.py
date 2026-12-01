@@ -288,6 +288,22 @@ def test_server(tmp):
                                   "Access-Control-Request-Method": "GET",
                                   "Access-Control-Request-Headers": "x-heron-companion"})
 
+        # A negative Content-Length (row 5b-2108): refused with 400 on every
+        # kind of body-reading route, never passed to the socket read. The
+        # connection is left open, so a read with no cap would wait here.
+        negative = {"X-Heron-Companion": "1", "Cookie": cookie, "Origin": origin,
+                    "Content-Type": "application/json", "Content-Length": "-1"}
+        for route in ("/api/changes/load", "/api/table/apply", "/api/change/apply",
+                      "/api/loads/recalculate", "/api/pair"):
+            try:
+                results["negative " + route] = ask(port, "POST", route, negative, b"{}")
+            except OSError as why:
+                results["negative " + route] = (0, {}, repr(why).encode("utf-8"))
+        results["not_a_number"] = ask(port, "POST", "/api/changes/load",
+                                      dict(negative, **{"Content-Length": "abc"}), b"{}")
+        results["zero_length"] = ask(port, "POST", "/api/changes/load",
+                                     dict(negative, **{"Content-Length": "0"}), b"")
+
         # An expired code, forced rather than waited for.
         stale = companion.pairing_address().split("?pair=", 1)[1]
         companion._codes[stale] = time.time() - 1
@@ -318,6 +334,12 @@ def test_server(tmp):
           "the one-time code buys an HttpOnly, SameSite=Strict cookie")
     check(results["pair_again"][0] == 403, "the same code a second time is refused")
     check(results["expired"][0] == 403, "an expired code is refused")
+    for route in ("/api/changes/load", "/api/table/apply", "/api/change/apply",
+                  "/api/loads/recalculate", "/api/pair"):
+        check(results["negative " + route][0] == 400,
+              "a negative Content-Length on %s is refused with 400, not read" % route)
+    check(results["not_a_number"][0] == 400, "a Content-Length that is no number is refused with 400")
+    check(results["zero_length"][0] == 200, "an empty body with Content-Length 0 is still answered")
     status, _, data = results["state"]
     check(status == 200 and json.loads(data.decode("utf-8"))["ok"] is True,
           "paired, with the header -> the state is answered")
@@ -2100,6 +2122,28 @@ def test_sprinkler_panel():
           and panel.report_file(token, "html")[0].startswith(folder)
           and panel.report_file("wrong", "html") is None and panel.report_file(token, "csv") is None,
           "the sheet opens through the key this page was given, html or pdf only")
+    # FRAGMENT-ISSUES 5b-2103: Recalculate keeps the folder the modeller chose, and a
+    # Recalculate overtaken by a newer system opened meanwhile is not shown.
+    check(panel.current()["report_folder"] == folder,
+          "the folder chosen for the report is held on the page")
+    again = panel.calculate(body)
+    check(again["ok"] and panel.current()["report_folder"] == folder
+          and panel.current()["report"] is None,
+          "Recalculate keeps the chosen report folder (the old report is still cleared)")
+    newer = brain_seam.sprinkler_hydraulics(network, {}, save=False)
+
+    def calc_overtaken(net, inputs, identity):
+        panel.open("Project2", newer, ("Project2", "", "11"), read_at="09:00:00")
+        return brain_seam.sprinkler_hydraulics(net, inputs, save=False)
+    panel.calculate_hook = calc_overtaken
+    held_before = panel.current()
+    lost = panel.calculate(body)
+    now = panel.current()
+    check(lost["ok"] is False and lost["said"] == hc.SprinklerPanel.OVERTAKEN
+          and now["document"] == "Project2" and now["read_at"] == "09:00:00"
+          and held_before["document"] == "Project1",
+          "a Recalculate overtaken by a newer system is refused and the newer one stays")
+    panel.calculate_hook = calc
     source = io.open(os.path.join(ROOT, "mcp", "companion", "heron_companion.py"),
                      encoding="utf-8").read()
     for route in ("/api/sprinkler", "/api/sprinkler/view", "/api/sprinkler/calculate",

@@ -71,6 +71,10 @@ def child_env():
 # dependency. Kept as a name in both files rather than as a bare 3.
 SKIPPED = 3
 
+# The one line a suite prints on exit 3 to say it is waiting on something that
+# is not a missing package: `WAITING-ON: <who> - <why>`. See check_tests().
+WAITING_ON_LINE = re.compile(r"^WAITING-ON:\s*([^-\r\n]+?)\s+-\s+(.+)$", re.M)
+
 # How long one suite may take before this tool stops waiting for it.
 #
 # This sweep runs every suite serially, so it costs the sum of all of them -
@@ -280,8 +284,22 @@ def check_tests():
             # on a machine with no Revit.
             print("  wait  %s - skipped, see its own output for why" % name,
                   flush=True)
-            waiting("%s could not run here" % name,
-                    "an optional dependency this machine does not have")
+            # THE SUITE SAYS WHAT IT IS WAITING ON (row 5b-2064). Exit 3 has
+            # two reasons since D-203: a missing optional package, and a suite
+            # that ran in full and waits on the OWNER (test_routing_phrases.py,
+            # its guards open for his decision). One reason typed for both sent
+            # a reader to install something that was not missing. A suite that
+            # waits on something other than a package prints one line
+            # `WAITING-ON: <who or what> - <why>`; a suite that prints none is
+            # read as before, for want of a package.
+            said = (proc.stdout or b"").decode("utf-8", "replace")
+            named = WAITING_ON_LINE.search(said)
+            if named:
+                waiting("%s ran, and waits: %s" % (name, named.group(2).strip()),
+                        named.group(1).strip())
+            else:
+                waiting("%s could not run here" % name,
+                        "an optional dependency this machine does not have")
         else:
             print("  FAIL  %s (%.1fs)" % (name, took), flush=True)
             # WHY, not just which. The last lines are where a suite here puts

@@ -1799,3 +1799,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RJ - CREATE_MEP_RUNS version 4 joins a run's ends to the connector it is drawn onto, and CONNECT_OPEN_ENDS by id with no selection step - DRAFT until proved (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rj.md`](needs-checking/group-rj.md)
+
+## Group RL - shorter replies from the doors: a card's constants and code tables named, one report printed once - one family build on the owner's PC (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rl.md`](needs-checking/group-rl.md)
