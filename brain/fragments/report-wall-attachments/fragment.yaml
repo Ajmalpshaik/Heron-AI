@@ -132,11 +132,13 @@ utterances:
   - check if each wall top reaches the roof
   # ADDED 2026-12-01 (row 5b-2122, issue #1612): "is this wall reaching the roof
   # or not" and "do these walls go up to the roof" - questions - reached
-  # SHAPE_WALL_TOPS_TO_ROOF and ATTACH_WALLS, writes, on lexical. Two lines;
-  # every other line measured lifted this card in nearness past
-  # PLACE_HOSTED_FAMILY for "put a door in the wall" (won on main by 0.00006 in
-  # fused score), past OFFSET_TAGS_FROM_HOST for "turn the opening tags to match
-  # the wall direction", or cost it "which of these walls are attached at the
-  # base" - so "tell me if the walls meet the roof" is left open.
-  - is each wall attached up to the roof
-  - is each wall reaching the roof
+  # SHAPE_WALL_TOPS_TO_ROOF and ATTACH_WALLS, writes, on lexical. Two lines
+  # without the word roof: every line measured that named it lifted this card
+  # in nearness past SHAPE_WALL_TOPS_TO_ROOF for "join this roof to that roof"
+  # (tests/test_brain_reachable.py), and others past PLACE_HOSTED_FAMILY for
+  # "put a door in the wall" (won on main by 0.00006 in fused score), past
+  # OFFSET_TAGS_FROM_HOST for "turn the opening tags to match the wall
+  # direction", or cost "which of these walls are attached at the base" - so
+  # "tell me if the walls meet the roof" is left open.
+  - is each wall attached up to it
+  - is each wall reaching up
