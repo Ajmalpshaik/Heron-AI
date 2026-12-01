@@ -82,6 +82,15 @@
 // pressure is looked up after the loss method is written and Revit has
 // regenerated.
 //
+// VERSION 7 (2026-12-01): A PIPE CONNECTOR'S FLOW CONFIGURATION "FIXTURE UNITS"
+// (row 5b-2112). Revit's Properties list a pipe connector's Flow Configuration
+// as Calculated, Preset, System and Fixture Units; the API names the last
+// PipeFlowConfigurationType.Demand. "flowConfiguration=Fixture Units" was
+// refused on a Sanitary connector, Revit 2020, and only "Demand" was taken. The
+// enum name is shown as Revit's word (shownAs), so the word Revit shows is
+// taken, "Demand" still is, and every reply - the refusal's list, the change,
+// the read-back, the connector's row - says Fixture Units.
+//
 // `settings` IS ONE VALUE, "system=Global; flowDirection=In; flip=true". The
 // binder refuses an absent string need (HeronBindingNote.AbsentValue), so ten
 // separate optional settings would have to be typed empty on every call; one
@@ -167,6 +176,10 @@ var shownAs = new Dictionary<string, string>
     { "FireProtectOther", "Fire Protection Other" },
     { "SupplyHydronic", "Hydronic Supply" },
     { "ReturnHydronic", "Hydronic Return" },
+    // VERSION 7 (row 5b-2112): PipeFlowConfigurationType.Demand is "Fixture
+    // Units" in a pipe connector's Properties. No other enum this card reads
+    // has a name Demand.
+    { "Demand", "Fixture Units" },
 };
 
 // "SupplyAir" read as "Supply Air", the way a modeller writes it.
@@ -1507,7 +1520,8 @@ else if (refused == null)
             wrong(label(c) + "'s Flow Direction reads " + enumRead(c, flowDirectionOf(c)) + ", not " + wantFlowDirection + ".");
         if (wantFlowConfiguration != null
             && enumRead(c, flowConfigurationOf(c)) != enumWord(flowConfigurationOf(c).Item2, wantFlowConfiguration))
-            wrong(label(c) + "'s Flow Configuration reads " + enumRead(c, flowConfigurationOf(c)) + ", not " + wantFlowConfiguration + ".");
+            wrong(label(c) + "'s Flow Configuration reads " + spaced(enumRead(c, flowConfigurationOf(c)) ?? "nothing") + ", not "
+                + wantFlowConfiguration + ".");
         if (wantLossMethod != null && enumRead(c, lossMethodOf(c)) != enumWord(lossMethodOf(c).Item2, wantLossMethod))
             wrong(label(c) + "'s Loss Method reads " + enumRead(c, lossMethodOf(c)) + ", not " + wantLossMethod + ".");
         if (wantCoefficient.HasValue

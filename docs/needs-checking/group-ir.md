@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#981](https://github.com/Ajmalpshaik/Heron-AI/issues/981) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+Tracked as GitHub issue [#1575](https://github.com/Ajmalpshaik/Heron-AI/issues/1575) since 2026-12-01: check IR17 - tick it there.
+
 Tracked as GitHub issue [#1571](https://github.com/Ajmalpshaik/Heron-AI/issues/1571) since 2026-12-01: check IR16 - tick it there.
 
 Tracked as GitHub issue [#1568](https://github.com/Ajmalpshaik/Heron-AI/issues/1568) since 2026-11-30: check IR15 - tick it there.
@@ -153,3 +155,26 @@ can be run in the same sitting.
 
 **Not asked here:** Revit 2021 to 2027; `lossCoefficient` on a pipe connector, which may have the same shape
 and is IR11's question, unchanged by version 6.
+
+### Added 2026-12-01 - IR17: version 7's Flow Configuration "Fixture Units" on a pipe connector ([row 5b-2112](../fragment-issues/row-5b-2112.md))
+
+On 2026-12-01, on the owner's PC (Revit 2020, through the chat, a fan coil unit family), `SET_FAMILY_CONNECTOR_ROLES`
+refused `flowConfiguration=Fixture Units` on a Sanitary pipe connector - *"not one of Calculated, Preset, System,
+Demand on a pipe connector"* (run `wf-20261201-082943-0152-e297`) - and kept `flowConfiguration=Demand` (run
+`wf-20261201-082946-0153-c989`). Fixture Units is what Revit's Properties show; Demand is only the API's name.
+Version 7 (FRG-MEP-055, DRAFT) takes Fixture Units, still takes Demand, and names it Fixture Units in every reply.
+**None of it has run in Revit.**
+
+**Where:** Revit 2020 only - the owner's Windows PC; nothing in the cloud can run it. Heron from the branch of the
+pull request that carries row 5b-2112's fix (stacked on [#1573](https://github.com/Ajmalpshaik/Heron-AI/pull/1573)),
+or `main` once both merge, its add-in built from it. A scratch Mechanical Equipment family from
+`Metric Mechanical Equipment.rft`, in `%TEMP%\heron-work\group-ir` - never a job model and never the owner's own
+family - with a Sanitary pipe connector (round, Flow Configuration Calculated) and a duct connector; IR16's family
+will do, and IR16 and IR17 can be run in the same sitting. Every part rolled back unless the owner chooses Keep.
+Through the chat (`revit_change`), the route the refused call took; write down which route.
+
+| # | Run | Look for |
+|---|---|---|
+| **IR17** | Revit 2020: `SET_FAMILY_CONNECTOR_ROLES` version 7's Flow Configuration (row 5b-2112), each part rolled back unless the owner chooses Keep. **(a)** the Sanitary pipe connector, settings "flowConfiguration=Fixture Units". **(b)** the same connector back at Calculated, settings "flowConfiguration=Demand". **(c)** the negative: the DUCT connector, settings "flowConfiguration=Fixture Units". **(d)** the negative: the Sanitary connector, settings "flowConfiguration=Fixture Unit Count" | **(a)** runs; `changed` says Flow Configuration Calculated -> **Fixture Units**; the connector's row and its Properties read Flow Configuration Fixture Units. **(b)** runs; `changed` and the row say **Fixture Units**, not Demand. **(c)** refused before anything changes - not one of Calculated, Preset, System on a duct connector - nothing changed. **(d)** refused before anything changes, the list naming Calculated, Preset, System, **Fixture Units** and never Demand - nothing changed. **A FAIL proves something:** (a) refused means the word did not reach Demand - write down the refusal's words; a reply reading Demand means a place still shows the enum's name - write down which. **Then**, and only on the owner's word, with IR16 done too, after the proof draft: `python brain/heron_validate.py accept set-family-connector-roles --by "Ajmal PS"` |
+
+**Not asked here:** Revit 2021 to 2027.

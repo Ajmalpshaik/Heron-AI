@@ -234,7 +234,43 @@ positive:
       words why (Group BZ's BZ6 never ran; the duct side is first measured
       here)
 
+  # VERSION 7, ROW 5b-2112 (2026-12-01): Flow Configuration "Fixture Units"
+  # on a PIPE connector. Version 6 refused it as not one of "Calculated,
+  # Preset, System, Demand" (run wf-20261201-082943-0152-e297, Revit 2020)
+  # and kept "Demand" (run wf-20261201-082946-0153-c989), so the first case
+  # fails on the old C#. Group IR, IR17.
+  - given: >
+      VERSION 7. A scratch Mechanical Equipment family with a Sanitary pipe
+      connector, round, Flow Configuration Calculated; that connector,
+      settings "flowConfiguration=Fixture Units"
+    expect: >
+      runs; changed says Flow Configuration Calculated -> Fixture Units (not
+      Demand); the connector's row and its Properties read Flow
+      Configuration Fixture Units. Before the fix: refused, nothing changed
+
+  - given: >
+      the same connector set back to Calculated; settings
+      "flowConfiguration=Demand"
+    expect: >
+      runs as before; changed and the row say Fixture Units - the API's
+      word is still taken, and answered with Revit's
+
 negative:
+  - given: >
+      VERSION 7. A duct connector on the same family; settings
+      "flowConfiguration=Fixture Units"
+    expect: >
+      refused before anything changes - Flow Configuration "Fixture Units"
+      is not one of Calculated, Preset, System on a duct connector - and
+      nothing changed
+
+  - given: >
+      the Sanitary pipe connector; settings "flowConfiguration=Fixture Unit
+      Count"
+    expect: >
+      refused before anything changes, the list naming Calculated, Preset,
+      System, Fixture Units - never Demand - and nothing changed
+
   - given: >
       VERSION 6. The electrical connector on "Power Port"; settings
       "pressureDrop=25000"
