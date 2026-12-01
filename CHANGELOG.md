@@ -23,8 +23,10 @@ listed at the end of this section.
 - **62 tools went from DRAFT to PROVEN**, each proved against a real Revit model and signed by the owner
   or on his word, on Revit 2020 and Revit 2024 ([#1274](https://github.com/Ajmalpshaik/Heron-AI/pull/1274), [#1275](https://github.com/Ajmalpshaik/Heron-AI/pull/1275), [#1324](https://github.com/Ajmalpshaik/Heron-AI/pull/1324),
   [#1335](https://github.com/Ajmalpshaik/Heron-AI/pull/1335), [#1361](https://github.com/Ajmalpshaik/Heron-AI/pull/1361), [#1385](https://github.com/Ajmalpshaik/Heron-AI/pull/1385), [#1431](https://github.com/Ajmalpshaik/Heron-AI/pull/1431),
-  [#1450](https://github.com/Ajmalpshaik/Heron-AI/pull/1450), [#1481](https://github.com/Ajmalpshaik/Heron-AI/pull/1481)). **9 went back from PROVEN to DRAFT** because their code was fixed, and a
-  fix is proved again before a chat may use it to change a model (D-30).
+  [#1450](https://github.com/Ajmalpshaik/Heron-AI/pull/1450), [#1481](https://github.com/Ajmalpshaik/Heron-AI/pull/1481), and fixes proved in their own pull request: [#1273](https://github.com/Ajmalpshaik/Heron-AI/pull/1273),
+  [#1436](https://github.com/Ajmalpshaik/Heron-AI/pull/1436), [#1437](https://github.com/Ajmalpshaik/Heron-AI/pull/1437), [#1470](https://github.com/Ajmalpshaik/Heron-AI/pull/1470)). **9 went back from PROVEN to DRAFT** because their code
+  was changed - fixed or widened - and changed code is proved again before a chat may use it to change a
+  model (D-30).
 - **At this tag: 538 PROVEN, 79 DRAFT, 137 retired** (v0.3.0: 482, 129, 135). Every PROVEN tool's proof
   still matches its code, so all 538 are usable in a chat; of the 79 DRAFT, 26 only read or only change
   what is shown and still run, saying DRAFT, and 53 are refused until proved (v0.3.0: 36 and 93) - the
@@ -102,7 +104,7 @@ listed at the end of this section.
   Delete box and a DRAFT tool's Keep or Discard are not shown, and the chat asks in words instead ([D-197](docs/decisions/D-197.md),
   [#1277](https://github.com/Ajmalpshaik/Heron-AI/pull/1277)); a Delete box closed unanswered, or one that closed
   by itself, is said as such, never as the modeller's choice
-  ([#1281](https://github.com/Ajmalpshaik/Heron-AI/pull/1281), [#1310](https://github.com/Ajmalpshaik/Heron-AI/pull/1310), [#1433](https://github.com/Ajmalpshaik/Heron-AI/pull/1433)).
+  ([#1310](https://github.com/Ajmalpshaik/Heron-AI/pull/1310), [#1433](https://github.com/Ajmalpshaik/Heron-AI/pull/1433)).
 - **The Changes switch cannot be missed:** its *Turn Changes on?* question opens in front of Settings, and
   Settings says when a press changed nothing ([#1369](https://github.com/Ajmalpshaik/Heron-AI/pull/1369)).
 - **Every chat gets the modeller's scope in plain words** - their selection or the active view, only what
@@ -144,8 +146,9 @@ listed at the end of this section.
 ### Still owed
 
 - **Not signed.** No code-signing certificate yet; the Setup's name says `unsigned` ([D-173](docs/decisions/D-173.md), [D-190](docs/decisions/D-190.md)).
-- **A Setup's own build has never loaded in a Revit.** v0.3.0's Setup was checked file by file and not
-  installed into one (check OA13 in [Group OA](docs/needs-checking/group-oa.md)); the v0.4.0 release
+- **No published Setup's own build has been seen loading in a Revit.** v0.3.0's Setup was checked file
+  by file and not installed into one (check OA13 in [Group OA](docs/needs-checking/group-oa.md)); the
+  one Setup build seen loading is an earlier build of 2026-11-16, in Revit 2020 (OA5). The v0.4.0 release
   notes say what was run with its Setup. Heron's add-in, deployed from a build, ran in Revit 2020 and
   2024 for every proof above.
 - **Revit 2021, 2022, 2023 and 2025 have never been run.** On 2026 and 2027 Heron is built and was

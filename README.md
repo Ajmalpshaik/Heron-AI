@@ -129,7 +129,7 @@ apps › Heron AI › Uninstall. Your own Heron settings and history stay.
 | | |
 |---|---|
 | **v0.4.0's Setup** | Its release notes say how it was built and checked, and what was run with that exact file |
-| **A Setup's own build in a Revit** | **Not seen loading yet.** v0.3.0's Setup was checked file by file and not installed into a Revit. Heron's add-in deployed from a build ran in Revit 2020 and 2024 for every tool proved there |
+| **A published Setup's own build in a Revit** | **Not seen loading yet.** v0.3.0's Setup was checked file by file and not installed into a Revit; an earlier Setup build loaded in Revit 2020 on 2026-11-16. Heron's add-in deployed from a build ran in Revit 2020 and 2024 for every tool proved there |
 | **Run on the owner's PC with v0.2.0's Setup, 2026-11-16** | Installed Heron into Revit 2020, 2024, 2026 and 2027, its Python side said `READY`, and Uninstall took everything back out |
 | **Never run** | Revit 2021, 2022, 2023 and 2025 |
 | **Not signed** | No code-signing certificate yet ([D-190](docs/DECISIONS.md)). Every file on the release page is listed with its SHA-256 in `checksums.txt`, and the Setup's own SHA-256 is in the release notes |
