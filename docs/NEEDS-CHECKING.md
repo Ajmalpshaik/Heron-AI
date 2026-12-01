@@ -1799,3 +1799,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RL - shorter replies from the doors: a card's constants and code tables named, one report printed once - one family build on the owner's PC (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rl.md`](needs-checking/group-rl.md)
+
+## Group RN - CONVERT_CAD_TO_DIRECTSHAPE version 2: each skip counted for its own reason, and no empty direct shape left - DRAFT until proved (2026-12-01)
+
+**Its own file:** [`needs-checking/group-rn.md`](needs-checking/group-rn.md)
