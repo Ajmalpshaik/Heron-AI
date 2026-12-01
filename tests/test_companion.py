@@ -2100,6 +2100,28 @@ def test_sprinkler_panel():
           and panel.report_file(token, "html")[0].startswith(folder)
           and panel.report_file("wrong", "html") is None and panel.report_file(token, "csv") is None,
           "the sheet opens through the key this page was given, html or pdf only")
+    # FRAGMENT-ISSUES 5b-2103: Recalculate keeps the folder the modeller chose, and a
+    # Recalculate overtaken by a newer system opened meanwhile is not shown.
+    check(panel.current()["report_folder"] == folder,
+          "the folder chosen for the report is held on the page")
+    again = panel.calculate(body)
+    check(again["ok"] and panel.current()["report_folder"] == folder
+          and panel.current()["report"] is None,
+          "Recalculate keeps the chosen report folder (the old report is still cleared)")
+    newer = brain_seam.sprinkler_hydraulics(network, {}, save=False)
+
+    def calc_overtaken(net, inputs, identity):
+        panel.open("Project2", newer, ("Project2", "", "11"), read_at="09:00:00")
+        return brain_seam.sprinkler_hydraulics(net, inputs, save=False)
+    panel.calculate_hook = calc_overtaken
+    held_before = panel.current()
+    lost = panel.calculate(body)
+    now = panel.current()
+    check(lost["ok"] is False and lost["said"] == hc.SprinklerPanel.OVERTAKEN
+          and now["document"] == "Project2" and now["read_at"] == "09:00:00"
+          and held_before["document"] == "Project1",
+          "a Recalculate overtaken by a newer system is refused and the newer one stays")
+    panel.calculate_hook = calc
     source = io.open(os.path.join(ROOT, "mcp", "companion", "heron_companion.py"),
                      encoding="utf-8").read()
     for route in ("/api/sprinkler", "/api/sprinkler/view", "/api/sprinkler/calculate",
