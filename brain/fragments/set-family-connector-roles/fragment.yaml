@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -222,72 +222,87 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-12'
+  date: '2026-12-02'
   by: Ajmal PS
-  model: Heron Connector Shape Test (1,533 elements), Revit 2020, session 45552
-  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned addParameterFor Func`3, all 2 item(s)
-    [Domestic Cold Water, Supply Air], angleOf Func`2, anyDomain Func`2, asked 0 item(s),
-    changeHost (null), changed 2 item(s) [duct connector 2583 on "Box Top": shape rectangular
-    -> round..., duct connector 2583 on "Box Top": diameter <- Neck Diameter.], connectorReport
-    2 connector(s), read back: pipe connector 2572 on "Box Front", Domestic Cold Water, round
-    250 mm (diameter <- Neck Diameter), flow Bidirectional, flow configuration Calculated,
-    no slope adjustments, pointing front (-Y), at X 0, Y -150, Z 150 mm - PRIMARY, not linked;
-    duct connector 2583 on "Box Top", Supply Air, round 250 mm (diameter <- Neck Diameter),
-    flow Bidirectional, flow configuration Calculated, pointing up, at X 0, Y 0, Z 300 mm
-    - PRIMARY, not linked., dbNamespace Autodesk.Revit.DB, domainWords Func`2, drivenBy Func`3,
-    ductOrPipe Func`2, electricalOnly Func`2, electricalWords Func`2, enumNames Func`2, enumRead
-    Func`3, enumWord Func`3, findings 2 item(s) [Before: pipe connector 2572 on "Box Front",
-    Domestic Cold Wa..., 2 connector(s), read back: pipe connector 2572 on "Box Front...],
-    flags BindingFlags, flip false, flowConfigurationOf Func`2, flowDirectionOf Func`2, flowOf
-    Func`2, fm FamilyManager, halfMillimetre 0.00164041994750656, hostPlane (null), hostTargets
-    0 entry(ies), invariant CultureInfo, kindOf Func`2, kindWords Func`2, label Func`2, loadClassAsked
-    false, lossMethodOf Func`2, mm Func`2, moreWords Func`2, notAFamily false, onPlanes 2
-    entry(ies), ownName Func`2, parameterOf Func`3, pascal 0.3048, perDegree 0.0174532925199433,
-    perLitrePerSecond 0.0353146667214886, perVolt 10.7639104167097, pipeOnly Func`2, pointing
-    Func`2, powerFactorStateOf Func`2, problems 0 item(s), reading false, refused (null),
-    revitAssembly RuntimeAssembly, revitPerUnit Func`3, row Func`2, sameKind Func`3, shapeBip
-    Func`2, shownAs 6 entry(ies), sizeWords Func`2, sizesAsked true, spaced Func`2, squash
-    Func`2, targets 1 item(s) [Supply Air], tickKeys 7 entry(ies), ticks 0 item(s), typed
-    0 item(s), typedKeys 15 entry(ies), typedValue Func`3, underDimensions Tuple`3, underLoads
-    Tuple`3, underMechanical Tuple`3, wantCoefficient (null), wantDescription (null), wantFlowConfiguration
-    (null), wantFlowDirection (null), wantHost (null), wantLoadClass (null), wantLossMethod
-    (null), wantPowerFactorState (null), wantPressure (null), wantPrimary (null), wantShape
-    ConnectorProfileType, wantSizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], wantSystem
-    (null). inputs came connectors as given; settings as given; primary as given; links as
-    given. on Heron Connector Shape Test'
-  negative_case: 'run with connectors=Box Top, settings=sizeParameters=Neck Diameter, primary=,
-    links= instead - chosen because it should not contain what this fragment reports - run
-    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
-    returned addParameterFor Func`3, all 2 item(s) [Domestic Cold Water, Supply Air], angleOf
-    Func`2, anyDomain Func`2, asked 0 item(s), changeHost (null), changed 0 item(s), connectorReport
+  model: Heron Prove Unit (1,534 elements), Revit 2020, session 31660
+  positive_case: 'run ONCE on the live model on 2026-12-02 with NO Keep or Discard box - the
+    owner''s Ask to Delete switch was off in Revit (D-197) - so NOBODY LOOKED at the result
+    in Revit; Revit kept it as one undo step. returned addParameterFor Func`3, all 5 item(s)
+    [Supply Air, Hydronic Supply, Sanitary, ...], angleOf Func`2, anyDomain Func`2, asked
+    0 item(s), builtInName Func`2, changeHost (null), changed 2 item(s) [pipe connector 2580:
+    Loss Method Not Defined -> Specific Los..., pipe connector 2580: Pressure Drop 25000 Pa.],
+    connectorReport 5 connector(s), read back: duct connector 2579, Supply Air, rectangular
+    600 x 400 mm (width <- Duct Width, height <- Duct Height), flow Bidirectional, flow configuration
+    Calculated, pointing up, at X 0, Y 0, Z 300 mm - PRIMARY, not linked; pipe connector 2580,
+    Hydronic Supply, round 20 mm (diameter <- Pipe Dia A), flow Bidirectional, flow configuration
+    Calculated, loss method Specific Loss, no slope adjustments, pointing down, at X -200,
+    Y 0, Z -50 mm - PRIMARY, not linked; pipe connector 2581, Sanitary, round 25 mm (diameter
+    <- Pipe Dia B), flow Bidirectional, flow configuration Calculated, no slope adjustments,
+    pointing down, at X 200, Y 0, Z -50 mm - secondary, not linked; pipe connector 2582, Domestic
+    Cold Water, round 20 mm (diameter <- Pipe Dia C), flow Bidirectional, flow configuration
+    Calculated, no slope adjustments, pointing down, at X 0, Y 100, Z -50 mm - secondary,
+    not linked; electrical connector 2583, Power Balanced, no size, 0 V, 1 pole(s), 0 VA,
+    power factor 1, power factor state Lagging, load classification Other, pointing right
+    (+X), at X 300, Y 0, Z 150 mm - PRIMARY, not linked., dbNamespace Autodesk.Revit.DB, domainWords
+    Func`2, drivenBy Func`3, ductOrPipe Func`2, electricalOnly Func`2, electricalWords Func`2,
+    enumNames Func`2, enumRead Func`3, enumWord Func`3, findings 3 item(s) [pipe connector
+    2580''s Pressure Drop is Revit''s RBS_PIPE_PRES..., Before: duct connector 2579, Supply
+    Air, rectangular 600 x 4..., 5 connector(s), read back: duct connector 2579, Supply Air,
+    ...], flags BindingFlags, flip false, flowConfigurationOf Func`2, flowDirectionOf Func`2,
+    flowOf Func`2, fm FamilyManager, halfMillimetre 0.00164041994750656, hostPlane (null),
+    hostTargets 0 entry(ies), invariant CultureInfo, kindOf Func`2, kindWords Func`2, label
+    Func`2, loadClassAsked false, lossMethodOf Func`2, mm Func`2, moreWords Func`2, notAFamily
+    false, numberNames Func`2, onPlanes 5 entry(ies), ownName Func`2, parameterOf Func`3,
+    pascal 0.3048, perDegree 0.0174532925199433, perLitrePerSecond 0.0353146667214886, perVolt
+    10.7639104167097, pipeOnly Func`2, pointing Func`2, powerFactorStateOf Func`2, pressureOf
+    Func`2, problems 0 item(s), reading false, refused (null), revitAssembly RuntimeAssembly,
+    revitPerUnit Func`3, row Func`2, sameKind Func`3, shapeBip Func`2, shownAs 7 entry(ies),
+    sizeWords Func`2, sizesAsked false, spaced Func`2, squash Func`2, targets 1 item(s) [Hydronic
+    Supply], tickKeys 7 entry(ies), ticks 0 item(s), typed 0 item(s), typedKeys 15 entry(ies),
+    typedValue Func`3, underDimensions Tuple`3, underLoads Tuple`3, underMechanical Tuple`3,
+    wantCoefficient (null), wantDescription (null), wantFlowConfiguration (null), wantFlowDirection
+    (null), wantHost (null), wantLoadClass (null), wantLossMethod Specific Loss, wantPowerFactorState
+    (null), wantPressure 7620, wantPrimary (null), wantShape (null), wantSizes 0 item(s),
+    wantSystem (null). inputs came connectors as given; settings as given; primary not given
+    - "", the card''s own default (optional); links not given - "", the card''s own default
+    (optional). on Heron Prove Unit'
+  negative_case: run with connectors=2583, settings=pressureDrop=25000 instead - chosen because
+    it should not contain what this fragment reports - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned addParameterFor Func`3,
+    all 5 item(s) [Supply Air, Hydronic Supply, Sanitary, ...], angleOf Func`2, anyDomain
+    Func`2, asked 0 item(s), builtInName Func`2, changeHost (null), changed 0 item(s), connectorReport
     , dbNamespace Autodesk.Revit.DB, domainWords Func`2, drivenBy Func`3, ductOrPipe Func`2,
     electricalOnly Func`2, electricalWords Func`2, enumNames Func`2, enumRead Func`3, enumWord
-    Func`3, findings 1 item(s) [Nothing was changed. duct connector 2583 on "Box Top" is rec...],
+    Func`3, findings 1 item(s) [Nothing was changed. electrical connector 2583 is an electri...],
     flags BindingFlags, flip false, flowConfigurationOf Func`2, flowDirectionOf Func`2, flowOf
     Func`2, fm FamilyManager, halfMillimetre 0.00164041994750656, hostPlane (null), hostTargets
     0 entry(ies), invariant CultureInfo, kindOf Func`2, kindWords Func`2, label Func`2, loadClassAsked
-    false, lossMethodOf Func`2, mm Func`2, moreWords Func`2, notAFamily false, onPlanes 2
-    entry(ies), ownName Func`2, parameterOf Func`3, pascal 0.3048, perDegree 0.0174532925199433,
-    perLitrePerSecond 0.0353146667214886, perVolt 10.7639104167097, pipeOnly Func`2, pointing
-    Func`2, powerFactorStateOf Func`2, problems 1 item(s) [duct connector 2583 on "Box Top"
-    is rectangular: TWO length ...], reading false, refused Nothing was changed. duct connector
-    2583 on "Box Top" is rectangular: TWO length parameters, width then height. A connector
-    placed by hand comes in Rectangular - give "shape=Round" in the same call to tie one diameter.,
-    revitAssembly RuntimeAssembly, revitPerUnit Func`3, row Func`2, sameKind Func`3, shapeBip
-    Func`2, shownAs 6 entry(ies), sizeWords Func`2, sizesAsked true, spaced Func`2, squash
-    Func`2, targets 1 item(s) [Supply Air], tickKeys 7 entry(ies), ticks 0 item(s), typed
-    0 item(s), typedKeys 15 entry(ies), typedValue Func`3, underDimensions Tuple`3, underLoads
-    Tuple`3, underMechanical Tuple`3, wantCoefficient (null), wantDescription (null), wantFlowConfiguration
-    (null), wantFlowDirection (null), wantHost (null), wantLoadClass (null), wantLossMethod
-    (null), wantPowerFactorState (null), wantPressure (null), wantPrimary (null), wantShape
-    (null), wantSizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], wantSystem (null). inputs
-    came connectors as given; settings as given; primary as given; links as given. on Heron
-    Connector Shape Test'
+    false, lossMethodOf Func`2, mm Func`2, moreWords Func`2, notAFamily false, numberNames
+    Func`2, onPlanes 5 entry(ies), ownName Func`2, parameterOf Func`3, pascal 0.3048, perDegree
+    0.0174532925199433, perLitrePerSecond 0.0353146667214886, perVolt 10.7639104167097, pipeOnly
+    Func`2, pointing Func`2, powerFactorStateOf Func`2, pressureOf Func`2, problems 1 item(s)
+    [electrical connector 2583 is an electrical connector - Press...], reading false, refused
+    Nothing was changed. electrical connector 2583 is an electrical connector - Pressure Drop
+    is a duct or pipe connector's., revitAssembly RuntimeAssembly, revitPerUnit Func`3, row
+    Func`2, sameKind Func`3, shapeBip Func`2, shownAs 7 entry(ies), sizeWords Func`2, sizesAsked
+    false, spaced Func`2, squash Func`2, targets 1 item(s) [Power - Balanced], tickKeys 7
+    entry(ies), ticks 0 item(s), typed 0 item(s), typedKeys 15 entry(ies), typedValue Func`3,
+    underDimensions Tuple`3, underLoads Tuple`3, underMechanical Tuple`3, wantCoefficient
+    (null), wantDescription (null), wantFlowConfiguration (null), wantFlowDirection (null),
+    wantHost (null), wantLoadClass (null), wantLossMethod (null), wantPowerFactorState (null),
+    wantPressure 7620, wantPrimary (null), wantShape (null), wantSizes 0 item(s), wantSystem
+    (null). inputs came connectors as given; settings as given; primary not given - "", the
+    card's own default (optional); links not given - "", the card's own default (optional).
+    on Heron Prove Unit
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 334167c5b046a931
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: ee1c3ab736ec7493
+  fingerprint: f04724ca4c740a40
   releases:
   - release: '2024'
     date: '2026-11-12'
@@ -295,36 +310,37 @@ proof:
     model: Heron Connector Shape Test 2024, Revit 2024, session 44572 - the count is NOT recorded
       because 1,735 elements was measured on R24 Line Lock, the document in front, and this
       ran against another one (row 15)
-    positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
-      the transaction group ROLLED BACK afterwards. returned addParameterFor Func`3, all 2 item(s)
-      [Domestic Cold Water, Supply Air], angleOf Func`2, anyDomain Func`2, asked 0 item(s),
-      changeHost RuntimeMethodInfo, changed 2 item(s) [duct connector 2805 on "Box Top": shape
-      rectangular -> round..., duct connector 2805 on "Box Top": diameter <- Neck Diameter.],
-      connectorReport 2 connector(s), read back: pipe connector 2804 on "Box Front", Domestic
-      Cold Water, round 250 mm (diameter <- Neck Diameter), flow Bidirectional, flow configuration
-      Calculated, no slope adjustments, pointing front (-Y), at X 0, Y -150, Z 150 mm - PRIMARY,
-      not linked; duct connector 2805 on "Box Top", Supply Air, round 250 mm (diameter <- Neck
-      Diameter), flow Bidirectional, flow configuration Calculated, pointing up, at X 0, Y 0,
-      Z 300 mm - PRIMARY, not linked., dbNamespace Autodesk.Revit.DB, domainWords Func`2, drivenBy
-      Func`3, ductOrPipe Func`2, electricalOnly Func`2, electricalWords Func`2, enumNames Func`2,
-      enumRead Func`3, enumWord Func`3, findings 3 item(s) [duct connector 2805 on "Box Top"
-      is round now, and still car..., Before: pipe connector 2804 on "Box Front", Domestic Cold
-      Wa..., 2 connector(s), read back: pipe connector 2804 on "Box Front...], flags BindingFlags,
-      flip false, flowConfigurationOf Func`2, flowDirectionOf Func`2, flowOf Func`2, fm FamilyManager,
-      halfMillimetre 0.00164041994750656, hostPlane (null), hostTargets 0 entry(ies), invariant
-      CultureInfo, kindOf Func`2, kindWords Func`2, label Func`2, loadClassAsked false, lossMethodOf
-      Func`2, mm Func`2, moreWords Func`2, notAFamily false, onPlanes 2 entry(ies), ownName
-      Func`2, parameterOf Func`3, pascal 0.3048, perDegree 0.0174532925199433, perLitrePerSecond
-      0.0353146667214886, perVolt 10.7639104167097, pipeOnly Func`2, pointing Func`2, powerFactorStateOf
-      Func`2, problems 0 item(s), reading false, refused (null), revitAssembly RuntimeAssembly,
-      revitPerUnit Func`3, row Func`2, sameKind Func`3, shapeBip Func`2, shownAs 6 entry(ies),
-      sizeWords Func`2, sizesAsked true, spaced Func`2, squash Func`2, targets 1 item(s) [Supply
-      Air], tickKeys 7 entry(ies), ticks 0 item(s), typed 0 item(s), typedKeys 15 entry(ies),
-      typedValue Func`3, underDimensions Tuple`3, underLoads Tuple`3, underMechanical Tuple`3,
-      wantCoefficient (null), wantDescription (null), wantFlowConfiguration (null), wantFlowDirection
-      (null), wantHost (null), wantLoadClass (null), wantLossMethod (null), wantPowerFactorState
-      (null), wantPressure (null), wantPrimary (null), wantShape ConnectorProfileType, wantSizes
-      1 item(s) [Autodesk.Revit.DB.FamilyParameter], wantSystem (null). inputs came connectors
+    positive_case: 'run as it would normally be run - run inside a transaction, and Revit
+      reported the transaction group ROLLED BACK afterwards. returned addParameterFor Func`3,
+      all 2 item(s) [Domestic Cold Water, Supply Air], angleOf Func`2, anyDomain Func`2, asked
+      0 item(s), changeHost RuntimeMethodInfo, changed 2 item(s) [duct connector 2805 on "Box
+      Top": shape rectangular -> round..., duct connector 2805 on "Box Top": diameter <- Neck
+      Diameter.], connectorReport 2 connector(s), read back: pipe connector 2804 on "Box Front",
+      Domestic Cold Water, round 250 mm (diameter <- Neck Diameter), flow Bidirectional, flow
+      configuration Calculated, no slope adjustments, pointing front (-Y), at X 0, Y -150,
+      Z 150 mm - PRIMARY, not linked; duct connector 2805 on "Box Top", Supply Air, round
+      250 mm (diameter <- Neck Diameter), flow Bidirectional, flow configuration Calculated,
+      pointing up, at X 0, Y 0, Z 300 mm - PRIMARY, not linked., dbNamespace Autodesk.Revit.DB,
+      domainWords Func`2, drivenBy Func`3, ductOrPipe Func`2, electricalOnly Func`2, electricalWords
+      Func`2, enumNames Func`2, enumRead Func`3, enumWord Func`3, findings 3 item(s) [duct
+      connector 2805 on "Box Top" is round now, and still car..., Before: pipe connector 2804
+      on "Box Front", Domestic Cold Wa..., 2 connector(s), read back: pipe connector 2804
+      on "Box Front...], flags BindingFlags, flip false, flowConfigurationOf Func`2, flowDirectionOf
+      Func`2, flowOf Func`2, fm FamilyManager, halfMillimetre 0.00164041994750656, hostPlane
+      (null), hostTargets 0 entry(ies), invariant CultureInfo, kindOf Func`2, kindWords Func`2,
+      label Func`2, loadClassAsked false, lossMethodOf Func`2, mm Func`2, moreWords Func`2,
+      notAFamily false, onPlanes 2 entry(ies), ownName Func`2, parameterOf Func`3, pascal
+      0.3048, perDegree 0.0174532925199433, perLitrePerSecond 0.0353146667214886, perVolt
+      10.7639104167097, pipeOnly Func`2, pointing Func`2, powerFactorStateOf Func`2, problems
+      0 item(s), reading false, refused (null), revitAssembly RuntimeAssembly, revitPerUnit
+      Func`3, row Func`2, sameKind Func`3, shapeBip Func`2, shownAs 6 entry(ies), sizeWords
+      Func`2, sizesAsked true, spaced Func`2, squash Func`2, targets 1 item(s) [Supply Air],
+      tickKeys 7 entry(ies), ticks 0 item(s), typed 0 item(s), typedKeys 15 entry(ies), typedValue
+      Func`3, underDimensions Tuple`3, underLoads Tuple`3, underMechanical Tuple`3, wantCoefficient
+      (null), wantDescription (null), wantFlowConfiguration (null), wantFlowDirection (null),
+      wantHost (null), wantLoadClass (null), wantLossMethod (null), wantPowerFactorState (null),
+      wantPressure (null), wantPrimary (null), wantShape ConnectorProfileType, wantSizes 1
+      item(s) [Autodesk.Revit.DB.FamilyParameter], wantSystem (null). inputs came connectors
       as given; settings as given; primary as given; links as given. on Heron Connector Shape
       Test 2024'
     negative_case: 'run with connectors=Box Top, settings=sizeParameters=Neck Diameter, primary=,
@@ -333,28 +349,28 @@ proof:
       returned addParameterFor Func`3, all 2 item(s) [Domestic Cold Water, Supply Air], angleOf
       Func`2, anyDomain Func`2, asked 0 item(s), changeHost RuntimeMethodInfo, changed 0 item(s),
       connectorReport , dbNamespace Autodesk.Revit.DB, domainWords Func`2, drivenBy Func`3,
-      ductOrPipe Func`2, electricalOnly Func`2, electricalWords Func`2, enumNames Func`2, enumRead
-      Func`3, enumWord Func`3, findings 1 item(s) [Nothing was changed. duct connector 2805
-      on "Box Top" is rec...], flags BindingFlags, flip false, flowConfigurationOf Func`2, flowDirectionOf
-      Func`2, flowOf Func`2, fm FamilyManager, halfMillimetre 0.00164041994750656, hostPlane
-      (null), hostTargets 0 entry(ies), invariant CultureInfo, kindOf Func`2, kindWords Func`2,
-      label Func`2, loadClassAsked false, lossMethodOf Func`2, mm Func`2, moreWords Func`2,
-      notAFamily false, onPlanes 2 entry(ies), ownName Func`2, parameterOf Func`3, pascal 0.3048,
-      perDegree 0.0174532925199433, perLitrePerSecond 0.0353146667214886, perVolt 10.7639104167097,
-      pipeOnly Func`2, pointing Func`2, powerFactorStateOf Func`2, problems 1 item(s) [duct
-      connector 2805 on "Box Top" is rectangular: TWO length ...], reading false, refused Nothing
-      was changed. duct connector 2805 on "Box Top" is rectangular: TWO length parameters, width
-      then height. A connector placed by hand comes in Rectangular - give "shape=Round" in the
-      same call to tie one diameter., revitAssembly RuntimeAssembly, revitPerUnit Func`3, row
-      Func`2, sameKind Func`3, shapeBip Func`2, shownAs 6 entry(ies), sizeWords Func`2, sizesAsked
-      true, spaced Func`2, squash Func`2, targets 1 item(s) [Supply Air], tickKeys 7 entry(ies),
-      ticks 0 item(s), typed 0 item(s), typedKeys 15 entry(ies), typedValue Func`3, underDimensions
-      Tuple`3, underLoads Tuple`3, underMechanical Tuple`3, wantCoefficient (null), wantDescription
-      (null), wantFlowConfiguration (null), wantFlowDirection (null), wantHost (null), wantLoadClass
-      (null), wantLossMethod (null), wantPowerFactorState (null), wantPressure (null), wantPrimary
-      (null), wantShape (null), wantSizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], wantSystem
-      (null). inputs came connectors as given; settings as given; primary as given; links as
-      given. on Heron Connector Shape Test 2024'
+      ductOrPipe Func`2, electricalOnly Func`2, electricalWords Func`2, enumNames Func`2,
+      enumRead Func`3, enumWord Func`3, findings 1 item(s) [Nothing was changed. duct connector
+      2805 on "Box Top" is rec...], flags BindingFlags, flip false, flowConfigurationOf Func`2,
+      flowDirectionOf Func`2, flowOf Func`2, fm FamilyManager, halfMillimetre 0.00164041994750656,
+      hostPlane (null), hostTargets 0 entry(ies), invariant CultureInfo, kindOf Func`2, kindWords
+      Func`2, label Func`2, loadClassAsked false, lossMethodOf Func`2, mm Func`2, moreWords
+      Func`2, notAFamily false, onPlanes 2 entry(ies), ownName Func`2, parameterOf Func`3,
+      pascal 0.3048, perDegree 0.0174532925199433, perLitrePerSecond 0.0353146667214886, perVolt
+      10.7639104167097, pipeOnly Func`2, pointing Func`2, powerFactorStateOf Func`2, problems
+      1 item(s) [duct connector 2805 on "Box Top" is rectangular: TWO length ...], reading
+      false, refused Nothing was changed. duct connector 2805 on "Box Top" is rectangular:
+      TWO length parameters, width then height. A connector placed by hand comes in Rectangular
+      - give "shape=Round" in the same call to tie one diameter., revitAssembly RuntimeAssembly,
+      revitPerUnit Func`3, row Func`2, sameKind Func`3, shapeBip Func`2, shownAs 6 entry(ies),
+      sizeWords Func`2, sizesAsked true, spaced Func`2, squash Func`2, targets 1 item(s) [Supply
+      Air], tickKeys 7 entry(ies), ticks 0 item(s), typed 0 item(s), typedKeys 15 entry(ies),
+      typedValue Func`3, underDimensions Tuple`3, underLoads Tuple`3, underMechanical Tuple`3,
+      wantCoefficient (null), wantDescription (null), wantFlowConfiguration (null), wantFlowDirection
+      (null), wantHost (null), wantLoadClass (null), wantLossMethod (null), wantPowerFactorState
+      (null), wantPressure (null), wantPrimary (null), wantShape (null), wantSizes 1 item(s)
+      [Autodesk.Revit.DB.FamilyParameter], wantSystem (null). inputs came connectors as given;
+      settings as given; primary as given; links as given. on Heron Connector Shape Test 2024'
     fingerprint: 334167c5b046a931
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

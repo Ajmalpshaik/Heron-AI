@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -207,43 +207,54 @@ contract:
       type: string
 
 proof:
-  date: '2026-11-02'
+  date: '2026-12-02'
   by: Ajmal PS
-  model: Project1, Revit 2020, session 62628 - the count is NOT recorded because 23,799 elements
-    was measured on 4355-BHVD-3D-50S10-BL001A, the document in front, and this ran against
+  model: Heron Prove Project, Revit 2020, session 31660 - the count is NOT recorded because
+    1,534 elements was measured on Heron Prove Unit, the document in front, and this ran against
     another one (row 15)
-  positive_case: 'run with runs=400x200: 80000,0,2700; 83000,0,2700 - the first of 3 tracked
-    inputs - run inside a transaction, and Revit reported the transaction group ROLLED BACK
-    afterwards. returned diameterParam BuiltInParameter, drawn duct, elements 1 item(s) [Duct],
-    heightParam BuiltInParameter, invariant CultureInfo, isConduit false, isDuct true, isFlex
-    false, isFlexDuct false, isFlexPipe false, isPipe false, isTray false, kindSaid any, lengthMm
-    2999.99999999999, maxLengthMm 0, mmPerFoot 304.8, numberStyle NumberStyles, pending 2
-    item(s) [Duct, Duct], pendingAsked 2 item(s) [1.31233595800525, 0.656167979002625], pendingLabel
-    2 item(s) [run 1, segment 1, run 1, segment 1], pendingParam 2 item(s) [RBS_CURVE_WIDTH_PARAM,
-    RBS_CURVE_HEIGHT_PARAM], problems 0 item(s), runDiameter 1 item(s) [0], runHeight 1 item(s)
-    [0.656167979002625], runLabel 1 item(s) [run 1], runPoints 1 item(s) [System.Collections.Generic.List`1[Autodesk.Revit.DB.XYZ]],
-    runTexts 1 item(s) [400x200: 80000,0,2700; 83000,0,2700], runWidth 1 item(s) [1.31233595800525],
+  positive_case: 'run with runs=600x400: 0,0,1300; 0,0,2500 - the first of 3 tracked inputs
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned diameterParam BuiltInParameter, drawn duct, elements 1 item(s) [Duct], endsOpen
+    1 item(s) [run 1, last point: nothing open within 2 mm - a free end], heightParam BuiltInParameter,
+    invariant CultureInfo, isConduit false, isDuct true, isFlex false, isFlexDuct false, isFlexPipe
+    false, isPipe false, isTray false, joinEnds true, joined 1, joints 1 item(s) [run 1, first
+    point (919543) joined to 919514 Mechanical Equi...], kindSaid any, lengthMm 1200, maxLengthMm
+    0, mmPerFoot 304.8, numberStyle NumberStyles, pending 2 item(s) [Duct, Duct], pendingAsked
+    2 item(s) [1.96850393700787, 1.31233595800525], pendingLabel 2 item(s) [run 1, segment
+    1, run 1, segment 1], pendingParam 2 item(s) [RBS_CURVE_WIDTH_PARAM, RBS_CURVE_HEIGHT_PARAM],
+    problems 0 item(s), runDiameter 1 item(s) [0], runEndLabel 1 item(s) [run 1], runFirstPiece
+    1 item(s) [Duct], runHeight 1 item(s) [1.31233595800525], runLabel 1 item(s) [run 1],
+    runLastPiece 1 item(s) [Duct], runPoints 1 item(s) [System.Collections.Generic.List`1[Autodesk.Revit.DB.XYZ]],
+    runTexts 1 item(s) [600x400: 0,0,1300; 0,0,2500], runWidth 1 item(s) [1.96850393700787],
     runsDrawn 1, segments 1, shortest 0.00256026455729167, sized 1, summary 1 run(s) drawn
-    as 1 duct piece(s), 3000 mm along the points given; 1 sized as asked. NOTHING IS CONNECTED
-    - sharing a point is not a joint in Revit. FIT_MEP_JOINTS puts the fittings in and can
-    take these duct pieces straight from here, systemName Supply Air, takesDiameter true,
-    takesWidth true, typeName Mitered Elbows / Tees, widthParam BuiltInParameter. inputs came
-    systemType as given; ductType as given; level as given; runs as given; maxLengthMm not
-    given - "0", the card''s own default (optional); runKind not given - "any", the card''s
-    own default (optional). on Project1'
+    as 1 duct piece(s), 1200 mm along the points given; 1 sized as asked. 1 run end(s) joined
+    to an open connector they land on: run 1, first point (919543) joined to 919514 Mechanical
+    Equipment "Unit A" - 600x400, gap 0 mm. 1 left open: run 1, last point: nothing open within
+    2 mm - a free end. The pieces of a run are NOT joined to each other - sharing a point
+    is not a joint in Revit. FIT_MEP_JOINTS puts the fittings in and can take these duct pieces
+    straight from here, systemName Supply Air, takesDiameter true, takesWidth true, typeName
+    Radius Elbows / Taps, widthParam BuiltInParameter. inputs came systemType as given; ductType
+    as given; level as given; runs as given; maxLengthMm not given - "0", the card''s own
+    default (optional); runKind not given - "any", the card''s own default (optional); joinEnds
+    as given. on Heron Prove Project'
   negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). create-mep-runs\
     \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
     \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
     \ about a set it was not given - is caught here by the answer following the input exactly\
-    \ across 3 different inputs:\n\n      runs=400x200: 80000,0,2700; 83000,0,2700 -> segments\
-    \ 1\n      runs=400x200: 80000,0,2700; 83000,0,2700; 83000,3000,2700 -> segments 2\n \
-    \     runs=400x200: 80000,0,2700; 83000,0,2700; 83000,3000,2700; 86000,3000,2700 -> segments\
-    \ 3\n\n    Different inputs, exact matches every time. A fragment falling back to the\
-    \ active view, the whole model, or a previous run could not do that."
+    \ across 3 different inputs:\n\n      runs=600x400: 0,0,1300; 0,0,2500 -> segments 1\n\
+    \      runs=600x400: 0,0,1300; 0,0,2500; 0,1500,2500 -> segments 2\n      runs=600x400:\
+    \ 0,0,1300; 0,0,2500; 0,1500,2500; 1500,1500,2500 -> segments 3\n\n    Different inputs,\
+    \ exact matches every time. A fragment falling back to the active view, the whole model,\
+    \ or a previous run could not do that."
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 68b00c046ff37806
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.3.0.0
+    addin_hash: ee1c3ab736ec7493
+  fingerprint: 903584d4d4367ce2
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
