@@ -1842,6 +1842,34 @@ def needs_for(root, name):
     return needs
 
 
+
+def sets_from_one(needs):
+    """
+    The element-list needs that would be filled from ONE set the chain
+    carries - two or more needs of elements that the chain would fill under
+    the same name, as `targets` with `binds: elements` beside `elements`.
+    Empty when the card takes one set, or none. Row 129.
+
+    Read as the add-in reads it (`RevitFragment.cs`, `Binds` and
+    `IsElementList`): a need's chain name is its `binds` when it has one,
+    else its own name; a list of `Element`, never of `ElementId`; a value the
+    caller supplies or an ambient one is not a set the chain fills.
+    """
+    by_name = {}
+    for need in needs or []:
+        kind = need.get("type") or ""
+        if "<Element>" not in kind or "ElementId" in kind:
+            continue
+        if need.get("source") in ("request", "ambient"):
+            continue
+        name = need.get("name") or ""
+        by_name.setdefault(need.get("binds") or name, []).append(name)
+    shared = []
+    for names in by_name.values():
+        if len(names) > 1:
+            shared.extend(names)
+    return shared
+
 def pull_values(rest):
     """
     Lift `--set name=value` and `--view NAME` out, leaving the rest in order.
@@ -3280,7 +3308,8 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
     return 0
 
 
-def cmd_prove(names, in_document=None, values=None, session=None, keep_going=False):
+def cmd_prove(names, in_document=None, values=None, session=None, keep_going=False,
+              keep_chain=False):
     """
     Run several fragments against the open model in ONE process.
 
@@ -3293,6 +3322,16 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
     each is named NOT RUN with the step that stopped it, and the run exits 1.
     `keep_going` (`--keep-going`) sends them anyway, for a batch of fragments
     that hand nothing on, and each says it ran after a step that failed.
+
+    A SECOND SET IS NEVER FILLED FROM THE FIRST UNLESS `keep_chain` - row
+    129, the owner's answer on issue #1103 (2026-12-03): make the hand run as
+    strict as the batch. A step that takes two sets of elements the chain
+    would fill from one (`targets` with `binds: elements`) is sent with the
+    chain reset, exactly as `validate` sends the card under test, so it binds
+    from the selection or is refused `needs_unbound` - "nobody was asked",
+    never a false "nothing found" (D-30). `--keep-chain` keeps the chain for
+    it, as `validate --keep-chain` does, and the binding note says the second
+    set was filled from the first. A hand success then predicts a batch one.
 
     ONE PROCESS, ONE LEASE, MANY FRAGMENTS - and that is the whole point.
     The lease identifies a CHAT, and a command line that exits after each
@@ -3431,6 +3470,14 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
         # batch inheriting values from an earlier one.
         if index == 0:
             args["chain"] = "reset"
+        elif not keep_chain and sets_from_one(needs):
+            # ROW 129: AS STRICT AS `validate`. Kept, the chain would fill
+            # every one of these sets from the one set the step before left,
+            # and the batch refuses the same chain unless `keep-chain` is set.
+            args["chain"] = "reset"
+            print("%-30s chain reset first: it takes %s, and prove fills them from one set "
+                  "only with --keep-chain, as validate does (row 129)"
+                  % (name, " and ".join("'%s'" % n for n in sets_from_one(needs))))
 
         if in_document:
             args["document"] = in_document
@@ -4990,6 +5037,10 @@ def main(argv):
         # --keep-going sends the steps after a failed one anyway (row 148).
         keep_going = "--keep-going" in rest
         rest = [r for r in rest if r != "--keep-going"]
+        # --keep-chain lets a step that takes two sets fill both from what the
+        # step before left - as validate --keep-chain does (row 129).
+        keep_chain = "--keep-chain" in rest
+        rest = [r for r in rest if r != "--keep-chain"]
         # prove --in "Project1" report-level-elevations ...  reads a model that is open
         # but not necessarily the one in front.
         rest, session = pull_session(rest)
@@ -5000,12 +5051,17 @@ def main(argv):
         if not rest:
             print("Which fragments? e.g. prove report-level-elevations list-grids")
             print("               or  prove --in \"Project1\" report-level-elevations")
+            print("  --keep-going   send the steps after a failed one anyway")
+            print("  --keep-chain   let a step that takes two sets of elements fill both")
+            print("                 from the one set the step before left, as")
+            print("                 validate --keep-chain does; without it the chain")
+            print("                 is reset before such a step (row 129)")
             return 2
         values = caller_values(pairs)
         if values is None:
             return 2
         return cmd_prove(rest, in_document, values, session=session,
-                         keep_going=keep_going)
+                         keep_going=keep_going, keep_chain=keep_chain)
     if argv[1] == "fragment":
         rest, pairs, _, _, _ = pull_values(argv[2:])
         # --write runs it inside a transaction so a MODIFY fragment can run.
