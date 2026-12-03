@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -88,6 +88,47 @@ contract:
       type: IList<ElementId>
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-03'
+  by: Ajmal PS
+  model: P1102 MEP, Revit 2020, session 17256 - the count is NOT recorded because 21,574 elements
+    was measured on Night Rig 1126, the document in front, and this ran against another one
+    (row 15)
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase''s own values. returned MillimetresPerFoot
+    304.8, Reach 0.05, SearchHeight 98.4251968503937, StartAbove 0.0328083989501312, Tolerance
+    0.0164041994750656, cutOptions SolidCurveIntersectionOptions, findings 4 item(s) [3 rooms
+    or spaces read: 1 reach the underside of the slab ab..., 2 CH/PH I 2 (id 573790): Upper
+    Limit Level 1 +3406 mm, a top..., 3 Stock 3 (id 573791): Upper Limit Level 1 +4000 mm,
+    a top 4..., ...], gapsMm 3 entry(ies), geometryOptions Options, limitOffsetsMm 3 entry(ies),
+    lines 3 item(s) [2 CH/PH I 2 (id 573790): Upper Limit Level 1 +3406 mm, a top..., 3 Stock
+    3 (id 573791): Upper Limit Level 1 +4000 mm, a top 4..., 4 Workshop 4 (id 573792): Upper
+    Limit Level 1 +2750 mm, a to...], noSlabAbove 0 item(s), notSpatial 0 item(s), reachesSlab
+    1 item(s) [573790], roomsCategory 1 item(s) [id -2000160], slabCategories 2 item(s) [OST_Floors,
+    OST_Roofs], spacesCategory 1 item(s) [id -2003600], stopsShort 1 item(s) [573792], throughSlab
+    1 item(s) [573791], unplaced 0 item(s), upperLimits 3 entry(ies). inputs came elements
+    from the selection (3). on P1102 MEP'
+  negative_case: 'run arranged with elementIds=573298,573299,573577 instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running filter-elements-by-id, set-selection with this phase''s own values. returned MillimetresPerFoot
+    304.8, Reach 0.05, SearchHeight 98.4251968503937, StartAbove 0.0328083989501312, Tolerance
+    0.0164041994750656, cutOptions SolidCurveIntersectionOptions, findings 1 item(s) [0 rooms
+    or spaces read: 0 reach the underside of the slab ab...], gapsMm 0 entry(ies), geometryOptions
+    Options, limitOffsetsMm 0 entry(ies), lines 0 item(s), noSlabAbove 0 item(s), notSpatial
+    3 item(s) [573298, 573299, 573577], reachesSlab 0 item(s), roomsCategory 1 item(s) [id
+    -2000160], slabCategories 2 item(s) [OST_Floors, OST_Roofs], spacesCategory 1 item(s)
+    [id -2003600], stopsShort 0 item(s), throughSlab 0 item(s), unplaced 0 item(s), upperLimits
+    0 entry(ies). inputs came elements from the selection (3). on P1102 MEP'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  fingerprint: 44c51bbc0ef52ff6
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
