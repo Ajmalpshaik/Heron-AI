@@ -355,7 +355,7 @@ def _unjudged(evidence, needed, by):
         "WHAT THE TOOLS ACTUALLY DO. The change's `allowed-tools` are "
         "reported as declared. Whether a tool named there can reach the "
         "network or the disk is the tool registry's answer, and that "
-        "lives in mcp/ - which D-48 puts out of this agent's reach.",
+        "lives in mcp/ - which docs/02 section 7 puts out of this agent's reach.",
     ]
 
 
