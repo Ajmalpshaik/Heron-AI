@@ -413,11 +413,36 @@ def formatter_and_measurement():
           "the finding that repeats connectorReport says so")
     before_item = [line for line in after if line.startswith("    1. Before: ")]
     check(before_item and ROWS_BEFORE[4] in before_item[0]
-          and "[parts 1-4 of connectorReport, word for word]" in before_item[0]
+          and "[the end of part 1 of connectorReport, after its label, word for word]" in before_item[0]
+          and "[parts 2-4 of connectorReport, word for word]" in before_item[0]
           and "[part 6 of connectorReport, word for word]" in before_item[0],
           "\"Before:\" keeps the connector that changed whole and names the parts that did not")
-    check(any("is the Nth" in line for line in after),
-          "and one line says what a [part N of X] stands for")
+    # Row 5b-2130: rebuild the Before line from the reply the way a reader does,
+    # and it must be the line that was sent. Each short form is checked against
+    # the report it names: "[part N of X]" is X's Nth part exactly; "[the end of
+    # part N of X, after its label]" is what follows that part's "label: " head.
+    report_text = reply["providesItems"]["findings"]["2"].rstrip(".")
+    report_parts = report_text.split("; ")
+    rebuilt = []
+    body = before_item[0][len("    1. Before: "):]
+    tail = "." if body.endswith(".") else ""
+    for piece in (body[:-1] if tail else body).split("; "):
+        found = re.match(r"^\[(part|parts|the end of part) (\d+)(?:-(\d+))? of connectorReport"
+                         r"(, after its label)?, word for word\]$", piece)
+        if not found:
+            rebuilt.append(piece)
+        elif found.group(1) == "the end of part":
+            rebuilt.append(report_parts[int(found.group(2)) - 1].split(": ", 1)[1])
+        else:
+            first = int(found.group(2))
+            rebuilt.extend(report_parts[first - 1:int(found.group(3) or first)])
+    check("Before: " + "; ".join(rebuilt) + tail == "Before: " + "; ".join(ROWS_BEFORE) + ".",
+          "the Before line, rebuilt from its short forms and connectorReport's own parts, is the line sent")
+    check(not re.search(r"\[parts? 1(-\d+)? of connectorReport", before_item[0]),
+          "a part that is only the end of connectorReport's part 1 is not called part 1")
+    check(any("is the Nth" in line and "[the end of part N of X, after its label]" in line
+              for line in after),
+          "and one line says what a [part N of X] stands for, and what a [the end of part N ...] does")
     for must in ("connectorReport", "changed", "findings", "refused", "notAFamily",
                  "wantSystem", "targets"):
         check(any(line.startswith("  " + must + " ") for line in after),
