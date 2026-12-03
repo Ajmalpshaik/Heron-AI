@@ -200,8 +200,10 @@ def _provides_lines(provides, entries=None, items=None, constants=None):
       - a list item that is word for word another value printed in full here
         says so instead of printing it again; and one whose "; "-separated
         parts are, two or more, word for word parts of such a value names
-        those parts - `[parts 1-4 of connectorReport, word for word]` - and
-        prints only the parts that differ. "Before: ..." beside the read-back
+        those parts - `[parts 2-4 of connectorReport, word for word]` - and
+        prints only the parts that differ. A part that is only the END of X's
+        part, after its "label: " head, says that - `[the end of part 1 of
+        connectorReport, after its label, word for word]` - never "part 1". "Before: ..." beside the read-back
         keeps every connector that changed, whole.
     """
     if not isinstance(provides, dict) or not provides:
@@ -370,33 +372,45 @@ def _provides_lines(provides, entries=None, items=None, constants=None):
             ref_parts = (ref[:-1] if ref.endswith(".") else ref).split("; ")
 
             def match(part):
+                """(index of X's part this is, True when it is that part's end
+                after its "label: " head - not the part word for word)."""
                 for j, whole_part in enumerate(ref_parts):
-                    if whole_part == part or (whole_part.endswith(part)
-                                              and whole_part[:-len(part)].endswith(": ")):
-                        return j
-                return None
+                    if whole_part == part:
+                        return j, False
+                for j, whole_part in enumerate(ref_parts):
+                    if whole_part.endswith(part) and whole_part[:-len(part)].endswith(": "):
+                        return j, True
+                return None, False
 
             marks = []
             for k, part in enumerate(parts):
-                head, j = "", match(part)
+                head, (j, ended) = "", match(part)
                 if j is None and k == 0 and ": " in part[:40]:
                     head, rest = part.split(": ", 1)
                     head += ": "
-                    j = match(rest) if len(rest) >= 40 else None
-                marks.append((j, head))
-            same = set(k for k, (j, _head) in enumerate(marks)
+                    j, ended = match(rest) if len(rest) >= 40 else (None, False)
+                marks.append((j, head, ended))
+            same = set(k for k, (j, _head, _ended) in enumerate(marks)
                        if j is not None and len(parts[k]) - len(marks[k][1]) >= 40)
             if len(same) < 2:
                 continue
             out, k = [], 0
             while k < len(parts):
-                j, head = marks[k]
+                j, head, ended = marks[k]
                 if k not in same:
                     out.append(parts[k])
                     k += 1
                     continue
+                if ended:
+                    # Not X's part word for word: say what it is - the end of
+                    # that part, after its label - and never fold it into a run.
+                    out.append("%s[the end of part %d of %s, after its label, word for word]"
+                               % (head, j + 1, other))
+                    k += 1
+                    continue
                 last = k
                 while last + 1 in same and not marks[last + 1][1] \
+                        and not marks[last + 1][2] \
                         and marks[last + 1][0] == marks[last][0] + 1:
                     last += 1
                 first_no, last_no = j + 1, marks[last][0] + 1
@@ -445,7 +459,9 @@ def _provides_lines(provides, entries=None, items=None, constants=None):
                              % (size - len(sent), len(sent), size))
     if parted:
         lines.append("  A [part N of X] in %s is the Nth \"; \"-separated part of X, printed "
-                     "in this reply - word for word." % " and ".join(sorted(set(parted))))
+                     "in this reply - word for word. A [the end of part N of X, after its "
+                     "label] is what follows the label (the words up to the first \": \") "
+                     "of X's Nth part - not the whole part." % " and ".join(sorted(set(parted))))
     if code:
         lines.append("  NOT PRINTED, holding code rather than data: %s."
                      % ", ".join(code))
