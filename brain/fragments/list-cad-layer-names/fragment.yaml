@@ -1,0 +1,99 @@
+heron-agent: HERON-REVIT-IMP-019
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-072
+semantic-identity: "the layer list of each CAD file linked or imported into this model"
+kind: action
+domain: revit.document
+capability: LIST_CAD_LAYER_NAMES
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# ROW 158, ISSUE #954 (2026-12-03): "what layers are in this dwg" and "what
+# layers are in this cad file" were declared on EXTRACT_CAD_CURVES, a MODIFY,
+# whose survey (no layer named) answers them while creating nothing - but at
+# the risk of a change, so a question resolved by identity to a write (D-86).
+# No read listed a CAD file's layers. This is that read; the two sentences
+# moved here from it.
+#
+# Revit keeps a placed DWG, DXF or DGN as a category named after the file and
+# each layer as a subcategory of it - Visibility/Graphics > Imported
+# Categories. That list is read once per file, however many times it is
+# placed. EXTRACT_CAD_CURVES walks every curve in the drawing to count them per
+# layer; this reads names only, so it is quick on a survey drawing.
+#
+# NOT LIST_CATEGORIES, which lists Object Styles rows by a category's NAME:
+# this starts from the CAD files placed in the model, names each one linked or
+# imported, and needs no file name typed first.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Gives the layer names of every CAD file - DWG, DXF or DGN - placed in this
+  model, file by file, and whether each was linked or imported. It changes
+  nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # One CAD file by its name or the start of it; an EMPTY value reads every
+    # CAD file placed in the model.
+    - name: cadName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: layers
+      # ONE STRING, a line per CAD file: its name, linked or imported, how
+      # many times it is placed, and its layer names sorted.
+      role: result
+      type: string
+    - name: layerCount
+      # Layer names listed, over every file listed.
+      role: result
+      type: int
+    - name: cadFiles
+      # CAD files listed. Zero when the model has none, or none by that name,
+      # which the findings say (D-52).
+      role: accounting
+      type: int
+    - name: skippedImports
+      # Placed CAD files, or files' layer lists, Revit would not give - never
+      # read as a file with no layers (D-64).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. ImportInstance with IsLinked,
+  Element.Category and ViewSpecific, and Category.SubCategories and Name are
+  present 2020 through 2027 - read off the reference assemblies with
+  tools/api-surface on 2026-12-03.
+
+# ROUTING - the same rows are in EXTRACT_CAD_CURVES.
+#
+#   "what layers are in this dwg"        -> here. A QUESTION
+#   "what layers are in this cad file"   -> here
+#   "trace this cad background into
+#    revit lines"                        -> EXTRACT_CAD_CURVES. A CHANGE, and it
+#                                           takes the layer names listed here
+#   "what is linked into this model"     -> LIST_LINKED_MODELS
+#   "import this CAD drawing"            -> IMPORT_CAD
+
+utterances:
+  # MOVED 2026-12-03 from EXTRACT_CAD_CURVES (row 158, issue #954).
+  - what layers are in this cad file
+  - what layers are in this dwg

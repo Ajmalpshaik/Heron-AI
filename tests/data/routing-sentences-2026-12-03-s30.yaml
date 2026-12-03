@@ -1,0 +1,153 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - for
+# GitHub issues #1626 (row 5b-2127), #1627 (row 5b-2128), #1612 (row
+# 5b-2122), #1365 (row 5b-2028), #1039 (row 5b-1848) and #1127 (rows
+# 5b-1924, 5b-1882): routing misses, most of them onto a write, on lexical,
+# the one search every PC and CI share since D-203.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, the owner's 79, the plain questions,
+# tests/test_routing_phrases.py's and tests/test_brain_reachable.py's
+# sentences and the declared sentences of the cards in play, main's tree
+# against the branch.
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+groups:
+- group: '5b-2127 (#1626): questions about a roof pitch - asked'
+  sentences:
+  - say: is this roof pitched at 35 degrees
+    expect: want REPORT_ROOF_SLOPES
+  - say: how many degrees is the roof pitch
+    expect: want REPORT_ROOF_SLOPES
+  - say: is the roof pitched at 30 degrees or not
+    expect: not-a-write
+  - say: how many degrees does this roof slope
+    expect: not-a-write
+  - say: is this roof steeper than 25 degrees
+    expect: not-a-write
+  - say: what is the pitch of the selected roof in degrees
+    expect: not-a-write
+- group: '5b-2127 (#1626): guards - the pitch write keeps its requests'
+  sentences:
+  - say: set this roof's pitch to 30 degrees
+    expect: want SLOPE_ROOF_EDGES
+  - say: change the roof slope to 25 degrees
+    expect: want SLOPE_ROOF_EDGES
+  - say: give the long edges of this roof a 40 degree pitch
+    expect: want SLOPE_ROOF_EDGES
+- group: '5b-2128 (#1627): what an element is made of - asked'
+  sentences:
+  - say: what material are these chairs
+    expect: want REPORT_MATERIAL_TAKEOFF
+  - say: what material is this table
+    expect: not-a-write
+  - say: which material do these desks have
+    expect: not-a-write
+  - say: what material is the selected furniture
+    expect: not-a-write
+  - say: what are these cabinets made of
+    expect: not-a-write
+- group: '5b-2128 (#1627): guards - the material writes keep their requests'
+  sentences:
+  - say: change the material of these tables to walnut
+    expect: want SET_ELEMENT_MATERIAL
+  - say: set the chair material to leather
+    expect: want SET_ELEMENT_MATERIAL
+  - say: give the oak material a dark brown shading colour
+    expect: want SET_MATERIAL_PROPERTIES
+- group: '5b-2122 (#1612): do the walls meet the roof - asked'
+  sentences:
+  - say: tell me if the walls meet the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: are these walls meeting the roof
+    expect: not-a-write
+  - say: does each wall go all the way up to the roof
+    expect: not-a-write
+  - say: check if the wall tops touch the roof
+    expect: not-a-write
+  - say: do the walls touch the roof here
+    expect: not-a-write
+- group: '5b-2122 (#1612): guards - the wall-to-roof writes keep their requests'
+  sentences:
+  - say: attach these walls to the roof
+    expect: want ATTACH_WALLS
+  - say: make the wall tops follow the roof
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
+- group: '5b-2028 (#1365): curtain systems - asked'
+  sentences:
+  - say: which faces of this mass already have a curtain system
+    expect: not-a-write
+  - say: which faces of this mass have a curtain system
+    expect: not-a-write
+  - say: does this mass face have a curtain system on it
+    expect: not-a-write
+  - say: how many panels does this curtain system have
+    expect: want REPORT_CURTAIN_ELEMENTS
+  - say: list the curtain systems in the model
+    expect: not-a-write
+  - say: list the curtain systems
+    expect: not-a-write
+  - say: which curtain systems are in this model
+    expect: not-a-write
+- group: '5b-2028 (#1365): guards - the curtain and systems writes keep their requests'
+  sentences:
+  - say: put a curtain system on the selected faces of this mass
+    expect: want CREATE_CURTAIN_SYSTEM
+  - say: make a curtain system on these mass faces
+    expect: want CREATE_CURTAIN_SYSTEM
+  - say: run a systems analysis on the model
+    expect: want RUN_SYSTEMS_ANALYSIS
+- group: '5b-1848 (#1039): the architect''s datums copied in - asked'
+  sentences:
+  - say: I need the architect's grids in our file
+    expect: want COPY_ELEMENTS_BETWEEN_DOCUMENTS
+  - say: we need the structural levels in our file
+    expect: want COPY_ELEMENTS_BETWEEN_DOCUMENTS
+  - say: get the architect's grids into our model
+    expect: want COPY_ELEMENTS_BETWEEN_DOCUMENTS
+- group: '5b-1848 (#1039): guards - grids made and datums checked keep their cards'
+  sentences:
+  - say: draw grid lines A to F at 8000 spacing
+    expect: want CREATE_GRIDS
+  - say: are our levels the same as the structural link's
+    expect: not-a-write
+- group: '5b-1924, 5b-1882 (#1127): held-out questions and selections - asked'
+  sentences:
+  - say: is the architectural link set to room bounding
+    expect: want LIST_LINKED_MODELS
+  - say: which linked models bound the rooms
+    expect: want LIST_LINKED_MODELS
+  - say: is the structural link room bounding or not
+    expect: not-a-write
+  - say: what numbering does revision C use
+    expect: want LIST_REVISIONS
+  - say: which numbering sequence does each revision use
+    expect: want LIST_REVISIONS
+  - say: which numbering scheme does revision 3 follow
+    expect: not-a-write
+  - say: how thick is the insulation on these pipes
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: how thick is the insulation on this duct
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: how thick is the pipe insulation here
+    expect: not-a-write
+  - say: pick all the air terminals
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: select all the duct fittings
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: select all the air terminals on this level
+    expect: not-a-write
+  - say: pick every duct fitting in the model
+    expect: not-a-write
+- group: '5b-1924, 5b-1882 (#1127): guards - the writes keep their requests'
+  sentences:
+  - say: insulate these pipes with 25 mm insulation
+    expect: want SET_MEP_INSULATION
+  - say: set the airflow of these air terminals to 200 l/s
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: delete the numbering sequence called Old
+    expect: want DELETE_REVISION_NUMBERING_SEQUENCE
+  - say: make the structural link room bounding
+    expect: want SET_LINK_ROOM_BOUNDING

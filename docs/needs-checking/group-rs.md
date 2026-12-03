@@ -1,0 +1,43 @@
+# Needs checking — Group RS
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there.
+
+## Group RS - LIST_CAD_LAYER_NAMES and LIST_PAPER_SIZES: two new reads for questions that were handed a change - DRAFT until proved (2026-12-03)
+
+**Tracked as GitHub issue [#1642](https://github.com/Ajmalpshaik/Heron-AI/issues/1642) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**Why:** [row 158](../fragment-issues/section-5-rows-151-175.md), GitHub issue
+[#954](https://github.com/Ajmalpshaik/Heron-AI/issues/954), worked in a cloud container with no Revit (session S37).
+Three plain questions were declared on tools that change the model, so each resolved to a write by its exact
+words ([D-86](../decisions/D-86.md)), and no read answered them:
+
+- *"what layers are in this dwg"* and *"what layers are in this cad file"* on `EXTRACT_CAD_CURVES`. The new
+  read [`list-cad-layer-names`](../../brain/fragments/list-cad-layer-names/fragment.yaml)
+  (`LIST_CAD_LAYER_NAMES`, DRAFT v1) lists, file by file, the layers of every CAD file linked or imported -
+  the subcategories Revit keeps under the file's own category, the rows of Visibility/Graphics > Imported
+  Categories - and changes nothing.
+- *"what paper sizes can i print"* on `SET_PRINT_SETTINGS`. The new read
+  [`list-paper-sizes`](../../brain/fragments/list-paper-sizes/fragment.yaml) (`LIST_PAPER_SIZES`, DRAFT v1)
+  names the printer chosen in File > Print, lists the paper sizes its driver offers in the driver's order, and
+  the paper the current print setting uses; it sets and prints nothing.
+
+The three sentences moved to the new reads. Both compile on 2020 to 2027 (`tools/check-fragments-compile.py`,
+2026-12-03); measured main against the branch with `tools/score-routing.py --sentences` on lexical, nine
+answers moved, all the wanted way, none the wrong way. **Nothing here has run in Revit.**
+
+**Where:** any release, the add-in from `main` once this merges (`python tools/heron-ready.py`). A **scratch copy**
+of any project - never a working model. Both cards are READ: they open no transaction. RS1 to RS3 have a job file,
+[`tools/jobs/cad-layers-paper-sizes-2026-12-03.yaml`](../../tools/jobs/cad-layers-paper-sizes-2026-12-03.yaml);
+RS4 and RS5 are by hand, because the negative is a different printer chosen between the two runs.
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **RS1** | In the scratch copy, Insert > Import CAD one DWG into Level 1 with *Current view only* ticked, and Insert > Link CAD a second DWG into every view. Count each file's layers in Visibility/Graphics > Imported Categories. Then `LIST_CAD_LAYER_NAMES` with `cadName` empty | `cadFiles` 2; `layers` one line per file - the imported one *"imported, placed 1 time(s), current view only"*, the linked one *"linked"* - each listing exactly the layer names Imported Categories shows under it; `layerCount` their sum; `skippedImports` 0 |
+| **RS2** | *Negative.* The same model, `cadName` "ZZZ NO SUCH DRAWING" | `cadFiles` 0, `layerCount` 0, `layers` empty, and a finding naming both files that ARE placed. **FAIL:** any layer listed |
+| **RS3** | The same model, `cadName` the first few letters of the linked file's name. Then Edit > Undo's list | Only the linked file's line, `cadFiles` 1. Nothing from any run in the undo list |
+| **RS4** | File > Print, choose a PDF printer, OK. Write down which, and the Size list in its Setup. Then `LIST_PAPER_SIZES` | `printerName` that printer; `sizeCount` the number of sizes Setup lists; `paperSizes` the same names in the same order; `currentPaper` the size Setup shows chosen; `unnamedSizes` 0 |
+| **RS5** | *Negative - tracking.* File > Print, choose a DIFFERENT printer whose Size list differs, OK. Then `LIST_PAPER_SIZES` again, and Edit > Undo's list | `printerName` the second printer and `paperSizes` ITS list, not RS4's. Nothing in the undo list. **FAIL:** RS4's list again - the read does not follow the printer chosen |

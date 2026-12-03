@@ -1,0 +1,30 @@
+# 2026-12-03, session S37 (issue #954, row 158) - the proof plan for
+# LIST_CAD_LAYER_NAMES, DRAFT v1, NEEDS-CHECKING Group RS (RS1 to RS3).
+# Read back with `python tools/batch-prove.py <this file> --dry-run`, which runs
+# nothing. NOT RUN IN REVIT - written in a cloud container with no Revit.
+#
+# THE MODEL IS A SCRATCH COPY, never a working model: any project with one DWG
+# imported into Level 1 with Current view only ticked, and a second DWG LINKED
+# into every view. Count each file's layers in Visibility/Graphics > Imported
+# Categories BEFORE the run - that count is what the positive is judged by.
+#
+# LIST_PAPER_SIZES is NOT in this file: its negative is a different printer
+# chosen in File > Print between the two legs, which a batch cannot do. Its
+# run is RS4 and RS5 in the group, by hand through revit_read.
+model: "a scratch copy with one imported and one linked DWG - write down which"
+
+jobs:
+  - fragment: list-cad-layer-names
+    expect: layerCount
+    set:
+      cadName: ""
+    negative-set:
+      # A DIFFERENT VALUE, not an empty one: a file name nothing in the model
+      # has. layerCount must come back 0 and the finding name the two files
+      # that ARE placed.
+      cadName: "ZZZ NO SUCH DRAWING"
+    note: >
+      Positive: cadFiles 2, one line per file - the imported one "imported,
+      placed 1 time(s), current view only", the linked one "linked" - each with
+      exactly the layers Imported Categories shows. Negative: cadFiles 0,
+      layerCount 0, layers empty.
