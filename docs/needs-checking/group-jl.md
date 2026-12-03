@@ -74,3 +74,5 @@ written: `SET_DIVIDED_SURFACE_LAYOUT` reads PROVEN on its card, at version 1 - i
 PS, 2026-11-02, on P1102 Box, Revit 2024, session 59960. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 JL0 to JL13 were what that proof ran is NOT sorted here: for the owner.
+
+**JL12, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed - PASSED.** The seven declared sentences reach `SET_DIVIDED_SURFACE_LAYOUT` by identity; the four questions all reach `REPORT_DIVIDED_SURFACES` by identity - no question reaches this card. *"set the divided surface spacing to 1500 mm"* now reaches `DIVIDE_FAMILY_SURFACE` by identity (it no longer ranks this card first). **Whether it should move here stays the owner's decision.**

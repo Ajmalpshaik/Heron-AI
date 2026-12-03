@@ -74,3 +74,5 @@ A row that fails stays open; nothing in a row changes to make it pass.
 system handed in is *"not a wall"* - the [`facade`](../../brain/skills/facade.yaml) method's route B step 4 says
 to run it on the system, which version 1 does not do either (recorded, not changed here). The glass area by
 orientation is [doc 45 §6](../31-research.md)'s, not this.
+
+**JR10, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed.** *"how many different panel sizes are on this curtain wall"* reaches `REPORT_CURTAIN_ELEMENTS` by identity. Recorded: *"how many different panel sizes does this facade have"* reaches `REPORT_CURTAIN_ELEMENTS` first by ranking; *"group the curtain panels by size"* reaches `REPORT_CURTAIN_ELEMENTS` first too, `SET_CURTAIN_PANEL_TYPE` second - no write answers either, even with no question flag.

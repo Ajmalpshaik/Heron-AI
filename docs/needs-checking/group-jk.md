@@ -81,3 +81,5 @@ Ajmal PS, 2026-11-02, on PHASES RAN AGAINST DIFFERENT DOCUMENTS: P1102 Tripod1, 
 Towers Sample Structural, Revit 2024, session 59960. So where this page calls a card named here DRAFT, or says nothing
 has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether JK0 to
 JK13 were what that proof ran is NOT sorted here: for the owner.
+
+**JK12, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed - PASSED.** The four declared sentences reach `SET_ADAPTIVE_POINT_ORIENTATION` by identity; *"what orientation are the adaptive points"* reaches `REPORT_FAMILY_TEMPLATE` by identity - not run as a change. See [JQ8](group-jq.md) for the other phrasing.

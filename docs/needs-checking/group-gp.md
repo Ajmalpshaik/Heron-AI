@@ -64,3 +64,5 @@ written: `COPY_ELEMENTS` reads PROVEN on its card, at version 5 - its `proof` bl
 on P1102 MEP (21,446 elements), Revit 2020, session 33624. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 GP0 to GP12 were what that proof ran is NOT sorted here: for the owner.
+
+**GP10, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed - PASSED.** *"copy these and keep them on the same workset"* reaches `COPY_ELEMENTS` by identity.
