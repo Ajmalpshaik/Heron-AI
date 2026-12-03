@@ -677,7 +677,7 @@ Lists every design option set and every option in it, which option is primary, w
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You get** | findings, option count, active option |
+| **You get** | findings, option count |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
 | **Capability** | `REPORT_DESIGN_OPTIONS` |
