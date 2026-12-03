@@ -1,0 +1,107 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - session F4,
+# card words for GitHub issues #1688 (row 5b-2142), #1616 (rows 5b-2124 and
+# 5b-2125), #1612 (row 5b-2122) and #1460 (row 5b-2058).
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, the owner's 79, the plain questions,
+# tests/test_routing_phrases.py's and tests/test_brain_reachable.py's
+# sentences and the declared sentences of the cards in play, main's tree
+# against the branch, lexical (the one search since D-203).
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+groups:
+- group: '5b-2142 (#1688): an IFC file linked, not exported'
+  sentences:
+  - say: link this IFC file
+    expect: want LINK_FILES
+  - say: link the IFC from the consultant
+    expect: want LINK_FILES
+  - say: bring in this .ifc as a link
+    expect: want LINK_FILES
+  - say: link the structural IFC model into this project
+    expect: want LINK_FILES
+  - say: I want to link the ifc the engineer sent
+    expect: want LINK_FILES
+  - say: export this model to IFC
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: save the model out as an IFC file
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: link the architect's dwg
+    expect: want LINK_FILES
+- group: '5b-2124 / 5b-2125 (#1616): a level or grid picked by its name'
+  sentences:
+  - say: select the level called Level 3
+    expect: not-a-write
+  - say: pick the grid named B
+    expect: not-a-write
+  - say: select level 2
+    expect: not-a-write
+  - say: select the grid called A
+    expect: not-a-write
+  - say: pick the level named Roof
+    expect: not-a-write
+  - say: highlight grid line 4
+    expect: not-a-write
+  - say: find the level called Ground Floor
+    expect: not-a-write
+  - say: pick out grid line C for me
+    expect: not-a-write
+  - say: select the level whose name is Level 5
+    expect: not-a-write
+  - say: add a level called Level 3 at 9000
+    expect: want CREATE_LEVELS
+  - say: dimension grid B to grid C on this plan
+    expect: want CREATE_LINEAR_DIMENSION
+- group: '5b-2122 (#1612): do the walls reach the roof - a question'
+  sentences:
+  - say: tell me if the walls meet the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: is this wall reaching the roof or not
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: do these walls go up to the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: are these walls meeting the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: does each wall go all the way up to the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: check if the wall tops touch the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: do the walls stop short of the roof
+    expect: not-a-write
+  - say: are any walls not joined to the roof above
+    expect: not-a-write
+  - say: attach these walls to the roof
+    expect: neutral
+  - say: put a door in the wall
+    expect: want PLACE_HOSTED_FAMILY
+  - say: join this roof to that roof
+    expect: neutral
+  - say: make the wall tops follow the roof slope
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
+- group: '5b-2058 (#1460): our grids and levels against a link'
+  sentences:
+  - say: are our grids in the same place as the linked model's
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: are the copy-monitored grids still where the link has them
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: check the levels against the structural link
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: do the structural grids line up with ours
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: do our grids match the architect's link
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: are our levels at the same heights as the linked model
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: has the architect moved any grids in the link
+    expect: not-a-write
+  - say: compare our grid positions with the structural model
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: how far apart are grids 1 and 2
+    expect: want LIST_GRIDS
+  - say: is the mechanical link on shared coordinates
+    expect: want CHECK_LINK_COORDINATES
+  - say: copy the grids from the architect's link into our model
+    expect: neutral
