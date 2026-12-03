@@ -263,6 +263,8 @@
 | [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
 | [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
+| [D-222](#d-222--herons-search-has-no-nothing-here-covers-that-cut-off-measured-once-on-the-one-search-it-does-not-separate-so-it-is-not-built) | Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built | ✅ Accepted · 2026-12-03 |
+| [D-223](#d-223--two-versions-of-the-heron-plugin-at-once-the-newest-installed-versions-cards-build-the-shared-knowledge-store-and-an-older-chat-still-open-reads-it-and-never-writes-it) | Two versions of the Heron plugin at once: the newest installed version's cards build the shared knowledge store, and an older chat still open reads it and never writes it | ✅ Accepted · 2026-12-03 |
 | [D-231](#d-231--heron-never-moves-an-air-terminal-to-connect-it-and-checks-a-zones-outdoor-air-option-rather-than-setting-it) | Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it | ✅ Accepted · 2026-12-03 |
 | [D-232](#d-232--the-loads-add-the-inside-and-outside-air-films-to-revits-layer-only-u-and-keep-people-as-the-fraction-a-density-gives) | The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives | ✅ Accepted · 2026-12-03 |
 
@@ -2092,6 +2094,33 @@ A need takes elements a step found inside a linked model only when its card says
 **Affects:** nothing in code - [`reload-links`](../brain/fragments/reload-links/fragment.yaml) stays DRAFT, version 3; [Group OQ](needs-checking/group-oq.md) OQ7 and OQ8 are no longer owed
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
+
+## D-222 — Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-99 (issue #1474): should Heron still try to say "nothing here covers that", and measured how?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** pull request #1708's branch first wrote D-222 as "Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it" before this decision reached main; that one is D-231.
+**Answers:** [Q-99](open-questions/tier-3.md) · **Source:** NEEDS-CHECKING [A15](needs-checking/group-a.md), [R-56 to R-60](work-notes/plans/rag/01-requirements.md)
+**Keeps:** [D-01](DECISIONS.md) - the chat decides what the modeller meant · [D-203](decisions/D-203.md) - one built-in search on every PC · R-55 - no threshold is moved to make a result look better · R-60 - a floor comes from a measurement or is not set
+**Affects:** [`docs/work-notes/plans/rag/01-requirements.md`](work-notes/plans/rag/01-requirements.md) R-56 to R-60 · [`brain/retrieval-history.md`](../brain/retrieval-history.md) · [`tests/data/off-topic-questions-2026-12-03.yaml`](../tests/data/off-topic-questions-2026-12-03.yaml). No code.
+
+Measured once on the built-in search, as the owner asked: 24 questions with no BIM content, written down and committed before they were asked, beside his 79. None of `Contest`'s four columns separates them, so the cut-off is not built - R-56, R-57, R-58 and R-59's third "nothing" are closed as not built. Heron ranks, says which search ran and how contested the shortlist was, and never refuses a question for having no match.
+
+**Full record:** [`decisions/D-222.md`](decisions/D-222.md)
+
+## D-223 — Two versions of the Heron plugin at once: the newest installed version's cards build the shared knowledge store, and an older chat still open reads it and never writes it
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as row 5b-2082 (issue #1504): which version's cards does the one shared knowledge store follow when two plugin versions run at once?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1504](https://github.com/Ajmalpshaik/Heron-AI/issues/1504#issuecomment-7381542922): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Newest version's cards. An older chat still open reads the store but never writes it back."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** pull request #1708's branch first wrote D-223 as "The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives" before this decision reached main; that one is D-232.
+**Source:** [row 5b-2082](fragment-issues/row-5b-2082.md) · **Keeps:** [D-210](decisions/D-210.md) - Heron's chat side as a Claude Code plugin, one folder per version · row 5b-2083's rule for Revit's panel - the newest installed version's runner · rows 131, 136 and 5b-404 - the shared store is written from one library only, "Always build from main" on a developer's PC
+**Affects:** [`brain/heron_scope.py`](../brain/heron_scope.py) (`newer_plugin_version`, `builds_from`, `rebuild_refusal`, `refused_because`) · [`tests/test_scope_store.py`](../tests/test_scope_store.py) section 12 · NEEDS-CHECKING [RG7](needs-checking/group-rg.md)
+
+When two versions of the Heron plugin run at once - a chat opened before an update and one after - the shared knowledge store, and its search index, are built only from the newest installed version's cards. An older version's chat still open reads the store as it stands and writes nothing; its rebuild is refused in words that say why. The newest version is chosen as Revit's panel chooses it.
+
+**Full record:** [`decisions/D-223.md`](decisions/D-223.md)
 
 ## D-231 — Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it
 
