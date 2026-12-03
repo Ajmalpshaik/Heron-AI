@@ -44,7 +44,8 @@ This is the part that is easy to get wrong, and it is written down nowhere else.
 embedding on 2026-11-26. It runs on the one built-in search everywhere now, and exits 3 for a second
 reason: **waiting on the owner** - every guard is asked, and while each failure is one of the guards
 recorded open in [row 5b-2053](../docs/fragment-issues/row-5b-2053.md) it waits rather than passes; any
-other failure exits 1.)
+other failure exits 1. None is open since 2026-12-03, when the owner closed the last three as by design
+(issue #1440), so it exits 0 or 1 today.)
 A suite waiting on anything but a package prints one line, `WAITING-ON: <who> - <why>`;
 `tools/check-gaps.py` files it under that and says it ran. A suite that exits 3 and prints no such line
 is read as missing a package ([row 5b-2064](../docs/fragment-issues/row-5b-2064.md)).

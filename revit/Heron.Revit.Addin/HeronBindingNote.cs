@@ -447,6 +447,94 @@ namespace Heron.Revit.Addin
             return said;
         }
 
+        /// <summary>The contract word a need carries to take a linked model's elements (Q-111).</summary>
+        internal const string LinkedWord = "linked";
+
+        /// <summary>The value of LinkedWord on the element-list need that reads them.</summary>
+        internal const string LinkedRead = "read";
+
+        /// <summary>The value of LinkedWord on a Transform need the link's placement fills.</summary>
+        internal const string LinkedPlacement = "placement";
+
+        /// <summary>
+        /// Whether a need may be filled with elements the chain recorded as a
+        /// LINKED model's - OPEN-QUESTIONS Q-111, answered (a) by the owner
+        /// 2026-12-03: only a reading tool whose card says so.
+        ///
+        /// ALL THREE, OR THE OLD REFUSAL. The need says `linked: read`; the run
+        /// is on the read path, so nothing it is handed can be changed; and the
+        /// need is a list of elements, which is the one shape the binder looks
+        /// up in the link's own model. A card that says nothing - every card
+        /// but the ones that opted in - keeps CarriedFromElsewhere's refusal
+        /// word for word. heron_fragment.linked_problems refuses the word on
+        /// a card that is not READ, so the run's path is a second lock, not the
+        /// only one.
+        /// </summary>
+        internal static bool TakesLinked(string word, bool reading, bool elementList)
+        {
+            return reading && elementList && word != null
+                && string.Equals(word.Trim(), LinkedRead, System.StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// The refusal for a carried need recorded as another model's, or null
+        /// when it may be read in that model (Q-111).
+        ///
+        /// A NEED THAT DID NOT OPT IN IS REFUSED EXACTLY AS BEFORE -
+        /// CarriedFromElsewhere, unchanged. One that did is refused in words of
+        /// its own when the link could not be opened (`unusable` says why: the
+        /// model was placed twice and nothing said which, the link is not
+        /// loaded now, it holds another model now). Null - bind from the link -
+        /// only when it opted in and nothing stood in the way.
+        /// </summary>
+        internal static string LinkedRefusal(string need, string type, string origin,
+                                             ICollection<string> documents, string target,
+                                             bool optsIn, string unusable)
+        {
+            if (!optsIn) return CarriedFromElsewhere(need, type, origin, documents, target);
+            if (string.IsNullOrEmpty(unusable)) return null;
+
+            var names = new List<string>();
+            if (documents != null)
+                foreach (var document in documents)
+                {
+                    var name = string.IsNullOrEmpty(document) ? UnnamedDocument : document;
+                    if (!names.Contains(name)) names.Add(name);
+                }
+            names.Sort(System.StringComparer.Ordinal);
+
+            return "Cannot run: '" + need + "' (" + type + ") would be filled "
+                 + (string.IsNullOrEmpty(origin) ? "from the chain" : origin)
+                 + " with elements of '" + string.Join("', '", names.ToArray()) + "'. This "
+                 + "fragment can read a linked model's elements, but " + unusable + ". "
+                 + "NOTHING WAS BOUND and no fragment ran.";
+        }
+
+        /// <summary>
+        /// Why a list of one linked model's elements has no placement to be
+        /// read through, or null when exactly one placement was found.
+        ///
+        /// ONE FILE PLACED TWICE IS ONE MODEL AND TWO PLACEMENTS, and an
+        /// element of it does not say which (Q-111). A placement whose total
+        /// transform matches the one the producing step handed on
+        /// (`linkTransform` from select-from-link) names it; anything else is
+        /// refused rather than guessed. `matching` is how many of the
+        /// `placed` placements matched that transform, or -1 when the step
+        /// handed on none, or more than one.
+        /// </summary>
+        internal static string NoPlacement(int placed, int matching)
+        {
+            if (placed == 1) return null;
+            if (placed <= 0)
+                return "this model holds no loaded link of that file - it may be a link "
+                     + "nested inside another link, which is not read this way";
+            if (matching == 1) return null;
+            return "that file is linked here " + placed + " times and the step that found "
+                 + "them did not say which placement" + (matching > 1
+                     ? " (more than one sits at the same place)" : "")
+                 + " - read them in the step that found them, or name one placement there";
+        }
+
         /// <summary>
         /// How a run was TAKEN BACK, in the words the chain keeps beside what
         /// it left - or null when what it left stands in the model.

@@ -156,8 +156,8 @@
 | [D-109](#d-109--a-companion-button-in-revit-opens-the-page-and-a-companion-switch-turns-it-off-without-touching-heron) | A Companion button in Revit opens the page, and a Companion switch turns it off without touching Heron | ✅ Accepted · 2026-09-29 |
 | [D-110](#d-110--a-supply-diffuser-neck-in-an-ncrc-30-room-is-held-to-the-owners-25-ms-not-ashraes-22) | A supply diffuser neck in an NC/RC 30 room is held to the owner's 2.5 m/s, not ASHRAE's 2.2 | ✅ Accepted · 2026-10-02 |
 | [D-111](#d-111--a-projects-governing-standards-are-asked-once-and-kept-for-that-project) | A project's governing standards are asked once and kept for that project | ✅ Accepted · 2026-10-02 |
-| [D-112](#d-112--a-fragment-that-must-work-in-one-of-revits-edit-modes-opens-its-own-transactions-inside-herons-group) | A fragment that must work in one of Revit's edit modes opens its own transactions inside Heron's group | ⏳ Proposed · 2026-10-03 |
-| [D-113](#d-113--a-projects-kept-answers-are-filed-under-the-models-own-id-and-answers-kept-under-its-templates-id-are-asked-about) | A project's kept answers are filed under the model's own id, and answers kept under its template's id are asked about | ⏳ Proposed · 2026-10-06 |
+| [D-112](#d-112--a-fragment-that-must-work-in-one-of-revits-edit-modes-opens-its-own-transactions-inside-herons-group) | A fragment that must work in one of Revit's edit modes opens its own transactions inside Heron's group | ✅ Accepted · 2026-10-03 · accepted 2026-12-03 |
+| [D-113](#d-113--a-projects-kept-answers-are-filed-under-the-models-own-id-and-answers-kept-under-its-templates-id-are-asked-about) | A project's kept answers are filed under the model's own id, and answers kept under its template's id are asked about | ✅ Accepted · 2026-10-06 · accepted 2026-12-03 |
 | [D-114](#d-114--a-fragment-that-reloads-a-family-is-handed-revits-load-options-by-the-add-in) | A fragment that reloads a family is handed Revit's load options by the add-in | ⏳ Proposed · 2026-10-06 |
 | [D-115](#d-115--a-fragment-that-must-run-with-no-transaction-open-declares-d-112s-switch-too-and-the-first-is-open_view) | A fragment that must run with no transaction open declares D-112's switch too, and the first is OPEN_VIEW | ✅ Accepted · 2026-10-13 |
 | [D-116](#d-116--a-list-of-family-forms-built-in-one-call-undoes-as-one-and-cuts-stay-a-separate-call) | A list of family forms built in one call undoes as one, and cuts stay a separate call | ✅ Accepted · 2026-10-17 |
@@ -236,7 +236,7 @@
 | [D-192](#d-192--a-job-that-works-only-outside-the-model-it-is-aimed-at-declares-nogroupopen-and-an-admin-or-publish-job-then-opens-no-transaction-group-in-that-model) | A job that works only outside the model it is aimed at declares noGroupOpen, and an Admin or Publish job then opens no transaction group in that model | ✅ Accepted · 2026-11-21 |
 | [D-193](#d-193--making-sheets-keeps-three-rules-for-a-table-and-typed-numbers-alike-a-sheet-whose-number-or-name-revit-refuses-is-taken-back-a-number-asked-for-twice-makes-neither-and-1000-is-the-most-in-one-call) | Making sheets keeps three rules for a table and typed numbers alike: a sheet whose number or name Revit refuses is taken back, a number asked for twice makes neither, and 1,000 is the most in one call | ✅ Accepted · 2026-11-21 |
 | [D-194](#d-194--every-stored-vector-is-compared-in-plain-python-sqlite-vec-is-not-used) | Every stored vector is compared in plain Python; sqlite-vec is not used | ✅ Accepted · 2026-11-21 |
-| [D-195](#d-195--the-loads-panels-finalize-goes-to-revit-as-one-change---the-space-values-and-the-diffusers-flows-as-steps-of-one-request-in-one-undo-entry---with-every-step-gated-as-if-sent-alone) | The Loads panel's Finalize goes to Revit as one change - the Space values and the diffusers' flows as steps of one request, in one undo entry - with every step gated as if sent alone | ⏳ Proposed · 2026-11-21 |
+| [D-195](#d-195--the-loads-panels-finalize-goes-to-revit-as-one-change---the-space-values-and-the-diffusers-flows-as-steps-of-one-request-in-one-undo-entry---with-every-step-gated-as-if-sent-alone) | The Loads panel's Finalize goes to Revit as one change - the Space values and the diffusers' flows as steps of one request, in one undo entry - with every step gated as if sent alone | ✅ Accepted · 2026-11-21 · accepted 2026-12-03 |
 | [D-196](#d-196--a-writes-read-back-also-names-what-the-job-was-handed-and-revit-counted-no-change-to-asked-did-not-change) | A write's read-back also names what the job was handed and Revit counted no change to: asked, did not change | ✅ Accepted · 2026-11-21 |
 | [D-197](#d-197--ask-to-delete-one-switch-in-settings-on-at-every-revit-start-that-stops-revits-delete-box-and-a-drafts-keep-or-discard-and-the-chat-asks-in-words-first) | Ask to Delete: one switch in Settings, on at every Revit start, that stops Revit's Delete box and a DRAFT's Keep or Discard, and the chat asks in words first | ✅ Accepted · 2026-11-23, built, not yet run in Revit |
 | [D-198](#d-198--agents-that-were-built-but-that-nothing-in-heron-called-are-retired-and-their-code-and-tests-removed) | Agents that were built but that nothing in Heron called are retired, and their code and tests removed | ✅ Accepted · 2026-11-24 |
@@ -258,6 +258,13 @@
 | [D-214](#d-214--a-job-method-tries-a-delete-first-as-a-dry-run-so-the-modellers-first-yes-names-revits-own-count) | A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count | ✅ Accepted · 2026-12-03 |
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
+| [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
+| [D-218](#d-218--d-138-item-5-means-while-ask-to-keep-is-on-a-publish-gets-no-keep-or-discard-box-when-ask-to-keep-is-off) | D-138 item 5 means "while Ask to Keep is on": a publish gets no Keep or Discard box when Ask to Keep is off | ✅ Accepted · 2026-12-03 |
+| [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
+| [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
+| [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
+| [D-222](#d-222--herons-search-has-no-nothing-here-covers-that-cut-off-measured-once-on-the-one-search-it-does-not-separate-so-it-is-not-built) | Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built | ✅ Accepted · 2026-12-03 |
+| [D-223](#d-223--two-versions-of-the-heron-plugin-at-once-the-newest-installed-versions-cards-build-the-shared-knowledge-store-and-an-older-chat-still-open-reads-it-and-never-writes-it) | Two versions of the Heron plugin at once: the newest installed version's cards build the shared knowledge store, and an older chat still open reads it and never writes it | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -1035,12 +1042,13 @@ What this makes easy. What this makes hard. What it locks in.
 **Status:** Accepted · **Date:** 2026-10-02 · **Answers:** [F42](proposals/f42.md) item 2 · **Source:** Ajmal PS, 2026-10-02, in conversation: *"Use 2.5 m/s, ask standards once per project"*
 **Keeps:** [D-33](#d-33--heron-never-assumes-an-input-it-asks--and-it-asks-once) - *it asks once*, scoped to something real: the project · [D-23](#d-23--the-knowledge-store-is-sqlite-one-file-per-scope) and Golden Rule 5 - one file per project, never shared sideways
 **Affects:** [`heron_hvac.py`](../brain/heron_hvac.py), [`heron_designbasis.py`](../brain/heron_designbasis.py), [`heron_brain.py`](../mcp/server/heron_brain.py), [`heron_mcp_server.py`](../mcp/server/heron_mcp_server.py), [`heron_tools.py`](../mcp/server/heron_tools.py) (its comment only - the risk stays READ), [`tests/test_hvac.py`](../tests/test_hvac.py), [41 §11](41-hvac-design.md)
+**Superseded in part by:** [D-113](#d-113--a-projects-kept-answers-are-filed-under-the-models-own-id-and-answers-kept-under-its-templates-id-are-asked-about), accepted 2026-12-03 - item 4's key: a project's kept answers are filed under the model's own CreationGUID, not the Project Information UniqueId; nothing else in D-111 changes
 
 **Full record:** [`decisions/D-111.md`](decisions/D-111.md)
 
 ## D-112 — A fragment that must work in one of Revit's edit modes opens its own transactions inside Heron's group
 
-**Status:** Proposed · **Date:** 2026-10-03 · **Source:** the school in Project2, 2026-10-03: *"make the stair also"*, and Revit refusing a stair inside Heron's transaction, measured the same day
+**Status:** Accepted · **Date:** 2026-10-03 · **Accepted:** Ajmal PS, 2026-12-03, as written, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870) (and [issue #915](https://github.com/Ajmalpshaik/Heron-AI/issues/915#issuecomment-7381532085)): *"accept every recommendation in the 'Recommendation for Ajmal' comment above, as written"* - its row for D-112 reads *"Accept D-112"*. Written Proposed on 2026-10-03; code and six PROVEN cards ran on it from then · **Source:** the school in Project2, 2026-10-03: *"make the stair also"*, and Revit refusing a stair inside Heron's transaction, measured the same day
 **Keeps:** Golden Rule 16 - one TransactionGroup, one undo, rolled back on a preview · the read path's guarantee that nothing there can open a transaction
 **Affects:** [`RevitFragment.cs`](../revit/Heron.Revit.Addin/RevitFragment.cs), [`heron_fragment.py`](../brain/heron_fragment.py) (`AMBIENT`), [`check-revit-gate.py`](../tools/check-revit-gate.py), `create-stairs`
 
@@ -1048,7 +1056,7 @@ What this makes easy. What this makes hard. What it locks in.
 
 ## D-113 — A project's kept answers are filed under the model's own id, and answers kept under its template's id are asked about
 
-**Status:** Proposed · **Date:** 2026-10-06 · **Source:** [FRAGMENT-ISSUES 5b-324](fragment-issues/section-5b-rows-301-325.md), measured on the owner's PC the same day
+**Status:** Accepted · **Date:** 2026-10-06 · **Accepted:** Ajmal PS, 2026-12-03, as written, relayed by his orchestrator session in [issue #915](https://github.com/Ajmalpshaik/Heron-AI/issues/915#issuecomment-7381532085): *"accept every recommendation in the 'Recommendation for Ajmal (Q2)' comment above, as written"* - its row for 5b-1175 reads *"Accept both as written"*. Written Proposed on 2026-10-06; code ran on it from then · **Source:** [FRAGMENT-ISSUES 5b-324](fragment-issues/section-5b-rows-301-325.md), measured on the owner's PC the same day
 **Supersedes:** the KEY in [D-111](#d-111--a-projects-governing-standards-are-asked-once-and-kept-for-that-project) item 4 - a new project inherits its Project Information UniqueId from its template, so every model made from one template shared one record
 **Affects:** [`RevitOperations.cs`](../revit/Heron.Revit.Addin/RevitOperations.cs), [`heron_write.py`](../mcp/server/heron_write.py), [`heron_earlier.py`](../brain/heron_earlier.py), [`heron_mcp_server.py`](../mcp/server/heron_mcp_server.py) (`heron_earlier_answers`)
 
@@ -1426,6 +1434,7 @@ What this makes easy. What this makes hard. What it locks in.
 ## D-158 — A QA check's failing ids travel whole, only when the check names them
 
 **Status:** Accepted · **Date:** 2026-11-12 · **Accepted:** Ajmal PS, 2026-11-12, in conversation: *"5 you can do it"*
+**Accepted again:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #915](https://github.com/Ajmalpshaik/Heron-AI/issues/915#issuecomment-7381532085): *"accept every recommendation in the 'Recommendation for Ajmal (Q2)' comment above, as written"* - its row for 5b-1626 reads *"Read both back and say 'accepted'"*, in place of the 2026-11-12 leave to build quoted above (the repaired note at the foot of D-159 stands). **Written by:** nested session B3, which did not hear him (D-206 item 2).
 **Keeps:** [D-26](decisions/D-26.md) · [D-152](decisions/D-152.md)
 **Affects:** [`RevitFragment.cs`](../revit/Heron.Revit.Addin/RevitFragment.cs) (`WithIds`) · [`heron_checklists.py`](../brain/heron_checklists.py) (`ids_from`)
 
@@ -1434,6 +1443,7 @@ What this makes easy. What this makes hard. What it locks in.
 ## D-159 — A QA check carries its severity, clause and advice, and a run says what changed since the last one on the same model
 
 **Status:** Accepted · **Date:** 2026-11-12 · **Accepted:** Ajmal PS, 2026-11-12, in conversation: item 4 of the plan, *"you can do it"*
+**Accepted again:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #915](https://github.com/Ajmalpshaik/Heron-AI/issues/915#issuecomment-7381532085): *"accept every recommendation in the 'Recommendation for Ajmal (Q2)' comment above, as written"* - its row for 5b-1626 reads *"Read both back and say 'accepted'"*, in place of the 2026-11-12 leave to build quoted above (the repaired note at the foot of D-159 stands). **Written by:** nested session B3, which did not hear him (D-206 item 2).
 **Keeps:** [D-152](decisions/D-152.md) · [D-158](decisions/D-158.md) · [D-135](decisions/D-135.md)
 **Affects:** [`heron_checklists.py`](../brain/heron_checklists.py) (`history`) · [`companion.js`](../mcp/companion/static/companion.js) (`qaResult`)
 
@@ -1761,7 +1771,7 @@ What this makes easy. What this makes hard. What it locks in.
 
 ## D-195 — The Loads panel's Finalize goes to Revit as one change - the Space values and the diffusers' flows as steps of one request, in one undo entry - with every step gated as if sent alone
 
-**Status:** Proposed · **Date:** 2026-11-21 · **Written by:** a cloud session working issue [#934](https://github.com/Ajmalpshaik/Heron-AI/issues/934), for the owner to accept, change or reject. Nothing in it is built.
+**Status:** Accepted · **Date:** 2026-11-21 · **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #934](https://github.com/Ajmalpshaik/Heron-AI/issues/934#issuecomment-7381545936): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written"* - its row for 5b-314 reads *"Accept D-195"*. · **Written by:** a cloud session working issue [#934](https://github.com/Ajmalpshaik/Heron-AI/issues/934), for the owner to accept, change or reject. **Nothing in it was built when it was accepted; session B20 builds it.**
 **Numbering:** D-195 is the id `tools/next-id.py` printed free on 2026-11-21, with `origin/main` at `1f648dd6` ending at D-193 and D-194 held by pull request #1189.
 **Answers:** [row 5b-314](fragment-issues/section-5b-rows-301-325.md) - the Loads panel's Finalize leaves two undo entries, and Article 8 asks for one · **Keeps:** Article 8 - one request, one named `TransactionGroup` · [D-126](decisions/D-126.md) - one Keep or Discard · [D-142](decisions/D-142.md) - the delete box · [D-156](decisions/D-156.md) - the read-back · Article 12c - a stale row refuses the whole write
 **Affects (if accepted):** `heron_mcp_server.py` `_loads_finalize` and `revit_change` · `RevitFragment.cs` (setup steps on a kept change) · `tests/test_loads_finalize.py` · [Group CC](needs-checking/group-cc.md) CC11
@@ -2007,7 +2017,7 @@ A session brings the main Heron folder up to date itself, with `git pull --ff-on
 ## D-214 — A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering [Q-105](open-questions/tier-3.md) in [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed at https://github.com/Ajmalpshaik/Heron-AI/issues/1604#issuecomment-7376325939 - *"(a) - job methods preview DELETE_ELEMENTS first, so the first yes already names Revit's own count, then ask"*.
-**Numbering:** pull request #1674 first wrote D-214 as "A job method is named only for a request that says its words, and a second method only when it matches as well as the first" before this decision reached main; that one is D-216.
+**Numbering:** pull request #1674 first wrote D-214 as "A job method is named only for a request that says its words, and a second method only when it matches as well as the first" before this decision reached main; that one is D-216. Pull request #1672's branch also first wrote D-214 as "A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement" before this one reached main; that decision is D-217, and this number is this decision's.
 **Keeps:** Article 7, [D-142](decisions/D-142.md), [D-115](decisions/D-115.md) - the report stays a read
 
 Every job method that deletes with `DELETE_ELEMENTS` first runs it through `revit_change` with `dry_run=true`, asks the yes on that run's `deleted` count, and sends the delete with `expectedCount=` that count. `REPORT_ELEMENT_DEPENDENCIES` still names what goes; its `goesTotal` is no longer the count asked on.
@@ -2032,3 +2042,78 @@ Once built, a standards packet reads the general store as today, then the pinned
 A method's `offered-when-said` lists words a request must say, one at least, for it to be offered; the family method holds to "family", and so does each other method that builds a family, with one word of its own where one of its sentences does not say "family" - with the family method alone held, another family method took its freed place. A second method is named only when it shares as many of the request's words as the first.
 
 **Full record:** [`decisions/D-216.md`](decisions/D-216.md)
+
+## D-217 — A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as Q-111 (issue #1650): after Heron picks elements inside a linked model, may the next tool read them?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650#issuecomment-7376325176): *"(a) - a reading tool takes an element from a linked model only when its card opts in (Q-111)."*
+**Numbering:** written as D-214, the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `7c88bfa2` ending at D-213; main took D-214 first ("A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count"), and pull request #1674 the two ids after it, so this is D-217, never published under another number.
+
+A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
+
+**Full record:** [`decisions/D-217.md`](decisions/D-217.md)
+
+## D-218 — D-138 item 5 means "while Ask to Keep is on": a publish gets no Keep or Discard box when Ask to Keep is off
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as [row 5b-1176](fragment-issues/section-5b-rows-1176-1200.md) of issue [#915](https://github.com/Ajmalpshaik/Heron-AI/issues/915): does D-138 item 5 mean *"while Ask to Keep is on"*, or should the code ask for every publish?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #915](https://github.com/Ajmalpshaik/Heron-AI/issues/915#issuecomment-7381532085): *"accept every recommendation in the 'Recommendation for Ajmal (Q2)' comment above, as written"* - its row for 5b-1176 reads *"Write a short decision: item 5 means 'while Ask to Keep is on'."*
+**Written by:** nested session B3, which did not hear him; it built the answer from that comment (D-206 item 2).
+**Answers:** [row 5b-1176](fragment-issues/section-5b-rows-1176-1200.md) · **Keeps:** [D-138](decisions/D-138.md) - its words are not edited · [D-211](decisions/D-211.md) and Article 9 - the sentence that puts a publish in the *Ask to Keep on* case · [D-166](decisions/D-166.md) - Publish is off at every Revit start · [D-142](decisions/D-142.md) - the delete box · Article 10
+**Affects:** nothing in code - `UnderTheGrant` in [`RevitFragment.cs`](../revit/Heron.Revit.Addin/RevitFragment.cs) already does this
+
+**Full record:** [`decisions/D-218.md`](decisions/D-218.md)
+
+## D-219 — The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as [row 5b-1896](fragment-issues/row-5b-1896.md) of issue [#1100](https://github.com/Ajmalpshaik/Heron-AI/issues/1100): correct the table, or leave it?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1100](https://github.com/Ajmalpshaik/Heron-AI/issues/1100#issuecomment-7381541313): *"accept every recommendation in the 'Recommendation for Ajmal (Q6)' comment above, as written"* - its row for 5b-1896 reads *"Correct the table"*, through the Constitution's Amendment route, Article 17's own words staying.
+**Written by:** nested session B3, which did not hear him; it built the answer from that comment (D-206 item 2).
+**Answers:** [row 5b-1896](fragment-issues/row-5b-1896.md) · **Keeps:** Articles 13 to 17 - not a word of any Article moves · Article 27 - report honestly
+**Affects:** [`HERON_CONSTITUTION.md`](../HERON_CONSTITUTION.md) - the *Enforced in code at* cell of the row for Articles 13 to 17, and the note under *Status* that lists the amendments
+
+**Full record:** [`decisions/D-219.md`](decisions/D-219.md)
+
+## D-220 — Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as [row 99](fragment-issues/section-5-rows-076-100.md) of issue [#941](https://github.com/Ajmalpshaik/Heron-AI/issues/941): does Golden Rule 16 forbid a tool opening a Transaction on a family document it opened itself, or only on the document Heron was aimed at?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #941](https://github.com/Ajmalpshaik/Heron-AI/issues/941#issuecomment-7381546436): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written"* - its row for 99 reads *"Keep the rule strict: one undo per document, any document."*
+**Written by:** nested session B3, which did not hear him; it built the answer from that comment (D-206 item 2).
+**Answers:** [row 99](fragment-issues/section-5-rows-076-100.md) · **Keeps:** [Golden Rule 16](14-golden-rules.md) - words unchanged · [D-112](decisions/D-112.md) - the one recorded exception, an edit mode inside Heron's own group · [D-192](decisions/D-192.md), which left this row to the owner
+**Affects:** nothing in code - [`tools/check-revit-gate.py`](../tools/check-revit-gate.py) and `tests/test_revit_gate.py` Q4 stay as they are
+
+**Full record:** [`decisions/D-220.md`](decisions/D-220.md)
+
+## D-221 — Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as [row 5b-1408](fragment-issues/section-5b-rows-1401-1425.md) of issue [#941](https://github.com/Ajmalpshaik/Heron-AI/issues/941), with [row 5b-2072](fragment-issues/row-5b-2072.md): reload a link as a Heron tool, or the modeller's own Manage Links click?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #941](https://github.com/Ajmalpshaik/Heron-AI/issues/941#issuecomment-7381546436): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written"* - its row for 5b-1408 and 5b-2072 reads *"Your own click: Manage Links > Reload."*
+**Written by:** nested session B3, which did not hear him; it built the answer from that comment (D-206 item 2).
+**Answers:** [row 5b-1408](fragment-issues/section-5b-rows-1401-1425.md) and [row 5b-2072](fragment-issues/row-5b-2072.md) · **Extends:** [D-185](decisions/D-185.md) - its reasoning, from Reload Latest and Sync with Central to a link's reload · **Keeps:** Articles 7 and 8 · [D-192](decisions/D-192.md) - its `noGroupOpen` route, which this card does not use
+**Affects:** nothing in code - [`reload-links`](../brain/fragments/reload-links/fragment.yaml) stays DRAFT, version 3; [Group OQ](needs-checking/group-oq.md) OQ7 and OQ8 are no longer owed
+
+**Full record:** [`decisions/D-221.md`](decisions/D-221.md)
+
+## D-222 — Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-99 (issue #1474): should Heron still try to say "nothing here covers that", and measured how?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Answers:** [Q-99](open-questions/tier-3.md) · **Source:** NEEDS-CHECKING [A15](needs-checking/group-a.md), [R-56 to R-60](work-notes/plans/rag/01-requirements.md)
+**Keeps:** [D-01](DECISIONS.md) - the chat decides what the modeller meant · [D-203](decisions/D-203.md) - one built-in search on every PC · R-55 - no threshold is moved to make a result look better · R-60 - a floor comes from a measurement or is not set
+**Affects:** [`docs/work-notes/plans/rag/01-requirements.md`](work-notes/plans/rag/01-requirements.md) R-56 to R-60 · [`brain/retrieval-history.md`](../brain/retrieval-history.md) · [`tests/data/off-topic-questions-2026-12-03.yaml`](../tests/data/off-topic-questions-2026-12-03.yaml). No code.
+
+Measured once on the built-in search, as the owner asked: 24 questions with no BIM content, written down and committed before they were asked, beside his 79. None of `Contest`'s four columns separates them, so the cut-off is not built - R-56, R-57, R-58 and R-59's third "nothing" are closed as not built. Heron ranks, says which search ran and how contested the shortlist was, and never refuses a question for having no match.
+
+**Full record:** [`decisions/D-222.md`](decisions/D-222.md)
+
+## D-223 — Two versions of the Heron plugin at once: the newest installed version's cards build the shared knowledge store, and an older chat still open reads it and never writes it
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as row 5b-2082 (issue #1504): which version's cards does the one shared knowledge store follow when two plugin versions run at once?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1504](https://github.com/Ajmalpshaik/Heron-AI/issues/1504#issuecomment-7381542922): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Newest version's cards. An older chat still open reads the store but never writes it back."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Source:** [row 5b-2082](fragment-issues/row-5b-2082.md) · **Keeps:** [D-210](decisions/D-210.md) - Heron's chat side as a Claude Code plugin, one folder per version · row 5b-2083's rule for Revit's panel - the newest installed version's runner · rows 131, 136 and 5b-404 - the shared store is written from one library only, "Always build from main" on a developer's PC
+**Affects:** [`brain/heron_scope.py`](../brain/heron_scope.py) (`newer_plugin_version`, `builds_from`, `rebuild_refusal`, `refused_because`) · [`tests/test_scope_store.py`](../tests/test_scope_store.py) section 12 · NEEDS-CHECKING [RG7](needs-checking/group-rg.md)
+
+When two versions of the Heron plugin run at once - a chat opened before an update and one after - the shared knowledge store, and its search index, are built only from the newest installed version's cards. An older version's chat still open reads the store as it stands and writes nothing; its rebuild is refused in words that say why. The newest version is chosen as Revit's panel chooses it.
+
+**Full record:** [`decisions/D-223.md`](decisions/D-223.md)
