@@ -206,3 +206,8 @@ utterances:
   - make these desks oak
   - make these beams steel
   - make these benches beech
+  # ADDED 2026-12-03, row 5b-2133 (#1646): "set the X material to Y"
+  # reached SET_MATERIAL_PROPERTIES, which changes the material itself.
+  # Lines naming chairs or furniture pulled material QUESTIONS here.
+  - change the material of these to walnut
+  - make these sofas leather

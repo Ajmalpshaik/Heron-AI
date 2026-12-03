@@ -1597,6 +1597,30 @@ No option is recommended here: the session that found this was asked to record t
 
 **The same limit, found again 2026-12-03 (session S30, issues [#1127](https://github.com/Ajmalpshaik/Heron-AI/issues/1127), [#1365](https://github.com/Ajmalpshaik/Heron-AI/issues/1365) and [#1612](https://github.com/Ajmalpshaik/Heron-AI/issues/1612)).** On the same search, each of these reads is FIRST or near first by words for a question it answers, and too far down by nearness to win, so the question reaches a change: `LIST_REVISIONS` for *"what numbering does revision C use"* (4th to 6th by nearness; `DELETE_REVISION_NUMBERING_SEQUENCE` answers), `LIST_LINKED_MODELS` for *"is the architectural link set to room bounding"* (7th; `SET_LINK_ROOM_BOUNDING`), `READ_ELEMENT_PARAMETERS` for *"how thick is the insulation on these pipes"* (11th; `SET_MEP_INSULATION`), `REPORT_CURTAIN_ELEMENTS` for *"list the curtain systems in the model"* (outside the shortlist; `RUN_SYSTEMS_ANALYSIS`), and `REPORT_WALL_ATTACHMENTS` for *"tell me if the walls meet the roof"* (3rd; `SHAPE_WALL_TOPS_TO_ROOF`). One or two lines on each were measured and taken back - they moved nothing, or tipped another sentence ([rows 5b-1924](../fragment-issues/row-5b-1924.md), [5b-2028](../fragment-issues/row-5b-2028.md), [5b-2122](../fragment-issues/row-5b-2122.md)). An answer of (a) here would be asked of these cards too, each measured on its own.
 
+**The same limit, found again 2026-12-03 (session S38, issues [#956](https://github.com/Ajmalpshaik/Heron-AI/issues/956), [#1422](https://github.com/Ajmalpshaik/Heron-AI/issues/1422) and [#1492](https://github.com/Ajmalpshaik/Heron-AI/issues/1492)).** Each sentence below reaches the wrong card on the same search; the card that answers it is first or near first by words and far down by nearness, and the lines tried on it moved nothing or tipped another sentence, so they were taken back ([rows 5b-1946](../fragment-issues/row-5b-1946.md), [5b-2049](../fragment-issues/row-5b-2049.md), [5b-2076](../fragment-issues/row-5b-2076.md)). Rank overall, then by words and by nearness ("none" = outside the shortlist of 20), on branch `claude/s38-routing-batch-4`, with each card's purpose length in words:
+
+| Sentence | Reaches | Card that answers it (purpose) | Rank · words · nearness |
+|---|---|---|---|
+| *"what is the elevation of Level 2"* | `CREATE_LEVELS` | `REPORT_LEVEL_ELEVATIONS` (~1,000) | 3rd · 2 · 6 |
+| *"at what height is Level 4"* | `CREATE_LEVELS` | `REPORT_LEVEL_ELEVATIONS` | 2nd · 2 · 3 |
+| *"are the detail lines in this family locked"* | `LOCK_FAMILY_LINES_TO_PLANES` | `REPORT_FAMILY_FORMS` (~580) | 4th · 3 · 7 |
+| *"is the arrow line locked to the plane"* | `LOCK_FAMILY_LINES_TO_PLANES` | `REPORT_FAMILY_FORMS` | 11th · 5 · none |
+| *"read me the wording of the selected notes"* | `EDIT_TEXT_VALUES` | `READ_ELEMENT_PARAMETERS` | 3rd · 1 · none |
+| *"put a footprint roof on the top level"* | `SHAPE_WALL_TOPS_TO_ROOF` | `CREATE_FLOOR` (~390) | 2nd · 1 · 11 |
+| *"add a roof by footprint over this outline"* | `SLOPE_ROOF_EDGES` | `CREATE_FLOOR` | 3rd · 2 · 20 |
+| *"set the elevation of Level 3 to 6000"* | `CREATE_LEVELS` | `WRITE_ELEMENT_PARAMETERS` (~550) | 2nd · 4 · 4 |
+| *"give this family type the keynote 08 71 00"* | `REPORT_KEYNOTE_FILE` | `SET_FAMILY_TYPE_VALUES` (~890) | 4th · 9 · 5 |
+| *"what duct size is this"* | `EDIT_MEP_SIZES` | `REPORT_DUCT_CONDUIT_SIZES` (~80) | 2nd · 1 · 10 |
+| his #13 *"Change the 250x250 ducts to RGB(185,193,186) in the view ..."* | `AUTO_SIZE_MEP` | `OVERRIDE_GRAPHICS_IN_VIEW` (~190) | 2nd · 1 · none |
+| his #37 *"Colour all the louvres red and the rest grey ..."* | `SET_CATEGORY_GRAPHICS` | `HIGHLIGHT_VS_REST` (~240) | 4th · 1 · none |
+| his #50 *"When you colour ducts or duct accessories, colour their insulation too."* | `APPLY_COLOR_FILL_SCHEME` | `HIGHLIGHT_VS_REST` | 3rd · 1 · 9 |
+| his #39 *"How do I stop ducts overlapping the ceiling?"* | `MEASURE_CEILING_HEIGHT` | `FIND_CLASHES` (~490) | 9th · 1 · none |
+| his #76 *"Find the VCDs."* | `FIND_VIEWS` | `SELECT_BY_PARAMETER_VALUE` (~570) | 2nd · 1 · none |
+| his #31 *"These four duct accessories are not on any duct layout plan ..."* | `FIT_MEP_JOINTS` | `FIND_VIEWS_SHOWING_ELEMENT` (~140) | 3rd · 2 · none |
+| his #8 *"What is the biggest space?"* | `READ_SPACE_LOADS` | `REPORT_ROOM_SPACE_DATA` (~360) | 6th · 2 · none |
+
+**Not every card here is long** - `REPORT_DUCT_CONDUIT_SIZES`, `FIND_VIEWS_SHOWING_ELEMENT` and `OVERRIDE_GRAPHICS_IN_VIEW` are short, and the owner's long sentences are far by nearness to many cards - so an answer of (a) would not reach all of them; each would be measured on its own. The ranks come from `heron_retrieve.retrieve` on a store built from the branch, lexical; the first pick from `tools/score-routing.py --sentences`, 1,562 sentences, origin/main `2abfe1d` against the branch.
+
 **Nothing is changed until this is answered.** **Not checked:** what (a) moves on the other cards' sentences; the owner's PC (it ranks on the same search and should answer the same).
 
 ---

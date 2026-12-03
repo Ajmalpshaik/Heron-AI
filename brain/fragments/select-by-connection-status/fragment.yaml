@@ -191,3 +191,7 @@ utterances:
   - select the unconnected elements
   # ADDED 2026-11-26, row 5b-2049: the same, said of any element.
   - list every item that is not connected
+  # ADDED 2026-12-03, row 5b-2076 (#1492): "connected to nothing" reached
+  # TRACE_CONNECTIVITY, and for pipes CAP_OPEN_PIPE_ENDS, a write.
+  - find the elements connected to nothing
+  - which pipes are not connected to anything
