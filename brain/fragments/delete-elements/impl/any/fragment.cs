@@ -108,13 +108,27 @@
 //   below is handed no ids, so `deleted` stays empty. A trial Revit cannot
 //   put back, and a rebuild it cannot finish, are still THROWN: those are
 //   failures, never a refusal, and the whole call is rolled back.
+//
+// VERSION 6 (2026-12-03, row 5b-2140, issue #1685) - A REFUSED ID SAYS WHY.
+//
+//   Revit 2024, Metric Window.rft: the template's Height dimension, id 146,
+//   came back "refused [146]" with refusedWhy empty - the delete loop dropped
+//   Revit's message (`catch (Exception)` with no variable) and an empty
+//   return said nothing either. Now each id the loop refuses is kept with
+//   what Revit said - the exception's own message, or that Revit removed
+//   nothing - and `refusedWhy` lists them all after the loop. The count
+//   check's stop is unchanged: when it stops, the loop never runs, so its
+//   words are never replaced. Nothing else moves.
 
 var askedFor = elements.Count;
 var deleted = new List<ElementId>();
 var refused = new List<ElementId>();
 // VERSION 5: why the count check stopped the delete, in the modeller's words.
-// Empty unless it stopped.
+// VERSION 6 (row 5b-2140): or, when it did not stop, each id Revit would not
+// delete with what Revit said about it. Empty when nothing was refused.
 var refusedWhy = "";
+// VERSION 6: one "<id>: <what Revit said>" per id the delete loop refused.
+var refusedReasons = new List<string>();
 var attachedBefore = "";
 var detachedWalls = new List<ElementId>();
 var wallsNote = "";
@@ -387,10 +401,12 @@ foreach (var id in deleteNow)
 
         // An EMPTY return is not a success. Revit accepted the call and removed
         // nothing, which is the silent-no-op shape this repository has already
-        // been bitten by on the move path. Recorded as refused, not counted.
+        // been bitten by on the move path. Recorded as refused, not counted -
+        // VERSION 6: with the reason, so "refused [146]" is never a bare id.
         if (went == null || went.Count == 0)
         {
             refused.Add(id);
+            refusedReasons.Add(id + ": Revit removed nothing - it took the delete and returned no element");
             continue;
         }
 
@@ -429,11 +445,19 @@ foreach (var id in deleteNow)
             });
         }
     }
-    catch (Exception)
+    catch (Exception notDeleted)
     {
+        // VERSION 6 (row 5b-2140): Revit's own words for why, kept beside the
+        // id. Version 5 dropped them, and "refused [146]" said nothing.
         refused.Add(id);
+        refusedReasons.Add(id + ": " + notDeleted.Message);
     }
 }
+
+// VERSION 6: what Revit said for each id it would not delete. The loop runs
+// only when the count check did not stop, so this never replaces its words.
+if (refusedReasons.Count > 0) refusedWhy = "Revit would not delete " + refusedReasons.Count + " of the "
+    + askedFor + " asked for - each id with what Revit said: " + string.Join("; ", refusedReasons.ToArray()) + ".";
 
 // What went beyond what was named. Never below zero: an element can be taken
 // as a dependent of an earlier deletion and then be missing when its own turn
