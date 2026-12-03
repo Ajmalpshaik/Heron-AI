@@ -3,8 +3,10 @@
 # Every card `python tools/check-signatures.py` listed under STALE on 2026-12-03 is here: signed,
 # then impl/ changed. Each was checked against git: the newest commit whose impl/ hashed to the
 # signed fingerprint, then the diff to today. EVERY ONE CHANGED REAL CODE (not comments, not
-# message text only), so every one must be run again - D-30 working, not a fault. 21 are batch
-# jobs below; 3 are tracking commands and 1 is a PUBLISH command, in the note. The arrangements below are
+# message text only), so every one must be run again - D-30 working, not a fault. 23 are batch
+# jobs below; 3 are tracking commands and 1 is a PUBLISH command, in the note. Two of the 23 -
+# report-curtain-wall-type v3 and assign-scope-box-to-view v2 - went STALE later the same day,
+# when #1731 merged; their jobs are Group SI's SI2 and SI1. The arrangements below are
 # copied from each card's own proof record, its NEEDS-CHECKING row and the job file that last ran
 # it; nothing new was invented. Each job's `note:` says where its values came from.
 #
@@ -36,7 +38,7 @@
 # A3  "NR Spaces Host 2" (Group NR's two-phase host, P1102 ARCH.rvt linked, Room Bounding on).
 #     ... --report a3.json --only sync-spaces-with-linked-rooms
 # A4  "Heron JM Curtain" (Group JM's scratch copy of Project1: mass "Heron JM Tower", wall "Heron JM Wall").
-#     ... --report a4.json --only create-curtain-system
+#     ... --report a4.json --only report-curtain-wall-type --only create-curtain-system
 # A5  "Heron Prove Unit" (Group IR's scratch MEP family, %TEMP%\heron-work).
 #     ... --report a5.json --only set-family-connector-roles
 # A6  "Heron Capture Test" (the 2026-10-22 proof's model, 47 sleeves).          HAS A FILL IN
@@ -59,6 +61,9 @@
 #     ... --report b5.json --only divide-parts
 # B6  "P1102 Box" and "P1102 Light24" (M_Box.rfa and M_Downlight - Recessed Can.rfa copies).
 #     ... --report b6.json --only report-divided-surfaces
+# B7  "Snowdon-scratch_ajmal.al" (workshared scratch copy of Snowdon Towers Sample HVAC, with the
+#     scope box drawn by hand that assign-scope-box-to-view's 2026-09-14 proof used).   HAS A FILL IN
+#     ... --report b7.json --only assign-scope-box-to-view
 #
 # ---------- NEEDS HANDS FIRST (cannot be arranged by a setup step) ----------
 # create-conceptual-form - Revit 2024 (Group QM). "Heron QM Loft": a new Metric Mass family, a
@@ -221,6 +226,20 @@ jobs:
       facesTaken 4, alreadyNear 0, alreadyGlazed 0. Negative: created empty, refused naming the wall
       "Heron JM Wall" as not a mass or a generic model, ending NOTHING WAS MADE. Group QK's
       sloped-face and already-glazed rows need a hand-made curtain system first - not this job.
+
+  - fragment: report-curtain-wall-type
+    in: "Heron JM Curtain"
+    expect: gridsLaidOut
+    set: {curtainSystemType: "Heron JM 1500"}
+    negative-set: {curtainWallType: "Generic - 200mm"}
+    note: >
+      Version 3 (WN-67, issue #1012), Group SI's SI2 - a curtain system type read. Heron JM 1500 is
+      the curtain system type create-curtain-system's job above uses in this model. Positive:
+      `settings` reads Grid 1 and Grid 2 as Type Properties shows them and ends "read by ..." - write
+      down which ids answered; `wallsOfType` counts the curtain systems placed with it. Negative, a
+      basic wall type (version 1's own negative): gridsLaidOut 0, the finding saying it is not a
+      curtain type. SI2's other negative - a wall type AND a system type named together, refused -
+      needs a curtain wall type's name in this model; run it by hand.
 
   # ---- A5: Heron Prove Unit (family) ----
   - fragment: set-family-connector-roles
@@ -391,6 +410,22 @@ jobs:
       box's top inside the rolled-back run. Negative, the downlight: surfaceCount 0, no finding names
       BV21. Positive: surfaceCount 1, its line "U rule FixedNumber 20, ... V rule FixedNumber 4 ...",
       no bracketed count beside a rule, the node list stopping at 50.
+
+  # ---- B7: Snowdon-scratch_ajmal.al ----
+  - fragment: assign-scope-box-to-view
+    in: "Snowdon-scratch_ajmal.al"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: datumsAssigned
+    set: {category: "Grids", inViewOnly: "FloorPlan: M1", scopeBoxName: "FILL IN - the scope box's whole name (the 2026-09-14 refusal listed it, cut off after 'Grids')", onDatums: true}
+    negative-set: {category: "Grids", inViewOnly: "FloorPlan: M1", scopeBoxName: "ZZZ NO SUCH BOX", onDatums: true}
+    note: >
+      Version 2 (WN-64, issue #1012), Group SI's SI1 - a scope box on datums. The grids seen in M1 are
+      selected; no view is named. Positive: `datumsAssigned` the grids' count, each grid's Scope Box
+      reading the box; `assigned` 0. Negative, version 1's own: no such box - refused naming the boxes
+      the model has, assigned 0, datumsAssigned 0. SI1's views-only negative (grids selected, two
+      plans named, onDatums left out: the grids' Scope Box UNCHANGED) has `assigned` above 0 by
+      design, so it is by hand. Which scope box: the model fact this FILL IN needs.
 
   # ---- NEEDS HANDS FIRST: Heron QM Loft (Revit 2024) ----
   - fragment: create-conceptual-form
