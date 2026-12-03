@@ -94,6 +94,17 @@
 // taken, "Demand" still is, and every reply - the refusal's list, the change,
 // the read-back, the connector's row - says Fixture Units.
 //
+// VERSION 8 (2026-12-03): EVERY SETTING THAT CHANGED, AND WHAT WAS SET BESIDE
+// WHAT WAS ASKED (row 5b-2131). On Revit 2020 (Group IR, IR17) setting a
+// Sanitary pipe connector's Flow Configuration to Fixture Units also turned its
+// Flow from Bidirectional to In, and `changed` named only the Flow
+// Configuration. Every connector's settings are read before the call and again
+// after it (settingsOf); a setting that reads differently and was not asked of
+// that connector is added to `changed`, marked as not asked - Revit's own. And
+// the Flow Configuration asked is kept as asked (askedFlowConfiguration), with
+// what was set beside it (flowConfigurationSet), so "Demand" is answered
+// "asked Demand, set Fixture Units" rather than echoed as if it were set.
+//
 // `settings` IS ONE VALUE, "system=Global; flowDirection=In; flip=true". The
 // binder refuses an absent string need (HeronBindingNote.AbsentValue), so ten
 // separate optional settings would have to be typed empty on every call; one
@@ -313,7 +324,10 @@ var reading = false;
 // THE SETTINGS ASKED FOR, each null when not asked.
 MEPSystemClassification? wantSystem = null;
 string wantFlowDirection = null;
-string wantFlowConfiguration = null;
+// VERSION 8: the Flow Configuration as the modeller typed it - "Demand",
+// "fixture units" - and, after the call, what each connector reads.
+string askedFlowConfiguration = null;
+string flowConfigurationSet = null;
 string wantLossMethod = null;
 double? wantCoefficient = null;
 double? wantPressure = null;
@@ -643,6 +657,45 @@ Func<ConnectorElement, string> row = c =>
     return text;
 };
 
+// VERSION 8 (row 5b-2131): EVERY SETTING THIS CARD SETS, AS THE CONNECTOR
+// READS IT NOW - (its name, its value) - so a call can find each setting that
+// changed by reading before and after. A setting the connector has not got is
+// left out. Sizes, shape, host, flip, primary and links are not in it: each is
+// read back on its own already.
+Func<ConnectorElement, List<Tuple<string, string>>> settingsOf = c =>
+{
+    var read = new List<Tuple<string, string>>();
+    Action<string, string> add = (name, value) => { if (value != null) read.Add(Tuple.Create(name, value)); };
+    Func<string, string> shown = name => name == null ? null : spaced(name);
+    add("System Classification", spaced(c.SystemClassification.ToString()));
+    add("Flow Direction", shown(enumRead(c, flowDirectionOf(c))));
+    add("Flow Configuration", shown(enumRead(c, flowConfigurationOf(c))));
+    add("Loss Method", shown(enumRead(c, lossMethodOf(c))));
+    add("Power Factor State", shown(enumRead(c, powerFactorStateOf(c))));
+    var coefficient = c.get_Parameter(BuiltInParameter.RBS_LOSS_COEFFICIENT);
+    if (coefficient != null && coefficient.StorageType == StorageType.Double)
+        add("Loss Coefficient", Math.Round(coefficient.AsDouble(), 6).ToString(invariant));
+    var pressure = pressureOf(c);
+    if (pressure != null) add("Pressure Drop", Math.Round(pressure.AsDouble() / pascal, 3).ToString(invariant) + " Pa");
+    foreach (var key in typedKeys.Values.GroupBy(k => k.Item1).Select(g => g.First()))
+    {
+        var bip = key.Item3(c);
+        if (bip.HasValue) add(key.Item1, typedValue(c, bip.Value));
+    }
+    foreach (var key in tickKeys.Values.GroupBy(k => k.Item1).Select(g => g.First()))
+    {
+        var bip = key.Item3(c);
+        var box = bip.HasValue ? c.get_Parameter(bip.Value) : null;
+        if (box != null && box.StorageType == StorageType.Integer) add(key.Item1, box.AsInteger() == 1 ? "yes" : "no");
+    }
+    var description = c.get_Parameter(BuiltInParameter.RBS_CONNECTOR_DESCRIPTION);
+    if (description != null && description.StorageType == StorageType.String)
+        add("Description", "\"" + (description.AsString() ?? "") + "\"");
+    if (c.Domain == Domain.DomainElectrical)
+        add("Load Classification", typedValue(c, BuiltInParameter.RBS_ELEC_LOAD_CLASSIFICATION));
+    return read;
+};
+
 if (!doc.IsFamilyDocument)
 {
     notAFamily = true;
@@ -749,7 +802,7 @@ else
             }
             else if (key == "flowconfiguration")
             {
-                wantFlowConfiguration = value;
+                askedFlowConfiguration = value;
                 if (value.Length == 0) problems.Add("flowConfiguration was given no value.");
             }
             else if (key == "lossmethod")
@@ -1002,7 +1055,7 @@ else
                         + domainWords(c) + " connector.");
             };
             canTake("Flow Direction", "a duct or pipe connector's", flowDirectionOf(c), wantFlowDirection);
-            canTake("Flow Configuration", "a duct or pipe connector's", flowConfigurationOf(c), wantFlowConfiguration);
+            canTake("Flow Configuration", "a duct or pipe connector's", flowConfigurationOf(c), askedFlowConfiguration);
             canTake("Loss Method", "a duct or pipe connector's", lossMethodOf(c), wantLossMethod);
             canTake("Power Factor State", "an electrical connector's", powerFactorStateOf(c), wantPowerFactorState);
             if (wantCoefficient.HasValue && c.get_Parameter(BuiltInParameter.RBS_LOSS_COEFFICIENT) == null)
@@ -1275,6 +1328,8 @@ else if (refused == null)
 {
     var before = all.Select(c => row(c)).ToList();
     var directionsBefore = targets.ToDictionary(c => c.Id, c => c.Direction);
+    // VERSION 8: every connector's settings before anything is set.
+    var settingsBefore = all.ToDictionary(c => c.Id, c => settingsOf(c));
     // Family parameters whose value this call has written, so a value meant
     // for several connectors is written into the type once.
     var valuesWritten = new HashSet<string>();
@@ -1378,7 +1433,7 @@ else if (refused == null)
             }
         }
         if (wantFlowDirection != null) setEnum(c, "Flow Direction", flowDirectionOf(c), wantFlowDirection);
-        if (wantFlowConfiguration != null) setEnum(c, "Flow Configuration", flowConfigurationOf(c), wantFlowConfiguration);
+        if (askedFlowConfiguration != null) setEnum(c, "Flow Configuration", flowConfigurationOf(c), askedFlowConfiguration);
         if (wantLossMethod != null) setEnum(c, "Loss Method", lossMethodOf(c), wantLossMethod);
         // VERSION 6: the loss method decides which number the connector takes,
         // so Revit regenerates before the coefficient or the pressure is
@@ -1567,10 +1622,10 @@ else if (refused == null)
             wrong(label(c) + " reads " + spaced(c.SystemClassification.ToString()) + ", not " + spaced(wantSystem.Value.ToString()) + ".");
         if (wantFlowDirection != null && enumRead(c, flowDirectionOf(c)) != enumWord(typeof(FlowDirectionType), wantFlowDirection))
             wrong(label(c) + "'s Flow Direction reads " + enumRead(c, flowDirectionOf(c)) + ", not " + wantFlowDirection + ".");
-        if (wantFlowConfiguration != null
-            && enumRead(c, flowConfigurationOf(c)) != enumWord(flowConfigurationOf(c).Item2, wantFlowConfiguration))
+        if (askedFlowConfiguration != null
+            && enumRead(c, flowConfigurationOf(c)) != enumWord(flowConfigurationOf(c).Item2, askedFlowConfiguration))
             wrong(label(c) + "'s Flow Configuration reads " + spaced(enumRead(c, flowConfigurationOf(c)) ?? "nothing") + ", not "
-                + wantFlowConfiguration + ".");
+                + askedFlowConfiguration + ".");
         if (wantLossMethod != null && enumRead(c, lossMethodOf(c)) != enumWord(lossMethodOf(c).Item2, wantLossMethod))
             wrong(label(c) + "'s Loss Method reads " + enumRead(c, lossMethodOf(c)) + ", not " + wantLossMethod + ".");
         if (wantCoefficient.HasValue
@@ -1695,6 +1750,54 @@ else if (refused == null)
         if (!right)
             wrong("\"" + a.Item3 + "\" does not read back as asked - " + label(a.Item1) + " reads "
                 + (now == null ? "not linked" : "linked to " + now.Id.ToString()) + ".");
+    }
+
+    // VERSION 8 (row 5b-2131): A SETTING THAT CHANGED WITHOUT BEING ASKED.
+    // Revit moves some by itself - a Sanitary pipe connector's Flow turned
+    // from Bidirectional to In when its Flow Configuration was set to Fixture
+    // Units (Revit 2020, IR17) - so every connector is read again, and each
+    // setting that now reads differently, and was not asked of that
+    // connector, is added to `changed`, marked as Revit's own.
+    var askedHere = new HashSet<string>();
+    if (wantSystem.HasValue) askedHere.Add("System Classification");
+    if (wantFlowDirection != null) askedHere.Add("Flow Direction");
+    if (askedFlowConfiguration != null) askedHere.Add("Flow Configuration");
+    if (wantLossMethod != null) askedHere.Add("Loss Method");
+    if (wantCoefficient.HasValue) askedHere.Add("Loss Coefficient");
+    if (wantPressure.HasValue) askedHere.Add("Pressure Drop");
+    if (wantPowerFactorState != null) askedHere.Add("Power Factor State");
+    if (wantDescription != null) askedHere.Add("Description");
+    if (loadClassAsked) askedHere.Add("Load Classification");
+    foreach (var e in typed) askedHere.Add(e.Item1);
+    foreach (var t in ticks) askedHere.Add(t.Item1);
+    var targetIds = new HashSet<ElementId>(targets.Select(c => c.Id));
+    foreach (var c in all)
+    {
+        var was = settingsBefore[c.Id];
+        foreach (var now in settingsOf(c))
+        {
+            if (targetIds.Contains(c.Id) && askedHere.Contains(now.Item1)) continue;
+            var then = was.FirstOrDefault(x => x.Item1 == now.Item1);
+            if (then == null || then.Item2 == now.Item2) continue;
+            changed.Add(label(c) + ": " + now.Item1 + " " + then.Item2 + " -> " + now.Item2 + " - not asked; Revit "
+                + "changed it itself in this call.");
+        }
+    }
+
+    // VERSION 8 (row 5b-2131): WHAT WAS SET BESIDE WHAT WAS ASKED - "Demand"
+    // is set as Fixture Units, the word a pipe connector's Properties show.
+    if (askedFlowConfiguration != null)
+    {
+        flowConfigurationSet = string.Join(", ", targets.Where(c => flowConfigurationOf(c) != null)
+            .Select(c => spaced(enumRead(c, flowConfigurationOf(c)) ?? "nothing")).Distinct());
+        foreach (var c in targets)
+        {
+            var which = flowConfigurationOf(c);
+            var name = which == null ? null : enumWord(which.Item2, askedFlowConfiguration);
+            if (name != null && squash(spaced(name)) != squash(askedFlowConfiguration))
+                findings.Add(label(c) + "'s Flow Configuration: asked \"" + askedFlowConfiguration + "\", set "
+                    + spaced(name) + " - the word Revit's Properties show for it.");
+        }
     }
 
     // ONE PRIMARY PER DOMAIN, as read now.

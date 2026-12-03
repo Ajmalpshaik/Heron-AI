@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#981](https://github.com/Ajmalpshaik/Heron-AI/issues/981) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+Tracked as GitHub issue [#1640](https://github.com/Ajmalpshaik/Heron-AI/issues/1640) since 2026-12-03: check IR18 - tick it there.
+
 Tracked as GitHub issue [#1575](https://github.com/Ajmalpshaik/Heron-AI/issues/1575) since 2026-12-01: check IR17 - tick it there.
 
 Tracked as GitHub issue [#1571](https://github.com/Ajmalpshaik/Heron-AI/issues/1571) since 2026-12-01: check IR16 - tick it there.
@@ -210,3 +212,24 @@ on the kept connector.
 **The proof draft** (local, `brain/proof-drafts/set-family-connector-roles.yaml`): positive = IR16(a)'s kept run
 (D-120, `validate --write --kept`), negative = IR16(d), rolled back. Only gap: no second route. **Signing is the
 owner's**, from the worktree that holds the draft: `python brain/heron_validate.py accept set-family-connector-roles --by "Ajmal PS"`.
+
+### Added 2026-12-03 - IR18: version 8 lists every setting that changed ([row 5b-2131](../fragment-issues/row-5b-2131.md))
+
+IR17(a) on 2026-12-02 found that setting the Sanitary pipe connector's Flow Configuration to Fixture Units also
+turned its Flow from Bidirectional to In, and `changed` named only the Flow Configuration; IR17(b) found
+`wantFlowConfiguration  Demand` printed though Fixture Units was set. Version 8 (FRG-MEP-055, DRAFT) reads every
+connector's settings before and after the call, adds each one that changed without being asked to `changed`,
+marked *"not asked; Revit changed it itself in this call"*, and prints the Flow Configuration asked
+(`askedFlowConfiguration`) beside the one set (`flowConfigurationSet`). **None of it has run in Revit.**
+
+**Where:** Revit 2020 - the owner's Windows PC; nothing in the cloud can run it. Heron from `main` once the pull
+request for row 5b-2131 merges, its add-in built from it. IR16/IR17's scratch *Heron Prove Unit* family in
+`%TEMP%\heron-work` will do - never a job model. Every part rolled back unless the owner chooses Keep. Write
+down the route (chat or command line).
+
+| # | Run | Look for |
+|---|---|---|
+| **IR18** | Revit 2020: `SET_FAMILY_CONNECTOR_ROLES` version 8 (row 5b-2131), each part rolled back. **(a)** the Sanitary pipe connector at Flow Bidirectional, Flow Configuration Calculated: settings "flowConfiguration=Fixture Units". **(b)** the same connector set back: settings "flowConfiguration=Demand". **(c)** the negative: the Hydronic Supply pipe connector, settings "description=Inlet" | **(a)** `changed` holds *"Flow Configuration Calculated -> Fixture Units."* AND a line *"Flow Direction Bidirectional -> In - not asked; Revit changed it itself in this call."*; the read-back row reads flow In; no other connector gains a "not asked" line. **(b)** the reply prints `askedFlowConfiguration Demand` and `flowConfigurationSet Fixture Units`, and a finding *"... Flow Configuration: asked "Demand", set Fixture Units ..."*. **(c)** `changed` holds the one line *"described "Inlet""* and NO line marked "not asked" - a setting with no side change lists only itself; write down every line it holds. **A FAIL proves something:** (a) with no "not asked" line means Revit moved the Flow after the card's last read, or not at all this time - write down the row's flow; (c) with a "not asked" line means a setting reads differently after a regeneration though nothing moved it - write down which, and it is a new 5b row. **Then**, and only on the owner's word, after the proof draft: `python brain/heron_validate.py accept set-family-connector-roles --by "Ajmal PS"` |
+
+**Not asked here:** Revit 2021 to 2027; whether Revit moves Flow for any other Flow Configuration, or on a Domestic
+Cold Water or Hydronic connector.

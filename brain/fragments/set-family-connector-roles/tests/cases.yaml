@@ -265,7 +265,43 @@ positive:
       runs as before; changed and the row say Fixture Units - the API's
       word is still taken, and answered with Revit's
 
+  # VERSION 8, ROW 5b-2131 (2026-12-03): every setting that changed is in
+  # `changed`. On Revit 2020 (IR17(a), 2026-12-02, Heron Prove Unit, pipe
+  # connector 2581) Fixture Units also turned Flow from Bidirectional to In
+  # and `changed` named only the Flow Configuration; with "Demand" the reply
+  # printed wantFlowConfiguration Demand. Both cases fail on version 7's C#.
+  # Group IR, IR18.
+  - given: >
+      VERSION 8. The Sanitary pipe connector at Flow Bidirectional and Flow
+      Configuration Calculated; settings "flowConfiguration=Fixture Units"
+    expect: >
+      changed holds "Flow Configuration Calculated -> Fixture Units." AND
+      "Flow Direction Bidirectional -> In - not asked; Revit changed it
+      itself in this call." (whatever Flow Revit gives, the line names it);
+      the read-back row reads flow In. Version 7 listed the first line only
+
+  - given: >
+      the same connector set back; settings "flowConfiguration=Demand"
+    expect: >
+      the reply prints askedFlowConfiguration Demand and
+      flowConfigurationSet Fixture Units, and a finding "Flow Configuration:
+      asked "Demand", set Fixture Units"; no field reads Demand as if it
+      were set. Version 7 printed wantFlowConfiguration Demand alone
+
 negative:
+  - given: >
+      VERSION 8. A connector whose setting moves nothing else - the
+      Hydronic Supply pipe connector, settings "description=Inlet"
+    expect: >
+      changed holds that one line, "described "Inlet"", and no line marked
+      "not asked" - a call that moves nothing else lists only itself.
+      RECORD every line changed holds
+
+  - given: >
+      the Sanitary pipe connector; settings "flowConfiguration=Fixture Units"
+    expect: >
+      no OTHER connector of the family gains a "not asked" line - only
+      that connector's own settings were touched
   - given: >
       VERSION 7. A duct connector on the same family; settings
       "flowConfiguration=Fixture Units"
