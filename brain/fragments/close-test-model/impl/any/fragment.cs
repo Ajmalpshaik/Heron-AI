@@ -2,7 +2,7 @@
 // `closeWithoutSaving` are in scope; leaves `closeAsked`, `closeAskedFor`,
 // `refused` and `findings`.
 //
-// VERSION 1, 2026-12-03 - D-222, the owner's answer on issue #1063: close a
+// VERSION 1, 2026-12-03 - D-230, the owner's answer on issue #1063: close a
 // test model WITHOUT SAVING IT, only one Heron made in this chat, named by the
 // modeller, never the window in front, and asked first in Revit's own box.
 //

@@ -267,7 +267,7 @@ namespace Heron.Revit.Addin
         /// <summary>
         /// Revit's own thread, from inside a running job: the job is about to
         /// ask the modeller whether to close a test model without saving it -
-        /// D-222. The same longer wait as AwaitingModeller, and the caller is
+        /// D-230. The same longer wait as AwaitingModeller, and the caller is
         /// told, if it stops waiting first, that nothing is closed.
         /// </summary>
         internal static void AwaitingCloseAnswer()
@@ -603,7 +603,7 @@ namespace Heron.Revit.Addin
 
             if (!finished && job.AskedToClose)
             {
-                // D-222: THE CLOSE BOX IS STILL OPEN, and it decides nothing any
+                // D-230: THE CLOSE BOX IS STILL OPEN, and it decides nothing any
                 // more - a Close pressed after Heron stopped waiting closes nothing.
                 RecordRefusal(job.WorkflowId, request, "awaiting_close_answer");
                 return Json.Error("awaiting_close_answer",
@@ -817,7 +817,7 @@ namespace Heron.Revit.Addin
                     {
                         try
                         {
-                            // D-222: with the job's chat, so a file it starts
+                            // D-230: with the job's chat, so a file it starts
                             // and saves where nothing was is recorded as made there.
                             HeronRunGuard.Arm(app, op, HeronConversation.ChatOf(
                                 Json.ReadString(job.Request, HeronConversation.EnvelopeField)));
@@ -1571,7 +1571,7 @@ namespace Heron.Revit.Addin
 
             public bool AskedToDelete { get { return Volatile.Read(ref _askedToDelete) == 1; } }
 
-            /// <summary>D-222: the box up is the close box, not Keep or Discard.</summary>
+            /// <summary>D-230: the box up is the close box, not Keep or Discard.</summary>
             public void MarkAskedToClose() { Interlocked.Exchange(ref _askedToClose, 1); }
 
             public bool AskedToClose { get { return Volatile.Read(ref _askedToClose) == 1; } }

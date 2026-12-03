@@ -134,7 +134,7 @@ from heron_write import (BadDistance, describe_vertical,   # noqa: E402
                          parse_millimetres, reported_elsewhere, skipped_sentence,
                          undo_line, undo_sent_elsewhere)
 from heron_write import after_save                  # noqa: E402 - Q-69
-from heron_write import after_close                 # noqa: E402 - D-222
+from heron_write import after_close                 # noqa: E402 - D-230
 from heron_failure import analyse, explain          # noqa: E402
 from heron_failure import RUNNING as RUNNING_OUTCOME   # noqa: E402
 from heron_failure import UNKNOWN as UNKNOWN_OUTCOME   # noqa: E402
@@ -2170,7 +2170,7 @@ def revit_change(capability: str = "", values: str = "",
     # Q-69: AND WHAT THE SAVE DID, under the verdict - kept or not, in the
     # add-in's own words, a Discard's included.
     lines.extend(saved)
-    # D-222: what the close after the run did, in the add-in's words.
+    # D-230: what the close after the run did, in the add-in's words.
     lines.extend(after_close(reply))
 
     # NO "NOT PROVEN" LINE HERE ANY MORE. It warned after the change was kept;

@@ -509,7 +509,7 @@ namespace Heron.Revit.Addin
 
             /// <summary>
             /// The same for another of Heron's boxes, told by its own test of a
-            /// window's class and title - D-222's Close box
+            /// window's class and title - D-230's Close box
             /// (HeronCloseQuestion.IsTheBox).
             /// </summary>
             internal static BoxCloser Start(TimeSpan? after, Func<string, string, bool> isTheBox)

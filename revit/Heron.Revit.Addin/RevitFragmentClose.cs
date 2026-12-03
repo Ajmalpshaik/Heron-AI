@@ -19,7 +19,7 @@ namespace Heron.Revit.Addin
 {
     /// <summary>
     /// The close of a test model WITHOUT SAVING IT, done by the add-in after
-    /// the run - D-222, the owner's answer on issue #1063, 2026-12-03: "Yes,
+    /// the run - D-230, the owner's answer on issue #1063, 2026-12-03: "Yes,
     /// but narrow: close-without-saving only for a test model Heron made in
     /// this chat (a scratch project or family), named by you, never the
     /// window in front - and asked first in Revit's own box, like the delete
@@ -52,7 +52,7 @@ namespace Heron.Revit.Addin
     ///
     /// NOT RUN IN REVIT. Whether Revit closes a model behind the one in front
     /// from an ExternalEvent this way, and what dialogs that raises, is
-    /// NEEDS-CHECKING Group RW, with its negative cases.
+    /// NEEDS-CHECKING Group SK, with its negative cases.
     /// </summary>
     internal static partial class RevitFragment
     {

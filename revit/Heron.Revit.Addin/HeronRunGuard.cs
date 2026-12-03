@@ -44,13 +44,13 @@ namespace Heron.Revit.Addin
         private static Document _target;
 
         /// <summary>
-        /// D-222: the chat the armed job came from (HeronConversation.ChatOf),
+        /// D-230: the chat the armed job came from (HeronConversation.ChatOf),
         /// for the record of the files a job made - HeronMadeModels.
         /// </summary>
         private static string _chat;
 
         /// <summary>
-        /// D-222: files a job's Save As is about to write, as the pre-event
+        /// D-230: files a job's Save As is about to write, as the pre-event
         /// saw them - true where nothing was at that path before. Read by
         /// OnSavedAs; it lives for one job, like the lists above.
         /// </summary>
@@ -143,7 +143,7 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// Arm, with the chat the job came from - D-222: a file a job of that
+        /// Arm, with the chat the job came from - D-230: a file a job of that
         /// chat starts and saves where nothing was is recorded as made in it.
         /// </summary>
         internal static void Arm(UIApplication app, string operation, string chat)
@@ -285,7 +285,7 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// D-222: before a job's Save As writes, whether anything is at that
+        /// D-230: before a job's Save As writes, whether anything is at that
         /// path - a test model Heron MADE is one saved where nothing was. Read
         /// only while a job is armed; a path that cannot be read counts as
         /// taken, the safe side.
@@ -309,7 +309,7 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// D-222: a Save As has landed. A document THIS JOB STARTED, saved
+        /// D-230: a Save As has landed. A document THIS JOB STARTED, saved
         /// where nothing was, is a test model Heron made in the job's chat -
         /// recorded. ANY OTHER Save As onto a file - the modeller's own, at any
         /// time, or a Heron save of a document it did not start - takes that

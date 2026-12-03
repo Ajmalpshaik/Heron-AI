@@ -13,7 +13,7 @@ namespace Heron.Revit.Addin
 {
     /// <summary>
     /// The files Heron made in each chat, for as long as this Revit runs -
-    /// D-222, the owner's answer on issue #1063 (2026-12-03): a model may be
+    /// D-230, the owner's answer on issue #1063 (2026-12-03): a model may be
     /// closed without saving only if it is a test model HERON MADE IN THIS
     /// CHAT, named by the modeller.
     ///

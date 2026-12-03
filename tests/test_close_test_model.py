@@ -10,7 +10,7 @@
 """
 Heron closes a test model WITHOUT SAVING only if this chat made it, never the
 window in front, and only after the modeller says so in Revit's own box -
-D-222, the owner's answer on issue #1063 (2026-12-03).
+D-230, the owner's answer on issue #1063 (2026-12-03).
 
     python tests/test_close_test_model.py
 
@@ -28,9 +28,9 @@ TWO HALVES, AS tests/test_delete_box.py HAS
                read again, the close read back, the dispatcher's wait, and the
                chat's lines. Read as TEXT - a strong test of a missing line or a
                line in the wrong place, and no test of what Revit then does.
-               NEEDS-CHECKING Group RW is that.
+               NEEDS-CHECKING Group SK is that.
 
-MEASURED AGAINST THE CODE AS IT STOOD: before D-222 none of these files or
+MEASURED AGAINST THE CODE AS IT STOOD: before D-230 none of these files or
 lines existed, every section fails, and the suite exits 1.
 
 IT EXITS 3 WHEN .NET IS ABSENT AND THE WIRING PASSED, and that is NOT a pass.
@@ -250,7 +250,7 @@ def main():
         print("which is NOT a pass.")
         return COULD_NOT_RUN
     print("PASS    a test model closes without saving only when this chat made it, it is not in")
-    print("        front, and the modeller pressed Close without saving in Revit's box (D-222)")
+    print("        front, and the modeller pressed Close without saving in Revit's box (D-230)")
     return 0
 
 

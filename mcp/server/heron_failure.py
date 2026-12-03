@@ -282,7 +282,7 @@ _KNOWN = {
                           "Revit is still showing the modeller the box asking whether to "
                           "delete these, and Heron stopped waiting - nothing is deleted now, "
                           "whatever they press"),
-    # D-222: the close box is still open, and it decides nothing any more -
+    # D-230: the close box is still open, and it decides nothing any more -
     # a Close pressed after Heron stopped waiting closes nothing.
     "awaiting_close_answer": (RUNNING, WAIT,
                           "Revit is still showing the modeller the box asking whether to "

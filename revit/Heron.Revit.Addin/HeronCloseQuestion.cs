@@ -10,7 +10,7 @@ using System;
 namespace Heron.Revit.Addin
 {
     /// <summary>
-    /// The rule and the words of Revit's "Close without saving?" box - D-222,
+    /// The rule and the words of Revit's "Close without saving?" box - D-230,
     /// the owner's answer on issue #1063 (2026-12-03): close-without-saving
     /// ONLY for a test model Heron made in this chat, named by the modeller,
     /// never the window in front, and asked first in Revit's own box, like
@@ -34,7 +34,7 @@ namespace Heron.Revit.Addin
     /// THIS FILE NAMES NO AUTODESK TYPE, like HeronDeleteQuestion, so
     /// tests/Heron.CloseQuestion.TestHost checks the rule and the words on any
     /// machine. Whether Revit then does what it is told is NEEDS-CHECKING
-    /// Group RW's.
+    /// Group SK's.
     /// </summary>
     internal static class HeronCloseQuestion
     {

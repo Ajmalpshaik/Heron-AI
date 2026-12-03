@@ -1,6 +1,6 @@
 # D-30: the negative cases are what catch "closed something it should not
 # have". Every run on SCRATCH models Heron makes for the test under
-# %TEMP%\heron-work, never on a modeller's own file. NEEDS-CHECKING Group RW.
+# %TEMP%\heron-work, never on a modeller's own file. NEEDS-CHECKING Group SK.
 # Read the result off the reply's `close` block AND off Revit's open windows
 # (REPORT_OPEN_DOCUMENTS) - never off closeAsked.
 

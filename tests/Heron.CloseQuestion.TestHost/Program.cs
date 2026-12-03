@@ -12,10 +12,10 @@ using Heron.Revit.Addin;
 namespace Heron.CloseQuestion.TestHost
 {
     /// <summary>
-    /// D-222's close-without-saving, checked without Revit: which model may be
+    /// D-230's close-without-saving, checked without Revit: which model may be
     /// asked about at all, which answer closes, and the words the modeller and
     /// the chat read. Whether Revit then closes the model is NEEDS-CHECKING
-    /// Group RW's.
+    /// Group SK's.
     /// </summary>
     internal static class Program
     {

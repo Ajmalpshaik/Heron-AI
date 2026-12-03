@@ -707,7 +707,7 @@ class DocumentPin(object):
 
 def after_close(reply):
     """
-    The lines that say what the close after the run did - D-222: a test model
+    The lines that say what the close after the run did - D-230: a test model
     this chat made, closed WITHOUT SAVING only after the modeller pressed
     "Close without saving" in Revit's own box. The words are the add-in's
     (`close.said`), the one side that saw whether Revit closed it. No `close`

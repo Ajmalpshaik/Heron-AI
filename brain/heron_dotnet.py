@@ -157,7 +157,7 @@ PROJECTS = [
     # command line (docs/49) - linked by source; tests/test_command_store.py
     # builds and runs it.
     "tests/Heron.CommandStore.TestHost/Heron.CommandStore.TestHost.csproj",
-    # D-222: the close-without-saving box's rule and words, and the record of
+    # D-230: the close-without-saving box's rule and words, and the record of
     # the test models Heron made in each chat - linked by source like the
     # Keep question; tests/test_close_test_model.py builds and runs it.
     "tests/Heron.CloseQuestion.TestHost/Heron.CloseQuestion.TestHost.csproj",

@@ -1472,7 +1472,7 @@ namespace Heron.Revit.Addin
             answer = WithIds(answer, state, Json.ReadString(request, "sendIds"));
 
             if (!writing) return WithCount(answer, counted);
-            // D-222: A CLOSE THE CARD ASKED FOR, decided here - after a clean
+            // D-230: A CLOSE THE CARD ASKED FOR, decided here - after a clean
             // run with no group open in the model it was aimed at, and only
             // after the modeller pressed Close without saving in Revit's box.
             if (ranOutside) return CloseAfterTheRun(OutsideVerdict(answer, name, apply, askToKeep,
@@ -5387,7 +5387,7 @@ namespace Heron.Revit.Addin
                     continue;
                 }
 
-                // D-222: the card's way to ask for a test model to be closed
+                // D-230: the card's way to ask for a test model to be closed
                 // without saving. The add-in finds it, refuses or asks in
                 // Revit's own box, and closes it - after the run, never in it.
                 // ONLY BESIDE noGroupOpen: such a run changes nothing in the
@@ -5401,7 +5401,7 @@ namespace Heron.Revit.Addin
                         return Json.Error("bad_contract",
                             "This fragment asks Heron to close a model without saving it, which "
                             + "runs only as an Admin job declaring " + NoGroupNeed + " (D-192, "
-                            + "D-222) - never as a read and never inside a change to the model. "
+                            + "D-230) - never as a read and never inside a change to the model. "
                             + "Nothing was run and nothing was closed.");
                     }
                     bound.Add(name);
@@ -5411,7 +5411,7 @@ namespace Heron.Revit.Addin
                          .Append("\"];\n");
                     how.Add(name + " - Heron closes that model without saving only if this chat "
                             + "made it, never the window in front, and only after you press Close "
-                            + "without saving in Revit's own box (D-222)");
+                            + "without saving in Revit's own box (D-230)");
                     continue;
                 }
 
@@ -9191,7 +9191,7 @@ namespace Heron.Revit.Addin
         private const string SaveOtherWhenKeptNeed = "saveOtherWhenKept";
 
         /// <summary>
-        /// D-222, 2026-12-03 (issue #1063): the ambient need through which a
+        /// D-230, 2026-12-03 (issue #1063): the ambient need through which a
         /// card asks the ADD-IN to close a test model WITHOUT SAVING it - the
         /// model's full path or title. Only a model this chat made, never the
         /// window in front, and only after the modeller presses "Close without

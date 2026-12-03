@@ -13,10 +13,10 @@ version: 1
 source: OFFICIAL
 risk: ADMIN
 
-# VERSION 1 (2026-12-03) - D-222, the owner's answer on issue #1063 ("accept
+# VERSION 1 (2026-12-03) - D-230, the owner's answer on issue #1063 ("accept
 # every recommendation in the Recommendation for Ajmal (Q6) comment, as
 # written"): a NARROW close-without-saving. Never run in Revit; NEEDS-CHECKING
-# Group RW holds its run, with three negative cases.
+# Group SK holds its run, with three negative cases.
 
 purpose: >
   Closes a test model Heron made in this chat - a scratch family or project
@@ -60,7 +60,7 @@ contract:
     - name: modelName
       type: string
       source: request
-    # D-222: the add-in's close, after the run - only a model this chat made,
+    # D-230: the add-in's close, after the run - only a model this chat made,
     # never the window in front, and only after "Close without saving" is
     # pressed in Revit's box.
     - name: closeWithoutSaving
