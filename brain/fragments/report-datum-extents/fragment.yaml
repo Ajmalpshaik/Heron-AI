@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-LVL-027
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -65,6 +65,37 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-03'
+  by: Ajmal PS
+  model: P1102 MEP, Revit 2020, session 17256 - the count is NOT recorded because 21,574 elements
+    was measured on Night Rig 1126, the document in front, and this ran against another one
+    (row 15)
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase''s own values. returned extents Grid
+    A - 3D: end 1 3D (shared by every view), end 2 3D (shared by every view)
+
+    Grid D - 2D: end 1 3D (shared by every view), end 2 2D (this view only), findings 1 item(s)
+    [In Level 1 HVAC Plan: 1 datum(s) 3D at every end shown, 1 wi...], lines 2 item(s) [Grid
+    A - 3D: end 1 3D (shared by every view), end 2 3D (shar..., Grid D - 2D: end 1 3D (shared
+    by every view), end 2 2D (this...], notADatum 0, notShown 0, threeD 1, twoD 1. inputs
+    came view as given; elements from the selection (2). on P1102 MEP'
+  negative_case: 'run with view=Level 1 HVAC Plan arranged with elementIds=573298,392168 instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-id, set-selection with this phase''s own values.
+    returned extents , findings 1 item(s) [In Level 1 HVAC Plan: 0 datum(s) 3D at every end
+    shown, 0 wi...], lines 0 item(s), notADatum 2, notShown 0, threeD 0, twoD 0. inputs came
+    view as given; elements from the selection (2). on P1102 MEP'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  fingerprint: 72585b0337ba1135
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
