@@ -167,7 +167,7 @@ purpose: |
   STAGE 4 - BOX, LINES AND FILLS
   1. The box and lines around the labels - a box, a divider between two
      lines.
-     -> DRAW_FAMILY_DETAIL_LINES (PROVEN), a subcategory for each line weight;
+     -> DRAW_FAMILY_DETAIL_LINES (DRAFT), a subcategory for each line weight;
         its colour, weight and pattern CREATE_LINE_STYLE (PROVEN),
         familyCategory true (family-creation Stage 4).
   2. A filled or masked background.
@@ -179,7 +179,7 @@ purpose: |
   1. Every label: REPORT_FAMILY_LABELS (PROVEN) against Stage 0's list - the
      parameters on 2027; on 2020 to 2026, what it reads, and Edit Label by the
      modeller for the rest (IJ10).
-  2. Every line and fill: REPORT_FAMILY_FORMS (PROVEN, version 7), which=2d -
+  2. Every line and fill: REPORT_FAMILY_FORMS (DRAFT, version 8), which=2d -
      each detail line and region, its ends in millimetres and its style.
   3. LOOK AT IT: revit_view_image of the tag's view, which is a read (D-123)
      - every label where it belongs against the insertion point, inside its
