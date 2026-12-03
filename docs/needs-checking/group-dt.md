@@ -45,7 +45,7 @@ connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |
 |---|---|---|
-| **DT1** | **Revit 2022 or later** (2024, 2026 and 2027 are on the PC): a scratch project with rooms; copy a plan with `DUPLICATE_VIEW`; `APPLY_COLOR_FILL_SCHEME` on the COPY, Rooms, Name, the three strings empty | `schemeApplied` true, `viewsChanged` 1, one row per room name with its RGB, `legendsInView` 1. Then `REPORT_COLOR_FILL_SCHEME` on the copy AND the original: the copy lists the same rows; the original reads as it did before |
+| **DT1** | **Revit 2022 or later** (2024, 2026 and 2027 are on the PC): a scratch project with rooms; copy a plan with `DUPLICATE_VIEW`; `APPLY_COLOR_FILL_SCHEME` on the COPY, Rooms, Name, the three strings empty | `schemeApplied` true, `viewsChanged` 1, one row per room name with its RGB, `legendsInView` 1. Then `REPORT_COLOR_FILL_SCHEME` on the copy AND the original: the copy lists the same rows; the original reads as it did before **Proof read 2026-12-03 (R2, a cloud session, no Revit) - RE-RUN ON THE MERGED CARD. duplicate-view was merged into duplicate-views on 2026-11-01 (DEPRECATED), so this row's call cannot be made as written; if the case is still wanted it runs on duplicate-views.** |
 | **DT2** | The same copy, `colours` "pastel; Kitchen=255,200,200" | every row on the pastel steps and Kitchen 255,200,200, each read back; when another view shows the scheme, the colours go on a COPY and `findings` says so |
 | **DT3** | `schemeToUse` "TRG Rooms Presentation" with Name, run twice | made by copying the first time, USED the second - no "(2)" |
 | **DT4** | `legend` "12000,4000" where a legend is already there, then `legend` none on a second plan | the legend moved to that point and read back; no legend placed on the second |
