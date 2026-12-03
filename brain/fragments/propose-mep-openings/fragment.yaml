@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,13 +9,21 @@ semantic-identity: "where the services go through, and how big the hole needs to
 kind: action
 domain: revit.qa
 capability: PROPOSE_MEP_OPENINGS
+# VERSION 4 (2026-12-03): row 5b-2055, issue #1452 - a pipe's hole is sized
+# from its Outside Diameter, read by its built-in parameter, where version 3
+# took `MEPCurve.Diameter` alone; a run with none (a duct, a conduit) keeps
+# Diameter. CHECK_SLEEVE_SIZE reads Outside Diameter first, so the two cards
+# now start a pipe from the same size. Version 3's proof below - PROVEN
+# 2026-11-26 on Night Rig 1126 - is kept as the record; its C# moved, so the
+# card is DRAFT until version 4 is proved (D-30), NEEDS-CHECKING Group QY,
+# QY13 and QY14.
 # VERSION 3 (2026-11-26): row 5b-1879 item 2, issue #1088, D-208 - each pipe
 # and duct is asked whether it carries insulation, and only when it does is
 # twice its thickest wrap added to the hole before the allowance. Version 2's
 # proof below - PROVEN 2026-10-18 on Project2 - is kept as the record; its C#
 # moved, so the card is DRAFT until version 3 is proved on a real model
 # (D-30), NEEDS-CHECKING Group QY.
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -202,6 +210,11 @@ compatibility-note: >
 
   `MEPCurve.Width`, `.Height` and `.Diameter` THROW for the wrong profile rather
   than returning zero, so each is read inside its own guard.
+
+  A pipe's size is its Outside Diameter, `BuiltInParameter.RBS_PIPE_OUTER_DIAMETER`
+  (version 4, row 5b-2055) - read by the built-in, never by name, so a shared
+  parameter of that name or a Revit in another language cannot change it. Where
+  it is missing or reads nothing, `.Diameter` is used. Compiled for every release.
 
 # ROUTING - cross-referenced in AUDIT_MEP_OPENINGS, CHECK_SLEEVE_SIZE and FIND_CLASHES.
 #
