@@ -9,9 +9,23 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 7 (2026-12-03) - THREE OF THE OWNER'S ANSWERS ON ISSUE #917, still
+# DRAFT. Ajmal PS, 2026-12-03, accepted every recommendation of the "Q2"
+# comment on that issue. FRAGMENT-ISSUES row 5b-1126: a Revit link moved
+# 5000 mm answered "moved 0, unverified 1" (Revit 2020, 2026-10-18) because a
+# link's place is its transform, not its Location; a link or an import is now
+# read back by its transform's origin. Row 5b-1828: an elevation marker moved
+# but read "could not be read back" (Group OC, OC2); it is now read by its box
+# in a plan view it shows in, chosen before the move and used again after -
+# whether Revit gives it a box there is the Revit look owed. Row 5b-1800: to a
+# point, a tag was counted in `noLocationPoint` and called "positioned by a
+# curve"; it is now named in `tagsNotMoved`, with MOVE_ANNOTATION as the card
+# that puts a tag at a point. WHAT MOVES IS UNCHANGED. Never run in Revit;
+# NEEDS-CHECKING Group QS, QS12 to QS14, is owed with QS10 and QS11.
 
 # VERSION 6 (2026-12-01) - A FAMILY FORM THAT DID NOT MOVE WAS GIVEN NO
 # REASON, still DRAFT. FRAGMENT-ISSUES row 5b-2054, issue #1445: on Revit 2020
@@ -219,6 +233,12 @@ contract:
       # VERSION 2, to a point. Positioned by a curve rather than a point, so
       # "put it at this coordinate" has no single meaning - given and
       # unusable, never moved (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: tagsNotMoved
+      # VERSION 7 (row 5b-1800), to a point. The tags handed in - a tag has no
+      # location point and is put at a point by its head, which MOVE_ANNOTATION
+      # does. Given and not moved, never a thing it moved (D-52).
       role: accounting
       type: IList<ElementId>
     - name: notModelElements

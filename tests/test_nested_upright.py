@@ -102,8 +102,12 @@ def main():
           "and says plainly that it does not stand on the plane, so 'nested on' is not read so")
     check("kept upright" in cases and "Always Vertical" in cases,
           "the card's cases hold an Always Vertical family nested on a vertical plane")
-    check(re.search(r"^version:\s*8\s*$", yaml_text, re.M) is not None,
-          "the card is version 8: its C# moved (row 5b-1883)")
+    # Version 8 brought this read-back in (row 5b-1883); a later version keeps
+    # it, so the card is held to 8 or more - version 9 (row 5b-211) moved the
+    # C# again for a different reason.
+    version = re.search(r"^version:\s*(\d+)\s*$", yaml_text, re.M)
+    check(version is not None and int(version.group(1)) >= 8,
+          "the card is version 8 or later: its C# moved (row 5b-1883)")
 
     print()
     if FAILURES:

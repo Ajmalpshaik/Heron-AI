@@ -117,7 +117,7 @@
 | [D-70](#d-70--heron-keeps-a-usage-counter-on-the-machine-and-it-is-numbers-rather-than-a-diary) | Heron keeps a usage counter, on the machine, and it is numbers rather than a diary | ✅ Accepted · 2026-09-12 · *keeps a usage counter* superseded in part by D-205 · 2026-11-26 |
 | [D-71](#d-71--every-length-a-caller-types-is-millimetres-and-the-fragment-converts-it) | Every length a caller types is millimetres, and the fragment converts it | ✅ Accepted · 2026-09-13 |
 | [D-72](#d-72--four-values-a-caller-could-not-type-are-now-built-from-what-they-type-and-a-face-still-is-not) | Four values a caller could not type are now built from what they type, and a face still is not | • status not stated |
-| [D-73](#d-73--a-table-by-name-is-two-separators-and-the-key-is-the-models-word-not-ours) | A table by name is two separators, and the key is the model's word, not ours | ✅ Accepted · 2026-11-15 · read back to the owner |
+| [D-73](#d-73--a-table-by-name-is-two-separators-and-the-key-is-the-models-word-not-ours) | A table by name is two separators, and the key is the model's word, not ours | ✅ Accepted · 2026-12-03 · the owner, on issue #917 - this cell said 2026-11-15 while the record still read Proposed |
 | [D-74](#d-74--a-write-is-aimed-at-the-model-it-was-told-about-not-guarded-against-the-one-in-front) | A write is AIMED at the model it was told about, not guarded against the one in front | 🕐 Proposed - **owner has not read this back** |
 | [D-75](#d-75--a-development-agent-acts-on-heron-itself-not-on-the-artefact-heron-builds) | A Development agent acts on Heron itself, not on the artefact Heron builds | ✅ Accepted · 2026-09-16 |
 | [D-76](#d-76--five-standards-rows-are-one-agent-with-a-subject-not-five-files) | Five Standards rows are one agent with a subject, not five files | ✅ Accepted · 2026-09-16 |
@@ -783,7 +783,7 @@ What this makes easy. What this makes hard. What it locks in.
 
 ## D-73 — A table by name is two separators, and the key is the model's word, not ours
 
-**Status:** Proposed - the owner asked for the best answer rather than picking one, so this row is
+**Status:** Accepted · **Accepted:** Ajmal PS, 2026-12-03, on issue [#917](https://github.com/Ajmalpshaik/Heron-AI/issues/917#issuecomment-7381532521) (row 103)
 
 **Full record:** [`decisions/D-73.md`](decisions/D-73.md)
 
