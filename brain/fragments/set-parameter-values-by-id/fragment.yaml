@@ -612,6 +612,11 @@ utterances:
   - apply the values edited in the Companion table
   - write these edited parameter values back to the elements
   - give each room its own name, matched by its room number
+  # ADDED 2026-12-03, row 5b-214 (issue #923, the owner's answer): this card
+  # owns room names given ONE BY ONE; RENUMBER_SEQUENTIAL owns a numbered
+  # series ("Office 01 to Office 14"). Routing words only - no proof goes
+  # stale. Measured: tests/data/routing-sentences-2026-12-03-b10.yaml.
+  - name each room one by one, by its room number
   - set a different value on each element found by its Mark
   # ADDED 2026-10-17, 5b-610 - version 3's keepFace. On main that day both
   # reached other cards on all four backends (DIMENSION_ROOMS,

@@ -332,9 +332,11 @@ compatibility-note: >
 # existed they reached FIND_UNTAGGED_ELEMENTS. Neither sentence is declared
 # anywhere. FIND_UNTAGGED_ELEMENTS, a read, is second in both shortlists, so
 # heron_lookup prints its "check this is a change you meant to make" warning -
-# the floor, not the fix. And that read cannot answer the question either: it
-# reads only the other tag class, so to it every room is untagged. No read sees
-# room tags yet. Recorded for the owner, not repaired by rewording this card.
+# the floor, not the fix. And that read could not answer the question either: it
+# read only the other tag class, so to it every room was untagged. Recorded for
+# the owner, not repaired by rewording this card - and repaired on his answer
+# on issue #923 (row 5b-213, 2026-12-03): FIND_UNTAGGED_ELEMENTS version 2
+# reads room, space and area tags, and declares these sentences.
 #
 # VERSION 2 SPREAD IT TO SPACES. Measured 2026-10-03 with heron_brain.lookup on
 # scratch stores built from this tree and from main before it: "which spaces

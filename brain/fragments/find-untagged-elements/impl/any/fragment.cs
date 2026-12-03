@@ -34,6 +34,16 @@
 // id blindly would credit a tag on a linked duct to a duct in this model that
 // happens to share an id. The two id spaces are unrelated, so only tags whose
 // host id is real are counted.
+//
+// VERSION 2 (2026-12-03, row 5b-213 - the owner's answer on GitHub issue
+// #923: teach this read room tags, and space and area tags, rather than build
+// a second one). A ROOM, SPACE OR AREA TAG IS NOT AN IndependentTag - it is a
+// SpatialElementTag - so version 1 read every tagged room as untagged, and
+// "which rooms are not tagged" was answered wrongly. The three are collected
+// by CATEGORY in the same view and cast, which needs no assumption about
+// which of these classes Revit's class filter accepts. A room tag on a room in a LINKED model
+// has no local room (TaggedLocalRoomId is InvalidElementId) and is skipped,
+// by the rule above. Space and area tags tag only this model's own.
 
 var tagged = new HashSet<ElementId>();
 
@@ -67,6 +77,33 @@ foreach (var tag in tags)
         tagged.Add(id);
     }
 #endif
+}
+
+// VERSION 2 (row 5b-213). Room, space and area tags, by category in this view.
+foreach (var element in new FilteredElementCollector(doc, view.Id)
+    .OfCategory(BuiltInCategory.OST_RoomTags).WhereElementIsNotElementType())
+{
+    var roomTag = element as RoomTag;
+    if (roomTag == null) continue;
+    var roomId = roomTag.TaggedLocalRoomId;
+    if (roomId == null || roomId == ElementId.InvalidElementId) continue;
+    tagged.Add(roomId);
+}
+
+foreach (var element in new FilteredElementCollector(doc, view.Id)
+    .OfCategory(BuiltInCategory.OST_MEPSpaceTags).WhereElementIsNotElementType())
+{
+    var spaceTag = element as SpaceTag;
+    if (spaceTag == null || spaceTag.Space == null) continue;
+    tagged.Add(spaceTag.Space.Id);
+}
+
+foreach (var element in new FilteredElementCollector(doc, view.Id)
+    .OfCategory(BuiltInCategory.OST_AreaTags).WhereElementIsNotElementType())
+{
+    var areaTag = element as AreaTag;
+    if (areaTag == null || areaTag.Area == null) continue;
+    tagged.Add(areaTag.Area.Id);
 }
 
 // The untagged set REPLACES `elements`, which is deliberate: it is what the

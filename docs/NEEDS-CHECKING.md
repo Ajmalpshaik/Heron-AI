@@ -1843,3 +1843,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RU - a linked model's elements read by a card that opts in (`linked: read`), and refused by every card that does not - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-ru.md`](needs-checking/group-ru.md)
+
+## Group RW - the door report's two facts, place-rooms' two repairs and room tags read as tags (issue #923) - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rw.md`](needs-checking/group-rw.md)
