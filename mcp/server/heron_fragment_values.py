@@ -15,7 +15,9 @@ The values a fragment door sends, and the lines it prints of what came back:
     _values_array      "name=value" lines into the {name, value} objects the
                        add-in reads (D-54: values cross as text)
     _ignored_lines     the values a capability did not take, said as IGNORED
-    _provides_lines    what a fragment left in its reply, as lines a person reads
+    _provides_lines    what a fragment left in its reply, as lines a person reads;
+                       with `unprinted=True`, only the names it does not print -
+                       the command line's `fragment` asks that (5b-2153)
     _script_constants  which of what it left its own script set once from
                        literals and never changed - named, not printed (5b-2113);
                        `_card_constants` asks it for one card on disk
@@ -175,7 +177,8 @@ def _ignored_lines(undeclared, takeable):
     ]
 
 
-def _provides_lines(provides, entries=None, items=None, constants=None, units=None):
+def _provides_lines(provides, entries=None, items=None, constants=None, units=None,
+                    unprinted=False):
     """
     What a fragment left behind, one aligned line each - both doors, one copy.
 
@@ -260,9 +263,16 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
         part, after its "label: " head, says that - `[the end of part 1 of
         connectorReport, after its label, word for word]` - never "part 1". "Before: ..." beside the read-back
         keeps every connector that changed, whole.
+
+    THE COMMAND LINE ASKS THE SAME RULE, SINCE 2026-12-03 (row 5b-2153).
+    `unprinted=True` returns only the two lists the NOT PRINTED lines name -
+    `(code, fixed)`, each sorted - and no lines. `heron_bridge_client.py
+    fragment` asks it, so it hides exactly the names the chat hides. The rule
+    stays inside this function because it is lifted and run alone by
+    tests/test_read_door.py and tests/test_change_reporting.py.
     """
     if not isinstance(provides, dict) or not provides:
-        return []
+        return ([], []) if unprinted else []
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, in mm, m2 or m3 and labelled
     # (row 5b-1158) - `units` is heron_brain.result_units(folder), converted
     # by `_in_units` before anything below reads a value.
@@ -315,6 +325,9 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     fixed_names = set(str(name) for name in (constants or ()))
     fixed = sorted(str(name) for name in provides
                    if str(name) in fixed_names and str(name) not in code)
+    if unprinted:
+        # ONLY THE NAMES, for the command line's `fragment` (row 5b-2153).
+        return code, fixed
     data = dict((name, provides[name]) for name in provides
                 if str(name) not in code and str(name) not in fixed)
 

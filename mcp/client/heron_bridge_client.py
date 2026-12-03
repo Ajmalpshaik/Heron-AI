@@ -2744,9 +2744,16 @@ def cmd_fragment(name, values=None, writing=False, apply_it=False, session=None,
         provides = reply.get("provides") or {}
         if not provides:
             print("    left nothing behind")
+        # Code, and the card's own constants, are named once and not printed -
+        # the chat's rule, asked of the chat's own function (row 5b-2153).
+        code, fixed = unprinted_names(root, name, source, reply)
         for key in sorted(provides):
+            if str(key) in code or str(key) in fixed:
+                continue
             print("    %-22s %s" % (key, provides[key]))
             print_items(key, reply)
+        for line in unprinted_lines(code, fixed):
+            print("    %s" % line)
 
     for bridge in live:
         bridge.release()
@@ -2805,6 +2812,46 @@ def print_save(reply):
     said = save_sentence(reply)
     if said:
         print("    %s" % said)
+
+
+def unprinted_names(root, name, source, reply):
+    """
+    Which of what a fragment left the `fragment` command names and does not
+    print, as `(code, fixed)` - asked of `heron_fragment_values._provides_lines`
+    with `unprinted=True`, the chat's own formatter, so both hide the same names
+    (FRAGMENT-ISSUES 5b-2153). Until 2026-12-03 this command printed every
+    value - ``probe Func`2``, ``invariant CultureInfo``, ``askedForms HashSet`1``
+    - between the results a prover copies, which rows 5b-407 and 5b-2113 had
+    taken out of the chat only.
+
+    ASKED, NOT WRITTEN TWICE. That file imports nothing outside the standard
+    library, so this client stays stdlib only; it is imported HERE, the way
+    `proof_of` imports, and a machine without it gets `([], [])` - every value
+    printed, as before. Nothing is ever hidden that the chat would print.
+    """
+    server = os.path.join(root, "mcp", "server")
+    if server not in sys.path:
+        sys.path.insert(0, server)
+    try:
+        import heron_fragment_values
+    except ImportError:
+        return [], []
+    card = os.path.join(root, "brain", "fragments", name, "fragment.yaml")
+    return heron_fragment_values._provides_lines(
+        reply.get("provides") or {}, reply.get("providesEntries"),
+        reply.get("providesItems"), heron_fragment_values._card_constants(source, card),
+        unprinted=True)
+
+
+def unprinted_lines(code, fixed):
+    """The NOT PRINTED lines for `unprinted_names`' answer - the chat's words."""
+    lines = []
+    if code:
+        lines.append("NOT PRINTED, holding code rather than data: %s." % ", ".join(code))
+    if fixed:
+        lines.append("NOT PRINTED, set once in the card's script and never changed: %s."
+                     % ", ".join(fixed))
+    return lines
 
 
 def print_items(name, reply):
