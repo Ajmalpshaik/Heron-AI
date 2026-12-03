@@ -160,7 +160,7 @@ they are working on — while Heron binds to the PID underneath.
 > with none named - each add `, session <pid>`, and no other line carries one. Choosing by list number
 > works: `revit_use_session` takes the number or the session id. Held by
 > [`tests/test_session_binding.py`](../tests/test_session_binding.py); not yet seen on a PC with two
-> Revits open ([Group SC](needs-checking/group-sc.md) SC1). Until 2026-12-03 each row showed
+> Revits open ([Group SD](needs-checking/group-sd.md) SD1). Until 2026-12-03 each row showed
 > `(session <pid>)` and no project.
 
 ---
