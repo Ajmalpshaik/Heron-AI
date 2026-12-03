@@ -159,6 +159,17 @@ namespace Heron.BindingNote.TestHost
                   "a narrower system type is not one of the two spellings, so still refused");
             Check(HeronBindingNote.AbsentValue("FamilyInstance", "true") == null,
                   "and neither is a family instance - its blank is the resolver's own");
+            // 2026-12-03 (WN-67): A CURTAIN WALL TYPE OR A CURTAIN SYSTEM TYPE
+            // MARKED OPTIONAL BINDS NULL - REPORT_CURTAIN_WALL_TYPE version 3
+            // reads one of the two. Only when marked, and only those two.
+            Check(HeronBindingNote.AbsentValue("WallType", "true") == "null",
+                  "an absent WallType marked optional binds null");
+            Check(HeronBindingNote.AbsentValue("CurtainSystemType", "true") == "null",
+                  "an absent CurtainSystemType marked optional binds null");
+            Check(HeronBindingNote.AbsentValue("WallType", null) == null,
+                  "a WallType NOT marked optional is still refused - CREATE_WALL's is the caller's to name");
+            Check(HeronBindingNote.AbsentValue("FloorType", "true") == null,
+                  "and a floor type is not one of the two spellings, so still refused");
 
             // FRAGMENT-ISSUES row 5b-1320, the other half: A VALUE LEFT EMPTY
             // IS A VALUE LEFT OUT, when the card says it may be. inViewOnly=

@@ -1855,3 +1855,11 @@ Step 6 is finished, and not before. At that point:
 ## Group SB - LIST_PROJECT_PARAMETERS: a read for "what project parameters are in this model" - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sb.md`](needs-checking/group-sb.md)
+
+## Group SH - the installer's audit line - BUILT, NOT RUN ON WINDOWS (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sh.md`](needs-checking/group-sh.md)
+
+## Group SI - a scope box on grids, levels and reference planes, a curtain system type read back, and the Model Dashboard's duplicate marks - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-si.md`](needs-checking/group-si.md)
