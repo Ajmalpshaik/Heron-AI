@@ -1914,3 +1914,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SM - LINK_FILES' link read after Keep, the documents a rolled-back link leaves open, and the two elements SET_ELEMENT_LEVEL's delete box counted - NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sm.md`](needs-checking/group-sm.md)
+
+## Group SN - issue #949's four open rows: which round or hooked tie Revit takes, and which material read throws - NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sn.md`](needs-checking/group-sn.md)
