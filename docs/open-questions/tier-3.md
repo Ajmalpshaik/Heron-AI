@@ -1199,7 +1199,7 @@ words, 2026-12-03, accepting as written the recommendations on issue
 [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972) and
 [#1006](https://github.com/Ajmalpshaik/Heron-AI/issues/1006#issuecomment-7381552312): *"Keep the switch off by
 default: yes. Do not name a service yet. Keep indexing every document on this PC, as it works today. Name a service
-only if local search proves too slow on a real document set."* Recorded as [D-228](../decisions/D-228.md) item 1 by
+only if local search proves too slow on a real document set."* Recorded as [D-239](../decisions/D-239.md) item 1 by
 session B15. R-30 (WN-13) stays unbuilt, on purpose.
 
 ---
@@ -1233,7 +1233,7 @@ your folders.
 [#1006](https://github.com/Ajmalpshaik/Heron-AI/issues/1006#issuecomment-7381552312): *"Yes, build it. It reads
 only the one file named. It says first, in plain words, where the document goes (which scope, on this PC), waits
 for your OK, then writes only Heron's own store on this PC. It sends nothing anywhere and touches nothing in
-Revit."* Recorded as [D-228](../decisions/D-228.md) items 2 to 4 and built by session B15 as the chat tool
+Revit."* Recorded as [D-239](../decisions/D-239.md) items 2 to 4 and built by session B15 as the chat tool
 `heron_add_document` (`brain/heron_ingest.py` `add_from_chat`; held by `tests/test_knowledge_rules.py` section 8
 and `tests/test_mcp_serves.py`). The typed command stays as it was.
 

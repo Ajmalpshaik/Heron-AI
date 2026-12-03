@@ -28,7 +28,7 @@ held by nothing until 2026-11-20:
   8. R-90  one named document is added from the chat in two steps - the first
            says where it goes and writes nothing, the second (after the OK)
            adds it to Heron's own store; a folder, a wildcard, a Revit model or
-           no place named is refused before any store is opened (Q-96, D-228)
+           no place named is refused before any store is opened (Q-96, D-239)
 
 Every store here is a folder this suite makes and removes. No real document is
 read and nothing is sent anywhere.
@@ -305,7 +305,7 @@ def main():
                   % pattern)
         print()
 
-        print("8. R-90 (Q-96, D-228) - one named document added from the chat, in two steps")
+        print("8. R-90 (Q-96, D-239) - one named document added from the chat, in two steps")
         add = getattr(I, "add_from_chat", None)
         check(callable(add), "heron_ingest.add_from_chat() exists - the chat's one-step add")
         if not callable(add):

@@ -330,12 +330,12 @@ TOOLS = {
     "heron_earlier_answers":    (READ,    None),
 
     # One named document into Heron's knowledge, from the chat (R-90, Q-96,
-    # D-228). READ, no operation, for every reason heron_earlier_answers is:
+    # D-239). READ, no operation, for every reason heron_earlier_answers is:
     # it reads no model and sends nothing to Revit. It reads the ONE file the
     # modeller names and, only on a second call after their OK, writes that
     # document's clauses into Heron's own knowledge store on this PC - the
     # file itself is never moved, changed or copied (R-91), and nothing
-    # leaves the PC (D-228 item 1).
+    # leaves the PC (D-239 item 1).
     "heron_add_document":       (READ,    None),
 
     # The Capability Gap report (HERON-AHR-GAP-001, docs/06 s6). READ, and the

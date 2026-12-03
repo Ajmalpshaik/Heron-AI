@@ -263,7 +263,7 @@
 | [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
 | [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
-| [D-228](#d-228--documents-are-indexed-on-this-pc-only-with-no-cloud-service-named-and-the-chat-adds-one-named-document-in-two-steps-it-says-where-it-goes-then-adds-it-after-the-modellers-ok) | Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK | ✅ Accepted · 2026-12-03 |
+| [D-239](#d-239--documents-are-indexed-on-this-pc-only-with-no-cloud-service-named-and-the-chat-adds-one-named-document-in-two-steps-it-says-where-it-goes-then-adds-it-after-the-modellers-ok) | Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2091,12 +2091,12 @@ A need takes elements a step found inside a linked model only when its card says
 **Affects:** nothing in code - [`reload-links`](../brain/fragments/reload-links/fragment.yaml) stays DRAFT, version 3; [Group OQ](needs-checking/group-oq.md) OQ7 and OQ8 are no longer owed
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
-## D-228 — Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK
+## D-239 — Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as Q-95 and Q-96 (issue #1009; WN-13 and WN-20 of #1006)
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972) and [issue #1006](https://github.com/Ajmalpshaik/Heron-AI/issues/1006#issuecomment-7381552312): *"accept every recommendation ... as written"* - Q-95 *"Do not name a service yet. Keep indexing every document on this PC"*; Q-96 *"Yes, build it."*
-**Numbering:** written as D-222 on 2026-12-03; branch `claude/b17-1440-1504` took D-222 first and open branches D-218 to D-227, so this is D-228, never published under another number.
+**Numbering:** written as D-222 on 2026-12-03; branch `claude/b17-1440-1504` took D-222 first and open branches D-218 to D-227, so it became D-228 before its first push. Renumbered from D-228 to D-239 on 2026-12-03 with `tools/renumber.py`, on the orchestrator's allocation for the 2026-12-03 parallel sessions, because claude/b1-910 and claude/b20-1103-934 hold D-228 too. Never on `main` under another number.
 
 No cloud index is built and no service is named: every document is indexed on this PC (D-24, D-82). The chat adds ONE document the modeller names with `heron_add_document`, in two calls: the first says where it goes and writes nothing; only the second, after their OK, reads it into Heron's own store on this PC. A folder, a wildcard, a Revit model or no place named is refused before any store is opened. It sends nothing anywhere and touches nothing in Revit.
 
-**Full record:** [`decisions/D-228.md`](decisions/D-228.md)
+**Full record:** [`decisions/D-239.md`](decisions/D-239.md)

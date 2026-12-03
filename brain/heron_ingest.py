@@ -1695,7 +1695,7 @@ def sharing_warning(store):
 
 
 # ---------------------------------------------------------------------------
-# One named document, added from the chat in one step (R-90, Q-96, D-228)
+# One named document, added from the chat in one step (R-90, Q-96, D-239)
 # ---------------------------------------------------------------------------
 
 # THE OWNER'S ANSWER TO Q-96, 2026-12-03: *"Yes, build it. It reads only the

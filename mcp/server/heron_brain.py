@@ -2686,7 +2686,7 @@ def earlier_decide(project, earlier, answer):
 def add_document(path, scope, ok=False, project=None, licence=None, project_name=None):
     """
     ONE named document into ONE knowledge scope on this PC, from the chat
-    (R-90, Q-96, D-228) - heron_ingest.add_from_chat. The first call, ok
+    (R-90, Q-96, D-239) - heron_ingest.add_from_chat. The first call, ok
     false, writes nothing and says where it would go; only ok true, after the
     modeller's OK, reads the file into Heron's own store. Returns its dict.
     One audit line, `knowledge.add`, says how it ended and the scope - never

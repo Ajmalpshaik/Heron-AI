@@ -514,7 +514,7 @@ async def exercise(server):
         "heron_hvac": ["calculation", "inputs"],
         "heron_fire": ["calculation", "inputs"],
         "heron_earlier_answers": ["use"],
-        # Q-96, D-228: one named document into Heron's knowledge, two calls.
+        # Q-96, D-239: one named document into Heron's knowledge, two calls.
         "heron_add_document": ["licence", "ok", "path", "scope"],
         "revit_building_loads": ["inputs", "expect_from", "include_links"],
         "revit_sprinkler_hydraulics": ["system", "inputs", "expect_from"],
@@ -3901,14 +3901,14 @@ def _expected_door(risk, folder):
 
 async def exercise_add_document(module):
     """
-    Q-96 (D-228): heron_add_document adds ONE named document to Heron's own
+    Q-96 (D-239): heron_add_document adds ONE named document to Heron's own
     knowledge on this PC, in two calls through the SDK's own dispatch. The
     first says where it goes and writes nothing; only ok=true adds it. The
     pinned model is forgotten first, so "for this project only" has none.
     """
     server = module.server
     print()
-    print("  one named document added from the chat, in two calls (Q-96, D-228)")
+    print("  one named document added from the chat, in two calls (Q-96, D-239)")
 
     async def call(arguments):
         try:
