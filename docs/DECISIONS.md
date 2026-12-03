@@ -2091,6 +2091,7 @@ A need takes elements a step found inside a linked model only when its card says
 **Affects:** nothing in code - [`reload-links`](../brain/fragments/reload-links/fragment.yaml) stays DRAFT, version 3; [Group OQ](needs-checking/group-oq.md) OQ7 and OQ8 are no longer owed
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
+
 ## D-228 — How the add-in guards changes: a card's status and proof are not a chat's to write, a move takes the selection first, Revit's own deletions are listed apart, and a copy between projects keeps this project's types
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #910](https://github.com/Ajmalpshaik/Heron-AI/issues/910#issuecomment-7381530468): *"accept every recommendation in the "Recommendation for Ajmal (Q1)" comment above, as written."*
