@@ -433,14 +433,21 @@ _KNOWN = {
                           "or a link (or, in 3D, annotation)"),
     # A REGION OF A PLAN - revit_view_image's `around`, row 5b-1710.
     "not_a_plan":        (REFUSED, FIX_FIRST,
-                          "a region is pictured from a floor, ceiling, engineering or area "
-                          "plan, and that view is not one; nothing was pictured"),
+                          "a region is pictured from a plan, an elevation or a section, and "
+                          "that view is none of them; nothing was pictured"),
     "bad_region":        (REFUSED, FIX_FIRST,
                           "the region could not be read - two corners in mm as x1,y1;x2,y2, "
                           "or element ids; nothing was pictured"),
     "cannot_copy_plan":  (REFUSED, FIX_FIRST,
                           "Revit will not copy that plan, and a region is pictured from a "
                           "copy so the plan is never changed; picture the view whole"),
+    # THE SIDE OF THE TEMPORARY 3D VIEW - revit_view_image's `side`, row 5b-2099.
+    "side_without_elements": (REFUSED, FIX_FIRST,
+                          "a side was given with no element ids - only the elements way makes "
+                          "a 3D view to turn; nothing was pictured"),
+    "bad_side":          (REFUSED, FIX_FIRST,
+                          "that is not a side - front, back, left, right or a corner such as "
+                          "front-left; nothing was pictured"),
     "no_isometric_type": (REFUSED, STOP,
                           "the model has no 3D view type to make a temporary view from"),
     # THESE TWO RAN: the picture was taken, or Revit failed part way, and the
