@@ -1910,3 +1910,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SL - result units, the second pass: lengths, areas, volumes and angles declared on more cards - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sl.md`](needs-checking/group-sl.md)
+
+## Group SN - issue #949's four open rows: which round or hooked tie Revit takes, and which material read throws - NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sn.md`](needs-checking/group-sn.md)
