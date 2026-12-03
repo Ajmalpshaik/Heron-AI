@@ -263,7 +263,7 @@
 | [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
 | [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
-| [D-223](#d-223--a-void-heron-makes-in-a-hosted-family-is-cut-into-the-templates-host-by-hand-heron-builds-no-other-route-until-revits-api-has-one) | A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one | ✅ Accepted · 2026-12-03 |
+| [D-233](#d-233--a-void-heron-makes-in-a-hosted-family-is-cut-into-the-templates-host-by-hand-heron-builds-no-other-route-until-revits-api-has-one) | A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2092,10 +2092,11 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
 
-## D-223 — A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one
+## D-233 — A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #920](https://github.com/Ajmalpshaik/Heron-AI/issues/920#issuecomment-7381533596), accepting the recommendation for row 5b-1324 ([comment](https://github.com/Ajmalpshaik/Heron-AI/issues/920#issuecomment-7377266460)): *"Read Q-85 back and accept option 1. Close."*
+**Numbering:** written as D-223; renumbered D-233 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 and claude/b9-922 hold D-223 too.
 
 Heron tells the modeller to cut a hosted family's template host by hand - host first, then each void, before Load into Project - and builds no nested-void route and no screen automation of Cut Geometry until a release gives the Family Editor's cut a public call. Q-85's option 1, decided on his delegation on 2026-11-15 and read back on 2026-12-03.
 
-**Full record:** [`decisions/D-223.md`](decisions/D-223.md)
+**Full record:** [`decisions/D-233.md`](decisions/D-233.md)
