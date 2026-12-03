@@ -2095,7 +2095,7 @@ A need takes elements a step found inside a linked model only when its card says
 ## D-233 — A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #920](https://github.com/Ajmalpshaik/Heron-AI/issues/920#issuecomment-7381533596), accepting the recommendation for row 5b-1324 ([comment](https://github.com/Ajmalpshaik/Heron-AI/issues/920#issuecomment-7377266460)): *"Read Q-85 back and accept option 1. Close."*
-**Numbering:** written as D-223; renumbered D-233 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 and claude/b9-922 hold D-223 too.
+**Numbering:** written as D-223 on 2026-12-03; D-223 was allotted to pull request #1717 in the parallel-session id allocation, so this is D-233 (renumbered with `tools/renumber.py`).
 
 Heron tells the modeller to cut a hosted family's template host by hand - host first, then each void, before Load into Project - and builds no nested-void route and no screen automation of Cut Geometry until a release gives the Family Editor's cut a public call. Q-85's option 1, decided on his delegation on 2026-11-15 and read back on 2026-12-03.
 
