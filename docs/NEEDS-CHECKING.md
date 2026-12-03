@@ -1856,6 +1856,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-rz.md`](needs-checking/group-rz.md)
 
+## Group SC - a device in the ceiling void counts in the room below: FILTER_ELEMENTS_IN_ROOM, CHECK_ROOM_MEP_COMPLETENESS and COUNT_BY_SPATIAL_CONTAINER - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sc.md`](needs-checking/group-sc.md)
+
 ## Group SD - the which-Revit list names the project, a closed Revit stops the chat, try-once runs on the chat's lease, and four routing answers - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sd.md`](needs-checking/group-sd.md)

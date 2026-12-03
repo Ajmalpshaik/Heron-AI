@@ -19,7 +19,25 @@ positive:
       its short, checked, unbounded and no-rule counts, and each short room
       is named - checked by opening one of them in a plan with the link shown
 
+  # VERSION 3 (row 5b-175, issue #923). NOT RUN - Group SC. POINT-BASED
+  # DEVICES, never ducts: a duct has no insertion point and is never counted.
+  - given: >
+      a room whose Upper Limit stops at the ceiling, one air terminal in plan
+      of it in the ceiling void, and a rule wanting one Air Terminal
+    expect: >
+      the room is NOT short, and findings says 1 device sat in the ceiling void
+      and was counted in the room below. Version 2 said "short of: Air
+      Terminals (0 of 1)" (NEEDS-CHECKING AJ5)
+
 negative:
+  # VERSION 3. NOT RUN - Group SC.
+  - given: >
+      the same rule, and the only air terminal in plan of the room sits on the
+      storey ABOVE, at or above the next storey level up - not in its ceiling void
+    expect: >
+      the room is short of Air Terminals (0 of 1). The ceiling void ends at the
+      top of the room's own storey
+
   - given: sprinklers that live in a separate fire model, not in this one
     expect: >
       the header line saying ZERO found anywhere for that category, before any

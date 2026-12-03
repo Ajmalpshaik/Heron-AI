@@ -274,6 +274,7 @@
 | [D-231](#d-231--heron-never-moves-an-air-terminal-to-connect-it-and-checks-a-zones-outdoor-air-option-rather-than-setting-it) | Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it | ✅ Accepted · 2026-12-03 |
 | [D-232](#d-232--the-loads-add-the-inside-and-outside-air-films-to-revits-layer-only-u-and-keep-people-as-the-fraction-a-density-gives) | The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives | ✅ Accepted · 2026-12-03 |
 | [D-233](#d-233--a-void-heron-makes-in-a-hosted-family-is-cut-into-the-templates-host-by-hand-heron-builds-no-other-route-until-revits-api-has-one) | A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one | ✅ Accepted · 2026-12-03 |
+| [D-234](#d-234--a-device-in-the-ceiling-void-is-in-the-room-below-it-plan-position-at-the-rooms-own-height-on-its-own-storey) | A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2137,6 +2138,7 @@ When two versions of the Heron plugin run at once - a chat opened before an upda
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-100 (issue #1488): every install carries the owner's PC name, "ajmal-pc", as its client id - change it to a neutral one?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
 **Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** pull request #1700's branch first wrote D-224 as "A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey" before this decision reached main; that one is D-234.
 **Answers:** [Q-100](open-questions/tier-3.md) · **Keeps:** [D-22](decisions/D-22.md) - the lease, one id per person, held per Revit on one PC · [D-141](decisions/D-141.md) - each chat's own conversation id, which this does not touch
 **Affects:** [`.mcp.json`](../.mcp.json) · [`platform/Heron.Plugin/.mcp.json`](../platform/Heron.Plugin/.mcp.json) · [`.codex/config.toml`](../.codex/config.toml) · the documented commands in [`tools/jobs/`](../tools/jobs/README.md), the NEEDS-CHECKING groups and docs 38 and 40 · [`tests/test_model_hold.py`](../tests/test_model_hold.py) · NEEDS-CHECKING [OA21](needs-checking/group-oa.md)
 
@@ -2220,3 +2222,12 @@ Every wall, floor and roof U Revit gives from its layers has the inside film 1/h
 Heron tells the modeller to cut a hosted family's template host by hand - host first, then each void, before Load into Project - and builds no nested-void route and no screen automation of Cut Geometry until a release gives the Family Editor's cut a public call. Q-85's option 1, decided on his delegation on 2026-11-15 and read back on 2026-12-03.
 
 **Full record:** [`decisions/D-233.md`](decisions/D-233.md)
+## D-234 — A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as row 5b-175 on issue #923: should a device in the ceiling void above a room count as in the room?
+**Numbering:** written as D-224 on 2026-12-03 (9654d6e); D-224 was allotted to pull request #1718 in the parallel-session id allocation, so this is D-234.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #923](https://github.com/Ajmalpshaik/Heron-AI/issues/923#issuecomment-7381534697) and [issue #1457](https://github.com/Ajmalpshaik/Heron-AI/issues/1457#issuecomment-7381552800): *"a ceiling-void device counts as in the room below."*
+
+A device inside a room's volume is in it; otherwise it is in the room when it is in plan of the room - asked at the room's own height, the mid-height of its box - and on the room's storey: at or above its floor, below the larger of the next storey level up and the room's own top. FILTER_ELEMENTS_IN_ROOM, CHECK_ROOM_MEP_COMPLETENESS and COUNT_BY_SPATIAL_CONTAINER keep this one rule, as ASSIGN_LOCATION_DATA already did; all three are DRAFT until NEEDS-CHECKING Group SC is run.
+
+**Full record:** [`decisions/D-234.md`](decisions/D-234.md)
