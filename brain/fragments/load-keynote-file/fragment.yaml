@@ -39,7 +39,8 @@ semantic-identity: "load or reload the keynote file the keynote tags read from, 
 # THE NUMBERING METHOD IS NOT HERE. Keynoting Settings' By keynote / By sheet
 # has no Revit API member on any release 2020-2027 - no KeynotingOptions, no
 # BuiltInParameter; only PostableCommand.KeynotingSettings, which opens the
-# dialog. "Set keynote numbering to by sheet" is row 5b-1420, OPEN.
+# dialog. "Set keynote numbering to by sheet" is row 5b-1420, ANSWERED
+# 2026-12-03 (issue #919): no card - the chat answers in words.
 #
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16). Revit
 # requires one: LoadFrom and Reload throw ModificationOutsideTransactionException
