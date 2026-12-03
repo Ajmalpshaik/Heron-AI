@@ -1,6 +1,17 @@
-// NOT STANDALONE. Assumes `doc`, `level`, `floorType`, `boundary` and
-// `heightAboveLevel` are in scope; leaves `created`, `edges`, `measuredMm` and
-// `findings` behind.
+// NOT STANDALONE. Assumes `doc`, `level`, `floorType`, `boundary`,
+// `heightAboveLevel` and `structural` are in scope; leaves `created`, `edges`,
+// `measuredMm` and `findings` behind.
+//
+// VERSION 5 (2026-12-03, FRAGMENT-ISSUES row 5b-1529, issue #919, on the
+// owner's yes) - A STRUCTURAL FLOOR, ASKED FOR. `structural` true makes the
+// floor structural through the creation call itself: the old route's last
+// argument, which was always `false`, and from 2022 the seven-argument
+// Floor.Create whose fifth is isStructural - slope arrow null, so the floor
+// is flat (RevitAPI.xml: "If slopeArrow is null, the horizontal floor will
+// be created"). Its Structural box is then READ BACK and reported. Left out
+// it is false, and the floor is made by version 4's call, statement for
+// statement. A ceiling or roof type asked for structural is refused by name:
+// the flag is a floor's.
 //
 // VERSION 4 (2026-11-20, FRAGMENT-ISSUES row 5b-1383) - a floor type whose
 // FloorType.IsFoundationSlab is true is refused before anything is made,
@@ -62,6 +73,12 @@ var measuredMm = "";
 
 var newStyle = typeof(Floor).GetMethod("Create",
     new[] { typeof(Document), typeof(IList<CurveLoop>), typeof(ElementId), typeof(ElementId) });
+// VERSION 5: the 2022-and-later call that takes the structural flag - with a
+// slope arrow and a slope, passed null and 0 so the floor is flat. Found by
+// name for the same reason as newStyle: it is absent on 2020 and 2021.
+var newStructural = typeof(Floor).GetMethod("Create",
+    new[] { typeof(Document), typeof(IList<CurveLoop>), typeof(ElementId), typeof(ElementId),
+            typeof(bool), typeof(Line), typeof(double) });
 
 var creation = doc.Create;
 System.Reflection.MethodInfo oldStyle = null;
@@ -280,6 +297,14 @@ else if (kindWord == "ceiling" && (double.IsInfinity(heightAboveLevel) || Math.A
     findings.Add(string.Format("A ceiling {0} mm above its level is not a height in any building - the height is "
         + "MILLIMETRES, so 2.7 m is 2700. Nothing was created", heightAboveLevel));
 }
+else if (structural && kindWord != "floor")
+{
+    // VERSION 5: structural is a floor's flag. A ceiling or a roof is not made
+    // structural here, and a flag quietly dropped reads as a flag used.
+    findings.Add(string.Format("'{0}' is a {1} type, and structural is a floor's setting - Revit's Structural "
+        + "box is on a floor. Leave structural out, or name a floor type. Nothing was created",
+        typeShown, kindWord));
+}
 else if (kindWord != "ceiling" && heightAsked)
 {
     findings.Add(string.Format("heightAboveLevel is a ceiling's height above its level, and '{0}' is a {1} "
@@ -290,6 +315,11 @@ else if (kindWord == "floor" && newStyle == null && oldStyle == null)
 {
     findings.Add("This Revit has neither Floor.Create nor Document.Create.NewFloor - nothing here can "
         + "make a floor on it");
+}
+else if (kindWord == "floor" && structural && newStyle != null && newStructural == null)
+{
+    findings.Add("This Revit's Floor.Create takes no structural flag, so a structural floor cannot be made "
+        + "here. Make it, then tick Structural in its Properties. Nothing was created");
 }
 else if (kindWord == "ceiling" && ceilingCreate == null)
 {
@@ -343,7 +373,15 @@ else
         {
             Element made = null;
 
-            if (newStyle != null)
+            if (newStyle != null && structural)
+            {
+                // VERSION 5: the call with the flag. Slope arrow null - a flat
+                // floor - and the slope ignored with it.
+                var loops = new List<CurveLoop> { CurveLoop.Create(loopCurves) };
+                made = (Element)newStructural.Invoke(null,
+                    new object[] { doc, (IList<CurveLoop>)loops, floorType.Id, level.Id, true, null, 0.0 });
+            }
+            else if (newStyle != null)
             {
                 var loops = new List<CurveLoop> { CurveLoop.Create(loopCurves) };
                 made = (Element)newStyle.Invoke(null,
@@ -352,9 +390,10 @@ else
             else
             {
                 // The old one wants the TYPE object, not its id, and a bool for
-                // whether the floor is structural.
+                // whether the floor is structural - `false` until version 5,
+                // what was asked since.
                 made = (Element)oldStyle.Invoke(creation,
-                    new object[] { arrayCurves, asFloor, level, false });
+                    new object[] { arrayCurves, asFloor, level, structural });
             }
 
             if (made == null)
@@ -371,6 +410,20 @@ else
                 if (arcs > 0)
                     findings.Add(string.Format("{0} of its {1} edges are arcs. Its Area in Properties is "
                         + "measured inside them", through.Count(t => t != null), corners.Count));
+                if (structural)
+                {
+                    // VERSION 5: READ BACK, never assumed from the call - the
+                    // box a modeller looks at in Properties.
+                    var structuralBox = made.get_Parameter(BuiltInParameter.FLOOR_PARAM_IS_STRUCTURAL);
+                    if (structuralBox == null)
+                        findings.Add("Structural was asked for, but this floor has no Structural box to read "
+                            + "back - check it in Properties");
+                    else if (structuralBox.AsInteger() == 1)
+                        findings.Add("It is STRUCTURAL - its Structural box reads ticked");
+                    else
+                        findings.Add("Structural was ASKED FOR and its Structural box reads NOT ticked - "
+                            + "tick it in Properties, or Undo");
+                }
             }
         }
         catch (Exception ex)

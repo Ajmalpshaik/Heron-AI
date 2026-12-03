@@ -100,7 +100,10 @@ purpose: |
 
   STAGE 1 - THE PLANS AND THEIR TEMPLATE
   3. THE PLANS.
-     -> CREATE_PLAN_VIEW (PROVEN), one call for each level and each kind:
+     -> CREATE_PLAN_VIEW (DRAFT, version 2 - a structural plan kind added,
+        row 5b-1532): revit_change refuses it until NEEDS-CHECKING Group RV
+        is run; say so, and View > Plan Views does it by hand meanwhile.
+        Once proved, one call for each level and each kind:
         levelId the level by its name, planKind floor or ceiling - asked
         for, never guessed: a reflected ceiling plan looks upward - and the
         viewName. Each call is one entry in Revit's undo list, and `refused`

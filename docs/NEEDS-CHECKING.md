@@ -1844,10 +1844,14 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ru.md`](needs-checking/group-ru.md)
 
-## Group SI - a scope box on grids, levels and reference planes, a curtain system type read back, and the Model Dashboard's duplicate marks - BUILT, NOT RUN IN REVIT (2026-12-03)
+## Group RV - CREATE_FLOOR structural, CREATE_PLAN_VIEW structural plan, SET_MEP_INSULATION on fittings, accessories and flex: three PROVEN cards widened on the owner's word (#919) - DRAFT until run (2026-12-03)
 
-**Its own file:** [`needs-checking/group-si.md`](needs-checking/group-si.md)
+**Its own file:** [`needs-checking/group-rv.md`](needs-checking/group-rv.md)
 
 ## Group SH - the installer's audit line - BUILT, NOT RUN ON WINDOWS (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sh.md`](needs-checking/group-sh.md)
+
+## Group SI - a scope box on grids, levels and reference planes, a curtain system type read back, and the Model Dashboard's duplicate marks - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-si.md`](needs-checking/group-si.md)
