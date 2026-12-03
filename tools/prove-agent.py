@@ -439,7 +439,7 @@ def proof_state(agent_id):
 def bridges(client_id=None):
     """Every live Revit the bridge can see.
 
-    A TOOL may import the client; `brain` may not, and D-48 says so - which is
+    A TOOL may import the client; `brain` may not, and docs/02 section 7 says so - which is
     the whole reason this file is in tools/ rather than brain/, following
     tools/batch-prove.py rather than inventing a new arrangement.
 

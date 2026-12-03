@@ -441,7 +441,7 @@ Heron should distinguish *"what the user normally likes"* from *"what the user a
 
 > **As built (2026-10-18): nothing said in a chat becomes lasting memory by itself.** What Heron keeps
 > for a project is what the modeller answered when asked: its governing standards, asked once and kept
-> ([D-111](DECISIONS.md)), filed under the model's own id ([D-113](DECISIONS.md), still Proposed). An
+> ([D-111](DECISIONS.md)), filed under the model's own id ([D-113](DECISIONS.md), accepted 2026-12-03). An
 > answer kept for one model is used for another only when the modeller says so
 > (`heron_earlier_answers`). `temporary` is one of six scopes, each its own store (`SCOPES` in
 > [`heron_scope.py`](../brain/heron_scope.py)). `heron_memory.py`, which
