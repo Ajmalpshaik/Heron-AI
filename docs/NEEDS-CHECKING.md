@@ -1852,6 +1852,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-rv.md`](needs-checking/group-rv.md)
 
+## Group RZ - three family cards changed on the owner's answers on issue #920: a dimension relabelled, a cut solid's volume, a view named by kind or id - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rz.md`](needs-checking/group-rz.md)
+
 ## Group SD - the which-Revit list names the project, a closed Revit stops the chat, try-once runs on the chat's lease, and four routing answers - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sd.md`](needs-checking/group-sd.md)

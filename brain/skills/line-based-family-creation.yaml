@@ -129,7 +129,7 @@ purpose: |
   1. Planes for the section - ACROSS the line, never along it.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE
         (PROVEN), the owner's gray rule for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT).
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A line-based family adds:
@@ -191,7 +191,7 @@ purpose: |
 
   STAGE 10 - FAMILY VERIFICATION
   family-creation Stage 10 holds, all of it.
-     -> REPORT_FAMILY_FORMS (PROVEN): the body from start plane to end plane,
+     -> REPORT_FAMILY_FORMS (DRAFT): the body from start plane to end plane,
         and the number of repeated parts the count says.
 
   STAGE 11 - FLEX TESTING

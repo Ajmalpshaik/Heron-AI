@@ -273,6 +273,7 @@
 | [D-228](#d-228--how-the-add-in-guards-changes-a-cards-status-and-proof-are-not-a-chats-to-write-a-move-takes-the-selection-first-revits-own-deletions-are-listed-apart-and-a-copy-between-projects-keeps-this-projects-types) | How the add-in guards changes: a card's status and proof are not a chat's to write, a move takes the selection first, Revit's own deletions are listed apart, and a copy between projects keeps this project's types | ✅ Accepted · 2026-12-03 |
 | [D-231](#d-231--heron-never-moves-an-air-terminal-to-connect-it-and-checks-a-zones-outdoor-air-option-rather-than-setting-it) | Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it | ✅ Accepted · 2026-12-03 |
 | [D-232](#d-232--the-loads-add-the-inside-and-outside-air-films-to-revits-layer-only-u-and-keep-people-as-the-fraction-a-density-gives) | The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives | ✅ Accepted · 2026-12-03 |
+| [D-233](#d-233--a-void-heron-makes-in-a-hosted-family-is-cut-into-the-templates-host-by-hand-heron-builds-no-other-route-until-revits-api-has-one) | A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2123,6 +2124,7 @@ Measured once on the built-in search, as the owner asked: 24 questions with no B
 **Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Branch `claude/b12-927-928` also wrote D-223, as ""Put it back", said bare, is Revit's own Undo, and no tool claims those words" (commit `ec0817d`, the same hour); that decision is D-226 and never reached main as D-223.
 **Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
 **Numbering:** pull request #1708's branch first wrote D-223 as "The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives" before this decision reached main; that one is D-232.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Pull request #1704's branch first wrote D-223 as "A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one" before this decision reached main; that one is D-233.
 **Source:** [row 5b-2082](fragment-issues/row-5b-2082.md) · **Keeps:** [D-210](decisions/D-210.md) - Heron's chat side as a Claude Code plugin, one folder per version · row 5b-2083's rule for Revit's panel - the newest installed version's runner · rows 131, 136 and 5b-404 - the shared store is written from one library only, "Always build from main" on a developer's PC
 **Affects:** [`brain/heron_scope.py`](../brain/heron_scope.py) (`newer_plugin_version`, `builds_from`, `rebuild_refusal`, `refused_because`) · [`tests/test_scope_store.py`](../tests/test_scope_store.py) section 12 · NEEDS-CHECKING [RG7](needs-checking/group-rg.md)
 
@@ -2209,3 +2211,12 @@ A tap Revit would make by moving an air terminal more than 1 mm, or turning it, 
 Every wall, floor and roof U Revit gives from its layers has the inside film 1/hi and, to outside air, the outside film 1/ho added - the inside film on both sides to an unconditioned space, inside only against the ground; a window, door or curtain panel U is taken as given. hi is asked once with ASHRAE's table offered; ho is the project's own outside coefficient. People stay the fraction the density gives, in the gains and the outdoor air. Every loads figure changes from the next run.
 
 **Full record:** [`decisions/D-232.md`](decisions/D-232.md)
+
+## D-233 — A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #920](https://github.com/Ajmalpshaik/Heron-AI/issues/920#issuecomment-7381533596), accepting the recommendation for row 5b-1324 ([comment](https://github.com/Ajmalpshaik/Heron-AI/issues/920#issuecomment-7377266460)): *"Read Q-85 back and accept option 1. Close."*
+**Numbering:** written as D-223 on 2026-12-03; D-223 was allotted to pull request #1717 in the parallel-session id allocation, so this is D-233 (renumbered with `tools/renumber.py`).
+
+Heron tells the modeller to cut a hosted family's template host by hand - host first, then each void, before Load into Project - and builds no nested-void route and no screen automation of Cut Geometry until a release gives the Family Editor's cut a public call. Q-85's option 1, decided on his delegation on 2026-11-15 and read back on 2026-12-03.
+
+**Full record:** [`decisions/D-233.md`](decisions/D-233.md)

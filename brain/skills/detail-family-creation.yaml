@@ -101,11 +101,11 @@ purpose: |
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with the owner's plane colour rule
      (CREATE_LINE_STYLE, PROVEN, for the gray subcategory); and
-     LABEL_FAMILY_DIMENSION (PROVEN) between them.
+     LABEL_FAMILY_DIMENSION (DRAFT) between them.
 
   STAGE 3 - LINES AND FILLS
   1. The lines.
-     -> DRAW_FAMILY_DETAIL_LINES (PROVEN) with lockToPlanes true, so the lines
+     -> DRAW_FAMILY_DETAIL_LINES (DRAFT) with lockToPlanes true, so the lines
         move with the planes; a subcategory for each line weight the drawing
         needs.
   2. Each subcategory's colour, weight and pattern - Object Styles.
@@ -148,7 +148,7 @@ purpose: |
   STAGE 5 - FAMILY VERIFICATION AND FLEX
   This stage is mandatory.
   1. Read back every line and fill.
-     -> REPORT_FAMILY_FORMS (PROVEN, version 7), which=2d: every detail line,
+     -> REPORT_FAMILY_FORMS (DRAFT, version 8), which=2d: every detail line,
         filled and masking region and nested family, its ends in millimetres,
         its line style or region type, its Visible, and what holds it -
         "locked along ...", "locked at an end to ...", "labelled ..." -

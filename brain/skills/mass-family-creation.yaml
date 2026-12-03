@@ -144,7 +144,7 @@ purpose: |
   STAGE 5 - FAMILY VERIFICATION
   This stage is mandatory.
   1. Read back every form, solid or void.
-     -> REPORT_FAMILY_FORMS (PROVEN): its extent and volume against Stage 0's
+     -> REPORT_FAMILY_FORMS (DRAFT): its extent and volume against Stage 0's
         table, and the cut or join it is in.
   2. LOOK AT IT.
      -> revit_view_image with elements= the forms' ids, a read (D-123):

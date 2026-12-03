@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -16,7 +16,23 @@ capability: DRAW_FAMILY_DETAIL_LINES
 # Version 1's proof below no longer described the code (impl/ changed) and was
 # kept as the record; DRAFT at the time, until version 2 is proved on a real
 # model (D-30).
-version: 2
+#
+# VERSION 3 (2026-12-03) - A VIEW BY "KIND: NAME" OR BY ITS ID, and back to
+# DRAFT. FRAGMENT-ISSUES row 5b-1826, GitHub issue #920: on Revit 2024
+# (2026-11-16, NEEDS-CHECKING OC0) a project from the metric template has a
+# floor plan and a ceiling plan both called "Level 1", and "FloorPlan: Level
+# 1", "Floor Plan: Level 1" and the plan's id were each refused "No single
+# view is called ..." - so no detail line could be drawn in that plan. The
+# owner (Ajmal PS) accepted on 2026-12-03 the recommendation "Take
+# "FloorPlan: Name" and an id, as other view inputs already do." The plain
+# name is still tried first and wins when it names one view, so every name
+# that worked before reaches what it reached; then "Kind: Name", the kind as
+# the Project Browser or the enum writes it (OPEN_VIEW's reading); then, with
+# no view of that name, the element id. A shared name is refused listing each
+# view as "Kind: Name" with its id. Version 2 was PROVEN (the proof block
+# below, kept as the record of what it proved); its C# moved, so it is DRAFT
+# until NEEDS-CHECKING Group RZ is run (D-30).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -66,6 +82,8 @@ contract:
     # project (version 2) the view a detail line is drawn in, or whose two
     # coordinates a model line is written in. Left out ("none"): model lines
     # on a horizontal plane, X,Y; refused for detail lines and in a family.
+    # VERSION 3 (row 5b-1826): when two views share the name, "FloorPlan:
+    # Level 1" or "Floor Plan: Level 1" says which - or the view's element id.
     - name: view
       type: string
       source: request
