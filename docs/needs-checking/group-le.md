@@ -39,7 +39,7 @@ framing into a column face with Revit's cutback - LE3 to LE5 check them.
 **The model - Group LD's copy saved before any connection was drawn, `steel-le`** (LD1), never a working model.
 Every write here is ROLLED BACK unless the modeller keeps it. The job file is
 [`tools/jobs/place-structural-connections-le-2026-11-01.yaml`](../../tools/jobs/place-structural-connections-le-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

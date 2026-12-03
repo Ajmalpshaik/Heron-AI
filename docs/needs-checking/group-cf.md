@@ -25,7 +25,7 @@ nothing declared ADMIN.
 **What the proof needs, and why it is not any model:** a test project - **never** *Heron loads test* -
 whose Volume Computations still reads **Areas only**, with a few placed, bounded Rooms or Spaces, and the
 Gross Building and Rentable schemes; and any family open beside it for the negative. Run with `--in`
-naming the project, `HERON_CLIENT_ID=ajmal-pc`, stdin closed (`</dev/null`). Read the settings with
+naming the project, `HERON_CLIENT_ID=heron-pc`, stdin closed (`</dev/null`). Read the settings with
 CF1 first: a project already at Areas and Volumes cannot show CF2's positive.
 
 | # | Run | Look for |

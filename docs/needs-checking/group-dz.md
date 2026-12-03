@@ -28,7 +28,7 @@ are claims until a run settles them:** that an internal category has no Object S
 project's one-row-per-category answer is small enough to carry in a reply (DZ4).
 
 Never on a working family or project, and never on the modeller's own signature family. With
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null` on every
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null` on every
 line. The live Heron reads `main`'s cards, so until this is merged version 2 runs through the bridge client from
 the branch.
 

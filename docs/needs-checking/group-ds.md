@@ -32,7 +32,7 @@ releases (Revit 2026 changed how two curves intersect; `LIST_GRIDS` takes each r
 compiles on every release it declares, all eight run; the job file reads `4 WOULD RUN` and the two job files that
 gained `withinMm` read as they did. **Nothing below has run in Revit.**
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |

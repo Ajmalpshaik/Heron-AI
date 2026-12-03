@@ -61,7 +61,7 @@ it, but that is not a run ([row 5b-1452](../fragment-issues/section-5b-rows-1451
 except MM1's arrangement. The job file is
 [`tools/jobs/mechanical-energy-gbxml-mm-2026-11-02.yaml`](../../tools/jobs/mechanical-energy-gbxml-mm-2026-11-02.yaml)
 (the two reads, `CREATE_ENERGY_MODEL` and `IMPORT_GBXML`; `--dry-run` reads it back and sends nothing). Every line
-below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
