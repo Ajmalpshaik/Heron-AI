@@ -2096,7 +2096,7 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** in the "Recommendation for Ajmal (Q1)" comments on issues #912, #913 and #914, one recommendation per open row
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #912](https://github.com/Ajmalpshaik/Heron-AI/issues/912#issuecomment-7381530922), [issue #913](https://github.com/Ajmalpshaik/Heron-AI/issues/913#issuecomment-7381531334) and [issue #914](https://github.com/Ajmalpshaik/Heron-AI/issues/914#issuecomment-7381531688): *"accept every recommendation in the "Recommendation for Ajmal (Q1)" comment above, as written."*
-**Numbering:** written as D-229, the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1`; renumbered D-243 the same day by the orchestrator session's fixed allocation for the 2026-12-03 parallel sessions, because another branch also took D-229.
+**Numbering:** written as D-229 on 2026-12-03; D-229 was allotted to B16 (branch claude/b16-worknotes) in the parallel-session id allocation, so this is D-243.
 
 Nine rules from those answers: a contract wrong from birth is corrected as a fix; an add-in agent's status is its current signed proof; one agent proof watches every file that claims the agent and names its release; a new fragment proof covers the card's contract; a release or path a proof never ran on is said, never refused; a card may mark an output `role: refusal`, always printed; a card says a number's unit and the reply converts it; an AI session's read is signed with its own id; App Control is not loosened for a test.
 
