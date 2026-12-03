@@ -35,7 +35,7 @@ same eight on every release. Nothing carries a status's lines, patterns, halfton
 **The model - scratch, never a working project.** A new project from the Metric architectural template in
 Revit 2020, saved as `%TEMP%\heron-work\group-js\JS Phase Filters.rvt`. The job file is
 [`tools/jobs/phase-filters-js-2026-10-31.yaml`](../../tools/jobs/phase-filters-js-2026-10-31.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

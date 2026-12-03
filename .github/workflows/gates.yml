@@ -594,21 +594,17 @@ jobs:
           # its built .NET test host. The step above builds it, so it runs in
           # the sweep itself and is on neither list.
           #
-          # THE SUITES THAT CANNOT RUN ON THIS RUNNER AT ALL, AND WHY.
+          # THE SUITES THAT CANNOT RUN ON THIS RUNNER AT ALL, AND WHY - none
+          # since 2026-12-03.
           #
-          #   test_routing_phrases.py  it RUNS here since D-203 (2026-11-26):
-          #                            Heron has one search, the built-in one,
-          #                            on every PC and on this runner. It asks
-          #                            every guard and exits 3 - WAITING on the
-          #                            owner, not a pass - while every failure
-          #                            is one of the five guards recorded open
-          #                            on that search (OPEN_ON_THE_ONE_SEARCH,
-          #                            row 5b-2053, issue #1440). Any other
-          #                            failure exits 1 and turns this job red,
-          #                            and so does an open guard that starts
-          #                            passing: take it off the suite's list,
-          #                            and the suite off this one when the last
-          #                            goes, in the same change.
+          #   test_routing_phrases.py  was the last: it RUNS here since D-203
+          #                            (2026-11-26) and waited (exit 3) on the
+          #                            owner while guards were recorded open
+          #                            on the one search. He closed the last
+          #                            three as by design on 2026-12-03 (row
+          #                            5b-2053, issue #1440), so it exits 0
+          #                            here, and any failure exits 1 and turns
+          #                            this job red like any other suite.
           #
           # IT IS A NOT-RUNNABLE LIST, NOT A FAILURE LIST. Each of these
           # must come back exit 3. One that comes back exit 1 has RUN and has
@@ -642,9 +638,8 @@ jobs:
             test_sheet_list_tool.py \
             | sort > "$RUNNER_TEMP/needs-mcp-sdk.txt"
 
-          printf '%s\n' \
-            test_routing_phrases.py \
-            | sort > "$RUNNER_TEMP/not-runnable-here.txt"
+          # Empty today; a suite added here is named above with its reason.
+          : > "$RUNNER_TEMP/not-runnable-here.txt"
 
           # What the bare sweep must report as waiting: both lists, exactly.
           sort "$RUNNER_TEMP/needs-mcp-sdk.txt" "$RUNNER_TEMP/not-runnable-here.txt" \

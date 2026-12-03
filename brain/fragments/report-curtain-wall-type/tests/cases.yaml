@@ -1,3 +1,9 @@
+# VERSION 3 (2026-12-03): a curtain SYSTEM type is read too (WN-67). Version 2
+# was PROVEN on 2026-11-24; version 3 is DRAFT until NEEDS-CHECKING Group SI,
+# SI2, is run - the curtain system cases at the end of `positive` and
+# `negative` are its new ones, written in a cloud session with no Revit and
+# NOT RUN. Every wall type case above them is unchanged and still owed.
+#
 # VERSION 2 (2026-11-24): Automatically Embed and Join Condition are read
 # too. Version 1 was PROVEN on 2026-10-18 by the first positive and first
 # negative below; version 2 is DRAFT until NEEDS-CHECKING Group QG is run -
@@ -90,6 +96,24 @@ positive:
       and settings ending with a "construction:" part. The basic wall type is
       still refused, with automaticallyEmbed and joinCondition empty
 
+
+  # VERSION 3 - A CURTAIN SYSTEM TYPE (SI2). NOT RUN.
+  - given: >
+      a mass with a curtain system placed on one face (Massing & Site >
+      Curtain System by Face), its type "Curtain System: 1500 x 3000mm" or any
+      curtain system type with a grid and mullions; that type named as
+      curtainSystemType, curtainWallType left out, and the same type opened in
+      Type Properties beside it
+    expect: >
+      refused empty; settings opens "grid 1 grid:" and holds "grid 2 grid:",
+      each layout, spacing in mm and Adjust for Mullion Size matching Type
+      Properties' Grid 1 Pattern and Grid 2 Pattern, and each Grid 1 / Grid 2
+      mullion position matching Type Properties by "Family: Type" name;
+      settings ends "read by" naming the ids that answered (SPACING_LAYOUT_1 or
+      _U ...) - WRITE DOWN WHICH, it is what this case learns; wallsOfType the
+      number of curtain systems of that type, findings opening "... is used by
+      1 curtain system in this model". Nothing in the model changes
+
 negative:
   - given: >
       the same five steps and the same request, with curtainWallType "Basic
@@ -127,6 +151,21 @@ negative:
       Type Properties afterwards. The question reaches this read, never
       SET_CURTAIN_WALL_EMBED (D-86). A box Revit does not give this read comes
       back "NOT READ - ...", never "no" (D-52)
+
+
+  # VERSION 3 - A CURTAIN SYSTEM TYPE (SI2). NOT RUN.
+  - given: >
+      a curtain wall type AND a curtain system type both named -
+      curtainWallType "Curtain Wall: Storefront", curtainSystemType any
+    expect: >
+      refused naming both types and asking for one; settings empty; nothing
+      read and nothing changed - never one of the two read in silence
+
+  - given: >
+      neither type named - "which mullions are on the curtain system" with no
+      type given
+    expect: >
+      refused "No type was named", naming both kinds of type; settings empty
 
 second_route:
   - >

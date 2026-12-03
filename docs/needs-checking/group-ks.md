@@ -62,7 +62,7 @@ by identity, before and after.
 [`tools/jobs/place-multi-rebar-annotation-ks-2026-11-01.yaml`](../../tools/jobs/place-multi-rebar-annotation-ks-2026-11-01.yaml)
 (`--dry-run` reads it back and sends nothing). **Its annotation type is left for KS1 to read** and is marked
 in the file; until it is filled in the run is refused naming the types - expected, NOT RUN. Every line
-below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null`.
 
 | # | Run | Look for |

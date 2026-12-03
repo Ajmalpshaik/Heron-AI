@@ -40,7 +40,7 @@ copy and the original read 0 legends and said which scheme a view shows is not r
 scratch probe found the plan's "Color Scheme" property is a parameter with no value (`StorageType.None`)
 and the scheme elements expose no category or parameter - there is no 2020 route to wire.
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |

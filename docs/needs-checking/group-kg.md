@@ -49,7 +49,7 @@ returned by what it is, and looks again at every placeholder it handed in.
 one the MEP batches of 2026-10-18 ran on: Supply Air, `Rectangular Duct: Default`, Domestic Cold Water and
 Level 1 are known there. **The pipe type's name is not known here.** Every run rolled back. The job file is
 [`tools/jobs/mep-placeholders-kg-2026-11-01.yaml`](../../tools/jobs/mep-placeholders-kg-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

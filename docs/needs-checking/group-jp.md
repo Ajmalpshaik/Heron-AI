@@ -12,7 +12,7 @@
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** JP0, JP1, JP3, JP10, JP17 and JP19 are struck: this file's own results table records each as PASS on Revit 2020, and both cards were signed on the owner's word (*Yes, sign both*). `set-curtain-wall-mullions` was merged into `set-curtain-wall-grid` on 2026-11-01 (commit d0d7ca68, #777).
 
-From [the facade plan](../work-notes/plans/facade-capability.md)'s *"Waiting for the owner's word"*: a curtain
+From the facade plan (retired 2026-12-03, WN-35 - its routes are the [`facade`](../../brain/skills/facade.yaml) method's)'s *"Waiting for the owner's word"*: a curtain
 system laid on a mass's faces (`CREATE_CURTAIN_SYSTEM`, Group JM) takes its grid and mullions from its
 **curtain system type**, and nothing in Heron could set one - the [`facade`](../../brain/skills/facade.yaml)
 method's route B said so. The owner said yes to widening the two PROVEN setters on 2026-10-29, in the chat,
@@ -78,7 +78,7 @@ panels and never depend on it. At 1500 the four faces carry **36 upright lines a
 an 18000 face, 7 across a 12000 one, 19 up each). Every row's arithmetic is in the cards' `tests/cases.yaml`.
 
 **Needs:** the add-in as it is - nothing in `revit/` changed, so no rebuild - and Changes on. Every line below
-in Git Bash from the Heron folder, with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits
+in Git Bash from the Heron folder, with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits
 are connected, and `< /dev/null`; a by-hand row is `fragment ... --write` without `--apply`, so it is rolled
 back. **Order: JP0, JP1, JP2 to JP8, JP10 to JP16, then JP9 - it changes the rig and the rig is never saved
 after it - then JP17 to JP19.**

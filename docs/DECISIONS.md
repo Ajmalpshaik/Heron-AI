@@ -263,6 +263,10 @@
 | [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
 | [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
+| [D-222](#d-222--herons-search-has-no-nothing-here-covers-that-cut-off-measured-once-on-the-one-search-it-does-not-separate-so-it-is-not-built) | Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built | ✅ Accepted · 2026-12-03 |
+| [D-223](#d-223--two-versions-of-the-heron-plugin-at-once-the-newest-installed-versions-cards-build-the-shared-knowledge-store-and-an-older-chat-still-open-reads-it-and-never-writes-it) | Two versions of the Heron plugin at once: the newest installed version's cards build the shared knowledge store, and an older chat still open reads it and never writes it | ✅ Accepted · 2026-12-03 |
+| [D-224](#d-224--herons-client-id-is-the-neutral-heron-pc-in-every-install-never-the-owners-pc-name) | Heron's client id is the neutral "heron-pc" in every install, never the owner's PC name | ✅ Accepted · 2026-12-03 |
+| [D-229](#d-229--the-owners-answers-on-the-work-note-issues-of-2026-12-03-what-stays-unbuilt-and-the-standing-rules-they-set) | The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set | ✅ Accepted · 2026-12-03 |
 | [D-240](#d-240--a-move-refuses-when-the-file-in-front-is-not-the-file-its-preview-was-made-in-and-says-another-copy-or-a-save-as-never-closed) | A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed | ✅ Accepted · 2026-12-03 |
 | [D-241](#d-241--a-hand-run-fills-a-second-set-of-elements-from-the-first-only-with-keep-chain-as-the-batch-run-does) | A hand run fills a second set of elements from the first only with keep-chain, as the batch run does | ✅ Accepted · 2026-12-03 |
 | [D-242](#d-242--a-chat-never-deletes-a-revit-link---its-type-or-a-placement---until-a-revit-run-shows-a-rollback-brings-one-back) | A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back | ✅ Accepted · 2026-12-03 |
@@ -2093,6 +2097,52 @@ A need takes elements a step found inside a linked model only when its card says
 **Affects:** nothing in code - [`reload-links`](../brain/fragments/reload-links/fragment.yaml) stays DRAFT, version 3; [Group OQ](needs-checking/group-oq.md) OQ7 and OQ8 are no longer owed
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
+
+## D-222 — Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-99 (issue #1474): should Heron still try to say "nothing here covers that", and measured how?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Answers:** [Q-99](open-questions/tier-3.md) · **Source:** NEEDS-CHECKING [A15](needs-checking/group-a.md), [R-56 to R-60](work-notes/plans/rag/01-requirements.md)
+**Keeps:** [D-01](DECISIONS.md) - the chat decides what the modeller meant · [D-203](decisions/D-203.md) - one built-in search on every PC · R-55 - no threshold is moved to make a result look better · R-60 - a floor comes from a measurement or is not set
+**Affects:** [`docs/work-notes/plans/rag/01-requirements.md`](work-notes/plans/rag/01-requirements.md) R-56 to R-60 · [`brain/retrieval-history.md`](../brain/retrieval-history.md) · [`tests/data/off-topic-questions-2026-12-03.yaml`](../tests/data/off-topic-questions-2026-12-03.yaml). No code.
+
+Measured once on the built-in search, as the owner asked: 24 questions with no BIM content, written down and committed before they were asked, beside his 79. None of `Contest`'s four columns separates them, so the cut-off is not built - R-56, R-57, R-58 and R-59's third "nothing" are closed as not built. Heron ranks, says which search ran and how contested the shortlist was, and never refuses a question for having no match.
+
+**Full record:** [`decisions/D-222.md`](decisions/D-222.md)
+
+## D-223 — Two versions of the Heron plugin at once: the newest installed version's cards build the shared knowledge store, and an older chat still open reads it and never writes it
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as row 5b-2082 (issue #1504): which version's cards does the one shared knowledge store follow when two plugin versions run at once?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1504](https://github.com/Ajmalpshaik/Heron-AI/issues/1504#issuecomment-7381542922): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Newest version's cards. An older chat still open reads the store but never writes it back."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Source:** [row 5b-2082](fragment-issues/row-5b-2082.md) · **Keeps:** [D-210](decisions/D-210.md) - Heron's chat side as a Claude Code plugin, one folder per version · row 5b-2083's rule for Revit's panel - the newest installed version's runner · rows 131, 136 and 5b-404 - the shared store is written from one library only, "Always build from main" on a developer's PC
+**Affects:** [`brain/heron_scope.py`](../brain/heron_scope.py) (`newer_plugin_version`, `builds_from`, `rebuild_refusal`, `refused_because`) · [`tests/test_scope_store.py`](../tests/test_scope_store.py) section 12 · NEEDS-CHECKING [RG7](needs-checking/group-rg.md)
+
+When two versions of the Heron plugin run at once - a chat opened before an update and one after - the shared knowledge store, and its search index, are built only from the newest installed version's cards. An older version's chat still open reads the store as it stands and writes nothing; its rebuild is refused in words that say why. The newest version is chosen as Revit's panel chooses it.
+
+**Full record:** [`decisions/D-223.md`](decisions/D-223.md)
+
+## D-224 — Heron's client id is the neutral "heron-pc" in every install, never the owner's PC name
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-100 (issue #1488): every install carries the owner's PC name, "ajmal-pc", as its client id - change it to a neutral one?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Answers:** [Q-100](open-questions/tier-3.md) · **Keeps:** [D-22](decisions/D-22.md) - the lease, one id per person, held per Revit on one PC · [D-141](decisions/D-141.md) - each chat's own conversation id, which this does not touch
+**Affects:** [`.mcp.json`](../.mcp.json) · [`platform/Heron.Plugin/.mcp.json`](../platform/Heron.Plugin/.mcp.json) · [`.codex/config.toml`](../.codex/config.toml) · the documented commands in [`tools/jobs/`](../tools/jobs/README.md), the NEEDS-CHECKING groups and docs 38 and 40 · [`tests/test_model_hold.py`](../tests/test_model_hold.py) · NEEDS-CHECKING [OA21](needs-checking/group-oa.md)
+
+Every Heron install sends Revit the client id `heron-pc` - the same for everybody - where it sent the owner's PC name, `ajmal-pc`. Setup copies it from the Heron folder's `.mcp.json` as before, and the plugin carries the same. The documented proof commands give `HERON_CLIENT_ID=heron-pc`; the owner runs Setup again on his PC the day it merges, so his chats send one id.
+
+**Full record:** [`decisions/D-224.md`](decisions/D-224.md)
+
+## D-229 — The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** the "Recommendation for Ajmal (Q5)" comments on issues [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) and [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013), checked against `main` at `7c88bfa` - work-note items WN-33 to WN-74 and row 5b-1836.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session on each issue - [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008#issuecomment-7381538436), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011#issuecomment-7381539523), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012#issuecomment-7381540001), [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013#issuecomment-7381540422): *"accept every recommendation in the 'Recommendation for Ajmal (Q5)' comment above, as written."*
+**Written by:** nested session B16, which did not hear him; it recorded the answers from those comments (D-206 item 2). Q-95 and Q-96 on #1009 are another session's and are not here.
+**Numbering:** D-223, the next free id `tools/next-id.py` printed on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and D-218 to D-222 taken by open branches. Renumbered from D-223 to D-229 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 and claude/b8-920 and claude/b9-922 hold D-223 too. Pull request #1736's branch first wrote D-229 as "A hand run fills a second set of elements from the first only with keep-chain, as the batch run does" before this decision reached main; that one is D-241.
+
+**Full record:** [`decisions/D-229.md`](decisions/D-229.md)
 
 ## D-240 — A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed
 

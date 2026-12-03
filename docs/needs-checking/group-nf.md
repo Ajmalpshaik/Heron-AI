@@ -30,7 +30,7 @@ by `tools/batch-prove.py --dry-run` (20 WOULD RUN); its upper-case ids are place
 
 **The models - SAVED scratch families, never the owner's own** (not the KDF diffuser, not
 `Diffuser Flow Arrow_DRAFT.rfa`). Revit 2020, all under `%TEMP%\heron-work\family-2d-widen`. Every call with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **The arrangement (NF0), made with Heron's own PROVEN tools and KEPT:**
 - *"Heron NF Arrow"* - File, New, Family, metric Detail Item. `ADD_FAMILY_PARAMETERS` a length type parameter "Arc

@@ -10,7 +10,7 @@
 **Tracked as GitHub issue [#1320](https://github.com/Ajmalpshaik/Heron-AI/issues/1320) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** WN-11 in GitHub issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005) - the facade note's
-*Still NOT YET* list ([`facade-capability.md`](../work-notes/plans/facade-capability.md)): no tool removed a grid
+*Still NOT YET* list (the facade plan, retired 2026-12-03 under WN-35 - its routes are the [`facade`](../../brain/skills/facade.yaml) method's): no tool removed a grid
 line or cut a segment, moved a mullion or changed its join, read or set the curtain type's *Automatically Embed*,
 or measured whether a panel is flat enough for one sheet of glass. Four new cards, written in a cloud session.
 The fifth, `set-curtain-wall-embed` for *Automatically Embed*, was taken out of this change on 2026-11-24: a plain

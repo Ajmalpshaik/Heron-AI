@@ -43,7 +43,7 @@ was declared on `REPORT_LOCATION` - [row 5b-1377](../fragment-issues/section-5b-
 **The model - a scratch project from the metric architectural template in Revit 2024.** Never a working
 model. Every run below is rolled back except KT1's arrangement and KT5's one run. The job file is
 [`tools/jobs/add-spot-coordinates-kt-2026-11-01.yaml`](../../tools/jobs/add-spot-coordinates-kt-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

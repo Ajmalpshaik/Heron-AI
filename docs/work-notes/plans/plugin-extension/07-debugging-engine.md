@@ -135,7 +135,7 @@ one: `heron_regression.py` builds and tests every supported version and **reject
 
 ## 5. What would actually have to be built
 
-*Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-55) - work it there.*
+*Done 2026-12-03 (WN-55, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): NOT BUILT, on the owner's word - no debugging engine. An error reported in the chat goes to `heron-issue-recorder`, which writes a register row and a GitHub issue (D-187). [D-229](../../../decisions/D-229.md) item 9.*
 
 **Two new agents and one loop.** Everything else is wiring what exists.
 
@@ -242,7 +242,7 @@ shows the owner what changed. That is [Q-DE-1](#q-de-1--may-the-engine-apply-a-f
 
 ### Q-DE-3 — Where does the user report the error from?
 
-*Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-54) - work it there.*
+*Done 2026-12-03 (WN-54, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): ANSWERED - from the chat, where the modeller already talks to Heron. [D-229](../../../decisions/D-229.md) item 9.*
 
 The Claude Code chat, a Heron ribbon button, or the Settings panel. Ties to
 [Q-PE-1](03-open-questions.md) and to whatever Phase 3 says about the in-Revit surface.

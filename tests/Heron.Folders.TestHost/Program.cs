@@ -47,6 +47,10 @@ namespace Heron.Folders.TestHost
                         HeronPaths.InstallBackup(Release, ProductFolder) },
                 new[] { "RevitAddins", "HeronPaths.RevitAddins",
                         HeronPaths.RevitAddins(Release) },
+                // THE AUDIT LOG'S FOLDER, since 2026-12-03 (WN-52, issue #1011):
+                // the installer writes one line there per product put in,
+                // updated or taken out, by path and without Heron.Core.
+                new[] { "Audit", "HeronPaths.Audit", HeronPaths.Audit },
             };
 
             var json = new StringBuilder();

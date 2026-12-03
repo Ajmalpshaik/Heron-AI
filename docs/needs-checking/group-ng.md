@@ -48,7 +48,7 @@ switch that deletes something is still asked about - once per call now, not once
   saved family above loaded (seven Air Terminal types), and a second air terminal family of two types
   WITHOUT "Model_Number". Save.
 
-Every line with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+Every line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null`. **`--negative-set` REPLACES the values** - repeat every value the negative needs.
 
 | # | Run | Look for |

@@ -144,7 +144,7 @@ way every time:
 | `Heron Render Schedule` | `Space Outdoor Air Schedule` |
 | the elevation | `South - Mech` |
 
-Rows were run from the command line (`HERON_CLIENT_ID=ajmal-pc`), each write rolled back. IC4, IC5 and IC10
+Rows were run from the command line (`HERON_CLIENT_ID=heron-pc`), each write rolled back. IC4, IC5 and IC10
 need the owner and are not run yet. **Nothing is signed.**
 
 | # | Result | What was seen |
