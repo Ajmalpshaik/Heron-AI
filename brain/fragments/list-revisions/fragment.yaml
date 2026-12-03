@@ -328,3 +328,8 @@ utterances:
   # one it stays here, and "what numbering does revision C use" (S44's set),
   # which reached that write on main, comes here too.
   - which numbering sequence does this revision use
+  # ...and, once main had S43's and B17's changes, that line tipped "is
+  # revision B numbered by sheet or by project" (S44's set) to
+  # SET_SHEET_REVISIONS, a write; this one holds it, measured against every
+  # committed frozen set.
+  - how are the revisions numbered

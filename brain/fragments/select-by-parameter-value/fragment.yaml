@@ -480,9 +480,3 @@ utterances:
   # by its name (rows 5b-2124, 5b-2125) were tried and moved nothing: this card
   # stays 13th by nearness there, its long purpose outweighing any line.
   - pick out every element of one curtain wall type
-  # ADDED 2026-12-03, row 5b-1366 (issue #930), on the owner's answer that
-  # day: selecting walls by their type name is this card's - no new tool and
-  # no split. "select all walls of type Curtain Wall" itself stays undeclared
-  # (tests/test_routing_phrases.py keeps it as a guard); it reached
-  # REPORT_CURTAIN_WALL_TYPE, a read that does not select.
-  - select all walls of type Storefront
