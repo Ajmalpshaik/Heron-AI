@@ -1,0 +1,36 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, session F6, for row 5b-2140 (issue
+# #1685): DELETE_ELEMENTS version 6 added a purpose paragraph about a refused
+# element and its reason. No utterance or identity moved; this measures that
+# the new purpose words moved no answer.
+#
+# Read by tools/score-routing.py --sentences, origin/main against the branch.
+# The first group is the card's own utterances, as they stood before the
+# change; the rest is this session's own, written before the measurement and
+# declared on no card. Never reworded to buy back a rank.
+groups:
+- group: 'a delete request'
+  sentences:
+  - say: delete these
+    expect: want DELETE_ELEMENTS
+  - say: remove these elements
+    expect: want DELETE_ELEMENTS
+  - say: delete them from the model
+    expect: want DELETE_ELEMENTS
+  - say: delete this roof
+    expect: want DELETE_ELEMENTS
+  - say: delete these two walls
+    expect: want DELETE_ELEMENTS
+  - say: delete the dimension in this family
+    expect: want DELETE_ELEMENTS
+- group: 'neighbours whose words the new paragraph shares'
+  sentences:
+  - say: why can't I delete this pinned element
+    expect: neutral
+  - say: unpin these elements
+    expect: neutral
+  - say: which elements are owned by another user
+    expect: neutral
+  - say: hide these
+    expect: want HIDE_ELEMENTS
+  - say: label this dimension with Height
+    expect: neutral
