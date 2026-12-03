@@ -12,7 +12,7 @@
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** JP0, JP1, JP3, JP10, JP17 and JP19 are struck: this file's own results table records each as PASS on Revit 2020, and both cards were signed on the owner's word (*Yes, sign both*). `set-curtain-wall-mullions` was merged into `set-curtain-wall-grid` on 2026-11-01 (commit d0d7ca68, #777).
 
-From [the facade plan](../work-notes/plans/facade-capability.md)'s *"Waiting for the owner's word"*: a curtain
+From the facade plan (retired 2026-12-03, WN-35 - its routes are the [`facade`](../../brain/skills/facade.yaml) method's)'s *"Waiting for the owner's word"*: a curtain
 system laid on a mass's faces (`CREATE_CURTAIN_SYSTEM`, Group JM) takes its grid and mullions from its
 **curtain system type**, and nothing in Heron could set one - the [`facade`](../../brain/skills/facade.yaml)
 method's route B said so. The owner said yes to widening the two PROVEN setters on 2026-10-29, in the chat,

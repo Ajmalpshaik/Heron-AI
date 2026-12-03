@@ -4521,7 +4521,8 @@ def revit_model_dashboard(parameters: str = "", board: str = "", view3d: bool = 
     overview" or "how is this model doing". `parameters`, comma separated,
     adds how many elements have each one filled, empty or missing - "Mark,
     Fire Rating". `board` adds one board's charts: rooms, doors, walls,
-    structure, mep, fire or phases. `view3d` adds a 3D view of the active 3D
+    structure, mep, fire, phases, or marks - Marks two elements of one
+    category share. `view3d` adds a 3D view of the active 3D
     view's elements. You are told one line; the charts and
     lists are on the page, and its Refresh reads the model again. It counts
     what the model holds and never calls a model compliant.
