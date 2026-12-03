@@ -316,3 +316,8 @@ utterances:
   - what letters does the alphanumeric revision numbering use
   - list the revision numbering sequences
   - which numbering sequences are there
+  # ADDED 2026-12-03, rows 116 and 144 (issue #930), on the owner's answer
+  # that day: which sheets carry no issued revision is read off sheetTable and
+  # each revision's issued flag. It reached EDIT_REVISION, a write, on lexical
+  # (check-risk-crossings).
+  - which sheets have not been issued
