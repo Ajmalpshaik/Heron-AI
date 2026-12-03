@@ -10,7 +10,7 @@
 #                   a kept night-1126 run left) exist ONLY in Night Rig 1126 - not in a fresh sample copy.
 #   Revit release : 2020 (the owner's PC, session 17256 on 2026-12-03 - pin the pid you see tonight)
 #   Ask to Keep   : OFF          Publish : OFF (nothing here saves)
-#   Command       : set HERON_CLIENT_ID=heron-night-1203
+#   Command       : (batch-prove pins one client id for the whole batch itself - nothing to set)
 #                   python tools/batch-prove.py tools/jobs/draft-night-a-reads-nightrig-revit2020-2026-12-03.yaml --dry-run
 #                   python tools/batch-prove.py tools/jobs/draft-night-a-reads-nightrig-revit2020-2026-12-03.yaml --unattended --session <pid> --report %TEMP%\heron-work\night-1203\a.json
 #   Order         : cheapest first - pure reads with no setup, then reads behind PROVEN selection cards.

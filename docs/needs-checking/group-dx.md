@@ -20,7 +20,7 @@ building-shell step 5 now draws a typical storey once and copies it.
 2026-10-14: kept onto Levels 5 to 7 with a 2.8125 degree turn and read back through Heron's own reads, a kept
 refusal for an unknown level, and a rolled-back `validate` positive and negative. The live MCP server read
 `main`'s version 1, so version 2 ran through the bridge client from the branch -
-`HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --in "Project2" copy-elements
+`HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --in "Project2" copy-elements
 --expect-from select-by-level --write --apply ...` - which is the same add-in path `revit_change` takes. Walls,
 a curtain wall and a slab were copied; nothing else.
 

@@ -59,7 +59,7 @@ ATTACH_WALLS"*; on 2020 and 2021, where neither card is declared, the line stand
 **The model** - `of-gable`, a scratch project from Revit 2024's default architectural template (metric), saved under
 `%TEMP%\heron-work`, never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job file
 is [`tools/jobs/wall-tops-to-roof-of-2026-11-16.yaml`](../../tools/jobs/wall-tops-to-roof-of-2026-11-16.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process
 id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

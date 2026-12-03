@@ -37,7 +37,7 @@ and P1102 MEP for version 3's, title block "A0 metric"; and "A1 metric" below is
 a proof recorded. OZ1 records the real type before anything else runs. The job file
 [`tools/jobs/create-sheets-oz-2026-11-21.yaml`](../../tools/jobs/create-sheets-oz-2026-11-21.yaml) holds the table's
 D-30 pair (`--dry-run` reads it back and sends nothing). Every run below is ROLLED BACK except OZ1 and OZ11's one
-run. Every command line with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected,
+run. Every command line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected,
 and `< /dev/null`, in PowerShell in the Heron folder; the long ones are written out under the table, by row.
 
 | ID | Do this | Pass looks like |

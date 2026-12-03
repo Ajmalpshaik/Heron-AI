@@ -46,7 +46,7 @@ RevitAPI.xml says only "an angle in 0 to 2*PI", and the card passes clockwise fr
 metric architectural template, and **`site-mj-2027`**, the same from Revit 2027's - each saved under
 `%TEMP%\heron-work`, never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job file
 is [`tools/jobs/toposurface-property-line-mj-2026-11-02.yaml`](../../tools/jobs/toposurface-property-line-mj-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process
 id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

@@ -25,7 +25,7 @@ group by `CREATE_FAMILY_DOCUMENT` from *Metric Generic Model* and saved empty to
 `%TEMP%\heron-work\freeform\FreeformProof.rfa`. Kept in its open window, unsaved: the freeform spring, the
 freeform body (CV3) and the twelve swept blends of CV9 - so they can be LOOKED at (CV10).
 
-With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` and `< /dev/null` on every line.
+With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` and `< /dev/null` on every line.
 
 | # | Run | Look for |
 |---|---|---|

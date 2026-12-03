@@ -23,7 +23,7 @@ reads every setting back on it; its header and this card's say why. Compiled for
 
 **THE ARRANGEMENT - made KEPT, once, in a new scratch family**, never one of the owner's saved families.
 `CREATE_FAMILY_DOCUMENT` from *Metric Generic Model* gives a family; with it in front, and
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` and `< /dev/null` on every line:
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` and `< /dev/null` on every line:
 
 ```
 python mcp/client/heron_bridge_client.py fragment create-reference-planes --write --apply --set "planes=Conn A=-100; Conn B=100" --set axis=left-right

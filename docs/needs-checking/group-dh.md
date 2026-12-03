@@ -39,7 +39,7 @@ that `ElementId.ToString()` prints exactly the digits Revit shows in Manage > ID
 read from the add-in's own use of it (`Describe`, `HeronLiveState`), not measured here.
 
 Never on a model the owner works in: a scratch copy, named in each answer. With
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null` on every line.
 
 | # | Run | Look for |

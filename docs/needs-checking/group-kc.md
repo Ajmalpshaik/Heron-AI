@@ -47,7 +47,7 @@ is not known here.** Every run rolled back. The job file is
 [`tools/jobs/create-truss-kc-2026-11-01.yaml`](../../tools/jobs/create-truss-kc-2026-11-01.yaml)
 (`--dry-run` reads it back and sends nothing). **Its level and type are left for KC1 to read** and are
 marked in the file; until they are filled in the run should stop at the level - expected, NOT RUN. Every
-line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null`.
 
 | # | Run | Look for |
