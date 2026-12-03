@@ -11,6 +11,18 @@
 // The owner kept this card and AUDIT_MEP_OPENINGS apart ("Keep two",
 // 2026-11-26): size here, place there.
 //
+// CHANGED 2026-12-04 WITHIN VERSION 3, which is not yet proved (row 5b-2162,
+// issue #1756): A SERVICE'S SIZE IS READ BY REVIT'S BUILT-IN PARAMETERS, never
+// by name. A built-in parameter's name is the one Revit's own screens show, in
+// Revit's own language, so asked as "Outside Diameter", "Diameter" and "Width"
+// a Revit in another language found none of them and the size came from the
+// service's box - not the width of a sloped run. The order is the one the
+// names were tried in: the outside diameter of a pipe or conduit, then the
+// run's own Diameter, then its Width - PROPOSE_MEP_OPENINGS version 4's rule,
+// so the two cards start a pipe from the same size in any language. A
+// built-in is one parameter, so the same-name guard below has nothing to
+// guard for a service; it still guards every sleeve name and Fire Rating.
+//
 // READ ONLY. Opens no transaction and needs none. Sizes are internal FEET.
 //
 // THE SERVICE IS FOUND BY GEOMETRY, NOT BY A PARAMETER. A sleeve family almost
@@ -83,6 +95,29 @@ Func<Element, string, double> readNamed = (element, name) =>
 // shared name is never read at all. See the header.
 Func<Element, string, bool> nameIsShared = (element, name) =>
     element.GetParameters(name).Count > 1;
+
+// A service's size, in feet, by Revit's built-in parameters (row 5b-2162) -
+// -1 when none reads. See the header for the order.
+Func<Element, double> serviceSizeOf = element =>
+{
+    foreach (var outside in new[] { BuiltInParameter.RBS_PIPE_OUTER_DIAMETER,
+                                    BuiltInParameter.RBS_CONDUIT_OUTER_DIAM_PARAM })
+    {
+        var parameter = element.get_Parameter(outside);
+        if (parameter != null && parameter.HasValue && parameter.StorageType == StorageType.Double
+            && parameter.AsDouble() > 0)
+            return parameter.AsDouble();
+    }
+    var run = element as MEPCurve;
+    if (run == null) return -1;
+    // Diameter THROWS for a rectangular run and Width for a round one; the
+    // throw means "not this shape", and the next is tried.
+    try { if (run.Diameter > 0) return run.Diameter; }
+    catch (Exception) { }
+    try { if (run.Width > 0) return run.Width; }
+    catch (Exception) { }
+    return -1;
+};
 
 // ---- D-59: which links, only when asked for --------------------------------
 
@@ -316,27 +351,9 @@ foreach (var sleeve in sleeves)
     var sleeveUnreadable = false;
     foreach (var through in throughAll)
     {
-        // The service's size, and its real insulation. Each name is counted
-        // before it is read, in the order it is tried - see the header.
-        var serviceSize = -1.0;
-        var serviceNameShared = "";
-        foreach (var name in new[] { "Outside Diameter", "Diameter", "Width" })
-        {
-            if (nameIsShared(through, name)) { serviceNameShared = name; break; }
-            serviceSize = readNamed(through, name);
-            if (serviceSize > 0) break;
-        }
-
-        if (serviceNameShared.Length > 0)
-        {
-            sleeveUnreadable = true;
-            findings.Add(string.Format("sleeve {0}: the {1} through it ({2}) carries TWO OR MORE parameters "
-                + "named '{3}' - asked by name, Revit picks one of them at random, so its size was NOT read "
-                + "and the sleeve is not checked{4}", sleeve.Id,
-                through.Category == null ? "service" : through.Category.Name, through.Id, serviceNameShared,
-                several ? " against it" : ""));
-            continue;
-        }
+        // The service's size, by its built-in parameters - see the header -
+        // and its real insulation.
+        var serviceSize = serviceSizeOf(through);
 
         if (serviceSize <= 0)
         {

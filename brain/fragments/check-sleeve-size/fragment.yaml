@@ -16,6 +16,11 @@ capability: CHECK_SLEEVE_SIZE
 # 2026-10-22 on Heron Capture Test - is kept as the record; its C# moved, so
 # the card is DRAFT until version 3 is proved on a real model (D-30),
 # NEEDS-CHECKING Group QY.
+# CHANGED 2026-12-04 WITHIN VERSION 3, which was not yet proved (row 5b-2162,
+# issue #1756): a service's size is read by Revit's built-in parameters - the
+# outside diameter of a pipe or conduit, then the run's Diameter, then its
+# Width - never by name, so a Revit in another language reads it too, the
+# same way PROPOSE_MEP_OPENINGS version 4 does. Group QY's run covers it.
 version: 3
 source: OFFICIAL
 risk: READ
@@ -81,8 +86,10 @@ purpose: >
   side is not measured, so oversize is not judged for it. Version 3 is DRAFT
   until proved.
 
-# A NAME TWO PARAMETERS SHARE IS NEVER READ: a sleeve whose size name, or whose
-# service's, is carried twice is `unreadable` with the name said - never read
+# A NAME TWO PARAMETERS SHARE IS NEVER READ: a sleeve whose size name is
+# carried twice is `unreadable` with the name said (a service's size is read
+# by its built-in parameters since 2026-12-04, row 5b-2162, so no name of its
+# is asked) - never read
 # from the next name in the list instead - and a linked wall's Fire Rating
 # carried twice reads NOT READ in `linkedMatches` (D-54 s3, FRAGMENT-ISSUES
 # 5b-203; added 2026-10-09). Written here and not in `purpose` on purpose: the
@@ -128,7 +135,8 @@ contract:
     - name: unreadable
       # What it was handed and could NOT read. The evidence it tried,
       # never a thing it found (D-52). Since 2026-10-09 it also holds the
-      # sleeves whose size name, or whose service's, two parameters share -
+      # sleeves whose size name two parameters share (a service's size is by
+      # built-in since 2026-12-04, row 5b-2162) -
       # read by name, either would be Revit's random pick (D-54 s3,
       # FRAGMENT-ISSUES 5b-203).
       role: accounting

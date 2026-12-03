@@ -50,6 +50,22 @@ positive:
       "+ 25 mm insulation" on the other. A jacket is never borrowed from the
       pipe beside it
 
+  # Row 5b-2162, added 2026-12-04 within version 3. NOT RUN - Group QY.
+  - given: >
+      a 200 mm sleeve round a 150 mm pipe whose Diameter, Outside Diameter and
+      Width each carry a SECOND parameter of the same name - a project
+      parameter bound to Pipes - annularClearance 25
+    expect: >
+      the pipe's own outside diameter read, the row the same as the first
+      positive case. Version 3 before 2026-12-04 asked by name and called the
+      sleeve not checked; a built-in is one parameter, so no name is asked
+
+  - given: >
+      the first positive case on a Revit in another language (German, French)
+    expect: >
+      the same row - the size is read by built-in parameters, never by the
+      English names, and is not taken from the pipe's box
+
 negative:
   - given: a sleeve with no service passing through it
     expect: >
