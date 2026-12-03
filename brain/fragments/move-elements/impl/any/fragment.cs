@@ -3,6 +3,14 @@
 // `unverified`, `movedIds`, `notAtPoint`, `noLocationPoint`,
 // `notModelElements`, `tagsNotMoved` and `findings` behind.
 //
+// VERSION 8 (2026-12-03) - ROW 5b-2150 (issue #1727), Revit 2020. In a
+// family, two extrusions inside a model group did not move 100 mm sideways,
+// and version 6 blamed a lock to a reference plane - nothing was locked; the
+// same move on a copy saved before the group was made moved both. In a family,
+// a blocked element that is a member of a model group is now named with its
+// group (id and name) and told to ungroup it or move the whole group, IN
+// PLACE OF the lock or sketch-plane reason. What moves is unchanged.
+//
 // VERSION 7 (2026-12-03) - THREE ANSWERS OF THE OWNER'S ON ISSUE #917, each a
 // read or a name, none a change to what moves:
 //   ROW 5b-1126: a Revit link or an import moved by an offset is read back by
@@ -445,8 +453,29 @@ if (doc.IsFamilyDocument && blocked.Count > 0)
     var offPlane = new List<ElementId>();     // the offset leaves the plane it is sketched on
     var onPlane = new List<ElementId>();      // the offset stays on that plane
     var planeUnknown = new List<ElementId>(); // a sweep, or a sketch that could not be read
+    // VERSION 8 (row 5b-2150, issue #1727): a member of a model group, by the
+    // group that holds it. Revit leaves a group member where it is and throws
+    // nothing, so version 7 sent it to the plane test and blamed a lock.
+    var inGroup = new Dictionary<ElementId, List<ElementId>>();
+    var groupOrder = new List<ElementId>();
+    var grouped = new HashSet<ElementId>();
     foreach (var id in blocked)
     {
+        var member = doc.GetElement(id);
+        if (member == null || member.GroupId == null || member.GroupId.Equals(ElementId.InvalidElementId)) continue;
+        List<ElementId> members;
+        if (!inGroup.TryGetValue(member.GroupId, out members))
+        {
+            members = new List<ElementId>();
+            inGroup[member.GroupId] = members;
+            groupOrder.Add(member.GroupId);
+        }
+        members.Add(id);
+        grouped.Add(id);
+    }
+    foreach (var id in blocked)
+    {
+        if (grouped.Contains(id)) continue;
         var form = doc.GetElement(id) as GenericForm;
         if (form == null) continue;
         XYZ normal = null;
@@ -491,5 +520,21 @@ if (doc.IsFamilyDocument && blocked.Count > 0)
         findings.Add(string.Format("{0} family form(s) did not move (id {1}) - most likely held to the plane "
             + "it is drawn on or to a reference plane it is locked to. Move that plane, or change the form's "
             + "own extents in Properties", planeUnknown.Count, idList(planeUnknown)));
+    // VERSION 8 (row 5b-2150): one finding for each group, said as a fact -
+    // GroupId is read, not guessed - and given in place of the plane reasons.
+    foreach (var groupId in groupOrder)
+    {
+        var members = inGroup[groupId];
+        var group = doc.GetElement(groupId) as Group;
+        string groupName = null;
+        try { groupName = group != null && group.GroupType != null ? group.GroupType.Name : null; }
+        catch (Exception) { groupName = null; }
+        if (string.IsNullOrEmpty(groupName) && group != null) groupName = group.Name;
+        findings.Add(string.Format("{0} element(s) did not move (id {1}) - each is inside the model group "
+            + "{2}(id {3}), and Revit does not move a member of a group on its own. Ungroup them "
+            + "(UNGROUP_ELEMENTS) and move them again, or move the whole group instead",
+            members.Count, idList(members), string.IsNullOrEmpty(groupName) ? "" : "'" + groupName + "' ",
+            groupId));
+    }
 }
 }
