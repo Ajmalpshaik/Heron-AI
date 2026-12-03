@@ -175,7 +175,7 @@ def _ignored_lines(undeclared, takeable):
     ]
 
 
-def _provides_lines(provides, entries=None, items=None, constants=None):
+def _provides_lines(provides, entries=None, items=None, constants=None, units=None):
     """
     What a fragment left behind, one aligned line each - both doors, one copy.
 
@@ -263,6 +263,13 @@ def _provides_lines(provides, entries=None, items=None, constants=None):
     """
     if not isinstance(provides, dict) or not provides:
         return []
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, in mm, m2 or m3 and labelled
+    # (row 5b-1158) - `units` is heron_brain.result_units(folder), converted
+    # by `_in_units` before anything below reads a value.
+    # Asked only when there are units, so the function still runs on its own
+    # where a suite lifts it out of this file.
+    if units:
+        provides, entries = _in_units(provides, entries, units)
 
     def is_code(value):
         text = str(value).strip()

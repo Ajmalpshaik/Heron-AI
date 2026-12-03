@@ -25,7 +25,8 @@ WHAT IT HOLDS
   3. THE CARDS READ FOR IT DECLARE IT - read-room-geometry's area and height,
      read-ceiling-grid's spacings, report-level-elevations' elevations - and
      the brain reads them back.
-  4. ALL THREE DOORS CONVERT, through that one function.
+  4. ALL THREE DOORS CONVERT: each hands the card's units to _provides_lines,
+     which converts through _in_units.
   5. THE SWEEP RUNS, as a report, and counts every number result.
 """
 
@@ -143,14 +144,19 @@ def cards_declare():
 
 def three_doors():
     print("4. All three doors convert through it")
-    text = io.open(os.path.join(ROOT, "mcp", "server", "heron_mcp_server.py"),
-                   encoding="utf-8").read()
+    import heron_tools as SERVER_TOOLS
+    text = SERVER_TOOLS.server_text()
     for door in ("revit_change", "revit_read", "revit_show"):
         start = text.find("def %s(" % door)
         end = text.find("\n@server.tool()", start + 1)
         body = text[start:end if end > 0 else len(text)]
-        check(start >= 0 and "_in_units(" in body and "brain.result_units(folder)" in body,
-              "%s converts before it prints" % door)
+        check(start >= 0 and "brain.result_units(folder)" in body,
+              "%s hands the card's units to _provides_lines" % door)
+    values = io.open(os.path.join(ROOT, "mcp", "server", "heron_fragment_values.py"),
+                     encoding="utf-8").read()
+    start = values.find("def _provides_lines(")
+    check(start >= 0 and "_in_units(provides, entries, units)" in values[start:start + 9000],
+          "and _provides_lines converts through _in_units, the one place")
 
 
 def sweep():

@@ -398,7 +398,9 @@ def replay(server):
                                       'lines.append("  inputs: %s" % bound)',
                                       "runs.change_lines(reply)",
                                       "_ignored_lines(undeclared, takeable)",
-                                      "runs.shown_values(reply, capability, _BATCH)",
+                                      # the card's refusals joined the call on
+                                      # 2026-12-03 (row 5b-1505)
+                                      "runs.shown_values(reply, capability, _BATCH",
                                       '_provides_lines(shown, reply.get("providesEntries"), '
                                       'reply.get("providesItems"),',
                                       "runs.unchanged_line(same)",

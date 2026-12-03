@@ -1540,10 +1540,10 @@ def release_draft(frag, record, release):
     }
     if proof.get("built_on"):
         entry["built_on"] = proof["built_on"]
-    for field in ("path", "covers"):
-        if proof.get(field):
-            entry[field] = proof[field]
-    entry["fingerprint"] = proof["fingerprint"]
+    # AN ENTRY KEEPS ITS SHAPE (D-131): implementation only, as the matrix and
+    # every entry before it read one. Row 5b-1153's contract coverage is the
+    # proof's own - `covers:` on the proof - never copied into an entry.
+    entry["fingerprint"] = frag.fingerprint()
     draft["proof-draft"] = entry
     return draft
 
@@ -1793,9 +1793,8 @@ def accept_release(slug, release, by, library=None):
 
     entry["by"] = by.strip()
     ordered = dict((k, entry[k]) for k in HF.RELEASE_REQUIRED)
-    for field in ("built_on", "path", "covers"):
-        if entry.get(field):
-            ordered[field] = entry[field]
+    if entry.get("built_on"):
+        ordered["built_on"] = entry["built_on"]
     rows = [row for row in MX.release_entries(frag)
             if str(row.get("release")) != release]
     code, problem = _write_into_proof(frag, "releases", rows + [ordered])
