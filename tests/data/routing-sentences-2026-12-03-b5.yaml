@@ -1,0 +1,48 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE EITHER CARD WAS EDITED - row 135,
+# issue #917 (session B5). Read by tools/score-routing.py --sentences, main
+# against the branch. Never reworded to buy back a rank: a sentence here is the
+# instrument. Every utterance of CHECK_MINIMUM_CLEARANCE and
+# FIND_NEAREST_ELEMENTS, each wanting its own card; the two jobs the owner's
+# answer named for a second set; and the neighbours a second-set sentence could
+# drift to, each held to not-a-write.
+groups:
+  - group: minimum clearance (its own utterances)
+    expect: want CHECK_MINIMUM_CLEARANCE
+    sentences:
+      - is anything too close to the ducts
+      - check the clearance between services
+      - what is within 100 mm of these
+      - clearance check
+      - are the services too close together
+      - check the gap to the structure
+      - what is too close to what
+      - check the clearance with the insulation on
+      - is there enough room once these are lagged
+      - clearance to the outside of the insulation
+      - these read clear but both pipes are insulated
+      - will these fit with 50mm lagging
+      - insulation aware clearance check
+      - the gap is not big enough once it is insulated
+      - how much room is there between the duct and the pipe above it
+      - which services are stacked too close together
+      - is there enough vertical space between the services
+      - check the vertical clearance between the services
+      - will the hangers fit between these two
+  - group: nearest elements (its own utterances)
+    expect: want FIND_NEAREST_ELEMENTS
+    sentences:
+      - which FCU is nearest to this terminal
+      - what is the closest one to each
+      - find the nearest exit
+      - which is the nearest light to each switch
+      - how close is the nearest one
+      - pair each of these with the closest
+      - list everything within 3 m of each of these, nearest first
+  - group: a second set, the jobs the owner named
+    expect: not-a-write
+    sentences:
+      - duct to beam clearance
+      - check the clearance from these ducts to the beams I selected
+      - which FCU serves this diffuser
+      - nearest selected FCU to each of these diffusers
+      - is anything closer than 50 mm to the selected beams
