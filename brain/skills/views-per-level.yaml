@@ -135,8 +135,12 @@ purpose: |
        both, so its count is read before the duplicate is asked for.
      * `notDuplicated` names a view Revit will not make a dependent of.
   6. THE SCOPE BOXES, LAST, AND NEVER ON A PARENT AND ITS DEPENDENTS BOTH.
-     -> ASSIGN_SCOPE_BOX_TO_VIEW (PROVEN) with views and scopeBoxName
-        exactly as step 1 listed it; an empty name takes a scope box off.
+     -> ASSIGN_SCOPE_BOX_TO_VIEW (DRAFT, version 2) with views and
+        scopeBoxName exactly as step 1 listed it; an empty name takes a
+        scope box off. Version 1 was PROVEN; version 2 (2026-12-03) also does
+        grids and levels, and revit_change refuses it while it is DRAFT
+        (D-117) until NEEDS-CHECKING SI1 is run. Meanwhile the modeller sets
+        each view's Scope Box in Properties.
      * A plan with NO dependents takes the one scope box that holds every
        level. A plan WITH dependents takes none itself - it keeps the whole
        floor - and each dependent takes its own. A parent that already holds
