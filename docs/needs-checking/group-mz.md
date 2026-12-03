@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#1000](https://github.com/Ajmalpshaik/Heron-AI/issues/1000) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903))).** `CHECK_REBAR_AGAINST_SPEC` is PROVEN version 1 now - signed by Ajmal PS on his word (commit fc4ddbda, 2026-11-17); its proof is Revit 2024, *struct-scratch*, session 34788: a general positive (5 checks meet on one 300 x 600 beam) and a negative of a host that is not a rebar host. It ran none of MZ2 to MZ10 - not a bar that does not meet, a layer, a lap, an anchorage, a column, a slab, a refused value, or Revit 2020 or 2025 and later - so **every MZ item is still owed**; row 5b-1489's *"then sign"* is done, its runs are not. MZ11 was re-pointed to the built-in search by D-203.
+
 The owner's ask: [31 research](../31-research.md) section 5 item 8, *"Rebar from a spec - read the bar sizes
 and covers from a given spec, then place, then check anchorage and bar length"*, started 2026-11-09 (*"yes start
 item 8"*). What the modeller gets: *"reinforce these beams from this spec"* (pasted text, or a PDF page the chat

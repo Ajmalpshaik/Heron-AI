@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#985](https://github.com/Ajmalpshaik/Heron-AI/issues/985) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906))).** `DIMENSION_VIEWS_BY_RULES` is PROVEN version 1 - signed by Ajmal PS on his word (commit 06068f9c, 2026-11-16, Group OI); its proof is Revit 2024, *night-scratch*, session 8292: two scratch ducts, rule `Ducts | same-service | nearest`, `dimensioned` 1, and a negative with an impossible reach. It ran none of MU1 to MU15's cases on the named scratch copy (grids, walls both sides, columns, dependent views, the crop edge, risers, two plans, hidden dimensions), so **every MU item is still owed**; the *"then sign"* in row 5b-1478 is done, the merge with `CREATE_DIMENSION` is the owner's yes.
+
 The owner's ask: [31 research](../31-research.md) section 5 item 3, *"Dimension template for MEP runs -
 categories, which faces, spacing, string placement, per view"*, and his own add-in's Auto MEP Dimension tool,
 studied for its lessons only - no code, name or wording taken ([D-25](../DECISIONS.md),

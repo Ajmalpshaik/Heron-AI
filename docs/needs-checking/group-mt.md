@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#984](https://github.com/Ajmalpshaik/Heron-AI/issues/984) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907))).** `TAG_VIEWS_BY_RULES` is PROVEN version 1 - signed by Ajmal PS on his word (commit 06068f9c, 2026-11-16, Group OI); its proof is Revit 2024, *night-scratch*, session 8292. It was not run through MT2 to MT10's cases, so **every MT item is still owed**; the *"then sign"* in row 5b-1477 is done, the merge into `TAG_ELEMENTS_IN_VIEW` / `ARRANGE_TAGS` is the owner's yes.
+
 The owner's ask: [31 research](../31-research.md) section 5 item 2, *"Annotation template + Tag in one
 pass, no overlaps, batch over many views"*, and his word on how - *"upgrade the tag tool or combine the tool
 or if you need to make as new also you can do it"*. Made NEW, at DRAFT, because both cards it overlaps are
