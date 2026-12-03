@@ -39,7 +39,7 @@ location point is always a start Revit accepts; and what `Create` returns or thr
 door Mark "D-2" in the interior wall's gap and a "{3D}" view. Every write here is ROLLED BACK unless the
 modeller keeps it. The job file is
 [`tools/jobs/create-paths-of-travel-lk-2026-11-02.yaml`](../../tools/jobs/create-paths-of-travel-lk-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

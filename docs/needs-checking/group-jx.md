@@ -40,7 +40,7 @@ rolled back. The job file is
 [`tools/jobs/remove-mep-insulation-jx-2026-11-01.yaml`](../../tools/jobs/remove-mep-insulation-jx-2026-11-01.yaml)
 (`--dry-run` reads it back and sends nothing). **Its room is left for JX1 to read** and is marked in the
 file; until it is filled in, no room answers to it and the setup should stop there, before the remove
-runs - expected, NOT RUN. Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when
+runs - expected, NOT RUN. Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when
 two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

@@ -23,7 +23,7 @@ start package by package, as each one merges.
    folder. Then restart Revit.
 3. **Anything under `mcp/` or `brain/` changed?** Restart the Claude app. The ribbon button reloads neither
    half — two restarts, not one.
-4. Set `HERON_CLIENT_ID=ajmal-pc` on every command-line call, as `.mcp.json` does.
+4. Set `HERON_CLIENT_ID=heron-pc` on every command-line call, as `.mcp.json` does.
 5. **Say which model** before every proof, and if the model lacks what the proof needs, **build it with a
    fragment** rather than waiting for a model that has it.
 

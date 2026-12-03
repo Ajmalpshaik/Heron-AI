@@ -47,7 +47,7 @@ fraction (0.8 shown as 80%), and that an open-ended step's upper end reads back 
 **The model - a scratch project new from Revit's metric ELECTRICAL template in Revit 2020**, never a
 working model. Nothing below changes the model. The job file is
 [`tools/jobs/report-electrical-settings-ku-2026-11-01.yaml`](../../tools/jobs/report-electrical-settings-ku-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

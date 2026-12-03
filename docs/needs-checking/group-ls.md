@@ -55,7 +55,7 @@ level"*, both already lost on that route and both answered by identity at their 
 **The model** - "Heron Shaped Stair Test", a scratch project from Revit's metric Architectural template, saved under
 `%TEMP%\heron-work`, never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job
 file is [`tools/jobs/shaped-stairs-ls-2026-11-02.yaml`](../../tools/jobs/shaped-stairs-ls-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

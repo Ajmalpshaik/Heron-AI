@@ -112,7 +112,7 @@ python tools/batch-prove.py tools/jobs/proven-reads-repaired-nk-2026-11-11.yaml 
 ```
 
 **The PC, Revit 2024, SAVED scratch files under `%TEMP%\heron-work\nk` - never the owner's own model.** Every
-line by hand with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+line by hand with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null`. Two jobs run a setup step that changes the model and are rolled back; nothing in this group
 keeps a change except NK0, which the modeller makes by hand.
 

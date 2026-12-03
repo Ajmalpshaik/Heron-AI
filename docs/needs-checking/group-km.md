@@ -49,7 +49,7 @@ for the owner. Since 2026-11-01 a read reports it - `REPORT_FLOOR_SPAN_DIRECTION
 HY's HY15 runs ([group-hy.md](group-hy.md)). Never a working model. Every run below is rolled back except
 KM1's arrangement and KM5's one run. The job file is
 [`tools/jobs/place-span-direction-symbols-km-2026-11-01.yaml`](../../tools/jobs/place-span-direction-symbols-km-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

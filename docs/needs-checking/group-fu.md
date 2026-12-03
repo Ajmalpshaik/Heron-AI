@@ -36,7 +36,7 @@ subcategory `styleRows` 0 and one line with no column line; both job files read 
 stand-ins did (FU2, FU3), and that the nearest names a real project offers are useful (FU5).
 
 Never on a working family or project, never on the modeller's own signature family, and **never on the 4355 job
-model**. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+model**. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null` on every line. The live Heron reads `main`'s cards, so until this is merged version 3 runs through
 the bridge client from the branch.
 

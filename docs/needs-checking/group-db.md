@@ -46,7 +46,7 @@ arrangements and commands are in the three job files:
 each read by `batch-prove --dry-run` as 1 WOULD RUN.
 
 Never on the owner's own families - the fire damper and the gate valve open on 2026-10-11 are his and
-unsaved. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+unsaved. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null` on every line.
 
 | # | Run | Look for |
