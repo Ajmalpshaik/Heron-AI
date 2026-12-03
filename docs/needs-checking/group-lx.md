@@ -45,7 +45,7 @@ run rolled back. The job file is
 [`tools/jobs/place-rebar-lx-2026-11-02.yaml`](../../tools/jobs/place-rebar-lx-2026-11-02.yaml)
 (`--dry-run` reads it back and sends nothing). **Its ids, bar type, shape name and points are left for LX1
 to read** and are marked in the file; until they are filled in the run is refused - expected, NOT RUN.
-Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected,
+Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected,
 and `< /dev/null`.
 
 | # | Run | Look for |

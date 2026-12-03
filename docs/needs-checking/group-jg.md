@@ -42,7 +42,7 @@ saved as `%TEMP%\heron-work\group-jg\JG Wall Offset.rvt`, nothing else in it. Le
 in an elevation view; if it does not, add its elevation to every Z below. The wall type is
 `Generic - 200mm`; if the template has none by that name, put the one it has in every command and in the
 job file. **Needs:** the add-in as it is - nothing in `revit/` changed, so no rebuild - and Changes on.
-Every line below in Git Bash from the Heron folder, with `HERON_CLIENT_ID=ajmal-pc`, `--session <process
+Every line below in Git Bash from the Heron folder, with `HERON_CLIENT_ID=heron-pc`, `--session <process
 id>` when two Revits are connected, and `< /dev/null`. **Order: JG0, JG1, JG2, JG3, then JG4 to JG6.**
 
 | # | Run | Look for |
@@ -64,7 +64,7 @@ writes `brain/proof-drafts/runs/create-wall.json`, the record JG5 signs from, an
 
 Run in the owner's scratch *TEST MASS* (his empty *Project1*, Revit 2020's default metric template, saved to
 `Desktop\Heron Test\TEST MASS.rvt` - the rig's name differs from JG0's, nothing else), session 6588, with
-`HERON_CLIENT_ID=ajmal-pc`. Code run: fingerprint `cb379fa16bc2aee6`, version 3.
+`HERON_CLIENT_ID=heron-pc`. Code run: fingerprint `cb379fa16bc2aee6`, version 3.
 
 | # | Result | What it read |
 |---|---|---|

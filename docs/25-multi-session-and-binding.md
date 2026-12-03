@@ -180,7 +180,8 @@ Proven behaviour, adopted wholesale:
 
 > **As built (2026-10-18) — one model, one chat at a time ([D-141](DECISIONS.md), the owner's design).**
 > The last row holds between two **people**, not between one person's chats. The lease is held by the
-> request's `client` id, and `.mcp.json` sends the same one from every chat on the PC (`ajmal-pc`), so
+> request's `client` id, and `.mcp.json` sends the same one from every chat on the PC (`heron-pc` since
+> [D-224](decisions/D-224.md), `ajmal-pc` before), so
 > the owner's own chats never refused each other - and shared what the add-in kept for one chat. Since
 > D-141 every request also carries the chat's own `conversation` id, and the add-in **holds a model for
 > the chat whose request ran against it**:
@@ -468,7 +469,7 @@ Every step was individually correct. Nobody made a mistake. The model was still 
 > before anything runs — [D-74](DECISIONS.md), still *Proposed*, and `RevitFragment.Run`. So rule 3's
 > *"never by window title"* is kept for a saved model and not for an unsaved one. The model's own id is
 > `Document.CreationGUID`, readable on Revit 2024 and later, and a project's kept answers are filed under
-> it ([D-113](DECISIONS.md), *Proposed*); the Project Information `UniqueId` is not identity, because a
+> it ([D-113](DECISIONS.md), accepted 2026-12-03); the Project Information `UniqueId` is not identity, because a
 > new project inherits it from its template. [`DocumentPin`](../mcp/server/heron_write.py) holds all
 > three. **NEEDS REAL REVIT:** E16 to E18 in [Group E](needs-checking/group-e.md), which would show the
 > aiming in front of a model, have not been run.

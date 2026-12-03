@@ -79,7 +79,7 @@ answers.** If Revit refuses, the refusal carries its own words and the way round
 
 **THE ARRANGEMENT - made KEPT, once, in a new scratch family**, never Family1 and never one of the owner's
 saved families. `CREATE_FAMILY_DOCUMENT` from *Metric Generic Model* gives a family; with it in front, and
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` and `< /dev/null` on every line:
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` and `< /dev/null` on every line:
 
 ```
 python mcp/client/heron_bridge_client.py fragment create-reference-planes --write --apply --set "planes=Port Left=-150; Port Right=150" --set axis=left-right

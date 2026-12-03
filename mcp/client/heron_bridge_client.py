@@ -295,7 +295,8 @@ import heron_config                            # noqa: E402
 CLIENT_ID = os.environ.get("HERON_CLIENT_ID") or uuid.uuid4().hex[:12]
 
 # THIS CONVERSATION, AND ONLY IT - D-141. CLIENT_ID above names the PERSON
-# (`.mcp.json` sets "ajmal-pc" for every chat, for the D-22 lease), so it
+# (`.mcp.json` sets "heron-pc" for every chat, for the D-22 lease - "ajmal-pc"
+# until D-224, 2026-12-03), so it
 # cannot tell two of the owner's own chats apart, and the add-in keyed what
 # belongs to ONE chat on it: the carried chain, the D-138 Keep grant - and
 # nothing stopped two chats working on one model at once (audit, 2026-10-18).

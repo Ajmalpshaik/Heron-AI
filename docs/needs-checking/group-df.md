@@ -70,7 +70,7 @@ Revit, recorded as it is, not something to work around.
 
 **Never the office's file, never his families.** Manage > Shared Parameters is set to a scratch copy for
 the whole group; write down the file set before and put it back by hand afterwards - the setting is
-outside every Undo. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+outside every Undo. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, `< /dev/null` on every line, and **Changes and Admin both on** in Revit's ribbon.
 
 | # | Run | Look for |

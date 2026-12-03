@@ -53,7 +53,7 @@ still records the PC's own lookup.
 template, saved under `%TEMP%\heron-work\rebar-hy`). Never a working model. Every run below is a read except
 MZ1's arrangement and the bars placed by hand in MZ6 to MZ9, all kept on the copy. The job file is
 [`tools/jobs/check-rebar-against-spec-mz-2026-11-09.yaml`](../../tools/jobs/check-rebar-against-spec-mz-2026-11-09.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

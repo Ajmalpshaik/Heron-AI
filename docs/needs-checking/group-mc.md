@@ -50,7 +50,7 @@ fingerprints unchanged.
 **The model - a scratch project from the metric structural template, Revit 2024.** Never a working
 model. Every run below is rolled back except MC1's arrangement and MC5's one run. The job file is
 [`tools/jobs/add-beam-annotations-mc-2026-11-02.yaml`](../../tools/jobs/add-beam-annotations-mc-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **Matched to the recorded proof, 2026-12-03 (D1, a cloud session, no Revit; issue [#984](https://github.com/Ajmalpshaik/Heron-AI/issues/984)).** `add-beam-annotations` is PROVEN at version 1 (signed by Ajmal PS 2026-11-13, commit ccb8b063; C# unchanged since 2026-11-04): P1102 STR, Revit 2020, session 41776 - 119 beams tagged at the middle with 163 spots on the top face, and 126 columns left alone. This group asks Revit 2024. **On Revit 2020 Revit handed back no value for a spot**, so the report could not quote a level; the "not known" question about `Dimension.ValueString` is answered *no* for 2020 and still open for 2024. Each item was read against that record; nothing was run again and nothing is struck. MC3 is the issue's "already settled" item: its negative is matched to the word, its positive is not.

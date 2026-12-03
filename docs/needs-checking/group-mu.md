@@ -62,7 +62,7 @@ details in row 5b-1478. Re-measured after the review's fixes, the same sets and 
 **The model - a SAVED scratch copy of Revit's "Snowdon Towers Sample HVAC", Revit 2024.** Never a working
 model. Every run below is rolled back except MU1's arrangement and MU7's one run. The job file is
 [`tools/jobs/dimension-views-by-rules-mu-2026-11-08.yaml`](../../tools/jobs/dimension-views-by-rules-mu-2026-11-08.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
