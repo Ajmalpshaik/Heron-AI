@@ -95,6 +95,11 @@ allowed-tools: []
 
 timeout-seconds: 60
 
+# CORRECTED 2026-12-04, AS A FIX AND NOT A MAJOR VERSION (row 5b-2147, issue
+# #1714; D-243 item 1). Until then this list left out STALE_APPROVAL, which
+# brain/heron_apply.py has always sent when an approval names the fingerprint
+# of an implementation other than the one handed in (D-35). The code's word
+# is what every caller has been given, so the contract takes it.
 failures:
   - NOTHING_TO_APPLY
   - NOT_A_PROPOSAL
@@ -104,6 +109,7 @@ failures:
   - NOTHING_TO_CHANGE
   - NOT_APPROVED
   - APPROVED_BY_A_MACHINE
+  - STALE_APPROVAL
 
 retry:
   attempts: 0
