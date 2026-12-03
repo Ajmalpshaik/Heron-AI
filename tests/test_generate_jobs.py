@@ -925,9 +925,14 @@ def test_a_need_bound_to_another_on_purpose_is_not_the_same_set_refused():
               and "setup: [%s]" % GJ.SETUP_CHAIN[0] in lines,
               "and its job keeps the chain, with the selector alone")
 
-    # A card NOT named is still refused: find-nearest-elements measures a set
-    # from itself and answers with nothing.
-    pair = FakeFragment("find-nearest-elements", needs=[
+    # find-nearest-elements is named, on its version 2 proof: one set of 105,
+    # each element's nearest OTHER one (row 5b-2149). Until 2026-12-04 this
+    # case used its name for a card that answers nothing from one set.
+    check("find-nearest-elements" in GJ.SAME_SET_ON_PURPOSE,
+          "find-nearest-elements is named, so its owed run gets a job")
+
+    # A card NOT named is still refused - a stand-in meaning two sets.
+    pair = FakeFragment("measures-from-two-sets", needs=[
         {"name": "elements", "type": "IList<Element>"},
         {"name": "targets", "type": "IList<Element>", "binds": "elements"},
     ])
@@ -987,9 +992,10 @@ def test_two_needs_filled_from_one_value_are_marked():
     supply = {"elements": "IList<Element>"}
     _, ordinal, ladder = GJ.write_threshold()
 
-    # find-nearest-elements: the things to measure FROM and the things to
-    # measure TO, and the chain leaves one selection.
-    pair = FakeFragment("find-nearest-elements", needs=[
+    # A card wanting the things to measure FROM and the things to measure TO,
+    # when the chain leaves one selection (a stand-in: the real
+    # find-nearest-elements is SAME_SET_ON_PURPOSE since row 5b-2149).
+    pair = FakeFragment("measures-from-two-sets", needs=[
         {"name": "elements", "type": "IList<Element>"},
         {"name": "targets", "type": "IList<Element>", "binds": "elements"},
     ])
@@ -1010,6 +1016,25 @@ def test_a_need_the_chain_cannot_fill_is_marked():
     reasons = GJ.blockers(fed, supply, ordinal, ladder)
     check(any("setup chain does not leave one" in r for r in reasons),
           "it names what the chain does not provide")
+
+    # AN ELEMENT LIST IS READ OFF THE SELECTION (row 5b-2154). The add-in, and
+    # batch-prove's chain_refusal rule 2, fill it there whatever name it binds.
+    listed = FakeFragment("checks-some-sleeves", needs=[
+        {"name": "sleeves", "type": "IList<Element>"}])
+    check(not any("setup chain does not leave one" in r
+                  for r in GJ.blockers(listed, supply, ordinal, ladder)),
+          "an element list under a name the chain does not leave is not marked")
+    ids = FakeFragment("checks-some-ids", needs=[
+        {"name": "sleeves", "type": "ICollection<ElementId>"}])
+    check(any("setup chain does not leave one" in r
+              for r in GJ.blockers(ids, supply, ordinal, ladder)),
+          "an id list under that name still is - the selection does not fill it")
+    found, _ = HF.load_all()
+    real = dict((f.slug, f) for f in found.values())
+    check(not any("setup chain does not leave one" in r for r in
+                  GJ.blockers(real["check-sleeve-size"], GJ.chain_provides(real),
+                              ordinal, ladder)),
+          "check-sleeve-size, whose proof bound `sleeves` from the selection, is not marked")
 
 
 def test_a_risk_out_of_reach_is_marked():

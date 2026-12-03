@@ -430,6 +430,22 @@ def need_may_be_empty(entry):
             and str(entry.get("optional")).strip().lower() == "true")
 
 
+def need_fills_from_selection(entry):
+    """Does the add-in fill this need from the Revit selection when no step handed one on?
+
+    THE ADD-IN'S RULE, MIRRORED (RevitFragment.BindNeeds, IsElementList): a
+    `source: fragment` need whose type is a list of ELEMENTS - never of
+    ElementIds - is read off the Revit selection when nothing earlier left it.
+    So such a need is not a setup chain's to fill, whatever name it binds.
+    `tools/batch-prove.py` (chain_refusal, row 5b-1976) and
+    `tools/generate-jobs.py` (rule (c), row 5b-2154) both ask this one
+    question here, so the two tools cannot disagree about a card again.
+    """
+    shape = str(entry.get("type") or "").replace(" ", "")
+    return (need_source(entry) == "fragment"
+            and "ElementId" not in shape and "<Element>" in shape)
+
+
 # OPEN-QUESTIONS Q-111, answered (a) by the owner 2026-12-03: a need may take
 # elements a step found inside a LINKED model only when its card says so -
 # `linked: read` on the element list, and optionally `linked: placement` on a
