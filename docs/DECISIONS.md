@@ -259,6 +259,9 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
+| [D-228](#d-228--a-move-refuses-when-the-file-in-front-is-not-the-file-its-preview-was-made-in-and-says-another-copy-or-a-save-as-never-closed) | A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed | ✅ Accepted · 2026-12-03 |
+| [D-229](#d-229--a-hand-run-fills-a-second-set-of-elements-from-the-first-only-with-keep-chain-as-the-batch-run-does) | A hand run fills a second set of elements from the first only with keep-chain, as the batch run does | ✅ Accepted · 2026-12-03 |
+| [D-230](#d-230--a-chat-never-deletes-a-revit-link---its-type-or-a-placement---until-a-revit-run-shows-a-rollback-brings-one-back) | A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2043,3 +2046,33 @@ A method's `offered-when-said` lists words a request must say, one at least, for
 A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
+
+## D-228 — A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as row 5b-1060 (issue #1103): two copies of one model file share every id Heron reads except their path - should the move also compare the path?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written."*
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227.
+
+The move's approval compares the file's path beside the model's key. Another copy of the file, or the same model saved under a new name, is refused before anything opens - `document_other_file`, saying which it may be and to ask again, never *closed*; a copy still open elsewhere is named by its file. Owed: OS3.
+
+**Full record:** [`decisions/D-228.md`](decisions/D-228.md)
+
+## D-229 — A hand run fills a second set of elements from the first only with keep-chain, as the batch run does
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as row 129 (issue #1103): a hand run (`prove`) passes the first step's elements to the next step; a batch run (`validate`) does not unless `keep-chain` is set. Which should change to match the other?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written."*
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227.
+
+`prove` resets the chain before a step whose two element sets the chain would fill from one, as `validate` does, unless `--keep-chain` is given; a hand success then predicts a batch one. Owed: PF7.
+
+**Full record:** [`decisions/D-229.md`](decisions/D-229.md)
+
+## D-230 — A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as row 5b-1904 (issue #1103): until a Revit run (Group OS, OS13) shows whether Discard brings a deleted link back, should Heron refuse to delete a Revit link from a chat?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written."*
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227.
+
+`DELETE_ELEMENTS` handed a Revit link type or placement is refused before it runs, and any run Revit counts deleting a link is rolled back and refused, on every kept run and every run the server sends - until OS13 shows a rollback brings a link back. Owed: OS17.
+
+**Full record:** [`decisions/D-230.md`](decisions/D-230.md)

@@ -265,7 +265,8 @@ it (§7).
 ```
 
 *As built (2026-10-18):* step 6 asks where (§12.7) rather than writing beside the model; step 7 is one
-or two undo entries, not one ([row 5b-314](fragment-issues/section-5b-rows-301-325.md), open), and is
+undo entry since 2026-12-03 - the Space values, the schedule and the diffusers as one request
+([D-195](decisions/D-195.md), [row 5b-314](fragment-issues/section-5b-rows-301-325.md); Group CC's CC11 owed in Revit), and is
 refused today (the status at the top).
 
 ---
@@ -488,7 +489,7 @@ model the owner names. Where the build had to depart from the plan, the plan say
 | `revit_building_loads` (MCP tool) | Reads the take-off, asks or calculates, opens the Loads panel, tells the chat only the totals | `tests/test_building_loads.py` (through `heron_brain`) | DRAFT |
 | The Companion's Loads panel | Inputs per Space type, results, zone and building totals, the model's checks, Recalculate, Report, Finalize, earlier runs | [`tests/test_companion.py`](../tests/test_companion.py) `test_loads`; the page checked in a browser at desktop width and 375 px | DRAFT |
 | [`brain/heron_loads_report.py`](../brain/heron_loads_report.py) | The load calculation sheet: HTML, CSV, take-off CSV, and a PDF printed by Edge or Chrome when one is on the PC | [`tests/test_loads_report.py`](../tests/test_loads_report.py); a PDF printed by Edge on the owner's PC and read back | DRAFT |
-| Finalize | The three Space fields through the table's own Apply, then the diffusers through `SET_AIR_TERMINAL_FLOW`, then read back. **Two undo entries** until one TransactionGroup spans both writes - [register row 5b-314](fragment-issues/section-5b-rows-301-325.md) | `tests/test_building_loads.py` (the rows and units); `tests/test_companion.py` (the order and the model guard) | DRAFT |
+| Finalize | The three Space fields, the schedule when it is not there and the air terminals as steps of the diffusers' `SET_AIR_TERMINAL_FLOW` - **one request, one undo entry** since 2026-12-03 ([D-195](decisions/D-195.md), [register row 5b-314](fragment-issues/section-5b-rows-301-325.md)) - then read back | `tests/test_building_loads.py` (the rows and units); `tests/test_companion.py` (the order and the model guard); `tests/test_loads_finalize.py`, `tests/test_change_steps.py` (one request) | DRAFT |
 | [`space-airflow`](../brain/skills/space-airflow.yaml) skill, version 2 | Calculate first, review, then Finalize | `tests/test_skills.py` | DRAFT |
 
 **Two things the real code said, and the plan was changed to match:** the fragment takes `doc` only,
@@ -589,7 +590,7 @@ A fresh reviewer read the whole branch before the pull request. Its findings, an
 | The site the sun is worked out for was never shown, and a template's default city would run Doha weather with another city's sun | The site is said every run and printed on the sheet; **a site more than 150 km from the design weather's station is a FAIL** | `site_checks()`; CC23 |
 | A project value that is not a number crashed the run; 1000 W/m2.K or RH 0.5 was taken | Every project value is range-checked and refused in words | `_checked_project()` |
 | Recalculate never reads the model, yet the page showed its time as the read time; a load from an old take-off could be written after walls moved | The panel keeps the time the model was read. **Finalize reads the model again and refuses if its geometry changed** (the fingerprint leaves out the values Finalize writes), and checks every row against what Revit holds now | `_loads_finalize`; CC16 |
-| Finalize always said two undo entries | It counts the entries it made: one, or two | `_loads_finalize`; CC24 |
+| Finalize always said two undo entries | It counts the entries it made: one since D-195, two only when the schedule had to be tried on its own | `_loads_finalize`; CC24 |
 | Per-Space values, the take-off kept with a run, the read-back on the page | Built: a Space's own people, lights, equipment, outdoor air and set points from its row; each run keeps the take-off it came from (once per fingerprint) and drops its hour-by-hour rows; the read-back after Finalize is on the page | `run()`, `save()`, `load_takeoff()`; the panel |
 
 **One thing the review asked for was not built, on purpose: reconciling the Spaces' area against each

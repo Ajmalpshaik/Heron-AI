@@ -80,6 +80,11 @@ namespace Heron.Revit.Addin
             public string Token;
             public string DocumentKey;
             public string DocumentTitle;
+            // The FILE the preview was made in - "" for a model never saved.
+            // Compared beside the key since 2026-12-03 (5b row 1060): two
+            // copies of one file share the key and every element id, so only
+            // the path tells them apart.
+            public string DocumentPath;
             public string Category;
             public double MillimetresUp;
             public HashSet<ElementId> Ids;
@@ -174,6 +179,7 @@ namespace Heron.Revit.Addin
                 Token = Guid.NewGuid().ToString("N").Substring(0, 12),
                 DocumentKey = DocumentKey(doc),
                 DocumentTitle = doc.Title,
+                DocumentPath = PathOf(doc),
                 Category = category.Trim(),
                 MillimetresUp = millimetres,
                 Ids = new HashSet<ElementId>(movable),
@@ -262,7 +268,15 @@ namespace Heron.Revit.Addin
             // reopened this one - the front window is no longer the thing they
             // approved. Following it is how a change lands in the wrong
             // building with every step individually correct.
-            if (DocumentKey(doc) != preview.DocumentKey)
+            //
+            // AND THE FILE, since 2026-12-03 (5b row 1060, the owner's answer
+            // on issue #1103). Two copies of one file carry one key and the
+            // same element ids, so the re-count below would match and the
+            // move would land in whichever copy is in front. The path is
+            // compared BESIDE the key, never inside it: a Save As keeps the
+            // key and changes the path, and must not read as "closed".
+            var sameKey = DocumentKey(doc) == preview.DocumentKey;
+            if (!sameKey || !SamePath(PathOf(doc), preview.DocumentPath))
             {
                 lock (PreviewLock) { _pending = null; }
 
@@ -278,12 +292,28 @@ namespace Heron.Revit.Addin
                 //      that is no longer open sends them looking for something
                 //      that does not exist, at the exact moment they are
                 //      already unsure what just happened to their work.
-                if (IsStillOpen(app, preview.DocumentKey))
+                //
+                //   Same model, another file      -> a second copy of the file
+                //      is in front, or the model was saved under a new name.
+                //      Neither is "closed", and Heron cannot tell which, so it
+                //      says both and asks again (5b row 1060).
+                if (IsStillOpen(app, preview.DocumentKey, preview.DocumentPath))
                 {
                     return Json.Error("document_not_in_front",
-                        "That preview was made for " + preview.DocumentTitle + ", but " +
-                        doc.Title + " is in front now. " + preview.DocumentTitle +
+                        "That preview was made for " + Named(preview.DocumentTitle, preview.DocumentPath,
+                                                             doc.Title) + ", but " +
+                        Named(doc.Title, PathOf(doc), preview.DocumentTitle) + " is in front now. " +
+                        preview.DocumentTitle +
                         " is still open - click back to it and ask again. Nothing was changed.");
+                }
+
+                if (sameKey)
+                {
+                    return Json.Error("document_other_file",
+                        "That preview was made for the file " + FileWords(preview.DocumentPath) +
+                        ", but the file in front is " + FileWords(PathOf(doc)) +
+                        " - another copy of that model, or the same model saved under a new " +
+                        "name. Nothing was changed - ask again.");
                 }
 
                 return Json.Error("document_closed",
@@ -623,7 +653,7 @@ namespace Heron.Revit.Addin
         /// "still open" would let a refusal point at a model that cannot be
         /// clicked back to.
         /// </summary>
-        private static bool IsStillOpen(UIApplication app, string documentKey)
+        private static bool IsStillOpen(UIApplication app, string documentKey, string documentPath)
         {
             if (app == null || app.Application == null) return false;
 
@@ -632,7 +662,11 @@ namespace Heron.Revit.Addin
                 foreach (Document open in app.Application.Documents)
                 {
                     if (open == null || open.IsLinked) continue;
-                    if (DocumentKey(open) == documentKey) return true;
+                    // The key AND the file: a second copy of the file shares
+                    // the key, and pointing at it would be "click back" to the
+                    // wrong model (5b row 1060).
+                    if (DocumentKey(open) == documentKey
+                        && SamePath(PathOf(open), documentPath)) return true;
                 }
             }
             catch
@@ -902,6 +936,47 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// The file a model was opened from - "" for one never saved. Read
+        /// defensively: it is wording and a comparison, and must not throw
+        /// inside a refusal that exists to keep the modeller safe.
+        /// </summary>
+        private static string PathOf(Document doc)
+        {
+            try { return doc == null ? "" : (doc.PathName ?? ""); }
+            catch (Exception) { return ""; }
+        }
+
+        /// <summary>
+        /// Two paths name one file. Ignoring case, because Windows does; an
+        /// unsaved model ("") matches only another unsaved one, so a first
+        /// save inside the preview window is asked again, never followed.
+        /// </summary>
+        private static bool SamePath(string a, string b)
+        {
+            return string.Equals(a ?? "", b ?? "", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// A file in words a modeller recognises: its path, or that it was
+        /// never saved.
+        /// </summary>
+        private static string FileWords(string path)
+        {
+            return string.IsNullOrEmpty(path) ? "(not saved yet)" : path;
+        }
+
+        /// <summary>
+        /// A model's title, with its file beside it when the other model in
+        /// the same sentence has the same title - two copies of one file
+        /// usually do, and "A, but A is in front" names neither.
+        /// </summary>
+        private static string Named(string title, string path, string otherTitle)
+        {
+            if (!string.Equals(title, otherTitle, StringComparison.OrdinalIgnoreCase)) return title;
+            return title + " (" + FileWords(path) + ")";
+        }
+
+        /// <summary>
         /// A document's identity, stable across saves and window switches.
         ///
         /// The identity is the UniqueId of the document's own Project
@@ -961,7 +1036,8 @@ namespace Heron.Revit.Addin
             // Read by RevitOperations.CreationGuid: null on 2020 to 2023,
             // which have none, and the key is then what it always was. TWO
             // COPIES OF ONE FILE carry one CreationGUID and are still not told
-            // apart here: whether a path belongs in the key is the owner's.
+            // apart here; ExecuteMove compares their PATHS beside this key
+            // (the owner's answer, 2026-12-03), so a Save As still keeps it.
             if (info != null)
             {
                 string creation = null;

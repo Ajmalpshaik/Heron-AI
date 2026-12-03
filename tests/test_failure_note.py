@@ -374,6 +374,27 @@ def wiring():
           and re.search(r"info\.UniqueId\s*\+\s*\"[^\"]*\"\s*\+\s*creation", key) is not None,
           "the move's model key carries the model's own CreationGUID beside the "
           "template's id (5b row 1060)")
+    # 5b ROW 1060, the owner's answer on #1103 (2026-12-03): two copies of one
+    # file share that key and every element id, so the move compares the FILE
+    # beside the key, with words of its own - never "closed". Seen to FAIL on
+    # RevitWrite.cs as it stood: no path was kept on the preview or compared.
+    check(re.search(r"DocumentPath\s*=\s*PathOf\(doc\)", move) is not None,
+          "the move's preview keeps the file it was made in (5b row 1060)")
+    check(re.search(r"!\s*SamePath\(\s*PathOf\(doc\)\s*,\s*preview\.DocumentPath\s*\)",
+                    execute) is not None,
+          "and the approval compares that file beside the model's key")
+    check(re.search(r"IsStillOpen\(\s*app\s*,\s*preview\.DocumentKey\s*,\s*preview\.DocumentPath\s*\)",
+                    execute) is not None,
+          "'still open, click back' looks for that file, not another copy of it")
+    raw_execute = body_of(read(MOVE) or "", "static string ExecuteMove(")
+    other_at = raw_execute.find('"document_other_file"')
+    closed_at = raw_execute.find('"document_closed"')
+    check(other_at >= 0 and closed_at > other_at,
+          "the same model in another file is refused as document_other_file, "
+          "before the closed refusal is reached")
+    raw_move = read(MOVE) or ""
+    check("saved under a new" in raw_move and "Nothing was changed - ask again." in raw_move,
+          "and says it is another copy or a Save As, that nothing changed, and to ask again")
 
     print("\n3c. a refusal says in fields what an answer would (5b rows 1559 and 1159)")
     # Read as text: the tally is kept on Revit's thread. The rule it writes,

@@ -192,6 +192,13 @@ _KNOWN = {
                           "another model is in front; the approved one is still open"),
     "document_closed":   (REFUSED, STOP,
                           "the approved model was closed - Heron will not move to another one"),
+    # 5b ROW 1060, the owner's answer on #1103 (2026-12-03): the model in
+    # front has the approved model's key but another FILE - a second copy of
+    # it, or the same model saved under a new name. Refused before anything
+    # opened; START_OVER, because asking again previews the file in front.
+    "document_other_file": (REFUSED, START_OVER,
+                          "the file in front is another copy of the approved model, or it was "
+                          "saved under a new name - nothing was changed; ask again"),
     # The add-in's own Golden Rule 20 guard, and it is REFUSED rather than
     # UNKNOWN on purpose: it returns before the transaction group is opened,
     # so nothing was written. Without this row the fail-closed rule below
@@ -385,6 +392,19 @@ _KNOWN = {
     "delete_not_shown":  (UNKNOWN, LOOK_AT_THE_MODEL,
                           "the run that counted what it deletes could not be confirmed rolled "
                           "back, so the model may still be without those elements"),
+    # ROW 5b-1904, the owner's answer on #1103 (2026-12-03): a Revit link is
+    # not deleted from a chat until NEEDS-CHECKING OS13 shows a rollback
+    # brings one back. Refused BEFORE the delete ran - the card was handed a
+    # link - so nothing was deleted; the modeller removes it in Manage Links.
+    "link_delete_refused": (REFUSED, FIX_FIRST,
+                          "Heron does not delete a Revit link from a chat yet - nothing was "
+                          "deleted; remove it yourself in Manage Links"),
+    # The same, found by Revit's count AFTER a run: it was rolled back, but
+    # whether a rolled-back link delete loads the link again is the very thing
+    # OS13 has not measured - so the modeller looks, never "as it was".
+    "link_delete_rolled_back": (UNKNOWN, LOOK_AT_THE_MODEL,
+                          "the change would have deleted a Revit link and was rolled back, but "
+                          "whether the link was loaded again is not known - check Manage Links"),
 
     # --- the chain: what an earlier fragment left, or did not ---------------
     "chain_empty":       (REFUSED, FIX_FIRST,
@@ -475,6 +495,13 @@ _KNOWN = {
     "setup_failed":      (ROLLED_BACK, FIX_FIRST,
                           "an arrangement step could not be given what it needs, so nothing "
                           "was run and the model is as it was"),
+    # D-195: a step of a server-built change (Finalize's Space values) did not
+    # do its work - a stale row left `applied` false - so the add-in rolled the
+    # WHOLE request back before the step committed; nothing after it ran.
+    # START_OVER: the values the request carried no longer match the model.
+    "setup_refused":     (ROLLED_BACK, START_OVER,
+                          "a step of this change did not do its work, so the whole change was "
+                          "rolled back and nothing after it ran"),
     # THE RUN CLOCK'S TWO (D-129). The add-in stopped a fragment part way and
     # rolled the whole job back before answering - so ROLLED_BACK, never the
     # fail-closed unknown, which would tell the owner to go and check a model

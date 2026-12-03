@@ -1381,6 +1381,9 @@ namespace Heron.Revit.Addin
                 case "compile_failed":  return "The job would not compile";
                 case "no_document":     return "No model is open";
                 case "document_closed": return "That model was closed";
+                case "document_other_file": return "Another file is in front - ask again";
+                case "link_delete_refused": return "A link is not deleted from a chat - nothing deleted";
+                case "link_delete_rolled_back": return "A link delete was rolled back - check Manage Links";
                 case "no_such_document":
                 case "document_not_in_front": return "That model is not open here";
                 case "read_only":       return "That model is read-only";
