@@ -1,0 +1,25 @@
+# D-30: the negative case is what catches "read something and called it the answer".
+# The proof plan is NEEDS-CHECKING Group RS, RS4 and RS5 - by hand. ON A
+# SCRATCH COPY, never a working model.
+
+positive:
+  - given: >
+      a scratch project, File > Print with a PDF printer chosen (write down
+      which), and its Setup dialog's Size list open beside it
+    expect: >
+      printerName that printer; sizeCount the number of sizes the Size list
+      shows; paperSizes the same names in the same order; currentPaper the
+      size Setup shows as chosen; unnamedSizes 0
+
+negative:
+  - given: >
+      the same project after File > Print is set to a DIFFERENT printer whose
+      Size list differs (a plotter driver, or Microsoft Print to PDF against
+      a PDF writer) and closed with OK
+    expect: >
+      printerName the second printer and paperSizes ITS list - not the first
+      printer's - and nothing changed in the project: Edit > Undo shows no
+      entry from this run
+
+second_route:
+  - File > Print > Setup > Size, read beside the answer for the same printer

@@ -492,14 +492,27 @@ def main():
     _methods12 = SKILL.load_all()[0]
     _five12 = ["REMOVE_FAMILY_CONNECTOR", "CREATE_SECTION_VIEW",
                "CREATE_MEP_RUNS", "CREATE_SCHEDULE", "DELETE_ELEMENTS"]
+    # ROW 5b-2094: the read that tells whether a family has a file, through
+    # which "which toilet has no exhaust" named the family method.
+    _six12 = _five12 + ["REPORT_OPEN_DOCUMENTS"]
     _fam12 = _methods12.get("family-creation")
-    check(_fam12 is not None and all(c in _fam12.needs() for c in _five12),
+    check(_fam12 is not None and all(c in _fam12.needs() for c in _six12),
           "family-creation's needs hold the five its stages use and it had "
-          "left out (%s)" % ", ".join(_five12))
-    check(_fam12 is not None and sorted(_fam12.not_offered_by()) == sorted(_five12)
-          and not [c for c in _fam12.offered_by() if c in _five12]
-          and len(_fam12.offered_by()) == len(_fam12.needs()) - len(_five12),
-          "and holds exactly those five back from offering it")
+          "left out (%s), and REPORT_OPEN_DOCUMENTS" % ", ".join(_five12))
+    check(_fam12 is not None and sorted(_fam12.not_offered_by()) == sorted(_six12)
+          and not [c for c in _fam12.offered_by() if c in _six12]
+          and len(_fam12.offered_by()) == len(_fam12.needs()) - len(_six12),
+          "and holds exactly those six back from offering it")
+    # The capabilities the lookup returned for these words on 2026-12-03
+    # (lexical, main 98c91421); only the skills decide here.
+    _toilet12 = [s_.id for s_ in SKILL.methods_for(
+        _methods12.values(), "which toilet has no exhaust",
+        ["CHECK_ROOM_MEP_COMPLETENESS", "CHECK_ROOM_MEP_COMPLETENESS",
+         "REPORT_OPEN_DOCUMENTS", "LIST_WORKSETS", "SET_MEP_SYSTEM_TYPE",
+         "GROUP_ELEMENTS"])]
+    check("family-creation" not in _toilet12,
+          "\"which toilet has no exhaust\" does not name the family method "
+          "(row 5b-2094) - %s" % _toilet12)
     _plain12 = [s_ for s_ in _methods12.values()
                 if not s_.data.get("not-offered-by")]
     check(_plain12 and all(s_.offered_by() == s_.needs() for s_ in _plain12),
@@ -512,7 +525,7 @@ def main():
             return [p_ for p_ in SKILL.validate(SKILL.Skill(data, _fam12.path))
                     if "not-offered-by" in p_]
 
-        check(not _held12(_five12), "family-creation's own field validates clean")
+        check(not _held12(_six12), "family-creation's own field validates clean")
         for _why12, _bad12 in (
                 ("a capability that is not one of its needs",
                  _five12 + ["CREATE_DUCT_SYSTEM_NOT_A_NEED"]),

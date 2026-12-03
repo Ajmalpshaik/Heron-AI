@@ -131,13 +131,18 @@ compatibility-note: >
   are present 2020 through 2027, compiled at both ends. The layer is read from
   the graphics style's category NAME, never from an id treated as a number.
 
-# ROUTING - repeated in DRAW_FAMILY_DETAIL_LINES, LIST_LINKED_MODELS and REMAP_LINE_STYLES.
+# ROUTING - repeated in DRAW_FAMILY_DETAIL_LINES, LIST_LINKED_MODELS, REMAP_LINE_STYLES
+# and LIST_CAD_LAYER_NAMES.
 #
 #   "trace this cad background"      -> here
 #   "turn the dwg lines into
 #    revit lines"                    -> here
-#   "what layers are in this dwg"    -> here, with no layer named. That is the
-#                                       survey, and it creates nothing
+#   "what layers are in this dwg"    -> LIST_CAD_LAYER_NAMES, a READ (moved
+#                                       2026-12-03, row 158, issue #954). The
+#                                       survey here - no layer named - still
+#                                       creates nothing, but this card is a
+#                                       MODIFY, so a question declared here
+#                                       was handed a change (D-86)
 #   "draw a line from here to
 #    there"                          -> DRAW_FAMILY_DETAIL_LINES - one line somebody
 #                                       specifies, not linework read out of a
@@ -153,8 +158,8 @@ compatibility-note: >
 utterances:
   - trace this cad background into revit lines
   - turn the dwg lines into model lines
-  - what layers are in this cad file
-  - what layers are in this dwg
+  # "what layers are in this cad file" and "what layers are in this dwg" MOVED
+  # 2026-12-03 to LIST_CAD_LAYER_NAMES (row 158, issue #954).
   - extract curves from this cad link
   - convert cad linework to detail lines
   - trace this cad background

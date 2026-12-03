@@ -149,3 +149,7 @@ utterances:
   # write; this keeps it here. Ninth, so the re-ranker never reads it (D-134).
   - say what pitch each roof has
   - how steep are the roofs in this model
+  # ADDED 2026-12-03, row 5b-2127 (issue #1626). A question about the pitch
+  # in degrees reached SLOPE_ROOF_EDGES, a write, on lexical.
+  - is this roof pitched at the angle we drew
+  - how many degrees of pitch does each roof have
