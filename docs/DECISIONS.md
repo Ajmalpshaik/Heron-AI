@@ -259,6 +259,7 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
+| [D-222](#d-222--herons-search-has-no-nothing-here-covers-that-cut-off-measured-once-on-the-one-search-it-does-not-separate-so-it-is-not-built) | Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2043,3 +2044,16 @@ A method's `offered-when-said` lists words a request must say, one at least, for
 A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
+
+## D-222 — Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-99 (issue #1474): should Heron still try to say "nothing here covers that", and measured how?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Answers:** [Q-99](open-questions/tier-3.md) · **Source:** NEEDS-CHECKING [A15](needs-checking/group-a.md), [R-56 to R-60](work-notes/plans/rag/01-requirements.md)
+**Keeps:** [D-01](DECISIONS.md) - the chat decides what the modeller meant · [D-203](decisions/D-203.md) - one built-in search on every PC · R-55 - no threshold is moved to make a result look better · R-60 - a floor comes from a measurement or is not set
+**Affects:** [`docs/work-notes/plans/rag/01-requirements.md`](work-notes/plans/rag/01-requirements.md) R-56 to R-60 · [`brain/retrieval-history.md`](../brain/retrieval-history.md) · [`tests/data/off-topic-questions-2026-12-03.yaml`](../tests/data/off-topic-questions-2026-12-03.yaml). No code.
+
+Measured once on the built-in search, as the owner asked: 24 questions with no BIM content, written down and committed before they were asked, beside his 79. None of `Contest`'s four columns separates them, so the cut-off is not built - R-56, R-57, R-58 and R-59's third "nothing" are closed as not built. Heron ranks, says which search ran and how contested the shortlist was, and never refuses a question for having no match.
+
+**Full record:** [`decisions/D-222.md`](decisions/D-222.md)
