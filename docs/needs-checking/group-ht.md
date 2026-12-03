@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#995](https://github.com/Ajmalpshaik/Heron-AI/issues/995) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904))).** `FLIP_ELEMENTS` moved from version 3 to PROVEN version 4 (2026-11-26, *Night Rig 1126*, Revit 2020). Its proof flipped 40 and swapped no door (`roomsSwapped` 0, `fromToRoomOnly` false), so HT1 to HT4 - the From and To Room swap and its negatives - are still owed, now on version 4.
+
 From [row 5b-1242](../fragment-issues/section-5b-rows-1226-1250.md). On Revit 2020, in the owner's
 'Kerala house design', five doors flipped with `FLIP_ELEMENTS flipFacing=true` swung into the right
 rooms, but `get_ToRoom` still named the hall: Revit does not swap From and To Room on a facing flip.

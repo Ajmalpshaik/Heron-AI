@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#979](https://github.com/Ajmalpshaik/Heron-AI/issues/979) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901))).** `LINK_FAMILY_PARAMETER` moved from version 4 (when rows 5b-1497 and 5b-1498 were written) to PROVEN version 7 (2026-11-24, *TRG_Mechanical Equipment_Air Handling Unit_DX_SKM MAH-0202S2*, Revit 2020: one run on the live model, **no Keep or Discard box and nobody looked** - the owner's Ask to Delete switch was off). `LABEL_FAMILY_DIMENSION` is unchanged at version 3 and `SET_FAMILY_TYPE_VALUES` is PROVEN version 8 (2026-12-02, *Heron Prove Unit*, Revit 2020). None of those proofs flexed a kept family or showed which plane turns, so NE7, NE9 and NE3's level negative are still owed - run NE7 on the cards' current versions.
+
 Found missing on 2026-11-11, when Ajmal PS asked for a family's whole 2D side to be covered while building a
 diffuser family's plan arrows: a symbolic line's, a detail line's, a filled or masking region's or model text's
 Visible could not be linked to a Yes/No family parameter, and no card labelled an ANGLE between two planes. Both

@@ -156,6 +156,8 @@ finding - are arranged so that the unrepaired card could not fill them.
 
 **Signed 2026-11-13, as Ajmal PS, on the owner's word** (*"You can sign"*): `measure-ceiling-height`, `select-by-material`, `read-graphic-overrides`, `read-element-parameters`, `find-duplicate-values`, `compare-models`, `list-materials`, `report-material-takeoff` and `check-sheet-sets-by-parameter` - `accept` on each draft, the status flipped to PROVEN. **Not signed:** `report-bounding-box` (its premise did not hold, row 5b-352 open) and `compare-elements` (row 5b-1631) - left for the owner to say; `read-space-loads` and `report-family-parameters`, not signable.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#908](https://github.com/Ajmalpshaik/Heron-AI/issues/908)) - `report-bounding-box` is signed now:** it is PROVEN version 2 (night run of 2026-11-26, commit fcc95933; *Night Rig 1126*, Revit 2020). With it all thirteen cards this group put back to DRAFT read PROVEN on `main` (read from their `fragment.yaml`, 2026-12-03), so row 5b-1554's condition (*the reads answer only when named until their proofs are signed*) is met. That is the card's sign-off, not this group's checks: NK6's own wording - whether Revit's box already leaves a hidden body out - and the rows above are not touched here.
+
 **Then, for each card whose rows passed:** `python brain/heron_validate.py review <fragment>`, read the
 draft, and `python brain/heron_validate.py accept <fragment> --by "Your Name"` - the machine never signs.
 `accept` writes the proof; `heron-status: PROVEN` is a line a person edits, and
