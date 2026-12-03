@@ -216,7 +216,7 @@ what open source means — but nobody has to.
 
 | | **BIM user** | **Developer** |
 |---|---|---|
-| Gets Heron by | the release download, `heron-project.zip`, prebuilt and unsigned — [WHAT-TO-INSTALL](WHAT-TO-INSTALL.md) | `git clone`, build from source |
+| Gets Heron by | the Setup, `HeronSetup-<version>-unsigned.exe`, from the release page ([D-167](decisions/D-167.md), [D-190](decisions/D-190.md)) — [WHAT-TO-INSTALL](WHAT-TO-INSTALL.md); its *Add Heron to Claude Code* step is still unchecked on a PC that is not a developer's ([Group OA](needs-checking/group-oa.md), OA13). `heron-project.zip`, prebuilt and unsigned, is the older way | `git clone`, build from source |
 | Needs | Claude Code, Revit, **Python** *([Q-39](OPEN-QUESTIONS.md))* | Claude Code, Revit, **Python**, .NET SDK |
 | Add-in deployed by | **`HeronInstaller.exe`, and nothing else** — [D-96](DECISIONS.md) — run from outside the Claude app ([Q-63](OPEN-QUESTIONS.md)) | `tools/setup.ps1`, or `tools/deploy-addin.ps1` for one release |
 | Sees | *"Selected 126 ducts in Tower-A"* | agent chains, logs, the build pipeline |
