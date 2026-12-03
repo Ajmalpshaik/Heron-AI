@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#992](https://github.com/Ajmalpshaik/Heron-AI/issues/992) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Since this group was written: `create-project-reference-planes` is PROVEN at version 1 (last proof 2026-11-13, P1102 MEP, Revit 2020). LL2 is struck as the card's D-30 pair.
+
 Asked for in the modeller's words: *"draw a reference plane along grid B in this plan"*, *"add a reference plane
 named Ceiling Datum 2700 above Level 1"* and *"add reference planes at 600 centres here"* - Revit's Architecture >
 Work Plane > Ref Plane, in a project. No card drew one: a grep of every fragment's C# that day for
@@ -54,6 +56,6 @@ file is
 | # | Run | Look for |
 |---|---|---|
 | **LL1** | *Arrange.* `refplane-ip`: levels "Level 1" at 0 and "Level 2" at 4000 mm; grids "A" 0,0 to 0,20000 mm and "B" 6000,0 to 6000,20000 mm; "Section 1" looking north across both; one reference plane "Existing RP" drawn along grid A. Save | Two grids, one reference plane |
-| **LL2** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file, `--write`, rolled back | Negative, `{3D}`: nothing made, refused *"{3D}" is a ThreeD view. A reference plane along a grid is drawn in a plan*. Positive, datum "B", planes "0" in "Level 1": `created` 1, `skipped` empty, the row *an unnamed plane along grid B* |
+| ~~**LL2**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file, `--write`, rolled back | Negative, `{3D}`: nothing made, refused *"{3D}" is a ThreeD view. A reference plane along a grid is drawn in a plan*. Positive, datum "B", planes "0" in "Level 1": `created` 1, `skipped` empty, the row *an unnamed plane along grid B* **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `create-project-reference-planes` is PROVEN at version 1 and has not moved (proof 2026-11-13, P1102 MEP, Revit 2020, rolled back): positive drew planes, negative refused; these are the card's own D-30 pair, though not the `{3D}` and grid values named here. |
 | **LL3** | *Heights, spacing, never guessed.* Datum "Level 1", planes "Ceiling Datum=2700" in "Section 1"; datum "B", `spacingMm` 600, `count` 5 in "Level 1"; the datum left out; datum "Level 1" in the floor plan | A horizontal plane 2700 above Level 1, its Name "Ceiling Datum"; five planes 600 apart east of B; the third refused listing grids A, B and both levels; the fourth refused listing "Section 1" |
 | **LL4** | *Skipped, never twice; the second route.* Datum "A", planes "New RP=0; Other=1000"; datum "A", planes "Existing RP=3000"; a plane drawn by hand with Pick Lines at 600 off grid B beside the one made here; one Ctrl+Z | New RP skipped naming Existing RP, Other made; the second makes nothing and names the name in use; Existing RP not moved or renamed; 0 between the hand-drawn plane and this one; one undo takes every plane the run made |

@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#991](https://github.com/Ajmalpshaik/Heron-AI/issues/991) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Of the five cards this group named, `unload-links`, `set-link-path-type`, `report-material-textures` and `find-unused-images` were retired on 2026-11-01 (commit d0d7ca68, #777); `check-link-coordinates` is DRAFT at version 2 and `link-files` at version 3 (`reload-links` DRAFT at version 3). DO7 is listed by the issue as settled but is not: two cards were retired without ever being signed, and two are DRAFT again.
+
 The fifth batch of the gap fill ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)).
 
 **What was built - five new capabilities.** `LINK_FILES` (FRG-DOC-043): a Revit model or CAD drawings, one,
@@ -38,9 +40,9 @@ connected, and `< /dev/null` on every line.
 | # | Run | Look for |
 |---|---|---|
 | **DO1** | Arrange on **Revit 2024**: the two scratch projects the header of [`gap-fill-model-setup-2026-10-12.yaml`](../../tools/jobs/gap-fill-model-setup-2026-10-12.yaml) describes | the link-test folder, the moved link, the missing texture, the three images |
-| **DO2** | `python tools/batch-prove.py tools/jobs/gap-fill-model-setup-2026-10-12.yaml`, both titles filled | linked 3 then 0; path types switched then none found; the missing texture named then none; the moved link named then no links; one unused image then none. Look at Manage Links afterwards - nothing new: rollback has failed on this PC before (BD1) |
-| **DO3** | check-link-coordinates by hand on a link placed by shared coordinates and not moved | `agreeing` 1, nothing mismatched |
-| **DO4** | find-unused-images, then `DELETE_ELEMENTS` with expect_from the find, kept | only the unused image gone from Manage Images; the placed one and the Type Image one still there |
-| **DO5** | link-files with placement shared on a folder of drawings set out to the survey | each lands on its coordinates |
+| **DO2** | `python tools/batch-prove.py tools/jobs/gap-fill-model-setup-2026-10-12.yaml`, both titles filled | linked 3 then 0; path types switched then none found; the missing texture named then none; the moved link named then no links; one unused image then none. Look at Manage Links afterwards - nothing new: rollback has failed on this PC before (BD1) **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION n/a.** `unload-links`, `set-link-path-type`, `report-material-textures` and `find-unused-images` (all retired) moved on since this check was written. Four of the job's five cards no longer run; ask the same of the live cards. |
+| **DO3** | check-link-coordinates by hand on a link placed by shared coordinates and not moved | `agreeing` 1, nothing mismatched **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2 (DRAFT).** `check-link-coordinates` moved on since this check was written. Run this item on version 2. |
+| **DO4** | find-unused-images, then `DELETE_ELEMENTS` with expect_from the find, kept | only the unused image gone from Manage Images; the placed one and the Type Image one still there **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION n/a.** `find-unused-images` (retired) moved on since this check was written. `delete-elements` is PROVEN at version 5 (2026-11-26); the find half has no card to run. |
+| **DO5** | link-files with placement shared on a folder of drawings set out to the survey | each lands on its coordinates **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3 (DRAFT).** `link-files` moved on since this check was written. Run this item on version 3. |
 | **DO6** | The rest on **Revit 2020** and **2027** | the same answers. Compiled on all eight releases; what Revit DOES was measured on none |
-| **DO7** | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each of the five |
+| **DO7** | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each of the five **Proof read 2026-12-03 (R3, a cloud session, no Revit) - STILL OWED.** Not struck although the issue lists it as settled: `report-material-textures` and `find-unused-images` were retired with no proof at all, `set-link-path-type` was signed 2026-10-18 and retired, and `check-link-coordinates` (v2) and `link-files` (v3) are DRAFT. No signature is owed on a retired card; the two DRAFT cards need one after their run. |
