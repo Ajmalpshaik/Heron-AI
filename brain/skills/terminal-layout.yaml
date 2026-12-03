@@ -103,7 +103,7 @@ purpose: |
 
   STAGE 3 - PLACE THE TERMINALS
   5. Place one terminal at each point, at the height given.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), with `symbol` the type, `points`
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), with `symbol` the type, `points`
         and `level`: one call, one undo entry. `readBack` is each one as
         Revit holds it; `failed` names any point Revit refused.
 

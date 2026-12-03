@@ -155,7 +155,7 @@ purpose: |
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A light adds:
   1. ONE LIGHT SOURCE PER FAMILY: more lights are nested fixtures.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), in the fixture family;
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), in the fixture family;
         LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); ADD_FAMILY_TYPE_PARAMETER
         (DRAFT) where the types choose a nested fixture's type - refused by
         revit_change until proved, so try it once or the modeller makes the
@@ -231,7 +231,7 @@ purpose: |
   1. Load it into a scratch test project and place it on its host.
      -> LOAD_FAMILY (PROVEN); PLACE_HOSTED_FAMILY (PROVEN) or
         PLACE_FAMILY_ON_FACE (PROVEN) for a hosted fixture,
-        PLACE_FAMILY_INSTANCES (PROVEN) for a free-standing one; or the
+        PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) for a free-standing one; or the
         modeller places it by hand.
   2. Check the light: it renders, or shows in a lighting analysis.
      -> revit_view_image of a Realistic view (family-creation Stage 12 item

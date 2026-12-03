@@ -194,7 +194,7 @@ purpose: |
   (PROVEN).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119),
   LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
   refused by revit_change until proved; try it once, or the modeller makes
   the Family Type parameter by hand).
@@ -229,7 +229,7 @@ purpose: |
         - asked for and never assumed; Cut Length read with
         REPORT_PARAMETER_INVENTORY as family-creation Stage 12 item 7.
   3. A column placed between two levels must follow both.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), structuralType column, on its base
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), structuralType column, on its base
         level with `topLevelName` its top level; or the modeller places it by
         hand.
      -> moving a level and watching the column follow: no Heron tool yet -

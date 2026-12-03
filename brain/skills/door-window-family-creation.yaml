@@ -192,7 +192,7 @@ purpose: |
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A door adds:
   1. A LEAF THAT SWAPS - glazed, solid, louvred.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), the leaf nested in the door family;
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), the leaf nested in the door family;
         LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); LINK_FAMILY_PARAMETER (PROVEN)
         for its sizes.
      -> ADD_FAMILY_TYPE_PARAMETER (DRAFT), so each type chooses its leaf:
