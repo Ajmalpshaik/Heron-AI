@@ -208,9 +208,9 @@ purpose: |
 
 utterances:
   - make a mass family for this block
-  - build a conceptual mass of a tower that tapers to the top
-  - model a twisting tower mass for the massing study
-  - make a podium mass with a cut-back corner
+  - build a conceptual mass family of a tower that tapers to the top
+  - model a twisting tower mass family for the massing study
+  - make a podium mass family with a cut-back corner
 
 needs:
   - REPORT_FAMILY_TEMPLATE

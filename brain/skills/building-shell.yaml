@@ -616,7 +616,7 @@ stages:
 
 # The words the modeller says when he wants a building put up.
 utterances:
-  - build the building from this plan
+  - "build the building from this plan: draw the walls, the floor slab and the roof"
   - draw the walls of the building on this level
   - put a room in every space and a ceiling in every room
   - make the levels, the walls and the floor slab

@@ -396,7 +396,7 @@ purpose: |
 utterances:
   - export the parameters to Excel, edit them and bring them back
   - round trip the parameters through a CSV
-  - update parameters from this Excel
+  - update parameters from this Excel, edit them and bring them back
 
 # CAPABILITIES, never fragment ids - in the order the purpose gives.
 # FILTER_ELEMENTS_BY_CATEGORY, the find that hands the export its elements,

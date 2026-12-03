@@ -277,6 +277,7 @@
 | [D-234](#d-234--a-device-in-the-ceiling-void-is-in-the-room-below-it-plan-position-at-the-rooms-own-height-on-its-own-storey) | A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey | ✅ Accepted · 2026-12-03 |
 | [D-235](#d-235--a-request-for-a-job-no-tool-does-on-the-modellers-revit-release-is-told-so-plainly-naming-the-tool-for-another-release) | A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release | ✅ Accepted · 2026-12-03 |
 | [D-243](#d-243--what-a-proof-covers-what-an-add-in-agents-status-is-and-how-a-reply-shows-a-refusal-and-a-unit) | What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit | ✅ Accepted · 2026-12-03 |
+| [D-244](#d-244--a-job-methods-own-sentences-name-the-whole-job-a-method-is-never-offered-through-a-tool-it-does-not-use-and-a-step-that-changes-nothing-may-sit-in-a-read-method) | A job method's own sentences name the whole job, a method is never offered through a tool it does not use, and a step that changes nothing may sit in a read method | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2128,6 +2129,7 @@ Measured once on the built-in search, as the owner asked: 24 questions with no B
 **Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
 **Numbering:** pull request #1708's branch first wrote D-223 as "The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives" before this decision reached main; that one is D-232.
 **Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Pull request #1704's branch first wrote D-223 as "A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one" before this decision reached main; that one is D-233.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Pull request #1737's branch first wrote D-223 as "A job method's own sentences name the whole job, a method is never offered through a tool it does not use, and a step that changes nothing may sit in a read method" before this decision reached main; that one is D-244.
 **Source:** [row 5b-2082](fragment-issues/row-5b-2082.md) · **Keeps:** [D-210](decisions/D-210.md) - Heron's chat side as a Claude Code plugin, one folder per version · row 5b-2083's rule for Revit's panel - the newest installed version's runner · rows 131, 136 and 5b-404 - the shared store is written from one library only, "Always build from main" on a developer's PC
 **Affects:** [`brain/heron_scope.py`](../brain/heron_scope.py) (`newer_plugin_version`, `builds_from`, `rebuild_refusal`, `refused_because`) · [`tests/test_scope_store.py`](../tests/test_scope_store.py) section 12 · NEEDS-CHECKING [RG7](needs-checking/group-rg.md)
 
@@ -2254,3 +2256,12 @@ A request for a job no tool does on the modeller's release is told so plainly an
 Nine rules from those answers: a contract wrong from birth is corrected as a fix; an add-in agent's status is its current signed proof; one agent proof watches every file that claims the agent and names its release; a new fragment proof covers the card's contract; a release or path a proof never ran on is said, never refused; a card may mark an output `role: refusal`, always printed; a card says a number's unit and the reply converts it; an AI session's read is signed with its own id; App Control is not loosened for a test.
 
 **Full record:** [`decisions/D-243.md`](decisions/D-243.md)
+## D-244 — A job method's own sentences name the whole job, a method is never offered through a tool it does not use, and a step that changes nothing may sit in a read method
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, accepting as written every recommendation in the "Recommendation for Ajmal" comments, relayed by his orchestrator session on [issue #1542](https://github.com/Ajmalpshaik/Heron-AI/issues/1542#issuecomment-7381549057), [issue #1543](https://github.com/Ajmalpshaik/Heron-AI/issues/1543#issuecomment-7381548634) and [issue #959](https://github.com/Ajmalpshaik/Heron-AI/issues/959#issuecomment-7381550114).
+**Numbering:** written as D-223 on 2026-12-03; main gave D-223 to pull request #1717 first, so this is D-244.
+**Written by:** session B14, which applied it (rows 5b-2092, 5b-2093 and 140).
+
+A method's own example sentence names the whole job; a sentence that is one tool's single step stays that tool's. A method is never offered through a tool it does not use - a sentence that misses is reworded, and no need is added to buy the offer; `delete-by-id` is never offered beside a find by id. A count is never a layout. A step that changes nothing (SUGGEST and below) may sit in a READ or ANALYZE method, and such a method's risk is never raised to pass the check.
+
+**Full record:** [`decisions/D-244.md`](decisions/D-244.md)
