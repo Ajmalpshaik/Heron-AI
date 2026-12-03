@@ -125,8 +125,10 @@ purpose: |
         level ("Fine").
   3. A PLAN FOR A LEVEL THAT HAS NONE - a level made through the API comes
      with none.
-     -> CREATE_PLAN_VIEW (PROVEN), then step 2 on that plan alone, so it
-        matches the others.
+     -> CREATE_PLAN_VIEW (DRAFT, version 2 - a structural plan kind added,
+        row 5b-1532): revit_change refuses it until NEEDS-CHECKING Group RV
+        is run; say so. Meanwhile View > Plan Views by hand, then step 2 on
+        that plan alone, so it matches the others.
   4. THE CROP, one plan and one elevation at a time.
      -> SELECT_IN_REGION (PROVEN) with categories=Walls over the box that
         holds that level's walls - for an elevation, the walls of the face it

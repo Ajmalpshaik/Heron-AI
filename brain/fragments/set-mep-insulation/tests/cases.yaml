@@ -7,12 +7,35 @@ positive:
       insulated is 40 and replaced is 40 - the old layer removed first. Revit
       would otherwise carry both, and the run would occupy a size nobody drew
 
+  # VERSION 2, added 2026-12-03 (row 5b-1530, issue #919). NOT RUN - owed as
+  # NEEDS-CHECKING Group RV, RV5. Fails on version 1, which put every fitting,
+  # accessory and flex run in refused.
+  - given: >
+      version 2 - a duct run with its fittings (elbows, a tee), one duct
+      accessory (a damper), one flex duct, a duct insulation type, thicknessMm
+      50; then a pipe run with its fittings and a valve, a pipe insulation type
+    expect: >
+      every fitting and accessory insulated - insulated counts them, refused
+      holds none of them, and the first finding reads "Of the N insulated: F
+      fitting(s), A accessory(ies), X flex run(s)". The flex duct either
+      insulated, or in refused with a finding giving Revit's reason - write
+      down which; the API reference does not say
+
 negative:
-  - given: a selection of 40 ducts AND their 34 fittings
+  # VERSION 2 (row 5b-1530). A FITTING IS NO LONGER REFUSED - version 1's
+  # case below, "the 34 fitting ids are in refused", is what version 2 changes.
+  - given: version 2 - a duct fitting and a piece of mechanical equipment, a PIPE insulation type
+    expect: >
+      the fitting in refused with a finding "refused by Revit: ..." (a pipe
+      insulation type on a duct fitting); the equipment in refused with "...
+      insulation goes on a duct, a pipe, their fittings, accessories or flex
+      runs, and this is none of them"; insulated 0. Nothing insulated with
+      the wrong side's type
+  - given: version 1 only - a selection of 40 ducts AND their 34 fittings
     expect: >
       the 34 fitting ids are in refused, named rather than skipped. Fittings
       between insulated ducts are exactly what gets missed, and it shows on
-      site rather than on the drawing
+      site rather than on the drawing. VERSION 2 INSULATES THEM (row 5b-1530)
 
   - given: a clash check run BEFORE this fragment, on a run that then gets 50 mm insulation
     expect: >

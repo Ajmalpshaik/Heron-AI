@@ -207,11 +207,10 @@ purpose: |
         CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3), expect_from naming
         the filter: revit_change refuses it while it is DRAFT - its version
         2 waited on NEEDS-CHECKING Group HX (FRAGMENT-ISSUES row 5b-1643) - so
-        its change is not kept from a chat; say so. Meanwhile CREATE_FLOOR
-        (PROVEN) draws one floor, or on Revit 2022 and later one ceiling,
-        from an outline the modeller gives, one per room - its holes not
-        cut; or the modeller places them with Revit's own Floor and Ceiling
-        tools.
+        its change is not kept from a chat; say so. CREATE_FLOOR, which
+        draws one floor or ceiling from an outline, is DRAFT too (version 5,
+        row 5b-1529 - NEEDS-CHECKING Group RV). Meanwhile the modeller places
+        them with Revit's own Floor and Ceiling tools.
      * The hostType decides what is made - a floor type makes floors, a
        ceiling type makes ceilings - so floors and ceilings are two calls.
      * heightAboveLevel is the ceiling's height in millimetres; `rooms`
