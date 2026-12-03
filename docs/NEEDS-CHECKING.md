@@ -1828,6 +1828,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-rq.md`](needs-checking/group-rq.md)
 
+## Group RR - two new reads, REPORT_ROOM_LIMITS and REPORT_HVAC_ZONES - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rr.md`](needs-checking/group-rr.md)
+
 ## Group RS - LIST_CAD_LAYER_NAMES and LIST_PAPER_SIZES: two new reads for questions that were handed a change - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-rs.md`](needs-checking/group-rs.md)

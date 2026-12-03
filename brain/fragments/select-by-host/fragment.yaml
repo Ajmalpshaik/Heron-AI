@@ -206,3 +206,12 @@ utterances:
   - give me a count of the openings each wall hosts
   - list every door and window each wall carries
   - tally the doors per wall
+  # ADDED 2026-12-03, row 5b-321, GitHub issue #955: the row's own three, each
+  # reaching a write on lexical on main 98c91421 - PLACE_WALL_SWEEPS,
+  # CREATE_STAIRS and DIMENSION_ELEMENT_FACES. Measured with
+  # tools/score-routing.py --sentences on
+  # tests/data/routing-sentences-2026-12-03-s36.yaml and its neighbours, frozen
+  # before the edit; the held-out paraphrases there are not declared.
+  - list the doors in the corridor walls
+  - are there any doors in the stair wall
+  - count the windows in the external walls

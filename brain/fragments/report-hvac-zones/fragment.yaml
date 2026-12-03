@@ -1,0 +1,98 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-104
+semantic-identity: "every HVAC zone - the spaces in it, its outdoor air option and all its settings - a read"
+
+# WHY IT EXISTS - comments, not `purpose`, because `purpose` is searched.
+#
+# FRAGMENT-ISSUES row 5b-224, GitHub issue #955 (2026-12-03, session S36, in a
+# cloud container, no Revit). "read the parameter values of the hvac zones",
+# "show the settings of the hvac zones" and "what outdoor air is set on each
+# zone" reached SET_PARAMETER_VALUES_BY_ID, SET_ENERGY_SETTINGS and
+# SET_AIR_TERMINAL_FLOW - writes - on lexical on main 98c91421, because no read
+# showed a zone at all (row 5b-225, issue #922: "nothing reads a zone"). The
+# zones were seen in Project1 on 2026-09-25 only through a temporary probe.
+# This is the read half of row 5b-225. Its other half - whether a zone's
+# outdoor air should be checked or set to "From Zone" before it is written -
+# is the owner's question in issue #922 and is not touched here.
+#
+# NEAREST CARDS, NONE OF THEM THIS JOB: CREATE_HVAC_ZONE makes a zone;
+# READ_SPACE_LOADS and REPORT_SPACE_ENVELOPE read SPACES, not zones;
+# APPLY_COLOR_FILL_SCHEME colours zones; READ_ELEMENT_PARAMETERS reads one
+# named parameter, and a zone's settings are a dozen of them under names a
+# modeller does not know in advance.
+#
+# DRAFT until NEEDS-CHECKING Group RR is run on a real model (D-30). A read:
+# it still answers through revit_read while DRAFT, and says DRAFT (D-117).
+
+kind: action
+domain: revit.mep
+capability: REPORT_HVAC_ZONES
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Reads every HVAC zone - the zones given, or with none given every zone in
+  the model - and for every one says its level, the MEP spaces in it, its
+  outdoor air option as Revit shows it, and all its settings: heating and
+  cooling set points, outdoor air per person and per area, air changes and the
+  rest, by name and in the project's units. The Default zone is named as the
+  one holding every space no zone was given. Changes nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: zones
+      role: result
+      type: IList<ElementId>
+    - name: spaceCounts
+      role: result
+      type: IDictionary<ElementId, int>
+    - name: outdoorAir
+      # The zone's outdoor air option in Revit's own words - whether the
+      # zone's own outdoor air figures or the spaces' are used (row 5b-225).
+      role: result
+      type: IDictionary<ElementId, string>
+    - name: settings
+      # Every parameter the zone carries, "Name = value", sorted by name, each
+      # value formatted as the Properties palette formats it.
+      role: result
+      type: IDictionary<ElementId, string>
+    - name: notZones
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Revit 2026 marked Zone's typed set
+  point, outdoor air and load properties obsolete and 2027 removed them, so
+  none is named: every setting is read through the zone's own parameters,
+  formatted by Parameter.AsValueString. Zone.Spaces is present 2020 through
+  2027 (obsolete in 2027, still there); IsDefaultZone, gone in 2027, is read by
+  name as TAG_ELEMENTS_IN_VIEW reads it. ZONE_SPACE_OUTDOOR_AIR_OPTION_PARAM is
+  present 2020 through 2027 (tools/api-surface, 2026-12-03). The zone class
+  comes from the mechanical namespace, which the wrapper imports.
+
+utterances:
+  # The row's own three (5b-224), then this session's. None is a held-out
+  # sentence of tests/data/routing-sentences-2026-12-03-s36.yaml.
+  - read the parameter values of the hvac zones
+  - show the settings of the hvac zones
+  - what outdoor air is set on each zone
+  - report every hvac zone with its spaces and outdoor air
+  - read the hvac zone properties
+  - is the zone outdoor air option set from the zone

@@ -162,3 +162,11 @@ utterances:
   - all the ones like this
   - every one of these in the model
   - swap them to another type
+  # ADDED 2026-12-03, row 5b-224, GitHub issue #955: reached
+  # SET_AIR_TERMINAL_FLOW, a write, on lexical on main 98c91421. Tried here
+  # once before and taken back because the trained model ranked it outside
+  # this card's top five; D-203 removed that backend on 2026-11-26, and on
+  # lexical, the one search left, it is measured with
+  # tools/score-routing.py --sentences on
+  # tests/data/routing-sentences-2026-12-03-s36.yaml and its neighbours.
+  - find every air terminal of this type
