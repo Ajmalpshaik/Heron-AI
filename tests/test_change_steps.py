@@ -145,8 +145,8 @@ def section_2(server):
                                        server.revit_change)).parameters
     check("steps" not in params and "setup" not in params,
           "revit_change takes no steps argument")
-    source = io.open(os.path.join(ROOT, "mcp", "server", "heron_mcp_server.py"),
-                     encoding="utf-8").read()
+    import heron_tools
+    source = heron_tools.server_text()
     check(re.search(r"steps\s*=\s*None\s+if\s+_from_chat\(\)\s+else\s+getattr\(_ctx,\s*\"steps\"",
                     source) is not None,
           "and reads them only when the call is not a chat's")
