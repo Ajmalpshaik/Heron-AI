@@ -89,8 +89,8 @@ output:
       appeared - which is not the same as there being no credential;
       that below MODIFY is not a pass, or that the fingerprint was
       recomputed rather than trusted; and that what a named tool can
-      actually reach is the tool registry's answer in mcp/, which D-48
-      puts out of reach.
+      actually reach is the tool registry's answer in mcp/, which docs/02
+      section 7 (and PROJECT-MAP section B) put out of reach.
 
 allowed-tools: []
 
