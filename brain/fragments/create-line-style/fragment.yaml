@@ -33,8 +33,10 @@ capability: CREATE_LINE_STYLE
 #
 # VERSION 3 (2026-11-17, FRAGMENT-ISSUES 5b-1849) - an optional
 # `parentCategory` makes or changes a subcategory under ANY category that takes
-# one, in a project or a family - Reference Planes above all, so the owner's
-# standing rule can be kept: in every family the outline and centre planes stay
+# one, in a project or a family - Reference Planes above all, so Heron's
+# default plane colours can be kept (the owner's standard of 2026-11-17, made
+# Heron's default on 2026-12-03 - D-236; the modeller can say no for a family):
+# in every family the outline and centre planes stay
 # on Reference Planes and every other plane goes on a gray subcategory
 # ("Secondary References", 128,128,128), which SET_FAMILY_PLANE_REFERENCE
 # version 2 puts them on. Left out it is "none" and the call is version 2's to
