@@ -1164,7 +1164,7 @@ words, 2026-11-20, answering question 1 on pull request [#1096](https://github.c
 pull request [#1135](https://github.com/Ajmalpshaik/Heron-AI/pull/1135). The answer was written here on
 2026-11-21, when this question was found still reading open.
 
-**Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-39)** - the owner answers there.
+**Done 2026-12-03 (WN-39, issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009))** - the answer above, then overtaken: [D-205](../decisions/D-205.md) (2026-11-26) removed the usage counter entirely.
 
 ---
 

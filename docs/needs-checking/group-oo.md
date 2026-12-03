@@ -9,7 +9,7 @@
 
 ## Group OO - the owner's real specification for the knowledge store: the chunker, the citation and the refusal on a genuine one (2026-11-19)
 
-*Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-38) - the owner gives the document there; the run and its result are written here.* WN-38 moved here on 2026-11-20 from the work note named below, retired that day (WN-22, issue [#1007](https://github.com/Ajmalpshaik/Heron-AI/issues/1007)).
+*Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-38) - the owner gives the document there; the run and its result are written here.* WN-38 moved here on 2026-11-20 from the work note named below, retired that day (WN-22, issue [#1007](https://github.com/Ajmalpshaik/Heron-AI/issues/1007)). **Answered 2026-12-03** (the owner's Q5 recommendation on #1009 accepted): he gives one QCS section PDF with clause numbers - the HVAC or plumbing one he uses most - and it stays in his company store on his PC ([D-186](../decisions/D-186.md)). About 15 minutes on his PC; no Revit. **Still owed: the PDF** - OO1 stays open until it is run. Whether chunks overlap is looked at again only if this run shows a rule cut in two ([D-229](../decisions/D-229.md) item 13).
 
 **Why this group exists.** The owner's ask for one real numbered specification lived only in a work note
 (`work-notes/plans/next-steps-2026-09-12.md` A3, tracked as
