@@ -23,6 +23,16 @@ positive:
       each terminal's nearest light as before, and withinRadius listing every
       light within 3000 mm of it, nearest first (version 2)
 
+  # VERSION 3, added 2026-12-03 (row 135, issue #917). NOT RUN - NEEDS-CHECKING
+  # Group SJ. Fails on version 2, which searched only the set handed in.
+  - given: >
+      three air terminals handed in, two FCUs selected and given as
+      `against`, metric centre
+    expect: >
+      each terminal paired with an FCU - never with another terminal - and
+      `measuredAgainst` "Second set: the 2 element(s) given in `against`".
+      Check two by eye on the plan
+
 negative:
   - given: >
       a LONG WALL running right past a source element, with its centre far
@@ -55,6 +65,23 @@ negative:
       a gap of 0, AND THAT IS THE STATED LIMIT. Boxes are axis-aligned so a
       rotated element's box is bigger than the element. Good for ranking, never
       to be quoted as a clearance
+
+  # VERSION 3, added 2026-12-03 (row 135, issue #917). NOT RUN - Group SJ.
+  - given: the same three terminals, `against` left out, metric centre
+    expect: >
+      version 2's answer exactly - each terminal's nearest another terminal -
+      and `measuredAgainst` naming `targets`. One set stays the default
+
+  # The binder fills `against` from the selection or "none", as FIND_CLASHES'
+  # - so this one cannot be arranged in Revit today; it is held in the C# and
+  # by tests/test_second_set_by_ids.py, and runs only if a caller ever hands
+  # in ids another way.
+  - given: >
+      `against` naming only an id that is not in this model
+    expect: >
+      every terminal in `unmeasurable`, `nearest` empty, and
+      `measuredAgainst` naming the id as not in this model. NEVER the
+      terminals searched against each other instead
 
 second_route:
   - >
