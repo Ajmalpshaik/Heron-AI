@@ -1599,6 +1599,26 @@ No option is recommended here: the session that found this was asked to record t
 
 ---
 
+### 🟡 Q-109 — Should a standards packet also read the pinned project's own documents - each under its own label, or with the project's rule put first - once the model's id is proven in Revit? *(asked 2026-12-03, from WN-8 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005))*
+
+**Tracked as GitHub issue [#1634](https://github.com/Ajmalpshaik/Heron-AI/issues/1634) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** WN-8 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005): item 5 of the PC queue of 2026-09-09, *"the project knowledge scope"* ([the archived handover](../handover-archive/2026-11-24-the-long-handover-kept-whole-when-handover-was-cut-to-one-page.md)). Read in the code 2026-12-03, not run: `_Open._prepare` in [`heron_brain.py`](../../mcp/server/heron_brain.py) opens only the GLOBAL store (`SCOPE.open_scope(SCOPE.GLOBAL)`, twice - the open and the reopen after a rebuild). That is right for the tool library, which is one library for every project ([10 §2](../10-memory-and-knowledge.md#2-project-context-isolation)). It also means `heron_context` reads document clauses from the GLOBAL store alone, and its situation part says `knowledge scope: global` on every packet: a document a modeller kept *"for this project only"* never reaches a standards packet. `heron_standards` already reads the project's store when it is given the pinned model's key - one store open at a time, each answer under its own label, no winner chosen ([`heron_conflict.py`](../../brain/heron_conflict.py)).
+
+**What is decided, and what is not.** [10 §2](../10-memory-and-knowledge.md#2-project-context-isolation) rule 2: the scope is resolved from the active Revit model before anything is read. [20 §2](../20-knowledge-trust-and-conflict.md#2-knowledge-hierarchy): project knowledge comes first and must never silently replace the company default - and as built that order is named and **not applied**. Nothing says whether a context packet reads one scope or several, or which comes first. The key that names a project's store is the model's own id ([D-113](../decisions/D-113.md), still **Proposed**), which Revit 2020 to 2023 do not have ([Q-60](tier-2.md)). That it stays the same across a save, a rename and a move of the model is NEEDS-CHECKING [A11](../needs-checking/group-a.md), issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968), **never run in Revit**.
+
+**The question, in a modeller's words: when the chat is pinned to a project that has its own documents, should Heron's standards packet read them too - and if so, beside the company and general ones, or ahead of them?**
+
+- **(a) Both, each under its own label** - the packet reads the general store as today, then the pinned project's store, and shows the project's clauses as their own part, saying which project they came from; no winner, as `heron_standards` does. Where the model has no id (Revit 2020 to 2023, an old add-in) the packet says the project's documents were not read. **Cost:** a second store opened per packet; waits for A11 to pass in Revit and D-113 to be accepted.
+- **(b) Project first** - the same two reads, and the project's clause is put ahead, the packet saying it differs from the company default (20 §2 applied). **Cost:** the first place the order is applied, against today's rule that nothing picks a winner; the same wait as (a).
+- **(c) Leave it** - project documents reach a chat only through `heron_standards`; the packet keeps saying `knowledge scope: global`. **Cost:** a standard kept for this project is never in the packet the host plans from.
+
+**Recommended: (a)** - it keeps one project's knowledge in its own store and its own label, matches what `heron_standards` already does, and decides no winner the owner has not chosen.
+
+**Nothing is changed until this is answered, and A11 has passed.** **Not checked:** any of it in Revit; whether any other brain tool that opens the store through `_Open` needs the project's documents too.
+
+---
+
 ### 🟡 Q-110 — The family method is named beside hundreds of requests that never say "family". Offer it only when the request says "family", and name a second method only when it matches as well as the first? *(asked 2026-12-03, from row 5b-2094)*
 
 **Tracked as GitHub issue [#1637](https://github.com/Ajmalpshaik/Heron-AI/issues/1637) since 2026-12-03** - the owner answers there.
