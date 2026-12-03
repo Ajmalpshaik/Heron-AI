@@ -9,13 +9,23 @@ semantic-identity: "what design options exist and what is inside them"
 kind: filter
 domain: revit.document
 capability: REPORT_DESIGN_OPTIONS
+# VERSION 3 (2026-12-04, FRAGMENT-ISSUES row 5b-2167, issue #1767) - THE
+# CONTRACT ONLY: `activeOption` is `role: accounting`. It is the session's
+# state - "Main Model" whenever no option is being edited - not something
+# found, so as a result it filled every negative: on Revit 2024 a project
+# with no design options came back `optionCount` 0 and still read as content,
+# and the card could not be signed. `optionCount` is the one result, 0 exactly
+# when there are no options. No C# changed; the contract is in the proof's
+# fingerprint since 2026-12-03 (row 5b-1153), so still DRAFT, owing
+# NEEDS-CHECKING check QH1 again (D-30).
+#
 # VERSION 2 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
 # #1005) - an element whose design option Revit will not give is counted in
 # `unresolvedElements`, never silently left out of an option's count, and a
 # sentence names it only when it is above 0. It was PROVEN at version 1; that
 # proof stays below as the record, and the card is DRAFT until its
 # NEEDS-CHECKING check runs and is signed (D-30).
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -52,7 +62,10 @@ contract:
       role: result
       type: int
     - name: activeOption
-      role: result
+      # VERSION 3 (row 5b-2167). Which option is being edited, "Main Model"
+      # when none is. Always filled, so it is what the session is in, never a
+      # finding: a project with no options still answers "Main Model".
+      role: accounting
       type: string
     - name: unresolvedElements
       # VERSION 2 (D-64). Elements whose DesignOption Revit would not give, so

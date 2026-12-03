@@ -40,5 +40,14 @@ negative:
       unresolvedElements written down (0 expected) and NO "would not say which
       design option they are in" sentence while it is 0
 
+  - given: >
+      VERSION 3, NEGATIVE (row 5b-2167). The project with NO design options,
+      read back through heron_validate
+    expect: >
+      optionCount 0 judged EMPTY. activeOption still answers "Main Model" (as
+      the case above asks), but it is accounting now - the session's state,
+      never read as something found. A project with options is judged on
+      optionCount above 0
+
 second_route:
   - Manage tab, Design Options - and the status bar, which shows the active one
