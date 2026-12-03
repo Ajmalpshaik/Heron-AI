@@ -69,11 +69,13 @@ namespace Heron.Core
     /// Settings window in Revit. It was a line in heron.config until D-166,
     /// and that is what the next paragraph but two is about.
     ///
-    /// WHAT IS STILL NOT PROVEN IS THE DISTANCE. D3 in NEEDS-CHECKING: move
-    /// them, then MEASURE one. Nobody has put a tape on what it did, and
-    /// that - not the compile, and not the run - is what would catch a unit
-    /// error. FRAGMENT-ISSUES section 5b, the never-compiled sentence's last
-    /// copy.
+    /// THE DISTANCE HAS BEEN MEASURED. D3 in NEEDS-CHECKING: move them, then
+    /// MEASURE one - it passed on 2026-10-17 in Revit 2024: three ducts
+    /// +200.0000 mm, the pinned control unmoved, one undo. RevitWrite.cs
+    /// says the same. This paragraph said nobody had put a tape on it until
+    /// 2026-12-03, long after that run. The default is still off, for the
+    /// reason above, and since D-166 the modeller turns writing on in Revit's
+    /// Settings.
     ///
     /// PUBLISH AND ADMIN HAVE A SWITCH EACH, SINCE D-106 (2026-09-28).
     ///
