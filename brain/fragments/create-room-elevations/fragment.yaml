@@ -20,7 +20,7 @@ risk: MODIFY
 # exactly as asked read as refused. It is now the `note` output, words
 # unchanged; `refused` carries only real refusals. Version 1 was PROVEN (the
 # proof block below, kept as the record of what it proved); its C# moved, so
-# it is DRAFT again until NEEDS-CHECKING Group B2 is run (D-30).
+# it is DRAFT again until NEEDS-CHECKING Group SF is run (D-30).
 
 purpose: >
   Puts an elevation marker inside a room and creates up to four interior
