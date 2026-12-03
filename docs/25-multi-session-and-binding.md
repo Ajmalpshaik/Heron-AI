@@ -470,7 +470,7 @@ Every step was individually correct. Nobody made a mistake. The model was still 
 > before anything runs — [D-74](DECISIONS.md), still *Proposed*, and `RevitFragment.Run`. So rule 3's
 > *"never by window title"* is kept for a saved model and not for an unsaved one. The model's own id is
 > `Document.CreationGUID`, readable on Revit 2024 and later, and a project's kept answers are filed under
-> it ([D-113](DECISIONS.md), *Proposed*); the Project Information `UniqueId` is not identity, because a
+> it ([D-113](DECISIONS.md), accepted 2026-12-03); the Project Information `UniqueId` is not identity, because a
 > new project inherits it from its template. [`DocumentPin`](../mcp/server/heron_write.py) holds all
 > three. **NEEDS REAL REVIT:** E16 to E18 in [Group E](needs-checking/group-e.md), which would show the
 > aiming in front of a model, have not been run.
