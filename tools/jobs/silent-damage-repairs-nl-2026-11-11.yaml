@@ -46,7 +46,7 @@
 # conversation id for the series, so the third line can take what the second
 # left; `--in` stands before the card's name.
 #
-#     export HERON_CLIENT_ID=ajmal-pc HERON_CONVERSATION_ID=nl0
+#     export HERON_CLIENT_ID=heron-pc HERON_CONVERSATION_ID=nl0
 #     C="python mcp/client/heron_bridge_client.py fragment --in"
 #
 #     # every duct type, as "Family : Type" - is "Rectangular Duct : Mitered

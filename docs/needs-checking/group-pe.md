@@ -42,7 +42,7 @@ Written in a cloud container with no Revit; every fragment compiles on 2020 to 2
 
 **The model is a scratch copy, never a working model** - a SAVED copy of Project1 on Revit 2020 for PE1 to PE6 (it
 has ducts, pipes and view filters); the copy MY1 / OZ1 arranges will do for PE3. Every run below is ROLLED BACK.
-Every command line with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+Every command line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null`, in PowerShell in the Heron folder; the long ones are written out under the table, by row.
 
 **Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1166).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. Struck: PE7 (run today with `heron_lookup`, three answers on the identity route). Re-run on the card's current version: PE2 (`report-connectors` version 5), PE3 (`create-sheets` version 6), PE5 (`measure-distance` version 3, asked by Group QX's QX3). PE0, PE1, PE4 and PE6 stay owed; row 5b-2022, listed in issue #1166, is not in this file and stays open.

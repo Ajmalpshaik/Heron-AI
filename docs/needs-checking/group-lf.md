@@ -41,7 +41,7 @@ to the project is `Internal` - LF2 and LF3 check them.
 
 **The models - two scratch projects, `images-list` and `images-none`**, never a working model. The job file is
 [`tools/jobs/list-images-lf-2026-11-02.yaml`](../../tools/jobs/list-images-lf-2026-11-02.yaml) (`--dry-run`
-reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>`
+reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>`
 when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

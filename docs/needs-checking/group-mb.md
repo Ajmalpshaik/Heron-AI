@@ -49,7 +49,7 @@ flag - [row 5b-1426](../fragment-issues/section-5b-rows-1426-1450.md), OPEN.
 **The model - a scratch project from the metric architectural template, any release.** Never a working
 model. Every run below is rolled back except MB1's arrangement and MB4's one run. The job file is
 [`tools/jobs/set-object-style-mb-2026-11-02.yaml`](../../tools/jobs/set-object-style-mb-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

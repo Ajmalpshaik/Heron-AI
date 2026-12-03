@@ -44,7 +44,7 @@ read with `tools/api-surface` on all eight releases and the card compiles on eac
 in Revit** - that Revit takes the plane is what DQ3a measures, and that a wall skew to a grid is cut on the grid
 line is what DQ3d shows. `MERGE_PARTS` waits behind it, as before.
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |
