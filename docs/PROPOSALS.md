@@ -169,7 +169,7 @@ from are not named; any idea taken is re-authored, never copied ([D-25](decision
 |---|---|
 | 1 - after Discard or Undo, check the model really went back | Built: the rollback witness, `rollbackCheck` on the reply ([`HeronRollbackWitness.cs`](../revit/Heron.Revit.Addin/HeronRollbackWitness.cs), [`RevitFragment.cs`](../revit/Heron.Revit.Addin/RevitFragment.cs)); its Revit run is [NEEDS-CHECKING A16b](needs-checking/group-a.md) |
 | 2 - the Delete box counts what Revit really deletes | [D-142](decisions/D-142.md)'s Delete box; the counting is WN-9 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005) |
-| 3 - an approval tied to the exact request and the model as it was | WN-10 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005) |
+| 3 - an approval tied to the exact request and the model as it was | WN-10 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005). Its words, kept here since the note was retired on 2026-12-03 (WN-36): tie each approval - the Delete box, apply-move, a DRAFT's one run, Admin and Publish - to the exact request and the model's state: one use, a few minutes, refused if the inputs, the document or the model changed since the preview, and never pressed by the AI itself |
 | 4 - an automatic read-back after every change | [D-156](decisions/D-156.md), `readBack` - [Group NS](needs-checking/group-ns.md) |
 | 5 - a write switch the AI cannot flip | [D-166](decisions/D-166.md), from [F45](proposals/f45.md) |
 | 7 - a change that timed out is never sent again blind | [D-161](decisions/D-161.md) |

@@ -29,6 +29,17 @@ namespace Heron.Installer
         /// of them readable.
         /// </summary>
         public bool Removed { get; internal set; }
+
+        /// <summary>
+        /// True when this line INSTALLED a product that was already there for
+        /// that release - an update. Known only when the engine was given
+        /// AlreadyThere to ask; false otherwise. Read by InstallAudit, which
+        /// writes it as "update" (R-27, WN-52).
+        /// </summary>
+        public bool Replaced { get; internal set; }
+
+        /// <summary>The product's version from the product list - for the audit line.</summary>
+        public string Version { get; internal set; }
     }
 
     /// <summary>
@@ -51,6 +62,12 @@ namespace Heron.Installer
 
         /// <summary>Why it stopped, or null. Set only when Abandoned.</summary>
         public string AbandonedBecause { get; internal set; }
+
+        /// <summary>
+        /// A sentence when lines for Heron's audit log could not be written,
+        /// or null. The install is done either way (InstallAudit).
+        /// </summary>
+        public string AuditNote { get; internal set; }
 
         public int Installed
         {
@@ -155,6 +172,20 @@ namespace Heron.Installer
         /// <summary>Called between checks. The real caller sleeps; a test does not.</summary>
         public Action Pause { get; set; }
 
+        /// <summary>
+        /// Asked, before each install, whether the product is already there for
+        /// that release - so the audit line says "update" rather than "install".
+        /// Null asks nothing, and every install is written as an install.
+        /// </summary>
+        public IInstalledProducts AlreadyThere { get; set; }
+
+        /// <summary>
+        /// Writes one line to Heron's audit log for each product put in,
+        /// replaced or taken out (R-27, WN-52). Null writes nothing - the test
+        /// hosts and any caller that has nowhere to write.
+        /// </summary>
+        public InstallAudit Audit { get; set; }
+
         public InstallReport Install(ProductManifest manifest,
                                      IEnumerable<string> productIds,
                                      IEnumerable<string> releases)
@@ -216,6 +247,10 @@ namespace Heron.Installer
             foreach (var step in going) report._results.Add(Perform(step, true));
             foreach (var step in plan.Steps) report._results.Add(Perform(step, false));
 
+            // AFTER THE WORK, NEVER BEFORE IT: a line says what happened, and
+            // a log that could not be written must not stop an install.
+            if (Audit != null) Audit.Record(report, DateTime.UtcNow);
+
             return report;
         }
 
@@ -237,6 +272,10 @@ namespace Heron.Installer
         /// </summary>
         private InstallResult Perform(InstallStep step, bool removing)
         {
+            // ASKED BEFORE THE DEPLOY, which is what makes it an update: after
+            // it, every product that went in is "already there".
+            var replacing = !removing && WasThere(step);
+
             DeployOutcome outcome;
             try
             {
@@ -260,7 +299,22 @@ namespace Heron.Installer
                 Succeeded = outcome != null && outcome.Succeeded,
                 Message = outcome == null ? "Nothing was reported." : outcome.Message,
                 Removed = removing,
+                Replaced = replacing,
+                Version = step.Product.Version,
             };
+        }
+
+        /// <summary>
+        /// Whether AlreadyThere says the product is on the disk for the release.
+        /// A look that fails reads as not there - the line then says "install",
+        /// which is never a lie about what was done.
+        /// </summary>
+        private bool WasThere(InstallStep step)
+        {
+            if (AlreadyThere == null) return false;
+            try { return AlreadyThere.IsInstalled(step.Product, step.Release); }
+            catch (System.IO.IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
         }
 
         /// <summary>
