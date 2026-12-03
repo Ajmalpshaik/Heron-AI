@@ -198,38 +198,70 @@ contract:
 # changed and the fingerprint below no longer matches it. NEEDS-CHECKING Group
 # ED is the run that replaces it.
 proof:
-  date: '2026-11-02'
+  date: '2026-12-03'
   by: Ajmal PS
-  model: Project2 (5,844 elements), Revit 2024, session 57392
-  positive_case: "run with view=FloorPlan: L1 - Architectural - the first of 3 tracked inputs.\
-    \ returned allCategories false, annotationCategoryList , elementOverrideList , findings\
-    \ 3 item(s) [0 of 6 category(ies) present in 'L1 - Architectural' carry a..., nothing\
-    \ is overridden at CATEGORY level here. If something s..., 10 category(ies) are SWITCHED\
-    \ OFF in 'L1 - Architectural' - ...], hiddenCategories 10 item(s) [-2003400, -2008185,\
-    \ -2001340, ...], hiddenCategoryList 10 of 405 category(ies) asked are switched off in\
-    \ 'L1 - Architectural', every one listed - a category with nothing in the model is marked\
-    \ so.\n  Analytical Nodes - SWITCHED OFF (nothing in the model)\n  Analytical Spaces -\
-    \ SWITCHED OFF (nothing in the model)\n  Analytical Surfaces - SWITCHED OFF (nothing in\
-    \ the model)\n  Internal Origin - SWITCHED OFF\n  Mass - SWITCHED OFF (nothing in the\
-    \ model)\n  Parts - SWITCHED OFF (nothing in the model)\n  Project Base Point - SWITCHED\
-    \ OFF\n  Sun Path - SWITCHED OFF\n  Survey Point - SWITCHED OFF\n  Topography - SWITCHED\
-    \ OFF (nothing in the model), modelCategoryList , overriddenCategories 0 item(s), overrideList\
-    \ , subCategoryList , templateOwnedCategories 0, visibilityTemplate . inputs came view\
-    \ as given; allCategories as given. on Project2"
+  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
+  positive_case: "run with view=FloorPlan: L2 - the first of 6 tracked inputs. returned allCategories\
+    \ false, annotationCategoryList , elementOverrideList , findings 5 item(s) [2 of 50 category(ies)\
+    \ present in 'L2' carry an override. Onl..., Furniture: halftone, Planting: halftone,\
+    \ ...], hiddenCategories 51 item(s) [-2008203, -2008126, -2003400, ...], hiddenCategoryList\
+    \ 51 of 438 category(ies) asked are switched off in 'L2', every one listed - a category\
+    \ with nothing in the model is marked so.\n  <Room Separation> - SWITCHED OFF\n  Analytical\
+    \ Members - SWITCHED OFF (nothing in the model)\n  Analytical Nodes - SWITCHED OFF (nothing\
+    \ in the model)\n  Analytical Openings - SWITCHED OFF (nothing in the model)\n  Analytical\
+    \ Panels - SWITCHED OFF (nothing in the model)\n  Analytical Spaces - SWITCHED OFF (nothing\
+    \ in the model)\n  Analytical Surfaces - SWITCHED OFF (nothing in the model)\n  Automatic\
+    \ Sketch Dimensions - SWITCHED OFF\n  Cable Tray Fittings - SWITCHED OFF (nothing in the\
+    \ model)\n  Cable Trays - SWITCHED OFF (nothing in the model)\n  Conduit Fittings - SWITCHED\
+    \ OFF (nothing in the model)\n  Conduits - SWITCHED OFF (nothing in the model)\n  Data\
+    \ Devices - SWITCHED OFF (nothing in the model)\n  Duct Accessories - SWITCHED OFF (nothing\
+    \ in the model)\n  Duct Fittings - SWITCHED OFF (nothing in the model)\n  Duct Insulations\
+    \ - SWITCHED OFF (nothing in the model)\n  Duct Linings - SWITCHED OFF (nothing in the\
+    \ model)\n  Duct Placeholders - SWITCHED OFF (nothing in the model)\n  Ducts - SWITCHED\
+    \ OFF (nothing in the model)\n  Electrical Equipment - SWITCHED OFF (nothing in the model)\n\
+    \  Electrical Fixtures - SWITCHED OFF (nothing in the model)\n  Fire Protection - SWITCHED\
+    \ OFF (nothing in the model)\n  Flex Ducts - SWITCHED OFF (nothing in the model)\n  Flex\
+    \ Pipes - SWITCHED OFF (nothing in the model)\n  Internal Origin - SWITCHED OFF\n  Lighting\
+    \ Devices - SWITCHED OFF (nothing in the model)\n  Mass - SWITCHED OFF (nothing in the\
+    \ model)\n  MEP Fabrication Containment - SWITCHED OFF (nothing in the model)\n  MEP Fabrication\
+    \ Ductwork - SWITCHED OFF (nothing in the model)\n  MEP Fabrication Hangers - SWITCHED\
+    \ OFF (nothing in the model)\n  MEP Fabrication Pipework - SWITCHED OFF (nothing in the\
+    \ model)\n  Parts - SWITCHED OFF\n  Pipe Accessories - SWITCHED OFF (nothing in the model)\n\
+    \  Pipe Fittings - SWITCHED OFF (nothing in the model)\n  Pipe Insulations - SWITCHED\
+    \ OFF (nothing in the model)\n  Pipe Placeholders - SWITCHED OFF (nothing in the model)\n\
+    \  Pipes - SWITCHED OFF (nothing in the model)\n  Plan Region - SWITCHED OFF\n  Point\
+    \ Clouds - SWITCHED OFF (nothing in the model)\n  Project Base Point - SWITCHED OFF\n\
+    \  Property Lines - SWITCHED OFF\n  Reference Planes - SWITCHED OFF\n  Scope Boxes - SWITCHED\
+    \ OFF\n  Section Boxes - SWITCHED OFF\n  Spaces - SWITCHED OFF (nothing in the model)\n\
+    \  Sun Path - SWITCHED OFF\n  Survey Point - SWITCHED OFF\n  Telephone Devices - SWITCHED\
+    \ OFF (nothing in the model)\n  Topography - SWITCHED OFF (nothing in the model)\n  Toposolid\
+    \ - SWITCHED OFF (nothing in the model)\n  Wires - SWITCHED OFF (nothing in the model),\
+    \ modelCategoryList , overriddenCategories 2 item(s) [-2000080, -2001360], overrideList\
+    \ Furniture: halftone  ||  Planting: halftone, skippedCategories 0, subCategoryList ,\
+    \ templateOwnedCategories 343, visibilityTemplate Architectural Plan. inputs came view\
+    \ as given; allCategories not given - false (optional). on Snowdon Towers Sample Architectural"
   negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). report-category-overrides\
     \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
     \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
     \ about a set it was not given - is caught here by the answer following the input exactly\
-    \ across 3 different inputs:\n\n      view=FloorPlan: L1 - Architectural -> hiddenCategories\
-    \ 10 item(s) [-2003400, -2008185, -2001340, ...]\n      view=FloorPlan: Site -> hiddenCategories\
-    \ 38 item(s) [-2005009, -2005002, -2005006, ...]\n      view=FloorPlan: L2 - Architectural\
-    \ -> hiddenCategories 10 item(s) [-2003400, -2008185, -2001340, ...]\n\n    Different\
-    \ inputs, exact matches every time. A fragment falling back to the active view, the whole\
-    \ model, or a previous run could not do that."
+    \ across 4 different inputs:\n\n      view=FloorPlan: L2 -> hiddenCategories 51 item(s)\
+    \ [-2008203, -2008126, -2003400, ...]\n      view=CeilingPlan: L2 -> hiddenCategories\
+    \ 24 item(s) [-2001360, -2003400, -2000083, ...]\n      view=FloorPlan: L3 -> hiddenCategories\
+    \ 51 item(s) [-2008203, -2008126, -2003400, ...]\n      view=ThreeD: {3D} -> hiddenCategories\
+    \ 12 item(s) [-2003400, -2008185, -2010001, ...]\n\n    Different inputs, exact matches\
+    \ every time. A fragment falling back to the active view, the whole model, or a previous\
+    \ run could not do that."
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: b6013001d1e07761
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: read
+  covers: implementation and contract
+  fingerprint: 7624694a82074d50
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

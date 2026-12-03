@@ -73,6 +73,39 @@ contract:
     - name: findings
       type: IList<string>
 
+proof:
+  date: '2026-12-03'
+  by: Ajmal PS
+  model: Project1, Revit 2024, session 14440 - the count is NOT recorded because 34,509 elements
+    was measured on Snowdon Towers Sample Architectural, the document in front, and this ran
+    against another one (row 15)
+  positive_case: 'run as it would normally be run. returned allNames 1 item(s) [3D Duct &
+    Equipment], cadFiles 1, fileCategories 1 item(s) [Autodesk.Revit.DB.Category], findings
+    1 item(s) [1 CAD file(s), 11 layer(s) between them. Layer names are exa...], layerCount
+    11, layers 3D Duct & Equipment (imported, placed 1 time(s)) - 11 layer(s): 0, 3D Duct
+    _ Equipment, A-DOOR, A-WALL, E-ELEC-EQPM, E-ELEC-FIXT, E-LITE-EQPM, M-HVAC-CDFF, M-HVAC-DUCT,
+    M-HVAC-DUCT-CNTR, P-PIPE, lines 1 item(s) [3D Duct & Equipment (imported, placed 1 time(s))
+    - 11 layer(...], linkedCount 1 item(s) [0], placedAtAll 1, placedCount 1 item(s) [1],
+    skippedImports 0, viewOnlyCount 1 item(s) [0], wanted . inputs came cadName given empty
+    - "", the card''s own default (optional). on Project1'
+  negative_case: run with cadName=ZZZ NO SUCH DRAWING instead - chosen because it should not
+    contain what this fragment reports. returned allNames 1 item(s) [3D Duct & Equipment],
+    cadFiles 0, fileCategories 0 item(s), findings 1 item(s) [No CAD file called or starting
+    with 'ZZZ NO SUCH DRAWING' is...], layerCount 0, layers , lines 0 item(s), linkedCount
+    0 item(s), placedAtAll 1, placedCount 0 item(s), skippedImports 0, viewOnlyCount 0 item(s),
+    wanted ZZZ NO SUCH DRAWING. inputs came cadName as given. on Project1
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: read
+  covers: implementation and contract
+  fingerprint: 963fb12fc7f8be6f
+
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
