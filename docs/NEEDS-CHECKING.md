@@ -1823,3 +1823,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RP - a comma inside double quotes stays in one list item - the add-in's binder (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rp.md`](needs-checking/group-rp.md)
+
+## Group RS - LIST_CAD_LAYER_NAMES and LIST_PAPER_SIZES: two new reads for questions that were handed a change - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rs.md`](needs-checking/group-rs.md)
