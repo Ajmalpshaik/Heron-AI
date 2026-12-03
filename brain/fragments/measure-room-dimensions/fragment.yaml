@@ -110,12 +110,21 @@ contract:
     - name: lengths
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (the boundary's own points), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: widths
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (the boundary's own points), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: rotations
       role: result
       type: IDictionary<ElementId, double>
+      # Already in degrees (Atan2 times 180 / pi in the C#), as the C# keeps it; the reply labels it, unconverted
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: degrees
     - name: irregular
       # The gap between the room's own rectangle and its real area - large
       # here means genuinely not rectangular, and that room needs splitting
@@ -125,9 +134,15 @@ contract:
     - name: areas
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal square feet (SpatialElement.Area), as the C# keeps it; the reply shows it in m2
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: square feet
     - name: volumes
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal cubic feet (ROOM_VOLUME AsDouble), as the C# keeps it; the reply shows it in m3
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: cubic feet
     - name: volumeComputationOff
       # That Area and Volume Computations is not set to volumes, WHICH MAKES
       # EVERY ROOM REPORT ZERO - a plausible number, and the same one an

@@ -1906,3 +1906,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SK - CLOSE_TEST_MODEL: a test model Heron made in this chat closed without saving, only after Revit's own box - DRAFT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sk.md`](needs-checking/group-sk.md)
+
+## Group SL - result units, the second pass: lengths, areas, volumes and angles declared on more cards - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sl.md`](needs-checking/group-sl.md)

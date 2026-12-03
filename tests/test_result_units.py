@@ -23,8 +23,9 @@ WHAT IT HOLDS
      unit, is left exactly as it came; a dictionary's entries are converted
      one by one.
   3. THE CARDS READ FOR IT DECLARE IT - read-room-geometry's area and height,
-     read-ceiling-grid's spacings, report-level-elevations' elevations - and
-     the brain reads them back.
+     read-ceiling-grid's spacings, report-level-elevations' elevations, and
+     every length, area, volume and angle the second pass read in its C# -
+     and the brain reads them back.
   4. ALL THREE DOORS CONVERT: each hands the card's units to _provides_lines,
      which converts through _in_units.
   5. THE SWEEP RUNS, as a report, and counts every number result.
@@ -135,7 +136,34 @@ def cards_declare():
             "read-ceiling-grid": {"spacingX": "feet", "spacingY": "feet"},
             "report-level-elevations": {"elevations": "feet",
                                         "projectElevations": "feet",
-                                        "worstDifference": "feet"}}
+                                        "worstDifference": "feet"},
+            # The second pass, 2026-12-03: every number whose unit its C#
+            # shows, read one by one (row 5b-1158's "Left").
+            "create-levels": {"elevationOf": "feet"},
+            "dimension-rooms": {"values": "feet"},
+            "maximize-datum-extents": {"lengthsAfter": "feet"},
+            "measure-ceiling-height": {"mainHeight": "feet", "heights": "feet"},
+            "measure-fitting-area": {"fittingAreas": "square feet",
+                                     "grossAreas": "square feet"},
+            "measure-perimeter": {"perimeterOf": "mm"},
+            "measure-room-dimensions": {"lengths": "feet", "widths": "feet",
+                                        "rotations": "degrees",
+                                        "areas": "square feet",
+                                        "volumes": "cubic feet"},
+            "measure-run-quantities": {"lengths": "feet", "areas": "square feet"},
+            "report-coverage": {"areaEach": "square feet",
+                                "areaTotal": "square feet",
+                                "nearestNeighbour": "feet"},
+            "report-duct-weight": {"sheetAreas": "square feet"},
+            "report-floor-span-direction": {"spans": "degrees"},
+            "report-material-takeoff": {"areas": "square feet",
+                                        "volumes": "cubic feet"},
+            "report-room-space-data": {"lengths": "feet", "widths": "feet",
+                                       "rotations": "degrees",
+                                       "areas": "square feet",
+                                       "volumes": "cubic feet"},
+            "set-view-crop": {"worstGap": "feet"},
+            "set-view-crop-to-shape": {"worstGap": "feet"}}
     for folder, names in sorted(want.items()):
         got = dict((name, unit[0]) for name, unit in reader(folder).items())
         check(got == names, "%s declares %s (%s)" % (folder, names, got))
