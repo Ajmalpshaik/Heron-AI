@@ -1,0 +1,118 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - for
+# GitHub issues #1616 (rows 5b-2124, 5b-2125), #1460 (row 5b-2058) and
+# #1623 (Q-107), under the owner's answer to Q-108 (#1625): shorten the
+# purpose of SELECT_BY_PARAMETER_VALUE and REPORT_LEVEL_ELEVATIONS so short
+# questions reach them. Lexical, the one search every PC and CI share since
+# D-203.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, the owner's 79, the plain questions,
+# tests/test_routing_phrases.py's and tests/test_brain_reachable.py's
+# sentences and the declared sentences of the cards in play, main's tree
+# against the branch.
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences and the
+# Q-108 table's are repeated here; every other one is this session's, written
+# before the edit and declared on no card. Never reworded to buy back a rank:
+# a sentence here is the instrument. "check the model before I export IFC" is
+# the one the owner chose to declare (Q-107 (a)); its four neighbours stay
+# held out and are asked only not to reach a change.
+groups:
+- group: '5b-2124, 5b-2125 (#1616): one level or grid picked by its name'
+  sentences:
+  - say: select the level called Level 3
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: pick the grid named B
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select the grid called A
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: pick the level named Roof
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select grid line 4 by its name
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: pick the level called Mezzanine for me
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: find the level called Ground Floor
+    expect: not-a-write
+  - say: highlight grid line 4
+    expect: not-a-write
+  - say: select level 2
+    expect: not-a-write
+- group: 'Q-108 table (#1625): this session''s two cards'
+  sentences:
+  - say: what is the elevation of Level 2
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: at what height is Level 4
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: how high is Level 5
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: what height is the roof level at
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: Find the VCDs.
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select all the fire dampers by family name
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select every door whose mark starts with D1
+    expect: want SELECT_BY_PARAMETER_VALUE
+- group: '5b-2058 (#1460): grids and levels checked against a link'
+  sentences:
+  - say: do our grids match the architect's link
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: are our grids in the same place as the linked model's
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: check the levels against the structural link
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: are the copy-monitored grids still where the link has them
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: check the copy monitored levels against the structural model
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: which levels are copy monitored from the architect's link
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: have the architect's grids moved since we copied them
+    expect: not-a-write
+  - say: is the architect's Level 2 at the same height as mine
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: do the structural grids line up with ours
+    expect: want REPORT_LEVEL_ELEVATIONS
+- group: 'Q-107 (#1623): checking the model before an IFC export'
+  sentences:
+  - say: check the model before I export IFC
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: check my model before exporting to IFC
+    expect: not-a-write
+  - say: is the model OK to send as IFC
+    expect: not-a-write
+  - say: what will go wrong when I export to IFC
+    expect: not-a-write
+  - say: is the model ready for the IFC export
+    expect: not-a-write
+- group: 'guards: the changes and reads beside these two cards'
+  sentences:
+  - say: export the model to IFC
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: add a level at 4000
+    expect: want CREATE_LEVELS
+  - say: create a new level called Level 5
+    expect: want CREATE_LEVELS
+  - say: create grids at 6 m spacing
+    expect: want CREATE_GRIDS
+  - say: dimension between grid A and grid B
+    expect: want CREATE_LINEAR_DIMENSION
+  - say: list the grids
+    expect: want LIST_GRIDS
+  - say: acquire coordinates from the site link
+    expect: want ACQUIRE_COORDINATES
+  - say: check the links against our shared coordinates
+    expect: want CHECK_LINK_COORDINATES
+  - say: bring the grids in from the architect's model
+    expect: want COPY_ELEMENTS_BETWEEN_DOCUMENTS
+  - say: what level is this duct on
+    expect: want READ_ELEMENT_LEVEL
+  - say: select everything on level 2
+    expect: not-a-write
+  - say: turn the level heads on
+    expect: want SET_DATUM_BUBBLES
+  - say: set the elevation of Level 3 to 6000
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: select all the ducts
+    expect: not-a-write
