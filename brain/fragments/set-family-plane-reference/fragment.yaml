@@ -11,7 +11,7 @@ domain: revit.families
 capability: SET_FAMILY_PLANE_REFERENCE
 # VERSION 2 (2026-11-17, FRAGMENT-ISSUES 5b-1849) - THE SUBCATEGORY ROW.
 # Heron's default plane colours (the owner's standard of 2026-11-17, made
-# Heron's default on 2026-12-03 - D-224; the family method says it once and the
+# Heron's default on 2026-12-03 - D-236; the family method says it once and the
 # modeller can say no): in every family the outline and centre
 # planes stay on Reference Planes (green by default) and every other plane goes
 # on a gray subcategory - "Secondary References", 128,128,128. No tool set a

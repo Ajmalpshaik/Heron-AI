@@ -189,7 +189,7 @@ purpose: |
        green, every other plane gray on a "Secondary References"
        subcategory (Stage 2 item 6) - and that the modeller can say no. A
        no leaves every plane on Reference Planes; it is for this family
-       only, and is not asked again in it (D-224).
+       only, and is not asked again in it (D-236).
   8. Identify missing, conflicting or unclear dimensions.
      -> no Heron tool: asked; never resolved silently.
   9. Identify the required family classification.
@@ -348,7 +348,7 @@ purpose: |
        Stage 3, REPORT_FAMILY_FORMS' overall extents are checked against
        them, and a plane the forms do not reach, or pass, is said.
      * HERON'S DEFAULT PLANE COLOURS, every family unless the modeller says
-       no for it (D-224; the owner's office standard of 2026-11-17, made
+       no for it (D-236; the owner's office standard of 2026-11-17, made
        Heron's default, not law, on 2026-12-03 - D-27): the outline planes
        (Left, Right, Front, Back, Top, Bottom) and both centre planes
        (Center (Left/Right), Center (Front/Back)) stay on Reference Planes

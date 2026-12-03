@@ -20,7 +20,7 @@ risk: MODIFY
 # purpose is a literal block, so it is served line for line as written here.
 #
 # THE STATUS IS TYPED BESIDE EVERY STEP'S CAPABILITY, as in every other
-# method, since 2026-12-03 (D-225, Q-103: one shape for all of them). Until
+# method, since 2026-12-03 (D-237, Q-103: one shape for all of them). Until
 # then this method, annotate-a-view and system-colours typed none, and
 # a test held them to that. tests/test_brain_reachable.py now holds every
 # capability its steps name to a typed status, and a typed (PROVEN) to a card

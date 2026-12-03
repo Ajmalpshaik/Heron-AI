@@ -1134,7 +1134,7 @@ def main():
                 check(first >= 0 and min(at) >= 0 and at == sorted(at),
                       "%s: its steps come in the order the job needs - %s %s"
                       % (job, ", ".join(steps_name), at))
-                # Q-103, ANSWERED 2026-12-03 (D-225): every method types each
+                # Q-103, ANSWERED 2026-12-03 (D-237): every method types each
                 # step's status, these three too - until then this check
                 # FORBADE a typed status here. The owner's rule, not a test
                 # bent to pass: it now holds a typed status to its card the

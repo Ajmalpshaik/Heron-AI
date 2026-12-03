@@ -263,9 +263,9 @@
 | [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
 | [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
-| [D-224](#d-224--herons-family-plane-colours-are-herons-default-said-once-at-the-start-of-each-family-and-the-modeller-can-say-no) | Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no | ✅ Accepted · 2026-12-03 |
-| [D-225](#d-225--every-job-method-types-each-steps-card-status-and-a-test-holds-a-typed-proven-to-the-card) | Every job method types each step's card status, and a test holds a typed PROVEN to the card | ✅ Accepted · 2026-12-03 |
-| [D-226](#d-226--move-elements-only-says-why-a-family-form-did-not-move-lifting-a-form-by-its-own-start-and-end-would-be-a-tool-of-its-own) | Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own | ✅ Accepted · 2026-12-03 |
+| [D-236](#d-236--herons-family-plane-colours-are-herons-default-said-once-at-the-start-of-each-family-and-the-modeller-can-say-no) | Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no | ✅ Accepted · 2026-12-03 |
+| [D-237](#d-237--every-job-method-types-each-steps-card-status-and-a-test-holds-a-typed-proven-to-the-card) | Every job method types each step's card status, and a test holds a typed PROVEN to the card | ✅ Accepted · 2026-12-03 |
+| [D-238](#d-238--move-elements-only-says-why-a-family-form-did-not-move-lifting-a-form-by-its-own-start-and-end-would-be-a-tool-of-its-own) | Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2094,29 +2094,29 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
 
-## D-224 — Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no
+## D-236 — Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-102](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1516#issuecomment-7381543428 - *accept every recommendation as written*, the recommendation being *"Q-102: (c) - keep green/gray as Heron's default, say it once at the start, modeller can say no."* The comment was posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 it is a session's relay of what he said there.
-**Numbering:** D-224 is the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and open branches holding D-218 to D-223.
+**Numbering:** D-224 is the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and open branches holding D-218 to D-223. Renumbered from D-224 to D-236 on 2026-12-03 with `tools/renumber.py`, renumbered for the 2026-12-03 parallel sessions: the orchestrator session allotted D-236 to D-238 to this branch (B18), because `tools/next-id.py` sees main and the open branches it can read, and twenty sessions took ids at once.
 **Answers:** [Q-102](open-questions/tier-3.md) · **Keeps:** [D-27](decisions/D-27.md) - Heron's defaults are defaults, not law
 **Affects:** [`family-creation`](../brain/skills/family-creation.yaml) Stage 0 item 7 and Stage 2 item 6, the six other family methods that point at it, and the header comments of [`set-family-plane-reference`](../brain/fragments/set-family-plane-reference/fragment.yaml) and [`create-line-style`](../brain/fragments/create-line-style/fragment.yaml). No C#; no card changes status; no method sentence changes.
 
-**Full record:** [`decisions/D-224.md`](decisions/D-224.md)
+**Full record:** [`decisions/D-236.md`](decisions/D-236.md)
 
-## D-225 — Every job method types each step's card status, and a test holds a typed PROVEN to the card
+## D-237 — Every job method types each step's card status, and a test holds a typed PROVEN to the card
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-103](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1549#issuecomment-7381544369 - *accept every recommendation as written*, the recommendation being *"Q-103: (a) - status on every step in all 51; change the old test to check it against the card."* Posted by that session under his login (D-206 item 2).
-**Numbering:** D-225, the next id after this branch's D-224, free on 2026-12-03 as above.
+**Numbering:** D-225, the next id after this branch's D-224, free on 2026-12-03 as above. Renumbered from D-225 to D-237 on 2026-12-03 with `tools/renumber.py`, renumbered for the 2026-12-03 parallel sessions: the orchestrator session allotted D-236 to D-238 to this branch (B18), because `tools/next-id.py` sees main and the open branches it can read, and twenty sessions took ids at once.
 **Answers:** [Q-103](open-questions/tier-3.md) · **Keeps:** [D-117](decisions/D-117.md) - `revit_change` refuses a DRAFT, whatever a method types
 **Affects:** [`annotate-a-view`](../brain/skills/annotate-a-view.yaml), [`system-colours`](../brain/skills/system-colours.yaml), [`hvac-spaces-and-zones`](../brain/skills/hvac-spaces-and-zones.yaml), [`tests/test_brain_reachable.py`](../tests/test_brain_reachable.py)
 
-**Full record:** [`decisions/D-225.md`](decisions/D-225.md)
+**Full record:** [`decisions/D-237.md`](decisions/D-237.md)
 
-## D-226 — Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own
+## D-238 — Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-106](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1609#issuecomment-7381545323 - *accept every recommendation as written*, the recommendation being *"Q-106: (b) - Move only says why; lifting a form is a separate tool if ever wanted."* Posted by that session under his login (D-206 item 2).
-**Numbering:** D-226, the next id after this branch's D-225, free on 2026-12-03 as above.
+**Numbering:** D-226, the next id after this branch's D-225, free on 2026-12-03 as above. Renumbered from D-226 to D-238 on 2026-12-03 with `tools/renumber.py`, renumbered for the 2026-12-03 parallel sessions: the orchestrator session allotted D-236 to D-238 to this branch (B18), because `tools/next-id.py` sees main and the open branches it can read, and twenty sessions took ids at once.
 **Answers:** [Q-106](open-questions/tier-3.md) · **Source:** [row 5b-2054](fragment-issues/row-5b-2054.md), issue [#1445](https://github.com/Ajmalpshaik/Heron-AI/issues/1445)
 **Affects:** [`move-elements`](../brain/fragments/move-elements/fragment.yaml) - its version 6, built by pull request #1620, is what this decides; only a comment added. No code.
 
-**Full record:** [`decisions/D-226.md`](decisions/D-226.md)
+**Full record:** [`decisions/D-238.md`](decisions/D-238.md)
