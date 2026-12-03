@@ -520,12 +520,12 @@ did not come back - what did was Singapore's and EN 12845's - and are not held. 
 
 | | One side | The other | Who resolves |
 |---|---|---|---|
-| 1 | The owner's file: **kitchens** are ordinary hazard group 2 | NFPA 13's annex lists **restaurant service areas** under group 1 | the fire consultant, per kitchen; F43 item 2 asks the owner which the office follows |
-| 2 | The owner's file: standpipe flow **at most 1250 gpm** | NFPA 14: **1000 gpm** where the building is sprinklered throughout, 1250 only where it is not | F43 item 2 |
-| 3 | The owner's file: clearance below a deflector to storage **450 mm** | NFPA 13: **18 in (457 mm)** for standard spray sprinklers, 36 in (914 mm) for special ones - one extract, round two. The owner's figure is 7 mm less, as an SI edition may print 18 in | F43 item 2 |
-| 4 | The owner's file: extinguisher travel **23 m** | NFPA 10: 75 ft, **22.9 m** | F43 item 2 - 0.14 m, on the side of more travel |
-| 5 | The owner's file: jockey pump **about 1 %** of the main pump's flow | NFPA 20's annex: the allowable leakage in 10 minutes or 1 gpm, and less than one sprinkler's flow | F43 item 2 |
-| 6 | The owner's file: manual call point travel **30 m**, as common QCDD practice | NFPA 72: **61 m (200 ft)**. BS 5839-1: **45 m** along the route, **30 m in a straight line** where the layout is not yet known - two result sets, round two - so the owner's 30 m is BS 5839-1's design-stage figure. The Qatar searches named NFPA 72 for alarms, and BS 5839 did not appear | the project's alarm standard; F43 item 2 |
+| 1 | The owner's file: **kitchens** are ordinary hazard group 2 | NFPA 13's annex lists **restaurant service areas** under group 1 | **asked each project** - the owner, 2026-11-26 (F43-2) |
+| 2 | The owner's file: standpipe flow **at most 1250 gpm** | NFPA 14: **1000 gpm** where the building is sprinklered throughout, 1250 only where it is not | **NFPA 14, 1000 gpm** - the owner, 2026-11-26 (F43-2) |
+| 3 | The owner's file: clearance below a deflector to storage **450 mm** | NFPA 13: **18 in (457 mm)** for standard spray sprinklers, 36 in (914 mm) for special ones - one extract, round two. The owner's figure is 7 mm less, as an SI edition may print 18 in | **NFPA 13, 18 in (457 mm)** - the owner, 2026-11-26 (F43-2) |
+| 4 | The owner's file: extinguisher travel **23 m** | NFPA 10: 75 ft, **22.9 m** | **NFPA 10, 22.9 m** - the owner, 2026-11-26 (F43-2); 0.14 m, on the side of more travel |
+| 5 | The owner's file: jockey pump **about 1 %** of the main pump's flow | NFPA 20's annex: the allowable leakage in 10 minutes or 1 gpm, and less than one sprinkler's flow | **NFPA 20's annex** - the owner, 2026-11-26 (F43-2) |
+| 6 | The owner's file: manual call point travel **30 m**, as common QCDD practice | NFPA 72: **61 m (200 ft)**. BS 5839-1: **45 m** along the route, **30 m in a straight line** where the layout is not yet known - two result sets, round two - so the owner's 30 m is BS 5839-1's design-stage figure. The Qatar searches named NFPA 72 for alarms, and BS 5839 did not appear | **NFPA 72, 61 m**, and the project's alarm standard asked where it differs - the owner, 2026-11-26 (F43-2) |
 | 7 | The owner's file and the 2019 text: design area **139 m2** | The 2022 SI prints **140 m2** (1500 ft2 is 139.35 m2) | a rounding, recorded so a reader comparing figures knows |
 | 8 | The owner's file: deflector **25 to 300 mm** | 1 to 12 in is **25.4 to 304.8 mm** | a rounding, on the safe side |
 | 9 | NFPA 14 2013/2016: pressure-regulating devices above **175 psi** static | 2019 and later changed the thresholds, and the sources read disagree how | the edition the project follows |
@@ -615,6 +615,8 @@ hydraulic answer says it is not a listed program, and every answer is marked a d
 2. **Your own file against NFPA** (§12 rows 1 to 6) - which governs the office's work? Round two
    narrowed two of them: the 450 mm clearance is NFPA's 18 in, 7 mm short; the 30 m call point is
    BS 5839-1's straight-line figure, not NFPA 72's.
+   **Answered 2026-11-26 by the owner:** NFPA governs, and Heron asks per project where a job's
+   standards differ - kitchens asked each project ([F43-2](proposals/f43.md)).
 3. **The tables not held** (§10) - fill them from your copy of NFPA 13, or leave them asked?
 4. **A hydraulic calculation that reads the pipe network from Revit itself** (§13) - worth the second
    home for the arithmetic?

@@ -425,7 +425,7 @@ stages:
 # and zones from the architect's link" - names this method first: the name
 # carries zones, architect and linked, and the id carries spaces.
 utterances:
-  - do the HVAC zoning from the architect's linked layout
+  - make the HVAC zones from the architect's linked rooms
   - make the HVAC zones over the architect's layout
   - zone the architect's layout for HVAC
 

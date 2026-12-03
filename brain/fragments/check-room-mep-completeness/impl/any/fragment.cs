@@ -13,6 +13,21 @@
 // the room still counts. That is what is wanted for a diffuser, and it is said
 // rather than left to be discovered.
 //
+// VERSION 3 (2026-12-03, row 5b-175, issue #923): AND NOW THE CODE DOES WHAT
+// THAT SENTENCE SAYS - the owner's rule, accepted on issue #923 (Q3): a device
+// in the ceiling void counts as in the room below, by plan position at the
+// room's own height, on its own storey. Version 2 asked Revit's volume test at
+// the insertion point, so above a room whose Upper Limit stops at the ceiling
+// the diffuser was not counted and the room read as short of it (NEEDS-CHECKING
+// AJ5, Revit 2024). Now a device the volume test leaves out still counts when
+// it is in plan of the room - asked at the mid-height of the room's own box,
+// then at its location point's height - and sits at or above the room's floor
+// and below the top of its storey: the larger of the next storey level up
+// (Building Story ticked; every level where none is) and the room's own top.
+// A room with no storey level above has no top there. Below the floor never
+// counts. The same test is put to a linked room, with the link's own levels.
+// findings says how many devices were counted this way.
+//
 // ROOMS WITH NO AREA ARE EXCLUDED AND COUNTED, NEVER FAILED. An unenclosed room
 // has no boundary, every test against it returns false, and it would report as
 // missing everything - dozens of false failures burying the real ones.
@@ -33,6 +48,90 @@ var unbounded = new List<ElementId>();
 var noRule = new List<ElementId>();
 
 var ruleCount = Math.Min(ruleRoomNames.Count, Math.Min(ruleCategories.Count, ruleMinimums.Count));
+
+// VERSION 3: IS THIS POINT IN THIS ROOM - 1 inside its volume, 2 in its
+// ceiling void (in plan of it, at or above its floor, below the top of its
+// storey), 0 neither. The point is in the room's own document's coordinates.
+var tolerance = 1.0 / 304.8;
+var storeyLevels = new Dictionary<Document, List<double>>();
+var roomShape = new Dictionary<Document, Dictionary<ElementId, Tuple<BoundingBoxXYZ, double, bool, double>>>();
+Func<Room, Tuple<BoundingBoxXYZ, double, bool, double>> shapeOf = forRoom =>
+{
+    Dictionary<ElementId, Tuple<BoundingBoxXYZ, double, bool, double>> inDoc;
+    if (!roomShape.TryGetValue(forRoom.Document, out inDoc))
+    {
+        inDoc = new Dictionary<ElementId, Tuple<BoundingBoxXYZ, double, bool, double>>();
+        roomShape[forRoom.Document] = inDoc;
+    }
+    Tuple<BoundingBoxXYZ, double, bool, double> shape;
+    if (inDoc.TryGetValue(forRoom.Id, out shape)) return shape;
+
+    BoundingBoxXYZ box = null;
+    try { box = forRoom.get_BoundingBox(null); } catch (Exception) { box = null; }
+    var floorZ = box != null ? box.Min.Z : 0.0;
+    var floorKnown = box != null;
+    try
+    {
+        var roomAt = forRoom.Location as LocationPoint;
+        if (roomAt != null && roomAt.Point != null) { floorZ = roomAt.Point.Z; floorKnown = true; }
+    }
+    catch (Exception) { }
+    var top = -1.0;   // a height above floorZ; -1: no top
+    try
+    {
+        var ownLevel = forRoom.Level;
+        if (ownLevel != null)
+        {
+            List<double> levels;
+            if (!storeyLevels.TryGetValue(forRoom.Document, out levels))
+            {
+                var every = new List<double>();
+                var storeys = new List<double>();
+                foreach (var level in new FilteredElementCollector(forRoom.Document).OfClass(typeof(Level)).Cast<Level>())
+                {
+                    every.Add(level.ProjectElevation);
+                    Parameter flag = null;
+                    try { flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY); } catch (Exception) { flag = null; }
+                    if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(level.ProjectElevation);
+                }
+                levels = storeys.Count > 0 ? storeys : every;
+                storeyLevels[forRoom.Document] = levels;
+            }
+            var at = ownLevel.ProjectElevation;
+            var next = double.MaxValue;
+            foreach (var e in levels)
+                if (e > at + tolerance && e < next) next = e;
+            if (next != double.MaxValue)
+            {
+                top = next - at;
+                if (box != null) top = Math.Max(top, box.Max.Z - floorZ);
+            }
+        }
+    }
+    catch (Exception) { top = -1.0; }
+    shape = Tuple.Create(box, floorZ, floorKnown, top);
+    inDoc[forRoom.Id] = shape;
+    return shape;
+};
+Func<Room, XYZ, int> holds = (forRoom, at) =>
+{
+    try { if (forRoom.IsPointInRoom(at)) return 1; } catch (Exception) { return 0; }
+    var shape = shapeOf(forRoom);
+    if (!shape.Item3) return 0;
+    var above = at.Z - shape.Item2;
+    if (above < -tolerance) return 0;
+    if (shape.Item4 >= 0 && above >= shape.Item4 - tolerance) return 0;
+    try
+    {
+        if (shape.Item1 != null
+            && forRoom.IsPointInRoom(new XYZ(at.X, at.Y, (shape.Item1.Min.Z + shape.Item1.Max.Z) / 2.0))) return 2;
+        if (forRoom.IsPointInRoom(new XYZ(at.X, at.Y, shape.Item2))) return 2;
+    }
+    catch (Exception) { }
+    return 0;
+};
+// VERSION 3: the devices counted in a room from its ceiling void.
+var countedFromVoid = new HashSet<ElementId>();
 
 if (ruleCount == 0)
 {
@@ -95,9 +194,11 @@ else
                 var point = device.Location as LocationPoint;
                 if (point == null) continue;
 
-                // Revit's own boundary test, not a box.
-                try { if (room.IsPointInRoom(point.Point)) count++; }
-                catch { }
+                // Revit's own boundary test, not a box - and, version 3, the
+                // ceiling void above the room.
+                var held = holds(room, point.Point);
+                if (held > 0) count++;
+                if (held == 2) countedFromVoid.Add(device.Id);
             }
 
             if (count < minimum)
@@ -184,6 +285,7 @@ for (var i = 0; i < linkDocs.Count && ruleCount > 0; i++)
     // Each device's point in each placement's own coordinates, worked out once
     // per link rather than once per room.
     var localPoints = new List<KeyValuePair<string, List<XYZ>>>();
+    var localIds = new List<ElementId>();
     foreach (var device in devices)
     {
         if (device == null || device.Category == null) continue;
@@ -196,6 +298,7 @@ for (var i = 0; i < linkDocs.Count && ruleCount > 0; i++)
             catch (Exception) { }
         }
         localPoints.Add(new KeyValuePair<string, List<XYZ>>(device.Category.Name, here));
+        localIds.Add(device.Id);
     }
 
     IList<Element> linkRooms = new List<Element>();
@@ -222,14 +325,18 @@ for (var i = 0; i < linkDocs.Count && ruleCount > 0; i++)
             matched++;
 
             var count = 0;
-            foreach (var entry in localPoints)
+            for (var d = 0; d < localPoints.Count; d++)
             {
+                var entry = localPoints[d];
                 if (entry.Key != ruleCategories[r]) continue;
                 foreach (var local in entry.Value)
                 {
-                    var inside = false;
-                    try { inside = room.IsPointInRoom(local); } catch { }
-                    if (inside) { count++; break; }
+                    // VERSION 3: the volume, then the ceiling void, in the link.
+                    var held = holds(room, local);
+                    if (held == 0) continue;
+                    count++;
+                    if (held == 2) countedFromVoid.Add(localIds[d]);
+                    break;
                 }
             }
             if (count < ruleMinimums[r])
@@ -250,6 +357,11 @@ for (var i = 0; i < linkDocs.Count && ruleCount > 0; i++)
         + "area, {4} matched no rule - a NAMING mismatch, not a pass", linked.Title, linkShort,
         linkChecked, linkUnbounded, linkNoRule));
 }
+
+// VERSION 3: how many devices were counted in a room from its ceiling void.
+if (countedFromVoid.Count > 0)
+    findings.Add(string.Format("{0} device(s) sat above a room's volume - in the ceiling void - and were counted "
+        + "in the room below them, on its storey (version 3, row 5b-175)", countedFromVoid.Count));
 
 // THE ANSWER SAYS WHAT IT READ. Asked-and-found, asked-and-none-loaded and not
 // asked read differently on purpose - D-59's own worked example.

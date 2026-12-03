@@ -1,6 +1,6 @@
-// NOT STANDALONE. Assumes `doc`, `uidoc` and `documentPath` are in scope;
-// leaves `activated`, `activeAfter`, `wasAlready`, `leftBehindWritten`,
-// `problem` and `findings` behind.
+// NOT STANDALONE. Assumes `doc`, `uidoc`, `documentPath`, `detach` and `audit`
+// are in scope; leaves `activated`, `activeAfter`, `wasAlready`,
+// `leftBehindWritten`, `detachedAfter`, `problem` and `findings` behind.
 //
 // IT CANNOT RUN INSIDE A TRANSACTION, which is why it is EXECUTE. Activating
 // a document while the current one is modifiable is refused.
@@ -39,13 +39,42 @@
 // brought forward was already open in a window, because a write that comes a
 // moment after the job ends is one no read here can see.
 // Reads only - nothing here saves, closes or changes anything.
+//
+// VERSION 4, 2026-12-03 - OPEN A FILE DETACHED FROM CENTRAL, OR WITH AUDIT
+// (row 5b-475, the owner's yes on issue #919). The two boxes a modeller ticks
+// most in Revit's Open dialog. `detach` opens a workshared file detached from
+// its central, worksets KEPT (DetachAndPreserveWorksets) - the one kind the
+// owner said yes to; discarding worksets is not offered. `audit` asks Revit to
+// audit the file as it opens. Both go through the overload of
+// OpenAndActivateDocument that takes a ModelPath and OpenOptions, with Revit's
+// own detach prompt turned off, so no dialog waits for an answer.
+//
+// THEY APPLY ONLY AS A FILE OPENS FROM DISK, so a file already open in this
+// Revit is REFUSED with either option - never brought forward as if detached,
+// which is the "said it did, did not" this card exists to prevent. Close it,
+// then ask again. `detach` on a file Revit's own file information says is not
+// workshared is refused too: there is no central to detach from. Where that
+// information cannot be read, Revit decides, and its words are reported.
+//
+// DETACHED IS READ BACK, never assumed: `detachedAfter` is the opened
+// document's own IsDetached. Opening detached reads the central file and never
+// writes to it. An audit hands nothing back through the API, so none is
+// reported - the finding says it was asked, not what it found. Without either
+// option nothing here differs from version 3.
 
 var findings = new List<string>();
 var activated = false;
 var activeAfter = "";
 var wasAlready = false;
 var leftBehindWritten = false;
+var detachedAfter = false;
 var problem = "";
+
+// VERSION 4 - what was asked for beyond bringing the file forward.
+var options = new List<string>();
+if (detach) options.Add("detached from central with its worksets kept");
+if (audit) options.Add("with audit");
+var asOpened = string.Join(" and ", options.ToArray());
 
 var path = (documentPath ?? "").Trim();
 
@@ -88,9 +117,62 @@ else
         catch (Exception) { return p.Trim(); }
     };
 
+    // VERSION 4: DETACH AND AUDIT APPLY ONLY AS A FILE OPENS FROM DISK. A file
+    // already open in this Revit - in front or behind - is refused with either
+    // one, before anything is called.
+    var alreadyOpenTitle = "";
+    if (options.Count > 0)
+    {
+        try
+        {
+            foreach (Document open in doc.Application.Documents)
+            {
+                if (open == null || open.IsLinked) continue;
+                var here = "";
+                try { here = open.PathName ?? ""; }
+                catch (Exception) { here = ""; }
+                if (here.Length > 0 && string.Equals(canonical(here), canonical(path),
+                                                     StringComparison.OrdinalIgnoreCase))
+                {
+                    alreadyOpenTitle = open.Title;
+                    break;
+                }
+            }
+        }
+        catch (Exception) { alreadyOpenTitle = ""; }
+    }
+
+    // VERSION 4: NOTHING TO DETACH FROM. Revit's own file information, read
+    // without opening the file. Not readable is not "not workshared": Revit
+    // then decides, and its words are reported.
+    var notWorkshared = false;
+    if (detach && alreadyOpenTitle.Length == 0)
+    {
+        try
+        {
+            var info = BasicFileInfo.Extract(path);
+            notWorkshared = info != null && !info.IsWorkshared;
+        }
+        catch (Exception) { notWorkshared = false; }
+    }
+
+    if (alreadyOpenTitle.Length > 0)
+    {
+        problem = "already open";
+        findings.Add(string.Format("'{0}' is already open in this Revit, so it was NOT opened {1} - "
+            + "Revit applies that only as it opens a file from disk. Nothing was changed. Close '{0}' "
+            + "first, then ask again.", alreadyOpenTitle, asOpened));
+    }
+    else if (notWorkshared)
+    {
+        problem = "not workshared";
+        findings.Add(string.Format("\"{0}\" is not a workshared model, so it has no central to "
+            + "detach from - it was NOT opened. Nothing was changed. Ask again without detach to "
+            + "open it as it is.", path));
+    }
     // ALREADY IN FRONT IS NOT A FAILURE, and not a reason to reopen either -
     // reopening would be a real action with real risk, taken for nothing.
-    if (frontPath.Length > 0
+    else if (frontPath.Length > 0
         && string.Equals(canonical(frontPath), canonical(path), StringComparison.OrdinalIgnoreCase))
     {
         wasAlready = true;
@@ -145,8 +227,32 @@ else
         try
         {
             var uiapp = uidoc.Application;
-            var opened = uiapp.OpenAndActivateDocument(path);
-            if (opened != null && opened.Document != null) activeAfter = opened.Document.Title;
+            UIDocument opened;
+            if (options.Count == 0)
+            {
+                opened = uiapp.OpenAndActivateDocument(path);
+            }
+            else
+            {
+                // VERSION 4: Revit's own options, its detach prompt turned off
+                // (the last argument) so no dialog waits for an answer.
+                var openOptions = new OpenOptions();
+                openOptions.Audit = audit;
+                if (detach)
+                    openOptions.DetachFromCentralOption = DetachFromCentralOption.DetachAndPreserveWorksets;
+                opened = uiapp.OpenAndActivateDocument(
+                    ModelPathUtils.ConvertUserVisiblePathToModelPath(path), openOptions, false);
+            }
+            if (opened != null && opened.Document != null)
+            {
+                activeAfter = opened.Document.Title;
+                // Read back from the document Revit opened, never assumed.
+                if (detach)
+                {
+                    try { detachedAfter = opened.Document.IsDetached; }
+                    catch (Exception) { detachedAfter = false; }
+                }
+            }
             activated = activeAfter.Length > 0;
         }
         catch (Exception error)
@@ -160,6 +266,23 @@ else
         {
             findings.Add(string.Format("'{0}' is now the document in front (was '{1}').",
                 activeAfter, before.Length == 0 ? "<unknown>" : before));
+        }
+
+        // VERSION 4: what the options did, read back where Revit says.
+        if (activated && detach)
+        {
+            findings.Add(detachedAfter
+                ? string.Format("'{0}' was opened DETACHED from its central, worksets kept. It is a "
+                    + "new model with no file yet - Save As to keep it. The central file was read, "
+                    + "never written.", activeAfter)
+                : string.Format("Revit opened '{0}' but it does NOT read as detached - treat it as "
+                    + "connected to its central, and do not synchronize it until you have checked "
+                    + "Collaborate > Worksharing.", activeAfter));
+        }
+        if (activated && audit)
+        {
+            findings.Add(string.Format("Revit was asked to audit '{0}' as it opened. Revit hands no "
+                + "audit result back, so none is reported here.", activeAfter));
         }
 
         // VERSION 3: AND AFTER IT - READ BACK, as activeAfter is, whether Revit

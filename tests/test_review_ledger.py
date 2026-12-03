@@ -51,6 +51,11 @@ WHAT IT PROVES
      difference between "read and fine" and "never looked at" is the only
      reason this ledger exists.
 
+  9. AN AI SESSION'S READ IS THE SESSION'S (row 5b-103, the owner's answer
+     on issue #914, 2026-12-03). With HERON_CLIENT_ID set to the owner's PC,
+     a Claude Code session signs `ai-session-<id>`, never the lease;
+     HERON_READER_ID set on purpose wins; a person at a shell is unchanged.
+
 THE LEDGER IS REDIRECTED TO A TEMPORARY FILE, ON PURPOSE AND ON C:
 ------------------------------------------------------------------
 Every check below points `RL.LEDGER` at a scratch file so the real
@@ -126,6 +131,46 @@ def no_git():
     check("Traceback" not in ran.stderr, "with no traceback (%r)" % ran.stderr[-120:])
     check("could not look" in ran.stdout and len(ran.stdout.strip().splitlines()) == 1,
           "and says so in one line (%r)" % ran.stdout.strip()[:120])
+
+
+def readers():
+    """Section: whose read is it (row 5b-103, issue #914, 2026-12-03)."""
+    print("\n9. an AI session's read is the session's, never the lease's")
+    names = ("HERON_READER_ID", "HERON_CLIENT_ID") + RL.AI_SESSION_MARKS \
+        + RL.SESSION_ID_NAMES if hasattr(RL, "AI_SESSION_MARKS") else \
+        ("HERON_READER_ID", "HERON_CLIENT_ID", "CLAUDECODE",
+         "CLAUDE_CODE_SESSION_ID", "AI_AGENT")
+    kept = dict((n, os.environ.get(n)) for n in names)
+    try:
+        for n in names:
+            os.environ.pop(n, None)
+        os.environ["HERON_CLIENT_ID"] = "owner-pc"
+        os.environ["CLAUDECODE"] = "1"
+        os.environ["CLAUDE_CODE_SESSION_ID"] = "f6593094-3779-511d"
+        got = RL.who()
+        check(got != "owner-pc",
+              "an AI session with the lease set to the owner's PC is not "
+              "signed as the owner (%s)" % got)
+        check(got == "ai-session-f6593094",
+              "it is signed with its own session id (%s)" % got)
+        os.environ.pop("CLAUDE_CODE_SESSION_ID")
+        check(RL.who() == "ai-session",
+              "a session that gives no id is still a session (%s)" % RL.who())
+        os.environ["HERON_READER_ID"] = "cloud-reader"
+        check(RL.who() == "cloud-reader",
+              "a reader id set on purpose wins (%s)" % RL.who())
+        for n in names:
+            os.environ.pop(n, None)
+        os.environ["HERON_CLIENT_ID"] = "owner-pc"
+        check(RL.who() == "owner-pc",
+              "a person at their own shell is still their lease (%s)"
+              % RL.who())
+    finally:
+        for n, v in kept.items():
+            if v is None:
+                os.environ.pop(n, None)
+            else:
+                os.environ[n] = v
 
 
 def main():
@@ -285,6 +330,7 @@ def main():
         pass
 
     no_git()
+    readers()
 
     print()
     if FAILURES:

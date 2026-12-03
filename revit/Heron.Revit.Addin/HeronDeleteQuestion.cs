@@ -135,15 +135,72 @@ namespace Heron.Revit.Addin
         internal sealed class Going
         {
             internal Going(string id, string category, string goesWith)
+                : this(id, category, goesWith, null)
+            {
+            }
+
+            /// <param name="revitsOwn">OwnAutomatic or OwnRemade when the
+            /// element is Revit's own (RevitsOwn), else null.</param>
+            internal Going(string id, string category, string goesWith, string revitsOwn)
             {
                 Id = id;
                 Category = category;
                 GoesWith = goesWith;
+                RevitsOwn = revitsOwn;
             }
 
             internal string Id { get; private set; }
             internal string Category { get; private set; }
             internal string GoesWith { get; private set; }
+
+            /// <summary>OwnAutomatic, OwnRemade or null - RevitsOwn's answer.</summary>
+            internal string RevitsOwn { get; private set; }
+        }
+
+        /// <summary>
+        /// REVIT'S OWN, ON A LINE OF ITS OWN - rows 5b-1579 and 5b-1700, the
+        /// owner's answer on issue #910, 2026-12-03 (D-228). Two kinds of
+        /// element Revit deletes by itself are still counted in N and still
+        /// asked about - D-142 is unchanged, there is no hidden exception - but
+        /// they are listed apart, so the box stops reading as alarming:
+        ///
+        ///   OwnAutomatic  Revit's Automatic Sketch Dimensions. Revit makes and
+        ///                 removes them by itself; a lock that replaces them
+        ///                 deletes them (row 5b-1579, "8 Automatic Sketch
+        ///                 Dimensions" on LOCK_FAMILY_LINES_TO_PLANES).
+        ///   OwnRemade     an element with NO category - a Sketch, a
+        ///                 SketchPlane - of a kind the same run also made, so
+        ///                 Revit deleted it and made it again (row 5b-1700).
+        ///
+        /// Never a category the modeller draws: a run that deletes a wall and
+        /// makes a wall lists the wall as any other, because only an element
+        /// with no category can be "remade". And one that goes WITH another
+        /// keeps its "(goes with the ...)" line, which already says why.
+        /// </summary>
+        public const string OwnAutomatic = "automatic";
+        public const string OwnRemade = "remade";
+
+        /// <summary>Revit's English name for the category OST_WeakDims.</summary>
+        public const string AutomaticSketchDimensions = "Automatic Sketch Dimensions";
+
+        /// <summary>
+        /// Is this deleted element Revit's own? OwnAutomatic for an automatic
+        /// sketch dimension, OwnRemade for an element with no category whose
+        /// kind - as ListedAs names it, "(no category) Sketch" - the same run
+        /// also added; null for everything else.
+        /// </summary>
+        /// <param name="listedAs">What the box lists it under (WithoutCategory for none).</param>
+        /// <param name="automaticDimension">Is its category Revit's Automatic Sketch Dimensions?</param>
+        /// <param name="kindsMadeAgain">What each element the same run ADDED is listed under,
+        /// or null when that was not read.</param>
+        public static string RevitsOwn(string listedAs, bool automaticDimension,
+                                       ICollection<string> kindsMadeAgain)
+        {
+            if (automaticDimension) return OwnAutomatic;
+            var listed = listedAs ?? "";
+            if (kindsMadeAgain == null || !listed.StartsWith(NoCategory, StringComparison.Ordinal))
+                return null;
+            return kindsMadeAgain.Contains(listed) ? OwnRemade : null;
         }
 
         /// <summary>The window's title - the owner's words: "Delete N elements?"</summary>
@@ -177,10 +234,25 @@ namespace Heron.Revit.Addin
         {
             var groups = new Dictionary<string, int>(StringComparer.Ordinal);
             var order = new List<KeyValuePair<string, string>>();
+            var automatic = new Dictionary<string, int>(StringComparer.Ordinal);
+            var remade = new Dictionary<string, int>(StringComparer.Ordinal);
+            var ownOrder = new List<string>();
             foreach (var one in going ?? Enumerable.Empty<Going>())
             {
                 if (one == null) continue;
                 var category = string.IsNullOrEmpty(one.Category) ? NoCategory : one.Category;
+
+                // REVIT'S OWN, APART (5b-1579, 5b-1700) - counted, never dropped.
+                if (one.RevitsOwn != null && string.IsNullOrEmpty(one.GoesWith))
+                {
+                    var own = one.RevitsOwn == OwnAutomatic ? automatic : remade;
+                    int had;
+                    own.TryGetValue(category, out had);
+                    if (had == 0 && !ownOrder.Contains(category)) ownOrder.Add(category);
+                    own[category] = had + 1;
+                    continue;
+                }
+
                 var with = string.IsNullOrEmpty(one.GoesWith) ? null : one.GoesWith;
                 var key = category + "\u0001" + (with ?? "");
                 int seen;
@@ -220,6 +292,21 @@ namespace Heron.Revit.Addin
                 lines.Add("    and " + Count(count) + " more, in "
                           + rest.Count.ToString(CultureInfo.InvariantCulture) + " other "
                           + (rest.Count == 1 ? "group" : "groups"));
+            }
+
+            // AFTER EVERYTHING ELSE, AND NEVER CAPPED: at most a line for each
+            // automatic category and one for all that Revit remakes.
+            foreach (var category in ownOrder.Where(automatic.ContainsKey))
+            {
+                lines.Add("    " + category + "  "
+                          + automatic[category].ToString("N0", CultureInfo.InvariantCulture)
+                          + "  - Revit's own, which it makes and removes by itself");
+            }
+            var again = ownOrder.Where(remade.ContainsKey).ToList();
+            if (again.Count > 0)
+            {
+                lines.Add("    Revit remakes these in the same run: " + string.Join(", ",
+                    again.Select(c => c + " " + remade[c].ToString("N0", CultureInfo.InvariantCulture))));
             }
             return lines;
         }

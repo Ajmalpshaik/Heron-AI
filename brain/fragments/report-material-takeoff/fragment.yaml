@@ -307,3 +307,8 @@ utterances:
   # selected elements are made of reached SET_MATERIAL_PROPERTIES, a write.
   - what material are these elements
   - what are the chairs and sofas in this room made of
+  # ADDED 2026-12-03, row 5b-1368 (issue #929), on the owner's answer that
+  # day: how much concrete the walls hold is a takeoff question, this card's.
+  # It reached MEASURE_RUN_QUANTITIES (a read, the wrong job) on lexical, and
+  # PLACE_AREA_REINFORCEMENT, a write, when the row was written.
+  - how much concrete is in the walls

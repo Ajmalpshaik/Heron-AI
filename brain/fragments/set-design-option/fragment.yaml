@@ -13,6 +13,15 @@ version: 1
 source: OFFICIAL
 risk: MODIFY
 
+# OWED WHEN THIS CARD IS NEXT CHANGED - `toWorkset` (FRAGMENT-ISSUES row
+# 5b-861, the owner's answer on issue #917, 2026-12-03). The copies this card
+# makes into an option go on the ACTIVE workset, and nothing can tell it
+# otherwise. The owner: do not widen the PROVEN copy tools for this; add
+# `toWorkset` here "only when it is next changed" - optional, absent: active,
+# read back into a string of its own, as COPY_ELEMENTS version 3 takes it.
+# Until then: set the active workset first, or move the copies after with
+# SET_ELEMENT_WORKSET.
+
 purpose: >
   Puts elements from the main model into a named design option, and refuses -
   clearly, naming the manual step - when Revit's own API makes that impossible.

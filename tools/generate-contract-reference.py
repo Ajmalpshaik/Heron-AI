@@ -268,6 +268,40 @@ def refusals_in(path):
     return out
 
 
+def status_words(tree):
+    """
+    The words a module answers in a `status` field, in capitals.
+
+    AN AGENT THAT ANSWERS WITH A STATUS WORD, NOT A RAISED NAME, REFUSES BY
+    THAT WORD. `heron_hvac.run` answers `"status": "unknown"` and
+    `status = "refused" if ... else ("missing" if ... else "ok")`; its
+    contract declares UNKNOWN, REFUSED and MISSING, because a contract's
+    failure names are UPPER_CASE (heron_contract.validate). Before
+    2026-12-03 the contract named three words the code never sent (row
+    5b-1130); the owner's answer that day was that the contract takes the
+    code's words. Only string constants under a `status` key or assigned to
+    a name `status` are read, so a word in prose does not count.
+    """
+    out = set()
+
+    def take(value):
+        for one in ast.walk(value):
+            if isinstance(one, ast.Constant) and isinstance(one.value, str) \
+                    and one.value.isalpha():
+                out.add(one.value.upper())
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Dict):
+            for key, value in zip(node.keys, node.values):
+                if isinstance(key, ast.Constant) and key.value == "status":
+                    take(value)
+        elif isinstance(node, ast.Assign):
+            if any(isinstance(t, ast.Name) and t.id == "status"
+                   for t in node.targets):
+                take(node.value)
+    return out
+
+
 def mentions(path, seen=None):
     """
     Every refusal name this module could pass on, itself or through the
@@ -306,6 +340,7 @@ def mentions(path, seen=None):
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             out.update(ANYWHERE.findall(node.value))
+    out |= status_words(tree)
 
     if len(seen) == 1:
         here = os.path.dirname(path)

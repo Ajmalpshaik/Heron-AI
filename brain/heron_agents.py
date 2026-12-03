@@ -28,6 +28,8 @@ Store an edge only when it cannot be computed from an artifact on demand."
 
     identity, department, tier, risk .... docs/28-agent-registry.md
     status, step, layer, since .......... the implementing file's own header
+                                          (an add-in agent's status: its
+                                          signed proof, row 5b-1340)
     the file(s) implementing it ......... those headers, via agent-count.py
     input, output, tools, timeout,
     failures, retry ..................... brain/agents/<id>.yaml
@@ -105,6 +107,37 @@ def _agent_count():
     finally:
         os.chdir(cwd)
     return agents, claims, host
+
+
+ADDIN = "revit/Heron.Revit.Addin/"
+_PROOFS = []
+
+
+def proof_status(agent_id):
+    """An ADD-IN agent's status, read off its signed proof.
+
+    THE SIGNED PROOF IS THE STATUS, AND THE HEADER LINE STOPS DECIDING - the
+    owner's answer on issue #913, 2026-12-03 (row 5b-1340). The status used to
+    be the `Heron-Status:` line in the agent's `.cs` header, and the proof's
+    fingerprint hashes that file, so promoting an agent staled the proof that
+    justified it: no add-in agent ever read PROVEN. tools/prove-agent.py owns
+    the proof and its fingerprint, so it is asked (loaded by path, as
+    agent-count.py is above) rather than re-implemented here.
+
+    Returns prove-agent's {"state", "why", "proof"}; if it cannot be loaded,
+    DRAFT with the reason - never the header's word.
+    """
+    if not _PROOFS:
+        path = os.path.join(ROOT, "tools", "prove-agent.py")
+        try:
+            spec = importlib.util.spec_from_file_location("heron_prove_agent", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            _PROOFS.append(module)
+        except (IOError, OSError, ImportError, SyntaxError) as exc:
+            return {"state": "DRAFT", "proof": None,
+                    "why": "tools/prove-agent.py could not be loaded - %s" % exc}
+    return _PROOFS[0].proof_state(agent_id)
 
 
 def header_of(path):
@@ -218,8 +251,22 @@ def record(agent_id, agents=None, claims=None, host=None, deals=None):
                                                     key=lambda kv:
                                                     str(kv[0])))))
 
+    # AN ADD-IN AGENT - every implementation in the add-in - takes its state
+    # from its signed proof, and its header's status is not read (row
+    # 5b-1340). An agent that also has a file outside the add-in keeps its
+    # header, because the agent proof watches only the add-in's files.
+    addin = bool(implementations) and all(f.startswith(ADDIN)
+                                          for f in implementations)
+    proof = proof_status(agent_id) if addin and agent_id not in (host or {}) \
+        else None
+    if proof is not None:
+        disagreements = [d for d in disagreements
+                         if not d.startswith("status:")]
+
     if agent_id in (host or {}):
         state = "HOST"
+    elif proof is not None:
+        state = proof["state"]
     elif implementations:
         state = head.get("status", "DRAFT")
         if disagreements:
@@ -256,6 +303,10 @@ def record(agent_id, agents=None, claims=None, host=None, deals=None):
                           if header_of(path).get("layer")}),
         "step": row["step"],
         "state": state,
+        # Where `state` came from: "signed proof" for an add-in agent (row
+        # 5b-1340), with the proof's own reason; "header" for every other.
+        "state_from": "signed proof" if proof is not None else "header",
+        "state_why": proof["why"] if proof is not None else None,
         "files": files,
         "layer": head.get("layer"),
         "since": head.get("since"),
@@ -337,7 +388,7 @@ def main(argv):
             return 1
         width = max(len(k) for k in found)
         for key in ("id", "name", "role", "department", "tier", "step", "state",
-                    "layer", "since", "files", "contract", "contract_version",
+                    "state_from", "state_why", "layer", "since", "files", "contract", "contract_version",
                     "input", "output", "allowed_tools", "timeout_seconds",
                     "failures", "retry", "unmeasured"):
             value = found.get(key)

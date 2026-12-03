@@ -31,7 +31,7 @@ words does not count)
      finding is given for it.
   3. THE FINDING NAMES THE GROUP AND THE WAY OUT: one finding per group, with
      the group's name and id, UNGROUP_ELEMENTS and "move the whole group".
-  4. THE CARD FOLLOWS THE CODE: version at least 7, and tests/cases.yaml has
+  4. THE CARD FOLLOWS THE CODE: version at least 8, and tests/cases.yaml has
      the grouped negative case with no lock wording.
 
 WHAT IT CANNOT DO
@@ -129,8 +129,8 @@ def main():
 
     print("4. the card follows the code")
     version = re.search(r"^version: (\d+)$", card, re.M)
-    check(version is not None and int(version.group(1)) >= 7,
-          "the card's version is at least 7 (found %s)" % (version.group(1) if version else "none"))
+    check(version is not None and int(version.group(1)) >= 8,
+          "the card's version is at least 8 (found %s)" % (version.group(1) if version else "none"))
     negative = cases.split("\nnegative:", 1)[1] if "\nnegative:" in cases else ""
     check("members of one model group" in negative and "NO \"lock to a" in negative,
           "cases.yaml's negative: a grouped form gets the group finding, no lock wording")

@@ -363,6 +363,48 @@ def check_tools():
             unfinished("%s reports drift" % name)
 
 
+# REPORTS - FINDINGS FOR A PERSON, NEVER THE EXIT CODE. Since 2026-12-03, on
+# the owner's answer to row 5b-1545 (issue #913): the build-matrix agent
+# (HERON-DEV-RGR-014, kept by D-200) is run here as a report. Its baseline,
+# brain/regression-matrix.json, drifted from the tree for weeks twice with
+# nothing running it - the agent was right and nobody was listening. A drift
+# is usually a deliberate project added, so it is a question ("record it with
+# --update, or did a release move under the add-in?"), not a red gate.
+REPORTS = []
+
+
+def check_reports():
+    """Checkers whose finding is a question for a person. Never UNFINISHED."""
+    print()
+    print("REPORTS - a finding here is a question, not a failure")
+    script = os.path.join(ROOT, "brain", "heron_buildmatrix.py")
+    try:
+        proc = subprocess.run([sys.executable, script],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              cwd=ROOT, env=child_env(), timeout=120,
+                              universal_newlines=True)
+    except subprocess.TimeoutExpired:
+        line = "heron_buildmatrix.py did not finish in 120 s - NOT RUN"
+        print("  NOT RUN %s" % line)
+        REPORTS.append(line)
+        return
+    if proc.returncode == 0:
+        print("  ok    heron_buildmatrix.py - the build matrix matches its baseline")
+        return
+    moved = [one.strip() for one in proc.stdout.splitlines()
+             if one.strip().startswith("MOVED")]
+    if proc.returncode == 1:
+        line = ("the build matrix no longer matches brain/regression-matrix.json "
+                "(%s) - if the move was deliberate, `python brain/heron_buildmatrix.py "
+                "--update` records it; if not, a release moved under the add-in"
+                % ("; ".join(moved) or "see python brain/heron_buildmatrix.py"))
+    else:
+        line = ("heron_buildmatrix.py exited %d - NOT RUN, read its output"
+                % proc.returncode)
+    print("  REPORT %s" % line)
+    REPORTS.append(line)
+
+
 def check_agents():
     """Agents claimed by code, and agents a built step should have produced."""
     print()
@@ -662,6 +704,7 @@ def main():
     check_capabilities_and_graph()
     check_brain_is_reachable()
     check_register()
+    check_reports()
 
     print()
     print("=" * 62)
@@ -683,6 +726,12 @@ def main():
         print("  needs %s:" % needs)
         for what in by_need[needs]:
             print("     - %s" % what)
+
+    print()
+    print("REPORTS - %d question(s) for a person; they never change the exit "
+          "code:" % len(REPORTS))
+    for line in REPORTS:
+        print("  - %s" % line)
 
     print()
     print("The exit code follows the UNFINISHED list only. Waiting is not")
