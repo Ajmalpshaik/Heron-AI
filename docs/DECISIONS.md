@@ -263,7 +263,7 @@
 | [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
 | [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
-| [D-224](#d-224--a-request-for-a-job-no-tool-does-on-the-modellers-revit-release-is-told-so-plainly-naming-the-tool-for-another-release) | A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release | ✅ Accepted · 2026-12-03 |
+| [D-235](#d-235--a-request-for-a-job-no-tool-does-on-the-modellers-revit-release-is-told-so-plainly-naming-the-tool-for-another-release) | A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2092,12 +2092,13 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
 
-## D-224 — A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release
+## D-235 — A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as rows 5b-1388 and 5b-1389 (issue #931): what should a request reach when no card can do that job on that release?
+**Numbering:** written as D-224; renumbered D-235 on 2026-12-03 with `tools/renumber.py` - renumbered for the 2026-12-03 parallel sessions, on the orchestrator's allocation (several branches had taken D-222 to D-230).
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #931](https://github.com/Ajmalpshaik/Heron-AI/issues/931#issuecomment-7381537635): *"Accept 'Heron says it cannot be done on this release' (what `main` does) - close"*.
 **Written by:** nested session B13, from that comment (D-206 item 2).
 
 A request for a job no tool does on the modeller's release is told so plainly and first: the lookup names the tool that does it and its releases, says Heron cannot do it on this release and that it is done by hand in Revit, and offers nothing in its place unless that tool does exactly the job. No placeholder card is written. It records what `lookup`'s `other_release` and `_other_release_lines` already do (issues #799, #853).
 
-**Full record:** [`decisions/D-224.md`](decisions/D-224.md)
+**Full record:** [`decisions/D-235.md`](decisions/D-235.md)
