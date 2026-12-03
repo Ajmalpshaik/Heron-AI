@@ -1,0 +1,82 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-039
+semantic-identity: "which paper sizes the chosen printer offers, and which one it prints on now"
+kind: action
+domain: revit.sheets
+capability: LIST_PAPER_SIZES
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# ROW 158, ISSUE #954 (2026-12-03): "what paper sizes can i print" was
+# declared on SET_PRINT_SETTINGS, a MODIFY, so the question resolved by
+# identity to a write (D-86). No read gave the paper sizes a printer offers -
+# LIST_EXPORT_SETUPS gives each SAVED print setting's paper, not the driver's
+# list. This is that read; the sentence moved here from it.
+#
+# THE SIZES BELONG TO THE PRINTER, not the project: Revit offers what the
+# printer chosen in File > Print offers, so the printer is named beside the
+# list, kept in the driver's own order.
+#
+# READ ONLY - opens no transaction, sets and prints nothing.
+purpose: >
+  Lists the paper sizes the printer chosen in File > Print offers, names that
+  printer, and says which paper it prints on now. It changes nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+  provides:
+    - name: paperSizes
+      # ONE STRING, a size per line, in the order the driver gives them.
+      role: result
+      type: string
+    - name: sizeCount
+      role: result
+      type: int
+    - name: printerName
+      # The printer the sizes came from - another printer offers another list.
+      role: result
+      type: string
+    - name: currentPaper
+      # The current print setting's paper; empty when Revit would not give it.
+      role: result
+      type: string
+    - name: unnamedSizes
+      # Sizes the driver gave with no name, passed over and counted (D-64).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. PrintManager with PrinterName,
+  PaperSizes and PrintSetup, PaperSize.Name and PrintParameters.PaperSize are
+  present 2020 through 2027 - read off the reference assemblies with
+  tools/api-surface on 2026-12-03. What is not stable is the driver
+  underneath: one that throws part way is said so, never read as no sizes.
+
+# ROUTING - the same rows are in SET_PRINT_SETTINGS and LIST_EXPORT_SETUPS.
+#
+#   "what paper sizes can i print"       -> here. A QUESTION
+#   "set the paper size for printing"    -> SET_PRINT_SETTINGS. A CHANGE
+#   "list the export setups"             -> LIST_EXPORT_SETUPS - the saved
+#                                           settings, each with its paper
+#   "print these to PDF"                 -> EXPORT_SHEETS_TO_PDF
+
+utterances:
+  # MOVED 2026-12-03 from SET_PRINT_SETTINGS (row 158, issue #954).
+  - what paper sizes can i print

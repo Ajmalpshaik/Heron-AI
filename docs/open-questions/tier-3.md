@@ -1595,4 +1595,54 @@ No option is recommended here: the session that found this was asked to record t
 
 **Recommended: (a)** - it is the only one that helps wordings nobody has written down yet, and the card already shows the way.
 
+**The same limit, found again 2026-12-03 (session S30, issues [#1127](https://github.com/Ajmalpshaik/Heron-AI/issues/1127), [#1365](https://github.com/Ajmalpshaik/Heron-AI/issues/1365) and [#1612](https://github.com/Ajmalpshaik/Heron-AI/issues/1612)).** On the same search, each of these reads is FIRST or near first by words for a question it answers, and too far down by nearness to win, so the question reaches a change: `LIST_REVISIONS` for *"what numbering does revision C use"* (4th to 6th by nearness; `DELETE_REVISION_NUMBERING_SEQUENCE` answers), `LIST_LINKED_MODELS` for *"is the architectural link set to room bounding"* (7th; `SET_LINK_ROOM_BOUNDING`), `READ_ELEMENT_PARAMETERS` for *"how thick is the insulation on these pipes"* (11th; `SET_MEP_INSULATION`), `REPORT_CURTAIN_ELEMENTS` for *"list the curtain systems in the model"* (outside the shortlist; `RUN_SYSTEMS_ANALYSIS`), and `REPORT_WALL_ATTACHMENTS` for *"tell me if the walls meet the roof"* (3rd; `SHAPE_WALL_TOPS_TO_ROOF`). One or two lines on each were measured and taken back - they moved nothing, or tipped another sentence ([rows 5b-1924](../fragment-issues/row-5b-1924.md), [5b-2028](../fragment-issues/row-5b-2028.md), [5b-2122](../fragment-issues/row-5b-2122.md)). An answer of (a) here would be asked of these cards too, each measured on its own.
+
 **Nothing is changed until this is answered.** **Not checked:** what (a) moves on the other cards' sentences; the owner's PC (it ranks on the same search and should answer the same).
+
+---
+
+### 🟡 Q-109 — Should a standards packet also read the pinned project's own documents - each under its own label, or with the project's rule put first - once the model's id is proven in Revit? *(asked 2026-12-03, from WN-8 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005))*
+
+**Tracked as GitHub issue [#1634](https://github.com/Ajmalpshaik/Heron-AI/issues/1634) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** WN-8 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005): item 5 of the PC queue of 2026-09-09, *"the project knowledge scope"* ([the archived handover](../handover-archive/2026-11-24-the-long-handover-kept-whole-when-handover-was-cut-to-one-page.md)). Read in the code 2026-12-03, not run: `_Open._prepare` in [`heron_brain.py`](../../mcp/server/heron_brain.py) opens only the GLOBAL store (`SCOPE.open_scope(SCOPE.GLOBAL)`, twice - the open and the reopen after a rebuild). That is right for the tool library, which is one library for every project ([10 §2](../10-memory-and-knowledge.md#2-project-context-isolation)). It also means `heron_context` reads document clauses from the GLOBAL store alone, and its situation part says `knowledge scope: global` on every packet: a document a modeller kept *"for this project only"* never reaches a standards packet. `heron_standards` already reads the project's store when it is given the pinned model's key - one store open at a time, each answer under its own label, no winner chosen ([`heron_conflict.py`](../../brain/heron_conflict.py)).
+
+**What is decided, and what is not.** [10 §2](../10-memory-and-knowledge.md#2-project-context-isolation) rule 2: the scope is resolved from the active Revit model before anything is read. [20 §2](../20-knowledge-trust-and-conflict.md#2-knowledge-hierarchy): project knowledge comes first and must never silently replace the company default - and as built that order is named and **not applied**. Nothing says whether a context packet reads one scope or several, or which comes first. The key that names a project's store is the model's own id ([D-113](../decisions/D-113.md), still **Proposed**), which Revit 2020 to 2023 do not have ([Q-60](tier-2.md)). That it stays the same across a save, a rename and a move of the model is NEEDS-CHECKING [A11](../needs-checking/group-a.md), issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968), **never run in Revit**.
+
+**The question, in a modeller's words: when the chat is pinned to a project that has its own documents, should Heron's standards packet read them too - and if so, beside the company and general ones, or ahead of them?**
+
+- **(a) Both, each under its own label** - the packet reads the general store as today, then the pinned project's store, and shows the project's clauses as their own part, saying which project they came from; no winner, as `heron_standards` does. Where the model has no id (Revit 2020 to 2023, an old add-in) the packet says the project's documents were not read. **Cost:** a second store opened per packet; waits for A11 to pass in Revit and D-113 to be accepted.
+- **(b) Project first** - the same two reads, and the project's clause is put ahead, the packet saying it differs from the company default (20 §2 applied). **Cost:** the first place the order is applied, against today's rule that nothing picks a winner; the same wait as (a).
+- **(c) Leave it** - project documents reach a chat only through `heron_standards`; the packet keeps saying `knowledge scope: global`. **Cost:** a standard kept for this project is never in the packet the host plans from.
+
+**Recommended: (a)** - it keeps one project's knowledge in its own store and its own label, matches what `heron_standards` already does, and decides no winner the owner has not chosen.
+
+**Nothing is changed until this is answered, and A11 has passed.** **Not checked:** any of it in Revit; whether any other brain tool that opens the store through `_Open` needs the project's documents too.
+
+---
+
+### 🟡 Q-110 — The family method is named beside hundreds of requests that never say "family". Offer it only when the request says "family", and name a second method only when it matches as well as the first? *(asked 2026-12-03, from row 5b-2094)*
+
+**Tracked as GitHub issue [#1637](https://github.com/Ajmalpshaik/Heron-AI/issues/1637) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2094](../fragment-issues/row-5b-2094.md), issue [#1544](https://github.com/Ajmalpshaik/Heron-AI/issues/1544). `heron_lookup` names up to two job methods beside its answer ([`heron_skill.methods_for`](../../brain/heron_skill.py)): any method that uses one of the tools the search returned and shares one word with the request. The family method [`family-creation`](../../brain/skills/family-creation.yaml) uses many tools and its example sentences say *material*, *duct*, *connector*, *equipment*, *parameter* and *no*, so it is named beside *"what connectors does this pump have"*, *"list the materials in this model"* and *"make a schedule of the mechanical equipment"*. On 2026-12-03 (session S33, main `98c91421`, the one search every PC uses, no Revit) 1570 requests were run through `heron_brain.lookup` - every question and sentence in `tests/data` and every method's own example sentences - and **227 that never say "family" named the family method**: 166 through the word *material*, 41 through *duct*. *"Which toilet has no exhaust"* is fixed by this change (the tool it linked through is held back - nothing else moved).
+
+**What was measured for the rest, replayed over the same 1570 requests:**
+
+- Holding more of its tools back - the row's own finding, again: each tool held back frees the place and another method takes it.
+- **A rule for every method** - a request must share a word of the method's name, or one most of its example sentences say: 634 or 617 requests move, and 12 or 11 of the methods' own example sentences stop naming their method. Refused, as row 5b-2090 refused the same kind of rule.
+- **The family method only for a request that says "family"** (every one of its 13 example sentences says it): it is named 309 times, then 83, and no method loses its own sentence. But in 35 requests another method takes the freed second place - *mass-family-creation* beside *"list the materials in this model"*, *tag-family-creation* beside *"make a schedule of the mechanical equipment"*. The same word rule on every family method is refused: 10 of their own example sentences would lose their method, because they do not say "family" (*"make a pipe tee fitting that works with routing preferences"*).
+- **A second method only when it shares as many of the request's words as the first**: alone, 484 requests keep one method in place of two, nothing new is named, no method loses its own sentence; the family method 309 to 205.
+- **The two together**: 641 requests move, the family method 309 to 43, 18 requests that named a method name none, and a few still gain another family method (*mass-family-creation* in 3).
+
+**Already true without a change:** a request the host marks as a question (`heron_lookup` with `question` true, and every lookup `revit_read` makes) is never named a method that changes the model ([D-128](../decisions/D-128.md), row 5b-650). Asked that way, *"what connectors does this pump have"*, *"list the materials in this model"* and *"which toilet has no exhaust"* already name no family method. *"Make a schedule of the mechanical equipment"* is a change, so the rule does not reach it.
+
+**The question, in a modeller's words: when you ask Heron something that is not about building a family, the family method still shows beside the answer. How strict should Heron be about which job methods it names?**
+
+- **(a) The family method only when you say "family".** A new line on the method lists the word a request must say; only the family method gets it. **Cost:** a request like *"make an air terminal with a duct connector"* (no word "family") loses the method, and the freed second place goes to another weak match in 35 of the 1570.
+- **(b) (a), and a second method only when it matches as well as the first.** **Cost:** most answers name one method, not two - 641 requests change - and 18 that named a weak method name none.
+- **(c) Leave it.** The host's question mark already clears the three questions. **Cost:** a change request like the schedule one keeps the family method beside it, and so do the 227.
+
+**Recommended: (b)** - (a) alone only moves the problem to another method, which is what this row was opened for; the second-place rule is what stops that.
+
+**Nothing is changed until this is answered.** **Not checked:** the owner's PC (it ranks on the same search and should answer the same); any Revit release but the lookup's default; the live lookup after (a) or (b) - both were measured by replaying `methods_for` over the recorded lookups, which reproduced the live run with no difference; whether a host sets `question` the way the tool asks.

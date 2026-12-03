@@ -378,3 +378,6 @@ utterances:
   # ("fix the remaining open rows in 956"). Levels taken over from a link. At the END, so the eight the
   # re-ranker reads (D-134) are unchanged.
   - copy the levels across from the link
+  # ADDED 2026-12-03, row 5b-1848 (issue #1039). "I need the architect's grids
+  # in our file" reached CREATE_GRIDS, a write that draws new grids.
+  - I need a copy of their levels and grids here

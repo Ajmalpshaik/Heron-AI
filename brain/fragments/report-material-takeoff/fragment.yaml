@@ -303,3 +303,7 @@ utterances:
   - which materials carry the most carbon
   - calculate the carbon of the structure by type
   - where are the carbon hotspots in this model
+  # ADDED 2026-12-03, row 5b-2128 (issue #1627). A short question about what
+  # selected elements are made of reached SET_MATERIAL_PROPERTIES, a write.
+  - what material are these elements
+  - what are the chairs and sofas in this room made of
