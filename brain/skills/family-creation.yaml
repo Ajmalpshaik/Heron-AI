@@ -1587,6 +1587,15 @@ not-offered-by:
   - DELETE_ELEMENTS
   - REPORT_OPEN_DOCUMENTS
 
+# The words a request must say, one at least, for this method to be offered
+# at all (heron_skill.methods_for). Since 2026-12-03, the owner's answer (b)
+# to Q-110 (row 5b-2094): its sentences say "material", "duct", "connector"
+# and "equipment", so it was named beside requests that never say "family" -
+# 222 of 1600 replayed that day, "list the materials in this model" among
+# them. Every one of its own sentences above says "family".
+offered-when-said:
+  - family
+
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).
 preconditions:

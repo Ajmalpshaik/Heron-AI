@@ -534,6 +534,78 @@ def main():
                 ("every need held back", list(_fam12.needs()))):
             check(_held12(_bad12), "validate() refuses %s" % _why12)
 
+    print()
+    print("13. A FAMILY METHOD ONLY FOR A FAMILY REQUEST; A SECOND METHOD ONLY IF AS GOOD")
+    # Q-110, answered (b) by the owner on 2026-12-03 (row 5b-2094, issue
+    # #1544). The capabilities the lookup returned for these words on
+    # 2026-12-03 (lexical, main 7c88bfa2); only the skills decide here.
+    # Before: the family method beside all three; with it held to "family"
+    # alone, mass-family-creation and tag-family-creation took its place.
+    _rows13 = (
+        ("what connectors does this pump have",
+         ["REPORT_CONNECTORS", "REPORT_FAMILY_CONNECTORS", "CONNECT_OPEN_ENDS",
+          "SET_FAMILY_CONNECTOR_ROLES", "REPORT_CONNECTOR_LOADS"]),
+        ("list the materials in this model",
+         ["LIST_MATERIALS", "TRANSFER_MATERIALS_BETWEEN_DOCUMENTS",
+          "CREATE_STARTER_MATERIALS", "FIND_PURGEABLE_ELEMENTS",
+          "SET_MATERIAL_APPEARANCE"]),
+        ("make a schedule of the mechanical equipment",
+         ["CREATE_SCHEDULE", "CREATE_PANEL_SCHEDULES", "ADD_SCHEDULE_FIELDS",
+          "FIND_VIEWS", "SET_FAMILY_SETTINGS"]))
+    _family13 = [s_ for s_ in _methods12.values() if s_.offered_when_said()]
+    check(_fam12 is not None and _fam12.offered_when_said() == ["family"],
+          "family-creation is offered only for a request that says \"family\"")
+    check(all("family" in s_.offered_when_said() for s_ in _family13)
+          and all(s_.id.endswith("family-creation") for s_ in _family13),
+          "only methods that build a family hold to their words, each to "
+          "\"family\" (%d)" % len(_family13))
+    for _said13, _caps13 in _rows13:
+        _named13 = [s_.id for s_ in SKILL.methods_for(
+            _methods12.values(), _said13, _caps13)]
+        check(not [m_ for m_ in _named13 if m_.endswith("family-creation")],
+              "\"%s\" names no family method - %s" % (_said13, _named13))
+    # Every method's own sentences still name it: validate() refuses a word
+    # list one of them does not say, and methods_for is asked them here.
+    for _s13 in _family13:
+        for _u13 in _s13.utterances():
+            check(SKILL.methods_for([_s13], _u13, _s13.needs()) == [_s13],
+                  "%s is offered for its own %r" % (_s13.id, _u13))
+    if _fam12 is not None:
+        def _said13v(value):
+            data = _copy12.deepcopy(_fam12.data)
+            data["offered-when-said"] = value
+            return [p_ for p_ in SKILL.validate(SKILL.Skill(data, _fam12.path))
+                    if "offered-when-said" in p_]
+
+        check(not _said13v(["family"]), "family-creation's own field validates clean")
+        for _why13, _bad13 in (
+                ("a word none of its own sentences says", ["mass"]),
+                ("a plural, which a request is never read as", ["families"]),
+                ("two words in one", ["revit family"]),
+                ("a word every request has", ["make"]),
+                ("an empty list", []),
+                ("a field that is not a list", "family")):
+            check(_said13v(_bad13), "validate() refuses %s" % _why13)
+    # Rule 2: a second method sharing fewer of the request's words than the
+    # first is not named. Two scratch methods on one need, the second
+    # sharing one word of the two the first shares.
+    _a13 = SKILL.Skill({"id": "a-job", "name": "a job", "risk": "READ",
+                        "utterances": ["count the ducts"],
+                        "needs": ["MAKE_PIPE"]}, "a.yaml")
+    _b13 = SKILL.Skill({"id": "b-job", "name": "b job", "risk": "READ",
+                        "utterances": ["paint the ducts"],
+                        "needs": ["MAKE_PIPE"]}, "b.yaml")
+    _c13 = SKILL.Skill({"id": "c-job", "name": "c job", "risk": "READ",
+                        "utterances": ["count the ducts again"],
+                        "needs": ["MAKE_PIPE"]}, "c.yaml")
+    check([s_.id for s_ in SKILL.methods_for(
+        [_b13, _a13], "count the ducts", ["MAKE_PIPE"])] == ["a-job"],
+          "a second method sharing fewer words than the first is not named")
+    check([s_.id for s_ in SKILL.methods_for(
+        [_b13, _a13, _c13], "count the ducts", ["MAKE_PIPE"])]
+          == ["a-job", "c-job"],
+          "one sharing as many words as the first still is")
+
     # THE "Skills in ..." LINE NEVER RAISES (row 5b-2086, its last call). A
     # suite points SKILLS_DIR at a scratch folder, which on the owner's PC is
     # on C: while the checkout is on D:, and os.path.relpath raises across
