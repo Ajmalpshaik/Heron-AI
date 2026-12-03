@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `containerKind` and `includeLinks`
 // are in scope; leaves `findings`, `groupNames`, `groupCounts`, `placed`,
-// `unplaced`, `linksSearched` and `linkedMatches` behind.
+// `unplaced`, `linksSearched`, `linkedMatches` and `elementContainers` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -50,6 +50,16 @@
 // not run; the owed Revit run says. findings counts the elements taken in plan
 // above a container's volume. Every other rule is version 3's.
 //
+// VERSION 5 (2026-12-03, row 158, issue #954, the owner's choice (a)): EACH
+// ELEMENT WITH ITS ROOM. The sweep already finds each element's room, space or
+// zone and only counted them, so "which room is each device in" had no read
+// and was declared on ASSIGN_LOCATION_DATA, which WRITES the answer down
+// (D-86). `elementContainers` now lists each element handed in - category,
+// name, id - with the group it was counted in, the same group the counts
+// use, so the two never disagree. The first 500 elements; past that one line
+// says how many more and that the counts still hold them all. Nothing else
+// changed: the same test, the same groups, the same counts.
+//
 // VERSION 3: A ROOM'S NAME IS ITS NAME PARAMETER. Revit's `Name` of a room or
 // space already carries its number, so version 2's label read "Room 1 1"
 // (its own proof). The label is ROOM_NAME and the number, as
@@ -87,6 +97,10 @@ var groupNames = new List<string>();
 var groupCounts = new List<int>();
 var placed = 0;
 var unplaced = 0;
+// VERSION 5: one line per element handed in, with the group it was counted in.
+var elementContainers = new List<string>();
+var listedLimit = 500;
+var notListed = 0;
 
 var kind = (containerKind ?? "").Trim().ToLower();
 
@@ -520,7 +534,24 @@ else
         }
 
         if (group.StartsWith("(")) unplaced++; else placed++;
+
+        // VERSION 5: the element named as a modeller sees it, and its group.
+        if (elementContainers.Count < listedLimit)
+        {
+            var categoryName = "";
+            try { categoryName = element.Category == null ? "" : element.Category.Name; } catch (Exception) { }
+            var elementName = "";
+            try { elementName = element.Name ?? ""; } catch (Exception) { }
+            elementContainers.Add(string.Format("{0}{1} (id {2}): {3}",
+                categoryName.Length > 0 ? categoryName + " - " : "", elementName,
+                element.Id.ToString(), group));
+        }
+        else notListed++;
     }
+
+    if (notListed > 0)
+        elementContainers.Add(string.Format("{0} more element(s) not listed here - the first {1} are; "
+            + "the counts above still hold every one", notListed, listedLimit));
 
     // Largest group first, by a plain selection pass over the two lists together
     // - which keeps them honestly in step at these sizes.
