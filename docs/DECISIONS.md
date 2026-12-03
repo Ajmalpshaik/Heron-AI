@@ -259,6 +259,7 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
+| [D-224](#d-224--a-device-in-the-ceiling-void-is-in-the-room-below-it-plan-position-at-the-rooms-own-height-on-its-own-storey) | A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2043,3 +2044,12 @@ A method's `offered-when-said` lists words a request must say, one at least, for
 A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
+
+## D-224 — A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as row 5b-175 on issue #923: should a device in the ceiling void above a room count as in the room?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #923](https://github.com/Ajmalpshaik/Heron-AI/issues/923#issuecomment-7381534697) and [issue #1457](https://github.com/Ajmalpshaik/Heron-AI/issues/1457#issuecomment-7381552800): *"a ceiling-void device counts as in the room below."*
+
+A device inside a room's volume is in it; otherwise it is in the room when it is in plan of the room - asked at the room's own height, the mid-height of its box - and on the room's storey: at or above its floor, below the larger of the next storey level up and the room's own top. FILTER_ELEMENTS_IN_ROOM, CHECK_ROOM_MEP_COMPLETENESS and COUNT_BY_SPATIAL_CONTAINER keep this one rule, as ASSIGN_LOCATION_DATA already did; all three are DRAFT until NEEDS-CHECKING Group SC is run.
+
+**Full record:** [`decisions/D-224.md`](decisions/D-224.md)
