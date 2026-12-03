@@ -378,9 +378,9 @@ Once it is proved, you will ask: *"change these fabrication parts to the High Pr
 
 **DRAFT - runs in a chat, and its answer says so.** It changes nothing in the model, so it is not refused, but it has not been proved on a real model yet.
 
-**What it does:** an air terminal joined to a duct of another air system - a supply diffuser on a return duct - a read.
+**What it does:** a diffuser or grille on the wrong air system - supply on return - a read.
 
-Checks each air terminal against what it is physically joined to and flags one on another air system - a supply diffuser tapped into a return duct, a return or exhaust grille on a supply duct. The terminals given, or with none given every Air Terminal in the model. Joined is read off the connectors' real partners, not Revit's connected flag; a terminal joined to nothing, or whose system cannot be read, is named apart and never counted as right. Changes nothing.
+Checks each diffuser and grille against what it is physically joined to and flags one on another air system - a supply diffuser tapped into a return run, a return or exhaust grille on a supply run. The ones given, or with none given every one in the model. Joined is read off the real partners, not Revit's flag; one joined to nothing, or whose system cannot be read, is named apart and never counted as right. Changes nothing.
 
 | | |
 |---|---|
@@ -399,7 +399,7 @@ Checks each air terminal against what it is physically joined to and flags one o
 3. In a Claude chat, ask in your own words, for example *"check the air terminals are on the right air system"*.
 4. Heron answers in the chat. Nothing in the model changes.
 
-Other ways to ask: *"flag a supply diffuser tapped into a return duct"* · *"report terminals connected to a duct of another system"*
+Other ways to ask: *"flag a supply diffuser tapped into a return duct"* · *"find grilles on the wrong duct system"*
 
 <a id="check-fixture-connectivity"></a>
 

@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-MEP-105
-semantic-identity: "an air terminal joined to a duct of another air system - a supply diffuser on a return duct - a read"
+semantic-identity: "a diffuser or grille on the wrong air system - supply on return - a read"
 
 # WHY IT EXISTS - comments, not `purpose`, because `purpose` is searched.
 #
@@ -37,13 +37,12 @@ source: OFFICIAL
 risk: READ
 
 purpose: >
-  Checks each air terminal against what it is physically joined to and flags
-  one on another air system - a supply diffuser tapped into a return duct, a
-  return or exhaust grille on a supply duct. The terminals given, or with none
-  given every Air Terminal in the model. Joined is read off the connectors'
-  real partners, not Revit's connected flag; a terminal joined to nothing, or
-  whose system cannot be read, is named apart and never counted as right.
-  Changes nothing.
+  Checks each diffuser and grille against what it is physically joined to and
+  flags one on another air system - a supply diffuser tapped into a return
+  run, a return or exhaust grille on a supply run. The ones given, or with
+  none given every one in the model. Joined is read off the real partners,
+  not Revit's flag; one joined to nothing, or whose system cannot be read, is
+  named apart and never counted as right. Changes nothing.
 
 contract:
   needs:
@@ -106,5 +105,5 @@ compatibility-note: >
 utterances:
   - check the air terminals are on the right air system
   - flag a supply diffuser tapped into a return duct
-  - report terminals connected to a duct of another system
-  - find grilles joined to the wrong duct system
+  - find grilles on the wrong duct system
+  - report terminals whose air system differs from their duct's
