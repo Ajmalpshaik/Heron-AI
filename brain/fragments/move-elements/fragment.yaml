@@ -9,10 +9,19 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 8
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 9 (2026-12-04) - ONE PINNED ELEMENT TOOK THE WHOLE MOVE DOWN, still
+# DRAFT. FRAGMENT-ISSUES row 5b-2166, issue #1766: on Revit 2020 (NEEDS-CHECKING
+# Group QS, QS12) a pinned Revit link moved by an offset made Revit refuse the
+# job at commit - "Can't move pinned element." - and every element went back.
+# Each element is now asked `Pinned` before it is moved; a pinned one is not
+# moved, lands in `blocked` and in the new `pinned`, and is named with the way
+# to unpin it, while the rest still move. impl/ changed, so DRAFT until QS12's
+# pinned leg is run again (D-30).
+#
 # VERSION 8 (2026-12-03) - A GROUP MEMBER IN A FAMILY WAS BLAMED ON A LOCK,
 # still DRAFT. FRAGMENT-ISSUES row 5b-2150, issue #1727: on Revit 2020
 # (NEEDS-CHECKING Group QS, QS11) two extrusions inside a model group did not
@@ -226,6 +235,13 @@ contract:
       # and moves nothing on a group member, so this is what stops that
       # reading as success (D-52). `refusal` since 2026-12-03 (row 5b-1505):
       # the reply prints it every time, never as "unchanged from the last reply".
+      role: refusal
+      type: IList<ElementId>
+    - name: pinned
+      # VERSION 9 (row 5b-2166). Elements handed in that are pinned, so not
+      # moved - asked before the move, because Revit refuses a pinned one only
+      # at commit and that refusal rolls back every other element. Each is in
+      # `blocked` too. Printed every time, like `blocked`.
       role: refusal
       type: IList<ElementId>
     - name: unverified
