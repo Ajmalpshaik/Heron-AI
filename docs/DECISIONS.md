@@ -263,9 +263,9 @@
 | [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
 | [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
-| [D-231](#d-231--a-move-refuses-when-the-file-in-front-is-not-the-file-its-preview-was-made-in-and-says-another-copy-or-a-save-as-never-closed) | A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed | ✅ Accepted · 2026-12-03 |
-| [D-232](#d-232--a-hand-run-fills-a-second-set-of-elements-from-the-first-only-with-keep-chain-as-the-batch-run-does) | A hand run fills a second set of elements from the first only with keep-chain, as the batch run does | ✅ Accepted · 2026-12-03 |
-| [D-233](#d-233--a-chat-never-deletes-a-revit-link---its-type-or-a-placement---until-a-revit-run-shows-a-rollback-brings-one-back) | A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back | ✅ Accepted · 2026-12-03 |
+| [D-228](#d-228--a-move-refuses-when-the-file-in-front-is-not-the-file-its-preview-was-made-in-and-says-another-copy-or-a-save-as-never-closed) | A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed | ✅ Accepted · 2026-12-03 |
+| [D-229](#d-229--a-hand-run-fills-a-second-set-of-elements-from-the-first-only-with-keep-chain-as-the-batch-run-does) | A hand run fills a second set of elements from the first only with keep-chain, as the batch run does | ✅ Accepted · 2026-12-03 |
+| [D-230](#d-230--a-chat-never-deletes-a-revit-link---its-type-or-a-placement---until-a-revit-run-shows-a-rollback-brings-one-back) | A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2094,32 +2094,32 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
 
-## D-231 — A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed
+## D-228 — A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as row 5b-1060 (issue #1103): two copies of one model file share every id Heron reads except their path - should the move also compare the path?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written."*
-**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227. Renumbered from D-228 to D-231 on 2026-12-03 with `tools/renumber.py`, because claude/b1-910 and claude/b15-954-1006 hold D-228 too.
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227.
 
 The move's approval compares the file's path beside the model's key. Another copy of the file, or the same model saved under a new name, is refused before anything opens - `document_other_file`, saying which it may be and to ask again, never *closed*; a copy still open elsewhere is named by its file. Owed: OS3.
 
-**Full record:** [`decisions/D-231.md`](decisions/D-231.md)
+**Full record:** [`decisions/D-228.md`](decisions/D-228.md)
 
-## D-232 — A hand run fills a second set of elements from the first only with keep-chain, as the batch run does
+## D-229 — A hand run fills a second set of elements from the first only with keep-chain, as the batch run does
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as row 129 (issue #1103): a hand run (`prove`) passes the first step's elements to the next step; a batch run (`validate`) does not unless `keep-chain` is set. Which should change to match the other?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written."*
-**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227. Renumbered from D-229 to D-232 on 2026-12-03 with `tools/renumber.py`, because claude/b16-worknotes and claude/b2-912-914 hold D-229 too.
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227.
 
 `prove` resets the chain before a step whose two element sets the chain would fill from one, as `validate` does, unless `--keep-chain` is given; a hand success then predicts a batch one. Owed: PF7.
 
-**Full record:** [`decisions/D-232.md`](decisions/D-232.md)
+**Full record:** [`decisions/D-229.md`](decisions/D-229.md)
 
-## D-233 — A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back
+## D-230 — A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as row 5b-1904 (issue #1103): until a Revit run (Group OS, OS13) shows whether Discard brings a deleted link back, should Heron refuse to delete a Revit link from a chat?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written."*
-**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227. Renumbered from D-230 to D-233 on 2026-12-03 with `tools/renumber.py`, because claude/b19-1063 holds D-230 too.
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227.
 
 `DELETE_ELEMENTS` handed a Revit link type or placement is refused before it runs, and any run Revit counts deleting a link is rolled back and refused, on every kept run and every run the server sends - until OS13 shows a rollback brings a link back. Owed: OS17.
 
-**Full record:** [`decisions/D-233.md`](decisions/D-233.md)
+**Full record:** [`decisions/D-230.md`](decisions/D-230.md)
