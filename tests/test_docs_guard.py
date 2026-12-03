@@ -262,14 +262,17 @@ def main():
               "(HERON-DOC-RDM-007)")
         readme = os.path.join(tree, "README.md")
         kept = io.open(readme, encoding="utf-8").read()
+        # A NUMBER NO REGISTER WILL REACH. This planted "99 answered" until
+        # 2026-12-03, when Q-111 made 99 the true count and the planted claim
+        # stopped being false - the guard was right to let it through.
         io.open(readme, "w", encoding="utf-8").write(
-            kept + "\n\nOf these, 99 answered and 3 open.\n")
+            kept + "\n\nOf these, 9999 answered and 3 open.\n")
         code, out = run_guard(tree)
-        check(code != 0, "the guard fails on a README that claims 99 answered")
+        check(code != 0, "the guard fails on a README that claims 9999 answered")
         tail = out.split("THE SAME CLAIM", 1)[-1]
         check("README.md" in tail,
               "and names README.md as the file that said it")
-        check("99" in tail, "quoting the number it did not believe")
+        check("9999" in tail, "quoting the number it did not believe")
         io.open(readme, "w", encoding="utf-8").write(kept)
 
         print("\n4. a broken reference planted in an architecture doc is "

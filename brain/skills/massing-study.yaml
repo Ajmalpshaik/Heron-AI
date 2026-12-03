@@ -228,7 +228,7 @@ purpose: |
      curtain systems made, slabs made - each read back, each against Stage
      0's table.
      -> REPORT_MASSES (PROVEN); FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then
-        COUNT_ELEMENTS (PROVEN) for the walls, curtain systems and floors.
+        COUNT_ELEMENTS (DRAFT, a read) for the walls, curtain systems and floors.
   2. Look at it.
      -> revit_view_image of the 3D view.
   Report: the final report below.

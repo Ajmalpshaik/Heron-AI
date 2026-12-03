@@ -278,6 +278,7 @@ namespace Heron.BindingNote.TestHost
             TakenBack();
             StoppedPartWay();
             SetupFirst();
+            LinkedRead();
 
             Console.WriteLine();
             if (Failures.Count > 0)
@@ -288,6 +289,89 @@ namespace Heron.BindingNote.TestHost
             Console.WriteLine("PASSED - " + _checks + " checks. A partial revival no longer");
             Console.WriteLine("reads like a deliberate narrowing.");
             return 0;
+        }
+
+        /// <summary>
+        /// OPEN-QUESTIONS Q-111, answered (a) on 2026-12-03: a reading tool
+        /// whose card says `linked: read` takes elements a step found in a
+        /// linked model; every other need keeps the row-75 refusal word for
+        /// word. By reflection, for Foreign's reason: against the code before
+        /// this, none of these rules exists and every check below fails.
+        /// </summary>
+        private static void LinkedRead()
+        {
+            Console.WriteLine();
+            Console.WriteLine("Only a reading tool that says so takes a linked model's elements (Q-111)");
+            const BindingFlags Rule = BindingFlags.NonPublic | BindingFlags.Static;
+            var takesRule = typeof(HeronBindingNote).GetMethod("TakesLinked", Rule);
+            var refuseRule = typeof(HeronBindingNote).GetMethod("LinkedRefusal", Rule);
+            var placementRule = typeof(HeronBindingNote).GetMethod("NoPlacement", Rule);
+            var oldRule = typeof(HeronBindingNote).GetMethod("CarriedFromElsewhere", Rule);
+            Check(takesRule != null && refuseRule != null && placementRule != null,
+                  "the binder has rules for a need that opts in to a linked model's elements");
+
+            Func<string, bool, bool, bool> takes = (word, reading, list) =>
+                takesRule != null && (bool)takesRule.Invoke(null, new object[] { word, reading, list });
+
+            // WHO MAY TAKE THEM: the word, on a read, on an element list.
+            Check(takes("read", true, true), "`linked: read` on a read of an element list opts in");
+            Check(takes(" read ", true, true), "spaces round the word do not matter");
+            Check(!takes(null, true, true), "a need that says nothing does not opt in");
+            Check(!takes("", true, true), "nor one that says it empty");
+            Check(!takes("Read", true, true), "the word is spelt one way only");
+            Check(!takes("placement", true, true), "`placement` is not `read`");
+            Check(!takes("read", false, true),
+                  "the WRITE path never opts in, whatever the card says");
+            Check(!takes("read", true, false),
+                  "an id list never opts in - its tool would look the ids up in this model");
+
+            const string Link = "Snowdon Towers Sample Structural";
+            const string Host = "Snowdon-scratch_ajmal.al";
+            var documents = new List<string> { Link };
+            Func<bool, string, string> refuse = (optsIn, unusable) =>
+                refuseRule == null ? null : (string)refuseRule.Invoke(null, new object[]
+                {
+                    "elements", "IList<Element>", "from select-from-link", documents, Host,
+                    optsIn, unusable,
+                });
+            var before = oldRule == null ? null : (string)oldRule.Invoke(null, new object[]
+            {
+                "elements", "IList<Element>", "from select-from-link", documents, Host,
+            });
+
+            // EVERY CARD THAT DID NOT OPT IN: the old refusal, word for word.
+            var kept = refuse(false, null);
+            Check(kept != null && before != null && kept == before,
+                  "a need that did not opt in is refused exactly as before");
+
+            // OPTED IN, AND THE LINK COULD BE OPENED: bound, not refused.
+            Check(refuseRule != null && refuse(true, null) == null,
+                  "a need that opted in, with its link open, is not refused");
+
+            // OPTED IN, AND THE LINK COULD NOT BE OPENED: refused in its own words.
+            var twice = refuse(true, "that file is linked here 2 times") ?? "";
+            Check(twice.IndexOf("NOTHING WAS BOUND", StringComparison.Ordinal) >= 0,
+                  "an opted-in need whose link cannot be opened is still refused - nothing bound");
+            Check(twice.IndexOf("linked here 2 times", StringComparison.Ordinal) >= 0
+                  && twice.IndexOf("'" + Link + "'", StringComparison.Ordinal) >= 0,
+                  "and says why, naming the linked model - got \"" + twice + "\"");
+            Check(twice != before, "in words of its own, not the old refusal's");
+
+            // WHICH PLACEMENT.
+            Func<int, int, string> placement = (placed, matching) =>
+                placementRule == null ? "no rule" : (string)placementRule.Invoke(null, new object[] { placed, matching });
+            Check(placement(1, -1) == null, "a file placed once names its placement");
+            Check(placement(2, 1) == null,
+                  "a file placed twice is named by the one placement the step's transform matches");
+            var two = placement(2, -1) ?? "";
+            Check(two.IndexOf("2 times", StringComparison.Ordinal) >= 0,
+                  "placed twice with no transform handed on is refused, counted - got \"" + two + "\"");
+            Check(!string.IsNullOrEmpty(placement(2, 2)),
+                  "and so is placed twice with both at the same place");
+            Check(!string.IsNullOrEmpty(placement(2, 0)),
+                  "and placed twice with neither matching");
+            Check(!string.IsNullOrEmpty(placement(0, -1)),
+                  "a model this one does not link directly (a nested link) names none");
         }
 
         /// <summary>

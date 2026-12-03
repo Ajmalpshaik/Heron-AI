@@ -1839,3 +1839,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RT - REPORT_DATUM_EXTENTS and REPORT_MATERIAL_USERS: two more reads for questions that were handed a change - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-rt.md`](needs-checking/group-rt.md)
+
+## Group RU - a linked model's elements read by a card that opts in (`linked: read`), and refused by every card that does not - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-ru.md`](needs-checking/group-ru.md)

@@ -258,6 +258,7 @@
 | [D-214](#d-214--a-job-method-tries-a-delete-first-as-a-dry-run-so-the-modellers-first-yes-names-revits-own-count) | A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count | ✅ Accepted · 2026-12-03 |
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
+| [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2007,7 +2008,7 @@ A session brings the main Heron folder up to date itself, with `git pull --ff-on
 ## D-214 — A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering [Q-105](open-questions/tier-3.md) in [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed at https://github.com/Ajmalpshaik/Heron-AI/issues/1604#issuecomment-7376325939 - *"(a) - job methods preview DELETE_ELEMENTS first, so the first yes already names Revit's own count, then ask"*.
-**Numbering:** pull request #1674 first wrote D-214 as "A job method is named only for a request that says its words, and a second method only when it matches as well as the first" before this decision reached main; that one is D-216.
+**Numbering:** pull request #1674 first wrote D-214 as "A job method is named only for a request that says its words, and a second method only when it matches as well as the first" before this decision reached main; that one is D-216. Pull request #1672's branch also first wrote D-214 as "A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement" before this one reached main; that decision is D-217, and this number is this decision's.
 **Keeps:** Article 7, [D-142](decisions/D-142.md), [D-115](decisions/D-115.md) - the report stays a read
 
 Every job method that deletes with `DELETE_ELEMENTS` first runs it through `revit_change` with `dry_run=true`, asks the yes on that run's `deleted` count, and sends the delete with `expectedCount=` that count. `REPORT_ELEMENT_DEPENDENCIES` still names what goes; its `goesTotal` is no longer the count asked on.
@@ -2032,3 +2033,13 @@ Once built, a standards packet reads the general store as today, then the pinned
 A method's `offered-when-said` lists words a request must say, one at least, for it to be offered; the family method holds to "family", and so does each other method that builds a family, with one word of its own where one of its sentences does not say "family" - with the family method alone held, another family method took its freed place. A second method is named only when it shares as many of the request's words as the first.
 
 **Full record:** [`decisions/D-216.md`](decisions/D-216.md)
+
+## D-217 — A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as Q-111 (issue #1650): after Heron picks elements inside a linked model, may the next tool read them?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650#issuecomment-7376325176): *"(a) - a reading tool takes an element from a linked model only when its card opts in (Q-111)."*
+**Numbering:** written as D-214, the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `7c88bfa2` ending at D-213; main took D-214 first ("A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count"), and pull request #1674 the two ids after it, so this is D-217, never published under another number.
+
+A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
+
+**Full record:** [`decisions/D-217.md`](decisions/D-217.md)

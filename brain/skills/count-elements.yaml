@@ -72,7 +72,7 @@ purpose: |
 
   STAGE 2 - COUNT
   2. Count what the find handed on.
-     -> COUNT_ELEMENTS (PROVEN), expect_from naming the find: `count`, and
+     -> COUNT_ELEMENTS (DRAFT, a read), expect_from naming the find: `count`, and
         `countedNothing` when the filter matched nothing.
 
   STAGE 3 - VERIFY

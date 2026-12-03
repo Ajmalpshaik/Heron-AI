@@ -370,6 +370,79 @@ def need_may_be_empty(entry):
             and str(entry.get("optional")).strip().lower() == "true")
 
 
+# OPEN-QUESTIONS Q-111, answered (a) by the owner 2026-12-03: a need may take
+# elements a step found inside a LINKED model only when its card says so -
+# `linked: read` on the element list, and optionally `linked: placement` on a
+# Transform the link's placement fills. The add-in's words, mirrored:
+# HeronBindingNote.LinkedWord, LinkedRead, LinkedPlacement.
+LINKED_WORD = "linked"
+LINKED_READ = "read"
+LINKED_PLACEMENT = "placement"
+
+
+def need_linked(entry):
+    """`read`, `placement` or None - what this need says about a linked model."""
+    word = entry.get(LINKED_WORD) if isinstance(entry, dict) else None
+    return None if word is None else str(word).strip()
+
+
+def linked_problems(data, where):
+    """Why a card's `linked:` words cannot stand, as a list - empty when they can.
+
+    Q-111 (a): ONLY A READING TOOL THAT SAYS IT CAN. A linked model cannot be
+    changed from the host, so a card that is not READ may not say it; and the
+    add-in looks the elements up in the link's own model only for a list of
+    elements, handed on by another step - never an id list, which the tool
+    would look up in this model, and never a value the caller types. One
+    `read` need a card, so a `placement` need always means one link. The run's
+    own path is the add-in's second lock (HeronBindingNote.TakesLinked).
+    """
+    contract = data.get("contract") if isinstance(data, dict) else None
+    needs = contract.get("needs") if isinstance(contract, dict) else None
+    if not isinstance(needs, list):
+        return []
+    found = []
+    reads = []
+    placements = []
+    for i, entry in enumerate(needs):
+        word = need_linked(entry)
+        if word is None:
+            continue
+        label = "%s: contract.needs[%d] %r says `linked: %s`" % (
+            where, i, entry.get("name") or "?", word)
+        shape = str(entry.get("type") or "").replace(" ", "")
+        if word == LINKED_READ:
+            reads.append(i)
+            if ("ElementId" in shape or "<Element>" not in shape
+                    or need_source(entry) != "fragment"):
+                found.append("%s, which only an element list another step hands on "
+                             "may say - the add-in looks those up in the link's own "
+                             "model, and nothing else (Q-111)" % label)
+        elif word == LINKED_PLACEMENT:
+            placements.append(i)
+            if shape != "Transform" or need_source(entry) != "fragment":
+                found.append("%s, which only a `Transform` need may say - the add-in "
+                             "fills it with the link's placement (Q-111)" % label)
+        else:
+            found.append("%s - the word takes `%s` or `%s` (Q-111)"
+                         % (label, LINKED_READ, LINKED_PLACEMENT))
+    if (reads or placements) and str(data.get("risk") or "").strip() != "READ":
+        found.append("%s: a card that is not READ says `linked:` - only a reading tool "
+                     "may take a linked model's elements; nothing can be changed in a "
+                     "link from this model (Q-111)" % where)
+    if len(reads) > 1:
+        found.append("%s: %d needs say `linked: read` - one a card, so its placement "
+                     "is one link's (Q-111)" % (where, len(reads)))
+    if placements and not reads:
+        found.append("%s: a need says `linked: placement` and none says `linked: "
+                     "read` - there is no linked list for it to be the placement "
+                     "of (Q-111)" % where)
+    if len(placements) > 1:
+        found.append("%s: %d needs say `linked: placement` - one is enough (Q-111)"
+                     % (where, len(placements)))
+    return found
+
+
 def need_binds(entry):
     """The PROVIDED name that fills this need, which is not always its own.
 
@@ -1677,6 +1750,7 @@ def validate(frag):
     if isinstance(contract, dict):
         _check_contract_side("needs", contract.get("needs", []), problems, where)
         _check_contract_side("provides", contract.get("provides", []), problems, where)
+        problems.extend(linked_problems(frag.data, where))
         # A filter or action that provides nothing cannot be composed with
         # anything, which is the one thing D-29 says a fragment is FOR.
         if frag.kind in ("filter", "action") and not contract.get("provides"):
