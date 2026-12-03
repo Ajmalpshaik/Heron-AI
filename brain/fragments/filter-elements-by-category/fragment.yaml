@@ -547,7 +547,15 @@ utterances:
   # this card, with categories Windows, Doors, did the job.
   - select all windows and doors in the model
   - select all the doors and windows
-  - select all ducts
+  # REMOVED 2026-12-03 - "select all ducts" (row 5b-1161, issue #927). This
+  # card reads and never touches the selection, and `revit_select_by_category`
+  # selects and names the same words: two answers to one sentence. The owner
+  # confirmed Q-78 (the whole model, unless "in this view") and the move to the
+  # tool that really selects. Duplicate check the same day: no live card
+  # selects by category - SELECT_BY_CATEGORIES and SELECT_BY_CATEGORY_NAME are
+  # DEPRECATED into this one, SET_SELECTION selects ids a filter found - so the
+  # fixed tool and this card are look-alikes, kept apart. Measured main against
+  # the branch, lexical: see row 5b-1161.
   - how many ducts are there
   - list every duct in the model
   - find all elements of a category

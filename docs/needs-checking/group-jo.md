@@ -40,7 +40,7 @@ card is DRAFT.
 **The model - scratch, never a working project.** A new project from the Metric architectural template in
 Revit 2020, saved as `%TEMP%\heron-work\group-jo\JO Massing.rvt`. The job file is
 [`tools/jobs/massing-jo-2026-10-28.yaml`](../../tools/jobs/massing-jo-2026-10-28.yaml) (`--dry-run` reads it
-back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two
+back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two
 Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

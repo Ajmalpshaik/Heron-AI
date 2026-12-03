@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**2026-12-03 (session B9, issue [#922](https://github.com/Ajmalpshaik/Heron-AI/issues/922), [D-231](../decisions/D-231.md)): `CONNECT_INTO_MAIN` is merged back into `CONNECT_AIR_TERMINALS` (version 4) and DEPRECATED.** The job file's two Connect Into jobs run `connect-air-terminals` now, with `filter-elements-by-category` as their setup step; LP3 to LP5 are the same runs as [Group PZ](group-pz.md)'s PZ8 to PZ10, and one run answers both.
+
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `convert-to-flex-duct` went from version 1 to 2 and is PROVEN there (2026-11-21); `connect-into-main` is DRAFT at version 1 with no proof; `create-flex-duct` and `create-flex-pipe` were retired on 2026-11-01.
 
 Asked for in the modeller's words: *"convert this last duct run to the diffuser into flex duct"*, *"change these
@@ -58,7 +60,7 @@ on a scratch store, 2026-11-02, Revit 2024, 2027 and none named).
 `%TEMP%\heron-work`, never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job
 file is
 [`tools/jobs/flex-and-connect-into-lp-2026-11-02.yaml`](../../tools/jobs/flex-and-connect-into-lp-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

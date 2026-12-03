@@ -149,3 +149,7 @@ utterances:
   # SET_AIR_TERMINAL_FLOW, a write, on both backends. Nothing on any frozen set
   # became riskier (brain/retrieval-history.md, 2026-10-17).
   - which air terminals have no flow
+  # ADDED 2026-12-03, rows 116 and 144 (issue #930), on the owner's answer
+  # that day: the air one diffuser gives is the flow on its connector. It
+  # reached CHANGE_ELEMENT_TYPE, a write, on lexical (check-risk-crossings).
+  - how much air is this diffuser giving

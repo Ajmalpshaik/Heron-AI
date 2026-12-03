@@ -3230,6 +3230,97 @@ def proof_build_line(capability, folder, current):
                " and ".join(_BUILD_WORDS.get(f, f) for f in build["changed"])))
 
 
+def result_units(folder):
+    """
+    {output name: (unit, label, factor)} for every output one card declares a
+    `unit:` on (heron_fragment.UNITS) -
+    row 5b-1158, the owner's answer on issue #912, 2026-12-03. The reply
+    converts each to mm, m2 or m3 and labels it (heron_fragment_values.
+    _in_units). {} when the card cannot be read, or declares none: its numbers
+    are printed as they came, as before.
+    """
+    try:
+        import heron_fragment as FRAGMENT
+        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+    except (ImportError, ValueError, OSError):
+        return {}
+    found = {}
+    for entry in frag.provides():
+        unit = FRAGMENT.provide_unit(entry) if isinstance(entry, dict) else None
+        if unit and entry.get("name"):
+            label, factor = FRAGMENT.UNITS[unit]
+            found[str(entry["name"])] = (unit, label, factor)
+    return found
+
+
+def refusal_names(folder):
+    """
+    The outputs one card declares `role: refusal` - row 5b-1505, the owner's
+    answer on issue #912, 2026-12-03 - which the reply prints every time,
+    never folded into "unchanged from the last reply". Read from the card's
+    own file. () when it cannot be read: the reply then falls back to the
+    reading by name, as for a card that has not opted in.
+    """
+    try:
+        import heron_fragment as FRAGMENT
+        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+    except (ImportError, ValueError, OSError):
+        return ()
+    return tuple(str(entry.get("name")) for entry in frag.provides()
+                 if isinstance(entry, dict) and entry.get("name")
+                 and FRAGMENT.provide_role(entry) == "refusal")
+
+
+def proof_scope_line(capability, folder, current, path):
+    """
+    Sentences for under an answer when the Revit RELEASE or the PATH that
+    just ran a PROVEN capability is not one its proof ran on - or "".
+
+    RECORDED AND SAID, NEVER REFUSED - row 5b-1153, the owner's answer on
+    issue #914, 2026-12-03, kept the way D-174 keeps a build. A proof on 2024
+    is evidence about 2024; a capability whose proofs name 2024 only and is
+    run on 2020 says so here, because refusing it would break a working
+    release (Heron supports 2020 to the latest). The releases are the
+    matrix's reading (heron_matrix.proven_releases - the proof's own and
+    every fresh `proof.releases` entry). `path` is "read" (no transaction
+    open: revit_read, revit_show) or "write" (a transaction group:
+    revit_change); a proof that records no `path:` - every proof signed
+    before that day - says nothing about one, and nothing is said.
+
+    `current` is the session's `built_on`; a session that cannot say which
+    release it is says nothing here.
+    """
+    found = proof_status(folder)
+    if not found or found["status"] not in ("PROVEN", "PRODUCTION") or found["stale"]:
+        return ""
+    try:
+        import heron_fragment as FRAGMENT
+        import heron_matrix as MX
+        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+    except (ImportError, ValueError, OSError):
+        return ""
+    said = []
+    release = str((current or {}).get("revit_release") or "").strip()
+    proven, _stale = MX.proven_releases(frag)
+    if release and proven and release not in proven:
+        said.append("  '%s' was proved on Revit %s, and this ran on Revit %s, "
+                    "which no proof of it names. Check this answer against the "
+                    "model before relying on it, until it is proved on this "
+                    "release (D-131)."
+                    % (capability, ", ".join(sorted(proven)), release))
+    proof = frag.proof if isinstance(frag.proof, dict) else {}
+    recorded = str(proof.get("path") or "").strip().lower()
+    path = str(path or "").strip().lower()
+    words = {"read": "the read path, with no transaction open",
+             "write": "the write path, inside a transaction group"}
+    if recorded in words and path in words and recorded != path:
+        said.append("  '%s' was proved on %s, and this ran on %s - a path its "
+                    "proof never took. Check this answer against the model "
+                    "before relying on it." % (capability, words[recorded],
+                                               words[path]))
+    return "\n".join(said)
+
+
 def model_dashboard_demo():
     """The Model Dashboard's DEMO - an invented model, for trying the panel with
     no Revit (docs/40 s21.12). Never kept, never compared; the panel refuses

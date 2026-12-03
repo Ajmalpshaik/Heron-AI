@@ -44,7 +44,7 @@ Properties palette shows, and how the fixity parameters read (`AsValueString`) -
 `loads-kz` under `%TEMP%\heron-work` - never a working model. Groups LA, LB and LC use it too. Nothing
 below changes the model. The job file is
 [`tools/jobs/report-structural-loads-kz-2026-11-01.yaml`](../../tools/jobs/report-structural-loads-kz-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

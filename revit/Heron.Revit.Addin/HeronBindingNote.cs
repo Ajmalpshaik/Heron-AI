@@ -143,6 +143,14 @@ namespace Heron.Revit.Addin
             if (wanted == "IList<View>") return "new List<View>()";
             if (wanted == "Element") return "null";
             if (wanted == "MEPSystemType") return "null";
+            // 2026-12-03: A CURTAIN WALL TYPE OR A CURTAIN SYSTEM TYPE MARKED
+            // OPTIONAL BINDS NULL - REPORT_CURTAIN_WALL_TYPE version 3 reads
+            // one of the two, and the other is left out (WN-67). A resolved
+            // type's one value for "none named" is null, and the card that
+            // marks it optional is the one that says what null does. Only
+            // these two spellings, and only when the card marks them.
+            if (wanted == "WallType") return "null";
+            if (wanted == "CurtainSystemType") return "null";
             // 2026-11-01: CREATE_OPENING's family half (see above).
             if (wanted == "IList<XYZ>") return "new List<XYZ>()";
             return null;

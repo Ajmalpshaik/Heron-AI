@@ -42,6 +42,24 @@ negative:
       its settings show the values Revit shows for an untouched zone, never
       ZONE 1's, and its outdoor air option is its own
 
+  # VERSION 2 (2026-12-03, the owner's answer on issue #922, row 5b-225).
+  # FAILS on version 1, which named the option and flagged nothing.
+  - given: >
+      ZONE 2 with Outdoor Air per Person set to 10 L/s and its outdoor air
+      option left at "From Space Type" (Revit's own wording for it), and
+      ZONE 1 as arranged - From Zone, 10 L/s
+    expect: >
+      ignoredOutdoorAir [ZONE 2] and its line "REVIT IGNORES THIS ZONE'S
+      OUTDOOR AIR (Outdoor Air per Person 10 L/s) until the option is From
+      Zone - nothing was changed"; ZONE 1 NOT in it. Afterwards ZONE 2's
+      option still reads "From Space Type" in its Properties palette - this
+      read never sets it
+
+  - given: ZONE 2 with no outdoor air figure set and its option From Space Type
+    expect: >
+      ignoredOutdoorAir EMPTY - an option alone, with nothing to ignore, is
+      not flagged
+
 second_route:
   - >
       Revit's own Properties palette for each zone (select it with Tab in a

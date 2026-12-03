@@ -41,7 +41,7 @@ this container's backend. **Nothing has met a Revit.** `revit_change` refuses it
 through `try-once` needs a saved model. The batch proof draws its own wall inside the rolled-back group;
 the rig also holds two walls drawn by hand for the rows that need a wall already there.
 [`tools/jobs/add-curtain-grid-lines.yaml`](../../tools/jobs/add-curtain-grid-lines.yaml) runs JJ1 and JJ2
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and nothing selected unless the row says so.
 
 | # | Run | Look for |

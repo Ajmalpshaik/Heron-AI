@@ -17,7 +17,7 @@
 
 - **(a)** *"which room is each device in"* was declared on `ASSIGN_LOCATION_DATA`, which writes the answer onto
   the elements ([D-86](../decisions/D-86.md)). [`count-by-spatial-container`](../../brain/fragments/count-by-spatial-container/fragment.yaml)
-  (`COUNT_BY_SPATIAL_CONTAINER`) already found each element's room and only counted it; **version 4** also lists
+  (`COUNT_BY_SPATIAL_CONTAINER`) already found each element's room and only counted it; **version 5** (on top of version 4, row 5b-2057's ceiling-void rule, Group SC) also lists
   each element handed in - category, name, id - with the room, space or zone it was counted in
   (`elementContainers`). Its C# moved, so it is **DRAFT until re-proved**: a READ, so it still answers in chat,
   marked DRAFT. Version 3's proof (2026-11-24, Revit 2024) is kept on the card as the record.
@@ -26,7 +26,7 @@
   v7, unchanged), whose `combinationList` already gives every join or cut with its members. **Its proof family
   had 0 joins**, so that line has never been seen on a family with a real one. This look does not block the move.
 
-Version 4 compiles on 2020 to 2027 (`tools/check-fragments-compile.py`, 2026-12-03). Measured main against the
+Version 5 compiles on 2020 to 2027 (`tools/check-fragments-compile.py`, 2026-12-03). Measured main against the
 branch with `tools/score-routing.py --sentences tests/data/routing-sentences-2026-12-03-b15.yaml` on lexical.
 **Nothing here has run in Revit.**
 

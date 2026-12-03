@@ -501,9 +501,10 @@ def build(data, board_key=None):
     """The panel's whole content from read()'s result."""
     board_fill = fill(data)
     rows = look_at(data)
-    if board_fill:
+    extra = _fill_rows(board_fill) + duplicate_rows(board_key, data)
+    if extra:
         order = {"look": 0, "info": 1, "ok": 2, "not read": 3}
-        rows = sorted(_fill_rows(board_fill) + rows, key=lambda r: order[r["state"]])
+        rows = sorted(extra + rows, key=lambda r: order[r["state"]])
     return {"format": FORMAT, "model": dict(data["model"]), "tiles": tiles(data),
             "charts": charts(data), "look": rows, "notRead": list(data["notRead"]),
             "capped": list(data.get("capped") or []), "fill": board_fill,
@@ -783,7 +784,32 @@ BOARDS = (
     ("phases", "Phases and design options", (
         ("all-phase", "Elements by phase created", "*", "@phase", ""),
         ("all-option", "Elements by design option", "*", "@designoption", ""))),
+    # DUPLICATE MARKS (phase 2, the owner's yes on WN-70, issue #1013,
+    # 2026-12-03: "duplicate marks only"). One breakdown a category, grouped by
+    # the Mark itself (ALL_MODEL_MARK, so any Revit language), because Revit
+    # judges a duplicate Mark inside one category - a door and a window both
+    # marked 1 are not one. DUPLICATE_BOARDS keeps only the marks on two or
+    # more elements, and each category becomes a row worth a look.
+    ("marks", "Duplicate marks", (
+        ("marks-doors", "Doors - marks used twice or more", "OST_Doors", "ALL_MODEL_MARK", ""),
+        ("marks-windows", "Windows - marks used twice or more", "OST_Windows", "ALL_MODEL_MARK", ""),
+        ("marks-mech", "Mechanical equipment - marks used twice or more",
+         "OST_MechanicalEquipment", "ALL_MODEL_MARK", ""),
+        ("marks-elec", "Electrical equipment - marks used twice or more",
+         "OST_ElectricalEquipment", "ALL_MODEL_MARK", ""),
+        ("marks-plumbing", "Plumbing fixtures - marks used twice or more",
+         "OST_PlumbingFixtures", "ALL_MODEL_MARK", ""),
+        ("marks-lights", "Lighting fixtures - marks used twice or more",
+         "OST_LightingFixtures", "ALL_MODEL_MARK", ""),
+        ("marks-terminals", "Air terminals - marks used twice or more",
+         "OST_DuctTerminal", "ALL_MODEL_MARK", ""),
+        ("marks-sprinklers", "Sprinklers - marks used twice or more",
+         "OST_Sprinklers", "ALL_MODEL_MARK", ""))),
 )
+#: Boards whose charts keep only a value two or more elements share - and
+#: never a blank, which is a Mark nobody typed, not a duplicate (the rule
+#: FIND_DUPLICATE_VALUES keeps). Each chart also becomes a worth-a-look row.
+DUPLICATE_BOARDS = ("marks",)
 #: How many breakdowns one read may carry - the fragment's own limit.
 BREAKDOWNS_MAX = 8
 
@@ -821,9 +847,63 @@ def _read_breakdowns(data):
         out.append({"key": _text(b.get("key")), "unit": _text(b.get("unit")) or None,
                     "rows": None if rows is None else [
                         {"value": _text(r.get("value")) or "(none)", "count": _int(r.get("count")),
-                         "sum": _num(r.get("sum")), "ids": _ids(r.get("ids"))}
+                         "sum": _num(r.get("sum")), "ids": _ids(r.get("ids")),
+                         # A value nobody typed - kept apart, so a duplicate
+                         # board never calls the blank Marks one duplicate.
+                         "blank": not _text(r.get("value")).strip()}
                         for r in rows if isinstance(r, dict)]})
     return out
+
+
+def _shared(rows):
+    """The rows two or more elements share - never a blank."""
+    return [r for r in rows or [] if not r.get("blank") and r["count"] >= 2]
+
+
+def duplicate_rows(key, data):
+    """
+    One worth-a-look row per category of a duplicate board: how many elements
+    carry a Mark another element of that category also carries, the marks
+    named with their counts, and the elements' ids for Select. A category the
+    read could not make is a row "not read" - never "none found". [] for any
+    other board.
+    """
+    if key not in DUPLICATE_BOARDS:
+        return []
+    got = _read_breakdowns(data)
+    if got is None:
+        return []
+    titles = {}
+    for board_key, _title, parts in BOARDS:
+        if board_key == key:
+            titles = dict((p[0], p[1].split(" - ")[0]) for p in parts)
+    rows = []
+    for b in got:
+        if b["key"] not in titles:
+            continue
+        what = titles[b["key"]]
+        title = "%s with a Mark another one has" % what
+        where = ("Manage > Warnings - 'Elements have duplicate Mark values'; or a %s schedule "
+                 "sorted by Mark" % what.lower())
+        if b["rows"] is None:
+            why = [n for n in data.get("notRead") or [] if n.startswith("breakdowns: %s" % b["key"])]
+            rows.append(_look("duplicates:" + b["key"], title, None,
+                              why[0] if why else "This category was not read.", where,
+                              state="not read"))
+            continue
+        shared = sorted(_shared(b["rows"]), key=lambda r: (-r["count"], r["value"]))
+        count = sum(r["count"] for r in shared)
+        ids = [i for r in shared for i in r["ids"]][:IDS_MAX]
+        named = ", ".join("'%s' on %d" % (r["value"], r["count"]) for r in shared[:5])
+        if len(shared) > 5:
+            named += " and %d more" % (len(shared) - 5)
+        rows.append(_look("duplicates:" + b["key"], title, count,
+                          ("%s carry a Mark another element of this category carries - %s. "
+                           "A schedule and a tag show the same mark twice."
+                           % (_plural(count, "element"), named))
+                          if shared else "No two elements of this category share a Mark.",
+                          where, ids=ids))
+    return rows
 
 
 def board(key, data):
@@ -852,7 +932,10 @@ def board(key, data):
                            "bars": None})
             continue
         summed = b["unit"] is not None
-        rows = sorted(b["rows"], key=lambda r: -(r["sum"] or 0) if summed else -r["count"])
+        rows = b["rows"]
+        if key in DUPLICATE_BOARDS:
+            rows = _shared(rows)
+        rows = sorted(rows, key=lambda r: -(r["sum"] or 0) if summed else -r["count"])
         bars = []
         for r in rows[:CHART_BARS]:
             value = round(r["sum"], 1) if summed and r["sum"] is not None else r["count"]

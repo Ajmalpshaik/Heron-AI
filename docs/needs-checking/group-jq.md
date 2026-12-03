@@ -14,7 +14,7 @@
 
 Asked for by the owner on 2026-10-29 (*"build the three widenings too"*), knowing that a change under a PROVEN
 card's `impl/` makes its proof stale. Recorded as waiting in
-[the facade plan](../work-notes/plans/facade-capability.md) and in
+the facade plan (retired 2026-12-03, WN-35 - its routes are the [`facade`](../../brain/skills/facade.yaml) method's) and in
 [`set-adaptive-point-orientation`](../../brain/fragments/set-adaptive-point-orientation/fragment.yaml)'s routing
 table: *"what orientation are the adaptive points"* had no reader, and a question must not land on a write
 ([D-86](../DECISIONS.md)). [Group JK](group-jk.md) is the write; this group is the read that checks it.
@@ -58,7 +58,7 @@ so **version 3's own cases are owed again** (JQ2).
 
 The job file is [`tools/jobs/report-family-template-orientation-2026-10-29.yaml`](../../tools/jobs/report-family-template-orientation-2026-10-29.yaml)
 (`--dry-run` reads it back and sends nothing: *1 WOULD RUN*, 2026-10-29). Every line below with
-`HERON_CLIENT_ID=ajmal-pc` and `--session <process id>` when two Revits are connected.
+`HERON_CLIENT_ID=heron-pc` and `--session <process id>` when two Revits are connected.
 
 | # | Run | Look for |
 |---|---|---|

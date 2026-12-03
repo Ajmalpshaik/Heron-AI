@@ -1,0 +1,65 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - for the
+# owner's answers on GitHub issue #922 (session B9): CONNECT_INTO_MAIN merged
+# into CONNECT_AIR_TERMINALS (row 5b-1570), a new read that flags an air
+# terminal joined to a duct of another air system (row 5b-1570, gap 3), and
+# REPORT_HVAC_ZONES saying when a zone's outdoor air is ignored (row 5b-225).
+#
+# Read by tools/score-routing.py --sentences, lexical (the one search since
+# D-203), main's tree against the branch. The cards' own utterances are
+# repeated here so the merge is seen to keep them; every other sentence is
+# this session's, written before the edit and declared on no card. Never
+# reworded to buy back a rank: a sentence here is the instrument.
+groups:
+- group: '5b-1570 (#922): the two connect cards, merged - their own sentences'
+  sentences:
+  - say: connect the diffusers to the duct
+    expect: want CONNECT_AIR_TERMINALS
+  - say: tap these terminals into the duct
+    expect: want CONNECT_AIR_TERMINALS
+  - say: the diffusers are not connected
+    expect: want CONNECT_AIR_TERMINALS
+  - say: connect the air terminals
+    expect: want CONNECT_AIR_TERMINALS
+  - say: join the grilles to the ductwork
+    expect: want CONNECT_AIR_TERMINALS
+  - say: draw the drops from the sprinklers to the branch line
+    expect: want CONNECT_AIR_TERMINALS
+  - say: pipe these sprinklers to the main above
+    expect: want CONNECT_AIR_TERMINALS
+  - say: pipe these sprinklers to the main
+    expect: want CONNECT_AIR_TERMINALS
+  - say: run branch pipes from these heads to the pipe
+    expect: want CONNECT_AIR_TERMINALS
+  - say: draw the branch from each floor drain down to the drain line
+    expect: want CONNECT_AIR_TERMINALS
+  - say: connect this diffuser into the main duct
+    expect: want CONNECT_AIR_TERMINALS
+  - say: connect this sink into the waste pipe
+    expect: want CONNECT_AIR_TERMINALS
+- group: '5b-1570 (#922): the merged card - held out'
+  sentences:
+  - say: connect this grille into the return duct above it
+    expect: want CONNECT_AIR_TERMINALS
+  - say: connect the wash basin into the drainage pipe
+    expect: want CONNECT_AIR_TERMINALS
+  - say: tap the supply diffusers in this room into the supply duct
+    expect: want CONNECT_AIR_TERMINALS
+- group: '5b-1570 gap 3 (#922): a terminal on a duct of another air system - held out'
+  expect: not-a-write
+  sentences:
+  - say: is any supply diffuser connected to a return duct
+    expect: want CHECK_AIR_TERMINAL_SYSTEMS
+  - say: find air terminals joined to a duct of the wrong system
+    expect: want CHECK_AIR_TERMINAL_SYSTEMS
+  - say: check every return grille is on a return duct
+    expect: want CHECK_AIR_TERMINAL_SYSTEMS
+  - say: which diffusers are on the wrong air system
+  - say: are the exhaust grilles tapped into the supply duct
+- group: '5b-225 (#922): outdoor air a zone carries and Revit ignores - held out'
+  expect: not-a-write
+  sentences:
+  - say: which zones have outdoor air that revit ignores
+    expect: want REPORT_HVAC_ZONES
+  - say: is the outdoor air on each zone actually used
+    expect: want REPORT_HVAC_ZONES
+  - say: check the zone outdoor air option before i set outdoor air

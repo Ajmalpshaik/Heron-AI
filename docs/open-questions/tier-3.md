@@ -1164,7 +1164,7 @@ words, 2026-11-20, answering question 1 on pull request [#1096](https://github.c
 pull request [#1135](https://github.com/Ajmalpshaik/Heron-AI/pull/1135). The answer was written here on
 2026-11-21, when this question was found still reading open.
 
-**Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-39)** - the owner answers there.
+**Done 2026-12-03 (WN-39, issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009))** - the answer above, then overtaken: [D-205](../decisions/D-205.md) (2026-11-26) removed the usage counter entirely.
 
 ---
 
@@ -1306,7 +1306,7 @@ date. The owner's words, 2026-11-26, in conversation: *"Check by hand is enough"
 
 ---
 
-### 🔵 Q-99 — Heron's search has no "nothing here covers that" cut-off, and the measurement it was waiting for can no longer be made. Measure it on the built-in search, change what is measured, or drop it? *(asked 2026-11-26, after D-203)*
+### ✅ Q-99 — Heron's search has no "nothing here covers that" cut-off, and the measurement it was waiting for can no longer be made. Measure it on the built-in search, change what is measured, or drop it? → **Measure it once on the built-in search; it overlapped, so it is dropped** *(asked 2026-11-26, after D-203, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474) since 2026-11-26** - the owner answers there.
 
@@ -1354,9 +1354,12 @@ Heron still try to say *"nothing here covers that"* - and if so, measured how?**
 search ranks without a floor, as today. **Not checked:** no question was asked of the search for this entry;
 every figure above is A15's, from [`brain/retrieval-history.md`](../../brain/retrieval-history.md).
 
+
+**Answer:** measure once, then drop it if it overlaps - on 2026-12-03, the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Promoted as [D-222](../decisions/D-222.md). **What was done:** 24 questions with no BIM content were written to [`tests/data/off-topic-questions-2026-12-03.yaml`](../../tests/data/off-topic-questions-2026-12-03.yaml) and committed before they were asked, then asked beside his 79 on the built-in search (760 cards, 623 offerable, no Revit). **None of `Contest`'s four columns separates them** - on nearness 33 of his 77 sit at or below the highest off-topic question; figures in [`brain/retrieval-history.md`](../../brain/retrieval-history.md), 2026-12-03. So the cut-off is dropped: R-56, R-57, R-58 and R-59's third *nothing* are closed as not built in [the requirements](../work-notes/plans/rag/01-requirements.md). Nothing Heron does changes - it had no cut-off before. Docs only; no code, no Revit.
+
 ---
 
-### 🔵 Q-100 — Every Heron install carries your PC's name, "ajmal-pc", as its client id. Change it to a neutral one, such as "heron-pc"? *(asked 2026-11-27, in the plugin-directory follow-up)*
+### ✅ Q-100 — Every Heron install carries your PC's name, "ajmal-pc", as its client id. Change it to a neutral one, such as "heron-pc"? → **Change it to "heron-pc", in a pull request of its own** *(asked 2026-11-27, in the plugin-directory follow-up, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488) since 2026-11-27** - the owner answers there.
 
@@ -1398,6 +1401,9 @@ change of the value alone would break the documented commands and race your own 
 command was run with another value; nothing was run in Revit or on your PC; whether the comments that quote
 `"ajmal-pc"` - in `mcp/client/heron_bridge_client.py`, `revit/Heron.Revit.Addin/HeronKeepGrant.cs` and
 [D-141](../decisions/D-141.md) - should change with it was not looked at.
+
+
+**Answer:** change it to `heron-pc`, one pull request, and Setup run again - on 2026-12-03, the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Promoted as [D-224](../decisions/D-224.md). **What changed:** `.mcp.json`, `platform/Heron.Plugin/.mcp.json` and `.codex/config.toml` send `heron-pc`; the documented commands in `tools/jobs/`, the NEEDS-CHECKING groups, docs 38 and 40 and the PC-proving note say `HERON_CLIENT_ID=heron-pc`; the comments in `heron_bridge_client.py`, `HeronKeepGrant.cs` and doc 25 name both values; [`tests/test_model_hold.py`](../../tests/test_model_hold.py) checks all three files send `heron-pc` and none names a PC (4 checks fail on the old files). Not rewritten: decisions (D-141), register rows, the review ledger and one recorded run result (EZ3), which keep the id of the time. **Owed on your PC:** NEEDS-CHECKING [OA21](../needs-checking/group-oa.md) - run Setup again the day it merges.
 
 ---
 
@@ -1598,6 +1604,8 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.** **Not checked:** the model and neither backend but lexical (no encoder since D-203); what a host does with the method line - that is the host's; the other four sentences above under (a) - a card holds one sentence each, and declaring all five is the same question five times.
 
+**Answer:** (a), on 2026-12-03 - the owner on issue [#1623](https://github.com/Ajmalpshaik/Heron-AI/issues/1623): *"(a) - declare "check the model before I export IFC" on REPORT_LEVEL_ELEVATIONS, the IFC method's first step"*. Done by session S43 on branch `claude/s43-q108-a`: the sentence is the last of [`REPORT_LEVEL_ELEVATIONS`](../../brain/fragments/report-level-elevations/fragment.yaml)' utterances, with a comment naming this answer. `heron_brain.lookup` of it now answers `REPORT_LEVEL_ELEVATIONS` (READ) by identity and names `ifc-export-readiness` beside it; on main it answered `EXPORT_MODEL_TO_IFC` (PUBLISH) and named no method. The four neighbours above stay undeclared, as (a) chose, and still reach the export - a DRAFT PUBLISH that `revit_change` refuses. Measured together with Q-108's shorter purpose on the same card: `tools/score-routing.py --sentences`, lexical, main `7c88bfa` against the branch, 5,462 sentences - 0 answers moved the wrong way; against main `0e05574` after merging it, one - a words tie between two other cards, repaired by declaring it on the read ([row 5b-2138](../fragment-issues/row-5b-2138.md)); 0 against main `896be0e`. Q-108 has the numbers. A one-sentence choice, not a rule, so no decision is added.
+
 ---
 
 ### 🟡 Q-108 — "Select the level called Level 3" reaches a tool that CREATES levels, and words alone cannot move it. Make the select tool's long description shorter, or declare such sentences one by one? *(asked 2026-12-01, from rows 5b-2124 and 5b-2125)*
@@ -1641,6 +1649,11 @@ No option is recommended here: the session that found this was asked to record t
 **Not every card here is long** - `REPORT_DUCT_CONDUIT_SIZES`, `FIND_VIEWS_SHOWING_ELEMENT` and `OVERRIDE_GRAPHICS_IN_VIEW` are short, and the owner's long sentences are far by nearness to many cards - so an answer of (a) would not reach all of them; each would be measured on its own. The ranks come from `heron_retrieve.retrieve` on a store built from the branch, lexical; the first pick from `tools/score-routing.py --sentences`, 1,562 sentences, origin/main `2abfe1d` against the branch.
 
 **Nothing is changed until this is answered.** **Not checked:** what (a) moves on the other cards' sentences; the owner's PC (it ranks on the same search and should answer the same).
+
+**Answered, being applied - the question stays open until every long read card above has been measured on its own.** The owner on issue [#1625](https://github.com/Ajmalpshaik/Heron-AI/issues/1625), 2026-12-03: *"Yes - shorten the purpose text of the long read cards so short questions can reach them (Q-108). The change is measured main vs branch with 0 bad routing moves."* - that is (a). Each card is shortened and measured in its own change; whoever measures the last one writes its Answer paragraph and promotes the rule into [DECISIONS.md](../DECISIONS.md).
+
+- **Session S43, 2026-12-03 - `SELECT_BY_PARAMETER_VALUE` (purpose 572 -> 192 words) and `REPORT_LEVEL_ELEVATIONS` (1,016 -> 67).** The old text is kept word for word as a comment under each purpose, where the search does not read it; impl/ is unchanged, so each card keeps its state and version (words only - [`heron-fragment-edit-checker`](../../.claude/agents/heron-fragment-edit-checker.md)). Measured with `tools/score-routing.py --sentences`, lexical, main `7c88bfa` against the branch, on 5,462 sentences: [`tests/data/routing-sentences-2026-12-03-s43.yaml`](../../tests/data/routing-sentences-2026-12-03-s43.yaml) (44, frozen before any card was edited), every other committed set, the owner's 79, the plain questions, `tests/test_routing_phrases.py`'s sentences and every declared sentence of every live card, de-duplicated. **21 answers changed - 8 wanted, 0 bad, 13 neutral**; wanted 4,887 -> 4,894 of 5,086; questions reaching a change 75 -> 74 of 335. The owner's 79 answer the same on both (first 41, top three 49). Repaired: *"do our grids match the architect's link"* (was `ACQUIRE_COORDINATES`, ADMIN), *"check the copy monitored levels against the structural model"*, *"is the architect's Level 2 at the same height as mine"*, *"show me all the levels and grids"* (each was a change) and *"check the model before I export IFC"* (Q-107) now reach `REPORT_LEVEL_ELEVATIONS`; *"select the grid called A"* and *"pick out the lights whose Comments say emergency"* reach the select card. **Measured again after merging main `0e05574`** (S44's five cuts, #1681), 5,478 sentences: **22 changed - 9 wanted, 1 bad, 12 neutral**; wanted 4,896 -> 4,903 of 5,095; questions reaching a change 74 -> 73 of 341; the owner's 79 the same on both (first 42, top three 49). The bad one is not either card's sentence: *"check if automatically embed is enabled on this curtain wall"* goes from `REPORT_CURTAIN_WALL_TYPE` to `SET_CURTAIN_WALL_EMBED`, a change - the two are 0.003 apart by words on main and bm25 divides by the library's average length, so S44's cuts and these together tie them; either card cut alone keeps the read first. Recorded as [row 5b-2138](../fragment-issues/row-5b-2138.md), issue [#1682](https://github.com/Ajmalpshaik/Heron-AI/issues/1682), and repaired in the same change on the coordinator's word: the sentence is declared on `REPORT_CURTAIN_WALL_TYPE`, the read that answers it (D-86). **Final measurement, main `896be0e` against the branch, 5,478 sentences: 20 changed - 8 wanted, 0 bad, 12 neutral**; wanted 4,896 -> 4,903 of 5,095; questions reaching a change 74 -> 73 of 341; the owner's 79 the same on both.
+- **What it showed about (a).** Shortening is not enough for every card. *"Select the level called Level 3"* and *"pick the grid named B"* still reach `CREATE_LEVELS` and `CREATE_LINEAR_DIMENSION`: with even an EMPTY purpose the select card stays 10th by nearness for the first (measured offline with the search's own encoder over every live card), because its 47 utterances - VCDs, curtain walls, ducts - now set its vector, not its purpose. *"What is the elevation of Level 2"*, *"at what height is Level 4"* still reach `CREATE_LEVELS`, and four grid-against-link questions still miss the datum card, each now reaching a read (Q-108's table and [row 5b-2058](../fragment-issues/row-5b-2058.md)). And a shorter purpose raises the card's WORDS score on every sentence that shares a word with it (bm25 favours a short text): the first cut, 130 words, sent *"set the Comments of the selected lights to check"* and *"change the Description parameter of these grilles"* off `WRITE_ELEMENT_PARAMETERS`, until "selected" and "parameter" were kept out of the purpose and it was left at 192 words. Each card shortened after this one needs the same full measurement, not a spot check.
 
 ---
 
@@ -1717,3 +1730,23 @@ No option is recommended here: the session that found this was asked to record t
 **Nothing is changed until this is answered.** **Not checked:** any of it in Revit; which of the 87 READ cards would be safe to opt in (each needs its C# read); whether `Selection.GetReferences` (2023 and later) is the right way to take a linked element from a selection - that is row 5b-202's subject, issue [#946](https://github.com/Ajmalpshaik/Heron-AI/issues/946), not this question.
 
 **Answer:** (a), on 2026-12-03 - *"(a) - a reading tool takes an element from a linked model only when its card opts in (Q-111)"*, the owner's answer relayed by his orchestrator session in [issue #1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650#issuecomment-7376325176). Promoted to [D-217](../decisions/D-217.md). Built the same day by session S46, not run in Revit: a need says `linked: read` (only on a READ card, only an element list handed on - checked by `heron_fragment.linked_problems`); on a read the add-in looks the carried ids up in that link's own model through the placement the chain recorded (the link instance's id and the linked model's key, never a title), and a `linked: placement` need is handed that placement. A file linked twice is read only when the step's own `linkTransform` names one placement; otherwise the opted-in card is refused, saying so. Every other card keeps the refusal word for word. The first card to opt in is `count-elements` (version 2, held at DRAFT with its unchanged proof): it reads `elements.Count` and nothing else. The Revit runs owed are NEEDS-CHECKING [Group RU](../needs-checking/group-ru.md), issue [#1671](https://github.com/Ajmalpshaik/Heron-AI/issues/1671).
+
+---
+
+### 🟡 Q-112 — Three read methods end by selecting what they found in Revit. Is that selection step also allowed in a read method, like a report step is? *(asked 2026-12-03, from row 140)*
+
+**Tracked as GitHub issue [#1706](https://github.com/Ajmalpshaik/Heron-AI/issues/1706) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 140](../fragment-issues/section-5-rows-126-150.md), issue [#959](https://github.com/Ajmalpshaik/Heron-AI/issues/959). The owner answered row 140 on 2026-12-03 ([D-244](../decisions/D-244.md)): a QA sweep that ends in a sentence is a READ that reports, and a step that changes nothing - REPORT_FINDINGS, DESCRIBE_BLANK_PARAMETERS, SUGGEST and below - is allowed in a READ or ANALYZE method. `tools/prove-skill.py` no longer names those. **What the answer did not cover:** since 2026-11-28 `check-connectivity` (ANALYZE), `find-blank-parameters` (READ) and `trace-system` (ANALYZE) also list `SET_SELECTION` (EXECUTE) in their needs - the step that selects what was found, through `revit_show`. It changes what is selected on screen, not the model. `python tools/prove-skill.py --plan-only` still names it in all three: *"SET_SELECTION is EXECUTE, 2 rung(s) above this skill's own ANALYZE"*.
+
+**Already true without a change:** a skill's declared risk reaches no gate anywhere (row 140, measured by reading); `revit_show` runs the selection under its own risk, and a question's ceiling ([D-128](../decisions/D-128.md)) keeps EXECUTE in, because it changes nothing in the model.
+
+**The question, in a modeller's words: at the end of a model check, Heron selects what it found so you can look at it. Should the checker treat that selection like a report step - allowed in a read method?**
+
+- **(a) Yes, allowed.** The allowed case in `tools/prove-skill.py` goes up to EXECUTE for a READ or ANALYZE method. **Cost:** an EXECUTE step that does more than select - isolating, zooming - would also pass the check without being named.
+- **(b) Yes, but `SET_SELECTION` only.** The allowed case names that one capability. **Cost:** one named exception in the checker.
+- **(c) No - keep it named.** The checker keeps reporting it; the three methods stay BLOCKED in `prove-skill.py` for it. **Cost:** a blocker that is never fixed, because raising the methods' risk is the forbidden move.
+
+**Recommended: (b)** - it lets the one step that is plainly safe pass, and every other EXECUTE step is still named.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit; whether another READ or ANALYZE method lists an EXECUTE step other than `SET_SELECTION`.

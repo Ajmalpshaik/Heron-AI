@@ -29,7 +29,7 @@ change."* Excavate, unexcavate, split and smooth are as version 1 had them. **No
 `Snowdon Towers Sample Site.rvt` saved as `%TEMP%\heron-work\toposolid-iy\IY Snowdon Site 2024.rvt`, opened
 in **Revit 2024**. The job file is [`tools/jobs/edit-toposolid-iy-2026-10-23.yaml`](../../tools/jobs/edit-toposolid-iy-2026-10-23.yaml)
 (`--dry-run` reads it back and sends nothing). Every run is `validate --write` - rolled back, the model left as
-it was. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+it was. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null` on every line.
 
 | # | Run | Look for |

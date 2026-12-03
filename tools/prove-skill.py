@@ -47,11 +47,14 @@ on disk, and each of them blocks a proof on its own:
                             model half has nothing underneath it
   **a risk that covers it** a capability whose risk OUTRANKS the skill's own
                             declared risk. See below - this is the one nothing
-                            had ever asked
+                            had ever asked. A step that changes nothing
+                            (SUGGEST and below) is allowed in a READ or
+                            ANALYZE skill (row 140, the owner, 2026-12-03)
   **an order that runs**    every step's fragment-sourced need filled by the
                             setup chain or by an earlier step. `trace-system`
-                            fails here: it declares REPORT_FINDINGS, whose
-                            `findings` nothing in its own plan provides
+                            failed here until 2026-12-03: it declared
+                            REPORT_FINDINGS, whose `findings` nothing in its
+                            own plan provides (row 142; the step is gone)
 
 **THE RISK CHECK IS NEW AND THE REGISTER ASKED FOR IT.**
 `docs/28-agent-registry.md` gives HERON-SKL-VAL-004, the Skill Validation
@@ -122,6 +125,12 @@ import heron_skill as SKILL                                     # noqa: E402
 # A fragment at one of these has been in front of a model with a negative case.
 # Anything else has not, whatever else is true about it.
 IN_FRONT_OF_A_MODEL = ("PROVEN", "PRODUCTION")
+
+# Row 140's one allowed case: a skill at one of these risks may use a step up
+# to this risk without the risk check naming it - the step changes nothing in
+# the model or the view (the owner's answer 2026-12-03, issue #959).
+CHANGES_NOTHING_ALLOWED_IN = ("READ", "ANALYZE")
+CHANGES_NOTHING_UP_TO = "SUGGEST"
 
 
 def _sibling(name):
@@ -257,10 +266,22 @@ class Plan(object):
         # ROW 140. The skill's own declared risk against the risk of what it
         # declares it needs. Both are written down, so this is a comparison and
         # not a guess about phrasing.
+        #
+        # ONE ALLOWED CASE (row 140, the owner's answer 2026-12-03 on issue
+        # #959): a QA sweep that ends in a sentence is a READ that reports. So
+        # in a READ or ANALYZE skill, a step that changes nothing - SUGGEST
+        # and below: REPORT_FINDINGS, DESCRIBE_BLANK_PARAMETERS - is allowed
+        # and not reported. Never raise the skill to SUGGEST instead: that
+        # takes it out of check-skill-routing's ASKS_A_QUESTION and hides its
+        # crossings. EXECUTE and above are still reported.
         self.outranked = []
         mine = ladder.get(self.risk, -1)
+        asks = self.risk in CHANGES_NOTHING_ALLOWED_IN
+        quiet = ladder.get(CHANGES_NOTHING_UP_TO, -1)
         for capability, rows in sorted(self.providers.items()):
             theirs = ladder.get((rows[0].data.get("risk") or "").upper(), -1)
+            if asks and 0 <= theirs <= quiet:
+                continue
             if mine >= 0 and theirs > mine:
                 self.outranked.append((capability, rows[0], theirs - mine))
 

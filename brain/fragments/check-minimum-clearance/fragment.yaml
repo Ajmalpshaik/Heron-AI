@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -26,7 +26,15 @@ capability: CHECK_MINIMUM_CLEARANCE
 # Version 4's proof below - PROVEN 2026-11-24 on Night Rig 1124 - is kept as
 # the record; its C# moved, so the card is DRAFT until version 5 is proved on
 # a real model (D-30), NEEDS-CHECKING Group QY.
-version: 5
+# VERSION 6 (2026-12-03): row 135, issue #917 - the owner accepted the
+# recommendation there (Q2): "Add an optional second set by ids, the same way
+# Find Clashes takes 'against' ... One set stays the default." `against` is
+# new; given, it is the second set and `targets` is not read; left out, the
+# answer is version 5's, with one findings line saying the second set was
+# `targets`. Version 5's proof below - PROVEN 2026-11-26 on Night Rig 1126 -
+# is kept as the record; its C# moved, so the card is DRAFT until version 6 is
+# proved on a real model (D-30), NEEDS-CHECKING Group SJ.
+version: 6
 source: OFFICIAL
 risk: READ
 
@@ -101,6 +109,12 @@ purpose: >
   their box is the whole rise. Where two overlap, `overlapAs` decides: CLASH
   with the depth (the default), or 0 mm. Version 5 is DRAFT until proved.
 
+  **A SECOND SET BY IDS (version 6).** With `against` - the selection, as
+  FIND_CLASHES takes it - each element handed in is measured against those
+  elements only, never against the others handed in: ducts against the
+  beams selected. Left out, the set handed in is measured against itself.
+  Version 6 is DRAFT until proved.
+
 # A NAME TWO PARAMETERS SHARE IS NEVER READ: a linked element whose Fire Rating
 # two parameters carry - a shared or project "Fire Rating" bound beside the
 # built-in one, on the element or on the type the lookup falls through to -
@@ -118,6 +132,17 @@ contract:
     - name: targets
       type: IList<Element>
       binds: elements
+    - name: against
+      # VERSION 6 (row 135, issue #917): THE SECOND SET BY IDS, taken exactly
+      # as FIND_CLASHES takes its `against` - the selection. Given, its
+      # elements are the second set and `targets` is not read; an id not in
+      # this model is counted in `findings`, never a reason to measure the one
+      # set against itself. Left out it reads "none" - an empty set - and the
+      # second set is `targets`, as in version 5.
+      type: ICollection<ElementId>
+      source: request
+      optional: true
+      absent: none
     - name: defaultClearance
       type: double
       source: request

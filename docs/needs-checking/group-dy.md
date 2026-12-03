@@ -27,7 +27,7 @@ Group DL's job still builds the same command for version 1's line-style leg; `he
 with `CREATE_LINE_STYLE` and nothing missing on Revit 2020; routing was measured against `main` on both backends
 and is recorded in the row.
 
-Never on a working family, and never on the modeller's own signature family. With `HERON_CLIENT_ID=ajmal-pc`,
+Never on a working family, and never on the modeller's own signature family. With `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null` on every line. The live Heron reads
 `main`'s cards, so until this is merged version 2 runs through the bridge client from the branch, as Group DX's did.
 

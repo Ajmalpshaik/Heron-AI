@@ -188,9 +188,12 @@ purpose: |
 
   STAGE 7 - SLABS AND ROOF
   1. One slab per floor to the outside faces of the outside walls.
-     -> CREATE_FLOOR (PROVEN, version 4).
+     -> CREATE_FLOOR (DRAFT, version 5 - a structural input added, row
+        5b-1529): revit_change refuses it until NEEDS-CHECKING Group RV is
+        run; say so, and the modeller draws the slab with Revit's own Floor
+        tool meanwhile.
   2. The roof, with a roof type.
-     -> CREATE_FLOOR (PROVEN) with a roof type.
+     -> CREATE_FLOOR (DRAFT - step 1) with a roof type.
   3. Where it is pitched, the pitch MEASURED in a section through the roof
      points - never assumed.
      -> SLOPE_ROOF_EDGES (PROVEN).
@@ -287,11 +290,11 @@ stages:
 
 # The words a modeller uses when they want a model made from a scan.
 utterances:
-  - scan to BIM
+  - "scan to BIM: trace the walls from the point cloud"
   - model the building from the point cloud
   - link the point cloud and trace the walls
   - build the as-built model from the laser scan
-  - teach me scan to BIM step by step
+  - teach me scan to BIM, from the point cloud to the walls
   - I have an e57 file, how do I get it into Revit
 
 # CAPABILITIES, never fragment ids - in the order the purpose gives.

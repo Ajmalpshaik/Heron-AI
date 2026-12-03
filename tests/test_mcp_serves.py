@@ -502,7 +502,9 @@ async def exercise(server):
         "heron_lookup": ["request", "question"],
         "revit_use_session": ["session"],
         "revit_select_by_category": ["category"],
-        "revit_preview_move": ["category", "distance"],
+        # `whole_model` since D-228 (row 5b-666): the selection, else the active
+        # view - the whole model only when the user said so.
+        "revit_preview_move": ["category", "distance", "whole_model"],
         "revit_read": ["capability", "values", "expect_from", "request"],
         "revit_show": ["capability", "values", "expect_from", "request"],
         # `mode` since row 5b-2024: "hide" is Revit's own HH.
@@ -910,6 +912,43 @@ PICTURE_REPLY = {"ok": True, "mode": "view", "view": "Level 1", "viewType": "Flo
                  "leftOut": None, "rolledBack": True, "fileDeleted": True,
                  "document": "Project1", "documentPath": "C:/jobs/Project1.rvt",
                  "projectKey": "key-1", "png": PNG_1PX}
+
+
+def exercise_move_scope(module):
+    """D-228, row 5b-666 (issue #910): "move the ducts up 200 mm" takes the
+    selection, else the active view - the whole model only when the user said
+    so - and the preview's first line says which it took. The add-in decides
+    which; this is the chat's half: the word is sent, and the first line is
+    the add-in's own words for what it took."""
+    print()
+    print("  a move says which ducts it took - the selection, the view or the whole model (D-228)")
+    revit = StandIn({"ok": True, "approvalToken": "t1", "willMove": 3, "willSkip": 0,
+                     "category": "ducts", "scope": "selection",
+                     "scopeSays": "3 selected ducts", "document": "P1102 MEP",
+                     "projectKey": "key-1", "expiresInSeconds": 120})
+    module.binding.resolve = lambda: revit
+    module.pinned.forget()
+    module.approval.clear()
+    try:
+        said = module.revit_preview_move("ducts", "200")
+        sent = revit.asked[0][1] if revit.asked else {}
+        check(sent.get("wholeModel") == "false",
+              "left to itself the preview never asks for the whole model: %r" % (sent,))
+        check(said.splitlines()[0].startswith("This would move 3 selected ducts up 200 mm in P1102 MEP"),
+              "its first line says it took the 3 selected ducts: %r" % said.splitlines()[0])
+        revit.asked[:] = []
+        module.approval.clear()
+        module.pinned.forget()
+        module.revit_preview_move("ducts", "200", whole_model=True)
+        sent = revit.asked[0][1] if revit.asked else {}
+        check(sent.get("wholeModel") == "true",
+              "whole_model=True - the user said the whole model - is sent as such: %r" % (sent,))
+    except TypeError as exc:
+        check(False, "revit_preview_move takes whole_model at all: %s" % exc)
+    finally:
+        del module.binding.resolve
+        module.pinned.forget()
+        module.approval.clear()
 
 
 def exercise_served_from(module):
@@ -4883,6 +4922,7 @@ def main():
         exercise_held_words(server_module)
         exercise_words_on_this_card(server_module)
         exercise_served_from(server_module)
+        exercise_move_scope(server_module)
         asyncio.run(exercise_door(server_module))
         asyncio.run(exercise_show(server_module))
         asyncio.run(exercise_undo(server_module))

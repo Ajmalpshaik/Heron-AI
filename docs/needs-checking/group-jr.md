@@ -14,7 +14,7 @@
 
 Recorded as worth building in [doc 45 §6](../31-research.md) (*"Panel sizes on a
 curtain wall, grouped within the modeller's tolerance"*) and in the
-[facade plan](../work-notes/plans/facade-capability.md), where it waited for the owner's word because it
+facade plan (retired 2026-12-03, WN-35 - its routes are the [`facade`](../../brain/skills/facade.yaml) method's), where it waited for the owner's word because it
 widens a PROVEN tool. The owner gave it on 2026-10-29 (*"build the three widenings too"*), knowing the change
 makes the proof stale. *"How many different panel sizes does this facade have"* is the fabricator's first
 question, and version 1 counted a wall's panels without saying how big any of them was.
@@ -50,7 +50,7 @@ metric template, saved as `%TEMP%\heron-work\group-jr\Heron JR Panel Sizes.rvt`,
 DRAFT (version 3, Group JG), so no Heron tool draws the walls. The job file
 [`tools/jobs/report-curtain-elements-jr-2026-10-29.yaml`](../../tools/jobs/report-curtain-elements-jr-2026-10-29.yaml)
 runs JR1 and JR2 (`--dry-run` reads it back and sends nothing); it picks its walls by **Mark**, through
-SELECT_BY_PARAMETER_VALUE and SET_SELECTION, both PROVEN. Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+SELECT_BY_PARAMETER_VALUE and SET_SELECTION, both PROVEN. Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

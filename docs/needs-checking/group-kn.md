@@ -52,7 +52,7 @@ never this card - and no card reports the active workset:
 **The model - a NEW scratch project in Revit 2024**, never a working model. Every run below is rolled back
 except KN1's arrangement and KN6's one run. The job file is
 [`tools/jobs/set-active-workset-kn-2026-11-01.yaml`](../../tools/jobs/set-active-workset-kn-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

@@ -71,7 +71,7 @@ purpose: |
         built. A new one is started by the modeller with File > New >
         Conceptual Mass, or by CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with the
         Mass template's path the modeller gives and the file it is saved to -
-        Heron never picks either (D-33); then ACTIVATE_DOCUMENT (PROVEN) and
+        Heron never picks either (D-33); then ACTIVATE_DOCUMENT (DRAFT) and
         revit_use_this_model (family-creation Stage 0 item 1).
   2. Check the units.
      -> family-creation Stage 0 item 3: REPORT_FAMILY_TEMPLATE's units line,
@@ -144,7 +144,7 @@ purpose: |
   STAGE 5 - FAMILY VERIFICATION
   This stage is mandatory.
   1. Read back every form, solid or void.
-     -> REPORT_FAMILY_FORMS (PROVEN): its extent and volume against Stage 0's
+     -> REPORT_FAMILY_FORMS (DRAFT): its extent and volume against Stage 0's
         table, and the cut or join it is in.
   2. LOOK AT IT.
      -> revit_view_image with elements= the forms' ids, a read (D-123):
@@ -160,10 +160,10 @@ purpose: |
         family in front, so its file's time is checked on disk BEFORE the
         load, as Stage 7 says; the modeller's Ctrl+S only where it is refused.
   2. Load it.
-     -> ACTIVATE_DOCUMENT (PROVEN) to the project and revit_use_this_model;
+     -> ACTIVATE_DOCUMENT (DRAFT) to the project and revit_use_this_model;
         then LOAD_FAMILY (PROVEN, version 4) with the .rfa's path.
   3. Place it.
-     -> PLACE_FAMILY_INSTANCES (PROVEN) on the ground level at the insertion
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) on the ground level at the insertion
         point; then revit_view_image with elements= the placed mass.
   4. A family changed after it was placed is loaded again with LOAD_FAMILY
      reload=true, on the modeller's yes, and every instance follows.
@@ -208,9 +208,9 @@ purpose: |
 
 utterances:
   - make a mass family for this block
-  - build a conceptual mass of a tower that tapers to the top
-  - model a twisting tower mass for the massing study
-  - make a podium mass with a cut-back corner
+  - build a conceptual mass family of a tower that tapers to the top
+  - model a twisting tower mass family for the massing study
+  - make a podium mass family with a cut-back corner
 
 needs:
   - REPORT_FAMILY_TEMPLATE

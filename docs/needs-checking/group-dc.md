@@ -37,7 +37,7 @@ the sketch plane's own X with its Y as up and stands them out along its normal; 
 baseline at the alignment's end; the metric templates hold a Model Text type; model text takes
 `MATERIAL_ID_PARAM`.
 
-Never on the owner's own families. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two
+Never on the owner's own families. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two
 Revits are connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |

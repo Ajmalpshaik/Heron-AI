@@ -37,7 +37,7 @@ and whether the length summed from `GetCurves` matches the Length Revit shows - 
 **The model - `travel-ip`, a scratch project** new from the metric architectural template, saved under
 `%TEMP%\heron-work`, never a working model. The job file is
 [`tools/jobs/report-paths-of-travel-lj-2026-11-02.yaml`](../../tools/jobs/report-paths-of-travel-lj-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

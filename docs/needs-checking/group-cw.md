@@ -36,7 +36,7 @@ and a solid revolve (`...-00000b70`, subcategory Ring) - every id starts
 `f1a0a03f-f7c5-41b6-ac99-cf8e6dd840de`. The job file is
 [`family-forms-by-id-2026-10-08.yaml`](../../tools/jobs/family-forms-by-id-2026-10-08.yaml).
 
-With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`
+With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`
 on every line.
 
 | # | Run | Look for |

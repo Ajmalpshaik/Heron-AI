@@ -109,13 +109,18 @@ def main():
 
             print()
             print("1. The common sentence costs one lookup")
-            for said in ["select all ducts", "how many ducts are there",
+            # "select all ducts" WAS THE FIRST HERE until 2026-12-03, when the
+            # owner moved it off FRG-ELE-001 to the tool that really selects
+            # (row 5b-1161, D-227). The claim is unchanged: a sentence a card
+            # declares takes the identity route - so each of these is one the
+            # card still declares.
+            for said in ["select all the doors and windows", "how many ducts are there",
                          "highlight them on screen"]:
                 a = SEARCH.ask(store, said)
                 check(a.route == "identity",
                       "%r -> identity, no search run" % said)
 
-            a = SEARCH.ask(store, "  SELECT ALL DUCTS!!  ")
+            a = SEARCH.ask(store, "  HOW MANY DUCTS ARE THERE!!  ")
             check(a.route == "identity",
                   "case, spacing and punctuation do not make it a new question")
 
@@ -142,7 +147,7 @@ def main():
             store.db.commit()
             SEARCH.index(store)
 
-            a = SEARCH.ask(store, "select all ducts")
+            a = SEARCH.ask(store, "how many ducts are there")
             check(not a.autorun,
                   "a DRAFT fragment matching exactly is OFFERED, not run")
             check("nobody has watched it work" in a.note,
@@ -281,11 +286,11 @@ def main():
             store.execute(
                 "INSERT OR REPLACE INTO fragments (id, capability, "
                 "semantic_identity, kind, status, domain, risk, folder, revit) "
-                "VALUES ('FRG-QA-901','ALSO_SELECT_DUCTS','select all ducts',"
+                "VALUES ('FRG-QA-901','ALSO_COUNT_DUCTS','how many ducts are there',"
                 "'filter','PROVEN','test','READ','x','2024')")
             store.db.commit()
             SEARCH.index(store)
-            a = SEARCH.ask(store, "select all ducts")
+            a = SEARCH.ask(store, "how many ducts are there")
             check(a.route != "identity",
                   "an ambiguous sentence does not take the short circuit")
             check(not a.autorun,
