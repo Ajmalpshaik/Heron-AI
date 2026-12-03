@@ -319,3 +319,6 @@ utterances:
   # curtain system.
   - how many panels are on this curtain system
   - what is this curtain system made of
+  # ADDED 2026-12-03, row 5b-2028 (issue #1365). A question listing the
+  # curtain systems reached RUN_SYSTEMS_ANALYSIS, a write, on lexical.
+  - break down these curtain systems face by face
