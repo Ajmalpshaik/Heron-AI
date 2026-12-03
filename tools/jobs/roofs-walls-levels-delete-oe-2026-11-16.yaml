@@ -2,7 +2,7 @@
 # a cloud container. NOT RUN: no Revit has met any of it.
 #
 #     python tools/batch-prove.py tools/jobs/roofs-walls-levels-delete-oe-2026-11-16.yaml --dry-run
-#     HERON_CLIENT_ID=ajmal-pc python tools/batch-prove.py tools/jobs/roofs-walls-levels-delete-oe-2026-11-16.yaml --session <pid> < /dev/null
+#     HERON_CLIENT_ID=heron-pc python tools/batch-prove.py tools/jobs/roofs-walls-levels-delete-oe-2026-11-16.yaml --session <pid> < /dev/null
 #
 # MODIFY: every run here is ROLLED BACK.
 #

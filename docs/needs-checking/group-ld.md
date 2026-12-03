@@ -44,7 +44,7 @@ what a template's types report as generic or detailed - LD3 checks both.
 `steel-ld` under `%TEMP%\heron-work` - never a working model. Group LE uses its copy. Nothing below changes
 the model. The job file is
 [`tools/jobs/report-structural-connections-ld-2026-11-01.yaml`](../../tools/jobs/report-structural-connections-ld-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

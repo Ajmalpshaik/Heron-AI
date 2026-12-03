@@ -31,7 +31,7 @@ reference packages for all eight releases. Each fragment compiles on every relea
 (`tools/check-fragments-compile.py`, all eight run), passes the author gate, and the job file reads `7 WOULD RUN`
 under `batch-prove --dry-run`. **Nothing below has run in Revit.**
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |
