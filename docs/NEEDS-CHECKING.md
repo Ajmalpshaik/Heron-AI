@@ -1843,3 +1843,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RU - a linked model's elements read by a card that opts in (`linked: read`), and refused by every card that does not - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-ru.md`](needs-checking/group-ru.md)
+
+## Group SE - COUNT_BY_SPATIAL_CONTAINER names each element's room, and REPORT_FAMILY_FORMS' join line on a family with a real join - NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-se.md`](needs-checking/group-se.md)

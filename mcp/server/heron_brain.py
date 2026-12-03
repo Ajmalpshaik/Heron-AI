@@ -2683,6 +2683,28 @@ def earlier_decide(project, earlier, answer):
     return ok, said
 
 
+def add_document(path, scope, ok=False, project=None, licence=None):
+    """
+    ONE named document into ONE knowledge scope on this PC, from the chat
+    (R-90, Q-96, D-228) - heron_ingest.add_from_chat. The first call, ok
+    false, writes nothing and says where it would go; only ok true, after the
+    modeller's OK, reads the file into Heron's own store. Returns its dict.
+    One audit line, `knowledge.add`, says how it ended and the scope - never
+    the file's path or name, which can carry a client's.
+    """
+    try:
+        import heron_ingest as INGEST
+    except ImportError as exc:
+        raise BrainUnavailable("Heron's document reader could not be imported: %s. "
+                               "It needs nothing beyond Python itself for text and "
+                               "Word files, so this is a broken install." % exc)
+    got = INGEST.add_from_chat(path, scope, ok=ok, project=project, licence=licence)
+    _audit().record("knowledge.add", got["outcome"] != "REFUSED",
+                    fields={"status": got["outcome"].lower(),
+                            "scope": (scope or "").strip().lower() or "none"})
+    return got
+
+
 def fire(calculation, inputs, project=None, project_name=None):
     """
     One fire protection design calculation - HERON-MEP-FPD-002, docs/42 - or,

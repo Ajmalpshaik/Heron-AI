@@ -329,6 +329,15 @@ TOOLS = {
     # deletes nothing that was there.
     "heron_earlier_answers":    (READ,    None),
 
+    # One named document into Heron's knowledge, from the chat (R-90, Q-96,
+    # D-228). READ, no operation, for every reason heron_earlier_answers is:
+    # it reads no model and sends nothing to Revit. It reads the ONE file the
+    # modeller names and, only on a second call after their OK, writes that
+    # document's clauses into Heron's own knowledge store on this PC - the
+    # file itself is never moved, changed or copied (R-91), and nothing
+    # leaves the PC (D-228 item 1).
+    "heron_add_document":       (READ,    None),
+
     # The Capability Gap report (HERON-AHR-GAP-001, docs/06 s6). READ, and the
     # operation is None for the same reason as the three above - it sends
     # nothing to Revit. What it reads is Heron's OWN audit trail, which is a
@@ -1064,6 +1073,13 @@ KEEPS = {
                  "model's, or that none are; the old files stay, and a model "
                  "answers once (D-113)",
         "removes": False, "every_call": False},
+    "heron_add_document": {
+        "keeps": "the named document's clauses in Heron's knowledge store for "
+                 "the place the modeller said, and one line in that store's "
+                 "list of documents - only on the second call, after their "
+                 "OK; the file itself is never copied, and adding it again "
+                 "unchanged reuses what is kept (heron_ingest.add_from_chat)",
+        "removes": False, "every_call": False},
     "revit_building_loads": {
         "keeps": "each finished run with the answers it was given, for the "
                  "project - a new run file on every call "
@@ -1175,6 +1191,7 @@ TITLES = {
     "heron_hvac":                 "HVAC design calculations",
     "heron_fire":                 "Fire protection calculations",
     "heron_earlier_answers":      "Answers kept for a shared template",
+    "heron_add_document":         "Add a document to Heron's knowledge",
     "heron_gaps":                 "What failed or was slow lately",
     "heron_run_record":           "Everything a change did",
     "heron_compatibility":        "Which Revit versions work",

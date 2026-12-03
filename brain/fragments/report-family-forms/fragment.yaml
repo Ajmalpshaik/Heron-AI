@@ -522,6 +522,13 @@ compatibility-note: >
 #   "what is the nested arrow linked to"         -> here, which="nested"
 #   "what labels are in this family"             -> REPORT_FAMILY_LABELS
 #   "what is locked to this" - elements given    -> REPORT_CONSTRAINTS
+#   "which forms are joined in this family"      -> here, `combinationList`
+#                                                   (moved 2026-12-03 from
+#                                                   COMBINE_FAMILY_FORMS, a
+#                                                   change - row 158, issue
+#                                                   #954, the owner's choice
+#                                                   (b)). Words only; the C#
+#                                                   is unchanged
 #   "lock the arrow's lines to the planes"       -> LOCK_FAMILY_LINES_TO_PLANES,
 #                                                   a change; this only reads
 #   MEASURED 2026-11-11 (scratch store, check-routing): "what is locked to
@@ -570,3 +577,7 @@ utterances:
   # ("fix the remaining open rows in 956"). A lock question in other words. At the END, so the eight the
   # re-ranker reads (D-134) are unchanged.
   - is this line locked to a reference plane
+  # MOVED HERE 2026-12-03 from COMBINE_FAMILY_FORMS (row 158, issue #954, the
+  # owner's choice (b)): `combinationList` already gives every join or cut
+  # with its members. Its proof family had no join - NEEDS-CHECKING SE3-SE4.
+  - which forms are joined in this family

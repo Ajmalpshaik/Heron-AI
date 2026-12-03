@@ -40,7 +40,24 @@ positive:
   - given: version 3 - a one-storey model, the same elements as version 2's proof
     expect: the same groups and counts as version 2's proof, labels read once
 
+  # VERSION 4, added 2026-12-03 (row 158, issue #954). NOT RUN.
+  - given: >
+      version 4 - three air terminals selected, two in one room and one in
+      another, containerKind "room"
+    expect: >
+      elementContainers has three lines, each the terminal's category, name
+      and id, then the room it is in - the same room names and numbers as
+      groupNames, and the counts as before (2 and 1)
+
 negative:
+  - given: >
+      version 4 - one air terminal in a room and one outside every room,
+      containerKind "room"
+    expect: >
+      elementContainers names the second "(in no room)" - never a room it is
+      not in - and the counts give 1 placed, 1 unplaced. Then Edit > Undo's
+      list holds nothing from the run
+
   - given: >
       version 3 - an element in plan only of a Level 2 space, sitting below
       that space's floor on Level 1 where Level 1 has no space

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -18,7 +18,14 @@ capability: COUNT_BY_SPATIAL_CONTAINER
 # counts as before); a group reads the room's name once, not "Room 1 1";
 # and a link that is not loaded is named. Version 2's proof below is kept as
 # the record; its C# moved, so it is DRAFT until re-proved (D-30).
-version: 3
+# VERSION 4 (2026-12-03, row 158, issue #954, the owner's choice (a) of Q11):
+# `elementContainers` names each element handed in with the room, space or
+# zone it was counted in - the sweep found it already and only counted it.
+# "which room is each device in" moved here from ASSIGN_LOCATION_DATA, which
+# writes the answer down (D-86). Version 3's proof below (2026-11-24) is kept
+# as the record; the C# moved, so it is DRAFT until re-proved (D-30) - a READ,
+# so it still answers in chat, marked DRAFT (D-117).
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -26,7 +33,10 @@ purpose: >
   Counts the elements handed in, broken down by which room, MEP space or HVAC
   zone physically CONTAINS each one - decided by testing the element's point
   against the container's own boundary, not by reading a parameter. It changes
-  nothing.
+  nothing. **It also names each element with the room, space or zone it is
+  in (`elementContainers`, version 4)** - *which room is each device in* is
+  this sweep read one element at a time, and writing that answer onto the
+  elements is `ASSIGN_LOCATION_DATA`'s job, not this one's.
 
   **`GROUP_AND_COUNT` CANNOT DO THIS, AND THE REASON IS NOT A LIMITATION OF THAT
   FRAGMENT.** It groups on a parameter value, which is the right mechanism for
@@ -137,6 +147,13 @@ contract:
       # up in THIS model (FRAGMENT-ISSUES row 75).
       role: accounting
       type: IList<string>
+    - name: elementContainers
+      # VERSION 4: one line per element handed in - category, name, id - and
+      # the group it was counted in, the very group the counts use. The first
+      # 500; past that one line says how many more. Text, so nothing is
+      # carried to a next step by it.
+      role: result
+      type: IList<string>
 
 proof:
   date: '2026-11-24'
@@ -235,6 +252,10 @@ compatibility-note: >
 #   "which of these are in this room"    -> FILTER_ELEMENTS_IN_ROOM - the SET,
 #                                           for one room. This gives the counts
 #                                           for all of them
+#   "which room is each device in"       -> here (version 4, row 158, issue
+#                                           #954) - each element with its
+#                                           room. ASSIGN_LOCATION_DATA WRITES
+#                                           that answer onto the elements
 #   "how many are there"                 -> COUNT_ELEMENTS
 #   "total the length per group"         -> GROUP_AND_COUNT - a measured quantity
 #                                           rather than a count
@@ -303,3 +324,6 @@ utterances:
   # READ_SPACE_LOADS and COUNT_ELEMENTS.
   - how many are inside this space
   - how many of these are in the biggest room
+  # MOVED HERE 2026-12-03 from ASSIGN_LOCATION_DATA (row 158, issue #954, the
+  # owner's choice (a)): a question, answered by this read since version 4.
+  - which room is each device in

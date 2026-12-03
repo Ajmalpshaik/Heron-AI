@@ -1694,6 +1694,144 @@ def sharing_warning(store):
     return lines
 
 
+# ---------------------------------------------------------------------------
+# One named document, added from the chat in one step (R-90, Q-96, D-228)
+# ---------------------------------------------------------------------------
+
+# THE OWNER'S ANSWER TO Q-96, 2026-12-03: *"Yes, build it. It reads only the
+# one file named. It says first, in plain words, where the document goes
+# (which scope, on this PC), waits for your OK, then writes only Heron's own
+# store on this PC. It sends nothing anywhere and touches nothing in Revit."*
+#
+# So this is TWO calls, never one. The first (`ok` false) opens NO store and
+# writes nothing - not even a new empty scope file - and says where the file
+# would go and what Heron does and does not do to it (before_adding, the same
+# lines the typed command prints). Only a call with `ok` true, made after the
+# modeller said OK to those words, reads the file into the store. Which
+# answer the modeller gave is the host's to know (D-01); the tool never acts
+# on a first call, so a host that skipped the question has added nothing.
+#
+# ONE FILE, BY ITS PATH. A folder, a wildcard, or several paths are refused:
+# the tool never searches the modeller's folders. A Revit model or family is
+# refused before anything else, as ingest() refuses it (D-26). No scope is
+# refused too - a missing scope is never the global one (_flag's lesson).
+
+ADD_OUTCOMES = ("ASK", "ADDED", "REFUSED")
+
+
+def _refused(text):
+    return {"outcome": "REFUSED", "text": "outcome: REFUSED\n" + text
+            + "\nNothing was added, and nothing was written."}
+
+
+def add_from_chat(path, scope, ok=False, project=None, licence=None,
+                  opener=None):
+    """Add ONE named document to ONE knowledge scope on this PC, in two calls.
+
+    Returns {"outcome": "ASK" | "ADDED" | "REFUSED", "text": ...}; the text's
+    first line is `outcome: <word>`. `project` is the open model's project key,
+    needed only for the project scope. `opener` is open_scope, replaceable so a
+    test can count the stores opened.
+    """
+    opener = opener or SCOPE.open_scope
+    named = (path or "").strip().strip('"').strip("'")
+    wanted = (scope or "").strip().lower()
+
+    if not named:
+        return _refused("No file was named. Name the one document to add, by "
+                        "its full path on this PC - Heron never looks through "
+                        "your folders for it.")
+    if any(ch in named for ch in "*?") or ";" in named or "\n" in named:
+        return _refused("%r names more than one file. Heron adds ONE document "
+                        "a time, the one you name - never a folder's worth."
+                        % named)
+    if not wanted:
+        return _refused("Say where it goes - for the whole company, for this "
+                        "project only, just for you, or for every project on "
+                        "this PC. A missing answer is never taken as \"for "
+                        "everyone\".")
+    if wanted not in SCOPE.SCOPES:
+        return _refused("%r is not one of Heron's knowledge places. Say one "
+                        "of: %s." % (scope, "; ".join(
+                            "%s (%s)" % (key, SCOPE.IN_PLAIN_WORDS[key])
+                            for key in SCOPE.SCOPES)))
+    if wanted == SCOPE.PROJECT and not project:
+        return _refused("\"For this project only\" needs to know which project: "
+                        "open it in Revit and connect Heron, then ask again. "
+                        "Heron does not guess a project.")
+    if licence is not None and licence not in LICENCES:
+        return _refused("The licence is one of %s, not %r."
+                        % (", ".join(LICENCES), licence))
+
+    full = os.path.abspath(os.path.expanduser(named))
+    extension = os.path.splitext(full)[1].lower()
+    if extension in REFUSED:
+        return _refused("%s is a Revit model or family (%s). A model file never "
+                        "enters Heron's knowledge (D-26) - its drawings and "
+                        "specifications are welcome; the model is not."
+                        % (os.path.basename(full), extension))
+    if os.path.isdir(full):
+        return _refused("%s is a folder. Heron adds ONE document, the one you "
+                        "name, and never looks through a folder." % full)
+    if not os.path.isfile(full):
+        return _refused("There is no file at %s on this PC." % full)
+    if extension not in READERS:
+        return _refused("%s is a %s, and Heron cannot read that. It reads: %s."
+                        % (os.path.basename(full),
+                           extension or "file with no extension",
+                           ", ".join(sorted(READABLE))))
+
+    where = SCOPE.in_plain_words(wanted, project)
+    if not ok:
+        size = os.path.getsize(full)
+        lines = ["outcome: ASK",
+                 "Nothing has been added yet. Put this to the modeller and wait "
+                 "for their OK:",
+                 "  The one file: %s (%s KB)." % (full, max(1, (size + 1023) // 1024))]
+        lines.extend(before_adding(wanted, project))
+        lines.append("  Nothing is sent anywhere, and nothing in Revit is "
+                     "touched.")
+        lines.append("Only after they say OK, the same call again with ok "
+                     "true adds it %s." % where)
+        return {"outcome": "ASK", "text": "\n".join(lines)}
+
+    store = opener(wanted, project)
+    try:
+        ensure_tables(store)
+        try:
+            got = ingest(store, full, licence=licence)
+        except (RefusedByExtension, UnreadableDocument) as why:
+            return _refused(str(why))
+        lines = ["outcome: ADDED",
+                 "%s %s, %s." % ("Already there and unchanged:" if got.reused
+                                 else "Added:", got.title, where),
+                 "  %d clause(s) kept from it." % got.chunks]
+        kept = store.execute("SELECT licence FROM documents WHERE id = ?",
+                             (got.document_id,)).fetchone()
+        if kept is not None and (kept["licence"] or UNKNOWN) == UNKNOWN:
+            lines.append("  Its licence is recorded as unknown. If it is a bought "
+                         "standard, say so - a per-seat one carries a warning "
+                         "before anyone shares this knowledge.")
+        if got.duplicates:
+            lines.append("  %d clause(s) are word for word the same as clauses "
+                         "already kept there - two copies of one standard, or two "
+                         "documents that agree? Yours to say; nothing was refused."
+                         % len(got.duplicates))
+        if not got.remembered:
+            lines.append("  NOT RECORDED: the list Heron rebuilds its knowledge "
+                         "from could not be written (%s). The document IS added; "
+                         "deleting this store would lose it rather than rebuild it."
+                         % manifest_path(store))
+        lines.append("  Your file was not moved, not changed and not copied. "
+                     "Nothing was sent anywhere, and nothing in Revit was touched.")
+        warned = sharing_warning(store)
+        if warned:
+            lines.extend(warned)
+        return {"outcome": "ADDED", "text": "\n".join(lines)}
+    finally:
+        store.close()
+
+
 class MissingFlagValue(Exception):
     """A flag that takes a value was given none. Refused, never defaulted."""
 

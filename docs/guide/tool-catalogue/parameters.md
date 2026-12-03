@@ -86,7 +86,7 @@ Writes where each element actually IS onto its own parameters - the name and the
 4. In a Claude chat, ask in your own words, for example *"put the room name on all the equipment"*. Say the values under **You say** in the same sentence.
 5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
 
-Other ways to ask: *"fill in the location columns"* · *"which room is each device in"*
+Other ways to ask: *"fill in the location columns"* · *"write the room and level onto these"*
 
 <a id="copy-parameter-value"></a>
 
