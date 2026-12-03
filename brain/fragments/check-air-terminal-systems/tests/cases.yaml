@@ -1,0 +1,48 @@
+# D-30: the negative case is what catches "succeeded and said the wrong
+# thing" - for this read, a terminal on its own system flagged, a
+# cross-system joint missed, or a terminal joined to nothing read as right.
+#
+# THE ARRANGEMENT (NEEDS-CHECKING Group PZ, PZ11 to PZ13). A scratch copy of a model with
+# ductwork, never a working model: a Supply Air duct and a Return Air duct
+# side by side; supply diffuser A tapped into the supply duct by Revit's own
+# Connect Into; supply diffuser B joined to the RETURN duct (Connect Into
+# with the system check ignored, or the row 5b-187 arrangement on Revit 2024,
+# which produced exactly this); return grille C on the return duct; supply
+# diffuser D placed and joined to nothing. Write down, from Revit's own
+# System Browser, which system each terminal is on before the first run. It
+# is a read: every case leaves the undo list as it was.
+
+positive:
+  - given: >
+      nothing selected - "is any supply diffuser on a return duct" - THE CASE
+      THAT MATTERS, RUN FIRST
+    expect: >
+      mismatched [B], its finding naming the return duct (or the takeoff
+      between) "on return air" and B "a supply air terminal"; checkedTerminals
+      A, B and C; notJoined [D]. Write down what Revit reports for B's
+      connector and for the duct's - the read depends on it
+
+  - given: B alone selected
+    expect: mismatched [B]; nothing else read
+
+negative:
+  - given: A and C selected - each on its own system
+    expect: >
+      mismatched EMPTY, checkedTerminals A and C. A terminal flagged here is
+      the failure
+
+  - given: D selected - placed, joined to nothing
+    expect: >
+      notJoined [D], mismatched EMPTY - an open terminal is never read as
+      right or wrong
+
+  - given: a duct and a fan coil unit selected, no terminal
+    expect: >
+      notTerminals holds both, nothing else read - equipment with a duct
+      spigot is not read as a terminal
+
+second_route:
+  - >
+    Revit's own System Browser and each terminal's Properties (System
+    Classification, System Name) compared with what it is joined to, by
+    Tab-selecting the run in a section

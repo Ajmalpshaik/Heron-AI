@@ -1,8 +1,36 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `ducts` and `maxDistanceMm` are in
 // scope; leaves `connected`, `findings`, `alreadyConnected`, `noDuctNear`,
-// `refused`, `moved`, `notMeasured`, `branched`, `runs` and `noMainNear` behind.
+// `refused`, `moved`, `notMeasured`, `branched`, `runs`, `noMainNear`,
+// `created` and `needsDrop` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// VERSION 4 (2026-12-03, the owner's answers on GitHub issue #922) - NOTHING
+// HERE MOVES A TERMINAL, AND CONNECT_INTO_MAIN MERGED IN.
+//
+//   NO TERMINAL IS MOVED (row 5b-187). Revit 2024 lifted three diffusers 550,
+//   101.6 and 550 mm onto their ducts' underside and called them connected.
+//   The owner's rule: Heron must not move a terminal. Each tap is made inside
+//   its own SubTransaction; after Revit accepts it the model is regenerated and
+//   the terminal read again, and if it is more than 1 mm from where it was, or
+//   turned, that one tap is ROLLED BACK - the terminal stays where the modeller
+//   put it, is listed in `needsDrop`, and the reply says it needs a drop (flex
+//   or rigid), not a direct tap. A terminal whose position cannot be read
+//   before or after is taken back too: could not look is not did not move. A
+//   tap Revit accepted that does not join the terminal to the duct chosen is
+//   rolled back the same way, where version 3 left it in the model.
+//
+//   CONNECT_INTO_MAIN (version 1, DRAFT) MERGED IN (row 5b-1570). It was this
+//   card's version 3 moved out on 2026-11-02 to keep version 2's Revit 2024
+//   proof; both cards are DRAFT now, so the reason has gone. What it had and
+//   this card did not, both carried here: a fixture with MORE THAN ONE open
+//   pipe connector - a sink's waste, cold and hot - uses only the connector
+//   whose system classification is the main's, and nothing is drawn when none
+//   or several match; and `created`, every element made, by id - the tap
+//   fitting read off the terminal's connector, each riser and arm. NOT
+//   carried, because this card's rule is the safer one: CONNECT_INTO_MAIN read
+//   "joined" off IsConnected and tapped anything with a duct end; here joined
+//   is the physical partners, and only Air Terminals are tapped.
 //
 // VERSION 2 (2026-11-01) - CREATE_FIXTURE_BRANCHES MERGED IN. AIR TERMINALS AND
 // SPRINKLERS OR FIXTURES, ONE TOOL. An element handed in with a DUCT connector
@@ -90,12 +118,12 @@
 // the ones tapped: a terminal that moved when it was not the one being
 // connected is the same surprise.
 //
-// NO AMOUNT OF MOVEMENT IS CALLED ACCEPTABLE HERE. The only comparison is
-// Revit's own test of whether two points are the same point
-// (XYZ.IsAlmostEqualTo), which tells a moved terminal from rounding in the last
-// digit and says nothing about how far is too far. That is a number nobody has
-// given, so it is the owner's question and not this file's answer - until it
-// is answered, every movement is reported and none is refused.
+// UNTIL VERSION 4 NO AMOUNT OF MOVEMENT WAS CALLED ACCEPTABLE HERE, because
+// nobody had given the number. The owner gave it on 2026-12-03 (issue #922):
+// a terminal more than 1 mm from where it was, or turned, has its tap taken
+// back (VERSION 4 above). The read after the whole run is kept: anything
+// handed in that is not where it was at the end - a head, or a terminal
+// within the 1 mm - is still listed in `moved`.
 //
 // A terminal whose position cannot be read, before or after, goes to
 // `notMeasured`. It is NOT counted as unmoved: could not look is not did not
@@ -112,8 +140,14 @@ var notMeasured = new List<ElementId>();
 var branched = 0;
 var runs = new List<Element>();
 var noMainNear = new List<ElementId>();
+// VERSION 4 - CONNECT_INTO_MAIN's `created`, and the terminals that need a drop.
+var created = new List<ElementId>();
+var needsDrop = new List<ElementId>();
 
 var maxDistance = maxDistanceMm / 304.8;
+// VERSION 4: how far Revit may leave a terminal from where it was before the
+// tap is taken back - the owner's figure, 1 mm (issue #922, row 5b-187).
+var moveLimitMm = 1.0;
 
 // VERSION 2: which kind of element this is. A duct connector makes it an air
 // terminal - version 1's path, untouched. Only an element with a pipe end and
@@ -153,6 +187,19 @@ if (ducts != null)
         mains.Add(pipe);
     }
 }
+// VERSION 4, FROM CONNECT_INTO_MAIN: a main's system classification, as its
+// piping system type says it - compared by name with a connector's
+// PipeSystemType, whose names are the piping classifications' names.
+Func<Pipe, string> classOf = p =>
+{
+    try
+    {
+        var sp = p.get_Parameter(BuiltInParameter.RBS_PIPING_SYSTEM_TYPE_PARAM);
+        var st = sp == null ? null : doc.GetElement(sp.AsElementId()) as MEPSystemType;
+        return st == null ? null : st.SystemClassification.ToString();
+    }
+    catch { return null; }
+};
 var mainsUsed = new HashSet<ElementId>();
 var headsSeen = new HashSet<ElementId>();
 
@@ -335,10 +382,10 @@ foreach (var terminal in elements)
         if (!headsSeen.Add(head.Id)) continue;
         var instance = (FamilyInstance)head;
 
-        // The head's open pipe end. All piping ends connected already: skipped.
+        // The head's open pipe ends. All piping ends connected already: skipped.
         // VERSION 3: open means NO PHYSICAL PARTNER, read off AllRefs - never
         // the IsConnected flag (the header).
-        Connector open = null;
+        var opens = new List<Connector>();
         var headUnreadable = false;
         try
         {
@@ -347,7 +394,7 @@ foreach (var terminal in elements)
                 if (c.ConnectorType != ConnectorType.End || c.Domain != Domain.DomainPiping) continue;
                 var partners = partnersOf(c);
                 if (partners == null) { headUnreadable = true; break; }
-                if (partners.Count == 0 && open == null) open = c;
+                if (partners.Count == 0) opens.Add(c);
             }
         }
         catch (Exception ex)
@@ -361,7 +408,7 @@ foreach (var terminal in elements)
                 + "branch was drawn", head.Id));
             continue;
         }
-        if (open == null) { alreadyConnected.Add(head.Id); continue; }
+        if (opens.Count == 0) { alreadyConnected.Add(head.Id); continue; }
 
         if (mains.Count == 0)
         {
@@ -369,6 +416,31 @@ foreach (var terminal in elements)
                 + "drawn. Name the mains by category - \"Pipes\", or \"Ducts, Pipes\" with terminals too.",
                 head.Id, head.Name));
             continue;
+        }
+
+        // VERSION 4, FROM CONNECT_INTO_MAIN: more than one open pipe connector -
+        // a sink's waste, cold and hot - and only the one whose system is the
+        // main's is used, and only to mains of that system. None or several
+        // matching: nothing is drawn and the connectors are named.
+        var open = opens[0];
+        var headMains = mains;
+        if (opens.Count > 1)
+        {
+            var mainClasses = new HashSet<string>(mains.Select(m => classOf(m)).Where(n => n != null));
+            var matching = opens.Where(c => mainClasses.Contains(c.PipeSystemType.ToString())).ToList();
+            if (matching.Count != 1)
+            {
+                refused.Add(string.Format("{0} ('{1}'): it has {2} open pipe connectors ({3}) and {4} of them "
+                    + "matches the system of the pipes handed in ({5}), so nothing was drawn - hand in the one "
+                    + "main its connector belongs on.", head.Id, head.Name, opens.Count,
+                    string.Join(", ", opens.Select(c => c.PipeSystemType.ToString()).ToArray()),
+                    matching.Count == 0 ? "none" : matching.Count.ToString(),
+                    mainClasses.Count == 0 ? "no system read" : string.Join(", ", mainClasses.ToArray())));
+                continue;
+            }
+            open = matching[0];
+            var wantedClass = open.PipeSystemType.ToString();
+            headMains = mains.Where(m => classOf(m) == wantedClass).ToList();
         }
         if (maxDistanceMm <= 0)
         {
@@ -391,7 +463,7 @@ foreach (var terminal in elements)
         XYZ bestLanding = null;
         var bestLength = double.MaxValue;
 
-        foreach (var main in mains)
+        foreach (var main in headMains)
         {
             var line = (Line)((LocationCurve)main.Location).Curve;
             var a = line.GetEndPoint(0);
@@ -512,15 +584,15 @@ foreach (var terminal in elements)
 
             branch.Commit();
 
-            foreach (var e in made) runs.Add(e);
+            foreach (var e in made) { runs.Add(e); created.Add(e.Id); }
             if (mainsUsed.Add(best.Id)) runs.Add(best);
             branched++;
-            findings.Add(string.Format("{0}: riser {1} mm{2}, {3}, to main {4}; joined at the head",
+            findings.Add(string.Format("{0}: riser {1} mm{2}, {3}, to main {4}; joined at the head; new pipe id(s) {5}",
                 head.Id, Math.Round(Math.Abs(bestLanding.Z - start.Z) * mmPerFoot),
                 arm == null ? " landing on the main's axis"
                     : string.Format(" and arm {0} mm", Math.Round(bendPoint.DistanceTo(bestLanding) * mmPerFoot)),
                 string.IsNullOrEmpty(diameterText) ? "at the connector's size" : diameterText,
-                best.Id));
+                best.Id, string.Join(", ", made.Select(e => e.Id.ToString()).ToArray())));
         }
         catch (Exception ex)
         {
@@ -548,8 +620,8 @@ foreach (var terminal in elements)
         var categoryName = "no category";
         try { if (terminal.Category != null) categoryName = terminal.Category.Name; } catch { }
         refused.Add(string.Format("{0} ('{1}', {2}): not an air terminal, so it was not tapped. Only Air "
-            + "Terminals are tapped into a duct here; equipment with a duct spigot is joined with "
-            + "CONNECT_INTO_MAIN", terminal.Id, terminal.Name, categoryName));
+            + "Terminals are tapped into a duct here; Connect Into from equipment - an AHU or a fan coil "
+            + "spigot into a main - is not built", terminal.Id, terminal.Name, categoryName));
         continue;
     }
 
@@ -640,8 +712,13 @@ foreach (var terminal in elements)
         continue;
     }
 
+    // VERSION 4: ONE TERMINAL, ONE SUBTRANSACTION - kept only when the terminal
+    // is joined to THAT duct and has not moved; otherwise rolled back whole.
+    SubTransaction tap = null;
     try
     {
+        tap = new SubTransaction(doc);
+        tap.Start();
         called++;
         var ok = MechanicalUtils.ConnectAirTerminalOnDuct(doc, terminal.Id, nearest.Id);
 
@@ -649,28 +726,90 @@ foreach (var terminal in elements)
         {
             // Revit declined. Usually the system types disagree, and that is a
             // modelling question rather than something to work around.
+            tap.RollBack();
             refused.Add(string.Format("{0}: Revit declined the tap into {1} at {2:0} mm - usually the "
                 + "system types do not agree", terminal.Id, nearest.Id, nearestDistance * 304.8));
             continue;
         }
 
-        // READ IT BACK. A returned true is not a connection, and VERSION 3: a
-        // connection is to THIS duct, read off the partners.
-        var why = notJoinedTo(terminal, nearest.Id);
-        if (why != null)
+        // VERSION 4: NOTHING HERE MOVES A TERMINAL (row 5b-187). Read it where
+        // the tap left it; more than the owner's 1 mm, or turned, and the tap
+        // is taken back - the terminal needs a drop, not a direct tap.
+        doc.Regenerate();
+        var fresh = doc.GetElement(terminal.Id);
+        XYZ was;
+        pointBefore.TryGetValue(terminal.Id, out was);
+        var now = pointOf(fresh);
+        if (was == null || now == null)
         {
-            refused.Add(string.Format("{0}: the tap into {1} was accepted, and {2} - not counted as "
-                + "connected. Look at it before keeping this", terminal.Id, nearest.Id, why));
+            tap.RollBack();
+            refused.Add(string.Format("{0}: where it sits could not be read before and after the tap into {1}, "
+                + "so whether Revit moved it is not known - the tap was TAKEN BACK and nothing is left for "
+                + "this terminal", terminal.Id, nearest.Id));
+            continue;
+        }
+        var shiftMm = was.DistanceTo(now) * 304.8;
+        var turnedBy = 0.0;
+        XYZ facedBefore;
+        var facingNow = facingOf(fresh);
+        if (facingNow != null && facingBefore.TryGetValue(terminal.Id, out facedBefore)
+            && !facingNow.IsAlmostEqualTo(facedBefore))
+            turnedBy = facedBefore.AngleTo(facingNow) * 180.0 / Math.PI;
+        if (shiftMm > moveLimitMm || turnedBy > 0.0)
+        {
+            tap.RollBack();
+            needsDrop.Add(terminal.Id);
+            refused.Add(string.Format("{0}: Revit would move it {1:0.0} mm (x {2:+0.0;-0.0;0.0}, y {3:+0.0;-0.0;0.0}, "
+                + "z {4:+0.0;-0.0;0.0}){5} to tap it into {6}, so the tap was TAKEN BACK and the terminal is where "
+                + "it was. It needs a drop (flex or rigid), not a direct tap",
+                terminal.Id, shiftMm, (now.X - was.X) * 304.8, (now.Y - was.Y) * 304.8, (now.Z - was.Z) * 304.8,
+                turnedBy > 0.0 ? string.Format(" and turn it {0:0.0} degrees", turnedBy) : "", nearest.Id));
             continue;
         }
 
+        // READ IT BACK. A returned true is not a connection, and VERSION 3: a
+        // connection is to THIS duct, read off the partners. VERSION 4: one that
+        // is not is taken back, not left in the model.
+        var why = notJoinedTo(terminal, nearest.Id);
+        if (why != null)
+        {
+            tap.RollBack();
+            refused.Add(string.Format("{0}: the tap into {1} was accepted, and {2} - so it was TAKEN BACK and "
+                + "not counted as connected", terminal.Id, nearest.Id, why));
+            continue;
+        }
+
+        tap.Commit();
         connected++;
-        findings.Add(string.Format("{0} tapped into {1}, {2:0} mm away{3}",
-            terminal.Id, nearest.Id, nearestDistance * 304.8, passedOver));
+
+        // VERSION 4, FROM CONNECT_INTO_MAIN: the tap Revit cut, by id - what the
+        // terminal's duct connector is joined to now, other than the duct.
+        var tapIds = new List<ElementId>();
+        var endsNow = ductEndsOf(doc.GetElement(terminal.Id));
+        if (endsNow != null)
+            foreach (var end in endsNow)
+            {
+                var partners = partnersOf(end);
+                if (partners == null) continue;
+                foreach (var id in partners)
+                    if (id != nearest.Id && !tapIds.Contains(id)) tapIds.Add(id);
+            }
+        created.AddRange(tapIds);
+        findings.Add(string.Format("{0} tapped into {1}, {2:0} mm away{3}{4}",
+            terminal.Id, nearest.Id, nearestDistance * 304.8, passedOver,
+            tapIds.Count == 0 ? "" : "; new fitting id(s) " + string.Join(", ", tapIds.Select(i => i.ToString()).ToArray())));
     }
     catch (Exception ex)
     {
-        refused.Add(string.Format("{0}: {1}", terminal.Id, ex.Message));
+        var undoFailed = "";
+        try
+        {
+            if (tap != null && tap.HasStarted() && !tap.HasEnded()) tap.RollBack();
+        }
+        catch (Exception undo) { undoFailed = undo.Message ?? "no message"; }
+        refused.Add(string.Format("{0}: {1}{2}", terminal.Id, ex.Message, undoFailed.Length > 0
+            ? ". Taking the tap back failed too: \"" + undoFailed + "\" - check the model and use Undo"
+            : ". Nothing is left for this terminal"));
     }
 }
 
@@ -731,11 +870,21 @@ if (headsSeen.Count > 0)
         branched, noMainNear.Count, maxDistanceMm));
 }
 
+if (needsDrop.Count > 0)
+{
+    // VERSION 4 - the owner's wording (issue #922): a terminal Revit would move
+    // is left where it was, and what it needs is said.
+    findings.Add(string.Format("{0} terminal(s) need a drop (flex or rigid), not a direct tap: Revit would move "
+        + "each more than {1:0} mm to reach its duct, so their taps were taken back and nothing was moved - {2}",
+        needsDrop.Count, moveLimitMm, string.Join(", ", needsDrop.Select(i => i.ToString()).ToArray())));
+}
+
 if (moved.Count > 0)
 {
-    findings.Add(string.Format("{0} terminal(s) MOVED while this ran - the furthest by {1:0} mm. Revit can "
-        + "shift a terminal to meet the duct, and nothing here decides how far is acceptable. Look at each "
-        + "one in a section before keeping this", moved.Count, furthestMm));
+    findings.Add(string.Format("{0} element(s) handed in are NOT where they were when this ran - the furthest by "
+        + "{1:0.0} mm. A terminal moved more than {2:0} mm had its tap taken back, so these are within that or "
+        + "were not tapped here. Look at each one in a section before keeping this", moved.Count, furthestMm,
+        moveLimitMm));
 }
 else if (called > 0 && notMeasured.Count == 0)
 {

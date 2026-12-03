@@ -1,0 +1,110 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-105
+semantic-identity: "an air terminal joined to a duct of another air system - a supply diffuser on a return duct - a read"
+
+# WHY IT EXISTS - comments, not `purpose`, because `purpose` is searched.
+#
+# FRAGMENT-ISSUES row 5b-1570, gap 3, GitHub issue #922. The owner's answer,
+# 2026-12-03: of the five gaps the 2026-11-11 connector sweep found, build
+# only this one - "a read that flags a supply terminal joined to a return
+# duct". Revit 2024 joined exactly that pair and called it connected (row
+# 5b-187), and nothing in Heron said so.
+#
+# A NEW CARD, NOT A WIDENING - the owner's answer names a new read, and the
+# nearest card is PROVEN. REPORT_CONNECTORS (PROVEN) lists every connector's
+# system and what is joined to it, and grades a joint by domain, shape and
+# size only; widening it would make its proof stale for a check it does not
+# need to carry. READ_MEP_SYSTEM (PROVEN) names one element's system, never
+# the other side of a joint. CHECK_EQUIPMENT_CONNECTORS is DEPRECATED (into
+# REPORT_CONNECTORS). CONNECT_AIR_TERMINALS makes taps and, since version 3,
+# never chooses a duct of the opposite system - it does not look at joints
+# already in the model.
+#
+# DRAFT until NEEDS-CHECKING Group PZ (PZ11 to PZ13) is run on a real model
+# (D-30). A read: it still answers through revit_read while DRAFT, and says
+# DRAFT (D-117).
+
+kind: action
+domain: revit.mep
+capability: CHECK_AIR_TERMINAL_SYSTEMS
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Checks each air terminal against what it is physically joined to and flags
+  one on another air system - a supply diffuser tapped into a return duct, a
+  return or exhaust grille on a supply duct. The terminals given, or with none
+  given every Air Terminal in the model. Joined is read off the connectors'
+  real partners, not Revit's connected flag; a terminal joined to nothing, or
+  whose system cannot be read, is named apart and never counted as right.
+  Changes nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: mismatched
+      # Air terminals joined, directly or through the fitting between, to an
+      # element on another of supply, return and exhaust air.
+      role: result
+      type: IList<ElementId>
+    - name: checkedTerminals
+      # Every terminal whose system was compared with what it is joined to -
+      # the mismatched ones and the ones that matched.
+      role: result
+      type: IList<ElementId>
+    - name: notJoined
+      # Terminals with nothing physically joined to their duct connector. The
+      # evidence it looked, never a thing it found wrong (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notCompared
+      # Terminals whose own system, or every system on the other side, is
+      # none of supply, return and exhaust or could not be read. Never counted
+      # as matching (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notTerminals
+      # Elements given that are not Air Terminals, so not read (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `Connector.DuctSystemType`,
+  `Connector.AllRefs`, `Connector.Owner`, `Connector.Domain`, `MEPCurve.
+  ConnectorManager`, `MEPModel.ConnectorManager`, `MEPSystem` and
+  `BuiltInCategory.OST_DuctTerminal` (through `new ElementId(BuiltInCategory)`,
+  never `IntegerValue`) compile against every release 2020 to 2027
+  (`tools/check-fragments-compile.py`, 2026-12-03, a cloud container) - the
+  same members CONNECT_AIR_TERMINALS version 3 uses. Compiling says nothing
+  about what Revit reports on each side of a cross-system joint.
+
+# ROUTING - repeated in CONNECT_AIR_TERMINALS.
+#
+#   "is any supply diffuser on a return duct" -> here - a read
+#   "connect the diffusers to the duct"       -> CONNECT_AIR_TERMINALS - the tap
+#   "list the connectors on this diffuser"    -> REPORT_CONNECTORS - every
+#                                                connector, its system, size
+#                                                and partners
+#   "which system is this duct on"            -> READ_MEP_SYSTEM
+
+utterances:
+  - check the air terminals are on the right air system
+  - flag a supply diffuser tapped into a return duct
+  - report terminals connected to a duct of another system
+  - find grilles joined to the wrong duct system
