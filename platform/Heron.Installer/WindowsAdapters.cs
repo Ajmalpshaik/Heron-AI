@@ -407,6 +407,68 @@ namespace Heron.Installer
     }
 
     /// <summary>
+    /// One of Heron's folders from the list HeronPaths writes,
+    /// platform\heron-folders.json, as tools\HeronRevit.ps1's Get-HeronFolder
+    /// resolves it - for the folders this assembly may not build (Q-58).
+    ///
+    /// THE AUDIT FOLDER IS THE ONE ASKED FOR (WN-52, 2026-12-03): the
+    /// installer writes its lines into HeronPaths.Audit by path, and the path
+    /// comes from here, never from a special folder resolved in this assembly
+    /// (tools/check-structure.py refuses that).
+    ///
+    /// NOT RUN - see PowerShellRunner. Needs Windows; NEEDS-CHECKING Group AF.
+    /// </summary>
+    public static class HeronFolderList
+    {
+        /// <summary>
+        /// The folder named in the list, or null with `why` in plain words.
+        /// </summary>
+        public static string Find(string repoRoot, string name, out string why)
+        {
+            why = null;
+            if (string.IsNullOrEmpty(repoRoot) || string.IsNullOrEmpty(name))
+            {
+                why = "no Heron folder or no folder name was given";
+                return null;
+            }
+
+            var script = Path.Combine(repoRoot, "tools", "HeronRevit.ps1");
+            var command =
+                ". '" + script.Replace("'", "''") + "'; " +
+                "Get-HeronFolder -Name '" + name.Replace("'", "''") + "'";
+
+            var run = PowerShellRunner.Run(new[] { "-Command", command }, 60);
+            if (!run.Started)
+            {
+                why = "PowerShell could not be started";
+                return null;
+            }
+            if (run.TimedOut || run.ExitCode != 0)
+            {
+                var said = (run.Output ?? "").Trim();
+                why = said.Length > 0 ? said : "Heron's folder list could not say where it is";
+                return null;
+            }
+
+            var found = (run.StandardOutput ?? "").Trim();
+            if (found.Length == 0 || !Path.IsPathRooted(found))
+            {
+                why = "Heron's folder list gave no full path for '" + name + "'";
+                return null;
+            }
+            return found;
+        }
+
+        /// <summary>The audit log's writer, with the folder found - or the reason it was not.</summary>
+        public static InstallAudit Audit(string repoRoot)
+        {
+            string why;
+            var folder = Find(repoRoot, InstallAudit.FolderName, out why);
+            return new InstallAudit(folder, why);
+        }
+    }
+
+    /// <summary>
     /// Whether a product's files are where Revit looks, for one release.
     ///
     /// R-2 wants the window to show each product's REAL state rather than a

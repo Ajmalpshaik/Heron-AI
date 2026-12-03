@@ -1,3 +1,9 @@
+# VERSION 2 (2026-12-03): a scope box on grids, levels and reference planes
+# too (WN-64). Version 1 was PROVEN on 2026-09-14 by the first positive and
+# the first negative below; version 2 is DRAFT until NEEDS-CHECKING Group SI,
+# SI1, is run - the datum cases at the end of `positive` and `negative` are
+# its new ones, written in a cloud session with no Revit and NOT RUN.
+
 positive:
   - given: a scope box drawn by hand, and eight floor plans
     expect: >
@@ -7,6 +13,20 @@ positive:
 
   - given: an empty scopeBoxName on a view that has one
     expect: the property reading None afterwards, on a fresh read
+
+  # VERSION 2 - DATUMS (SI1). NOT RUN.
+  - given: >
+      a scope box drawn by hand; three grids and one level selected in Revit;
+      scopeBoxName that box, onDatums true, no views named
+    expect: >
+      datumsAssigned 4, assigned 0, refused empty. Each grid's and the
+      level's Scope Box in Properties reads that box on a fresh read, and the
+      grids are cut to the box's extent in a plan - CHECKED in the plan, as
+      the extent is the outcome. One undo takes all four back
+
+  - given: >
+      the same four datums selected, scopeBoxName empty, onDatums true
+    expect: datumsAssigned 4, and each one's Scope Box reads None afterwards
 
 negative:
   - given: a model with NO scope boxes at all
@@ -29,6 +49,25 @@ negative:
     expect: >
       refused as read-only, naming the template as the place to change it. A
       write that silently fails leaves the plan cropping wrong on the sheet
+
+  # VERSION 2 - DATUMS (SI1). NOT RUN.
+  - given: >
+      THE ONE THIS VERSION EXISTS FOR: two grids selected in Revit, and the
+      request names two floor plans only - onDatums left out
+    expect: >
+      assigned 2, datumsAssigned 0 - THE GRIDS' SCOPE BOX UNCHANGED on a fresh
+      read. A selection left in Revit never changes with a request about views
+
+  - given: >
+      onDatums true, with a wall and a door selected beside one grid
+    expect: >
+      datumsAssigned 1; the wall and the door named in refused as not a grid,
+      a level or a reference plane, and unchanged
+
+  - given: onDatums true, nothing selected and no views named
+    expect: >
+      datumsAssigned 0, assigned 0, refused saying no grid, level or
+      reference plane was handed on - nothing changed
 
 second_route:
   - Select the view in the Project Browser and read Scope Box in Properties - and compare two plans on their sheets
