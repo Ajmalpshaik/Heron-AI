@@ -275,6 +275,7 @@
 | [D-232](#d-232--the-loads-add-the-inside-and-outside-air-films-to-revits-layer-only-u-and-keep-people-as-the-fraction-a-density-gives) | The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives | ✅ Accepted · 2026-12-03 |
 | [D-233](#d-233--a-void-heron-makes-in-a-hosted-family-is-cut-into-the-templates-host-by-hand-heron-builds-no-other-route-until-revits-api-has-one) | A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one | ✅ Accepted · 2026-12-03 |
 | [D-234](#d-234--a-device-in-the-ceiling-void-is-in-the-room-below-it-plan-position-at-the-rooms-own-height-on-its-own-storey) | A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey | ✅ Accepted · 2026-12-03 |
+| [D-235](#d-235--a-request-for-a-job-no-tool-does-on-the-modellers-revit-release-is-told-so-plainly-naming-the-tool-for-another-release) | A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2139,6 +2140,7 @@ When two versions of the Heron plugin run at once - a chat opened before an upda
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
 **Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
 **Numbering:** pull request #1700's branch first wrote D-224 as "A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey" before this decision reached main; that one is D-234.
+**Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Pull request #1734's branch first wrote D-224 as "A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release" before this decision reached main; that one is D-235.
 **Answers:** [Q-100](open-questions/tier-3.md) · **Keeps:** [D-22](decisions/D-22.md) - the lease, one id per person, held per Revit on one PC · [D-141](decisions/D-141.md) - each chat's own conversation id, which this does not touch
 **Affects:** [`.mcp.json`](../.mcp.json) · [`platform/Heron.Plugin/.mcp.json`](../platform/Heron.Plugin/.mcp.json) · [`.codex/config.toml`](../.codex/config.toml) · the documented commands in [`tools/jobs/`](../tools/jobs/README.md), the NEEDS-CHECKING groups and docs 38 and 40 · [`tests/test_model_hold.py`](../tests/test_model_hold.py) · NEEDS-CHECKING [OA21](needs-checking/group-oa.md)
 
@@ -2231,3 +2233,13 @@ Heron tells the modeller to cut a hosted family's template host by hand - host f
 A device inside a room's volume is in it; otherwise it is in the room when it is in plan of the room - asked at the room's own height, the mid-height of its box - and on the room's storey: at or above its floor, below the larger of the next storey level up and the room's own top. FILTER_ELEMENTS_IN_ROOM, CHECK_ROOM_MEP_COMPLETENESS and COUNT_BY_SPATIAL_CONTAINER keep this one rule, as ASSIGN_LOCATION_DATA already did; all three are DRAFT until NEEDS-CHECKING Group SC is run.
 
 **Full record:** [`decisions/D-234.md`](decisions/D-234.md)
+## D-235 — A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as rows 5b-1388 and 5b-1389 (issue #931): what should a request reach when no card can do that job on that release?
+**Numbering:** written as D-224 on 2026-12-03; D-224 was allotted to pull request #1718 in the parallel-session id allocation, so this is D-235.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #931](https://github.com/Ajmalpshaik/Heron-AI/issues/931#issuecomment-7381537635): *"Accept 'Heron says it cannot be done on this release' (what `main` does) - close"*.
+**Written by:** nested session B13, from that comment (D-206 item 2).
+
+A request for a job no tool does on the modeller's release is told so plainly and first: the lookup names the tool that does it and its releases, says Heron cannot do it on this release and that it is done by hand in Revit, and offers nothing in its place unless that tool does exactly the job. No placeholder card is written. It records what `lookup`'s `other_release` and `_other_release_lines` already do (issues #799, #853).
+
+**Full record:** [`decisions/D-235.md`](decisions/D-235.md)

@@ -1856,6 +1856,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-rz.md`](needs-checking/group-rz.md)
 
+## Group SB - LIST_PROJECT_PARAMETERS: a read for "what project parameters are in this model" - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sb.md`](needs-checking/group-sb.md)
+
 ## Group SC - a device in the ceiling void counts in the room below: FILTER_ELEMENTS_IN_ROOM, CHECK_ROOM_MEP_COMPLETENESS and COUNT_BY_SPATIAL_CONTAINER - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sc.md`](needs-checking/group-sc.md)
