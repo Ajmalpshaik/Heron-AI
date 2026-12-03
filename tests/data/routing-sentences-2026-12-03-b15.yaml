@@ -1,0 +1,83 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - for
+# GitHub issue #954, row 158, the owner's choices (a) and (b) (answered
+# 2026-12-03, Q11): "which room is each device in" moves from
+# ASSIGN_LOCATION_DATA to COUNT_BY_SPATIAL_CONTAINER, widened to name each
+# element's room; "which forms are joined in this family" moves from
+# COMBINE_FAMILY_FORMS to REPORT_FAMILY_FORMS. Choice (c) keeps "how do I
+# see only these in the view" on ISOLATE_ELEMENTS (D-86); its guard is here.
+#
+# On lexical, the one search every PC and CI share since D-203. Read by
+# tools/score-routing.py --sentences. Groups marked HELD OUT are this
+# session's words, written before the edit and declared on no card. Never
+# reworded to buy back a rank: a sentence here is the instrument.
+groups:
+- group: '158 (a): the row''s own question'
+  sentences:
+  - say: which room is each device in
+    expect: want COUNT_BY_SPATIAL_CONTAINER
+- group: '158 (a): HELD OUT - each element with its room, asked'
+  sentences:
+  - say: which room is each of these diffusers in
+    expect: not-a-write
+  - say: list each of these with the room it sits in
+    expect: not-a-write
+  - say: what space is each of these fittings in
+    expect: not-a-write
+  - say: tell me the room of every selected device
+    expect: not-a-write
+- group: '158 (a): guards - ASSIGN_LOCATION_DATA keeps its writes'
+  sentences:
+  - say: put the room name on all the equipment
+    expect: want ASSIGN_LOCATION_DATA
+  - say: fill in the location columns
+    expect: want ASSIGN_LOCATION_DATA
+  - say: write the room and level onto these
+    expect: want ASSIGN_LOCATION_DATA
+  - say: fill in the space name for the asset register
+    expect: want ASSIGN_LOCATION_DATA
+- group: '158 (a): guards - the counts stay where they are'
+  sentences:
+  - say: how many diffusers are in each room
+    expect: neutral
+  - say: count these elements by room
+    expect: want COUNT_BY_SPATIAL_CONTAINER
+  - say: count these by hvac zone
+    expect: want COUNT_BY_SPATIAL_CONTAINER
+  - say: which elements are in this room
+    expect: not-a-write
+- group: '158 (b): the row''s own question'
+  sentences:
+  - say: which forms are joined in this family
+    expect: want REPORT_FAMILY_FORMS
+- group: '158 (b): HELD OUT - joins in a family, asked'
+  sentences:
+  - say: what is joined to what in this family
+    expect: not-a-write
+  - say: list the joins and cuts in this family
+    expect: not-a-write
+  - say: is the void cutting the solid in this family
+    expect: not-a-write
+- group: '158 (b): guards - COMBINE_FAMILY_FORMS keeps its writes'
+  sentences:
+  - say: cut the solid with the void
+    expect: want COMBINE_FAMILY_FORMS
+  - say: join these solids in the family
+    expect: want COMBINE_FAMILY_FORMS
+  - say: join these family forms
+    expect: want COMBINE_FAMILY_FORMS
+  - say: unjoin these forms in the family
+    expect: want COMBINE_FAMILY_FORMS
+- group: '158 (b): guards - REPORT_FAMILY_FORMS keeps its reads'
+  sentences:
+  - say: what forms are in this family
+    expect: want REPORT_FAMILY_FORMS
+  - say: which solids and voids is this family made of
+    expect: want REPORT_FAMILY_FORMS
+- group: '158 (c): kept on the isolate (D-86), and its neighbours'
+  sentences:
+  - say: how do I see only these in the view
+    expect: want ISOLATE_ELEMENTS
+  - say: show me just these
+    expect: want ISOLATE_ELEMENTS
+  - say: isolate them
+    expect: want ISOLATE_ELEMENTS
