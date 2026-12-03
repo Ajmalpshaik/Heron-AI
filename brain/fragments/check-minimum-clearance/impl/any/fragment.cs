@@ -1,9 +1,34 @@
-// NOT STANDALONE. Assumes `elements`, `targets`, `defaultClearance`, `rules`,
-// `includeInsulation`, `assumeThicknessMm`, `ignoreConnected`, `maxRows`, `doc`,
-// `includeLinks`, `stackedOnly` and `overlapAs` are in scope, and leaves
-// `tooClose`, `gapsMm`, `judgedBy`, `pairsChecked`, `linksSearched`,
+// NOT STANDALONE. Assumes `elements`, `targets`, `against`, `defaultClearance`,
+// `rules`, `includeInsulation`, `assumeThicknessMm`, `ignoreConnected`,
+// `maxRows`, `doc`, `includeLinks`, `stackedOnly` and `overlapAs` are in scope,
+// and leaves `tooClose`, `gapsMm`, `judgedBy`, `pairsChecked`, `linksSearched`,
 // `linkedMatches`, `tooCloseIds`, `violations`, `insulatedCount`, `bareCount`,
 // `clashing`, `overlapsMm`, `slopedOrVertical` and `findings` behind.
+//
+// VERSION 6 (2026-12-03) - A SECOND SET BY IDS, `against` (row 135, issue
+// #917; the owner accepted the recommendation there: "Add an optional second
+// set by ids, the same way Find Clashes takes 'against' ... One set stays the
+// default."). `targets` binds `elements`, so until now the second set was
+// always filled from the first and "duct to beam clearance" could not be
+// asked. `against` is taken exactly as FIND_CLASHES takes it - element ids
+// from the request, the selection; left out it reads "none", one no-element
+// id, which is dropped like any other, so it is an empty set.
+//
+//   GIVEN, its elements ARE the second set, and `targets` is not read: every
+//   element handed in is measured against them, and pairs WITHIN the set
+//   handed in are not measured - a duct beside a duct is not a duct-to-beam
+//   question. An element in both sets is still never paired with itself, and
+//   a pair met both ways round is still measured once.
+//
+//   AN ID NOT IN THIS MODEL is counted and said, never dropped in silence -
+//   and never a reason to fall back to the one set against itself, which
+//   would answer a question nobody asked.
+//
+//   LEFT OUT, version 5's answer exactly, with one line more in `findings`
+//   saying the second set was `targets`.
+//
+//   With `against` given, "fewer than two measurable elements" becomes "one
+//   side has nothing measurable": one duct against one beam is a real pair.
 //
 // VERSION 5 (2026-11-26) - CHECK_VERTICAL_CLEARANCE MERGED IN (row 5b-1878 (A),
 // issue #1088, the owner's "Yes, one tool"), AND WHAT IT HAD THAT VERSION 4
@@ -118,8 +143,25 @@ var overlapWord = (overlapAs ?? "").Trim().ToLowerInvariant();
 var overlapAsClash = overlapWord.Length == 0 || overlapWord == "clash" || overlapWord == "depth";
 var overlapAsZero = overlapWord == "zero" || overlapWord == "0";
 var refused = !overlapAsClash && !overlapAsZero;
+
+// VERSION 6: the second set - `against`'s elements when it names any, else
+// `targets` (see the header). "none" and any other no-element id are dropped.
+var againstIds = (against ?? new List<ElementId>())
+    .Where(id => id != null && id != ElementId.InvalidElementId).Distinct().ToList();
+var againstGiven = againstIds.Count > 0;
+var againstMissing = new List<ElementId>();
+var againstElements = new List<Element>();
+foreach (var id in againstIds)
+{
+    Element found = null;
+    try { found = doc.GetElement(id); } catch { found = null; }
+    if (found == null) againstMissing.Add(id);
+    else againstElements.Add(found);
+}
+IList<Element> secondSet = againstGiven ? againstElements : targets;
+
 IList<Element> hostElements = refused ? new List<Element>() : elements;
-IList<Element> hostTargets = refused ? new List<Element>() : targets;
+IList<Element> hostTargets = refused ? new List<Element>() : secondSet;
 
 // AND `rules` IS THE SECOND LENGTH IN THIS FILE, which the D-71 sweep walked
 // straight past. FRAGMENT-ISSUES row 51 records that sweep: it looked for a
@@ -319,6 +361,9 @@ var rows = new List<string>();
 var clashing = 0;
 var overlapsMm = new Dictionary<string, double>();
 var notStacked = 0;
+// VERSION 6: how many of the set handed in could be measured - with `against`
+// given, one side alone may have nothing.
+var sourcesMeasurable = 0;
 
 foreach (var element in hostElements)
 {
@@ -327,6 +372,7 @@ foreach (var element in hostElements)
     if (sourceBox == null) { withoutBox.Add(element.Id); continue; }
     noteSlope(element, sourceBox);
     measurable.Add(element.Id);
+    sourcesMeasurable++;
 
     double sourceJacket = jacketOf(element);
     var connected = connectedTo(element);
@@ -448,6 +494,16 @@ findings.Add(string.Format("{0} pair(s) too close of {1} checked{2}{3}. Distance
     insulationOn ? ", measured between the OUTSIDE faces of the insulation" : ", bare geometry",
     stackedOnly ? ", STACKED PAIRS ONLY - the vertical gap from the bottom of the upper one to the "
         + "top of the lower one" : ""));
+// VERSION 6: which second set this was, said every time.
+if (!refused)
+    findings.Add(againstGiven
+        ? string.Format("Second set: the {0} element(s) given in `against`{1} - each element handed "
+            + "in measured against those only, never against the others handed in", againstElements.Count,
+            againstMissing.Count == 0 ? ""
+                : string.Format("; {0} id(s) in `against` are not in this model and were NOT measured: {1}",
+                    againstMissing.Count, string.Join(", ", againstMissing.Take(20).Select(id => id.ToString()))))
+        : "Second set: `targets` - `against` was left out. Filled from the same set as the elements "
+            + "(the default), each element is measured against the others, each pair once");
 // Version 5: the overlaps, and how they were reported (D-208).
 if (clashing > 0)
     findings.Add(overlapAsClash
@@ -485,9 +541,13 @@ if (withoutBox.Count > 0)
         + "not checked, which is not the same as passing", withoutBox.Count,
         noModelGeometry.Count == 0 ? "" : string.Format(" - {0} of them have no model geometry at all (a sheet, "
             + "a view, a type or annotation)", noModelGeometry.Count)));
-if (measurable.Count < 2 && !refused)
+if (!againstGiven && measurable.Count < 2 && !refused)
     findings.Add("Fewer than two measurable elements, so no pair could be compared. That is NOT "
         + "every pair passing");
+if (againstGiven && !refused && (sourcesMeasurable == 0 || targetInfo.Count == 0))
+    findings.Add(string.Format("Nothing measurable on {0}, so no pair could be compared. That is NOT "
+        + "every pair passing", sourcesMeasurable == 0 && targetInfo.Count == 0 ? "either side"
+            : sourcesMeasurable == 0 ? "the side handed in" : "the `against` side"));
 if (refused)
     findings.Insert(0, string.Format("NOTHING WAS MEASURED: overlapAs '{0}' is not a word this reads. "
         + "Say clash - an overlap reported as CLASH with its depth, the default - or zero - an "

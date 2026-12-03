@@ -40,8 +40,10 @@ namespace Heron.Revit.Addin
     /// THE API'S OWN ANSWER COMES FIRST, wherever Revit offers one. A family
     /// already loaded is answered by IFamilyLoadOptions (RevitFragment's
     /// FamilyReload, D-114) and never reaches a dialog; duplicate type names
-    /// in a copy are CopyPasteOptions' handler to answer, and a fragment that
-    /// sets none meets "Duplicate Types" here and is cancelled. Revit's
+    /// in a copy are CopyPasteOptions' handler to answer - the ambient need
+    /// `duplicateTypes` (D-228) - and a fragment that sets none meets
+    /// "Duplicate Types" here, where HeronDialogRule's one row answers it OK:
+    /// this project's types, the owner's answer on issue #910. Revit's
     /// FAILURES are not dialogs to this class: FailureDiscipline answers them
     /// on every transaction, so none is left for Revit to show.
     ///

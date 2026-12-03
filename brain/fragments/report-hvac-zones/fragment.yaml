@@ -18,7 +18,13 @@ semantic-identity: "every HVAC zone - the spaces in it, its outdoor air option a
 # zones were seen in Project1 on 2026-09-25 only through a temporary probe.
 # This is the read half of row 5b-225. Its other half - whether a zone's
 # outdoor air should be checked or set to "From Zone" before it is written -
-# is the owner's question in issue #922 and is not touched here.
+# was the owner's question in issue #922.
+#
+# VERSION 2 (2026-12-03) - THE OWNER'S ANSWER ON ISSUE #922: "Check, never set
+# it without asking." A zone carrying outdoor air while its option is not From
+# Zone is named in `ignoredOutdoorAir` and its line says Revit ignores those
+# figures until the option is From Zone. Nothing sets the option; that is a
+# separate request. Still DRAFT - Group RR (RR7) is its look on a real model.
 #
 # NEAREST CARDS, NONE OF THEM THIS JOB: CREATE_HVAC_ZONE makes a zone;
 # READ_SPACE_LOADS and REPORT_SPACE_ENVELOPE read SPACES, not zones;
@@ -32,7 +38,7 @@ semantic-identity: "every HVAC zone - the spaces in it, its outdoor air option a
 kind: action
 domain: revit.mep
 capability: REPORT_HVAC_ZONES
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -41,8 +47,10 @@ purpose: >
   the model - and for every one says its level, the MEP spaces in it, its
   outdoor air option as Revit shows it, and all its settings: heating and
   cooling set points, outdoor air per person and per area, air changes and the
-  rest, by name and in the project's units. The Default zone is named as the
-  one holding every space no zone was given. Changes nothing.
+  rest, by name and in the project's units. A zone that carries outdoor air
+  while its option is not From Zone is flagged: Revit ignores those figures
+  until the option is From Zone. The Default zone is named as the one holding
+  every space no zone was given. Changes nothing.
 
 contract:
   needs:
@@ -67,6 +75,12 @@ contract:
       # value formatted as the Properties palette formats it.
       role: result
       type: IDictionary<ElementId, string>
+    - name: ignoredOutdoorAir
+      # Version 2: zones whose outdoor air per person, per area or air changes
+      # is set while the outdoor air option is not From Zone - figures Revit
+      # keeps and does not use (row 5b-225). Never changed here.
+      role: result
+      type: IList<ElementId>
     - name: notZones
       role: accounting
       type: IList<ElementId>
@@ -85,7 +99,11 @@ compatibility-note: >
   2027 (obsolete in 2027, still there); IsDefaultZone, gone in 2027, is read by
   name as TAG_ELEMENTS_IN_VIEW reads it. ZONE_SPACE_OUTDOOR_AIR_OPTION_PARAM is
   present 2020 through 2027 (tools/api-surface, 2026-12-03). The zone class
-  comes from the mechanical namespace, which the wrapper imports.
+  comes from the mechanical namespace, which the wrapper imports. Version 2:
+  ZONE_OUTSIDE_AIR_PER_PERSON_PARAM, ZONE_OUTSIDE_AIR_PER_AREA_PARAM and
+  ZONE_OA_RATE_PER_ACH_PARAM compile against every release 2020 to 2027
+  (tools/check-fragments-compile.py, 2026-12-03); that option 1 means From Zone
+  is a probe's reading on Revit 2024, owed a look in Group RR.
 
 utterances:
   # The row's own three (5b-224), then this session's. None is a held-out

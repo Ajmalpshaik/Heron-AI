@@ -917,7 +917,7 @@ def why_not_empty(phase, roles, names, strings=()):
     for key, value in sorted((phase.get("provides") or {}).items()):
         if key not in names:
             continue
-        if roles.get(key) == "accounting":
+        if roles.get(key) in HF.NOT_A_RESULT:
             continue
         if key in HV.NOTE_KEYS:
             continue

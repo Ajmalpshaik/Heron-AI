@@ -1,0 +1,60 @@
+# D-30: the negative case is what catches "succeeded and did nothing" - and,
+# for this read, "named project parameters in a file that has none": a family
+# answered as an empty project, or a narrowed zero with no count beside it.
+#
+# THE ARRANGEMENT IS HALF OF EVERY CASE (NEEDS-CHECKING Group SB, SB1): a NEW
+# project from Revit's metric architectural template, saved as a scratch
+# copy, with three project parameters added by hand in Manage > Project
+# Parameters before the run:
+#   "Heron Probe Text"   - not shared, instance, Walls and Doors
+#   "Heron Probe Type"   - not shared, type, Doors
+#   "Heron Probe Shared" - shared (from a scratch shared parameter file),
+#                          instance, Ducts
+# The template may hold project parameters of its own; they are listed too,
+# and the totals are read against the dialog, not assumed.
+#
+# The negative leg is a DIFFERENT DOCUMENT, not an empty value: a family
+# (any loadable family opened in the Family Editor), which has no project
+# parameters at all.
+
+positive:
+  - given: >
+      the scratch project, nameContains left out
+    expect: >
+      parameterCount equal to totalInModel and to the number of rows in
+      Manage > Project Parameters; parameterList holds "Heron Probe Shared |
+      instance | shared, GUID <the file's GUID> | ... | Ducts", "Heron Probe
+      Text | instance | not shared | ... | Doors, Walls" and "Heron Probe Type
+      | type | not shared | ... | Doors"; sharedCount counts Heron Probe
+      Shared and any shared one the template carries
+
+  - given: the same project, nameContains "probe"
+    expect: >
+      parameterCount 3, only the three Heron Probe parameters listed, and the
+      first finding says "of <totalInModel> in the model"
+
+negative:
+  - given: >
+      a loadable family open in the Family Editor
+    expect: >
+      parameterCount 0, totalInModel 0, parameterList empty, and findings says
+      "This is a family, and a family has no project parameters". A list of
+      the family's own parameters here, or a bare zero with no reason, is the
+      defect. THE FIRST CASE TO RUN
+
+  - given: the scratch project, nameContains "no such name"
+    expect: >
+      parameterCount 0, totalInModel the full count, and findings names the
+      part asked for and the total - never a bare zero
+
+  - given: any run at all
+    expect: >
+      NOTHING IN THE MODEL CHANGES - no transaction opened, Manage > Project
+      Parameters the same before and after
+
+second_route:
+  - >
+    Revit's own Manage > Project Parameters dialog: the same names, and for
+    each one selected, Modify shows the same instance or type choice and the
+    same ticked categories; a shared one shows its GUID in Revit's shared
+    parameter tooltip or in REPORT_SHARED_PARAMETER_FILE's compare

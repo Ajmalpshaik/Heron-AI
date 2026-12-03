@@ -2772,9 +2772,16 @@ def cmd_fragment(name, values=None, writing=False, apply_it=False, session=None,
         provides = reply.get("provides") or {}
         if not provides:
             print("    left nothing behind")
+        # Code, and the card's own constants, are named once and not printed -
+        # the chat's rule, asked of the chat's own function (row 5b-2153).
+        code, fixed = unprinted_names(root, name, source, reply)
         for key in sorted(provides):
+            if str(key) in code or str(key) in fixed:
+                continue
             print("    %-22s %s" % (key, provides[key]))
             print_items(key, reply)
+        for line in unprinted_lines(code, fixed):
+            print("    %s" % line)
 
     for bridge in live:
         bridge.release()
@@ -2833,6 +2840,46 @@ def print_save(reply):
     said = save_sentence(reply)
     if said:
         print("    %s" % said)
+
+
+def unprinted_names(root, name, source, reply):
+    """
+    Which of what a fragment left the `fragment` command names and does not
+    print, as `(code, fixed)` - asked of `heron_fragment_values._provides_lines`
+    with `unprinted=True`, the chat's own formatter, so both hide the same names
+    (FRAGMENT-ISSUES 5b-2153). Until 2026-12-03 this command printed every
+    value - ``probe Func`2``, ``invariant CultureInfo``, ``askedForms HashSet`1``
+    - between the results a prover copies, which rows 5b-407 and 5b-2113 had
+    taken out of the chat only.
+
+    ASKED, NOT WRITTEN TWICE. That file imports nothing outside the standard
+    library, so this client stays stdlib only; it is imported HERE, the way
+    `proof_of` imports, and a machine without it gets `([], [])` - every value
+    printed, as before. Nothing is ever hidden that the chat would print.
+    """
+    server = os.path.join(root, "mcp", "server")
+    if server not in sys.path:
+        sys.path.insert(0, server)
+    try:
+        import heron_fragment_values
+    except ImportError:
+        return [], []
+    card = os.path.join(root, "brain", "fragments", name, "fragment.yaml")
+    return heron_fragment_values._provides_lines(
+        reply.get("provides") or {}, reply.get("providesEntries"),
+        reply.get("providesItems"), heron_fragment_values._card_constants(source, card),
+        unprinted=True)
+
+
+def unprinted_lines(code, fixed):
+    """The NOT PRINTED lines for `unprinted_names`' answer - the chat's words."""
+    lines = []
+    if code:
+        lines.append("NOT PRINTED, holding code rather than data: %s." % ", ".join(code))
+    if fixed:
+        lines.append("NOT PRINTED, set once in the card's script and never changed: %s."
+                     % ", ".join(fixed))
+    return lines
 
 
 def print_items(name, reply):
@@ -2936,6 +2983,48 @@ def once_wrote_nothing(record):
     return counts is None or counts == 0
 
 
+def share_chat_lease(root, environ=None):
+    """
+    Make this command one person with the chat that called it, for the Revit
+    lease - row 5b-1483, the owner's answer on issue #927 (D-225). Returns
+    True when the lease is the chat's own (so this command must not hand it
+    back), False when this command holds a lease of its own.
+
+    THE LEASE IS PER PERSON (D-22) and the chat's MCP server is that person
+    by `.mcp.json`'s HERON_CLIENT_ID. A command run from the chat's own shell
+    did not inherit it, so it was a stranger with a random id, and the chat's
+    lease - renewed by every call the chat made, `revit_release` included -
+    refused it `session_in_use` four times in a row on 2026-11-08. Neither
+    `revit_release` nor **Free this model** ended that lease: both free the
+    MODEL hold, which the owner keeps exactly as it is.
+
+    HERON_CLIENT_ID already set wins, as everywhere. Otherwise the Heron
+    folder's `.mcp.json` names the chat's person - the file the MCP server is
+    started from (heron_command_run reads it the same way). None found: the
+    process keeps its own id, and its own lease, as before.
+
+    THE MODEL HOLD IS NOT SHARED (D-141): it stays this command's own
+    conversation, so the chat's carried chain is never reset by the run and
+    the chat's holds are never handed back by it. A model the chat holds is
+    freed by `revit_release` or Free this model, unchanged.
+    """
+    global CLIENT_ID
+    env = os.environ if environ is None else environ
+    if (env.get("HERON_CLIENT_ID") or "").strip():
+        return True
+    try:
+        with io.open(os.path.join(root, ".mcp.json"), "r", encoding="utf-8") as fh:
+            config = json.load(fh)
+        named = (config.get("mcpServers", {}).get("heron", {})
+                 .get("env", {}).get("HERON_CLIENT_ID"))
+    except (OSError, ValueError, AttributeError):
+        return False
+    if not (isinstance(named, str) and named.strip()):
+        return False
+    CLIENT_ID = named.strip()
+    return True
+
+
 def cmd_try_once(name, values=None, session=None, in_document=None):
     """
     Run a DRAFT fragment ONCE on the saved model in front, and let the modeller
@@ -3012,6 +3101,9 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         return 2
     report_undeclared(name, values, needs)
 
+    # THE CALLING CHAT'S LEASE, NOT A LEASE OF ITS OWN - row 5b-1483, D-225.
+    shared = share_chat_lease(root)
+
     live, starting, _, mismatched = discover()
     if not live and starting:
         print("Revit is still starting - its bridge is not answering yet. Try again shortly.")
@@ -3050,7 +3142,10 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
                            idempotent=False)
     revit_version, pid = bridge.revit_version, bridge.pid
     built_on = built_on_of(bridge)
-    bridge.release()
+    # HANDS BACK ONLY WHAT IT TOOK, the rule cmd_stop keeps: the chat's own
+    # lease is the chat's, mid-job, and the chat's next call would renew it.
+    if not shared:
+        bridge.release()
     bridge.close()
 
     if reply is None:
@@ -4490,6 +4585,12 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
         # address-book entry, so a proof drafted from this record can go
         # stale when either moves, as it does when the C# does (D-30).
         "built_on": built_on,
+        # THE PATH IT RAN ON - "write" inside a transaction group, as
+        # revit_change runs it, or "read" with none open, as revit_read does.
+        # Carried into the proof by `heron_validate.py draft`, and said under
+        # an answer that ran on the other path - never a refusal (row
+        # 5b-1153, the owner's answer on issue #914, 2026-12-03).
+        "path": "write" if writing else "read",
         "phases": phases,
     }
     if tracking:

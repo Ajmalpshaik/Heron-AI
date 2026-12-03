@@ -155,7 +155,7 @@ purpose: |
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
-  - do the grayout
+  - "do the grayout: grey out the background and make the services strong"
   - do the grayout for MEP
   - grey out the background
   - make the architecture light and the services strong

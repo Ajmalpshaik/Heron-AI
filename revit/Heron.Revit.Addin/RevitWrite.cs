@@ -86,6 +86,7 @@ namespace Heron.Revit.Addin
             // the path tells them apart.
             public string DocumentPath;
             public string Category;
+            public MoveScope Scope;
             public double MillimetresUp;
             public HashSet<ElementId> Ids;
             public List<ElementId> Skipped;
@@ -106,7 +107,8 @@ namespace Heron.Revit.Addin
                 case "preview_move":
                     return PreviewMove(app,
                         Json.ReadString(request, "category"),
-                        Json.ReadString(request, "millimetres"));
+                        Json.ReadString(request, "millimetres"),
+                        Json.ReadString(request, "wholeModel"));
 
                 case "move_elements":
                     // "approvalToken", NOT "token". BridgeServer.Dispatch has already
@@ -137,7 +139,8 @@ namespace Heron.Revit.Addin
         /// offering a preview of something Heron is not allowed to do wastes
         /// the user's time and reads as though the change is about to happen.
         /// </summary>
-        private static string PreviewMove(UIApplication app, string category, string millimetresText)
+        private static string PreviewMove(UIApplication app, string category, string millimetresText,
+                                          string wholeModelText)
         {
             // This operation is declared ANALYZE - it genuinely changes
             // nothing - so the gate in RevitOperations has already let it
@@ -163,15 +166,25 @@ namespace Heron.Revit.Addin
             var unknown = RevitOperations.ResolveCategory(category, out builtIn);
             if (unknown != null) return unknown;
 
+            // WHICH ONES - D-228, row 5b-666: the selection first, else the
+            // active view, the whole model only when the modeller said so.
+            MoveScope scope;
+            var noScope = ScopeOf(app, doc, builtIn, category.Trim(), IsTrue(wholeModelText), out scope);
+            if (noScope != null) return noScope;
+
+            ICollection<ElementId> found;
+            var unlisted = scope.Pool(doc, builtIn, out found);
+            if (unlisted != null) return unlisted;
+
             List<ElementId> movable;
             Skips skipped;
-            Partition(doc, builtIn, out movable, out skipped);
+            Partition(doc, found, out movable, out skipped);
 
             if (movable.Count == 0)
             {
                 return Json.Error("nothing_to_move",
-                    "Nothing in " + doc.Title + " can be moved: " +
-                    Describe(0, skipped, category) + ".");
+                    "Nothing " + scope.Where(category.Trim()) + " in " + doc.Title + " can be moved: " +
+                    Describe(0, skipped, category) + ". Nothing was changed.");
             }
 
             var preview = new Preview
@@ -181,6 +194,7 @@ namespace Heron.Revit.Addin
                 DocumentTitle = doc.Title,
                 DocumentPath = PathOf(doc),
                 Category = category.Trim(),
+                Scope = scope,
                 MillimetresUp = millimetres,
                 Ids = new HashSet<ElementId>(movable),
                 Skipped = skipped.All(),
@@ -199,13 +213,18 @@ namespace Heron.Revit.Addin
                 // cannot say which of three different things the user has to do.
                 Json.Str("skipReasons", skipped.Why()),
                 Json.Str("category", preview.Category),
+                // WHICH ONES THE PREVIEW TOOK, and its first line says it in
+                // words: "3 selected ducts", "42 ducts in view Level 1 - Mech",
+                // "724 ducts in the whole model" (D-228, row 5b-666).
+                Json.Str("scope", scope.Kind),
+                Json.Str("scopeSays", scope.Says(movable.Count, preview.Category)),
                 Json.Str("distance", HeronUnits.DescribeMillimetres(millimetres)),
                 Json.Str("document", doc.Title),
                 Json.Str("documentPath", string.IsNullOrEmpty(doc.PathName) ? null : doc.PathName),
                 Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
                 Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
                 Json.Num("expiresInSeconds", (long)PreviewLifetime.TotalSeconds),
-                Json.Str("summary", Describe(movable.Count, skipped, preview.Category) +
+                Json.Str("summary", scope.Says(movable.Count, preview.Category) + Skipping(skipped) +
                                     " " + HeronUnits.DescribeVerticalMove(millimetres) +
                                     " in " + doc.Title));
         }
@@ -329,9 +348,19 @@ namespace Heron.Revit.Addin
             var unknown = RevitOperations.ResolveCategory(preview.Category, out builtIn);
             if (unknown != null) return unknown;
 
+            // THE SAME ONES, asked again the same way - the selection's own
+            // elements, the same view, or the whole model (D-228).
+            ICollection<ElementId> found;
+            var unlisted = preview.Scope.Pool(doc, builtIn, out found);
+            if (unlisted != null)
+            {
+                lock (PreviewLock) { _pending = null; }
+                return unlisted;
+            }
+
             List<ElementId> movable;
             Skips skipped;
-            Partition(doc, builtIn, out movable, out skipped);
+            Partition(doc, found, out movable, out skipped);
 
             var now = new HashSet<ElementId>(movable);
             if (!now.SetEquals(preview.Ids))
@@ -1135,7 +1164,7 @@ namespace Heron.Revit.Addin
         /// sentence the build order asks for, and it can only be honest if
         /// the check happens here rather than as an error later.
         /// </summary>
-        private static void Partition(Document doc, BuiltInCategory builtIn,
+        private static void Partition(Document doc, ICollection<ElementId> found,
                                       out List<ElementId> movable, out Skips skipped)
         {
             movable = new List<ElementId>();
@@ -1143,10 +1172,9 @@ namespace Heron.Revit.Addin
 
             var workshared = doc.IsWorkshared;
 
-            var found = new FilteredElementCollector(doc)
-                .OfCategory(builtIn)
-                .WhereElementIsNotElementType()
-                .ToElementIds();
+            // WHICH ONES IT IS GIVEN is MoveScope.Pool's: the selection, the
+            // active view or the whole model - D-228, row 5b-666. Until then
+            // this collected the whole document here, whatever was selected.
 
             foreach (var id in found)
             {
@@ -1182,6 +1210,177 @@ namespace Heron.Revit.Addin
                 }
 
                 movable.Add(id);
+            }
+        }
+
+        private static bool IsTrue(string text)
+        {
+            var word = (text ?? "").Trim();
+            return string.Equals(word, "true", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(word, "yes", StringComparison.OrdinalIgnoreCase)
+                || word == "1";
+        }
+
+        /// <summary>
+        /// WHICH ELEMENTS A MOVE TAKES - D-228, the owner's answer on issue
+        /// #910, 2026-12-03 (row 5b-666). Until then "move the ducts up 200 mm"
+        /// took every unpinned duct in the whole model, whatever was selected:
+        /// measured 2026-10-17, 724 ducts in Autodesk's MEP sample.
+        ///
+        ///   wholeModel  only when the modeller said "all ducts in the model"
+        ///               - the chat sends it, never assumes it
+        ///   selection   anything selected in the model in front: only the
+        ///               selected elements of the category. A selection with
+        ///               none of them is refused, never widened to the view
+        ///   active view nothing selected: the category's elements the active
+        ///               view lists. A view that cannot list elements - a
+        ///               schedule, a template - is refused
+        ///
+        /// Heron's own rule for "these", the selection else the active view
+        /// (the server's instructions), now held by the move itself.
+        /// </summary>
+        private static string ScopeOf(UIApplication app, Document doc, BuiltInCategory builtIn,
+                                      string category, bool wholeModel, out MoveScope scope)
+        {
+            scope = null;
+            if (wholeModel)
+            {
+                scope = new MoveScope(MoveScope.Model);
+                return null;
+            }
+
+            UIDocument front = null;
+            try { front = app == null ? null : app.ActiveUIDocument; }
+            catch (Exception) { front = null; }
+
+            ICollection<ElementId> selected = null;
+            if (front != null && front.Document != null && front.Document.Equals(doc))
+            {
+                try { selected = front.Selection.GetElementIds(); }
+                catch (Exception) { selected = null; }
+            }
+
+            if (selected != null && selected.Count > 0)
+            {
+                var wanted = new ElementId(builtIn);
+                var picked = new List<ElementId>();
+                foreach (var id in selected)
+                {
+                    var element = doc.GetElement(id);
+                    if (element == null || element is ElementType || element.Category == null) continue;
+                    if (element.Category.Id.Equals(wanted)) picked.Add(id);
+                }
+
+                if (picked.Count == 0)
+                {
+                    return Json.Error("nothing_selected_to_move",
+                        selected.Count.ToString("N0", CultureInfo.InvariantCulture) + " element(s) are selected in " +
+                        doc.Title + ", and none of them is " + category + ". A move takes the selection " +
+                        "when there is one: select the " + category + " to move, or clear the selection " +
+                        "to move the " + category + " in the active view. Nothing was changed.");
+                }
+
+                scope = new MoveScope(MoveScope.Selection) { Picked = picked };
+                return null;
+            }
+
+            View view = null;
+            try { view = doc.ActiveView; }
+            catch (Exception) { view = null; }
+            if (view == null || view.IsTemplate)
+            {
+                return Json.Error("no_view_to_move_in",
+                    "Nothing is selected and there is no active view in " + doc.Title + " to take the " +
+                    category + " from. Select the " + category + " to move, or open a view that shows " +
+                    "them. Nothing was changed.");
+            }
+
+            scope = new MoveScope(MoveScope.View) { ViewId = view.Id, ViewName = view.Name };
+            return null;
+        }
+
+        /// <summary>
+        /// What a move takes, kept on the preview so the count before the
+        /// write is taken again the same way (Golden Rule 21).
+        /// </summary>
+        private sealed class MoveScope
+        {
+            public const string Selection = "selection";
+            public const string View = "view";
+            public const string Model = "model";
+
+            public MoveScope(string kind)
+            {
+                Kind = kind;
+            }
+
+            public string Kind { get; private set; }
+            public List<ElementId> Picked;
+            public ElementId ViewId;
+            public string ViewName;
+
+            /// <summary>The preview's first words: which ones, and how many.</summary>
+            public string Says(int count, string category)
+            {
+                var n = count.ToString("N0", CultureInfo.InvariantCulture);
+                if (Kind == Selection) return n + " selected " + category;
+                if (Kind == View) return n + " " + category + " in view " + ViewName;
+                return n + " " + category + " in the whole model";
+            }
+
+            /// <summary>"selected", "in view X", "in the whole model" - for a refusal.</summary>
+            public string Where(string category)
+            {
+                if (Kind == Selection) return "selected";
+                if (Kind == View) return "in view " + ViewName;
+                return "in the whole model";
+            }
+
+            /// <summary>
+            /// The category's elements this scope holds now. Null, with
+            /// `found` set, or a refusal: a view gone, or one Revit will not
+            /// list. The selection's own elements are asked again by id, so
+            /// one deleted since the preview is missing and the re-count
+            /// refuses.
+            /// </summary>
+            public string Pool(Document doc, BuiltInCategory builtIn, out ICollection<ElementId> found)
+            {
+                found = null;
+                if (Kind == Selection)
+                {
+                    var still = new List<ElementId>();
+                    foreach (var id in Picked ?? new List<ElementId>())
+                    {
+                        if (doc.GetElement(id) != null) still.Add(id);
+                    }
+                    found = still;
+                    return null;
+                }
+
+                if (Kind == View)
+                {
+                    try
+                    {
+                        found = new FilteredElementCollector(doc, ViewId)
+                            .OfCategory(builtIn)
+                            .WhereElementIsNotElementType()
+                            .ToElementIds();
+                        return null;
+                    }
+                    catch (Exception)
+                    {
+                        return Json.Error("no_view_to_move_in",
+                            "The view \"" + ViewName + "\" cannot list elements - a schedule, a sheet " +
+                            "list or a view that has been closed or deleted. Select what to move, or open " +
+                            "a plan, section or 3D view, and ask again. Nothing was changed.");
+                    }
+                }
+
+                found = new FilteredElementCollector(doc)
+                    .OfCategory(builtIn)
+                    .WhereElementIsNotElementType()
+                    .ToElementIds();
+                return null;
             }
         }
 
@@ -1252,13 +1451,15 @@ namespace Heron.Revit.Addin
 
         private static string Describe(int movable, Skips skipped, string category)
         {
-            var text = movable.ToString("N0", CultureInfo.InvariantCulture) + " " + category;
-            if (skipped.Count > 0)
-            {
-                text += ", skipping " + skipped.Count.ToString("N0", CultureInfo.InvariantCulture) +
-                        ": " + skipped.Why();
-            }
-            return text;
+            return movable.ToString("N0", CultureInfo.InvariantCulture) + " " + category + Skipping(skipped);
+        }
+
+        /// <summary>", skipping 3: 2 pinned, ..." - or nothing when none is skipped.</summary>
+        private static string Skipping(Skips skipped)
+        {
+            if (skipped.Count == 0) return "";
+            return ", skipping " + skipped.Count.ToString("N0", CultureInfo.InvariantCulture) +
+                   ": " + skipped.Why();
         }
 
         /// <summary>

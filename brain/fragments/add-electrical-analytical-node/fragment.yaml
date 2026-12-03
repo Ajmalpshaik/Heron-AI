@@ -16,8 +16,9 @@ semantic-identity: "add a power distribution node - power source, transformer, b
 # ElectricalAnalyticalNode and ConnectToUpstreamNode: nothing).
 # ADD_ELECTRICAL_DISTRIBUTION adds a distribution system - a voltage, phase
 # and wire setting - not a node; CREATE_MEP_SYSTEM and EDIT_MEP_SYSTEM make
-# and edit circuits and systems of placed equipment; CONNECT_INTO_MAIN joins
-# pipes and ducts - look-alikes by word ("distribution", "connect").
+# and edit circuits and systems of placed equipment; CONNECT_AIR_TERMINALS
+# (CONNECT_INTO_MAIN until 2026-12-03, merged into it) joins pipes and ducts -
+# look-alikes by word ("distribution", "connect").
 #
 # ONE CARD FOR ADD AND CONNECT, AND FOR EVERY UPSTREAM CONNECTION. A node is
 # made to be connected; "add TX-1 fed from Utility" is one request, and the

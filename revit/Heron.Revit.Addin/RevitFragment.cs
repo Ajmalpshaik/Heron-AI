@@ -4049,6 +4049,80 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Revit's "Duplicate Types" question in a copy between projects,
+        /// answered in advance - D-228, the owner's answer on issue #910,
+        /// 2026-12-03 (rows 5b-1429 and 5b-2075), D-114's pattern.
+        ///
+        /// A copy between documents meets a type here of the same name as one
+        /// it brings, and Revit asks whether to copy new types only or cancel
+        /// (RevitAPI.xml, every release). CopyPasteOptions answers it only
+        /// through an IDuplicateTypeNamesHandler, which needs a class a
+        /// fragment cannot declare. So the host supplies one through the
+        /// ambient need `duplicateTypes`, and the fragment hands it to
+        /// SetDuplicateTypeNamesHandler.
+        ///
+        /// ALWAYS "USE THIS PROJECT'S TYPES" (UseDestinationTypes) - the box's
+        /// own safe answer: nothing already in the open model is overwritten,
+        /// only types it has not got come in, and the copy still goes through
+        /// Keep or Discard. Never Abort: a fragment that wants no copy does not
+        /// copy.
+        ///
+        /// ToString() SAYS WHETHER REVIT ASKED, and which of this project's
+        /// types were kept - "not asked", or "asked: kept this project's 2
+        /// types: Arrow Filled 20 Degree, Generic - 200mm". The names are read
+        /// in the document Revit hands the question; one that cannot be read
+        /// is counted, never named. Which document Revit's ids belong to is
+        /// not yet seen in Revit (NEEDS-CHECKING Group SF, SF6).
+        /// </summary>
+        private sealed class KeepThisProjectsTypes : IDuplicateTypeNamesHandler
+        {
+            private readonly List<string> _names = new List<string>();
+            private int _asked;
+            private int _count;
+
+            public DuplicateTypeAction OnDuplicateTypeNamesFound(DuplicateTypeNamesHandlerArgs args)
+            {
+                _asked++;
+                try
+                {
+                    var ids = args == null ? null : args.GetTypeIds();
+                    if (ids != null)
+                    {
+                        foreach (var id in ids)
+                        {
+                            _count++;
+                            string named = null;
+                            try
+                            {
+                                var element = args.Document == null ? null : args.Document.GetElement(id);
+                                named = element == null ? null : element.Name;
+                            }
+                            catch (Exception)
+                            {
+                                named = null;
+                            }
+                            if (!string.IsNullOrEmpty(named) && !_names.Contains(named)) _names.Add(named);
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // The answer never depends on reading the names.
+                }
+                return DuplicateTypeAction.UseDestinationTypes;
+            }
+
+            public override string ToString()
+            {
+                if (_asked == 0) return "not asked";
+                var text = "asked: kept this project's " + _count.ToString(CultureInfo.InvariantCulture)
+                         + (_count == 1 ? " type" : " types");
+                if (_names.Count > 0) text += ": " + string.Join(", ", _names);
+                return text;
+            }
+        }
+
+        /// <summary>
         /// Reads what Revit posted at one commit and does what HeronFailureNote
         /// decides: dismiss every warning, or roll the whole transaction back.
         /// It NEVER returns Continue with anything left in the list and never
@@ -5466,6 +5540,21 @@ namespace Heron.Revit.Addin
                          .Append(" = (Func<bool, IFamilyLoadOptions>)__heron[\"").Append(name)
                          .Append("\"];\n");
                     how.Add(name + " - Heron's answer to Revit's Family Already Exists dialog");
+                    continue;
+                }
+
+                // D-228: the answer to Revit's "Duplicate Types" question in a
+                // copy between projects - this project's types are kept. One
+                // object per run, so its ToString says what this run was asked.
+                if (name == DuplicateTypesNeed)
+                {
+                    bound.Add(name);
+                    globals.__heron[name] = new KeepThisProjectsTypes();
+                    lines.Append("IDuplicateTypeNamesHandler ").Append(name)
+                         .Append(" = (IDuplicateTypeNamesHandler)__heron[\"").Append(name)
+                         .Append("\"];\n");
+                    how.Add(name + " - Heron's answer to Revit's Duplicate Types question: "
+                            + "this project's types are kept (D-228)");
                     continue;
                 }
 
@@ -9277,6 +9366,13 @@ namespace Heron.Revit.Addin
         /// brain/heron_fragment.py's AMBIENT.
         /// </summary>
         private const string FamilyLoadNeed = "familyLoadOptions";
+
+        /// <summary>
+        /// The ambient need that hands a copying fragment its answer to Revit's
+        /// "Duplicate Types" question - D-228. The same name is in
+        /// brain/heron_fragment.py's AMBIENT.
+        /// </summary>
+        private const string DuplicateTypesNeed = "duplicateTypes";
 
         /// <summary>
         /// The ambient need through which a fragment asks the ADD-IN to save

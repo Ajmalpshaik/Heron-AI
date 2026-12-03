@@ -8,16 +8,31 @@ positive:
   - given: TRACE_CONNECTIVITY run over the branch afterwards
     expect: one system, not thirteen loose pieces
 
+  # VERSION 4 (2026-12-03): the case above that waited on the owner's
+  # tolerance is now a NEGATIVE - see "VERSION 4" under negative.
+
+  # VERSION 4 (2026-12-03), MOVED from CONNECT_INTO_MAIN (DEPRECATED), merged
+  # into this card - row 5b-1570, issue #922. Group LP's "connect-lp" and
+  # "sink-lp". Each FAILS on version 3, which had no `created` and took a
+  # fixture's first open connector.
   - given: >
-      a diffuser whose connector sits well BELOW the duct it will tap into -
-      the shape another tool saw Revit answer by lifting the terminal 625 mm -
-      with maxDistanceMm large enough to reach it
+      one round-neck supply diffuser selected, its connector touching the
+      underside of the one supply main above it; ducts that main (selected by
+      id, the only duct handed in); maxDistanceMm 1500
     expect: >
-      tapped in, and IF Revit lifts it, its id in `moved` with the change on
-      the z axis, and the finding saying how far. Measure the diffuser's height
-      in a section BEFORE and AFTER and compare it with the report - the report
-      is not the evidence. If it comes back tapped and NOT moved, record that
-      too: it is the other answer to the question this case exists to settle
+      connected 1; `created` holds the tap fitting's id, and the finding
+      "... tapped into <main id>, ... mm away; new fitting id(s) <id>" names
+      it; selected in Revit that id is the takeoff on the main; `needsDrop`
+      and `moved` empty
+
+  - given: >
+      a sink with a sanitary, a cold water and a hot water connector, the
+      sanitary facing down, selected; ducts one straight Sanitary pipe below
+      it, clear of its ends; maxDistanceMm 1500
+    expect: >
+      branched 1; the riser and arm start at the SANITARY connector, on the
+      Sanitary pipe's type and system; `created` holds their two ids; the cold
+      and hot connectors still open
 
   # VERSION 2 (2026-11-01), from CREATE_FIXTURE_BRANCHES. Each FAILS on
   # version 1, which tapped duct only and drew no pipe.
@@ -78,11 +93,10 @@ negative:
       a diffuser whose connector already touches the underside of the duct,
       tapped in
     expect: >
-      tapped in, and `moved` EMPTY. This is the leg that shows the movement
-      report is not noise: a terminal Revit had no reason to move must not be
-      listed. If it IS listed at 0.0 mm, that is rounding the point test did not
-      absorb - record the size and put it to the owner with the tolerance
-      question, rather than choosing a number here
+      tapped in, and `moved` and `needsDrop` EMPTY. This is the leg that shows
+      the 1 mm rule is not noise: a terminal Revit had no reason to move must
+      not be taken back. If it IS taken back at a fraction of a millimetre over,
+      write the figure down for the owner - never change the 1 mm here
 
   - given: a diffuser 2 m from the nearest duct with maxDistanceMm at 600
     expect: >
@@ -146,8 +160,64 @@ negative:
       only once its partners reach the duct. Version 2 put it in
       alreadyConnected and the ceiling stayed unconnected
 
+  # VERSION 4 (2026-12-03, the owner's answer on row 5b-187, issue #922):
+  # NOTHING HERE MOVES A TERMINAL. Each FAILS on version 3, which kept the
+  # tap and only listed the lift in `moved`.
+  - given: >
+      THE ROW 5b-187 ARRANGEMENT, THE FIRST CASE TO RUN: three 600 x 600
+      supply diffusers under 400 x 300 ducts whose underside is at 2850 mm -
+      one at 2300 under the supply duct, one at 2748 with its neck touching
+      the supply duct, one at 2300 under the return duct; maxDistanceMm 1000.
+      Spot elevations on all three before
+    expect: >
+      the two at 2300 NOT tapped: each in `needsDrop` and in `refused` with
+      "Revit would move it ... mm ... so the tap was TAKEN BACK ... It needs a
+      drop (flex or rigid), not a direct tap"; their spot elevations still
+      2300 after, and no duct fitting left for them. The one at 2748 is
+      tapped only if Revit leaves it within 1 mm - if Revit lifts it the
+      101.6 mm it did on 2026-09-23, it is in `needsDrop` too. The one under
+      the return duct is never tapped into the return duct (version 3's
+      filter). Count the duct fittings before and after: only kept taps add
+      one
+
+  - given: >
+      a tap Revit accepts that leaves the diffuser joined to something other
+      than the duct chosen
+    expect: >
+      in `refused` "... so it was TAKEN BACK and not counted as connected" -
+      and NO fitting of it left in the model. Version 3 refused it and left
+      the tap there
+
+  # VERSION 4, MOVED from CONNECT_INTO_MAIN (DEPRECATED) - Group LP's
+  # "sink-lp-two". Each FAILS on version 3, which took the first open
+  # connector of the sink.
+  - given: >
+      the sink of the positive case selected; ducts one straight Domestic
+      Cold Water pipe below it AND one Sanitary pipe below it; maxDistanceMm
+      1500
+    expect: >
+      two of the sink's connectors match the pipes handed in, so it is not
+      guessed which was meant: NOTHING is drawn and `refused` names the
+      sink's three connectors and both systems - "hand in the one main its
+      connector belongs on"; `created` empty
+
+  - given: >
+      the same sink selected; ducts one straight Vent pipe below it - a
+      system the sink has no connector for
+    expect: >
+      nothing drawn; `refused` names the sink's connectors and the pipe's
+      system; `created` empty
+
+  - given: the Connect Into diffuser of the positive case with maxDistanceMm 10
+    expect: the diffuser in `noDuctNear`, `created` empty, nothing made
+
 second_route:
   - Revit's own Connect Into on one of the same terminals, and the two taps compared
+  - >
+    MOVED from CONNECT_INTO_MAIN: Revit's own Connect Into (Modify | Plumbing
+    Fixtures or Air Terminals > Connect Into) on copies of the same saved
+    files: the same main, the same connector, the same fitting or riser and
+    arm as `created` names
   - >
     the terminal's Offset from Level read in the Properties palette before and
     after the tap - a by-hand read of the same movement `moved` reports
