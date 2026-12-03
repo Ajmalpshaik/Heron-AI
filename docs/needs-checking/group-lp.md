@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `convert-to-flex-duct` went from version 1 to 2 and is PROVEN there (2026-11-21); `connect-into-main` is DRAFT at version 1 with no proof; `create-flex-duct` and `create-flex-pipe` were retired on 2026-11-01.
+
 Asked for in the modeller's words: *"convert this last duct run to the diffuser into flex duct"*, *"change these
 short ducts to flex"*, *"connect this diffuser into the main duct"*, *"connect this sink into the waste pipe"* and
 *"tap this equipment into the main"* - Revit's Systems > Convert to Flex Duct and Connect Into. Revit has no API
