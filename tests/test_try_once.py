@@ -349,6 +349,48 @@ def test_try_once(draft, once_path):
     try_once(draft, retry, once_path)
     check(len(retry.sent) == 1, "and a discarded version may be asked for again")
 
+    # Row 5b-2129: a run the card REFUSED, that changed nothing, does not use
+    # up the one run - with Ask to Delete off it came back "kept" all the same.
+    def refused_reply(op, args):
+        return {"ok": True, "document": "Scratch",
+                "provides": {"refused": "Nothing was written. \"600 mm\" is not a number."},
+                "applied": True, "rolledBack": False, "verdict": "kept",
+                "asked": False, "askSkipped": "askToDeleteOff", "kept": True,
+                "elementsAdded": 0, "elementsModified": 0, "elementsDeleted": 0,
+                "viewRefreshed": True, "asking": "Revit did not ask."}
+    os.remove(once_path)
+    code, out = try_once(draft, FakeBridge(refused_reply), once_path)
+    with io.open(once_path, encoding="utf-8") as fh:
+        record = json.load(fh)
+    check(code == 0 and record.get("wrote_nothing") is True
+          and record.get("elements_changed") == 0,
+          "a refused run that changed nothing is recorded as wrote_nothing")
+    check("did not use up" in out, "and the answer says the run is not used up")
+    retry = FakeBridge(refused_reply)
+    try_once(draft, retry, once_path)
+    check(len(retry.sent) == 1, "so the same version may be asked for again")
+
+    def refused_but_changed(op, args):
+        reply = refused_reply(op, args)
+        reply["elementsModified"] = 2
+        return reply
+    os.remove(once_path)
+    try_once(draft, FakeBridge(refused_but_changed), once_path)
+    blocked = FakeBridge(kept_reply)
+    try_once(draft, blocked, once_path)
+    check(not blocked.sent,
+          "a refusal whose run still changed elements DOES use up the run")
+
+    with io.open(once_path, "w", encoding="utf-8") as fh:   # written before the counts
+        json.dump({"fragment": draft, "kept": True, "source_hash": client_hash(
+            read("brain", "fragments", draft, "impl", "any", "fragment.cs")),
+            "phase": {"phase": "positive", "kept": True,
+                      "provides": {"refused": "Nothing was written."}}}, fh)
+    older = FakeBridge(kept_reply)
+    try_once(draft, older, once_path)
+    check(len(older.sent) == 1,
+          "an older record of a refused run, with no counts, does not block a retry")
+
     old = FakeBridge(lambda op, args: {"ok": True, "document": "Scratch",
                                        "applied": False, "rolledBack": True,
                                        "verdict": "NOTHING WAS KEPT."})

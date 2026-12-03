@@ -39,3 +39,26 @@ used on 2026-12-01; **read the unit's real connector points first and use those.
 | **RJ6** | When RJ1 to RJ5 pass: sign the version 4 proof on its record (D-30, `brain/heron_validate.py accept`), so the card can return to PROVEN; then the release ladder, Revit 2021 to 2027, as the card claims | The proof signed by the owner, the card PROVEN; each release's result written here, a release not reached said so |
 | **RJ7** | `FILTER_ELEMENTS_BY_ID` with `elementIds=<duct id>,<unit id>` through `revit_read`, then `CONNECT_OPEN_ENDS` with `expect_from="filter-elements-by-id where elementIds=<the same ids>"` - on an unjoined duct end at the unit's connector | Joined, with **no** `SET_SELECTION` step: two calls. Select Connected from the duct reaches the unit |
 | **RJ8** | **Negative:** `CONNECT_OPEN_ENDS` through `revit_change` with nothing selected and no `expect_from` | Refused, nothing changed: the `needs_unbound` reply, and under it the line *"Elements you know by ID: run FILTER_ELEMENTS_BY_ID ..."* naming the two-call route. `heron_resolve` for `CONNECT_OPEN_ENDS` shows the same line, and its `runs` words for `CREATE_MEP_RUNS` show the format with both examples |
+
+### Results - 2026-12-02: the owner's PC, Revit 2020 (build 20191106_1200), session 31660
+
+**The model:** a scratch project, *Heron Prove Project* (the owner's blank Project1, saved to
+`%TEMP%\heron-work\prove-ir-rj-rk-rl`), with the scratch family *Heron Prove Unit* (see Group IR's results of
+the same day) placed once at 0,0,1000 on Level 1 as element 919514. Its connectors in the project: duct 600 x
+400 at 0,0,1300 pointing up; Hydronic Supply d20 at -200,0,950 pointing down. Types *Rectangular Duct: Radius
+Elbows / Taps* and pipe type *Standard*. **The route:** the command line (`heron_bridge_client.py`), every run
+rolled back except where kept is said. **Select Connected was not pressed by anyone:** the connection is read with
+`REPORT_CONNECTORS` on the unit instead.
+
+| ID | What came back | Verdict |
+|---|---|---|
+| RJ1 | `runs=600x400: 0,0,1300; 0,0,2500`, `joinEnds` true: `joined` 1, *"run 1, first point (919519) joined to 919514 Mechanical Equipment "Unit A" - 600x400, gap 0 mm"*, `endsOpen` *"run 1, last point: nothing open within 2 mm - a free end"*. Kept once by `try-once` (duct 919570, no box - Ask to Delete off), then read from the unit: *"DomainHvac SupplyAir, Rectangular ... joined to 919570 (IsConnected flag: True)"* | **PASS** |
+| RJ2 | `runs=d20: -200,0,950; -200,0,300`, Hydronic Supply, `joinEnds` true: `joined` 1, *"... joined to 919514 Mechanical Equipment "Unit A" - d20, gap 0 mm"*, the far end a free end. Rolled back; no independent read of the pipe joint | **PASS** (the card's read-back) |
+| RJ3 | RJ1 without `joinEnds`: `joined` 0, `joints` 0, summary *"... NOTHING IS CONNECTED - sharing a point is not a joint in Revit ..."* | **PASS** |
+| RJ4 | `runs=600x200: ...` on the 600 x 400 connector, `joinEnds` true: `joined` 0, `endsOpen` *"run 1, first point: not joined - 919514 is 600x400 and this is 600x200 - a size or shape change is a fitting, not a joint"* | **PASS** |
+| RJ5 | `runs=d20: 0,0,1300; ...` (a pipe) on the duct connector, `joinEnds` true: `endsOpen` *"run 1, first point: not joined - 919514 is DomainHvac and this is DomainPiping"* - right, though in the API's words rather than duct and pipe | **PASS** |
+| RJ6 | The proof draft (local, `brain/proof-drafts/create-mep-runs.yaml`): by TRACKING (D-53) with `joinEnds` true, the first point on the unit's duct connector each time - `segments` 1, 2, 3 for 2, 3 and 4 points, `joined` 1 in all three. **Signed by Ajmal PS 2026-12-02 on his word, card PROVEN** (PR #1633); the release ladder (2021 to 2027) was not reached | **PASS** (signed); 2021-2027 **NOT RUN** |
+| RJ7 | The RJ1 duct disconnected from the unit with `DISCONNECT_CONNECTORS` (PROVEN, kept; the unit then read *"OPEN (IsConnected flag: False)"*), then two calls: `FILTER_ELEMENTS_BY_ID elementIds=919570,919514` and `CONNECT_OPEN_ENDS` with `expect_from "filter-elements-by-id where elementIds=919570,919514"` - kept: `connected` 1, *"919570 joined to 919514 - 600x400, gap was 0.0 mm"*; the unit read *"joined to 919570 (IsConnected flag: True)"*. No `SET_SELECTION`. `CONNECT_OPEN_ENDS` also needs `maxGapMm` and `sizeToleranceMm` (here 2 and 1); its first try without them was refused `needs_request_values` | **PASS** |
+| RJ8 | `revit_change(capability="CONNECT_OPEN_ENDS")`, nothing selected, no `expect_from` - **called as the door's own Python function in a fresh process** (`heron_mcp_server.revit_change`), because this session's chat refused every change for running older code: *"Cannot run: 'elements (IList<Element>)' was never supplied. Nothing is selected in Revit ..."*, `outcome: REFUSED`, and under it *"Elements you know by ID: run FILTER_ELEMENTS_BY_ID with elementIds=<ids> through revit_read first, then this with expect_from="filter-elements-by-id where elementIds=<the same ids>" - no selection step. ..."*. `heron_resolve CONNECT_OPEN_ENDS` (in the chat) shows the same line; `heron_resolve CREATE_MEP_RUNS` shows the `runs` words with both examples | **PASS** |
+
+**Signing is the owner's**, from the worktree that holds the draft: `python brain/heron_validate.py accept create-mep-runs --by "Ajmal PS"`.

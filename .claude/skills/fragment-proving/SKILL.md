@@ -382,6 +382,11 @@ python brain/heron_validate.py draft <fragment> --from brain/proof-drafts/runs/<
 - **Refused when it cannot stand**: a run that was discarded, or code that has changed since it ran -
   the record carries a hash of what was sent. `draft` and `accept` refuse the same two.
 - **Not with `--vary`**: D-53's first tracked input is a positive run, and here the positive is kept.
+- **A run the card REFUSED, that changed nothing, does not use up the one run** (row 5b-2129,
+  2026-12-02). With Ask to Delete off such a run still comes back KEPT, and until then one typed
+  "600 mm" for "600" blocked every later try. The once record now carries `elements_changed` and
+  `wrote_nothing`: put right what the refusal names and run `try-once` again. `validate --kept`
+  refuses such a record as no evidence.
 - `batch-prove` does not do this. It is one fragment at a time, and the signature is still a person's.
 
 ## A PROVEN fragment on another release, and a second route

@@ -180,3 +180,33 @@ Through the chat (`revit_change`), the route the refused call took; write down w
 | **IR17** | Revit 2020: `SET_FAMILY_CONNECTOR_ROLES` version 7's Flow Configuration (row 5b-2112), each part rolled back unless the owner chooses Keep. **(a)** the Sanitary pipe connector, settings "flowConfiguration=Fixture Units". **(b)** the same connector back at Calculated, settings "flowConfiguration=Demand". **(c)** the negative: the DUCT connector, settings "flowConfiguration=Fixture Units". **(d)** the negative: the Sanitary connector, settings "flowConfiguration=Fixture Unit Count" | **(a)** runs; `changed` says Flow Configuration Calculated -> **Fixture Units**; the connector's row and its Properties read Flow Configuration Fixture Units. **(b)** runs; `changed` and the row say **Fixture Units**, not Demand. **(c)** refused before anything changes - not one of Calculated, Preset, System on a duct connector - nothing changed. **(d)** refused before anything changes, the list naming Calculated, Preset, System, **Fixture Units** and never Demand - nothing changed. **A FAIL proves something:** (a) refused means the word did not reach Demand - write down the refusal's words; a reply reading Demand means a place still shows the enum's name - write down which. **Then**, and only on the owner's word, with IR16 done too, after the proof draft: `python brain/heron_validate.py accept set-family-connector-roles --by "Ajmal PS"` |
 
 **Not asked here:** Revit 2021 to 2027.
+
+### Results - 2026-12-02, IR16 and IR17: the owner's PC, Revit 2020 (build 20191106_1200), session 31660
+
+**The route:** the command line - `mcp/client/heron_bridge_client.py fragment ... --write` (rolled back) from the
+worktree at `main` eb162e816 - because the chat that ran it held older Python and refused every change. The
+family: a new scratch *Heron Prove Unit* from `Metric Mechanical Equipment.rft`, saved in
+`%TEMP%\heron-work\prove-ir-rj-rk-rl`, built through PROVEN tools: a 600 x 400 x 300 box and three 50 mm stubs,
+a Supply Air duct connector 2579 (600 x 400), Hydronic Supply pipe connector 2580 (d20), Sanitary 2581 (d25),
+Domestic Cold Water 2582 (d20) - all three Flow Configuration **Calculated**, not Preset - and a Power Balanced
+electrical connector 2583. Every part below was rolled back except IR16(a), which was also kept once by `try-once`
+(Ask to Delete off, so no box - nobody looked at it in Revit). **Properties were not opened by anyone:** the
+read-backs below are the card's own (inside its run) and, where named, an independent `READ_ELEMENT_PARAMETERS`
+on the kept connector.
+
+| # | What came back, word for word | Verdict |
+|---|---|---|
+| IR16(a) | 2580, *"lossMethod=Specific Loss; pressureDrop=25000"* in one call: `changed` *"pipe connector 2580: Loss Method Not Defined -> Specific Loss."*, *"pipe connector 2580: Pressure Drop 25000 Pa."*; finding *"pipe connector 2580's Pressure Drop is Revit's RBS_PIPE_PRESSUREDROP_PARAM."* - **a pipe connector carries `RBS_PIPE_PRESSUREDROP_PARAM`**. Kept once, then read independently: *"Pressure Drop": 2580: 25000.0 Pa (instance)*, *"Loss Method": 2580: Specific Loss (instance)* | **PASS** |
+| IR16(b) | 2580, after (a) kept, *"pressureDrop=12000"*: `changed` *"pipe connector 2580: Pressure Drop 12000 Pa."*, refused (null) - the card's own read-back check (it fails the call when the value does not read back) passed; no independent read | **PASS** |
+| IR16(c) | 2582 at Not Defined, *"pressureDrop=25000"*: failed and rolled back - *"pipe connector 2582's Pressure Drop is read-only while its Loss Method reads Not Defined - set lossMethod in the same call to the one that uses it. The call failed, and Heron rolls the whole call back."* - the **read-only** form of the two | **PASS** |
+| IR16(d) | 2583, *"pressureDrop=25000"*: refused *"Nothing was changed. electrical connector 2583 is an electrical connector - Pressure Drop is a duct or pipe connector's."*, `changed` 0 - version 6's words | **PASS** |
+| IR16(e) | Duct 2579, *"lossMethod=Specific Loss; pressureDrop=50"*: **set** - `changed` *"Loss Method Not Defined -> Specific Loss."*, *"Pressure Drop 50 Pa."*; finding *"duct connector 2579's Pressure Drop is Revit's RBS_PRESSURE_DROP."* - BZ6's first measurement: a duct connector takes it | **RECORDED** (set) |
+| IR16(f) | 2582, *"lossMethod=Coefficient; pressureDrop=25000"*: failed - *"pipe connector 2582's Pressure Drop is read-only while its Loss Method reads Coefficient ... The call failed, and Heron rolls the whole call back."* Afterwards, read independently: *"Loss Method": 2582: Not Defined (instance)*. The run was itself a rolled-back `--write`, so this shows the call failed, not separately that the card's own rollback held | **PASS** (the failure) |
+| IR17(a) | 2581, *"flowConfiguration=Fixture Units"*: `changed` *"pipe connector 2581: Flow Configuration Calculated -> Fixture Units."*; its read-back row *"... flow In, flow configuration Fixture Units ..."* - **Revit also turned Flow from Bidirectional to In, and `changed` does not say so** ([row 5b-2131](../fragment-issues/row-5b-2131.md)) | **PASS** |
+| IR17(b) | 2581, *"flowConfiguration=Demand"*: `changed` and row read **Fixture Units**, as (a). The reply still prints the field `wantFlowConfiguration  Demand` - the input echoed ([row 5b-2131](../fragment-issues/row-5b-2131.md)) | **PASS** |
+| IR17(c) | Duct 2579, *"flowConfiguration=Fixture Units"*: refused *"Nothing was changed. Flow Configuration "Fixture Units" is not one of Calculated, Preset, System on a duct connector."* | **PASS** |
+| IR17(d) | 2581, *"flowConfiguration=Fixture Unit Count"*: refused *"... is not one of Calculated, Preset, System, Fixture Units on a pipe connector."* - no Demand | **PASS** |
+
+**The proof draft** (local, `brain/proof-drafts/set-family-connector-roles.yaml`): positive = IR16(a)'s kept run
+(D-120, `validate --write --kept`), negative = IR16(d), rolled back. Only gap: no second route. **Signing is the
+owner's**, from the worktree that holds the draft: `python brain/heron_validate.py accept set-family-connector-roles --by "Ajmal PS"`.

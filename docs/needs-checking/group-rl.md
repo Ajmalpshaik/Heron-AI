@@ -36,3 +36,20 @@ restart is served the old formatter.
 | ID | Do this | Pass looks like |
 |---|---|---|
 | **RL1** | *One family build with connectors, in a NEW chat after the app restart.* Build a small MEP family the way the 2026-12-01 fan coil unit was built - `CREATE_FAMILY_FORMS`, `ADD_FAMILY_PARAMETERS`, `ADD_FAMILY_CONNECTOR` for at least four connectors, then `SET_FAMILY_CONNECTOR_ROLES` at least twice (one call changing a system or a description), `SAVE_DOCUMENT`. Keep the transcript. | **PASS** - each `SET_FAMILY_CONNECTOR_ROLES` reply prints the read-back once under `connectorReport`; `findings` says `[word for word connectorReport, printed in this reply]` for the repeat and `Before:` shows the changed connector whole with `[parts N-M of connectorReport, word for word]` for the rest; `typedKeys`, `tickKeys`, `fm` are on the *holding code* line and `pascal`, `perVolt`, `shownAs` on the *set once in the card's script* line; the AI never asks for a value it was not shown, and the build finishes with the family read back as asked. Record each capability's reply size beside the 2026-12-01 averages (SET_FAMILY_CONNECTOR_ROLES 9,634, CREATE_FAMILY_FORMS 5,220, SAVE_DOCUMENT 3,034, ADD_FAMILY_PARAMETERS 2,972). **FAIL** - a value the AI needed was named and not printed (say which, and what it had to do to get it), or a `[part N of X]` does not match X's Nth part word for word. Either is a defect of `_provides_lines` or `_script_constants`, not of a card. |
+
+### Results - 2026-12-02: RL1 NOT RUN; the formatter on one real reply
+
+**RL1 - NOT RUN.** It needs a new chat after an app restart, and its build needs `SET_FAMILY_CONNECTOR_ROLES`
+through `revit_change`, which refuses that card while it is DRAFT (D-117) - its proof is drafted
+(Group IR's results, 2026-12-02) and waits for the owner's signature. Run RL1 after he signs.
+
+**What was measured instead** (no chat; the doors' formatter run by hand on a real reply): the kept
+`SET_FAMILY_CONNECTOR_ROLES` run of 2026-12-02 (Revit 2020, scratch family *Heron Prove Unit*, 5 connectors -
+IR16(a)) passed through `_provides_lines` as it is now and as it was before #1598: **6,086 characters before,
+4,201 after.** `connectorReport` printed whole once; finding 3 *"[word for word connectorReport, printed in this
+reply]"*; `Before:` *"[part 1 of connectorReport, word for word]; pipe connector 2580, ... ; [parts 3-5 of
+connectorReport, word for word]"*; `fm` and the card's lookups on the *holding code* line; `halfMillimetre`,
+`pascal`, `perVolt`, `shownAs` on the *set once* line. **One mismatch, RL1's own FAIL condition:** the Before's
+part 1 is *"duct connector 2579, Supply Air, ..."* while connectorReport's part 1 is *"5 connector(s), read back:
+duct connector 2579, Supply Air, ..."* - the formatter matches a part after a *"label: "* head on purpose, but the
+legend says the part is X's Nth part word for word. Recorded as [row 5b-2130](../fragment-issues/row-5b-2130.md).

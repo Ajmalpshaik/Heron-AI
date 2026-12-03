@@ -2876,6 +2876,37 @@ def read_once_record(path):
         return None
 
 
+def _said_something(value):
+    """True for a fragment value that says something - not None, "", "(null)"."""
+    if value is None:
+        return False
+    text = str(value).strip()
+    return text not in ("", "(null)", "null", "None")
+
+
+def once_wrote_nothing(record):
+    """
+    True when a once record is a run the fragment REFUSED and that changed
+    nothing - row 5b-2129. Such a run used no change: running the same
+    version again cannot make a change twice, so it does not use up the one
+    run. Both have to hold: the card's own `refused` says something, and the
+    add-in's element counts, where the record carries them, are all zero. A
+    record written before the counts were kept is judged on the refusal alone
+    - every card that declares `refused` writes nothing when it fills it
+    (ALL OR NOTHING), and the add-in's counts are read whenever they exist.
+    """
+    if not isinstance(record, dict):
+        return False
+    if "wrote_nothing" in record:
+        return record.get("wrote_nothing") is True
+    phase = record.get("phase") or {}
+    provides = phase.get("provides") or {}
+    if not _said_something(provides.get("refused")):
+        return False
+    counts = record.get("elements_changed")
+    return counts is None or counts == 0
+
+
 def cmd_try_once(name, values=None, session=None, in_document=None):
     """
     Run a DRAFT fragment ONCE on the saved model in front, and let the modeller
@@ -2931,10 +2962,13 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
     version = source_hash(source)
 
     # ONCE PER VERSION, AND "ONCE" MEANS ONCE KEPT. A second kept run of the
-    # same code would make the same change twice.
+    # same code would make the same change twice. A run the card REFUSED,
+    # that changed nothing, made no change to make twice - it does not use up
+    # the one run (row 5b-2129: one typed "600 mm" for "600" did, 2026-12-02).
     record_path = once_record_path(root, name)
     earlier = read_once_record(record_path)
-    if earlier and earlier.get("source_hash") == version and earlier.get("kept") is True:
+    if (earlier and earlier.get("source_hash") == version and earlier.get("kept") is True
+            and not once_wrote_nothing(earlier)):
         print("This version of %s already ran once and was KEPT, on %s in %s."
               % (name, earlier.get("date"), earlier.get("model")))
         print("Running it again would make the change twice. Its next step is the")
@@ -3048,9 +3082,22 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
     if reply.get("viewRefreshed") is False:
         told += " - the view could NOT be redrawn before the box opened"
 
+    # WHAT THE ADD-IN COUNTED, kept on the record so a refusal that changed
+    # nothing can be told from one that did (row 5b-2129). None when this
+    # add-in sends no counts.
+    counted = [reply.get(key) for key in
+               ("elementsAdded", "elementsModified", "elementsDeleted")]
+    elements_changed = (sum(int(c) for c in counted)
+                        if all(isinstance(c, (int, float)) for c in counted) else None)
+    wrote_nothing = once_wrote_nothing({
+        "phase": {"provides": reply.get("provides") or {}},
+        "elements_changed": elements_changed})
+
     record = {
         "run_record": "brain/proof-drafts/runs/%s%s" % (name, ONCE_SUFFIX),
         "kind": "try-once",
+        "elements_changed": elements_changed,
+        "wrote_nothing": wrote_nothing,
         "fragment": name,
         "date": today,
         "model": "%s, Revit %s, session %s" % (reply.get("document"), revit_version, pid),
@@ -3093,7 +3140,11 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         print_items(key, reply)
     print("")
     print("Recorded %s" % record_path)
-    if kept and unasked:
+    if kept and wrote_nothing:
+        print("THE TOOL REFUSED AND CHANGED NOTHING, so this run did not use up the one")
+        print("run of this version (row 5b-2129). Put right what the refusal names and")
+        print("ask for it again with try-once.")
+    elif kept and unasked:
         print("NOBODY WAS ASKED: Ask to Delete is off in that Revit, so the run was kept")
         print("without the Keep or Discard box. Look at it in Revit now - Ctrl+Z takes it")
         print("back as one step. It is still DRAFT; whether this run counts as its proof's")
@@ -3813,6 +3864,14 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
             print("The run recorded at %s was not KEPT by the modeller (%s), so it"
                   % (once_path, once.get("answer") or "no answer recorded"))
             print("is no evidence the fragment works. Nothing was sent to Revit.")
+            return 2
+        if once_wrote_nothing(once):
+            # Row 5b-2129: a kept run the card refused changed nothing, so it
+            # is no positive case - ask for it again with try-once instead.
+            print("The run recorded at %s was REFUSED by the tool and changed nothing,"
+                  % once_path)
+            print("so it is no evidence the fragment works. Run it again with try-once.")
+            print("Nothing was sent to Revit.")
             return 2
         if once.get("source_hash") != source_hash(source):
             print("The kept run of %s was taken against different code - it ran %s and"
