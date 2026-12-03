@@ -177,7 +177,7 @@ def main():
     # tool that WRITES the recordings must not read a stale one as agreement.
     #
     # THE FIXTURE IS ANY ONE PROVEN READ - the case is about the recording,
-    # not the card. COUNT_ELEMENTS stood here until 2026-12-03, when D-214
+    # not the card. COUNT_ELEMENTS stood here until 2026-12-03, when D-217
     # (Q-111) held it at DRAFT for its new `linked: read`; a DRAFT step is a
     # plan blocker, which is a different verdict from the one asked here.
     tidy = fake_skill("READ", ["DESCRIBE_ELEMENTS"])

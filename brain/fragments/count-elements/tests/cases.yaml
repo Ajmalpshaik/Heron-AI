@@ -1,7 +1,7 @@
 positive:
   - given: a model with 4 ducts, filtered by category
     expect: count is 4, countedNothing is false
-  # Version 2 (Q-111 (a), D-214): elements a step found inside a linked model.
+  # Version 2 (Q-111 (a), D-217): elements a step found inside a linked model.
   - given: >
       select-from-link on a loaded structural link, Structural Framing, then this
       card with nothing selected (NEEDS-CHECKING RU1)
