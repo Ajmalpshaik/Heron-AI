@@ -1386,6 +1386,22 @@ namespace Heron.Revit.Addin
                         keptNothing = true;
                     }
 
+                    // ROW 5b-2152: AND A NO-TRANSACTION JOB THAT CHANGED NOTHING
+                    // IN THE MODEL - opening a view. It commits no transaction, so
+                    // no event arrives and the rule above can never see it; its
+                    // silence is the answer here, for the reasons
+                    // NothingCommittedOutside gives. Rolled back as D-160 does, so
+                    // the verdict says row 5b-1869's sentence: nothing changed in
+                    // the model, and what it did outside the model still stands.
+                    else if (described != null
+                             && described.NothingCommittedOutside(apply, sendsOut,
+                                                                  wantsNoTransaction,
+                                                                  bindAfterSetup))
+                    {
+                        apply = false;
+                        keptNothing = true;
+                    }
+
                     // AND AGAIN AFTER THE BOX: showing the change on screen
                     // commits a transaction of its own, and a Revit dialog met
                     // there stops the job exactly as one met in the fragment

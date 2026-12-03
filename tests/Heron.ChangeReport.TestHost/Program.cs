@@ -67,6 +67,7 @@ namespace Heron.ChangeReport.TestHost
             FirstIds();
             Written();
             Witnessed();
+            NoTransaction();
             Vanished();
 
             Console.WriteLine();
@@ -340,6 +341,37 @@ namespace Heron.ChangeReport.TestHost
             seen.Committed(Names(Label), None, None, None);
             Check(seen.Describe(null).Witnessed,
                   "while a commit that changed no element is witnessed: Revit said, and it was nothing");
+        }
+
+        // ------------------------------------------------------------------
+        private static void NoTransaction()
+        {
+            // FRAGMENT-ISSUES row 5b-2152: OPEN_VIEW, kept on Revit 2020, said
+            // "was KEPT" - its silence never reached D-160's empty keep.
+            Console.WriteLine();
+            Console.WriteLine("10. a no-transaction job that committed nothing changed nothing (5b-2152)");
+            var silent = new HeronChangeReport(Label).Describe(null);
+            Check(silent.NothingCommittedOutside(true, false, true, false),
+                  "a kept noTransactionOpen job with no setup step and no event changed nothing "
+                  + "in the model");
+            Check(!silent.NothingCommittedOutside(true, false, false, false),
+                  "but any other job's silence still speaks for nothing - it is kept as before");
+            Check(!silent.NothingCommittedOutside(true, false, true, true),
+                  "nor when a setup step ran: it commits its own, so its silence is not an answer");
+            Check(!silent.NothingCommittedOutside(true, true, true, false),
+                  "never a publish: D-160 keeps one whatever Revit counted");
+            Check(!silent.NothingCommittedOutside(false, false, true, false),
+                  "and only on a keep - a run already rolled back is not turned into one");
+
+            var torn = new HeronChangeReport(Label);
+            torn.CouldNotRead();
+            Check(!torn.Describe(null).NothingCommittedOutside(true, false, true, false),
+                  "and not when an event arrived that could not be read");
+
+            var seen = new HeronChangeReport(Label);
+            seen.Committed(Names(Label), Ids("7"), None, None);
+            Check(!seen.Describe(id => "Views").NothingCommittedOutside(true, false, true, false),
+                  "nor when Revit reported a commit: its counts are the answer, as D-160 reads them");
         }
     }
 }
