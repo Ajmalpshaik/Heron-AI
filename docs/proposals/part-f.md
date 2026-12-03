@@ -874,7 +874,7 @@ value, **none the same object**. Three more modules derive from it — `heron_sh
 `heron_trainer.py` maps risk to permission, `heron_validation.py` keeps `READ_ONLY_RISKS`.
 
 `mcp/server/heron_tools.py` holds a fifth as integers (`READ = 0` … `ADMIN = 6`). **That one is
-legitimate**: [D-48](../DECISIONS.md) forbids `brain` importing from `mcp`, so the bridge needs its own —
+legitimate**: the layering ([docs/02 §7](../02-architecture-overview.md), [PROJECT-MAP §B](../PROJECT-MAP.md)) forbids `brain` importing from `mcp`, so the bridge needs its own —
 and `heron_tools.py`'s own comment already says a rule kept in two places by good intentions is a rule
 that will eventually be kept in one.
 
@@ -885,7 +885,7 @@ copies would still each look right on their own.
 
 **Not fixed here**, and the reason is that the fix is a decision rather than an edit: `brain/` has no
 module that *owns* permission levels. [docs/12 §71](../12-security-and-permissions.md) puts risk in the tool
-registry, which is `mcp`'s side of D-48. Somebody has to say which `brain` module is the home — or that
+registry, which is `mcp`'s side of the layering (docs/02 §7). Somebody has to say which `brain` module is the home — or that
 it belongs in `platform/`, which both layers may import — and that is the owner's call.
 
 `HERON-SKL-CMP-005` imports `heron_capability.RISK_ORDER` and adds no copy. The suite asserts it is that
