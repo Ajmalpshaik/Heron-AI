@@ -48,43 +48,44 @@
 #   so revit_read runs it and says DRAFT; `unbounded` or a wrong-looking area
 #   stops the job here, and the area is checked against the room's own Area in
 #   Revit. 2. What is in it already - terminals placed before. ->
-#   FILTER_ELEMENTS_IN_ROOM (PROVEN), with the room; and
-#   FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for Air Terminals when the whole
-#   level is asked. A room that already has terminals is said before more are
-#   placed. STAGE 2 - WORK OUT THE COUNT AND THE GRID 3. The count and the
-#   spacing. -> heron_hvac, its diffuser_layout calculation, on the room's
-#   airflow and the confirmed throw or coverage; its diffuser_select
-#   calculation only when the modeller asks which terminal. A missing value
-#   comes back as a question - put it to the modeller. 4. The points: a grid
-#   inside the room's boundary, clear of its holes, at the spacing worked out,
-#   shown to the modeller as a count and a spacing before anything is placed.
-#   -> no Heron tool yet: the chat works the points out from Stage 1's
-#   boundary and step 3's spacing, in millimetres, and the modeller says yes
-#   to them. STAGE 3 - PLACE THE TERMINALS 5. Place one terminal at each
-#   point, at the height given. -> PLACE_FAMILY_INSTANCES (PROVEN), with
-#   `symbol` the type, `points` and `level`: one call, one undo entry.
-#   `readBack` is each one as Revit holds it; `failed` names any point Revit
-#   refused. STAGE 4 - VERIFY 6. Read the coverage back. -> REPORT_COVERAGE
-#   (PROVEN), on the placed terminals with coverageRadius the confirmed
-#   figure: areaEach, areaTotal against the room's area, nearestNeighbour, and
-#   gapSuspects where coverage is thin. 7. Look at it. -> revit_view_image of
-#   the plan, and LOOK: every terminal inside the room, on the grid, none on a
-#   hole or a wall. STAGE 5 - REPORT 8. Say what was done, in Revit words. ->
-#   no Heron tool yet: the report is the chat's, from the answers above. 4.
-#   REPORT TO THE MODELLER After each stage, one line: what was done, what was
-#   read back. The final report: the room, its airflow, the figure the count
-#   came from, how many terminals of which type, the spacing, the coverage
-#   read back with any gap, and what was looked at in the picture. What the
-#   modeller checks in Revit: the plan of the room. A step skipped, or done by
-#   hand, is named with who did it or why. End with COMPLETED only when the
-#   terminals are placed, read back and looked at; otherwise PARTIALLY
-#   COMPLETED or FAILED, with the reason. 5. ALWAYS / NEVER * Always confirm
-#   the throw or coverage figure for THIS request. * Always read the coverage
-#   back after placing. * Never fill in a design value the modeller did not
-#   give. * Never place terminals in answer to a count question - a count is a
-#   read. 6. CORE PRINCIPLE MODEL -> VERIFY -> REPORT -> CONTINUE. A layout is
-#   done when the coverage reads back and the plan has been looked at - the
-#   call not failing is not the check.
+#   FILTER_ELEMENTS_IN_ROOM (DRAFT, version 3), with the room - a read, so
+#   revit_read runs it and says DRAFT; a terminal in the ceiling void counts
+#   in the room below (D-224); and FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for
+#   Air Terminals when the whole level is asked. A room that already has
+#   terminals is said before more are placed. STAGE 2 - WORK OUT THE COUNT AND
+#   THE GRID 3. The count and the spacing. -> heron_hvac, its diffuser_layout
+#   calculation, on the room's airflow and the confirmed throw or coverage;
+#   its diffuser_select calculation only when the modeller asks which
+#   terminal. A missing value comes back as a question - put it to the
+#   modeller. 4. The points: a grid inside the room's boundary, clear of its
+#   holes, at the spacing worked out, shown to the modeller as a count and a
+#   spacing before anything is placed. -> no Heron tool yet: the chat works
+#   the points out from Stage 1's boundary and step 3's spacing, in
+#   millimetres, and the modeller says yes to them. STAGE 3 - PLACE THE
+#   TERMINALS 5. Place one terminal at each point, at the height given. ->
+#   PLACE_FAMILY_INSTANCES (PROVEN), with `symbol` the type, `points` and
+#   `level`: one call, one undo entry. `readBack` is each one as Revit holds
+#   it; `failed` names any point Revit refused. STAGE 4 - VERIFY 6. Read the
+#   coverage back. -> REPORT_COVERAGE (PROVEN), on the placed terminals with
+#   coverageRadius the confirmed figure: areaEach, areaTotal against the
+#   room's area, nearestNeighbour, and gapSuspects where coverage is thin. 7.
+#   Look at it. -> revit_view_image of the plan, and LOOK: every terminal
+#   inside the room, on the grid, none on a hole or a wall. STAGE 5 - REPORT
+#   8. Say what was done, in Revit words. -> no Heron tool yet: the report is
+#   the chat's, from the answers above. 4. REPORT TO THE MODELLER After each
+#   stage, one line: what was done, what was read back. The final report: the
+#   room, its airflow, the figure the count came from, how many terminals of
+#   which type, the spacing, the coverage read back with any gap, and what was
+#   looked at in the picture. What the modeller checks in Revit: the plan of
+#   the room. A step skipped, or done by hand, is named with who did it or
+#   why. End with COMPLETED only when the terminals are placed, read back and
+#   looked at; otherwise PARTIALLY COMPLETED or FAILED, with the reason. 5.
+#   ALWAYS / NEVER * Always confirm the throw or coverage figure for THIS
+#   request. * Always read the coverage back after placing. * Never fill in a
+#   design value the modeller did not give. * Never place terminals in answer
+#   to a count question - a count is a read. 6. CORE PRINCIPLE MODEL -> VERIFY
+#   -> REPORT -> CONTINUE. A layout is done when the coverage reads back and
+#   the plan has been looked at - the call not failing is not the check.
 #
 # THE WORDS IT CLAIMS, AND WHERE EACH ONE ACTUALLY LANDED:
 #   NOT MEASURED on this run - see --plan-only. Run without it
@@ -100,13 +101,12 @@
 #     python tools/batch-prove.py <this file> --dry-run
 #     python tools/batch-prove.py <this file>
 #
-# READ THIS BEFORE RUNNING IT: 4 of the 5 step(s) below are fragments already
+# READ THIS BEFORE RUNNING IT: 3 of the 5 step(s) below are fragments already
 # at PROVEN or PRODUCTION, and batch-prove refuses those - it reports ALREADY
 # and sends nothing to Revit. There is deliberately no flag to override that.
 # So this file is a PLAN a person reads, and only the steps not listed here
 # will actually run.
 #   ALREADY  filter-elements-by-category    PROVEN
-#   ALREADY  filter-elements-in-room        PROVEN
 #   ALREADY  place-family-instances         PROVEN
 #   ALREADY  report-coverage                PROVEN
 #
