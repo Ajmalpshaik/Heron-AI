@@ -8,6 +8,8 @@
 
 ## Group SD - the which-Revit list names the project, a closed Revit stops the chat, try-once runs on the chat's lease, and four routing answers - BUILT, NOT RUN IN REVIT (2026-12-03)
 
+**Tracked as GitHub issue [#1702](https://github.com/Ajmalpshaik/Heron-AI/issues/1702) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** [D-225](../decisions/D-225.md) and [D-226](../decisions/D-226.md), the owner's answers on issues
 [#927](https://github.com/Ajmalpshaik/Heron-AI/issues/927) and [#928](https://github.com/Ajmalpshaik/Heron-AI/issues/928)
 (rows 5b-1132, 5b-1157, 5b-1483, 5b-1161 and the five *"put it back"* rows). Built in a cloud container with no Revit
