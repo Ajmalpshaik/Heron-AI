@@ -55,7 +55,7 @@ and `check-routing`'s *no question answered by a write* stays empty. `COPY_ELEME
 **The models** - scratch projects from Revit's metric Plumbing and Electrical templates, saved under
 `%TEMP%\heron-work`, never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job
 file is [`tools/jobs/parallel-runs-lq-2026-11-02.yaml`](../../tools/jobs/parallel-runs-lq-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

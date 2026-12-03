@@ -56,7 +56,7 @@ rebar shapes; symbols on reinforcement in a linked model; arcs in a stair sketch
 **The models - scratch, any one release 2020 to 2027.** Never a working model. Every run below is rolled back
 except MN1's arrangement. The job file is
 [`tools/jobs/rebar-shape-symbols-sketch-stair-mn-2026-11-02.yaml`](../../tools/jobs/rebar-shape-symbols-sketch-stair-mn-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

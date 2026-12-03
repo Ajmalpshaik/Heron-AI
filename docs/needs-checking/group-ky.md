@@ -52,7 +52,7 @@ working model. The job file is
 (`--dry-run` reads it back and sends nothing). Every write is **rolled back** (`validate --write`) except
 the one `try-once`, which the modeller keeps or discards. `REPORT_DUCT_CONDUIT_SIZES` (or
 `REPORT_PIPE_SEGMENTS` for a segment) before and after every row. Every line below with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|

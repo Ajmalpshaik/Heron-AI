@@ -39,7 +39,7 @@ run in Revit.** The arrangement and the commands are in
 `batch-prove --dry-run` reads as 1 WOULD RUN. **The Material Browser shows no total** (Revit knowledge,
 not measured), so every "count" below is the rows of *Project Materials: All*, counted by hand.
 
-With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`
+With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`
 on every line.
 
 | # | Run | Look for |

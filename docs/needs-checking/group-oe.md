@@ -30,7 +30,7 @@ merging it takes three PROVEN tools away from modellers until then.
 
 ```bash
 python tools/batch-prove.py tools/jobs/roofs-walls-levels-delete-oe-2026-11-16.yaml --dry-run
-HERON_CLIENT_ID=ajmal-pc python tools/batch-prove.py tools/jobs/roofs-walls-levels-delete-oe-2026-11-16.yaml --session <pid> < /dev/null
+HERON_CLIENT_ID=heron-pc python tools/batch-prove.py tools/jobs/roofs-walls-levels-delete-oe-2026-11-16.yaml --session <pid> < /dev/null
 ```
 
 **The model - a scratch project Heron builds, never a working model.** Revit **2024 first**, from Revit's
