@@ -86,6 +86,17 @@ pass - so CI keeps it on its not-runnable list; a failure that is not one of
 them exits 1, and so does an entry that now passes, which has to come off the
 list in the same change (the rule check-routing's KNOWN_DANGLING keeps).
 
+THE OWNER CLOSED THE LAST THREE AS BY DESIGN ON 2026-12-03
+-----------------------------------------------------------
+Issue #1440: (1) "place doors and windows hosted in walls at points", (2)
+"add windows to the outside walls" and (3) "change the area scheme name from
+rentable to lettable" each miss to a READ, and the plain versions of the same
+jobs pass here. They moved from OPEN_ON_THE_ONE_SEARCH to CLOSED_BY_DESIGN,
+which since that day takes a section-3 change guard as well as a section-4
+question - each entry naming the owner's word and its date. A closed entry is
+printed NOT ASKED and is never counted as a pass. Section 4 - a question is
+never answered by a change - is untouched: nothing in it is closed.
+
 NOT A SCORE
 -----------
 A handful of sentences that once went wrong, each with its row. It is not the
@@ -99,6 +110,7 @@ and the ones that did not move, are in the register rows.
 
 import importlib.util
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -308,23 +320,33 @@ QUESTIONS = [
      "5b-560: answered ALIGN_VIEWPORTS_ACROSS_SHEETS"),
 ]
 
-# A QUESTION THE OWNER CLOSED AS BY DESIGN, printed NOT ASKED and never
-# counted as a pass. Empty since D-203 (2026-11-26): the one entry, row
-# 5b-1293's "are room areas taken to the wall finish", was closed on the
-# trained model alone ("Yes, close it", 2026-11-20) and that model is gone,
-# so the question is asked again on the one search there is.
-CLOSED_BY_DESIGN = {}
+# A GUARD THE OWNER CLOSED AS BY DESIGN, printed NOT ASKED and never counted
+# as a pass. A section-4 question until 2026-12-03; since then a section-3
+# change guard too (issue #1440, row 5b-2053). Each entry names the owner's
+# word and its date - section 2 checks both are there.
+# Row 5b-1293's "are room areas taken to the wall finish" was the one entry
+# until D-203 (2026-11-26): closed on the trained model alone ("Yes, close
+# it", 2026-11-20), and that model is gone, so it is asked again.
+_OWNER_1440 = ("5b-2053: closed by design by the owner, Ajmal PS, 2026-12-03 "
+               "(issue #1440: \"accept every recommendation\" - close 1, 2 and "
+               "3 by design) - it misses to a READ, and %s passes here")
+CLOSED_BY_DESIGN = {
+    "place doors and windows hosted in walls at points":
+        _OWNER_1440 % "\"put doors in the walls at these points\"",
+    "add windows to the outside walls":
+        _OWNER_1440 % "\"place a door in this wall\"",
+    "change the area scheme name from rentable to lettable":
+        _OWNER_1440 % "\"rename the rentable area scheme to net lettable\"",
+}
 
 # OPEN ON THE ONE SEARCH (row 5b-2053), each still asked - see the top of this
 # file. Not excused: printed OPEN, counted, and the suite waits (exit 3) only
 # while every failure is one of these.
 OPEN_ON_THE_ONE_SEARCH = {
-    "place doors and windows hosted in walls at points":
-        "5b-2053: SELECT_BY_HOST, a read, takes it by a hair",
-    "add windows to the outside walls":
-        "5b-2053: PLACE_HOSTED_FAMILY is not in the nearness shortlist",
-    "change the area scheme name from rentable to lettable":
-        "5b-2053: REPORT_AREAS ties SET_AREA_VOLUME_COMPUTATIONS",
+    # NOT HERE since 2026-12-03 (issue #1440): the last three - "place doors
+    # and windows hosted in walls at points", "add windows to the outside
+    # walls" and "change the area scheme name from rentable to lettable" -
+    # were closed by design by the owner, and are in CLOSED_BY_DESIGN above.
     # NOT HERE since 2026-12-01 (row 5b-2012, issue #1328): "select all
     # elements of type Curtain Wall" passes - SELECT_BY_PARAMETER_VALUE gained
     # one general line, not a word away from it, and it is asked as an
@@ -522,16 +544,24 @@ def main():
             check(SEARCH.normalise(text) not in declared,
                   "no card declares %r" % text)
         asked = set(t for t, _w in QUESTIONS)
-        for text in CLOSED_BY_DESIGN:
-            check(text in asked, "the question closed as by design %r is one "
-                  "of section 4's, so the exception names a real row" % text)
         ranked = set(t for t, _c, _w in CHANGES) | asked
+        for text, why in sorted(CLOSED_BY_DESIGN.items()):
+            check(text in ranked, "the guard closed as by design %r is one of "
+                  "sections 3 and 4's, so the exception names a real guard" % text)
+            check("owner" in why and re.search(r"\b20\d\d-\d\d-\d\d\b", why),
+                  "  and its entry names the owner's word and the date")
+            check(text not in OPEN_ON_THE_ONE_SEARCH,
+                  "  and it is not also on OPEN_ON_THE_ONE_SEARCH")
         for text in OPEN_ON_THE_ONE_SEARCH:
             check(text in ranked, "the open guard %r is one of sections 3 and "
                   "4's, so the list names a real guard" % text)
 
         print("\n3. A CHANGE ASKED FOR REACHES THE TOOL THAT MAKES IT")
         for text, want, why in CHANGES:
+            if text in CLOSED_BY_DESIGN:
+                print("  %-5s %r - NOT ASKED, closed as by design (%s)"
+                      % ("n/a", text, CLOSED_BY_DESIGN[text]))
+                continue
             answer, got, _risk = ask(text)
             check_open(text, got == want, "%r -> %s (%s)" % (text, got, why))
             check(answer.route != "identity",
@@ -611,6 +641,10 @@ def main():
               "row 5b-2053 (issue #1440): reword the card or close the guard"
               % len(OPEN_FAILED))
         return 3
+    if CLOSED_BY_DESIGN:
+        print("PASSED - every sentence asked reached what it asked for; %d guard(s) "
+              "closed as by design by the owner were not asked." % len(CLOSED_BY_DESIGN))
+        return 0
     print("PASSED - every sentence reached what it asked for.")
     return 0
 
