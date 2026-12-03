@@ -1420,6 +1420,22 @@ namespace Heron.Revit.Addin
                         keptNothing = true;
                     }
 
+                    // ROW 5b-2152: AND A NO-TRANSACTION JOB THAT CHANGED NOTHING
+                    // IN THE MODEL - opening a view. It commits no transaction, so
+                    // no event arrives and the rule above can never see it; its
+                    // silence is the answer here, for the reasons
+                    // NothingCommittedOutside gives. Rolled back as D-160 does, so
+                    // the verdict says row 5b-1869's sentence: nothing changed in
+                    // the model, and what it did outside the model still stands.
+                    else if (described != null
+                             && described.NothingCommittedOutside(apply, sendsOut,
+                                                                  wantsNoTransaction,
+                                                                  bindAfterSetup))
+                    {
+                        apply = false;
+                        keptNothing = true;
+                    }
+
                     // AND AGAIN AFTER THE BOX: showing the change on screen
                     // commits a transaction of its own, and a Revit dialog met
                     // there stops the job exactly as one met in the fragment
@@ -1506,6 +1522,8 @@ namespace Heron.Revit.Addin
             answer = WithIds(answer, state, Json.ReadString(request, "sendIds"));
 
             if (!writing) return WithCount(answer, counted);
+            if (ranOutside) answer = CloseAfterTheRun(answer, globals.__heron, app, target,
+                                                      request, client, risk);   // D-230
             if (ranOutside) return OutsideVerdict(answer, name, apply, askToKeep, target,
                                                   counted, described);
             var verdict = WithVerdict(answer, apply, name, rolledBack, keptNote, said,
@@ -5606,6 +5624,34 @@ namespace Heron.Revit.Addin
                     continue;
                 }
 
+                // D-230: the card's way to ask for a test model to be closed
+                // without saving. The add-in finds it, refuses or asks in
+                // Revit's own box, and closes it - after the run, never in it.
+                // ONLY BESIDE noGroupOpen: such a run changes nothing in the
+                // model it is aimed at, has no Keep box to answer first, and
+                // runs only as an Admin or a Publish job (D-192). Never on the
+                // read path.
+                if (name == CloseWithoutSavingNeed)
+                {
+                    if (reading || !DeclaresNeed(needs, NoGroupNeed))
+                    {
+                        return Json.Error("bad_contract",
+                            "This fragment asks Heron to close a model without saving it, which "
+                            + "runs only as an Admin job declaring " + NoGroupNeed + " (D-192, "
+                            + "D-230) - never as a read and never inside a change to the model. "
+                            + "Nothing was run and nothing was closed.");
+                    }
+                    bound.Add(name);
+                    globals.__heron[name] = CloseAsk.Bind(globals.__heron);
+                    lines.Append("Action<string> ").Append(name)
+                         .Append(" = (Action<string>)__heron[\"").Append(name)
+                         .Append("\"];\n");
+                    how.Add(name + " - Heron closes that model without saving only if this chat "
+                            + "made it, never the window in front, and only after you press Close "
+                            + "without saving in Revit's own box (D-230)");
+                    continue;
+                }
+
                 if (!IsIdentifier(name))
                 {
                     return Json.Error("bad_contract",
@@ -9394,6 +9440,17 @@ namespace Heron.Revit.Addin
         /// in brain/heron_fragment.py's AMBIENT.
         /// </summary>
         private const string SaveOtherWhenKeptNeed = "saveOtherWhenKept";
+
+        /// <summary>
+        /// D-230, 2026-12-03 (issue #1063): the ambient need through which a
+        /// card asks the ADD-IN to close a test model WITHOUT SAVING it - the
+        /// model's full path or title. Only a model this chat made, never the
+        /// window in front, and only after the modeller presses "Close without
+        /// saving" in Revit's own box - see RevitFragmentClose.cs. Bound only
+        /// beside noGroupOpen (D-192), on an Admin job. The same name is in
+        /// brain/heron_fragment.py's AMBIENT.
+        /// </summary>
+        private const string CloseWithoutSavingNeed = "closeWithoutSaving";
 
         /// <summary>True when the contract sent with the request declares this need.</summary>
         private static bool DeclaresNeed(IList<Dictionary<string, string>> needs, string wanted)

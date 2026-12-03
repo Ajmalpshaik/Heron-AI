@@ -7,9 +7,11 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group RC - CREATE_SHEETS version 6: the copy job takes a bad copy back - a copy whose number or name Revit refuses is not kept, and is listed with Revit's words - DRAFT until proved (2026-11-26)
+## Group RC - CREATE_SHEETS version 6: the copy job takes a bad copy back - a copy whose number or name Revit refuses is not kept, and is listed with Revit's words - PROVEN; still owed: the copy job's take-back, RC0 to RC5 (2026-11-26)
 
 **Tracked as GitHub issue [#1469](https://github.com/Ajmalpshaik/Heron-AI/issues/1469) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**The owner's answer, 2026-12-03 ([row 5b-2096](../fragment-issues/row-5b-2096.md), issue [#1546](https://github.com/Ajmalpshaik/Heron-AI/issues/1546)): a later proof counts only for the cases it really ran.** Here: `create-sheets` stays PROVEN at version 6 on its proof of 2026-11-26 (typed numbers; valid under D-30 - a real model, a negative case, a fingerprint equal to today's code), and that proof counts only for the typed-numbers cases it ran - none of RC0 to RC5. **The copy job's take-back is still wanted as written**: the rows stay owed, and issue #1469 stays open until one Revit run of the copy job. Until 2026-12-03 this heading read *"DRAFT until proved"*.
 
 **Why:** the owner's answer of 2026-11-26 to [row 5b-1935](../fragment-issues/row-5b-1935.md) (issue
 [#1156](https://github.com/Ajmalpshaik/Heron-AI/issues/1156)): *"Take the bad copy back"*. [D-193](../decisions/D-193.md)'s

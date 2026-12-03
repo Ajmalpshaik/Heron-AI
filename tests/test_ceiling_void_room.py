@@ -130,7 +130,13 @@ def the_card(folder, capability, version):
     check(card_field(card, "heron-status") == "DRAFT",
           "%s: DRAFT - its C# moved, so its proof is stale (D-30)" % folder)
     got = card_field(card, "version")
-    check(got == str(version), "%s: version %s (found %r)" % (folder, version, got))
+    # THE VERSION THE RULE ARRIVED IN, OR A LATER ONE. A later change to the
+    # same card raises its version again (COUNT_BY_SPATIAL_CONTAINER version 5,
+    # row 158, issue #954, merged on top of this rule's version 4); the rule's
+    # own code is held by the_rule() and the card's own checks below, so an
+    # older card - one from before the rule - still fails here.
+    check(got is not None and got.isdigit() and int(got) >= version,
+          "%s: version %s or later (found %r)" % (folder, version, got))
 
     cases = read(os.path.join(FRAGMENTS, folder, "tests", "cases.yaml"))
     halves = re.split(r"^negative:\s*$", cases, maxsplit=1, flags=re.M)

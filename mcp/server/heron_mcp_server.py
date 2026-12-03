@@ -134,6 +134,7 @@ from heron_write import (BadDistance, describe_vertical,   # noqa: E402
                          parse_millimetres, reported_elsewhere, skipped_sentence,
                          undo_line, undo_sent_elsewhere)
 from heron_write import after_save                  # noqa: E402 - Q-69
+from heron_write import after_close                 # noqa: E402 - D-230
 from heron_failure import analyse, explain          # noqa: E402
 from heron_failure import RUNNING as RUNNING_OUTCOME   # noqa: E402
 from heron_failure import UNKNOWN as UNKNOWN_OUTCOME   # noqa: E402
@@ -2285,6 +2286,8 @@ def revit_change(capability: str = "", values: str = "",
     # Q-69: AND WHAT THE SAVE DID, under the verdict - kept or not, in the
     # add-in's own words, a Discard's included.
     lines.extend(saved)
+    # D-230: what the close after the run did, in the add-in's words.
+    lines.extend(after_close(reply))
 
     # NO "NOT PROVEN" LINE HERE ANY MORE. It warned after the change was kept;
     # a fragment that is not PROVEN is now refused before it is sent (D-117).
@@ -6920,6 +6923,43 @@ def heron_earlier_answers(use: str = "") -> str:
     except brain.BrainUnavailable as why:
         return str(why)
     return said
+
+
+@server.tool()
+def heron_add_document(path: str = "", scope: str = "", ok: bool = False,
+                       licence: str = "") -> str:
+    """
+    Adds ONE document the modeller names - a standard, a specification, a
+    company guide (PDF, Word, text or Markdown) - to Heron's knowledge on this
+    PC, so later answers can quote it. Use when they ask to add, keep or
+    teach Heron a document: "add this PDF for the whole company".
+
+    Two calls. With ok false it adds nothing and writes nothing: it says, in
+    words to put to the modeller as they stand, where the document would go
+    and that the file is not moved, changed or uploaded. Only after the
+    modeller says OK to those words, the same values with ok=true add it.
+    WHETHER THEY SAID OK IS THEIRS TO SAY (D-33) - never set ok=true on their
+    behalf, and never on the first call.
+
+    `path` is the one file's full path, as the modeller gave it; a folder, a
+    wildcard or several files are refused - Heron never looks through their
+    folders. `scope` is where it goes, in the modeller's words turned into
+    one of: company (for the whole company), project (for this project only -
+    the open model's), user (just for them), global (every project on this
+    PC); none given is refused, never taken as global. `licence`, when they
+    say it: owned, per-seat, public or unknown.
+
+    It sends nothing anywhere and touches nothing in Revit; it writes only
+    Heron's own knowledge store on this PC. A Revit model or family is refused.
+    """
+    try:
+        got = brain.add_document(path, scope, ok=bool(ok),
+                                 project=pinned.project_key or None,
+                                 licence=(licence or "").strip().lower() or None,
+                                 project_name=pinned.title or None)
+    except brain.BrainUnavailable as why:
+        return str(why)
+    return got["text"]
 
 
 @server.tool()

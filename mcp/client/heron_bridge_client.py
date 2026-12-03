@@ -2835,11 +2835,26 @@ def outward_not_taken_back(name, operation, reply):
     return OUTWARD_NOT_TAKEN_BACK % name
 
 
+def close_sentence(reply):
+    """What the close after the run did, as one line - or None when the run
+    asked for none (D-230). CLOSED or NOT CLOSED, then the add-in's own
+    sentence, which says what the modeller pressed in Revit's box."""
+    close = reply.get("close") if isinstance(reply, dict) else None
+    if not isinstance(close, dict):
+        return None
+    return "%s  %s" % ("CLOSED" if close.get("closed") is True else "NOT CLOSED",
+                       close.get("said") or "Revit's Heron did not say more")
+
+
 def print_save(reply):
-    """`save_sentence`, printed under a verdict when there is one."""
+    """`save_sentence`, printed under a verdict when there is one - and the
+    close after the run's, D-230, when the run asked for one."""
     said = save_sentence(reply)
     if said:
         print("    %s" % said)
+    closed = close_sentence(reply)
+    if closed:
+        print("    %s" % closed)
 
 
 def unprinted_names(root, name, source, reply):
@@ -3259,9 +3274,16 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
     print("    %s  %s" % ("KEPT" if kept else "DISCARDED", reply.get("asking") or ""))
     print("    document: %s" % (reply.get("document") or "(unnamed)"))
     provides = reply.get("provides") or {}
+    # Code, and the card's own constants, are named once and not printed - the
+    # `fragment` command's rule (row 5b-2159). The record above keeps them all.
+    code, fixed = unprinted_names(root, name, source, reply)
     for key in sorted(provides):
+        if str(key) in code or str(key) in fixed:
+            continue
         print("    %-22s %s" % (key, provides[key]))
         print_items(key, reply)
+    for line in unprinted_lines(code, fixed):
+        print("    %s" % line)
     print("")
     print("Recorded %s" % record_path)
     if kept and wrote_nothing:
@@ -3500,8 +3522,15 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
         # filter gets blamed for an answer it never produced.
         if reply.get("bound"):
             print("%s   <- %s" % (" " * 30, reply.get("bound")))
+        # Code, and the card's own constants, are named once and not printed -
+        # the `fragment` command's rule (row 5b-2159).
+        code, fixed = unprinted_names(root, name, source, reply)
         for key in sorted(provides):
+            if str(key) in code or str(key) in fixed:
+                continue
             print("%s   %-20s %s" % (" " * 30, key, provides[key]))
+        for line in unprinted_lines(code, fixed):
+            print("%s   %s" % (" " * 30, line))
 
     # DONE - hand the Revit back rather than sitting on it for five more
     # minutes. This is what makes moving straight to another chat work.
@@ -3700,8 +3729,15 @@ def cmd_plan(plan_path, out=None, session=None):
         if reply.get("bound"):
             print("%s   <- %s" % (" " * 30, reply.get("bound")))
         provides = reply.get("provides") or {}
+        # Code, and the card's own constants, are named once and not printed -
+        # the `fragment` command's rule (row 5b-2159). The run record keeps all.
+        code, fixed = unprinted_names(root, step["name"], step["source"], reply)
         for key in sorted(provides):
+            if str(key) in code or str(key) in fixed:
+                continue
             print("%s   %-20s %s" % (" " * 30, key, provides[key]))
+        for line in unprinted_lines(code, fixed):
+            print("%s   %s" % (" " * 30, line))
 
     bridge.release()
     bridge.close()
@@ -4383,6 +4419,9 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
                 said = save_sentence(reply)
                 if said:
                     told += " - and the save asked for with it: %s" % said
+                closed = close_sentence(reply)
+                if closed:
+                    told += " - and the close asked for with it: %s" % closed
             record = {"phase": phase, "ok": True,
                       "provides": reply.get("provides") or {},
                       "providesItems": reply.get("providesItems") or {},

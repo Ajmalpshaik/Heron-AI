@@ -1070,6 +1070,30 @@ def main():
                         if c.status not in _retired_states)
             _shaped = _re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
             _jobs = [j["id"] for j in (BRAIN.method("") or {}).get("jobs", [])]
+            _proven = set(c.data.get("capability") for c in _cards
+                          if c.status == "PROVEN")
+            _arrow = _re.compile(r"->\s+(?:Then\s+)?"
+                                 r"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b"
+                                 r"(?!\s*\(\s*(?:PROVEN|DRAFT)\b)")
+            _typed = _re.compile(r"\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"
+                                 r"\s*\(\s*PROVEN\b")
+
+            def _untyped_and_wrong(text):
+                return (sorted(set(n for n in _arrow.findall(text)
+                                   if n in _live)),
+                        sorted(set(n for n in _typed.findall(text)
+                                   if n not in _proven)))
+            # AND IT CAN FAIL: a step with no status, and a DRAFT card typed
+            # PROVEN, are both caught.
+            _draft = sorted(set(c.data.get("capability") for c in _cards
+                                if c.status == "DRAFT") - _proven - {None})
+            _plant = ("-> %s with view. -> %s (PROVEN) with view."
+                      % (sorted(_proven)[0], _draft[0] if _draft else ""))
+            check(_draft and _untyped_and_wrong(_plant)
+                  == ([sorted(_proven)[0]], [_draft[0]]),
+                  "a step with no typed status, and a DRAFT card typed "
+                  "PROVEN, are caught (%s planted)"
+                  % (_draft[0] if _draft else "no DRAFT card to plant"))
             for job, steps_name in (
                     ("annotate-a-view",
                      ("FIND_UNTAGGED_ELEMENTS", "TAG_ELEMENTS_IN_VIEW",
@@ -1110,9 +1134,27 @@ def main():
                 check(first >= 0 and min(at) >= 0 and at == sorted(at),
                       "%s: its steps come in the order the job needs - %s %s"
                       % (job, ", ".join(steps_name), at))
-                check(not _re.search(r"\((?:PROVEN|DRAFT)\b", words),
-                      "%s: no step types a card's status in brackets - the "
-                      "list served after the method carries it" % job)
+                # Q-103, ANSWERED 2026-12-03 (D-237): every method types each
+                # step's status, these three too - until then this check
+                # FORBADE a typed status here. The owner's rule, not a test
+                # bent to pass: it now holds a typed status to its card the
+                # way tests/test_skills.py section 9 holds the other methods -
+                # a typed (PROVEN) is a card that is - and asks that every
+                # capability after a "->", and every step named above, has one.
+                untyped, wrong = _untyped_and_wrong(words)
+                check(not untyped and not wrong,
+                      "%s: every step's capability types its status, and "
+                      "every (PROVEN) is a PROVEN card%s"
+                      % (job, "" if not untyped and not wrong else
+                         " - UNTYPED: %s; NOT PROVEN: %s"
+                         % (", ".join(untyped) or "none",
+                            ", ".join(wrong) or "none")))
+                bare = [s for s in steps_name if not _re.search(
+                    _re.escape(s) + r"\s*\(\s*(?:PROVEN|DRAFT)\b", words)]
+                check(not bare,
+                      "%s: each of its steps' cards is named with its status"
+                      "%s" % (job, "" if not bare else
+                              " - NOT: " + ", ".join(bare)))
                 # revit_health reports Ask to Keep for each Revit since
                 # Group NP; the first wording told a chat no tool could.
                 # A precondition with a colon and a space in it parses as

@@ -162,6 +162,11 @@ compatibility-note: >
 #
 #   "cut the solid with the void"                -> here
 #   "join these solids in the family"            -> here
+#   "which forms are joined in this family"      -> REPORT_FAMILY_FORMS, a
+#                                                   READ (moved 2026-12-03,
+#                                                   row 158, issue #954) - a
+#                                                   question was handed this
+#                                                   change (D-86)
 #   "join these walls together"                  -> JOIN_GEOMETRY, a project
 #                                                   join, not a family form
 #   "make an opening in this wall"               -> CREATE_OPENING
@@ -180,4 +185,5 @@ utterances:
   - cut geometry in the family
   - join these family forms
   - unjoin these forms in the family
-  - which forms are joined in this family
+  # "which forms are joined in this family" MOVED 2026-12-03 to
+  # REPORT_FAMILY_FORMS (row 158, issue #954).

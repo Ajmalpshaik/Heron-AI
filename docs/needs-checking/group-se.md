@@ -1,0 +1,42 @@
+# Needs checking — Group SE
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there.
+
+## Group SE - COUNT_BY_SPATIAL_CONTAINER names each element's room, and REPORT_FAMILY_FORMS' join line on a family with a real join - NOT RUN IN REVIT (2026-12-03)
+
+**Tracked as GitHub issue [#1703](https://github.com/Ajmalpshaik/Heron-AI/issues/1703) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**Why:** [row 158](../fragment-issues/section-5-rows-151-175.md), GitHub issue
+[#954](https://github.com/Ajmalpshaik/Heron-AI/issues/954), the owner's choices (a) and (b), answered 2026-12-03
+(the "Recommendation for Ajmal (Q11)" comment, accepted as written). Worked in a cloud container with no Revit
+(session B15).
+
+- **(a)** *"which room is each device in"* was declared on `ASSIGN_LOCATION_DATA`, which writes the answer onto
+  the elements ([D-86](../decisions/D-86.md)). [`count-by-spatial-container`](../../brain/fragments/count-by-spatial-container/fragment.yaml)
+  (`COUNT_BY_SPATIAL_CONTAINER`) already found each element's room and only counted it; **version 5** (on top of version 4, row 5b-2057's ceiling-void rule, Group SC) also lists
+  each element handed in - category, name, id - with the room, space or zone it was counted in
+  (`elementContainers`). Its C# moved, so it is **DRAFT until re-proved**: a READ, so it still answers in chat,
+  marked DRAFT. Version 3's proof (2026-11-24, Revit 2024) is kept on the card as the record.
+- **(b)** *"which forms are joined in this family"* moved from `COMBINE_FAMILY_FORMS` to
+  [`report-family-forms`](../../brain/fragments/report-family-forms/fragment.yaml) (`REPORT_FAMILY_FORMS`, PROVEN
+  v7, unchanged), whose `combinationList` already gives every join or cut with its members. **Its proof family
+  had 0 joins**, so that line has never been seen on a family with a real one. This look does not block the move.
+
+Version 5 compiles on 2020 to 2027 (`tools/check-fragments-compile.py`, 2026-12-03). Measured main against the
+branch with `tools/score-routing.py --sentences tests/data/routing-sentences-2026-12-03-b15.yaml` on lexical.
+**Nothing here has run in Revit.**
+
+**Where:** any release, the add-in from `main` once this merges (`python tools/heron-ready.py`). A **scratch copy**
+of any project or family - never a working model. Both cards are READ and open no transaction. Job file for SE1-SE2:
+[`tools/jobs/spatial-container-each-element-2026-12-03.yaml`](../../tools/jobs/spatial-container-each-element-2026-12-03.yaml).
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **SE1** | On Level 1 place two Generic Models in one placed room, one in a second room, one outside every room. Select the four: `COUNT_BY_SPATIAL_CONTAINER`, `containerKind` room | `elementContainers` four lines, each *"Generic Models - <name> (id N): <room name> <number>"*; the two in the first room under its name, the one outside under *"(in no room)"*; `groupCounts` 2, 1, 1 as version 3 gave; `placed` 3, `unplaced` 1 |
+| **SE2** | *Negative.* The same four, `containerKind` *ZZZNOTHINGHERE*. Then Edit > Undo's list | *"is not a container this fragment knows"*; `elementContainers` empty, `groupNames` empty; nothing from either run in the undo list. **FAIL:** any line listed |
+| **SE3** | In a scratch family (File > New > Family, Generic Model) make two extrusions that overlap and Join them (Modify > Join Geometry) - one join. `REPORT_FAMILY_FORMS`, `which` all | `combinationList` one line: the join's unique id, then both extrusions' unique ids, the same ones `formList` gives those forms; findings *"1 join(s) or cut(s)"* |
+| **SE4** | *Negative.* Unjoin them (Modify > Unjoin Geometry), or open a family with no join. The same | `combinationList` empty and findings *"0 join(s) or cut(s)"* - the line must not repeat the last family's joins |
