@@ -9,7 +9,7 @@
 
 **Tracked as GitHub issue [#1711](https://github.com/Ajmalpshaik/Heron-AI/issues/1711) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-The owner accepted every recommendation on issues #912, #913 and #914 ([D-229](../decisions/D-229.md)), and one
+The owner accepted every recommendation on issues #912, #913 and #914 ([D-243](../decisions/D-243.md)), and one
 pull request made the changes. **Nothing here has met a Revit.** Built and tested in a cloud container on
 2026-12-03 - every fragment compiled on every release it claims, and the suites named in each row pass - which
 is not a proof (D-30).

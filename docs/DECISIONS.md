@@ -263,7 +263,7 @@
 | [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
 | [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
-| [D-229](#d-229--what-a-proof-covers-what-an-add-in-agents-status-is-and-how-a-reply-shows-a-refusal-and-a-unit) | What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit | ✅ Accepted · 2026-12-03 |
+| [D-243](#d-243--what-a-proof-covers-what-an-add-in-agents-status-is-and-how-a-reply-shows-a-refusal-and-a-unit) | What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2092,12 +2092,12 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
 
-## D-229 — What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit
+## D-243 — What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** in the "Recommendation for Ajmal (Q1)" comments on issues #912, #913 and #914, one recommendation per open row
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #912](https://github.com/Ajmalpshaik/Heron-AI/issues/912#issuecomment-7381530922), [issue #913](https://github.com/Ajmalpshaik/Heron-AI/issues/913#issuecomment-7381531334) and [issue #914](https://github.com/Ajmalpshaik/Heron-AI/issues/914#issuecomment-7381531688): *"accept every recommendation in the "Recommendation for Ajmal (Q1)" comment above, as written."*
-**Numbering:** D-229 was the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and D-218 to D-228 taken by open branches.
+**Numbering:** written as D-229, the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1`; renumbered D-243 the same day by the orchestrator session's fixed allocation for the 2026-12-03 parallel sessions, because another branch also took D-229.
 
 Nine rules from those answers: a contract wrong from birth is corrected as a fix; an add-in agent's status is its current signed proof; one agent proof watches every file that claims the agent and names its release; a new fragment proof covers the card's contract; a release or path a proof never ran on is said, never refused; a card may mark an output `role: refusal`, always printed; a card says a number's unit and the reply converts it; an AI session's read is signed with its own id; App Control is not loosened for a test.
 
-**Full record:** [`decisions/D-229.md`](decisions/D-229.md)
+**Full record:** [`decisions/D-243.md`](decisions/D-243.md)
