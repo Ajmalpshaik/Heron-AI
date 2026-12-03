@@ -516,6 +516,8 @@ async def exercise(server):
         "heron_hvac": ["calculation", "inputs"],
         "heron_fire": ["calculation", "inputs"],
         "heron_earlier_answers": ["use"],
+        # Q-96, D-239: one named document into Heron's knowledge, two calls.
+        "heron_add_document": ["licence", "ok", "path", "scope"],
         "revit_building_loads": ["inputs", "expect_from", "include_links"],
         "revit_sprinkler_hydraulics": ["system", "inputs", "expect_from"],
         "revit_sprinkler_layout": ["spaces", "inputs"],
@@ -3936,6 +3938,50 @@ def _expected_door(risk, folder):
     return "revit_change"
 
 
+async def exercise_add_document(module):
+    """
+    Q-96 (D-239): heron_add_document adds ONE named document to Heron's own
+    knowledge on this PC, in two calls through the SDK's own dispatch. The
+    first says where it goes and writes nothing; only ok=true adds it. The
+    pinned model is forgotten first, so "for this project only" has none.
+    """
+    server = module.server
+    print()
+    print("  one named document added from the chat, in two calls (Q-96, D-239)")
+
+    async def call(arguments):
+        try:
+            return text_of(await server.call_tool("heron_add_document", arguments)) or ""
+        except Exception as exc:                                # noqa: BLE001
+            return "(heron_add_document could not be called: %s: %s)" % (
+                type(exc).__name__, exc)
+
+    module.pinned.forget()
+    papers = tempfile.mkdtemp(prefix="heron-add-doc-")
+    home = os.environ["HERON_KNOWLEDGE"]
+    try:
+        path = os.path.join(papers, "office-guide.md")
+        with io.open(path, "w", encoding="utf-8") as fh:
+            fh.write(u"Office Drawing Guide\n\n2.1 Titles\n\nEvery view title "
+                     u"shall name its level.\n")
+        before = sorted(os.listdir(home))
+        asked = await call({"path": path, "scope": "company"})
+        check(asked.startswith("outcome: ASK") and "for the whole company" in asked,
+              "the first call asks, saying where it goes: %s" % asked[:100])
+        check(sorted(os.listdir(home)) == before,
+              "and writes nothing in Heron's knowledge folder")
+        added = await call({"path": path, "scope": "company", "ok": True})
+        check(added.startswith("outcome: ADDED") and "Office Drawing Guide" in added,
+              "ok=true after the modeller's OK adds it: %s" % added[:100])
+        refused = await call({"path": path, "scope": "project", "ok": True})
+        check(refused.startswith("outcome: REFUSED"),
+              "for this project only, with no model open, is refused")
+        refused = await call({"path": papers, "scope": "company", "ok": True})
+        check(refused.startswith("outcome: REFUSED"), "a folder is refused")
+    finally:
+        shutil.rmtree(papers, ignore_errors=True)
+
+
 async def exercise_lookup_says(module):
     """Section 17 - a lookup says of every capability it lists how far it is
     proved, what it may do and which door runs it, and moves nothing."""
@@ -4889,6 +4935,7 @@ def main():
         asyncio.run(exercise_why(server_module))
         asyncio.run(exercise_activity(server_module))
         asyncio.run(exercise_earlier(server_module))
+        asyncio.run(exercise_add_document(server_module))
         asyncio.run(exercise_change_report(server_module))
         asyncio.run(exercise_view_image(server_module))
         asyncio.run(exercise_running_code(server_module))
