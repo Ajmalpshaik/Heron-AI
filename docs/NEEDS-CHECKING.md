@@ -1824,6 +1824,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-rp.md`](needs-checking/group-rp.md)
 
+## Group RQ - a family's pictures: a scale fitted to the frame for thin edges, an elevation framed on its forms, and the side a 3D picture looks from - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rq.md`](needs-checking/group-rq.md)
+
 ## Group RR - two new reads, REPORT_ROOM_LIMITS and REPORT_HVAC_ZONES - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-rr.md`](needs-checking/group-rr.md)

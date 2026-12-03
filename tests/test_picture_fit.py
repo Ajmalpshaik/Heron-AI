@@ -38,6 +38,14 @@ TWO HALVES, AND ONE OF THEM CANNOT BE RUN HERE
 Neither half proves Revit then does what it is told. That is the PC's,
 NEEDS-CHECKING Group PM.
 
+ROW 5b-2099, issue #1553 (Revit 2020, 2026-11-29), added three more: a
+family's temporary view drawn at a scale fitted to its frame, so its edges are
+not a building's line weight blown up; a region (`around`) of an elevation or a
+section, so a family's Front is framed on its forms; and `side`, the side the
+elements' temporary 3D view looks from. Their rules - which scale, which
+words, which direction - are HeronPicture's and run in the host; their wiring
+is read here; NEEDS-CHECKING Group RQ is their run in Revit.
+
 MEASURED AGAINST THE CODE AS IT STOOD: with RevitCapture.cs from before the
 change and no HeronPicture.cs, every wiring check fails and the host does not
 build - and this suite says so and exits 1 rather than raising.
@@ -140,6 +148,64 @@ def wiring():
     for key in ("pictureWidth", "pictureHeight", "fittedOn", "refitFailed", "hiddenCrossing"):
         check('"%s"' % key in raw, "the reply writes `%s`" % key)
 
+    print("\n4. row 5b-2099: a fitted scale in a family, a framed elevation, a side")
+    # The request's names and the refusals' codes are strings, which code_only
+    # blanks - so these read the method as written.
+    capture = NOTE.body_of(raw, "static string Capture(")
+    check(re.search(r'Json\.ReadString\(request,\s*"side"\)', capture) is not None
+          and "HeronPicture.SideKey(" in capture,
+          "the request's `side` is read and written the one way by HeronPicture")
+    refuse_alone = capture.find('"side_without_elements"')
+    refuse_word = capture.find('"bad_side"')
+    first_branch = capture.find("OfRegion(")
+    check(0 <= refuse_alone < first_branch and 0 <= refuse_word < first_branch,
+          "a side with no ids, and a word that is not a side, are refused before anything "
+          "is made")
+    check(re.search(r"OfElements\(doc,\s*idText,\s*width,\s*clamped,\s*side\)", capture)
+          is not None, "and the side goes to the elements way only")
+
+    made = elements.find("View3D.CreateIsometric(")
+    turn = elements.find("LookFrom(view, section, side)")
+    fit = elements.find("FitScale(view,")
+    regen = elements.find("doc.Regenerate()", made)
+    check(0 <= made < turn < regen and 0 <= made < fit < regen,
+          "the temporary 3D view is turned and given its scale before Revit draws it")
+    check(re.search(r"if\s*\(\s*side\.Length\s*>\s*0\s*\)\s*LookFrom\(", elements) is not None,
+          "it is turned only when a side was asked - Revit's own isometric otherwise")
+    check(re.search(r"if\s*\(\s*doc\.IsFamilyDocument\s*\)\s*fitScale\s*=\s*FitScale\(view,",
+                    elements) is not None,
+          "and given a fitted scale in a family only - a project keeps today's picture")
+    look = NOTE.body_of(code, "static void LookFrom(")
+    check("HeronPicture.SideView(" in look and "SetOrientation(" in look
+          and re.search(r"catch\s*\(Autodesk\.Revit\.Exceptions\.ApplicationException\s+ex\)"
+                        r"\s*\{\s*throw\s+new\s+InvalidOperationException\(", look) is not None,
+          "LookFrom turns the view by HeronPicture's numbers, and a side Revit refuses "
+          "ends the picture, said - never a picture from another side")
+    scale = NOTE.body_of(code, "static int FitScale(")
+    check("HeronPicture.FitScale(" in scale and "MmPerFoot" in scale
+          and re.search(r"catch\s*\(Autodesk\.Revit\.Exceptions\.ApplicationException\)\s*\{\s*return\s+0;",
+                        scale) is not None,
+          "FitScale asks HeronPicture in mm, and a scale Revit refuses costs the scale, "
+          "never the picture")
+
+    region = NOTE.body_of(code, "static string OfRegion(")
+    check(re.search(r"plan\s*\|\|\s*view\s+is\s+ViewSection", region) is not None,
+          "a region is taken of a plan, an elevation or a section")
+    check(re.search(r"if\s*\(\s*corners\s*!=\s*null\s*&&\s*!plan\s*\)", region) is not None,
+          "a box in mm is refused for anything but a plan")
+    crop = region.find("CropTo(copy,")
+    fitted = region.find("FitScale(copy,")
+    check(0 <= crop < fitted
+          and re.search(r"if\s*\(\s*doc\.IsFamilyDocument\s*\)\s*\{[^}]*FitScale\(copy,", region)
+          is not None,
+          "a region's copy is given a fitted scale after its crop, in a family only")
+    cropto = NOTE.body_of(code, "static void CropTo(")
+    check(re.search(r"foreach\s*\(var\s+z\s+in\s+new\[\]\s*\{\s*low\.Z,\s*high\.Z\s*\}\)", cropto)
+          is not None,
+          "the crop takes in all eight corners, so an elevation's crop holds the height")
+    for key in ("fitScale", "side"):
+        check('"%s"' % key in raw, "the reply writes `%s`" % key)
+
     note = NOTE.read(PICTURE)
     check(note is not None, "HeronPicture.cs is there")
     check(note is not None and "Autodesk" not in NOTE.code_only(note),
@@ -147,7 +213,7 @@ def wiring():
 
 
 def rule():
-    print("\n4. the rules themselves, built and run without Revit")
+    print("\n5. the rules themselves, built and run without Revit")
     tfm = NOTE._tfm()
     if tfm is None:
         print("  NOT RUN - no framework here that an installed SDK can build AND")
