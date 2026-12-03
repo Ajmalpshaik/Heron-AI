@@ -7,6 +7,8 @@
 
 ## Group SL - result units, the second pass: lengths, areas, volumes and angles declared on more cards - BUILT, NOT RUN IN REVIT (2026-12-03)
 
+**Tracked as GitHub issue [#1763](https://github.com/Ajmalpshaik/Heron-AI/issues/1763) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** [row 5b-1158](../fragment-issues/section-5b-rows-1151-1175.md), the owner's answer on issue
 [#912](https://github.com/Ajmalpshaik/Heron-AI/issues/912) ([D-243](../decisions/D-243.md)): each card says what
 unit a number result is in, and the reply converts it in one place. [Group SG](group-sg.md) SG3 checks the
