@@ -5,6 +5,8 @@
 // Heron-Layer:  revit
 // See docs/29-metadata-standard.md
 
+using System;
+
 namespace Heron.Revit.Addin
 {
     /// <summary>
@@ -103,6 +105,143 @@ namespace Heron.Revit.Addin
                 if (high[axis] > boxHigh[axis] + tolerance) return true;
             }
             return false;
+        }
+
+        // ------------------------------------------------- row 5b-2099
+
+        /// <summary>
+        /// The scales a temporary family view may be given, finest first - the
+        /// common ones on a drawing, so the answer names a scale a modeller
+        /// recognises.
+        /// </summary>
+        private static readonly int[] Scales = { 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000 };
+
+        /// <summary>
+        /// The paper length, in mm, the frame's longest side is drawn at or
+        /// under - about an A4 page's width.
+        /// </summary>
+        internal const double PaperMm = 250;
+
+        /// <summary>
+        /// The scale - 5 for 1:5 - that draws a frame LONGESTMM long (in the
+        /// model, mm) at PaperMm or under on paper: the finest of Scales that
+        /// does. 0, and the view's own scale is kept, for a length not given
+        /// or past what 1:5000 draws.
+        ///
+        /// WHY (row 5b-2099, Revit 2020, 2026-11-29). Every picture of two
+        /// small mechanical families came back with each edge a very thick
+        /// outline, so bolts, fins and fan blades vanished under it. A line's
+        /// weight is a PAPER thickness at the view's scale. A 780 mm pump in a
+        /// temporary view at a building scale is a few mm on paper, so the
+        /// picture, fitted to its width in pixels, blows that thickness up
+        /// with it. Drawn at a scale fitted to its frame, the same pen is a
+        /// small share of the picture. That this is the cause is not proved
+        /// here - NEEDS-CHECKING Group RQ is the run that says so.
+        /// </summary>
+        internal static int FitScale(double longestMm)
+        {
+            if (double.IsNaN(longestMm) || double.IsInfinity(longestMm) || longestMm <= 0) return 0;
+            foreach (var scale in Scales)
+            {
+                if (longestMm / scale <= PaperMm) return scale;
+            }
+            return 0;
+        }
+
+        /// <summary>
+        /// The side words a temporary 3D view may look from, squashed (no
+        /// case, spaces, hyphens or underscores), and the one each means.
+        /// The family's own faces, as the family template's views name them:
+        /// Front looks from -Y, Back from +Y, Left from -X, Right from +X -
+        /// left and right as you stand at the front and face it.
+        /// </summary>
+        private static readonly string[,] SideWords =
+        {
+            { "front", "front" }, { "back", "back" }, { "rear", "back" },
+            { "left", "left" }, { "right", "right" },
+            { "frontleft", "front-left" }, { "frontright", "front-right" },
+            { "backleft", "back-left" }, { "rearleft", "back-left" },
+            { "backright", "back-right" }, { "rearright", "back-right" },
+        };
+
+        /// <summary>
+        /// The side TEXT names, written the one way - "front-left" for "Front
+        /// Left" - or "" for no text (Revit's own isometric is kept), or null
+        /// for a word that is not a side.
+        /// </summary>
+        internal static string SideKey(string text)
+        {
+            if (text == null) return "";
+            var squashed = new System.Text.StringBuilder();
+            foreach (var c in text.Trim().ToLowerInvariant())
+            {
+                if (c == ' ' || c == '-' || c == '_') continue;
+                squashed.Append(c);
+            }
+            if (squashed.Length == 0) return "";
+            var key = squashed.ToString();
+            for (var i = 0; i < SideWords.GetLength(0); i++)
+            {
+                if (SideWords[i, 0] == key) return SideWords[i, 1];
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// How far the eye rises for each unit it stands back in plan:
+        /// 1/sqrt(2), so a corner is Revit's own isometric angle - (1, 1, 1) -
+        /// and a straight side looks down at the same angle.
+        /// </summary>
+        private const double Rise = 0.70710678118654752;
+
+        /// <summary>
+        /// For a side as SideKey writes it: TOEYE, the unit direction from the
+        /// model to the eye - out of that side and up - and UP, the unit
+        /// direction that is up in the picture, square to TOEYE and pointing
+        /// skywards. False, both null, for anything else. Three numbers each,
+        /// x, y, z, in the family's own axes.
+        /// </summary>
+        internal static bool SideView(string side, out double[] toEye, out double[] up)
+        {
+            toEye = null;
+            up = null;
+            double x, y;
+            switch (side)
+            {
+                case "front":       x = 0;  y = -1; break;
+                case "back":        x = 0;  y = 1;  break;
+                case "left":        x = -1; y = 0;  break;
+                case "right":       x = 1;  y = 0;  break;
+                case "front-left":  x = -1; y = -1; break;
+                case "front-right": x = 1;  y = -1; break;
+                case "back-left":   x = -1; y = 1;  break;
+                case "back-right":  x = 1;  y = 1;  break;
+                default: return false;
+            }
+
+            var plan = Math.Sqrt(x * x + y * y);
+            var eye = Unit(new[] { x / plan, y / plan, Rise });
+
+            // Forward is the eye's look, -eye. Right in the picture is forward
+            // x Z, which lies flat; up is right x forward.
+            var f = new[] { -eye[0], -eye[1], -eye[2] };
+            var right = Unit(new[] { f[1], -f[0], 0.0 });
+            var upward = Unit(new[]
+            {
+                right[1] * f[2] - right[2] * f[1],
+                right[2] * f[0] - right[0] * f[2],
+                right[0] * f[1] - right[1] * f[0],
+            });
+
+            toEye = eye;
+            up = upward;
+            return true;
+        }
+
+        private static double[] Unit(double[] v)
+        {
+            var length = Math.Sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+            return new[] { v[0] / length, v[1] / length, v[2] / length };
         }
 
         private static bool Three(double[] point)

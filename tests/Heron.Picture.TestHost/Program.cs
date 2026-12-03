@@ -51,6 +51,21 @@ namespace Heron.Picture.TestHost
             return bytes.ToArray();
         }
 
+        private static double Dot(double[] a, double[] b)
+        {
+            return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        }
+
+        private static bool Near(double a, double b)
+        {
+            return Math.Abs(a - b) < 1e-9;
+        }
+
+        private static string Say(double[] v)
+        {
+            return "(" + v[0].ToString("0.###") + ", " + v[1].ToString("0.###") + ", " + v[2].ToString("0.###") + ")";
+        }
+
         private static int Main()
         {
             Console.WriteLine("A picture's longest side is the width asked, and a family's frame is its parts");
@@ -117,6 +132,65 @@ namespace Heron.Picture.TestHost
                   && !HeronPicture.ReachesOut(low, high, new[] { 1.0, 1.0 }, high, tolerance)
                   && !HeronPicture.ReachesOut(low, high, new[] { double.NaN, 1.0, 1.0 }, new[] { 50.0, 1.0, 1.0 }, tolerance),
                   "an extent not given, short, or not a number never reaches out - the element is left as it was");
+
+            // 4. A SCALE FITTED TO THE FRAME (row 5b-2099). The field report's
+            // 780 mm pump in its frame, a small bracket, a whole building.
+            Check(HeronPicture.FitScale(1390) == 10,
+                  "the 780 mm pump's frame, 1390 mm with its margins, is drawn at 1:10 - "
+                  + HeronPicture.FitScale(1390));
+            Check(HeronPicture.FitScale(1000) == 5 && HeronPicture.FitScale(250) == 1
+                  && HeronPicture.FitScale(251) == 2,
+                  "the finest common scale that draws it at 250 mm or under: 1:5, 1:1, 1:2");
+            Check(HeronPicture.FitScale(50000) == 200 && HeronPicture.FitScale(50001) == 250,
+                  "a 50 m frame is 1:200, a hair more 1:250");
+            Check(HeronPicture.FitScale(0) == 0 && HeronPicture.FitScale(-5) == 0
+                  && HeronPicture.FitScale(double.NaN) == 0 && HeronPicture.FitScale(double.PositiveInfinity) == 0
+                  && HeronPicture.FitScale(5000 * 250 + 1) == 0,
+                  "no length, a wrong one, or one past 1:5000 sets no scale - the view keeps its own");
+
+            // 5. THE SIDE WORDS (row 5b-2099).
+            Check(HeronPicture.SideKey("") == "" && HeronPicture.SideKey("  ") == "" && HeronPicture.SideKey(null) == "",
+                  "no side keeps Revit's own isometric");
+            Check(HeronPicture.SideKey("Front") == "front" && HeronPicture.SideKey("REAR") == "back"
+                  && HeronPicture.SideKey("front left") == "front-left" && HeronPicture.SideKey("Back_Right") == "back-right"
+                  && HeronPicture.SideKey("rear-left") == "back-left",
+                  "a side is read whatever its case, spaces, hyphens or underscores, rear as back");
+            Check(HeronPicture.SideKey("top") == null && HeronPicture.SideKey("north") == null
+                  && HeronPicture.SideKey("frontback") == null,
+                  "a word that is not a side is refused, never guessed");
+
+            // 6. WHERE EACH SIDE LOOKS FROM - the family's own faces, Front
+            // looking from -Y, Right from +X - and an up square to the look.
+            var sides = new[] { "front", "back", "left", "right", "front-left", "front-right", "back-left", "back-right" };
+            var expect = new[,] { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 }, { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } };
+            for (var i = 0; i < sides.Length; i++)
+            {
+                double[] eye, up;
+                var ok = HeronPicture.SideView(sides[i], out eye, out up);
+                Check(ok && eye != null && up != null, sides[i] + " gives a look");
+                if (!ok || eye == null || up == null) continue;
+                Check(Math.Sign(Math.Round(eye[0], 9)) == expect[i, 0] && Math.Sign(Math.Round(eye[1], 9)) == expect[i, 1]
+                      && eye[2] > 0,
+                      sides[i] + " stands out of that side and above: " + Say(eye));
+                Check(Near(Dot(eye, eye), 1) && Near(Dot(up, up), 1) && Near(Dot(eye, up), 0) && up[2] > 0,
+                      sides[i] + ": both unit, up square to the look and skywards: up " + Say(up));
+                // Right in the picture, up x toEye, lies flat.
+                var right = new[] { up[1] * eye[2] - up[2] * eye[1], up[2] * eye[0] - up[0] * eye[2], up[0] * eye[1] - up[1] * eye[0] };
+                Check(Near(right[2], 0), sides[i] + ": the picture's right is level, so it is not tilted");
+            }
+            double[] front, frontUp;
+            HeronPicture.SideView("front", out front, out frontUp);
+            var frontRight = new[] { frontUp[1] * front[2] - frontUp[2] * front[1], frontUp[2] * front[0] - frontUp[0] * front[2], frontUp[0] * front[1] - frontUp[1] * front[0] };
+            Check(frontRight[0] > 0.99,
+                  "from the front, +X is to the right of the picture - the Right elevation's side: " + Say(frontRight));
+            double[] corner, cornerUp;
+            HeronPicture.SideView("back-right", out corner, out cornerUp);
+            Check(Near(corner[0], corner[1]) && Near(corner[1], corner[2]) && Near(corner[0], 1 / Math.Sqrt(3)),
+                  "a corner is Revit's own isometric angle, (1, 1, 1): " + Say(corner));
+            double[] none, noneUp;
+            Check(!HeronPicture.SideView("top", out none, out noneUp) && none == null && noneUp == null
+                  && !HeronPicture.SideView(null, out none, out noneUp),
+                  "anything else gives no look");
 
             Console.WriteLine();
             if (Failures.Count > 0)

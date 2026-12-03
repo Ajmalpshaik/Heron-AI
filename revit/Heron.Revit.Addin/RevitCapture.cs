@@ -185,6 +185,26 @@ namespace Heron.Revit.Addin
                     + "pictured.");
             }
 
+            // THE SIDE THE TEMPORARY 3D VIEW LOOKS FROM (row 5b-2099): only the
+            // elements way makes one, so a side beside a named view or a region
+            // would be a word nothing reads - refused, never ignored.
+            var sideText = (Json.ReadString(request, "side") ?? "").Trim();
+            var side = HeronPicture.SideKey(sideText);
+            if (sideText.Length > 0 && idText.Length == 0)
+            {
+                return Json.Error("side_without_elements",
+                    "`side` turns the temporary 3D view of `elements`, and no element ids "
+                    + "were given. Give the ids too, or leave `side` out. Nothing was pictured.");
+            }
+            if (side == null)
+            {
+                return Json.Error("bad_side",
+                    "'" + sideText + "' is not a side. Say front, back, left, right, front-left, "
+                    + "front-right, back-left or back-right - the family's own faces, Front "
+                    + "looking from -Y - or leave it out for Revit's own isometric. Nothing was "
+                    + "pictured.");
+            }
+
             var asked = Json.ReadLong(request, "pixelWidth");
             var width = asked.HasValue ? (int)Math.Max(NarrowestWidth,
                                          Math.Min(WidestWidth, asked.Value)) : DefaultWidth;
@@ -193,7 +213,7 @@ namespace Heron.Revit.Addin
             if (aroundText.Length > 0)
                 return OfRegion(uiDoc, doc, viewName, aroundText, width, clamped);
             return idText.Length > 0
-                ? OfElements(doc, idText, width, clamped)
+                ? OfElements(doc, idText, width, clamped, side)
                 : OfView(uiDoc, doc, viewName, width, clamped);
         }
 
@@ -245,12 +265,17 @@ namespace Heron.Revit.Addin
                 return Json.Error("no_view",
                     "Revit has no view in front to picture. Name a plan, and try again.");
             }
-            if (!(view is ViewPlan) || view.IsTemplate)
+            // A PLAN, AN ELEVATION OR A SECTION (row 5b-2099): a family's
+            // Front elevation pictured whole is its whole view extent, and a
+            // 780 mm pump was a few pixels high. An elevation or a section is
+            // cropped round its elements the same way, on a copy.
+            var plan = view is ViewPlan;
+            if (!(plan || view is ViewSection) || view.IsTemplate)
             {
                 return Json.Error("not_a_plan",
                     "'" + view.Name + "' is a " + view.ViewType + ", and a region is pictured "
-                    + "from a floor, ceiling, engineering or area plan. Name a plan, or picture "
-                    + "the view whole without `around`. Nothing was pictured.");
+                    + "from a plan, an elevation or a section. Name one, or picture the view "
+                    + "whole without `around`. Nothing was pictured.");
             }
 
             XYZ low = null, high = null;
@@ -261,6 +286,12 @@ namespace Heron.Revit.Addin
             double[] corners;
             problem = BoxInMm(aroundText, out corners);
             if (problem != null) return Json.Error("bad_region", problem);
+            if (corners != null && !plan)
+            {
+                return Json.Error("bad_region",
+                    "A box in mm frames a plan, and '" + view.Name + "' is a " + view.ViewType
+                    + ". Give the ids of the elements to frame instead. Nothing was pictured.");
+            }
             if (corners != null)
             {
                 low = new XYZ(Math.Min(corners[0], corners[2]) / MmPerFoot,
@@ -347,13 +378,18 @@ namespace Heron.Revit.Addin
                     return Json.Error("nothing_to_frame",
                         "None of the " + framed.Count + " element(s) gives a region: "
                         + string.Join("; ", left.ToArray()) + ". Give the ids of elements in "
-                        + "the plan, or a box in mm. Nothing was pictured.");
+                        + "the view" + (plan ? ", or a box in mm" : "") + ". Nothing was pictured.");
                 }
                 regionSaid = "round " + shown + " element(s)";
             }
 
-            var margin = Math.Max(SmallestMargin, MarginShare * Math.Max(high.X - low.X, high.Y - low.Y));
+            // A PLAN'S SPAN IS ITS WIDTH AND DEPTH, as before; an elevation's or
+            // a section's takes the height in too, since it is drawn upright.
+            var span = Math.Max(high.X - low.X, high.Y - low.Y);
+            if (!plan) span = Math.Max(span, high.Z - low.Z);
+            var margin = Math.Max(SmallestMargin, MarginShare * span);
             var planName = view.Name;
+            var fitScale = 0;
 
             // WHETHER REVIT WILL COPY IT is a read, asked before any group is
             // started - so a refusal here has nothing to roll back. With its
@@ -369,7 +405,7 @@ namespace Heron.Revit.Addin
             {
                 return Json.Error("cannot_copy_plan",
                     "Revit will not copy '" + planName + "', and a region is pictured from a "
-                    + "copy so the plan itself is never changed. Picture the view whole. "
+                    + "copy so the view itself is never changed. Picture the view whole. "
                     + "Nothing was pictured, and nothing was made.");
             }
 
@@ -399,14 +435,21 @@ namespace Heron.Revit.Addin
                         options.SetClearAfterRollback(true);
                         transaction.SetFailureHandlingOptions(options);
 
-                        step = "copying the plan (" + (detailing ? "with detailing" : "without detailing") + ")";
+                        step = "copying the view (" + (detailing ? "with detailing" : "without detailing") + ")";
                         var copyId = view.Duplicate(how);
                         copy = copyId == null || copyId == ElementId.InvalidElementId
                             ? null : doc.GetElement(copyId) as View;
                         if (copy == null)
-                            throw new InvalidOperationException("Revit made no copy of the plan to crop");
+                            throw new InvalidOperationException("Revit made no copy of the view to crop");
                         step = "cropping the copy round the region";
                         CropTo(copy, low, high, margin);
+                        // IN A FAMILY, A SCALE FITTED TO THE FRAME (row 5b-2099),
+                        // on the copy only. A project's copy keeps its plan's.
+                        if (doc.IsFamilyDocument)
+                        {
+                            step = "fitting the copy's scale to the region";
+                            fitScale = FitScale(copy, span + 2 * margin);
+                        }
                         step = "regenerating the cropped copy";
                         doc.Regenerate();
 
@@ -423,7 +466,7 @@ namespace Heron.Revit.Addin
                     return Exported(doc, copy, width, clamped, "region",
                                     string.Join("; ", left.ToArray()), null, shown,
                                     ref after, group, watch,
-                                    planName, regionSaid, detailing);
+                                    planName, regionSaid, detailing, fitScale: fitScale);
                 }
                 catch (Exception ex)
                 {
@@ -434,7 +477,7 @@ namespace Heron.Revit.Addin
                         : ex.Message + " - while " + step;
                     return Json.Error("capture_failed",
                         "Revit could not picture that region of '" + planName + "': " + said
-                        + ". Picture the plan whole without `around` meanwhile. " + Undone(after));
+                        + ". Picture the view whole without `around` meanwhile. " + Undone(after));
                 }
             }
         }
@@ -506,10 +549,15 @@ namespace Heron.Revit.Addin
             var inverse = transform.Inverse;
             double minX = double.MaxValue, minY = double.MaxValue;
             double maxX = double.MinValue, maxY = double.MinValue;
+            // ALL EIGHT CORNERS (row 5b-2099), so an elevation's or a section's
+            // crop takes in the region's height. A plan's box lies flat - its
+            // X and Y are the plan's - so the height moves none of its corners
+            // and a plan is cropped exactly as before.
             foreach (var x in new[] { low.X, high.X })
             foreach (var y in new[] { low.Y, high.Y })
+            foreach (var z in new[] { low.Z, high.Z })
             {
-                var p = inverse.OfPoint(new XYZ(x, y, transform.Origin.Z));
+                var p = inverse.OfPoint(new XYZ(x, y, z));
                 minX = Math.Min(minX, p.X); minY = Math.Min(minY, p.Y);
                 maxX = Math.Max(maxX, p.X); maxY = Math.Max(maxY, p.Y);
             }
@@ -663,7 +711,8 @@ namespace Heron.Revit.Addin
 
         // ---------------------------------------------------- elements, by id
 
-        private static string OfElements(Document doc, string idText, int width, bool clamped)
+        private static string OfElements(Document doc, string idText, int width, bool clamped,
+                                         string side)
         {
             if (HeronStop.IsStopped)
             {
@@ -794,6 +843,7 @@ namespace Heron.Revit.Addin
                     View3D view;
                     string hidden = null;
                     string crossing = null;
+                    var fitScale = 0;
                     using (var transaction = new Transaction(doc, Label))
                     {
                         transaction.Start();
@@ -804,6 +854,15 @@ namespace Heron.Revit.Addin
 
                         view = View3D.CreateIsometric(doc, threeD.Id);
                         Prepare(doc, view, section, inFrame);
+
+                        // ROW 5b-2099. The side asked for, or Revit's own
+                        // isometric; and in a family a scale fitted to the
+                        // frame, so a small family's edges are not drawn at a
+                        // building's line weight. A project keeps today's.
+                        if (side.Length > 0) LookFrom(view, section, side);
+                        if (doc.IsFamilyDocument)
+                            fitScale = FitScale(view, Math.Max(section.Max.X - section.Min.X,
+                                Math.Max(section.Max.Y - section.Min.Y, section.Max.Z - section.Min.Z)));
                         doc.Regenerate();
 
                         // WHAT LIES OVER THEM, hidden and named now - while
@@ -837,7 +896,8 @@ namespace Heron.Revit.Addin
 
                     return Exported(doc, view, width, clamped, "elements",
                                     string.Join("; ", left.ToArray()), hidden, shown,
-                                    ref after, group, watch, crossing: crossing);
+                                    ref after, group, watch,
+                                    fitScale: fitScale, side: side, crossing: crossing);
                 }
                 catch (Exception ex)
                 {
@@ -1091,6 +1151,74 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// A temporary view's scale set to the one HeronPicture.FitScale picks
+        /// for a frame LONGESTFEET long (model feet), and that scale answered -
+        /// or 0 when none was set: a length past what 1:5000 draws, or a scale
+        /// Revit refuses, which costs the scale and never the picture.
+        ///
+        /// ROW 5b-2099. Only a view Heron made for this picture is ever given
+        /// one - the elements way's 3D view, a region's copy - and only in a
+        /// family, where the thick edges were seen. Both are taken away by the
+        /// group's rollback. View.Scale is read and set on every release 2020
+        /// to 2027 (tools/check-api-surface.py). Never run in Revit:
+        /// NEEDS-CHECKING Group RQ.
+        /// </summary>
+        private static int FitScale(View view, double longestFeet)
+        {
+            var scale = HeronPicture.FitScale(longestFeet * MmPerFoot);
+            if (scale <= 0) return 0;
+            try
+            {
+                view.Scale = scale;
+                return view.Scale == scale ? scale : 0;
+            }
+            catch (Autodesk.Revit.Exceptions.ApplicationException) { return 0; }
+            catch (InvalidOperationException) { return 0; }
+        }
+
+        /// <summary>
+        /// The temporary 3D view turned to look from SIDE - a word as
+        /// HeronPicture.SideKey writes it - at the centre of SECTION, down at
+        /// Revit's isometric angle. ROW 5b-2099: CreateIsometric always gave
+        /// the same corner, so the front (service) face of a unit facing -Y
+        /// was never in the picture, and nothing could ask for another.
+        ///
+        /// THE FAMILY'S OWN FACES, as its template's views name them: Front
+        /// looks from -Y, Right from +X. In a project the same axes, Revit's
+        /// internal ones. The eye stands back the box's diagonal from its
+        /// centre, outside the box; in an isometric view that only places the
+        /// view, never its size - FitToPage sizes the picture.
+        ///
+        /// A SIDE REVIT WILL NOT TAKE ENDS THE PICTURE, said: a picture from
+        /// another side, sent as if it were the one asked for, would show a
+        /// face the chat reads as the front. View3D.SetOrientation and the
+        /// ViewOrientation3D constructor are on every release 2020 to 2027.
+        /// Never run in Revit: NEEDS-CHECKING Group RQ.
+        /// </summary>
+        private static void LookFrom(View3D view, BoundingBoxXYZ section, string side)
+        {
+            double[] toEye, up;
+            if (!HeronPicture.SideView(side, out toEye, out up))
+                throw new InvalidOperationException("'" + side + "' is not a side Heron can look from");
+
+            var centre = section.Min.Add(section.Max).Divide(2);
+            var reach = section.Max.Subtract(section.Min).GetLength();
+            var eyeward = new XYZ(toEye[0], toEye[1], toEye[2]);
+            var eye = centre.Add(eyeward.Multiply(reach));
+            try
+            {
+                view.SetOrientation(new ViewOrientation3D(eye, new XYZ(up[0], up[1], up[2]),
+                                                          eyeward.Negate()));
+            }
+            catch (Autodesk.Revit.Exceptions.ApplicationException ex)
+            {
+                throw new InvalidOperationException(
+                    "Revit would not turn the temporary 3D view to look from the " + side
+                    + " (" + ex.Message + ")", ex);
+            }
+        }
+
+        /// <summary>
         /// Hide in VIEW the floors, ceilings and roofs lying wholly above the
         /// framed elements and inside the section box, and answer what was
         /// hidden - "id (Category)", "; " between - or null for nothing.
@@ -1244,7 +1372,8 @@ namespace Heron.Revit.Addin
                                        TransactionGroup group,
                                        HeronRollbackWitness.Watch watch,
                                        string regionOf = null, string regionSaid = null,
-                                       bool detailing = true, string crossing = null)
+                                       bool detailing = true, string crossing = null,
+                                       int fitScale = 0, string side = null)
         {
             // READ OFF THE VIEW NOW, while it is still in the model. Given
             // element ids, VIEW is the temporary 3D view, and the rollback in
@@ -1378,6 +1507,13 @@ namespace Heron.Revit.Addin
                 Json.Str("regionOf", regionOf),
                 Json.Str("region", regionSaid),
                 mode == "region" ? Json.Bool("detailingCopied", detailing) : null,
+                // ROW 5b-2099: the scale a family's temporary view was drawn at
+                // (5 for 1:5), left out when none was set; and the side the
+                // temporary 3D view looked from, "default" for Revit's own -
+                // always sent by the elements way, so the server can tell an
+                // add-in that read `side` from one that did not.
+                fitScale > 0 ? Json.Num("fitScale", fitScale) : null,
+                mode == "elements" ? Json.Str("side", string.IsNullOrEmpty(side) ? "default" : side) : null,
                 // A PLAN'S SCALE, CROP AND CORNERS - several fields in one
                 // string, left out (null) for anything but a named plan.
                 frame,

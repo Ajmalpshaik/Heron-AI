@@ -1052,7 +1052,9 @@ purpose: |
      * The quick look: revit_view_image with elements= the main forms' ids -
        it frames them in a temporary isometric 3D view, a section box round
        them, connectors hidden unless asked for - with no view of the
-       family changed.
+       family changed. Add side="front-right" (or front, back, left, right,
+       another corner) to see the face that matters - the service face of
+       equipment - since Revit's own corner may not show it (row 5b-2099).
      * The modeller's own View 1, in this order, since a call between the
        select and the zoom clears what the select left: OPEN_VIEW (PROVEN)
        viewName=View 1 through revit_show; SET_VIEW_PROPERTIES (PROVEN)
@@ -1067,7 +1069,10 @@ purpose: |
        Then revit_view_image with view "View 1".
      * Plan and elevations: revit_view_image with view "Ref. Level", and
        "Front" (and "Right" or "Back") for a product with a front - a
-       monitor, a panel, a unit.
+       monitor, a panel, a unit. Give around= the main forms' ids with each
+       one: an elevation pictured whole is its whole view extent, and a
+       small family is a few pixels in it (row 5b-2099); around crops a
+       temporary copy to the forms, the elevation itself unchanged.
      * Section views: CREATE_SECTION_VIEW (PROVEN) cuts a section through
        elements, but its card does not say it was ever run in a family; on a
        scratch family try it, then revit_view_image of that section. Refused,
