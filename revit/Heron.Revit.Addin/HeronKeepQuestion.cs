@@ -324,6 +324,71 @@ namespace Heron.Revit.Addin
         {
             string how;
             string after;
+            Ended(answer, out how, out after);
+
+            if (!held)
+            {
+                return how + ", and the rollback could not be "
+                     + "confirmed - Revit did not report the transaction group rolled back, or "
+                     + "something the run added is still in the model - so "
+                     + "THE MODEL MAY STILL HOLD what '" + Named(name) + "' did. Look at it in "
+                     + "Revit before trusting anything here, and do not save until you have.";
+            }
+
+            return how + ", so NOTHING WAS KEPT: '" + Named(name)
+                 + "' ran, Revit reported the transaction group rolled back, and there is no "
+                 + "new undo entry. "
+                 + (selectionRestored
+                       ? "Their own selection was put back. "
+                       : "Their own selection could not be put back. ")
+                 + after;
+        }
+
+        /// <summary>
+        /// The verdict when a change was asked about, not kept, and its rollback
+        /// HELD - but the job did part of its work outside the transaction
+        /// group: a Publish job's export or save, an Admin job's document
+        /// opened, saved or closed, or what a job run with no transaction open
+        /// did. `outside` names which, in RevitFragment's words ("a Publish
+        /// job", "an Admin job", ...).
+        ///
+        /// NOT "NOTHING WAS KEPT" OF WORK A ROLLBACK CANNOT RETURN - FRAGMENT-
+        /// ISSUES row 5b-1869, the owner's answer A on issue #1079
+        /// (2026-11-26): say what row 5b-1594 says. Pressing Discard on an
+        /// export rolls back what it changed in the model; the file it wrote is
+        /// still written. So the reply says the rollback took back only the
+        /// model's part, and that the outside part STILL STANDS. How the box
+        /// ended is said exactly as Discarded says it (row 5b-1991), and a
+        /// rollback that did not hold is Discarded's to say - it never reaches
+        /// here.
+        /// </summary>
+        public static string DiscardedOutside(string name, string outside, bool selectionRestored,
+                                              string answer)
+        {
+            string how;
+            string after;
+            Ended(answer, out how, out after);
+
+            return how + ". A ROLLBACK CANNOT TAKE ALL OF THIS BACK: '" + Named(name)
+                 + "' ran for real as " + Named(outside) + ", and Revit reported the "
+                 + "transaction group rolled back, so what it changed inside the model was taken "
+                 + "back and there is no new undo entry - but what it did outside the model - a "
+                 + "file written, a document saved, opened or closed, a view or window changed - "
+                 + "STILL STANDS, and no undo takes it back. "
+                 + (selectionRestored
+                       ? "Their own selection was put back. "
+                       : "Their own selection could not be put back. ")
+                 + after
+                 + " Sent again, it would do the outside part a second time.";
+        }
+
+        /// <summary>
+        /// How the box ended, in the words both Discard verdicts use, and what
+        /// the chat does next. Only a pressed Discard is the modeller's choice
+        /// (row 5b-1991); anything else is read as a box closed unanswered.
+        /// </summary>
+        private static void Ended(string answer, out string how, out string after)
+        {
             if (answer == AnswerDiscard)
             {
                 how = "The modeller chose Discard in Revit";
@@ -343,23 +408,6 @@ namespace Heron.Revit.Addin
                 after = "The modeller did not press Discard. Ask them whether they meant to "
                       + "discard it before sending it again.";
             }
-
-            if (!held)
-            {
-                return how + ", and the rollback could not be "
-                     + "confirmed - Revit did not report the transaction group rolled back, or "
-                     + "something the run added is still in the model - so "
-                     + "THE MODEL MAY STILL HOLD what '" + Named(name) + "' did. Look at it in "
-                     + "Revit before trusting anything here, and do not save until you have.";
-            }
-
-            return how + ", so NOTHING WAS KEPT: '" + Named(name)
-                 + "' ran, Revit reported the transaction group rolled back, and there is no "
-                 + "new undo entry. "
-                 + (selectionRestored
-                       ? "Their own selection was put back. "
-                       : "Their own selection could not be put back. ")
-                 + after;
         }
 
         /// <summary>

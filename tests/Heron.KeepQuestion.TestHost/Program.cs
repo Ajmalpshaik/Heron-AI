@@ -237,6 +237,49 @@ namespace Heron.KeepQuestion.TestHost
                   && HeronKeepQuestion.AnswerNotShown == "not_shown",
                   "the answer words are the ones the reply and the Python side read");
 
+            // ROW 5b-1869, the owner's answer A on issue #1079 (2026-11-26): a
+            // Discard of a job that did part of its work outside the group - an
+            // export written, a document opened - is never "NOTHING WAS KEPT".
+            Console.WriteLine();
+            Console.WriteLine("5b. a Discard of a Publish, Admin or no-transaction job - row 5b-1869");
+            var export = HeronKeepQuestion.DiscardedOutside("EXPORT_FAMILIES", "a Publish job",
+                                                            true, HeronKeepQuestion.AnswerDiscard);
+            Check(!export.Contains("NOTHING WAS KEPT"),
+                  "a Discard on an export never says NOTHING WAS KEPT - the file is still written");
+            Check(export.Contains("A ROLLBACK CANNOT TAKE ALL OF THIS BACK")
+                  && export.Contains("as a Publish job") && export.Contains("STILL STANDS")
+                  && export.Contains("no undo takes it back"),
+                  "it says a rollback cannot take it all back, names the job, and that its "
+                  + "outside work still stands - row 5b-1594's words");
+            Check(export.Contains("taken back") && export.Contains("no new undo entry"),
+                  "and that the model's part was taken back with no new undo entry");
+            Check(export.StartsWith("The modeller chose Discard in Revit")
+                  && export.Contains("their decision, not a failure")
+                  && export.Contains("only if they ask")
+                  && export.Contains("outside part a second time") && !export.Contains("with apply"),
+                  "a pressed Discard is still their choice, never sent again unasked - and a "
+                  + "second run would do the outside part again");
+            Check(export.Contains("selection was put back")
+                  && HeronKeepQuestion.DiscardedOutside("OPEN_VIEW", "an Admin job", false,
+                                                        HeronKeepQuestion.AnswerDiscard)
+                         .Contains("could not be put back"),
+                  "and whether their selection is back, as every Discard says");
+            foreach (var other in new[] { HeronKeepQuestion.AnswerClosed,
+                                          HeronKeepQuestion.AnswerNotShown, null })
+            {
+                var told = HeronKeepQuestion.DiscardedOutside("OPEN_VIEW", "an Admin job", true, other);
+                Check(!told.Contains("chose Discard") && !told.Contains("NOTHING WAS KEPT")
+                      && told.Contains("STILL STANDS"),
+                      "a box ended by '" + (other ?? "null") + "' is never called the modeller's "
+                      + "Discard, and its outside work still stands - rows 5b-1991, 5b-1869");
+            }
+            // THE NEGATIVE CASE: a Discard of an ordinary model change still
+            // says NOTHING WAS KEPT - the new words are only for outside work.
+            Check(gone.Contains("NOTHING WAS KEPT") && !gone.Contains("STILL STANDS")
+                  && !gone.Contains("CANNOT TAKE"),
+                  "a Discard of an ordinary change still says NOTHING WAS KEPT, and nothing "
+                  + "about outside work");
+
             Console.WriteLine();
             Console.WriteLine("6. the view zoomed to the change - the owner's ask, 2026-10-18");
             var zoomed = HeronKeepQuestion.OnScreen(1, 2, true, true, true, true, true);

@@ -359,6 +359,12 @@ def _ended(reply, word=None):
         return "rolled back in the model - what it did outside the model still stands"
     if kind == "rolledBack":
         return "rolled back, nothing kept"
+    if kind == "unchanged" and reply.get("outsideStands") is True:
+        # Row 5b-1869: D-160's empty keep of an Admin or no-transaction job -
+        # nothing changed in the model, but the document or view it opened is
+        # still open.
+        return ("nothing changed in the model, no undo entry - what it did outside the "
+                "model still stands")
     if kind == "unchanged":
         # D-160: asked to keep, and Revit counted nothing changed - rolled back
         # so no empty entry was left in the undo list.

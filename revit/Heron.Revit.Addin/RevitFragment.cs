@@ -4125,6 +4125,27 @@ namespace Heron.Revit.Addin
                  + "fragment's own results above say why it did not.";
         }
 
+        /// <summary>
+        /// D-160's empty keep of a job that did part of its work outside the
+        /// transaction group - row 5b-1869, the owner's answer A on issue #1079:
+        /// what the model holds is said as NothingChangedSentence says it, and
+        /// what the job did outside the model is said to STILL STAND, as row
+        /// 5b-1594's verdict says it. Never "NOTHING WAS KEPT", and never "send
+        /// it again": there is nothing in the model to keep, and a second run
+        /// would do the outside part again.
+        /// </summary>
+        internal static string NothingChangedOutsideSentence(string name, string outsideTheGroup)
+        {
+            return "A ROLLBACK CANNOT TAKE ALL OF THIS BACK. '" + name + "' ran for real as "
+                 + outsideTheGroup + ", and Revit counted no element added, changed or deleted "
+                 + "in the model, so the empty change was rolled back rather than kept: there is "
+                 + "NO new entry in Revit's undo list, and Ctrl+Z would undo whatever was done "
+                 + "before this. But what it did outside the model - a document opened, saved or "
+                 + "closed, a view or window opened, a file written - STILL STANDS, and no undo "
+                 + "takes it back. Do not send it again to keep it: there is nothing in the model "
+                 + "to keep, and it would do the outside part a second time.";
+        }
+
         private static string WithVerdict(string answer, bool applied, string name,
                                           HeronRollbackWitness.Outcome rolledBack,
                                           string keptNote, HeronFailureNote said,
@@ -4253,6 +4274,18 @@ namespace Heron.Revit.Addin
                     brief = HeronKeepGrant.KeptSentence(keptUnderGrant) + " " + brief;
                 }
             }
+            else if (notKept != null && held && outsideTheGroup != null)
+            {
+                // ROW 5b-1869 (the owner's answer A on issue #1079, 2026-11-26):
+                // A DISCARD OF A PUBLISH, ADMIN OR NO-TRANSACTION JOB IS NOT
+                // "NOTHING WAS KEPT". The rollback held for what the job changed
+                // in the model; the file it exported, the document it opened or
+                // saved, is still there. Said as row 5b-1594 says it below, with
+                // how the box ended said as every Discard says it (5b-1991).
+                verdict = HeronKeepQuestion.DiscardedOutside(name, outsideTheGroup,
+                                                             selectionRestored, notKept);
+                kind = "discarded";
+            }
             else if (notKept != null)
             {
                 // THE MODELLER'S DISCARD IS NOT A ROLLBACK TO TRY AGAIN, and the
@@ -4268,6 +4301,17 @@ namespace Heron.Revit.Addin
                         + (rolledBack != null && rolledBack.Stands
                             ? " " + rolledBack.StillThere() : "");
                 kind = "discarded";
+            }
+            else if (held && keptNothing && outsideTheGroup != null)
+            {
+                // ROW 5b-1869 (the owner's answer A on issue #1079, 2026-11-26):
+                // D-160's EMPTY KEEP OF AN ADMIN OR NO-TRANSACTION JOB IS NOT
+                // "NOTHING WAS KEPT". Opening a document or a view changes no
+                // element, so Revit counts nothing and the empty change is rolled
+                // back - but the document or view is still open. (Never a
+                // Publish: D-160 keeps one whatever Revit counted.)
+                verdict = NothingChangedOutsideSentence(name, outsideTheGroup);
+                kind = "unchanged";
             }
             else if (held && keptNothing)
             {
@@ -4417,10 +4461,11 @@ namespace Heron.Revit.Addin
                  + "," + Json.Bool("applied", applied)
                  + "," + Json.Bool("rolledBack", held)
                  + "," + Json.Bool("rollbackReported", rolledBack != null && rolledBack.Reported)
-                 // ROW 5b-1594: work outside the group stands - true only when it
-                 // was rolled back as `held && outsideTheGroup` says above.
-                 + "," + Json.Bool("outsideStands", !applied && held && outsideTheGroup != null
-                                                    && notKept == null && !keptNothing)
+                 // ROW 5b-1594: work outside the group stands - true whenever it
+                 // was rolled back as `held && outsideTheGroup` says above: a run
+                 // without apply, and since row 5b-1869 a Discard and D-160's
+                 // empty keep of the same jobs. Never for a kept run.
+                 + "," + Json.Bool("outsideStands", !applied && held && outsideTheGroup != null)
                  + check
                  + "," + Json.Num("warnings", said == null ? 0 : said.DismissedCount)
                  + "," + Json.Arr("warningsDismissed", listed)

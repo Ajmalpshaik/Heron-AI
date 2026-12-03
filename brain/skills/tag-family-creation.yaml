@@ -318,3 +318,11 @@ note: >
   capability and its status under every step, and every earlier rule kept
   under the step it belongs to. Every step is DRAFT until it has been run on
   a real family with a negative case (D-30): NEEDS-CHECKING Group IJ.
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family".
+offered-when-said:
+  - family

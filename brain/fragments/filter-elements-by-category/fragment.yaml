@@ -90,47 +90,62 @@ version: 7
 source: OFFICIAL
 risk: READ
 
+# THE LONG PURPOSE, KEPT WORD FOR WORD - moved out of `purpose` on
+# 2026-12-03 (owner's answer to Q-108, issue #1625): the search reads
+# `purpose`, and a long one spread this card so thin that short questions
+# it answers reached a write. What the card does and its limits are in
+# the short purpose below; the detail is here, for whoever reads the card.
+#
+# Answers "which elements" for one Revit category or several, in the active
+# document, excluding types, optionally scoped to one level. It is the filter half of
+# every "select the X" and "how many X" job, which is exactly why it is a
+# fragment and not part of either: two questions sharing one filter is D-29's
+# design working.
+#
+# Leave levelId out, or pass none, for the whole model.
+#
+# Reports unresolvedLevel - how many elements had NO level found at all - so a
+# broken level lookup reads as "12 found, 12 with no level" instead of as a
+# plausible zero. Silently dropping them is what makes that failure invisible.
+#
+# **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+# `includeLinks` absent this answers for this model alone, exactly as the
+# proof measured. With it set, every loaded link is read too and
+# `linksSearched` says how many were: set and 0 means "you asked, and none
+# are loaded", which is a different answer from host-only. Each link is asked for the category, and
+# for the level by the host level's NAME - a link's levels are its own -
+# and its matches are counted per link in `linkedMatches`.
+# **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
+# revives ids against this model, and a linked id that happens to be in
+# use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
+# nested inside a link are not read, and are counted in the answer. This
+# is version 3 - version 2 read the links - and version 1's proof no longer
+# describes the code; version 3's does.
+#
+# **SEVERAL CATEGORIES, OR ONE VIEW (version 4).** `categories` names several
+# in one pass, `perCategory` shows each - one asked for and empty at 0 - and
+# `inViewOnly` narrows it to what one view draws. `categoryName` takes a
+# category by the name the model holds - an imported CAD file's too - and a
+# name that matches none comes back with its near misses, nothing read.
+#
+# **A LEVEL OR A VIEW WITHOUT A CATEGORY, AND WHAT IS NOT THERE (version 5).**
+# "What is on level 2" and "what is showing on this view" need no category.
+# `withoutLevel` gives the elements on no level; `notShowingIn` what the model
+# holds that a view does not show.
+#
+# **WHAT HAS NO LEVEL, ACROSS THE MODEL (version 6).** `withoutLevel` with no
+# category is answered over the model categories alone - never the views,
+# sheets and materials that rightly have no level.
 purpose: >
-  Answers "which elements" for one Revit category or several, in the active
-  document, excluding types, optionally scoped to one level. It is the filter half of
-  every "select the X" and "how many X" job, which is exactly why it is a
-  fragment and not part of either: two questions sharing one filter is D-29's
-  design working.
-
-  Leave levelId out, or pass none, for the whole model.
-
-  Reports unresolvedLevel - how many elements had NO level found at all - so a
-  broken level lookup reads as "12 found, 12 with no level" instead of as a
-  plausible zero. Silently dropping them is what makes that failure invisible.
-
-  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
-  `includeLinks` absent this answers for this model alone, exactly as the
-  proof measured. With it set, every loaded link is read too and
-  `linksSearched` says how many were: set and 0 means "you asked, and none
-  are loaded", which is a different answer from host-only. Each link is asked for the category, and
-  for the level by the host level's NAME - a link's levels are its own -
-  and its matches are counted per link in `linkedMatches`.
-  **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
-  revives ids against this model, and a linked id that happens to be in
-  use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
-  nested inside a link are not read, and are counted in the answer. This
-  is version 3 - version 2 read the links - and version 1's proof no longer
-  describes the code; version 3's does.
-
-  **SEVERAL CATEGORIES, OR ONE VIEW (version 4).** `categories` names several
-  in one pass, `perCategory` shows each - one asked for and empty at 0 - and
-  `inViewOnly` narrows it to what one view draws. `categoryName` takes a
-  category by the name the model holds - an imported CAD file's too - and a
-  name that matches none comes back with its near misses, nothing read.
-
-  **A LEVEL OR A VIEW WITHOUT A CATEGORY, AND WHAT IS NOT THERE (version 5).**
-  "What is on level 2" and "what is showing on this view" need no category.
-  `withoutLevel` gives the elements on no level; `notShowingIn` what the model
-  holds that a view does not show.
-
-  **WHAT HAS NO LEVEL, ACROSS THE MODEL (version 6).** `withoutLevel` with no
-  category is answered over the model categories alone - never the views,
-  sheets and materials that rightly have no level.
+  Answers "which elements" for one Revit category or several - select all the
+  X, how many X - in the whole model, on one level, or in what one view shows.
+  Each category asked for is counted, an empty one at 0. A category can be
+  named as the model names it, an imported CAD file's too; a name that matches
+  none comes back with its near misses. With no category it lists the elements
+  on a level or showing in a view, those on no level, and those a view does not
+  show. Elements with no level are counted, never dropped. Linked models are
+  read only when asked, counted per link and never selected. Types are never
+  counted. It only reads.
 
 contract:
   needs:

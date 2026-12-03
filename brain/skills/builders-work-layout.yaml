@@ -249,17 +249,30 @@ purpose: |
 
   STAGE 6 - BEFORE ANYTHING IS DELETED
   8. BEFORE ANYTHING IS DELETED - an old opening family, a dimension, a tag.
-     -> REPORT_ELEMENT_DEPENDENCIES (DRAFT, version 3 of 2026-11-26 - a
-        read, so it runs and says DRAFT; it also names every dimension in
-        every view that a delete takes or cuts) on exactly what will go;
-        then name to the modeller every tag and dimension that goes with it,
-        every dimension cut, and the count (`goesTotal`), and wait for their
-        yes for that one delete (Article 7).
-     -> Then DELETE_ELEMENTS (PROVEN, version 5 - it stops before anything
-        goes when Revit's own count is not the one the yes named) with
-        expectedCount= that `goesTotal` and expect_from naming the select
-        that found them - never without it, which deletes whatever is
-        selected in the window.
+     -> REPORT_ELEMENT_DEPENDENCIES (DRAFT, version 4 - a read, so it runs
+        and says DRAFT; it also names every dimension in every view that a
+        delete takes or cuts) on exactly what will go: the tags and
+        dimensions that go with it and every dimension cut, by name. Its
+        `goesTotal` is what Revit lists one element at a time - not the
+        count to ask on; Revit's delete can take more (row 5b-2061).
+     -> Then TRY THE DELETE AND PUT IT BACK - Revit's own count, before the
+        yes (Q-105, the owner's answer of 2026-12-03): the select that found
+        them again, then DELETE_ELEMENTS (PROVEN) through revit_change with
+        dry_run=true and expect_from naming that select. Revit deletes,
+        Heron reads what went, and Revit puts it all back - nothing is kept
+        and no box is shown. Its `deleted` count, by category in
+        `deletedByCategory`, is what the delete really takes.
+     -> Name to the modeller every tag and dimension that goes, every
+        dimension cut, and the dry run's count - where it is more than
+        `goesTotal`, the extras by id from its `deletedWhat` - and wait for
+        their yes for that one delete (Article 7).
+     -> Then the select again - expect_from names the ONE call that ran
+        last - and DELETE_ELEMENTS (PROVEN, version 5 - it stops before
+        anything goes when Revit's own count is not the one the yes named)
+        with expectedCount= the dry run's `deleted` count and expect_from
+        naming the select that found them - never without it, which deletes
+        whatever is selected in the window. When it stops, nothing went:
+        name what really goes and ask again, never send it unchanged.
 
   STAGE 7 - VERIFY, AND REPORT
   9. THE CHECK.
@@ -289,8 +302,9 @@ purpose: |
       sync.
     * Always every key in one SET_CATEGORY_GRAPHICS call.
     * Always keepFace=outside on the depth write.
-    * Never delete without REPORT_ELEMENT_DEPENDENCIES first and the
-      modeller's yes for that one delete, with expectedCount.
+    * Never delete without REPORT_ELEMENT_DEPENDENCIES and a dry run of the
+      delete first, and the modeller's yes for that one delete on the dry
+      run's count, with expectedCount that count.
     * Never work round a gap by guessing a value or typing an element id.
     * Never take a value from the first layout as a default - every quoted
       name is an example.
@@ -371,7 +385,7 @@ preconditions:
   - the modeller has given every value the steps name - the categories to hide, the grey, the filter names, the shared parameter and its values, the project's prefix, the template names, the tag type, the tag offset - and none is assumed (D-33)
   - every link the openings are in is loaded, and the shared parameter the filters test is one this model can filter Generic Models by
   - the modeller has synchronized with central before the first step, and says so again before each big step
-  - nothing is deleted without REPORT_ELEMENT_DEPENDENCIES first and the modeller's yes for that one delete
+  - nothing is deleted without REPORT_ELEMENT_DEPENDENCIES and a dry run of the delete first, and the modeller's yes for that one delete on the dry run's count
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
@@ -389,3 +403,10 @@ note: >
   the owner's standard for a job method, served in stages, with five cards'
   statuses corrected and the filter examples made general (see the comment
   above the purpose).
+
+  2026-12-03 (open question Q-105, answered (a) by the owner; row 5b-2061,
+  issue #1463): step 8 tries the delete first as a dry run through
+  revit_change, so the yes names Revit's own count rather than
+  REPORT_ELEMENT_DEPENDENCIES' `goesTotal`, and the delete is sent with that
+  count as expectedCount. Not run in Revit: owed as NEEDS-CHECKING Group QT,
+  QT7.

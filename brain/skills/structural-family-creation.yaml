@@ -148,7 +148,10 @@ purpose: |
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
      -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (PROVEN) on
-        the modeller's yes for that delete (Constitution 7).
+        the modeller's yes for that delete (Constitution 7) - tried first
+        with dry_run=true and expect_from="report-family-forms where
+        which=<its id>", so the yes names Revit's own count, then sent with
+        expectedCount= that count, as the delete-by-id method does (Q-105).
   3. A COLUMN.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
         extrusion in plan, sketched on `Lower Ref. Level`.
@@ -360,3 +363,11 @@ note: >
   the template sample's delete made the modeller's yes (Constitution 7).
   Every step is DRAFT until it has been run on a real family with a negative
   case (D-30).
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family".
+offered-when-said:
+  - family
