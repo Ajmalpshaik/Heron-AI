@@ -259,8 +259,8 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
-| [D-222](#d-222--heron-never-moves-an-air-terminal-to-connect-it-and-checks-a-zones-outdoor-air-option-rather-than-setting-it) | Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it | ✅ Accepted · 2026-12-03 |
-| [D-223](#d-223--the-loads-add-the-inside-and-outside-air-films-to-revits-layer-only-u-and-keep-people-as-the-fraction-a-density-gives) | The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives | ✅ Accepted · 2026-12-03 |
+| [D-231](#d-231--heron-never-moves-an-air-terminal-to-connect-it-and-checks-a-zones-outdoor-air-option-rather-than-setting-it) | Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it | ✅ Accepted · 2026-12-03 |
+| [D-232](#d-232--the-loads-add-the-inside-and-outside-air-films-to-revits-layer-only-u-and-keep-people-as-the-fraction-a-density-gives) | The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2046,20 +2046,22 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
 
-## D-222 — Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it
+## D-231 — Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #922](https://github.com/Ajmalpshaik/Heron-AI/issues/922#issuecomment-7381534151): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** written as D-222; renumbered D-231 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 holds D-222 too.
 **Written by:** nested session B9, which did not hear him; it built the answer from that comment (D-206 item 2).
 
 A tap Revit would make by moving an air terminal more than 1 mm, or turning it, is taken back for that terminal, and the reply says it needs a drop (flex or rigid), not a direct tap. `CONNECT_INTO_MAIN` is merged into `CONNECT_AIR_TERMINALS` (version 4); of the connector sweep's five gaps only a read of a terminal joined to another air system is built. A zone carrying outdoor air while its option is not From Zone is flagged by the zone read, never set without asking; outdoor air stays on zones, and no Space Type tool is built now.
 
-**Full record:** [`decisions/D-222.md`](decisions/D-222.md)
+**Full record:** [`decisions/D-231.md`](decisions/D-231.md)
 
-## D-223 — The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives
+## D-232 — The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #922](https://github.com/Ajmalpshaik/Heron-AI/issues/922#issuecomment-7381534151): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** written as D-223; renumbered D-232 on 2026-12-03 with `tools/renumber.py`, because claude/b8-920 holds D-223 too.
 **Written by:** nested session B9, which did not hear him; it built the answer from that comment (D-206 item 2).
 
 Every wall, floor and roof U Revit gives from its layers has the inside film 1/hi and, to outside air, the outside film 1/ho added - the inside film on both sides to an unconditioned space, inside only against the ground; a window, door or curtain panel U is taken as given. hi is asked once with ASHRAE's table offered; ho is the project's own outside coefficient. People stay the fraction the density gives, in the gains and the outdoor air. Every loads figure changes from the next run.
 
-**Full record:** [`decisions/D-223.md`](decisions/D-223.md)
+**Full record:** [`decisions/D-232.md`](decisions/D-232.md)
