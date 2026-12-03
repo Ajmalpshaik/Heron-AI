@@ -1,0 +1,115 @@
+# DRAFT NIGHT 2026-12-03, FILE C - DRAFT cards on the small Revit 2020 scratch rigs (structure, curtain,
+# design options). Session P2 (cloud, no Revit). NOT RUN IN REVIT. EVERY WRITE IS ROLLED BACK.
+# Values from each card's tests/cases.yaml, NEEDS-CHECKING and the rig's own earlier job file (named on
+# each job). select-by-category-name is DEPRECATED, so those setups now use filter-elements-by-category.
+#
+# MORNING-RUN NOTE
+#   Scratch models: all saved scratch rigs under %TEMP%\heron-work, each a few elements:
+#                   P1102 STR (rst_advanced_sample_project copy), steel-ld, steel-le, rebar-hy (fresh copy),
+#                   Project2 (with its one design option) and P1102 MEP (no option), Heron JM Curtain.
+#                   ONE MODEL AT A TIME (rule 8): run one section at a time with --only, opening that
+#                   section's model and closing the one before (save-document, Publish on, or leave it).
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF (ON only if the session is to save and close each rig)
+#   Command       : python tools/batch-prove.py tools/jobs/draft-night-c-rigs-revit2020-2026-12-03.yaml --dry-run
+#                   python tools/batch-prove.py tools/jobs/draft-night-c-rigs-revit2020-2026-12-03.yaml --unattended --session <pid> --report %TEMP%\heron-work\night-1203\c.json [--only <card>]
+#   Order         : reads first (cheap), then one-value writes, then writes behind PROVEN selection cards.
+#   Memory budget : NEW compiles = 7 DRAFT cards; setup steps all PROVEN (filter-elements-by-category,
+#                   set-selection).
+#
+# NOT IN THIS FILE: place-fabric-reinforcement and place-fabric-sheet need rebar-hy's fabric sheet type
+# name typed first - draft-night-z-fill-in-2026-12-03.yaml.
+model: "Revit 2020 scratch rigs: P1102 STR, steel-ld, steel-le, rebar-hy, Project2, P1102 MEP, Heron JM Curtain"
+
+defaults:
+  setup: []
+
+jobs:
+  # ---- 1. Reads ---------------------------------------------------------------------------------
+  - fragment: report-design-options
+    in: "Project2"
+    expect: optionCount
+    set: {}
+    negative-in: "P1102 MEP"
+    negative-set: {}
+    note: >
+      QH1 (qh-wn7-batch1). Negative FIRST, P1102 MEP with no design option: optionCount 0, "this project
+      has NO design options", unresolvedElements 0. Positive, Project2's one option: named under its set,
+      marked primary; unresolvedElements written down (0 expected). If P1102 MEP has an option, use any
+      scratch project with none.
+
+  - fragment: report-structural-loads
+    in: "P1102 STR"
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categories: "Floors"}
+    negative-setup-set: {categories: "Structural Columns", inViewOnly: "02 - Floor"}
+    expect: loadCount
+    set: {show: "loads; cases"}
+    negative-set: {show: "loads; cases"}
+    note: >
+      STALE proof. OU15 and NX2 (ou2-p1102-str). Positive: loadCount 5, binding note "elements from the
+      selection (5)", the three case lines naming their categories, no "category ?". Negative: the 133
+      columns, loadCount 0, boundaryCount 0, "No load is hosted on the analytical element(s)".
+
+  - fragment: report-structural-connections
+    in: "steel-ld"
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categoryName: "Structural Framing", inViewOnly: "FloorPlan: Level 1"}
+    negative-setup-set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1"}
+    expect: connectionCount
+    set: {show: "connections"}
+    negative-set: {show: "connections"}
+    note: >
+      LD2 and PK3 (ld-pk-steel-ld). Negative FIRST, W1: connectionCount 0, notConnected names W1.
+      Positive, B1: connectionCount 1 - CN1, "joins 2" naming B1 and C1, primary first - and not CN2;
+      unresolvedConnections 0.
+
+  # ---- 2. One-value writes, no selection ----------------------------------------------------------
+  - fragment: create-rebar-shape
+    in: "rebar-hy"
+    write: true
+    expect: created
+    set: {shapeName: "HN U 300", segments: "300, 600, 300", bends: "90 left, 90 left", shapeStyle: "standard"}
+    negative-set: {shapeName: "HN U 300 bad", segments: "300, 600, 300", bends: "90 left", shapeStyle: "standard"}
+    note: >
+      MN2, moved from Heron MN Rebar (2024) to rebar-hy (2020) - the card needs only a structural
+      project. Negative FIRST - one bend for three segments: created 0, "3 segment(s) need 2 bend(s) ...
+      Nothing was made". Positive: created 1, readBack "A 300 mm, B 600 mm, C 300 mm; bends 90 left, 90 left".
+
+  - fragment: create-curtain-system
+    in: "Heron JM Curtain"
+    write: true
+    expect: created
+    set: {host: "Heron JM Tower", curtainSystemType: "Heron JM 1500"}
+    negative-set: {host: "Heron JM Wall", curtainSystemType: "Heron JM 1500"}
+    note: >
+      STALE proof. JM2 and JM9 (create-curtain-system.yaml). Positive: created 1, facesAsked 4,
+      facesTaken 4, readBack four grids, 800 panels in all. Negative: the wall - created empty, refused as
+      not a mass or a generic model, NOTHING WAS MADE.
+
+  # ---- 3. Writes behind PROVEN selection cards ----------------------------------------------------
+  - fragment: place-structural-connections
+    in: "steel-le"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categoryName: "Structural Columns", inViewOnly: "FloorPlan: Level 1"}
+    negative-setup-set: {categoryName: "Grids", inViewOnly: "FloorPlan: Level 1"}
+    expect: created
+    set: {connectionType: "Base plate", layout: "each"}
+    negative-set: {connectionType: "Base plate", layout: "each"}
+    note: >
+      LE2 (place-structural-connections-le). Negative FIRST, the grids: created none, each grid "not a
+      structural framing, column, wall, floor or foundation". Positive: created 2 base plates, C1 and C2
+      alone, "joins 1", type "Base plate". Grids show in a plan - rule 3 holds.
+
+  - fragment: place-column-rebar
+    in: "rebar-hy"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: placed
+    set: {categoryName: "Structural Columns", inViewOnly: "FloorPlan: Level 1", mainBars: "4 x 16mm", ties: "8mm @ 150", tieHook: "Stirrup/Tie - 135 deg.", cover: "40"}
+    negative-set: {categoryName: "Structural Columns", inViewOnly: "FloorPlan: Level 1", mainBars: "4 x T16", ties: "8mm @ 150", tieHook: "Stirrup/Tie - 135 deg.", cover: "40"}
+    note: >
+      Group HY (rebar-hy-2026-10-19). Negative: a bar type no type carries ("T16") - refused, never read
+      as 16 mm. If tieHook is refused, the refusal lists the template's hook names: record it and put the
+      listed name in both legs.
