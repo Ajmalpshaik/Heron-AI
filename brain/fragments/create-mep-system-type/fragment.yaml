@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 15
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,18 @@ semantic-identity: "make a new duct or pipe system type"
 kind: action
 domain: revit.mep
 capability: CREATE_MEP_SYSTEM_TYPE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-03) - THE SUCCESS NOTE IS `note`, NOT `refused`, and back
+# to DRAFT. FRAGMENT-ISSUES row 120 (issue #912, the owner's answer that day):
+# the sentence "'X' was copied from 'Y' and is classified Z ... cannot be
+# changed" was appended to `refused` on EVERY successful run, so a type made
+# exactly as asked read as refused 1 item(s). It is now the `note` output,
+# words unchanged; `refused` carries only real refusals. Version 1 was PROVEN
+# (the proof block below, kept as the record of what it proved); its C#
+# moved, so it is DRAFT again until NEEDS-CHECKING Group B2 is run (D-30).
 
 purpose: >
   Makes a new duct or pipe SYSTEM type - Supply Air, Chilled Water Return,
@@ -62,11 +71,19 @@ contract:
       # that decides whether the right parent was chosen.
       role: result
       type: string
+    - name: note
+      # Something worth knowing about a type that WAS made: what it was
+      # copied from and the classification it inherited, which cannot be
+      # changed afterwards. Never a refusal, never a finding. Null when
+      # nothing was made (row 120).
+      role: accounting
+      type: string
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
-      role: accounting
+      # "did this come back empty" (D-52). `refusal` since 2026-12-03 (row
+      # 5b-1505): the reply prints it every time it repeats in a batch.
+      role: refusal
       type: IList<string>
 
 proof:

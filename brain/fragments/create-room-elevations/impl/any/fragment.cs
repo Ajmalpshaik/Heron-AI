@@ -1,5 +1,10 @@
 // NOT STANDALONE. Assumes `doc`, `planView`, `origin`, `slotCount` and `scale`
-// are in scope; leaves `marker`, `created` and `refused` behind.
+// are in scope; leaves `marker`, `created`, `note` and `refused` behind.
+//
+// VERSION 2 (2026-12-03, row 120, the owner's answer on issue #912): the
+// sentence saying how many elevations were made and which way they face is a
+// NOTE, not a refusal - a run that worked must not read as refused
+// (Article 27). Its words are unchanged.
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). The origin is internal FEET.
 //
 // AN INTERIOR ELEVATION IS A MARKER WITH SLOTS, not a section. A section is a
@@ -17,6 +22,7 @@
 
 Element marker = null;
 var created = new List<Element>();
+string note = null;
 var refused = new List<string>();
 
 ViewFamilyType elevationType = null;
@@ -88,9 +94,9 @@ else
 
         if (created.Count > 0)
         {
-            refused.Add(string.Format("{0} elevation(s) made, pointing in the marker's DEFAULT "
+            note = string.Format("{0} elevation(s) made, pointing in the marker's DEFAULT "
                 + "directions. They are not turned to face the walls - if this room is rotated, rotate "
-                + "the marker and the views follow", created.Count));
+                + "the marker and the views follow", created.Count);
         }
     }
 }

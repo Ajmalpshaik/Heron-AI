@@ -1071,7 +1071,7 @@ def _result_appeared(positive, negative, frag):
         return text in ("", "(null)", "None") or _as_count(value) == 0
 
     for key, value in before.items():
-        if key not in names or roles.get(key) == "accounting" or key in NOTE_KEYS:
+        if key not in names or roles.get(key) in HF.NOT_A_RESULT or key in NOTE_KEYS:
             continue
         if not empty(value) and empty(after.get(key)):
             return True
@@ -1148,7 +1148,7 @@ def _flag_flipped(positive, negative, frag):
         return None
 
     for key in sorted(before):
-        if key not in names or roles.get(key) == "accounting" or key in NOTE_KEYS:
+        if key not in names or roles.get(key) in HF.NOT_A_RESULT or key in NOTE_KEYS:
             continue
         if flag(before.get(key)) is True and flag(after.get(key)) is False:
             return key
@@ -1206,7 +1206,7 @@ def positive_worked(phase, frag, expect=None):
         for key, value in provides.items():
             if key not in names:
                 continue                        # a working value, not a result
-            if roles.get(key) == "accounting":
+            if roles.get(key) in HF.NOT_A_RESULT:
                 continue                        # declared as bookkeeping
             if key in NOTE_KEYS:
                 continue                        # prose, never a quantity
@@ -1321,7 +1321,7 @@ def looks_empty(phase, declared=None, declared_names=None, strings=None):
         # read a name any more: `heron_fragment.py` requires a role on every
         # provide, so a name arriving here without one is a contract that never
         # passed validation - and judging it as a result is the stricter read.
-        if roles is not None and roles.get(key) == "accounting":
+        if roles is not None and roles.get(key) in HF.NOT_A_RESULT:
             continue
         if key in NOTE_KEYS:
             continue

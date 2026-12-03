@@ -3207,6 +3207,47 @@ def proof_build_line(capability, folder, current):
                " and ".join(_BUILD_WORDS.get(f, f) for f in build["changed"])))
 
 
+def result_units(folder):
+    """
+    {output name: (unit, label, factor)} for every output one card declares a
+    `unit:` on (heron_fragment.UNITS) -
+    row 5b-1158, the owner's answer on issue #912, 2026-12-03. The reply
+    converts each to mm, m2 or m3 and labels it (heron_fragment_values.
+    _in_units). {} when the card cannot be read, or declares none: its numbers
+    are printed as they came, as before.
+    """
+    try:
+        import heron_fragment as FRAGMENT
+        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+    except (ImportError, ValueError, OSError):
+        return {}
+    found = {}
+    for entry in frag.provides():
+        unit = FRAGMENT.provide_unit(entry) if isinstance(entry, dict) else None
+        if unit and entry.get("name"):
+            label, factor = FRAGMENT.UNITS[unit]
+            found[str(entry["name"])] = (unit, label, factor)
+    return found
+
+
+def refusal_names(folder):
+    """
+    The outputs one card declares `role: refusal` - row 5b-1505, the owner's
+    answer on issue #912, 2026-12-03 - which the reply prints every time,
+    never folded into "unchanged from the last reply". Read from the card's
+    own file. () when it cannot be read: the reply then falls back to the
+    reading by name, as for a card that has not opted in.
+    """
+    try:
+        import heron_fragment as FRAGMENT
+        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+    except (ImportError, ValueError, OSError):
+        return ()
+    return tuple(str(entry.get("name")) for entry in frag.provides()
+                 if isinstance(entry, dict) and entry.get("name")
+                 and FRAGMENT.provide_role(entry) == "refusal")
+
+
 def proof_scope_line(capability, folder, current, path):
     """
     Sentences for under an answer when the Revit RELEASE or the PATH that

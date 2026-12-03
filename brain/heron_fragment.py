@@ -247,7 +247,50 @@ TRUST_LADDER = SUPPLY.TRUST
 # read as a result is what banks a proof for a run that changed nothing.
 #
 # `findings` is exempt: prose, never a quantity, dropped by NOTE_KEYS (D-51).
-ROLES = ("result", "accounting")
+#
+# A THIRD ROLE, `refusal`, SINCE 2026-12-03 - row 5b-1505, the owner's answer
+# on issue #912. `accounting` covers both what a card only COUNTED (`scanned`,
+# `jointsChecked`) and what it REFUSED (`blocked`, `skipped`, `failed`), and
+# the reply could not tell them apart - so a repeated `blocked` in a batch
+# printed as "and 1 value unchanged from the last reply", reading as a change
+# that went through. A card that opts in marks its refusals `refusal`, and the
+# reply ALWAYS prints them (heron_run_records.names_refusal). For every other
+# question a refusal is read exactly as accounting is: never a finding, never
+# counted toward "did this come back empty" (D-52) - `NOT_A_RESULT` is that
+# pair, and every reader that excluded accounting asks it. A card that has
+# not opted in keeps today's reading by name.
+ROLES = ("result", "accounting", "refusal")
+NOT_A_RESULT = ("accounting", "refusal")
+
+# WHAT UNIT A NUMBER RESULT IS IN - `unit:` on a provide, since 2026-12-03 (row
+# 5b-1158, the owner's answer on issue #912). Revit's API holds a length in
+# FEET, an area in SQUARE FEET and a volume in CUBIC FEET, and a fragment that
+# hands one back as it came - `read-room-geometry`'s `area = room.Area` - put
+# "area 403.000806001612" in a chat whose modeller works in mm and m2, 10.76
+# times off with no unit to say so. A card declares the unit each number is
+# in; the reply converts to mm, m2 or m3 and labels it, in ONE place
+# (heron_fragment_values._in_units). A unit already metric is labelled and
+# never converted. A provide with no `unit:` is printed as it came, as before
+# - so a card is opted in only once its code has been READ for the unit,
+# never guessed; tools/sweep-result-units.py lists every number result and
+# whether its card says.
+#     unit           shown as   multiplied by
+UNITS = {
+    "feet":        ("mm", 304.8),
+    "square feet": ("m\u00b2", 0.09290304),
+    "cubic feet":  ("m\u00b3", 0.028316846592),
+    "radians":     ("\u00b0", 57.29577951308232),
+    "mm":          ("mm", None),
+    "m2":          ("m\u00b2", None),
+    "m3":          ("m\u00b3", None),
+    "degrees":     ("\u00b0", None),
+}
+
+
+def provide_unit(entry):
+    """The `unit:` a provide declares, or None - never guessed."""
+    unit = str((entry or {}).get("unit") or "").strip().lower()
+    return unit if unit in UNITS else None
 
 
 def provide_role(entry):
@@ -1652,10 +1695,23 @@ def _check_contract_side(side, entries, problems, where):
         elif side == "provides" and entry.get("name") != "findings":
             problems.append(
                 "%s: contract.provides[%d] %r has no `role` - say whether it is "
-                "a `result` (a thing the fragment FOUND or DID) or `accounting` "
+                "a `result` (a thing the fragment FOUND or DID), `accounting` "
                 "(a count of what it was handed and could not use, or of work "
-                "done). Nothing guesses this from the name any more"
+                "done) or `refusal` (what it declined, always printed). Nothing "
+                "guesses this from the name any more"
                 % (where, i, entry.get("name") or "?"))
+
+        # `unit` (row 5b-1158) says what unit a number RESULT is in. Checked,
+        # because a typo would quietly print a length in feet as before.
+        if entry.get("unit") is not None:
+            if side != "provides":
+                problems.append(
+                    "%s: contract.%s[%d] has `unit`, which only means something "
+                    "on a PROVIDE - a need's units are D-71's" % (where, side, i))
+            elif provide_unit(entry) is None:
+                problems.append(
+                    "%s: contract.provides[%d] unit %r is not one of %s"
+                    % (where, i, entry.get("unit"), ", ".join(sorted(UNITS))))
 
         # `binds` names the PROVIDED name that fills a need - see need_binds.
         # It is meaningless on the provides side: a provide IS the name.

@@ -203,12 +203,21 @@ contract:
     - name: elevations
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet, as the API holds it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: projectElevations
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet, as the API holds it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: worstDifference
       role: result
       type: double
+      # In Revit's internal feet, as the API holds it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: affected
       # The one-word verdict: whether this model's two level heights actually
       # disagree today. What the whole fragment exists to say.

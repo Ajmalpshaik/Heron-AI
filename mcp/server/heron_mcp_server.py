@@ -179,7 +179,7 @@ from heron_server_core import (                             # noqa: E402
 # every tool, changes nothing a host is served. Every name is imported, used
 # here or not, so each is still this module's to read, as it was.
 from heron_fragment_values import (                         # noqa: E402,F401
-    _values_array, _ignored_lines, _provides_lines, _card_constants)
+    _values_array, _ignored_lines, _provides_lines, _card_constants, _in_units)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, _aim_at_pin, _FRONT_SAID, _pin_and_front,
     _front_sentence, _said_front, _front_refusal, _why_no_project, _project_note,
@@ -2122,12 +2122,16 @@ def revit_change(capability: str = "", values: str = "",
         _BATCH.forget(capability)
         shown, same = reply.get("provides"), []
     else:
-        shown, same = runs.shown_values(reply, capability, _BATCH)
+        shown, same = runs.shown_values(reply, capability, _BATCH,
+                                        brain.refusal_names(folder))
     # AND WHAT THE CARD'S OWN SCRIPT SET ONCE FROM LITERALS IS NAMED, NOT
     # PRINTED (row 5b-2113): read from the script this door sent.
     fixed = _card_constants(source, os.path.join(root, "brain", "fragments", folder,
                                                  "fragment.yaml"))
-    lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
+    shown, in_units = _in_units(shown, reply.get("providesEntries"),
+                                brain.result_units(folder))
+    lines.extend(_provides_lines(shown, in_units, reply.get("providesItems"),
                                  fixed)
                  or ([""] if same else []))
     lines.extend(runs.unchanged_line(same))
@@ -3421,7 +3425,10 @@ def revit_read(capability: str = "", values: str = "",
 
     lines.extend(_ignored_lines(undeclared, takeable))
 
-    left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
+    given, in_units = _in_units(reply.get("provides"), reply.get("providesEntries"),
+                                brain.result_units(folder))
+    left = _provides_lines(given, in_units, reply.get("providesItems"),
                            _card_constants(source, card))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
@@ -3661,7 +3668,10 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
 
     lines.extend(_ignored_lines(undeclared, takeable))
 
-    left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
+    given, in_units = _in_units(reply.get("provides"), reply.get("providesEntries"),
+                                brain.result_units(folder))
+    left = _provides_lines(given, in_units, reply.get("providesItems"),
                            _card_constants(source, card))
     lines.extend(left or ["", "  It left nothing behind to report."])
 

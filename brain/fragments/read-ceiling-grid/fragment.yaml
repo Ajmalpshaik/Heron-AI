@@ -39,9 +39,15 @@ contract:
     - name: spacingX
       role: result
       type: double
+      # In Revit's internal feet, as the API holds it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: spacingY
       role: result
       type: double
+      # In Revit's internal feet, as the API holds it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: anchor
       role: result
       type: XYZ
