@@ -562,8 +562,12 @@ jobs:
           # were on the not-runnable list until 2026-11-21, when "both drag in
           # native dependencies that break" was measured rather than repeated:
           # the lock installs on Linux from wheels alone, and all eight passed
-          # on Python 3.11. Each reads the server by importing it:
+          # on Python 3.11 (test_change_steps.py joined them 2026-12-03). Each reads
+          # the server by importing it:
           #
+          #   test_change_steps.py     a server-built change gated step by step
+          #                            (D-195), read from the server's own
+          #                            _gate_steps and revit_change
           #   test_checklist_tool.py   the chat's heron_checklist tool (docs/50);
           #                            the store and its run against a stand-in
           #                            server are test_checklists.py's
@@ -627,6 +631,7 @@ jobs:
           # Neither test was edited until it passed: the claims are unchanged
           # and both still fail if the thing they assert stops being true.
           printf '%s\n' \
+            test_change_steps.py \
             test_checklist_tool.py \
             test_commands_tool.py \
             test_loads_finalize.py \
