@@ -282,6 +282,12 @@ _KNOWN = {
                           "Revit is still showing the modeller the box asking whether to "
                           "delete these, and Heron stopped waiting - nothing is deleted now, "
                           "whatever they press"),
+    # D-222: the close box is still open, and it decides nothing any more -
+    # a Close pressed after Heron stopped waiting closes nothing.
+    "awaiting_close_answer": (RUNNING, WAIT,
+                          "Revit is still showing the modeller the box asking whether to "
+                          "close that test model without saving, and Heron stopped waiting - "
+                          "nothing is closed now, whatever they press"),
     # Q-86: a card that waits for the modeller's click, and Revit is still in
     # its pick after the longer wait it was given. The pick goes on; a click
     # made now reaches no chat. Asking again while it waits queues a second.

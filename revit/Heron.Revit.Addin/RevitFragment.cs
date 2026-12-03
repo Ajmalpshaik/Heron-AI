@@ -1472,8 +1472,13 @@ namespace Heron.Revit.Addin
             answer = WithIds(answer, state, Json.ReadString(request, "sendIds"));
 
             if (!writing) return WithCount(answer, counted);
-            if (ranOutside) return OutsideVerdict(answer, name, apply, askToKeep, target,
-                                                  counted, described);
+            // D-222: A CLOSE THE CARD ASKED FOR, decided here - after a clean
+            // run with no group open in the model it was aimed at, and only
+            // after the modeller pressed Close without saving in Revit's box.
+            if (ranOutside) return CloseAfterTheRun(OutsideVerdict(answer, name, apply, askToKeep,
+                                                                   target, counted, described),
+                                                    globals.__heron, app, target, request, client,
+                                                    risk);
             var verdict = WithVerdict(answer, apply, name, rolledBack, keptNote, said,
                                       nothingToAsk,
                                       answered != null && answered != Keep && answered != RestOfJob
@@ -5382,6 +5387,34 @@ namespace Heron.Revit.Addin
                     continue;
                 }
 
+                // D-222: the card's way to ask for a test model to be closed
+                // without saving. The add-in finds it, refuses or asks in
+                // Revit's own box, and closes it - after the run, never in it.
+                // ONLY BESIDE noGroupOpen: such a run changes nothing in the
+                // model it is aimed at, has no Keep box to answer first, and
+                // runs only as an Admin or a Publish job (D-192). Never on the
+                // read path.
+                if (name == CloseWithoutSavingNeed)
+                {
+                    if (reading || !DeclaresNeed(needs, NoGroupNeed))
+                    {
+                        return Json.Error("bad_contract",
+                            "This fragment asks Heron to close a model without saving it, which "
+                            + "runs only as an Admin job declaring " + NoGroupNeed + " (D-192, "
+                            + "D-222) - never as a read and never inside a change to the model. "
+                            + "Nothing was run and nothing was closed.");
+                    }
+                    bound.Add(name);
+                    globals.__heron[name] = CloseAsk.Bind(globals.__heron);
+                    lines.Append("Action<string> ").Append(name)
+                         .Append(" = (Action<string>)__heron[\"").Append(name)
+                         .Append("\"];\n");
+                    how.Add(name + " - Heron closes that model without saving only if this chat "
+                            + "made it, never the window in front, and only after you press Close "
+                            + "without saving in Revit's own box (D-222)");
+                    continue;
+                }
+
                 if (!IsIdentifier(name))
                 {
                     return Json.Error("bad_contract",
@@ -9156,6 +9189,17 @@ namespace Heron.Revit.Addin
         /// in brain/heron_fragment.py's AMBIENT.
         /// </summary>
         private const string SaveOtherWhenKeptNeed = "saveOtherWhenKept";
+
+        /// <summary>
+        /// D-222, 2026-12-03 (issue #1063): the ambient need through which a
+        /// card asks the ADD-IN to close a test model WITHOUT SAVING it - the
+        /// model's full path or title. Only a model this chat made, never the
+        /// window in front, and only after the modeller presses "Close without
+        /// saving" in Revit's own box - see RevitFragmentClose.cs. Bound only
+        /// beside noGroupOpen (D-192), on an Admin job. The same name is in
+        /// brain/heron_fragment.py's AMBIENT.
+        /// </summary>
+        private const string CloseWithoutSavingNeed = "closeWithoutSaving";
 
         /// <summary>True when the contract sent with the request declares this need.</summary>
         private static bool DeclaresNeed(IList<Dictionary<string, string>> needs, string wanted)

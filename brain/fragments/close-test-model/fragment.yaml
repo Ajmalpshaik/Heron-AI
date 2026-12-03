@@ -1,0 +1,110 @@
+heron-agent: HERON-REVIT-DOC-004
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-073
+semantic-identity: "close a test model Heron made in this chat without saving it, once the modeller says yes in Revit"
+kind: action
+domain: revit.document
+capability: CLOSE_TEST_MODEL
+version: 1
+source: OFFICIAL
+risk: ADMIN
+
+# VERSION 1 (2026-12-03) - D-222, the owner's answer on issue #1063 ("accept
+# every recommendation in the Recommendation for Ajmal (Q6) comment, as
+# written"): a NARROW close-without-saving. Never run in Revit; NEEDS-CHECKING
+# Group RW holds its run, with three negative cases.
+
+purpose: >
+  Closes a test model Heron made in this chat - a scratch family or project
+  from CREATE_FAMILY_DOCUMENT - WITHOUT SAVING IT, so it stops holding Revit's
+  memory once a test is over. Nothing else in Heron closes a model without
+  saving it.
+
+  **ONLY A MODEL HERON MADE IN THIS CHAT.** The add-in remembers each file a
+  Heron job started and saved where no file was, under the chat that asked,
+  until Revit closes. A model the modeller opened, one made in another chat,
+  one made before Revit last started, and one saved over by anything else are
+  refused - close those by hand.
+
+  **NEVER THE WINDOW IN FRONT** - Revit lets no tool close it - **and never the
+  model this request is aimed at.** A linked or workshared model is refused.
+
+  **ASKED FIRST IN REVIT'S OWN BOX, EVERY TIME** - "Close '<model>' without
+  saving?", like the Delete box (D-142), Ask to Keep and Ask to Delete on or
+  off. Keep it open is the default; Esc, the close button, an answer after
+  Heron stopped waiting and a box that closed by itself close nothing. Undo and
+  Discard cannot bring a closed model back, so the question comes before.
+
+  **THE FILE ON DISK IS NOT TOUCHED.** Only what is open and unsaved is lost.
+  The reply's `close` block says whether it closed, read back from what is
+  open, never assumed.
+
+  It changes nothing in the model it is aimed at and opens no transaction
+  (noGroupOpen, D-192). `SAVE_DOCUMENT` is the other job - it saves first,
+  and closes only a window with nothing unsaved.
+
+contract:
+  needs:
+    # D-192: the add-in runs this Admin job with no transaction group open in
+    # the model it is aimed at, which it changes nothing in.
+    - name: noGroupOpen
+      type: bool
+    - name: doc
+      type: Document
+    # The test model to close, as the modeller named it: its title, or its
+    # full file path. Never picked by Heron.
+    - name: modelName
+      type: string
+      source: request
+    # D-222: the add-in's close, after the run - only a model this chat made,
+    # never the window in front, and only after "Close without saving" is
+    # pressed in Revit's box.
+    - name: closeWithoutSaving
+      type: Action<string>
+      source: ambient
+  provides:
+    - name: closeAsked
+      # True when the run handed the model to the add-in. Asking is not
+      # closing: the reply's `close` block says whether it closed.
+      role: result
+      type: bool
+    - name: closeAskedFor
+      # The title of the open model the run found by that name.
+      role: result
+      type: string
+    - name: refused
+      # Why it declined, in the modeller's words - never a thing it did (D-52).
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  The card reads `Application.Documents`, `Document.Title`, `Document.PathName`,
+  `Document.IsLinked` and `Document.Equals`, present 2020 through 2027. The
+  add-in's close is `Document.Close(bool)`, `Document.IsModified`,
+  `Document.IsWorkshared` and `UIApplication.ActiveUIDocument`, and the record
+  of what Heron made is `ControlledApplication.DocumentSavedAs` with
+  `DocumentSavedAsEventArgs` and `DocumentSavingAsEventArgs.PathName` - each
+  found in every release 2020 to 2027 by tools/api-surface on 2026-12-03.
+  `Document.Close` "cannot close the currently active document" in every
+  release, which is why the window in front is refused before any box.
+
+# ROUTING - repeated in SAVE_DOCUMENT's own words, which stay its own.
+#
+#   "close that test project, don't save it" -> here
+#   "save the tyre family and close it"      -> SAVE_DOCUMENT (saves first)
+#   "close these view tabs"                  -> CLOSE_VIEW_TABS (views, not models)
+
+utterances:
+  - close that test project, don't save it
+  - close the test family you made without saving it
+  - close the scratch model without saving

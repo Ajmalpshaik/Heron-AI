@@ -490,13 +490,13 @@ namespace Heron.Revit.Addin
             private const uint WmClose = 0x0010;
             private readonly System.Threading.Timer _timer;
             private readonly uint _thread;
-            private readonly int _total;
+            private readonly Func<string, string, bool> _isTheBox;
             private int _closed;
 
-            private BoxCloser(TimeSpan after, int total)
+            private BoxCloser(TimeSpan after, Func<string, string, bool> isTheBox)
             {
                 _thread = GetCurrentThreadId();
-                _total = total;
+                _isTheBox = isTheBox;
                 _timer = new System.Threading.Timer(delegate { CloseTheBox(); }, null, after,
                                                     System.Threading.Timeout.InfiniteTimeSpan);
             }
@@ -504,7 +504,17 @@ namespace Heron.Revit.Addin
             /// <summary>A closer for the box about to be shown, or null when it has no deadline.</summary>
             internal static BoxCloser Start(TimeSpan? after, int total)
             {
-                return after.HasValue ? new BoxCloser(after.Value, total) : null;
+                return Start(after, (kind, title) => HeronDeleteQuestion.IsTheBox(kind, title, total));
+            }
+
+            /// <summary>
+            /// The same for another of Heron's boxes, told by its own test of a
+            /// window's class and title - D-222's Close box
+            /// (HeronCloseQuestion.IsTheBox).
+            /// </summary>
+            internal static BoxCloser Start(TimeSpan? after, Func<string, string, bool> isTheBox)
+            {
+                return after.HasValue && isTheBox != null ? new BoxCloser(after.Value, isTheBox) : null;
             }
 
             /// <summary>Did it close the box?</summary>
@@ -531,7 +541,7 @@ namespace Heron.Revit.Addin
                                            StringComparison.Ordinal)) return true;
                         var title = new System.Text.StringBuilder(256);
                         GetWindowText(window, title, title.Capacity);
-                        if (!HeronDeleteQuestion.IsTheBox(kind.ToString(), title.ToString(), _total))
+                        if (!_isTheBox(kind.ToString(), title.ToString()))
                             return true;
                         if (PostMessage(window, WmClose, IntPtr.Zero, IntPtr.Zero))
                             System.Threading.Interlocked.Exchange(ref _closed, 1);

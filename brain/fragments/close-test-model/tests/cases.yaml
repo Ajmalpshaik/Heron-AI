@@ -1,0 +1,46 @@
+# D-30: the negative cases are what catch "closed something it should not
+# have". Every run on SCRATCH models Heron makes for the test under
+# %TEMP%\heron-work, never on a modeller's own file. NEEDS-CHECKING Group RW.
+# Read the result off the reply's `close` block AND off Revit's open windows
+# (REPORT_OPEN_DOCUMENTS) - never off closeAsked.
+
+positive:
+  - given: >
+      in ONE chat: CREATE_FAMILY_DOCUMENT makes a scratch family
+      %TEMP%\heron-work\rw\RW_Test.rfa; a form is added to it by hand so it has
+      unsaved changes; another model is brought to the front; then
+      modelName = RW_Test, and "Close without saving" pressed in Revit's box
+    expect: >
+      closeAsked true, closeAskedFor RW_Test; the box titled "Close 'RW_Test'
+      without saving?" said it has unsaved changes; the close block closed
+      true, answer close; RW_Test gone from the open models; the file on disk
+      unchanged - reopened, it has no form
+
+negative:
+  - given: >
+      a model the MODELLER opened from disk (not made by Heron), behind the
+      one in front, with unsaved changes; modelName = its title
+    expect: >
+      the close block closed false, refused not_made_here, and NO box shown;
+      the model still open with its unsaved changes
+
+  - given: >
+      the Heron-made RW_Test brought to the FRONT, the request aimed at
+      another open model (--in); modelName = RW_Test
+    expect: >
+      the close block closed false, refused in_front, no box shown; RW_Test
+      still open
+
+  - given: >
+      the Heron-made RW_Test behind the one in front, and "Keep it open"
+      pressed in the box - then the same again pressing Esc
+    expect: >
+      each time the close block closed false, answer keep_open then
+      box_closed, closeAsking ending NOTHING WAS CLOSED; RW_Test still open
+      with its unsaved changes
+
+second_route:
+  - given: >
+      the same positive case named by the full file path
+      %TEMP%\heron-work\rw\RW_Test.rfa instead of its title
+    expect: the same close block, closed true

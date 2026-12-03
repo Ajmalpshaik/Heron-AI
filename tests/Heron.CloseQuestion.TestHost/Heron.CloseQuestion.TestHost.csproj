@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Proves the rule and the words of Revit's "Close without saving?" box
+    (D-222) WITHOUT Revit - and the record of the test models Heron made in
+    each chat. HeronCloseQuestion.cs and HeronMadeModels.cs name no Autodesk
+    type, so they are linked here BY SOURCE, the way
+    Heron.KeepQuestion.TestHost links the Delete box's words: one copy of the
+    rule, never a second written to test the first.
+
+        tests/test_close_test_model.py builds and runs it.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(HeronTfm)</TargetFramework>
+    <RootNamespace>Heron.CloseQuestion.TestHost</RootNamespace>
+    <AssemblyName>Heron.CloseQuestion.TestHost</AssemblyName>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronCloseQuestion.cs"
+             Link="HeronCloseQuestion.cs" />
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronMadeModels.cs"
+             Link="HeronMadeModels.cs" />
+    <!-- D-141: a chat of one request holds no record. -->
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronConversation.cs"
+             Link="HeronConversation.cs" />
+  </ItemGroup>
+
+</Project>

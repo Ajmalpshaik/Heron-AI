@@ -1,0 +1,31 @@
+# NEEDS-CHECKING Group RW - CLOSE_TEST_MODEL (D-222). Not unattended: the
+# positive case needs a person at Revit to press "Close without saving" in the
+# box, and every case needs the arrangement RW1 makes BY HAND first, in the
+# same chat, with no Revit restart in between:
+#
+#   RW1  CREATE_FAMILY_DOCUMENT  Metric Generic Model ->
+#        %TEMP%\heron-work\rw\RW_Test.rfa, one extrusion added by hand, NOT
+#        saved, another scratch model brought to the front
+#   and  a scratch project RW_Mine.rvt opened from disk BY HAND, one wall drawn,
+#        NOT saved, behind the one in front - the model Heron did not make
+#
+#     python tools/batch-prove.py tools/jobs/close-test-model-rw-2026-12-03.yaml --dry-run
+#
+# The negative case is a DIFFERENT model - one the modeller opened - never an
+# empty name: it must come back refused not_made_here with no box.
+
+model: scratch models under %TEMP%\heron-work\rw, Revit 2024
+
+jobs:
+  - fragment: close-test-model
+    set:
+      modelName: RW_Test
+    negative-set:
+      modelName: RW_Mine
+    note: >
+      Positive: the box titled "Close 'RW_Test' without saving?" comes up -
+      press Close without saving; the reply's close block says closed true and
+      RW_Test is gone from the open windows; its file on disk has no extrusion.
+      Negative: close block closed false, refused not_made_here, NO box, and
+      RW_Mine still open with its unsaved wall. Read both off the `close`
+      block, never off closeAsked.

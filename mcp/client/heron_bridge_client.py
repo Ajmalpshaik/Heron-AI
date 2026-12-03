@@ -2799,11 +2799,26 @@ def outward_not_taken_back(name, operation, reply):
     return OUTWARD_NOT_TAKEN_BACK % name
 
 
+def close_sentence(reply):
+    """What the close after the run did, as one line - or None when the run
+    asked for none (D-222). CLOSED or NOT CLOSED, then the add-in's own
+    sentence, which says what the modeller pressed in Revit's box."""
+    close = reply.get("close") if isinstance(reply, dict) else None
+    if not isinstance(close, dict):
+        return None
+    return "%s  %s" % ("CLOSED" if close.get("closed") is True else "NOT CLOSED",
+                       close.get("said") or "Revit's Heron did not say more")
+
+
 def print_save(reply):
-    """`save_sentence`, printed under a verdict when there is one."""
+    """`save_sentence`, printed under a verdict when there is one - and the
+    close after the run's, D-222, when the run asked for one."""
     said = save_sentence(reply)
     if said:
         print("    %s" % said)
+    closed = close_sentence(reply)
+    if closed:
+        print("    %s" % closed)
 
 
 def print_items(name, reply):
@@ -4240,6 +4255,9 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
                 said = save_sentence(reply)
                 if said:
                     told += " - and the save asked for with it: %s" % said
+                closed = close_sentence(reply)
+                if closed:
+                    told += " - and the close asked for with it: %s" % closed
             record = {"phase": phase, "ok": True,
                       "provides": reply.get("provides") or {},
                       "providesItems": reply.get("providesItems") or {},
