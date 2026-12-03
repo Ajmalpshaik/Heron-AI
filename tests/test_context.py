@@ -102,7 +102,11 @@ def main():
             SEARCH.index(store)
 
             print("1. The budget is enforced, not advisory")
-            ctx = CONTEXT.assemble(store, "select all ducts", revit="2024")
+            # "how many ducts are there", not "select all ducts", since
+            # 2026-12-03: the owner moved that sentence off FRG-ELE-001 (row
+            # 5b-1161, D-227), and every check here needs a sentence a card
+            # declares word for word.
+            ctx = CONTEXT.assemble(store, "how many ducts are there", revit="2024")
             over = CONTEXT.Part(CONTEXT.NEIGHBOUR, "x", "y", "z", "w")
             raised = False
             try:
@@ -145,7 +149,7 @@ def main():
             # 2019 heron_retrieve.find() returned `nothing` and assemble()
             # returned FILTER_ELEMENTS_BY_CATEGORY - a fragment declared for
             # 2020 and later, handed over as a confident answer.
-            old = CONTEXT.assemble(store, "select all ducts", revit="2019")
+            old = CONTEXT.assemble(store, "how many ducts are there", revit="2019")
             check(old.path == CONTEXT.SIMPLE,
                   "on a release the fragment does not support, the exact "
                   "phrasing does NOT take the cached path")
@@ -157,7 +161,7 @@ def main():
 
             refused = None
             try:
-                CONTEXT.assemble(store, "select all ducts",
+                CONTEXT.assemble(store, "how many ducts are there",
                                  path=CONTEXT.CACHED, revit="2019")
             except CONTEXT.SourceMissing as why:
                 refused = str(why)
@@ -167,7 +171,7 @@ def main():
                   "and the refusal says why: the wall has no door in it for a "
                   "good match")
 
-            still = CONTEXT.assemble(store, "select all ducts", revit="2024")
+            still = CONTEXT.assemble(store, "how many ducts are there", revit="2024")
             check(still.path == CONTEXT.CACHED,
                   "on a release it DOES support, the short circuit still works")
 
@@ -201,14 +205,14 @@ def main():
             check(got.path == CONTEXT.SIMPLE and got.assumed_path,
                   "an unclassified request defaults to SIMPLE and is MARKED "
                   "assumed")
-            got = CONTEXT.assemble(store, "select all ducts")
+            got = CONTEXT.assemble(store, "how many ducts are there")
             check(got.path == CONTEXT.CACHED and not got.assumed_path,
                   "a short circuit hit is DERIVED, not assumed - it is a fact "
                   "about the store, not a judgement about the user")
 
             print()
             print("6. Every part can say where it came from")
-            got = CONTEXT.assemble(store, "select all ducts",
+            got = CONTEXT.assemble(store, "how many ducts are there",
                                    path=CONTEXT.GENERATION, revit="2024")
             check(all(p.source for p in got.parts),
                   "no part has an empty source (%d part(s))" % len(got.parts))
@@ -259,7 +263,7 @@ def main():
             import time as _time
             started = _time.perf_counter()
             for _ in range(3):
-                CONTEXT.assemble(store, "select all ducts",
+                CONTEXT.assemble(store, "how many ducts are there",
                                  path=CONTEXT.GENERATION, revit="2024")
             each = (_time.perf_counter() - started) * 1000 / 3
             check(each < 150,
@@ -339,7 +343,7 @@ def main():
             # docstring; FULL_ONLY makes it a branch.
             sizes, requests = {}, {}
             for level in (CONTEXT.FULL, CONTEXT.OVERVIEW, CONTEXT.ABSTRACT):
-                got = CONTEXT.assemble(store, "select all ducts",
+                got = CONTEXT.assemble(store, "how many ducts are there",
                                        path=CONTEXT.GENERATION, revit="2024",
                                        depth=level)
                 sizes[level] = got.size
@@ -351,17 +355,17 @@ def main():
                   % (sizes[CONTEXT.ABSTRACT], sizes[CONTEXT.OVERVIEW],
                      sizes[CONTEXT.FULL]))
             check(len(set(requests.values())) == 1
-                  and requests[CONTEXT.ABSTRACT] == "select all ducts",
+                  and requests[CONTEXT.ABSTRACT] == "how many ducts are there",
                   "THE REQUEST IS BYTE FOR BYTE IDENTICAL AT EVERY DEPTH - it "
                   "is what a shortener would take first, and it is the one "
                   "thing that may never be shortened")
 
-            deep = CONTEXT.assemble(store, "select all ducts",
+            deep = CONTEXT.assemble(store, "how many ducts are there",
                                     path=CONTEXT.GENERATION, revit="2024")
             check(deep.reduced == [],
                   "a full packet reports NOTHING as reduced, so the marker "
                   "means something when it appears (docs/33 s5.6)")
-            shallow = CONTEXT.assemble(store, "select all ducts",
+            shallow = CONTEXT.assemble(store, "how many ducts are there",
                                        path=CONTEXT.GENERATION, revit="2024",
                                        depth=CONTEXT.ABSTRACT)
             check(len(shallow.reduced) >= 2,
@@ -505,7 +509,7 @@ def main():
             # guessing. Ask before calling - heron-ship 2a.
             levels = getattr(CONTEXT, "CONFIDENCE_LEVELS", None)
             check(levels is not None, "heron_context names its confidence levels")
-            exact = CONTEXT.assemble(store, "select all ducts", revit="2024")
+            exact = CONTEXT.assemble(store, "how many ducts are there", revit="2024")
             said = getattr(exact, "confidence", {}).get("capability", {})
             check(said.get("level") == getattr(CONTEXT, "EXACT", "exact"),
                   "a fragment's own declared phrasing is EXACT: %r"
