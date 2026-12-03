@@ -211,3 +211,9 @@ utterances:
   # Lines naming chairs or furniture pulled material QUESTIONS here.
   - change the material of these to walnut
   - make these sofas leather
+  # ADDED 2026-12-03 (session B13, rows 5b-1368 / issue #929): declaring
+  # "how much concrete is in the walls" on REPORT_MATERIAL_TAKEOFF - the
+  # owner's answer - tipped "change the material of this bench to concrete"
+  # (session S38's frozen set) from here to that read, on lexical. A request
+  # of the same shape holds it here; nothing else moved.
+  - change the material of these walls to concrete
