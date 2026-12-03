@@ -5,6 +5,16 @@ the five rules, are in [`.claude/skills/fragment-proving/SKILL.md`](../../.claud
 the runner is [`tools/batch-prove.py`](../batch-prove.py) and the skeleton writer
 [`tools/generate-jobs.py`](../generate-jobs.py) ([`tools/README.md`](../README.md) has both).
 
+## The file of 2026-12-03 - re-prove every STALE card
+
+[`stale-reprove-2026-12-03.yaml`](stale-reprove-2026-12-03.yaml) holds one job, command or note for every card
+`python tools/check-signatures.py` listed under STALE that day - signed, then its C# changed. Written in a cloud
+session with **no Revit; NOT RUN**. Its header is the morning-run note: which scratch model and which Revit
+release (2020 or 2024) each block needs, the `--only` command for each block, Ask to Keep off, Publish off
+except for the one PUBLISH command, the cards proved by tracking (D-53), and the cards whose `FILL IN` needs a
+model fact or a step by hand first. `--dry-run` on 2026-12-03: every job `WOULD RUN`; a `FILL IN` value is
+not caught by it (row 5b-264).
+
 ## The files of 2026-11-21 - one for every DRAFT card whose NEEDS-CHECKING group had none
 
 Written in a cloud session with **no Revit**, from each card's `tests/cases.yaml` and its group's rows.

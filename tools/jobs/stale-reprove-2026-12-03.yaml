@@ -1,0 +1,407 @@
+# RE-PROVE EVERY STALE CARD - written 2026-12-03 in a cloud session with NO Revit. NOT RUN.
+#
+# Every card `python tools/check-signatures.py` listed under STALE on 2026-12-03 is here: signed,
+# then impl/ changed. Each was checked against git: the newest commit whose impl/ hashed to the
+# signed fingerprint, then the diff to today. EVERY ONE CHANGED REAL CODE (not comments, not
+# message text only), so every one must be run again - D-30 working, not a fault. 21 are batch
+# jobs below; 3 are tracking commands and 1 is a PUBLISH command, in the note. The arrangements below are
+# copied from each card's own proof record, its NEEDS-CHECKING row and the job file that last ran
+# it; nothing new was invented. Each job's `note:` says where its values came from.
+#
+# ======================== MORNING-RUN NOTE - read before anything ========================
+#
+#   Ask to Keep ...... OFF on the ribbon (every run here is rolled back; nothing waits on a box).
+#   Publish .......... OFF for the batch. ON only for the one PUBLISH command at the bottom
+#                      (export-parameters-to-csv), then OFF again. No ADMIN card is here.
+#   Revit releases ... TWO. Block A on Revit 2020, block B on Revit 2024. Pin --session each time.
+#   Models ........... scratch copies only, under %TEMP%\heron-work, saved. Never a 4355-* job
+#                      model. Open one block's models, run that block with --only, close them.
+#   Unsigned drafts .. three cards already have a PASS on today's code that was never signed
+#                      (prove-fourth/fifth-stale-snowdon-revit2024-2026-11-24.yaml):
+#                      rename-workset, set-link-room-bounding, check-link-coordinates. If their
+#                      drafts are still in brain/proof-drafts/, READ AND SIGN THOSE and skip the
+#                      re-run. A real run stops on any draft already there until --replace.
+#   Signing .......... the owner's alone: `python brain/heron_validate.py accept <card> --by "..."`.
+#                      Nothing in this file signs anything.
+#
+# Dry run first, always:
+#     python tools/batch-prove.py tools/jobs/stale-reprove-2026-12-03.yaml --dry-run
+#
+# ---------- BLOCK A - Revit 2020 ----------
+# A1  "Night Rig 1126" (scratch copy of Samples\rme_advanced_sample_project.rvt,
+#     %TEMP%\heron-work\night-1126\model) and "Night Tag" (the area tag family the night used).
+#     python tools/batch-prove.py tools/jobs/stale-reprove-2026-12-03.yaml --unattended --session <2020 pid> --report a1.json --only report-level-elevations --only report-element-dependencies --only report-constraints --only move-elements --only place-accessory-on-run
+# A2  "P1102 STR" (scratch copy of rst_advanced_sample_project.rvt, %TEMP%\heron-work\prove-1102).
+#     ... --report a2.json --only report-structural-loads
+# A3  "NR Spaces Host 2" (Group NR's two-phase host, P1102 ARCH.rvt linked, Room Bounding on).
+#     ... --report a3.json --only sync-spaces-with-linked-rooms
+# A4  "Heron JM Curtain" (Group JM's scratch copy of Project1: mass "Heron JM Tower", wall "Heron JM Wall").
+#     ... --report a4.json --only create-curtain-system
+# A5  "Heron Prove Unit" (Group IR's scratch MEP family, %TEMP%\heron-work).
+#     ... --report a5.json --only set-family-connector-roles
+# A6  "Heron Capture Test" (the 2026-10-22 proof's model, 47 sleeves).          HAS A FILL IN
+#     ... --report a6.json --only check-sleeve-size
+# A7  "Project2" (2020 scratch, ONE design option made by hand first) + "Night Rig 1126".   NEEDS HANDS
+#     ... --report a7.json --only report-design-options
+#
+# ---------- BLOCK B - Revit 2024 ----------
+# B1  "Snowdon Towers Sample Architectural" (Revit's own sample, never saved; workshared, six links,
+#     user worksets Workset1 and Shared Levels and Grids), with "Project2" (no links) and
+#     "Heron Reads Test" (not workshared) open beside it.
+#     python tools/batch-prove.py tools/jobs/stale-reprove-2026-12-03.yaml --unattended --session <2024 pid> --report b1.json --only check-link-coordinates --only report-element-ownership --only rename-workset --only set-link-room-bounding
+# B2  "links-mk" (Group MK: nothing linked, scan.rcp and structure.ifc beside it).
+#     ... --report b2.json --only link-files
+# B3  "oq-snowdon" (scratch copy of Snowdon Towers Sample HVAC, its six links loaded).
+#     ... --report b3.json --only reload-links
+# B4  "Snowdon HVAC - schematic proof" (saved scratch copy of Snowdon Towers Sample HVAC).
+#     ... --report b4.json --only draw-mep-schematic
+# B5  "Heron Repairs Test" (Group DQ's rig: five walls with parts, grid HERON CUT, level HERON HIGH).
+#     ... --report b5.json --only divide-parts
+# B6  "P1102 Box" and "P1102 Light24" (M_Box.rfa and M_Downlight - Recessed Can.rfa copies).
+#     ... --report b6.json --only report-divided-surfaces
+#
+# ---------- NEEDS HANDS FIRST (cannot be arranged by a setup step) ----------
+# create-conceptual-form - Revit 2024 (Group QM). "Heron QM Loft": a new Metric Mass family, a
+#     level at 3000 mm, two closed rectangles of reference lines drawn by hand (QM1). Then write
+#     the eight line ids over the FILL IN values below and run --only create-conceptual-form.
+# report-constraints (in A1) - RD3: lock a dimension between two walls of Night Rig 1126 and save;
+#     write those two walls' ids over its FILL IN.
+# report-design-options (A7) - Revit has no Heron card that MAKES a design option; one is made by
+#     hand in Project2 (Manage > Design Options), as the 2026-09-13 proof's positive was.
+#
+# ---------- NOT A BATCH JOB - proved by TRACKING (D-53), one command each ----------
+# These three cannot come back empty in any model; their signed proofs were tracking proofs.
+# read-room-geometry (Revit 2024, "test projject" - its proof's own rooms):
+#     python mcp/client/heron_bridge_client.py validate --session <2024 pid> --in "test projject" --out brain/proof-drafts/runs/read-room-geometry.json --vary "room=Room 5|Room 7|Room 6" --vary-field area read-room-geometry
+#     Version 3's own change (two shafts -> holeLoops 2 x 4 curves) is Group OU's OU17 and needs a
+#     room drawn round two room-separation boxes - not in this file.
+# report-browser-organization (Revit 2024, "Night Rig 1124" - its proof's arrangement):
+#     python mcp/client/heron_bridge_client.py validate --session <2024 pid> --in "Night Rig 1124" --out brain/proof-drafts/runs/report-browser-organization.json --write --setup create-sheets --set titleBlockName=none --vary "numbers=HZ-T1|HZ-T1,HZ-T2|HZ-T1,HZ-T2,HZ-T3" --vary-field organization report-browser-organization
+# report-category-overrides (Revit 2024, "Project2" - its proof's three views):
+#     python mcp/client/heron_bridge_client.py validate --session <2024 pid> --in "Project2" --out brain/proof-drafts/runs/report-category-overrides.json --vary "view=FloorPlan: L1 - Architectural|FloorPlan: Site|FloorPlan: L2 - Architectural" --vary-field hiddenCategories report-category-overrides
+#     A batch negative was tried on 2026-11-24 (night-rig-5) and came back NEG NOT EMPTY: every
+#     view hides some category, and hiddenCategories is a result. Version 6's own rows are Group PN.
+#
+# ---------- PUBLISH - never in a batch (D-106); the owner's Publish switch ON, then OFF ----------
+# export-parameters-to-csv (Revit 2020, "Night Rig 1126"; the CSV lands in a scratch folder and is
+# NOT unwritten by the rollback):
+#     python mcp/client/heron_bridge_client.py validate export-parameters-to-csv --allow-publish --write --session <2020 pid> --in "Night Rig 1126" --setup filter-elements-by-category --setup set-selection --set "category=Ducts" --set "inViewOnly=Callout of Level 1 HVAC WSHP TYP" --set "parameterNames=System Type" --set "csvPath=C:/Users/ajmal/AppData/Local/Temp/heron-work/stale-1203/params.csv" --negative-set "category=Ducts" --negative-set "inViewOnly=Callout of Level 1 HVAC WSHP TYP" --negative-set "parameterNames=ZZZNOTHINGHERE" --negative-set "csvPath=C:/Users/ajmal/AppData/Local/Temp/heron-work/stale-1203/params-neg.csv"
+#     Pass looks like: positive `written` above 0 and one row per duct; negative `written` 0, the
+#     unknown parameter named. Make the stale-1203 folder first.
+#
+# ==========================================================================================
+
+model: "Two releases - see the MORNING-RUN NOTE. Block A Revit 2020 scratch copies (Night Rig 1126, P1102 STR, NR Spaces Host 2, Heron JM Curtain, Heron Prove Unit, Heron Capture Test, Project2); block B Revit 2024 (Snowdon Towers Sample Architectural, links-mk, oq-snowdon, Snowdon HVAC - schematic proof, Heron Repairs Test, P1102 Box, Heron QM Loft)"
+
+defaults:
+  setup: []
+
+jobs:
+  # =============================== BLOCK A - Revit 2020 ===============================
+
+  # ---- A1: Night Rig 1126 - reads first ----
+  - fragment: report-level-elevations
+    in: "Night Rig 1126"
+    expect: levels
+    negative-in: "Night Tag"
+    note: >
+      Version 8, Group RD's RD4 (issue #1482), arrangement of night-1126-r2. Positive: the sample's
+      levels, `storeys` as version 7 gave it. Negative, the area tag family: `levels` and `storeys`
+      0 item(s), NO line saying every level is marked, findings opening "0 level(s), bottom to top".
+      Versions 6 and 7 (links, datums) are Group RA, by hand.
+
+  - fragment: report-element-dependencies
+    in: "Night Rig 1126"
+    setup: [filter-elements-by-id, set-selection]
+    expect: dependents
+    setup-set: {elementIds: "573604, 573606, 573609"}
+    negative-setup-set: {elementIds: "573780, 573782, 576037"}
+    note: >
+      Version 4 (row 5b-2061), Groups RD (RD2) and QT, ids from night-1126-r2. Confirm first that
+      573604/573606/573609 are elements something goes with (a tagged duct, a door in a wall); the
+      negative ids are the night's three free walls. Positive: `dependents` names what goes with
+      them, `goesTotal` what Revit's Delete box would show. Negative: `dependents` 0 entry(ies), the
+      three walls in `standalone`, `dependentsUnread` empty - an id there is Revit refusing to say,
+      write it down (QT6).
+
+  - fragment: report-constraints
+    in: "Night Rig 1126"
+    setup: [filter-elements-by-id, set-selection]
+    expect: constrainedBy
+    setup-set: {elementIds: "FILL IN - the two walls RD3's locked dimension joins"}
+    negative-setup-set: {elementIds: "573780, 573782, 576037"}
+    note: >
+      Version 3, Group RD's RD3. NEEDS HANDS FIRST: lock a dimension between two walls of Night
+      Rig 1126 and save; their ids go above. Positive: each wall names the other in `lockedTo`, the
+      dimension in `constrainedBy`. Negative, the three free walls: `constrainedBy` and `lockedTo`
+      0 entry(ies), all three in `unconstrained`.
+
+  # ---- A1: Night Rig 1126 - changes, every one rolled back ----
+  - fragment: move-elements
+    in: "Night Rig 1126"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: moved
+    set: {category: "Sprinklers", levelId: "Level 2", offset: "0,0,200"}
+    negative-set: {category: "Sprinklers", levelId: "Level 2", offset: "0,0,0"}
+    note: >
+      Version 6 (row 5b-2054), Group QS's QS10 in a project: the same sprinklers, a real offset
+      against a zero one. Binding note "elements from the selection (N)" - N the Level 2 sprinklers.
+      Positive: `moved` N, `movedIds` all of them. Negative: refused before anything is tried -
+      moved 0 and `movedIds`, `partly` empty. The family-form rows (QS2, QS3, QS8, QS11 in
+      qs-scratch) are one-at-a-time work, not this job.
+
+  - fragment: place-accessory-on-run
+    in: "Night Rig 1126"
+    write: true
+    setup: [filter-elements-by-category, set-selection, load-family]
+    expect: placed
+    set:
+      categories: "Ducts"
+      inViewOnly: "Callout of Level 1 HVAC WSHP TYP"
+      familyPath: "C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Duct/Accessories/Dampers/M_Fire Damper - Rectangular - Simple.rfa"
+      reload: false
+      overwriteValues: false
+      accessorySymbol: "M_Fire Damper - Rectangular - Simple: Standard"
+      positionAlong: 0.5
+    negative-set:
+      categories: "Duct Fittings, Air Terminals"
+      inViewOnly: "Callout of Level 1 HVAC WSHP TYP"
+      familyPath: "C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Duct/Accessories/Dampers/M_Fire Damper - Rectangular - Simple.rfa"
+      reload: false
+      overwriteValues: false
+      accessorySymbol: "M_Fire Damper - Rectangular - Simple: Standard"
+      positionAlong: 0.5
+    note: >
+      Version 2 (row 5b-1119), Group OR's OR8 (c)(d) and OR9 (a) - or-p1102-mep's arrangement on
+      the same sample. load-family answering "already loaded" is fine. Positive: binding note
+      "elements from the selection (10)", `placed` 10, `leftSevered` and `notTurned` empty, no
+      "modified to be in the opposite direction" failure. Negative, fittings and terminals: placed
+      0, every element in `notARun`.
+
+  # ---- A2: P1102 STR ----
+  - fragment: report-structural-loads
+    in: "P1102 STR"
+    setup: [filter-elements-by-category, set-selection]
+    expect: loadCount
+    setup-set: {categories: "Floors"}
+    negative-setup-set: {categories: "Structural Columns", inViewOnly: "02 - Floor"}
+    set: {show: "loads; cases"}
+    negative-set: {show: "loads; cases"}
+    note: >
+      Version 3 (row 5b-1640), Group OU's OU15 and NX2 - ou2-p1102-str verbatim. Positive: binding
+      note "elements from the selection (5)", loadCount 5, the "Load cases (3):" lines naming the
+      category Analyze > Load Cases shows (DL1 Dead Loads, LL1 Live Loads, SNOW1 Snow) and NO
+      "category ?". Negative, the 133 columns: loadCount 0, boundaryCount 0.
+
+  # ---- A3: NR Spaces Host 2 ----
+  - fragment: sync-spaces-with-linked-rooms
+    in: "NR Spaces Host 2"
+    write: true
+    expect: created
+    set: {linkName: "P1102 ARCH.rvt", phaseName: "Existing", updateNames: false}
+    negative-set: {linkName: "P1102 ARCH.rvt", phaseName: "New Construction", updateNames: false}
+    note: >
+      Version 3, Group OR's OR19 - or-nr-spaces-host-2 verbatim. Negative: created 0, renamed 0,
+      alreadyMatching about 91, no box. Positive: write down which came - spaces created with a line
+      each, or `wrongPhase` holding them with the first finding saying Revit put them elsewhere (that
+      is POSITIVE EMPTY here and a finding, not a fault of the job). If linkName answers two links,
+      use the whole name the refusal lists.
+
+  # ---- A4: Heron JM Curtain ----
+  - fragment: create-curtain-system
+    in: "Heron JM Curtain"
+    write: true
+    expect: created
+    set: {host: "Heron JM Tower", curtainSystemType: "Heron JM 1500"}
+    negative-set: {host: "Heron JM Wall", curtainSystemType: "Heron JM 1500"}
+    note: >
+      Version 2 (S16, faces chosen, never doubled), Group JM's JM2/JM9 shape from
+      create-curtain-system.yaml. Positive (faces left out, so "vertical"): created 1, facesAsked 4,
+      facesTaken 4, alreadyNear 0, alreadyGlazed 0. Negative: created empty, refused naming the wall
+      "Heron JM Wall" as not a mass or a generic model, ending NOTHING WAS MADE. Group QK's
+      sloped-face and already-glazed rows need a hand-made curtain system first - not this job.
+
+  # ---- A5: Heron Prove Unit (family) ----
+  - fragment: set-family-connector-roles
+    in: "Heron Prove Unit"
+    write: true
+    expect: changed
+    set: {connectors: "2581", settings: "flowConfiguration=Fixture Units", primary: "", links: ""}
+    negative-set: {connectors: "2579", settings: "flowConfiguration=Fixture Units", primary: "", links: ""}
+    note: >
+      Version 8 (row 5b-2131), Group IR's IR18 (a) and IR17 (c) as the negative. Check first, with
+      report-family-connectors, that pipe connector 2581 (Sanitary) reads Flow Bidirectional and Flow
+      Configuration Calculated - a kept run on 2026-12-02 may have left it otherwise; 2579 is the
+      Supply Air duct connector. Positive: `changed` holds "Flow Configuration Calculated -> Fixture
+      Units." AND "Flow Direction Bidirectional -> In - not asked; Revit changed it itself in this
+      call."; no other connector gains a "not asked" line. Negative: refused before anything changes
+      (Fixture Units is not a duct connector's word), `changed` empty. IR18 (b) and (c) by hand.
+
+  # ---- A6: Heron Capture Test ----
+  - fragment: check-sleeve-size
+    in: "Heron Capture Test"
+    setup: [filter-elements-by-category, set-selection]
+    expect: orphaned
+    setup-set: {categoryName: "FILL IN - the category Heron Capture Test's 47 sleeves are in"}
+    negative-setup-set: {categoryName: "Levels", inViewOnly: "Elevation: North - Mech"}
+    set: {annularClearance: 25, maxOversize: 50}
+    negative-set: {annularClearance: 25, maxOversize: 50}
+    note: >
+      Version 3 (row 5b-1879), arrangement of its 2026-10-22 proof - the positive's category was not
+      written into the record, so it is FILL IN (the proof's binding note: "sleeves from the selection
+      (47)"). generate-jobs calls this card unarrangeable because `sleeves` is not named `elements`;
+      the proof bound it from the selection all the same. Positive: 47 checked, `orphaned` about 44.
+      Negative, the levels: `undersized` and `orphaned` empty. Group QY's QY8/QY9 (a sleeve with two
+      pipes) need qy-scratch built first - not this job.
+
+  # ---- A7: Project2 (one design option made by hand) ----
+  - fragment: report-design-options
+    in: "Project2"
+    expect: optionCount
+    negative-in: "Night Rig 1126"
+    note: >
+      Version 2 (WN-7), Group QH's QH1 - qh-wn7-batch1, with Night Rig 1126 (the same sample as P1102
+      MEP) as the project with none. NEEDS HANDS: one design option made in Project2 first.
+      Negative first: optionCount 0, the "this project has NO design options" sentence,
+      unresolvedElements 0. Positive: the option under its set, marked primary; unresolvedElements
+      written down (0 expected).
+
+  # =============================== BLOCK B - Revit 2024 ===============================
+
+  # ---- B1: Snowdon Towers Sample Architectural - reads first ----
+  - fragment: check-link-coordinates
+    in: "Snowdon Towers Sample Architectural"
+    expect: coordinates
+    set: {toleranceMm: 0}
+    negative-in: "Project2"
+    negative-set: {toleranceMm: 0}
+    note: >
+      Version 2 (row 5b-1122) - prove-fourth-stale verbatim; it PASSED on this code on 2026-11-24 and
+      was never signed: sign that draft if it is still there. Positive: Snowdon's six links, each
+      placement's coordinates. Negative, Project2 with no links: `coordinates` empty.
+
+  - fragment: report-element-ownership
+    in: "Snowdon Towers Sample Architectural"
+    setup: [filter-elements-by-category, set-selection]
+    expect: owners
+    setup-set: {category: "Walls", inViewOnly: "FloorPlan: L2"}
+    negative-in: "Heron Reads Test"
+    negative-setup-set: {category: "Walls"}
+    note: >
+      Version 3 (WN-5). The basic D-30 pair, as version 2's proof: a workshared model's walls against
+      a model that is not workshared. Positive: `owners`, `creators` and `lastChangedBy` one entry per
+      wall. Negative: `notWorkshared` true, every result empty - a word in `centralStatus` there is the
+      failure. Version 3's own change, `changedInCentral`, needs a central with a second local
+      (Group OU's OU18) - by hand, not this job.
+
+  # ---- B1: changes, rolled back ----
+  - fragment: rename-workset
+    in: "Snowdon Towers Sample Architectural"
+    write: true
+    expect: renamed
+    set: {worksetName: "Workset1", newName: "Heron Prove Workset", deleteInstead: false}
+    negative-set: {worksetName: "Heron No Such Workset 1203", newName: "Heron Prove Workset", deleteInstead: false}
+    note: >
+      Version 2 - prove-fifth-stale verbatim; it PASSED on this code on 2026-11-24 and was never
+      signed: sign that draft if it is still there. Positive: renamed true. Negative: renamed false,
+      `refused` one whole sentence (Group OP's OP6).
+
+  - fragment: set-link-room-bounding
+    in: "Snowdon Towers Sample Architectural"
+    write: true
+    expect: changed
+    set: {linkName: "Snowdon Towers Sample Structural.rvt", roomBounding: true}
+    negative-set: {linkName: "No Such Link.rvt", roomBounding: true}
+    note: >
+      Version 3 (row 5b-1534) - prove-fifth-stale verbatim; it PASSED on this code on 2026-11-24 and
+      was never signed: sign that draft if it is still there. The Structural link reads Room
+      Bounding: no. Positive changed 1. Negative: refused, changed 0.
+
+  # ---- B2: links-mk ----
+  - fragment: link-files
+    in: "links-mk"
+    write: true
+    expect: linkedIds
+    set: {paths: "C:\\Users\\ajmal\\AppData\\Local\\Temp\\heron-work\\link-mk\\scan.rcp", placement: "origin", viewName: ""}
+    negative-set: {paths: "C:\\Users\\ajmal\\AppData\\Local\\Temp\\heron-work\\link-mk\\structure.ifc", placement: "origin", viewName: ""}
+    note: >
+      Version 3 (rows 5b-1124, 5b-1121), Group MK's MK2 - point-cloud-reload-images-mk verbatim, on
+      Revit 2024 because on Revit 2020 a Revit link reads `linked 0` (row 5b-2066, OPEN). Negative:
+      linked 0, "structure.ifc: an IFC file is not linked here ...". Positive: linked 1, one point
+      cloud. Version 3's own change is how a REVIT link is read back; a point cloud reads as version
+      2. To cover it, the owner may also run this job with paths = a Revit 2024 .rvt copied into
+      link-mk (FILL IN its path) - whether that leg is needed before signing is his call.
+
+  # ---- B3: oq-snowdon ----
+  - fragment: reload-links
+    in: "oq-snowdon"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: done
+    set: {category: "RVT Links", unload: false}
+    negative-set: {category: "Ducts", inViewOnly: "FloorPlan: M1", unload: false}
+    note: >
+      Version 3 (row 73), Group OQ's OQ7 - oq-oq-snowdon verbatim. EXPECT TROUBLE: on Revit 2020
+      Revit refuses Reload() while Heron's transaction group is open (row 5b-2072, OPEN), and row 73
+      measured the unload refused inside one. Write down what Revit 2024 does. If POSITIVE EMPTY
+      with Revit's refusal, that is row 5b-2072 on 2024 too - add it to that row, not a new one.
+      Negative: done 0, the ducts in `notLinks`.
+
+  # ---- B4: Snowdon HVAC - schematic proof ----
+  - fragment: draw-mep-schematic
+    in: "Snowdon HVAC - schematic proof"
+    write: true
+    expect: viewId
+    set: {systemName: "Mechanical Supply Air 1"}
+    negative-set: {systemName: "ZZZ No Such System"}
+    note: >
+      Version 2, Group OR's OR6 - or-snowdon-schematic-proof verbatim. Negative: refused naming the
+      systems the model has, viewId null. Positive: a new drafting view "Schematic - Mechanical
+      Supply Air 1", 4 nodes, 4 segments, 2 terminals as version 1's proof; no run label reading a
+      bare "0.00 in-wg" where that run's Pressure Drop is above 0.
+
+  # ---- B5: Heron Repairs Test ----
+  - fragment: divide-parts
+    in: "Heron Repairs Test"
+    write: true
+    setup: [filter-elements-by-category]
+    keep-chain: true
+    expect: divided
+    setup-set: {category: "Parts"}
+    negative-setup-set: {category: "Parts"}
+    set: {cutterNames: "HERON CUT"}
+    negative-set: {cutterNames: "HERON HIGH"}
+    note: >
+      Version 3 (row 5b-1515), Group OU's OU20 - ou-heron-repairs-test verbatim. Positive: divided 3
+      (not 5), partCountBefore 5, partCountAfter 8, the two missed parts named. Negative, a level above
+      every wall: refused "no part was cut ... NOTHING WAS DIVIDED.", divided 0.
+
+  # ---- B6: P1102 Box / P1102 Light24 ----
+  - fragment: report-divided-surfaces
+    in: "P1102 Box"
+    write: true
+    setup: [divide-family-surface]
+    expect: surfaceCount
+    set: {form: "bcb0b59e-99d9-418b-a20c-4ca018a12198-0000786e", face: "top", uGrid: "20", vGrid: "4", pattern: "", withNodes: true}
+    negative-in: "P1102 Light24"
+    negative-set: {form: "bcb0b59e-99d9-418b-a20c-4ca018a12198-0000786e", face: "top", uGrid: "20", vGrid: "4", pattern: "", withNodes: true}
+    note: >
+      Version 4, Groups PB (PB1, PB2) and PK (PK5) - pb-pk-p1102-box verbatim; the setup divides the
+      box's top inside the rolled-back run. Negative, the downlight: surfaceCount 0, no finding names
+      BV21. Positive: surfaceCount 1, its line "U rule FixedNumber 20, ... V rule FixedNumber 4 ...",
+      no bracketed count beside a rule, the node list stopping at 50.
+
+  # ---- NEEDS HANDS FIRST: Heron QM Loft (Revit 2024) ----
+  - fragment: create-conceptual-form
+    in: "Heron QM Loft"
+    write: true
+    expect: formId
+    set: {profiles: "FILL IN - LOW-1,LOW-2,LOW-3,LOW-4 | TOP-1,TOP-2,TOP-3,TOP-4 (the eight reference-line ids)", depthMm: "", path: "", axis: "", angleDegrees: "", solid: true}
+    negative-set: {profiles: "FILL IN - the same eight ids, same order", depthMm: "500", path: "", axis: "", angleDegrees: "", solid: true}
+    note: >
+      Version 2, Group QM's QM1 - conceptual-form-loft-qm's arrangement (its header has the five
+      minutes by hand: Metric Mass family, a level at 3000 mm, a 6000 x 3000 rectangle on Level 1 and
+      a 4000 x 2000 one at 3000 mm, reference lines). Positive: a solid loft, volume about 38000 L.
+      Negative: a depth with two profiles, refused before anything is made, formId empty. QM2/QM3
+      (the words after a loft Revit refuses) are asked in a chat.
