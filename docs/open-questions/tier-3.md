@@ -1522,7 +1522,7 @@ No option is recommended here: the session that found this was asked to record t
 
 ---
 
-### 🟡 Q-105 — Before the yes on a delete, may Heron try the delete and put it back, so the number it asks about is Revit's own? *(asked 2026-12-01, row 5b-2061)*
+### ✅ Q-105 — Before the yes on a delete, may Heron try the delete and put it back, so the number it asks about is Revit's own? → **(a) Yes - the job methods try the delete first** *(asked 2026-12-01, row 5b-2061, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1604](https://github.com/Ajmalpshaik/Heron-AI/issues/1604) since 2026-12-01** - the owner answers there.
 
@@ -1539,6 +1539,8 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (a)** - it gives the right number at the first yes without changing what a read may do. The session that found this did not make the change: it moves every delete method, which is your call.
 
 **Nothing is changed until this is answered.** **Not checked:** what the three no-category elements are, and whether one room alone takes any of them or only the last ones do (NEEDS-CHECKING [Group QT](../needs-checking/group-qt.md), QT6); whether a preview of a DRAFT `DELETE_ELEMENTS` through `revit_change` is put back without a Keep or Discard box on every release.
+
+**Answer:** (a), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to [issue #1604](https://github.com/Ajmalpshaik/Heron-AI/issues/1604#issuecomment-7376325939): *"(a) - job methods preview DELETE_ELEMENTS first, so the first yes already names Revit's own count, then ask"*. Promoted as [D-214](../decisions/D-214.md). **What changed:** every job method that deletes with `DELETE_ELEMENTS` - `delete-by-id`, `builders-work-layout`, `health-audit-cleanup` (steps 7 and 9), `replace-in-place-family` (Stage 10), and the deletes in passing in `family-creation` and `structural-family-creation` - now runs it first through `revit_change` with `dry_run=true` and the same `expect_from`, asks the yes on that run's `deleted` count, and sends the delete with `expectedCount=` that count after the find again. `REPORT_ELEMENT_DEPENDENCIES` stays a read and still names what goes; its `goesTotal` is no longer the count asked on. The yes before the delete, Revit's Delete box (D-142) and the `expectedCount` stop are unchanged. [`tests/test_delete_preview_methods.py`](../../tests/test_delete_preview_methods.py) holds it, and fails on the methods as they were. **Not run in Revit:** NEEDS-CHECKING [Group QT](../needs-checking/group-qt.md), QT7 (issue [#1670](https://github.com/Ajmalpshaik/Heron-AI/issues/1670)) - that the dry run is put back with no box on 2020 and 2024 and the real delete's count is the dry run's. **Left as it was:** deletes by other tools - `REMOVE_TAGS`, `EDIT_REVISION_CLOUDS`, a view filter deleted from the project - do not go through `DELETE_ELEMENTS` and were not part of this question; `DELETE_ELEMENTS`' own card still says the count comes from `goesTotal` ([row 5b-2136](../fragment-issues/row-5b-2136.md), issue [#1669](https://github.com/Ajmalpshaik/Heron-AI/issues/1669)).
 
 ---
 

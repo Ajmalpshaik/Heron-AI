@@ -151,13 +151,14 @@ purpose: |
        alone.
   2. What Revit deletes with them.
      -> REPORT_ELEMENT_DEPENDENCIES (DRAFT, a read): it runs through
-        revit_read and says DRAFT; Stage 10's DELETE_ELEMENTS count is the
-        check on it. Revit's own dependents - tags, hosted elements, an
+        revit_read and says DRAFT; Stage 10's dry run of DELETE_ELEMENTS
+        gives Revit's own count, and that is the count asked on. Revit's own dependents - tags, hosted elements, an
         in-place family's parts - and, since its version 2 (row 5b-1990),
         every dimension IN EVERY VIEW that measures to them or to a
         dependent, one line each in `dimensionLines`: its view, DELETED (too
         few references left) or CUT (a string that stays, changed).
-        `goesTotal` is how many the delete is expected to take.
+        `goesTotal` is what Revit lists one element at a time - the delete
+        can take more (row 5b-2061).
      * Keep it all - Stages 9 and 10 name it. It cannot see a reference from a
        linked model, nor what a delete changes in a view itself.
 
@@ -403,32 +404,46 @@ purpose: |
   own list.
   1. Read what goes, again, fresh.
      -> REPORT_ELEMENT_DEPENDENCIES (DRAFT, a read) on the old ones: it runs
-        and says DRAFT, and item 3's count is the check on it.
-  2. Ask the yes, naming everything.
-     -> no Heron tool: the question names the families and the count AND
-        every dependent by kind and view - which tags Stage 9 copied, every
-        tag that will simply go, every dimension DELETED and every dimension
-        CUT from `dimensionLines`, each with its view - and `goesTotal`, the
-        number Revit's Delete box should show. Any `dimensionsUnread` is said
-        too: those were not checked.
-  3. Delete.
+        and says DRAFT. It names what goes and every dimension cut; item 2's
+        dry run counts it.
+  2. Try the delete and put it back - Revit's own count, before the yes
+     (Q-105, the owner's answer of 2026-12-03).
      -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
-        0's categories; then DELETE_ELEMENTS (PROVEN), expectedCount= that
-        `goesTotal` and expect_from="select-by-parameter-value where
-        matchText=<old family>" - never without the expect_from, which
-        deletes whatever is selected in the window.
+        0's categories; then DELETE_ELEMENTS (PROVEN) through revit_change
+        with dry_run=true and expect_from="select-by-parameter-value where
+        matchText=<old family>". Revit deletes them, Heron reads what went,
+        and Revit puts it all back - nothing is kept and no box is shown.
+        Its `deleted` count, by category in `deletedByCategory`, is what
+        the delete really takes; anything it takes that item 1 did not
+        name is in its `deletedWhat`, by id.
+  3. Ask the yes, naming everything.
+     -> no Heron tool: the question names the families AND every dependent
+        by kind and view - which tags Stage 9 copied, every tag that will
+        simply go, every dimension DELETED and every dimension CUT from
+        `dimensionLines`, each with its view - and the dry run's count, the
+        number Revit's Delete box will show. Where that count is more than
+        `goesTotal`, the extras are named by category and id. Any
+        `dimensionsUnread` is said too: those were not checked.
+  4. Delete.
+     -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
+        0's categories - expect_from names the ONE call that ran last, and
+        that was the dry run; then DELETE_ELEMENTS (PROVEN), expectedCount=
+        the dry run's `deleted` count and expect_from="select-by-parameter-value
+        where matchText=<old family>" - never without the expect_from,
+        which deletes whatever is selected in the window.
      * HERON STOPS BEFORE ANYTHING GOES WHEN THE COUNT DIFFERS (DELETE_ELEMENTS
        version 4, row 5b-1990): it tries the whole delete and rolls it back
-       first, and when Revit's own count is not `goesTotal` it deletes
-       NOTHING and refuses, with Revit's list in `refusedWhy` (version 5, row
-       5b-2060) - by category, and every id beyond the old ones. Then name
-       that list, ask the yes again with Revit's count, and send
-       DELETE_ELEMENTS with expectedCount= that count; never leave
-       expectedCount out to get past the stop.
+       first, and when Revit's own count is not the one the yes named - the
+       model changed since the dry run - it deletes NOTHING and refuses,
+       with Revit's list in `refusedWhy` (version 5, row 5b-2060) - by
+       category, and every id beyond the old ones. Then name that list, ask
+       the yes again with Revit's count, and send DELETE_ELEMENTS with
+       expectedCount= that count; never leave expectedCount out to get past
+       the stop.
      * REVIT'S DELETE BOX STILL NAMES HOW MANY IT WILL DELETE: when that
        number is not the count the yes named, the modeller presses Cancel -
        nothing is deleted.
-  4. Check what went.
+  5. Check what went.
      -> DELETE_ELEMENTS' own `deleted`, set against the list named: anything
         gone that the question did not name is said at once - Revit's Undo
         still brings it back.
@@ -457,8 +472,9 @@ purpose: |
     * Agree the map in one table before anything is placed.
     * Place, read back and show ONE before the rest.
     * Carry and compare by GUID first, then by name.
-    * Delete last, on a yes that names every dependent and dimension by view,
-      with DELETE_ELEMENTS given that count.
+    * Delete last, on a yes that names every dependent and dimension by view
+      and the count a dry run of the delete gave, with DELETE_ELEMENTS given
+      that count.
   Never:
     * Pair parameters by a similar name, or copy Mark in bulk.
     * Let a new one keep a value nobody chose.
@@ -574,7 +590,7 @@ preconditions:
   - the modeller has agreed the map - what is carried and from what, the size map, what a new one may keep from its copy source or family, the workset, and whether Mark is copied
   - the modeller has said whether the tags are copied by Heron or re-tagged by the modeller
   - one new one has been placed, read back and shown to the modeller before the rest
-  - the modeller has said yes to deleting the old families, by name and count with every dependent named and every dimension that will be deleted or cut named by view, for that one delete, and DELETE_ELEMENTS is given that count as expectedCount
+  - the modeller has said yes to deleting the old families, by name and the count a dry run of the delete gave, with every dependent named and every dimension that will be deleted or cut named by view, for that one delete, and DELETE_ELEMENTS is given that count as expectedCount
   - a step whose capability is DRAFT - the list of uses served beside this method says which - is refused by revit_change when it CHANGES the model (D-117), and can be tried once behind Keep or Discard (D-119); a DRAFT READ runs and says DRAFT, so confirm what matters another way
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
@@ -605,3 +621,10 @@ note: >
   swap has been watched working through this method, so it stays DRAFT
   (D-30); its proof plan is Group GC of docs/NEEDS-CHECKING.md, on a NEW
   project.
+
+  2026-12-03 (open question Q-105, answered (a) by the owner; row 5b-2061,
+  issue #1463): Stage 10 tries the delete first as a dry run through
+  revit_change, so the yes names Revit's own count rather than
+  REPORT_ELEMENT_DEPENDENCIES' `goesTotal`, and the delete is sent with that
+  count as expectedCount. Its items 2 to 5 were 2 to 4, with the dry run new.
+  Not run in Revit: owed as NEEDS-CHECKING Group QT, QT7.

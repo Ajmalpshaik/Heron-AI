@@ -46,7 +46,9 @@ purpose: |
 
   NOTHING IS DELETED ON A GENERAL "YES, CLEAN IT UP". Deleting and purging
   each need the modeller's yes for THAT operation, after they have seen what
-  goes and how many (Constitution Article 7). Then, when DELETE_ELEMENTS runs,
+  goes and how many (Constitution Article 7) - how many by Revit's own count,
+  from the delete tried first as a dry run and put back (Q-105). Then, when
+  DELETE_ELEMENTS runs,
   Revit itself shows the elements and asks Delete or Don't delete in a box of
   its own, whatever Ask to Keep says and never under a job's grant (D-142) -
   unless the owner's Ask to Delete switch is off, when that box is not shown
@@ -167,31 +169,43 @@ purpose: |
           NEEDS-CHECKING Group QH): whether the model has design options at
           all, and how many elements sit in each.
        -> REPORT_ELEMENT_DEPENDENCIES (DRAFT): what each extra would take
-          with it - tags, hosted elements, dimensions - and `goesTotal`, the
-          number Revit's Delete box should show. Expected, not promised -
-          a DRAFT read; DELETE_ELEMENTS checks it against Revit's own count.
+          with it - tags, hosted elements, dimensions - by name. Its
+          `goesTotal` is what Revit lists one element at a time, not the
+          count to ask on: Revit's delete can take more (row 5b-2061).
+     * HOW MANY IS REVIT'S OWN COUNT, TRIED AND PUT BACK (Q-105, the owner's
+       answer of 2026-12-03). Step 3 again, then DELETE_ELEMENTS (PROVEN)
+       through revit_change with dry_run=true and
+       expect_from="find-duplicate-elements": Revit deletes them, Heron
+       reads what went, and Revit puts it all back - nothing is kept and no
+       box is shown. Its `deleted` count, by category in `deletedByCategory`,
+       is what the delete really takes; anything beyond the extras is named
+       by id from its `deletedWhat`.
      * Read the modeller the list - not the total - and say plainly what
        step 3 does not know: which of each pair is kept, and whether the two
        are in different phases or different design options. On a model with
        more than one phase in use, or with design options, the modeller says
        which extras really are duplicates; the rest stay.
-     * Then their yes for THIS delete, naming what goes, and how many
-       (Constitution Article 7). A yes for the audit, or for an earlier
+     * Then their yes for THIS delete, naming what goes, and how many - the
+       dry run's count (Constitution Article 7). A yes for the audit, or for an earlier
        delete, is not a yes for this one.
      * expect_from names the ONE call that ran last, so each find is run
        again straight before the call that uses it.
      -> All of them: step 3 again, then DELETE_ELEMENTS (PROVEN) through
-        revit_change with expect_from="find-duplicate-elements". The
-        `goesTotal` read above, on all the extras, is the count.
+        revit_change with expect_from="find-duplicate-elements". The dry
+        run above, on all the extras, gave the count.
      -> Only some: FILTER_ELEMENTS_BY_ID (PROVEN) with elementIds the ones
         agreed, then REPORT_ELEMENT_DEPENDENCIES (DRAFT) with
-        expect_from="filter-elements-by-id" for THOSE elements' `goesTotal`;
-        then FILTER_ELEMENTS_BY_ID again, the same ids, and DELETE_ELEMENTS
-        (PROVEN) with expect_from="filter-elements-by-id".
+        expect_from="filter-elements-by-id" for what THOSE take with them;
+        FILTER_ELEMENTS_BY_ID again and DELETE_ELEMENTS (PROVEN) with
+        dry_run=true and expect_from="filter-elements-by-id" for THEIR
+        count, asked again on that count; then FILTER_ELEMENTS_BY_ID again,
+        the same ids, and DELETE_ELEMENTS (PROVEN) with
+        expect_from="filter-elements-by-id".
      * Give DELETE_ELEMENTS `expectedCount` - the number the modeller said
-       yes to, REPORT_ELEMENT_DEPENDENCIES' `goesTotal` for the elements
-       that delete acts on.
-       When Revit's own count differs, NOTHING is deleted and the call
+       yes to: expectedCount= the dry run's `deleted` count, for the
+       elements that delete acts on.
+       When Revit's own count differs - the model changed since the dry
+       run - NOTHING is deleted and the call
        refuses, naming both numbers and every id that would go - ask again
        with what really goes, never send it again unchanged.
      * Revit's own box then shows them and asks again (D-142), unless Ask to
@@ -211,15 +225,20 @@ purpose: |
   9. Revit 2024 and later, where step 5 hands its elements on. Deleting
      anything can leave a type, a material or a family unused, so purging
      before steps 7 and 8 leaves work behind.
-     -> FIND_PURGEABLE_ELEMENTS (PROVEN) again, right before. Read the
-        modeller the names by category and what is held back; get their yes
-        for THIS purge, naming what goes (Constitution Article 7).
-     -> DELETE_ELEMENTS (PROVEN), through revit_change, with
+     -> FIND_PURGEABLE_ELEMENTS (PROVEN) again, right before, then
+        DELETE_ELEMENTS (PROVEN) through revit_change with dry_run=true and
+        expect_from="find-purgeable-elements" - Revit's own count of what
+        the purge takes, tried and put back, as in step 7 (Q-105). Read the
+        modeller the names by category, what is held back and that count;
+        get their yes for THIS purge, naming what goes (Constitution
+        Article 7).
+     -> FIND_PURGEABLE_ELEMENTS (PROVEN) again, then DELETE_ELEMENTS
+        (PROVEN), through revit_change, with
         expect_from="find-purgeable-elements" - the find run straight before
-        it - and `expectedCount` the number agreed. When Revit's own count
-        differs, nothing is deleted and the call refuses, naming both
-        numbers: read out what really goes and ask again. Revit's box asks
-        too, as in step 7.
+        it - and expectedCount= the dry run's `deleted` count, the number
+        agreed. When Revit's own count differs, nothing is deleted and the
+        call refuses, naming both numbers: read out what really goes and
+        ask again. Revit's box asks too, as in step 7.
      * PURGE IS A LADDER: removing a type can leave its material unused, so
        step 5 after the delete finds the next rung - and each rung is read
        out and asked for again, never repeated on the first yes.
@@ -342,8 +361,9 @@ needs:
   # Only when the warnings named it - step 8.
   - STRAIGHTEN_OFF_AXIS_LINES
   # Added 2026-11-28, all held back below: step 7's look before the yes and
-  # the pick of the ones agreed; REPORT_ELEMENT_DEPENDENCIES' goesTotal, the
-  # count DELETE_ELEMENTS checks before anything goes (its version 4); and
+  # the pick of the ones agreed; REPORT_ELEMENT_DEPENDENCIES, what each extra
+  # takes with it by name (the count asked on is DELETE_ELEMENTS' own dry
+  # run since Q-105, 2026-12-03); and
   # step 0's save, only when the modeller asks for it.
   - DESCRIBE_ELEMENTS
   - READ_ELEMENT_PHASE
@@ -371,7 +391,7 @@ not-offered-by:
 preconditions:
   - a project is open in front and it is the model the modeller means - a family in front is purged from inside it, which is not this method
   - the categories to look for duplicates in, the tolerance in millimetres, and the project's own name patterns and required parameters are the modeller's, or that step is left out and says so (D-33, D-71)
-  - for steps 7 to 9 the owner has Changes on, and the modeller has said yes to that one delete or purge after seeing WHAT goes - each extra's category, type, phase and, where the model has them, design option - and not only how many (Article 7); Revit's own Delete box still asks (D-142), unless the owner's Ask to Delete switch is off (D-197)
+  - for steps 7 to 9 the owner has Changes on, and the modeller has said yes to that one delete or purge after seeing WHAT goes - each extra's category, type, phase and, where the model has them, design option - and how many by a dry run of that delete (Article 7, Q-105); Revit's own Delete box still asks (D-142), unless the owner's Ask to Delete switch is off (D-197)
   - the model has a file and has been saved before step 7
   - on a workshared model, what the modeller cannot edit is skipped and named - nothing is checked out or synchronised for them (Articles 10 and 12)
 
@@ -408,3 +428,10 @@ note: >
 
   DRAFT until the audit and each change have been run on a saved scratch
   copy and read back; no NEEDS-CHECKING group holds that run yet.
+
+  2026-12-03 (open question Q-105, answered (a) by the owner; row 5b-2061,
+  issue #1463): steps 7 and 9 try the delete first as a dry run through
+  revit_change, so the yes names Revit's own count rather than
+  REPORT_ELEMENT_DEPENDENCIES' `goesTotal`, and the delete is sent with that
+  count as expectedCount. Not run in Revit: owed as NEEDS-CHECKING Group QT,
+  QT7.
