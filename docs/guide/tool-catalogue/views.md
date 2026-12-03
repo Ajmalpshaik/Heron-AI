@@ -716,7 +716,7 @@ Puts an elevation marker inside a room and creates up to four interior elevation
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **plan view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**origin** - a point - MILLIMETRES, "x,y,z"<br>**slot count** - a whole number - digits only - 250, not 250mm<br>**scale** - a whole number - digits only - 250, not 250mm |
+| **You say** | **plan view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**origin** - a point - MILLIMETRES, "x,y,z"<br>**slot count** - a whole number - digits only - 250, not 250mm<br>**scale** - a whole number - digits only - 250, not 250mm<br>**view type name** - text; optional, left out means *none* |
 | **You get** | marker, created |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
