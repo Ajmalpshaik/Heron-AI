@@ -60,10 +60,6 @@ purpose: >
   because clearing it empties every other instance too; one already empty is
   `alreadyEmpty`, and every clear is read back.
 
-  **Version 8 writes a list parameter by the words Properties shows** - a
-  wall's Location Line as "Finish Face: Exterior" - and a key parameter by its
-  key name. Every element it turns down comes back with the reason.
-
   ASSUMES AN OPEN TRANSACTION and does not open one. Golden Rule 16 puts the
   TransactionGroup at the OPERATION, so that one user action is one undo; a
   fragment that opened its own would add a second entry to the undo stack and
@@ -480,4 +476,8 @@ utterances:
   - set this wall's location line to finish face exterior
   - change the location line of the selected walls
   - set a list parameter to one of the choices Properties shows
-  - set the key value on these rooms
+  # ADDED 2026-12-03 with version 8: going back to DRAFT drops the PROVEN
+  # tie-break nudge (brain/heron_retrieve.py QUALITY), and on that alone -
+  # main's words, only the status changed - "change the Description parameter
+  # of these grilles" moved to READ_ELEMENT_PARAMETERS, measured lexical.
+  - set the Description parameter on these
