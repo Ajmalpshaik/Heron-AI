@@ -255,6 +255,7 @@
 | [D-211](#d-211--article-9-is-reworded-in-plain-words-with-its-meaning-kept-and-the-room-it-frees-gives-every-chat-the-modellers-scope-their-selection-or-the-active-view-only-what-was-asked-the-model-kept-whole) | Article 9 is reworded in plain words with its meaning kept, and the room it frees gives every chat the modeller's scope: their selection or the active view, only what was asked, the model kept whole | ✅ Accepted · 2026-11-28 |
 | [D-212](#d-212--herons-plugin-is-published-from-a-plugin-release-branch-of-this-repository-written-only-by-a-workflow-one-commit-per-published-release-never-forced) | Heron's plugin is published from a plugin-release branch of this repository: written only by a workflow, one commit per published release, never forced | ⏳ Proposed · 2026-11-28 - his answer was heard in his local session; confirm it where it can be read (D-206) |
 | [D-213](#d-213--a-session-brings-the-main-heron-folder-up-to-date-itself-by-fast-forward-only-once-its-checks-pass) | A session brings the main Heron folder up to date itself, by fast-forward only, once its checks pass | ⏳ Proposed · 2026-11-28 - his yes was heard in his local session; confirm it where it can be read (D-206) |
+| [D-214](#d-214--a-job-method-tries-a-delete-first-as-a-dry-run-so-the-modellers-first-yes-names-revits-own-count) | A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2000,3 +2001,12 @@ nothing. Nothing is released by this; the install line works only after the firs
 A session brings the main Heron folder up to date itself, with `git pull --ff-only origin main` and nothing else, once every check passes: no Revit job running, the folder on `main` and clean, no `.git/index.lock`, no other session busy on a Revit job from it. A failed check is said and waited on. No checkout, merge, rebase or rebuild there, as D-189 said.
 
 **Full record:** [`decisions/D-213.md`](decisions/D-213.md)
+
+## D-214 — A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering [Q-105](open-questions/tier-3.md) in [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed at https://github.com/Ajmalpshaik/Heron-AI/issues/1604#issuecomment-7376325939 - *"(a) - job methods preview DELETE_ELEMENTS first, so the first yes already names Revit's own count, then ask"*.
+**Keeps:** Article 7, [D-142](decisions/D-142.md), [D-115](decisions/D-115.md) - the report stays a read
+
+Every job method that deletes with `DELETE_ELEMENTS` first runs it through `revit_change` with `dry_run=true`, asks the yes on that run's `deleted` count, and sends the delete with `expectedCount=` that count. `REPORT_ELEMENT_DEPENDENCIES` still names what goes; its `goesTotal` is no longer the count asked on.
+
+**Full record:** [`decisions/D-214.md`](decisions/D-214.md)

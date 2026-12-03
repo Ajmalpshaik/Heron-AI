@@ -148,7 +148,10 @@ purpose: |
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
      -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (PROVEN) on
-        the modeller's yes for that delete (Constitution 7).
+        the modeller's yes for that delete (Constitution 7) - tried first
+        with dry_run=true and expect_from="report-family-forms where
+        which=<its id>", so the yes names Revit's own count, then sent with
+        expectedCount= that count, as the delete-by-id method does (Q-105).
   3. A COLUMN.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
         extrusion in plan, sketched on `Lower Ref. Level`.
