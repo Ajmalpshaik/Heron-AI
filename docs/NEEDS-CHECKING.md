@@ -1844,6 +1844,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ru.md`](needs-checking/group-ru.md)
 
+## Group RV - CREATE_FLOOR structural, CREATE_PLAN_VIEW structural plan, SET_MEP_INSULATION on fittings, accessories and flex: three PROVEN cards widened on the owner's word (#919) - DRAFT until run (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rv.md`](needs-checking/group-rv.md)
+
 ## Group RX - MOVE_ANNOTATION version 4: a model element refused, naming MOVE_ELEMENTS - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-rx.md`](needs-checking/group-rx.md)
