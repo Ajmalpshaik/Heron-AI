@@ -1,0 +1,118 @@
+heron-agent: HERON-REVIT-RM-028
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-084
+semantic-identity: "the top of these rooms or spaces - their Upper Limit and Limit Offset, and whether they reach the slab over them - a read"
+
+# WHY IT EXISTS - comments, not `purpose`, because `purpose` is searched.
+#
+# FRAGMENT-ISSUES row 5b-224, GitHub issue #955 (2026-12-03, session S36, in a
+# cloud container, no Revit). "which rooms go up to the slab" reached
+# CREATE_FROM_ROOM_BOUNDARIES, a write, and "what is the limit offset of this
+# room" SET_ROOM_LIMITS, a write, on lexical on main 98c91421 - because no read
+# said where a room stops at the top against the slab over it.
+# READ_ELEMENT_PARAMETERS reads one named parameter and knows nothing of a
+# slab; MEASURE_CEILING_HEIGHT measures the CEILINGS over a room and names the
+# rooms whose upper limit is below one; READ_ROOM_GEOMETRY gives one room's
+# outline and height. None of them looks for the floor or roof above. This is
+# the read twin of SET_ROOM_LIMITS, which sets the same two parameters.
+#
+# LOOK-ALIKE, KEPT APART: MEASURE_CEILING_HEIGHT answers "how much clear height
+# under the ceiling" from each ceiling's own height parameter and a plan
+# overlap; this answers "does the room reach the slab" from the slab's solid at
+# one point. Different element, different method, different question - and
+# widening that PROVEN card would have made its proof stale for a job it does
+# not do.
+#
+# DRAFT until NEEDS-CHECKING Group RR is run on a real model (D-30). A read:
+# it still answers through revit_read while DRAFT, and says DRAFT (D-117).
+
+kind: action
+domain: revit.rooms
+capability: REPORT_ROOM_LIMITS
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Says where rooms and MEP spaces stop at the top, and whether that top
+  reaches the underside of the floor or roof over them. For every one: its
+  Upper Limit level, its Limit Offset, the height of its top above its own
+  floor, and the floor or roof of this model over it with the gap between
+  them - reaches it, stops short by so many millimetres, or is set above its
+  underside. Changes nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: upperLimits
+      # Each room's Upper Limit level by name - its own level where the
+      # Upper Limit is left empty.
+      role: result
+      type: IDictionary<ElementId, string>
+    - name: limitOffsetsMm
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: gapsMm
+      # The underside of the slab above minus the room's top, in mm: positive
+      # stops short, negative is set above the underside. Only rooms with a
+      # slab of this model over them.
+      role: result
+      type: IDictionary<ElementId, double>
+    - name: reachesSlab
+      role: result
+      type: IList<ElementId>
+    - name: stopsShort
+      role: result
+      type: IList<ElementId>
+    - name: throughSlab
+      role: result
+      type: IList<ElementId>
+    - name: noSlabAbove
+      # No floor or roof of THIS model over the room's location point within
+      # 30 m. A slab in a linked model is not read - the finding says so.
+      role: accounting
+      type: IList<ElementId>
+    - name: unplaced
+      role: accounting
+      type: IList<ElementId>
+    - name: notSpatial
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. ROOM_LEVEL_ID, ROOM_LOWER_OFFSET,
+  ROOM_UPPER_LEVEL and ROOM_UPPER_OFFSET are the four parameters
+  SET_ROOM_LIMITS compiles on every release; Solid.IntersectWithCurve,
+  SolidCurveIntersectionOptions, BoundingBoxIntersectsFilter and
+  ElementMulticategoryFilter are present 2020 through 2027 (tools/api-surface,
+  2026-12-03). Heights use Level.ProjectElevation, the one in the model's own
+  coordinates. Millimetres are feet times 304.8, as plain arithmetic.
+
+utterances:
+  # This session's, each a question about where a room stops at the top. None
+  # is a sentence of tests/data/routing-sentences-2026-12-03-s36.yaml. The
+  # row's own "which rooms go up to the slab" is NOT declared: declared here it
+  # took "make these rooms go up to the slab above", a request, from
+  # SET_ROOM_LIMITS on lexical (measured 2026-12-03), and undeclared the
+  # question reaches this card on its words alone. "the two" and "where" left
+  # the identity and purpose for the same reason: with them this card sat
+  # fifteenth by nearness for "find joints where two supplies push into each
+  # other" and pushed CHECK_FLOW_DIRECTION off that route.
+  - at what height do these rooms stop
+  - read the upper limit and limit offset of the rooms
+  - do the rooms reach the underside of the slab over them
+  - which spaces stop below the slab

@@ -1,0 +1,49 @@
+# D-30: the negative case is what catches "succeeded and said the wrong
+# thing" - for this read, a zone's spaces miscounted, a value shown in the
+# wrong units or the wrong words, or something that is not a zone read as one.
+#
+# THE ARRANGEMENT (NEEDS-CHECKING Group RR). Project1 ("heron ai bulding",
+# Revit 2024), whose zones row 5b-225 found on 2026-09-25, or a scratch copy
+# of any model with MEP spaces: two zones made in Revit (Analyze > Zone), ZONE
+# 1 holding two spaces and ZONE 2 holding one, ZONE 1's outdoor air option set
+# to "From Zone" with Outdoor Air per Person 10 L/s and ZONE 2's left as Revit
+# made it, and at least one space in no zone. Write each zone's Properties
+# palette down before the first run. It is a read: every case leaves the undo
+# list as it was.
+
+positive:
+  - given: >
+      nothing selected - "show the settings of the hvac zones" - THE CASE THAT
+      MATTERS, RUN FIRST
+    expect: >
+      zones holds ZONE 1, ZONE 2 and the Default zone; spaceCounts ZONE 1 2,
+      ZONE 2 1, and the Default zone the number of spaces in no zone;
+      outdoorAir ZONE 1 the words its palette shows ("From Zone" or Revit's
+      own wording for it) and ZONE 2 its own; settings for ZONE 1 includes its
+      Outdoor Air per Person in the project's units, 10 L/s. Every value
+      matches what was written down from the Properties palette, in the same
+      words and units
+
+  - given: ZONE 2 alone selected
+    expect: >
+      zones [ZONE 2], its one space named by number and name, notZones empty
+
+negative:
+  - given: two MEP spaces and a duct selected, no zone
+    expect: >
+      zones EMPTY and notZones holds all three - a space is not read as a zone
+      and its own outdoor air is never reported as a zone's. Any zone in the
+      answer here is the failure
+
+  - given: >
+      ZONE 2, whose outdoor air figures were never set - "what outdoor air is
+      set on each zone"
+    expect: >
+      its settings show the values Revit shows for an untouched zone, never
+      ZONE 1's, and its outdoor air option is its own
+
+second_route:
+  - >
+      Revit's own Properties palette for each zone (select it with Tab in a
+      plan where zones show), and Analyze > Zone > Edit Zone for the spaces in
+      it, compared with this read's settings and spaceCounts

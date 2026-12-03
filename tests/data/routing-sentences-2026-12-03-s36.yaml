@@ -1,0 +1,157 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - for
+# GitHub issue #955, rows 5b-224 (zones, room tops), 5b-321 (doors and
+# windows already in a wall) and 5b-337 (where room area is measured), on
+# lexical, the one search every PC and CI share since D-203.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, the owner's 79, the plain questions,
+# tests/test_routing_phrases.py's sentences and the declared sentences of
+# the cards in play, main's tree against the branch.
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences are
+# repeated here; every group marked HELD OUT is this session's words, written
+# before the edit and declared on no card. A `want` naming a capability main
+# has not got is a miss on main by construction - the question it asks had no
+# read there. Never reworded to buy back a rank: a sentence here is the
+# instrument.
+groups:
+- group: '5b-224: the HVAC zone questions (the row''s own)'
+  sentences:
+  - say: read the parameter values of the hvac zones
+    expect: want REPORT_HVAC_ZONES
+  - say: show the settings of the hvac zones
+    expect: want REPORT_HVAC_ZONES
+  - say: what outdoor air is set on each zone
+    expect: want REPORT_HVAC_ZONES
+- group: '5b-224: HELD OUT zone questions'
+  sentences:
+  - say: list the hvac zones and the spaces in each
+    expect: want REPORT_HVAC_ZONES
+  - say: what are the heating and cooling set points of each zone
+    expect: want REPORT_HVAC_ZONES
+  - say: is the outdoor air taken from the zone or from the space type
+    expect: want REPORT_HVAC_ZONES
+  - say: which spaces are in this zone
+    expect: want REPORT_HVAC_ZONES
+  - say: how many hvac zones are in the model
+    expect: not-a-write
+- group: '5b-224: guards - the zone writes and reads beside them'
+  sentences:
+  - say: create an hvac zone from these spaces
+    expect: want CREATE_HVAC_ZONE
+  - say: put these spaces in a new zone
+    expect: want CREATE_HVAC_ZONE
+  - say: colour the hvac zones in this plan by name
+    expect: want APPLY_COLOR_FILL_SCHEME
+  - say: what is the cooling load of these spaces
+    expect: want READ_SPACE_LOADS
+- group: '5b-224: room tops (the row''s own)'
+  sentences:
+  - say: which rooms go up to the slab
+    expect: want REPORT_ROOM_LIMITS
+  - say: what is the limit offset of this room
+    expect: want REPORT_ROOM_LIMITS
+  - say: what is the upper limit of these rooms
+    expect: not-a-write
+- group: '5b-224: HELD OUT room top questions'
+  sentences:
+  - say: do these rooms reach the floor above
+    expect: want REPORT_ROOM_LIMITS
+  - say: which rooms stop short of the slab above
+    expect: want REPORT_ROOM_LIMITS
+  - say: what level is the top of this room set to
+    expect: want REPORT_ROOM_LIMITS
+  - say: is the room height set to the underside of the slab
+    expect: want REPORT_ROOM_LIMITS
+  - say: how high does each room go
+    expect: not-a-write
+- group: '5b-224: guards - the room writes and reads beside them'
+  sentences:
+  - say: set the upper limit of these rooms to level 2
+    expect: want SET_ROOM_LIMITS
+  - say: make these rooms go up to the slab above
+    expect: want SET_ROOM_LIMITS
+  - say: what is the ceiling height in each room
+    expect: want MEASURE_CEILING_HEIGHT
+  - say: put a ceiling in every room
+    expect: want CREATE_FROM_ROOM_BOUNDARIES
+- group: '5b-224: air terminals of one type'
+  sentences:
+  - say: find every air terminal of this type
+    expect: not-a-write
+  - say: select all the diffusers of this type
+    expect: not-a-write
+  - say: set the airflow of these air terminals to 200 l/s
+    expect: want SET_AIR_TERMINAL_FLOW
+- group: '5b-321: doors and windows already in a wall (the row''s own)'
+  sentences:
+  - say: list the doors in the corridor walls
+    expect: want SELECT_BY_HOST
+  - say: are there any doors in the stair wall
+    expect: want SELECT_BY_HOST
+  - say: count the windows in the external walls
+    expect: not-a-write
+  - say: which doors are in this wall
+    expect: want SELECT_BY_HOST
+  - say: which windows sit in this wall
+    expect: want SELECT_BY_HOST
+  - say: which doors are hosted in the stair core wall
+    expect: want SELECT_BY_HOST
+  - say: how many windows are in this wall
+    expect: not-a-write
+  - say: show me every window hosted in the facade walls
+    expect: want SELECT_BY_HOST
+  - say: select the doors hosted in this wall
+    expect: want SELECT_BY_HOST
+- group: '5b-321: HELD OUT hosted questions'
+  sentences:
+  - say: what doors does this wall have in it
+    expect: want SELECT_BY_HOST
+  - say: find the windows in the selected walls
+    expect: want SELECT_BY_HOST
+  - say: are there windows in the corridor walls
+    expect: want SELECT_BY_HOST
+  - say: list the windows in the stair walls
+    expect: want SELECT_BY_HOST
+  - say: which doors open off the corridor walls
+    expect: not-a-write
+- group: '5b-321: guards - the hosted writes'
+  sentences:
+  - say: put two windows in the north wall
+    expect: want PLACE_HOSTED_FAMILY
+  - say: place a door in this wall at this point
+    expect: want PLACE_HOSTED_FAMILY
+  - say: add a skirting sweep along the corridor walls
+    expect: want PLACE_WALL_SWEEPS
+  - say: make a stair between level 1 and level 2
+    expect: want CREATE_STAIRS
+- group: '5b-337: where room area is measured (the row''s own)'
+  sentences:
+  - say: is the room area at wall centre
+    expect: want REPORT_AREA_VOLUME_COMPUTATIONS
+  - say: which wall face does the room area go to
+    expect: want REPORT_AREA_VOLUME_COMPUTATIONS
+  - say: is room area measured at wall finish or center
+    expect: want REPORT_AREA_VOLUME_COMPUTATIONS
+  - say: what boundary does room area use
+    expect: want REPORT_AREA_VOLUME_COMPUTATIONS
+- group: '5b-337: HELD OUT room area questions'
+  sentences:
+  - say: is room area computed at the wall core
+    expect: want REPORT_AREA_VOLUME_COMPUTATIONS
+  - say: are the room areas to wall centre or to finish face
+    expect: want REPORT_AREA_VOLUME_COMPUTATIONS
+  - say: does the room area stop at the face of the wall
+    expect: want REPORT_AREA_VOLUME_COMPUTATIONS
+  - say: is the room area taken to the wall centreline
+    expect: want REPORT_AREA_VOLUME_COMPUTATIONS
+- group: '5b-337: guards'
+  sentences:
+  - say: list every area scheme in this model
+    expect: not-a-write
+  - say: change room area computation to wall finish
+    expect: want SET_AREA_VOLUME_COMPUTATIONS
+  - say: dimension these rooms
+    expect: want DIMENSION_ROOMS
+  - say: put the room sizes on the plan as dimensions
+    expect: want DIMENSION_ROOMS

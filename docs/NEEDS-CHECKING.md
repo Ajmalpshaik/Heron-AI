@@ -1823,3 +1823,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RP - a comma inside double quotes stays in one list item - the add-in's binder (2026-12-01)
 
 **Its own file:** [`needs-checking/group-rp.md`](needs-checking/group-rp.md)
+
+## Group RR - two new reads, REPORT_ROOM_LIMITS and REPORT_HVAC_ZONES - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rr.md`](needs-checking/group-rr.md)
