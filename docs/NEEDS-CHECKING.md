@@ -1852,6 +1852,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-rv.md`](needs-checking/group-rv.md)
 
+## Group RW - the door report's two facts, place-rooms' two repairs and room tags read as tags (issue #923) - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rw.md`](needs-checking/group-rw.md)
+
 ## Group RX - MOVE_ANNOTATION version 4: a model element refused, naming MOVE_ELEMENTS - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-rx.md`](needs-checking/group-rx.md)

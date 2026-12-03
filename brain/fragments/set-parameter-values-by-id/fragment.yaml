@@ -611,6 +611,12 @@ compatibility-note: >
 utterances:
   - apply the values edited in the Companion table
   - write these edited parameter values back to the elements
+  # Row 5b-214 (issue #923, the owner's answer, 2026-12-03): the sentence
+  # below is how this card owns room names given ONE BY ONE;
+  # RENUMBER_SEQUENTIAL owns a numbered series ("Office 01 to Office 14").
+  # A second sentence for it was tried and left out: it tipped
+  # tests/test_routing_phrases.py's near tie on "turn the opening tags to
+  # match the wall direction" from OFFSET_TAGS_FROM_HOST to CREATE_OPENING.
   - give each room its own name, matched by its room number
   - set a different value on each element found by its Mark
   # ADDED 2026-10-17, 5b-610 - version 3's keepFace. On main that day both
