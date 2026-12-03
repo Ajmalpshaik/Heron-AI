@@ -37,7 +37,7 @@ second rather than find out on a model. **Nothing here has run in Revit.** The c
 **The model - [Group KQ](group-kq.md)'s scratch copy in Revit 2020** (KQ1), never a working model. Every run
 below is rolled back except KR7's one run. The job file is
 [`tools/jobs/edit-rebar-numbering-kr-2026-11-01.yaml`](../../tools/jobs/edit-rebar-numbering-kr-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`. Read the Reinforcement Numbers
 dialog, or run `REPORT_REBAR_NUMBERING`, before and after each row - the second route.
 

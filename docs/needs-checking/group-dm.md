@@ -40,7 +40,7 @@ duct's System Type parameter can be written when it has no set-system-type call;
 connector and reads back connected; and that a linked room's transformed height equals the host level's
 `ProjectElevation` for every Elevation Base setting.
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |

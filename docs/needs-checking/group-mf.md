@@ -57,7 +57,7 @@ cards that do not claim it - [row 5b-1433](../fragment-issues/section-5b-rows-14
 Every run below is rolled back except MF1's arrangement. The job file is
 [`tools/jobs/structural-settings-mf-2026-11-02.yaml`](../../tools/jobs/structural-settings-mf-2026-11-02.yaml)
 (the read only; `--dry-run` reads it back and sends nothing). Every line below with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|

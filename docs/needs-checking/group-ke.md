@@ -48,7 +48,7 @@ rolled back. The job file is
 [`tools/jobs/place-rebar-couplers-ke-2026-11-01.yaml`](../../tools/jobs/place-rebar-couplers-ke-2026-11-01.yaml)
 (`--dry-run` reads it back and sends nothing). **Its coupler type is left for KE1 to read** and is marked
 in the file; until it is filled in the run is refused naming the loaded types - expected, NOT RUN. Every
-line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null`.
 
 | # | Run | Look for |

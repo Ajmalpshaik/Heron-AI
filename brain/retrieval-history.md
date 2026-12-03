@@ -2084,6 +2084,48 @@ index's stemming and weights - each of which moves the same ties.
 
 ---
 
+## 2026-12-03 — Q-99: the "nothing here covers that" cut-off, measured once on the one search - it does not separate, and it is dropped
+
+The owner's answer to [Q-99](../docs/open-questions/tier-3.md) (issue
+[#1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474)): measure the cut-off once on the built-in search,
+and drop it if it does not separate. **The questions were written down first** -
+[`tests/data/off-topic-questions-2026-12-03.yaml`](../tests/data/off-topic-questions-2026-12-03.yaml), committed
+before the run (commit *"Write Q-99's off-topic questions down before the run"*) with what "separates" means fixed
+in its header: one value with every off-topic question on one side and every one of his 79 on the other, his gap
+rows included. 24 questions with no BIM content - A15's two that were ever written down and 22 new ones, some
+carrying a Revit word in its everyday sense (*"how do I paint the wall in my bedroom"*, *"what level is my
+character at in the game"*).
+
+**How:** a private store built from this checkout (`HERON_KNOWLEDGE` a scratch folder), `lexical` - the one search
+since [D-203](../docs/decisions/D-203.md) - **760 cards, 623 offerable**, no Revit filter. Every question was put
+through `heron_retrieve.retrieve()` and `heron_retrieve.Contest`, the measurement `find()` reports, so his one
+question answered by its exact words (route `identity`) was measured on the ranking too. Cloud container, no Revit.
+
+| column (`Contest`) | his 79 | the 24 with no BIM content | separates? |
+|---|---|---|---|
+| winner's lead, ranks (`top_gap`) | 0.2 – 37.6, median 2.9 | 0.3 – 26.6, median 5.5 | **no** - all 24 inside his range |
+| cards the words route matched (`breadth`) | 379 – 623 of 623, median 621 | 174 – 623, median 618 | **no** - all 24 inside his range |
+| best words score (`best_words`, bm25, lower is better) | −32.6 – −0.0, median −11.9 | −13.9 – −0.0, median −7.9 | **no** - all 24 inside his range |
+| best nearness (`best_near`) | 0.28 – 0.79, median 0.52 (77 had one) | 0.12 – 0.51, median 0.36 (19 had one) | **no** - 33 of his 77 sit at or below the highest off-topic question |
+
+**Every column overlaps, as A15 recorded at 360 fragments and on its four questions.** *"which room in the house is
+best for a home office"* is 26.6 ranks clear of its runner-up - wider than every one of his but one. *"what time
+does the sun set in Doha today"* scores −13.9 on words, better than 53 of his 79. *"what is the difference between a
+virus and a bacterium"* is nearer the library (0.507) than 33 of his questions, and *"how do I paint the wall in my
+bedroom"* (0.503) nearer than three of his six gap rows (0.29, 0.42 and 0.46 of 0.29 – 0.64). A cut-off on any
+column refuses real BIM questions to reach an unreal one ([R-55](../docs/work-notes/plans/rag/01-requirements.md)).
+
+**So the cut-off is dropped, on his word** ([D-222](../docs/decisions/D-222.md)): R-56, R-57, R-58 and the third of
+R-59's *nothings* are closed as not built. Heron keeps what it does today - it ranks, says which search ran and how
+contested the shortlist was, and never refuses a question for having no match; the chat decides what was meant
+([D-01](../docs/DECISIONS.md)).
+
+**Not measured:** the owner's PC (it ranks on the same search, and should answer the same); any other measurement
+the question offered - how much of a question the winning card's own words cover - which his answer did not take.
+**Nothing was reworded, re-ranked or declared** to move a number.
+
+---
+
 ## How to add a line
 
 Run the measurement, do not estimate it:

@@ -38,7 +38,7 @@ is DRAFT. **Only Revit can settle** that a rectangular or oval size reads back a
 **The model - a scratch project new from Revit's metric SYSTEMS template in Revit 2020**, never a working
 model. Nothing below changes the model. The job file is
 [`tools/jobs/report-duct-conduit-sizes-kx-2026-11-01.yaml`](../../tools/jobs/report-duct-conduit-sizes-kx-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

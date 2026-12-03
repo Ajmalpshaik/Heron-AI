@@ -58,7 +58,7 @@ after, the same rows.
 **The model - Group KZ's `loads-kz` scratch project** (KZ1), never a working model. Every write here is
 ROLLED BACK unless the modeller keeps it. The job file is
 [`tools/jobs/create-load-combination-me-2026-11-02.yaml`](../../tools/jobs/create-load-combination-me-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

@@ -62,7 +62,7 @@ Branch `claude/pc-proofs-2026-11-12` (main at 10334996 and this sitting's record
 41776, the add-in built from 10334996; the model **P1102 MEP**, the saved scratch copy of Revit 2020's
 `rme_advanced_sample_project.rvt`. `report-analytical-model` read `revit: ["2023" ... "2027"]` and DRAFT;
 `report-level-elevations` DRAFT, all eight releases - both as the rows assume. Every line with
-`HERON_CLIENT_ID=ajmal-pc`, stdin closed. The job file and every output are in `%TEMP%\heron-work\ni`.
+`HERON_CLIENT_ID=heron-pc`, stdin closed. The job file and every output are in `%TEMP%\heron-work\ni`.
 
 | # | Result | What was seen |
 |---|---|---|
