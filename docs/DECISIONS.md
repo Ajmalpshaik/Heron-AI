@@ -256,6 +256,8 @@
 | [D-212](#d-212--herons-plugin-is-published-from-a-plugin-release-branch-of-this-repository-written-only-by-a-workflow-one-commit-per-published-release-never-forced) | Heron's plugin is published from a plugin-release branch of this repository: written only by a workflow, one commit per published release, never forced | ⏳ Proposed · 2026-11-28 - his answer was heard in his local session; confirm it where it can be read (D-206) |
 | [D-213](#d-213--a-session-brings-the-main-heron-folder-up-to-date-itself-by-fast-forward-only-once-its-checks-pass) | A session brings the main Heron folder up to date itself, by fast-forward only, once its checks pass | ⏳ Proposed · 2026-11-28 - his yes was heard in his local session; confirm it where it can be read (D-206) |
 | [D-214](#d-214--a-job-method-tries-a-delete-first-as-a-dry-run-so-the-modellers-first-yes-names-revits-own-count) | A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count | ✅ Accepted · 2026-12-03 |
+| [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
+| [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2005,8 +2007,28 @@ A session brings the main Heron folder up to date itself, with `git pull --ff-on
 ## D-214 — A job method tries a delete first as a dry run, so the modeller's first yes names Revit's own count
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering [Q-105](open-questions/tier-3.md) in [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed at https://github.com/Ajmalpshaik/Heron-AI/issues/1604#issuecomment-7376325939 - *"(a) - job methods preview DELETE_ELEMENTS first, so the first yes already names Revit's own count, then ask"*.
+**Numbering:** pull request #1674 first wrote D-214 as "A job method is named only for a request that says its words, and a second method only when it matches as well as the first" before this decision reached main; that one is D-216.
 **Keeps:** Article 7, [D-142](decisions/D-142.md), [D-115](decisions/D-115.md) - the report stays a read
 
 Every job method that deletes with `DELETE_ELEMENTS` first runs it through `revit_change` with `dry_run=true`, asks the yes on that run's `deleted` count, and sends the delete with `expectedCount=` that count. `REPORT_ELEMENT_DEPENDENCIES` still names what goes; its `goesTotal` is no longer the count asked on.
 
 **Full record:** [`decisions/D-214.md`](decisions/D-214.md)
+
+## D-215 — A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit
+
+**Status:** Accepted · **Built:** no - waits on check [A11](needs-checking/group-a.md) ([#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)) passing on a real Revit · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering [Q-109](open-questions/tier-3.md) on [issue #1634](https://github.com/Ajmalpshaik/Heron-AI/issues/1634#issuecomment-7376326360): *"(a)"*.
+**Written by:** session S45, which recorded the answer and built nothing.
+
+Once built, a standards packet reads the general store as today, then the pinned project's store, each under its own label and no winner chosen, as `heron_standards` does. Nothing is built until A11 passes on a real Revit.
+
+**Full record:** [`decisions/D-215.md`](decisions/D-215.md)
+
+## D-216 — A job method is named only for a request that says its words, and a second method only when it matches as well as the first
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering [Q-110](open-questions/tier-3.md) on [issue #1637](https://github.com/Ajmalpshaik/Heron-AI/issues/1637#issuecomment-7376324750): *"(b)"*.
+**Numbering:** written as D-214 on 2026-12-03; main gave D-214 to Q-105 first, so it is D-216.
+**Written by:** session S45, which built it (row [5b-2094](fragment-issues/row-5b-2094.md), issue [#1544](https://github.com/Ajmalpshaik/Heron-AI/issues/1544)).
+
+A method's `offered-when-said` lists words a request must say, one at least, for it to be offered; the family method holds to "family", and so does each other method that builds a family, with one word of its own where one of its sentences does not say "family" - with the family method alone held, another family method took its freed place. A second method is named only when it shares as many of the request's words as the first.
+
+**Full record:** [`decisions/D-216.md`](decisions/D-216.md)
