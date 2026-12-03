@@ -5,9 +5,11 @@
 > this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py) reads it back
 > into the register for every tool that reads it, so a row here is seen exactly as it was seen there.
 
-## Group OU - model tools fixed on 2026-11-20 for issues #946-#950, #1005 and two rows of that day's Revit runs: links, shared parameter names, floors, doors, roofs, parts, loads, rooms and a level's rename - DRAFT until proved (2026-11-20)
+## Group OU - model tools fixed on 2026-11-20 for issues #946-#950, #1005 and two rows of that day's Revit runs: links, shared parameter names, floors, doors, roofs, parts, loads, rooms and a level's rename - some cards PROVEN again, the rest DRAFT; still owed: every item not struck below (2026-11-20)
 
 **Tracked as GitHub issue [#1128](https://github.com/Ajmalpshaik/Heron-AI/issues/1128) since 2026-11-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**The owner's answer, 2026-12-03 ([row 5b-2096](../fragment-issues/row-5b-2096.md), issue [#1546](https://github.com/Ajmalpshaik/Heron-AI/issues/1546)): a later proof counts only for the cases it really ran.** Here: each card below that is PROVEN again stays PROVEN on its later proof, and that proof counts only for the cases it really ran - which is what the R5 matching below struck and left. **Everything not struck is still wanted as written** - for `EDIT_TEXT_VALUES` the `nameNote` trim, and OU1 and OU3 as written; issue #1128 stays open. Until 2026-12-03 this heading read *"DRAFT until proved"*.
 
 **Why:** GitHub issues [#946](https://github.com/Ajmalpshaik/Heron-AI/issues/946),
 [#947](https://github.com/Ajmalpshaik/Heron-AI/issues/947), [#948](https://github.com/Ajmalpshaik/Heron-AI/issues/948),

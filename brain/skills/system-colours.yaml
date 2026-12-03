@@ -19,26 +19,29 @@ risk: MODIFY
 # belongs to, its numbered steps 0 to 8 keep their numbers, and the purpose is
 # a literal block, so it is served line for line as written here.
 #
-# ONE DEPARTURE FROM THE STANDARD'S SHAPE, ON PURPOSE: no status is typed
-# beside a capability here. tests/test_brain_reachable.py holds this method to
-# that (a status typed in brackets goes stale the day a card is signed or sent
-# back), and the list served after the method carries each one's status, read
-# from the library every time.
+# THE STATUS IS TYPED BESIDE EVERY STEP'S CAPABILITY, as in every other
+# method, since 2026-12-03 (D-237, Q-103: one shape for all of them). Until
+# then this method, annotate-a-view and hvac-spaces-and-zones typed none, and
+# a test held them to that. tests/test_brain_reachable.py now holds every
+# capability its steps name to a typed status, and a typed (PROVEN) to a card
+# that is, as tests/test_skills.py section 9 does for the rest.
 purpose: |
-  HOW TO READ IT. "-> CAPABILITY" after a step is the Heron capability that
-  does it. A read goes through revit_read, a change through revit_change, and
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written
+  (2026-12-03); the list of uses served after this method gives each one's
+  status now, read from the library every time it is served, and that list
+  wins. A read goes through revit_read, a change through revit_change, and
   a picture through revit_view_image, which is a tool and not a capability.
   "-> no Heron tool yet:" is a step Heron cannot do - it says what the
   modeller does by hand, or what is asked.
 
-  NO STATUS IS TYPED BESIDE A CAPABILITY HERE. Each one's status is in the
-  list served after this method, read from the library every time it is
-  served. A read runs while its card is DRAFT and says so. A change does not:
-  revit_change refuses a DRAFT, and a card whose proof is older than its code
-  (D-117). A refusal that names the status is the answer for that step;
-  nothing here is tried round it. The reads of steps 1, 2, 3 and 5 -
-  REPORT_VIEW_FILTERS, REPORT_FILTERABLE_PARAMETERS, FILTER_ELEMENTS_BY_CATEGORY
-  and TEST_VIEW_FILTER_MATCH - are in that list too, though a question asked
+  A DRAFT READ RUNS, A DRAFT CHANGE DOES NOT. A read runs while its card is
+  DRAFT and says so. A change does not: revit_change refuses a DRAFT, and a
+  card whose proof is older than its code (D-117). A refusal that names the
+  status is the answer for that step; nothing here is tried round it. The
+  reads of steps 1, 2, 3 and 5 - REPORT_VIEW_FILTERS,
+  REPORT_FILTERABLE_PARAMETERS, FILTER_ELEMENTS_BY_CATEGORY and
+  TEST_VIEW_FILTER_MATCH - are in that list too, though a question asked
   through one of them is never offered this method.
 
   THE MODEL. Every change goes to the model this chat is pinned to - never
@@ -114,8 +117,8 @@ purpose: |
 
   STAGE 1 - WHAT IS THERE ALREADY - READ, NOTHING CHANGED
   1. WHAT IS ALREADY THERE - READ, NOTHING CHANGED.
-     -> REPORT_VIEW_FILTERS with viewName the view: every filter in the
-        project, the ones on this view with their settings, and
+     -> REPORT_VIEW_FILTERS (PROVEN) with viewName the view: every filter in
+        the project, the ones on this view with their settings, and
         templateOwned - true or false, with a line in `findings` naming the
         view and its template.
      * templateOwned TRUE MEANS THE VIEW FOLLOWS A VIEW TEMPLATE THAT HOLDS
@@ -126,26 +129,26 @@ purpose: |
      * A filter the project already has for one of these values is said
        too, before a near-copy of it is made.
   2. WHICH PARAMETERS A FILTER MAY TEST - READ.
-     -> REPORT_FILTERABLE_PARAMETERS with categoryIds the categories asked
-        for: commonParameters is what a filter over ALL of them together may
-        test, and unfilterableCategories the ones that take no filter at
+     -> REPORT_FILTERABLE_PARAMETERS (PROVEN) with categoryIds the categories
+        asked for: commonParameters is what a filter over ALL of them together
+        may test, and unfilterableCategories the ones that take no filter at
         all.
      * The parameter asked for must be in commonParameters, by the name
        printed there. When it is not, say which category lacks it and ask -
        a category is not dropped quietly to make the rest work.
 
   3. THE ELEMENTS THE VALUES ARE READ FROM.
-     -> FILTER_ELEMENTS_BY_CATEGORY with categories the ones asked for,
-        comma separated - "Ducts, Duct Fittings, Duct Accessories" - and
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with categories the ones asked
+        for, comma separated - "Ducts, Duct Fittings, Duct Accessories" - and
         inViewOnly the view. For the whole project's values, leave
         inViewOnly out.
      * Its `found` says how many of each; a category at 0 is said.
 
   STAGE 2 - THE FILTERS, MADE, CHECKED AND COPIED
   4. THE FILTERS - ONE CALL, ONE UNDO.
-     -> CREATE_VIEW_FILTER, in ONE of two shapes. The first is sent straight
-        after step 3, expect_from naming its filter; the second reads no
-        elements and takes no expect_from.
+     -> CREATE_VIEW_FILTER (PROVEN), in ONE of two shapes. The first is sent
+        straight after step 3, expect_from naming its filter; the second reads
+        no elements and takes no expect_from.
      * HERON'S COLOURS: perValue=true, parameterName, namePrefix when a
        prefix was asked for, and view. Each distinct value on those elements
        becomes a filter named after it, on that view, in a colour of its own
@@ -169,7 +172,7 @@ purpose: |
        A view template is refused as the view: a filter goes on a real view.
      * A filter in alreadyExists that should be on this view, or one whose
        colour is to be the modeller's own:
-       -> APPLY_VIEW_FILTER: view; filter, by its name; overrides, as
+       -> APPLY_VIEW_FILTER (PROVEN): view; filter, by its name; overrides, as
           "projection-line-colour=0,0,255; surface-colour=0,0,255" or the
           word none; visible=true; and enabled=, keepOtherSettings= and
           solidFill= each typed with nothing after the equals sign, which
@@ -177,22 +180,22 @@ purpose: |
           empty: a value there refuses the whole call.
 
   5. DOES EVERY FILTER CATCH WHAT IT SHOULD - READ, and it is the proof.
-     -> FILTER_ELEMENTS_BY_CATEGORY, step 3's filter again, then
-        TEST_VIEW_FILTER_MATCH with filterName one filter, expect_from
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), step 3's filter again, then
+        TEST_VIEW_FILTER_MATCH (PROVEN) with filterName one filter, expect_from
         naming that filter: `matched`, and outOfScope for elements the
         filter could never catch - the pair of calls once for each filter
         looked at.
-     -> REPORT_VIEW_FILTERS with viewName the view again: disabled, hidden,
-        blankOverride and nothingToActOn each name a filter that is on the
-        view and drawing nothing, and why.
+     -> REPORT_VIEW_FILTERS (PROVEN) with viewName the view again: disabled,
+        hidden, blankOverride and nothingToActOn each name a filter that is on
+        the view and drawing nothing, and why.
      -> revit_view_image of the view, and LOOK: every value in its own
         colour, nothing left plain that a filter should catch. Then the
         modeller looks at the view in Revit.
 
   6. THE OTHER VIEWS.
-     -> COPY_VIEW_FILTERS with sourceView the view just done, targetViews
-        the others by name, and onlyFilterNamed= typed with nothing after
-        the equals sign, which copies every filter - or a filter's name
+     -> COPY_VIEW_FILTERS (PROVEN) with sourceView the view just done,
+        targetViews the others by name, and onlyFilterNamed= typed with nothing
+        after the equals sign, which copies every filter - or a filter's name
         there, for that one alone.
      * Since 2026-11-20 the card copies every filter when onlyFilterNamed
        is left out as well (FRAGMENT-ISSUES rows 101 and 5b-227); that is
@@ -207,9 +210,9 @@ purpose: |
 
   STAGE 3 - THE ONE-OFF, in place of stage 2
   7. THE ONE-OFF, straight after step 3.
-     -> COLOR_BY_PARAMETER with view, parameterName and colourBand - vivid,
-        pastel or neon, asked for - expect_from naming step 3's filter. It
-        answers `coloured` and `legend`, one line a value with its colour,
+     -> COLOR_BY_PARAMETER (PROVEN) with view, parameterName and colourBand -
+        vivid, pastel or neon, asked for - expect_from naming step 3's filter.
+        It answers `coloured` and `legend`, one line a value with its colour,
         which is given to the modeller; the blank ones are a group of their
         own, noValue; insulation and lining take the colour of the run they
         wrap.
@@ -229,8 +232,8 @@ purpose: |
        made by hand before the colouring included: nothing tells the two
        apart. So the modeller's yes for THAT reset comes first; then the
        filter, then
-       -> RESET_GRAPHIC_OVERRIDES with view and expect_from naming it. It
-          answers `cleared`, hadNothing and viewRefused.
+       -> RESET_GRAPHIC_OVERRIDES (PROVEN) with view and expect_from naming it.
+          It answers `cleared`, hadNothing and viewRefused.
 
   STAGE 4 - REPORT, AND HOW IT IS TAKEN BACK
   8. SAY WHAT WAS DONE, in Revit words: which filters were made and which
