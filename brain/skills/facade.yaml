@@ -101,7 +101,8 @@ purpose: |
   STAGE A - CURTAIN WALL
   Follow the curtain-wall method: heron_method(job="curtain-wall").
   1. Read the type first.
-     -> REPORT_CURTAIN_WALL_TYPE (PROVEN).
+     -> REPORT_CURTAIN_WALL_TYPE (DRAFT, version 3 - a read, revit_read runs
+        it and says DRAFT).
   2. When only this wall must change, copy the type and move the wall onto
      it.
      -> DUPLICATE_TYPE (PROVEN) + CHANGE_ELEMENT_TYPE (PROVEN).
