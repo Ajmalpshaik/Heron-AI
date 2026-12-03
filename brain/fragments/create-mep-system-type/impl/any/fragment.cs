@@ -1,5 +1,10 @@
 // NOT STANDALONE. Assumes `doc`, `copyFromName`, `newName` and `abbreviation`
-// are in scope; leaves `created`, `classification` and `refused` behind.
+// are in scope; leaves `created`, `classification`, `note` and `refused` behind.
+//
+// VERSION 2 (2026-12-03, row 120, the owner's answer on issue #912): the
+// sentence saying what the new type was copied from and that its
+// classification cannot change is a NOTE, not a refusal - a run that worked
+// must not read as refused (Article 27). Its words are unchanged.
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // THERE IS NO CREATE CALL FOR A SYSTEM TYPE ON ANY RELEASE - checked against the
@@ -18,6 +23,7 @@
 
 Element created = null;
 var classification = "";
+string note = null;
 var refused = new List<string>();
 
 MEPSystemType parent = null;
@@ -111,9 +117,9 @@ else
                 }
             }
 
-            refused.Add(string.Format("'{0}' was copied from '{1}' and is classified {2}. That "
+            note = string.Format("'{0}' was copied from '{1}' and is classified {2}. That "
                 + "classification came from the parent and CANNOT be changed - if it is wrong, delete "
-                + "this and copy from a type of the right kind", newName, parent.Name, classification));
+                + "this and copy from a type of the right kind", newName, parent.Name, classification);
         }
         catch (Exception ex)
         {

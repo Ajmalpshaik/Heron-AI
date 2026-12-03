@@ -34,6 +34,11 @@ check-gaps counts that a suite exists, and so does this.
 5. THE MCP SERVING SUITE HAS A CEILING OF ITS OWN (row 5b-402): the sweep
    gives tests/test_mcp_serves.py more than the 300 s every other suite gets,
    and every other suite still 300 s.
+
+7. THE BUILD-MATRIX DRIFT CHECK RUNS AS A REPORT (row 5b-1545, the owner's
+   answer on issue #913, 2026-12-03): a matrix that has moved from its
+   baseline is listed under REPORTS and never under UNFINISHED; a matrix that
+   matches prints ok.
 """
 
 import shutil
@@ -165,6 +170,49 @@ def suites(tool):
         shutil.rmtree(top, ignore_errors=True)
 
 
+def reports(tool):
+    """Check 7: check_reports() over a fake build-matrix run, both ways."""
+    print()
+    print("7. The build-matrix drift check is a report (5b-1545)")
+    run = getattr(tool, "check_reports", None)
+    check(run is not None, "check-gaps has a REPORTS section")
+    if run is None:
+        return
+    real_run = tool.subprocess.run
+
+    class Done(object):
+        def __init__(self, code, out):
+            self.returncode, self.stdout = code, out
+
+    for code, out in ((1, "  MOVED    (repository) projects\n"), (0, "")):
+        seen = []
+
+        def fake(cmd, *args, **kwargs):
+            seen.append(os.path.basename(cmd[-1]))
+            return Done(code, out)
+
+        before_u, before_r = list(tool.UNFINISHED), list(tool.REPORTS)
+        tool.subprocess.run = fake
+        real_out, sys.stdout = sys.stdout, io.StringIO()
+        try:
+            run()
+        finally:
+            sys.stdout = real_out
+            tool.subprocess.run = real_run
+        new_r = [r for r in tool.REPORTS if r not in before_r]
+        check(seen == ["heron_buildmatrix.py"],
+              "it runs brain/heron_buildmatrix.py (%s)" % seen)
+        check(tool.UNFINISHED == before_u,
+              "exit %d adds nothing to UNFINISHED" % code)
+        if code:
+            check(len(new_r) == 1 and "MOVED" in new_r[0] and "--update" in new_r[0],
+                  "a moved matrix is one REPORT naming what moved and --update (%s)"
+                  % new_r)
+        else:
+            check(not new_r, "a matrix that matches reports nothing")
+        tool.REPORTS[:] = before_r
+
+
 def main():
     print("check-gaps - which suites load which brain module")
     print("=" * 62)
@@ -222,6 +270,7 @@ def main():
           "printed through cp1252, as a redirected stdout is on Windows, its arrow "
           "comes out as UTF-8 (exit %d)" % printed.returncode)
     suites(tool)
+    reports(tool)
 
     print()
     if FAILURES:

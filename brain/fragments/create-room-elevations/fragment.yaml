@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 15
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,18 @@ semantic-identity: "make interior elevations looking out from inside a room"
 kind: action
 domain: revit.views
 capability: CREATE_ROOM_ELEVATIONS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-03) - THE SUCCESS NOTE IS `note`, NOT `refused`, and back
+# to DRAFT. FRAGMENT-ISSUES row 120 (issue #912, the owner's answer that day):
+# "N elevation(s) made, pointing in the marker's DEFAULT directions ..." was
+# appended to `refused` on every run that made one, so a room elevated
+# exactly as asked read as refused. It is now the `note` output, words
+# unchanged; `refused` carries only real refusals. Version 1 was PROVEN (the
+# proof block below, kept as the record of what it proved); its C# moved, so
+# it is DRAFT again until NEEDS-CHECKING Group SG is run (D-30).
 
 purpose: >
   Puts an elevation marker inside a room and creates up to four interior
@@ -64,11 +73,18 @@ contract:
     - name: created
       role: result
       type: IList<Element>
+    - name: note
+      # How many elevations were made and which way they face - something
+      # worth knowing about a run that WORKED. Never a refusal, never a
+      # finding. Null when none was made (row 120).
+      role: accounting
+      type: string
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
-      role: accounting
+      # "did this come back empty" (D-52). `refusal` since 2026-12-03 (row
+      # 5b-1505): the reply prints it every time it repeats in a batch.
+      role: refusal
       type: IList<string>
 
 proof:

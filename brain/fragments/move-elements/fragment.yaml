@@ -196,8 +196,9 @@ contract:
     - name: blocked
       # Elements that did not move at all. Revit's move call returns normally
       # and moves nothing on a group member, so this is what stops that
-      # reading as success (D-52).
-      role: accounting
+      # reading as success (D-52). `refusal` since 2026-12-03 (row 5b-1505):
+      # the reply prints it every time, never as "unchanged from the last reply".
+      role: refusal
       type: IList<ElementId>
     - name: unverified
       # Elements whose new position could not be read back to confirm. The

@@ -276,6 +276,7 @@
 | [D-233](#d-233--a-void-heron-makes-in-a-hosted-family-is-cut-into-the-templates-host-by-hand-heron-builds-no-other-route-until-revits-api-has-one) | A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one | ✅ Accepted · 2026-12-03 |
 | [D-234](#d-234--a-device-in-the-ceiling-void-is-in-the-room-below-it-plan-position-at-the-rooms-own-height-on-its-own-storey) | A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey | ✅ Accepted · 2026-12-03 |
 | [D-235](#d-235--a-request-for-a-job-no-tool-does-on-the-modellers-revit-release-is-told-so-plainly-naming-the-tool-for-another-release) | A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release | ✅ Accepted · 2026-12-03 |
+| [D-243](#d-243--what-a-proof-covers-what-an-add-in-agents-status-is-and-how-a-reply-shows-a-refusal-and-a-unit) | What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2183,7 +2184,7 @@ Select all ducts takes the whole bound model; "in this view" narrows it. The wor
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** the "Recommendation for Ajmal (Q5)" comments on issues [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) and [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013), checked against `main` at `7c88bfa` - work-note items WN-33 to WN-74 and row 5b-1836.
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session on each issue - [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008#issuecomment-7381538436), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011#issuecomment-7381539523), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012#issuecomment-7381540001), [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013#issuecomment-7381540422): *"accept every recommendation in the 'Recommendation for Ajmal (Q5)' comment above, as written."*
 **Written by:** nested session B16, which did not hear him; it recorded the answers from those comments (D-206 item 2). Q-95 and Q-96 on #1009 are another session's and are not here.
-**Numbering:** D-223, the next free id `tools/next-id.py` printed on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and D-218 to D-222 taken by open branches. Renumbered from D-223 to D-229 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 and claude/b8-920 and claude/b9-922 hold D-223 too.
+**Numbering:** D-223, the next free id `tools/next-id.py` printed on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and D-218 to D-222 taken by open branches. Renumbered from D-223 to D-229 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 and claude/b8-920 and claude/b9-922 hold D-223 too. Pull request #1733's branch first wrote D-229 as "What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit" before this decision reached main; that one is D-243.
 
 **Full record:** [`decisions/D-229.md`](decisions/D-229.md)
 ## D-228 — How the add-in guards changes: a card's status and proof are not a chat's to write, a move takes the selection first, Revit's own deletions are listed apart, and a copy between projects keeps this project's types
@@ -2243,3 +2244,13 @@ A device inside a room's volume is in it; otherwise it is in the room when it is
 A request for a job no tool does on the modeller's release is told so plainly and first: the lookup names the tool that does it and its releases, says Heron cannot do it on this release and that it is done by hand in Revit, and offers nothing in its place unless that tool does exactly the job. No placeholder card is written. It records what `lookup`'s `other_release` and `_other_release_lines` already do (issues #799, #853).
 
 **Full record:** [`decisions/D-235.md`](decisions/D-235.md)
+
+## D-243 — What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** in the "Recommendation for Ajmal (Q1)" comments on issues #912, #913 and #914, one recommendation per open row
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #912](https://github.com/Ajmalpshaik/Heron-AI/issues/912#issuecomment-7381530922), [issue #913](https://github.com/Ajmalpshaik/Heron-AI/issues/913#issuecomment-7381531334) and [issue #914](https://github.com/Ajmalpshaik/Heron-AI/issues/914#issuecomment-7381531688): *"accept every recommendation in the "Recommendation for Ajmal (Q1)" comment above, as written."*
+**Numbering:** written as D-229 on 2026-12-03; D-229 was allotted to B16 (branch claude/b16-worknotes) in the parallel-session id allocation, so this is D-243.
+
+Nine rules from those answers: a contract wrong from birth is corrected as a fix; an add-in agent's status is its current signed proof; one agent proof watches every file that claims the agent and names its release; a new fragment proof covers the card's contract; a release or path a proof never ran on is said, never refused; a card may mark an output `role: refusal`, always printed; a card says a number's unit and the reply converts it; an AI session's read is signed with its own id; App Control is not loosened for a test.
+
+**Full record:** [`decisions/D-243.md`](decisions/D-243.md)

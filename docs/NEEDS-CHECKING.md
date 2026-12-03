@@ -1880,6 +1880,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-si.md`](needs-checking/group-si.md)
 
+## Group SG - the owner's answers of 2026-12-03 on #912 to #914 in code: two success notes out of `refused`, a refusal role, result units, agent proofs that watch every file and name their release, and proofs that cover the card's contract - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sg.md`](needs-checking/group-sg.md)
+
 ## Group SJ - CHECK_MINIMUM_CLEARANCE version 6 and FIND_NEAREST_ELEMENTS version 3: a second set by ids, `against` - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sj.md`](needs-checking/group-sj.md)
