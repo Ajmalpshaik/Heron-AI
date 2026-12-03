@@ -3231,9 +3231,16 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
     print("    %s  %s" % ("KEPT" if kept else "DISCARDED", reply.get("asking") or ""))
     print("    document: %s" % (reply.get("document") or "(unnamed)"))
     provides = reply.get("provides") or {}
+    # Code, and the card's own constants, are named once and not printed - the
+    # `fragment` command's rule (row 5b-2159). The record above keeps them all.
+    code, fixed = unprinted_names(root, name, source, reply)
     for key in sorted(provides):
+        if str(key) in code or str(key) in fixed:
+            continue
         print("    %-22s %s" % (key, provides[key]))
         print_items(key, reply)
+    for line in unprinted_lines(code, fixed):
+        print("    %s" % line)
     print("")
     print("Recorded %s" % record_path)
     if kept and wrote_nothing:
@@ -3453,8 +3460,15 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
         # filter gets blamed for an answer it never produced.
         if reply.get("bound"):
             print("%s   <- %s" % (" " * 30, reply.get("bound")))
+        # Code, and the card's own constants, are named once and not printed -
+        # the `fragment` command's rule (row 5b-2159).
+        code, fixed = unprinted_names(root, name, source, reply)
         for key in sorted(provides):
+            if str(key) in code or str(key) in fixed:
+                continue
             print("%s   %-20s %s" % (" " * 30, key, provides[key]))
+        for line in unprinted_lines(code, fixed):
+            print("%s   %s" % (" " * 30, line))
 
     # DONE - hand the Revit back rather than sitting on it for five more
     # minutes. This is what makes moving straight to another chat work.
@@ -3653,8 +3667,15 @@ def cmd_plan(plan_path, out=None, session=None):
         if reply.get("bound"):
             print("%s   <- %s" % (" " * 30, reply.get("bound")))
         provides = reply.get("provides") or {}
+        # Code, and the card's own constants, are named once and not printed -
+        # the `fragment` command's rule (row 5b-2159). The run record keeps all.
+        code, fixed = unprinted_names(root, step["name"], step["source"], reply)
         for key in sorted(provides):
+            if str(key) in code or str(key) in fixed:
+                continue
             print("%s   %-20s %s" % (" " * 30, key, provides[key]))
+        for line in unprinted_lines(code, fixed):
+            print("%s   %s" % (" " * 30, line))
 
     bridge.release()
     bridge.close()
