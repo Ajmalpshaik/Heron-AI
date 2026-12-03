@@ -1855,3 +1855,11 @@ Step 6 is finished, and not before. At that point:
 ## Group RZ - three family cards changed on the owner's answers on issue #920: a dimension relabelled, a cut solid's volume, a view named by kind or id - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-rz.md`](needs-checking/group-rz.md)
+
+## Group SH - the installer's audit line - BUILT, NOT RUN ON WINDOWS (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sh.md`](needs-checking/group-sh.md)
+
+## Group SI - a scope box on grids, levels and reference planes, a curtain system type read back, and the Model Dashboard's duplicate marks - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-si.md`](needs-checking/group-si.md)

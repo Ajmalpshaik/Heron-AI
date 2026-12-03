@@ -1,22 +1,38 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-047
-semantic-identity: "put a named scope box on views, or take it off"
+semantic-identity: "put a named scope box on views, grids, levels or reference planes, or take it off"
 kind: action
 domain: revit.views
 capability: ASSIGN_SCOPE_BOX_TO_VIEW
-version: 1
+# VERSION 2 (2026-12-03) - A SCOPE BOX ON GRIDS, LEVELS AND REFERENCE PLANES,
+# and back to DRAFT. Version 1 was PROVEN on 2026-09-14 (the proof block
+# below, kept as the record of what it proved); its C# changed, so it is
+# DRAFT until its version 2 run in NEEDS-CHECKING Group SI, SI1, is done (D-30).
+# Why: the owner said yes on 2026-12-03 to the gap-fill plan's row "a scope
+# box on grids, levels and reference planes" (WN-64, issue #1012): "Scope
+# boxes on grids and levels are a daily job." The datums are the `elements`
+# handed on - the Revit selection or a chain - written through
+# DATUM_VOLUME_OF_INTEREST, and ONLY when `onDatums` is true, so a selection
+# left in Revit never changes with a request about views. `views` became
+# optional (an empty list) so a request about datums alone can be asked.
+# Version 1's view half is unchanged. Written in a cloud session with no Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
 purpose: >
   Puts a named Scope Box onto views - the view's own Scope Box property - or
   clears it. One scope box across a set of plans is how a drawing series keeps
-  the same extent on every sheet without anybody dragging crop regions.
+  the same extent on every sheet without anybody dragging crop regions. It
+  also puts the scope box on GRIDS, LEVELS AND REFERENCE PLANES - their own
+  Scope Box property, which sets how far they reach in every view - when
+  asked for the datums: the selected ones, or the ones a step before handed
+  on. Asked only about views, it never touches a selected grid.
 
   **A SCOPE BOX CANNOT BE CREATED FROM CODE ON ANY RELEASE HERE**, and that is
   the honest half of this fragment. Revit exposes no create call for one. The
@@ -41,14 +57,34 @@ contract:
   needs:
     - name: doc
       type: Document
+    # The views, by name. VERSION 2: optional - left out it is an empty list
+    # (HeronBindingNote.AbsentValue), for a request about datums alone.
     - name: views
       type: IList<View>
       source: request
+      optional: true
     - name: scopeBoxName
       type: string
       source: request
+    # VERSION 2. The grids, levels and reference planes - the selection, or
+    # what a step before handed on. Nothing handed on binds empty.
+    - name: elements
+      type: IList<Element>
+      optional: true
+    # VERSION 2. true writes the scope box to the datums in `elements`. Left
+    # out it is false and the datums are not touched, whatever is selected.
+    - name: onDatums
+      type: bool
+      source: request
+      optional: true
   provides:
     - name: assigned
+      # Views given the scope box (or cleared).
+      role: result
+      type: int
+    - name: datumsAssigned
+      # VERSION 2. Grids, levels and reference planes given the scope box (or
+      # cleared). 0 when the datums were not asked for.
       role: result
       type: int
     - name: refused
@@ -86,13 +122,21 @@ compatibility-note: >
   read off the reference assemblies at both ends. It is written as an
   `ElementId`, never as a number, which is what keeps this working across the
   release where the type went 64-bit and the one where reading it as an integer
-  was removed.
+  was removed. Version 2: a datum's Scope Box is
+  `BuiltInParameter.DATUM_VOLUME_OF_INTEREST` ("Scope Box" in RevitAPI.xml),
+  read off the 2020 reference assembly and compiled on all eight; `Grid`,
+  `Level` and `ReferencePlane` are the same classes 2020 through 2027.
 
 # ROUTING - repeated in SET_VIEW_CROP and SET_VIEW_SECTION_BOX.
 #
 #   "set the scope box on these views"   -> here
 #   "put all these plans on the same scope box" -> here
 #   "take the scope box off this view"   -> here, with an empty name
+#   "put the selected grids on scope box A", "set the scope box on these
+#    levels", "scope box for these reference planes"
+#                                         -> here, onDatums=true, since
+#                                            version 2. The datums are the
+#                                            selection or a chain's elements
 #   "make me a scope box"                -> NOTHING HERE CAN. Revit exposes no
 #                                           create call for one on any release.
 #                                           Draw it once by hand - View tab,
@@ -106,3 +150,6 @@ utterances:
   - take the scope box off this view
   - assign the scope box to these plans
   - clear the scope box from these views
+  - put the selected grids on this scope box
+  - set the scope box on these levels and grids
+  - assign a scope box to the reference planes
