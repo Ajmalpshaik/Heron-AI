@@ -14,7 +14,7 @@
 
 Asked for by the owner on 2026-10-29 (*"build the three widenings too"*), knowing that a change under a PROVEN
 card's `impl/` makes its proof stale. Recorded as waiting in
-[the facade plan](../work-notes/plans/facade-capability.md) and in
+the facade plan (retired 2026-12-03, WN-35 - its routes are the [`facade`](../../brain/skills/facade.yaml) method's) and in
 [`set-adaptive-point-orientation`](../../brain/fragments/set-adaptive-point-orientation/fragment.yaml)'s routing
 table: *"what orientation are the adaptive points"* had no reader, and a question must not land on a write
 ([D-86](../DECISIONS.md)). [Group JK](group-jk.md) is the write; this group is the read that checks it.

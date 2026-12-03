@@ -1564,3 +1564,26 @@ workspace, **QA Checklist**, beside the Model Dashboard. Designed and recorded i
 
 **Proved without Revit:** `tests/test_companion.py`'s QA Checklist group. **Not run in Revit** -
 [group MV](needs-checking/group-mv.md).
+
+### 21.23 Duplicate Marks on the Model Dashboard (2026-12-03)
+
+On the owner's yes to *"duplicate marks only"* (WN-70, issue
+[#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013), 2026-12-03) - phase 2's last read row; rule
+checks, zoom to and clicking a bar stay held. A seventh board, **Duplicate marks** (`board=marks`), made of
+the read the dashboard already makes: `REPORT_MODEL_DASHBOARD`'s breakdowns (§21.12), one a category -
+doors, windows, mechanical and electrical equipment, plumbing and lighting fixtures, air terminals and
+sprinklers - grouped by the Mark itself (`ALL_MODEL_MARK`, so in any Revit language). No new fragment and
+no C# change.
+
+- **A duplicate is a Mark two or more elements of ONE category share** - the way Revit's own warning
+  judges it; a door and a window both marked 1 are not one. **A blank is not a duplicate**: a Mark nobody
+  typed is counted by the fill-rate (§21.12), never here - `FIND_DUPLICATE_VALUES`' rule.
+- **Each category is a row worth a look**: how many elements share a Mark, the first five marks with their
+  counts, and the ids for Select and Isolate. A category the read could not make says **not read**, never
+  *none found*. The board's charts keep only the marks used twice or more.
+- **Decided in** `brain/heron_model_dashboard.py` (`BOARDS`, `DUPLICATE_BOARDS`, `duplicate_rows`); the page
+  draws what comes back.
+
+**Proved without Revit:** `tests/test_model_dashboard.py`'s duplicate-marks test - a blank and a mark on one
+door are left out, a category not read is said. **Not run in Revit** - NEEDS-CHECKING
+[Group SI](needs-checking/group-si.md), SI3.

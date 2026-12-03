@@ -8570,6 +8570,13 @@ namespace Heron.Revit.Addin
             // use is a regression dressed as precision.
             if (wanted == "WallType")
                 return OneOfClass(doc, typeof(WallType), "wall type", text, out problem);
+            // A CURTAIN SYSTEM'S TYPE, 2026-12-03 (WN-67, issue #1012):
+            // REPORT_CURTAIN_WALL_TYPE version 3 reads one. It is not a wall
+            // type - CurtainSystemType derives from HostObjAttributes, beside
+            // WallType - so a curtain system's name was refused under
+            // "wall type" with no way to ask for it.
+            if (wanted == "CurtainSystemType")
+                return OneOfClass(doc, typeof(CurtainSystemType), "curtain system type", text, out problem);
             if (wanted == "FloorType")
                 return OneOfClass(doc, typeof(FloorType), "floor type", text, out problem);
             if (wanted == "CeilingType")

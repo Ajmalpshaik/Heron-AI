@@ -117,7 +117,7 @@ Most used by a modeller first, across all tabs.
 
 ## Still UNSURE - research before building
 
-*Tracked as GitHub issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) since 2026-11-16 (WN-68) - work it there.*
+*Done 2026-12-03 (WN-68, issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012)): NO RESEARCH NOW, on the owner's word - a precast, steel or P&ID tool is built only when a real job asks for it.*
 
 Precast split, CAM export and configurations · steel numbering, Connection Automation, steel cut
 types · Generate Layout, Parallel Pipes / Conduits, fabrication multi-point routing, P&ID · Decal,

@@ -1843,3 +1843,11 @@ Step 6 is finished, and not before. At that point:
 ## Group RU - a linked model's elements read by a card that opts in (`linked: read`), and refused by every card that does not - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-ru.md`](needs-checking/group-ru.md)
+
+## Group SI - a scope box on grids, levels and reference planes, a curtain system type read back, and the Model Dashboard's duplicate marks - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-si.md`](needs-checking/group-si.md)
+
+## Group SH - the installer's audit line - BUILT, NOT RUN ON WINDOWS (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sh.md`](needs-checking/group-sh.md)

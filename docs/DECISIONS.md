@@ -259,6 +259,7 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
+| [D-229](#d-229--the-owners-answers-on-the-work-note-issues-of-2026-12-03-what-stays-unbuilt-and-the-standing-rules-they-set) | The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2043,3 +2044,12 @@ A method's `offered-when-said` lists words a request must say, one at least, for
 A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
+
+## D-229 — The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** the "Recommendation for Ajmal (Q5)" comments on issues [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) and [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013), checked against `main` at `7c88bfa` - work-note items WN-33 to WN-74 and row 5b-1836.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session on each issue - [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008#issuecomment-7381538436), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011#issuecomment-7381539523), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012#issuecomment-7381540001), [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013#issuecomment-7381540422): *"accept every recommendation in the 'Recommendation for Ajmal (Q5)' comment above, as written."*
+**Written by:** nested session B16, which did not hear him; it recorded the answers from those comments (D-206 item 2). Q-95 and Q-96 on #1009 are another session's and are not here.
+**Numbering:** D-223, the next free id `tools/next-id.py` printed on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and D-218 to D-222 taken by open branches. Renumbered from D-223 to D-229 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 and claude/b8-920 and claude/b9-922 hold D-223 too.
+
+**Full record:** [`decisions/D-229.md`](decisions/D-229.md)
