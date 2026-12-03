@@ -373,6 +373,44 @@ def retired_words(frag, step=False):
                " Prove %s's card instead" % successor if successor else ""))
 
 
+# THE WORDS tools/generate-jobs.py WRITES INTO EVERY BLANK IT LEAVES (its
+# FILL_IN). A value still holding them was never filled - row 5b-2155.
+FILL_IN = "FILL IN"
+
+
+def fill_in_refusal(job):
+    """The values of this job still reading FILL IN, as one refusal - or None.
+
+    ROW 5b-2155, ISSUE #1738. A job file from generate-jobs.py carries FILL IN
+    in every blank, and until 2026-12-04 the dry run said WOULD RUN for it and
+    the run sent the words to Revit as the value - the card refused them or
+    bound nothing, and the verdict blamed the card for a value nobody typed.
+    run-skill.py has refused the same words since it was written. Every value
+    the run sends is looked at: `set`, `negative-set`, `setup-set`,
+    `negative-setup-set`, and the `in` / `negative-in` documents.
+
+    NOT CAUGHT: a placeholder in capitals that does not say FILL IN
+    (`"LINE L1'S ID"`, `LEG-FORM-ID`) - it cannot be told from a real name.
+    """
+    found = []
+    for key in ("set", "negative-set", "setup-set", "negative-setup-set"):
+        values = job.get(key) or {}
+        if not isinstance(values, dict):
+            continue
+        for name in sorted(values, key=str):
+            value = values[name]
+            if FILL_IN in str(value):
+                found.append("`%s` %s = %r" % (key, name, str(value)[:70]))
+    for key in ("in", "negative-in"):
+        if FILL_IN in str(job.get(key) or ""):
+            found.append("`%s` = %r" % (key, str(job.get(key))[:70]))
+    if not found:
+        return None
+    return ("%d value(s) still read %s, so nothing is sent: %s. Type the model's own "
+            "value in, or move the job to a file no run names"
+            % (len(found), FILL_IN, "; ".join(found)))
+
+
 def job_refusal(job, library, release=None):
     """Why this job cannot be run as written, or None.
 
@@ -395,6 +433,12 @@ def job_refusal(job, library, release=None):
     retired_why = retired_words(frag)
     if retired_why:
         return REFUSED, retired_why
+
+    # A VALUE NOBODY TYPED IS NOT SENT (row 5b-2155) - in a dry run and a real
+    # one alike, since both ask this function.
+    placeholder = fill_in_refusal(job)
+    if placeholder:
+        return REFUSED, placeholder
 
     if release:
         verdict, why = release_refusal(frag, release)
