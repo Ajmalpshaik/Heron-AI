@@ -1,7 +1,29 @@
 // NOT STANDALONE. Assumes `doc`, `fromPlane`, `toPlane`, `parameterName`,
-// `centrePlane` and `pinFreeEnd` are in scope; leaves `labelled`, `freeEnd`,
-// `pinnedEnd`, `equalised`, `distanceMm`, `angleDegrees`, `notAFamily`,
-// `refused` and `findings` behind.
+// `centrePlane`, `pinFreeEnd` and `relabelExisting` are in scope; leaves
+// `labelled`, `freeEnd`, `pinnedEnd`, `equalised`, `distanceMm`,
+// `angleDegrees`, `replacedLabel`, `notAFamily`, `refused` and `findings`
+// behind.
+//
+// VERSION 4 (2026-12-03, FRAGMENT-ISSUES 5b-1482, issue #920 - the owner's
+// yes to both) - A RELABEL, AND ONE PARAMETER ON A SECOND PAIR OF PLANES.
+// Seen 2026-11-08 on Revit 2024 building a window from Metric Window.rft: the
+// template's Width dimension could not be given an instance "Window Width",
+// because this card only ever ADDED a label and refused a pair of planes a
+// labelled dimension already measures. And Frame Width could not label a
+// second pair of planes, so a plain window grew four formula copies of it.
+//   1. relabelExisting=true finds the ONE labelled dimension that measures
+//      exactly fromPlane to toPlane and changes its label to parameterName -
+//      or, with parameterName empty, clears it to a plain dimension. The
+//      same guard as a new label: the parameter must already hold the
+//      distance within half a millimetre. Read back after the regeneration -
+//      the label, the reading and both planes where they were - or thrown.
+//      A distance only; an angle, or a centre plane, is refused with it.
+//   2. A parameter that already labels a dimension may label another pair of
+//      planes when that pair shares NO plane with the first - two widths of
+//      one frame on opposite sides. Sharing one is still refused: the two
+//      dimensions would chain through it and fight at the first flex.
+// Nothing else moved: a call without relabelExisting, on planes no label of
+// the parameter touches, runs version 3's lines.
 //
 // VERSION 3 (2026-11-11, FRAGMENT-ISSUES 5b-1498) - AN ANGLE TOO. When the
 // parameter named is an ANGLE (ParameterType.Angle before 2022,
@@ -65,6 +87,11 @@ var pinnedEnd = "";
 // VERSION 3: the angle read off a labelled ANGULAR dimension, in degrees; 0
 // for a distance.
 var angleDegrees = 0.0;
+// VERSION 4: on a relabel, the label the dimension carried before; empty for
+// a new label.
+var replacedLabel = "";
+Dimension relabelTarget = null;
+var clearing = false;
 
 var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
 var revitAssembly = typeof(Document).Assembly;
@@ -234,7 +261,14 @@ else
         var wantedParameter = parameterName == null ? "" : parameterName.Trim();
         parameter = wantedParameter.Length == 0 ? null : fm.get_Parameter(wantedParameter);
 
-        if (wantedParameter.Length == 0) problems.Add("No parameter was named to label the dimension with.");
+        // VERSION 4: a relabel with no parameter named CLEARS the label.
+        clearing = relabelExisting && wantedParameter.Length == 0;
+        if (relabelExisting && wantsCentre)
+            problems.Add("A relabel changes the label of the dimension already between the two planes and makes no EQ "
+                + "- leave the centre plane out.");
+
+        if (clearing) { }
+        else if (wantedParameter.Length == 0) problems.Add("No parameter was named to label the dimension with.");
         else if (parameter == null) problems.Add("\"" + wantedParameter + "\" is not a parameter of this family - ADD_FAMILY_PARAMETERS makes one.");
         else if (!isLength(parameter)) problems.Add("\"" + wantedParameter + "\" is not a length, and only a length can label a straight dimension"
             + " - or an angle, between two planes that meet (version 3).");
@@ -250,7 +284,7 @@ else
                 + "\" to that distance (SET_FAMILY_TYPE_VALUES), then label - a label put on first would drive the free one.");
         }
 
-        if (problems.Count == 0 && fm.CurrentType == null)
+        if (problems.Count == 0 && !clearing && fm.CurrentType == null)
             problems.Add("This family has no type yet, so \"" + parameter.Definition.Name + "\" holds no value "
                 + "and a label would drive the planes to nothing. SET_FAMILY_TYPE_VALUES makes the first type.");
 
@@ -259,7 +293,7 @@ else
             // THE GUARD THIS FRAGMENT EXISTS AROUND: the parameter must already say
             // what the planes say.
             var apart = Math.Abs(a.Item4 - b.Item4);
-            var holds = fm.CurrentType.AsDouble(parameter);
+            var holds = clearing ? (double?)apart : fm.CurrentType.AsDouble(parameter);
             if (!holds.HasValue || Math.Abs(holds.Value - apart) > halfMillimetre)
                 problems.Add("\"" + a.Item5 + "\" and \"" + b.Item5 + "\" are " + mm(apart) + " mm apart and \""
                     + parameter.Definition.Name + "\" holds " + (holds.HasValue ? mm(holds.Value) + " mm" : "no value")
@@ -267,32 +301,90 @@ else
                     + "value. Set it to " + mm(apart) + " first with SET_FAMILY_TYPE_VALUES, or name the planes "
                     + "that are that far apart.");
 
+            // VERSION 4: a plane's name from its id, for the findings.
+            Func<ElementId, string> nameOfId = id =>
+            {
+                var datum = datums.FirstOrDefault(d => d.Item1.Id == id);
+                return datum != null && datum.Item5.Length > 0 ? datum.Item5 : "element " + id;
+            };
+            var relabelCandidates = new List<Dimension>();
+            var alsoOn = new List<string>();
+
             foreach (var d in new FilteredElementCollector(doc).OfClass(typeof(Dimension)).Cast<Dimension>())
             {
                 FamilyParameter label = null;
                 try { label = d.FamilyLabel; } catch (Exception) { }
                 if (label == null) continue;
 
+                var measured = new List<ElementId>();
+                try { foreach (Reference r in d.References) measured.Add(r.ElementId); } catch (Exception) { }
+
+                // VERSION 4 - THE DIMENSION A RELABEL CHANGES: labelled, and
+                // measuring exactly these two planes, nothing else.
+                if (relabelExisting)
+                {
+                    if (measured.Count == 2 && measured.Contains(a.Item1.Id) && measured.Contains(b.Item1.Id))
+                    {
+                        relabelCandidates.Add(d);
+                        continue;
+                    }
+                    if (clearing) continue;
+                }
+
                 if (label.Id == parameter.Id)
                 {
-                    problems.Add("\"" + parameter.Definition.Name + "\" already labels a dimension in this family. "
-                        + "A second label on it would fight the first as soon as anything moves.");
-                    break;
+                    // VERSION 4 - ONE PARAMETER, A SECOND PAIR THAT SHARES NO
+                    // PLANE: allowed. One that shares a plane is still refused -
+                    // the two dimensions would chain through it.
+                    var shared = measured.Where(id => id == a.Item1.Id || id == b.Item1.Id).ToList();
+                    if (shared.Count > 0)
+                    {
+                        problems.Add("\"" + parameter.Definition.Name + "\" already labels a dimension that measures from \""
+                            + nameOfId(shared[0]) + "\". A second label on it sharing that plane would fight the first "
+                            + "as soon as anything moves - one parameter may label a second pair of planes only when "
+                            + "that pair shares no plane with the first.");
+                        break;
+                    }
+                    alsoOn.Add("\"" + string.Join("\" to \"", measured.Select(nameOfId)) + "\"");
+                    continue;
                 }
 
                 // ONE LABEL PER PAIR OF PLANES TOO. Two parameters each driving the
                 // same two planes agree only while their values do; the first flex
                 // that changes one of them is a constraint Revit cannot satisfy.
-                var measured = new List<ElementId>();
-                try { foreach (Reference r in d.References) measured.Add(r.ElementId); } catch (Exception) { }
                 if (measured.Contains(a.Item1.Id) && measured.Contains(b.Item1.Id))
                 {
                     problems.Add("A dimension labelled \"" + label.Definition.Name + "\" already measures \"" + a.Item5
                         + "\" to \"" + b.Item5 + "\". A second label on the same two planes would fight it as soon as "
-                        + "either parameter changes.");
+                        + "either parameter changes." + (relabelExisting ? "" : " relabelExisting=true changes "
+                        + "that dimension's label instead."));
                     break;
                 }
             }
+
+            // VERSION 4 - A RELABEL NEEDS EXACTLY ONE DIMENSION TO CHANGE.
+            if (problems.Count == 0 && relabelExisting)
+            {
+                if (relabelCandidates.Count == 0)
+                    problems.Add("No labelled dimension measures \"" + a.Item5 + "\" to \"" + b.Item5 + "\", so there is "
+                        + "nothing to relabel. Leave relabelExisting out to label a new one.");
+                else if (relabelCandidates.Count > 1)
+                    problems.Add(relabelCandidates.Count + " labelled dimensions measure \"" + a.Item5 + "\" to \"" + b.Item5
+                        + "\" - they already fight each other. Delete all but one (DELETE_ELEMENTS) and relabel that one.");
+                else
+                {
+                    relabelTarget = relabelCandidates[0];
+                    replacedLabel = relabelTarget.FamilyLabel.Definition.Name;
+                    if (!clearing && relabelTarget.FamilyLabel.Id == parameter.Id)
+                        problems.Add("The dimension from \"" + a.Item5 + "\" to \"" + b.Item5 + "\" already carries \""
+                            + replacedLabel + "\" - there is nothing to change.");
+                }
+            }
+
+            if (problems.Count == 0 && alsoOn.Count > 0)
+                findings.Add("\"" + parameter.Definition.Name + "\" already labels " + string.Join(" and ", alsoOn)
+                    + ", which share no plane with \"" + a.Item5 + "\" and \"" + b.Item5 + "\" - so it now drives both "
+                    + "pairs to one value (version 4).");
         }
 
         if (problems.Count == 0 && centre != null)
@@ -307,7 +399,8 @@ else
                     + "would move the planes until it is, so nothing was made.");
         }
 
-        if (problems.Count == 0)
+        // A relabel draws nothing, so it needs no view (version 4).
+        if (problems.Count == 0 && !relabelExisting)
         {
             var views = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()
                 .Where(v => !v.IsTemplate).ToList();
@@ -351,6 +444,12 @@ else
         };
         angleFrom = planeNamed(fromPlane, "first plane");
         angleTo = planeNamed(toPlane, "second plane");
+
+        // VERSION 4: a relabel is for a distance only.
+        if (relabelExisting)
+            problems.Add("relabelExisting changes the label of a DISTANCE between two parallel planes; \"" + earlyName
+                + "\" is an angle, and an angle's label is not relabelled here. Change it in Revit with the Label "
+                + "drop-down on Modify | Dimensions.");
 
         if (!string.IsNullOrEmpty(centrePlane) && centrePlane.Trim().Length > 0)
             problems.Add("A centre plane keeps a DISTANCE equal either side with an EQ; \"" + earlyName + "\" is an "
@@ -442,7 +541,7 @@ else
     if (problems.Count > 0) refused = "Nothing was made. " + string.Join(" ", problems);
 }
 
-if (refused == null && !angular)
+if (refused == null && !angular && !relabelExisting)
 {
     var fm = doc.FamilyManager;
     var axis = a.Item3;
@@ -773,6 +872,73 @@ if (refused == null && !angular)
 
     if (freeEnd.Length > 0) findings.Add(freeEnd);
     if (pinnedEnd.Length > 0) findings.Add(pinnedEnd);
+}
+
+// ---------------------------------------------------------------------------
+// VERSION 4 - THE RELABEL, CHANGED AND READ BACK
+// ---------------------------------------------------------------------------
+
+if (refused == null && !angular && relabelExisting)
+{
+    var relabelAxis = a.Item3;
+    var apartBeforeRelabel = Math.Abs(a.Item4 - b.Item4);
+    var newName = clearing ? "" : parameter.Definition.Name;
+
+    if (pinFreeEnd)
+        findings.Add("pinFreeEnd was asked and nothing was pinned: a relabel keeps the dimension and what holds its "
+            + "ends as they are.");
+
+    try
+    {
+        relabelTarget.FamilyLabel = clearing ? null : parameter;
+    }
+    catch (Exception ex)
+    {
+        throw new InvalidOperationException("Revit refused to " + (clearing ? "clear" : "change") + " the label \""
+            + replacedLabel + "\" on the dimension from \"" + a.Item5 + "\" to \"" + b.Item5 + "\": " + ex.Message
+            + " NOTHING from this call was kept.");
+    }
+
+    doc.Regenerate();
+
+    // READ BACK, AFTER THE REGENERATION - the label, the reading, and both
+    // planes where they were. The guard made the parameter agree with the
+    // planes, so NOTHING should have moved; anything that did is thrown.
+    var labelNow = relabelTarget.FamilyLabel;
+    if (clearing ? labelNow != null : (labelNow == null || labelNow.Id != parameter.Id))
+        throw new InvalidOperationException("The dimension from \"" + a.Item5 + "\" to \"" + b.Item5 + "\" reads "
+            + (labelNow == null ? "no label" : "\"" + labelNow.Definition.Name + "\"") + " afterwards, where "
+            + (clearing ? "none" : "\"" + newName + "\"") + " was asked. NOTHING from this call was kept.");
+
+    var readsNow = relabelTarget.Value;
+    if (!readsNow.HasValue || Math.Abs(readsNow.Value - apartBeforeRelabel) > halfMillimetre)
+        throw new InvalidOperationException("The relabelled dimension reads "
+            + (readsNow.HasValue ? mm(readsNow.Value) + " mm" : "nothing") + " where the planes were "
+            + mm(apartBeforeRelabel) + " mm apart. NOTHING from this call was kept.");
+
+    foreach (var end in new[] { a, b })
+    {
+        var endPlane = end.Item1 as ReferencePlane;
+        var endLevel = end.Item1 as Level;
+        var endNow = endPlane != null ? along(endPlane.GetPlane().Origin, relabelAxis)
+                   : endLevel != null ? endLevel.Elevation : double.NaN;
+        if (double.IsNaN(endNow) || Math.Abs(endNow - end.Item4) > halfMillimetre)
+            throw new InvalidOperationException("\"" + end.Item5 + "\" moved from " + mm(end.Item4) + " to "
+                + mm(endNow) + " mm when the label was changed. NOTHING from this call was kept.");
+    }
+
+    distanceMm = Math.Round(readsNow.Value * 304.8, 2);
+    labelled = clearing
+        ? "The dimension from \"" + a.Item5 + "\" to \"" + b.Item5 + "\" no longer carries \"" + replacedLabel
+          + "\" - a plain dimension, reading " + distanceMm.ToString(invariant) + " mm"
+        : newName + " drives \"" + a.Item5 + "\" to \"" + b.Item5 + "\" in place of \"" + replacedLabel + "\", reading "
+          + distanceMm.ToString(invariant) + " mm";
+    findings.Add(labelled + ".");
+    findings.Add(clearing
+        ? "\"" + replacedLabel + "\" no longer moves these planes; nothing else of it changed. The parameter is kept - "
+          + "DELETE_FAMILY_PARAMETERS removes one."
+        : "The planes now follow \"" + newName + "\", not \"" + replacedLabel + "\"; \"" + replacedLabel + "\" is kept "
+          + "and drives nothing here. Geometry follows only if it is LOCKED to the planes - FLEX_FAMILY proves it.");
 }
 
 // ---------------------------------------------------------------------------
