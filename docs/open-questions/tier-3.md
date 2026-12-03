@@ -1618,3 +1618,31 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (a)** - it keeps one project's knowledge in its own store and its own label, matches what `heron_standards` already does, and decides no winner the owner has not chosen.
 
 **Nothing is changed until this is answered, and A11 has passed.** **Not checked:** any of it in Revit; whether any other brain tool that opens the store through `_Open` needs the project's documents too.
+
+---
+
+### 🟡 Q-110 — The family method is named beside hundreds of requests that never say "family". Offer it only when the request says "family", and name a second method only when it matches as well as the first? *(asked 2026-12-03, from row 5b-2094)*
+
+**Tracked as GitHub issue [#1637](https://github.com/Ajmalpshaik/Heron-AI/issues/1637) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2094](../fragment-issues/row-5b-2094.md), issue [#1544](https://github.com/Ajmalpshaik/Heron-AI/issues/1544). `heron_lookup` names up to two job methods beside its answer ([`heron_skill.methods_for`](../../brain/heron_skill.py)): any method that uses one of the tools the search returned and shares one word with the request. The family method [`family-creation`](../../brain/skills/family-creation.yaml) uses many tools and its example sentences say *material*, *duct*, *connector*, *equipment*, *parameter* and *no*, so it is named beside *"what connectors does this pump have"*, *"list the materials in this model"* and *"make a schedule of the mechanical equipment"*. On 2026-12-03 (session S33, main `98c91421`, the one search every PC uses, no Revit) 1570 requests were run through `heron_brain.lookup` - every question and sentence in `tests/data` and every method's own example sentences - and **227 that never say "family" named the family method**: 166 through the word *material*, 41 through *duct*. *"Which toilet has no exhaust"* is fixed by this change (the tool it linked through is held back - nothing else moved).
+
+**What was measured for the rest, replayed over the same 1570 requests:**
+
+- Holding more of its tools back - the row's own finding, again: each tool held back frees the place and another method takes it.
+- **A rule for every method** - a request must share a word of the method's name, or one most of its example sentences say: 634 or 617 requests move, and 12 or 11 of the methods' own example sentences stop naming their method. Refused, as row 5b-2090 refused the same kind of rule.
+- **The family method only for a request that says "family"** (every one of its 13 example sentences says it): it is named 309 times, then 83, and no method loses its own sentence. But in 35 requests another method takes the freed second place - *mass-family-creation* beside *"list the materials in this model"*, *tag-family-creation* beside *"make a schedule of the mechanical equipment"*. The same word rule on every family method is refused: 10 of their own example sentences would lose their method, because they do not say "family" (*"make a pipe tee fitting that works with routing preferences"*).
+- **A second method only when it shares as many of the request's words as the first**: alone, 484 requests keep one method in place of two, nothing new is named, no method loses its own sentence; the family method 309 to 205.
+- **The two together**: 641 requests move, the family method 309 to 43, 18 requests that named a method name none, and a few still gain another family method (*mass-family-creation* in 3).
+
+**Already true without a change:** a request the host marks as a question (`heron_lookup` with `question` true, and every lookup `revit_read` makes) is never named a method that changes the model ([D-128](../decisions/D-128.md), row 5b-650). Asked that way, *"what connectors does this pump have"*, *"list the materials in this model"* and *"which toilet has no exhaust"* already name no family method. *"Make a schedule of the mechanical equipment"* is a change, so the rule does not reach it.
+
+**The question, in a modeller's words: when you ask Heron something that is not about building a family, the family method still shows beside the answer. How strict should Heron be about which job methods it names?**
+
+- **(a) The family method only when you say "family".** A new line on the method lists the word a request must say; only the family method gets it. **Cost:** a request like *"make an air terminal with a duct connector"* (no word "family") loses the method, and the freed second place goes to another weak match in 35 of the 1570.
+- **(b) (a), and a second method only when it matches as well as the first.** **Cost:** most answers name one method, not two - 641 requests change - and 18 that named a weak method name none.
+- **(c) Leave it.** The host's question mark already clears the three questions. **Cost:** a change request like the schedule one keeps the family method beside it, and so do the 227.
+
+**Recommended: (b)** - (a) alone only moves the problem to another method, which is what this row was opened for; the second-place rule is what stops that.
+
+**Nothing is changed until this is answered.** **Not checked:** the owner's PC (it ranks on the same search and should answer the same); any Revit release but the lookup's default; the live lookup after (a) or (b) - both were measured by replaying `methods_for` over the recorded lookups, which reproduced the live run with no difference; whether a host sets `question` the way the tool asks.

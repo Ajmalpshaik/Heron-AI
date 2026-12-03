@@ -1564,12 +1564,18 @@ needs:
 # Needs above that a request never offers this method through - each is a
 # tool the stages use along the way, not what a family request asks for
 # (heron_skill.methods_for). Still served with the method, with its status.
+# REPORT_OPEN_DOCUMENTS since 2026-12-03 (row 5b-2094): Stages 0, 8 and 13
+# read it to see whether a family has a file, and through it
+# "which toilet has no exhaust" named this method (the word "no" of "no
+# parameters"). Held back, that request names none and nothing else moved,
+# over 1570 requests replayed that day.
 not-offered-by:
   - REMOVE_FAMILY_CONNECTOR
   - CREATE_SECTION_VIEW
   - CREATE_MEP_RUNS
   - CREATE_SCHEDULE
   - DELETE_ELEMENTS
+  - REPORT_OPEN_DOCUMENTS
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).
