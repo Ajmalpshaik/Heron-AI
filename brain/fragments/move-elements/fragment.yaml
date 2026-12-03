@@ -9,9 +9,20 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 8 (2026-12-03) - A GROUP MEMBER IN A FAMILY WAS BLAMED ON A LOCK,
+# still DRAFT. FRAGMENT-ISSUES row 5b-2150, issue #1727: on Revit 2020
+# (NEEDS-CHECKING Group QS, QS11) two extrusions inside a model group did not
+# move 100 mm sideways, and version 6 said they were most likely held by a
+# lock to a reference plane - nothing was locked; on a copy saved before the
+# group was made the same move moved both. In a family, a blocked element
+# that is a member of a model group is now named with its group (id and name)
+# and told to ungroup it (UNGROUP_ELEMENTS) or move the whole group - in
+# place of the lock or sketch-plane reason. WHAT MOVES IS UNCHANGED. Never
+# run in Revit; NEEDS-CHECKING Group QS, QS15, is owed.
 
 # VERSION 7 (2026-12-03) - THREE OF THE OWNER'S ANSWERS ON ISSUE #917, still
 # DRAFT. Ajmal PS, 2026-12-03, accepted every recommendation of the "Q2"
@@ -43,6 +54,9 @@ risk: MODIFY
 # UNCHANGED: the forms stay `blocked`. Doing the lift itself (offsetting a
 # form's start and end) is a behaviour change left to the owner
 # (docs/OPEN-QUESTIONS.md). Never run in Revit; NEEDS-CHECKING QS11 is owed.
+# ANSWERED 2026-12-03 (Q-106, D-238): this card only says why, as above. A
+# lift that changes a form's own start and end would be a tool of its own,
+# with its own proof, if the owner ever asks for one - never a step in here.
 
 # VERSION 5 (2026-11-26) - A ZERO OFFSET WAS COUNTED AS A MOVE, still DRAFT.
 # FRAGMENT-ISSUES row 5b-2069, issue #1479: on Revit 2020, in a scratch copy of

@@ -1519,7 +1519,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ot.md`](needs-checking/group-ot.md)
 
-## Group OU - model tools fixed on 2026-11-20 for issues #946-#950, #1005 and two rows of that day's Revit runs: links, shared parameter names, floors, doors, roofs, parts, loads, rooms and a level's rename - DRAFT until proved (2026-11-20)
+## Group OU - model tools fixed on 2026-11-20 for issues #946-#950, #1005 and two rows of that day's Revit runs: links, shared parameter names, floors, doors, roofs, parts, loads, rooms and a level's rename - some cards PROVEN again, the rest DRAFT; still owed: every item not struck below (2026-11-20)
 
 **Its own file:** [`needs-checking/group-ou.md`](needs-checking/group-ou.md)
 
@@ -1635,7 +1635,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ps.md`](needs-checking/group-ps.md)
 
-## Group PU - LOAD_FAMILY version 4: each material compared with itself by id, never with another of its name - DRAFT until proved (2026-11-23)
+## Group PU - LOAD_FAMILY version 4: each material compared with itself by id, never with another of its name - PROVEN; still owed: the same-named materials, PU1 to PU3 (2026-11-23)
 
 **Its own file:** [`needs-checking/group-pu.md`](needs-checking/group-pu.md)
 
@@ -1752,7 +1752,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ra.md`](needs-checking/group-ra.md)
 
-## Group RC - CREATE_SHEETS version 6: the copy job takes a bad copy back - a copy whose number or name Revit refuses is not kept, and is listed with Revit's words - DRAFT until proved (2026-11-26)
+## Group RC - CREATE_SHEETS version 6: the copy job takes a bad copy back - a copy whose number or name Revit refuses is not kept, and is listed with Revit's words - PROVEN; still owed: the copy job's take-back, RC0 to RC5 (2026-11-26)
 
 **Its own file:** [`needs-checking/group-rc.md`](needs-checking/group-rc.md)
 
@@ -1772,7 +1772,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-af.md`](needs-checking/group-af.md)
 
-## Group RB - no office's name built into Heron: starter materials with no default prefix, and two material refusals and the view-filter refusals with a neutral example - DRAFT until proved (2026-11-26)
+## Group RB - no office's name built into Heron: starter materials with no default prefix, and two material refusals and the view-filter refusals with a neutral example - PROVEN; still owed: the prefix and the refusal wording, RB3 to RB5 (2026-11-26)
 
 **Its own file:** [`needs-checking/group-rb.md`](needs-checking/group-rb.md)
 
@@ -1899,6 +1899,10 @@ Step 6 is finished, and not before. At that point:
 ## Group SJ - CHECK_MINIMUM_CLEARANCE version 6 and FIND_NEAREST_ELEMENTS version 3: a second set by ids, `against` - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sj.md`](needs-checking/group-sj.md)
+
+## Group SE - COUNT_BY_SPATIAL_CONTAINER names each element's room, and REPORT_FAMILY_FORMS' join line on a family with a real join - NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-se.md`](needs-checking/group-se.md)
 
 ## Group SL - result units, the second pass: lengths, areas, volumes and angles declared on more cards - BUILT, NOT RUN IN REVIT (2026-12-03)
 
