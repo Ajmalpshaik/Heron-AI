@@ -1673,7 +1673,7 @@ No option is recommended here: the session that found this was asked to record t
 
 ---
 
-### 🟡 Q-111 — Elements a step took from a linked model are refused by every next step. Let a reading tool that says so take them, in the link's own model and with the link's placement - or leave the refusal? *(asked 2026-12-03, from row 75 part (3))*
+### ✅ Q-111 — Elements a step took from a linked model are refused by every next step. Let a reading tool that says so take them, in the link's own model and with the link's placement - or leave the refusal? → **(a), only a reading tool whose card says so** *(asked 2026-12-03, from row 75 part (3), answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650) since 2026-12-03** - the owner answers there.
 
@@ -1692,3 +1692,5 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (a)** - it lets the jobs that are safe happen, keeps the refusal for everything else, and never lets a tool see a linked element it was not written for.
 
 **Nothing is changed until this is answered.** **Not checked:** any of it in Revit; which of the 87 READ cards would be safe to opt in (each needs its C# read); whether `Selection.GetReferences` (2023 and later) is the right way to take a linked element from a selection - that is row 5b-202's subject, issue [#946](https://github.com/Ajmalpshaik/Heron-AI/issues/946), not this question.
+
+**Answer:** (a), on 2026-12-03 - *"(a) - a reading tool takes an element from a linked model only when its card opts in (Q-111)"*, the owner's answer relayed by his orchestrator session in [issue #1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650#issuecomment-7376325176). Promoted to [D-214](../decisions/D-214.md). Built the same day by session S46, not run in Revit: a need says `linked: read` (only on a READ card, only an element list handed on - checked by `heron_fragment.linked_problems`); on a read the add-in looks the carried ids up in that link's own model through the placement the chain recorded (the link instance's id and the linked model's key, never a title), and a `linked: placement` need is handed that placement. A file linked twice is read only when the step's own `linkTransform` names one placement; otherwise the opted-in card is refused, saying so. Every other card keeps the refusal word for word. The first card to opt in is `count-elements` (version 2, held at DRAFT with its unchanged proof): it reads `elements.Count` and nothing else. The Revit runs owed are NEEDS-CHECKING [Group RU](../needs-checking/group-ru.md), issue [#1671](https://github.com/Ajmalpshaik/Heron-AI/issues/1671).

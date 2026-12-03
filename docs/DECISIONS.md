@@ -255,6 +255,7 @@
 | [D-211](#d-211--article-9-is-reworded-in-plain-words-with-its-meaning-kept-and-the-room-it-frees-gives-every-chat-the-modellers-scope-their-selection-or-the-active-view-only-what-was-asked-the-model-kept-whole) | Article 9 is reworded in plain words with its meaning kept, and the room it frees gives every chat the modeller's scope: their selection or the active view, only what was asked, the model kept whole | ✅ Accepted · 2026-11-28 |
 | [D-212](#d-212--herons-plugin-is-published-from-a-plugin-release-branch-of-this-repository-written-only-by-a-workflow-one-commit-per-published-release-never-forced) | Heron's plugin is published from a plugin-release branch of this repository: written only by a workflow, one commit per published release, never forced | ⏳ Proposed · 2026-11-28 - his answer was heard in his local session; confirm it where it can be read (D-206) |
 | [D-213](#d-213--a-session-brings-the-main-heron-folder-up-to-date-itself-by-fast-forward-only-once-its-checks-pass) | A session brings the main Heron folder up to date itself, by fast-forward only, once its checks pass | ⏳ Proposed · 2026-11-28 - his yes was heard in his local session; confirm it where it can be read (D-206) |
+| [D-214](#d-214--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2000,3 +2001,13 @@ nothing. Nothing is released by this; the install line works only after the firs
 A session brings the main Heron folder up to date itself, with `git pull --ff-only origin main` and nothing else, once every check passes: no Revit job running, the folder on `main` and clean, no `.git/index.lock`, no other session busy on a Revit job from it. A failed check is said and waited on. No checkout, merge, rebase or rebuild there, as D-189 said.
 
 **Full record:** [`decisions/D-213.md`](decisions/D-213.md)
+
+## D-214 — A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as Q-111 (issue #1650): after Heron picks elements inside a linked model, may the next tool read them?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650#issuecomment-7376325176): *"(a) - a reading tool takes an element from a linked model only when its card opts in (Q-111)."*
+**Numbering:** D-214 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `7c88bfa2` ending at D-213.
+
+A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
+
+**Full record:** [`decisions/D-214.md`](decisions/D-214.md)

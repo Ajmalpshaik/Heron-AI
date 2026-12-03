@@ -1,12 +1,25 @@
 positive:
   - given: a model with 4 ducts, filtered by category
     expect: count is 4, countedNothing is false
+  # Version 2 (Q-111 (a), D-214): elements a step found inside a linked model.
+  - given: >
+      select-from-link on a loaded structural link, Structural Framing, then this
+      card with nothing selected (NEEDS-CHECKING RU1)
+    expect: >
+      count equals the number select-from-link reported, and the binding note says
+      the elements were read in the linked model
 
 negative:
   - given: a filter for a category the model has none of
     expect: >
       count is 0 AND countedNothing is TRUE - the caller must be able to tell
       this apart from a broken filter, which is the whole reason the flag exists
+  # Version 2: the opt-in is this card's alone (NEEDS-CHECKING RU2).
+  - given: >
+      the same linked elements handed to describe-elements, a READ card whose
+      contract does not say linked: read
+    expect: >
+      refused, NOTHING WAS BOUND, in row 75's words - exactly as before version 2
 
 second_route:
   - Revit's own schedule count for the same category

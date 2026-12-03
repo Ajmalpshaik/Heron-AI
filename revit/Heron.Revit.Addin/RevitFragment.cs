@@ -4474,6 +4474,20 @@ namespace Heron.Revit.Addin
         /// answer - Revit throws, or an id that means one thing in one file
         /// means something else in the other.
         /// </summary>
+        /// <summary>
+        /// Which placement of a linked model a carried list was read through -
+        /// Q-111 (a). Held as the placement's id in THIS model and the linked
+        /// model's DocumentKey, never a Document (revit-addin-conventions) and
+        /// never a title alone (row 5b-1164). `Placement` is null when none
+        /// could be named, and `Why` then says so (HeronBindingNote.NoPlacement).
+        /// </summary>
+        private sealed class LinkSource
+        {
+            public ElementId Placement;
+            public string LinkKey;
+            public string Why;
+        }
+
         private sealed class Chain
         {
             public readonly Dictionary<string, object> Values =
@@ -4503,11 +4517,28 @@ namespace Heron.Revit.Addin
             public readonly HashSet<string> FromSetup =
                 new HashSet<string>(StringComparer.Ordinal);
 
+            // OPEN-QUESTIONS Q-111 (a), 2026-12-03: for a carried name whose
+            // elements ALL came from ONE linked model, which placement of it in
+            // this model they were read through - or why none could be named.
+            // Read only by a need whose card says `linked: read`; every other
+            // need is refused by Elsewhere above as before. Written only
+            // through Keep, beside Elsewhere, so the two never describe
+            // different values.
+            public readonly Dictionary<string, LinkSource> Linked =
+                new Dictionary<string, LinkSource>(StringComparer.Ordinal);
+
             public void Keep(string name, object value, List<string> elsewhere)
+            {
+                Keep(name, value, elsewhere, null);
+            }
+
+            public void Keep(string name, object value, List<string> elsewhere, LinkSource linked)
             {
                 Values[name] = value;
                 if (elsewhere != null && elsewhere.Count > 0) Elsewhere[name] = elsewhere;
                 else Elsewhere.Remove(name);
+                if (linked != null && elsewhere != null && elsewhere.Count > 0) Linked[name] = linked;
+                else Linked.Remove(name);
                 MadeBy[name] = By;
                 if (OpenGroup) FromSetup.Add(name);
                 else FromSetup.Remove(name);
@@ -4517,6 +4548,7 @@ namespace Heron.Revit.Addin
             {
                 Values.Clear();
                 Elsewhere.Clear();
+                Linked.Clear();
                 MadeBy.Clear();
                 FromSetup.Clear();
             }
@@ -5164,6 +5196,14 @@ namespace Heron.Revit.Addin
                 if (IsElementList(ty)) selectable++;
             }
 
+            // Q-111 (a): a need marked `linked: placement` is filled after the
+            // loop, with the placement of the link a `linked: read` need was
+            // read through - never from the chain by name, where an earlier
+            // step's `linkTransform` may be another link's.
+            var placementNeeds = new List<string>();
+            Transform linkedPlacement = null;
+            string linkedFrom = null;
+
             foreach (var need in needs)
             {
                 string name, type, source;
@@ -5310,6 +5350,21 @@ namespace Heron.Revit.Addin
                         "'" + type + "' is not a usable type for need '" + name + "'. " +
                         "A need's declared type is written into generated code, so it is " +
                         "checked here rather than handed to the compiler as-is.");
+                }
+
+                string linkedWord;
+                need.TryGetValue(HeronBindingNote.LinkedWord, out linkedWord);
+                if (linkedWord != null
+                    && linkedWord.Trim() == HeronBindingNote.LinkedPlacement)
+                {
+                    if (type != "Transform")
+                    {
+                        return Json.Error("bad_contract",
+                            "'" + name + "' says linked: placement but is a '" + type + "'. "
+                            + "Heron fills only a Transform with a link's placement (Q-111).");
+                    }
+                    placementNeeds.Add(name);
+                    continue;
                 }
 
                 // A REQUEST-SOURCED NEED IS THE CALLER'S, NOT THE MODEL'S -
@@ -5550,12 +5605,53 @@ namespace Heron.Revit.Addin
                 // host wall's: 2 of 1128 linked walls once revived as two
                 // unrelated host elements. The whole need, whatever its type -
                 // see HeronBindingNote.CarriedFromElsewhere.
+                //
+                // Q-111 (a), the owner's answer of 2026-12-03: UNLESS THE CARD
+                // SAYS `linked: read` on a read - then the ids are looked up in
+                // THAT link's own model, through the placement the chain
+                // recorded, and the placement is handed on beside them. A need
+                // that did not opt in is refused exactly as before, by
+                // CarriedFromElsewhere.
                 List<string> elsewhere;
                 if (carriedAs != null && chain.Elsewhere.TryGetValue(carriedAs, out elsewhere))
                 {
-                    var foreign = HeronBindingNote.CarriedFromElsewhere(name, type, origin,
-                                                                        elsewhere, target.Title);
+                    var optsIn = HeronBindingNote.TakesLinked(linkedWord, reading,
+                                                              IsElementList(type));
+                    RevitLinkInstance placement = null;
+                    Document linkDoc = null;
+                    string unusable = null;
+                    if (optsIn)
+                    {
+                        LinkSource recorded;
+                        chain.Linked.TryGetValue(carriedAs, out recorded);
+                        unusable = OpenLink(target, recorded, out placement, out linkDoc);
+                    }
+                    var foreign = optsIn
+                        ? HeronBindingNote.LinkedRefusal(name, type, origin, elsewhere,
+                                                         target.Title, true, unusable)
+                        : HeronBindingNote.CarriedFromElsewhere(name, type, origin,
+                                                                elsewhere, target.Title);
                     if (foreign != null) return Json.Error("needs_unbound", foreign);
+
+                    var fromLink = Shape(value, type, linkDoc);
+                    var placedAs = "'" + (placement.Name ?? "(unnamed)") + "'";
+                    if (fromLink == null)
+                    {
+                        unmet.Add(name + " (" + type + ") - nothing usable survived in the "
+                                  + "linked model " + placedAs);
+                        continue;
+                    }
+
+                    globals.__heron[name] = fromLink;
+                    bound.Add(name);
+                    lines.Append(type).Append(" ").Append(name)
+                         .Append(" = (").Append(type).Append(")__heron[\"")
+                         .Append(name).Append("\"];\n");
+                    linkedPlacement = placement.GetTotalTransform();
+                    linkedFrom = placedAs;
+                    how.Add(name + " " + origin + ", read in the linked model " + placedAs
+                            + " (Q-111)" + Size(shaped: fromLink, before: value));
+                    continue;
                 }
 
                 var shaped = Shape(value, type, target);
@@ -5584,6 +5680,19 @@ namespace Heron.Revit.Addin
                 // the test host links the FORMATTER and cannot see this file.
                 how.Add(name + " " + origin
                         + Size(shaped: shaped, before: value));
+            }
+
+            // Q-111 (a): THE LINK'S PLACEMENT, beside the elements read in it -
+            // or none (Transform.Identity) when the list was this model's own.
+            foreach (var placementNeed in placementNeeds)
+            {
+                globals.__heron[placementNeed] = linkedPlacement ?? Transform.Identity;
+                bound.Add(placementNeed);
+                lines.Append("Transform ").Append(placementNeed)
+                     .Append(" = (Transform)__heron[\"").Append(placementNeed).Append("\"];\n");
+                how.Add(placementNeed + (linkedFrom != null
+                    ? " - the placement of the linked model " + linkedFrom + " (Q-111)"
+                    : " - none: the elements are this model's own (Q-111)"));
             }
 
             if (fromRequest.Count > 0)
@@ -5717,6 +5826,10 @@ namespace Heron.Revit.Addin
                 {
                     var ids = new List<ElementId>();
                     var elsewhere = new List<string>();
+                    // Q-111: the ONE other model every element came from, or
+                    // null when any came from this one or from a second model.
+                    Document from = null;
+                    var oneLink = true;
                     try
                     {
                         foreach (var e in elements)
@@ -5727,10 +5840,21 @@ namespace Heron.Revit.Addin
                             var other = HeronBindingNote.OtherDocument(same,
                                                                        same ? null : DocumentTitle(e));
                             if (other != null && !elsewhere.Contains(other)) elsewhere.Add(other);
+                            if (same) oneLink = false;
+                            else if (oneLink)
+                            {
+                                var home = e.Document;
+                                if (home == null) oneLink = false;
+                                else if (from == null) from = home;
+                                else if (!from.Equals(home)) oneLink = false;
+                            }
                         }
                     }
                     catch { continue; }
-                    chain.Keep(variable.Name, ids, elsewhere);
+                    var linked = oneLink && from != null
+                        ? LinkSourceOf(target, from, HandedOnTransform(state))
+                        : null;
+                    chain.Keep(variable.Name, ids, elsewhere, linked);
                     continue;
                 }
 
@@ -5796,6 +5920,137 @@ namespace Heron.Revit.Addin
                 return home != null && home.Equals(target);
             }
             catch { return false; }
+        }
+
+        /// <summary>
+        /// The one Transform the run left behind, or null when it left none or
+        /// several - Q-111. SELECT_FROM_LINK hands on its link's placement as
+        /// `linkTransform`; it is the only thing a run says about WHICH
+        /// placement of a file linked twice it read, so it is asked only to
+        /// tell such placements apart (LinkSourceOf) and never guessed past.
+        /// </summary>
+        private static Transform HandedOnTransform(IList<HeronScriptHost.Variable> state)
+        {
+            Transform found = null;
+            foreach (var variable in state)
+            {
+                object value = null;
+                try { value = variable.Value; } catch { continue; }
+                var transform = value as Transform;
+                if (transform == null) continue;
+                if (found != null) return null;
+                found = transform;
+            }
+            return found;
+        }
+
+        /// <summary>
+        /// Which placement in TARGET a list of LINKED's elements was read
+        /// through - Q-111 (a). Only the link instances placed directly in
+        /// TARGET are asked: a nested link's model is not one of them, and is
+        /// recorded as unnamed rather than guessed. One placement names itself;
+        /// several are told apart only by the transform the run handed on
+        /// (HandedOnTransform), compared part by part with
+        /// XYZ.IsAlmostEqualTo, which every release from 2020 has.
+        /// </summary>
+        private static LinkSource LinkSourceOf(Document target, Document linked, Transform handedOn)
+        {
+            var placed = new List<RevitLinkInstance>();
+            try
+            {
+                foreach (var instance in new FilteredElementCollector(target)
+                             .OfClass(typeof(RevitLinkInstance)).Cast<RevitLinkInstance>())
+                {
+                    Document its = null;
+                    try { its = instance.GetLinkDocument(); } catch { its = null; }
+                    if (its != null && its.Equals(linked)) placed.Add(instance);
+                }
+            }
+            catch { placed.Clear(); }
+
+            RevitLinkInstance chosen = placed.Count == 1 ? placed[0] : null;
+            var matching = -1;
+            if (placed.Count > 1 && handedOn != null)
+            {
+                matching = 0;
+                foreach (var instance in placed)
+                {
+                    try
+                    {
+                        if (SamePlacement(instance.GetTotalTransform(), handedOn))
+                        {
+                            matching++;
+                            chosen = instance;
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            string key = null;
+            try { key = RevitOperations.DocumentKey(linked); } catch { key = null; }
+
+            var why = HeronBindingNote.NoPlacement(placed.Count, matching);
+            if (why == null && key == null) why = "the linked model could not be told apart from another";
+            return new LinkSource
+            {
+                Placement = why == null && chosen != null ? chosen.Id : null,
+                LinkKey = key,
+                Why = why,
+            };
+        }
+
+        private static bool SamePlacement(Transform a, Transform b)
+        {
+            return a != null && b != null
+                && a.Origin.IsAlmostEqualTo(b.Origin)
+                && a.BasisX.IsAlmostEqualTo(b.BasisX)
+                && a.BasisY.IsAlmostEqualTo(b.BasisY)
+                && a.BasisZ.IsAlmostEqualTo(b.BasisZ);
+        }
+
+        /// <summary>
+        /// The link placement and linked model a carried list may be read in,
+        /// or why it may not - Q-111 (a), asked only for a need whose card says
+        /// `linked: read`. The placement is found again by its id in TARGET,
+        /// and its model is checked against the key recorded when the list was
+        /// left: a link reloaded from another file since is refused, never
+        /// read in its place.
+        /// </summary>
+        private static string OpenLink(Document target, LinkSource source,
+                                       out RevitLinkInstance placement, out Document linkDoc)
+        {
+            placement = null;
+            linkDoc = null;
+            if (source == null)
+                return "they came from more than one model, or from this one as well";
+            if (source.Placement == null)
+                return string.IsNullOrEmpty(source.Why)
+                    ? "the link placement they were read through is not known" : source.Why;
+
+            try { placement = target.GetElement(source.Placement) as RevitLinkInstance; }
+            catch { placement = null; }
+            if (placement == null)
+                return "the link placement they were read through is no longer in this model";
+
+            var label = "'" + (placement.Name ?? "(unnamed)") + "'";
+            try { linkDoc = placement.GetLinkDocument(); } catch { linkDoc = null; }
+            if (linkDoc == null)
+            {
+                placement = null;
+                return "the link " + label + " is not loaded now";
+            }
+
+            string key = null;
+            try { key = RevitOperations.DocumentKey(linkDoc); } catch { key = null; }
+            if (key == null || !string.Equals(key, source.LinkKey, StringComparison.Ordinal))
+            {
+                placement = null;
+                linkDoc = null;
+                return "the link " + label + " holds a different model now than the one they "
+                     + "were read in";
+            }
+            return null;
         }
 
         /// <summary>The name of the document ELEMENT lives in, or null when it cannot be read.</summary>
