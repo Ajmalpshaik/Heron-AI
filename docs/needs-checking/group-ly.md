@@ -56,7 +56,7 @@ and one that already missed it, are declared on that card, card text only - [row
 **The model** - a scratch project from Revit's default structural template, saved under `%TEMP%\heron-work`,
 never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job file is
 [`tools/jobs/wall-joins-framing-ends-ly-2026-11-02.yaml`](../../tools/jobs/wall-joins-framing-ends-ly-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

@@ -60,7 +60,7 @@ its half (9000, 6000, 15000, 3000) and every corner's distance from the project 
 at 1500 is 12 panels and 11 lines between them; 12000 is 8 and 7; 30000 is 20 and 19; 6000 is 4 and 3.
 
 [`tools/jobs/create-curtain-system.yaml`](../../tools/jobs/create-curtain-system.yaml) runs JM2 and JM9
-together (`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+together (`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected; a by-hand row is
 `python mcp/client/heron_bridge_client.py validate --write --set ... create-curtain-system` - `--write`
 without `--apply`, so it is rolled back.

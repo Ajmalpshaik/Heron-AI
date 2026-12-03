@@ -41,7 +41,7 @@ view, link, phase or point list that may be left out is a **string** read inside
 releases; all eight compile on 2020, 2024 and 2027 and pass the author gate; the job file reads `8 WOULD RUN`
 under `batch-prove --dry-run`. **Nothing below has run in Revit.**
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |

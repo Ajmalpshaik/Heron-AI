@@ -45,7 +45,7 @@ said.
 `PLACE_AREAS` and `REPORT_AREAS` were proved on 2026-10-18. Every run below is rolled back except KH1's
 arrangement and KH5's one run. The job file is
 [`tools/jobs/tag-areas-kh-2026-11-01.yaml`](../../tools/jobs/tag-areas-kh-2026-11-01.yaml) (`--dry-run`
-reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **Matched to the recorded proof, 2026-12-03 (D1, a cloud session, no Revit; issue [#984](https://github.com/Ajmalpshaik/Heron-AI/issues/984)).** `tag-areas` is PROVEN at version 1 (signed by Ajmal PS 2026-11-16, commit 06068f9c; C# unchanged since 2026-11-04): night-scratch, Revit 2024, session 8292, both legs rolled back - a Heron Area Plan, one area tagged, and a room tag type refused. This group asks Revit 2020 on Project2, with two areas. Each item was read against that record; nothing was run again and nothing is struck. KH4's second case, and KH3's and KH6's positive, are answered on Revit 2024; the rest did not run.

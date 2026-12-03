@@ -61,7 +61,7 @@ in Revit's own dialog.
 run below is rolled back except MO1's arrangement and the one KEPT run in a copy that MO5 and MO7 name. The job file
 is [`tools/jobs/offset-insert-views-systems-analysis-mo-2026-11-03.yaml`](../../tools/jobs/offset-insert-views-systems-analysis-mo-2026-11-03.yaml)
 (`--dry-run` reads it back and sends nothing); `PUBLISH_COORDINATES` is ADMIN and is not in it. Every line below with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|

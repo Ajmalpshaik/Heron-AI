@@ -30,7 +30,7 @@ the table.
 boxes). File, New, Family, the metric Mechanical Equipment template, saved as "Heron Connector Shape Test" under
 `%TEMP%\heron-work\connector-no`. **NO1-NO3 and NO7-NO9 on Revit 2020** (the owner's release for these families);
 **NO4-NO6 on Revit 2024** (`ChangeHostReference` is 2023 on) - the same family saved up to 2024 as a copy. Every
-call with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+call with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **The arrangement (NO0), made with Heron's own PROVEN tools and KEPT, except one connector placed by hand:**
 Length type parameters "Box Width" = 400, "Box Depth" = 300, "Neck Diameter" = 250 and an Air Flow type parameter
