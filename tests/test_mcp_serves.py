@@ -517,8 +517,9 @@ async def exercise(server):
         "revit_building_loads": ["inputs", "expect_from", "include_links"],
         "revit_sprinkler_hydraulics": ["system", "inputs", "expect_from"],
         "revit_sprinkler_layout": ["spaces", "inputs"],
-        # `around` since row 5b-1710: a region of a plan.
-        "revit_view_image": ["around", "elements", "view", "width"],
+        # `around` since row 5b-1710: a region of a plan. `side` since row
+        # 5b-2099: the side the elements' temporary 3D view looks from.
+        "revit_view_image": ["around", "elements", "side", "view", "width"],
     }
     for name, args in sorted(expected.items()):
         if name not in served:
@@ -3611,7 +3612,7 @@ async def exercise_view_image(module):
         with io.open(capture, encoding="utf-8") as fh:
             written = fh.read()
         unwritten = [key for key in ("fittedOn", "pictureWidth", "pictureHeight",
-                                     "refitFailed", "hiddenCrossing")
+                                     "refitFailed", "hiddenCrossing", "fitScale", "side")
                      if '"%s"' % key not in written]
         check(not unwritten, "RevitCapture.cs writes every new field the server reads - "
                              "missing %r" % unwritten)
@@ -3655,6 +3656,59 @@ async def exercise_view_image(module):
         check(not images and len(revit.asked) == asked_before
               and "OR `elements`, not both" in said,
               "`around` with `elements` is refused before Revit is asked, with no image")
+
+        # ROW 5b-2099: A FAMILY'S FRONT ELEVATION FRAMED ON ITS FORMS - a
+        # region of an elevation is said as a VIEW, never "the plan" - and its
+        # temporary copy drawn at a fitted scale says the scale.
+        revit.reply = dict(PICTURE_REPLY, mode="region", view="Front Copy 1",
+                           viewType="Elevation", regionOf="Front",
+                           region="round 3 element(s)", detailingCopied=True, shown=3,
+                           fitScale=10, document="Pump.rfa")
+        said, images = await call({"view": "Front", "around": "a1, a2, a3"})
+        first = (said.splitlines() or [""])[0]
+        check(len(images) == 1 and "region of 'Front' (Elevation)" in first
+              and "temporary copy of the view cropped to it" in first
+              and "copy of the plan" not in said,
+              "a region of an elevation names the elevation and says 'view', never "
+              "'plan': %r" % said)
+        check("Drawn at 1:10" in said and "The view itself was not changed" in said,
+              "and says the fitted scale, and that the elevation itself was not changed")
+
+        # ROW 5b-2099: THE SIDE THE TEMPORARY 3D VIEW LOOKS FROM travels to the
+        # add-in trimmed, and the picture's first line names the side it gave.
+        asked_before = len(revit.asked)
+        revit.reply = dict(PICTURE_REPLY, mode="elements", view="{3D}", viewType="ThreeD",
+                           shown=2, side="front-right", fitScale=5)
+        said, images = await call({"elements": "310, 312", "side": " front right "})
+        sent = revit.asked[-1][1] if len(revit.asked) > asked_before else {}
+        first = (said.splitlines() or [""])[0]
+        check(sent.get("side") == "front right" and sent.get("elementIds") == "310, 312",
+              "`side` goes to the add-in trimmed, with the ids - found %r" % (sent,))
+        check(len(images) == 1 and "looking from the front-right" in first
+              and "Drawn at 1:5" in said,
+              "the first line names the side the add-in looked from, and the scale is "
+              "said: %r" % said)
+        revit.reply = dict(PICTURE_REPLY, mode="elements", view="{3D}", viewType="ThreeD",
+                           shown=2, side="default")
+        said, images = await call({"elements": "310, 312"})
+        check("looking from" not in said and "Drawn at" not in said
+              and not said.startswith("!"),
+              "with no side asked, Revit's own isometric is said as before, and a reply "
+              "with no scale says none: %r" % (said.splitlines() or [""])[0])
+        # AN ADD-IN OLDER THAN THIS SERVER reads no `side` and sends none back:
+        # said first, so the chat never reads Revit's corner as the side asked.
+        revit.reply = dict(PICTURE_REPLY, mode="elements", view="{3D}", viewType="ThreeD",
+                           shown=2)
+        said, images = await call({"elements": "310, 312", "side": "front"})
+        check(said.startswith("! NOT FROM THE SIDE ASKED") and len(images) == 1,
+              "a side answered by an add-in that read none is said first: %r"
+              % (said.splitlines() or [""])[0])
+        # THE NEGATIVE: a side with no elements is refused before Revit.
+        asked_before = len(revit.asked)
+        said, images = await call({"view": "View 1", "side": "front"})
+        check(not images and len(revit.asked) == asked_before
+              and "`side` turns the temporary 3D view of `elements`" in said,
+              "`side` without `elements` is refused before Revit is asked, with no image")
 
         revit.reply = dict(PICTURE_REPLY, mode="elements", rolledBack=False, shown=1)
         said, images = await call({"elements": "310"})
