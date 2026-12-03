@@ -1,0 +1,145 @@
+# DRAFT NIGHT 2026-12-03, FILE B - MODEL-CHANGING DRAFT CARDS on Night Rig 1126, Revit 2020.
+# Session P2 (cloud, no Revit). NOT RUN IN REVIT. EVERY RUN IS ROLLED BACK (batch-prove never keeps).
+# Values from each card's tests/cases.yaml, NEEDS-CHECKING and the night-1126 / P1102 MEP job files -
+# P1102 MEP is the same Revit 2020 sample (rme_advanced_sample_project), so its view names hold here.
+#
+# MORNING-RUN NOTE
+#   Scratch model : Night Rig 1126 (%TEMP%\heron-work\night-1126, SAVED) - it holds ONE kept link,
+#                   "Night Link Source.rvt" (a copy of Samples\Arch Link Model.rvt), NOT LOADED, and the
+#                   kept CAD import 1021762. Also open: Night MEP Family (for add-family-type-parameter).
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/draft-night-b-writes-nightrig-revit2020-2026-12-03.yaml --dry-run
+#                   python tools/batch-prove.py tools/jobs/draft-night-b-writes-nightrig-revit2020-2026-12-03.yaml --unattended --session <pid> --report %TEMP%\heron-work\night-1203\b.json
+#   Order         : cheapest first - one-value writes, then writes behind PROVEN selection cards, then
+#                   the whole-model load run and the reload Revit is known to refuse, last.
+#   Memory budget : NEW compiles = 7 DRAFT cards; every setup step is PROVEN (load-family,
+#                   filter-elements-by-category, filter-elements-by-id, set-selection). No DRAFT helper.
+#   Rule 3        : nothing here needs content Night Rig lacks except where a job says so. Every
+#                   selection is made by a PROVEN Heron card (rule 4); every read step precedes the
+#                   change step (load-family) in its setup.
+#
+# NOT IN THIS FILE: show-analysis-heatmap - its `values` need is provided by no card in the library under
+# that name, so batch-prove refuses it NOT RUNNABLE (already recorded: tools/jobs/README.md and
+# fragment-issues section 3g-iii - a decision, not a job). link-files - its positive is empty on the rolled-back route on Revit 2020 (row
+# 5b-2066, issue #946, open). Jobs needing a model fact first are in draft-night-z-fill-in-2026-12-03.yaml.
+model: "Night Rig 1126 + Night MEP Family (scratch copies of the Revit 2020 samples), Revit 2020"
+
+defaults:
+  in: "Night Rig 1126"
+  setup: []
+  write: true
+
+jobs:
+  # ---- 1. One-value writes, no selection ----------------------------------------------------------
+  - fragment: set-link-room-bounding
+    expect: changed
+    set: {linkName: "Night Link Source.rvt", roomBounding: true, pathType: ""}
+    negative-set: {linkName: "No Such Link.rvt", roomBounding: true, pathType: ""}
+    note: >
+      STALE proof, re-proved on the link Night Rig already holds - no link-files in setup, so no DRAFT
+      helper (11-26 m1 used link-files; #946 makes that helper unprovable on this route). Positive:
+      changed 1 (the link type reads Room Bounding no until now). Negative: no such link - refused,
+      changed 0. If the link is already Room Bounding, set roomBounding false in BOTH legs and record it.
+
+  - fragment: add-family-type-parameter
+    in: "Night MEP Family"
+    setup: [load-family, place-family-instances]
+    expect: linked
+    set:
+      familyPath: "C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Lighting/Architectural/Internal/M_Downlight - Round - LED.rfa"
+      reload: false
+      overwriteValues: false
+      symbol: "M_Downlight - Round - LED : LED15FMM9-W120"
+      points: "0,0,0"
+      level: "Ref. Level"
+      parameterName: "Lamp Type"
+      category: "Lighting Fixtures"
+      instance: false
+      parameterGroup: ""
+      elements: "M_Downlight - Round - LED"
+      typeValues: ""
+    negative-set:
+      familyPath: "C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Lighting/Architectural/Internal/M_Downlight - Round - LED.rfa"
+      reload: false
+      overwriteValues: false
+      symbol: "M_Downlight - Round - LED : LED15FMM9-W120"
+      points: "0,0,0"
+      level: "Ref. Level"
+      parameterName: "Lamp Type"
+      category: "Generic Models"
+      instance: false
+      parameterGroup: ""
+      elements: "M_Downlight - Round - LED"
+      typeValues: ""
+    note: >
+      As night-1126 m1 (Groups OI, BV). The nested downlight is loaded and placed by PROVEN cards inside
+      the rolled-back run. Negative: the category matches nothing nested - linked empty.
+
+  # ---- 2. Writes behind PROVEN selection cards ----------------------------------------------------
+  - fragment: convert-cad-to-directshape
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "1021762"}
+    negative-setup-set: {elementIds: "392168"}
+    expect: created
+    set: {category: "Generic Models"}
+    negative-set: {category: "Generic Models"}
+    note: >
+      As night-1126 m9 (Groups I, RN). 1021762 is the CAD import; 392168 a duct, not CAD - created 0,
+      refused by name. RN1 found the 91 skipped pieces were all no-volume; read `skipped` against that.
+
+  - fragment: place-accessory-on-run
+    setup: [filter-elements-by-category, set-selection, load-family]
+    expect: placed
+    set:
+      categories: "Ducts"
+      inViewOnly: "Callout of Level 1 HVAC WSHP TYP"
+      familyPath: "C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Duct/Accessories/Dampers/M_Fire Damper - Rectangular - Simple.rfa"
+      reload: false
+      overwriteValues: false
+      accessorySymbol: "M_Fire Damper - Rectangular - Simple: Standard"
+      positionAlong: 0.5
+    negative-set:
+      categories: "Duct Fittings, Air Terminals"
+      inViewOnly: "Callout of Level 1 HVAC WSHP TYP"
+      familyPath: "C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Duct/Accessories/Dampers/M_Fire Damper - Rectangular - Simple.rfa"
+      reload: false
+      overwriteValues: false
+      accessorySymbol: "M_Fire Damper - Rectangular - Simple: Standard"
+      positionAlong: 0.5
+    note: >
+      As or-p1102-mep (OR8 (d), (c) and OR9 (a)), the same sample. Binding note: elements from the
+      selection (10). Positive: placed 10, leftSevered empty, notTurned empty. Negative, the callout's 9
+      fittings and 2 air terminals: all 11 in notARun, placed 0. OR7 (a lone duct) is by hand.
+
+  - fragment: add-area-based-load
+    setup: [filter-elements-by-category, set-selection]
+    expect: areasAssigned
+    set: {categoryName: "Spaces", levelId: "Level 1", loadType: "Heron Office Lighting 1203", density: 25, loadClassification: "Lighting"}
+    negative-set: {categoryName: "Air Terminals", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", loadType: "Heron Office Lighting 1203", density: 25, loadClassification: "Lighting"}
+    note: >
+      Group MI (MI3), moved from the electrical-mi rig to Night Rig's own spaces. density is W/m2 by the
+      contract whatever the project's units (rule 4) - check the made type reads 25 W/m2 (2.32 W/ft2),
+      not 25 W/ft2. Negative: two air terminals - loadsAdded 0, areasAssigned 0, each skipped as not a
+      space (the type itself IS made, typesAdded 1, and rolled back).
+
+  # ---- 3. The heavy and the known-refused, last ---------------------------------------------------
+  - fragment: run-heating-cooling-loads
+    expect: coolingW
+    set: {reportName: "Heron Loads Report 1203"}
+    negative-set: {reportName: "Level 1 HVAC Plan"}
+    note: >
+      Group LU (LU2) on Night Rig's spaces. Negative FIRST: refused "A view called ... is already in this
+      model ... NOTHING WAS RUN". Positive: reportView 1 id, analysisCompleted true, coolingW and heatingW
+      one entry per placed bounded space. analysisCompleted false or a TIMEOUT is a finding (LU3), never
+      a pass - and on a whole sample model it may time out (rule 1): if so, record it and move on.
+
+  - fragment: reload-links
+    setup: [filter-elements-by-category, set-selection]
+    expect: done
+    set: {category: "RVT Links", unload: false}
+    negative-set: {category: "Ducts", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", unload: false}
+    note: >
+      STALE proof. OQ7: on 11-26 its try-once was REFUSED by Revit inside a transaction (night-1126 r6
+      header). Run it to record what the rolled-back route says now - `done` 0 with Revit's refusal is
+      POSITIVE EMPTY and goes on the morning list against OQ7, not a pass. Negative: the ducts in notLinks.
