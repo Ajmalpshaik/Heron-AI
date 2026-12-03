@@ -47,6 +47,9 @@ contract:
     - name: perimeterOf
       role: result
       type: IDictionary<ElementId, double>
+      # Already in mm (converted from feet in the C# before it is kept), as the C# keeps it; the reply labels it, unconverted
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: mm
     - name: totalMm
       role: result
       type: double
