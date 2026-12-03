@@ -259,6 +259,7 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
+| [D-224](#d-224--herons-client-id-is-the-neutral-heron-pc-in-every-install-never-the-owners-pc-name) | Heron's client id is the neutral "heron-pc" in every install, never the owner's PC name | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2043,3 +2044,15 @@ A method's `offered-when-said` lists words a request must say, one at least, for
 A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
+
+## D-224 — Heron's client id is the neutral "heron-pc" in every install, never the owner's PC name
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-100 (issue #1488): every install carries the owner's PC name, "ajmal-pc", as its client id - change it to a neutral one?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Answers:** [Q-100](open-questions/tier-3.md) · **Keeps:** [D-22](decisions/D-22.md) - the lease, one id per person, held per Revit on one PC · [D-141](decisions/D-141.md) - each chat's own conversation id, which this does not touch
+**Affects:** [`.mcp.json`](../.mcp.json) · [`platform/Heron.Plugin/.mcp.json`](../platform/Heron.Plugin/.mcp.json) · [`.codex/config.toml`](../.codex/config.toml) · the documented commands in [`tools/jobs/`](../tools/jobs/README.md), the NEEDS-CHECKING groups and docs 38 and 40 · [`tests/test_model_hold.py`](../tests/test_model_hold.py) · NEEDS-CHECKING [OA21](needs-checking/group-oa.md)
+
+Every Heron install sends Revit the client id `heron-pc` - the same for everybody - where it sent the owner's PC name, `ajmal-pc`. Setup copies it from the Heron folder's `.mcp.json` as before, and the plugin carries the same. The documented proof commands give `HERON_CLIENT_ID=heron-pc`; the owner runs Setup again on his PC the day it merges, so his chats send one id.
+
+**Full record:** [`decisions/D-224.md`](decisions/D-224.md)

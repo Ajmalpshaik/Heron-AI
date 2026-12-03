@@ -34,7 +34,7 @@ still set to that Custom list works as before; the four hosts are simply unused,
 ### Environment variables
 
     HERON_KNOWLEDGE=/opt/heron-kb
-    HERON_CLIENT_ID=ajmal-pc
+    HERON_CLIENT_ID=heron-pc
     DOTNET_CLI_TELEMETRY_OPTOUT=1
     DOTNET_NOLOGO=1
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1

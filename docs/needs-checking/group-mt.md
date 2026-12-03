@@ -55,7 +55,7 @@ Details in row 5b-1477. Neither PROVEN card was edited.
 **The model - a SAVED scratch copy of Revit's "Snowdon Towers Sample HVAC", Revit 2024.** Never a working
 model. Every run below is rolled back except MT1's arrangement and MT5's one run. The job file is
 [`tools/jobs/tag-views-by-rules-mt-2026-11-08.yaml`](../../tools/jobs/tag-views-by-rules-mt-2026-11-08.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **Matched to the recorded proof, 2026-12-03 (D1, a cloud session, no Revit; issue [#984](https://github.com/Ajmalpshaik/Heron-AI/issues/984)).** Second reading, item by item. `tag-views-by-rules` is PROVEN at version 1 (signed by Ajmal PS 2026-11-16, commit 06068f9c): night-scratch, Revit 2024, session 8292, both legs rolled back - one Structural Framing beam tagged with the project's default tag, and a 100000 mm minimum run leaving it in `tooShort`. **MT3 is the closest match** (same release, same negative technique) and stays owed because no duct, no MEP tag path and no riser ran (`ruleOnMepMap false`). Every MT item is still owed, as the first reading found; each row now says what the proof did not cover. Nothing was run again and nothing is struck.

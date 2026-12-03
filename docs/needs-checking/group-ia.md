@@ -102,7 +102,7 @@ IA9 + IA10. The proof plan for the batch runner is
 **The model** was built as above on Revit 2020 (session 29012), `Materials IA Test.rvt` in
 `%TEMP%\heron-work\materials-ia`. The Systems template's plans are `1 - Mech`, `2 - Mech` and the like - no
 `Level 1` - so the job file's `inViewOnly` now reads `FloorPlan: 1 - Mech`. Rolled-back runs went from the
-command line (`HERON_CLIENT_ID=ajmal-pc`). The KEPT runs went through `try-once` on the saved model, and the
+command line (`HERON_CLIENT_ID=heron-pc`). The KEPT runs went through `try-once` on the saved model, and the
 owner pressed Keep in Revit each time (D-119, D-120). Their negatives were run with `validate --kept`.
 **Nothing is signed.** The drafts wait in `brain/proof-drafts/` for the owner.
 

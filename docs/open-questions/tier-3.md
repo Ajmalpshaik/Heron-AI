@@ -1339,7 +1339,7 @@ every figure above is A15's, from [`brain/retrieval-history.md`](../../brain/ret
 
 ---
 
-### 🔵 Q-100 — Every Heron install carries your PC's name, "ajmal-pc", as its client id. Change it to a neutral one, such as "heron-pc"? *(asked 2026-11-27, in the plugin-directory follow-up)*
+### ✅ Q-100 — Every Heron install carries your PC's name, "ajmal-pc", as its client id. Change it to a neutral one, such as "heron-pc"? → **Change it to "heron-pc", in a pull request of its own** *(asked 2026-11-27, in the plugin-directory follow-up, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488) since 2026-11-27** - the owner answers there.
 
@@ -1381,6 +1381,9 @@ change of the value alone would break the documented commands and race your own 
 command was run with another value; nothing was run in Revit or on your PC; whether the comments that quote
 `"ajmal-pc"` - in `mcp/client/heron_bridge_client.py`, `revit/Heron.Revit.Addin/HeronKeepGrant.cs` and
 [D-141](../decisions/D-141.md) - should change with it was not looked at.
+
+
+**Answer:** change it to `heron-pc`, one pull request, and Setup run again - on 2026-12-03, the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Promoted as [D-224](../decisions/D-224.md). **What changed:** `.mcp.json`, `platform/Heron.Plugin/.mcp.json` and `.codex/config.toml` send `heron-pc`; the documented commands in `tools/jobs/`, the NEEDS-CHECKING groups, docs 38 and 40 and the PC-proving note say `HERON_CLIENT_ID=heron-pc`; the comments in `heron_bridge_client.py`, `HeronKeepGrant.cs` and doc 25 name both values; [`tests/test_model_hold.py`](../../tests/test_model_hold.py) checks all three files send `heron-pc` and none names a PC (4 checks fail on the old files). Not rewritten: decisions (D-141), register rows, the review ledger and one recorded run result (EZ3), which keep the id of the time. **Owed on your PC:** NEEDS-CHECKING [OA21](../needs-checking/group-oa.md) - run Setup again the day it merges.
 
 ---
 
