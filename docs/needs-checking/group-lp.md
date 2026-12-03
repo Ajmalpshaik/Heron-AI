@@ -60,7 +60,7 @@ on a scratch store, 2026-11-02, Revit 2024, 2027 and none named).
 `%TEMP%\heron-work`, never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job
 file is
 [`tools/jobs/flex-and-connect-into-lp-2026-11-02.yaml`](../../tools/jobs/flex-and-connect-into-lp-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

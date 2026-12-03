@@ -265,6 +265,7 @@
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
 | [D-222](#d-222--herons-search-has-no-nothing-here-covers-that-cut-off-measured-once-on-the-one-search-it-does-not-separate-so-it-is-not-built) | Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built | ✅ Accepted · 2026-12-03 |
 | [D-223](#d-223--two-versions-of-the-heron-plugin-at-once-the-newest-installed-versions-cards-build-the-shared-knowledge-store-and-an-older-chat-still-open-reads-it-and-never-writes-it) | Two versions of the Heron plugin at once: the newest installed version's cards build the shared knowledge store, and an older chat still open reads it and never writes it | ✅ Accepted · 2026-12-03 |
+| [D-224](#d-224--herons-client-id-is-the-neutral-heron-pc-in-every-install-never-the-owners-pc-name) | Heron's client id is the neutral "heron-pc" in every install, never the owner's PC name | ✅ Accepted · 2026-12-03 |
 | [D-231](#d-231--heron-never-moves-an-air-terminal-to-connect-it-and-checks-a-zones-outdoor-air-option-rather-than-setting-it) | Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it | ✅ Accepted · 2026-12-03 |
 | [D-232](#d-232--the-loads-add-the-inside-and-outside-air-films-to-revits-layer-only-u-and-keep-people-as-the-fraction-a-density-gives) | The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives | ✅ Accepted · 2026-12-03 |
 
@@ -2121,6 +2122,18 @@ Measured once on the built-in search, as the owner asked: 24 questions with no B
 When two versions of the Heron plugin run at once - a chat opened before an update and one after - the shared knowledge store, and its search index, are built only from the newest installed version's cards. An older version's chat still open reads the store as it stands and writes nothing; its rebuild is refused in words that say why. The newest version is chosen as Revit's panel chooses it.
 
 **Full record:** [`decisions/D-223.md`](decisions/D-223.md)
+
+## D-224 — Heron's client id is the neutral "heron-pc" in every install, never the owner's PC name
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-100 (issue #1488): every install carries the owner's PC name, "ajmal-pc", as its client id - change it to a neutral one?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Answers:** [Q-100](open-questions/tier-3.md) · **Keeps:** [D-22](decisions/D-22.md) - the lease, one id per person, held per Revit on one PC · [D-141](decisions/D-141.md) - each chat's own conversation id, which this does not touch
+**Affects:** [`.mcp.json`](../.mcp.json) · [`platform/Heron.Plugin/.mcp.json`](../platform/Heron.Plugin/.mcp.json) · [`.codex/config.toml`](../.codex/config.toml) · the documented commands in [`tools/jobs/`](../tools/jobs/README.md), the NEEDS-CHECKING groups and docs 38 and 40 · [`tests/test_model_hold.py`](../tests/test_model_hold.py) · NEEDS-CHECKING [OA21](needs-checking/group-oa.md)
+
+Every Heron install sends Revit the client id `heron-pc` - the same for everybody - where it sent the owner's PC name, `ajmal-pc`. Setup copies it from the Heron folder's `.mcp.json` as before, and the plugin carries the same. The documented proof commands give `HERON_CLIENT_ID=heron-pc`; the owner runs Setup again on his PC the day it merges, so his chats send one id.
+
+**Full record:** [`decisions/D-224.md`](decisions/D-224.md)
 
 ## D-231 — Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it
 

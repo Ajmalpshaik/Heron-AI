@@ -50,7 +50,7 @@ metric template, saved as `%TEMP%\heron-work\group-jr\Heron JR Panel Sizes.rvt`,
 DRAFT (version 3, Group JG), so no Heron tool draws the walls. The job file
 [`tools/jobs/report-curtain-elements-jr-2026-10-29.yaml`](../../tools/jobs/report-curtain-elements-jr-2026-10-29.yaml)
 runs JR1 and JR2 (`--dry-run` reads it back and sends nothing); it picks its walls by **Mark**, through
-SELECT_BY_PARAMETER_VALUE and SET_SELECTION, both PROVEN. Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+SELECT_BY_PARAMETER_VALUE and SET_SELECTION, both PROVEN. Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

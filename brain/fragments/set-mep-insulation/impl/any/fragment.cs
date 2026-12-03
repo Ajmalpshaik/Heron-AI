@@ -1,6 +1,18 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `insulationTypeId` and
-// `thicknessMm` are in scope; leaves `insulated`, `replaced` and `refused`
-// behind.
+// `thicknessMm` are in scope; leaves `insulated`, `replaced`, `refused` and
+// `findings` behind.
+//
+// VERSION 2 (2026-12-03, FRAGMENT-ISSUES row 5b-1530, issue #919, on the
+// owner's yes) - FITTINGS, ACCESSORIES AND FLEX TOO. A duct fitting, duct
+// accessory or flex duct takes duct insulation; a pipe fitting, pipe
+// accessory or flex pipe takes pipe insulation. A fitting or an accessory is
+// told by its CATEGORY, never by its family's name. RevitAPI.xml names a
+// "duct, fitting or accessory" (and a pipe, fitting or accessory) as the
+// host the two Create calls take; a FLEX run is not named there, so it is
+// asked and Revit's own answer kept: a flex run Revit will not insulate is
+// in `refused`, and `findings` says why in Revit's words. Anything else -
+// equipment, a wall - is refused by name as in version 1. A duct or a pipe
+// runs as version 1, statement for statement.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -25,6 +37,25 @@
 var insulated = 0;
 var replaced = 0;
 var refused = new List<ElementId>();
+// VERSION 2: why each refused element was refused, and what was insulated
+// besides ducts and pipes - so a fitting left bare is never invisible.
+var findings = new List<string>();
+
+// VERSION 2: the four categories that take insulation besides a duct or a
+// pipe, found as Category objects so no BuiltInCategory is cast to a number
+// (2024's 64-bit ids).
+Func<BuiltInCategory, ElementId> categoryId = bic =>
+{
+    var category = Category.GetCategory(doc, bic);
+    return category == null ? ElementId.InvalidElementId : category.Id;
+};
+var ductFitting = categoryId(BuiltInCategory.OST_DuctFitting);
+var ductAccessory = categoryId(BuiltInCategory.OST_DuctAccessory);
+var pipeFitting = categoryId(BuiltInCategory.OST_PipeFitting);
+var pipeAccessory = categoryId(BuiltInCategory.OST_PipeAccessory);
+var fittingsInsulated = 0;
+var accessoriesInsulated = 0;
+var flexInsulated = 0;
 
 const double MillimetresPerFoot = 304.8;
 var thickness = thicknessMm / MillimetresPerFoot;
@@ -42,15 +73,31 @@ foreach (var element in elements)
     // than teaching the checker to parse comments: a blunt rule that catches
     // its own explanation costs one rewording, and comment-aware parsing costs
     // a parser that can be wrong.
-    var isDuct = element is Duct;
-    var isPipe = element is Pipe;
+    var categoryOf = element.Category == null ? ElementId.InvalidElementId : element.Category.Id;
+    var isFitting = categoryOf != ElementId.InvalidElementId
+        && (categoryOf == ductFitting || categoryOf == pipeFitting);
+    var isAccessory = categoryOf != ElementId.InvalidElementId
+        && (categoryOf == ductAccessory || categoryOf == pipeAccessory);
+    var isFlex = element is FlexDuct || element is FlexPipe;
+
+    // VERSION 2: duct insulation on a duct, a duct fitting or accessory, or
+    // a flex duct; pipe insulation on the pipe side of each.
+    var isDuct = element is Duct || element is FlexDuct
+        || (categoryOf != ElementId.InvalidElementId
+            && (categoryOf == ductFitting || categoryOf == ductAccessory));
+    var isPipe = element is Pipe || element is FlexPipe
+        || (categoryOf != ElementId.InvalidElementId
+            && (categoryOf == pipeFitting || categoryOf == pipeAccessory));
 
     if (!isDuct && !isPipe)
     {
-        // A fitting, an accessory, a piece of equipment. Named rather than
-        // skipped - "it did not insulate" is invisible otherwise, and the
-        // fittings between insulated ducts are exactly what gets missed.
+        // A piece of equipment, a wall - anything that is not a duct, a pipe,
+        // their fittings, accessories or flex. Named rather than skipped -
+        // "it did not insulate" is invisible otherwise.
         refused.Add(element.Id);
+        findings.Add(string.Format("{0} ({1}) refused - insulation goes on a duct, a pipe, their fittings, "
+            + "accessories or flex runs, and this is none of them", element.Id,
+            element.Category == null ? "no category" : element.Category.Name));
         continue;
     }
 
@@ -66,14 +113,34 @@ foreach (var element in elements)
         if (isDuct) DuctInsulation.Create(doc, element.Id, insulationTypeId, thickness);
         else PipeInsulation.Create(doc, element.Id, insulationTypeId, thickness);
     }
-    catch (Exception)
+    catch (Exception ex)
     {
         refused.Add(element.Id);
+        // VERSION 2: Revit's own reason, so a refused fitting or flex run
+        // says why - a pipe insulation type on a duct fitting, or a flex run
+        // Revit does not insulate.
+        findings.Add(string.Format("{0} ({1}) refused by Revit: {2}", element.Id,
+            element.Category == null ? "no category" : element.Category.Name, ex.Message));
         continue;
     }
 
     // READ BACK from the element, not from the call's return value.
     var now = InsulationLiningBase.GetInsulationIds(doc, element.Id);
-    if (now != null && now.Count > 0) insulated++;
-    else refused.Add(element.Id);
+    if (now != null && now.Count > 0)
+    {
+        insulated++;
+        if (isFitting) fittingsInsulated++;
+        else if (isAccessory) accessoriesInsulated++;
+        else if (isFlex) flexInsulated++;
+    }
+    else
+    {
+        refused.Add(element.Id);
+        findings.Add(string.Format("{0} ({1}): Revit took the call but no insulation is on it afterwards",
+            element.Id, element.Category == null ? "no category" : element.Category.Name));
+    }
 }
+
+if (fittingsInsulated + accessoriesInsulated + flexInsulated > 0)
+    findings.Insert(0, string.Format("Of the {0} insulated: {1} fitting(s), {2} accessory(ies), {3} flex run(s) - "
+        + "the rest ducts and pipes", insulated, fittingsInsulated, accessoriesInsulated, flexInsulated));

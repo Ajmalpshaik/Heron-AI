@@ -26,7 +26,7 @@ every run below changes nothing, so no Keep or Discard is asked.
 
 **The model - SAVED scratch families, never the owner's own families.** File, New, Family, the metric Detail
 Item template, saved as "Heron 2D Read Test" under `%TEMP%\heron-work\2d-read`, Revit 2020. Every call with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **The arrangement (ND0), made with Heron's own PROVEN tools and KEPT:** reference planes "Tip" at X 600 and "Head
 Top" at Y 80 (`CREATE_REFERENCE_PLANES`); a detail line "path 0,0; 300,0" in Ref. Level, `lockToPlanes` true
