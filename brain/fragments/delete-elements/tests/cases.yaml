@@ -213,5 +213,25 @@ negative:
       expectedCount N was given, and Revit could not start the trial ...
       Nothing has been deleted", every id asked for in refused, deleted empty
 
+  # VERSION 6 - A REFUSED ID SAYS WHY (row 5b-2140, issue #1685). NOT RUN.
+  # Seen on version 5, Revit 2024, Metric Window.rft: the template's Height
+  # dimension, id 146, came back "refused [146]" with refusedWhy empty. The
+  # first case FAILS on version 5. NEEDS-CHECKING Group QV, item QV8.
+  - given: >
+      VERSION 6. A family from Metric Window.rft, the template's Height
+      dimension (id 146 there) and one plain reference plane handed in
+      together, expectedCount left out
+    expect: >
+      the reference plane is deleted; 146 is in refused, and refusedWhy reads
+      "Revit would not delete 1 of the 2 asked for - each id with what Revit
+      said: 146: <Revit's own message>." - the message written down word for
+      word. The dimension is still in the family
+  - given: >
+      VERSION 6 negative. Two plain reference planes Revit deletes, nothing
+      refused
+    expect: >
+      both deleted, refused 0 item(s) and refusedWhy EMPTY - a reason is never
+      written for an element that went
+
 second_route:
   - Revit's own undo stack: one Ctrl+Z must put back exactly what `deleted` listed

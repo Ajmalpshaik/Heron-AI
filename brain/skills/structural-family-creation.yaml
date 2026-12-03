@@ -137,8 +137,8 @@ purpose: |
   1. Planes for the section, in the view that sees it - the Left elevation for
      a beam, the plan for a column.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
-        the owner's gray rule for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN) for each size.
+        Heron's default gray for every plane the build adds;
+        LABEL_FAMILY_DIMENSION (DRAFT) for each size.
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A structural family adds:
@@ -147,7 +147,7 @@ purpose: |
      -> CREATE_FAMILY_FORMS (PROVEN): a kind=extrusion row on a plane facing
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
-     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (PROVEN) on
+     -> REPORT_FAMILY_FORMS (DRAFT) for its id; DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) on
         the modeller's yes for that delete (Constitution 7) - tried first
         with dry_run=true and expect_from="report-family-forms where
         which=<its id>", so the yes names Revit's own count, then sent with
@@ -194,7 +194,7 @@ purpose: |
   (PROVEN).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119),
   LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
   refused by revit_change until proved; try it once, or the modeller makes
   the Family Type parameter by hand).
@@ -212,7 +212,7 @@ purpose: |
 
   STAGE 10 - FAMILY VERIFICATION
   family-creation Stage 10 holds, all of it.
-     -> REPORT_FAMILY_FORMS (PROVEN): the new section between Member Left and
+     -> REPORT_FAMILY_FORMS (DRAFT): the new section between Member Left and
         Member Right and the sample gone, or the column between its levels.
 
   STAGE 11 - FLEX TESTING
@@ -229,7 +229,7 @@ purpose: |
         - asked for and never assumed; Cut Length read with
         REPORT_PARAMETER_INVENTORY as family-creation Stage 12 item 7.
   3. A column placed between two levels must follow both.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), structuralType column, on its base
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), structuralType column, on its base
         level with `topLevelName` its top level; or the modeller places it by
         hand.
      -> moving a level and watching the column follow: no Heron tool yet -

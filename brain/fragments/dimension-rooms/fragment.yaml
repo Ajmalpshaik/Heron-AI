@@ -72,6 +72,9 @@ contract:
     - name: values
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (Dimension.Value of a linear dimension), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: disagreed
       # Rooms where the dimension read back does not match a size worked out a
       # different way - usually a wall whose location line is not its centre.

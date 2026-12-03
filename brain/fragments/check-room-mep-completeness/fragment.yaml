@@ -1,6 +1,6 @@
 heron-agent: HERON-QA-BIM-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,21 @@ semantic-identity: "which rooms are missing the mep they should have"
 kind: filter
 domain: revit.qa
 capability: CHECK_ROOM_MEP_COMPLETENESS
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-03, row 5b-175, issue #923) - THE CODE NOW DOES WHAT THE
+# PURPOSE ALWAYS SAID: a device in the ceiling void counts in the room below,
+# the owner's rule accepted on #923 (Q3) - plan position at the room's own
+# height, on its own storey. Version 2 asked Revit's volume test at the
+# insertion point, so above a room whose Upper Limit stops at the ceiling the
+# diffuser was not counted and the room read short of it (NEEDS-CHECKING
+# AJ5). Linked rooms get the same test with the link's own levels. Version 2
+# was PROVEN (the proof block below, kept as the record) - and its proof
+# never reached the room test, handing in ducts; its C# moved, so it is
+# DRAFT again until NEEDS-CHECKING Group SC is run with point-based devices
+# (D-30).
 
 purpose: >
   Checks each room against a rule of what it should contain - a diffuser and an
@@ -29,7 +41,10 @@ purpose: >
 
   **A device is placed by its insertion point, so one in the ceiling void above
   the room still counts.** That is what anybody wants for a diffuser and it is
-  said out loud rather than left to be discovered.
+  said out loud rather than left to be discovered. Since version 3 the code
+  does it: a device outside the room's volume counts when it is in plan of
+  the room and between the room's floor and the top of its storey, and the
+  answer says how many came in that way. Below the floor never counts.
 
   **Rooms with no area are excluded and counted, never failed.** An unplaced or
   unenclosed room has no boundary, so every test against it comes back false and
@@ -168,32 +183,29 @@ compatibility-note: >
   assemblies at both ends rather than remembered. `Room` lives in the
   architecture namespace, which the wrapper already carries. Categories are
   compared by NAME because a rule written by a person names a category the way
-  Revit shows it, not by an enum.
+  Revit shows it, not by an enum. Version 3 adds `Element.get_BoundingBox`,
+  `SpatialElement.Level`, `Level.ProjectElevation` and
+  `BuiltInParameter.LEVEL_IS_BUILDING_STORY`, which COUNT_BY_SPATIAL_CONTAINER
+  already calls 2020 to 2027.
 
 # A ROOM CAN MATCH SEVERAL RULES AND ALL OF THEM APPLY. "Every room needs a
 # detector" and "every toilet needs extract" are both true of a toilet, and a
 # first-match-wins rule table would silently drop the second.
 
-# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+# TRAP - SETTLED 2026-12-03 BY THE OWNER (issue #923, row 5b-175, Q3).
 #
-# "Is it in the room" is a VOLUME test in Revit, and another tool, on real
-# models and mostly on Revit 2020, found a device in the ceiling void to be
-# OUTSIDE its room's volume. The purpose above says a device "in the ceiling
-# void above the room still counts". The code asks `room.IsPointInRoom` at
-# the device's own insertion point - the volume test - so where the room's
-# volume stops at the ceiling, that device is NOT counted and the room reads
-# as short of it. THE PURPOSE AND THE CODE DISAGREE, and the purpose is NOT
-# corrected here: which is right on a real model is to be measured, not
-# argued. COUNT_BY_SPATIAL_CONTAINER counts the same diffuser IN the room,
-# because it tests at the room's own height; FILTER_ELEMENTS_IN_ROOM agrees
-# with the code here. FRAGMENT-ISSUES 5b-175; NEEDS-CHECKING AJ5.
+# The purpose said a device in the ceiling void counts; the code asked the
+# volume test at the insertion point, so it did not (NEEDS-CHECKING AJ5,
+# Revit 2024: "short of: Air Terminals (0 of 1)"). The owner's answer: it
+# counts as in the room below. Version 3 changes the code, not the purpose.
 #
 # AND THE SIGNED PROOF NEVER REACHED THE ROOM TEST. Its positive handed in 8
 # DUCTS as the devices. A duct has a location CURVE and this code counts only
 # a location POINT, so no duct was tested against any room - every room was
 # short of ducts whatever the model held. The proof is left as the record of
 # that day (its fingerprint covers the code, which is unchanged); what it did
-# and did not exercise is written beside it in 5b-175. A note only.
+# and did not exercise is written beside it in 5b-175. Version 3's run is
+# owed with point-based devices - air terminals - never ducts.
 
 # ROUTING - repeated in FILTER_ELEMENTS_IN_ROOM and PLACE_ROOMS.
 #

@@ -136,8 +136,8 @@ purpose: |
   1. Measure every size from the template's HOST FACE or its centre planes,
      never from the edge of a form.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
-        with the owner's gray rule for the planes the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        with Heron's default gray for the planes the build adds;
+        LABEL_FAMILY_DIMENSION (DRAFT).
   2. A plane that a reference line would carry.
      -> no Heron tool yet (family-creation Stage 2 item 3): a part that swings
         about a pivot is drawn by the modeller by hand.
@@ -200,7 +200,7 @@ purpose: |
         unattached void cuts nothing on placement, so the modeller cuts with
         Cut Geometry in the project (Stage 12).
   5. Read every cut back.
-     -> REPORT_FAMILY_FORMS (PROVEN): each void, its plane and extent, and
+     -> REPORT_FAMILY_FORMS (DRAFT): each void, its plane and extent, and
         the combination it is in; after the modeller's hand cut, the picture
         of Stage 10 shows the host cut.
 
@@ -219,7 +219,7 @@ purpose: |
   family-creation Stage 8 holds. A host adds:
   1. Keep a nested symbol readable in plan on a wall.
      -> SET_FAMILY_SETTINGS (PROVEN), Maintain Annotation Orientation.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), LOCK_NESTED_FAMILY_TO_PLANES
         (PROVEN), LINK_FAMILY_PARAMETER (PROVEN); ADD_FAMILY_TYPE_PARAMETER
         (DRAFT) where the types choose the nested part's type - refused by
         revit_change until proved, so try it once or the modeller makes the
@@ -240,7 +240,7 @@ purpose: |
   family-creation Stage 10 holds, all of it, before anything is called done.
   A host adds:
   1. Read every form back.
-     -> REPORT_FAMILY_FORMS (PROVEN): every solid on the host's side, nothing
+     -> REPORT_FAMILY_FORMS (DRAFT): every solid on the host's side, nothing
         inside the template's host but the voids.
   2. Look at it.
      -> revit_view_image, a read: the body on the side of the host it belongs

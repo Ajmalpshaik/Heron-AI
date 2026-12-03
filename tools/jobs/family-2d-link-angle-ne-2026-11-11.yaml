@@ -2,8 +2,8 @@
 # id) and LABEL_FAMILY_DIMENSION version 3 (an angle), both DRAFT since
 # 2026-11-11 (FRAGMENT-ISSUES 5b-1497 and 5b-1498).
 #
-#     HERON_CLIENT_ID=ajmal-pc python tools/batch-prove.py tools/jobs/family-2d-link-angle-ne-2026-11-11.yaml --dry-run
-#     HERON_CLIENT_ID=ajmal-pc python tools/batch-prove.py tools/jobs/family-2d-link-angle-ne-2026-11-11.yaml
+#     HERON_CLIENT_ID=heron-pc python tools/batch-prove.py tools/jobs/family-2d-link-angle-ne-2026-11-11.yaml --dry-run
+#     HERON_CLIENT_ID=heron-pc python tools/batch-prove.py tools/jobs/family-2d-link-angle-ne-2026-11-11.yaml
 #
 # NOT RUN. Written 2026-11-11 with no Revit: both cards compile for 2020 to
 # 2027 and nothing more.

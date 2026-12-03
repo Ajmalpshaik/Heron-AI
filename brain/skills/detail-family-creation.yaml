@@ -63,7 +63,7 @@ purpose: |
         NAMES - Detail Item, the line-based Detail Item or a Generic
         Annotation - and the .rfa path the modeller NAMES, or the modeller
         starts it; Heron never picks either (D-33). Then ACTIVATE_DOCUMENT
-        (PROVEN) and revit_use_this_model (family-creation Stage 0 item 1).
+        (DRAFT) and revit_use_this_model (family-creation Stage 0 item 1).
      -> REPORT_FAMILY_TEMPLATE (PROVEN): it must read as a detail item, a
         line-based detail item or an annotation; its view and its planes; for
         a line-based one the built-in Length and the planes it is measured
@@ -99,13 +99,13 @@ purpose: |
   STAGE 2 - REFERENCE FRAMEWORK
   family-creation Stage 2 items 2 and 4 to 8, in the family's one view:
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
-     SET_FAMILY_PLANE_REFERENCE (PROVEN), with the owner's plane colour rule
+     SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours
      (CREATE_LINE_STYLE, PROVEN, for the gray subcategory); and
-     LABEL_FAMILY_DIMENSION (PROVEN) between them.
+     LABEL_FAMILY_DIMENSION (DRAFT) between them.
 
   STAGE 3 - LINES AND FILLS
   1. The lines.
-     -> DRAW_FAMILY_DETAIL_LINES (PROVEN) with lockToPlanes true, so the lines
+     -> DRAW_FAMILY_DETAIL_LINES (DRAFT) with lockToPlanes true, so the lines
         move with the planes; a subcategory for each line weight the drawing
         needs.
   2. Each subcategory's colour, weight and pattern - Object Styles.
@@ -148,7 +148,7 @@ purpose: |
   STAGE 5 - FAMILY VERIFICATION AND FLEX
   This stage is mandatory.
   1. Read back every line and fill.
-     -> REPORT_FAMILY_FORMS (PROVEN, version 7), which=2d: every detail line,
+     -> REPORT_FAMILY_FORMS (DRAFT, version 8), which=2d: every detail line,
         filled and masking region and nested family, its ends in millimetres,
         its line style or region type, its Visible, and what holds it -
         "locked along ...", "locked at an end to ...", "labelled ..." -
@@ -175,7 +175,7 @@ purpose: |
         Its file's time is checked on disk BEFORE the load - the card's
         proof saved another open document, not the family in front.
   2. Load it into a test project (family-creation Stage 12).
-     -> ACTIVATE_DOCUMENT (PROVEN), revit_use_this_model; LOAD_FAMILY
+     -> ACTIVATE_DOCUMENT (DRAFT), revit_use_this_model; LOAD_FAMILY
         (PROVEN, version 4) with the .rfa's path.
   3. Place it in a view.
      -> PLACE_DETAIL_COMPONENTS (PROVEN, version 2): a detail item or an

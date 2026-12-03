@@ -31,6 +31,9 @@ WHAT IT PROVES
   3. A STRUCK ROW IS CLOSED, and stays out.
   4. NOTHING IS DROPPED: a row it cannot classify goes to UNCLASSIFIED.
   5. THE GUARD FIRES when the pattern goes narrow again.
+  9. EVERY DECISION STILL MARKED Proposed IS LISTED AS A THING TO DECIDE
+     (row 5b-1582, the owner's answer on issue #914, 2026-12-03), counted
+     independently from each file's Status line; an Accepted one is not.
 """
 
 import io
@@ -245,6 +248,30 @@ def main():
               "AC4 is read with its own dated heading (%r)" % heads.get("AC4", "")[:40])
         check(heads.get("AA11", "").startswith("Group AA "),
               "AA11 is read with Group AA's heading, not Group AB's (%r)" % heads.get("AA11", "")[:40])
+
+    print()
+    print("9. Every Proposed decision is a thing to decide (row 5b-1582)")
+    reader = getattr(QUEUE, "decisions", None)
+    check(reader is not None, "the queue reads docs/decisions/")
+    listed = dict((r[0], r) for r in (reader() if reader else []))
+    folder = os.path.join(ROOT, "docs", "decisions")
+    proposed, accepted = [], []
+    for name in sorted(os.listdir(folder)):
+        if not re.match(r"D-\d+[a-z]?\.md$", name):
+            continue
+        text = io.open(os.path.join(folder, name), encoding="utf-8").read()
+        line = re.search(r"(?m)^\*\*Status:\*\*\s*(\w+)", text)
+        if line and line.group(1) == "Proposed":
+            proposed.append(name[:-3])
+        elif line:
+            accepted.append(name[:-3])
+    check(proposed, "the tree has Proposed decisions to look for (%d)" % len(proposed))
+    missing = [d for d in proposed if d not in listed]
+    check(not missing, "every one is listed (%s missing)" % (", ".join(missing) or "none"))
+    check(all(listed[d][2] == "decision" for d in proposed if d in listed),
+          "each under A DECISION - needs nothing but you")
+    wrong = [d for d in accepted if d in listed and listed[d][2] == "decision"]
+    check(not wrong, "and no decision with another status is (%s)" % (", ".join(wrong) or "none"))
 
     print()
     if FAILURES:

@@ -1,0 +1,20 @@
+# 2026-12-03, session B15 (issue #954, row 158, the owner's choice (a)) - the
+# proof plan for COUNT_BY_SPATIAL_CONTAINER version 5, DRAFT: it now also
+# names each element with its room (`elementContainers`). NEEDS-CHECKING Group
+# SE, SE1-SE2. Read back with `python tools/batch-prove.py <this file>
+# --dry-run`, which runs nothing. NOT RUN IN REVIT - written in a cloud
+# container.
+#
+# THE MODEL IS A SCRATCH COPY, never a working model, arranged as SE1 says:
+# on Level 1, two Generic Model instances in one placed room, one in a second
+# room, and one outside every room.
+model: "a scratch copy arranged as Group SE says - write down which"
+
+jobs:
+  - fragment: count-by-spatial-container
+    setup: [filter-elements-by-category, set-selection]
+    expect: elementContainers
+    set: {categories: "Generic Models", inViewOnly: "FloorPlan: Level 1", containerKind: room}
+    # The same elements, a container kind it does not know: nothing counted
+    # and nothing listed.
+    negative-set: {categories: "Generic Models", inViewOnly: "FloorPlan: Level 1", containerKind: "ZZZNOTHINGHERE"}

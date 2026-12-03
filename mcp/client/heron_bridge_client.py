@@ -295,7 +295,8 @@ import heron_config                            # noqa: E402
 CLIENT_ID = os.environ.get("HERON_CLIENT_ID") or uuid.uuid4().hex[:12]
 
 # THIS CONVERSATION, AND ONLY IT - D-141. CLIENT_ID above names the PERSON
-# (`.mcp.json` sets "ajmal-pc" for every chat, for the D-22 lease), so it
+# (`.mcp.json` sets "heron-pc" for every chat, for the D-22 lease - "ajmal-pc"
+# until D-224, 2026-12-03), so it
 # cannot tell two of the owner's own chats apart, and the add-in keyed what
 # belongs to ONE chat on it: the carried chain, the D-138 Keep grant - and
 # nothing stopped two chats working on one model at once (audit, 2026-10-18).
@@ -1841,6 +1842,34 @@ def needs_for(root, name):
     return needs
 
 
+
+def sets_from_one(needs):
+    """
+    The element-list needs that would be filled from ONE set the chain
+    carries - two or more needs of elements that the chain would fill under
+    the same name, as `targets` with `binds: elements` beside `elements`.
+    Empty when the card takes one set, or none. Row 129.
+
+    Read as the add-in reads it (`RevitFragment.cs`, `Binds` and
+    `IsElementList`): a need's chain name is its `binds` when it has one,
+    else its own name; a list of `Element`, never of `ElementId`; a value the
+    caller supplies or an ambient one is not a set the chain fills.
+    """
+    by_name = {}
+    for need in needs or []:
+        kind = need.get("type") or ""
+        if "<Element>" not in kind or "ElementId" in kind:
+            continue
+        if need.get("source") in ("request", "ambient"):
+            continue
+        name = need.get("name") or ""
+        by_name.setdefault(need.get("binds") or name, []).append(name)
+    shared = []
+    for names in by_name.values():
+        if len(names) > 1:
+            shared.extend(names)
+    return shared
+
 def pull_values(rest):
     """
     Lift `--set name=value` and `--view NAME` out, leaving the rest in order.
@@ -2743,9 +2772,16 @@ def cmd_fragment(name, values=None, writing=False, apply_it=False, session=None,
         provides = reply.get("provides") or {}
         if not provides:
             print("    left nothing behind")
+        # Code, and the card's own constants, are named once and not printed -
+        # the chat's rule, asked of the chat's own function (row 5b-2153).
+        code, fixed = unprinted_names(root, name, source, reply)
         for key in sorted(provides):
+            if str(key) in code or str(key) in fixed:
+                continue
             print("    %-22s %s" % (key, provides[key]))
             print_items(key, reply)
+        for line in unprinted_lines(code, fixed):
+            print("    %s" % line)
 
     for bridge in live:
         bridge.release()
@@ -2799,11 +2835,66 @@ def outward_not_taken_back(name, operation, reply):
     return OUTWARD_NOT_TAKEN_BACK % name
 
 
+def close_sentence(reply):
+    """What the close after the run did, as one line - or None when the run
+    asked for none (D-230). CLOSED or NOT CLOSED, then the add-in's own
+    sentence, which says what the modeller pressed in Revit's box."""
+    close = reply.get("close") if isinstance(reply, dict) else None
+    if not isinstance(close, dict):
+        return None
+    return "%s  %s" % ("CLOSED" if close.get("closed") is True else "NOT CLOSED",
+                       close.get("said") or "Revit's Heron did not say more")
+
+
 def print_save(reply):
-    """`save_sentence`, printed under a verdict when there is one."""
+    """`save_sentence`, printed under a verdict when there is one - and the
+    close after the run's, D-230, when the run asked for one."""
     said = save_sentence(reply)
     if said:
         print("    %s" % said)
+    closed = close_sentence(reply)
+    if closed:
+        print("    %s" % closed)
+
+
+def unprinted_names(root, name, source, reply):
+    """
+    Which of what a fragment left the `fragment` command names and does not
+    print, as `(code, fixed)` - asked of `heron_fragment_values._provides_lines`
+    with `unprinted=True`, the chat's own formatter, so both hide the same names
+    (FRAGMENT-ISSUES 5b-2153). Until 2026-12-03 this command printed every
+    value - ``probe Func`2``, ``invariant CultureInfo``, ``askedForms HashSet`1``
+    - between the results a prover copies, which rows 5b-407 and 5b-2113 had
+    taken out of the chat only.
+
+    ASKED, NOT WRITTEN TWICE. That file imports nothing outside the standard
+    library, so this client stays stdlib only; it is imported HERE, the way
+    `proof_of` imports, and a machine without it gets `([], [])` - every value
+    printed, as before. Nothing is ever hidden that the chat would print.
+    """
+    server = os.path.join(root, "mcp", "server")
+    if server not in sys.path:
+        sys.path.insert(0, server)
+    try:
+        import heron_fragment_values
+    except ImportError:
+        return [], []
+    card = os.path.join(root, "brain", "fragments", name, "fragment.yaml")
+    return heron_fragment_values._provides_lines(
+        reply.get("provides") or {}, reply.get("providesEntries"),
+        reply.get("providesItems"), heron_fragment_values._card_constants(source, card),
+        unprinted=True)
+
+
+def unprinted_lines(code, fixed):
+    """The NOT PRINTED lines for `unprinted_names`' answer - the chat's words."""
+    lines = []
+    if code:
+        lines.append("NOT PRINTED, holding code rather than data: %s." % ", ".join(code))
+    if fixed:
+        lines.append("NOT PRINTED, set once in the card's script and never changed: %s."
+                     % ", ".join(fixed))
+    return lines
 
 
 def print_items(name, reply):
@@ -2907,6 +2998,48 @@ def once_wrote_nothing(record):
     return counts is None or counts == 0
 
 
+def share_chat_lease(root, environ=None):
+    """
+    Make this command one person with the chat that called it, for the Revit
+    lease - row 5b-1483, the owner's answer on issue #927 (D-225). Returns
+    True when the lease is the chat's own (so this command must not hand it
+    back), False when this command holds a lease of its own.
+
+    THE LEASE IS PER PERSON (D-22) and the chat's MCP server is that person
+    by `.mcp.json`'s HERON_CLIENT_ID. A command run from the chat's own shell
+    did not inherit it, so it was a stranger with a random id, and the chat's
+    lease - renewed by every call the chat made, `revit_release` included -
+    refused it `session_in_use` four times in a row on 2026-11-08. Neither
+    `revit_release` nor **Free this model** ended that lease: both free the
+    MODEL hold, which the owner keeps exactly as it is.
+
+    HERON_CLIENT_ID already set wins, as everywhere. Otherwise the Heron
+    folder's `.mcp.json` names the chat's person - the file the MCP server is
+    started from (heron_command_run reads it the same way). None found: the
+    process keeps its own id, and its own lease, as before.
+
+    THE MODEL HOLD IS NOT SHARED (D-141): it stays this command's own
+    conversation, so the chat's carried chain is never reset by the run and
+    the chat's holds are never handed back by it. A model the chat holds is
+    freed by `revit_release` or Free this model, unchanged.
+    """
+    global CLIENT_ID
+    env = os.environ if environ is None else environ
+    if (env.get("HERON_CLIENT_ID") or "").strip():
+        return True
+    try:
+        with io.open(os.path.join(root, ".mcp.json"), "r", encoding="utf-8") as fh:
+            config = json.load(fh)
+        named = (config.get("mcpServers", {}).get("heron", {})
+                 .get("env", {}).get("HERON_CLIENT_ID"))
+    except (OSError, ValueError, AttributeError):
+        return False
+    if not (isinstance(named, str) and named.strip()):
+        return False
+    CLIENT_ID = named.strip()
+    return True
+
+
 def cmd_try_once(name, values=None, session=None, in_document=None):
     """
     Run a DRAFT fragment ONCE on the saved model in front, and let the modeller
@@ -2983,6 +3116,9 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         return 2
     report_undeclared(name, values, needs)
 
+    # THE CALLING CHAT'S LEASE, NOT A LEASE OF ITS OWN - row 5b-1483, D-225.
+    shared = share_chat_lease(root)
+
     live, starting, _, mismatched = discover()
     if not live and starting:
         print("Revit is still starting - its bridge is not answering yet. Try again shortly.")
@@ -3021,7 +3157,10 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
                            idempotent=False)
     revit_version, pid = bridge.revit_version, bridge.pid
     built_on = built_on_of(bridge)
-    bridge.release()
+    # HANDS BACK ONLY WHAT IT TOOK, the rule cmd_stop keeps: the chat's own
+    # lease is the chat's, mid-job, and the chat's next call would renew it.
+    if not shared:
+        bridge.release()
     bridge.close()
 
     if reply is None:
@@ -3135,9 +3274,16 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
     print("    %s  %s" % ("KEPT" if kept else "DISCARDED", reply.get("asking") or ""))
     print("    document: %s" % (reply.get("document") or "(unnamed)"))
     provides = reply.get("provides") or {}
+    # Code, and the card's own constants, are named once and not printed - the
+    # `fragment` command's rule (row 5b-2159). The record above keeps them all.
+    code, fixed = unprinted_names(root, name, source, reply)
     for key in sorted(provides):
+        if str(key) in code or str(key) in fixed:
+            continue
         print("    %-22s %s" % (key, provides[key]))
         print_items(key, reply)
+    for line in unprinted_lines(code, fixed):
+        print("    %s" % line)
     print("")
     print("Recorded %s" % record_path)
     if kept and wrote_nothing:
@@ -3162,7 +3308,8 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
     return 0
 
 
-def cmd_prove(names, in_document=None, values=None, session=None, keep_going=False):
+def cmd_prove(names, in_document=None, values=None, session=None, keep_going=False,
+              keep_chain=False):
     """
     Run several fragments against the open model in ONE process.
 
@@ -3175,6 +3322,16 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
     each is named NOT RUN with the step that stopped it, and the run exits 1.
     `keep_going` (`--keep-going`) sends them anyway, for a batch of fragments
     that hand nothing on, and each says it ran after a step that failed.
+
+    A SECOND SET IS NEVER FILLED FROM THE FIRST UNLESS `keep_chain` - row
+    129, the owner's answer on issue #1103 (2026-12-03): make the hand run as
+    strict as the batch. A step that takes two sets of elements the chain
+    would fill from one (`targets` with `binds: elements`) is sent with the
+    chain reset, exactly as `validate` sends the card under test, so it binds
+    from the selection or is refused `needs_unbound` - "nobody was asked",
+    never a false "nothing found" (D-30). `--keep-chain` keeps the chain for
+    it, as `validate --keep-chain` does, and the binding note says the second
+    set was filled from the first. A hand success then predicts a batch one.
 
     ONE PROCESS, ONE LEASE, MANY FRAGMENTS - and that is the whole point.
     The lease identifies a CHAT, and a command line that exits after each
@@ -3313,6 +3470,14 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
         # batch inheriting values from an earlier one.
         if index == 0:
             args["chain"] = "reset"
+        elif not keep_chain and sets_from_one(needs):
+            # ROW 129: AS STRICT AS `validate`. Kept, the chain would fill
+            # every one of these sets from the one set the step before left,
+            # and the batch refuses the same chain unless `keep-chain` is set.
+            args["chain"] = "reset"
+            print("%-30s chain reset first: it takes %s, and prove fills them from one set "
+                  "only with --keep-chain, as validate does (row 129)"
+                  % (name, " and ".join("'%s'" % n for n in sets_from_one(needs))))
 
         if in_document:
             args["document"] = in_document
@@ -3357,8 +3522,15 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
         # filter gets blamed for an answer it never produced.
         if reply.get("bound"):
             print("%s   <- %s" % (" " * 30, reply.get("bound")))
+        # Code, and the card's own constants, are named once and not printed -
+        # the `fragment` command's rule (row 5b-2159).
+        code, fixed = unprinted_names(root, name, source, reply)
         for key in sorted(provides):
+            if str(key) in code or str(key) in fixed:
+                continue
             print("%s   %-20s %s" % (" " * 30, key, provides[key]))
+        for line in unprinted_lines(code, fixed):
+            print("%s   %s" % (" " * 30, line))
 
     # DONE - hand the Revit back rather than sitting on it for five more
     # minutes. This is what makes moving straight to another chat work.
@@ -3557,8 +3729,15 @@ def cmd_plan(plan_path, out=None, session=None):
         if reply.get("bound"):
             print("%s   <- %s" % (" " * 30, reply.get("bound")))
         provides = reply.get("provides") or {}
+        # Code, and the card's own constants, are named once and not printed -
+        # the `fragment` command's rule (row 5b-2159). The run record keeps all.
+        code, fixed = unprinted_names(root, step["name"], step["source"], reply)
         for key in sorted(provides):
+            if str(key) in code or str(key) in fixed:
+                continue
             print("%s   %-20s %s" % (" " * 30, key, provides[key]))
+        for line in unprinted_lines(code, fixed):
+            print("%s   %s" % (" " * 30, line))
 
     bridge.release()
     bridge.close()
@@ -4240,6 +4419,9 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
                 said = save_sentence(reply)
                 if said:
                     told += " - and the save asked for with it: %s" % said
+                closed = close_sentence(reply)
+                if closed:
+                    told += " - and the close asked for with it: %s" % closed
             record = {"phase": phase, "ok": True,
                       "provides": reply.get("provides") or {},
                       "providesItems": reply.get("providesItems") or {},
@@ -4442,6 +4624,12 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
         # address-book entry, so a proof drafted from this record can go
         # stale when either moves, as it does when the C# does (D-30).
         "built_on": built_on,
+        # THE PATH IT RAN ON - "write" inside a transaction group, as
+        # revit_change runs it, or "read" with none open, as revit_read does.
+        # Carried into the proof by `heron_validate.py draft`, and said under
+        # an answer that ran on the other path - never a refusal (row
+        # 5b-1153, the owner's answer on issue #914, 2026-12-03).
+        "path": "write" if writing else "read",
         "phases": phases,
     }
     if tracking:
@@ -4849,6 +5037,10 @@ def main(argv):
         # --keep-going sends the steps after a failed one anyway (row 148).
         keep_going = "--keep-going" in rest
         rest = [r for r in rest if r != "--keep-going"]
+        # --keep-chain lets a step that takes two sets fill both from what the
+        # step before left - as validate --keep-chain does (row 129).
+        keep_chain = "--keep-chain" in rest
+        rest = [r for r in rest if r != "--keep-chain"]
         # prove --in "Project1" report-level-elevations ...  reads a model that is open
         # but not necessarily the one in front.
         rest, session = pull_session(rest)
@@ -4859,12 +5051,17 @@ def main(argv):
         if not rest:
             print("Which fragments? e.g. prove report-level-elevations list-grids")
             print("               or  prove --in \"Project1\" report-level-elevations")
+            print("  --keep-going   send the steps after a failed one anyway")
+            print("  --keep-chain   let a step that takes two sets of elements fill both")
+            print("                 from the one set the step before left, as")
+            print("                 validate --keep-chain does; without it the chain")
+            print("                 is reset before such a step (row 129)")
             return 2
         values = caller_values(pairs)
         if values is None:
             return 2
         return cmd_prove(rest, in_document, values, session=session,
-                         keep_going=keep_going)
+                         keep_going=keep_going, keep_chain=keep_chain)
     if argv[1] == "fragment":
         rest, pairs, _, _, _ = pull_values(argv[2:])
         # --write runs it inside a transaction so a MODIFY fragment can run.

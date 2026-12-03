@@ -22,6 +22,10 @@
 > the arrow under **Companion** means the **Companion** row in Settings; the Companion button has no arrow.
 > **Free this model** is in the **Heron** button's menu.
 
+> **Since 2026-12-03 the client id is `heron-pc`** ([D-224](decisions/D-224.md), Q-100): a command in any group is
+> run with `HERON_CLIENT_ID=heron-pc`, the id `.mcp.json` sends. The groups' commands were changed that day; a run
+> recorded before it was made with `ajmal-pc`, the id of the time, and where a result names that id it is kept.
+
 > **This page does not quote its own totals.** A count typed in its prose outlived the rows
 > beneath it again and again, each time because a hand updated the rows it touched and left the sentence to somebody else.
 > Derive them. The Group A ids, the half that keeps moving:
@@ -1515,7 +1519,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ot.md`](needs-checking/group-ot.md)
 
-## Group OU - model tools fixed on 2026-11-20 for issues #946-#950, #1005 and two rows of that day's Revit runs: links, shared parameter names, floors, doors, roofs, parts, loads, rooms and a level's rename - DRAFT until proved (2026-11-20)
+## Group OU - model tools fixed on 2026-11-20 for issues #946-#950, #1005 and two rows of that day's Revit runs: links, shared parameter names, floors, doors, roofs, parts, loads, rooms and a level's rename - some cards PROVEN again, the rest DRAFT; still owed: every item not struck below (2026-11-20)
 
 **Its own file:** [`needs-checking/group-ou.md`](needs-checking/group-ou.md)
 
@@ -1631,7 +1635,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ps.md`](needs-checking/group-ps.md)
 
-## Group PU - LOAD_FAMILY version 4: each material compared with itself by id, never with another of its name - DRAFT until proved (2026-11-23)
+## Group PU - LOAD_FAMILY version 4: each material compared with itself by id, never with another of its name - PROVEN; still owed: the same-named materials, PU1 to PU3 (2026-11-23)
 
 **Its own file:** [`needs-checking/group-pu.md`](needs-checking/group-pu.md)
 
@@ -1748,7 +1752,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ra.md`](needs-checking/group-ra.md)
 
-## Group RC - CREATE_SHEETS version 6: the copy job takes a bad copy back - a copy whose number or name Revit refuses is not kept, and is listed with Revit's words - DRAFT until proved (2026-11-26)
+## Group RC - CREATE_SHEETS version 6: the copy job takes a bad copy back - a copy whose number or name Revit refuses is not kept, and is listed with Revit's words - PROVEN; still owed: the copy job's take-back, RC0 to RC5 (2026-11-26)
 
 **Its own file:** [`needs-checking/group-rc.md`](needs-checking/group-rc.md)
 
@@ -1768,7 +1772,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-af.md`](needs-checking/group-af.md)
 
-## Group RB - no office's name built into Heron: starter materials with no default prefix, and two material refusals and the view-filter refusals with a neutral example - DRAFT until proved (2026-11-26)
+## Group RB - no office's name built into Heron: starter materials with no default prefix, and two material refusals and the view-filter refusals with a neutral example - PROVEN; still owed: the prefix and the refusal wording, RB3 to RB5 (2026-11-26)
 
 **Its own file:** [`needs-checking/group-rb.md`](needs-checking/group-rb.md)
 
@@ -1851,3 +1855,62 @@ Step 6 is finished, and not before. At that point:
 ## Group RW - the door report's two facts, place-rooms' two repairs and room tags read as tags (issue #923) - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-rw.md`](needs-checking/group-rw.md)
+
+## Group RX - MOVE_ANNOTATION version 4: a model element refused, naming MOVE_ELEMENTS - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rx.md`](needs-checking/group-rx.md)
+
+## Group RY - PLACE_FAMILY_INSTANCES version 9: a wall-hosted family refused in a project, naming PLACE_HOSTED_FAMILY - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-ry.md`](needs-checking/group-ry.md)
+
+## Group RZ - three family cards changed on the owner's answers on issue #920: a dimension relabelled, a cut solid's volume, a view named by kind or id - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rz.md`](needs-checking/group-rz.md)
+
+## Group SA - open a model detached or with audit (ACTIVATE_DOCUMENT v4), and a list or key parameter written by its words with every refusal saying why (WRITE_ELEMENT_PARAMETERS v8) - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sa.md`](needs-checking/group-sa.md)
+
+## Group SB - LIST_PROJECT_PARAMETERS: a read for "what project parameters are in this model" - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sb.md`](needs-checking/group-sb.md)
+
+## Group SC - a device in the ceiling void counts in the room below: FILTER_ELEMENTS_IN_ROOM, CHECK_ROOM_MEP_COMPLETENESS and COUNT_BY_SPATIAL_CONTAINER - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sc.md`](needs-checking/group-sc.md)
+
+## Group SD - the which-Revit list names the project, a closed Revit stops the chat, try-once runs on the chat's lease, and four routing answers - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sd.md`](needs-checking/group-sd.md)
+
+## Group SF - D-228, how the add-in guards changes: a move takes the selection first, Revit's own deletions listed apart, Duplicate Types keeps this project's types, and the guard on a card's status - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sf.md`](needs-checking/group-sf.md)
+
+## Group SH - the installer's audit line - BUILT, NOT RUN ON WINDOWS (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sh.md`](needs-checking/group-sh.md)
+
+## Group SI - a scope box on grids, levels and reference planes, a curtain system type read back, and the Model Dashboard's duplicate marks - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-si.md`](needs-checking/group-si.md)
+
+## Group SG - the owner's answers of 2026-12-03 on #912 to #914 in code: two success notes out of `refused`, a refusal role, result units, agent proofs that watch every file and name their release, and proofs that cover the card's contract - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sg.md`](needs-checking/group-sg.md)
+
+## Group SJ - CHECK_MINIMUM_CLEARANCE version 6 and FIND_NEAREST_ELEMENTS version 3: a second set by ids, `against` - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sj.md`](needs-checking/group-sj.md)
+
+## Group SE - COUNT_BY_SPATIAL_CONTAINER names each element's room, and REPORT_FAMILY_FORMS' join line on a family with a real join - NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-se.md`](needs-checking/group-se.md)
+## Group SK - CLOSE_TEST_MODEL: a test model Heron made in this chat closed without saving, only after Revit's own box - DRAFT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sk.md`](needs-checking/group-sk.md)
+
+## Group SL - result units, the second pass: lengths, areas, volumes and angles declared on more cards - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sl.md`](needs-checking/group-sl.md)

@@ -11,7 +11,7 @@
 > has moved into [07](../../07-installation-and-update.md), a decision and a NEEDS-CHECKING group; then
 > this note is retired.
 >
-> **Source of the idea:** idea 12 of [the research note of 2026-11-15](../investigations/2026-11-15-revit-mcp-landscape.md)
+> **Source of the idea:** idea 12 of the research note of 2026-11-15 (`investigations/2026-11-15-revit-mcp-landscape.md`, retired 2026-12-03 under WN-36 - git history holds it)
 > (PR #877, merged the same day this note was written). The behaviours below are taken from that note's list, never from another project's
 > script ([31 research](../../31-research.md), [D-25](../../DECISIONS.md)).
 
@@ -146,11 +146,11 @@ may buy each to be checked on the seller's page on the day:
 
 **D-96's fear, answered in part:** a signature made with a **timestamp** stays valid after the certificate
 expires, so a lapsed renewal stops *new* signing, not installs already made. Confirm against Microsoft's
-Authenticode documentation when the decision is written. *(Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-57).)*
+Authenticode documentation when the decision is written. *(Done 2026-12-03 (WN-57, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): confirmed on Microsoft Learn, *Time Stamping Authenticode Signatures*: "Time stamping allows Authenticode signatures to be verifiable even after the certificates used for signature have expired." The link goes in the signing decision when it is written.)*
 
 **Signing covers:** the Setup, its uninstaller, `HeronInstaller.exe`, `heron-install.exe`. Signing Heron's
 own DLLs as well - Revit 2027's journal writes `AddInCodeSigningStatus: Unsigned`
-([07 §10.9](../../07-installation-and-update.md)) - is a separate yes. *(Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-56).)*
+([07 §10.9](../../07-installation-and-update.md)) - is a separate yes. *(Done 2026-12-03 (WN-56, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): yes - Heron's own DLLs are signed with the same certificate when signing happens (D-173: before Heron goes to anyone outside); Microsoft's SignTool page says to sign every DLL, not only the installer. [D-229](../../decisions/D-229.md) item 6.)*
 
 ## 8. The design, assuming A - what the builder makes
 

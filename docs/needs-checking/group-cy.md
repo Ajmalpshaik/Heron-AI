@@ -46,7 +46,7 @@ arrangement and commands are in
 [`list-dates-on-sheets-2026-10-10.yaml`](../../tools/jobs/list-dates-on-sheets-2026-10-10.yaml), which
 `batch-prove --dry-run` reads as 1 WOULD RUN.
 
-With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`
+With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`
 on every line.
 
 | # | Run | Look for |

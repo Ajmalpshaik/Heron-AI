@@ -137,12 +137,18 @@ contract:
     - name: mainHeight
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (a ceiling's level elevation plus its height above it, less the room's box bottom), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: ceilingsOver
       role: result
       type: IDictionary<ElementId, IList<ElementId>>
     - name: heights
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (a ceiling's level elevation plus its height above it, less the room's box bottom), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: coverage
       # How much of the room each ceiling covers, returned per ceiling SO A
       # CLOSE CALL IS VISIBLE INSTEAD OF DECIDED IN SILENCE - it is what says

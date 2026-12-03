@@ -294,6 +294,18 @@ def worked_examples():
           "and the answer says it is a peak estimate, not an hourly simulation like HAP")
     check(any("use factor" in line for line in load["assumed"]),
           "a lighting load with no use factor is not reduced - and the answer says so")
+    # FRAGMENT-ISSUES 5b-331, the owner's answer on issue #922 (2026-12-03): a people
+    # count is kept as the fraction an occupant density gives. Before, the engine
+    # refused 1.35 as "must be a whole number" and the runner rounded it to 1.
+    part = H.run("cooling_load", dict(room, people={"count": 1.35, "sensible_w_each": 75,
+                                                    "latent_w_each": 55}))
+    part_sensible = first_number(result(part, "Room sensible load") or "0")
+    part_latent = first_number(result(part, "Room latent load") or "0")
+    # The answer prints whole watts: 3465 - 375 + 101.25 = 3191.25 W and 74.25 W.
+    check(part["status"] == "ok" and abs(part_sensible - (3465.0 - 375 + 1.35 * 75)) <= 0.5
+          and abs(part_latent - 1.35 * 55) <= 0.5,
+          "1.35 people are 1.35 x 75 = 101.25 W sensible and 74.25 W latent, by hand - never "
+          "refused, never rounded (row 5b-331): got %s, %s" % (part_sensible, part_latent))
     doha = H.run("cooling_load", {"floor_area_m2": 20, "room_dry_bulb_c": 23,
                                   "room_rh_pct": 50, "outdoor_dry_bulb_c": 45.7,
                                   "outdoor_wet_bulb_c": 22.2, "altitude_m": 10.7,

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: DRAFT
+heron-status: DEPRECATED
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -39,6 +39,28 @@ capability: CONNECT_INTO_MAIN
 version: 1
 source: OFFICIAL
 risk: MODIFY
+
+# DEPRECATED 2026-12-03 - MERGED INTO CONNECT_AIR_TERMINALS
+# (connect-air-terminals, version 4), on the owner's answer on GitHub issue
+# #922 (row 5b-1570): "Yes, merge now, while both are DRAFT." Everything below
+# is kept as the record. Where this card's outputs are now: every one of them
+# is CONNECT_AIR_TERMINALS' under the same name, `created` included; the
+# connector of several matched to the main's system is its head path. Not
+# carried, the other card's rule being the safer: "joined" read off
+# IsConnected (CONNECT_AIR_TERMINALS reads the physical partners), and a tap
+# tried on anything with a duct end (it taps Air Terminals only).
+deprecated:
+  date: '2026-12-03'
+  by: Ajmal PS
+  superseded-by: CONNECT_AIR_TERMINALS
+  why: >
+    The same job, one card. CONNECT_AIR_TERMINALS since its version 4 taps an
+    air terminal into the duct handed in and branches a sprinkler or fixture
+    to the pipe handed in, uses a fixture's one open connector whose system
+    classification is the main's and names the connectors when none or several
+    match, and lists every element it made in `created` - everything this card
+    did - and moves no terminal, reads joined off the physical partners and
+    taps Air Terminals only.
 
 purpose: >
   Revit's Connect Into for the main handed in: taps an air terminal into the

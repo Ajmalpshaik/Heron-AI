@@ -88,7 +88,7 @@ failed, and what it found is worse than what it was looking for.
 
 **Where it was run.** Windows 11, two 1920x1080 screens at **100% scaling**, Revit **2024.3** and Revit
 **2020.2.9**. Model `test projject.rvt`, the scratch model earlier fragment work used. Revit was closed
-before every deploy command. `HERON_CLIENT_ID=ajmal-pc` on every bridge call.
+before every deploy command. `HERON_CLIENT_ID=heron-pc` on every bridge call.
 
 | ID | Verdict | What was actually seen |
 |---|---|---|

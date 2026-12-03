@@ -34,7 +34,7 @@ still set to that Custom list works as before; the four hosts are simply unused,
 ### Environment variables
 
     HERON_KNOWLEDGE=/opt/heron-kb
-    HERON_CLIENT_ID=ajmal-pc
+    HERON_CLIENT_ID=heron-pc
     DOTNET_CLI_TELEMETRY_OPTOUT=1
     DOTNET_NOLOGO=1
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
@@ -63,6 +63,13 @@ reason, so this is the supported path rather than a workaround.
 `HERON_CLIENT_ID` matches [`.mcp.json`](../.mcp.json), so a command typed at a shell carries the same
 chat id as the MCP server. No Revit is reachable from a cloud session, so it can never compete for a
 lease — it is set so that a command copied out of a session prompt is correct wherever it is run.
+
+**It is not who read a file.** Since 2026-12-03 ([row 5b-103](fragment-issues/section-5b-rows-101-125.md),
+the owner's answer on issue #914: *the session's*), `tools/review-ledger.py` signs a read made by an AI
+session with that session's own id, `ai-session-<first 8 of its id>`, and never with `HERON_CLIENT_ID`.
+An optional `HERON_READER_ID` in this box, which only the owner can set, would name every cloud session's
+reads with one id of his choosing instead; it is not needed for the rule to hold. The rows signed with
+the PC's name before that day are left as they were.
 
 ### Setup script
 

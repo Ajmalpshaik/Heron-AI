@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,24 @@ semantic-identity: "which of these elements are inside this room"
 kind: filter
 domain: revit.elements
 capability: FILTER_ELEMENTS_IN_ROOM
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-03, rows 5b-175 and 5b-1857, issue #923) - AN ELEMENT IN
+# THE CEILING VOID IS IN THE ROOM BELOW IT, the owner's rule accepted on #923
+# (Q3): plan position at the room's own height, on its own storey. Version 2
+# asked Revit's volume test at the element's own point, so a diffuser above a
+# room whose Upper Limit stops at the ceiling was outside it (NEEDS-CHECKING
+# AJ5), and a space filter found 0 of 118 duct accessories where
+# COUNT_BY_SPATIAL_CONTAINER put 11 (row 5b-1857). An element the volume test
+# leaves out is now in the room when it is in plan of it (asked at the room's
+# mid-height) and between its floor and the top of its storey - the larger of
+# the next storey level up and the room's own top - the rule
+# COUNT_BY_SPATIAL_CONTAINER version 4 and ASSIGN_LOCATION_DATA keep. The new
+# `inCeilingVoid` names what came in that way. Version 2 was PROVEN (the proof
+# block below, kept as the record); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group SC is run (D-30).
 
 # VERSION 2 (2026-11-20) - A DOOR OR WINDOW IN A WALL IS JUDGED BY ITS FROM
 # ROOM AND TO ROOM, and back to DRAFT. FRAGMENT-ISSUES row 5b-1485, the rooms
@@ -53,6 +68,12 @@ purpose: >
   so an element above the ceiling can be genuinely inside it, and excluding by
   level would drop exactly the services somebody is asking about.
 
+  **An element in the ceiling void is in the room below it (version 3).**
+  Where the room's volume stops at the ceiling, a diffuser or damper above it
+  is still that room's when it is in plan of the room and between the room's
+  floor and the top of its storey; `inCeilingVoid` names each one. Below the
+  floor is never in it.
+
   **Version 2: a door or window in a wall goes by its From and To instead.**
 
 contract:
@@ -84,6 +105,13 @@ contract:
       # found (D-52); `elements` is the answer.
       role: accounting
       type: IList<string>
+    - name: inCeilingVoid
+      # VERSION 3. Elements counted in because they sit in the room's ceiling
+      # void - outside its volume, in plan of it, between its floor and the
+      # top of its storey. How each was judged, never a separate answer
+      # (D-52); they are also in `elements`.
+      role: accounting
+      type: IList<ElementId>
 
 proof:
   date: '2026-11-24'
@@ -122,26 +150,21 @@ compatibility-note: >
   `get_ToRoom(Phase)` and `Host`, `BuiltInParameter.ROOM_PHASE_ID` and
   `ALL_MODEL_MARK`, and `Document.Equals(object)` are in the 2020 RevitAPI XML
   and compile 2020 to 2027 (tools/check-fragments-compile.py, 2026-11-20);
+  version 3 adds `Element.get_BoundingBox`, `SpatialElement.Level`,
+  `Level.ProjectElevation`, `BuiltInParameter.LEVEL_IS_BUILDING_STORY` and
+  `Space.IsPointInSpace`, the members COUNT_BY_SPATIAL_CONTAINER already
+  calls 2020 to 2027;
   categories are compared as `new ElementId(BuiltInCategory)`, never as
   numbers.
 
-# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+# TRAP - SETTLED 2026-12-03 BY THE OWNER (issue #923, row 5b-175, Q3).
 #
-# "Is it in the room" is a VOLUME test, and this fragment asks exactly that -
-# `IsPointInRoom` at the element's own point. Another tool, on real models and
-# mostly on Revit 2020, found a device in the ceiling void to be OUTSIDE its
-# room's volume. The purpose says an element above the ceiling "can be
-# genuinely inside" - true only where the room's volume reaches up into the
-# void. Where the room stops at the ceiling, the same element is outside and
-# this fragment leaves it out, and the positive case "a duct above the ceiling
-# of the room - it IS inside" depends on which of the two the room is.
-#
-# COUNT_BY_SPATIAL_CONTAINER tests at the room's own height and would count
-# that element IN; CHECK_ROOM_MEP_COMPLETENESS asks the volume question like
-# this one while its purpose says the opposite. FRAGMENT-ISSUES 5b-175 records
-# the disagreement; NEEDS-CHECKING AJ5 settles it with evidence. A note only:
-# this fragment was PROVEN and its code unchanged when it was written; version
-# 2 changed only how a door or window in a wall is judged.
+# "Is it in the room" was a VOLUME test here - `IsPointInRoom` at the
+# element's own point - and NEEDS-CHECKING AJ5 (Revit 2024) found a diffuser
+# in the ceiling void OUTSIDE its room where the room's Upper Limit stops at
+# the ceiling, while COUNT_BY_SPATIAL_CONTAINER counted it in. The owner's
+# answer: a ceiling-void device counts as in the room below. Version 3 makes
+# that so; the three cards now keep one rule.
 
 # ROUTING - repeated in READ_ROOM_GEOMETRY and COUNT_ELEMENTS.
 #

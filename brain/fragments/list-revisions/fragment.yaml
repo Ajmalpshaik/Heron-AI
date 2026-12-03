@@ -316,3 +316,20 @@ utterances:
   - what letters does the alphanumeric revision numbering use
   - list the revision numbering sequences
   - which numbering sequences are there
+  # ADDED 2026-12-03, rows 116 and 144 (issue #930), on the owner's answer
+  # that day: which sheets carry no issued revision is read off sheetTable and
+  # each revision's issued flag. It reached EDIT_REVISION, a write, on lexical
+  # (check-risk-crossings).
+  - which sheets have not been issued
+  # ...and, in the same change, one numbering question: with the line above
+  # alone, "which numbering scheme does revision 3 follow" (session S30's
+  # frozen set) slipped from here to DELETE_REVISION_NUMBERING_SEQUENCE, a
+  # write - one more line in this card's word-bag tipped a near tie. With this
+  # one it stays here, and "what numbering does revision C use" (S44's set),
+  # which reached that write on main, comes here too.
+  - which numbering sequence does this revision use
+  # ...and, once main had S43's and B17's changes, that line tipped "is
+  # revision B numbered by sheet or by project" (S44's set) to
+  # SET_SHEET_REVISIONS, a write; this one holds it, measured against every
+  # committed frozen set.
+  - how are the revisions numbered

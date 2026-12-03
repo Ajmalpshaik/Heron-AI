@@ -50,7 +50,7 @@ and the one floor over them is not known here.** Every run rolled back. The job 
 [`tools/jobs/attach-columns-kd-2026-11-01.yaml`](../../tools/jobs/attach-columns-kd-2026-11-01.yaml)
 (`--dry-run` reads it back and sends nothing). **Its view is left for KD1 to read** and is marked in the
 file; until it is filled in the run should stop at the setup - expected, NOT RUN. Every line below with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|

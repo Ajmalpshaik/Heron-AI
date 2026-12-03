@@ -42,6 +42,19 @@ negative:
   - given: a tag already at the target point
     expect: counted as moved, no error
 
+  # VERSION 4 (2026-12-03) - row 5b-2026, the owner's answer on issue #917.
+  # FAILS on version 3, which moved 61 pieces of furniture (Revit 2024,
+  # 2026-11-24). NOT RUN - NEEDS-CHECKING Group RX.
+  - given: furniture in a plan (filter-elements-by-category Furniture, inViewOnly the plan), target 1000,0,0
+    expect: >
+      REFUSED before anything moves - moved 0, every piece in
+      `modelElements`, a finding naming MOVE_ELEMENTS, and the furniture
+      where it was
+  - given: one text note and one piece of furniture in one call, target 1000,0,0
+    expect: >
+      REFUSED, the furniture alone in `modelElements`, the text note NOT
+      moved either - nothing moves when a model element is in the set
+
 second_route:
   - >
       the same tag dragged by hand in Revit to the same point, and the two

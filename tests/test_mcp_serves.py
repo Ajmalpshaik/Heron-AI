@@ -502,7 +502,9 @@ async def exercise(server):
         "heron_lookup": ["request", "question"],
         "revit_use_session": ["session"],
         "revit_select_by_category": ["category"],
-        "revit_preview_move": ["category", "distance"],
+        # `whole_model` since D-228 (row 5b-666): the selection, else the active
+        # view - the whole model only when the user said so.
+        "revit_preview_move": ["category", "distance", "whole_model"],
         "revit_read": ["capability", "values", "expect_from", "request"],
         "revit_show": ["capability", "values", "expect_from", "request"],
         # `mode` since row 5b-2024: "hide" is Revit's own HH.
@@ -514,6 +516,8 @@ async def exercise(server):
         "heron_hvac": ["calculation", "inputs"],
         "heron_fire": ["calculation", "inputs"],
         "heron_earlier_answers": ["use"],
+        # Q-96, D-239: one named document into Heron's knowledge, two calls.
+        "heron_add_document": ["licence", "ok", "path", "scope"],
         "revit_building_loads": ["inputs", "expect_from", "include_links"],
         "revit_sprinkler_hydraulics": ["system", "inputs", "expect_from"],
         "revit_sprinkler_layout": ["spaces", "inputs"],
@@ -908,6 +912,43 @@ PICTURE_REPLY = {"ok": True, "mode": "view", "view": "Level 1", "viewType": "Flo
                  "leftOut": None, "rolledBack": True, "fileDeleted": True,
                  "document": "Project1", "documentPath": "C:/jobs/Project1.rvt",
                  "projectKey": "key-1", "png": PNG_1PX}
+
+
+def exercise_move_scope(module):
+    """D-228, row 5b-666 (issue #910): "move the ducts up 200 mm" takes the
+    selection, else the active view - the whole model only when the user said
+    so - and the preview's first line says which it took. The add-in decides
+    which; this is the chat's half: the word is sent, and the first line is
+    the add-in's own words for what it took."""
+    print()
+    print("  a move says which ducts it took - the selection, the view or the whole model (D-228)")
+    revit = StandIn({"ok": True, "approvalToken": "t1", "willMove": 3, "willSkip": 0,
+                     "category": "ducts", "scope": "selection",
+                     "scopeSays": "3 selected ducts", "document": "P1102 MEP",
+                     "projectKey": "key-1", "expiresInSeconds": 120})
+    module.binding.resolve = lambda: revit
+    module.pinned.forget()
+    module.approval.clear()
+    try:
+        said = module.revit_preview_move("ducts", "200")
+        sent = revit.asked[0][1] if revit.asked else {}
+        check(sent.get("wholeModel") == "false",
+              "left to itself the preview never asks for the whole model: %r" % (sent,))
+        check(said.splitlines()[0].startswith("This would move 3 selected ducts up 200 mm in P1102 MEP"),
+              "its first line says it took the 3 selected ducts: %r" % said.splitlines()[0])
+        revit.asked[:] = []
+        module.approval.clear()
+        module.pinned.forget()
+        module.revit_preview_move("ducts", "200", whole_model=True)
+        sent = revit.asked[0][1] if revit.asked else {}
+        check(sent.get("wholeModel") == "true",
+              "whole_model=True - the user said the whole model - is sent as such: %r" % (sent,))
+    except TypeError as exc:
+        check(False, "revit_preview_move takes whole_model at all: %s" % exc)
+    finally:
+        del module.binding.resolve
+        module.pinned.forget()
+        module.approval.clear()
 
 
 def exercise_served_from(module):
@@ -3897,6 +3938,50 @@ def _expected_door(risk, folder):
     return "revit_change"
 
 
+async def exercise_add_document(module):
+    """
+    Q-96 (D-239): heron_add_document adds ONE named document to Heron's own
+    knowledge on this PC, in two calls through the SDK's own dispatch. The
+    first says where it goes and writes nothing; only ok=true adds it. The
+    pinned model is forgotten first, so "for this project only" has none.
+    """
+    server = module.server
+    print()
+    print("  one named document added from the chat, in two calls (Q-96, D-239)")
+
+    async def call(arguments):
+        try:
+            return text_of(await server.call_tool("heron_add_document", arguments)) or ""
+        except Exception as exc:                                # noqa: BLE001
+            return "(heron_add_document could not be called: %s: %s)" % (
+                type(exc).__name__, exc)
+
+    module.pinned.forget()
+    papers = tempfile.mkdtemp(prefix="heron-add-doc-")
+    home = os.environ["HERON_KNOWLEDGE"]
+    try:
+        path = os.path.join(papers, "office-guide.md")
+        with io.open(path, "w", encoding="utf-8") as fh:
+            fh.write(u"Office Drawing Guide\n\n2.1 Titles\n\nEvery view title "
+                     u"shall name its level.\n")
+        before = sorted(os.listdir(home))
+        asked = await call({"path": path, "scope": "company"})
+        check(asked.startswith("outcome: ASK") and "for the whole company" in asked,
+              "the first call asks, saying where it goes: %s" % asked[:100])
+        check(sorted(os.listdir(home)) == before,
+              "and writes nothing in Heron's knowledge folder")
+        added = await call({"path": path, "scope": "company", "ok": True})
+        check(added.startswith("outcome: ADDED") and "Office Drawing Guide" in added,
+              "ok=true after the modeller's OK adds it: %s" % added[:100])
+        refused = await call({"path": path, "scope": "project", "ok": True})
+        check(refused.startswith("outcome: REFUSED"),
+              "for this project only, with no model open, is refused")
+        refused = await call({"path": papers, "scope": "company", "ok": True})
+        check(refused.startswith("outcome: REFUSED"), "a folder is refused")
+    finally:
+        shutil.rmtree(papers, ignore_errors=True)
+
+
 async def exercise_lookup_says(module):
     """Section 17 - a lookup says of every capability it lists how far it is
     proved, what it may do and which door runs it, and moves nothing."""
@@ -4837,6 +4922,7 @@ def main():
         exercise_held_words(server_module)
         exercise_words_on_this_card(server_module)
         exercise_served_from(server_module)
+        exercise_move_scope(server_module)
         asyncio.run(exercise_door(server_module))
         asyncio.run(exercise_show(server_module))
         asyncio.run(exercise_undo(server_module))
@@ -4849,6 +4935,7 @@ def main():
         asyncio.run(exercise_why(server_module))
         asyncio.run(exercise_activity(server_module))
         asyncio.run(exercise_earlier(server_module))
+        asyncio.run(exercise_add_document(server_module))
         asyncio.run(exercise_change_report(server_module))
         asyncio.run(exercise_view_image(server_module))
         asyncio.run(exercise_running_code(server_module))

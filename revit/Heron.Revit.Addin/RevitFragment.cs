@@ -1051,6 +1051,11 @@ namespace Heron.Revit.Addin
                     HeronReadBack.MostRead);
                 var notTheChange = RevitReadBack.NotTheChange();
 
+                // ROW 5b-1904: THE MODEL'S LINKS, by id, before anything runs -
+                // a link is not deleted from a chat until OS13 passes. Read
+                // once, outside D-142's second run. See RevitFragmentLinks.cs.
+                var linksBefore = LinkIds(target);
+
                 // WHERE A CONFIRMED DELETE IS RUN AGAIN - D-142. The whole run,
                 // setup steps and all, is what was measured and shown, so the
                 // whole run is what is made again, from its own new group: one
@@ -1146,6 +1151,19 @@ namespace Heron.Revit.Addin
                             return Guarded(late, lateAfter.Account())
                                 ?? HeronRollbackWitness.Told(late, lateAfter.Unsaid());
                         }
+                    }
+
+                    // ROW 5b-1904: DELETE_ELEMENTS HANDED A LINK IS REFUSED
+                    // BEFORE IT RUNS - the delete whose rollback is in doubt
+                    // never happens. Setup steps may have written, so the group
+                    // is rolled back as the late bind's refusal is.
+                    var linkRefused = LinkDeleteBefore(name, request, apply || asking,
+                                                       globals.__heron.Values, linksBefore);
+                    if (linkRefused != null)
+                    {
+                        var linkAfter = RollBackAndCheck(group, target, watch);
+                        return Guarded(linkRefused, linkAfter.Account())
+                            ?? HeronRollbackWitness.Told(linkRefused, linkAfter.Unsaid());
                     }
 
                     // THE EDIT-MODE FRAGMENT: no transaction of ours, see D-112
@@ -1292,6 +1310,22 @@ namespace Heron.Revit.Addin
                     handedIds = RevitReadBack.HandedTo(globals.__heron.Values, null, HeronReadBack.MostRead + 1);
                     handedPresent = RevitReadBack.Present(target, handedIds);
 
+                    // ROW 5b-1904: A RUN REVIT COUNTED DELETING A LINK is rolled
+                    // back and refused, by Revit's count as D-142 counts - before
+                    // the delete box, Keep or Discard, or a grant is looked at.
+                    if (LinkGuardCovers(request, apply || asking))
+                    {
+                        var linksGone = LinksDeleted(changed.DeletedIds, linksBefore);
+                        if (linksGone.Count > 0)
+                        {
+                            var goneAfter = RollBackAndCheck(group, target, watch);
+                            HeronApplication.Log("Link guard: '" + RevitDispatcher.Clean(name)
+                                + "' would delete " + linksGone.Count + " link type(s) or placement(s) "
+                                + "in '" + target.Title + "' - rolled back (row 5b-1904).");
+                            return LinkDeletedRefusal(name, linksGone.Count, goneAfter.Account());
+                        }
+                    }
+
                     // D-142: ANYTHING A KEPT CHANGE DELETES IS ASKED FIRST, in a
                     // box of its own, whatever Ask to Keep says and before D-138's
                     // grant is looked at - by Revit's count, never a card's flag.
@@ -1386,6 +1420,22 @@ namespace Heron.Revit.Addin
                         keptNothing = true;
                     }
 
+                    // ROW 5b-2152: AND A NO-TRANSACTION JOB THAT CHANGED NOTHING
+                    // IN THE MODEL - opening a view. It commits no transaction, so
+                    // no event arrives and the rule above can never see it; its
+                    // silence is the answer here, for the reasons
+                    // NothingCommittedOutside gives. Rolled back as D-160 does, so
+                    // the verdict says row 5b-1869's sentence: nothing changed in
+                    // the model, and what it did outside the model still stands.
+                    else if (described != null
+                             && described.NothingCommittedOutside(apply, sendsOut,
+                                                                  wantsNoTransaction,
+                                                                  bindAfterSetup))
+                    {
+                        apply = false;
+                        keptNothing = true;
+                    }
+
                     // AND AGAIN AFTER THE BOX: showing the change on screen
                     // commits a transaction of its own, and a Revit dialog met
                     // there stops the job exactly as one met in the fragment
@@ -1472,6 +1522,8 @@ namespace Heron.Revit.Addin
             answer = WithIds(answer, state, Json.ReadString(request, "sendIds"));
 
             if (!writing) return WithCount(answer, counted);
+            if (ranOutside) answer = CloseAfterTheRun(answer, globals.__heron, app, target,
+                                                      request, client, risk);   // D-230
             if (ranOutside) return OutsideVerdict(answer, name, apply, askToKeep, target,
                                                   counted, described);
             var verdict = WithVerdict(answer, apply, name, rolledBack, keptNote, said,
@@ -2267,7 +2319,7 @@ namespace Heron.Revit.Addin
                                             Document target,
                                             UIDocument uidoc,
                                             string client,
-                                            Dictionary<string, string> supplied,
+                                            Dictionary<string, string> runSupplied,
                                             TransactionGroup group,
                                             HeronRollbackWitness.Watch watch,
                                             string label,
@@ -2279,7 +2331,7 @@ namespace Heron.Revit.Addin
             // A SETUP STEP RUNS ON THE CALLER'S OWN VALUES, the same ones the
             // fragment under test was given, so what it left is described the
             // same way. Rendered once rather than per step.
-            var ranWith = DescribeSupplied(supplied);
+            var runRanWith = DescribeSupplied(runSupplied);
 
             for (var index = 0; index < steps.Count; index++)
             {
@@ -2310,6 +2362,15 @@ namespace Heron.Revit.Addin
                 };
 
                 var stepNeeds = ReadStepNeeds(step);
+
+                // D-195: A STEP MAY CARRY VALUES OF ITS OWN - a change the
+                // server builds from several cards (the Loads panel's Finalize)
+                // gives each card the values it would have had sent alone. A
+                // step with none binds from the run's values, as before, so
+                // every proof's arrangement is unchanged (row 5b-917's rule).
+                var stepValues = ReadStepValues(step);
+                var supplied = stepValues ?? runSupplied;
+                var ranWith = stepValues == null ? runRanWith : DescribeSupplied(stepValues);
 
                 var stepPrologue = "";
                 if (stepNeeds != null)
@@ -2376,6 +2437,25 @@ namespace Heron.Revit.Addin
                         return HeronRollbackWitness.Told(threw, RollBackAndCheck(group, target, watch).Unsaid());
                     }
 
+                    // D-195: A STEP THAT DID NOT DO ITS WORK STOPS THE WHOLE
+                    // REQUEST. A card that refuses by its own result - a stale
+                    // row leaves SET_PARAMETER_VALUES_BY_ID's `applied` false
+                    // and writes nothing (Article 12c) - returns normally, and
+                    // the next step would run as if it had. A step that names
+                    // the result it `requires` is rolled back with the whole
+                    // group unless that result is true: the same refusal it
+                    // would have given sent alone, and nothing after it runs.
+                    var notDone = StepNotDone(step, stepState);
+                    if (notDone != null)
+                    {
+                        SafeRollBack(stepTransaction);
+                        var after = RollBackAndCheck(group, target, watch);
+                        return HeronRollbackWitness.Told(Json.Error("setup_refused",
+                            "The step '" + stepName + "' did not do its work (" + notDone
+                            + "), so nothing in this request was kept and no later step ran. "
+                            + after.Account()), after.Unsaid());
+                    }
+
                     if (stepTransaction.Commit() != TransactionStatus.Committed)
                     {
                         return Json.Error("setup_failed",
@@ -2397,6 +2477,79 @@ namespace Heron.Revit.Addin
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// A setup step's own values - D-195 - read as its needs are, from the
+        /// text of the array it carries: {name, value} pairs, as the request's
+        /// top-level `values`. Null when the step carries none, and it then
+        /// binds from the run's values exactly as before.
+        /// </summary>
+        private static Dictionary<string, string> ReadStepValues(Dictionary<string, string> step)
+        {
+            string valuesText;
+            if (!step.TryGetValue("values", out valuesText) || string.IsNullOrEmpty(valuesText))
+                return null;
+            var pairs = Json.ReadObjectArray("{\"values\":" + valuesText + "}", "values");
+            if (pairs == null) return null;
+            var own = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var pair in pairs)
+            {
+                string valueName, valueText;
+                if (pair.TryGetValue("name", out valueName) && !string.IsNullOrEmpty(valueName)
+                    && pair.TryGetValue("value", out valueText))
+                    own[valueName] = valueText;
+            }
+            return own;
+        }
+
+        /// <summary>
+        /// D-195: why a step that names the result it `requires` did not do its
+        /// work - null when it did, or when it names none. The result must be
+        /// a bool and true; anything else, or the name not set by the step at
+        /// all, is not done. The step's `stale` or `refusedWhy`, when it left
+        /// one, is said beside it, so the modeller hears the card's own words.
+        /// </summary>
+        private static string StepNotDone(Dictionary<string, string> step,
+                                          IList<HeronScriptHost.Variable> state)
+        {
+            string required;
+            if (!step.TryGetValue("requires", out required) || string.IsNullOrEmpty(required))
+                return null;
+
+            object value = null;
+            var found = false;
+            string why = null;
+            if (state != null)
+            {
+                foreach (var variable in state)
+                {
+                    if (variable == null) continue;
+                    if (variable.Name == required) { found = true; value = SafeValue(variable); }
+                    else if (why == null && (variable.Name == "stale" || variable.Name == "refusedWhy"))
+                    {
+                        var held = SafeValue(variable);
+                        var lines = held as IEnumerable<string>;
+                        var said = lines != null && !(held is string)
+                            ? string.Join("; ", lines.Take(5).ToArray())
+                            : Describe(held);
+                        if (!string.IsNullOrEmpty(said) && said != "(null)"
+                            && !said.StartsWith("0 item(s)", StringComparison.Ordinal)) why = said;
+                    }
+                }
+            }
+
+            if (found && value is bool && (bool)value) return null;
+            return "'" + required + "' is " + (found ? (value == null ? "empty" : value.ToString().ToLowerInvariant())
+                                                     : "not set by it")
+                   + (why == null ? "" : "; it said: " + why);
+        }
+
+        /// <summary>A variable's value, or null if reading it throws.</summary>
+        private static object SafeValue(HeronScriptHost.Variable variable)
+        {
+            try { return variable.Value; }
+            catch (Exception) { return null; }
         }
 
         /// <summary>
@@ -3914,6 +4067,80 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Revit's "Duplicate Types" question in a copy between projects,
+        /// answered in advance - D-228, the owner's answer on issue #910,
+        /// 2026-12-03 (rows 5b-1429 and 5b-2075), D-114's pattern.
+        ///
+        /// A copy between documents meets a type here of the same name as one
+        /// it brings, and Revit asks whether to copy new types only or cancel
+        /// (RevitAPI.xml, every release). CopyPasteOptions answers it only
+        /// through an IDuplicateTypeNamesHandler, which needs a class a
+        /// fragment cannot declare. So the host supplies one through the
+        /// ambient need `duplicateTypes`, and the fragment hands it to
+        /// SetDuplicateTypeNamesHandler.
+        ///
+        /// ALWAYS "USE THIS PROJECT'S TYPES" (UseDestinationTypes) - the box's
+        /// own safe answer: nothing already in the open model is overwritten,
+        /// only types it has not got come in, and the copy still goes through
+        /// Keep or Discard. Never Abort: a fragment that wants no copy does not
+        /// copy.
+        ///
+        /// ToString() SAYS WHETHER REVIT ASKED, and which of this project's
+        /// types were kept - "not asked", or "asked: kept this project's 2
+        /// types: Arrow Filled 20 Degree, Generic - 200mm". The names are read
+        /// in the document Revit hands the question; one that cannot be read
+        /// is counted, never named. Which document Revit's ids belong to is
+        /// not yet seen in Revit (NEEDS-CHECKING Group SF, SF6).
+        /// </summary>
+        private sealed class KeepThisProjectsTypes : IDuplicateTypeNamesHandler
+        {
+            private readonly List<string> _names = new List<string>();
+            private int _asked;
+            private int _count;
+
+            public DuplicateTypeAction OnDuplicateTypeNamesFound(DuplicateTypeNamesHandlerArgs args)
+            {
+                _asked++;
+                try
+                {
+                    var ids = args == null ? null : args.GetTypeIds();
+                    if (ids != null)
+                    {
+                        foreach (var id in ids)
+                        {
+                            _count++;
+                            string named = null;
+                            try
+                            {
+                                var element = args.Document == null ? null : args.Document.GetElement(id);
+                                named = element == null ? null : element.Name;
+                            }
+                            catch (Exception)
+                            {
+                                named = null;
+                            }
+                            if (!string.IsNullOrEmpty(named) && !_names.Contains(named)) _names.Add(named);
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // The answer never depends on reading the names.
+                }
+                return DuplicateTypeAction.UseDestinationTypes;
+            }
+
+            public override string ToString()
+            {
+                if (_asked == 0) return "not asked";
+                var text = "asked: kept this project's " + _count.ToString(CultureInfo.InvariantCulture)
+                         + (_count == 1 ? " type" : " types");
+                if (_names.Count > 0) text += ": " + string.Join(", ", _names);
+                return text;
+            }
+        }
+
+        /// <summary>
         /// Reads what Revit posted at one commit and does what HeronFailureNote
         /// decides: dismiss every warning, or roll the whole transaction back.
         /// It NEVER returns Continue with anything left in the list and never
@@ -5334,6 +5561,21 @@ namespace Heron.Revit.Addin
                     continue;
                 }
 
+                // D-228: the answer to Revit's "Duplicate Types" question in a
+                // copy between projects - this project's types are kept. One
+                // object per run, so its ToString says what this run was asked.
+                if (name == DuplicateTypesNeed)
+                {
+                    bound.Add(name);
+                    globals.__heron[name] = new KeepThisProjectsTypes();
+                    lines.Append("IDuplicateTypeNamesHandler ").Append(name)
+                         .Append(" = (IDuplicateTypeNamesHandler)__heron[\"").Append(name)
+                         .Append("\"];\n");
+                    how.Add(name + " - Heron's answer to Revit's Duplicate Types question: "
+                            + "this project's types are kept (D-228)");
+                    continue;
+                }
+
                 // Q-69: the fragment's way to ask for a save of the document
                 // it works in. The add-in does it after the group has closed -
                 // after a Keep, or a preview whose rollback held, never after a
@@ -5379,6 +5621,34 @@ namespace Heron.Revit.Addin
                     how.Add(name + " - Heron saves that document once this run's Undo entry has "
                             + "closed, and closes its window when asked - after a Keep or a "
                             + "preview, never after a Discard (D-171, row 5b-1824)");
+                    continue;
+                }
+
+                // D-230: the card's way to ask for a test model to be closed
+                // without saving. The add-in finds it, refuses or asks in
+                // Revit's own box, and closes it - after the run, never in it.
+                // ONLY BESIDE noGroupOpen: such a run changes nothing in the
+                // model it is aimed at, has no Keep box to answer first, and
+                // runs only as an Admin or a Publish job (D-192). Never on the
+                // read path.
+                if (name == CloseWithoutSavingNeed)
+                {
+                    if (reading || !DeclaresNeed(needs, NoGroupNeed))
+                    {
+                        return Json.Error("bad_contract",
+                            "This fragment asks Heron to close a model without saving it, which "
+                            + "runs only as an Admin job declaring " + NoGroupNeed + " (D-192, "
+                            + "D-230) - never as a read and never inside a change to the model. "
+                            + "Nothing was run and nothing was closed.");
+                    }
+                    bound.Add(name);
+                    globals.__heron[name] = CloseAsk.Bind(globals.__heron);
+                    lines.Append("Action<string> ").Append(name)
+                         .Append(" = (Action<string>)__heron[\"").Append(name)
+                         .Append("\"];\n");
+                    how.Add(name + " - Heron closes that model without saving only if this chat "
+                            + "made it, never the window in front, and only after you press Close "
+                            + "without saving in Revit's own box (D-230)");
                     continue;
                 }
 
@@ -8570,6 +8840,13 @@ namespace Heron.Revit.Addin
             // use is a regression dressed as precision.
             if (wanted == "WallType")
                 return OneOfClass(doc, typeof(WallType), "wall type", text, out problem);
+            // A CURTAIN SYSTEM'S TYPE, 2026-12-03 (WN-67, issue #1012):
+            // REPORT_CURTAIN_WALL_TYPE version 3 reads one. It is not a wall
+            // type - CurtainSystemType derives from HostObjAttributes, beside
+            // WallType - so a curtain system's name was refused under
+            // "wall type" with no way to ask for it.
+            if (wanted == "CurtainSystemType")
+                return OneOfClass(doc, typeof(CurtainSystemType), "curtain system type", text, out problem);
             if (wanted == "FloorType")
                 return OneOfClass(doc, typeof(FloorType), "floor type", text, out problem);
             if (wanted == "CeilingType")
@@ -9137,6 +9414,13 @@ namespace Heron.Revit.Addin
         private const string FamilyLoadNeed = "familyLoadOptions";
 
         /// <summary>
+        /// The ambient need that hands a copying fragment its answer to Revit's
+        /// "Duplicate Types" question - D-228. The same name is in
+        /// brain/heron_fragment.py's AMBIENT.
+        /// </summary>
+        private const string DuplicateTypesNeed = "duplicateTypes";
+
+        /// <summary>
         /// The ambient need through which a fragment asks the ADD-IN to save
         /// the document it works in once Heron's group has closed - after a
         /// Keep or a preview, never after a Discard - OPEN-QUESTIONS Q-69 and
@@ -9156,6 +9440,17 @@ namespace Heron.Revit.Addin
         /// in brain/heron_fragment.py's AMBIENT.
         /// </summary>
         private const string SaveOtherWhenKeptNeed = "saveOtherWhenKept";
+
+        /// <summary>
+        /// D-230, 2026-12-03 (issue #1063): the ambient need through which a
+        /// card asks the ADD-IN to close a test model WITHOUT SAVING it - the
+        /// model's full path or title. Only a model this chat made, never the
+        /// window in front, and only after the modeller presses "Close without
+        /// saving" in Revit's own box - see RevitFragmentClose.cs. Bound only
+        /// beside noGroupOpen (D-192), on an Admin job. The same name is in
+        /// brain/heron_fragment.py's AMBIENT.
+        /// </summary>
+        private const string CloseWithoutSavingNeed = "closeWithoutSaving";
 
         /// <summary>True when the contract sent with the request declares this need.</summary>
         private static bool DeclaresNeed(IList<Dictionary<string, string>> needs, string wanted)

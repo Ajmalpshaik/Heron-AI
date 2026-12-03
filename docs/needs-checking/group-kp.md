@@ -56,7 +56,7 @@ both cards. With the flag, only sentences writes declare moved, from one read to
 uses: S1 (structural floor), W1 (structural wall) and N2 (architectural floor) on Level 1, with KL1's grid 1
 kept. Never a working model. Nothing below changes the model but KP1's arrangement. The job file is
 [`tools/jobs/report-floor-span-direction-kp-2026-11-01.yaml`](../../tools/jobs/report-floor-span-direction-kp-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

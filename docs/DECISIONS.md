@@ -117,7 +117,7 @@
 | [D-70](#d-70--heron-keeps-a-usage-counter-on-the-machine-and-it-is-numbers-rather-than-a-diary) | Heron keeps a usage counter, on the machine, and it is numbers rather than a diary | ✅ Accepted · 2026-09-12 · *keeps a usage counter* superseded in part by D-205 · 2026-11-26 |
 | [D-71](#d-71--every-length-a-caller-types-is-millimetres-and-the-fragment-converts-it) | Every length a caller types is millimetres, and the fragment converts it | ✅ Accepted · 2026-09-13 |
 | [D-72](#d-72--four-values-a-caller-could-not-type-are-now-built-from-what-they-type-and-a-face-still-is-not) | Four values a caller could not type are now built from what they type, and a face still is not | • status not stated |
-| [D-73](#d-73--a-table-by-name-is-two-separators-and-the-key-is-the-models-word-not-ours) | A table by name is two separators, and the key is the model's word, not ours | ✅ Accepted · 2026-11-15 · read back to the owner |
+| [D-73](#d-73--a-table-by-name-is-two-separators-and-the-key-is-the-models-word-not-ours) | A table by name is two separators, and the key is the model's word, not ours | ✅ Accepted · 2026-12-03 · the owner, on issue #917 - this cell said 2026-11-15 while the record still read Proposed |
 | [D-74](#d-74--a-write-is-aimed-at-the-model-it-was-told-about-not-guarded-against-the-one-in-front) | A write is AIMED at the model it was told about, not guarded against the one in front | 🕐 Proposed - **owner has not read this back** |
 | [D-75](#d-75--a-development-agent-acts-on-heron-itself-not-on-the-artefact-heron-builds) | A Development agent acts on Heron itself, not on the artefact Heron builds | ✅ Accepted · 2026-09-16 |
 | [D-76](#d-76--five-standards-rows-are-one-agent-with-a-subject-not-five-files) | Five Standards rows are one agent with a subject, not five files | ✅ Accepted · 2026-09-16 |
@@ -265,6 +265,27 @@
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
 | [D-222](#d-222--herons-search-has-no-nothing-here-covers-that-cut-off-measured-once-on-the-one-search-it-does-not-separate-so-it-is-not-built) | Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built | ✅ Accepted · 2026-12-03 |
 | [D-223](#d-223--two-versions-of-the-heron-plugin-at-once-the-newest-installed-versions-cards-build-the-shared-knowledge-store-and-an-older-chat-still-open-reads-it-and-never-writes-it) | Two versions of the Heron plugin at once: the newest installed version's cards build the shared knowledge store, and an older chat still open reads it and never writes it | ✅ Accepted · 2026-12-03 |
+| [D-224](#d-224--herons-client-id-is-the-neutral-heron-pc-in-every-install-never-the-owners-pc-name) | Heron's client id is the neutral "heron-pc" in every install, never the owner's PC name | ✅ Accepted · 2026-12-03 |
+| [D-225](#d-225--the-which-revit-list-names-each-revits-project-an-assumed-revit-that-closes-stops-the-chat-too-and-try-once-runs-on-the-calling-chats-lease) | The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease | ✅ Accepted · 2026-12-03 |
+| [D-226](#d-226--put-it-back-said-bare-is-revits-own-undo-and-no-tool-claims-those-words) | "Put it back", said bare, is Revit's own Undo, and no tool claims those words | ✅ Accepted · 2026-12-03 |
+| [D-227](#d-227--select-all-ducts-selects-every-duct-in-the-model-unless-the-modeller-says-in-this-view) | "Select all ducts" selects every duct in the model, unless the modeller says "in this view" | ✅ Accepted · 2026-12-03 |
+| [D-229](#d-229--the-owners-answers-on-the-work-note-issues-of-2026-12-03-what-stays-unbuilt-and-the-standing-rules-they-set) | The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set | ✅ Accepted · 2026-12-03 |
+| [D-228](#d-228--how-the-add-in-guards-changes-a-cards-status-and-proof-are-not-a-chats-to-write-a-move-takes-the-selection-first-revits-own-deletions-are-listed-apart-and-a-copy-between-projects-keeps-this-projects-types) | How the add-in guards changes: a card's status and proof are not a chat's to write, a move takes the selection first, Revit's own deletions are listed apart, and a copy between projects keeps this project's types | ✅ Accepted · 2026-12-03 |
+| [D-231](#d-231--heron-never-moves-an-air-terminal-to-connect-it-and-checks-a-zones-outdoor-air-option-rather-than-setting-it) | Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it | ✅ Accepted · 2026-12-03 |
+| [D-232](#d-232--the-loads-add-the-inside-and-outside-air-films-to-revits-layer-only-u-and-keep-people-as-the-fraction-a-density-gives) | The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives | ✅ Accepted · 2026-12-03 |
+| [D-233](#d-233--a-void-heron-makes-in-a-hosted-family-is-cut-into-the-templates-host-by-hand-heron-builds-no-other-route-until-revits-api-has-one) | A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one | ✅ Accepted · 2026-12-03 |
+| [D-234](#d-234--a-device-in-the-ceiling-void-is-in-the-room-below-it-plan-position-at-the-rooms-own-height-on-its-own-storey) | A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey | ✅ Accepted · 2026-12-03 |
+| [D-235](#d-235--a-request-for-a-job-no-tool-does-on-the-modellers-revit-release-is-told-so-plainly-naming-the-tool-for-another-release) | A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release | ✅ Accepted · 2026-12-03 |
+| [D-243](#d-243--what-a-proof-covers-what-an-add-in-agents-status-is-and-how-a-reply-shows-a-refusal-and-a-unit) | What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit | ✅ Accepted · 2026-12-03 |
+| [D-244](#d-244--a-job-methods-own-sentences-name-the-whole-job-a-method-is-never-offered-through-a-tool-it-does-not-use-and-a-step-that-changes-nothing-may-sit-in-a-read-method) | A job method's own sentences name the whole job, a method is never offered through a tool it does not use, and a step that changes nothing may sit in a read method | ✅ Accepted · 2026-12-03 |
+| [D-236](#d-236--herons-family-plane-colours-are-herons-default-said-once-at-the-start-of-each-family-and-the-modeller-can-say-no) | Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no | ✅ Accepted · 2026-12-03 |
+| [D-237](#d-237--every-job-method-types-each-steps-card-status-and-a-test-holds-a-typed-proven-to-the-card) | Every job method types each step's card status, and a test holds a typed PROVEN to the card | ✅ Accepted · 2026-12-03 |
+| [D-238](#d-238--move-elements-only-says-why-a-family-form-did-not-move-lifting-a-form-by-its-own-start-and-end-would-be-a-tool-of-its-own) | Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own | ✅ Accepted · 2026-12-03 |
+| [D-239](#d-239--documents-are-indexed-on-this-pc-only-with-no-cloud-service-named-and-the-chat-adds-one-named-document-in-two-steps-it-says-where-it-goes-then-adds-it-after-the-modellers-ok) | Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK | ✅ Accepted · 2026-12-03 |
+| [D-230](#d-230--a-test-model-heron-made-in-this-chat-may-be-closed-without-saving-never-the-window-in-front-and-only-after-the-modeller-says-so-in-revits-own-box) | A test model Heron made in this chat may be closed without saving, never the window in front, and only after the modeller says so in Revit's own box | ✅ Accepted · 2026-12-03 |
+| [D-240](#d-240--a-move-refuses-when-the-file-in-front-is-not-the-file-its-preview-was-made-in-and-says-another-copy-or-a-save-as-never-closed) | A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed | ✅ Accepted · 2026-12-03 |
+| [D-241](#d-241--a-hand-run-fills-a-second-set-of-elements-from-the-first-only-with-keep-chain-as-the-batch-run-does) | A hand run fills a second set of elements from the first only with keep-chain, as the batch run does | ✅ Accepted · 2026-12-03 |
+| [D-242](#d-242--a-chat-never-deletes-a-revit-link---its-type-or-a-placement---until-a-revit-run-shows-a-rollback-brings-one-back) | A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -789,7 +810,7 @@ What this makes easy. What this makes hard. What it locks in.
 
 ## D-73 — A table by name is two separators, and the key is the model's word, not ours
 
-**Status:** Proposed - the owner asked for the best answer rather than picking one, so this row is
+**Status:** Accepted · **Accepted:** Ajmal PS, 2026-12-03, on issue [#917](https://github.com/Ajmalpshaik/Heron-AI/issues/917#issuecomment-7381532521) (row 103)
 
 **Full record:** [`decisions/D-73.md`](decisions/D-73.md)
 
@@ -2097,7 +2118,10 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-99 (issue #1474): should Heron still try to say "nothing here covers that", and measured how?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Branch `claude/b12-927-928` also wrote D-222, as "The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease" (commit `ec0817d`, the same hour); that decision is D-225 and never reached main as D-222.
 **Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** pull request #1708's branch first wrote D-222 as "Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it" before this decision reached main; that one is D-231.
+**Numbering:** pull request #1724's branch also first wrote D-222, as "A test model Heron made in this chat may be closed without saving, never the window in front, and only after the modeller says so in Revit's own box", before this decision reached main as one squashed commit; that decision is D-230, and this number is this decision's.
 **Answers:** [Q-99](open-questions/tier-3.md) · **Source:** NEEDS-CHECKING [A15](needs-checking/group-a.md), [R-56 to R-60](work-notes/plans/rag/01-requirements.md)
 **Keeps:** [D-01](DECISIONS.md) - the chat decides what the modeller meant · [D-203](decisions/D-203.md) - one built-in search on every PC · R-55 - no threshold is moved to make a result look better · R-60 - a floor comes from a measurement or is not set
 **Affects:** [`docs/work-notes/plans/rag/01-requirements.md`](work-notes/plans/rag/01-requirements.md) R-56 to R-60 · [`brain/retrieval-history.md`](../brain/retrieval-history.md) · [`tests/data/off-topic-questions-2026-12-03.yaml`](../tests/data/off-topic-questions-2026-12-03.yaml). No code.
@@ -2110,10 +2134,221 @@ Measured once on the built-in search, as the owner asked: 24 questions with no B
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as row 5b-2082 (issue #1504): which version's cards does the one shared knowledge store follow when two plugin versions run at once?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1504](https://github.com/Ajmalpshaik/Heron-AI/issues/1504#issuecomment-7381542922): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Newest version's cards. An older chat still open reads the store but never writes it back."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Branch `claude/b12-927-928` also wrote D-223, as ""Put it back", said bare, is Revit's own Undo, and no tool claims those words" (commit `ec0817d`, the same hour); that decision is D-226 and never reached main as D-223.
 **Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** pull request #1708's branch first wrote D-223 as "The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives" before this decision reached main; that one is D-232.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Pull request #1704's branch first wrote D-223 as "A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one" before this decision reached main; that one is D-233.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Pull request #1737's branch first wrote D-223 as "A job method's own sentences name the whole job, a method is never offered through a tool it does not use, and a step that changes nothing may sit in a read method" before this decision reached main; that one is D-244.
 **Source:** [row 5b-2082](fragment-issues/row-5b-2082.md) · **Keeps:** [D-210](decisions/D-210.md) - Heron's chat side as a Claude Code plugin, one folder per version · row 5b-2083's rule for Revit's panel - the newest installed version's runner · rows 131, 136 and 5b-404 - the shared store is written from one library only, "Always build from main" on a developer's PC
 **Affects:** [`brain/heron_scope.py`](../brain/heron_scope.py) (`newer_plugin_version`, `builds_from`, `rebuild_refusal`, `refused_because`) · [`tests/test_scope_store.py`](../tests/test_scope_store.py) section 12 · NEEDS-CHECKING [RG7](needs-checking/group-rg.md)
 
 When two versions of the Heron plugin run at once - a chat opened before an update and one after - the shared knowledge store, and its search index, are built only from the newest installed version's cards. An older version's chat still open reads the store as it stands and writes nothing; its rebuild is refused in words that say why. The newest version is chosen as Revit's panel chooses it.
 
 **Full record:** [`decisions/D-223.md`](decisions/D-223.md)
+
+## D-224 — Heron's client id is the neutral "heron-pc" in every install, never the owner's PC name
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-100 (issue #1488): every install carries the owner's PC name, "ajmal-pc", as its client id - change it to a neutral one?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
+**Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** pull request #1700's branch first wrote D-224 as "A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey" before this decision reached main; that one is D-234.
+**Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Pull request #1734's branch first wrote D-224 as "A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release" before this decision reached main; that one is D-235. Pull request #1710's branch first wrote D-224 as "Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no" before this decision reached main; that one is D-236.
+**Answers:** [Q-100](open-questions/tier-3.md) · **Keeps:** [D-22](decisions/D-22.md) - the lease, one id per person, held per Revit on one PC · [D-141](decisions/D-141.md) - each chat's own conversation id, which this does not touch
+**Affects:** [`.mcp.json`](../.mcp.json) · [`platform/Heron.Plugin/.mcp.json`](../platform/Heron.Plugin/.mcp.json) · [`.codex/config.toml`](../.codex/config.toml) · the documented commands in [`tools/jobs/`](../tools/jobs/README.md), the NEEDS-CHECKING groups and docs 38 and 40 · [`tests/test_model_hold.py`](../tests/test_model_hold.py) · NEEDS-CHECKING [OA21](needs-checking/group-oa.md)
+
+Every Heron install sends Revit the client id `heron-pc` - the same for everybody - where it sent the owner's PC name, `ajmal-pc`. Setup copies it from the Heron folder's `.mcp.json` as before, and the plugin carries the same. The documented proof commands give `HERON_CLIENT_ID=heron-pc`; the owner runs Setup again on his PC the day it merges, so his chats send one id.
+
+**Full record:** [`decisions/D-224.md`](decisions/D-224.md)
+
+## D-225 — The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue #927, rows 5b-1132, 5b-1157 and 5b-1483.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #927](https://github.com/Ajmalpshaik/Heron-AI/issues/927#issuecomment-7381535252): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** pushed first as D-222 on 2026-12-03; another branch took D-222 the same hour, so it is D-225 - never on main under another number. Pull request #1710's branch first wrote D-225 as "Every job method types each step's card status, and a test holds a typed PROVEN to the card" before this decision reached main; that one is D-237.
+
+The list names each Revit's release and project in front; a process number only breaks a tie. Article 12a stands: a Revit that closes - chosen or assumed - stops the chat, which asks which one now; docs/25's table is corrected. `try-once` takes the calling chat's person from `.mcp.json` when its shell names none and never hands that lease back; Free this model is unchanged.
+
+**Full record:** [`decisions/D-225.md`](decisions/D-225.md)
+
+## D-226 — "Put it back", said bare, is Revit's own Undo, and no tool claims those words
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue #928, rows 5b-1375, 5b-1405, 5b-1424, 5b-1426, 5b-1428.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #928](https://github.com/Ajmalpshaik/Heron-AI/issues/928#issuecomment-7381535913): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** pushed first as D-223 on 2026-12-03, renumbered with D-225; never on main under another number. Pull request #1710's branch first wrote D-226 as "Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own" before this decision reached main; that one is D-238.
+
+Bare "put it back" is Revit's own Undo (D-157); no card claims it, and SHOW_ELEMENTS' table no longer does. "Unhide them" is SHOW_ELEMENTS; "reset the colours" is RESET_GRAPHIC_OVERRIDES, which now declares it. Routing words only, measured.
+
+**Full record:** [`decisions/D-226.md`](decisions/D-226.md)
+
+## D-227 — "Select all ducts" selects every duct in the model, unless the modeller says "in this view"
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Q-78, answered 2026-11-15 on delegation and put to the owner for one word in issue #927 (row 5b-1161).
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #927](https://github.com/Ajmalpshaik/Heron-AI/issues/927#issuecomment-7381535252): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** the id after D-226, free on 2026-12-03 by `tools/next-id.py`.
+
+Select all ducts takes the whole bound model; "in this view" narrows it. The words go to `revit_select_by_category`, which selects, and leave the read `FILTER_ELEMENTS_BY_CATEGORY`. EXECUTE and SUGGEST stay in `revit_change`; the five fixed tools stay. Part 4 §27 is corrected under D-139.
+
+**Full record:** [`decisions/D-227.md`](decisions/D-227.md)
+
+## D-229 — The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** the "Recommendation for Ajmal (Q5)" comments on issues [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) and [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013), checked against `main` at `7c88bfa` - work-note items WN-33 to WN-74 and row 5b-1836.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session on each issue - [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008#issuecomment-7381538436), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011#issuecomment-7381539523), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012#issuecomment-7381540001), [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013#issuecomment-7381540422): *"accept every recommendation in the 'Recommendation for Ajmal (Q5)' comment above, as written."*
+**Written by:** nested session B16, which did not hear him; it recorded the answers from those comments (D-206 item 2). Q-95 and Q-96 on #1009 are another session's and are not here.
+**Numbering:** D-223, the next free id `tools/next-id.py` printed on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and D-218 to D-222 taken by open branches. Renumbered from D-223 to D-229 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 and claude/b8-920 and claude/b9-922 hold D-223 too. Pull request #1733's branch first wrote D-229 as "What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit" before this decision reached main; that one is D-243. Pull request #1736's branch first wrote D-229 as "A hand run fills a second set of elements from the first only with keep-chain, as the batch run does" before this decision reached main; that one is D-241.
+
+**Full record:** [`decisions/D-229.md`](decisions/D-229.md)
+## D-228 — How the add-in guards changes: a card's status and proof are not a chat's to write, a move takes the selection first, Revit's own deletions are listed apart, and a copy between projects keeps this project's types
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #910](https://github.com/Ajmalpshaik/Heron-AI/issues/910#issuecomment-7381530468): *"accept every recommendation in the "Recommendation for Ajmal (Q1)" comment above, as written."*
+**Numbering:** written first as D-218, the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217; before it was pushed, open pull request #1695 was holding D-218 to D-221 and other branches D-222 to D-227, so it is D-228 - the next free id the tool then printed - never pushed or on main under another number. Pull request #1736's branch first wrote D-228 as "A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed" before this decision reached main; that one is D-240.
+**Numbering:** pull request #1707's branch first wrote D-228 as "Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK" before this decision reached main; that one is D-239.
+**Written by:** nested session B1, which did not hear him; it built the answer from that comment (D-206 item 2).
+
+Issue #910's six rows, answered: `heron-guard` refuses a hand edit that writes a card's proof or raises it to PROVEN with no proof under it (5b-1155); a move takes the selection, else the active view, the whole model only when the modeller says so, and its preview's first line says which (5b-666); the Delete box keeps D-142's whole count and lists Revit's Automatic Sketch Dimensions and what Revit remakes in the same run on lines of their own (5b-1579, 5b-1700); a copy between projects keeps this project's types - the ambient need `duplicateTypes`, and a dialog-watch row for the PROVEN copy tools whose code is unchanged (5b-1429, 5b-2075). Built, not run in Revit - Group SF.
+
+**Full record:** [`decisions/D-228.md`](decisions/D-228.md)
+
+## D-231 — Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #922](https://github.com/Ajmalpshaik/Heron-AI/issues/922#issuecomment-7381534151): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** written as D-222; renumbered D-231 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 holds D-222 too. Pull request #1736's branch first wrote D-231 as "A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed" before this decision reached main; that one is D-240.
+**Written by:** nested session B9, which did not hear him; it built the answer from that comment (D-206 item 2).
+
+A tap Revit would make by moving an air terminal more than 1 mm, or turning it, is taken back for that terminal, and the reply says it needs a drop (flex or rigid), not a direct tap. `CONNECT_INTO_MAIN` is merged into `CONNECT_AIR_TERMINALS` (version 4); of the connector sweep's five gaps only a read of a terminal joined to another air system is built. A zone carrying outdoor air while its option is not From Zone is flagged by the zone read, never set without asking; outdoor air stays on zones, and no Space Type tool is built now.
+
+**Full record:** [`decisions/D-231.md`](decisions/D-231.md)
+
+## D-232 — The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #922](https://github.com/Ajmalpshaik/Heron-AI/issues/922#issuecomment-7381534151): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** written as D-223; renumbered D-232 on 2026-12-03 with `tools/renumber.py`, because claude/b8-920 holds D-223 too. Pull request #1736's branch first wrote D-232 as "A hand run fills a second set of elements from the first only with keep-chain, as the batch run does" before this decision reached main; that one is D-241.
+**Written by:** nested session B9, which did not hear him; it built the answer from that comment (D-206 item 2).
+
+Every wall, floor and roof U Revit gives from its layers has the inside film 1/hi and, to outside air, the outside film 1/ho added - the inside film on both sides to an unconditioned space, inside only against the ground; a window, door or curtain panel U is taken as given. hi is asked once with ASHRAE's table offered; ho is the project's own outside coefficient. People stay the fraction the density gives, in the gains and the outdoor air. Every loads figure changes from the next run.
+
+**Full record:** [`decisions/D-232.md`](decisions/D-232.md)
+
+## D-233 — A void Heron makes in a hosted family is cut into the template's host by hand; Heron builds no other route until Revit's API has one
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #920](https://github.com/Ajmalpshaik/Heron-AI/issues/920#issuecomment-7381533596), accepting the recommendation for row 5b-1324 ([comment](https://github.com/Ajmalpshaik/Heron-AI/issues/920#issuecomment-7377266460)): *"Read Q-85 back and accept option 1. Close."*
+**Numbering:** written as D-223 on 2026-12-03; D-223 was allotted to pull request #1717 in the parallel-session id allocation, so this is D-233 (renumbered with `tools/renumber.py`). Pull request #1736's branch first wrote D-233 as "A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back" before this decision reached main; that one is D-242.
+
+Heron tells the modeller to cut a hosted family's template host by hand - host first, then each void, before Load into Project - and builds no nested-void route and no screen automation of Cut Geometry until a release gives the Family Editor's cut a public call. Q-85's option 1, decided on his delegation on 2026-11-15 and read back on 2026-12-03.
+
+**Full record:** [`decisions/D-233.md`](decisions/D-233.md)
+## D-234 — A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as row 5b-175 on issue #923: should a device in the ceiling void above a room count as in the room?
+**Numbering:** written as D-224 on 2026-12-03 (9654d6e); D-224 was allotted to pull request #1718 in the parallel-session id allocation, so this is D-234.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #923](https://github.com/Ajmalpshaik/Heron-AI/issues/923#issuecomment-7381534697) and [issue #1457](https://github.com/Ajmalpshaik/Heron-AI/issues/1457#issuecomment-7381552800): *"a ceiling-void device counts as in the room below."*
+
+A device inside a room's volume is in it; otherwise it is in the room when it is in plan of the room - asked at the room's own height, the mid-height of its box - and on the room's storey: at or above its floor, below the larger of the next storey level up and the room's own top. FILTER_ELEMENTS_IN_ROOM, CHECK_ROOM_MEP_COMPLETENESS and COUNT_BY_SPATIAL_CONTAINER keep this one rule, as ASSIGN_LOCATION_DATA already did; all three are DRAFT until NEEDS-CHECKING Group SC is run.
+
+**Full record:** [`decisions/D-234.md`](decisions/D-234.md)
+## D-235 — A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as rows 5b-1388 and 5b-1389 (issue #931): what should a request reach when no card can do that job on that release?
+**Numbering:** written as D-224 on 2026-12-03; D-224 was allotted to pull request #1718 in the parallel-session id allocation, so this is D-235.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #931](https://github.com/Ajmalpshaik/Heron-AI/issues/931#issuecomment-7381537635): *"Accept 'Heron says it cannot be done on this release' (what `main` does) - close"*.
+**Written by:** nested session B13, from that comment (D-206 item 2).
+
+A request for a job no tool does on the modeller's release is told so plainly and first: the lookup names the tool that does it and its releases, says Heron cannot do it on this release and that it is done by hand in Revit, and offers nothing in its place unless that tool does exactly the job. No placeholder card is written. It records what `lookup`'s `other_release` and `_other_release_lines` already do (issues #799, #853).
+
+**Full record:** [`decisions/D-235.md`](decisions/D-235.md)
+
+## D-243 — What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** in the "Recommendation for Ajmal (Q1)" comments on issues #912, #913 and #914, one recommendation per open row
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #912](https://github.com/Ajmalpshaik/Heron-AI/issues/912#issuecomment-7381530922), [issue #913](https://github.com/Ajmalpshaik/Heron-AI/issues/913#issuecomment-7381531334) and [issue #914](https://github.com/Ajmalpshaik/Heron-AI/issues/914#issuecomment-7381531688): *"accept every recommendation in the "Recommendation for Ajmal (Q1)" comment above, as written."*
+**Numbering:** written as D-229 on 2026-12-03; D-229 was allotted to B16 (branch claude/b16-worknotes) in the parallel-session id allocation, so this is D-243.
+
+Nine rules from those answers: a contract wrong from birth is corrected as a fix; an add-in agent's status is its current signed proof; one agent proof watches every file that claims the agent and names its release; a new fragment proof covers the card's contract; a release or path a proof never ran on is said, never refused; a card may mark an output `role: refusal`, always printed; a card says a number's unit and the reply converts it; an AI session's read is signed with its own id; App Control is not loosened for a test.
+
+**Full record:** [`decisions/D-243.md`](decisions/D-243.md)
+## D-244 — A job method's own sentences name the whole job, a method is never offered through a tool it does not use, and a step that changes nothing may sit in a read method
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, accepting as written every recommendation in the "Recommendation for Ajmal" comments, relayed by his orchestrator session on [issue #1542](https://github.com/Ajmalpshaik/Heron-AI/issues/1542#issuecomment-7381549057), [issue #1543](https://github.com/Ajmalpshaik/Heron-AI/issues/1543#issuecomment-7381548634) and [issue #959](https://github.com/Ajmalpshaik/Heron-AI/issues/959#issuecomment-7381550114).
+**Numbering:** written as D-223 on 2026-12-03; main gave D-223 to pull request #1717 first, so this is D-244.
+**Written by:** session B14, which applied it (rows 5b-2092, 5b-2093 and 140).
+
+A method's own example sentence names the whole job; a sentence that is one tool's single step stays that tool's. A method is never offered through a tool it does not use - a sentence that misses is reworded, and no need is added to buy the offer; `delete-by-id` is never offered beside a find by id. A count is never a layout. A step that changes nothing (SUGGEST and below) may sit in a READ or ANALYZE method, and such a method's risk is never raised to pass the check.
+
+**Full record:** [`decisions/D-244.md`](decisions/D-244.md)
+
+## D-236 — Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-102](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1516#issuecomment-7381543428 - *accept every recommendation as written*, the recommendation being *"Q-102: (c) - keep green/gray as Heron's default, say it once at the start, modeller can say no."* The comment was posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 it is a session's relay of what he said there.
+**Numbering:** D-224 is the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and open branches holding D-218 to D-223. Written as D-224 on 2026-12-03; D-224 was allotted to B17 (pull request #1718) in the parallel-session id allocation, so this is D-236 (renamed with `tools/renumber.py`).
+**Answers:** [Q-102](open-questions/tier-3.md) · **Keeps:** [D-27](decisions/D-27.md) - Heron's defaults are defaults, not law
+**Affects:** [`family-creation`](../brain/skills/family-creation.yaml) Stage 0 item 7 and Stage 2 item 6, the six other family methods that point at it, and the header comments of [`set-family-plane-reference`](../brain/fragments/set-family-plane-reference/fragment.yaml) and [`create-line-style`](../brain/fragments/create-line-style/fragment.yaml). No C#; no card changes status; no method sentence changes.
+
+**Full record:** [`decisions/D-236.md`](decisions/D-236.md)
+
+## D-237 — Every job method types each step's card status, and a test holds a typed PROVEN to the card
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-103](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1549#issuecomment-7381544369 - *accept every recommendation as written*, the recommendation being *"Q-103: (a) - status on every step in all 51; change the old test to check it against the card."* Posted by that session under his login (D-206 item 2).
+**Numbering:** D-225, the next id after this branch's D-224, free on 2026-12-03 as above. Written as D-225 on 2026-12-03; D-225 was allotted to B12 (branch claude/b12-927-928) in the parallel-session id allocation, so this is D-237 (renamed with `tools/renumber.py`).
+**Answers:** [Q-103](open-questions/tier-3.md) · **Keeps:** [D-117](decisions/D-117.md) - `revit_change` refuses a DRAFT, whatever a method types
+**Affects:** [`annotate-a-view`](../brain/skills/annotate-a-view.yaml), [`system-colours`](../brain/skills/system-colours.yaml), [`hvac-spaces-and-zones`](../brain/skills/hvac-spaces-and-zones.yaml), [`tests/test_brain_reachable.py`](../tests/test_brain_reachable.py)
+
+**Full record:** [`decisions/D-237.md`](decisions/D-237.md)
+
+## D-238 — Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-106](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1609#issuecomment-7381545323 - *accept every recommendation as written*, the recommendation being *"Q-106: (b) - Move only says why; lifting a form is a separate tool if ever wanted."* Posted by that session under his login (D-206 item 2).
+**Numbering:** D-226, the next id after this branch's D-225, free on 2026-12-03 as above. Written as D-226 on 2026-12-03; D-226 was allotted to B12 (branch claude/b12-927-928) in the parallel-session id allocation, so this is D-238 (renamed with `tools/renumber.py`).
+**Answers:** [Q-106](open-questions/tier-3.md) · **Source:** [row 5b-2054](fragment-issues/row-5b-2054.md), issue [#1445](https://github.com/Ajmalpshaik/Heron-AI/issues/1445)
+**Affects:** [`move-elements`](../brain/fragments/move-elements/fragment.yaml) - its version 6, built by pull request #1620, is what this decides; only a comment added. No code.
+
+**Full record:** [`decisions/D-238.md`](decisions/D-238.md)
+
+## D-239 — Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as Q-95 and Q-96 (issue #1009; WN-13 and WN-20 of #1006)
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972) and [issue #1006](https://github.com/Ajmalpshaik/Heron-AI/issues/1006#issuecomment-7381552312): *"accept every recommendation ... as written"* - Q-95 *"Do not name a service yet. Keep indexing every document on this PC"*; Q-96 *"Yes, build it."*
+**Numbering:** written as D-222 on 2026-12-03; branch `claude/b17-1440-1504` took D-222 first and open branches D-218 to D-227, so it became D-228 before its first push. Renumbered from D-228 to D-239 on 2026-12-03 with `tools/renumber.py`, on the orchestrator's allocation for the 2026-12-03 parallel sessions, because claude/b1-910 and claude/b20-1103-934 hold D-228 too. Never on `main` under another number.
+
+No cloud index is built and no service is named: every document is indexed on this PC (D-24, D-82). The chat adds ONE document the modeller names with `heron_add_document`, in two calls: the first says where it goes and writes nothing; only the second, after their OK, reads it into Heron's own store on this PC. A folder, a wildcard, a Revit model or no place named is refused before any store is opened. It sends nothing anywhere and touches nothing in Revit.
+
+**Full record:** [`decisions/D-239.md`](decisions/D-239.md)
+## D-230 — A test model Heron made in this chat may be closed without saving, never the window in front, and only after the modeller says so in Revit's own box
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue [#1063](https://github.com/Ajmalpshaik/Heron-AI/issues/1063), the "Recommendation for Ajmal (Q6)" comment: should Heron close a model without saving it?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1063](https://github.com/Ajmalpshaik/Heron-AI/issues/1063): *"accept every recommendation in the 'Recommendation for Ajmal (Q6)' comment above, as written"* - which was *"Yes, but narrow: close-without-saving only for a test model Heron made in this chat (a scratch project or family), named by you, never the window in front - and asked first in Revit's own box (*"Close X without saving? Unsaved work is lost"*), like the delete box (D-142)."*
+**Written by:** nested session B19, which did not hear him; it built the answer from that comment (D-206 item 2).
+**Numbering:** written as D-222, the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and a branch holding D-218 to D-221. Renumbered from D-222 to D-230 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 and claude/b9-922 hold D-222 too. Pull request #1736's branch first wrote D-230 as "A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back" before this decision reached main; that one is D-242.
+**Meets:** [Constitution Article 7](../HERON_CONSTITUTION.md) - explicit confirmation for that specific operation, asked in Revit · Articles 12a and 12b - the model is named, never the one in front · **Keeps:** [D-142](decisions/D-142.md) - the Delete box, unchanged; `SAVE_DOCUMENT`, PROVEN, unchanged; [D-181](decisions/D-181.md); [D-192](decisions/D-192.md) - a card that works outside the model it is aimed at runs with no group open; [D-19](DECISIONS.md#d-19--writing-is-off-by-default-until-the-write-path-has-met-a-real-revit) - `write.enabled` stays off by default
+**Affects:** [`close-test-model`](../brain/fragments/close-test-model/fragment.yaml) (new, DRAFT) · [`RevitFragmentClose.cs`](../revit/Heron.Revit.Addin/RevitFragmentClose.cs) · [`HeronCloseQuestion.cs`](../revit/Heron.Revit.Addin/HeronCloseQuestion.cs) · [`HeronMadeModels.cs`](../revit/Heron.Revit.Addin/HeronMadeModels.cs) · [`HeronRunGuard.cs`](../revit/Heron.Revit.Addin/HeronRunGuard.cs) · [`RevitFragment.cs`](../revit/Heron.Revit.Addin/RevitFragment.cs) · [`RevitDispatcher.cs`](../revit/Heron.Revit.Addin/RevitDispatcher.cs) · [`RevitFragmentDelete.cs`](../revit/Heron.Revit.Addin/RevitFragmentDelete.cs) (its box closer told which box) · [`heron_fragment.py`](../brain/heron_fragment.py) · [`heron_write.py`](../mcp/server/heron_write.py) · [`heron_failure.py`](../mcp/server/heron_failure.py) · [`tests/test_close_test_model.py`](../tests/test_close_test_model.py)
+
+**Full record:** [`decisions/D-230.md`](decisions/D-230.md)
+
+## D-240 — A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as row 5b-1060 (issue #1103): two copies of one model file share every id Heron reads except their path - should the move also compare the path?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written."*
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227. Renumbered from D-228 to D-231 on 2026-12-03 with `tools/renumber.py`, because claude/b1-910 and claude/b15-954-1006 hold D-228 too. Renumbered from D-231 to D-240 on 2026-12-03 with `tools/renumber.py`, because claude/b9-922 holds D-231 too. D-240 to D-242 are this branch's ids in the allocation the orchestrator session fixed for the 2026-12-03 parallel sessions.
+
+The move's approval compares the file's path beside the model's key. Another copy of the file, or the same model saved under a new name, is refused before anything opens - `document_other_file`, saying which it may be and to ask again, never *closed*; a copy still open elsewhere is named by its file. Owed: OS3.
+
+**Full record:** [`decisions/D-240.md`](decisions/D-240.md)
+
+## D-241 — A hand run fills a second set of elements from the first only with keep-chain, as the batch run does
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as row 129 (issue #1103): a hand run (`prove`) passes the first step's elements to the next step; a batch run (`validate`) does not unless `keep-chain` is set. Which should change to match the other?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written."*
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227. Renumbered from D-229 to D-232 on 2026-12-03 with `tools/renumber.py`, because claude/b16-worknotes and claude/b2-912-914 hold D-229 too. Renumbered from D-232 to D-241 on 2026-12-03 with `tools/renumber.py`, because claude/b9-922 holds D-232 too. D-240 to D-242 are this branch's ids in the allocation the orchestrator session fixed for the 2026-12-03 parallel sessions.
+
+`prove` resets the chain before a step whose two element sets the chain would fill from one, as `validate` does, unless `--keep-chain` is given; a hand success then predicts a batch one. Owed: PF7.
+
+**Full record:** [`decisions/D-241.md`](decisions/D-241.md)
+
+## D-242 — A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, 2026-12-03, as row 5b-1904 (issue #1103): until a Revit run (Group OS, OS13) shows whether Discard brings a deleted link back, should Heron refuse to delete a Revit link from a chat?
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1103](https://github.com/Ajmalpshaik/Heron-AI/issues/1103#issuecomment-7381546870): *"accept every recommendation in the 'Recommendation for Ajmal (Q9)' comment above, as written."*
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and open branches holding up to D-227. Renumbered from D-230 to D-233 on 2026-12-03 with `tools/renumber.py`, because claude/b19-1063 holds D-230 too. Renumbered from D-233 to D-242 on 2026-12-03 with `tools/renumber.py`, because claude/b8-920 holds D-233 too. D-240 to D-242 are this branch's ids in the allocation the orchestrator session fixed for the 2026-12-03 parallel sessions.
+
+`DELETE_ELEMENTS` handed a Revit link type or placement is refused before it runs, and any run Revit counts deleting a link is rolled back and refused, on every kept run and every run the server sends - until OS13 shows a rollback brings a link back. Owed: OS17.
+
+**Full record:** [`decisions/D-242.md`](decisions/D-242.md)

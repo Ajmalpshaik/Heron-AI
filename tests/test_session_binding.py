@@ -19,13 +19,15 @@ earlier system, not by reasoning about it:
     How it was bound   What changed            What must happen
     ----------------   --------------------    ------------------------------
     ASSUMED            a second Revit appears  ASK. They never chose this one
-    ASSUMED            it closed               quietly take the remaining one
+    ASSUMED            it closed               STOP. Article 12a (D-225)
     CHOSEN             more Revits appear      keep it. Do not nag
     CHOSEN             it closed               STOP. Never slide onto another
 
 The last row is the dangerous one. A naive "sticky" binding re-runs discovery
 when its session disappears and silently rebinds to whatever is left - and the
-user's next command lands on someone else's model.
+user's next command lands on someone else's model. Since 2026-12-03 the second
+row stops the same way: the owner kept Article 12a over docs/25's old "quietly
+take the remaining one" (row 5b-1157, issue #927, D-225).
 
     python tests/test_session_binding.py
 """
@@ -126,9 +128,23 @@ def main():
     check(binding.resolve().pid == a.pid and not binding.was_chosen,
           "one connected -> used without asking, recorded as ASSUMED")
 
+    # ROW 5b-1157, D-225: Article 12a stands for an ASSUMED Revit too. This
+    # used to bind the survivor without a word.
     stage(binding, [b])
-    check(binding.resolve().pid == b.pid,
-          "ASSUMED session closes -> quietly takes the remaining one")
+    try:
+        landed = binding.resolve()
+        failures.append(
+            "ASSUMED session closed and it slid onto Revit %s (session %s) without a word - "
+            "Article 12a, row 5b-1157" % (landed.revit_version, landed.pid))
+    except NotBound as unbound:
+        text = str(unbound)
+        check("has closed" in text and "stopped" in text and "Which one now?" in text,
+              "ASSUMED session closes -> STOPS and asks which one now (Article 12a)")
+        check("Nothing has been sent to Revit" in text and "1)" in text,
+              "and lists the Revits still connected, saying nothing was sent")
+        check(unbound.sessions == [b], "and hands the picker the live list")
+    check(binding.pid is None,
+          "and nothing stays bound until the modeller chooses")
 
     binding = SessionBinding()
     stage(binding, [a])
@@ -151,6 +167,39 @@ def main():
           "the picker marks a Revit nobody is using as (free)")
     check("in use by another chat" in picker,
           "and says plainly when another chat already holds one")
+
+    # --- the picker names the project, not the process (row 5b-1132, D-225) -
+    # mcp/README.md rule 4: the user never sees a process number. From the
+    # same lease-exempt `info`; the number only tells two equal lines apart.
+    class Named(FakeSession):
+        def __init__(self, pid, revit_version, model):
+            FakeSession.__init__(self, pid, revit_version)
+            self.model = model
+
+        def request(self, op, **kwargs):
+            reply = FakeSession.request(self, op, **kwargs)
+            if op == "info" and self.model is not None:
+                reply["activeModel"] = self.model
+            return reply
+
+    binding = SessionBinding()
+    picker = binding.describe([Named(63712, "2024", "Tower A"),
+                               Named(24688, "2024", "Villa B")])
+    check("1) Revit 2024 - Tower A" in picker and "2) Revit 2024 - Villa B" in picker,
+          "each line names its Revit's project in front - %r" % picker)
+    check("63712" not in picker and "24688" not in picker and "session" not in picker,
+          "and no process number where the lines already differ - %r" % picker)
+    picker = binding.describe([Named(63712, "2024", "Tower A"),
+                               Named(24688, "2024", "Tower A"),
+                               Named(11111, "2020", "Tower A")])
+    check("Tower A, session 63712" in picker and "Tower A, session 24688" in picker,
+          "two lines that would read the same are told apart by the session number - %r"
+          % picker)
+    check("11111" not in picker,
+          "and only those two: the 2020 line reads differently already - %r" % picker)
+    picker = binding.describe([Named(100, "2024", None)])
+    check("Revit 2024 - no model named" in picker and "100" not in picker,
+          "an add-in that names no model says so, never a guess - %r" % picker)
 
     # --- the availability phrase itself, all four states ---------------------
     class Reply(object):
@@ -293,12 +342,15 @@ def main():
     check(release != "2020",
           "and the survivor's release is NOT used - that is the slide")
 
-    # ASSUMED + it closed -> quietly take the remaining one. Same table,
-    # different row, and the two must not be collapsed.
+    # ASSUMED + it closed -> STOP too since 2026-12-03 (row 5b-1157, D-225):
+    # resolve() stops and asks, so the wall must not take the survivor's
+    # release either. It still says which case, not the chosen one's words.
     release, how = version_for_filter([a], 36908, False)
-    check(release == "2020" and how == "the only Revit connected",
-          "an ASSUMED session that closed does quietly take the remaining "
-          "one - the other row of the same table")
+    check(release is None and "has closed" in how and "you chose" not in how,
+          "an ASSUMED session that closed stops the wall too, and says it was "
+          "this chat's, not chosen: %r" % how)
+    check(release != "2020",
+          "and the survivor's release is NOT used")
 
     print()
     print("7. EVERY refusal says nothing was sent, including the three that did not")

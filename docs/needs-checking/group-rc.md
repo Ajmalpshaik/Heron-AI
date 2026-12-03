@@ -7,9 +7,11 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group RC - CREATE_SHEETS version 6: the copy job takes a bad copy back - a copy whose number or name Revit refuses is not kept, and is listed with Revit's words - DRAFT until proved (2026-11-26)
+## Group RC - CREATE_SHEETS version 6: the copy job takes a bad copy back - a copy whose number or name Revit refuses is not kept, and is listed with Revit's words - PROVEN; still owed: the copy job's take-back, RC0 to RC5 (2026-11-26)
 
 **Tracked as GitHub issue [#1469](https://github.com/Ajmalpshaik/Heron-AI/issues/1469) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**The owner's answer, 2026-12-03 ([row 5b-2096](../fragment-issues/row-5b-2096.md), issue [#1546](https://github.com/Ajmalpshaik/Heron-AI/issues/1546)): a later proof counts only for the cases it really ran.** Here: `create-sheets` stays PROVEN at version 6 on its proof of 2026-11-26 (typed numbers; valid under D-30 - a real model, a negative case, a fingerprint equal to today's code), and that proof counts only for the typed-numbers cases it ran - none of RC0 to RC5. **The copy job's take-back is still wanted as written**: the rows stay owed, and issue #1469 stays open until one Revit run of the copy job. Until 2026-12-03 this heading read *"DRAFT until proved"*.
 
 **Why:** the owner's answer of 2026-11-26 to [row 5b-1935](../fragment-issues/row-5b-1935.md) (issue
 [#1156](https://github.com/Ajmalpshaik/Heron-AI/issues/1156)): *"Take the bad copy back"*. [D-193](../decisions/D-193.md)'s
@@ -31,7 +33,7 @@ and the card's version 4 case expect, not something seen here.
 **The model is a scratch copy, never a working model** - the saved copy of Project1, Revit 2020, that
 [Group OZ](group-oz.md)'s OZ1 arranges, then Revit 2024. Every run below is ROLLED BACK. **Before
 each run select two sheets that have a title block on them** in the Project Browser: `elements` is read from the
-Revit selection, never typed. Every command line with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two
+Revit selection, never typed. Every command line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two
 Revits are connected, and `< /dev/null`, in PowerShell in the Heron folder.
 
 **Matched to the recorded proofs, 2026-12-03 (R9, a cloud session with no Revit; issue #1469).** `create-sheets` is PROVEN again at version 6 (Ajmal PS, 2026-11-26, Night Rig 1126, Revit 2020, rolled back; the fingerprint equals today's code). The proof ran the typed-numbers route only: positive `numbers` and `names` and a placeholder title block, `created` 2, `copying` false, `notCreated` empty; negative a title block no project has, nothing created. The copy job - the part version 6 changed - and a name Revit refuses were never asked, so **none of the six rows is settled.** Group OZ's OZ4 (the version 4 `:` case) is a separate group and is not read here.

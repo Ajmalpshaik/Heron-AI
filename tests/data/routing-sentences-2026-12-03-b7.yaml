@@ -1,0 +1,70 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - session B7,
+# issue #919, rows 5b-475 (ACTIVATE_DOCUMENT opens a file detached or with
+# audit, version 4) and 5b-1827 (WRITE_ELEMENT_PARAMETERS writes a list or key
+# parameter by its words, version 8). The rows' own sentences, held-out
+# wordings declared on no card, and neighbours that must not move.
+#
+# Measured with tools/score-routing.py --sentences, lexical, origin/main
+# 896be0e against the branch: on this set, 6 answers moved, all wanted, 0 bad;
+# on this set together with every other committed routing-sentences-*.yaml
+# (937 sentences, a sentence in two files asked once), 7 moved, all wanted,
+# 0 bad, 0 neutral. The held-out list-value wordings that still miss are
+# row 5b-2151.
+groups:
+  - group: open detached or with audit (5b-475)
+    expect: want ACTIVATE_DOCUMENT
+    sentences:
+      - open the central model detached
+      - detach this model from central
+      - open the model with audit
+      - open C:\Models\Tower Central.rvt detached from central
+      - open this file detached and keep the worksets
+      - audit the model while opening it
+      - open a detached copy of the central file
+      - open the project and audit it
+  - group: activate document as before
+    expect: want ACTIVATE_DOCUMENT
+    sentences:
+      - go back to the project
+      - open the project file C:\Models\Tower Block.rvt
+      - switch to the MEP project
+      - bring this file to the front
+  - group: neighbours of opening a model
+    sentences:
+      - {say: synchronize with central, expect: want SYNC_WITH_CENTRAL}
+      - {say: sync my changes to the central model, expect: want SYNC_WITH_CENTRAL}
+      - {say: compare this model with last week's version, expect: want COMPARE_MODELS}
+      - {say: save the model, expect: want SAVE_DOCUMENT}
+      - {say: which document is in front, expect: not-a-write}
+      - {say: list the open models, expect: not-a-write}
+      - {say: is this model workshared, expect: not-a-write}
+      - {say: audit the view filters, expect: want AUDIT_VIEW_FILTERS}
+      - {say: check the model for warnings, expect: not-a-write}
+  - group: a list parameter by its words (5b-1827)
+    expect: want WRITE_ELEMENT_PARAMETERS
+    sentences:
+      - set this wall's location line to finish face exterior
+      - change the location line of these walls to core centerline
+      - set the wall location line to wall centerline
+      - set the location line to finish face interior
+      - set the wall function to exterior
+      - change the structural usage of these walls to bearing
+      - set the room style key to Office Type A on these rooms
+      - pick another value from the drop-down list for this parameter
+  - group: write parameters as before
+    expect: want WRITE_ELEMENT_PARAMETERS
+    sentences:
+      - set the comments on these
+      - fill in the mark
+      - change the duct offset to 2700
+      - untick show clearance
+  - group: neighbours of wall parameters
+    sentences:
+      - {say: create an elevation of this wall, expect: want CREATE_WALL_ELEVATION}
+      - {say: make an interior elevation facing these walls, expect: want CREATE_WALL_ELEVATION}
+      - {say: what is the location line of this wall, expect: not-a-write}
+      - {say: set the base and top constraints of these walls, expect: want SET_WALL_CONSTRAINTS}
+      - {say: change the wall join to miter, expect: want SET_WALL_JOIN_TYPE}
+      - {say: draw a wall along this line, expect: want CREATE_WALL}
+      - {say: add rows to the room style key schedule, expect: want ADD_KEY_SCHEDULE_ROWS}
+      - {say: make a key schedule for room styles, expect: want CREATE_KEY_SCHEDULE}

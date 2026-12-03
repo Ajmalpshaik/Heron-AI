@@ -40,6 +40,7 @@ import heron_takeoff as TAKEOFF
 FORMAT = 1
 PROJECT_KEYS = ("design_weather", "room_dry_bulb_c", "room_rh_pct", "supply_dry_bulb_c",
                 "ground_reflectance", "outside_surface_coefficient_w_m2k",
+                "inside_surface_coefficient_w_m2k",
                 "heating_outdoor_dry_bulb_c", "heating_room_dry_bulb_c",
                 "unconditioned_temp_c", "heating_unconditioned_temp_c", "ground_temp_c",
                 "altitude_m")
@@ -54,7 +55,16 @@ PROJECT_ASK = {
     "supply_dry_bulb_c": ("C", "supply air temperature - for each Space's supply airflow", 2, 25),
     "ground_reflectance": ("0-1", "the ground's solar reflectance in front of the walls", 0, 1),
     "outside_surface_coefficient_w_m2k": ("W/m2.K", "outside surface coefficient ho - with "
-                                          "each type's absorptance it gives a/ho", 5, 40),
+                                          "each type's absorptance it gives a/ho, and its "
+                                          "film 1/ho is added to the U of every wall, roof "
+                                          "and floor to outside", 5, 40),
+    # FRAGMENT-ISSUES 5b-331, the owner's answer on issue #922 (2026-12-03): Revit gives a
+    # wall's, floor's or roof's U from its layers alone, and an ASHRAE U includes the
+    # inside and outside air films - so both are added (heron_takeoff.surfaces, films=).
+    "inside_surface_coefficient_w_m2k": ("W/m2.K", "inside surface coefficient hi - its film "
+                                         "1/hi is added to the U of every wall, roof and floor "
+                                         "Revit gives from its layers alone, on both sides of "
+                                         "a partition to an unconditioned space", 3, 30),
     "heating_outdoor_dry_bulb_c": ("C", "outdoor design dry bulb for heating", -50, 30),
     "heating_room_dry_bulb_c": ("C", "room design dry bulb for heating", 5, 35),
     "unconditioned_temp_c": ("C", "temperature beyond a wall or ceiling to an unconditioned "
@@ -89,6 +99,11 @@ SITE_KM = 150.0
 OA_NOTE = ("outdoor air per Space is the breathing-zone sum, people x Rp + area x Ra; zone "
            "air distribution effectiveness and system ventilation efficiency are the "
            "ventilation calculation's and are not applied here")
+FILMS_NOTE = ("U-values: Revit gives a wall's, floor's or roof's U from its layers alone, so the "
+              "inside film 1/hi and, to outside, the outside film 1/ho are added to it, as an "
+              "ASHRAE U includes them; a window, door or curtain panel U is a product's and is "
+              "taken as given. People are kept as the fraction the density gives, in the gains "
+              "and in the outdoor air")
 SOURCES = ("model", "instruction", "assumption")
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
@@ -217,8 +232,11 @@ def _opaque(recs, ho, door_absorptance=None):
     return out
 
 
-def _surfaces(t, space, said):
-    s = TAKEOFF.surfaces(t, space, said)
+def _surfaces(t, space, said, q):
+    """The Space's surfaces with the air films added to Revit's layer-only U (5b-331)."""
+    films = (1.0 / q["inside_surface_coefficient_w_m2k"],
+             1.0 / q["outside_surface_coefficient_w_m2k"])
+    s = TAKEOFF.surfaces(t, space, said, films=films)
     if s["refused"]:
         raise _Refused("; ".join(s["refused"]))
     return s
@@ -231,11 +249,14 @@ def _doors_without_absorptance(t, space, said):
 
 def monthly_inputs(t, space, project, profile):
     """The engine's monthly_load inputs for one Space - exposed so a test can call it by hand."""
-    s = _surfaces(t, space, answers(project))
     p = _checked(profile)
     q = _checked_project(project)
+    s = _surfaces(t, space, answers(project), q)
     area = float(space["area_m2"])
-    people = int(round(p["people_per_m2"] * area))
+    # Kept as the fraction it is - 27.035 m2 at 0.05 a m2 is 1.35 people, in the gains and
+    # in the outdoor air alike; rounding to whole persons was row 5b-331, ended on the
+    # owner's answer on issue #922.
+    people = p["people_per_m2"] * area
     ho = q["outside_surface_coefficient_w_m2k"]
     door = q.get(DOOR_KEY)
     outdoor_air = people * p["outdoor_air_ls_per_person"] + area * p["outdoor_air_ls_per_m2"]
@@ -273,9 +294,9 @@ def heating_inputs(t, space, project, profile):
     A partition loses to the HEATING unconditioned temperature - the cooling
     one is a summer figure - and a floor on the ground to the ground's.
     """
-    s = _surfaces(t, space, answers(project))
     p = _checked(profile)
     q = _checked_project(project)
+    s = _surfaces(t, space, answers(project), q)
     surf = [{"name": r["name"], "area_m2": r["area_m2"], "u_w_m2k": r["u_w_m2k"]}
             for r in s["walls"] + s["roofs"] + s["windows"] + s["skylights"]
             + s["exposed_floors"]]
@@ -302,6 +323,7 @@ def _offers():
         "heating_outdoor_dry_bulb_c": engine.get(("heating_load", "outdoor_dry_bulb_c")),
         "altitude_m": engine.get(("supply_airflow", "altitude_m")),
         "outside_surface_coefficient_w_m2k": table("sol_air"),
+        "inside_surface_coefficient_w_m2k": table("surface_films"),
         DOOR_KEY: table("sol_air"),
         "people_per_m2": table("ventilation_rates"),
         "sensible_w_each": table("people_heat_gain"),
@@ -485,7 +507,7 @@ def run(t, project, profiles, overrides=None, recorded=None, systems=None):
         if f["level"] == "FAIL":
             failed.setdefault(f["space"], []).append(f["text"])
     site_fail = failed.get(None, [])
-    notes = [HVAC.NOT_HAP, HVAC.STEADY_HOURS, OA_NOTE]
+    notes = [HVAC.NOT_HAP, HVAC.STEADY_HOURS, OA_NOTE, FILMS_NOTE]
     rows = []
     for space in t.spaces:
         key = profile_key(space)

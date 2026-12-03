@@ -49,7 +49,7 @@ read by `batch-prove --dry-run` as 1 WOULD RUN.
 
 Never on the owner's own families, and never with his office file set in Manage > Shared Parameters:
 a scratch file, and the one set before put back by hand afterwards - the setting is outside every Undo.
-With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null` on every line.
 
 | # | Run | Look for |

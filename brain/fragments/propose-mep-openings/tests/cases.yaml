@@ -60,6 +60,18 @@ positive:
       findings line counting 1 service with insulation. Ducts are asked the
       same way as pipes - the owner's "duct also"
 
+  # VERSION 4, added 2026-12-03 - row 5b-2055, issue #1452. NOT RUN -
+  # NEEDS-CHECKING Group QY, QY13. FAILS on version 3, which sized the pipe
+  # from Diameter alone.
+  - given: >
+      a DN100 steel pipe - Diameter 100 mm, Outside Diameter 114.3 mm in
+      Properties - with no insulation, crossing one wall, allowanceMm 25
+    expect: >
+      one proposal of 164 x 164 mm - 114.3 + 2 x 25 - its line saying "round
+      service at its outside diameter". Version 3 proposed 150 x 150. Then
+      CHECK_SLEEVE_SIZE on a sleeve that size, annularClearance 25, reads "ok",
+      not UNDERSIZED by 14.3
+
 negative:
   - given: a model where no service crosses any host
     expect: >
@@ -142,6 +154,15 @@ negative:
       the tray's proposal says "(no insulation)" and completes - asking a tray
       for insulation throws, and that throw IS the answer none; it must not
       end the run or lose the pipe's proposal
+
+  # VERSION 4, added 2026-12-03 - row 5b-2055. NOT RUN - Group QY, QY14.
+  - given: >
+      a 400 x 250 duct and a round duct of 300 mm, neither insulated, crossing
+      one wall, allowanceMm 50
+    expect: >
+      the rectangular duct 500 x 350 and the round duct 400 x 400 "(round
+      service, squared off)" - exactly version 3's sizes. A duct has no
+      Outside Diameter, so nothing in version 4 may change it
 
 second_route:
   - >

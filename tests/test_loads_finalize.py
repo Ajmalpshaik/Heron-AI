@@ -22,6 +22,13 @@ WHAT IT PROVES
   second one of that name - and still makes it when the schedules cannot be
   read; and counts the undo entries it made.
 
+  D-195 (accepted 2026-12-03, row 5b-314): the Space values, the schedule
+  when it is made, the air terminals handed over and the diffusers' flows go
+  as ONE request - the first three as steps of the diffuser write - so Revit's
+  undo list gains ONE entry. The Space step requires its `applied`, so a
+  stale row refuses the whole request and no diffuser is written. Seen to
+  FAIL on the server as it stood: two calls, two entries.
+
 WHAT IT DOES NOT PROVE
   That Revit does any of it. The stand-in answers the way the add-in's
   replies read on 2026-10-06; the proof is Group CC on a real model.
@@ -89,16 +96,26 @@ class StandIn(object):
             "READ_SPACE_LOADS": {"ok": True, "provides": {}},
             "CREATE_SCHEDULE": {"ok": True, "provides": {"created": "1 item(s) [id 9]"}},
         }
+        self.table_applies = 0
+        self.refuse_stale = False
         server._through = self.through
-        server._apply_table = lambda rows, identity=None: ("Wrote the Space values.",
-                                                           {"applied": True})
+
+        def apply_table(rows, identity=None):
+            self.table_applies += 1
+            return "Wrote the Space values.", {"applied": True}
+        server._apply_table = apply_table
         server._moved_since = lambda identity: None
         server._schedule_names = lambda: schedules
 
-    def through(self, tool, reply_out=None, origin="chat"):
+    def through(self, tool, reply_out=None, origin="chat", steps=None):
         def call(capability, values="", expect_from=""):
-            self.calls.append((capability, values, expect_from))
+            self.calls.append((capability, values, expect_from, list(steps or [])))
             reply = self.answers.get(capability, {"ok": False, "error": "not_stood_in"})
+            if steps and self.refuse_stale:
+                # The add-in's answer when the Space step's `applied` is false.
+                reply = {"ok": False, "error": "setup_refused",
+                         "message": "The step 'set-parameter-values-by-id' did not do its "
+                                    "work ('applied' is false)"}
             if capability == "REPORT_SPACE_ENVELOPE":
                 read = self.reads[min(len(self.ran(capability)) - 1, 1)]
                 reply = {"ok": True, "provides": {"takeoffJson": read}}
@@ -111,14 +128,19 @@ class StandIn(object):
         return [c for c in self.calls if c[0] == capability]
 
 
-def finalize(server, flows, schedules):
+def finalize(server, flows, schedules, stale=False):
     import heron_building_loads as B
     t, raw, result = building()
     written = json.loads(raw)
     written["spaces"][0]["current"] = dict((field, new) for _sid, _uid, field, _was, new
                                            in B.finalize_rows(t, result))
     revit = StandIn(server, raw, json.dumps(written), flows, schedules)
+    revit.refuse_stale = stale
     return revit, server._loads_finalize(t, result, ("t", "", "1"))
+
+
+def steps_of(call):
+    return [step[0] for step in call[3]]
 
 
 def main():
@@ -139,14 +161,22 @@ def main():
         print("Finalize hands the diffusers over with no level (5b-335)")
         revit, got = finalize(server, {"changed": "2", "alreadyThatFlow": "0 item(s)"},
                               [B.SCHEDULE_NAME])
-        handed = revit.ran("FILTER_ELEMENTS_BY_CATEGORY")
+        flow = revit.ran("SET_AIR_TERMINAL_FLOW")
+        steps = flow[0][3] if flow else []
+        handed = [step for step in steps if step[0] == "FILTER_ELEMENTS_BY_CATEGORY"]
         check(got.get("ok") and handed and handed[0][1] == "category=Air Terminals"
               + chr(10) + "levelId=none",
               "the air terminals are asked for by category with no level")
-        check(len(revit.ran("SET_AIR_TERMINAL_FLOW")) == 1
-              and revit.ran("SET_AIR_TERMINAL_FLOW")[0][2]
-              == "filter-elements-by-category where category=Air Terminals",
-              "and written in ONE call, from what that filter left - one undo entry")
+        check(len(flow) == 1 and steps_of(flow[0]) == ["SET_PARAMETER_VALUES_BY_ID",
+                                                        "FILTER_ELEMENTS_BY_CATEGORY"],
+              "and written in ONE request: the Space values, then the air terminals, as "
+              "steps of the diffuser write (D-195) - %r" % (steps_of(flow[0]) if flow else None))
+        space = [step for step in steps if step[0] == "SET_PARAMETER_VALUES_BY_ID"]
+        check(space and space[0][1].startswith("rows=") and space[0][2] == "applied",
+              "the Space step carries its rows and requires its own `applied`")
+        check(revit.table_applies == 0 and len(revit.calls) == len(
+              [c for c in revit.calls if c[0] != "SET_PARAMETER_VALUES_BY_ID"]),
+              "the Space values are not sent as a change of their own")
         said = got.get("said") or ""
         check("Diffusers: 2 of 2 written" in said
               and "each read back through its connector" in said,
@@ -159,8 +189,8 @@ def main():
         check(not revit.ran("CREATE_SCHEDULE"),
               "the schedule already in the model is not asked for again")
         check("is already in the model" in said
-              and "2 new entries in Revit's undo list: the Space values, then the diffusers"
-              in said, "it says the schedule is there, and counts two undo entries")
+              and "One new entry in Revit's undo list, holding the Space values and the "
+              "diffusers" in said, "it says the schedule is there, and counts ONE undo entry")
 
         print()
         print("Each diffuser not written, with the reason Revit gave")
@@ -172,14 +202,36 @@ def main():
               "the one not written is named, with its family's flow tied to no parameter")
         check("sit on a level" not in said and "already held that flow, sit" not in said,
               "never the old list of maybes")
-        check(len(revit.ran("CREATE_SCHEDULE")) == 1 and "Made the schedule" in said,
-              "with no such schedule in the model, the schedule is made")
+        flow = revit.ran("SET_AIR_TERMINAL_FLOW")
+        check(not revit.ran("CREATE_SCHEDULE") and flow
+              and "CREATE_SCHEDULE" in steps_of(flow[0]) and "Made the schedule" in said,
+              "with no such schedule in the model, the schedule is made - as a step of the "
+              "same request")
+        check("One new entry in Revit's undo list, holding the Space values, the schedule "
+              "and the diffusers" in said, "still ONE undo entry")
 
         print()
         print("When the model's schedules cannot be read")
         revit, got = finalize(server, {"changed": "2"}, None)
-        check(len(revit.ran("CREATE_SCHEDULE")) == 1,
-              "the schedule is still asked for - its own refusal is then said")
+        flow = revit.ran("SET_AIR_TERMINAL_FLOW")
+        check(len(revit.ran("CREATE_SCHEDULE")) == 1 and flow
+              and "CREATE_SCHEDULE" not in steps_of(flow[0]),
+              "the schedule is still asked for, on its own after - tried blind it could "
+              "refuse, and as a step take the Space values back with it")
+        check("the schedule, made on its own after, is a second" in (got.get("said") or ""),
+              "and the answer says it is a second undo entry")
+
+        print()
+        print("A stale Space row refuses the whole request (D-195's negative)")
+        revit, got = finalize(server, {"changed": "2"}, ["Space Schedule"], stale=True)
+        said = got.get("said") or ""
+        check(not got.get("ok") and said.startswith("Nothing was written"),
+              "Finalize says nothing was written")
+        check(len(revit.ran("SET_AIR_TERMINAL_FLOW")) == 1
+              and not revit.ran("CREATE_SCHEDULE") and revit.table_applies == 0,
+              "one request was sent, and nothing was sent after it")
+        check("Read back" not in said and "Diffusers:" not in said,
+              "and no diffuser or read-back is reported as if written")
     finally:
         if had is None:
             os.environ.pop("HERON_KNOWLEDGE", None)

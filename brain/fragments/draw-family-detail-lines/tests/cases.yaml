@@ -46,6 +46,17 @@ positive:
   - given: FILLET_LINES run after it with the `created` of two model lines meeting at a corner
     expect: the corner rounded - the chain CREATE_LINE's created fed binds unchanged
 
+  # VERSION 3 (2026-12-03, row 5b-1826, issue #920). FAILS on version 2,
+  # which took only a view's plain name. NOT RUN - NEEDS-CHECKING Group RZ, RZ6.
+  - given: >
+      version 3, a scratch project from English DefaultMetric.rte, whose floor
+      plan and ceiling plan are both "Level 1"; lineKind detail, view
+      "FloorPlan: Level 1", shapes "line 0,0 1000,0"
+    expect: >
+      one detail line, read back, owned by the FLOOR plan - not the ceiling
+      plan; then the same with view "Floor Plan: Level 1", and with the floor
+      plan's element id, each drawing in the floor plan
+
 negative:
   - given: shapes "path 0,0; 100,0" in the Profile family
     expect: refused - every line in a profile family is part of the profile - nothing drawn
@@ -84,6 +95,12 @@ negative:
 
   - given: a family in front, lineKind model
     expect: refused - a family's lines are detail lines - nothing drawn
+
+  # VERSION 3 (2026-12-03, row 5b-1826). NOT RUN - Group RZ, RZ6's negative.
+  - given: version 3, the same project, view "Level 1" - the shared name alone
+    expect: >
+      refused, nothing drawn, and the refusal lists "FloorPlan: Level 1" and
+      "CeilingPlan: Level 1" with each one's id - never one of the two chosen
 
 second_route:
   - >

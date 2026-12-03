@@ -126,7 +126,8 @@ purpose: |
   2. Into the project, and placed at each block's insertion point on the
      ground level.
      -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES
-        (PROVEN).
+        (DRAFT, version 9 - until Group RY is signed, one run behind Keep or
+        Discard, D-119).
      * LOAD_FAMILY refuses a family open with unsaved work: a load reads the
        file, so the mass family is saved first.
   3. Verify: every mass with its base, top and height, each block against
@@ -303,6 +304,12 @@ utterances:
   - build the massing and give me the area per floor and the plot ratio
   - massing study with retail on the ground floor and offices above
   - check the GFA and FAR of this massing against the brief
+  # Q-104, answered 2026-12-03: the same request in plain words beside it,
+  # for a modeller who spells them out and for the host's cleaning, which
+  # turns an abbreviation into plain words. Nothing that worked was removed.
+  # It sets no rule for the other all-capitals sentences (file formats and
+  # trade names, not measured quantities).
+  - check the gross floor area and floor area ratio of this massing against the brief
   - turn the agreed massing into walls, glazing and floors
 
 needs:

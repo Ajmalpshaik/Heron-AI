@@ -2683,6 +2683,29 @@ def earlier_decide(project, earlier, answer):
     return ok, said
 
 
+def add_document(path, scope, ok=False, project=None, licence=None, project_name=None):
+    """
+    ONE named document into ONE knowledge scope on this PC, from the chat
+    (R-90, Q-96, D-239) - heron_ingest.add_from_chat. The first call, ok
+    false, writes nothing and says where it would go; only ok true, after the
+    modeller's OK, reads the file into Heron's own store. Returns its dict.
+    One audit line, `knowledge.add`, says how it ended and the scope - never
+    the file's path or name, which can carry a client's.
+    """
+    try:
+        import heron_ingest as INGEST
+    except ImportError as exc:
+        raise BrainUnavailable("Heron's document reader could not be imported: %s. "
+                               "It needs nothing beyond Python itself for text and "
+                               "Word files, so this is a broken install." % exc)
+    got = INGEST.add_from_chat(path, scope, ok=ok, project=project, licence=licence,
+                               project_name=project_name)
+    _audit().record("knowledge.add", got["outcome"] != "REFUSED",
+                    fields={"status": got["outcome"].lower(),
+                            "scope": (scope or "").strip().lower() or "none"})
+    return got
+
+
 def fire(calculation, inputs, project=None, project_name=None):
     """
     One fire protection design calculation - HERON-MEP-FPD-002, docs/42 - or,
@@ -3205,6 +3228,97 @@ def proof_build_line(capability, folder, current):
                recorded.get("revit_build") or "(not recorded)",
                recorded.get("addin_version") or "(not recorded)",
                " and ".join(_BUILD_WORDS.get(f, f) for f in build["changed"])))
+
+
+def result_units(folder):
+    """
+    {output name: (unit, label, factor)} for every output one card declares a
+    `unit:` on (heron_fragment.UNITS) -
+    row 5b-1158, the owner's answer on issue #912, 2026-12-03. The reply
+    converts each to mm, m2 or m3 and labels it (heron_fragment_values.
+    _in_units). {} when the card cannot be read, or declares none: its numbers
+    are printed as they came, as before.
+    """
+    try:
+        import heron_fragment as FRAGMENT
+        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+    except (ImportError, ValueError, OSError):
+        return {}
+    found = {}
+    for entry in frag.provides():
+        unit = FRAGMENT.provide_unit(entry) if isinstance(entry, dict) else None
+        if unit and entry.get("name"):
+            label, factor = FRAGMENT.UNITS[unit]
+            found[str(entry["name"])] = (unit, label, factor)
+    return found
+
+
+def refusal_names(folder):
+    """
+    The outputs one card declares `role: refusal` - row 5b-1505, the owner's
+    answer on issue #912, 2026-12-03 - which the reply prints every time,
+    never folded into "unchanged from the last reply". Read from the card's
+    own file. () when it cannot be read: the reply then falls back to the
+    reading by name, as for a card that has not opted in.
+    """
+    try:
+        import heron_fragment as FRAGMENT
+        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+    except (ImportError, ValueError, OSError):
+        return ()
+    return tuple(str(entry.get("name")) for entry in frag.provides()
+                 if isinstance(entry, dict) and entry.get("name")
+                 and FRAGMENT.provide_role(entry) == "refusal")
+
+
+def proof_scope_line(capability, folder, current, path):
+    """
+    Sentences for under an answer when the Revit RELEASE or the PATH that
+    just ran a PROVEN capability is not one its proof ran on - or "".
+
+    RECORDED AND SAID, NEVER REFUSED - row 5b-1153, the owner's answer on
+    issue #914, 2026-12-03, kept the way D-174 keeps a build. A proof on 2024
+    is evidence about 2024; a capability whose proofs name 2024 only and is
+    run on 2020 says so here, because refusing it would break a working
+    release (Heron supports 2020 to the latest). The releases are the
+    matrix's reading (heron_matrix.proven_releases - the proof's own and
+    every fresh `proof.releases` entry). `path` is "read" (no transaction
+    open: revit_read, revit_show) or "write" (a transaction group:
+    revit_change); a proof that records no `path:` - every proof signed
+    before that day - says nothing about one, and nothing is said.
+
+    `current` is the session's `built_on`; a session that cannot say which
+    release it is says nothing here.
+    """
+    found = proof_status(folder)
+    if not found or found["status"] not in ("PROVEN", "PRODUCTION") or found["stale"]:
+        return ""
+    try:
+        import heron_fragment as FRAGMENT
+        import heron_matrix as MX
+        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+    except (ImportError, ValueError, OSError):
+        return ""
+    said = []
+    release = str((current or {}).get("revit_release") or "").strip()
+    proven, _stale = MX.proven_releases(frag)
+    if release and proven and release not in proven:
+        said.append("  '%s' was proved on Revit %s, and this ran on Revit %s, "
+                    "which no proof of it names. Check this answer against the "
+                    "model before relying on it, until it is proved on this "
+                    "release (D-131)."
+                    % (capability, ", ".join(sorted(proven)), release))
+    proof = frag.proof if isinstance(frag.proof, dict) else {}
+    recorded = str(proof.get("path") or "").strip().lower()
+    path = str(path or "").strip().lower()
+    words = {"read": "the read path, with no transaction open",
+             "write": "the write path, inside a transaction group"}
+    if recorded in words and path in words and recorded != path:
+        said.append("  '%s' was proved on %s, and this ran on %s - a path its "
+                    "proof never took. Check this answer against the model "
+                    "before relying on it." % (capability, words[recorded],
+                                               words[path]))
+    return "\n".join(said)
 
 
 def model_dashboard_demo():

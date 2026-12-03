@@ -51,7 +51,7 @@ on every release it declares; **nothing of either version has run in Revit.** Re
 differs by release - without the file extension from 2022, with it on 2020 and 2021 where the user's settings
 show extensions - so type titles as the title bar shows them, and read DR10a's two outcomes.
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |

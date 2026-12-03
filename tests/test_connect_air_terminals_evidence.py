@@ -137,11 +137,19 @@ def main():
     check("was passed over - it is" in flat, "a nearer duct passed over is said")
 
     print("5. after the tap, connected means joined to that duct")
+    # VERSION 4 (2026-12-03, issue #922): the tap is in its own SubTransaction,
+    # so `tap.RollBack();` comes before the refusal and `tap.Commit();` before
+    # the count - the claims below are unchanged, and the rollback is checked.
     check(re.search(r"var why = notJoinedTo\(terminal, nearest\.Id\); if \(why != null\) \{ "
-                    r"refused\.Add\(", flat) is not None,
+                    r"(tap\.RollBack\(\); )?refused\.Add\(", flat) is not None,
           "a tap not joined to the chosen duct goes to refused")
-    check(re.search(r"notJoinedTo\(terminal, nearest\.Id\);.*?continue; \} connected\+\+;", flat)
-          is not None, "connected++ only after that read-back")
+    check(re.search(r"notJoinedTo\(terminal, nearest\.Id\);.*?continue; \} (tap\.Commit\(\); )?connected\+\+;",
+                    flat) is not None, "connected++ only after that read-back")
+    check(re.search(r"if \(why != null\) \{ tap\.RollBack\(\); refused\.Add\(", flat) is not None,
+          "version 4: that tap is taken back, not left in the model")
+    check(re.search(r"if \(shiftMm > moveLimitMm \|\| turnedBy > 0\.0\) \{ tap\.RollBack\(\); "
+                    r"needsDrop\.Add\(terminal\.Id\);", flat) is not None,
+          "version 4: a terminal moved more than the 1 mm limit, or turned, has its tap taken back")
 
     print("6. a head's join is the riser among its partners")
     check("joined = partners != null && partners.Contains(riser.Id);" in flat,

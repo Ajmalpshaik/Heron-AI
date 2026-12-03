@@ -111,3 +111,9 @@ utterances:
   - which one is cutting which
   - show me the joins on these
   - why are my quantities short
+  # ADDED 2026-12-03, rows 5b-1373 and 5b-1417 (issue #930), on the owner's
+  # answer that day: which side of a join cuts is this read's. The first
+  # reached JOIN_GEOMETRY, a write, on lexical; the second
+  # REPORT_GEOMETRY_CUTS, whose routing note already sends it here.
+  - which element cuts which in this join
+  - which one is cutting
