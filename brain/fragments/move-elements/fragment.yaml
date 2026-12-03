@@ -54,6 +54,9 @@ risk: MODIFY
 # UNCHANGED: the forms stay `blocked`. Doing the lift itself (offsetting a
 # form's start and end) is a behaviour change left to the owner
 # (docs/OPEN-QUESTIONS.md). Never run in Revit; NEEDS-CHECKING QS11 is owed.
+# ANSWERED 2026-12-03 (Q-106, D-238): this card only says why, as above. A
+# lift that changes a form's own start and end would be a tool of its own,
+# with its own proof, if the owner ever asks for one - never a step in here.
 
 # VERSION 5 (2026-11-26) - A ZERO OFFSET WAS COUNTED AS A MOVE, still DRAFT.
 # FRAGMENT-ISSUES row 5b-2069, issue #1479: on Revit 2020, in a scratch copy of
