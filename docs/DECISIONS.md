@@ -278,6 +278,9 @@
 | [D-235](#d-235--a-request-for-a-job-no-tool-does-on-the-modellers-revit-release-is-told-so-plainly-naming-the-tool-for-another-release) | A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release | ✅ Accepted · 2026-12-03 |
 | [D-243](#d-243--what-a-proof-covers-what-an-add-in-agents-status-is-and-how-a-reply-shows-a-refusal-and-a-unit) | What a proof covers, what an add-in agent's status is, and how a reply shows a refusal and a unit | ✅ Accepted · 2026-12-03 |
 | [D-244](#d-244--a-job-methods-own-sentences-name-the-whole-job-a-method-is-never-offered-through-a-tool-it-does-not-use-and-a-step-that-changes-nothing-may-sit-in-a-read-method) | A job method's own sentences name the whole job, a method is never offered through a tool it does not use, and a step that changes nothing may sit in a read method | ✅ Accepted · 2026-12-03 |
+| [D-236](#d-236--herons-family-plane-colours-are-herons-default-said-once-at-the-start-of-each-family-and-the-modeller-can-say-no) | Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no | ✅ Accepted · 2026-12-03 |
+| [D-237](#d-237--every-job-method-types-each-steps-card-status-and-a-test-holds-a-typed-proven-to-the-card) | Every job method types each step's card status, and a test holds a typed PROVEN to the card | ✅ Accepted · 2026-12-03 |
+| [D-238](#d-238--move-elements-only-says-why-a-family-form-did-not-move-lifting-a-form-by-its-own-start-and-end-would-be-a-tool-of-its-own) | Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own | ✅ Accepted · 2026-12-03 |
 | [D-239](#d-239--documents-are-indexed-on-this-pc-only-with-no-cloud-service-named-and-the-chat-adds-one-named-document-in-two-steps-it-says-where-it-goes-then-adds-it-after-the-modellers-ok) | Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK | ✅ Accepted · 2026-12-03 |
 
 ## Format
@@ -2144,7 +2147,7 @@ When two versions of the Heron plugin run at once - a chat opened before an upda
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
 **Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
 **Numbering:** pull request #1700's branch first wrote D-224 as "A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey" before this decision reached main; that one is D-234.
-**Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Pull request #1734's branch first wrote D-224 as "A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release" before this decision reached main; that one is D-235.
+**Numbering:** D-224 is the id after D-222 and D-223, which branch `claude/b17-1440-1504` took the same day; `tools/next-id.py` printed D-222 free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Pull request #1734's branch first wrote D-224 as "A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release" before this decision reached main; that one is D-235. Pull request #1710's branch first wrote D-224 as "Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no" before this decision reached main; that one is D-236.
 **Answers:** [Q-100](open-questions/tier-3.md) · **Keeps:** [D-22](decisions/D-22.md) - the lease, one id per person, held per Revit on one PC · [D-141](decisions/D-141.md) - each chat's own conversation id, which this does not touch
 **Affects:** [`.mcp.json`](../.mcp.json) · [`platform/Heron.Plugin/.mcp.json`](../platform/Heron.Plugin/.mcp.json) · [`.codex/config.toml`](../.codex/config.toml) · the documented commands in [`tools/jobs/`](../tools/jobs/README.md), the NEEDS-CHECKING groups and docs 38 and 40 · [`tests/test_model_hold.py`](../tests/test_model_hold.py) · NEEDS-CHECKING [OA21](needs-checking/group-oa.md)
 
@@ -2156,7 +2159,7 @@ Every Heron install sends Revit the client id `heron-pc` - the same for everybod
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue #927, rows 5b-1132, 5b-1157 and 5b-1483.
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #927](https://github.com/Ajmalpshaik/Heron-AI/issues/927#issuecomment-7381535252): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
-**Numbering:** pushed first as D-222 on 2026-12-03; another branch took D-222 the same hour, so it is D-225 - never on main under another number.
+**Numbering:** pushed first as D-222 on 2026-12-03; another branch took D-222 the same hour, so it is D-225 - never on main under another number. Pull request #1710's branch first wrote D-225 as "Every job method types each step's card status, and a test holds a typed PROVEN to the card" before this decision reached main; that one is D-237.
 
 The list names each Revit's release and project in front; a process number only breaks a tie. Article 12a stands: a Revit that closes - chosen or assumed - stops the chat, which asks which one now; docs/25's table is corrected. `try-once` takes the calling chat's person from `.mcp.json` when its shell names none and never hands that lease back; Free this model is unchanged.
 
@@ -2166,7 +2169,7 @@ The list names each Revit's release and project in front; a process number only 
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue #928, rows 5b-1375, 5b-1405, 5b-1424, 5b-1426, 5b-1428.
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #928](https://github.com/Ajmalpshaik/Heron-AI/issues/928#issuecomment-7381535913): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
-**Numbering:** pushed first as D-223 on 2026-12-03, renumbered with D-225; never on main under another number.
+**Numbering:** pushed first as D-223 on 2026-12-03, renumbered with D-225; never on main under another number. Pull request #1710's branch first wrote D-226 as "Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own" before this decision reached main; that one is D-238.
 
 Bare "put it back" is Revit's own Undo (D-157); no card claims it, and SHOW_ELEMENTS' table no longer does. "Unhide them" is SHOW_ELEMENTS; "reset the colours" is RESET_GRAPHIC_OVERRIDES, which now declares it. Routing words only, measured.
 
@@ -2267,6 +2270,33 @@ Nine rules from those answers: a contract wrong from birth is corrected as a fix
 A method's own example sentence names the whole job; a sentence that is one tool's single step stays that tool's. A method is never offered through a tool it does not use - a sentence that misses is reworded, and no need is added to buy the offer; `delete-by-id` is never offered beside a find by id. A count is never a layout. A step that changes nothing (SUGGEST and below) may sit in a READ or ANALYZE method, and such a method's risk is never raised to pass the check.
 
 **Full record:** [`decisions/D-244.md`](decisions/D-244.md)
+
+## D-236 — Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-102](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1516#issuecomment-7381543428 - *accept every recommendation as written*, the recommendation being *"Q-102: (c) - keep green/gray as Heron's default, say it once at the start, modeller can say no."* The comment was posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 it is a session's relay of what he said there.
+**Numbering:** D-224 is the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and open branches holding D-218 to D-223. Written as D-224 on 2026-12-03; D-224 was allotted to B17 (pull request #1718) in the parallel-session id allocation, so this is D-236 (renamed with `tools/renumber.py`).
+**Answers:** [Q-102](open-questions/tier-3.md) · **Keeps:** [D-27](decisions/D-27.md) - Heron's defaults are defaults, not law
+**Affects:** [`family-creation`](../brain/skills/family-creation.yaml) Stage 0 item 7 and Stage 2 item 6, the six other family methods that point at it, and the header comments of [`set-family-plane-reference`](../brain/fragments/set-family-plane-reference/fragment.yaml) and [`create-line-style`](../brain/fragments/create-line-style/fragment.yaml). No C#; no card changes status; no method sentence changes.
+
+**Full record:** [`decisions/D-236.md`](decisions/D-236.md)
+
+## D-237 — Every job method types each step's card status, and a test holds a typed PROVEN to the card
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-103](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1549#issuecomment-7381544369 - *accept every recommendation as written*, the recommendation being *"Q-103: (a) - status on every step in all 51; change the old test to check it against the card."* Posted by that session under his login (D-206 item 2).
+**Numbering:** D-225, the next id after this branch's D-224, free on 2026-12-03 as above. Written as D-225 on 2026-12-03; D-225 was allotted to B12 (branch claude/b12-927-928) in the parallel-session id allocation, so this is D-237 (renamed with `tools/renumber.py`).
+**Answers:** [Q-103](open-questions/tier-3.md) · **Keeps:** [D-117](decisions/D-117.md) - `revit_change` refuses a DRAFT, whatever a method types
+**Affects:** [`annotate-a-view`](../brain/skills/annotate-a-view.yaml), [`system-colours`](../brain/skills/system-colours.yaml), [`hvac-spaces-and-zones`](../brain/skills/hvac-spaces-and-zones.yaml), [`tests/test_brain_reachable.py`](../tests/test_brain_reachable.py)
+
+**Full record:** [`decisions/D-237.md`](decisions/D-237.md)
+
+## D-238 — Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-106](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1609#issuecomment-7381545323 - *accept every recommendation as written*, the recommendation being *"Q-106: (b) - Move only says why; lifting a form is a separate tool if ever wanted."* Posted by that session under his login (D-206 item 2).
+**Numbering:** D-226, the next id after this branch's D-225, free on 2026-12-03 as above. Written as D-226 on 2026-12-03; D-226 was allotted to B12 (branch claude/b12-927-928) in the parallel-session id allocation, so this is D-238 (renamed with `tools/renumber.py`).
+**Answers:** [Q-106](open-questions/tier-3.md) · **Source:** [row 5b-2054](fragment-issues/row-5b-2054.md), issue [#1445](https://github.com/Ajmalpshaik/Heron-AI/issues/1445)
+**Affects:** [`move-elements`](../brain/fragments/move-elements/fragment.yaml) - its version 6, built by pull request #1620, is what this decides; only a comment added. No code.
+
+**Full record:** [`decisions/D-238.md`](decisions/D-238.md)
 
 ## D-239 — Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK
 

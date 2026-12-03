@@ -176,16 +176,18 @@ contract:
     - name: findings
       type: IList<string>
 
-proof-held: >
-  History, and no hold now (row 5b-2095, issue #1545): the card went back to DRAFT
-  on 2026-11-26, on the owner's word ("Yes, remove it", row 5b-2062), because
-  version 5's namePrefix has no default where version 4's was the owner's office
-  prefix, so the 2026-11-02 proof no longer described what a modeller gets with
-  no prefix. It is PROVEN again: the proof below, 2026-11-27 (Night Rig 1126,
-  Revit 2020), ran with namePrefix not given and made two starter materials, so
-  it describes version 5's default. Not read here: whether the owner counts it as
-  NEEDS-CHECKING Group RB's RB1 to RB3 run - row 5b-2096, his decision. impl/ did
-  not change, so the fingerprint still matches.
+# THE proof-held: KEY CAME OFF ON 2026-12-03 (row 5b-2096, issue #1546, the
+# owner's answer: a later proof counts only for the cases it really ran). A
+# PROVEN card holds nothing back, and the key said "back to DRAFT". What it
+# said, kept as history: the card went back to DRAFT on 2026-11-26, on the
+# owner's word ("Yes, remove it", row 5b-2062), because version 5's namePrefix
+# has no default where version 4's was the owner's office prefix, so the
+# 2026-11-02 proof no longer described what a modeller gets with no prefix. It
+# is PROVEN again on the proof below, 2026-11-27 (Night Rig 1126, Revit 2020),
+# which ran with namePrefix not given and made two starter materials. That
+# proof counts for NEEDS-CHECKING Group RB's RB1 and RB2, struck on 2026-12-03;
+# RB3 (namePrefix=XYZ_) is still owed. impl/ did not change, so the
+# fingerprint still matches.
 
 proof:
   date: '2026-11-27'

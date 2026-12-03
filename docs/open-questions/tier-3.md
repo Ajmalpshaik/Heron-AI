@@ -1487,7 +1487,7 @@ tried; the 3,785 and the 11 are the branch that fixes row 5b-2080, measured befo
 
 ---
 
-### 🟡 Q-102 — Heron's family method colours every family's reference planes by your own standard: outline and centre planes green, all the rest gray. Keep that for every modeller, or make it an option? *(asked 2026-11-28, from the family method rebuild)*
+### ✅ Q-102 — Heron's family method colours every family's reference planes by your own standard: outline and centre planes green, all the rest gray. Keep that for every modeller, or make it an option? → **(c) Heron's default, said once at the start of each family; the modeller can say no** *(asked 2026-11-28, from the family method rebuild, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1516](https://github.com/Ajmalpshaik/Heron-AI/issues/1516) since 2026-11-28** - the owner answers there.
 
@@ -1505,9 +1505,11 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.** Until then the method keeps your rule for every family, as today. **Not checked:** how other modellers' offices colour reference planes; whether any other method (for example the mass-family one) carries the rule - a search of `brain/skills/` for *Secondary References* found only `family-creation.yaml`; which of #1503's stages would change under each option.
 
+
+**Answer:** (c), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), accepting as written the recommendation on [issue #1516](https://github.com/Ajmalpshaik/Heron-AI/issues/1516#issuecomment-7381543428): *"Q-102: (c) - keep green/gray as Heron's default, say it once at the start, modeller can say no."* Promoted as [D-236](../decisions/D-236.md). **What changed (text only, no C#, no card's status):** `family-creation` Stage 2 item 6 calls the colours *Heron's default plane colours* (D-27: defaults, not law), not *the owner's standing rule*; Stage 0 item 7's one list says them once for the family and that the modeller can say no, and a no leaves every plane on Reference Planes for that family; the six other family methods that pointed at the rule (`detail-`, `profile-`, `door-window-`, `hosted-`, `line-based-`, `mep-fitting-`, `structural-family-creation`) say *Heron's default* too; the header comments of [`set-family-plane-reference`](../../brain/fragments/set-family-plane-reference/fragment.yaml) and [`create-line-style`](../../brain/fragments/create-line-style/fragment.yaml) say the same. No method's own sentences changed. **Not built:** a place that keeps one modeller's choice from family to family - none was asked for; the no is said again for each family.
 ---
 
-### 🟡 Q-103 — Every Heron job method names the card's status beside each step, except three that a test forbids it in. One rule for all 51: change the test, or take the status out of the other 48? *(asked 2026-11-28, from the method rewrite)*
+### ✅ Q-103 — Every Heron job method names the card's status beside each step, except three that a test forbids it in. One rule for all 51: change the test, or take the status out of the other 48? → **(a) Show it everywhere, held to the card by a test** *(asked 2026-11-28, from the method rewrite, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1549](https://github.com/Ajmalpshaik/Heron-AI/issues/1549) since 2026-11-28** - the owner answers there.
 
@@ -1525,9 +1527,11 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.** **Not checked:** how the three read to a chat without the status (the served list carries it; nothing was run in a chat); whether any other test pins the absence of a typed status for another method; the test's own history, beyond its message.
 
+
+**Answer:** (a), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), accepting as written the recommendation on [issue #1549](https://github.com/Ajmalpshaik/Heron-AI/issues/1549#issuecomment-7381544369): *"Q-103: (a) - status on every step in all 51; change the old test to check it against the card."* Promoted as [D-237](../decisions/D-237.md). **What changed:** `annotate-a-view`, `system-colours` and `hvac-spaces-and-zones` type `(STATUS)` beside every capability after a step's `->` - each the status on its card on 2026-12-03 - and their *HOW TO READ IT* says so as the other methods' does. The check in [`tests/test_brain_reachable.py`](../../tests/test_brain_reachable.py) that forbade a typed status in the three **was changed on this answer, not to make a red test pass**: it now asks that every capability after a `->`, and every step the check names, types a status, and that every typed `(PROVEN)` is a PROVEN card - the direction [`tests/test_skills.py`](../../tests/test_skills.py) section 9 holds for the rest - with a planted step that fails it. Run on the three methods as `main` held them, it fails all three (6 checks). No card changed status.
 ---
 
-### 🟡 Q-104 — One of the methods' own sentences, *"check the GFA and FAR of this massing against the brief"*, uses two abbreviations. Spell them out, keep them, or give both? *(asked 2026-11-28, from the final sweep)*
+### ✅ Q-104 — One of the methods' own sentences, *"check the GFA and FAR of this massing against the brief"*, uses two abbreviations. Spell them out, keep them, or give both? → **(c) Both - the GFA/FAR sentence kept, a spelled-out one added** *(asked 2026-11-28, from the final sweep, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1550](https://github.com/Ajmalpshaik/Heron-AI/issues/1550) since 2026-11-28** - the owner answers there.
 
@@ -1543,6 +1547,8 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.** **Not checked:** the routing under (a) or (c) - no sentence was reworded; whether the host's cleaning turns *GFA* and *FAR* into plain words (that is the host's, not seen here); the 17 other all-capitals sentences' own routing; any sentence on a card, not a method.
 
+
+**Answer:** (c), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), accepting as written the recommendation on [issue #1550](https://github.com/Ajmalpshaik/Heron-AI/issues/1550#issuecomment-7381544876): *"Q-104: (c) - keep the GFA/FAR sentence and add the spelled-out one; measure routing first."* **What changed:** [`massing-study`](../../brain/skills/massing-study.yaml) keeps *"check the GFA and FAR of this massing against the brief"* and adds *"check the gross floor area and floor area ratio of this massing against the brief"* beside it. **Measured first** (`tools/score-routing.py --sentences`, lexical, `main` at `896be0e1` against the branch, 71 frozen sentences - every utterance of the methods this change touched, the new sentence and two plain ones): **0 answers changed, 0 bad**; and the methods `heron_brain.lookup` names, asked the same way on both trees: **0 changed** - all four floor-area sentences name `massing-study` on both. The new sentence's first card is `REPORT_MASSES`; the GFA one's is still `CHECK_REBAR_AGAINST_SPEC` on both trees, recorded as [row 5b-2144](../fragment-issues/row-5b-2144.md), not fixed. **Not a rule:** it sets nothing for the 16 other all-capitals sentences, which are file formats and trade names, so no decision was written.
 ---
 
 ### ✅ Q-105 — Before the yes on a delete, may Heron try the delete and put it back, so the number it asks about is Revit's own? → **(a) Yes - the job methods try the delete first** *(asked 2026-12-01, row 5b-2061, answered 2026-12-03)*
@@ -1567,7 +1573,7 @@ No option is recommended here: the session that found this was asked to record t
 
 ---
 
-### 🟡 Q-106 — In a family, should Move elements LIFT a form itself, by changing its own start and end, when a plain move leaves it where it was? *(asked 2026-12-01, from row 5b-2054)*
+### ✅ Q-106 — In a family, should Move elements LIFT a form itself, by changing its own start and end, when a plain move leaves it where it was? → **(b) Move only says why; lifting a form is a separate tool if ever wanted** *(asked 2026-12-01, from row 5b-2054, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1609](https://github.com/Ajmalpshaik/Heron-AI/issues/1609) since 2026-12-01** - the owner answers there.
 
@@ -1582,6 +1588,8 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.** **Not checked:** the Revit rule itself (that a form is held to its sketch plane by the API move), a form on a vertical plane, a blend, sweep or revolve, Revit 2021 to 2027, and your fan family.
 
+
+**Answer:** (b), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), accepting as written the recommendation on [issue #1609](https://github.com/Ajmalpshaik/Heron-AI/issues/1609#issuecomment-7381545323): *"Q-106: (b) - Move only says why; lifting a form is a separate tool if ever wanted."* Promoted as [D-238](../decisions/D-238.md). **Nothing changed for it:** pull request #1620 (`MOVE_ELEMENTS` version 6) already says why a family form did not go up and names the next step, and lifts nothing. The fan-body lift stays one manual step - Extrusion Start and End in Properties, or moving the sketch plane. `MOVE_ELEMENTS` stays DRAFT until NEEDS-CHECKING [Group QS](../needs-checking/group-qs.md) (QS2, QS3, QS8) is run on version 6.
 ---
 
 ### 🟡 Q-107 — "Check the model before I export IFC" reaches the IFC export, a PUBLISH. May the first step of the IFC readiness method claim it, so the method is offered instead? *(asked 2026-12-01, row 132)*
