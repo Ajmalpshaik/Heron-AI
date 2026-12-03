@@ -1472,13 +1472,10 @@ namespace Heron.Revit.Addin
             answer = WithIds(answer, state, Json.ReadString(request, "sendIds"));
 
             if (!writing) return WithCount(answer, counted);
-            // D-230: A CLOSE THE CARD ASKED FOR, decided here - after a clean
-            // run with no group open in the model it was aimed at, and only
-            // after the modeller pressed Close without saving in Revit's box.
-            if (ranOutside) return CloseAfterTheRun(OutsideVerdict(answer, name, apply, askToKeep,
-                                                                   target, counted, described),
-                                                    globals.__heron, app, target, request, client,
-                                                    risk);
+            if (ranOutside) answer = CloseAfterTheRun(answer, globals.__heron, app, target,
+                                                      request, client, risk);   // D-230
+            if (ranOutside) return OutsideVerdict(answer, name, apply, askToKeep, target,
+                                                  counted, described);
             var verdict = WithVerdict(answer, apply, name, rolledBack, keptNote, said,
                                       nothingToAsk,
                                       answered != null && answered != Keep && answered != RestOfJob

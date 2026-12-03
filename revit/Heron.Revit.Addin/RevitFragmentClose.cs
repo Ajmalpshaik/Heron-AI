@@ -103,7 +103,8 @@ namespace Heron.Revit.Addin
         /// The reply with a `close` block when the card asked for a close - and
         /// the close done when the modeller pressed "Close without saving" in
         /// time. The reply unchanged when nothing was asked. Called once, by
-        /// Run, after a clean D-192 run with no group open.
+        /// Run, after a clean D-192 run with no group open - before
+        /// OutsideVerdict adds its words, which say nothing about the close.
         /// </summary>
         private static string CloseAfterTheRun(string reply, IDictionary<string, object> heron,
                                                UIApplication app, Document target, string request,

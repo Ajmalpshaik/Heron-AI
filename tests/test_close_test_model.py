@@ -126,8 +126,9 @@ def binding():
           and "bad_contract" in (raw[raw.find("if (name == CloseWithoutSavingNeed)"):][:1500]),
           "a read, or a card without noGroupOpen, is refused before anything runs")
     check("CloseAsk.Bind(globals.__heron)" in bound, "otherwise it is handed the add-in's ask, and nothing more")
-    check(re.search(r"if\s*\(\s*ranOutside\s*\)\s*return\s+CloseAfterTheRun\(\s*OutsideVerdict\(", text) is not None,
-          "the close is decided after a clean run with no group open - on its verdict")
+    check(re.search(r"if\s*\(\s*ranOutside\s*\)\s*answer\s*=\s*CloseAfterTheRun\(\s*answer,", text) is not None
+          and before(text, "answer = CloseAfterTheRun(answer,", "if (ranOutside) return OutsideVerdict("),
+          "the close is decided after a clean run with no group open, before its own verdict is written")
     import heron_fragment
     check(heron_fragment.AMBIENT.get("closeWithoutSaving") == "Action<string>",
           "the brain knows it as the add-in's, never a value to ask the caller for")
