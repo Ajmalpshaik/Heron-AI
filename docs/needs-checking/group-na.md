@@ -29,7 +29,7 @@ table. Written 2026-11-12, from those records.*
 Model template, saved as "Heron Sketch Lock Test" under `%TEMP%\heron-work\sketch-lock`, Revit 2020. The job
 file is [`tools/jobs/lock-form-sketch-na-2026-11-10.yaml`](../../tools/jobs/lock-form-sketch-na-2026-11-10.yaml)
 (`--dry-run` reads it back and sends nothing); its header has the arrangement. Every line with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|

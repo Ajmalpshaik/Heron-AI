@@ -33,7 +33,7 @@ names one nature per category (the default for a nature left out) - LA3 checks i
 **The model - Group KZ's `loads-kz` scratch project** (KZ1), never a working model. Every write here is
 ROLLED BACK unless the modeller keeps it. The job file is
 [`tools/jobs/create-load-case-la-2026-11-01.yaml`](../../tools/jobs/create-load-case-la-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

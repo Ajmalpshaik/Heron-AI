@@ -32,7 +32,7 @@ one file per fragment, so run them one at a time (or read each record before the
 **The model - a SAVED scratch family, never the owner's own families** (not the KDF diffuser, not
 `Diffuser Flow Arrow_DRAFT.rfa`). File, New, Family, the metric Generic Model template, saved as "Heron Link Angle
 Test" under `%TEMP%\heron-work\link-angle`, **Revit 2024** - a filled region in a 3D family needs Revit 2023 and
-a masking region 2024 (`DRAW_FAMILY_FILLED_REGION`'s card). Every call with `HERON_CLIENT_ID=ajmal-pc`,
+a masking region 2024 (`DRAW_FAMILY_FILLED_REGION`'s card). Every call with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **The arrangement (NE0), made with Heron's own PROVEN tools and KEPT, except one plane drawn by hand:**

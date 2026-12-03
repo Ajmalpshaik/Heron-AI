@@ -78,7 +78,7 @@ panels and never depend on it. At 1500 the four faces carry **36 upright lines a
 an 18000 face, 7 across a 12000 one, 19 up each). Every row's arithmetic is in the cards' `tests/cases.yaml`.
 
 **Needs:** the add-in as it is - nothing in `revit/` changed, so no rebuild - and Changes on. Every line below
-in Git Bash from the Heron folder, with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits
+in Git Bash from the Heron folder, with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits
 are connected, and `< /dev/null`; a by-hand row is `fragment ... --write` without `--apply`, so it is rolled
 back. **Order: JP0, JP1, JP2 to JP8, JP10 to JP16, then JP9 - it changes the rig and the rig is never saved
 after it - then JP17 to JP19.**

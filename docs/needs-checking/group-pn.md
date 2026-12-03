@@ -25,7 +25,7 @@ runs and Ajmal PS signs (D-30). Rebuild and restart Revit first (`python tools/h
 
 **Run it after [Group PK](group-pk.md)'s PK7** (version 5), on the same scratch copy of P1102 MEP in
 `%TEMP%\heron-work\pk`, Revit 2020 - the card's first release - never a working model. The lines below run in
-PowerShell in the Heron folder with `HERON_CLIENT_ID=ajmal-pc` and `< /dev/null`, and `--session <process id>` when two
+PowerShell in the Heron folder with `HERON_CLIENT_ID=heron-pc` and `< /dev/null`, and `--session <process id>` when two
 Revits are connected. Read the document name on every reply.
 
 **Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1221).** Nothing is struck. The card is still DRAFT at version 6 with no run of that version; run it after [Group PK](group-pk.md)'s PK7. Nothing was run again.
