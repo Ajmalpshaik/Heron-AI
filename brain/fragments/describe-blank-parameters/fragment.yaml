@@ -47,6 +47,35 @@ contract:
       role: result
       type: int
 
+proof:
+  date: '2026-12-04'
+  by: Ajmal PS
+  model: P1102 MEP, Revit 2020, session 17256 - the count is NOT recorded because 1,446 elements
+    was measured on Night Tag 1203, the document in front, and this ran against another one
+    (row 15)
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, read-element-parameters with this phase's own values. returned
+    findings 1 item(s) [10 element(s) have Comments but it is empty - these can be f...],
+    flagged 10. inputs came blank from read-element-parameters (10); absent from read-element-parameters
+    (0); parameterName as given. on P1102 MEP
+  negative_case: 'run against ''P1102 MEP'' with parameterName=Length arranged with categories=Ducts,
+    inViewOnly=FloorPlan: Callout of Level 1 HVAC WSHP TYP, parameterName=Length instead -
+    chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-category, read-element-parameters with this
+    phase''s own values. returned findings 0 item(s), flagged 0. inputs came blank from read-element-parameters
+    (0); absent from read-element-parameters (0); parameterName as given. on P1102 MEP'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: 678bc713171295c4
+
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
