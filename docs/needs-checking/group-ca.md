@@ -26,7 +26,7 @@ to type afterwards and read again. Compiles on all eight releases (2026-10-04).
 
 | # | Check | Expected |
 |---|---|---|
-| **CA1** | The run records in `brain/proof-drafts/runs/` read and signed | `accept --by` on the owner's word; until then DRAFT |
+| **CA1** | The run records in `brain/proof-drafts/runs/` read and signed | `accept --by` on the owner's word; until then DRAFT **Proof read 2026-12-03 (R2, a cloud session, no Revit) - still owed.** add-family-parameters is PROVEN at version 4 (signed 2026-11-02, P1102 Family, Revit 2020) but the item asks for the run records of version 2's switchExisting case, which CA2 to CA8 still name as owed - the signature is not struck for that reason. |
 | **CA2** | On a COPY of a family whose nested family has a TYPE parameter linked to a host parameter, that host parameter switched to instance | Refused naming the nested family and its type parameter; nothing switched |
 | **CA3** | On a COPY of a saved family with a type catalogue (.txt) beside it, a catalogue column switched to instance | Refused naming the column; nothing switched |
 | **CA4** | A reporting parameter switched to type | Revit's own refusal quoted first and the whole call rolled back - **record the words**: whether Revit refuses this is not yet measured |
