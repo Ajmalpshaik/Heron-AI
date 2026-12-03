@@ -471,3 +471,8 @@ utterances:
   - space these evenly around a point
   # ...and its semantic identity, which nothing else declares:
   - space copies of these evenly around a centre point
+  # ADDED 2026-12-03, row 5b-1378 (issue #931), on the owner's answer that
+  # day: it reached this card by a hair over CREATE_ROOM_SEPARATION_LINES, a
+  # write, on lexical; declared to hold it. Only the retired
+  # array-elements-radial table claimed it.
+  - space these round a point

@@ -709,7 +709,10 @@ counted whole, as Revit gives its size, and one larger than its face still refus
 another task's - Finalize no longer depends on either. *As built (2026-10-18), from the rows' own status:
 both were fixed and signed PROVEN on 2026-10-06 - `PLACE_FAMILY_INSTANCES` version 2 and
 `FILTER_ELEMENTS_BY_CATEGORY` version 3 (#429); 5b-335's Finalize half is not yet run in Revit, and
-5b-331 is still the owner's.* **Known limits, recorded in row 5b-330:** a panel
+5b-331 is still the owner's.* *Answered 2026-12-03 ([D-232](decisions/D-232.md), issue #922): the inside
+and outside air films are added to every wall, floor and roof U Revit gives from its layers - the inside
+coefficient asked once, the outside one the project's own - and people stay the fraction the density gives;
+every loads figure changes from the next run, and Group CC's CC28 is the run that confirms it.* **Known limits, recorded in row 5b-330:** a panel
 whose middle lies on no Space's face is counted on none; a solid (spandrel) curtain panel is read as a
 curtain panel, so as glass (read in the code, not run on a model).
 

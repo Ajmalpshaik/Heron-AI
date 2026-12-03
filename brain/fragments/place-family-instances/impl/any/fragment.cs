@@ -3,6 +3,13 @@
 // `rotationDegrees` are in scope, and leaves `placed`, `failed`, `readBack`,
 // `tops`, `instanceId`, `refused` and `findings` behind.
 //
+// VERSION 9 (2026-12-03) - A WALL-HOSTED FAMILY IS REFUSED IN A PROJECT, NAMING
+// PLACE_HOSTED_FAMILY (row 5b-211, the owner's answer on issue #917). A door
+// at a point on a wall's centreline went in free-standing and was reported as
+// placed. Read off the family - hosted, Host setting Wall - before anything is
+// placed. A floor-, ceiling- or roof-hosted family, and a nested placement in
+// a family, are placed as before.
+//
 // VERSION 8 (2026-11-21) - A NESTED FAMILY KEPT UPRIGHT ON A PLANE THAT IS NOT
 // LEVEL SAYS SO (row 5b-1883 part 2, issue #902). On Revit 2020 an Always
 // Vertical part nested on the vertical plane `JB Front` was read back "nested
@@ -374,6 +381,32 @@ var planeName = notAsked(workPlane) ? "" : workPlane.Trim();
 if (refused == null && !nestedHere && planeName.Length > 0)
     refused = "workPlane names the plane a NESTED family sits on, in the family being edited. In a project a "
         + "family goes on its level - leave workPlane out. Nothing was placed";
+// ---- VERSION 9: A WALL-HOSTED FAMILY IS REFUSED IN A PROJECT (row 5b-211).
+// A door placed at a point on a wall's line went in FREE-STANDING, cut nothing,
+// and was counted as placed (Project4, Revit 2024, 2026-09-22). Placed at a
+// point it has no wall, so it is refused before anything is placed, naming
+// PLACE_HOSTED_FAMILY, which finds the wall at each point and puts it in. The
+// kind is read off the family - hosted, and its Host setting Wall - as
+// PLACE_HOSTED_FAMILY reads it; never guessed from the category or the name.
+// A family whose Host setting cannot be read is placed as before.
+if (refused == null && !nestedHere && symbol.Family != null)
+{
+    var wallHostKind = FamilyPlacementType.Invalid;
+    try { wallHostKind = symbol.Family.FamilyPlacementType; } catch { wallHostKind = FamilyPlacementType.Invalid; }
+    int? wallHostSetting = null;
+    try
+    {
+        var hostParameter = symbol.Family.get_Parameter(BuiltInParameter.FAMILY_HOSTING_BEHAVIOR);
+        if (hostParameter != null && hostParameter.StorageType == StorageType.Integer)
+            wallHostSetting = hostParameter.AsInteger();
+    }
+    catch { wallHostSetting = null; }
+    if (wallHostKind == FamilyPlacementType.OneLevelBasedHosted
+        && wallHostSetting == (int)FamilyHostingBehavior.Wall)
+        refused = familyWords + " is a wall-hosted family - a door or a window goes INTO a wall, and placed at a "
+            + "point here it would stand free with no wall cut. Ask PLACE_HOSTED_FAMILY instead: it finds the "
+            + "wall at each point and puts it in. Nothing was placed";
+}
 if (refused == null && nestedHere && structural)
     refused = "In the family being edited a nested component is placed non-structurally, as Revit's family "
         + "creation call places it - a column or a footing is a project's. Say non-structural, or leave the "

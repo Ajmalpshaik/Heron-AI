@@ -231,10 +231,12 @@ def proven_releases(frag):
         found[release] = "proof"
     stale = []
     rows = release_entries(frag)
-    # Hashed only when there is an entry to hold against it.
-    current = frag.fingerprint() if rows and hasattr(frag, "fingerprint") else None
     for row in rows:
         name = str(row["release"])
+        # Each entry as IT measured the code - with the contract when it
+        # says it covers it (row 5b-1153), the implementation alone when not.
+        current = (frag.proof_fingerprint(row) if hasattr(frag, "proof_fingerprint")
+                   else frag.fingerprint() if hasattr(frag, "fingerprint") else None)
         if not current or str(row.get("fingerprint") or "") != current:
             stale.append(name)
             continue

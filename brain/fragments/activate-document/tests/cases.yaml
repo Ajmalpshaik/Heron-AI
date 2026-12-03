@@ -39,7 +39,35 @@ positive:
       out of 3 when the one brought forward already had a window, 0 out of 1
       when it was opened from its file
 
+  - given: >
+      version 4 (row 5b-475) - detach=true and the path of a CLOSED workshared
+      central file (a scratch copy), another project in front
+    expect: >
+      activated true, detachedAfter TRUE, the title Revit gives a detached
+      model in front, and a finding that it was opened DETACHED with its
+      worksets kept. LOOK AT THE CENTRAL FILE IN EXPLORER: its time did not
+      move. No dialog was left waiting
+
+  - given: version 4 - audit=true and the path of a closed project
+    expect: >
+      activated true, the project in front, and a finding that Revit was asked
+      to audit it - and NO claim of what the audit found
+
 negative:
+  - given: >
+      version 4 - detach=true and the path of a project that is ALREADY OPEN
+      in this Revit (in front, and again behind)
+    expect: >
+      activated false, problem "already open", a finding that it was NOT
+      opened detached and to close it first, and nothing brought forward -
+      wasAlready false. A card that brought it forward and said "detached"
+      fails it
+
+  - given: version 4 - detach=true and the path of a project that is NOT workshared
+    expect: >
+      activated false, problem "not workshared", nothing opened, and a
+      finding that there is no central to detach from
+
   - given: a path with no file at it
     expect: >
       activated false, activeAfter unchanged, and the path said back. Checked

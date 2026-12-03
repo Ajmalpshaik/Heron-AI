@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -38,7 +38,27 @@ capability: LABEL_FAMILY_DIMENSION
 # card: "widen ... no duplicate tools, same kind of work 2 tools no need".
 # FRAGMENT-ISSUES row 5b-1498. A LENGTH parameter takes version 2's path
 # unchanged; no need was added, so a version 2 caller binds as before.
-version: 3
+#
+# VERSION 4 (2026-12-03) - A RELABEL, AND ONE PARAMETER ON A SECOND PAIR OF
+# PLANES, and back to DRAFT. FRAGMENT-ISSUES row 5b-1482, GitHub issue #920:
+# the owner (Ajmal PS) accepted on 2026-12-03 the recommendation "Yes to a
+# relabel mode. Also allow one parameter on a second plane pair that shares no
+# plane with the first." Seen 2026-11-08 on Revit 2024 building a window from
+# Metric Window.rft: the template's Width dimension could not be given an
+# instance "Window Width" (this card only added labels, and refused a pair a
+# labelled dimension already measures), and Frame Width could not label a
+# second pair, so the window grew four formula copies of it. relabelExisting
+# (new, optional) changes - or, with parameterName left empty, clears - the
+# label of the ONE labelled dimension measuring exactly fromPlane to toPlane,
+# behind the same guard and read-back as a new label; a distance only.
+# `replacedLabel` (new) names the label it carried. parameterName may now be
+# left out (absent "") - only a relabel reads that as "clear"; any other call
+# is refused as before for naming no parameter. A call without
+# relabelExisting on planes no label of its parameter touches runs version
+# 3's lines unchanged. Version 3 was PROVEN on 2026-11-12 (the proof block
+# below, kept as the record of what it proved); its C# moved, so it is DRAFT
+# until NEEDS-CHECKING Group RZ is run (D-30).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -58,11 +78,24 @@ purpose: >
   difference of more than half a millimetre refuses the call with both numbers,
   naming SET_FAMILY_TYPE_VALUES.
 
-  **ONE LABEL PER PARAMETER, AND PER PAIR OF PLANES.** A parameter that already
-  labels a dimension is refused a second one, and so is a pair of planes that a
-  labelled dimension already measures: two dimensions driving one parameter fight as soon as
-  anything moves - reported from an earlier family build, where a rebuild left
-  the old plane-to-plane dimension behind beside its replacement.
+  **ONE LABEL PER PAIR OF PLANES, AND A PARAMETER ON A SECOND PAIR ONLY IF
+  IT SHARES NO PLANE.** A pair of planes that a labelled dimension already
+  measures is refused a second label - a rebuild once left the old dimension
+  behind beside its replacement, and the two fought. A parameter that already
+  labels a dimension may label another pair of planes that shares no plane
+  with the first (version 4) - two frame widths on opposite sides of one
+  window, with no formula copy; sharing a plane is still refused, as the two
+  would fight through it. An angle keeps one label per parameter.
+
+  **A RELABEL (version 4, 2026-12-03, FRAGMENT-ISSUES 5b-1482).** With
+  relabelExisting=true nothing new is drawn: the ONE labelled dimension that
+  measures exactly the two planes has its label changed to the parameter
+  named - the template's Width dimension given an instance "Window Width" -
+  or, with no parameter named, cleared to a plain dimension. The same guard
+  first (the parameter must already hold the distance), the same read-back
+  after (the label, the reading, both planes where they were), and the old
+  label is named in `replacedLabel`; the old parameter is kept. A distance
+  only - an angle, or a centre plane, is refused with it.
 
   **THE EQ NEEDS THE CENTRE PLANE MIDWAY.** An EQ dimension moves the planes
   until both sides are equal, so a centre plane that is not already midway is
@@ -153,9 +186,13 @@ contract:
     # or an ANGLE parameter - "Arrow Angle" - and the two planes are then two
     # reference planes that meet, labelled with an angular dimension. Which
     # one is read from the parameter's own kind, so no need was added.
+    # VERSION 4: may be left out - only with relabelExisting, where it CLEARS
+    # the label; any other call naming none is refused as before.
     - name: parameterName
       type: string
       source: request
+      optional: true
+      absent: ""
     # A plane midway between the two to keep them equal about - "Center
     # (Left/Right)". Empty for a one-sided size such as a height.
     - name: centrePlane
@@ -170,6 +207,14 @@ contract:
     # why, when the other end is a level, pinned or the origin (the free end
     # is then the only one a flex can move) or a centre plane's EQ is asked.
     - name: pinFreeEnd
+      type: bool
+      source: request
+      optional: true
+    # VERSION 4. true changes the label of the ONE labelled dimension that
+    # measures exactly fromPlane to toPlane, instead of drawing a new one -
+    # to parameterName, or cleared when parameterName is empty. A distance
+    # only. Left out, a new dimension is drawn and labelled as before.
+    - name: relabelExisting
       type: bool
       source: request
       optional: true
@@ -204,6 +249,11 @@ contract:
       # the write.
       role: result
       type: double
+    - name: replacedLabel
+      # Version 4. On a relabel, the label the dimension carried before -
+      # kept as a parameter, driving nothing there now. Empty for a new label.
+      role: result
+      type: string
     - name: notAFamily
       role: accounting
       type: bool
@@ -344,10 +394,16 @@ compatibility-note: >
 #   "dimension the grids and levels"              -> CREATE_LINEAR_DIMENSION, version 5
 #                                                    (CREATE_DIMENSION's version 4
 #                                                    until 2026-11-01)
+#   "change the label of the width dimension to Window Width"
+#                                                 -> here, version 4,
+#                                                    relabelExisting=true
 #   "delete this parameter even though it labels a dimension"
 #                                                 -> DELETE_FAMILY_PARAMETERS
 #                                                    with unlabelFirst; this
-#                                                    card only ever ADDS a label
+#                                                    card adds a label, or
+#                                                    changes or clears one
+#                                                    (version 4) - it never
+#                                                    deletes a parameter
 
 utterances:
   - label the width dimension with the Width parameter
@@ -358,3 +414,5 @@ utterances:
   - keep it centred as it resizes
   # VERSION 3 (2026-11-11): an angle.
   - label the angle between these planes with Arrow Angle
+  # VERSION 4 (2026-12-03, row 5b-1482): a relabel.
+  - change the label of the width dimension to Window Width

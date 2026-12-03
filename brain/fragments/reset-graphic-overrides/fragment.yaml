@@ -127,3 +127,7 @@ utterances:
   - remove the colours
   - reset the graphics on these
   - put the colours back
+  # ADDED 2026-12-03 - the owner's answer on issue #928 (D-226): "reset the
+  # colours" is this card, bare "put it back" is Revit's own Undo. Measured
+  # before: lexical sent it to COLOR_BY_PARAMETER, which COLOURS a view.
+  - reset the colours

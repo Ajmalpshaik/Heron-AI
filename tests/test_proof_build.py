@@ -558,7 +558,9 @@ def test_the_line_under_an_answer():
         start = server.find("def %s(" % door)
         end = server.find("\n@server.tool()", start + 1)
         body = server[start:end if end > 0 else len(server)]
-        check(start >= 0 and "_build_line(capability, folder, session)" in body,
+        # The door's path joined the call on 2026-12-03 (row 5b-1153), so
+        # the call is matched up to the session, which every door still passes.
+        check(start >= 0 and "_build_line(capability, folder, session" in body,
               "%s says it under its answer" % door)
     start = server.find("def _build_line(")
     body = server[start:server.find("\ndef ", start + 1)] if start >= 0 else ""

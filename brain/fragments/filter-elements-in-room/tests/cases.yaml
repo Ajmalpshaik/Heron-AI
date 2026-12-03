@@ -20,7 +20,33 @@ positive:
       windows in outside. Version 1 put windows like these outside (row
       5b-1485)
 
+  # VERSION 3 (rows 5b-175, 5b-1857, issue #923). NOT RUN - Group SC.
+  - given: >
+      a room whose Upper Limit stops at the ceiling (Limit Offset 2700) and
+      one air terminal in plan of it with its insertion point at 3000 mm, in
+      the ceiling void below the next storey level; that room
+    expect: >
+      the air terminal is in elements and in inCeilingVoid - in the room below
+      it, the owner's rule. Version 2 put it in outside (NEEDS-CHECKING AJ5)
+
+  - given: version 3 - a space, and the duct accessories in its ceiling void (row 5b-1857)
+    expect: >
+      every accessory in plan of the space counted in it, the same ones
+      COUNT_BY_SPATIAL_CONTAINER puts in that space
+
 negative:
+  # VERSION 3. NOT RUN - Group SC.
+  - given: >
+      the same room, and an air terminal in plan of it on the storey ABOVE -
+      at or above the next storey level up, not in this room's ceiling void
+    expect: >
+      it is in outside, never in inCeilingVoid - the ceiling void ends at the
+      top of the room's own storey
+
+  - given: version 3 - an air terminal in plan of the room but BELOW its floor
+    expect: >
+      it is in outside. Only the void above a room is the room's
+
   # VERSION 2 (row 5b-1485).
   - given: >
       the same project; room Room 7, elements Room 8's windows and a door

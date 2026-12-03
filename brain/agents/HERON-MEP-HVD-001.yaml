@@ -72,10 +72,17 @@ allowed-tools: []
 
 timeout-seconds: 10
 
+# CORRECTED 2026-12-03, AS A FIX AND NOT A MAJOR VERSION (row 5b-1130, the
+# owner's answer on issue #913). Until then this listed NEEDS_REQUEST_VALUES,
+# UNUSABLE_REQUEST_VALUES and UNKNOWN_CALCULATION - words the code never
+# sent. The code answers with `status` missing, refused or unknown, which is
+# what every chat has always been given; the contract was wrong from the day
+# it was written, so it takes the code's words, in capitals because a
+# failure name is UPPER_CASE (heron_contract.validate).
 failures:
-  - NEEDS_REQUEST_VALUES
-  - UNUSABLE_REQUEST_VALUES
-  - UNKNOWN_CALCULATION
+  - MISSING
+  - REFUSED
+  - UNKNOWN
 
 retry:
   attempts: 0
