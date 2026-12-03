@@ -28,7 +28,7 @@ first one, which is the exact failure the binding exists to prevent.
     How it was bound   What changed            What happens
     ----------------   --------------------    ------------------------------
     ASSUMED            a second Revit appears  ASK. They never chose this one
-    ASSUMED            it closed               quietly take the remaining one
+    ASSUMED            it closed               STOP. Article 12a, like a choice
     CHOSEN             more Revits appear      keep it. Do not nag
     CHOSEN             it closed               STOP. Never slide onto another
 
@@ -39,6 +39,13 @@ frightening one.
 
 The binding lives for the life of this MCP server, which is the life of one
 chat. That is the correct scope: one chat, one Revit.
+
+THE SECOND ROW WAS "quietly take the remaining one" until 2026-12-03, and
+docs/25's own table said so against Article 12a - "If the bound session
+closes, stop and say so - never slide onto another one" (row 5b-1157). The
+owner kept the Article (issue #927, D-222): one Revit that closes is the same
+stop, chosen or assumed, because guessing the project is the worst mistake
+Heron can make. The cost is one question after a Revit restart.
 """
 
 import os
@@ -115,6 +122,14 @@ def version_for_filter(live, chosen_pid, chosen_explicitly):
             if one.pid == chosen_pid:
                 return one.revit_version, ("chosen" if chosen_explicitly
                                            else "assumed, not chosen")
+        if not chosen_explicitly:
+            # AN ASSUMED REVIT THAT HAS CLOSED STOPS THE WALL TOO - Article
+            # 12a, kept by the owner on 2026-12-03 (row 5b-1157, D-222). It
+            # used to fall to the branch below and take the survivor's
+            # release as "the only Revit connected"; resolve() now stops
+            # there and asks, so the wall must not name a release the chat
+            # will not use.
+            return None, "the Revit this chat was using has closed"
         if chosen_explicitly:
             # A CHOICE THAT HAS CLOSED IS NOT AN INVITATION TO TAKE THE NEXT
             # ONE, and the old code took it. With the chosen Revit gone and
@@ -185,10 +200,19 @@ class SessionBinding(object):
         lease-exempt.
         """
         lines = []
+        labels = [_label(b) for b in sessions]
         for index, b in enumerate(sessions, 1):
             mark = "  <- currently in use" if b.pid == self._pid else ""
-            lines.append("  %d) Revit %s   (session %s)  %s%s"
-                         % (index, b.revit_version, b.pid, bridge.availability(b), mark))
+            label = labels[index - 1]
+            # THE PROCESS NUMBER ONLY TO BREAK A TIE - row 5b-1132, the
+            # owner's answer on issue #927 (D-222). A person chooses by list
+            # number and reads the project; two lines that would read the
+            # same - two Revit 2024s with one project, or with none named -
+            # are told apart by the session number, and no other line has one.
+            if labels.count(label) > 1:
+                label += ", session %s" % b.pid
+            lines.append("  %d) %s   %s%s"
+                         % (index, label, bridge.availability(b), mark))
         return "\n".join(lines)
 
     # ----------------------------------------------------------------- choose
@@ -271,8 +295,17 @@ class SessionBinding(object):
                     "Choose one to carry on. Nothing has been sent to Revit."
                     % (lost, self.describe(live)),
                     live)
-            # Never explicitly chosen, so there is nothing of theirs to
-            # contradict. Fall through and pick again.
+            # ONLY ASSUMED, AND IT STILL STOPS - Article 12a, kept by the
+            # owner on 2026-12-03 (row 5b-1157, issue #927, D-222). This fell
+            # through and bound the remaining Revit without a word, and the
+            # chat was never told it had changed Revit: the model pin holds
+            # no process id, so the same model open in the other Revit passed.
+            raise NotBound(
+                "The Revit this chat was using has closed, so Heron has stopped rather than "
+                "moving to another one on its own.\n\nStill connected:\n%s\n\n"
+                "Which one now? Choose one to carry on. Nothing has been sent to Revit."
+                % self.describe(live),
+                live)
 
         if len(live) == 1:
             # The ordinary case, and it must feel exactly as it always did:
@@ -286,6 +319,15 @@ class SessionBinding(object):
             "%s\n\nWhich one? Nothing has been sent to Revit."
             % (len(live), self.describe(live)),
             live)
+
+
+def _label(b):
+    """'Revit 2024 - Tower A' for one picker line: the release and the model
+    in front, as that Revit's lease-exempt `info` names it, or 'no model
+    named' when it names none. Never a process number - describe adds one
+    only to tell two equal lines apart (row 5b-1132)."""
+    named = bridge.open_model_named(b)
+    return "Revit %s - %s" % (b.revit_version, named if named else "no model named")
 
 
 def _nothing_connected(starting, mismatched):

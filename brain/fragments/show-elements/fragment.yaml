@@ -106,7 +106,13 @@ compatibility-note: >
 #   "hide these"                        -> HIDE_ELEMENTS
 #   "show me only these"                -> ISOLATE_ELEMENTS
 #   "show them again" / "unhide"        -> here
-#   "reset the view" / "put it back"    -> here, permanent false
+#   "reset the view"                    -> here, permanent false
+#   "put it back", said bare            -> NO CARD. Revit's own Undo
+#                                          (revit_undo_last, D-157): the
+#                                          owner's answer on issue #928,
+#                                          2026-12-03 (D-223). "Unhide them"
+#                                          is here; "reset the colours" is
+#                                          RESET_GRAPHIC_OVERRIDES
 #   "the ducts are not showing at all"  -> SET_CATEGORY_VISIBILITY, which is a
 #                                          different cause with the same symptom:
 #                                          a whole category switched off, not

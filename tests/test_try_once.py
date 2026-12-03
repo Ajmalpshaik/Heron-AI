@@ -419,6 +419,81 @@ def test_try_once(draft, once_path):
     check(code == 2, "try-once takes no --write: whether it stays is Keep, not a flag")
 
 
+def test_the_chats_lease(draft, once_path):
+    """Row 5b-1483, D-222: try-once shares the calling chat's lease."""
+    print("\n4b. try-once runs on the calling chat's lease, and never hands it back")
+    share = getattr(CLIENT, "share_chat_lease", None)
+    check(share is not None, "the client can take the calling chat's lease")
+    if draft is None:
+        return
+
+    class Counted(FakeBridge):
+        def __init__(self, answers):
+            FakeBridge.__init__(self, answers)
+            self.released = 0
+
+        def release(self):
+            self.released += 1
+
+    expected = None
+    try:
+        with io.open(os.path.join(ROOT, ".mcp.json"), encoding="utf-8") as fh:
+            expected = json.load(fh)["mcpServers"]["heron"]["env"]["HERON_CLIENT_ID"]
+    except (OSError, ValueError, KeyError):
+        pass
+    saved_env = os.environ.pop("HERON_CLIENT_ID", None)
+    saved_id = CLIENT.CLIENT_ID
+    CLIENT.CLIENT_ID = "a-stranger-0001"
+    try:
+        # A SHELL WITH NO HERON_CLIENT_ID - the chat's own Bash. The 2026-11-08
+        # run was refused session_in_use four times here, by the same chat.
+        bridge = Counted(kept_reply)
+        if os.path.isfile(once_path):
+            os.remove(once_path)
+        code, _ = try_once(draft, bridge, once_path)
+        check(code == 0 and expected is not None and CLIENT.CLIENT_ID == expected,
+              "with no HERON_CLIENT_ID it is the person .mcp.json names, the chat's "
+              "own lease - %r, wanted %r" % (CLIENT.CLIENT_ID, expected))
+        check(bridge.released == 0,
+              "and the chat's lease is left alone, not handed back (released %d)"
+              % bridge.released)
+
+        if share is not None:
+            empty = tempfile.mkdtemp(prefix="heron-no-mcp-json-")
+            try:
+                CLIENT.CLIENT_ID = "a-stranger-0002"
+                check(share(empty, environ={}) is False
+                      and CLIENT.CLIENT_ID == "a-stranger-0002",
+                      "a folder with no .mcp.json keeps the command's own id and lease")
+                with io.open(os.path.join(empty, ".mcp.json"), "w", encoding="utf-8") as fh:
+                    fh.write('{"mcpServers": {"heron": {"env": {}}}}')
+                check(share(empty, environ={}) is False,
+                      "and so does one that names no HERON_CLIENT_ID")
+                check(share(empty, environ={"HERON_CLIENT_ID": "set-here"}) is True,
+                      "HERON_CLIENT_ID already set is the chat's lease: shared, not handed back")
+            finally:
+                shutil.rmtree(empty, ignore_errors=True)
+
+            # NO LEASE TO SHARE: the command's own lease is handed back, as before.
+            real = CLIENT.share_chat_lease
+            CLIENT.share_chat_lease = lambda root, environ=None: False
+            try:
+                own = Counted(kept_reply)
+                os.remove(once_path)
+                try_once(draft, own, once_path)
+                check(own.released == 1,
+                      "a lease of the command's own is handed back once (released %d)"
+                      % own.released)
+            finally:
+                CLIENT.share_chat_lease = real
+    finally:
+        CLIENT.CLIENT_ID = saved_id
+        if saved_env is not None:
+            os.environ["HERON_CLIENT_ID"] = saved_env
+        if os.path.isfile(once_path):
+            os.remove(once_path)
+
+
 def parse_try_once(*tokens):
     captured = {}
 
@@ -733,6 +808,7 @@ def main():
         test_the_setting()
         draft = library_fragment("MODIFY", "DRAFT")
         test_try_once(draft, once_path)
+        test_the_chats_lease(draft, once_path)
         test_validate_kept(draft, once_path, workspace)
         test_the_brain(workspace)
         test_the_author()
