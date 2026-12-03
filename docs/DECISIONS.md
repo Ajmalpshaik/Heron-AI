@@ -259,6 +259,7 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
+| [D-228](#d-228--how-the-add-in-guards-changes-a-cards-status-and-proof-are-not-a-chats-to-write-a-move-takes-the-selection-first-revits-own-deletions-are-listed-apart-and-a-copy-between-projects-keeps-this-projects-types) | How the add-in guards changes: a card's status and proof are not a chat's to write, a move takes the selection first, Revit's own deletions are listed apart, and a copy between projects keeps this project's types | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2043,3 +2044,13 @@ A method's `offered-when-said` lists words a request must say, one at least, for
 A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
+
+## D-228 — How the add-in guards changes: a card's status and proof are not a chat's to write, a move takes the selection first, Revit's own deletions are listed apart, and a copy between projects keeps this project's types
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #910](https://github.com/Ajmalpshaik/Heron-AI/issues/910#issuecomment-7381530468): *"accept every recommendation in the "Recommendation for Ajmal (Q1)" comment above, as written."*
+**Numbering:** written first as D-218, the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217; before it was pushed, open pull request #1695 was holding D-218 to D-221 and other branches D-222 to D-227, so it is D-228 - the next free id the tool then printed - never pushed or on main under another number.
+**Written by:** nested session B1, which did not hear him; it built the answer from that comment (D-206 item 2).
+
+Issue #910's six rows, answered: `heron-guard` refuses a hand edit that writes a card's proof or raises it to PROVEN with no proof under it (5b-1155); a move takes the selection, else the active view, the whole model only when the modeller says so, and its preview's first line says which (5b-666); the Delete box keeps D-142's whole count and lists Revit's Automatic Sketch Dimensions and what Revit remakes in the same run on lines of their own (5b-1579, 5b-1700); a copy between projects keeps this project's types - the ambient need `duplicateTypes`, and a dialog-watch row for the PROVEN copy tools whose code is unchanged (5b-1429, 5b-2075). Built, not run in Revit - Group SE.
+
+**Full record:** [`decisions/D-228.md`](decisions/D-228.md)

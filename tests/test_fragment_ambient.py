@@ -41,7 +41,11 @@ LOAD_FAMILY = os.path.join(ROOT, "brain", "fragments", "load-family")
 # The add-in's constants for the ambient needs it binds by name. `doc`, `uidoc`
 # and `app` are fields on the globals object and need no constant.
 CONSTANTS = ("EditScopeNeed", "FamilyLoadNeed", "NoTransactionNeed", "WaitsForModellerNeed",
-             "SaveWhenKeptNeed", "SaveOtherWhenKeptNeed", "NoGroupNeed")
+             "SaveWhenKeptNeed", "SaveOtherWhenKeptNeed", "NoGroupNeed", "DuplicateTypesNeed")
+
+# D-228 (issue #910): the copy that answers Revit's "Duplicate Types" question
+# with this project's types, through the ambient need the add-in supplies.
+INSERT_VIEWS = os.path.join(ROOT, "brain", "fragments", "insert-views-from-file")
 
 # Q-69 (2026-11-16): the card that asks the add-in for a save after the group.
 SAVE_DOCUMENT = os.path.join(ROOT, "brain", "fragments", "save-document")
@@ -87,6 +91,34 @@ def run():
         if ('lines.Append("%s ")' % declared) not in text:
             failures.append("the add-in's prologue for '%s' is not typed %s, which is "
                             "what AMBIENT declares" % (family, declared))
+
+    # D-228: THE DUPLICATE TYPES ANSWER. Typed in the prologue as AMBIENT
+    # says, always this project's types, and declared by the copy that met
+    # the box on Revit 2020 (row 5b-2075) and handed to its CopyPasteOptions.
+    dup = names.get("DuplicateTypesNeed")
+    if dup and dup in heron_fragment.AMBIENT:
+        declared = heron_fragment.AMBIENT[dup]
+        if ('lines.Append("%s ")' % declared) not in text:
+            failures.append("the add-in's prologue for '%s' is not typed %s, which is "
+                            "what AMBIENT declares" % (dup, declared))
+    keeper = text[text.find("class KeepThisProjectsTypes"):][:3000] \
+        if "class KeepThisProjectsTypes" in text else ""
+    if "return DuplicateTypeAction.UseDestinationTypes;" not in keeper \
+            or "DuplicateTypeAction.Abort" in keeper:
+        failures.append("the add-in's Duplicate Types answer is not always this project's "
+                        "types (UseDestinationTypes) - D-228")
+    views_card = yaml.safe_load(io.open(os.path.join(INSERT_VIEWS, "fragment.yaml"),
+                                        encoding="utf-8").read())
+    views_need = {n["name"]: n for n in views_card["contract"]["needs"]}.get("duplicateTypes")
+    views_code = io.open(os.path.join(INSERT_VIEWS, "impl", "any", "fragment.cs"),
+                         encoding="utf-8").read()
+    if views_need is None or heron_fragment.need_source(views_need) != "ambient" \
+            or views_need.get("type") != heron_fragment.AMBIENT.get("duplicateTypes"):
+        failures.append("insert-views-from-file does not declare duplicateTypes as the "
+                        "ambient need AMBIENT names - row 5b-2075")
+    elif "SetDuplicateTypeNamesHandler(duplicateTypes)" not in views_code:
+        failures.append("insert-views-from-file declares duplicateTypes and never hands it "
+                        "to its CopyPasteOptions - Revit still asks, and Heron cancels")
 
     # Q-69: THE SAVE THE ADD-IN DOES AFTER THE GROUP, asked for through an
     # ambient need. Its prologue type must be AMBIENT's, and the card that
