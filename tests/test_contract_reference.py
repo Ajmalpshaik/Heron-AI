@@ -30,6 +30,11 @@ WHAT IT PROVES
   5. EVERYTHING ELSE WRONG WITH A CONTRACT IS ASKED OF ITS OWNER.
 
   6. THE PAGE IS WRITTEN, AND EVERY FINDING ON IT IS REAL.
+
+  7. A STATUS WORD IS A REFUSAL THE CODE CAN SEND (row 5b-1130, 2026-12-03).
+     An agent that answers `"status": "unknown"` refuses by that word, and
+     a contract declaring UNKNOWN is a promise kept. A status word only in
+     prose is not. The HVAC and fire contracts read no UNREACHABLE line.
 """
 
 import ast
@@ -291,6 +296,36 @@ def one(change):
           "all %d finding(s) checked against the source" % findings)
     check(not any(row["no_file"] for row in rows),
           "and every contract has a file that claims it")
+
+    print("\n7. a status word is a refusal the code can send (row 5b-1130)")
+    path = written('''
+"""Answers with status missing - this prose is not read."""
+
+
+def run(key, known):
+    if key not in known:
+        return {"status": "unknown", "known": known}
+    status = "refused" if key == "bad" else ("missing" if not key else "ok")
+    return {"status": status}
+
+
+def later():
+    return {"note": "pending"}
+''')
+    try:
+        could = GEN.mentions(path)
+        for word in ("UNKNOWN", "REFUSED", "MISSING", "OK"):
+            check(word in could, "%s, a status word the code answers, "
+                  "is one it can send" % word)
+        check("PENDING" not in could,
+              "a word under another key is not a status word")
+    finally:
+        os.unlink(path)
+    for row in rows:
+        if row["agent"] in ("HERON-MEP-HVD-001", "HERON-MEP-FPD-002"):
+            check(not row["unreachable"] and not row["undeclared"],
+                  "%s: its contract names the code's words (%s)"
+                  % (row["agent"], ", ".join(row["failures"])))
 
     print()
     if FAILURES:

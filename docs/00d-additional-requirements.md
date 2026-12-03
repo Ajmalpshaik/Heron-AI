@@ -620,6 +620,12 @@ This allows different models later without rebuilding Heron.
 > [row 5b-1839](fragment-issues/row-5b-1839.md)); still no tool the server serves reaches them
 > (`python tools/module-reach.py --list`).
 >
+> **2026-12-03: retired.** [D-198](decisions/D-198.md) item 2 (2026-11-24) removed `heron_router.py`,
+> `heron_provider.py` and `heron_availability.py`; none is in the tree, and the owner closed
+> [row 5b-1839](fragment-issues/row-5b-1839.md) on issue #913 that day as retired. The sentences above
+> about the modules are history. [37](37-the-provider-adapter.md) is marked retired and
+> NEEDS-CHECKING K3 is struck.
+>
 > **Corrected in place** ([D-139](DECISIONS.md#d-139--the-four-parts-of-the-specification-are-corrected-in-place-where-a-fact-is-wrong-or-an-accepted-decision-settled-it-and-the-original-words-stay-beside-the-correction)):
 > the line now has the host choosing and calling the model, with no Model Router in Heron, and the
 > original is folded under it - [D-65](DECISIONS.md) (task to model is the host's, *"Retired from Heron's

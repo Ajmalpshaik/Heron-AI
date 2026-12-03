@@ -2174,8 +2174,9 @@ def revit_change(capability: str = "", values: str = "",
     # a fragment that is not PROVEN is now refused before it is sent (D-117).
     #
     # A PROOF TAKEN ON ANOTHER ADD-IN OR REVIT BUILD IS SAID, NOT REFUSED -
-    # `_build_line`, D-174. The fingerprint gate above is unchanged.
-    build = _build_line(capability, folder, session)
+    # `_build_line`, D-174. The fingerprint gate above is unchanged. So is a
+    # release or a path its proof never ran on (row 5b-1153).
+    build = _build_line(capability, folder, session, "write")
     if build:
         lines.append("")
         lines.append(build)
@@ -3155,7 +3156,7 @@ def _proof_line(capability, folder):
             % (capability, status, where, when))
 
 
-def _build_line(capability, folder, session):
+def _build_line(capability, folder, session, path=None):
     """
     One sentence when the proof was taken on another add-in or Revit build
     than the one that just ran it - or "" for anything else.
@@ -3168,7 +3169,11 @@ def _build_line(capability, folder, session):
     refuses on D-30's fingerprint, read from the card alone; a proof on another
     build is said under the answer and never stops a change being kept.
     """
-    return brain.proof_build_line(capability, folder, bridge.built_on_of(session))
+    built = bridge.built_on_of(session)
+    said = [one for one in (brain.proof_build_line(capability, folder, built),
+                            brain.proof_scope_line(capability, folder, built, path)
+                            if path else "") if one]
+    return "\n".join(said)
 
 
 def _shown_elsewhere(root, folder, capability):
@@ -3422,8 +3427,9 @@ def revit_read(capability: str = "", values: str = "",
 
     lines.append("")
     lines.append(_proof_line(capability, folder))
-    # AND WHICH BUILD IT WAS PROVED ON, said only when that has moved.
-    build = _build_line(capability, folder, session)
+    # AND WHICH BUILD, RELEASE AND PATH IT WAS PROVED ON, said only when one
+    # has moved - never refused (D-174, row 5b-1153).
+    build = _build_line(capability, folder, session, "read")
     if build:
         lines.append(build)
     # SAID FROM THE ADD-IN'S COUNT, NOT FROM "NO TRANSACTION" ALONE - row
@@ -3661,8 +3667,9 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
 
     lines.append("")
     lines.append(_proof_line(capability, folder))
-    # AND WHICH BUILD IT WAS PROVED ON, said only when that has moved.
-    build = _build_line(capability, folder, session)
+    # AND WHICH BUILD, RELEASE AND PATH IT WAS PROVED ON, said only when one
+    # has moved - never refused (D-174, row 5b-1153).
+    build = _build_line(capability, folder, session, "read")
     if build:
         lines.append(build)
     if isinstance(counted, int):

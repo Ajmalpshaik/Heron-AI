@@ -44,6 +44,7 @@ is the truth.
 
 import copy
 import io
+import json
 import os
 import re
 import sys
@@ -1268,8 +1269,22 @@ class Fragment(object):
                 found.append(repo_relative(full, self.root))
         return sorted(found)
 
-    def fingerprint(self):
-        """One hash over the content of the implementation.
+    def fingerprint(self, covers=None):
+        """One hash over the content of the implementation - and, for a proof
+        that says it `covers` the contract, over the card's `contract:` too.
+
+        THE CONTRACT IS IN THE FINGERPRINT FOR PROOFS SIGNED FROM 2026-12-03
+        (row 5b-1153, the owner's answer on issue #914). The card's needs,
+        defaults and optional flags are read again on every call, so a changed
+        default changes what runs while a proof over impl/ alone still reads
+        current. A proof drafted from that day records
+        `covers: implementation and contract` and its fingerprint takes in the
+        `contract:` block, canonicalised (keys sorted, as JSON) so a comment or
+        a re-ordering is not a change. A proof without `covers:` is read as it
+        was signed - implementation only - because hashing the contract into
+        every old proof at once would read every PROVEN card stale on the day
+        it landed. `covers` is that field's value; None means implementation
+        only.
 
         Content, not timestamps - the same rule tests/test_golden.py follows,
         and for the same reason: a file touched but unchanged must not
@@ -1319,7 +1334,19 @@ class Fragment(object):
             content = io.open(os.path.normpath(os.path.join(
                 self.root or ROOT, path)), "rb").read()
             digest.update(content.replace(b"\r\n", b"\n"))
+        if covers_contract(covers):
+            digest.update(b"\0contract\0")
+            digest.update(json.dumps(self.data.get("contract"), sort_keys=True,
+                                     default=str).encode("utf-8"))
         return digest.hexdigest()[:16]
+
+    def proof_fingerprint(self, record=None):
+        """The fingerprint as `record` (the proof, by default, or an entry of
+        `proof.releases`) measured it: with the contract when it says it
+        `covers` it, the implementation alone when it does not."""
+        record = self.proof if record is None else record
+        covers = record.get("covers") if isinstance(record, dict) else None
+        return self.fingerprint(covers)
 
     def proof_is_stale(self):
         """True when the code moved under the proof.
@@ -1343,7 +1370,7 @@ class Fragment(object):
         recorded = self.proof.get("fingerprint")
         if not recorded:
             return True
-        return recorded != self.fingerprint()
+        return recorded != self.proof_fingerprint()
 
     def proof_built_on(self, release):
         """The `built_on` recorded for one Revit release, or None.
@@ -1807,6 +1834,25 @@ def validate(frag):
 #
 # What caught it was a comparison - 3 against 0, side by side. So the gate is a
 # recorded proof containing a case that should come back EMPTY.
+
+# ROW 5b-1153 (the owner's answer on issue #914, 2026-12-03). What a proof's
+# fingerprint covers. A proof drafted from that day records this as
+# `covers:`, and `Fragment.fingerprint` then takes in the card's `contract:`
+# as well as impl/. A proof that records no `covers:` covers the
+# implementation only, as every proof signed before then does.
+PROOF_COVERS_CONTRACT = "implementation and contract"
+
+# The two paths a proof can have run on (`path:` on a proof drafted from
+# 2026-12-03). `read`: no transaction open, as revit_read runs it. `write`:
+# inside a transaction group, as revit_change runs it. RECORDED AND SAID,
+# NEVER REFUSED - the owner's answer, as D-174 answers a build.
+PROOF_PATHS = ("read", "write")
+
+
+def covers_contract(covers):
+    """True when a proof's `covers:` takes in the card's contract."""
+    return str(covers or "").strip().lower() == PROOF_COVERS_CONTRACT
+
 
 PROOF_REQUIRED = ("date", "by", "model", "positive_case", "negative_case",
                   "second_route")

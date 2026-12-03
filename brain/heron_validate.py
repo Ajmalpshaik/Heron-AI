@@ -768,7 +768,19 @@ def draft_from_record(frag, record):
     built = recorded_build(record)
     if built:
         proof_draft["built_on"] = built
-    proof_draft["fingerprint"] = frag.fingerprint()
+    # ROW 5b-1153 (the owner's answer on issue #914, 2026-12-03). The path the
+    # run took - read, no transaction open; write, inside a transaction
+    # group - from the record, and left out when the record does not say (a
+    # record older than the field): never guessed. Said under an answer that
+    # ran on the other path, never refused.
+    path = str(record.get("path") or "").strip().lower()
+    if path in HF.PROOF_PATHS:
+        proof_draft["path"] = path
+    # AND A PROOF DRAFTED FROM THAT DAY COVERS THE CARD'S CONTRACT TOO, so a
+    # changed default or a need made optional reads it stale. Only new
+    # proofs: one signed before records no `covers:` and is read as it was.
+    proof_draft["covers"] = HF.PROOF_COVERS_CONTRACT
+    proof_draft["fingerprint"] = frag.fingerprint(HF.PROOF_COVERS_CONTRACT)
 
     return {
         "fragment": frag.slug,
@@ -1528,6 +1540,9 @@ def release_draft(frag, record, release):
     }
     if proof.get("built_on"):
         entry["built_on"] = proof["built_on"]
+    for field in ("path", "covers"):
+        if proof.get(field):
+            entry[field] = proof[field]
     entry["fingerprint"] = proof["fingerprint"]
     draft["proof-draft"] = entry
     return draft
@@ -1778,8 +1793,9 @@ def accept_release(slug, release, by, library=None):
 
     entry["by"] = by.strip()
     ordered = dict((k, entry[k]) for k in HF.RELEASE_REQUIRED)
-    if entry.get("built_on"):
-        ordered["built_on"] = entry["built_on"]
+    for field in ("built_on", "path", "covers"):
+        if entry.get(field):
+            ordered[field] = entry[field]
     rows = [row for row in MX.release_entries(frag)
             if str(row.get("release")) != release]
     code, problem = _write_into_proof(frag, "releases", rows + [ordered])
@@ -1980,7 +1996,7 @@ def _stale_draft_refusal(frag, proof):
     # cheap and a wasted signature is not, so the refusal belongs before the
     # name is typed rather than after.
     recorded = (proof.get("fingerprint") or "").strip()
-    current = frag.fingerprint()
+    current = frag.proof_fingerprint(proof)
     if recorded and current and recorded != current:
         return ("the draft was taken against different code - it records "
                 "fingerprint %s and the fragment is now %s. Signing it would "
@@ -2241,7 +2257,7 @@ def restamp(library=None, apply_changes=False):
         if frag.status not in HF.NEEDS_PROOF or not frag.proof:
             continue
         recorded = frag.proof.get("fingerprint")
-        current = frag.fingerprint()
+        current = frag.proof_fingerprint()
         if recorded == current:
             continue
 

@@ -4442,6 +4442,12 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
         # address-book entry, so a proof drafted from this record can go
         # stale when either moves, as it does when the C# does (D-30).
         "built_on": built_on,
+        # THE PATH IT RAN ON - "write" inside a transaction group, as
+        # revit_change runs it, or "read" with none open, as revit_read does.
+        # Carried into the proof by `heron_validate.py draft`, and said under
+        # an answer that ran on the other path - never a refusal (row
+        # 5b-1153, the owner's answer on issue #914, 2026-12-03).
+        "path": "write" if writing else "read",
         "phases": phases,
     }
     if tracking:
