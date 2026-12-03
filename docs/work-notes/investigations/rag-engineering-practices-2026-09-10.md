@@ -166,7 +166,7 @@ host needs to know *the shortlist is weak* to decide to ask again.
 
 ### 3.5 ⏸ OWNER'S CALL — the rewrite loop, and its hard cap
 
-*Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-42) - work it there.*
+*Done 2026-12-03 (WN-42, issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009)): ANSWERED - no loop inside Heron. The host (Claude) asks again in other words, at most twice; `heron_retrieve.py` already says how close the shortlist is. [D-229](../../decisions/D-229.md) item 12.*
 
 If the graded results are thin, they **rewrite the query and retrieve again — at most twice.**
 
@@ -181,7 +181,7 @@ That is [S-1](../plans/rag/00-structure.md)'s shape and it needs the owner's wor
 
 ### 3.6 ⏸ OWNER'S CALL — section-aware chunking, and whether chunks overlap
 
-*Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-43) - work it there.*
+*Done 2026-12-03 (WN-43, issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009)): ANSWERED - no overlap. Each chunk stays one whole clause, so each citation names one clause; looked at again only if OO1's real document shows a cut rule. [D-229](../../decisions/D-229.md) item 13.*
 
 They chunk **by section, with overlap**, and say plainly that this beats naive fixed-size splitting.
 
@@ -193,7 +193,7 @@ and costs storage and duplicate hits. Not decided here.
 
 ### 3.7 ⏸ OWNER'S CALL — time every stage, not just the whole call
 
-*Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-44) - work it there.*
+*Done 2026-12-03 (WN-44, issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009)): ANSWERED - no per-stage timing. Since D-203 the search is one built-in step on the PC; timing the whole call is enough. [D-229](../../decisions/D-229.md) item 14.*
 
 They record a span per retrieval stage, and per source, specifically to find which one is slow.
 

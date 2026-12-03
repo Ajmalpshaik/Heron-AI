@@ -269,6 +269,7 @@
 | [D-225](#d-225--the-which-revit-list-names-each-revits-project-an-assumed-revit-that-closes-stops-the-chat-too-and-try-once-runs-on-the-calling-chats-lease) | The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease | ✅ Accepted · 2026-12-03 |
 | [D-226](#d-226--put-it-back-said-bare-is-revits-own-undo-and-no-tool-claims-those-words) | "Put it back", said bare, is Revit's own Undo, and no tool claims those words | ✅ Accepted · 2026-12-03 |
 | [D-227](#d-227--select-all-ducts-selects-every-duct-in-the-model-unless-the-modeller-says-in-this-view) | "Select all ducts" selects every duct in the model, unless the modeller says "in this view" | ✅ Accepted · 2026-12-03 |
+| [D-229](#d-229--the-owners-answers-on-the-work-note-issues-of-2026-12-03-what-stays-unbuilt-and-the-standing-rules-they-set) | The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2163,3 +2164,12 @@ Bare "put it back" is Revit's own Undo (D-157); no card claims it, and SHOW_ELEM
 Select all ducts takes the whole bound model; "in this view" narrows it. The words go to `revit_select_by_category`, which selects, and leave the read `FILTER_ELEMENTS_BY_CATEGORY`. EXECUTE and SUGGEST stay in `revit_change`; the five fixed tools stay. Part 4 §27 is corrected under D-139.
 
 **Full record:** [`decisions/D-227.md`](decisions/D-227.md)
+
+## D-229 — The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** the "Recommendation for Ajmal (Q5)" comments on issues [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) and [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013), checked against `main` at `7c88bfa` - work-note items WN-33 to WN-74 and row 5b-1836.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session on each issue - [#1008](https://github.com/Ajmalpshaik/Heron-AI/issues/1008#issuecomment-7381538436), [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972), [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011#issuecomment-7381539523), [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012#issuecomment-7381540001), [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013#issuecomment-7381540422): *"accept every recommendation in the 'Recommendation for Ajmal (Q5)' comment above, as written."*
+**Written by:** nested session B16, which did not hear him; it recorded the answers from those comments (D-206 item 2). Q-95 and Q-96 on #1009 are another session's and are not here.
+**Numbering:** D-223, the next free id `tools/next-id.py` printed on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and D-218 to D-222 taken by open branches. Renumbered from D-223 to D-229 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 and claude/b8-920 and claude/b9-922 hold D-223 too.
+
+**Full record:** [`decisions/D-229.md`](decisions/D-229.md)
