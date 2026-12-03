@@ -1,4 +1,5 @@
-// NOT STANDALONE. Assumes `doc` and `curtainWallType` are in scope; leaves
+// NOT STANDALONE. Assumes `doc`, `curtainWallType` and `curtainSystemType`
+// are in scope - one of the two named, the other null; leaves
 // `gridsLaidOut`, `mullionPositionsFilled`, `layoutsDisagreeing`,
 // `automaticallyEmbed`, `joinCondition`, `settings`, `wallsOfType`, `refused`
 // and `findings` behind.
@@ -37,9 +38,17 @@
 // it and never named by this file. A setting that cannot be read says NOT
 // READ - never "no" and never "not defined" (D-52).
 //
-// A CURTAIN SYSTEM IS NOT READ HERE. Its type is a CurtainSystemType, not a
-// wall type, and the add-in resolves `curtainWallType` among WALL types only,
-// so a curtain system's name is refused before this code runs.
+// A CURTAIN SYSTEM TYPE IS READ TOO, SINCE VERSION 3 (2026-12-03, the owner's
+// yes on WN-67, issue #1012). Its type is a CurtainSystemType, not a wall
+// type, so it arrives as `curtainSystemType`, resolved among curtain system
+// types by the add-in. Its two directions are Grid 1 and Grid 2, and Revit
+// names their settings with other ids than a wall type's: the layout, the
+// spacing and Adjust for Mullion Size are asked as the _1/_2 ids first - the
+// ids SET_CURTAIN_WALL_GRID writes, proved on a curtain system type in Group
+// JP (Revit 2020, 2026-11-01) - and the _U/_V ids second, in case a type
+// carries those instead; the answer names the id that answered - and the mullions as
+// AUTO_MULLION_..._GRID1 and _GRID2. The reach is the curtain systems placed
+// with the type. Everything else is read exactly as for a wall type.
 
 const double MillimetresPerFoot = 304.8;
 
@@ -55,9 +64,9 @@ var findings = new List<string>();
 
 // The two directions, in the order every array below uses.
 var directions = new[] { "vertical", "horizontal" };
-var layoutIds = new[] { BuiltInParameter.SPACING_LAYOUT_VERT, BuiltInParameter.SPACING_LAYOUT_HORIZ };
-var spacingIds = new[] { BuiltInParameter.SPACING_LENGTH_VERT, BuiltInParameter.SPACING_LENGTH_HORIZ };
-var adjustIds = new[] { BuiltInParameter.CURTAINGRID_ADJUST_BORDER_VERT, BuiltInParameter.CURTAINGRID_ADJUST_BORDER_HORIZ };
+var layoutIds = new[] { new[] { BuiltInParameter.SPACING_LAYOUT_VERT }, new[] { BuiltInParameter.SPACING_LAYOUT_HORIZ } };
+var spacingIds = new[] { new[] { BuiltInParameter.SPACING_LENGTH_VERT }, new[] { BuiltInParameter.SPACING_LENGTH_HORIZ } };
+var adjustIds = new[] { new[] { BuiltInParameter.CURTAINGRID_ADJUST_BORDER_VERT }, new[] { BuiltInParameter.CURTAINGRID_ADJUST_BORDER_HORIZ } };
 var mullionIds = new BuiltInParameter[,]
 {
     { BuiltInParameter.AUTO_MULLION_INTERIOR_VERT, BuiltInParameter.AUTO_MULLION_BORDER1_VERT,
@@ -95,14 +104,67 @@ Func<ElementType, string> fullName = type =>
     return string.IsNullOrEmpty(family) ? type.Name : family + ": " + type.Name;
 };
 
-var label = curtainWallType == null ? "" : fullName(curtainWallType);
+// WHICH TYPE IS READ - a curtain wall type, or (version 3) a curtain system type.
+var isSystem = curtainWallType == null && curtainSystemType != null;
+ElementType target = isSystem ? (ElementType)curtainSystemType : curtainWallType;
+var placedWord = isSystem ? "curtain system" : "wall";
+var label = target == null ? "" : fullName(target);
 
-if (curtainWallType == null)
+if (isSystem)
 {
-    refused = "No wall type was named. Name the curtain wall type the way Revit writes it - "
-        + "'Curtain Wall: Storefront' - and ask again";
+    directions = new[] { "grid 1", "grid 2" };
+    layoutIds = new[]
+    {
+        new[] { BuiltInParameter.SPACING_LAYOUT_1, BuiltInParameter.SPACING_LAYOUT_U },
+        new[] { BuiltInParameter.SPACING_LAYOUT_2, BuiltInParameter.SPACING_LAYOUT_V },
+    };
+    spacingIds = new[]
+    {
+        new[] { BuiltInParameter.SPACING_LENGTH_1, BuiltInParameter.SPACING_LENGTH_U },
+        new[] { BuiltInParameter.SPACING_LENGTH_2, BuiltInParameter.SPACING_LENGTH_V },
+    };
+    adjustIds = new[]
+    {
+        new[] { BuiltInParameter.CURTAINGRID_ADJUST_BORDER_1, BuiltInParameter.CURTAINGRID_ADJUST_BORDER_U },
+        new[] { BuiltInParameter.CURTAINGRID_ADJUST_BORDER_2, BuiltInParameter.CURTAINGRID_ADJUST_BORDER_V },
+    };
+    mullionIds = new BuiltInParameter[,]
+    {
+        { BuiltInParameter.AUTO_MULLION_INTERIOR_GRID1, BuiltInParameter.AUTO_MULLION_BORDER1_GRID1,
+          BuiltInParameter.AUTO_MULLION_BORDER2_GRID1 },
+        { BuiltInParameter.AUTO_MULLION_INTERIOR_GRID2, BuiltInParameter.AUTO_MULLION_BORDER1_GRID2,
+          BuiltInParameter.AUTO_MULLION_BORDER2_GRID2 },
+    };
 }
-else if (curtainWallType.Kind != WallKind.Curtain)
+
+// The first of these ids the type carries, and which one it was - so an id
+// that answered is named rather than assumed (version 3).
+var answeredBy = new List<string>();
+Func<BuiltInParameter[], Parameter> firstOn = ids =>
+{
+    foreach (var id in ids)
+    {
+        var found = target.get_Parameter(id);
+        if (found != null)
+        {
+            if (ids.Length > 1 && !answeredBy.Contains(id.ToString())) answeredBy.Add(id.ToString());
+            return found;
+        }
+    }
+    return null;
+};
+
+if (curtainWallType != null && curtainSystemType != null)
+{
+    refused = string.Format("Two types were named - the curtain wall type '{0}' and the curtain "
+        + "system type '{1}'. Name one and ask again", fullName(curtainWallType), fullName(curtainSystemType));
+}
+else if (target == null)
+{
+    refused = "No type was named. Name the curtain wall type the way Revit writes it - "
+        + "'Curtain Wall: Storefront' - or the curtain system type, and ask again";
+}
+else if (!isSystem && curtainWallType.Kind != WallKind.Curtain)
 {
     var kind = curtainWallType.Kind == WallKind.Basic ? "a basic wall type"
         : curtainWallType.Kind == WallKind.Stacked ? "a stacked wall type"
@@ -115,20 +177,21 @@ else
 {
     // THE REACH - the same count the two curtain writers put first, so a
     // modeller deciding whether to change the type sees what it would touch.
-    foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(Wall)))
+    // A curtain system type's reach is the curtain systems placed with it.
+    foreach (var element in new FilteredElementCollector(doc)
+        .OfClass(isSystem ? typeof(CurtainSystem) : typeof(Wall)))
     {
-        var wall = element as Wall;
-        if (wall == null) continue;
+        if (element == null) continue;
         ElementId typeId = null;
-        try { typeId = wall.GetTypeId(); } catch { continue; }
-        if (typeId != null && typeId.Equals(curtainWallType.Id)) wallsOfType++;
+        try { typeId = element.GetTypeId(); } catch { continue; }
+        if (typeId != null && typeId.Equals(target.Id)) wallsOfType++;
     }
 
     var parts = new List<string>();
     for (var d = 0; d < 2; d++)
     {
         // LAYOUT - the number, the enum's name for it, and Revit's display.
-        var layout = curtainWallType.get_Parameter(layoutIds[d]);
+        var layout = firstOn(layoutIds[d]);
         string layoutText;
         var value = int.MinValue;
         if (layout == null || layout.StorageType != StorageType.Integer)
@@ -155,11 +218,11 @@ else
 
             if (valueAt >= 0 && value != (int)SpacingRuleLayout.None) gridsLaidOut++;
             if (value == (int)SpacingRuleLayout.FixedNumber)
-                layoutText += " - the count is each wall's own Number, not read here";
+                layoutText += " - the count is each " + placedWord + "'s own Number, not read here";
         }
 
         // SPACING, in millimetres - and said to do nothing where it does nothing.
-        var spacing = curtainWallType.get_Parameter(spacingIds[d]);
+        var spacing = firstOn(spacingIds[d]);
         var spaced = value == (int)SpacingRuleLayout.FixedDistance
             || value == (int)SpacingRuleLayout.MaximumSpacing
             || value == (int)SpacingRuleLayout.MinimumSpacing;
@@ -170,7 +233,7 @@ else
 
         // ADJUST FOR MULLION SIZE - a yes/no, read as Revit displays it when it
         // is not held as a whole number.
-        var adjust = curtainWallType.get_Parameter(adjustIds[d]);
+        var adjust = firstOn(adjustIds[d]);
         string adjustText;
         if (adjust == null)
             adjustText = "not on the type";
@@ -187,7 +250,7 @@ else
         var mullionTexts = new List<string>();
         for (var m = 0; m < 3; m++)
         {
-            var position = curtainWallType.get_Parameter(mullionIds[d, m]);
+            var position = target.get_Parameter(mullionIds[d, m]);
             string held;
             if (position == null || position.StorageType != StorageType.ElementId)
             {
@@ -216,7 +279,7 @@ else
     }
     // CONSTRUCTION - Automatically Embed, then Join Condition. A read that
     // fails says so; nothing is guessed in its place (D-52).
-    var embedParameter = curtainWallType.get_Parameter(BuiltInParameter.ALLOW_AUTO_EMBED);
+    var embedParameter = target.get_Parameter(BuiltInParameter.ALLOW_AUTO_EMBED);
     if (embedParameter == null)
         automaticallyEmbed = "NOT READ - the type has no Automatically Embed setting this reads";
     else if (embedParameter.StorageType == StorageType.Integer)
@@ -229,7 +292,7 @@ else
     var joinIdUsed = "";
     foreach (var joinId in new[] { BuiltInParameter.AUTO_JOIN_CONDITION_WALL, BuiltInParameter.AUTO_JOIN_CONDITION })
     {
-        joinParameter = curtainWallType.get_Parameter(joinId);
+        joinParameter = target.get_Parameter(joinId);
         if (joinParameter != null) { joinIdUsed = joinId.ToString(); break; }
     }
     if (joinParameter == null)
@@ -250,12 +313,15 @@ else
     parts.Add(string.Format("construction: automatically embed {0}; join condition {1}",
         automaticallyEmbed, joinCondition));
 
+    if (answeredBy.Count > 0)
+        parts.Add("read by " + string.Join(", ", answeredBy));
     settings = string.Join(" | ", parts);
 
     findings.Add(string.Format(
-        "'{0}' is used by {1} wall{2} in this model - a change to any of these settings changes {3}",
+        "'{0}' is used by {1} {4}{2} in this model - a change to any of these settings changes {3}",
         label, wallsOfType, wallsOfType == 1 ? "" : "s",
-        wallsOfType == 1 ? "it" : wallsOfType == 0 ? "no placed wall" : "every one of them"));
+        wallsOfType == 1 ? "it" : wallsOfType == 0 ? "no placed " + placedWord : "every one of them",
+        placedWord));
     findings.Add(string.Format(
         "{0} of 2 directions laid out with grid lines, {1} of 6 mullion positions filled. See "
         + "settings", gridsLaidOut, mullionPositionsFilled));
