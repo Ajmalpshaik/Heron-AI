@@ -43,6 +43,12 @@ WHAT IT PROVES
      empty folder each make a cold lookup, open a project store and keep its
      label - a "database is locked" among them is named, with its call.
 
+ 12. Two versions of the Heron plugin installed at once (row 5b-2082, D-223):
+     the newest version's cards build the SHARED store, and an older version
+     still open writes nothing - its rebuild is refused in words that say
+     so. A folder not named for a version, a half-written newer one and a
+     private store are left as they were; 0.10.0 is newer than 0.9.0.
+
 WHAT IT DOES NOT PROVE. That any of this is wired to a real Revit document. The
 resolver is handed the same facts the bridge would report; nothing here has
 asked a live model what is open.
@@ -1453,6 +1459,111 @@ def folders_made_together(S):
         shutil.rmtree(home, ignore_errors=True)
 
 
+def plugin_versions(S, F):
+    """Section 12 (row 5b-2082, D-223). Claude Code puts each version of the
+    Heron plugin in a folder of its own, named for the version, beside the
+    others. The newest installed version's cards win the SHARED store; an
+    older version's chat, still open, reads it and never writes it."""
+    print()
+    print("12. Two plugin versions at once: the newest writes the shared store, "
+          "an older one only reads it (5b-2082)")
+    saved = dict((k, os.environ.get(k)) for k in ("APPDATA", "HERON_KNOWLEDGE", "HERON_DATA"))
+    was_root, was_dir = F.ROOT, F.FRAGMENTS_DIR
+    fake = tempfile.mkdtemp(prefix="heron-plugin-versions-")
+    # Asked for by name, so code without it FAILS here rather than crashing.
+    newer = getattr(S, "newer_plugin_version", None)
+    check(newer is not None, "heron_scope says which plugin version is newer "
+          "(newer_plugin_version)")
+    if newer is None:
+        newer = lambda root=None: None                      # noqa: E731
+    try:
+        versions = os.path.join(fake, "plugins", "cache", "heron", "heron")
+
+        def plugin(name, cards=True, says=None):
+            folder = os.path.join(versions, name)
+            os.makedirs(os.path.join(folder, ".claude-plugin"))
+            io.open(os.path.join(folder, ".claude-plugin", "plugin.json"), "w",
+                    encoding="utf-8").write(u'{"name": "heron", "version": "%s"}'
+                                            % (says or name))
+            if cards:
+                write_valid_fragment(os.path.join(folder, "brain", "fragments",
+                                                  "do-a-test-thing"))
+            return folder
+
+        old = plugin("0.9.0")
+        new = plugin("0.10.0")
+        plugin("0.11.0", cards=False)            # half-written: no cards yet
+        plugin("0.12.0", says="0.13.0")          # its manifest names another
+        plugin("latest")                         # not named for a version
+
+        def same(a, b):
+            return bool(a) and bool(b) and \
+                os.path.normcase(os.path.abspath(a)) == \
+                os.path.normcase(os.path.abspath(b))
+
+        def as_chat(root):
+            """This process as the server a chat runs from `root`: its cards
+            are that folder's, as they are for a real plugin version."""
+            F.ROOT = root
+            F.FRAGMENTS_DIR = os.path.join(root, "brain", "fragments")
+
+        # THE SHARED STORE: Heron's home, as on a modeller's PC (D-135).
+        os.environ.pop("HERON_KNOWLEDGE", None)
+        os.environ["APPDATA"] = os.path.join(fake, "appdata")
+        os.environ["HERON_DATA"] = os.path.join(fake, "home")
+
+        check(same(newer(old), new),
+              "0.9.0 has a newer version beside it: 0.10.0, not the half-written "
+              "0.11.0, the mis-named 0.12.0 or 'latest' (%r)" % (newer(old),))
+        check(newer(new) is None, "0.10.0 is the newest, so nothing is newer")
+
+        as_chat(new)
+        got = S.builds_from(None, new)
+        check(got is not None and same(got[0], os.path.join(new, "brain", "fragments")),
+              "the NEWEST version builds the shared store from its own cards (%r)"
+              % (got,))
+        check(S.rebuild_refusal(new) is None,
+              "  and may rebuild it (%r)" % (S.rebuild_refusal(new),))
+
+        as_chat(old)
+        got = S.builds_from(None, old)
+        check(got is None, "an OLDER version still open writes nothing to the "
+              "shared store - its cards never replace the newest's (%r)" % (got,))
+        why = S.rebuild_refusal(old)
+        check(why is not None and "older version" in why and "0.10.0" in why,
+              "  its rebuild is refused, naming the newest (%r)" % (why,))
+        refused = None
+        try:
+            S.rebuild(root=old)
+        except S.SharedStoreRefused as exc:
+            refused = str(exc)
+        check(refused is not None and "0.10.0" in refused and "0.9.0" in refused
+              and "still reads" in refused,
+              "  and rebuild() says so in words, writing nothing (%r)" % (refused,))
+
+        # A PRIVATE STORE is the asking chat's own, whatever its version.
+        os.environ["HERON_KNOWLEDGE"] = os.path.join(fake, "private")
+        got = S.builds_from(None, old)
+        check(got is not None and got[1] is None,
+              "a private store is built from an older version's own cards too")
+        os.environ.pop("HERON_KNOWLEDGE", None)
+
+        # NOT A PLUGIN VERSION: a checkout or Setup's folder is never compared.
+        setup = os.path.join(fake, "Heron")
+        write_valid_fragment(os.path.join(setup, "brain", "fragments", "do-a-test-thing"))
+        as_chat(setup)
+        check(newer(setup) is None and S.builds_from(None, setup) is not None,
+              "Setup's folder, which is not named for a version, builds as before")
+    finally:
+        F.ROOT, F.FRAGMENTS_DIR = was_root, was_dir
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        shutil.rmtree(fake, ignore_errors=True)
+
+
 def main():
     home = tempfile.mkdtemp(prefix="heron-kn-")
     os.environ["HERON_KNOWLEDGE"] = home
@@ -1700,6 +1811,7 @@ def main():
         one_key_one_store(S, home)
         files_beside_a_store(S)
         folders_made_together(S)
+        plugin_versions(S, F)
 
     finally:
         shutil.rmtree(home, ignore_errors=True)
