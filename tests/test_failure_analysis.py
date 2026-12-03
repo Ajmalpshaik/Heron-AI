@@ -759,6 +759,14 @@ def main():
     front = analyse(refusal("document_not_in_front"), writes=True)
     check(front.next_step == fa.FIX_FIRST and not front.may_retry,
           "clicking away is fixable by the user, but never auto-retried")
+    # 5b ROW 1060 (#1103, answered 2026-12-03): another copy of the approved
+    # file, or the same model saved under a new name, is in front. Refused
+    # before anything ran, never called "closed", and asked again.
+    other = analyse(refusal("document_other_file"), writes=True)
+    check(other.outcome == fa.REFUSED and other.touched_the_model is False,
+          "another FILE of the approved model in front is a clean refusal")
+    check(other.next_step == fa.START_OVER and other.next_step != fa.STOP,
+          "and the modeller asks again - it is not reported as a closed model")
 
     print()
     print("A rolled-back failure left the model alone")

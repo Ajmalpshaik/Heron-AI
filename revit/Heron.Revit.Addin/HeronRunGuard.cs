@@ -44,6 +44,20 @@ namespace Heron.Revit.Addin
         private static Document _target;
 
         /// <summary>
+        /// D-230: the chat the armed job came from (HeronConversation.ChatOf),
+        /// for the record of the files a job made - HeronMadeModels.
+        /// </summary>
+        private static string _chat;
+
+        /// <summary>
+        /// D-230: files a job's Save As is about to write, as the pre-event
+        /// saw them - true where nothing was at that path before. Read by
+        /// OnSavedAs; it lives for one job, like the lists above.
+        /// </summary>
+        private static readonly Dictionary<string, bool> NewFileAt =
+            new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
         /// ViewExporting is raised by the DB Application and NOT by the
         /// ControlledApplication OnStartup is handed - read out of every
         /// release's RevitAPI.dll with `tools/api-surface --members`, 2020 to
@@ -72,6 +86,7 @@ namespace Heron.Revit.Addin
             var events = application.ControlledApplication;
             events.DocumentSaving += OnSaving;
             events.DocumentSavingAs += OnSavingAs;
+            events.DocumentSavedAs += OnSavedAs;
             events.DocumentSynchronizingWithCentral += OnSynchronizing;
             events.FileExporting += OnFileExporting;
             events.DocumentPrinting += OnPrinting;
@@ -86,6 +101,7 @@ namespace Heron.Revit.Addin
             var events = application.ControlledApplication;
             events.DocumentSaving -= OnSaving;
             events.DocumentSavingAs -= OnSavingAs;
+            events.DocumentSavedAs -= OnSavedAs;
             events.DocumentSynchronizingWithCentral -= OnSynchronizing;
             events.FileExporting -= OnFileExporting;
             events.DocumentPrinting -= OnPrinting;
@@ -123,7 +139,17 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal static void Arm(UIApplication app, string operation)
         {
+            Arm(app, operation, null);
+        }
+
+        /// <summary>
+        /// Arm, with the chat the job came from - D-230: a file a job of that
+        /// chat starts and saves where nothing was is recorded as made in it.
+        /// </summary>
+        internal static void Arm(UIApplication app, string operation, string chat)
+        {
             Forget();
+            _chat = chat;
 
             var risk = HeronOperationRegistry.IsDeclared(operation)
                 ? HeronOperationRegistry.RiskOf(operation)
@@ -255,6 +281,74 @@ namespace Heron.Revit.Addin
         private static void OnSavingAs(object sender, DocumentSavingAsEventArgs e)
         {
             Judge(HeronRunPolicy.Act.SaveAs, e);
+            NoteTheFile(e);
+        }
+
+        /// <summary>
+        /// D-230: before a job's Save As writes, whether anything is at that
+        /// path - a test model Heron MADE is one saved where nothing was. Read
+        /// only while a job is armed; a path that cannot be read counts as
+        /// taken, the safe side.
+        /// </summary>
+        private static void NoteTheFile(DocumentSavingAsEventArgs e)
+        {
+            if (_policy == null || e == null) return;
+            try
+            {
+                var key = HeronMadeModels.Key(e.PathName);
+                if (key.Length == 0) return;
+                bool free;
+                try { free = !System.IO.File.Exists(e.PathName); }
+                catch (Exception) { free = false; }
+                NewFileAt[key] = free;
+            }
+            catch (Exception failure)
+            {
+                _log("Run guard could not read where a Save As writes: " + failure.Message);
+            }
+        }
+
+        /// <summary>
+        /// D-230: a Save As has landed. A document THIS JOB STARTED, saved
+        /// where nothing was, is a test model Heron made in the job's chat -
+        /// recorded. ANY OTHER Save As onto a file - the modeller's own, at any
+        /// time, or a Heron save of a document it did not start - takes that
+        /// file off the record: what is there now is somebody's work. Heard
+        /// whether or not a job is armed, for that second half.
+        /// </summary>
+        private static void OnSavedAs(object sender, DocumentSavedAsEventArgs e)
+        {
+            if (e == null) return;
+            try
+            {
+                if (e.Status != RevitAPIEventStatus.Succeeded) return;
+                var document = e.Document;
+                string path = null;
+                try { path = document == null ? null : document.PathName; }
+                catch (Exception) { path = null; }
+                var key = HeronMadeModels.Key(path);
+                if (key.Length == 0) return;
+
+                bool free;
+                var made = _policy != null
+                    && OriginOf(document) == HeronRunPolicy.Origin.CreatedByJob
+                    && NewFileAt.TryGetValue(key, out free) && free;
+
+                if (made)
+                {
+                    HeronMadeModels.Record(_chat, path);
+                    _log("Run guard recorded '" + Title(document) + "' as a test model made in chat "
+                         + HeronConversation.Short(_chat) + " - saved where no file was.");
+                }
+                else
+                {
+                    HeronMadeModels.Forget(path);
+                }
+            }
+            catch (Exception failure)
+            {
+                _log("Run guard could not read a finished Save As: " + failure.Message);
+            }
         }
 
         private static void OnSynchronizing(object sender, DocumentSynchronizingWithCentralEventArgs e)
@@ -568,6 +662,8 @@ namespace Heron.Revit.Addin
         {
             _policy = null;
             _target = null;
+            _chat = null;
+            NewFileAt.Clear();
             OpenAtStart.Clear();
             CreatedByJob.Clear();
             EditedByJob.Clear();

@@ -62,6 +62,9 @@ contract:
     - name: lengthsAfter
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (the grid's Curve.Length), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: unchanged
       # Datums that already reached the extent, so there was nothing to
       # stretch. The evidence it looked, never a change it made (D-52).

@@ -82,6 +82,9 @@ contract:
       # FROM.
       role: accounting
       type: IDictionary<ElementId, double>
+      # In Revit's internal square feet (kept as areaSquareFeet in the C#), as the C# keeps it; the reply shows it in m2
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: square feet
     - name: weights
       role: result
       type: IDictionary<ElementId, double>

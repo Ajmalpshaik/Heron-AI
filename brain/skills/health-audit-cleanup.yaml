@@ -173,7 +173,7 @@ purpose: |
           `goesTotal` is what Revit lists one element at a time, not the
           count to ask on: Revit's delete can take more (row 5b-2061).
      * HOW MANY IS REVIT'S OWN COUNT, TRIED AND PUT BACK (Q-105, the owner's
-       answer of 2026-12-03). Step 3 again, then DELETE_ELEMENTS (PROVEN)
+       answer of 2026-12-03). Step 3 again, then DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117))
        through revit_change with dry_run=true and
        expect_from="find-duplicate-elements": Revit deletes them, Heron
        reads what went, and Revit puts it all back - nothing is kept and no
@@ -190,16 +190,16 @@ purpose: |
        delete, is not a yes for this one.
      * expect_from names the ONE call that ran last, so each find is run
        again straight before the call that uses it.
-     -> All of them: step 3 again, then DELETE_ELEMENTS (PROVEN) through
+     -> All of them: step 3 again, then DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) through
         revit_change with expect_from="find-duplicate-elements". The dry
         run above, on all the extras, gave the count.
      -> Only some: FILTER_ELEMENTS_BY_ID (PROVEN) with elementIds the ones
         agreed, then REPORT_ELEMENT_DEPENDENCIES (DRAFT) with
         expect_from="filter-elements-by-id" for what THOSE take with them;
-        FILTER_ELEMENTS_BY_ID again and DELETE_ELEMENTS (PROVEN) with
+        FILTER_ELEMENTS_BY_ID again and DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) with
         dry_run=true and expect_from="filter-elements-by-id" for THEIR
         count, asked again on that count; then FILTER_ELEMENTS_BY_ID again,
-        the same ids, and DELETE_ELEMENTS (PROVEN) with
+        the same ids, and DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) with
         expect_from="filter-elements-by-id".
      * Give DELETE_ELEMENTS `expectedCount` - the number the modeller said
        yes to: expectedCount= the dry run's `deleted` count, for the
@@ -226,14 +226,14 @@ purpose: |
      anything can leave a type, a material or a family unused, so purging
      before steps 7 and 8 leaves work behind.
      -> FIND_PURGEABLE_ELEMENTS (PROVEN) again, right before, then
-        DELETE_ELEMENTS (PROVEN) through revit_change with dry_run=true and
+        DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) through revit_change with dry_run=true and
         expect_from="find-purgeable-elements" - Revit's own count of what
         the purge takes, tried and put back, as in step 7 (Q-105). Read the
         modeller the names by category, what is held back and that count;
         get their yes for THIS purge, naming what goes (Constitution
         Article 7).
      -> FIND_PURGEABLE_ELEMENTS (PROVEN) again, then DELETE_ELEMENTS
-        (PROVEN), through revit_change, with
+        (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)), through revit_change, with
         expect_from="find-purgeable-elements" - the find run straight before
         it - and expectedCount= the dry run's `deleted` count, the number
         agreed. When Revit's own count differs, nothing is deleted and the

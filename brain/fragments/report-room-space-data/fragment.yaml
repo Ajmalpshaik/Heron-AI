@@ -90,9 +90,15 @@ contract:
     - name: areas
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal square feet (SpatialElement.Area), as the C# keeps it; the reply shows it in m2
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: square feet
     - name: volumes
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal cubic feet (ROOM_VOLUME AsDouble), as the C# keeps it; the reply shows it in m3
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: cubic feet
     - name: unplaced
       # A room that was never put in the model. Named separately from
       # `unenclosed` *because the first is deleted or placed and the second is
@@ -123,14 +129,23 @@ contract:
       # own rectangle, along its own walls - never the bounding box. Feet.
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (the boundary's own points), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: widths
       # VERSION 2. The shorter side, the same way.
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (the boundary's own points), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: rotations
       # VERSION 2. The room's own axis, degrees from project X, -90 to 90.
       role: result
       type: IDictionary<ElementId, double>
+      # Already in degrees (Atan2 times 180 / pi in the C#), as the C# keeps it; the reply labels it, unconverted
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: degrees
     - name: irregular
       # VERSION 2. How much bigger the room's own rectangle is than the room,
       # in percent - large means genuinely not rectangular, and that room
