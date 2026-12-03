@@ -263,7 +263,7 @@
 | [D-219](#d-219--the-constitutions-enforcement-table-says-what-is-built-for-articles-13-to-17-the-permission-layer-and-secrets-kept-out-of-logs-and-replies-a-credential-store-and-an-egress-filter-are-designed-not-built) | The Constitution's Enforcement table says what is built for Articles 13 to 17: the permission layer and secrets kept out of logs and replies; a credential store and an egress filter are designed, not built | ✅ Accepted · 2026-12-03 |
 | [D-220](#d-220--golden-rule-16-stays-strict-one-undo-per-document-any-document-and-a-tool-never-opens-a-transaction-in-a-second-document) | Golden Rule 16 stays strict: one undo per document, any document, and a tool never opens a transaction in a second document | ✅ Accepted · 2026-12-03 |
 | [D-221](#d-221--reloading-a-link-stays-the-modellers-own-click-on-manage-links-heron-builds-no-route-for-it-and-reload_links-stays-draft) | Reloading a link stays the modeller's own click on Manage Links, Heron builds no route for it, and RELOAD_LINKS stays DRAFT | ✅ Accepted · 2026-12-03 |
-| [D-224](#d-224--a-device-in-the-ceiling-void-is-in-the-room-below-it-plan-position-at-the-rooms-own-height-on-its-own-storey) | A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey | ✅ Accepted · 2026-12-03 |
+| [D-234](#d-234--a-device-in-the-ceiling-void-is-in-the-room-below-it-plan-position-at-the-rooms-own-height-on-its-own-storey) | A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2091,11 +2091,12 @@ A need takes elements a step found inside a linked model only when its card says
 **Affects:** nothing in code - [`reload-links`](../brain/fragments/reload-links/fragment.yaml) stays DRAFT, version 3; [Group OQ](needs-checking/group-oq.md) OQ7 and OQ8 are no longer owed
 
 **Full record:** [`decisions/D-221.md`](decisions/D-221.md)
-## D-224 — A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey
+## D-234 — A device in the ceiling void is in the room below it: plan position at the room's own height, on its own storey
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as row 5b-175 on issue #923: should a device in the ceiling void above a room count as in the room?
+**Numbering:** written as D-224 on 2026-12-03 (9654d6e); D-224 was allotted to pull request #1718 in the parallel-session id allocation, so this is D-234.
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #923](https://github.com/Ajmalpshaik/Heron-AI/issues/923#issuecomment-7381534697) and [issue #1457](https://github.com/Ajmalpshaik/Heron-AI/issues/1457#issuecomment-7381552800): *"a ceiling-void device counts as in the room below."*
 
 A device inside a room's volume is in it; otherwise it is in the room when it is in plan of the room - asked at the room's own height, the mid-height of its box - and on the room's storey: at or above its floor, below the larger of the next storey level up and the room's own top. FILTER_ELEMENTS_IN_ROOM, CHECK_ROOM_MEP_COMPLETENESS and COUNT_BY_SPATIAL_CONTAINER keep this one rule, as ASSIGN_LOCATION_DATA already did; all three are DRAFT until NEEDS-CHECKING Group SC is run.
 
-**Full record:** [`decisions/D-224.md`](decisions/D-224.md)
+**Full record:** [`decisions/D-234.md`](decisions/D-234.md)

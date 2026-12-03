@@ -11,7 +11,7 @@
 
 **Tracked as GitHub issue [#1699](https://github.com/Ajmalpshaik/Heron-AI/issues/1699) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Why:** [D-224](../decisions/D-224.md), the owner's answer on issue [#923](https://github.com/Ajmalpshaik/Heron-AI/issues/923)
+**Why:** [D-234](../decisions/D-234.md), the owner's answer on issue [#923](https://github.com/Ajmalpshaik/Heron-AI/issues/923)
 (row [5b-175](../fragment-issues-archive/reading-defects-5b-151-175.md#row-5b-175), Q3) and issue
 [#1457](https://github.com/Ajmalpshaik/Heron-AI/issues/1457) (row [5b-2057](../fragment-issues/row-5b-2057.md)): a
 ceiling-void device counts as in the room below - plan position at the room's own height, on its own storey. Built in

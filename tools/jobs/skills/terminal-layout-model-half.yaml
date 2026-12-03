@@ -50,7 +50,7 @@
 #   Revit. 2. What is in it already - terminals placed before. ->
 #   FILTER_ELEMENTS_IN_ROOM (DRAFT, version 3), with the room - a read, so
 #   revit_read runs it and says DRAFT; a terminal in the ceiling void counts
-#   in the room below (D-224); and FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for
+#   in the room below (D-234); and FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for
 #   Air Terminals when the whole level is asked. A room that already has
 #   terminals is said before more are placed. STAGE 2 - WORK OUT THE COUNT AND
 #   THE GRID 3. The count and the spacing. -> heron_hvac, its diffuser_layout
