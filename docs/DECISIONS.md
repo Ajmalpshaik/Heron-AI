@@ -266,6 +266,9 @@
 | [D-222](#d-222--herons-search-has-no-nothing-here-covers-that-cut-off-measured-once-on-the-one-search-it-does-not-separate-so-it-is-not-built) | Heron's search has no "nothing here covers that" cut-off: measured once on the one search, it does not separate, so it is not built | ✅ Accepted · 2026-12-03 |
 | [D-223](#d-223--two-versions-of-the-heron-plugin-at-once-the-newest-installed-versions-cards-build-the-shared-knowledge-store-and-an-older-chat-still-open-reads-it-and-never-writes-it) | Two versions of the Heron plugin at once: the newest installed version's cards build the shared knowledge store, and an older chat still open reads it and never writes it | ✅ Accepted · 2026-12-03 |
 | [D-224](#d-224--herons-client-id-is-the-neutral-heron-pc-in-every-install-never-the-owners-pc-name) | Heron's client id is the neutral "heron-pc" in every install, never the owner's PC name | ✅ Accepted · 2026-12-03 |
+| [D-225](#d-225--the-which-revit-list-names-each-revits-project-an-assumed-revit-that-closes-stops-the-chat-too-and-try-once-runs-on-the-calling-chats-lease) | The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease | ✅ Accepted · 2026-12-03 |
+| [D-226](#d-226--put-it-back-said-bare-is-revits-own-undo-and-no-tool-claims-those-words) | "Put it back", said bare, is Revit's own Undo, and no tool claims those words | ✅ Accepted · 2026-12-03 |
+| [D-227](#d-227--select-all-ducts-selects-every-duct-in-the-model-unless-the-modeller-says-in-this-view) | "Select all ducts" selects every duct in the model, unless the modeller says "in this view" | ✅ Accepted · 2026-12-03 |
 | [D-229](#d-229--the-owners-answers-on-the-work-note-issues-of-2026-12-03-what-stays-unbuilt-and-the-standing-rules-they-set) | The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set | ✅ Accepted · 2026-12-03 |
 | [D-228](#d-228--how-the-add-in-guards-changes-a-cards-status-and-proof-are-not-a-chats-to-write-a-move-takes-the-selection-first-revits-own-deletions-are-listed-apart-and-a-copy-between-projects-keeps-this-projects-types) | How the add-in guards changes: a card's status and proof are not a chat's to write, a move takes the selection first, Revit's own deletions are listed apart, and a copy between projects keeps this project's types | ✅ Accepted · 2026-12-03 |
 
@@ -2100,7 +2103,7 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-99 (issue #1474): should Heron still try to say "nothing here covers that", and measured how?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
-**Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Branch `claude/b12-927-928` also wrote D-222, as "The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease" (commit `ec0817d`, the same hour); that decision is D-225 and never reached main as D-222.
 **Answers:** [Q-99](open-questions/tier-3.md) · **Source:** NEEDS-CHECKING [A15](needs-checking/group-a.md), [R-56 to R-60](work-notes/plans/rag/01-requirements.md)
 **Keeps:** [D-01](DECISIONS.md) - the chat decides what the modeller meant · [D-203](decisions/D-203.md) - one built-in search on every PC · R-55 - no threshold is moved to make a result look better · R-60 - a floor comes from a measurement or is not set
 **Affects:** [`docs/work-notes/plans/rag/01-requirements.md`](work-notes/plans/rag/01-requirements.md) R-56 to R-60 · [`brain/retrieval-history.md`](../brain/retrieval-history.md) · [`tests/data/off-topic-questions-2026-12-03.yaml`](../tests/data/off-topic-questions-2026-12-03.yaml). No code.
@@ -2113,7 +2116,7 @@ Measured once on the built-in search, as the owner asked: 24 questions with no B
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as row 5b-2082 (issue #1504): which version's cards does the one shared knowledge store follow when two plugin versions run at once?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1504](https://github.com/Ajmalpshaik/Heron-AI/issues/1504#issuecomment-7381542922): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Newest version's cards. An older chat still open reads the store but never writes it back."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
-**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Branch `claude/b12-927-928` also wrote D-223, as ""Put it back", said bare, is Revit's own Undo, and no tool claims those words" (commit `ec0817d`, the same hour); that decision is D-226 and never reached main as D-223.
 **Source:** [row 5b-2082](fragment-issues/row-5b-2082.md) · **Keeps:** [D-210](decisions/D-210.md) - Heron's chat side as a Claude Code plugin, one folder per version · row 5b-2083's rule for Revit's panel - the newest installed version's runner · rows 131, 136 and 5b-404 - the shared store is written from one library only, "Always build from main" on a developer's PC
 **Affects:** [`brain/heron_scope.py`](../brain/heron_scope.py) (`newer_plugin_version`, `builds_from`, `rebuild_refusal`, `refused_because`) · [`tests/test_scope_store.py`](../tests/test_scope_store.py) section 12 · NEEDS-CHECKING [RG7](needs-checking/group-rg.md)
 
@@ -2132,6 +2135,36 @@ When two versions of the Heron plugin run at once - a chat opened before an upda
 Every Heron install sends Revit the client id `heron-pc` - the same for everybody - where it sent the owner's PC name, `ajmal-pc`. Setup copies it from the Heron folder's `.mcp.json` as before, and the plugin carries the same. The documented proof commands give `HERON_CLIENT_ID=heron-pc`; the owner runs Setup again on his PC the day it merges, so his chats send one id.
 
 **Full record:** [`decisions/D-224.md`](decisions/D-224.md)
+
+## D-225 — The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue #927, rows 5b-1132, 5b-1157 and 5b-1483.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #927](https://github.com/Ajmalpshaik/Heron-AI/issues/927#issuecomment-7381535252): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** pushed first as D-222 on 2026-12-03; another branch took D-222 the same hour, so it is D-225 - never on main under another number.
+
+The list names each Revit's release and project in front; a process number only breaks a tie. Article 12a stands: a Revit that closes - chosen or assumed - stops the chat, which asks which one now; docs/25's table is corrected. `try-once` takes the calling chat's person from `.mcp.json` when its shell names none and never hands that lease back; Free this model is unchanged.
+
+**Full record:** [`decisions/D-225.md`](decisions/D-225.md)
+
+## D-226 — "Put it back", said bare, is Revit's own Undo, and no tool claims those words
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue #928, rows 5b-1375, 5b-1405, 5b-1424, 5b-1426, 5b-1428.
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #928](https://github.com/Ajmalpshaik/Heron-AI/issues/928#issuecomment-7381535913): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** pushed first as D-223 on 2026-12-03, renumbered with D-225; never on main under another number.
+
+Bare "put it back" is Revit's own Undo (D-157); no card claims it, and SHOW_ELEMENTS' table no longer does. "Unhide them" is SHOW_ELEMENTS; "reset the colours" is RESET_GRAPHIC_OVERRIDES, which now declares it. Routing words only, measured.
+
+**Full record:** [`decisions/D-226.md`](decisions/D-226.md)
+
+## D-227 — "Select all ducts" selects every duct in the model, unless the modeller says "in this view"
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Q-78, answered 2026-11-15 on delegation and put to the owner for one word in issue #927 (row 5b-1161).
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #927](https://github.com/Ajmalpshaik/Heron-AI/issues/927#issuecomment-7381535252): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** the id after D-226, free on 2026-12-03 by `tools/next-id.py`.
+
+Select all ducts takes the whole bound model; "in this view" narrows it. The words go to `revit_select_by_category`, which selects, and leave the read `FILTER_ELEMENTS_BY_CATEGORY`. EXECUTE and SUGGEST stay in `revit_change`; the five fixed tools stay. Part 4 §27 is corrected under D-139.
+
+**Full record:** [`decisions/D-227.md`](decisions/D-227.md)
 
 ## D-229 — The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set
 

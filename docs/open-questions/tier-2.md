@@ -1227,7 +1227,9 @@ the owner publishes it.
 
 ---
 
-### ✅ Q-78 — When a modeller says *"select all ducts"*, does Heron select every duct in the model, or only the ducts visible in the open view? *(found 2026-10-18 checking the specification for D-139)* → **decided 2026-11-15 on the owner's delegation**
+### ✅ Q-78 — When a modeller says *"select all ducts"*, does Heron select every duct in the model, or only the ducts visible in the open view? *(found 2026-10-18 checking the specification for D-139)* → **decided 2026-11-15 on the owner's delegation; confirmed by the owner 2026-12-03 ([D-227](../decisions/D-227.md))**
+
+**Confirmed 2026-12-03 by Ajmal PS** - *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written"*, relayed by his orchestrator session in [issue #927](https://github.com/Ajmalpshaik/Heron-AI/issues/927#issuecomment-7381535252); that comment asked him to confirm this answer with one word. Recorded as [D-227](../decisions/D-227.md); *"select all ducts"* moved off the read `filter-elements-by-category` to `revit_select_by_category` (row 5b-1161). The answer below was read back by that.
 
 **Answer: The whole model, unless the modeller says 'in this view' - 2026-11-15, decided by Claude on Ajmal PS's delegation of 2026-11-15 - *"the remaining thing you can answer it"* - and not read back to him; his word overrules it at any time, and no decision record is written until he reads it back.** **Why:** It is what was proved on two releases, the answer already says how many and in which model, and it matches Revit's own In Entire Project; the view stays one word away. **Work:** done 2026-11-15, as a note: a dated note under [Part 4 §27](../00d-additional-requirements.md) says this answer; *Expected* keeps its words until a decision records it ([D-139](../decisions/D-139.md) point 5).
 

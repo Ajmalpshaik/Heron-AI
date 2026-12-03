@@ -2908,6 +2908,48 @@ def once_wrote_nothing(record):
     return counts is None or counts == 0
 
 
+def share_chat_lease(root, environ=None):
+    """
+    Make this command one person with the chat that called it, for the Revit
+    lease - row 5b-1483, the owner's answer on issue #927 (D-225). Returns
+    True when the lease is the chat's own (so this command must not hand it
+    back), False when this command holds a lease of its own.
+
+    THE LEASE IS PER PERSON (D-22) and the chat's MCP server is that person
+    by `.mcp.json`'s HERON_CLIENT_ID. A command run from the chat's own shell
+    did not inherit it, so it was a stranger with a random id, and the chat's
+    lease - renewed by every call the chat made, `revit_release` included -
+    refused it `session_in_use` four times in a row on 2026-11-08. Neither
+    `revit_release` nor **Free this model** ended that lease: both free the
+    MODEL hold, which the owner keeps exactly as it is.
+
+    HERON_CLIENT_ID already set wins, as everywhere. Otherwise the Heron
+    folder's `.mcp.json` names the chat's person - the file the MCP server is
+    started from (heron_command_run reads it the same way). None found: the
+    process keeps its own id, and its own lease, as before.
+
+    THE MODEL HOLD IS NOT SHARED (D-141): it stays this command's own
+    conversation, so the chat's carried chain is never reset by the run and
+    the chat's holds are never handed back by it. A model the chat holds is
+    freed by `revit_release` or Free this model, unchanged.
+    """
+    global CLIENT_ID
+    env = os.environ if environ is None else environ
+    if (env.get("HERON_CLIENT_ID") or "").strip():
+        return True
+    try:
+        with io.open(os.path.join(root, ".mcp.json"), "r", encoding="utf-8") as fh:
+            config = json.load(fh)
+        named = (config.get("mcpServers", {}).get("heron", {})
+                 .get("env", {}).get("HERON_CLIENT_ID"))
+    except (OSError, ValueError, AttributeError):
+        return False
+    if not (isinstance(named, str) and named.strip()):
+        return False
+    CLIENT_ID = named.strip()
+    return True
+
+
 def cmd_try_once(name, values=None, session=None, in_document=None):
     """
     Run a DRAFT fragment ONCE on the saved model in front, and let the modeller
@@ -2984,6 +3026,9 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         return 2
     report_undeclared(name, values, needs)
 
+    # THE CALLING CHAT'S LEASE, NOT A LEASE OF ITS OWN - row 5b-1483, D-225.
+    shared = share_chat_lease(root)
+
     live, starting, _, mismatched = discover()
     if not live and starting:
         print("Revit is still starting - its bridge is not answering yet. Try again shortly.")
@@ -3022,7 +3067,10 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
                            idempotent=False)
     revit_version, pid = bridge.revit_version, bridge.pid
     built_on = built_on_of(bridge)
-    bridge.release()
+    # HANDS BACK ONLY WHAT IT TOOK, the rule cmd_stop keeps: the chat's own
+    # lease is the chat's, mid-job, and the chat's next call would renew it.
+    if not shared:
+        bridge.release()
     bridge.close()
 
     if reply is None:

@@ -662,7 +662,7 @@ An automated evaluation framework. Every important agent has test cases.
 ```text
 Agent:     Duct Selection Agent
 Test:      Select all ducts
-Expected:  All visible ducts selected
+Expected:  ~~All visible ducts selected~~ All ducts in the model selected - visible in view only when asked
 Result:    PASS
 ```
 
@@ -689,6 +689,12 @@ The equivalent of an employee performance review.
 > back to him: *select all ducts* takes every duct in the model, as the code does and as Revit's own
 > *In Entire Project* does, unless the modeller says *in this view*. *Expected* keeps its words until a
 > decision records the answer (D-139 point 5).
+>
+> **Corrected 2026-12-03 ([D-227](DECISIONS.md), D-139 points 2, 3 and 5):** the owner confirmed Q-78 in issue
+> [#927](https://github.com/Ajmalpshaik/Heron-AI/issues/927), so *Expected* is corrected above, the original struck
+> through beside it. The evidence is the code that selects - `revit_select_by_category` in
+> [`RevitOperations.cs`](../revit/Heron.Revit.Addin/RevitOperations.cs) - and *"select all ducts"* now routes to it
+> alone, taken off the read `filter-elements-by-category` (row 5b-1161).
 
 ## 28. Golden Test Library
 
