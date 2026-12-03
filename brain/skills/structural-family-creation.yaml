@@ -137,7 +137,7 @@ purpose: |
   1. Planes for the section, in the view that sees it - the Left elevation for
      a beam, the plan for a column.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
-        the owner's gray rule for every plane the build adds;
+        Heron's default gray for every plane the build adds;
         LABEL_FAMILY_DIMENSION (PROVEN) for each size.
 
   STAGE 3 - GEOMETRY CREATION

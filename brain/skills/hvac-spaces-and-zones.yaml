@@ -19,10 +19,12 @@ risk: MODIFY
 # every rule, grouped under stage headings, and step 9 is the report. The
 # purpose is a literal block, so it is served line for line as written here.
 #
-# ONE DEPARTURE FROM THE STANDARD'S SHAPE, ON PURPOSE: no status is typed
-# beside a capability here. tests/test_brain_reachable.py holds this method to
-# that (a status typed in brackets goes stale the day a card is signed or sent
-# back), and the list served after the method carries each one's status. Where
+# THE STATUS IS TYPED BESIDE EVERY STEP'S CAPABILITY, as in every other
+# method, since 2026-12-03 (D-225, Q-103: one shape for all of them). Until
+# then this method, annotate-a-view and system-colours typed none, and
+# a test held them to that. tests/test_brain_reachable.py now holds every
+# capability its steps name to a typed status, and a typed (PROVEN) to a card
+# that is, as tests/test_skills.py section 9 does for the rest. Where
 # a step's card is a DRAFT change, the step says what is done WHILE it is.
 #
 # CORRECTED THAT DAY, each against its card or the server: step 0 said Heron
@@ -33,21 +35,23 @@ risk: MODIFY
 # anything is sent, dry run or not (revit_change's unproven_refusal is asked
 # either way), so that holds only once the card is PROVEN.
 purpose: |
-  HOW TO READ IT. "-> CAPABILITY" after a step is the Heron capability that
-  does it. A read goes through revit_read, a change through revit_change, and
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written
+  (2026-12-03); the list of uses served after this method gives each one's
+  status now, read from the library every time it is served, and that list
+  wins. A read goes through revit_read, a change through revit_change, and
   a picture through revit_view_image; revit_rooms, revit_levels, revit_phases
   and revit_health are tools too, not capabilities, and each only reads.
   "-> no Heron tool yet:" is a step Heron cannot do - it says what the
   modeller does by hand, or what is asked.
 
-  NO STATUS IS TYPED BESIDE A CAPABILITY HERE. Each one's status is in the
-  list served after this method, read from the library every time it is
-  served. A read runs while its card is DRAFT and says so. A change does not:
-  revit_change refuses a DRAFT, and a card whose proof is older than its code
-  (D-117) - with dry_run=true too. A refusal that names the status is the
-  answer for that step; nothing here is tried round it. Where a step's card
-  is a DRAFT change, its own lines say what is done WHILE it is. The reads
-  of steps 1, 5, 7 and 8 - LIST_LINKED_MODELS, FILTER_ELEMENTS_BY_CATEGORY,
+  A DRAFT READ RUNS, A DRAFT CHANGE DOES NOT. A read runs while its card is
+  DRAFT and says so. A change does not: revit_change refuses a DRAFT, and a
+  card whose proof is older than its code (D-117) - with dry_run=true too. A
+  refusal that names the status is the answer for that step; nothing here is
+  tried round it. Where a step's card is a DRAFT change, its own lines say
+  what is done WHILE it is. The reads of steps 1, 5, 7 and 8 -
+  LIST_LINKED_MODELS, FILTER_ELEMENTS_BY_CATEGORY,
   REPORT_AREA_VOLUME_COMPUTATIONS and REPORT_ROOM_SPACE_DATA - and step 0's
   SAVE_DOCUMENT and step 8's SET_AREA_VOLUME_COMPUTATIONS are in that list
   too, though a request through one of them is never offered this method.
@@ -114,7 +118,7 @@ purpose: |
 
   STAGE 0 - INFORMATION GATE
   0. A FILE TO GO BACK TO.
-     -> REPORT_OPEN_DOCUMENTS, a read: whether the model has a file and
+     -> REPORT_OPEN_DOCUMENTS (DRAFT), a read: whether the model has a file and
         when it was last saved. While it is DRAFT its answer says so -
         confirm a save another way, by the file's time in File Explorer.
      * One that was never saved, or not since the last change, is said to
@@ -123,7 +127,8 @@ purpose: |
        risk, behind the owner's Publish switch, and it cannot be undone.
        Nothing is saved unasked (Article 10).
   1. WHAT IS THERE - READ, NOTHING CHANGED.
-     -> LIST_LINKED_MODELS for the links by name and whether each is loaded
+     -> LIST_LINKED_MODELS (PROVEN) for the links by name and whether each is
+        loaded
         - one row for each linked FILE, with how many times it is placed:
         notLoaded names the ones that are not, and a link that is not loaded
         gives no rooms - loading it is the modeller's.
@@ -144,8 +149,8 @@ purpose: |
 
   STAGE 1 - ROOM BOUNDING, FIRST
   3. ROOM BOUNDING, FIRST.
-     -> SET_LINK_ROOM_BOUNDING with linkName the link and roomBounding=on;
-        pathType is left out, so no path is touched.
+     -> SET_LINK_ROOM_BOUNDING (DRAFT) with linkName the link and
+        roomBounding=on; pathType is left out, so no path is touched.
      * IT IS THE LINK TYPE'S OWN SETTING AND IT TOUCHES A LINKED MODEL: every
        placed copy of that link changes with it, so the modeller is asked
        for THIS change by name before the call, and it is made only on that
@@ -163,8 +168,8 @@ purpose: |
 
   STAGE 2 - THE SPACES
   4. THE SPACES - ONE CALL, ONE UNDO, EVERY LEVEL.
-     -> SYNC_SPACES_WITH_LINKED_ROOMS with linkName the link, phaseName the
-        phase - EMPTY for the model's last phase - and updateNames=false.
+     -> SYNC_SPACES_WITH_LINKED_ROOMS (DRAFT) with linkName the link, phaseName
+        the phase - EMPTY for the model's last phase - and updateNames=false.
      * With one link loaded an empty linkName takes it; with several, an
        empty one is refused and names them. A LINK PLACED TWICE IS TWO
        LOADED LINKS TO THIS CARD: the file's name alone then answers to both
@@ -222,13 +227,13 @@ purpose: |
 
   STAGE 3 - EACH SPACE'S TOP
   5. WHERE EACH SPACE STOPS AT THE TOP, one level at a time.
-     -> FILTER_ELEMENTS_BY_CATEGORY with category=Spaces and levelId that
-        level; its count is said to the modeller with the top those spaces
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Spaces and levelId
+        that level; its count is said to the modeller with the top those spaces
         would get, and their yes for THAT write comes before the next call -
         it rewrites two parameters on every space of the level, a bulk
         parameter write (Article 7).
-     -> Then the filter again and, straight after it, SET_ROOM_LIMITS with
-        upperLevel the level the modeller gave and limitOffset in
+     -> Then the filter again and, straight after it, SET_ROOM_LIMITS (PROVEN)
+        with upperLevel the level the modeller gave and limitOffset in
         millimetres from it - negative is below it, -300 for the underside
         of a 300 mm slab - expect_from naming the filter. It answers
         `changed`, alreadyRight, topBelowFloor for a top that would sit at
@@ -241,8 +246,8 @@ purpose: |
 
   STAGE 4 - THE ZONES
   6. THE ZONES, one call for each zone.
-     -> CREATE_HVAC_ZONE with zoneName, `level` and `phase` by name - the
-        phase step 4 made the spaces in: a zone and its spaces must share
+     -> CREATE_HVAC_ZONE (PROVEN) with zoneName, `level` and `phase` by name -
+        the phase step 4 made the spaces in: a zone and its spaces must share
         one - and that zone's spaces: the ones the modeller has selected in
         Revit, or a whole level's - step 5's filter run again, then
         expect_from naming it. It answers `zone` and `added`.
@@ -266,9 +271,9 @@ purpose: |
 
   STAGE 5 - TAG THE SPACES
   7. TAG THE SPACES, one plan at a time.
-     -> FILTER_ELEMENTS_BY_CATEGORY with category=Spaces and levelId the
-        plan's level, then TAG_ELEMENTS_IN_VIEW with view that plan,
-        expect_from naming the filter.
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Spaces and levelId
+        the plan's level, then TAG_ELEMENTS_IN_VIEW (PROVEN) with view that
+        plan, expect_from naming the filter.
      * A space takes a SPACE tag: tagTypeId the type the modeller named, or
        left out for the project's default space tag - with neither, no tag
        is placed; it is never the first one loaded. Only in a plan of the
@@ -290,13 +295,13 @@ purpose: |
        Volumes" (row 5b-1653), and other templates and releases were not
        read. Say which it is before any volume is read out. Changing it is
        the modeller's: by hand in Architecture > Room & Area > Area and
-       Volume Computations, or SET_AREA_VOLUME_COMPUTATIONS, a change of its
-       own behind the owner's Admin switch (D-106).
-     -> Then FILTER_ELEMENTS_BY_CATEGORY with category=Spaces and
-        REPORT_ROOM_SPACE_DATA with expect_from naming it: every space's
-        number, name, level, area and volume; `unplaced` and `unenclosed`
-        named apart; volumeNotComputed for a space with an area and no
-        volume.
+       Volume Computations, or SET_AREA_VOLUME_COMPUTATIONS (PROVEN), a change
+       of its own behind the owner's Admin switch (D-106).
+     -> Then FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Spaces and
+        REPORT_ROOM_SPACE_DATA with expect_from naming it: every
+        space's number, name, level, area and volume; `unplaced` and
+        `unenclosed` named apart; volumeNotComputed for a space with an area
+        and no volume.
      * Its volumeComputationOff IS NOT THE ANSWER HERE: it counts ROOMS
        only, and a services model with no rooms of its own leaves it false
        whatever the setting.

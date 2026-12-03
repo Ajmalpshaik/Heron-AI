@@ -19,25 +19,26 @@ risk: MODIFY
 # belongs to, its numbered steps 0 to 7 keep their numbers, and the purpose is
 # a literal block, so it is served line for line as written here.
 #
-# ONE DEPARTURE FROM THE STANDARD'S SHAPE, ON PURPOSE, as system-colours has
-# it: no status is typed beside a capability here. tests/test_brain_reachable.py
-# holds this method to that (a status typed in brackets goes stale the day a
-# card is signed or sent back), and the list served after the method carries
-# each one's status, read from the library every time.
+# THE STATUS IS TYPED BESIDE EVERY STEP'S CAPABILITY, as in every other
+# method, since 2026-12-03 (D-225, Q-103: one shape for all of them). Until
+# then this method, system-colours and hvac-spaces-and-zones typed none, and a
+# test held them to that. tests/test_brain_reachable.py now holds every
+# capability its steps name to a typed status, and a typed (PROVEN) to a card
+# that is, as tests/test_skills.py section 9 does for the rest.
 purpose: |
-  HOW TO READ IT. "-> CAPABILITY" after a step is the Heron capability that
-  does it. A read goes through revit_read, a change through revit_change,
-  and a picture through revit_view_image, which is a tool and not a
-  capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
-  what the modeller does by hand, or what is asked.
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its status on its card when this was written
+  (2026-12-03); the list of uses served after this method gives each one's
+  status now, and that list wins - the reads of steps 1, 3 and 7 are in it
+  too. A read goes through revit_read, a change through revit_change, and a
+  picture through revit_view_image, which is a tool and not a capability.
+  "-> no Heron tool yet:" is a step Heron cannot do - it says what the
+  modeller does by hand, or what is asked.
 
-  NO STATUS IS TYPED BESIDE A CAPABILITY HERE. Each one's status is in the
-  list served after this method, read from the library every time it is
-  served - the reads of steps 1, 3 and 7 among them since 2026-11-28. A read
-  runs while its card is DRAFT and says so. A change does not: revit_change
-  refuses a DRAFT, and a card whose proof is older than its code (D-117). A
-  refusal that names the status is the answer for that step; nothing here
-  is tried round it.
+  A DRAFT READ RUNS, A DRAFT CHANGE DOES NOT. A read runs while its card is
+  DRAFT and says so. A change does not: revit_change refuses a DRAFT, and a
+  card whose proof is older than its code (D-117). A refusal that names the
+  status is the answer for that step; nothing here is tried round it.
 
   WHETHER REVIT ASKS BEFORE IT KEEPS A CHANGE IS THE OWNER'S SWITCH, Ask to
   Keep, AND IT IS OFF ON A PC AS INSTALLED (D-138). revit_health says which
@@ -103,12 +104,12 @@ purpose: |
 
   STAGE 1 - WHAT IS MISSING, AND THE TAGS
   1. WHAT IS THERE, AND WHAT IS MISSING - READ, NOTHING CHANGED.
-     -> FILTER_ELEMENTS_BY_CATEGORY with categories the ones asked for,
-        comma separated - "Ducts, Duct Accessories, Air Terminals" - and
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with categories the ones asked
+        for, comma separated - "Ducts, Duct Accessories, Air Terminals" - and
         inViewOnly the view, so only what that view draws is read. Then
-     -> FIND_UNTAGGED_ELEMENTS with view the same view, expect_from naming
-        the filter: `elements` is the untagged ones and alreadyTagged the
-        rest.
+     -> FIND_UNTAGGED_ELEMENTS (PROVEN) with view the same view, expect_from
+        naming the filter: `elements` is the untagged ones and alreadyTagged
+        the rest.
      * Say both counts to the modeller before anything is tagged - that is
        the preview.
      * A tag is counted PER VIEW: a duct tagged on another plan is untagged
@@ -118,7 +119,7 @@ purpose: |
        shows. For those, the filter alone, and then step 2 with expect_from
        naming the filter: step 2 reads their own tags itself.
   2. TAG THEM - ONE CALL, ONE UNDO, straight after step 1.
-     -> TAG_ELEMENTS_IN_VIEW with view the same view and
+     -> TAG_ELEMENTS_IN_VIEW (PROVEN) with view the same view and
         expect_from="find-untagged-elements" - step 1's last read, whose
         `elements` are the untagged ones. It reads the view's own tags again
         first and never puts a second tag on an element that has one, so
@@ -142,11 +143,11 @@ purpose: |
 
   STAGE 2 - THE CLASHES
   3. WHICH ANNOTATION PRINTS ON TOP OF OTHER ANNOTATION - READ.
-     -> FIND_OVERLAPPING_TAGS with view and minOverlapMm, the overlap on the
-        PAPER, in millimetres, below which two boxes are let pass - asked
-        for, there is no default. It answers `pairs` and the `overlapping`
-        ids, and noBox for what it could not measure. Nothing is moved by
-        it.
+     -> FIND_OVERLAPPING_TAGS (PROVEN) with view and minOverlapMm, the overlap
+        on the PAPER, in millimetres, below which two boxes are let pass -
+        asked for, there is no default. It answers `pairs` and the
+        `overlapping` ids, and noBox for what it could not measure. Nothing is
+        moved by it.
      * It compares boxes, which are bigger than the ink, so it over-reports
        a little.
      * Since its version 2 it also finds a tag over a wall's poche in a
@@ -157,18 +158,18 @@ purpose: |
      * With pairs 0, step 4 is skipped.
   4. MOVE THEM APART, when step 3 found any. Collect the tags first: the
      overlap read's ids do not travel to the next step, so
-     -> FILTER_ELEMENTS_BY_CATEGORY with `categories` - not categoryName,
-        which takes one - EVERY tag category step 3 named, comma separated -
-        "Duct Tags, Air Terminal Tags" - and inViewOnly the view, in ONE
-        call: a tag of one category printing on a tag of another is seen
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with `categories` - not
+        categoryName, which takes one - EVERY tag category step 3 named, comma
+        separated - "Duct Tags, Air Terminal Tags" - and inViewOnly the view,
+        in ONE call: a tag of one category printing on a tag of another is seen
         only when both are handed in together, and one category a call
         never moved them (FRAGMENT-ISSUES row 5b-1652, NR1 - 40 of 42
         overlaps left were a diffuser tag over a duct tag). Then
-     -> ARRANGE_TAGS with view and expect_from naming that filter. Since its
-        version 4 it spaces each tag by its own size, never one median for
-        all. It moves only tags that clash, each as little as it can, and a
-        tag whose leader is already bent stays where it is while the other
-        one of the pair moves. roomTagsStayPut=true holds room, space and
+     -> ARRANGE_TAGS (PROVEN) with view and expect_from naming that filter.
+        Since its version 4 it spaces each tag by its own size, never one
+        median for all. It moves only tags that clash, each as little as it
+        can, and a tag whose leader is already bent stays where it is while the
+        other one of the pair moves. roomTagsStayPut=true holds room, space and
         area tags still, named in keptInPlace - only when asked.
      * FOUR VALUES, ALL ASKED FOR, NONE ASSUMED: minGapMm, the clear gap
        between two tags; maxPasses; and fallbackTagWidthMm and
@@ -194,7 +195,7 @@ purpose: |
      * WHERE THERE IS NO ROOM FOR THE TAGS AT ALL, spreading cannot work and
        the modeller says so. Then, with the tags from a filter run straight
        before it,
-       -> STACK_TAGS with view gathers them in a column, each still
+       -> STACK_TAGS (PROVEN) with view gathers them in a column, each still
           leadered to its own element: stackAt the point, or layout=edges
           with marginMm to park them down both sides of the view; gapMm
           between them on the paper. It is a different picture, never chosen
@@ -203,20 +204,20 @@ purpose: |
   STAGE 3 - THE DRAWING STANDARD, AND THE DIMENSIONS - only when asked for
   5. THE DRAWING STANDARD'S OFFSET AND LEADERS. Each takes the tags from a
      filter run straight before it, as step 4 collects them.
-     -> OFFSET_TAGS_FROM_HOST puts every tag the same distance off ITS OWN
-        element: view; tagCategories the tag categories by name or the word
+     -> OFFSET_TAGS_FROM_HOST (PROVEN) puts every tag the same distance off ITS
+        OWN element: view; tagCategories the tag categories by name or the word
         all; offsetRightMm and offsetUpMm on the paper; addLeader true,
         false or keep; and one of orientHorizontal, orientVertical,
         orientModel or orientToHost when the tags are to be turned.
-     -> FORCE_TAG_LEADER_LSHAPE bends each straight leader into an L, with
-        view and legMm on the paper.
+     -> FORCE_TAG_LEADER_LSHAPE (PROVEN) bends each straight leader into an L,
+        with view and legMm on the paper.
      * Either can put tags back on top of each other: step 3 is read again
        after it.
   6. DIMENSIONS, each string asked for by the modeller - which runs, in
      which view, how far off.
-     -> CREATE_DIMENSION draws ONE string through a set of parallel straight
-        runs, centre to centre: the runs are the ones selected in Revit, or
-        a filter's run straight before it with expect_from; view; and
+     -> CREATE_DIMENSION (PROVEN) draws ONE string through a set of parallel
+        straight runs, centre to centre: the runs are the ones selected in
+        Revit, or a filter's run straight before it with expect_from; view; and
         offsetMm, MODEL millimetres from the runs - 500 is half a metre
         whatever the view's scale. axis is left out to measure across the
         runs.
@@ -226,20 +227,21 @@ purpose: |
      * ONE STRING, ONE KIND: runs and fixtures handed in together are
        refused whole and nothing is drawn. Grids and levels handed to it are
        refused whole; a string between grids, or from a grid to a face, is
-       -> CREATE_LINEAR_DIMENSION, a call of its own with its own values.
+       -> CREATE_LINEAR_DIMENSION (PROVEN), a call of its own with its own
+          values.
      * It answers `created`, dimensionedCount - the references the string
        really holds - and notLinear, noReference and `problem` for what it
        left out.
 
   STAGE 4 - VERIFY - THE CHECK IS THE PROOF
   7. THE CHECK.
-     -> FIND_UNTAGGED_ELEMENTS again as step 1 ran it: what is still
+     -> FIND_UNTAGGED_ELEMENTS (PROVEN) again as step 1 ran it: what is still
         untagged is named, with step 2's reason for each kind.
-     -> FIND_OVERLAPPING_TAGS again.
-     -> REPORT_TAGS_AND_TARGETS with view: orphanTags are tags pointing at
-        nothing - a deleted element's - and linkedTags the ones whose element
-        is inside a linked model, which is normal on a services drawing and
-        is said, not treated as a fault.
+     -> FIND_OVERLAPPING_TAGS (PROVEN) again.
+     -> REPORT_TAGS_AND_TARGETS (PROVEN) with view: orphanTags are tags
+        pointing at nothing - a deleted element's - and linkedTags the ones
+        whose element is inside a linked model, which is normal on a services
+        drawing and is said, not treated as a fault.
      * On a view whose template owns its annotation categories, what these
        answers read like is not yet known (Group NR): say what came back,
        as it came.

@@ -128,7 +128,7 @@ purpose: |
   family-creation Stage 2 holds. A line-based family adds:
   1. Planes for the section - ACROSS the line, never along it.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE
-        (PROVEN), the owner's gray rule for every plane the build adds;
+        (PROVEN), Heron's default gray for every plane the build adds;
         LABEL_FAMILY_DIMENSION (PROVEN).
 
   STAGE 3 - GEOMETRY CREATION

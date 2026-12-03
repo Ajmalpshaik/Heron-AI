@@ -228,7 +228,7 @@ purpose: |
      lines, a tee's run and branch. Each end gets a reference plane, labelled
      by its centre-to-end length.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
-        the owner's gray rule for every plane the build adds;
+        Heron's default gray for every plane the build adds;
         LABEL_FAMILY_DIMENSION (PROVEN).
   STAGE 3 - GEOMETRY CREATION
   1. Straight parts.

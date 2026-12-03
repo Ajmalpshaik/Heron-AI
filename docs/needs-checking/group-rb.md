@@ -5,9 +5,11 @@
 > file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py) reads it back into the
 > register for every tool that reads the register.
 
-## Group RB - no office's name built into Heron: starter materials with no default prefix, and two material refusals and the view-filter refusals with a neutral example - DRAFT until proved (2026-11-26)
+## Group RB - no office's name built into Heron: starter materials with no default prefix, and two material refusals and the view-filter refusals with a neutral example - PROVEN; still owed: the prefix and the refusal wording, RB3 to RB5 (2026-11-26)
 
 **Tracked as GitHub issue [#1466](https://github.com/Ajmalpshaik/Heron-AI/issues/1466) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**The owner's answer, 2026-12-03 ([row 5b-2096](../fragment-issues/row-5b-2096.md), issue [#1546](https://github.com/Ajmalpshaik/Heron-AI/issues/1546)): a later proof counts only for the cases it really ran.** Here: `create-starter-materials`, `set-material-appearance`, `set-material-properties` and `set-view-filter-categories` stay PROVEN on their later proofs, and each proof counts only for the cases it ran: the R9 strike of RB1 and RB2 below stands, and **RB3 to RB5 (the prefix and the refusal wording) are still wanted as written**; issue #1466 stays open for them. The stale `proof-held:` key on `create-starter-materials` came off the card the same day ([row 5b-2095](../fragment-issues/row-5b-2095.md)). Until 2026-12-03 this heading read *"DRAFT until proved"*.
 
 **Why:** [row 5b-2062](../fragment-issues/row-5b-2062.md). Heron is for every office, and the owner's company name
 was a default and part of messages every modeller sees. Changed 2026-11-26 on the owner's word ("Yes, remove it"):

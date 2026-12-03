@@ -99,7 +99,7 @@ purpose: |
   STAGE 2 - REFERENCE FRAMEWORK
   family-creation Stage 2 items 2 and 4 to 8, in the family's one view:
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
-     SET_FAMILY_PLANE_REFERENCE (PROVEN), with the owner's plane colour rule
+     SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours
      (CREATE_LINE_STYLE, PROVEN, for the gray subcategory); and
      LABEL_FAMILY_DIMENSION (PROVEN) between them.
 

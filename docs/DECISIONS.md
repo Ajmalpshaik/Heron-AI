@@ -259,6 +259,9 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
+| [D-224](#d-224--herons-family-plane-colours-are-herons-default-said-once-at-the-start-of-each-family-and-the-modeller-can-say-no) | Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no | ✅ Accepted · 2026-12-03 |
+| [D-225](#d-225--every-job-method-types-each-steps-card-status-and-a-test-holds-a-typed-proven-to-the-card) | Every job method types each step's card status, and a test holds a typed PROVEN to the card | ✅ Accepted · 2026-12-03 |
+| [D-226](#d-226--move-elements-only-says-why-a-family-form-did-not-move-lifting-a-form-by-its-own-start-and-end-would-be-a-tool-of-its-own) | Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2043,3 +2046,30 @@ A method's `offered-when-said` lists words a request must say, one at least, for
 A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
+
+## D-224 — Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-102](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1516#issuecomment-7381543428 - *accept every recommendation as written*, the recommendation being *"Q-102: (c) - keep green/gray as Heron's default, say it once at the start, modeller can say no."* The comment was posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 it is a session's relay of what he said there.
+**Numbering:** D-224 is the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and open branches holding D-218 to D-223.
+**Answers:** [Q-102](open-questions/tier-3.md) · **Keeps:** [D-27](decisions/D-27.md) - Heron's defaults are defaults, not law
+**Affects:** [`family-creation`](../brain/skills/family-creation.yaml) Stage 0 item 7 and Stage 2 item 6, the six other family methods that point at it, and the header comments of [`set-family-plane-reference`](../brain/fragments/set-family-plane-reference/fragment.yaml) and [`create-line-style`](../brain/fragments/create-line-style/fragment.yaml). No C#; no card changes status; no method sentence changes.
+
+**Full record:** [`decisions/D-224.md`](decisions/D-224.md)
+
+## D-225 — Every job method types each step's card status, and a test holds a typed PROVEN to the card
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-103](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1549#issuecomment-7381544369 - *accept every recommendation as written*, the recommendation being *"Q-103: (a) - status on every step in all 51; change the old test to check it against the card."* Posted by that session under his login (D-206 item 2).
+**Numbering:** D-225, the next id after this branch's D-224, free on 2026-12-03 as above.
+**Answers:** [Q-103](open-questions/tier-3.md) · **Keeps:** [D-117](decisions/D-117.md) - `revit_change` refuses a DRAFT, whatever a method types
+**Affects:** [`annotate-a-view`](../brain/skills/annotate-a-view.yaml), [`system-colours`](../brain/skills/system-colours.yaml), [`hvac-spaces-and-zones`](../brain/skills/hvac-spaces-and-zones.yaml), [`tests/test_brain_reachable.py`](../tests/test_brain_reachable.py)
+
+**Full record:** [`decisions/D-225.md`](decisions/D-225.md)
+
+## D-226 — Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, answering open question [Q-106](open-questions/tier-3.md) in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to its issue at https://github.com/Ajmalpshaik/Heron-AI/issues/1609#issuecomment-7381545323 - *accept every recommendation as written*, the recommendation being *"Q-106: (b) - Move only says why; lifting a form is a separate tool if ever wanted."* Posted by that session under his login (D-206 item 2).
+**Numbering:** D-226, the next id after this branch's D-225, free on 2026-12-03 as above.
+**Answers:** [Q-106](open-questions/tier-3.md) · **Source:** [row 5b-2054](fragment-issues/row-5b-2054.md), issue [#1445](https://github.com/Ajmalpshaik/Heron-AI/issues/1445)
+**Affects:** [`move-elements`](../brain/fragments/move-elements/fragment.yaml) - its version 6, built by pull request #1620, is what this decides; only a comment added. No code.
+
+**Full record:** [`decisions/D-226.md`](decisions/D-226.md)

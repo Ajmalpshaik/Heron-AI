@@ -136,7 +136,7 @@ purpose: |
   1. Measure every size from the template's HOST FACE or its centre planes,
      never from the edge of a form.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
-        with the owner's gray rule for the planes the build adds;
+        with Heron's default gray for the planes the build adds;
         LABEL_FAMILY_DIMENSION (PROVEN).
   2. A plane that a reference line would carry.
      -> no Heron tool yet (family-creation Stage 2 item 3): a part that swings
