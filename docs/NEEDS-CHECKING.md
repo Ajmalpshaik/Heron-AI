@@ -1843,3 +1843,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RU - a linked model's elements read by a card that opts in (`linked: read`), and refused by every card that does not - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-ru.md`](needs-checking/group-ru.md)
+
+## Group SG - the owner's answers of 2026-12-03 on #912 to #914 in code: two success notes out of `refused`, a refusal role, result units, agent proofs that watch every file and name their release, and proofs that cover the card's contract - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sg.md`](needs-checking/group-sg.md)
