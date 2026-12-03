@@ -325,6 +325,12 @@ utterances:
   - is this curtain wall fixed distance or maximum spacing
   - what mullions are on this curtain wall type
   - does a curtain wall of this type cut the wall it is drawn in
+  # ADDED 2026-12-03 (session S43, row 5b-2138, issue #1682): this question and
+  # SET_CURTAIN_WALL_EMBED were 0.003 apart by words on main 0e05574, and the
+  # Q-108 purpose cuts on other cards tied them, so it reached the change.
+  # Declared on the read that answers it (D-86) so the library's length no
+  # longer decides it.
+  - check if automatically embed is enabled on this curtain wall
   - which mullions are on this curtain system type
   - what is the grid spacing of this curtain system type
   - show me the curtain system type settings

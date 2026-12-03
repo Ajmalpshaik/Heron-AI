@@ -996,7 +996,7 @@ If a file is renamed, Heron should still recognize it as the same knowledge obje
 > the code it proved ([09 §4](09-skills-and-fragments.md), [23 §7](23-heron-kernel.md)). Identity is the
 > card's `id`, never its folder name, and the chat reaches a fragment by capability, never by id
 > ([10 §6](10-memory-and-knowledge.md)). A project's store is named by the model's own
-> `CreationGUID`, never its file name — built, under [D-113](DECISIONS.md), which is still proposed.
+> `CreationGUID`, never its file name — built, under [D-113](DECISIONS.md), accepted by the owner 2026-12-03.
 > `heron_rename.py` refuses to rename
 > anything before its identity exists, and `heron_references.py` lists what a rename must update; both
 > are DRAFT and write nothing.
@@ -1926,7 +1926,7 @@ Project information should not accidentally contaminate another project.
 
 > **As built (2026-10-18):** what is per project is the knowledge, not the skills or the fragments,
 > which ship with Heron and serve every model. A project's store is keyed by the model's own
-> `Document.CreationGUID` (built, under [D-113](DECISIONS.md), still proposed) and holds the answers that
+> `Document.CreationGUID` (built, under [D-113](DECISIONS.md), accepted 2026-12-03) and holds the answers that
 > project gave, such as its governing standards, asked once ([D-111](DECISIONS.md)). On Revit 2020 to
 > 2023 a model has no id of its own, so nothing is kept for it and each answer says so. A store may not
 > open another, so one project's answers cannot reach another's ([10 §2](10-memory-and-knowledge.md)).
