@@ -92,7 +92,7 @@ purpose: |
      -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
         DRAFT - the projects open, each with its file, or NEVER SAVED.
   2. Check the shell is not already there.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN):
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read):
         walls, floors and rooms already on each level. A second run lays a
         second set of walls over the first and Revit only warns about it.
   3. Collect every size, type and name for THIS request, in one list asked
@@ -204,7 +204,7 @@ purpose: |
        unconnectedTop too.
   4. Verify: the walls on each level counted, and their length.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) levelId= that level,
-        categories=Walls, then COUNT_ELEMENTS (PROVEN); MEASURE_RUN_QUANTITIES
+        categories=Walls, then COUNT_ELEMENTS (DRAFT, a read); MEASURE_RUN_QUANTITIES
         (PROVEN) for the total length against the plan's.
   Report: walls made per level, the length against the plan, any tied top
   that moved.
@@ -258,7 +258,7 @@ purpose: |
      * On 2026-10-19 the calls went in batches of 6 at once and none was lost.
   4. Verify: slabs counted per level; every copy's line read.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) categories=Floors, then
-        COUNT_ELEMENTS (PROVEN).
+        COUNT_ELEMENTS (DRAFT, a read).
   5. Save - the first milestone (Stage 0 item 4's check).
   Report: slabs per level, the storeys copied and to which levels, the save.
 
@@ -340,7 +340,7 @@ purpose: |
        nothing unpinned, and the door took the whole panel's size - so the
        grid lines decide the door's width and height.
   3. Verify: doors and windows counted per level.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN).
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
      * A door counted is not a door in its wall: the wall it went into is
        smaller by the opening, and that is the check that it is hosted.
        -> no Heron tool yet reads the opening off the wall: look at the plan
@@ -377,7 +377,7 @@ purpose: |
      * A second run lays a second finish over the first: count the finish
        type's walls before running it again.
   3. Verify: ceilings counted per level; finishes counted per room.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN).
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
   Report: ceilings per level and height, finishes per room, or what the
   modeller did by hand while the tool is DRAFT.
 
@@ -436,7 +436,7 @@ purpose: |
      -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (PROVEN).
   6. Verify: the family counted once in the project; a picture of where it
      sits against the walls.
-     -> COUNT_ELEMENTS (PROVEN); revit_view_image.
+     -> COUNT_ELEMENTS (DRAFT, a read); revit_view_image.
   Report: each part made, its material, the family placed.
 
   STAGE 10 - BEAMS BETWEEN TWO POINTS
@@ -454,7 +454,7 @@ purpose: |
        leaves with no geometry undoes the whole layout (FRAGMENT-ISSUES
        5b-1201).
   2. Verify: the beams counted against the plan.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN).
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
   Report: beams placed per level.
 
   STAGE 11 - COLOURS
@@ -516,7 +516,7 @@ purpose: |
      rooms, stairs, doors, windows and ceilings - and the families and beams
      Stages 9 and 10 placed.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN, version 7) then COUNT_ELEMENTS
-        (PROVEN); the railings with the filter as in Stage 5 item 2.
+        (DRAFT, a read); the railings with the filter as in Stage 5 item 2.
   2. The total length of wall against the plan's.
      -> MEASURE_RUN_QUANTITIES (PROVEN, version 2), a read, so nothing is
         kept: its totalMm, with lengthUnknown naming anything it could not
