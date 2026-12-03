@@ -385,9 +385,13 @@ def main():
         got = add(guide, "company", ok=True, licence="free", opener=opener)
         check(got.get("outcome") == "REFUSED", "a licence word that is not one is refused")
         project = add(write(papers, "brief.md", NOTE), "project", ok=False,
-                      project="Tower A", opener=opener)
+                      project="c95db604-0abd-4bc5-9ebd-3ece37b3ce52",
+                      project_name="Tower A", opener=opener)
         check(project.get("outcome") == "ASK" and "for this project only (Tower A)"
-              in project.get("text", ""), "with a project open, it names that project")
+              in project.get("text", ""), "with a project open, it names that project "
+                                          "by its title")
+        check("c95db604" not in project.get("text", ""),
+              "and never shows the store's key as if it were the project's name")
     finally:
         shutil.rmtree(home, ignore_errors=True)
         shutil.rmtree(papers, ignore_errors=True)

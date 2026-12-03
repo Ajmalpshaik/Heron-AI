@@ -1725,12 +1725,14 @@ def _refused(text):
 
 
 def add_from_chat(path, scope, ok=False, project=None, licence=None,
-                  opener=None):
+                  opener=None, project_name=None):
     """Add ONE named document to ONE knowledge scope on this PC, in two calls.
 
     Returns {"outcome": "ASK" | "ADDED" | "REFUSED", "text": ...}; the text's
     first line is `outcome: <word>`. `project` is the open model's project key,
-    needed only for the project scope. `opener` is open_scope, replaceable so a
+    needed only for the project scope - the store's name; `project_name` is
+    the model's title, the modeller's word for it, said in the answer beside
+    the scope (the key is never shown as if it were the name). `opener` is open_scope, replaceable so a
     test can count the stores opened.
     """
     opener = opener or SCOPE.open_scope
@@ -1781,14 +1783,15 @@ def add_from_chat(path, scope, ok=False, project=None, licence=None,
                            extension or "file with no extension",
                            ", ".join(sorted(READABLE))))
 
-    where = SCOPE.in_plain_words(wanted, project)
+    shown = (project_name or project) if wanted == SCOPE.PROJECT else None
+    where = SCOPE.in_plain_words(wanted, shown)
     if not ok:
         size = os.path.getsize(full)
         lines = ["outcome: ASK",
                  "Nothing has been added yet. Put this to the modeller and wait "
                  "for their OK:",
                  "  The one file: %s (%s KB)." % (full, max(1, (size + 1023) // 1024))]
-        lines.extend(before_adding(wanted, project))
+        lines.extend(before_adding(wanted, shown))
         lines.append("  Nothing is sent anywhere, and nothing in Revit is "
                      "touched.")
         lines.append("Only after they say OK, the same call again with ok "

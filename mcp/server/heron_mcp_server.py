@@ -6762,7 +6762,8 @@ def heron_add_document(path: str = "", scope: str = "", ok: bool = False,
     try:
         got = brain.add_document(path, scope, ok=bool(ok),
                                  project=pinned.project_key or None,
-                                 licence=(licence or "").strip().lower() or None)
+                                 licence=(licence or "").strip().lower() or None,
+                                 project_name=pinned.title or None)
     except brain.BrainUnavailable as why:
         return str(why)
     return got["text"]

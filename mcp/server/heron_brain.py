@@ -2683,7 +2683,7 @@ def earlier_decide(project, earlier, answer):
     return ok, said
 
 
-def add_document(path, scope, ok=False, project=None, licence=None):
+def add_document(path, scope, ok=False, project=None, licence=None, project_name=None):
     """
     ONE named document into ONE knowledge scope on this PC, from the chat
     (R-90, Q-96, D-228) - heron_ingest.add_from_chat. The first call, ok
@@ -2698,7 +2698,8 @@ def add_document(path, scope, ok=False, project=None, licence=None):
         raise BrainUnavailable("Heron's document reader could not be imported: %s. "
                                "It needs nothing beyond Python itself for text and "
                                "Word files, so this is a broken install." % exc)
-    got = INGEST.add_from_chat(path, scope, ok=ok, project=project, licence=licence)
+    got = INGEST.add_from_chat(path, scope, ok=ok, project=project, licence=licence,
+                               project_name=project_name)
     _audit().record("knowledge.add", got["outcome"] != "REFUSED",
                     fields={"status": got["outcome"].lower(),
                             "scope": (scope or "").strip().lower() or "none"})
