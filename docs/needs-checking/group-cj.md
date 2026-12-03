@@ -45,7 +45,7 @@ put-back matched in everything but the weather station, which Revit chose afresh
 *53158_2004*) - the API cannot set it. **CJ1 is done; CJ2, CJ3 and CJ5 have run, and the two reads'
 signatures are still owed.**
 
-Run every row on a scratch project with `--in`, `HERON_CLIENT_ID=ajmal-pc` and stdin closed
+Run every row on a scratch project with `--in`, `HERON_CLIENT_ID=heron-pc` and stdin closed
 (`</dev/null`). The setters need `--allow-publish --write`, and the owner's Admin and Changes switches
 on; `batch-prove` sends nothing declared ADMIN.
 

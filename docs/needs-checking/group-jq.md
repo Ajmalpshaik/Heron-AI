@@ -58,7 +58,7 @@ so **version 3's own cases are owed again** (JQ2).
 
 The job file is [`tools/jobs/report-family-template-orientation-2026-10-29.yaml`](../../tools/jobs/report-family-template-orientation-2026-10-29.yaml)
 (`--dry-run` reads it back and sends nothing: *1 WOULD RUN*, 2026-10-29). Every line below with
-`HERON_CLIENT_ID=ajmal-pc` and `--session <process id>` when two Revits are connected.
+`HERON_CLIENT_ID=heron-pc` and `--session <process id>` when two Revits are connected.
 
 | # | Run | Look for |
 |---|---|---|

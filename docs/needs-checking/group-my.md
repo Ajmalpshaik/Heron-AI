@@ -56,7 +56,7 @@ margin is thin. **Before promotion,** the frozen set was to be asked again on th
 **The model - a SAVED scratch copy of Project1, Revit 2020** (the project `CREATE_SHEETS` was first proved on).
 Never a working model. Every run below is rolled back except the arrangement (MY1) and MY9's one run. The job
 file is [`tools/jobs/create-sheets-from-table-my-2026-11-09.yaml`](../../tools/jobs/create-sheets-from-table-my-2026-11-09.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

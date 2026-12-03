@@ -36,7 +36,7 @@ file ever holds one name twice:
 | `%TEMP%\heron-work\group-jf\jf-tag-b.txt` | JF | JF Tag | TEXT | 8481d09b-11b5-4293-8dbc-b79b846fb5e5 (*B*) |
 
 The job file is [`tools/jobs/set-parameter-values-by-id-jf-2026-10-28.yaml`](../../tools/jobs/set-parameter-values-by-id-jf-2026-10-28.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

@@ -30,7 +30,7 @@ version 2's.
 Every number below about what Revit does is the design's, not a measurement.
 
 **A NEW SCRATCH PROJECT, never a working model - and never any `4355-*` model.** With
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null` on
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null` on
 every command line.
 
 | # | Run | Look for |
