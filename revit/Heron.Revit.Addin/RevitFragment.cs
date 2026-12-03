@@ -3937,7 +3937,7 @@ namespace Heron.Revit.Addin
         /// types: Arrow Filled 20 Degree, Generic - 200mm". The names are read
         /// in the document Revit hands the question; one that cannot be read
         /// is counted, never named. Which document Revit's ids belong to is
-        /// not yet seen in Revit (NEEDS-CHECKING Group MD).
+        /// not yet seen in Revit (NEEDS-CHECKING Group SF, SF6).
         /// </summary>
         private sealed class KeepThisProjectsTypes : IDuplicateTypeNamesHandler
         {

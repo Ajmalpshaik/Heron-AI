@@ -123,7 +123,7 @@ namespace Heron.Revit.Addin
                         + "INSERT_VIEWS_FROM_FILE into 'Night Rig 1126' from 'Night OU21.rvt' "
                         + "(row 5b-2075); the answer, this project's types, is the owner's - "
                         + "issue #910, 2026-12-03, D-228. OK itself not yet run in Revit "
-                        + "(NEEDS-CHECKING Group MD)")
+                        + "(NEEDS-CHECKING Group SF, SF7)")
                 },
             };
 

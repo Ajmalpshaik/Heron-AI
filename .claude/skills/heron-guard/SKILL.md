@@ -9,7 +9,7 @@ allowed-tools:
 
 **Three rules, each checked at the moment it can still be cheap** - the adapter boundary, below, since
 2026-11-16 the owner's switches ([the second rule](#the-second-rule--the-owners-switches-d-166)), and since
-2026-12-03 a card's status and proof ([the third rule](#the-third-rule--a-cards-status-and-proof-d-218)).
+2026-12-03 a card's status and proof ([the third rule](#the-third-rule--a-cards-status-and-proof-d-228)).
 [`tools/check-structure.py`](../../../tools/check-structure.py) already refuses the Revit vendor
 namespace outside `revit/` (and `tools/`, whose scripts talk about the code rather than being it - both
 let it through there) — [docs/16 §4](../../../docs/16-version-support-strategy.md), the boundary

@@ -27,7 +27,7 @@ WHAT IT READS
 RevitWrite.cs, as TEXT - a weak test of behaviour and a strong one of a
 missing branch or a branch in the wrong order. The chat's half - the word sent
 and the first line - is run by tests/test_mcp_serves.py (exercise_move_scope).
-Whether Revit then lists what the active view shows is NEEDS-CHECKING Group SE.
+Whether Revit then lists what the active view shows is NEEDS-CHECKING Group SF.
 
 Measured against the code as it stood: every check below fails there.
 """
