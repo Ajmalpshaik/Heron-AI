@@ -1,0 +1,51 @@
+# NEEDS-CHECKING Group RR (2026-12-03, row 5b-224, GitHub issue #955): the two
+# reads made in a cloud container with no Revit - REPORT_ROOM_LIMITS (where a
+# room stops at the top, against the slab over it) and REPORT_HVAC_ZONES (what
+# each HVAC zone holds). Both DRAFT. Nothing here has run in Revit.
+#
+#     python tools/batch-prove.py tools/jobs/room-limits-hvac-zones-rr-2026-12-03.yaml --dry-run
+#
+# THE ARRANGEMENT IS IN EACH CARD'S tests/cases.yaml, and the values below are
+# chosen for it - a scratch copy of the owner's test model with Level 1 and
+# Level 2 4000 mm apart, a 300 mm floor on Level 2 over three rooms on Level 1
+# (tops at 3700, 2700 and 4000 mm), and two HVAC zones on Level 1 holding
+# spaces. Never a working model. Both are reads: every run leaves the undo
+# list as it was.
+model: "a scratch copy of the owner's test model, arranged as the cards' tests/cases.yaml say - Revit 2020 first"
+
+defaults:
+  setup:
+    - filter-elements-by-category
+    - set-selection
+
+jobs:
+  # The rooms on Level 1, under the Level 2 floor. The negative is the doors
+  # on the same plan: never a room, so every list but notSpatial is empty.
+  - fragment: report-room-limits
+    expect: reachesSlab
+    setup-set:
+      categoryName: Rooms
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Doors
+      inViewOnly: "FloorPlan: Level 1"
+    note: >
+      Write each room's Upper Limit and Limit Offset down from the Properties
+      palette before the run. RR1 in docs/needs-checking/group-rr.md says what
+      each list must hold; a room on Level 2 with nothing over it (RR2) is run
+      by hand, not here.
+
+  # The HVAC zones on Level 1. The negative is the spaces themselves: a space
+  # is never read as a zone, and its own outdoor air never reported as one.
+  - fragment: report-hvac-zones
+    expect: zones
+    setup-set:
+      categoryName: HVAC Zones
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Spaces
+      inViewOnly: "FloorPlan: Level 1"
+    note: >
+      Zones show only in a plan whose View Template or Visibility/Graphics has
+      HVAC Zones on - check that first, or the positive comes back empty and
+      the card gets blamed for it.
