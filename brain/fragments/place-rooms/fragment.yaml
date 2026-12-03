@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 16
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,23 @@ semantic-identity: "fill every enclosed area on this level with rooms, or with s
 kind: action
 domain: revit.rooms
 capability: PLACE_ROOMS
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 4, BACK TO DRAFT ON 2026-12-03 - rows 5b-1113 and 5b-1118, repaired
+# together on the owner's answer on GitHub issue #923 ("accept every
+# recommendation ... as written"), so one Revit run proves both. ROOMS IN
+# EVERY AREA OF A LEVEL ONLY: a level with no plan view is refused by name
+# before NewRooms2 is called (it threw, naming an argument); and a room this
+# call just made that comes out with no area is deleted in the same
+# transaction, counted in the new `notKept`, and with none left the reply
+# says every enclosed area already has a room. Rooms already in the model are
+# never touched. Rooms and spaces at points, and areas, are version 3's. The
+# proof block below is version 3's, KEPT ON PURPOSE as the record and the
+# arrangement to re-prove from; its fingerprint no longer matches.
+# NEEDS-CHECKING Group RW owes the run (RW3 to RW5).
+#
 # VERSION 3 (2026-11-01) - PLACE_AREAS WAS MERGED INTO THIS CARD on the
 # owner's instruction ("ok go ahead merge all", after "make sure there is no
 # duplicate tools" and "in every conflict keep the safer rule"), and is
@@ -186,6 +199,13 @@ contract:
     - name: refusedPoints
       # VERSION 2, at points. Each refused point, with Revit's reason. Empty
       # when none was refused (D-52).
+      role: accounting
+      type: string
+    - name: notKept
+      # VERSION 4 (row 5b-1118). Rooms in every area of a level: how many
+      # rooms Revit made that came out with no area and were deleted, not
+      # kept. Empty when none. A room this call did NOT keep, never a thing
+      # it made or found (D-52).
       role: accounting
       type: string
 
