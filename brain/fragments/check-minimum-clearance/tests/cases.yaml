@@ -92,6 +92,19 @@ positive:
       `linkedMatches` line ends ", this one BELOW it" for the beam. The wrong
       order reads as a fact, not as two elevations to compare
 
+  # VERSION 6, added 2026-12-03 (row 135, issue #917). NOT RUN - NEEDS-CHECKING
+  # Group SJ. Each FAILS on version 5, which had no `against` and measured only
+  # the set handed in against itself.
+  - given: >
+      two ducts 50 mm apart side by side, and a beam 80 mm above one of them;
+      the ducts handed in, the beam selected and given as `against`,
+      defaultClearance 100
+    expect: >
+      ONE pair, the duct to the beam, at about 80 mm against 100 - the two
+      ducts NOT paired with each other; findings "Second set: the 1
+      element(s) given in `against`". Version 5 could only report the two
+      ducts at 50 mm
+
 negative:
   - given: >
       version 4, Revit 2020 - the seven sheets of P1102 MEP, defaultClearance
@@ -227,6 +240,31 @@ negative:
       elements with no model geometry. The negative that empties every result
       together (tools/jobs/defect-finders.yaml: a gentler clearance leaves
       `clashing` behind, because an overlap is an overlap whatever is asked)
+
+  # VERSION 6, added 2026-12-03 (row 135, issue #917). NOT RUN - Group SJ.
+  - given: the same two ducts, `against` left out, defaultClearance 100
+    expect: >
+      version 5's answer exactly - the two ducts at about 50 mm - and the
+      findings line "Second set: `targets` - `against` was left out". One
+      set stays the default
+
+  - given: >
+      the same ducts and beam, `against` the beam, defaultClearance 50
+    expect: >
+      `tooClose` empty and `pairsChecked` 2 - checked, and clear. Never
+      "Fewer than two measurable elements", and never the duct-to-duct pair
+      at 50 mm
+
+  # The binder fills `against` from the selection or "none", as FIND_CLASHES'
+  # - so this one cannot be arranged in Revit today; it is held in the C# and
+  # by tests/test_second_set_by_ids.py, and runs only if a caller ever hands
+  # in ids another way.
+  - given: >
+      `against` naming an id that is not in this model, and nothing else
+    expect: >
+      nothing measured, findings saying the id is not in this model and was
+      NOT measured, and "Nothing measurable on the `against` side". NEVER
+      the set handed in measured against itself instead
 
 second_route:
   - >
