@@ -1794,3 +1794,19 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (b)** - it is the only one that brings the check its own questions without sending another job's requests to it; (a) breaks the 0-wrong-moves rule every routing change keeps.
 
 **Nothing is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
+
+### 🟡 Q-115 — "Which faces of this mass already have a curtain system" reaches the tool that MAKES a curtain system, because no read answers it. Teach the curtain read to take a mass, build a small read of its own, or leave it? *(asked 2026-12-03, from row 5b-2028)*
+
+**Tracked as GitHub issue [#1769](https://github.com/Ajmalpshaik/Heron-AI/issues/1769) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2028](../fragment-issues/row-5b-2028.md), issue [#1365](https://github.com/Ajmalpshaik/Heron-AI/issues/1365). On the one search every PC uses ([D-203](../decisions/D-203.md)), *"which faces of this mass already have a curtain system"*, *"does this mass face have a curtain system on it"* and session F9's held-out *"is there a curtain system on any face of this mass"* and *"which mass faces are already covered by curtain systems"* reach [`CREATE_CURTAIN_SYSTEM`](../../brain/fragments/create-curtain-system/fragment.yaml), a change - first by words and by nearness. [`REPORT_CURTAIN_ELEMENTS`](../../brain/fragments/report-curtain-elements/fragment.yaml) is second, but it reads a curtain system the modeller hands it, face by face; it does not take a mass and say which of its faces carry one. `CREATE_CURTAIN_SYSTEM` version 2 lists a mass's faces, and which already carry a curtain system, only in its dry run - the reply of a tool that changes the model. So no card word can send the question to a tool that answers it: a line on the curtain read would claim a job its C# does not do. Measured 2026-12-03 by session F9 in a cloud container (no Revit), `tools/score-routing.py --sentences` and per-sentence probes, lexical, on [`routing-sentences-2026-12-03-f9.yaml`](../../tests/data/routing-sentences-2026-12-03-f9.yaml).
+
+**The question, in a modeller's words: when a modeller asks which faces of a mass already have a curtain system, Heron offers the tool that puts one on. Which do you want?**
+
+- **(a) Teach the curtain read to take a mass.** [`REPORT_CURTAIN_ELEMENTS`](../../brain/fragments/report-curtain-elements/fragment.yaml) also accepts a mass or generic model, finds the curtain systems on its faces and lists the faces with and without one. **Cost:** its C# changes, so the PROVEN card goes back to DRAFT with a version bump and owes a Revit run with a negative case.
+- **(b) A small read of its own.** A new read card, "which faces of this mass carry a curtain system", built from the face reading `CREATE_CURTAIN_SYSTEM` already does in its dry run. **Cost:** a card to write, its C#, a Revit proof before it is offered, and a duplicate check against the curtain read.
+- **(c) Leave it.** **Cost:** the question keeps reaching a change. With the host's question flag ([D-128](../decisions/D-128.md)) no write is offered; without it, it still stops at Revit's Keep or Discard box.
+
+**Recommended: (a)** - one curtain read answers every curtain question, and no second tool does half of the same job.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit.
