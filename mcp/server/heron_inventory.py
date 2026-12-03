@@ -731,34 +731,23 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
     did, instead of trusting a count. Give ONE of:
 
     - `view`: a view or sheet name, a sheet NUMBER, or a view's element id;
-      empty is the view in front, its id given. Pictured as it stands, not
-      changed. Two of one name are listed "ViewType: Name", sheets "Sheet
-      A101 - Name". A cropped plan, no annotation crop, maps to model mm.
-    - `elements`: element ids, comma separated, as Heron prints them -
-      Revit's number, or a form's long id from CREATE_FAMILY_FORMS or
-      REPORT_FAMILY_FORMS. Framed in a temporary isometric 3D view, a section
-      box round them with a margin; levels, grids and links left out, floors,
-      ceilings and roofs over them hidden and named; in a family, connectors
-      and whatever reaches out of the box hidden unless asked for, and named.
-      An id not in the model refuses the picture. `side`: front, back, left,
-      right or a corner (front-left...) - the family's own faces, Front
-      looking from -Y - is the side it looks from; empty is Revit's own.
-    - `around`, with a PLAN, ELEVATION or SECTION as `view` (or in front): a
-      region of it - element ids, or (a plan only) a box "x1,y1;x2,y2" in mm
-      from Revit's internal origin (the model-position line's numbers) -
-      pictured from a temporary copy cropped to it, tags and dimensions kept.
-      A family's Front framed on its forms: view "Front", around their ids.
-      Not with `elements`.
+      empty is the view in front. Pictured as it stands. Two of one name are
+      listed "ViewType: Name". A cropped plan maps to model mm.
+    - `elements`: element ids as Heron prints them (a form's long id too),
+      framed in a temporary isometric 3D view with a section box; datums and
+      links left out, what lies over or (in a family) reaches out of the box
+      hidden and named. `side`: front, back, left, right or a corner
+      (front-left...), the family's faces, Front from -Y; empty is Revit's.
+    - `around`, with a plan, elevation or section as `view`: element ids, or
+      (plan only) a box "x1,y1;x2,y2" in mm from the internal origin -
+      pictured from a temporary copy cropped to it. A family's Front framed
+      on its forms: view "Front", around their ids. Not with `elements`.
 
-    In a family, a temporary view is drawn at a scale fitted to its frame,
-    so small parts are not lost under thick edges.
+    In a family a temporary view gets a scale fitted to its frame, so edges
+    stay thin. `width`: 320 to 2400 px (default 1280), the longest side.
 
-    `width`: 320 to 2400 px (default 1280) - the picture's longest side: one
-    taller than it is wide is fitted on its height.
-
-    IT CHANGES NOTHING. A temporary view or copy is made in a group Revit
-    always rolls back, and the picture is written to Heron's own folder, read
-    back and deleted. revit_views gives a view's name.
+    IT CHANGES NOTHING: temporary views are rolled back, the picture file
+    deleted. revit_views gives a view's name.
     """
     if _Image is None:
         return _ended("refused",
