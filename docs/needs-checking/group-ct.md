@@ -26,7 +26,7 @@ for a run from this branch. NEVER on Family1 or any of the owner's saved familie
 for it.
 
 **THE ARRANGEMENT - made KEPT, once, in a new scratch family.** `CREATE_FAMILY_DOCUMENT` from *Metric
-Generic Model* gives a family; with it in front, and `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>`
+Generic Model* gives a family; with it in front, and `HERON_CLIENT_ID=heron-pc`, `--session <process id>`
 and `< /dev/null` on every line, four boxes in a row along X - A and B on the left, C and D on the right:
 
 ```

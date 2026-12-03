@@ -271,7 +271,7 @@ preview, one-use approval and re-count (`PendingApproval`, `heron_write.py`). Ar
    connection still takes the session, so §4's reasoning stands.
 2. **The lease decides who may send anything** ([D-22](decisions/D-22.md), `HeronLease.cs`): one
    client id per Revit, renewed on every request, five minutes by default. The owner runs every
-   door with the same id, `HERON_CLIENT_ID=ajmal-pc`, so the owner's own chats do not refuse each other —
+   door with the same id, `HERON_CLIENT_ID=heron-pc`, so the owner's own chats do not refuse each other —
    which also means **they can displace each other mid-request** (the comment in
    `heron_bridge_client.py` above `CLIENT_ID` says this trade was accepted).
 

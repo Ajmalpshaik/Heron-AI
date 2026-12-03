@@ -22,7 +22,7 @@ the other modes rolled back. The rolled-back proof run is recorded (fingerprint 
 the main checkout's `brain/proof-drafts/runs/` and in `%TEMP%\heron-work\layer-material\keep`. Every fragment
 compiles on all eight releases.
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |

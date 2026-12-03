@@ -32,7 +32,7 @@ on the same branch, and are not part of this group.
 loaded, 7 views on no sheet, 17 sheets), and a new Generic Model family saved as `Family1`, both open. For
 JT6, a workshared copy - `Project1 work_ajmal.al` or the owner's own local. The job file is
 [`tools/jobs/report-model-dashboard-2026-11-01.yaml`](../../tools/jobs/report-model-dashboard-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

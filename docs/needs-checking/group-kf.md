@@ -51,7 +51,7 @@ loaded, if any, is not known here**, nor where S1 and W1 sit. Every run rolled b
 [`tools/jobs/place-fabric-sheet-kf-2026-11-01.yaml`](../../tools/jobs/place-fabric-sheet-kf-2026-11-01.yaml)
 (`--dry-run` reads it back and sends nothing). **Its sheet type and point are left for KF1 to read** and
 are marked in the file; until they are filled in the run is refused naming the loaded types - expected,
-NOT RUN. Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+NOT RUN. Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null`.
 
 | # | Run | Look for |

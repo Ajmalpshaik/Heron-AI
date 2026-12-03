@@ -52,7 +52,7 @@ Written in a cloud container with no Revit; every fragment compiles on 2020 to 2
 
 **The model is a scratch copy, never a working model** - the copy each card's earlier group arranged, named in the
 table. Every run is a read: nothing changes and the undo list gains no entry. Every command line with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`, in PowerShell
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`, in PowerShell
 in the Heron folder; they are written out under the table, by row.
 
 **Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1202, with [Group PG](group-pg.md)).** Struck: none. Re-run on the card's current version: PK7 (version 6). Answered in part, so not struck: PK2 (Revit 2020, not 2024), PK4 (the wall leg), PK8 (the positive). PK1, PK3 and PK6 are DRAFT cards with no proof block at all, and PK5's only proof is from before version 4. Nothing was run again.
