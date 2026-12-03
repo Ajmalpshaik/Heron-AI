@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,25 @@ semantic-identity: "make a floor slab over this area"
 kind: action
 domain: revit.elements
 capability: CREATE_FLOOR
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 5 (2026-12-03, FRAGMENT-ISSUES row 5b-1529, issue #919) - A
+# STRUCTURAL FLOOR, ON THE OWNER'S YES ("accept every recommendation ... as
+# written", #919, 2026-12-03: "Yes, add an optional structural input. Default
+# off, the same as today."). This card's own utterance "make a structural floor
+# on this level" was a promise its code never kept: the old route passed
+# `false` for structural, and the new one called the four-argument
+# Floor.Create, which has no flag. `structural` true now goes through the
+# creation call itself - the old route's last argument, and from 2022 the
+# seven-argument Floor.Create (isStructural, slope arrow null so the floor is
+# flat) - and the floor's Structural box is READ BACK. Left out it is false
+# and the floor is made by version 4's call, statement for statement. A
+# ceiling or roof type with structural true is refused by name. Version 4 was
+# PROVEN (the proof below, kept as the record); its C# moved, so this card is
+# DRAFT until NEEDS-CHECKING Group RV (RV1, RV2) is run (D-30).
+#
 # VERSION 4 (2026-11-20, FRAGMENT-ISSUES row 5b-1383) - A FOUNDATION SLAB TYPE
 # IS REFUSED, NAMING CREATE_FOUNDATION_SLAB, and back to DRAFT. A floor type
 # whose family is Foundation Slab is a FloorType like any other, so version 3
@@ -109,6 +124,12 @@ purpose: >
   **It makes one floor, not a storey.** Openings, shafts and penetrations are
   separate jobs; nothing here cuts a hole in anything.
 
+  **A STRUCTURAL FLOOR WHEN ASKED (version 5).** `structural` true makes the
+  floor structural through Revit's own creation call - the box a structural
+  engineer's span direction and reinforcement work on - and reads its
+  Structural box back. Left out, the floor is not structural, as before. A
+  ceiling or roof type asked for structural is refused.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 contract:
@@ -141,6 +162,13 @@ contract:
       source: request
       optional: true
       absent: NaN
+    # VERSION 5 (row 5b-1529). true makes a STRUCTURAL floor - Revit's
+    # Structural box, set by the creation call and read back. Absent is false:
+    # a floor exactly as version 4 made it. A ceiling or roof type refuses it.
+    - name: structural
+      type: bool
+      source: request
+      optional: true
   provides:
     - name: created
       role: result
@@ -162,15 +190,17 @@ contract:
       type: IList<string>
 
 proof-held: >
-  History, and no hold now (row 5b-2095, issue #1545): the card went back to DRAFT
-  on 2026-11-26, on the owner's answer to row 5b-1967 ("Re-run, then sign"),
-  because the 2026-11-21 proof's positive ran a roof type, not the plain floor
-  NEEDS-CHECKING Group OU's OU21 asks for. It is PROVEN again: the proof below,
-  2026-11-27 (Night OU21, Revit 2020), has a plain floor for its positive - a
-  10 x 6 m boundary on Level 1, Floor: Generic 150mm - and a Foundation Slab
-  refused for its negative. Not read here: whether that reply matches version 3's
-  word for word, and whether the owner counts that proof as OU21's run - row
-  5b-2096, his decision. impl/ is unchanged since this proof.
+  VERSION 5 (2026-12-03, row 5b-1529, issue #919): impl/ changed - the
+  structural input - so the proof below is version 4's record and no longer
+  describes the code. DRAFT until NEEDS-CHECKING Group RV's RV1 (a structural
+  floor, read back) and RV2 (the negative: a roof type asked for structural,
+  refused; and a plain floor word for word as version 4) are run and signed.
+  Earlier history (row 5b-2095, issue #1545): back to DRAFT on 2026-11-26 on
+  the owner's answer to row 5b-1967 ("Re-run, then sign"), then PROVEN again
+  at version 4 by the proof below, 2026-11-27 (Night OU21, Revit 2020) - a
+  plain floor for its positive, a Foundation Slab refused for its negative.
+  Whether the owner counts that proof as OU21's run is row 5b-2096, his
+  decision.
 
 proof:
   date: '2026-11-27'
@@ -242,6 +272,11 @@ compatibility-note: >
 # READ_CEILING_GRID and SLOPE_ROOF_EDGES.
 #
 #   "make a floor slab over this area" -> here
+#   "make a structural floor on this level"
+#                                      -> here, with structural true (version
+#                                         5, row 5b-1529). Before version 5 it
+#                                         reached here and made a floor that
+#                                         was NOT structural
 #   "add a slab here"                  -> here
 #   "draw a slab with an arc edge"     -> here, with "arc MX,MY X,Y" edges in
 #                                         the boundary (version 2, 5b-1216).
