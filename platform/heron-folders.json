@@ -19,6 +19,11 @@
       "under": "ApplicationData",
       "parts": ["Autodesk", "Revit", "Addins", "{release}"]
     },
+    "Audit": {
+      "from": "HeronPaths.Audit",
+      "under": "ApplicationData",
+      "parts": ["Heron", "audit"]
+    },
     "RevitAllUserAddinsCommonApplicationData": {
       "from": "HeronPaths.RevitAllUserAddins",
       "under": "CommonApplicationData",
