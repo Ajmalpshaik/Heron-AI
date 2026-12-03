@@ -330,7 +330,7 @@ stages:
 utterances:
   - build a facade
   - make a parametric facade
-  - model the building facade with glazing and fins
+  - model the building facade with curtain wall glazing and fins
   - create a facade on this mass
   - make a curtain wall facade with spandrel panels
   - put a diamond pattern facade on the tower

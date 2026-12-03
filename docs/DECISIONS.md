@@ -259,6 +259,7 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
+| [D-223](#d-223--a-job-methods-own-sentences-name-the-whole-job-a-method-is-never-offered-through-a-tool-it-does-not-use-and-a-step-that-changes-nothing-may-sit-in-a-read-method) | A job method's own sentences name the whole job, a method is never offered through a tool it does not use, and a step that changes nothing may sit in a read method | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2043,3 +2044,12 @@ A method's `offered-when-said` lists words a request must say, one at least, for
 A need takes elements a step found inside a linked model only when its card says `linked: read` - a READ card, an element list handed on, on a read. The chain keeps which link placement they were read through (its id and the linked model's key); the binder looks them up in that link's own model and can hand the placement to a `linked: placement` need beside them. A file linked twice is read only when the step's own `linkTransform` names one placement. Every other card keeps row 75's refusal word for word. First card: `count-elements`, version 2, held at DRAFT until RU1 is run.
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
+
+## D-223 — A job method's own sentences name the whole job, a method is never offered through a tool it does not use, and a step that changes nothing may sit in a read method
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, accepting as written every recommendation in the "Recommendation for Ajmal" comments, relayed by his orchestrator session on [issue #1542](https://github.com/Ajmalpshaik/Heron-AI/issues/1542#issuecomment-7381549057), [issue #1543](https://github.com/Ajmalpshaik/Heron-AI/issues/1543#issuecomment-7381548634) and [issue #959](https://github.com/Ajmalpshaik/Heron-AI/issues/959#issuecomment-7381550114).
+**Written by:** session B14, which applied it (rows 5b-2092, 5b-2093 and 140).
+
+A method's own example sentence names the whole job; a sentence that is one tool's single step stays that tool's. A method is never offered through a tool it does not use - a sentence that misses is reworded, and no need is added to buy the offer; `delete-by-id` is never offered beside a find by id. A count is never a layout. A step that changes nothing (SUGGEST and below) may sit in a READ or ANALYZE method, and such a method's risk is never raised to pass the check.
+
+**Full record:** [`decisions/D-223.md`](decisions/D-223.md)

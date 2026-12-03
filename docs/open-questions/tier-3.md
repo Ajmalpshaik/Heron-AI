@@ -1700,3 +1700,23 @@ No option is recommended here: the session that found this was asked to record t
 **Nothing is changed until this is answered.** **Not checked:** any of it in Revit; which of the 87 READ cards would be safe to opt in (each needs its C# read); whether `Selection.GetReferences` (2023 and later) is the right way to take a linked element from a selection - that is row 5b-202's subject, issue [#946](https://github.com/Ajmalpshaik/Heron-AI/issues/946), not this question.
 
 **Answer:** (a), on 2026-12-03 - *"(a) - a reading tool takes an element from a linked model only when its card opts in (Q-111)"*, the owner's answer relayed by his orchestrator session in [issue #1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650#issuecomment-7376325176). Promoted to [D-217](../decisions/D-217.md). Built the same day by session S46, not run in Revit: a need says `linked: read` (only on a READ card, only an element list handed on - checked by `heron_fragment.linked_problems`); on a read the add-in looks the carried ids up in that link's own model through the placement the chain recorded (the link instance's id and the linked model's key, never a title), and a `linked: placement` need is handed that placement. A file linked twice is read only when the step's own `linkTransform` names one placement; otherwise the opted-in card is refused, saying so. Every other card keeps the refusal word for word. The first card to opt in is `count-elements` (version 2, held at DRAFT with its unchanged proof): it reads `elements.Count` and nothing else. The Revit runs owed are NEEDS-CHECKING [Group RU](../needs-checking/group-ru.md), issue [#1671](https://github.com/Ajmalpshaik/Heron-AI/issues/1671).
+
+---
+
+### 🟡 Q-112 — Three read methods end by selecting what they found in Revit. Is that selection step also allowed in a read method, like a report step is? *(asked 2026-12-03, from row 140)*
+
+**Tracked as GitHub issue [#1706](https://github.com/Ajmalpshaik/Heron-AI/issues/1706) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 140](../fragment-issues/section-5-rows-126-150.md), issue [#959](https://github.com/Ajmalpshaik/Heron-AI/issues/959). The owner answered row 140 on 2026-12-03 ([D-223](../decisions/D-223.md)): a QA sweep that ends in a sentence is a READ that reports, and a step that changes nothing - REPORT_FINDINGS, DESCRIBE_BLANK_PARAMETERS, SUGGEST and below - is allowed in a READ or ANALYZE method. `tools/prove-skill.py` no longer names those. **What the answer did not cover:** since 2026-11-28 `check-connectivity` (ANALYZE), `find-blank-parameters` (READ) and `trace-system` (ANALYZE) also list `SET_SELECTION` (EXECUTE) in their needs - the step that selects what was found, through `revit_show`. It changes what is selected on screen, not the model. `python tools/prove-skill.py --plan-only` still names it in all three: *"SET_SELECTION is EXECUTE, 2 rung(s) above this skill's own ANALYZE"*.
+
+**Already true without a change:** a skill's declared risk reaches no gate anywhere (row 140, measured by reading); `revit_show` runs the selection under its own risk, and a question's ceiling ([D-128](../decisions/D-128.md)) keeps EXECUTE in, because it changes nothing in the model.
+
+**The question, in a modeller's words: at the end of a model check, Heron selects what it found so you can look at it. Should the checker treat that selection like a report step - allowed in a read method?**
+
+- **(a) Yes, allowed.** The allowed case in `tools/prove-skill.py` goes up to EXECUTE for a READ or ANALYZE method. **Cost:** an EXECUTE step that does more than select - isolating, zooming - would also pass the check without being named.
+- **(b) Yes, but `SET_SELECTION` only.** The allowed case names that one capability. **Cost:** one named exception in the checker.
+- **(c) No - keep it named.** The checker keeps reporting it; the three methods stay BLOCKED in `prove-skill.py` for it. **Cost:** a blocker that is never fixed, because raising the methods' risk is the forbidden move.
+
+**Recommended: (b)** - it lets the one step that is plainly safe pass, and every other EXECUTE step is still named.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit; whether another READ or ANALYZE method lists an EXECUTE step other than `SET_SELECTION`.

@@ -287,11 +287,11 @@ stages:
 
 # The words a modeller uses when they want a model made from a scan.
 utterances:
-  - scan to BIM
+  - "scan to BIM: trace the walls from the point cloud"
   - model the building from the point cloud
   - link the point cloud and trace the walls
   - build the as-built model from the laser scan
-  - teach me scan to BIM step by step
+  - teach me scan to BIM, from the point cloud to the walls
   - I have an e57 file, how do I get it into Revit
 
 # CAPABILITIES, never fragment ids - in the order the purpose gives.

@@ -271,6 +271,22 @@ def main():
               "a capability above the skill's own declared risk is named - "
               "the check docs/28 gives HERON-SKL-VAL-004 and heron_skill "
               "never made (row 140)")
+    # Row 140's allowed case (the owner's answer 2026-12-03, issue #959): a
+    # step that changes nothing - SUGGEST and below - is allowed in a READ or
+    # ANALYZE skill, and EXECUTE above it is still named.
+    for risk, allowed in (("SUGGEST", True), ("EXECUTE", False)):
+        caps = [c for c, rows in by_capability.items()
+                if (rows[0].data.get("risk") or "").upper() == risk]
+        check(bool(caps), "the library has a %s capability to test on" % risk)
+        if not caps:
+            continue
+        reading = fake_skill("READ", [sorted(caps)[0]])
+        named = any("outranks" in b for b in
+                    PS.Plan(reading, by_capability, chain, ladder).blockers())
+        check(named != allowed,
+              "a %s step in a READ skill is %s (row 140)"
+              % (risk, "allowed - it changes nothing" if allowed
+                 else "still named - it is above what changes nothing"))
     settled = fake_skill("MODIFY", sorted(writing)[:1])
     check(not any("outranks" in b for b in
                   PS.Plan(settled, by_capability, chain,
