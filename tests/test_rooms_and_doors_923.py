@@ -173,8 +173,8 @@ def naming():
                      "set the room names to office 01 to office 14"):
         check(sentence in series, "RENUMBER_SEQUENTIAL declares %r" % sentence)
     one = utterances("set-parameter-values-by-id")
-    check("name each room one by one, by its room number" in one,
-          "SET_PARAMETER_VALUES_BY_ID declares naming rooms one by one")
+    check("give each room its own name, matched by its room number" in one,
+          "SET_PARAMETER_VALUES_BY_ID declares naming rooms one by one, by Number")
     check(not any("office 01 to office 14" in u for u in one),
           "and not the numbered series, which is RENUMBER_SEQUENTIAL's")
 
