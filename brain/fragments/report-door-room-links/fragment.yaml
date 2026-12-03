@@ -30,7 +30,7 @@ purpose: >
   putting elements in the model.
 
   **THE SWING SIDE AND `FromRoom`/`ToRoom` ARE TWO SETTINGS.** Revit makes
-  them agree when a door is placed; flipping the door moves the swing and not
+  them agree when a door is first made; flipping the door moves the swing and not
   the rooms, and flipping From/To Room moves the rooms and not the swing. So
   each door is probed a short way either side along its own facing, the side
   it swings to, and asked which room each point is in. **Where the rooms it
