@@ -163,7 +163,7 @@ purpose: |
      -> ACTIVATE_DOCUMENT (PROVEN) to the project and revit_use_this_model;
         then LOAD_FAMILY (PROVEN, version 4) with the .rfa's path.
   3. Place it.
-     -> PLACE_FAMILY_INSTANCES (PROVEN) on the ground level at the insertion
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) on the ground level at the insertion
         point; then revit_view_image with elements= the placed mass.
   4. A family changed after it was placed is loaded again with LOAD_FAMILY
      reload=true, on the modeller's yes, and every instance follows.

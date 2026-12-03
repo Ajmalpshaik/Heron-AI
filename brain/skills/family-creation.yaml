@@ -897,7 +897,7 @@ purpose: |
           point, then count the host's elements of that category against the
           number placed - a stray copy is found by the count (row 5b-350).
   4. Place it at the correct location.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), nested in the family being edited,
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), nested in the family being edited,
         on the plane it sits on - workPlane= a reference plane, or the level.
         A Work Plane-Based family is placed on every release, a level-based
         one only from Revit 2024.
@@ -1151,7 +1151,7 @@ purpose: |
         is asked for, never assumed.
   2. Check placement behaviour.
   3. Check hosting behaviour.
-     -> PLACE_FAMILY_INSTANCES (PROVEN) for a level- or work-plane-based
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) for a level- or work-plane-based
         family; PLACE_HOSTED_FAMILY (PROVEN) into a wall, floor, ceiling or
         roof; PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one;
         PLACE_LINE_BASED_FAMILY (PROVEN) for a line-based one. Moving or

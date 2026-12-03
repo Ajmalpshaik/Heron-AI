@@ -171,7 +171,7 @@ purpose: |
   (PROVEN).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119),
   LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
   refused by revit_change until proved; try it once, or the modeller makes
   the Family Type parameter by hand). A part in the row that a size

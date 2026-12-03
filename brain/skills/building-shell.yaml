@@ -438,7 +438,7 @@ purpose: |
         says.
   5. Load the .rfa and place it at 0,0,0 on the base level. A point's Z is
      its height in the model, so the family's origin lands on the project's.
-     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (PROVEN).
+     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119).
   6. Verify: the family counted once in the project; a picture of where it
      sits against the walls.
      -> COUNT_ELEMENTS (DRAFT, a read); revit_view_image.

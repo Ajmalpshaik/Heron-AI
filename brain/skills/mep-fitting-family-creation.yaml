@@ -335,7 +335,7 @@ purpose: |
 
   STAGES 8 AND 9 - NESTED FAMILIES, MATERIALS AND GRAPHICS
   family-creation Stages 8 and 9, unchanged - a fitting rarely nests:
-  PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN),
+  PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN),
   ADD_FAMILY_TYPE_PARAMETER (DRAFT - refused by revit_change until proved;
   try it once, or the modeller makes the Family Type parameter by hand);
   SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),

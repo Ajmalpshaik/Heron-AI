@@ -109,7 +109,7 @@ purpose: |
         Stage 1's spacing and wall distances - are worked out by the chat in
         millimetres and shown as a count and a spacing; the modeller says yes
         to them.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), with `symbol` the sprinkler type,
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), with `symbol` the sprinkler type,
         `points` and `level`: one call, one undo entry.
 
   STAGE 3 - VERIFY
