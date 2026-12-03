@@ -151,6 +151,13 @@ _KNOWN = {
     "bad_distance":      (REFUSED, FIX_FIRST, "the distance could not be read"),
     "zero_distance":     (REFUSED, FIX_FIRST, "moving by zero would change nothing"),
     "nothing_to_move":   (REFUSED, STOP, "there is nothing there to move"),
+    # D-228 (row 5b-666): a move takes the selection, else the active view.
+    # Both refuse before anything is counted - the modeller changes the
+    # selection or the view, then asks again.
+    "nothing_selected_to_move": (REFUSED, FIX_FIRST,
+                                 "nothing selected is of the category asked to move"),
+    "no_view_to_move_in": (REFUSED, FIX_FIRST,
+                           "nothing is selected and the active view cannot list elements"),
     "write_disabled":    (REFUSED, FIX_FIRST,
                           "Heron's ability to change the model is switched off"),
     # THE TWO SWITCHES ABOVE CHANGES (D-106). Refused by the add-in's gate

@@ -941,7 +941,8 @@ def revit_use_session(session: str) -> str:
 
 
 @server.tool()
-def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
+def revit_preview_move(category: str = "ducts", distance: str = "",
+                       whole_model: bool = False) -> str:
     """
     Show what moving elements up or down WOULD do, without changing anything.
 
@@ -949,6 +950,11 @@ def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
     It changes nothing: it reports how many would move, how many would be
     skipped, and in which model. What it describes is applied by
     revit_apply_move, and only once the user has said yes to it.
+
+    Which ones: the selected elements of that category when anything is
+    selected, else those in the active view. whole_model=true only when the
+    user said the whole model - "all ducts in the model". The reply's first
+    line says which it took.
 
     Category is the BIM word the user said - "ducts", "pipes", "air
     terminals". Heron resolves it to a Revit category; it is not a Revit
@@ -974,6 +980,9 @@ def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
         # As a string, matching what the add-in's JSON reader can read. The
         # number has already been validated here and is validated again there.
         "millimetres": repr(millimetres),
+        # D-228 (row 5b-666): the selection, else the active view - the whole
+        # model only when the user said so.
+        "wholeModel": "true" if whole_model else "false",
     })
     session.close()
     _ended_by_reply("revit_preview_move", reply)
@@ -1002,9 +1011,12 @@ def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
         approval.clear()
         return _ended("refused", wrong_model)
 
-    summary = "%s %s in %s" % (
-        "{:,}".format(reply.get("willMove", 0)) + " " + str(reply.get("category")),
-        describe_vertical(millimetres), reply.get("document"))
+    # WHICH ONES, FIRST (D-228, row 5b-666): "3 selected ducts", "42 ducts in
+    # view Level 1 - Mech", "724 ducts in the whole model". An add-in from
+    # before it sends no scopeSays, and the old words stand.
+    which = reply.get("scopeSays") or (
+        "{:,}".format(reply.get("willMove", 0)) + " " + str(reply.get("category")))
+    summary = "%s %s in %s" % (which, describe_vertical(millimetres), reply.get("document"))
 
     # "approvalToken", not "token" - the add-in mints it under that name so it
     # cannot collide with the session token the bridge authenticates on.

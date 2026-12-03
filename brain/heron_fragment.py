@@ -178,6 +178,13 @@ AMBIENT = {
     # an IFamilyLoadOptions, which needs a class a fragment cannot declare -
     # so the add-in supplies a factory; its bool is overwriteParameterValues.
     "familyLoadOptions": "Func<bool, IFamilyLoadOptions>",
+    # D-228, the owner's answer on issue #910 (rows 5b-1429, 5b-2075). Revit
+    # asks "Duplicate Types" when a copy between projects brings a type of a
+    # name already here, and CopyPasteOptions answers it only through an
+    # IDuplicateTypeNamesHandler - a class a fragment cannot declare. The
+    # add-in supplies one that always keeps this project's types; its
+    # ToString says whether Revit asked, and which types were kept.
+    "duplicateTypes": "IDuplicateTypeNamesHandler",
     # Q-69 and D-171, 2026-11-16. Revit saves nothing while Heron's group is
     # open, so a fragment asks the ADD-IN to save the document it works in
     # once the group has closed - after a Keep, or a preview, never after a

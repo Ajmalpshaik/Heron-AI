@@ -30,17 +30,19 @@ namespace Heron.Revit.Addin
     /// Revit asking the person a question, and the person is not there - only
     /// a job is. Answering OK or Yes would decide the change on the owner's
     /// behalf (Article 7): "Duplicate Types" during a view transfer is exactly
-    /// that question, and an automatic OK would choose whose types win. So a
+    /// that question, and an automatic OK would choose whose types win - which
+    /// is why its row came only with the owner's answer (D-228). So a
     /// dialog no row names is answered Cancel, or Close if Revit will not take
     /// Cancel, and the run FAILS - the job's transaction group is rolled back
     /// and the modeller is told what Revit asked, in Revit's words.
     ///
-    /// THE TABLE HOLDS NO ROW YET, AND THAT IS THE HONEST STATE. A row needs a
-    /// DialogId Revit really reported and a run that showed the answer is
-    /// right, and none has been recorded: the ids are not published, and a
-    /// guessed id is a row that never matches - or worse, matches something
-    /// else. Every dialog met is recorded on the reply with its id, so the
-    /// first rows come from real runs (NEEDS-CHECKING group EL).
+    /// A ROW NEEDS A DIALOGID REVIT REALLY REPORTED and a run that showed the
+    /// answer is right: the ids are not published, and a guessed id is a row
+    /// that never matches - or worse, matches something else. Every dialog met
+    /// is recorded on the reply with its id, so the rows come from real runs
+    /// (NEEDS-CHECKING group EL). The table held none until D-228: "Duplicate
+    /// Types", whose id a Revit 2020 run reported (row 5b-2075) and whose
+    /// answer - this project's types - the owner gave on issue #910.
     ///
     /// THE NUMBERS ARE REVIT'S. TaskDialogResult is None=0, Ok=1, Cancel=2,
     /// Retry=4, Yes=6, No=7, Close=8, CommandLink1..4=1001..1004 on all eight
@@ -91,12 +93,39 @@ namespace Heron.Revit.Addin
         internal static readonly Answer Unknown = new Answer(new[] { Cancel, Close }, true, null);
 
         /// <summary>
-        /// Rows keyed by Revit's DialogId, compared exactly. EMPTY UNTIL A RUN
-        /// RECORDS ONE - see the class summary. Problem() says what a row
-        /// must carry, and the test host holds every row here to it.
+        /// Revit's "Duplicate Types" box in a copy between projects - the
+        /// DialogId a real run reported (row 5b-2075).
+        /// </summary>
+        internal const string DuplicateTypes = "Dialog_Revit_PasteSimilarSymbolsPaste";
+
+        /// <summary>
+        /// Rows keyed by Revit's DialogId, compared exactly. A row is added
+        /// only with a DialogId a real run reported - see the class summary.
+        /// Problem() says what a row must carry, and the test host holds every
+        /// row here to it.
+        ///
+        /// ONE ROW, D-228 (the owner's answer on issue #910, 2026-12-03, rows
+        /// 5b-1429 and 5b-2075): Duplicate Types is answered OK - "use this
+        /// project's types", the box's one answer other than Cancel - and the
+        /// copy goes on to Keep or Discard. It is the same standing answer the
+        /// ambient need `duplicateTypes` gives a card that passes it to its
+        /// CopyPasteOptions; this row gives it to a copy that does not - the
+        /// PROVEN copy tools, whose code is not changed. If Revit will not
+        /// take OK, nothing is answered and the job stops as before.
         /// </summary>
         private static readonly Dictionary<string, Answer> Rows =
-            new Dictionary<string, Answer>(StringComparer.Ordinal);
+            new Dictionary<string, Answer>(StringComparer.Ordinal)
+            {
+                {
+                    DuplicateTypes,
+                    new Answer(new[] { Ok }, false,
+                        "DialogId reported 2026-11-27 on Revit 2020 (build 20191106_1200), "
+                        + "INSERT_VIEWS_FROM_FILE into 'Night Rig 1126' from 'Night OU21.rvt' "
+                        + "(row 5b-2075); the answer, this project's types, is the owner's - "
+                        + "issue #910, 2026-12-03, D-228. OK itself not yet run in Revit "
+                        + "(NEEDS-CHECKING Group SF, SF7)")
+                },
+            };
 
         /// <summary>The answer for one DialogId. Never null.</summary>
         internal static Answer For(string dialogId)

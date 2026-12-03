@@ -7,6 +7,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Heron.Revit.Addin;
 
 namespace Heron.KeepQuestion.TestHost
@@ -606,6 +607,7 @@ namespace Heron.KeepQuestion.TestHost
 
             DeleteBoxNamesAndCloses();
             UnsavedRefusalNamesTheFile();
+            DeleteBoxListsRevitsOwnApart();
         }
 
         /// <summary>
@@ -728,6 +730,74 @@ namespace Heron.KeepQuestion.TestHost
                 true, 0, 4, "", "14:32");
             Check(content.Contains("At 14:32 this box closes by itself, deleting nothing"),
                   "and the box says it will close by itself, and when");
+        }
+
+        /// <summary>
+        /// D-228, rows 5b-1579 and 5b-1700 (issue #910, the owner's answer of
+        /// 2026-12-03): Revit's own Automatic Sketch Dimensions, and a kind
+        /// with no category the same run deleted and made again, are listed
+        /// on lines of their own - still counted in N, still asked. Asked by
+        /// REFLECTION, so this host builds on the code as it stood and each
+        /// check there FAILS rather than the build crashing (heron-ship 2a).
+        /// </summary>
+        private static void DeleteBoxListsRevitsOwnApart()
+        {
+            Console.WriteLine();
+            Console.WriteLine("18. Revit's own - automatic sketch dimensions, what it remakes - on lines of their own, still counted");
+            var type = typeof(HeronDeleteQuestion);
+            var own = type.GetMethod("RevitsOwn");
+            var automaticField = type.GetField("OwnAutomatic");
+            var remadeField = type.GetField("OwnRemade");
+            var make = typeof(HeronDeleteQuestion.Going).GetConstructor(
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
+                | System.Reflection.BindingFlags.Public,
+                null, new[] { typeof(string), typeof(string), typeof(string), typeof(string) }, null);
+            Check(own != null && automaticField != null && remadeField != null && make != null,
+                  "HeronDeleteQuestion has RevitsOwn, OwnAutomatic, OwnRemade and a Going that carries it");
+            if (own == null || automaticField == null || remadeField == null || make == null) return;
+
+            var automatic = (string)automaticField.GetValue(null);
+            var remade = (string)remadeField.GetValue(null);
+            Func<string, bool, ICollection<string>, string> ask =
+                (listed, dim, kinds) => (string)own.Invoke(null, new object[] { listed, dim, kinds });
+            var sketch = HeronDeleteQuestion.WithoutCategory("Sketch");
+            var plane = HeronDeleteQuestion.WithoutCategory("SketchPlane");
+            var made = new List<string> { sketch, plane, "Walls" };
+
+            Check(ask("Automatic Sketch Dimensions", true, null) == automatic,
+                  "an automatic sketch dimension is Revit's own");
+            Check(ask(sketch, false, made) == remade && ask(plane, false, made) == remade,
+                  "a sketch and a sketch plane the same run made again are remade");
+            Check(ask(sketch, false, new List<string> { plane }) == null && ask(sketch, false, null) == null,
+                  "a sketch the run did not make again, or when that was not read, is listed as any other");
+            Check(ask("Walls", false, made) == null,
+                  "a WALL deleted and a wall made is never called remade - only a kind with no category is");
+
+            Func<string, string, string, string, HeronDeleteQuestion.Going> going =
+                (id, cat, with, why) => (HeronDeleteQuestion.Going)make.Invoke(new object[] { id, cat, with, why });
+            var rows = new List<HeronDeleteQuestion.Going>
+            {
+                going("1", "Walls", null, null),
+                going("2", "Automatic Sketch Dimensions", null, automatic),
+                going("3", "Automatic Sketch Dimensions", null, automatic),
+                going("4", sketch, null, remade),
+                going("5", plane, null, remade),
+                going("6", "Automatic Sketch Dimensions", "Walls", automatic),
+            };
+            var lines = HeronDeleteQuestion.Lines(rows);
+            var all = string.Join(" / ", lines);
+            Check(lines.Count == 4 && lines[0].Contains("Walls  1"),
+                  "the modeller's own come first, then Revit's own: " + all);
+            Check(lines.Any(l => l.Contains("Automatic Sketch Dimensions  2  - Revit's own")),
+                  "the automatic sketch dimensions are a line of their own, counted, saying they are Revit's own");
+            Check(lines.Any(l => l.Contains("Revit remakes these in the same run: (no category) Sketch 1, (no category) SketchPlane 1")),
+                  "what Revit remakes is one line naming each kind and its count");
+            Check(lines.Any(l => l.Contains("Automatic Sketch Dimensions  1  (goes with the Walls)")),
+                  "one that goes WITH another keeps its goes-with line");
+            var content = HeronDeleteQuestion.Content("lock these lines", "lock-family-lines-to-planes", "Arrow",
+                rows, true, 0, 0, "", "14:32");
+            Check(HeronDeleteQuestion.Title(rows.Count) == "Delete 6 elements?" && content.Contains("Revit counts 6 elements"),
+                  "N still counts every one of them - D-142 unchanged, no hidden exception");
         }
 
         private static string Short(string text)

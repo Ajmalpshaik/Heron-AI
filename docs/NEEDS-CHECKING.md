@@ -1852,6 +1852,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-rv.md`](needs-checking/group-rv.md)
 
+## Group SF - D-228, how the add-in guards changes: a move takes the selection first, Revit's own deletions listed apart, Duplicate Types keeps this project's types, and the guard on a card's status - BUILT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sf.md`](needs-checking/group-sf.md)
+
 ## Group SH - the installer's audit line - BUILT, NOT RUN ON WINDOWS (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sh.md`](needs-checking/group-sh.md)

@@ -178,6 +178,121 @@ def worktree_case(vendor):
         shutil.rmtree(top, ignore_errors=True)
 
 
+DRAFT_CARD = ("heron-agent: none\nheron-step: 1\nheron-status: DRAFT\n"
+              "heron-since: 0.1.0\nheron-layer: brain\n\ncapability: X\nversion: 1\n"
+              "purpose: >\n  does a thing\n\nrevit: [\"2024\"]\n")
+PROOF = ("proof:\n  date: '2026-12-01'\n  by: Ajmal PS\n  model: Night Rig\n"
+         "  positive_case: came back\n  negative_case: came back empty\n"
+         "  fingerprint: abcdef0123456789\n")
+SIGNED_CARD = DRAFT_CARD.replace("revit:", PROOF + "\nrevit:")
+# Spelt in parts, so this file's own text never reads as a command that
+# raises a card - the hook reads a shell command as text.
+UP = "heron-status: " + "PRO" + "VEN"
+DOWN = "heron-status: DRAFT"
+
+
+def card_case():
+    """D-228 (issue #910, row 5b-1155): a write that adds or changes a card's
+    proof, or raises it to PROVEN with no proof under it, is refused; taking a
+    card down, retiring it, reading it and promoting it onto the proof
+    heron_validate accept wrote are not."""
+    home = tempfile.mkdtemp(prefix="heron-guard-card-")
+    try:
+        draft = os.path.join(home, "draft", "fragment.yaml")
+        signed = os.path.join(home, "signed", "fragment.yaml")
+        proven = os.path.join(home, "proven", "fragment.yaml")
+        for path, text in ((draft, DRAFT_CARD), (signed, SIGNED_CARD),
+                           (proven, SIGNED_CARD.replace(DOWN, UP))):
+            os.makedirs(os.path.dirname(path))
+            with io.open(path, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(text)
+
+        refused = [
+            ("Edit raising a card with no proof to PROVEN",
+             {"tool_name": "Edit", "tool_input": {
+                 "file_path": draft, "old_string": DOWN, "new_string": UP}}),
+            ("Write of a new card already PROVEN",
+             {"tool_name": "Write", "tool_input": {
+                 "file_path": os.path.join(home, "new", "fragment.yaml"),
+                 "content": DRAFT_CARD.replace(DOWN, UP)}}),
+            ("Edit writing a proof block onto a card",
+             {"tool_name": "Edit", "tool_input": {
+                 "file_path": draft, "old_string": "revit:",
+                 "new_string": PROOF + "\nrevit:"}}),
+            ("Edit changing one line of a signed proof",
+             {"tool_name": "Edit", "tool_input": {
+                 "file_path": signed, "old_string": "fingerprint: abcdef0123456789",
+                 "new_string": "fingerprint: 0000000000000000"}}),
+            ("MultiEdit raising it to PRODUCTION and adding a proof at once",
+             {"tool_name": "MultiEdit", "tool_input": {
+                 "file_path": draft, "edits": [
+                     {"old_string": "DRAFT", "new_string": "PRODUCTION"},
+                     {"old_string": "revit:", "new_string": PROOF + "revit:"}]}}),
+            ("a sed raising every card",
+             {"tool_name": "Bash", "tool_input": {
+                 "command": "sed -i 's/%s/%s/' brain/fragments/*/fragment.yaml" % (DOWN, UP)}}),
+            ("a PowerShell -replace raising one",
+             {"tool_name": "PowerShell", "tool_input": {
+                 "command": "(Get-Content brain\\fragments\\x\\fragment.yaml) -replace "
+                            "'%s','%s' | Set-Content brain\\fragments\\x\\fragment.yaml"
+                            % (DOWN, UP)}}),
+            ("a shell appending a proof",
+             {"tool_name": "Bash", "tool_input": {
+                 "command": "printf 'proof:\\n  by: me\\n' >> brain/fragments/x/fragment.yaml"}}),
+        ]
+        for what, payload in refused:
+            out, code = run(payload)
+            check(verdict_of(out) == "deny" and code == 0, "REFUSED: %s" % what)
+
+        allowed = [
+            ("taking a PROVEN card down to DRAFT - its C# changed",
+             {"tool_name": "Edit", "tool_input": {
+                 "file_path": proven, "old_string": UP, "new_string": DOWN}}),
+            ("retiring it - DEPRECATED",
+             {"tool_name": "Edit", "tool_input": {
+                 "file_path": proven, "old_string": UP,
+                 "new_string": "heron-status: DEPRECATED"}}),
+            ("promoting a signed card onto the proof already there",
+             {"tool_name": "Edit", "tool_input": {
+                 "file_path": signed, "old_string": DOWN, "new_string": UP}}),
+            ("editing a card's purpose, its proof untouched",
+             {"tool_name": "Edit", "tool_input": {
+                 "file_path": signed, "old_string": "does a thing",
+                 "new_string": "does a thing, and says so"}}),
+            ("a new DRAFT card",
+             {"tool_name": "Write", "tool_input": {
+                 "file_path": os.path.join(home, "new2", "fragment.yaml"),
+                 "content": DRAFT_CARD}}),
+            ("a sed taking cards down to DRAFT",
+             {"tool_name": "Bash", "tool_input": {
+                 "command": "sed -i 's/%s/%s/' brain/fragments/x/fragment.yaml" % (UP, DOWN)}}),
+            ("reading the statuses",
+             {"tool_name": "Bash", "tool_input": {
+                 "command": "grep -h '^%s' brain/fragments/*/fragment.yaml | sort | uniq -c" % UP}}),
+            ("the proving tool that writes the proof",
+             {"tool_name": "Bash", "tool_input": {
+                 "command": "python brain/heron_validate.py accept load-family --by \"Ajmal PS\""}}),
+            ("a document quoting a proof",
+             {"tool_name": "Write", "tool_input": {
+                 "file_path": os.path.join(ROOT, "docs", "x.md"),
+                 "content": UP + "\nproof:\n  by: Ajmal PS\n"}}),
+        ]
+        for what, payload in allowed:
+            out, _ = run(payload)
+            check(out == "", "allowed: %s" % what)
+
+        out, _ = run(refused[0][1])
+        reason = (json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"]
+                  if out else "")
+        check("D-228" in reason and "heron_validate.py accept" in reason
+              and "HERON_GUARD" not in reason,
+              "the refusal names D-228 and the proving tool, and NOT the hatch")
+        out, _ = run(refused[0][1], env={"HERON_GUARD": "off"})
+        check(out == "", "the hatch still works for the person")
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
 def main():
     print("The boundary hook")
     print("=" * 70)
@@ -603,6 +718,11 @@ def main():
     print("10. A worktree inside the checkout is measured from its own top (5b-1611)")
     print("-" * 70)
     worktree_case(vendor)
+
+    print()
+    print("11. D-228: a card's status and proof are not a chat's to write (5b-1155)")
+    print("-" * 70)
+    card_case()
 
     print()
     if FAILURES:
