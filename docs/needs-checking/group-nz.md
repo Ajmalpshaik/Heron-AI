@@ -49,7 +49,7 @@ names neither card.
 **The model** - a scratch project from Revit 2024's default architectural template, saved under `%TEMP%\heron-work`,
 never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job file is
 [`tools/jobs/legend-components-nz-2026-11-15.yaml`](../../tools/jobs/legend-components-nz-2026-11-15.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

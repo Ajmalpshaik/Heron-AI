@@ -36,7 +36,7 @@ read by `batch-prove --dry-run` as 1 WOULD RUN.
 code writes 1 V and 1 VA as 1 / 0.3048² of them, and refuses before changing anything if Revit's own
 `UnitUtils` on the running release disagrees. Every value read back is quoted as Revit shows it.
 
-Never on the owner's own families. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two
+Never on the owner's own families. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two
 Revits are connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |

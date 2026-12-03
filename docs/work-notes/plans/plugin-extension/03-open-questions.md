@@ -42,7 +42,7 @@ grep -c '^### Q-DE' docs/work-notes/plans/plugin-extension/07-debugging-engine.m
 
 ### Q-PE-1 — What is "Heron Tools"? — ~~half answered 2026-09-21~~, content still open
 
-*Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-47) - work it there.*
+*Done 2026-12-03 (WN-47, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): PARKED on the owner's word until he names the buttons he would click every day; the chat and the plugin's slash commands ([D-210](../../../decisions/D-210.md)) do these jobs now.*
 
 **ANSWERED, the part that decides the build.** Owner, 2026-09-21: *"If they select the tools, it will
 install all tools along with the Heron panel … For the Heron tab specifically, they can choose either
@@ -86,7 +86,7 @@ Recorded in [S3](00-structure.md), [R-33](01-requirements.md) and [R-34](01-requ
 
 ### Q-PE-3 — What panels go in Heron Doc?
 
-*Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-48) - work it there.*
+*Done 2026-12-03 (WN-48, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): PARKED on the owner's word until he names the buttons he would click every day; the chat and the plugin's slash commands ([D-210](../../../decisions/D-210.md)) do these jobs now.*
 
 **Waiting on:** the owner.
 
@@ -109,7 +109,7 @@ actually flows on a sheet-production day.
 
 ### Q-PE-4 — What panels go in Heron MEP?
 
-*Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-49) - work it there.*
+*Done 2026-12-03 (WN-49, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): PARKED on the owner's word until he names the buttons he would click every day; Heron MEP stays unbuilt.*
 
 **Waiting on:** the owner.
 
@@ -208,7 +208,7 @@ prerequisite is not an installer.
 
 ### Q-PE-8 — Do products share one version number, or carry their own?
 
-*Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-50) - work it there.*
+*Done 2026-12-03 (WN-50, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): ANSWERED - one version number for everything. Already so in the code: every product in `platform/heron-products.json` reads one version, and they ship together. [D-229](../../../decisions/D-229.md) item 4.*
 
 **Waiting on:** the owner.
 
@@ -223,7 +223,7 @@ merging.
 
 ### Q-PE-9 — Generate the `.addin` manifest at install time, or keep patching a shipped one?
 
-*Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-51) - work it there.*
+*Done 2026-12-03 (WN-51, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): ANSWERED - keep shipping the .addin and patching one line, as now; it works, it is proven, and `tools/check-package.py` guards it. [D-229](../../../decisions/D-229.md) item 5.*
 
 **Waiting on:** the owner. **Raised 2026-09-21 from [L6](04-lessons-from-aj-tools.md).**
 
@@ -467,7 +467,7 @@ rather than a stage.
 
 ### Q-PE-15 — R-27 wants an audit line from a thing that may not reference the audit log
 
-*Tracked as GitHub issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011) since 2026-11-16 (WN-52) - work it there.*
+*Done 2026-12-03 (WN-52, issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)): ANSWERED and BUILT - the installer adds one plain line (install, update or remove, the version, the date) to the audit log file by its path, still without `Heron.Core`: `platform/Heron.Installer/InstallAudit.cs`, the folder read from `platform/heron-folders.json`'s `Audit` entry through `Get-HeronFolder`. Proved without Windows in `tests/test_installer_engine.py`; its PC check is [Group SH](../../../needs-checking/group-sh.md).*
 
 **Waiting on:** the owner. **Raised 2026-09-22**, building Stage 7.
 

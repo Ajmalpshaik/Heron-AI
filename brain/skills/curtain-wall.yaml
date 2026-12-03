@@ -50,7 +50,8 @@ purpose: |
   1. Read the type the modeller named, first: its layout and spacing each
      way, its mullions, whether Automatically Embed is ticked and its Join
      Condition, and how many placed walls use it. That number decides step 2.
-     -> REPORT_CURTAIN_WALL_TYPE (PROVEN, version 2).
+     -> REPORT_CURTAIN_WALL_TYPE (DRAFT, version 3 - a read, so revit_read
+        runs it and says DRAFT; version 2 was PROVEN, NEEDS-CHECKING SI2).
   2. When other walls use that type and only this one should change: copy
      the type, and move this wall onto the copy. Steps 4 and 5 then change
      the copy. When the modeller says every wall of the type should change,

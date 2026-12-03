@@ -1,11 +1,11 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-ELE-074
-semantic-identity: "a curtain wall type's settings read back - grid layout and spacing, mullion types, Automatically Embed on or off, Join Condition"
+semantic-identity: "a curtain wall type's or a curtain system type's settings read back - grid layout and spacing, mullion types, Automatically Embed on or off, Join Condition"
 kind: action
 domain: revit.reporting
 capability: REPORT_CURTAIN_WALL_TYPE
@@ -22,17 +22,37 @@ capability: REPORT_CURTAIN_WALL_TYPE
 # `automaticallyEmbed` and `joinCondition`, in `settings` and in `findings`.
 # A setting that cannot be read says NOT READ (D-52). The grid and mullion
 # reads are unchanged. Written in a cloud session with no Revit.
-version: 2
+#
+# VERSION 3 (2026-12-03) - A CURTAIN SYSTEM TYPE IS READ TOO, and back to
+# DRAFT. Version 2 was PROVEN on 2026-11-24 (the proof block below, kept as
+# the record of what it proved); its C# and contract changed, so it is DRAFT
+# until its version 3 run in NEEDS-CHECKING Group SI, SI2, is done (D-30). Why: the
+# card said "nothing reads a curtain system's settings yet", and NEEDS-CHECKING
+# JP17 showed "which mullions are on this curtain system" reaching the
+# mullion write when the host's question flag is not set; the owner said yes
+# to widening this read on 2026-12-03 (WN-67, issue #1012). A new optional
+# need, `curtainSystemType` (a CurtainSystemType, resolved by the add-in among
+# curtain system types), and `curtainWallType` became optional: one of the two
+# is named. A curtain system type's Grid 1 and Grid 2 are read by the ids
+# Revit gives a curtain system - layout, spacing and Adjust for Mullion Size
+# as _1/_2 first and _U/_V second, the id that answered named; the mullions as
+# AUTO_MULLION_..._GRID1 and _GRID2 - and its reach is the curtain systems
+# placed with it. A wall type is read exactly as version 2 read it. Written in
+# a cloud session with no Revit.
+version: 3
 source: OFFICIAL
 risk: READ
 
 purpose: >
-  Reads what a curtain wall TYPE is set to - for its Vertical Grid and its
+  Reads what a curtain wall TYPE - or a curtain SYSTEM type - is set to: for
+  a curtain wall type, its Vertical Grid and its
   Horizontal Grid, the Layout, the Spacing in millimetres and Adjust for
   Mullion Size, and for its Vertical and Horizontal Mullions, the Interior,
   Border 1 and Border 2 types by "Family: Type" name, or none - its
   Construction settings, whether Automatically Embed is ticked and the Join
-  Condition, and how many placed walls use the type. It changes nothing.
+  Condition, and how many placed walls use the type. For a curtain system
+  type, the same settings of its Grid 1 and Grid 2, and how many curtain
+  systems use it. It changes nothing.
 
   **AUTOMATICALLY EMBED IS A QUESTION, SO IT IS ANSWERED HERE.** "Is
   automatically embed on for this curtain wall type" is read, never handed to
@@ -73,10 +93,15 @@ purpose: >
   **THE TYPE IS NAMED, AS FOR THE TWO WRITERS** - "Curtain Wall: Storefront",
   or the bare type name when no other wall type shares it (D-54).
   REPORT_CURTAIN_ELEMENTS prints a placed wall's name, which is its type's. A
-  basic or stacked wall type is refused by name. A curtain SYSTEM is out of
-  scope: its type is a curtain system type, not a wall type, and the add-in
-  refuses its name before this runs - nothing reads a curtain system's
-  settings yet.
+  basic or stacked wall type is refused by name.
+
+  **A CURTAIN SYSTEM'S TYPE IS READ TOO** (version 3), named as
+  `curtainSystemType`: "which mullions are on this curtain system type",
+  "what is the grid spacing of this curtain system". Its two directions are
+  Grid 1 and Grid 2, read by Revit's own curtain system ids; where Revit has
+  two ids for one setting, the one that answered is named in `settings`. The
+  reach is the curtain systems placed with the type. Name one type, never
+  both.
 
   **THE REACH IS COUNTED**, as the two writers count it: how many placed walls
   use the type, which is how many a change to any of these settings would
@@ -91,9 +116,20 @@ contract:
     # SET_CURTAIN_WALL_MULLIONS was merged into it), so a proof can build
     # a type with one and read it with this. Resolved among wall types by the
     # add-in (D-54); a basic or stacked type binds and is refused here.
+    #
+    # VERSION 3: optional - left out it is null (HeronBindingNote.AbsentValue)
+    # when a curtain system type is named instead.
     - name: curtainWallType
       type: WallType
       source: request
+      optional: true
+    # VERSION 3. A curtain SYSTEM type by name - "Curtain System: 1500 x 3000mm".
+    # Resolved among curtain system types by the add-in; left out it is null.
+    # Name this or `curtainWallType`, never both - both is refused by name.
+    - name: curtainSystemType
+      type: CurtainSystemType
+      source: request
+      optional: true
   provides:
     - name: gridsLaidOut
       # Directions, of two, whose Layout is anything but None - the type puts
@@ -131,7 +167,8 @@ contract:
       type: string
     - name: wallsOfType
       # How many placed walls use the type - the reach a change to it would
-      # have. The size of what it touches, never a thing it found (D-52).
+      # have; for a curtain system type (version 3), how many curtain systems.
+      # The size of what it touches, never a thing it found (D-52).
       role: accounting
       type: int
     - name: refused
@@ -213,6 +250,15 @@ compatibility-note: >
   ALLOW_AUTO_EMBED (-1001009), AUTO_JOIN_CONDITION_WALL (-1007395) and
   AUTO_JOIN_CONDITION (-1007387) are on all eight releases; RevitAPI.xml (2024)
   labels the first "Automatically Embed" and both others "Join Condition".
+  Version 3 (2026-12-03): SPACING_LAYOUT_1/_2/_U/_V, SPACING_LENGTH_1/_2/_U/_V,
+  CURTAINGRID_ADJUST_BORDER_1/_2/_U/_V and the six AUTO_MULLION_..._GRID1/_GRID2
+  ids, and `CurtainSystem` and `CurtainSystemType`, read off the 2020 reference
+  assembly (RevitAPI.xml labels them Layout, Spacing, Adjust for Mullion Size,
+  Interior Type, Border 1 Type and Border 2 Type) and compiled on all eight
+  releases. SET_CURTAIN_WALL_GRID writes a curtain system type's grids by the
+  _1/_2 ids, and NEEDS-CHECKING Group JP proved that on Revit 2020 on
+  2026-11-01; _U/_V is asked second only in case a type carries those
+  instead, and the id that answered is named.
 
 # ROUTING - repeated in SET_CURTAIN_WALL_GRID and REPORT_CURTAIN_ELEMENTS.
 #
@@ -259,9 +305,10 @@ compatibility-note: >
 #                                            directions (5b-203)
 #   "what is this wall made of"           -> REPORT_COMPOUND_STRUCTURE for a
 #                                            layered wall
-#   "the settings of this curtain system" -> NOT HERE, and nothing reads them
-#                                            yet. A curtain system's type is not
-#                                            a wall type
+#   "the settings of this curtain system type", "which mullions are on this
+#    curtain system type"                 -> here, `curtainSystemType`, since
+#                                            version 3 (WN-67). A question never
+#                                            lands on the mullion write (D-86)
 
 # THE RE-RANKER READS THE FIRST EIGHT (D-134), so version 2's embed
 # questions sit among them; the order moves nothing else.
@@ -278,3 +325,12 @@ utterances:
   - is this curtain wall fixed distance or maximum spacing
   - what mullions are on this curtain wall type
   - does a curtain wall of this type cut the wall it is drawn in
+  # ADDED 2026-12-03 (session S43, row 5b-2138, issue #1682): this question and
+  # SET_CURTAIN_WALL_EMBED were 0.003 apart by words on main 0e05574, and the
+  # Q-108 purpose cuts on other cards tied them, so it reached the change.
+  # Declared on the read that answers it (D-86) so the library's length no
+  # longer decides it.
+  - check if automatically embed is enabled on this curtain wall
+  - which mullions are on this curtain system type
+  - what is the grid spacing of this curtain system type
+  - show me the curtain system type settings

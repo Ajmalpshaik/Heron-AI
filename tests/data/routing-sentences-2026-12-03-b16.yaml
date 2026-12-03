@@ -1,0 +1,46 @@
+# ROUTING SENTENCES FOR SESSION B16, 2026-12-03 - ASSIGN_SCOPE_BOX_TO_VIEW
+# version 2 (WN-64) and REPORT_CURTAIN_WALL_TYPE version 3 (WN-67), issue #1012.
+#
+# WRITTEN AFTER THE TWO CARDS' WORDS WERE EDITED, which heron-ship 3a says not
+# to do - so no sentence here repeats either card's new utterances word for
+# word, and the neighbours' sentences (the writes beside them) are here to
+# catch a move away from them. Read the result with that in mind.
+#
+# Read by tools/score-routing.py --sentences, lexical (the one search since
+# D-203), origin/main against the branch. Never reworded to buy back a rank.
+groups:
+- group: 'WN-64: a scope box on datums reaches the scope box tool'
+  expect: want ASSIGN_SCOPE_BOX_TO_VIEW
+  sentences:
+  - apply scope box A to the grids I picked
+  - the levels should use scope box Tower
+  - put scope box B on these grid lines
+  - make the reference planes follow the scope box
+  - remove the scope box from the selected grids
+- group: 'WN-64: the scope box neighbours keep their sentences'
+  sentences:
+  - say: crop this plan to the stair core
+    expect: want SET_VIEW_CROP
+  - say: set the scope box on these views
+    expect: want ASSIGN_SCOPE_BOX_TO_VIEW
+  - say: cut the 3D view down to level 2
+    expect: want SET_VIEW_SECTION_BOX
+- group: 'WN-67: a curtain system question reaches the read, never a write'
+  expect: want REPORT_CURTAIN_WALL_TYPE
+  sentences:
+  - what mullion types does the curtain system type use
+  - what is the grid 1 spacing on this curtain system
+  - read the settings of the curtain system type
+  - which layout is grid 2 of the curtain system
+- group: 'WN-67: the curtain writes keep their sentences'
+  sentences:
+  - say: set the grid spacing on the curtain system type to 1500
+    expect: want SET_CURTAIN_WALL_GRID
+  - say: change the mullions on the curtain system type
+    expect: want SET_CURTAIN_WALL_GRID
+  - say: tick automatically embed on this curtain wall type
+    expect: want SET_CURTAIN_WALL_EMBED
+  - say: what is in this curtain wall
+    expect: want REPORT_CURTAIN_ELEMENTS
+  - say: put a curtain system on the faces of this mass
+    expect: want CREATE_CURTAIN_SYSTEM

@@ -198,6 +198,9 @@ RECEIVABLE = frozenset([
     # for one cast a ray through it, and a floor plan handed to
     # `ReferenceIntersector` is a run that cannot work.
     "View3D", "Material", "RevitLinkInstance",
+    # A curtain system's type, 2026-12-03 (WN-67) - not a wall type, so it has
+    # its own row in the add-in's resolver.
+    "CurtainSystemType",
     # A Room's Name is its own Name PARAMETER - "Office 101" - not its type's,
     # so unlike an ordinary instance it names one room and not a thousand.
     "SpatialElement",
