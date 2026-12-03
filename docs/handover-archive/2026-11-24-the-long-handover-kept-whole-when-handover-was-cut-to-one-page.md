@@ -1039,7 +1039,7 @@ than work:
 **And one question that came out of building, still open and owned by nobody's register:** whether a
 layout that Revit refuses part of should place the rest or roll back entirely. [Golden Rule
 16](../14-golden-rules.md) says roll back; a modeller may well want the 37 that worked. See
-`place-family-instances`. *(Tracked as GitHub issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) since 2026-11-16 (WN-58).)*
+`place-family-instances`. *(Done 2026-12-03 (WN-58, issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012)): keep undo-all, on the owner's word - the whole layout is undone (Article 8, Golden Rule 16), and the reply lists the spots Revit refused so the modeller fixes them and runs it again. [D-229](../decisions/D-229.md) item 15.)*
 
 **Two things were answered by NOT answering them**, and both are publication tasks rather than gaps:
 [Q-38](../OPEN-QUESTIONS.md) — the public install command — and the Autodesk App Store requirements in

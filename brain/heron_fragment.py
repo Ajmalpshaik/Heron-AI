@@ -333,7 +333,10 @@ def need_may_be_absent(entry):
 # empty one, and - since 2026-11-01 - one Element or one duct-or-pipe system
 # type to null, and a point list to an empty one (CREATE_OPENING's family
 # half, merged in from CREATE_FAMILY_HOST_OPENING, names neither).
-ABSENT_BINDS = ("bool", "View", "IList<View>", "Element", "MEPSystemType", "IList<XYZ>")
+# And since 2026-12-03 a curtain wall type or a curtain system type, to null -
+# REPORT_CURTAIN_WALL_TYPE version 3 reads one of the two (WN-67).
+ABSENT_BINDS = ("bool", "View", "IList<View>", "Element", "MEPSystemType", "IList<XYZ>",
+                "WallType", "CurtainSystemType")
 
 
 # The element lists HeronBindingNote.EmptyWhenAbsent binds empty - its switch,

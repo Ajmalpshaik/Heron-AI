@@ -202,8 +202,15 @@ namespace Heron.Installer.App
                 window.Dispatcher.Invoke(delegate { window.Waiting(why); });
             };
 
+            // R-27, WN-52: one line in Heron's audit log per product put in,
+            // updated or taken out. Already there is asked so a replaced
+            // product reads "update"; the audit folder comes from Heron's own
+            // folder list - asked on the worker, since it starts PowerShell.
+            engine.AlreadyThere = new InstalledProductsOnDisk(revit);
+
             var worker = new Thread(delegate ()
             {
+                engine.Audit = HeronFolderList.Audit(root);
                 ShowWhatIsOpen(window, screen, revit);
                 var report = engine.Apply(manifest, products, releases, removals);
                 ShowWhatIsOpen(window, screen, revit);
@@ -233,6 +240,8 @@ namespace Heron.Installer.App
 
                 ShowWhatIsOpen(window, screen, revit);
                 window.Dispatcher.Invoke(delegate { window.Report(report, python); });
+                if (report.AuditNote != null)
+                    window.Dispatcher.Invoke(delegate { window.AlsoSay(report.AuditNote); });
 
                 // HERON INTO CLAUDE CODE, LAST, AND ONLY AFTER AN INSTALL THAT
                 // WORKED - heron-install --add-to-claude's step. An entry beside
