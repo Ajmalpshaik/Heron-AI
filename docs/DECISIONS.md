@@ -271,6 +271,8 @@
 | [D-227](#d-227--select-all-ducts-selects-every-duct-in-the-model-unless-the-modeller-says-in-this-view) | "Select all ducts" selects every duct in the model, unless the modeller says "in this view" | ✅ Accepted · 2026-12-03 |
 | [D-229](#d-229--the-owners-answers-on-the-work-note-issues-of-2026-12-03-what-stays-unbuilt-and-the-standing-rules-they-set) | The owner's answers on the work-note issues of 2026-12-03: what stays unbuilt, and the standing rules they set | ✅ Accepted · 2026-12-03 |
 | [D-228](#d-228--how-the-add-in-guards-changes-a-cards-status-and-proof-are-not-a-chats-to-write-a-move-takes-the-selection-first-revits-own-deletions-are-listed-apart-and-a-copy-between-projects-keeps-this-projects-types) | How the add-in guards changes: a card's status and proof are not a chat's to write, a move takes the selection first, Revit's own deletions are listed apart, and a copy between projects keeps this project's types | ✅ Accepted · 2026-12-03 |
+| [D-231](#d-231--heron-never-moves-an-air-terminal-to-connect-it-and-checks-a-zones-outdoor-air-option-rather-than-setting-it) | Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it | ✅ Accepted · 2026-12-03 |
+| [D-232](#d-232--the-loads-add-the-inside-and-outside-air-films-to-revits-layer-only-u-and-keep-people-as-the-fraction-a-density-gives) | The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2104,6 +2106,8 @@ A need takes elements a step found inside a linked model only when its card says
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as Q-99 (issue #1474): should Heron still try to say "nothing here covers that", and measured how?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
 **Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Branch `claude/b12-927-928` also wrote D-222, as "The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease" (commit `ec0817d`, the same hour); that decision is D-225 and never reached main as D-222.
+**Numbering:** D-222 is the id `tools/next-id.py` printed free on 2026-12-03, with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** pull request #1708's branch first wrote D-222 as "Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it" before this decision reached main; that one is D-231.
 **Answers:** [Q-99](open-questions/tier-3.md) · **Source:** NEEDS-CHECKING [A15](needs-checking/group-a.md), [R-56 to R-60](work-notes/plans/rag/01-requirements.md)
 **Keeps:** [D-01](DECISIONS.md) - the chat decides what the modeller meant · [D-203](decisions/D-203.md) - one built-in search on every PC · R-55 - no threshold is moved to make a result look better · R-60 - a floor comes from a measurement or is not set
 **Affects:** [`docs/work-notes/plans/rag/01-requirements.md`](work-notes/plans/rag/01-requirements.md) R-56 to R-60 · [`brain/retrieval-history.md`](../brain/retrieval-history.md) · [`tests/data/off-topic-questions-2026-12-03.yaml`](../tests/data/off-topic-questions-2026-12-03.yaml). No code.
@@ -2117,6 +2121,8 @@ Measured once on the built-in search, as the owner asked: 24 questions with no B
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** as row 5b-2082 (issue #1504): which version's cards does the one shared knowledge store follow when two plugin versions run at once?
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX) in [issue #1504](https://github.com/Ajmalpshaik/Heron-AI/issues/1504#issuecomment-7381542922): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Newest version's cards. An older chat still open reads the store but never writes it back."* Posted by that session under his login, so by [D-206](decisions/D-206.md) item 2 a session's relay of what he said there.
 **Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221. Branch `claude/b12-927-928` also wrote D-223, as ""Put it back", said bare, is Revit's own Undo, and no tool claims those words" (commit `ec0817d`, the same hour); that decision is D-226 and never reached main as D-223.
+**Numbering:** D-223 is the id after D-222, which `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217 and an unmerged branch holding D-218 to D-221.
+**Numbering:** pull request #1708's branch first wrote D-223 as "The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives" before this decision reached main; that one is D-232.
 **Source:** [row 5b-2082](fragment-issues/row-5b-2082.md) · **Keeps:** [D-210](decisions/D-210.md) - Heron's chat side as a Claude Code plugin, one folder per version · row 5b-2083's rule for Revit's panel - the newest installed version's runner · rows 131, 136 and 5b-404 - the shared store is written from one library only, "Always build from main" on a developer's PC
 **Affects:** [`brain/heron_scope.py`](../brain/heron_scope.py) (`newer_plugin_version`, `builds_from`, `rebuild_refusal`, `refused_because`) · [`tests/test_scope_store.py`](../tests/test_scope_store.py) section 12 · NEEDS-CHECKING [RG7](needs-checking/group-rg.md)
 
@@ -2183,3 +2189,23 @@ Select all ducts takes the whole bound model; "in this view" narrows it. The wor
 Issue #910's six rows, answered: `heron-guard` refuses a hand edit that writes a card's proof or raises it to PROVEN with no proof under it (5b-1155); a move takes the selection, else the active view, the whole model only when the modeller says so, and its preview's first line says which (5b-666); the Delete box keeps D-142's whole count and lists Revit's Automatic Sketch Dimensions and what Revit remakes in the same run on lines of their own (5b-1579, 5b-1700); a copy between projects keeps this project's types - the ambient need `duplicateTypes`, and a dialog-watch row for the PROVEN copy tools whose code is unchanged (5b-1429, 5b-2075). Built, not run in Revit - Group SF.
 
 **Full record:** [`decisions/D-228.md`](decisions/D-228.md)
+
+## D-231 — Heron never moves an air terminal to connect it, and checks a zone's outdoor air option rather than setting it
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #922](https://github.com/Ajmalpshaik/Heron-AI/issues/922#issuecomment-7381534151): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** written as D-222; renumbered D-231 on 2026-12-03 with `tools/renumber.py`, because claude/b17-1440-1504 holds D-222 too.
+**Written by:** nested session B9, which did not hear him; it built the answer from that comment (D-206 item 2).
+
+A tap Revit would make by moving an air terminal more than 1 mm, or turning it, is taken back for that terminal, and the reply says it needs a drop (flex or rigid), not a direct tap. `CONNECT_INTO_MAIN` is merged into `CONNECT_AIR_TERMINALS` (version 4); of the connector sweep's five gaps only a read of a terminal joined to another air system is built. A zone carrying outdoor air while its option is not From Zone is flagged by the zone read, never set without asking; outdoor air stays on zones, and no Space Type tool is built now.
+
+**Full record:** [`decisions/D-231.md`](decisions/D-231.md)
+
+## D-232 — The loads add the inside and outside air films to Revit's layer-only U, and keep people as the fraction a density gives
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, in [issue #922](https://github.com/Ajmalpshaik/Heron-AI/issues/922#issuecomment-7381534151): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** written as D-223; renumbered D-232 on 2026-12-03 with `tools/renumber.py`, because claude/b8-920 holds D-223 too.
+**Written by:** nested session B9, which did not hear him; it built the answer from that comment (D-206 item 2).
+
+Every wall, floor and roof U Revit gives from its layers has the inside film 1/hi and, to outside air, the outside film 1/ho added - the inside film on both sides to an unconditioned space, inside only against the ground; a window, door or curtain panel U is taken as given. hi is asked once with ASHRAE's table offered; ho is the project's own outside coefficient. People stay the fraction the density gives, in the gains and the outdoor air. Every loads figure changes from the next run.
+
+**Full record:** [`decisions/D-232.md`](decisions/D-232.md)

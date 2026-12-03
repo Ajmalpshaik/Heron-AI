@@ -116,3 +116,7 @@ utterances:
   - are the arrows pointing the right way
   - two pumps facing each other
   - the direction is wrong somewhere
+  # DECLARED 2026-12-03 (session B9): a near tie with FIND_OVERLAPPING_LINES on
+  # "find joints where ..." flipped when any card was added (issue #922 branch,
+  # measured lexical); this card is the one that finds such joints.
+  - find the joints where the flow meets head on
