@@ -1,0 +1,102 @@
+# DRAFT NIGHT 2026-12-03, FILE A - READS on Night Rig 1126, Revit 2020. Session P2 (cloud, no Revit).
+# NOT RUN IN REVIT. Written from each card's tests/cases.yaml and the night-1126 job files, which ran
+# these same arrangements on this same model. Nothing here is signed or promoted.
+#
+# MORNING-RUN NOTE - read before starting the night
+#   Scratch model : Night Rig 1126 - the scratch copy of Revit 2020's Samples\rme_advanced_sample_project.rvt
+#                   in %TEMP%\heron-work\night-1126, SAVED. Also open: Night Tag and Night Family (the
+#                   night-1126 companions, used only as negative-in), and Night OU21 (DefaultMetric.rte,
+#                   for report-roof-reach). Ids 573604..576037, 392168 (a duct) and 1021762 (the CAD import
+#                   a kept night-1126 run left) exist ONLY in Night Rig 1126 - not in a fresh sample copy.
+#   Revit release : 2020 (the owner's PC, session 17256 on 2026-12-03 - pin the pid you see tonight)
+#   Ask to Keep   : OFF          Publish : OFF (nothing here saves)
+#   Command       : set HERON_CLIENT_ID=heron-night-1203
+#                   python tools/batch-prove.py tools/jobs/draft-night-a-reads-nightrig-revit2020-2026-12-03.yaml --dry-run
+#                   python tools/batch-prove.py tools/jobs/draft-night-a-reads-nightrig-revit2020-2026-12-03.yaml --unattended --session <pid> --report %TEMP%\heron-work\night-1203\a.json
+#   Order         : cheapest first - pure reads with no setup, then reads behind PROVEN selection cards.
+#   Memory budget : NEW compiles in this file = 7 DRAFT cards (every setup step here is PROVEN and was
+#                   compiled on the 11-26 night, but count them as new after a Revit restart). Small.
+#   FILL IN       : none here. Jobs that need a model fact typed first (report-material-users,
+#                   check-sleeve-size, measure-available-fall) are in draft-night-z-fill-in-2026-12-03.yaml -
+#                   batch-prove --dry-run says WOULD RUN for a literal "FILL IN" value, so they are kept
+#                   out of every file the night runs.
+#
+# NOT IN THIS FILE, ON PURPOSE (each also on the morning list in the PR):
+#   report-structural-settings, report-project-units - D-53 TRACKING, by hand with validate (their cases.yaml).
+#   report-open-documents - its negatives change the open documents between legs; a batch cannot.
+#   list-paper-sizes - its negative is another printer chosen in File > Print between legs (RS4, RS5).
+#   report-datum-extents, report-room-limits - unsigned proof drafts already on the owner's PC (PR #1722):
+#     sign or refuse those; re-running would replace them.
+#   refresh-view - no arrangeable empty leg (row 5b-1969, Q-98), the owner's call.
+#   report-category-overrides - hiddenCategories (role: result) is never empty, so a batch negative reads
+#     NEG NOT EMPTY: D-53 tracking by hand, the command in tools/jobs/README.md.
+#   check-link-coordinates - OU4's negative is the same project after a link is unloaded by hand between
+#     legs (validate's pause); a no-link negative-in would not test row 5b-1122. README has the command.
+model: "Night Rig 1126 + Night Tag + Night Family + Night OU21 (scratch copies, night-1126), Revit 2020"
+
+defaults:
+  in: "Night Rig 1126"
+  setup: []
+
+jobs:
+  # ---- 1. Pure reads, no setup ------------------------------------------------------------------
+  - fragment: report-browser-organization
+    expect: organization
+    negative-in: "Night Family"
+    note: >
+      As night-1126 r1. A family has no project browser organisation, so organization must be empty
+      there. If the negative comes back NEG NOT EMPTY, record it on Group QO (QO5 said a project-only
+      negative reads NEG NOT EMPTY under D-53) - it is not a pass.
+
+  - fragment: list-cad-layer-names
+    expect: layerCount
+    set: {cadName: ""}
+    negative-set: {cadName: "ZZZ NO SUCH DRAWING"}
+    note: >
+      Group RS. Night Rig holds one IMPORTED DWG (1021762, Typical Room WSHP.dwg, from the 11-26 kept
+      run) and no linked one, so the positive is RS1 cut to its import half: cadFiles 1, "imported,
+      placed 1 time(s)", the layers Imported Categories shows. Negative: cadFiles 0, layerCount 0. The
+      linked half (RS1 whole, RS3) still needs Insert > Link CAD - link-files is blocked by #946.
+
+  - fragment: report-linked-view-usage
+    expect: usage
+    set: {linkName: ""}
+    negative-set: {linkName: "No Such Link"}
+    note: >
+      PK1. Negative FIRST: linkCount 0, the one finding "No link's name starts "No Such Link".".
+      Positive: every link, every view By Host / By Linked View. If no view shows a link By Linked View
+      or Custom the positive is EMPTY - the arrangement (rule 2), not the card.
+
+  - fragment: report-roof-reach
+    in: "Night OU21"
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "345483, 345451"}
+    negative-setup-set: {elementIds: "345475, 345451"}
+    expect: meets
+    set: {view3d: "OU21 3D"}
+    negative-set: {view3d: "OU21 3D"}
+    note: As night-1126-roof-reach (Group QJ). Ids are Night OU21's.
+
+  # ---- 2. Reads behind PROVEN selection cards -----------------------------------------------------
+  - fragment: report-constraints
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "573604, 573606, 573609"}
+    negative-setup-set: {elementIds: "573780, 573782, 576037"}
+    expect: constrainedBy
+    note: As night-1126 r4 (Groups RD, QO). Binding note must say elements from the selection (3).
+
+  - fragment: report-element-dependencies
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "573604, 573606, 573609"}
+    negative-setup-set: {elementIds: "573780, 573782, 576037"}
+    note: "As night-1126 r2 (Groups RD, QV, QT). The binding note must say elements from the selection (3)."
+
+  - fragment: describe-blank-parameters
+    setup: [filter-elements-by-category, read-element-parameters]
+    keep-chain: true
+    expect: findings
+    set: {category: "Ducts", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", parameterName: "Comments"}
+    negative-set: {category: "Ducts", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", parameterName: "Length"}
+    note: >
+      As night-1126 r2. Positive: the ducts' blank Comments described. Negative: Length, which every
+      duct fills - nothing blank. --keep-chain is needed: the values come only from the chain.
