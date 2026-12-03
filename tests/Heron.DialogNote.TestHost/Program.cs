@@ -94,7 +94,19 @@ namespace Heron.DialogNote.TestHost
                 var problem = HeronDialogRule.Problem(row.Key, row.Value);
                 Check(problem == null, "row '" + row.Key + "' may stand" + (problem == null ? "" : ": " + problem));
             }
-            Console.WriteLine("  (" + rows + " row(s) in the table - none until a run records one)");
+            Console.WriteLine("  (" + rows + " row(s) in the table - each from a run that recorded its id)");
+
+            // D-228 (issue #910): Duplicate Types keeps this project's types,
+            // and the job goes on to Keep or Discard. By name, so this host
+            // builds on the code as it stood and FAILS there (heron-ship 2a).
+            var duplicate = HeronDialogRule.For("Dialog_Revit_PasteSimilarSymbolsPaste");
+            Check(!ReferenceEquals(duplicate, HeronDialogRule.Unknown)
+                  && duplicate.Codes.Length == 1 && duplicate.Codes[0] == Ok && !duplicate.FailsRun,
+                  "Duplicate Types (Dialog_Revit_PasteSimilarSymbolsPaste) is answered OK - this project's "
+                  + "types - and the job goes on (D-228)");
+            Check(duplicate.Evidence != null && duplicate.Evidence.Contains("5b-2075")
+                  && duplicate.Evidence.Contains("D-228"),
+                  "and the row names the run that reported its id and the owner's answer");
 
             Check(HeronDialogRule.Problem("Dialog_X", new HeronDialogRule.Answer(new[] { Cancel }, true, null)) == null,
                   "a row that declines and fails needs no evidence - it is the default with a name");

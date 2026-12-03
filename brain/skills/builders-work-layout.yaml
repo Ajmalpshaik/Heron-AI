@@ -235,8 +235,10 @@ purpose: |
        FIND_UNTAGGED_ELEMENTS is needed in front of it.
      * GAP - A TAG ON AN OPENING INSIDE A LINK: TAG_ELEMENTS_IN_VIEW tags
        this model's elements only, and nothing on main places a tag on a
-       linked one.
-       -> no Heron tool yet: the modeller places those.
+       linked one. Left to the modeller for now, on the owner's word
+       (2026-12-03, row 5b-650); looked at again after the watched run.
+       -> no Heron tool yet: the modeller tags the linked openings by hand
+          with Tag by Category, the same tag type, before the step below.
      -> Then OFFSET_TAGS_FROM_HOST (PROVEN) puts every tag - this model's and
         the link's alike, it finds a tag's element inside a loaded link - at
         its own opening, in paper millimetres, addLeader=false.

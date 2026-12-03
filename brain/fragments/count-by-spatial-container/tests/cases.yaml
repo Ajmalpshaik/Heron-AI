@@ -40,7 +40,25 @@ positive:
   - given: version 3 - a one-storey model, the same elements as version 2's proof
     expect: the same groups and counts as version 2's proof, labels read once
 
+  # VERSION 4 (row 5b-2057, issue #1457). NOT RUN - Group SC.
+  - given: >
+      the 98 air terminals on Level 1 of a scratch copy of Revit 2020's MEP
+      sample, containerKind room - the case row 5b-2057 met
+    expect: >
+      the air terminals in the ceiling void counted in the room below them,
+      as ASSIGN_LOCATION_DATA writes them (97 of 98 there), not 4; findings
+      says how many sat above their room's volume
+
 negative:
+  # VERSION 4. NOT RUN - Group SC.
+  - given: >
+      an air terminal in plan of a Level 1 room but on the storey above, at or
+      above the next storey level up and above the room's own top
+    expect: >
+      never counted in the Level 1 room - in a Level 2 room in plan of it, or
+      "(in no room)" with the other-storey finding. The ceiling void ends at
+      the top of the room's own storey
+
   - given: >
       version 3 - an element in plan only of a Level 2 space, sitting below
       that space's floor on Level 1 where Level 1 has no space

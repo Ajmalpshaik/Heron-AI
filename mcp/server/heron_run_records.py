@@ -1204,10 +1204,11 @@ def _with_asking(line, asking):
     return said + " " + line
 
 
-def names_refusal(name):
+def names_refusal(name, declared=()):
     """
     True for an output a card names as its refusals - `refused`, and the names
-    built on it: `refusedWhy`, `refusalReasons`, `refusedCount`.
+    built on it: `refusedWhy`, `refusalReasons`, `refusedCount` - or DECLARES
+    as one: every name in `declared`, the card's provides with `role: refusal`.
 
     SUCH A VALUE IS NEVER COUNTED AS "UNCHANGED" (FRAGMENT-ISSUES 5b-1160).
     Until 2026-11-11 `shown_values` left out every value the last reply of
@@ -1218,21 +1219,27 @@ def names_refusal(name):
     nothing new to say. An empty one is printed too: "refused 0 item(s)" is
     the card saying nothing was refused, and it is one short line.
 
-    BY THE NAME THE CARD DECLARES, because a card has no other way to say
-    which of its outputs is a refusal: `role: accounting` also covers what it
-    only counted. `blocked`, `skipped` and `failed` are therefore still
-    counted when they repeat - row 5b-1505.
+    BY THE ROLE THE CARD DECLARES, SINCE 2026-12-03 - row 5b-1505, the
+    owner's answer on issue #912. A card marks its refusals `role: refusal`
+    (heron_fragment.ROLES), so `blocked`, `skipped` and `failed` on a card that
+    opts in are printed every time they repeat. A card that has not opted in
+    keeps the reading by name - `role: accounting` also covers what a card only
+    counted, and guessing a refusal from any other name is wrong one time in
+    seven (heron_fragment.py).
     """
+    if str(name) in set(str(one) for one in (declared or ())):
+        return True
     return str(name).strip().lower().startswith("refus")
 
 
-def shown_values(reply, capability, batch):
+def shown_values(reply, capability, batch, refusals=()):
     """
     (values to print, names left out as unchanged) for one reply.
 
     Nothing is left out unless the reply names a run record - the record is
     where a value left out here can still be read - and the chat is told on
-    one line how many were. A refusal is never left out (`names_refusal`).
+    one line how many were. A refusal is never left out (`names_refusal`) -
+    `refusals` is the card's own list of them (role: refusal, row 5b-1505).
 
     NOT ASKED FOR A DRY RUN (D-155): revit_change prints one whole and calls
     `Batch.forget`, so a run Revit no longer holds is never "the last reply".
@@ -1242,7 +1249,7 @@ def shown_values(reply, capability, batch):
         return provides, []
     same = [name for name
             in batch.repeated(capability, provides, reply.get("providesEntries"))
-            if not names_refusal(name)]
+            if not names_refusal(name, refusals)]
     if not same or not is_run_id(reply.get("run")):
         return provides, []
     left = set(same)

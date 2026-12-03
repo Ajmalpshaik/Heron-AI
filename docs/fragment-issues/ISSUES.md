@@ -218,7 +218,7 @@ Every row of sections 5 and 5b that `python tools/open-defects.py` listed as ope
 | [row 5b-287](section-5b-rows-276-300.md) | [#902](https://github.com/Ajmalpshaik/Heron-AI/issues/902) | Revit run on your PC | Divide surface, revolve and beam settings built and proven; their checks unrecorded |
 | [row 5b-289](section-5b-rows-276-300.md) | [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) | Revit run on your PC | No tool drew room separation lines, so an open archway could not split a room |
 | [row 5b-294](section-5b-rows-276-300.md) | [#948](https://github.com/Ajmalpshaik/Heron-AI/issues/948) | Code fix | Doors placed before rooms exist are kept unchecked and may swing the wrong way |
-| [row 5b-295](section-5b-rows-276-300.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | Family forms report shows a solid with a void cut in it as 0 litres |
+| [row 5b-295](section-5b-rows-276-300.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | Family forms report shows a solid with a void cut in it as 0 litres - *answered 2026-12-03* |
 | [row 5b-296](section-5b-rows-276-300.md) | [#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944) | Code fix | Touching profile loops give only Revit's unclear internal error |
 | [row 5b-297](section-5b-rows-276-300.md) | [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) | Revit run on your PC | Connector tool refused Revit's own fire protection system names |
 | [row 5b-299](section-5b-rows-276-300.md) | [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) | Revit run on your PC | No tool could make a stair; now it can, but the slab opening was never run |
@@ -255,7 +255,7 @@ Every row of sections 5 and 5b that `python tools/open-defects.py` listed as ope
 | [row 5b-420](section-5b-rows-401-425.md) | [#939](https://github.com/Ajmalpshaik/Heron-AI/issues/939) | Code fix | The heron-ready test failed 3 of 16 runs at random and kept no output to say why - *done in #1068, merged* |
 | [row 5b-394](section-5b-rows-376-400.md) | [#947](https://github.com/Ajmalpshaik/Heron-AI/issues/947) | Code fix | A material routing note says other cards repeat its rows, but none of them does |
 | [row 5b-395](section-5b-rows-376-400.md) | [#947](https://github.com/Ajmalpshaik/Heron-AI/issues/947) | Code fix | Two routing notes send 'what is this wall made of' to different tools |
-| [row 5b-423](section-5b-rows-401-425.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | On Revit 2026 and 2027 no OmniClass code can be set: Autodesk ships only a sample file |
+| [row 5b-423](section-5b-rows-401-425.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | On Revit 2026 and 2027 no OmniClass code can be set: Autodesk ships only a sample file - *answered 2026-12-03* |
 | [row 5b-424](section-5b-rows-401-425.md) | [#956](https://github.com/Ajmalpshaik/Heron-AI/issues/956) | Code fix | 'Set the keynote of this type' reaches a read, not the tool that sets type values |
 | [row 5b-427](section-5b-rows-426-450.md) | [#953](https://github.com/Ajmalpshaik/Heron-AI/issues/953) | Code fix | The server adds the Companion folder to Python's path again on every tool call - *done in #871, merged* |
 | [row 5b-428](section-5b-rows-426-450.md) | [#927](https://github.com/Ajmalpshaik/Heron-AI/issues/927) | Your decision | Each change or read call re-reads every card file to find one capability |
@@ -345,7 +345,7 @@ Every row of sections 5 and 5b that `python tools/open-defects.py` listed as ope
 | [row 5b-1267](section-5b-rows-1251-1275.md) | [#908](https://github.com/Ajmalpshaik/Heron-AI/issues/908) | Revit run on your PC | Revit's API cannot run a render or reach some display, sky and camera settings |
 | [row 5b-1292](section-5b-rows-1276-1300.md) | [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) | Revit run on your PC | A combined schedule column put the separator after the last part and could not be edited |
 | [row 5b-1293](section-5b-rows-1276-1300.md) | [#958](https://github.com/Ajmalpshaik/Heron-AI/issues/958) | Code fix | Routing test checks fail with the trained model installed, and CI cannot see them |
-| [row 5b-1324](section-5b-rows-1301-1325.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | A void Heron makes in a floor-based family cuts no floor, and no Revit API call can |
+| [row 5b-1324](section-5b-rows-1301-1325.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | A void Heron makes in a floor-based family cuts no floor, and no Revit API call can - *answered 2026-12-03* |
 | [row 5b-1329](section-5b-rows-1326-1350.md) | [#949](https://github.com/Ajmalpshaik/Heron-AI/issues/949) | Code fix | Column rebar tool places no ties in round concrete columns; Revit says internal error |
 | [row 5b-1335](section-5b-rows-1326-1350.md) | [#902](https://github.com/Ajmalpshaik/Heron-AI/issues/902) | Revit run on your PC | Flip tool could not turn a nested part placed upside down on a reversed work plane |
 | [row 5b-1340](section-5b-rows-1326-1350.md) | [#913](https://github.com/Ajmalpshaik/Heron-AI/issues/913) | Your decision | An add-in agent cannot be promoted: editing its status line stales its own proof |
@@ -419,7 +419,7 @@ Every row of sections 5 and 5b that `python tools/open-defects.py` listed as ope
 | [row 5b-1478](section-5b-rows-1476-1500.md) | [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) | Revit run on your PC | New MEP dimension-many-views tool overlaps proven dimension tools, not yet run in Revit |
 | [row 5b-1480](section-5b-rows-1476-1500.md) | [#951](https://github.com/Ajmalpshaik/Heron-AI/issues/951) | Code fix | Work plane report names a plan's level in quotes, not as 'Level : Level 1' as promised |
 | [row 5b-1481](section-5b-rows-1476-1500.md) | [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) | Revit run on your PC | New CAD-lines-to-ducts tool is untested in Revit; one size question routes to it |
-| [row 5b-1482](section-5b-rows-1476-1500.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | Heron cannot change an existing dimension label, so window width/height stayed type-driven |
+| [row 5b-1482](section-5b-rows-1476-1500.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | Heron cannot change an existing dimension label, so window width/height stayed type-driven - *answered 2026-12-03* |
 | [row 5b-1483](section-5b-rows-1476-1500.md) | [#927](https://github.com/Ajmalpshaik/Heron-AI/issues/927) | Your decision | Trying a draft tool once was refused as 'in use' by the same chat's own lease |
 | [row 5b-1484](section-5b-rows-1476-1500.md) | [#945](https://github.com/Ajmalpshaik/Heron-AI/issues/945) | Code fix | Reloading a window family wanted to delete 24 elements, and why is unknown |
 | [row 5b-1485](section-5b-rows-1476-1500.md) | [#945](https://github.com/Ajmalpshaik/Heron-AI/issues/945) | Code fix | Family job hit draft tools (export families, open documents); windows not found in rooms |
@@ -469,7 +469,7 @@ Every row of sections 5 and 5b that `python tools/open-defects.py` listed as ope
 | [row 5b-1560](section-5b-rows-1551-1575.md) | [#952](https://github.com/Ajmalpshaik/Heron-AI/issues/952) | Code fix | The failure classifier files 'nothing came back' on a read as never ran and safe to retry |
 | [row 5b-1561](section-5b-rows-1551-1575.md) | [#908](https://github.com/Ajmalpshaik/Heron-AI/issues/908) | Revit run on your PC | Heron never flags a reply as an MCP error, and whether any should is unsettled |
 | [row 5b-1563](section-5b-rows-1551-1575.md) | [#952](https://github.com/Ajmalpshaik/Heron-AI/issues/952) | Code fix | Only the main doors print the one-word outcome line; other tools answer in prose only |
-| [row 5b-1566](section-5b-rows-1551-1575.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | A new family connector still takes two calls to add and set up |
+| [row 5b-1566](section-5b-rows-1551-1575.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | A new family connector still takes two calls to add and set up - *answered 2026-12-03* |
 | [row 5b-1567](section-5b-rows-1551-1575.md) | [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) | Revit run on your PC | A family connector could not sit on a reference plane with no solid under it |
 | [row 5b-1570](section-5b-rows-1551-1575.md) | [#922](https://github.com/Ajmalpshaik/Heron-AI/issues/922) | Your decision | Sweep of project connector tools found one duplicate pair and five missing jobs |
 | [row 5b-1579](row-5b-1579.md) | [#910](https://github.com/Ajmalpshaik/Heron-AI/issues/910) | Your decision | Locking family lines removes Revit's own sketch dimensions and the delete box alarms |
@@ -530,7 +530,7 @@ Every row of sections 5 and 5b that `python tools/open-defects.py` listed as ope
 | [row 5b-1780](row-5b-1780.md) | [#917](https://github.com/Ajmalpshaik/Heron-AI/issues/917) | Your decision | Rotate does not refuse a whole turn typed to seven places (6.2831853) |
 | [row 5b-1800](row-5b-1800.md) | [#917](https://github.com/Ajmalpshaik/Heron-AI/issues/917) | Your decision | Move to a point counts a tag as 'positioned by a curve'; a tag moves by its head |
 | [row 5b-1801](row-5b-1801.md) | [#908](https://github.com/Ajmalpshaik/Heron-AI/issues/908) | Revit run on your PC | Two proven section cards read the cut plane in two different places |
-| [row 5b-1826](row-5b-1826.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | Detail lines cannot name a floor plan when a ceiling plan has the same name |
+| [row 5b-1826](row-5b-1826.md) | [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) | Your decision | Detail lines cannot name a floor plan when a ceiling plan has the same name - *answered 2026-12-03* |
 | [row 5b-1827](row-5b-1827.md) | [#919](https://github.com/Ajmalpshaik/Heron-AI/issues/919) | Your decision | No tool sets a wall's Location Line, and the refusal gives no reason |
 | [row 5b-1828](row-5b-1828.md) | [#917](https://github.com/Ajmalpshaik/Heron-AI/issues/917) | Your decision | Move moves an elevation marker but cannot read it back, so it reads 'unverified' |
 | [row 5b-1830](row-5b-1830.md) | [#952](https://github.com/Ajmalpshaik/Heron-AI/issues/952) | Code fix | A draft's one kept run that raises the delete box ends 'needs_unbound' and keeps nothing |

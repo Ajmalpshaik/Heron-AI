@@ -137,6 +137,7 @@ of the others turns a pull request red just the same ([heron-ship](../.claude/sk
 | [`renumber.py`](renumber.py) | renames an id this branch took that somebody else took first | when `next-id.py` says HELD TWICE or TAKEN ON MAIN |
 | [`open-defects.py`](open-defects.py) | the ids of the FRAGMENT-ISSUES rows still open | before picking up a defect |
 | [`open-issue.py`](open-issue.py) | a new row, check or question as a GitHub issue, its number written back into the register | the same change that writes the entry ([D-187](../docs/DECISIONS.md)) |
+| [`sweep-result-units.py`](sweep-result-units.py) | every number a card hands back, and whether the card says its unit (row 5b-1158) - a report | before declaring `unit:` on a card |
 | [`review-ledger.py`](review-ledger.py) | which files have been read word by word, and which marks went stale | during a reading sweep |
 | [`register-text.py`](register-text.py) | FRAGMENT-ISSUES, PROPOSALS or OPEN-QUESTIONS read as one text | to search a whole register |
 | [`needs-checking-register.py`](needs-checking-register.py) | NEEDS-CHECKING read as one text | to search the whole register |

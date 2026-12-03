@@ -463,12 +463,28 @@ def ahead():
           "and with Ask to Delete off the warning says no box comes and the chat's word is the yes")
 
 
+def revits_own():
+    print("\n9. D-228 (rows 5b-1579, 5b-1700): Revit's own on a line of its own, still counted and asked")
+    gate_code = code(GATE)
+    gate = NOTE_SUITE.body_of(gate_code, "private static string DeleteGate(")
+    check(before(gate, "KindsMadeAgain(target, changed.Added)", "var measured = RollBackAndCheck(group, target, watch);"),
+          "what the run made is read BEFORE the rollback takes it away")
+    asks = NOTE_SUITE.body_of(gate_code, "private static string AskToDelete(")
+    check("HeronDeleteQuestion.RevitsOwn(listed, IsAutomaticDimension(target, id), madeAgain)" in asks,
+          "each row the box lists is told whether it is Revit's own")
+    check("OST_WeakDims" in NOTE_SUITE.body_of(gate_code, "private static bool IsAutomaticDimension("),
+          "an automatic sketch dimension is known by Revit's own category")
+    check("if (!keeping) return null;" in gate and "changed.DeletedIds.Count" in gate,
+          "the box is still asked on Revit's whole count - nothing is left out of N (D-142 kept)")
+
+
 def main():
     timeout()
     reply()
     wiring()
     rebind()
     ahead()
+    revits_own()
     print()
     if FAILURES:
         print("FAILED  %d check(s)" % len(FAILURES))

@@ -768,7 +768,19 @@ def draft_from_record(frag, record):
     built = recorded_build(record)
     if built:
         proof_draft["built_on"] = built
-    proof_draft["fingerprint"] = frag.fingerprint()
+    # ROW 5b-1153 (the owner's answer on issue #914, 2026-12-03). The path the
+    # run took - read, no transaction open; write, inside a transaction
+    # group - from the record, and left out when the record does not say (a
+    # record older than the field): never guessed. Said under an answer that
+    # ran on the other path, never refused.
+    path = str(record.get("path") or "").strip().lower()
+    if path in HF.PROOF_PATHS:
+        proof_draft["path"] = path
+    # AND A PROOF DRAFTED FROM THAT DAY COVERS THE CARD'S CONTRACT TOO, so a
+    # changed default or a need made optional reads it stale. Only new
+    # proofs: one signed before records no `covers:` and is read as it was.
+    proof_draft["covers"] = HF.PROOF_COVERS_CONTRACT
+    proof_draft["fingerprint"] = frag.fingerprint(HF.PROOF_COVERS_CONTRACT)
 
     return {
         "fragment": frag.slug,
@@ -1059,7 +1071,7 @@ def _result_appeared(positive, negative, frag):
         return text in ("", "(null)", "None") or _as_count(value) == 0
 
     for key, value in before.items():
-        if key not in names or roles.get(key) == "accounting" or key in NOTE_KEYS:
+        if key not in names or roles.get(key) in HF.NOT_A_RESULT or key in NOTE_KEYS:
             continue
         if not empty(value) and empty(after.get(key)):
             return True
@@ -1136,7 +1148,7 @@ def _flag_flipped(positive, negative, frag):
         return None
 
     for key in sorted(before):
-        if key not in names or roles.get(key) == "accounting" or key in NOTE_KEYS:
+        if key not in names or roles.get(key) in HF.NOT_A_RESULT or key in NOTE_KEYS:
             continue
         if flag(before.get(key)) is True and flag(after.get(key)) is False:
             return key
@@ -1194,7 +1206,7 @@ def positive_worked(phase, frag, expect=None):
         for key, value in provides.items():
             if key not in names:
                 continue                        # a working value, not a result
-            if roles.get(key) == "accounting":
+            if roles.get(key) in HF.NOT_A_RESULT:
                 continue                        # declared as bookkeeping
             if key in NOTE_KEYS:
                 continue                        # prose, never a quantity
@@ -1309,7 +1321,7 @@ def looks_empty(phase, declared=None, declared_names=None, strings=None):
         # read a name any more: `heron_fragment.py` requires a role on every
         # provide, so a name arriving here without one is a contract that never
         # passed validation - and judging it as a result is the stricter read.
-        if roles is not None and roles.get(key) == "accounting":
+        if roles is not None and roles.get(key) in HF.NOT_A_RESULT:
             continue
         if key in NOTE_KEYS:
             continue
@@ -1528,7 +1540,10 @@ def release_draft(frag, record, release):
     }
     if proof.get("built_on"):
         entry["built_on"] = proof["built_on"]
-    entry["fingerprint"] = proof["fingerprint"]
+    # AN ENTRY KEEPS ITS SHAPE (D-131): implementation only, as the matrix and
+    # every entry before it read one. Row 5b-1153's contract coverage is the
+    # proof's own - `covers:` on the proof - never copied into an entry.
+    entry["fingerprint"] = frag.fingerprint()
     draft["proof-draft"] = entry
     return draft
 
@@ -1980,7 +1995,7 @@ def _stale_draft_refusal(frag, proof):
     # cheap and a wasted signature is not, so the refusal belongs before the
     # name is typed rather than after.
     recorded = (proof.get("fingerprint") or "").strip()
-    current = frag.fingerprint()
+    current = frag.proof_fingerprint(proof)
     if recorded and current and recorded != current:
         return ("the draft was taken against different code - it records "
                 "fingerprint %s and the fragment is now %s. Signing it would "
@@ -2241,7 +2256,7 @@ def restamp(library=None, apply_changes=False):
         if frag.status not in HF.NEEDS_PROOF or not frag.proof:
             continue
         recorded = frag.proof.get("fingerprint")
-        current = frag.fingerprint()
+        current = frag.proof_fingerprint()
         if recorded == current:
             continue
 
