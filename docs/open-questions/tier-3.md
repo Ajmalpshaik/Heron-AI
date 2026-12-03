@@ -1646,3 +1646,25 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (b)** - (a) alone only moves the problem to another method, which is what this row was opened for; the second-place rule is what stops that.
 
 **Nothing is changed until this is answered.** **Not checked:** the owner's PC (it ranks on the same search and should answer the same); any Revit release but the lookup's default; the live lookup after (a) or (b) - both were measured by replaying `methods_for` over the recorded lookups, which reproduced the live run with no difference; whether a host sets `question` the way the tool asks.
+
+---
+
+### 🟡 Q-111 — Elements a step took from a linked model are refused by every next step. Let a reading tool that says so take them, in the link's own model and with the link's placement - or leave the refusal? *(asked 2026-12-03, from row 75 part (3))*
+
+**Tracked as GitHub issue [#1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 75](../fragment-issues/section-5-rows-051-075.md) ([full row](../fragment-issues-archive/proving-defects-051-075.md#row-75)), issue [#933](https://github.com/Ajmalpshaik/Heron-AI/issues/933), part (3): *"a carried value usable in its own document - a build"*. Read in the code 2026-12-03 (session S41, main `2abfe1d1`), not run, no Revit. Today `RevitFragment.Remember` keeps a carried element list as ids, with the TITLE of any other model they came from (`Chain.Elsewhere`); the binder refuses that need by name before anything is looked up (`HeronBindingNote.CarriedFromElsewhere`, `needs_unbound`, *NOTHING WAS BOUND*). So *"select the beams in the structural link"* ([`select-from-link`](../../brain/fragments/select-from-link/fragment.yaml), PROVEN) works alone, and *"... then list their sizes"* is refused at the second step. That refusal is safe and stays whatever is chosen here. Part (3) asks for the next step to be able to USE those elements, and the row does not say how. Three things it leaves open:
+
+- **Which tools may take them.** A linked model cannot be changed from the host, and a tool written for this model may look an element up by its number in this model (`doc.GetElement`). Counted 2026-12-03 over the cards not DEPRECATED: 87 READ cards take an element list from the chain, and 42 of them call `doc.GetElement` somewhere in their C# (not read whether on the handed-in element); 199 cards that are not READ take one.
+- **Where the elements are.** A link placed with an offset or a rotation has its elements in its own coordinates. `select-from-link` already hands on `linkTransform`; no consumer reads it.
+- **Which copy of the link.** One linked file placed twice is one model and two placements. `select-from-link` names one placement (a name matching several is refused), and the chain keeps only the model's title.
+
+**The question, in a modeller's words: after Heron picks elements inside a linked model, should the next tool be able to read them - their sizes, parameters, where they are - or should Heron keep refusing and say so?**
+
+- **(a) Only a reading tool that says it can.** A card's need may say it takes elements from a linked model; only a READ card may say so, and only after its C# is read for `doc.GetElement` and coordinates. The chain keeps which link placement the elements came from (its id, and the linked model by identity as row 5b-1164 did for the host - never a title); the binder looks the ids up in THAT model and hands the tool the link's placement beside them. Every other tool keeps today's refusal, word for word. **Cost:** a new contract word and a change to the binder and the chain; each card that opts in is a change of its own, back to DRAFT with a Revit run owed (a linked model placed with a rotation, and the same file placed twice).
+- **(b) Every reading tool takes them.** The same binder change, with no word on the card. **Cost:** a READ card that looks an element up in this model, or measures against this model's geometry without the link's placement, gives a wrong answer with no refusal - the failure row 75 was opened for.
+- **(c) Leave the refusal.** Linked elements are reached only by tools that open the link themselves (`select-from-link`, `copy-from-link`, `find-clashes` with links asked for). **Cost:** a two-step job on a linked model - pick, then read - stays impossible; row 75 part (3) is closed as not wanted.
+
+**Recommended: (a)** - it lets the jobs that are safe happen, keeps the refusal for everything else, and never lets a tool see a linked element it was not written for.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit; which of the 87 READ cards would be safe to opt in (each needs its C# read); whether `Selection.GetReferences` (2023 and later) is the right way to take a linked element from a selection - that is row 5b-202's subject, issue [#946](https://github.com/Ajmalpshaik/Heron-AI/issues/946), not this question.
