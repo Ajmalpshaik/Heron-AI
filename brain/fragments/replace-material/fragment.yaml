@@ -169,9 +169,11 @@ compatibility-note: >
 #   "what material is this"          -> REPORT_MATERIAL_TAKEOFF - a READ, and it
 #                                       must not answer a request to change one
 #   "how much concrete is in this"   -> REPORT_MATERIAL_TAKEOFF
-#   "why will this material not purge" -> here is usually the answer: it is
-#                                       still in a layer or a type parameter
-#                                       nobody looked at
+#   "why will this material not purge" -> REPORT_MATERIAL_USERS, a READ (moved
+#                                       2026-12-03, row 158, issue #954). It
+#                                       names what still holds the material;
+#                                       swapping it here is often the fix,
+#                                       and asking must not swap it
 #
 # THE ROW ABOVE USED TO WRAP THE SENTENCE ACROSS TWO LINES, and the routing
 # checker read the continuation marker as part of the sentence - so the claim
@@ -199,12 +201,9 @@ compatibility-note: >
 #                                     would reach every panel of that type
 utterances:
   - change the material on these
-  # DECLARED BECAUSE THE TABLE ABOVE ALREADY CLAIMED IT, 2026-09-06. A routing
-  # table is a COMMENT and comments are not indexed, so this sentence resolved
-  # to FIND_UNUSED_MATERIALS - which lists materials with NO user, and therefore
-  # cannot say what is still holding on to THIS one. Asking why one will not
-  # purge is asking what still uses it.
-  - why will this material not purge
+  # "why will this material not purge" was declared here 2026-09-06, because
+  # no read could say what still holds ONE material. MOVED 2026-12-03 to
+  # REPORT_MATERIAL_USERS, the read that does (row 158, issue #954; D-86).
   - swap this material for that one
   - replace the finish on these walls
   - the client changed the material

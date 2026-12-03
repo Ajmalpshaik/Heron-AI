@@ -1,0 +1,31 @@
+# D-30: the negative case is what catches "read something and called it the answer".
+# The proof plan is tools/jobs/datum-extents-material-users-2026-12-03.yaml,
+# NEEDS-CHECKING Group RT. ON A SCRATCH COPY, never a working model.
+
+positive:
+  - given: >
+      a scratch project with a material made for the proof, "HERON Purge
+      Test", given to (1) one layer of a wall type that has ONE wall placed,
+      (2) a second wall type nothing places, and (3) the Material column of
+      Object Styles > Generic Models. Purge Unused first confirmed not to
+      offer it. materialName "HERON Purge Test"
+    expect: >
+      holderCount 4 - the placed wall, its type, the unplaced type and the
+      Object Styles row - each named in `usedBy` under its kind; the finding
+      saying these keep it from purging; unreadable written down
+
+negative:
+  - given: >
+      the same project, materialName the name of a material just made with
+      nothing using it (Purge Unused offers it)
+    expect: >
+      holderCount 0, usedBy empty, the finding "Nothing read here holds" -
+      never a holder of another material
+
+  - given: materialName "ZZZ NO SUCH MATERIAL"
+    expect: >
+      holderCount 0 and the finding "No material called"; nothing changed -
+      Edit > Undo shows no entry from this run
+
+second_route:
+  - Manage > Purge Unused - the material offered or not - and each holder's Type Properties or Object Styles row, read beside the answer

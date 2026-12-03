@@ -1,0 +1,85 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-182
+semantic-identity: "what still holds this material, so it will not purge"
+kind: action
+domain: revit.elements
+capability: REPORT_MATERIAL_USERS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# ROW 158, ISSUE #954 (2026-12-03): "why will this material not purge" was
+# declared on REPLACE_MATERIAL, a MODIFY - deliberately, 2026-09-06, because
+# a routing table claimed it and FIND_UNUSED_MATERIALS could not say what
+# still holds ONE material. Asking why one will not purge is asking what
+# still uses it, and that can be read without a change (D-86). This is that
+# read; the sentence moved here from it.
+#
+# NOT SELECT_BY_MATERIAL, which selects the PLACED elements made of a
+# material and hands them on. A material that will not purge is as often
+# held by a type nothing places, a type's material parameter, or an object
+# style - none of which that filter reads, and none of which can be
+# selected. NOT FIND_PURGEABLE_ELEMENTS either, which lists the materials
+# NOTHING holds; this names what holds one.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Names everything that still holds one material - placed elements and types
+  made of it or painted with it, types whose material parameter names it, and
+  object styles - which is why Purge Unused will not offer it. It changes
+  nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The material, as the Material Browser names it. Capitals do not matter.
+    - name: materialName
+      type: string
+      source: request
+  provides:
+    - name: usedBy
+      # ONE STRING, a line per kind of holder and category - how many, and up
+      # to ten names.
+      role: result
+      type: string
+    - name: holderCount
+      role: result
+      type: int
+    - name: unreadable
+      # Elements that would not report their materials, passed over - never
+      # read as free of it (D-64).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Element.GetMaterialIds with both
+  flags, Element.Parameters with Parameter.StorageType and AsElementId, and
+  Category.Material and SubCategories are present 2020 through 2027 - read
+  off the reference assemblies with tools/api-surface on 2026-12-03.
+
+# ROUTING - the first row is in REPLACE_MATERIAL too.
+#
+#   "why will this material not purge"   -> here. A QUESTION
+#   "swap this material for that one"    -> REPLACE_MATERIAL. A CHANGE, and
+#                                           often what frees the material
+#   "select everything in concrete"      -> SELECT_BY_MATERIAL
+#   "what materials can I purge"         -> FIND_PURGEABLE_ELEMENTS
+
+utterances:
+  # MOVED 2026-12-03 from REPLACE_MATERIAL (row 158, issue #954).
+  - why will this material not purge

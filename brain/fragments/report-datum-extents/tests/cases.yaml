@@ -1,0 +1,30 @@
+# D-30: the negative case is what catches "read something and called it the answer".
+# The proof plan is tools/jobs/datum-extents-material-users-2026-12-03.yaml,
+# NEEDS-CHECKING Group RT. ON A SCRATCH COPY, never a working model.
+
+positive:
+  - given: >
+      a scratch project, the Level 1 floor plan, grids A and B selected. In
+      that plan, grid A's top end clicked from 3D to 2D and dragged; grid B
+      left as drawn; view "Level 1"
+    expect: >
+      twoD 1, threeD 1; `extents` reading grid A "2D" with one end "2D (this
+      view only)" and the other "3D", and grid B "3D" at both ends - matching
+      the 3D / 2D toggle Revit shows at each end; notShown 0, notADatum 0
+
+negative:
+  - given: >
+      the same project and selection, view a section that grid A crosses
+      where nothing was switched to 2D
+    expect: >
+      twoD 0 - grid A read 3D there, because a 2D end belongs to the one
+      view it was set in. A 2D here is a FAIL: the read is not following the
+      view named
+
+  - given: a wall and a duct selected, view "Level 1"
+    expect: >
+      notADatum 2, twoD 0, threeD 0, extents empty, and nothing changed -
+      Edit > Undo shows no entry from this run
+
+second_route:
+  - the 3D / 2D toggle at each grid end, clicked on in the view named, read beside the answer
