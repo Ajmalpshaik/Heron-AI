@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `edit-mep-system` is PROVEN at version 2 (2026-11-14, Revit 2020); `report-mep-pressure-drop` went from version 2 to 3 (PROVEN 2026-11-26). The proof is a general case; no row of this group is recorded as run.
+
 Asked for in the modeller's words: *"add these diffusers to Supply Air 2"*, *"take this terminal out of
 the system"*, *"add these sprinklers to the FP system"*, *"remove this pipe run from Domestic Cold Water
 1"*. Nothing in Heron edited a system that exists - `CREATE_MEP_SYSTEM` makes a new one from elements on
