@@ -264,9 +264,11 @@ purpose: |
 
   STAGE 4 - ROOMS
   1. A room in every space, all of one level in one call.
-     -> PLACE_ROOMS (PROVEN, version 3) with `points`, a point inside every
-        space, placeKind room and the phase named - both are asked for,
-        never taken from the document.
+     -> PLACE_ROOMS (DRAFT, version 4 - only its every-area path changed,
+        rows 5b-1113 and 5b-1118; the `points` path used here is version
+        3's, proved, and Group RW owes the re-proof) with `points`, a point
+        inside every space, placeKind room and the phase named - both are
+        asked for, never taken from the document.
   2. Check every room is enclosed: a room that is not enclosed has no area,
      and it almost always means two walls do not meet.
      -> SELECT_UNENCLOSED_ROOMS (PROVEN) must return none.
