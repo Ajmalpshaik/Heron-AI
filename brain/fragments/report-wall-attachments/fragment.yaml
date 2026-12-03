@@ -161,3 +161,17 @@ utterances:
   # "tell me if the walls meet the roof" is left open.
   - is each wall attached up to it
   - is each wall reaching up
+  # ADDED 2026-12-03 (row 5b-2122, issue #1612, session F4): "tell me if the
+  # walls meet the roof", "are these walls meeting the roof", "does each wall
+  # go all the way up to the roof" and "check if the wall tops touch the roof"
+  # - questions - reached SHAPE_WALL_TOPS_TO_ROOF, a write, on lexical. After
+  # S44 shortened this card's purpose, three lines in a modeller's words (not
+  # the row's sentences) move all of them here, measured main against the
+  # branch on tests/data/routing-sentences-2026-12-03-f4.yaml with 0 bad; the
+  # guards above ("put a door in the wall", "turn the opening tags to match
+  # the wall direction", "join this roof to that roof") hold. Tried and taken
+  # back: "do the tops go all the way up" tipped the tag guard onto
+  # CREATE_OPENING.
+  - do the walls meet the roof above them
+  - does each one go all the way up
+  - check whether the tops meet it

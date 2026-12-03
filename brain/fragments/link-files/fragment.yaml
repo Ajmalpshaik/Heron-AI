@@ -191,9 +191,10 @@ compatibility-note: >
 #   "link the architect's model"              -> here
 #   "link every dwg in this folder"           -> here
 #   "link a point cloud"                      -> here, the .rcp or .rcs named
-#   "link this ifc file"                      -> NOTHING HERE LINKS AN IFC -
-#                                                Revit's Insert > Link IFC
-#                                                (row 5b-1440)
+#   "link this ifc file"                      -> here: nothing is linked -
+#                                                the answer names the .ifc
+#                                                and Revit's Insert > Link
+#                                                IFC (rows 5b-1440, 5b-2142)
 #   "reload the links"                        -> RELOAD_LINKS
 #   "unload the architecture link"            -> RELOAD_LINKS, unload true
 #   "which models are linked"                 -> LIST_LINKED_MODELS
@@ -207,3 +208,9 @@ utterances:
   # ADDED 2026-11-02 WITH VERSION 2: Revit's own command, Insert > Point
   # Cloud, in the request that asked for it ("link point cloud").
   - link a point cloud
+  # ADDED 2026-12-03 (row 5b-2142, issue #1688): an IFC asked to be linked
+  # reaches this card, whose answer names the .ifc and Revit's Insert > Link
+  # IFC and links nothing (row 5b-1440) - never the IFC export, which writes
+  # a file the other way.
+  - link an IFC model into this one
+  - link these IFC files

@@ -1903,3 +1903,6 @@ Step 6 is finished, and not before. At that point:
 ## Group SE - COUNT_BY_SPATIAL_CONTAINER names each element's room, and REPORT_FAMILY_FORMS' join line on a family with a real join - NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-se.md`](needs-checking/group-se.md)
+## Group SK - CLOSE_TEST_MODEL: a test model Heron made in this chat closed without saving, only after Revit's own box - DRAFT, NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sk.md`](needs-checking/group-sk.md)

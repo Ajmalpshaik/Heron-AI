@@ -41,7 +41,8 @@ LOAD_FAMILY = os.path.join(ROOT, "brain", "fragments", "load-family")
 # The add-in's constants for the ambient needs it binds by name. `doc`, `uidoc`
 # and `app` are fields on the globals object and need no constant.
 CONSTANTS = ("EditScopeNeed", "FamilyLoadNeed", "NoTransactionNeed", "WaitsForModellerNeed",
-             "SaveWhenKeptNeed", "SaveOtherWhenKeptNeed", "NoGroupNeed", "DuplicateTypesNeed")
+             "SaveWhenKeptNeed", "SaveOtherWhenKeptNeed", "NoGroupNeed", "DuplicateTypesNeed",
+             "CloseWithoutSavingNeed")
 
 # D-228 (issue #910): the copy that answers Revit's "Duplicate Types" question
 # with this project's types, through the ambient need the add-in supplies.

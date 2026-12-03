@@ -197,6 +197,12 @@ AMBIENT = {
     # the group, by the same rule, where until then the fragment saved it
     # inside the run, before Revit's Keep or Discard box.
     "saveOtherWhenKept": "Action<string, bool>",
+    # D-230, 2026-12-03 (issue #1063). A card asks the ADD-IN to close a test
+    # model WITHOUT SAVING it - its title or full path. The add-in closes only
+    # a model this chat made, never the window in front, and only after the
+    # modeller presses "Close without saving" in Revit's own box. Bound only
+    # beside noGroupOpen.
+    "closeWithoutSaving": "Action<string>",
 }
 
 # WHERE A NEEDED NAME CAN COME FROM. Found the same way AMBIENT was - by writing
