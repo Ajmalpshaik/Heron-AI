@@ -53,7 +53,7 @@ the metric structural template holding S1 (structural floor), W1 (structural wal
 non-structural floor) on Level 1. Never a working model. Every run below is rolled back except KL1's
 arrangement and KL5's one run. The job file is
 [`tools/jobs/set-floor-span-direction-kl-2026-11-01.yaml`](../../tools/jobs/set-floor-span-direction-kl-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

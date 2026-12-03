@@ -21,7 +21,7 @@ signed by the owner the same night, below; the only thing kept is the rig, in it
 `80819edd3983a0d5` (main f86a5843); Ask to Keep OFF, Changes / Admin / Publish ON (pressed by the owner
 ~19:50 - all three read false at Revit start). **The model:** `night-scratch` - a file copy of
 `%TEMP%\heron-work\ny-scratch.rvt` (Heron's DefaultMetric project, [Group NY](group-ny.md)), 3,203 placed
-elements, saved. **The door:** the command line only, `HERON_CLIENT_ID=ajmal-pc`, one Revit.
+elements, saved. **The door:** the command line only, `HERON_CLIENT_ID=heron-pc`, one Revit.
 **The job file:** [`tools/jobs/night-revit2024-oi-2026-11-16.yaml`](../../tools/jobs/night-revit2024-oi-2026-11-16.yaml),
 with the values that ran. `python tools/batch-prove.py <it> --unattended --session 8292`, in five batches
 back to back.

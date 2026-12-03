@@ -32,7 +32,7 @@ start by a few hundredths of a degree clears the warning rather than moving it t
 room separation and area boundary lines, which are model curves, turn the same way; and that a sketch line
 is recognised by its category and left alone.
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |
