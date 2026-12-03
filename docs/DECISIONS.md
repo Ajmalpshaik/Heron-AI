@@ -281,6 +281,7 @@
 | [D-236](#d-236--herons-family-plane-colours-are-herons-default-said-once-at-the-start-of-each-family-and-the-modeller-can-say-no) | Heron's family plane colours are Heron's default, said once at the start of each family, and the modeller can say no | ✅ Accepted · 2026-12-03 |
 | [D-237](#d-237--every-job-method-types-each-steps-card-status-and-a-test-holds-a-typed-proven-to-the-card) | Every job method types each step's card status, and a test holds a typed PROVEN to the card | ✅ Accepted · 2026-12-03 |
 | [D-238](#d-238--move-elements-only-says-why-a-family-form-did-not-move-lifting-a-form-by-its-own-start-and-end-would-be-a-tool-of-its-own) | Move elements only says why a family form did not move; lifting a form by its own start and end would be a tool of its own | ✅ Accepted · 2026-12-03 |
+| [D-239](#d-239--documents-are-indexed-on-this-pc-only-with-no-cloud-service-named-and-the-chat-adds-one-named-document-in-two-steps-it-says-where-it-goes-then-adds-it-after-the-modellers-ok) | Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK | ✅ Accepted · 2026-12-03 |
 | [D-230](#d-230--a-test-model-heron-made-in-this-chat-may-be-closed-without-saving-never-the-window-in-front-and-only-after-the-modeller-says-so-in-revits-own-box) | A test model Heron made in this chat may be closed without saving, never the window in front, and only after the modeller says so in Revit's own box | ✅ Accepted · 2026-12-03 |
 
 ## Format
@@ -2198,6 +2199,7 @@ Select all ducts takes the whole bound model; "in this view" narrows it. The wor
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #910](https://github.com/Ajmalpshaik/Heron-AI/issues/910#issuecomment-7381530468): *"accept every recommendation in the "Recommendation for Ajmal (Q1)" comment above, as written."*
 **Numbering:** written first as D-218, the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1` ending at D-217; before it was pushed, open pull request #1695 was holding D-218 to D-221 and other branches D-222 to D-227, so it is D-228 - the next free id the tool then printed - never pushed or on main under another number.
+**Numbering:** pull request #1707's branch first wrote D-228 as "Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK" before this decision reached main; that one is D-239.
 **Written by:** nested session B1, which did not hear him; it built the answer from that comment (D-206 item 2).
 
 Issue #910's six rows, answered: `heron-guard` refuses a hand edit that writes a card's proof or raises it to PROVEN with no proof under it (5b-1155); a move takes the selection, else the active view, the whole model only when the modeller says so, and its preview's first line says which (5b-666); the Delete box keeps D-142's whole count and lists Revit's Automatic Sketch Dimensions and what Revit remakes in the same run on lines of their own (5b-1579, 5b-1700); a copy between projects keeps this project's types - the ambient need `duplicateTypes`, and a dialog-watch row for the PROVEN copy tools whose code is unchanged (5b-1429, 5b-2075). Built, not run in Revit - Group SF.
@@ -2297,6 +2299,16 @@ A method's own example sentence names the whole job; a sentence that is one tool
 **Affects:** [`move-elements`](../brain/fragments/move-elements/fragment.yaml) - its version 6, built by pull request #1620, is what this decides; only a comment added. No code.
 
 **Full record:** [`decisions/D-238.md`](decisions/D-238.md)
+
+## D-239 — Documents are indexed on this PC only, with no cloud service named, and the chat adds one named document in two steps: it says where it goes, then adds it after the modeller's OK
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as Q-95 and Q-96 (issue #1009; WN-13 and WN-20 of #1006)
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972) and [issue #1006](https://github.com/Ajmalpshaik/Heron-AI/issues/1006#issuecomment-7381552312): *"accept every recommendation ... as written"* - Q-95 *"Do not name a service yet. Keep indexing every document on this PC"*; Q-96 *"Yes, build it."*
+**Numbering:** written as D-222 on 2026-12-03; branch `claude/b17-1440-1504` took D-222 first and open branches D-218 to D-227, so it became D-228 before its first push. Renumbered from D-228 to D-239 on 2026-12-03 with `tools/renumber.py`, on the orchestrator's allocation for the 2026-12-03 parallel sessions, because claude/b1-910 and claude/b20-1103-934 hold D-228 too. Never on `main` under another number.
+
+No cloud index is built and no service is named: every document is indexed on this PC (D-24, D-82). The chat adds ONE document the modeller names with `heron_add_document`, in two calls: the first says where it goes and writes nothing; only the second, after their OK, reads it into Heron's own store on this PC. A folder, a wildcard, a Revit model or no place named is refused before any store is opened. It sends nothing anywhere and touches nothing in Revit.
+
+**Full record:** [`decisions/D-239.md`](decisions/D-239.md)
 ## D-230 — A test model Heron made in this chat may be closed without saving, never the window in front, and only after the modeller says so in Revit's own box
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue [#1063](https://github.com/Ajmalpshaik/Heron-AI/issues/1063), the "Recommendation for Ajmal (Q6)" comment: should Heron close a model without saving it?
