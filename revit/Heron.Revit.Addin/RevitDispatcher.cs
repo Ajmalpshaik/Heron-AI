@@ -265,6 +265,19 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Revit's own thread, from inside a running job: the job is about to
+        /// ask the modeller whether to close a test model without saving it -
+        /// D-230. The same longer wait as AwaitingModeller, and the caller is
+        /// told, if it stops waiting first, that nothing is closed.
+        /// </summary>
+        internal static void AwaitingCloseAnswer()
+        {
+            var job = _running;
+            if (job != null) job.MarkAskedToClose();
+            AwaitingModeller();
+        }
+
+        /// <summary>
         /// Revit's own thread, from inside a running job: the job runs a card
         /// that waits for the modeller to click in Revit - Revit's own pick,
         /// declared on the card as `waitsForModeller` (Q-86, decided
@@ -588,6 +601,18 @@ namespace Heron.Revit.Addin
                     "you press there. Close the box, and ask again if you still want them deleted.");
             }
 
+            if (!finished && job.AskedToClose)
+            {
+                // D-230: THE CLOSE BOX IS STILL OPEN, and it decides nothing any
+                // more - a Close pressed after Heron stopped waiting closes nothing.
+                RecordRefusal(job.WorkflowId, request, "awaiting_close_answer");
+                return Json.Error("awaiting_close_answer",
+                    "Revit is still showing you the box asking whether to close that test model " +
+                    "without saving, and Heron has stopped waiting for the answer. NOTHING IS " +
+                    "CLOSED now, whatever you press there. Close the box, and ask again if you " +
+                    "still want it closed.");
+            }
+
             if (!finished && job.AwaitingClick)
             {
                 // REVIT IS STILL IN ITS PICK, waiting for a click or Esc (Q-86),
@@ -792,7 +817,10 @@ namespace Heron.Revit.Addin
                     {
                         try
                         {
-                            HeronRunGuard.Arm(app, op);
+                            // D-230: with the job's chat, so a file it starts
+                            // and saves where nothing was is recorded as made there.
+                            HeronRunGuard.Arm(app, op, HeronConversation.ChatOf(
+                                Json.ReadString(job.Request, HeronConversation.EnvelopeField)));
                             // So AwaitingModeller can find this job - see _running.
                             _running = job;
                             _runningBanner = _banner;
@@ -1438,6 +1466,7 @@ namespace Heron.Revit.Addin
             private int _bannerEnded;
             private int _askedModeller;
             private int _askedToDelete;
+            private int _askedToClose;
             private int _awaitingClick;
             private int _callerGone;
             private long _answerBy;
@@ -1541,6 +1570,11 @@ namespace Heron.Revit.Addin
             public void MarkAskedToDelete() { Interlocked.Exchange(ref _askedToDelete, 1); }
 
             public bool AskedToDelete { get { return Volatile.Read(ref _askedToDelete) == 1; } }
+
+            /// <summary>D-230: the box up is the close box, not Keep or Discard.</summary>
+            public void MarkAskedToClose() { Interlocked.Exchange(ref _askedToClose, 1); }
+
+            public bool AskedToClose { get { return Volatile.Read(ref _askedToClose) == 1; } }
 
             /// <summary>Q-86: the wait is Revit's pick, for a click, not a box.</summary>
             public void MarkAwaitingClick() { Interlocked.Exchange(ref _awaitingClick, 1); }
