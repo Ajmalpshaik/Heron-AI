@@ -1827,3 +1827,7 @@ Step 6 is finished, and not before. At that point:
 ## Group RS - LIST_CAD_LAYER_NAMES and LIST_PAPER_SIZES: two new reads for questions that were handed a change - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-rs.md`](needs-checking/group-rs.md)
+
+## Group RT - REPORT_DATUM_EXTENTS and REPORT_MATERIAL_USERS: two more reads for questions that were handed a change - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rt.md`](needs-checking/group-rt.md)
