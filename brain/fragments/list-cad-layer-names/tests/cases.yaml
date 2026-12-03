@@ -1,0 +1,32 @@
+# D-30: the negative case is what catches "read something and called it the answer".
+# The proof plan is tools/jobs/cad-layers-paper-sizes-2026-12-03.yaml. ON A
+# SCRATCH COPY, never a working model.
+
+positive:
+  - given: >
+      a scratch project with one DWG imported into Level 1 (Current view only)
+      and a second DWG linked into every view, each with layers you can count
+      in Visibility/Graphics > Imported Categories; cadName empty
+    expect: >
+      cadFiles 2; `layers` one line per file - the imported one "imported,
+      placed 1 time(s), current view only", the linked one "linked" - each
+      listing exactly the layer names Imported Categories shows under it;
+      layerCount their sum; skippedImports 0
+
+  - given: the same project, cadName the start of the linked file's name
+    expect: >
+      cadFiles 1, only the linked file's line, layerCount that file's layers
+
+negative:
+  - given: the same project, cadName "ZZZ NO SUCH DRAWING"
+    expect: >
+      cadFiles 0, layers empty, layerCount 0, and a finding naming both files
+      that ARE placed - never the layers of a file not asked for
+
+  - given: a scratch project with no CAD file linked or imported
+    expect: >
+      cadFiles 0, layerCount 0, the finding "This model holds no CAD file",
+      and nothing changed - Edit > Undo shows no entry from this run
+
+second_route:
+  - Visibility/Graphics > Imported Categories, each file expanded, read beside the answer

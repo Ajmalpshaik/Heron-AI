@@ -1546,7 +1546,7 @@ Reads the geometry of an imported or linked CAD file and redraws the curves on c
 4. In a Claude chat, ask in your own words, for example *"trace this cad background into revit lines"*. Say the values under **You say** in the same sentence.
 5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
 
-Other ways to ask: *"turn the dwg lines into model lines"* · *"what layers are in this cad file"*
+Other ways to ask: *"turn the dwg lines into model lines"* · *"extract curves from this cad link"*
 
 <a id="filter-elements-by-category"></a>
 
