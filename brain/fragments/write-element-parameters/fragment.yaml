@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "write one parameter value onto these elements"
 kind: action
 domain: revit.parameters
 capability: WRITE_ELEMENT_PARAMETERS
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -60,6 +60,10 @@ purpose: >
   because clearing it empties every other instance too; one already empty is
   `alreadyEmpty`, and every clear is read back.
 
+  **Version 8 writes a list parameter by the words Properties shows** - a
+  wall's Location Line as "Finish Face: Exterior" - and a key parameter by its
+  key name. Every element it turns down comes back with the reason.
+
   ASSUMES AN OPEN TRANSACTION and does not open one. Golden Rule 16 puts the
   TransactionGroup at the OPERATION, so that one user action is one undo; a
   fragment that opened its own would add a second entry to the undo stack and
@@ -98,6 +102,23 @@ purpose: >
 # of what it proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING
 # Group OH is run (D-30) - on the owner's word of 2026-11-16 to fix every
 # issue from #852 to #854. Kept out of the purpose: it is searched.
+#
+# VERSION 8 (2026-12-03, FRAGMENT-ISSUES 5b-1827) - A LIST PARAMETER BY ITS
+# WORDS, A KEY PARAMETER BY ITS KEY NAME, EVERY REFUSAL WITH ITS REASON, and
+# back to DRAFT. The owner's yes on issue #919 (accepting the "Recommendation
+# for Ajmal (Q2)" comment, 2026-12-03). Measured 2026-11-16 on Revit 2024
+# (`Heron OC Tags`, NEEDS-CHECKING OC0 step 11): a wall's Location Line written
+# "Finish Face: Exterior", and again "2", came back refused with no reason.
+# Now a whole-number parameter that SHOWS WORDS takes one of its words -
+# matched ignoring case, then spaces and punctuation, only where one choice
+# matches; the choices are read from the parameter itself inside the job's
+# transaction and it is put back before anything else (Revit's API lists no
+# choices). A parameter a key schedule of the element's category is keyed on
+# takes a row's Key Name, exactly. Every element in `refused`, `absent` or
+# `readOnly` leaves a line in `findings` saying why, with how many. Version 7
+# was PROVEN on 2026-11-16 (the proof block below, kept as the record of what
+# it proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group SA is run
+# (D-30). A bulk write still asks first (Article 7).
 contract:
   needs:
     # Needed for the ONE regeneration that makes the snap visible. Without it
@@ -175,7 +196,10 @@ contract:
       # Why a value was turned down, in words - a value that is not a Yes/No
       # word on a Yes/No parameter, naming it and the words that are; and
       # since version 5 a name that names no material, level or family type,
-      # or names two, with the reason.
+      # or names two, with the reason. Since version 8 EVERY element in
+      # `refused`, `absent` or `readOnly` has its reason here, one line per
+      # reason with how many - a list choice Revit does not show names the
+      # choices it does.
       # A sentence about a refusal, never a thing found (D-52).
       role: accounting
       type: IList<string>
@@ -281,6 +305,13 @@ compatibility-note: >
   assembly), `ParameterType.Material` and `ParameterType.FamilyType` on 2020
   and 2021 (read in the 2020 one). No `ElementId` is built from a number.
 
+  Version 8 reads a list parameter's choices with `Parameter.Set(int)`,
+  `AsInteger` and `AsValueString`, and a key schedule with
+  `ViewSchedule.KeyScheduleParameterName`, `ScheduleDefinition.IsKeySchedule`
+  and `CategoryId`, `Parameter.Element` and a `FilteredElementCollector` on the
+  schedule's id - compiled against all eight releases on 2026-12-03. What
+  `AsValueString` shows for a list choice is read on the running release.
+
 # ROUTING - the same rows are in the fragments named here.
 #
 #   "fill in the mark"               -> here - the parameter already exists
@@ -351,6 +382,16 @@ compatibility-note: >
 # LOAD_KEYNOTE_FILE; which file is loaded is REPORT_KEYNOTE_FILE.
 #
 #   "change the keynote on these"            -> here, the Keynote parameter
+#
+# ROUTING (2026-12-03, row 5b-1827) - a list parameter by its words.
+#
+#   "set this wall's location line to finish face exterior" -> here, version 8
+#                                              - never CREATE_WALL_ELEVATION,
+#                                              which it reached on main
+#   "set the room style key on these"        -> here, a key parameter by its
+#                                              key name; ADD_KEY_SCHEDULE_ROWS
+#                                              adds keys, CREATE_KEY_SCHEDULE
+#                                              makes the schedule
 #   "load the keynote file C:\Standards\Keynotes.txt" -> LOAD_KEYNOTE_FILE -
 #                                              the file, not a value on these
 
@@ -433,3 +474,10 @@ utterances:
   - change the description of this type
   - set the type comments of these
   - write a new description on this family type
+  # ADDED 2026-12-03, row 5b-1827 (issue #919): a list parameter set by the
+  # words Properties shows (version 8). The row's own request reached
+  # CREATE_WALL_ELEVATION on main, lexical.
+  - set this wall's location line to finish face exterior
+  - change the location line of the selected walls
+  - set a list parameter to one of the choices Properties shows
+  - set the key value on these rooms

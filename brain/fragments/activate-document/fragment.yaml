@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DOC-004
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -13,10 +13,22 @@ semantic-identity: "make a document on disk the window in front, opening its fil
 kind: action
 domain: revit.document
 capability: ACTIVATE_DOCUMENT
-version: 3
+version: 4
 source: OFFICIAL
 risk: EXECUTE
 
+# VERSION 4 (2026-12-03) - OPEN DETACHED FROM CENTRAL, OR WITH AUDIT, and back
+# to DRAFT. FRAGMENT-ISSUES row 5b-475, the owner's yes on issue #919 (accepting
+# the "Recommendation for Ajmal (Q2)" comment, 2026-12-03): `detach` opens a
+# workshared file detached with its worksets KEPT, `audit` audits it as it
+# opens - Revit's ModelPath and OpenOptions overload of OpenAndActivateDocument,
+# its detach prompt off. A file already open, or detach on a file Revit's file
+# information says is not workshared, is refused with nothing changed.
+# `detachedAfter` is read back from the opened document. Without either option
+# the code takes version 3's road unchanged. Version 3 was PROVEN on 2026-11-24
+# (the proof block below, kept as the record of what it proved); its C# moved,
+# so it is DRAFT until NEEDS-CHECKING Group SA is run (D-30).
+#
 # VERSION 3 (2026-11-18) - THE DOCUMENT LEFT BEHIND IS READ BEFORE AND AFTER,
 # and back to DRAFT. FRAGMENT-ISSUES row 5b-1851: on Revit 2020, on
 # 2026-11-18, the document in front was written to its file within about a
@@ -64,6 +76,11 @@ purpose: >
 
   It changes no element in any document.
 
+  **IT CAN OPEN A FILE DETACHED FROM CENTRAL, OR WITH AUDIT** - the two boxes
+  ticked most in Revit's Open dialog. Detached keeps the worksets and never
+  writes to the central file. Either one is refused for a file already open,
+  because Revit applies them only as a file opens from disk.
+
 contract:
   needs:
     - name: doc
@@ -74,6 +91,18 @@ contract:
     - name: documentPath
       type: string
       source: request
+    - name: detach
+      # Version 4 (row 5b-475). True opens a workshared file detached from its
+      # central, worksets kept. Left out it is false - opened as it is.
+      type: bool
+      source: request
+      optional: true
+    - name: audit
+      # Version 4 (row 5b-475). True asks Revit to audit the file as it opens.
+      # Left out it is false.
+      type: bool
+      source: request
+      optional: true
   provides:
     - name: activated
       role: result
@@ -100,8 +129,17 @@ contract:
       # this save - it is reported because it happened (D-52).
       role: accounting
       type: bool
+    - name: detachedAfter
+      # Version 4. With detach: the opened document reads as detached from its
+      # central - Revit's own IsDetached, read back, never assumed from the
+      # option. False without detach, and when it does not read as detached,
+      # which a finding then says.
+      role: accounting
+      type: bool
     - name: problem
-      # Revit's own words when it refused, empty when it did not.
+      # Revit's own words when it refused, empty when it did not. Since
+      # version 4 also "already open" or "not workshared" when detach or audit
+      # was refused before anything was called.
       role: accounting
       type: string
     - name: findings
@@ -143,6 +181,12 @@ compatibility-note: >
   `UIApplication.OpenAndActivateDocument(string)` are present 2020 through
   2027, confirmed by reflection on the 2020 assemblies on 2026-09-16. No unit
   is read, so the 2021 units move cannot reach it.
+
+  Version 4 adds the `OpenAndActivateDocument(ModelPath, OpenOptions, bool)`
+  overload, `ModelPathUtils.ConvertUserVisiblePathToModelPath`,
+  `OpenOptions.Audit` and `DetachFromCentralOption.DetachAndPreserveWorksets`,
+  `BasicFileInfo.Extract(...).IsWorkshared` and `Document.IsDetached` - one
+  code for every release, compiled against all eight on 2026-12-03.
 
 # SWITCH_ACTIVE_PROJECT WAS MERGED INTO THIS CARD on 2026-11-01, on the
 # owner's instruction in conversation: "now merge the other duplicates also",
@@ -189,6 +233,9 @@ compatibility-note: >
 #   "open that family for editing" -> OPEN_FAMILY_FOR_EDITING, which needs the
 #                                     PROJECT in front to find the family
 #   "which document is in front"   -> REPORT_OPEN_DOCUMENTS
+#   "open the central model detached" -> here, detach=true (row 5b-475) -
+#                                    never SYNC_WITH_CENTRAL, a publish
+#   "open the model with audit"    -> here, audit=true
 
 utterances:
   - make that document the active one
@@ -218,3 +265,11 @@ utterances:
   - switch to the MEP project
   - work in the other model now
   - go to the architecture file
+  # ADDED 2026-12-03, row 5b-475 (issue #919): the row's own three requests
+  # reached COMPARE_MODELS, READ_MODEL_FILE_INFO and AUDIT_MEP_OPENINGS on
+  # main, lexical; this card opens a file detached or with audit since
+  # version 4.
+  - open the central model detached
+  - detach this model from central
+  - open the model with audit
+  - open a workshared file detached and keep its worksets

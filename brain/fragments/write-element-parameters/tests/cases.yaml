@@ -64,11 +64,45 @@ positive:
       written 1, `ambiguous` empty; Properties shows Top Level = Level 2. The
       other parameter called Top Level is untouched
 
+  # VERSION 8 (2026-12-03, FRAGMENT-ISSUES row 5b-1827). NOT RUN. Each FAILS on
+  # version 7, which refused them with no reason (measured on Revit 2024,
+  # `Heron OC Tags`, NEEDS-CHECKING OC0 step 11).
+  - given: >
+      one basic wall drawn on Wall Centerline, parameterName "Location Line",
+      value "Finish Face: Exterior" - and again on another wall with "finish
+      face exterior"
+    expect: >
+      written 1 each, Properties shows Location Line = Finish Face: Exterior,
+      and THE WALL HAS NOT MOVED - its faces where they were (Revit keeps the
+      wall and moves its location line). refused and findings empty of it
+
+  - given: >
+      rooms in a model with a key schedule keyed on "Room Style" holding a key
+      called "Office A"; parameterName "Room Style", value "Office A"
+    expect: >
+      written = the rooms handed in, and Properties shows Room Style = Office A,
+      with the key's values filled in by Revit
+
 negative:
+  - given: >
+      version 8 - the same wall, parameterName "Location Line", value "2" and
+      again value "Middle"
+    expect: >
+      written 0, the wall in `refused`, and a finding that names the value
+      and EVERY choice Revit shows (Wall Centerline, Core Centerline, Finish
+      Face: Exterior ...). Location Line in Properties exactly as before and
+      the wall where it was - reading the choices put it back. A refusal
+      with no line saying why fails it
+
+  - given: version 8 - a room key value that no key in the key schedule has
+    expect: >
+      written 0, `refused`, and a finding naming the key schedule and its keys
+
   - given: 4 elements that do not have the named parameter at all
     expect: >
       written = 0 and all 4 in `absent`. NOT an exception, and NOT reported as a
-      successful write of nothing
+      successful write of nothing. Since version 8 a finding says they have no
+      parameter of that name - and how many carry it on their TYPE
 
   - given: a read-only parameter, such as a computed area
     expect: written = 0 and all in `readOnly`, kept apart from `absent`
