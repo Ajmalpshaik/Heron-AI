@@ -30,7 +30,7 @@ group is what proves them (D-30). [Group PE](group-pe.md)'s PE5 asked `MEASURE_D
 sentence and could not be arranged - QX3 asks the same sentence of version 3.
 
 **The model: scratch, never a working one** - a saved copy of Project1 on Revit 2020 first, then QX8 on 2024. Every
-run is a read; nothing changes. Every command line with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when
+run is a read; nothing changes. Every command line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when
 two Revits are connected, and `< /dev/null`, in PowerShell in the Heron folder.
 
 **Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1443).** `measure-distance` is PROVEN at version 3 (signed 2026-11-26, Night Rig 1126, Revit 2020): its positive typed two ids over a selection of three and its negative typed one id twice. That answers QX4's typed-ids-decide leg in part and nothing else. `measure-available-fall` is DRAFT version 2 with no proof block, so QX5 to QX7 have no answer. Nothing is struck - all nine items are still owed.

@@ -37,7 +37,7 @@ run in Revit.** The card is DRAFT.
 **The model - a scratch copy of [Group HY](group-hy.md)'s project in Revit 2020**, never a working model.
 Nothing below changes the model. The job file is
 [`tools/jobs/report-rebar-numbering-kq-2026-11-01.yaml`](../../tools/jobs/report-rebar-numbering-kq-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
