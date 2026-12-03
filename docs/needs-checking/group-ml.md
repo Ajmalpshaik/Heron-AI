@@ -64,7 +64,7 @@ walls and `HERON_ML_KEEP` (not shared) with "a" on three, and a wall schedule "M
 column. Every write here is ROLLED BACK unless the modeller keeps it. The job file is
 [`tools/jobs/framing-justification-tread-numbers-ml-2026-11-02.yaml`](../../tools/jobs/framing-justification-tread-numbers-ml-2026-11-02.yaml)
 (`--dry-run` reads it back and sends nothing; the ADMIN card is not in it). Every line below with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|

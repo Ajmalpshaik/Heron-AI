@@ -43,7 +43,7 @@ and 1405.
 **The model - a scratch project from the metric architectural template in Revit 2025 or later.** Never a
 working model. Every run below is rolled back except MA1's arrangement and MA4's one run. The job file is
 [`tools/jobs/create-arc-length-dimension-ma-2026-11-02.yaml`](../../tools/jobs/create-arc-length-dimension-ma-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

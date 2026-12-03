@@ -36,7 +36,7 @@ measured that it may not - the end is never freed to force it); that a free end 
 after creation stay where they were put; and that a view's collector says whether the new element is
 seen there.
 
-Never on 4355-BHVD-3D-60P00-BL006A or any working project. With `HERON_CLIENT_ID=ajmal-pc`,
+Never on 4355-BHVD-3D-60P00-BL006A or any working project. With `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null` on every line.
 
 **Matched to the recorded proof, 2026-12-03 (D1, a cloud session, no Revit; issue [#984](https://github.com/Ajmalpshaik/Heron-AI/issues/984)).** `copy-tags-to-replacements` is PROVEN at version 1 (signed by Ajmal PS 2026-10-22, commit b35d224a; C# unchanged): Heron Capture Test, Revit 2020, session 60544, both legs rolled back. Each item was read against that record; nothing was run again. DG8 was struck earlier (the signature). **DG2 is the closest match** - its negative is the recorded negative to the word - and stays owed because the recorded positive had no section view and no free leader end. Every other item is still owed, and each says what the proof did not cover.

@@ -24,7 +24,7 @@ not known, is [FRAGMENT-ISSUES row 5b-1493](../fragment-issues/section-5b-rows-1
 
 **The model - a SAVED scratch family, never the owner's own families** (not `Diffuser Flow Arrow_DRAFT.rfa`, not
 the KDF diffuser). File, New, Family, the metric Detail Item template, saved as "Heron Line Lock Test" under
-`%TEMP%\heron-work\line-lock`, Revit 2020. Every call with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>`
+`%TEMP%\heron-work\line-lock`, Revit 2020. Every call with `HERON_CLIENT_ID=heron-pc`, `--session <process id>`
 when two Revits are connected, and `< /dev/null`.
 
 **The arrangement (NC0), made with Heron's own PROVEN tools and KEPT:** an instance length parameter "Length" =
@@ -68,7 +68,7 @@ the cause and the fix.
 | `all`, run 1 | Planes "Center (Left/Right)": three targets (shaft, control, region), the region's three edges once each, both tail ends locked |
 | NC3 to NC6 | **NOT RUN.** NC4 - KEPT and resized - is what proves the arrow FOLLOWS; no padlock has been looked at yet, as nothing was kept |
 
-Run with `HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py validate lock-family-lines-to-planes
+Run with `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate lock-family-lines-to-planes
 --write --set "lines=<shaft>, <head>" --set "planes=Center (Left/Right), Center (Front/Back), Head Base, Tip, Head
 Top, Head Bottom" --negative-set "lines=<shaft>, <head>" --negative-set "planes=Tip, Spare" < /dev/null`. The card
 stays DRAFT; next is NC3 on version 2.

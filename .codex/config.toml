@@ -15,4 +15,4 @@ args = ["mcp/server/heron_mcp_server.py"]
 # "ONE ID PER PERSON, SET EVERYWHERE", five interruptions in one session on
 # 2026-09-12. This file predates that fix by a week and was not in the list it
 # wrote. FRAGMENT-ISSUES row 5b-51.
-env = { HERON_CLIENT_ID = "ajmal-pc" }
+env = { HERON_CLIENT_ID = "heron-pc" }

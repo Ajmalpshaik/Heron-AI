@@ -22,6 +22,10 @@
 > the arrow under **Companion** means the **Companion** row in Settings; the Companion button has no arrow.
 > **Free this model** is in the **Heron** button's menu.
 
+> **Since 2026-12-03 the client id is `heron-pc`** ([D-224](decisions/D-224.md), Q-100): a command in any group is
+> run with `HERON_CLIENT_ID=heron-pc`, the id `.mcp.json` sends. The groups' commands were changed that day; a run
+> recorded before it was made with `ajmal-pc`, the id of the time, and where a result names that id it is kept.
+
 > **This page does not quote its own totals.** A count typed in its prose outlived the rows
 > beneath it again and again, each time because a hand updated the rows it touched and left the sentence to somebody else.
 > Derive them. The Group A ids, the half that keeps moving:
@@ -1844,6 +1848,9 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ru.md`](needs-checking/group-ru.md)
 
+## Group RV - CREATE_FLOOR structural, CREATE_PLAN_VIEW structural plan, SET_MEP_INSULATION on fittings, accessories and flex: three PROVEN cards widened on the owner's word (#919) - DRAFT until run (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rv.md`](needs-checking/group-rv.md)
 ## Group SK - CLOSE_TEST_MODEL: a test model Heron made in this chat closed without saving, only after Revit's own box - DRAFT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sk.md`](needs-checking/group-sk.md)

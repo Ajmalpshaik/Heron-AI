@@ -1,0 +1,74 @@
+# ROUTING SENTENCES FOR SESSION B6, 2026-12-03 - issue #919 part A: rows
+# 5b-1529 (CREATE_FLOOR structural), 5b-1532 (CREATE_PLAN_VIEW structural plan)
+# and 5b-1530 (SET_MEP_INSULATION on fittings, accessories and flex).
+#
+# HONEST ORDER: written after the three cards' words were drafted, not before.
+# None of the sentences below is a card's declared utterance except the two
+# marked "declared" - each card's new line, measured as its own row so it is
+# seen, not hidden among the rest. Every other sentence is this session's own,
+# declared on no card. main's tree against the branch, lexical (the one search
+# since D-203), so the comparison is main's words against the branch's, on the
+# same sentences. Never reworded to buy back a rank.
+#
+# Read by tools/score-routing.py --sentences.
+groups:
+- group: '5b-1529: a structural floor reaches CREATE_FLOOR'
+  sentences:
+  - say: make a structural floor on this level
+    expect: want CREATE_FLOOR
+  - say: add a structural slab on level 2 from these points
+    expect: want CREATE_FLOOR
+  - say: create a structural floor 10 by 6 metres
+    expect: want CREATE_FLOOR
+  - say: make this floor structural when you create it
+    expect: want CREATE_FLOOR
+  - say: make a floor slab over this area
+    expect: want CREATE_FLOOR
+  - say: make a 600 thick raft under the building
+    expect: want CREATE_FOUNDATION_SLAB
+  - say: is this floor structural
+    expect: not-a-write
+  - say: set the span direction of this floor
+    expect: neutral
+- group: '5b-1532: a structural plan reaches CREATE_PLAN_VIEW'
+  sentences:
+  - say: make a structural plan for this level
+    expect: want CREATE_PLAN_VIEW
+    # declared on CREATE_PLAN_VIEW by this change
+  - say: create a structural plan view for level 2
+    expect: want CREATE_PLAN_VIEW
+  - say: I need a structural framing plan for level 3
+    expect: want CREATE_PLAN_VIEW
+  - say: add the structural plan for the new level
+    expect: want CREATE_PLAN_VIEW
+  - say: make the plan for this level
+    expect: want CREATE_PLAN_VIEW
+  - say: add the ceiling plan
+    expect: want CREATE_PLAN_VIEW
+  - say: make a 3D view
+    expect: want CREATE_3D_VIEW
+  - say: duplicate this view
+    expect: want DUPLICATE_VIEWS
+  - say: which views are structural plans
+    expect: not-a-write
+- group: '5b-1530: fittings, accessories and flex reach SET_MEP_INSULATION'
+  sentences:
+  - say: insulate the duct fittings and accessories too
+    expect: want SET_MEP_INSULATION
+    # declared on SET_MEP_INSULATION by this change
+  - say: put 25 mm insulation on these elbows and tees
+    expect: want SET_MEP_INSULATION
+  - say: add insulation to the pipe fittings and valves
+    expect: want SET_MEP_INSULATION
+  - say: insulate the flex duct as well
+    expect: want SET_MEP_INSULATION
+  - say: insulate these
+    expect: want SET_MEP_INSULATION
+  - say: remove the insulation from these ducts
+    expect: want REMOVE_MEP_INSULATION
+  - say: change the lining thickness to 50
+    expect: want SET_DUCT_LINING
+  - say: how thick is the insulation on these pipes
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: which fittings have no insulation
+    expect: not-a-write

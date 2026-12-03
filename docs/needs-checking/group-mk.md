@@ -51,7 +51,7 @@ imported, each placed once in "Level 1", `logo.png` linked and placed once; save
 keeps it. The job file is
 [`tools/jobs/point-cloud-reload-images-mk-2026-11-02.yaml`](../../tools/jobs/point-cloud-reload-images-mk-2026-11-02.yaml)
 (`--dry-run` reads it back and sends nothing); its paths are the owner's PC's `%TEMP%`. Every line below with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|

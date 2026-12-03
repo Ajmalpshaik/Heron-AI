@@ -180,7 +180,8 @@ Proven behaviour, adopted wholesale:
 
 > **As built (2026-10-18) — one model, one chat at a time ([D-141](DECISIONS.md), the owner's design).**
 > The last row holds between two **people**, not between one person's chats. The lease is held by the
-> request's `client` id, and `.mcp.json` sends the same one from every chat on the PC (`ajmal-pc`), so
+> request's `client` id, and `.mcp.json` sends the same one from every chat on the PC (`heron-pc` since
+> [D-224](decisions/D-224.md), `ajmal-pc` before), so
 > the owner's own chats never refused each other - and shared what the add-in kept for one chat. Since
 > D-141 every request also carries the chat's own `conversation` id, and the add-in **holds a model for
 > the chat whose request ran against it**:
