@@ -25,6 +25,16 @@ and `pick-on-screen` are not in them.
 **`--dry-run` does not refuse a "FILL IN" value** - it says WOULD RUN and would send the words to Revit. That is
 why the jobs that still carry one are in a file of their own that no night command names ([row 5b-2155](../../docs/fragment-issues/row-5b-2155.md), issue #1738).
 
+## The file of 2026-12-03 - re-prove every STALE card
+
+[`stale-reprove-2026-12-03.yaml`](stale-reprove-2026-12-03.yaml) holds one job, command or note for every card
+`python tools/check-signatures.py` listed under STALE that day - signed, then its C# changed. Written in a cloud
+session with **no Revit; NOT RUN**. Its header is the morning-run note: which scratch model and which Revit
+release (2020 or 2024) each block needs, the `--only` command for each block, Ask to Keep off, Publish off
+except for the one PUBLISH command, the cards proved by tracking (D-53), and the cards whose `FILL IN` needs a
+model fact or a step by hand first. `--dry-run` on 2026-12-03: every job `WOULD RUN`; a `FILL IN` value is
+not caught by it (row 5b-264).
+
 ## The files of 2026-11-21 - one for every DRAFT card whose NEEDS-CHECKING group had none
 
 Written in a cloud session with **no Revit**, from each card's `tests/cases.yaml` and its group's rows.
