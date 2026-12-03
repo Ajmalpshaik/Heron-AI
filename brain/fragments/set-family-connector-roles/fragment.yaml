@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "edit a connector already in the family being edited - set it
 kind: action
 domain: revit.families
 capability: SET_FAMILY_CONNECTOR_ROLES
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -107,8 +107,20 @@ purpose: >
   connector's Properties show as Fixture Units. The word Revit shows is
   taken now, and "Demand" still is; the refusal's list, the change, the
   read-back and the connector's row all say Fixture Units. A duct
-  connector has no Fixture Units and is refused with its own list. DRAFT
-  until run on Revit 2020 (Group IR, IR17).
+  connector has no Fixture Units and is refused with its own list. Version
+  7 was PROVED on Revit 2020 on 2026-12-02 (Group IR, IR16 and IR17), signed
+  by Ajmal PS; its proof below is the record.
+
+  **VERSION 8 (2026-12-03): EVERY SETTING THAT CHANGED IS LISTED** (row
+  5b-2131). On that run, "flowConfiguration=Fixture Units" on a Sanitary
+  pipe connector also turned its Flow from Bidirectional to In, and
+  `changed` named only the Flow Configuration. Every connector's settings
+  are now read before the call and after it; a setting that changed and was
+  not asked of that connector is added to `changed`, marked "not asked;
+  Revit changed it itself in this call". A Flow Configuration typed as
+  "Demand" is answered as asked AND as set - askedFlowConfiguration Demand,
+  flowConfigurationSet Fixture Units, and a finding saying both. DRAFT
+  until run on Revit 2020 (Group IR, IR18).
 
   **A CONNECTOR'S VALUES ARE SET BY ID HERE** (row 5b-1569). A connector is
   named by the id REPORT_FAMILY_CONNECTORS prints, or its UniqueId;
@@ -208,7 +220,9 @@ contract:
       role: result
       type: string
     - name: changed
-      # Each change made, in order.
+      # Each change made, in order - then, from version 8, each setting
+      # that changed without being asked (on any connector), marked "not
+      # asked; Revit changed it itself in this call".
       role: result
       type: IList<string>
     - name: notAFamily
