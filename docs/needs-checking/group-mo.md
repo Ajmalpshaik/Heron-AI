@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#992](https://github.com/Ajmalpshaik/Heron-AI/issues/992) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Since this group was written: `offset-line-chain` is PROVEN at version 1 (last proof 2026-11-13, P1102 MEP, Revit 2020); `insert-views-from-file` is DRAFT at version 1; `run-systems-analysis` is PROVEN at version 1 (last proof 2026-11-26, Night Rig 1126, Revit 2020); `publish-coordinates` is DRAFT at version 1; `move-elements` is DRAFT at version 6 (last proof 2026-11-16, Heron OC Tags, Revit 2024); it was version 2 when this was written. Nothing is struck: the two PROVEN cards were signed on general cases (not this group's job-file pair), and the DRAFT ones have no proof.
+
 Asked for as the last four gaps on Revit's ribbon: *"Offset (Modify > Offset) for a chain of lines. Offset selected
 model/detail lines or a chain by a distance, copy or move"*, *"Insert views from file (Insert > Insert from File >
 Insert Views from File / Insert 2D Elements from File)"*, *"Systems Analysis (Analyze > Systems Analysis)"* and

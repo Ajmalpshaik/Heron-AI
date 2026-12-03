@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#992](https://github.com/Ajmalpshaik/Heron-AI/issues/992) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Since this group was written: `import-image` is PROVEN at version 1 (last proof 2026-11-14, P1102 MEP, Revit 2020); `link-files` is DRAFT at version 3 (last proof 2026-11-14, P1102 MEP, Revit 2020); it was version 1 when this was written; `export-view-image` is PROVEN at version 2 (last proof 2026-10-20, Materials IA Test, Revit 2020). Nothing is struck: the `import-image` proof (P1102 MEP, Revit 2020) imported one PNG and refused a file that is not there; this group's `{3D}` refusal, anchors, PDF page and sheet cases were not run.
+
 Asked for in the modeller's words: *"import this PDF page into the current view"*, *"place the site plan image
 C:\Drawings\site.png on Level 1"* and *"bring in page 3 of the architect's PDF as an underlay"* - Revit's
 Insert > Import PDF and Insert > Import Image. No card made an image: a grep of every fragment's C# that day
