@@ -19,7 +19,7 @@ earlier system, not by reasoning about it:
     How it was bound   What changed            What must happen
     ----------------   --------------------    ------------------------------
     ASSUMED            a second Revit appears  ASK. They never chose this one
-    ASSUMED            it closed               STOP. Article 12a (D-222)
+    ASSUMED            it closed               STOP. Article 12a (D-225)
     CHOSEN             more Revits appear      keep it. Do not nag
     CHOSEN             it closed               STOP. Never slide onto another
 
@@ -27,7 +27,7 @@ The last row is the dangerous one. A naive "sticky" binding re-runs discovery
 when its session disappears and silently rebinds to whatever is left - and the
 user's next command lands on someone else's model. Since 2026-12-03 the second
 row stops the same way: the owner kept Article 12a over docs/25's old "quietly
-take the remaining one" (row 5b-1157, issue #927, D-222).
+take the remaining one" (row 5b-1157, issue #927, D-225).
 
     python tests/test_session_binding.py
 """
@@ -128,7 +128,7 @@ def main():
     check(binding.resolve().pid == a.pid and not binding.was_chosen,
           "one connected -> used without asking, recorded as ASSUMED")
 
-    # ROW 5b-1157, D-222: Article 12a stands for an ASSUMED Revit too. This
+    # ROW 5b-1157, D-225: Article 12a stands for an ASSUMED Revit too. This
     # used to bind the survivor without a word.
     stage(binding, [b])
     try:
@@ -168,7 +168,7 @@ def main():
     check("in use by another chat" in picker,
           "and says plainly when another chat already holds one")
 
-    # --- the picker names the project, not the process (row 5b-1132, D-222) -
+    # --- the picker names the project, not the process (row 5b-1132, D-225) -
     # mcp/README.md rule 4: the user never sees a process number. From the
     # same lease-exempt `info`; the number only tells two equal lines apart.
     class Named(FakeSession):
@@ -342,7 +342,7 @@ def main():
     check(release != "2020",
           "and the survivor's release is NOT used - that is the slide")
 
-    # ASSUMED + it closed -> STOP too since 2026-12-03 (row 5b-1157, D-222):
+    # ASSUMED + it closed -> STOP too since 2026-12-03 (row 5b-1157, D-225):
     # resolve() stops and asks, so the wall must not take the survivor's
     # release either. It still says which case, not the chosen one's words.
     release, how = version_for_filter([a], 36908, False)

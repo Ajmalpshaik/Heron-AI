@@ -259,8 +259,9 @@
 | [D-215](#d-215--a-standards-packet-will-read-the-pinned-projects-own-documents-too-each-store-under-its-own-label-and-no-winner-chosen---built-only-after-check-a11-passes-in-revit) | A standards packet will read the pinned project's own documents too, each store under its own label and no winner chosen - built only after check A11 passes in Revit | ✅ Accepted · 2026-12-03 · not built until A11 passes |
 | [D-216](#d-216--a-job-method-is-named-only-for-a-request-that-says-its-words-and-a-second-method-only-when-it-matches-as-well-as-the-first) | A job method is named only for a request that says its words, and a second method only when it matches as well as the first | ✅ Accepted · 2026-12-03 |
 | [D-217](#d-217--a-tool-takes-elements-a-step-found-inside-a-linked-model-only-when-its-card-says-so-on-a-read-through-the-links-own-placement) | A tool takes elements a step found inside a linked model only when its card says so, on a read, through the link's own placement | ✅ Accepted · 2026-12-03 |
-| [D-222](#d-222--the-which-revit-list-names-each-revits-project-an-assumed-revit-that-closes-stops-the-chat-too-and-try-once-runs-on-the-calling-chats-lease) | The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease | ✅ Accepted · 2026-12-03 |
-| [D-223](#d-223--put-it-back-said-bare-is-revits-own-undo-and-no-tool-claims-those-words) | "Put it back", said bare, is Revit's own Undo, and no tool claims those words | ✅ Accepted · 2026-12-03 |
+| [D-225](#d-225--the-which-revit-list-names-each-revits-project-an-assumed-revit-that-closes-stops-the-chat-too-and-try-once-runs-on-the-calling-chats-lease) | The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease | ✅ Accepted · 2026-12-03 |
+| [D-226](#d-226--put-it-back-said-bare-is-revits-own-undo-and-no-tool-claims-those-words) | "Put it back", said bare, is Revit's own Undo, and no tool claims those words | ✅ Accepted · 2026-12-03 |
+| [D-227](#d-227--select-all-ducts-selects-every-duct-in-the-model-unless-the-modeller-says-in-this-view) | "Select all ducts" selects every duct in the model, unless the modeller says "in this view" | ✅ Accepted · 2026-12-03 |
 
 ## Format
 
@@ -2046,22 +2047,32 @@ A need takes elements a step found inside a linked model only when its card says
 
 **Full record:** [`decisions/D-217.md`](decisions/D-217.md)
 
-## D-222 — The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease
+## D-225 — The which-Revit list names each Revit's project, an assumed Revit that closes stops the chat too, and try-once runs on the calling chat's lease
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue #927, rows 5b-1132, 5b-1157 and 5b-1483.
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #927](https://github.com/Ajmalpshaik/Heron-AI/issues/927#issuecomment-7381535252): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
-**Numbering:** the id `tools/next-id.py` printed free on 2026-12-03 with `origin/main` at `896be0e1`.
+**Numbering:** pushed first as D-222 on 2026-12-03; another branch took D-222 the same hour, so it is D-225 - never on main under another number.
 
 The list names each Revit's release and project in front; a process number only breaks a tie. Article 12a stands: a Revit that closes - chosen or assumed - stops the chat, which asks which one now; docs/25's table is corrected. `try-once` takes the calling chat's person from `.mcp.json` when its shell names none and never hands that lease back; Free this model is unchanged.
 
-**Full record:** [`decisions/D-222.md`](decisions/D-222.md)
+**Full record:** [`decisions/D-225.md`](decisions/D-225.md)
 
-## D-223 — "Put it back", said bare, is Revit's own Undo, and no tool claims those words
+## D-226 — "Put it back", said bare, is Revit's own Undo, and no tool claims those words
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** issue #928, rows 5b-1375, 5b-1405, 5b-1424, 5b-1426, 5b-1428.
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #928](https://github.com/Ajmalpshaik/Heron-AI/issues/928#issuecomment-7381535913): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
-**Numbering:** the id after D-222, free on 2026-12-03 by `tools/next-id.py`.
+**Numbering:** pushed first as D-223 on 2026-12-03, renumbered with D-225; never on main under another number.
 
 Bare "put it back" is Revit's own Undo (D-157); no card claims it, and SHOW_ELEMENTS' table no longer does. "Unhide them" is SHOW_ELEMENTS; "reset the colours" is RESET_GRAPHIC_OVERRIDES, which now declares it. Routing words only, measured.
 
-**Full record:** [`decisions/D-223.md`](decisions/D-223.md)
+**Full record:** [`decisions/D-226.md`](decisions/D-226.md)
+
+## D-227 — "Select all ducts" selects every duct in the model, unless the modeller says "in this view"
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Q-78, answered 2026-11-15 on delegation and put to the owner for one word in issue #927 (row 5b-1161).
+**Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #927](https://github.com/Ajmalpshaik/Heron-AI/issues/927#issuecomment-7381535252): *"accept every recommendation in the "Recommendation for Ajmal (Q3)" comment above, as written."*
+**Numbering:** the id after D-226, free on 2026-12-03 by `tools/next-id.py`.
+
+Select all ducts takes the whole bound model; "in this view" narrows it. The words go to `revit_select_by_category`, which selects, and leave the read `FILTER_ELEMENTS_BY_CATEGORY`. EXECUTE and SUGGEST stay in `revit_change`; the five fixed tools stay. Part 4 §27 is corrected under D-139.
+
+**Full record:** [`decisions/D-227.md`](decisions/D-227.md)

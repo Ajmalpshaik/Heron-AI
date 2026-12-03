@@ -43,7 +43,7 @@ chat. That is the correct scope: one chat, one Revit.
 THE SECOND ROW WAS "quietly take the remaining one" until 2026-12-03, and
 docs/25's own table said so against Article 12a - "If the bound session
 closes, stop and say so - never slide onto another one" (row 5b-1157). The
-owner kept the Article (issue #927, D-222): one Revit that closes is the same
+owner kept the Article (issue #927, D-225): one Revit that closes is the same
 stop, chosen or assumed, because guessing the project is the worst mistake
 Heron can make. The cost is one question after a Revit restart.
 """
@@ -124,7 +124,7 @@ def version_for_filter(live, chosen_pid, chosen_explicitly):
                                            else "assumed, not chosen")
         if not chosen_explicitly:
             # AN ASSUMED REVIT THAT HAS CLOSED STOPS THE WALL TOO - Article
-            # 12a, kept by the owner on 2026-12-03 (row 5b-1157, D-222). It
+            # 12a, kept by the owner on 2026-12-03 (row 5b-1157, D-225). It
             # used to fall to the branch below and take the survivor's
             # release as "the only Revit connected"; resolve() now stops
             # there and asks, so the wall must not name a release the chat
@@ -205,7 +205,7 @@ class SessionBinding(object):
             mark = "  <- currently in use" if b.pid == self._pid else ""
             label = labels[index - 1]
             # THE PROCESS NUMBER ONLY TO BREAK A TIE - row 5b-1132, the
-            # owner's answer on issue #927 (D-222). A person chooses by list
+            # owner's answer on issue #927 (D-225). A person chooses by list
             # number and reads the project; two lines that would read the
             # same - two Revit 2024s with one project, or with none named -
             # are told apart by the session number, and no other line has one.
@@ -296,7 +296,7 @@ class SessionBinding(object):
                     % (lost, self.describe(live)),
                     live)
             # ONLY ASSUMED, AND IT STILL STOPS - Article 12a, kept by the
-            # owner on 2026-12-03 (row 5b-1157, issue #927, D-222). This fell
+            # owner on 2026-12-03 (row 5b-1157, issue #927, D-225). This fell
             # through and bound the remaining Revit without a word, and the
             # chat was never told it had changed Revit: the model pin holds
             # no process id, so the same model open in the other Revit passed.

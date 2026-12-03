@@ -1844,6 +1844,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ru.md`](needs-checking/group-ru.md)
 
-## Group RW - the which-Revit list names the project, a closed Revit stops the chat, try-once runs on the chat's lease, and four routing answers - BUILT, NOT RUN IN REVIT (2026-12-03)
+## Group SC - the which-Revit list names the project, a closed Revit stops the chat, try-once runs on the chat's lease, and four routing answers - BUILT, NOT RUN IN REVIT (2026-12-03)
 
-**Its own file:** [`needs-checking/group-rw.md`](needs-checking/group-rw.md)
+**Its own file:** [`needs-checking/group-sc.md`](needs-checking/group-sc.md)

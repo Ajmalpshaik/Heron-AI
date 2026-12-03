@@ -150,7 +150,7 @@ they are working on — while Heron binds to the PID underneath.
   stored.
 
 > **As built (2026-12-03) — the owner's answer to [row 5b-1132](fragment-issues/section-5b-rows-1126-1150.md)
-> ([D-222](DECISIONS.md), issue [#927](https://github.com/Ajmalpshaik/Heron-AI/issues/927)).** The picker is
+> ([D-225](DECISIONS.md), issue [#927](https://github.com/Ajmalpshaik/Heron-AI/issues/927)).** The picker is
 > `SessionBinding.describe` in [`heron_session.py`](../mcp/server/heron_session.py). Each row is the list
 > number, the Revit release, **the model in front** - from the lease-exempt `info` (`open_model_named`), or
 > *no model named* when the add-in sends none - and the lease state from `availability` in
@@ -160,7 +160,7 @@ they are working on — while Heron binds to the PID underneath.
 > with none named - each add `, session <pid>`, and no other line carries one. Choosing by list number
 > works: `revit_use_session` takes the number or the session id. Held by
 > [`tests/test_session_binding.py`](../tests/test_session_binding.py); not yet seen on a PC with two
-> Revits open ([Group RW](needs-checking/group-rw.md) RW1). Until 2026-12-03 each row showed
+> Revits open ([Group SC](needs-checking/group-sc.md) SC1). Until 2026-12-03 each row showed
 > `(session <pid>)` and no project.
 
 ---
@@ -219,7 +219,7 @@ Track **how** the current session was arrived at, and the four cases resolve dif
 | How it was bound | What changes | What must happen |
 |---|---|---|
 | Assumed — only one was open | a second Revit appears | **Ask.** The user never chose this one |
-| Assumed — only one was open | it closes | **Stop and say so** - *"the Revit you were using closed - which one now?"* - the same as a choice. [Article 12a](../HERON_CONSTITUTION.md) stands ([D-222](DECISIONS.md), row 5b-1157); until 2026-12-03 this row said *quietly take the remaining one*, against the Article |
+| Assumed — only one was open | it closes | **Stop and say so** - *"the Revit you were using closed - which one now?"* - the same as a choice. [Article 12a](../HERON_CONSTITUTION.md) stands ([D-225](DECISIONS.md), row 5b-1157); until 2026-12-03 this row said *quietly take the remaining one*, against the Article |
 | **Chosen** by the user | more Revits appear | Keep their choice. Do not ask again |
 | **Chosen** by the user | it closes | **Stop and say so.** Never slide onto another project |
 
@@ -290,7 +290,7 @@ A Heron call that needs Revit
                                                             appeared: nothing sent, Heron lists them
              no  -> had you chosen it?               yes -> STOP and say so; never slide onto another
                                                      no  -> it was assumed: STOP and say so too
-                                                            (Article 12a, D-222 - this counted again
+                                                            (Article 12a, D-225 - this counted again
                                                             and took the one left until 2026-12-03)
 
 From the list you choose with revit_use_session (a list number or a session id). That is CHOSEN:

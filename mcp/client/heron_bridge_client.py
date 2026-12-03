@@ -2910,7 +2910,7 @@ def once_wrote_nothing(record):
 def share_chat_lease(root, environ=None):
     """
     Make this command one person with the chat that called it, for the Revit
-    lease - row 5b-1483, the owner's answer on issue #927 (D-222). Returns
+    lease - row 5b-1483, the owner's answer on issue #927 (D-225). Returns
     True when the lease is the chat's own (so this command must not hand it
     back), False when this command holds a lease of its own.
 
@@ -3025,7 +3025,7 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         return 2
     report_undeclared(name, values, needs)
 
-    # THE CALLING CHAT'S LEASE, NOT A LEASE OF ITS OWN - row 5b-1483, D-222.
+    # THE CALLING CHAT'S LEASE, NOT A LEASE OF ITS OWN - row 5b-1483, D-225.
     shared = share_chat_lease(root)
 
     live, starting, _, mismatched = discover()

@@ -420,7 +420,7 @@ def test_try_once(draft, once_path):
 
 
 def test_the_chats_lease(draft, once_path):
-    """Row 5b-1483, D-222: try-once shares the calling chat's lease."""
+    """Row 5b-1483, D-225: try-once shares the calling chat's lease."""
     print("\n4b. try-once runs on the calling chat's lease, and never hands it back")
     share = getattr(CLIENT, "share_chat_lease", None)
     check(share is not None, "the client can take the calling chat's lease")

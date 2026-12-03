@@ -110,7 +110,7 @@ compatibility-note: >
 #   "put it back", said bare            -> NO CARD. Revit's own Undo
 #                                          (revit_undo_last, D-157): the
 #                                          owner's answer on issue #928,
-#                                          2026-12-03 (D-223). "Unhide them"
+#                                          2026-12-03 (D-226). "Unhide them"
 #                                          is here; "reset the colours" is
 #                                          RESET_GRAPHIC_OVERRIDES
 #   "the ducts are not showing at all"  -> SET_CATEGORY_VISIBILITY, which is a
