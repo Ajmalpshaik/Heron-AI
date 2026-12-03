@@ -9,9 +9,20 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 7 (2026-12-03) - A GROUP MEMBER IN A FAMILY WAS BLAMED ON A LOCK,
+# still DRAFT. FRAGMENT-ISSUES row 5b-2150, issue #1727: on Revit 2020
+# (NEEDS-CHECKING Group QS, QS11) two extrusions inside a model group did not
+# move 100 mm sideways, and version 6 said they were most likely held by a
+# lock to a reference plane - nothing was locked; on a copy saved before the
+# group was made the same move moved both. In a family, a blocked element
+# that is a member of a model group is now named with its group (id and name)
+# and told to ungroup it (UNGROUP_ELEMENTS) or move the whole group - in
+# place of the lock or sketch-plane reason. WHAT MOVES IS UNCHANGED. Never
+# run in Revit; NEEDS-CHECKING Group QS, QS15, is owed.
 
 # VERSION 6 (2026-12-01) - A FAMILY FORM THAT DID NOT MOVE WAS GIVEN NO
 # REASON, still DRAFT. FRAGMENT-ISSUES row 5b-2054, issue #1445: on Revit 2020

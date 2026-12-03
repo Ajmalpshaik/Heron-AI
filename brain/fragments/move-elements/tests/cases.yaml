@@ -221,6 +221,20 @@ negative:
       moved, not refused - if it is refused as having no category, the
       no-category rule is too wide: write down what its Category reads
 
+  # VERSION 7 (2026-12-03) - row 5b-2150, issue #1727. Each FAILS on version
+  # 6. NOT RUN (NEEDS-CHECKING Group QS, QS15).
+  - given: >
+      in a FAMILY, two free extrusions that are members of one model group,
+      offset 100,0,0 (sideways, on the plane they are sketched on)
+    expect: >
+      moved 0, both in `blocked`, and ONE finding naming both ids and the
+      group by its name and id, telling the modeller to ungroup them
+      (UNGROUP_ELEMENTS) or move the whole group - and NO "lock to a
+      reference plane" or sketch-plane finding. Version 6 blamed a lock to a
+      reference plane (row 5b-2150)
+  - given: the same two extrusions ungrouped (or a copy saved before the group), offset 100,0,0
+    expect: moved 2, both in `movedIds`, no group finding and no family-form finding
+
 second_route:
   - a tape measure in Revit on ONE element, which is the only check that catches feet-for-millimetres
   - one Ctrl+Z puts the whole move back in a single step (Golden Rule 16)
