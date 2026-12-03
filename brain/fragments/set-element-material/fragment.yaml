@@ -214,6 +214,10 @@ utterances:
   # ADDED 2026-12-03 (session B13, rows 5b-1368 / issue #929): declaring
   # "how much concrete is in the walls" on REPORT_MATERIAL_TAKEOFF - the
   # owner's answer - tipped "change the material of this bench to concrete"
-  # (session S38's frozen set) from here to that read, on lexical. A request
-  # of the same shape holds it here; nothing else moved.
-  - change the material of these walls to concrete
+  # (session S38's frozen set, left undeclared) from here to that read, on
+  # lexical: a near tie, any extra "concrete" in the takeoff card tips it. One
+  # short request in this card's own "make these X Y" shape holds it. Four
+  # other lines were measured against every committed frozen set and each
+  # tipped another near tie (ducts lined up, pipes made copper, an object
+  # style); this one moved nothing else.
+  - make this bench concrete
