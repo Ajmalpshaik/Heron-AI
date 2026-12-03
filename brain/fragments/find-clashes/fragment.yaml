@@ -39,56 +39,74 @@ version: 4
 source: OFFICIAL
 risk: READ
 
+# THE LONG PURPOSE, KEPT WORD FOR WORD - moved out of `purpose` on
+# 2026-12-03 (owner's answer to Q-108, issue #1625): the search reads
+# `purpose`, and a long one spread this card so thin that short questions
+# it answers reached a write. What the card does and its limits are in
+# the short purpose below; the detail is here, for whoever reads the card.
+#
+# Element-against-element clash: which members of one set physically intersect
+# members of another. Ducts against beams, pipes against structure, services
+# against each other.
+#
+# **This is NOT `PROBE_AROUND_ELEMENTS`, and the two get asked for in the same
+# words.** That one casts a ray from a POINT and asks what is within a distance
+# of it — the sprinkler-under-a-beam question, answered before anything is
+# modelled. This one takes two sets of REAL ELEMENTS and asks whose solids
+# overlap. A layout check and a coordination check.
+#
+# **Solids, not bounding boxes.** A bounding box says a diagonal duct clashes
+# with everything in the rectangle around it, which is how a clash report grows
+# to four hundred rows nobody reads. Revit's own intersection filter tests the
+# real geometry.
+#
+# **Touching is not clashing, and Revit does not draw that line for you.** A
+# duct sitting exactly on a beam soffit reports as intersecting. That is correct
+# geometrically and is not a defect on site, so it is reported like any other
+# hit and the caller decides — this fragment does not invent a tolerance,
+# because a tolerance invented here is one quietly relied on.
+#
+# **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+# `includeLinks` absent this answers for this model alone, exactly as
+# version 1 did. With it set, each element's solids are carried into every
+# placement of every loaded link and tested against that link's walls,
+# floors, roofs, ceilings, columns, beams, foundations and stairs - the
+# building, not another trade's MEP - and `linkedMatches` gives each link's
+# count, then names each clashing element with the linked element's type,
+# id IN THE LINK and **Fire Rating**, up to fifty a link. An element with no
+# solid is counted as not tested against the links, never as clear.
+# `linksSearched` says how many links were read: set and 0 means "you
+# asked, and none are loaded". **NOTHING FROM A LINK IS EVER SELECTED OR
+# CARRIED** - `clashes`, `clashing`, `clear` and `notChecked` stay this
+# model's own (FRAGMENT-ISSUES row 75). Only model elements are read from a
+# link, never its views or sheets. Links nested inside a link are not read,
+# and are counted in the answer.
+#
+# **WHAT EACH ONE PASSES THROUGH, AND A PARAMETER AGAINST IT (version 3).**
+# `passedThrough` names, element by element, everything its solid passes
+# through - in the links, in `against`, and with `includeHost` in this
+# model - with the category, 'Family: Type', its thickness (a wall's width,
+# a floor's layers, anything else its depth along the element's facing or
+# run) and which side of the element's centre it sits. `categories` says
+# what is looked for: left out, the building list above; `all`, any model
+# category; or names. `compareParameter` names a length on the element, and
+# `comparison` lists every element whose value differs from the thickness
+# it passes through - `mismatched` holds them, this model's own. An element
+# with no solid is tested by its bounding box, and says so. Version 3, and
+# DRAFT until proved.
 purpose: >
-  Element-against-element clash: which members of one set physically intersect
-  members of another. Ducts against beams, pipes against structure, services
-  against each other.
-
-  **This is NOT `PROBE_AROUND_ELEMENTS`, and the two get asked for in the same
-  words.** That one casts a ray from a POINT and asks what is within a distance
-  of it — the sprinkler-under-a-beam question, answered before anything is
-  modelled. This one takes two sets of REAL ELEMENTS and asks whose solids
-  overlap. A layout check and a coordination check.
-
-  **Solids, not bounding boxes.** A bounding box says a diagonal duct clashes
-  with everything in the rectangle around it, which is how a clash report grows
-  to four hundred rows nobody reads. Revit's own intersection filter tests the
-  real geometry.
-
-  **Touching is not clashing, and Revit does not draw that line for you.** A
-  duct sitting exactly on a beam soffit reports as intersecting. That is correct
-  geometrically and is not a defect on site, so it is reported like any other
-  hit and the caller decides — this fragment does not invent a tolerance,
-  because a tolerance invented here is one quietly relied on.
-
-  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
-  `includeLinks` absent this answers for this model alone, exactly as
-  version 1 did. With it set, each element's solids are carried into every
-  placement of every loaded link and tested against that link's walls,
-  floors, roofs, ceilings, columns, beams, foundations and stairs - the
-  building, not another trade's MEP - and `linkedMatches` gives each link's
-  count, then names each clashing element with the linked element's type,
-  id IN THE LINK and **Fire Rating**, up to fifty a link. An element with no
-  solid is counted as not tested against the links, never as clear.
-  `linksSearched` says how many links were read: set and 0 means "you
-  asked, and none are loaded". **NOTHING FROM A LINK IS EVER SELECTED OR
-  CARRIED** - `clashes`, `clashing`, `clear` and `notChecked` stay this
-  model's own (FRAGMENT-ISSUES row 75). Only model elements are read from a
-  link, never its views or sheets. Links nested inside a link are not read,
-  and are counted in the answer.
-
-  **WHAT EACH ONE PASSES THROUGH, AND A PARAMETER AGAINST IT (version 3).**
-  `passedThrough` names, element by element, everything its solid passes
-  through - in the links, in `against`, and with `includeHost` in this
-  model - with the category, 'Family: Type', its thickness (a wall's width,
-  a floor's layers, anything else its depth along the element's facing or
-  run) and which side of the element's centre it sits. `categories` says
-  what is looked for: left out, the building list above; `all`, any model
-  category; or names. `compareParameter` names a length on the element, and
-  `comparison` lists every element whose value differs from the thickness
-  it passes through - `mismatched` holds them, this model's own. An element
-  with no solid is tested by its bounding box, and says so. Version 3, and
-  DRAFT until proved.
+  Finds clashes between elements: which members of one set physically
+  intersect members of another - ducts clashing with beams or ceilings, pipes
+  with structure, services with each other. Real solids, not bounding boxes; a
+  touch counts as a clash, and no tolerance is invented. Not
+  PROBE_AROUND_ELEMENTS, which looks around a point before anything is
+  modelled. It checks this model's own elements for clashes unless linked
+  models are asked for; then each loaded link's walls, floors, roofs, ceilings,
+  columns, beams, foundations and stairs are read, each clash named with the
+  linked element's type, id and Fire Rating, never selected. It can also name
+  what each element passes through, with its thickness, and compare a length
+  parameter against it. An element with no solid is said, never called clear
+  of clashes. It only reads.
 
 # A NAME TWO PARAMETERS SHARE IS NEVER READ: a linked element whose Fire Rating
 # two parameters carry - a shared or project "Fire Rating" bound beside the

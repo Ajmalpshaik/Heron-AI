@@ -1,0 +1,140 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - for the
+# owner's answer to Q-108 (issue #1625): shorten the purpose text of the long
+# READ cards so short questions can reach them. Session S44, cards
+# LIST_REVISIONS, LIST_LINKED_MODELS, READ_ELEMENT_PARAMETERS,
+# REPORT_CURTAIN_ELEMENTS, REPORT_WALL_ATTACHMENTS, FILTER_ELEMENTS_BY_CATEGORY,
+# REPORT_FAMILY_FORMS, FIND_CLASHES and REPORT_ROOM_SPACE_DATA - for GitHub
+# issues #1127 (rows 5b-1924, 5b-1882), #1612 (5b-2122), #1365 (5b-2028),
+# #956 (5b-1946), #1422 (5b-2049), #1492 (5b-2076) and #1663 (5b-2135).
+# SELECT_BY_PARAMETER_VALUE and REPORT_LEVEL_ELEVATIONS are another session's.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, the owner's 79, the plain questions,
+# tests/test_routing_phrases.py's and tests/test_brain_reachable.py's
+# sentences and the declared sentences of the cards in play, main's tree
+# against the branch, lexical (the one search since D-203).
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+#
+# THE LAST GROUP IS RELEASE-SPECIFIC: measured with --revit 2024 as well as
+# with no filter (row 5b-2135 - Revit 2024 has no ATTACH_WALLS). With no
+# filter ATTACH_WALLS (2025 on) answers it, so its expectation there is a miss
+# on both sides and moves nothing.
+groups:
+- group: '5b-1924 / 5b-1882 (#1127): questions the long reads answer'
+  sentences:
+  - say: is the architectural link set to room bounding
+    expect: want LIST_LINKED_MODELS
+  - say: which linked models bound the rooms
+    expect: not-a-write
+  - say: is the structural link room bounding or not
+    expect: not-a-write
+  - say: what numbering does revision C use
+    expect: want LIST_REVISIONS
+  - say: which numbering sequence does each revision use
+    expect: want LIST_REVISIONS
+  - say: is revision B numbered by sheet or by project
+    expect: not-a-write
+  - say: how thick is the insulation on these pipes
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: how thick is the insulation on this duct
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: how thick is the pipe insulation
+    expect: not-a-write
+  - say: tell me the insulation thickness of the selected pipes
+    expect: not-a-write
+  - say: what insulation thickness do these ducts have
+    expect: not-a-write
+- group: '5b-1924 (#1127): selections the category filter answers'
+  sentences:
+  - say: pick all the air terminals
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: select all the duct fittings
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: select every air terminal in the model
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: pick all the pipe fittings
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+- group: '#1127 guards - the writes these questions must not take from'
+  sentences:
+  - say: set the architectural link to room bounding
+    expect: want SET_LINK_ROOM_BOUNDING
+  - say: delete the alphabetic revision numbering sequence
+    expect: want DELETE_REVISION_NUMBERING_SEQUENCE
+  - say: add 25 mm insulation to these pipes
+    expect: want SET_MEP_INSULATION
+  - say: set the airflow of these air terminals to 200 L/s
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: put fittings on the open duct joints
+    expect: want FIT_MEP_JOINTS
+  - say: add a new revision for the tender issue
+    expect: want CREATE_REVISION
+- group: '5b-2122 (#1612): do the walls meet the roof - questions'
+  sentences:
+  - say: tell me if the walls meet the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: are these walls meeting the roof
+    expect: not-a-write
+  - say: does each wall go all the way up to the roof
+    expect: not-a-write
+  - say: check if the wall tops touch the roof
+    expect: not-a-write
+  - say: which walls are attached to the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+- group: '5b-2122 (#1612): guards - wall and roof writes won by a hair'
+  sentences:
+  - say: put a door in the wall
+    expect: want PLACE_HOSTED_FAMILY
+  - say: make the wall tops follow the roof
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
+  - say: join this roof to that roof
+    expect: neutral
+  - say: which of these walls are attached at the base
+    expect: not-a-write
+  - say: tell me the pitch of the selected roof
+    expect: not-a-write
+- group: '5b-2028 (#1365): curtain systems in the model'
+  sentences:
+  - say: list the curtain systems in the model
+    expect: want REPORT_CURTAIN_ELEMENTS
+  - say: how many curtain systems are in this project
+    expect: not-a-write
+  - say: list the curtain systems
+    expect: want REPORT_CURTAIN_ELEMENTS
+  - say: run the systems analysis on the model
+    expect: want RUN_SYSTEMS_ANALYSIS
+  - say: change the curtain panels on this wall to the glazed type
+    expect: want SET_CURTAIN_PANEL_TYPE
+- group: '5b-1946 (#956): family line locks and note wording - questions'
+  sentences:
+  - say: are the detail lines in this family locked
+    expect: want REPORT_FAMILY_FORMS
+  - say: is the arrow line locked to the plane
+    expect: want REPORT_FAMILY_FORMS
+  - say: which symbolic lines in this family are not locked to a reference plane
+    expect: not-a-write
+  - say: lock the detail lines in this family to the reference planes
+    expect: want LOCK_FAMILY_LINES_TO_PLANES
+  - say: read me the wording of the selected notes
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: what do the selected text notes say
+    expect: not-a-write
+- group: '5b-2049 (#1422): the owner''s questions on the long reads'
+  sentences:
+  - say: What is the biggest space?
+    expect: want REPORT_ROOM_SPACE_DATA
+  - say: which room has the largest area
+    expect: not-a-write
+  - say: How do I stop ducts overlapping the ceiling?
+    expect: want FIND_CLASHES
+  - say: where do the ducts run into the ceiling
+    expect: not-a-write
+- group: '5b-2135 (#1663): attach walls to the roof - measured with --revit 2024 too'
+  sentences:
+  - say: attach these walls to the roof
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
+  - say: attach the tops of these walls to the roof above
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
