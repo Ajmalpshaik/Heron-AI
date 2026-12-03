@@ -118,34 +118,42 @@ contract:
       type: IList<ElementId>
 
 proof:
-  date: '2026-11-02'
+  date: '2026-12-03'
   by: Ajmal PS
-  model: Snowdon Towers Sample HVAC (9,628 elements), Revit 2024, session 59960
+  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned alreadyThat 0, askBounding true,
-    askPath false, boundingText false, changed 1, findings 2 item(s) [1 link type(s) set to
-    Room Bounding OFF and read back, 0 alr..., Snowdon Towers Sample Architectural.rvt: Room
-    Bounding is no...], lines 0 item(s), name Snowdon Towers Sample Architectural.rvt, pathText
-    unchanged, refusal (null), refused 0 item(s), report , targetPath PathType, types 1 item(s)
-    [Snowdon Towers Sample Architectural.rvt], wantedBounding 0. inputs came linkName as given;
-    roomBounding as given; pathType not given - "unchanged", the card''s own default (optional).
-    on Snowdon Towers Sample HVAC'
-  negative_case: run with linkName=No Such Link.rvt, roomBounding=False instead - chosen because
+    the transaction group ROLLED BACK afterwards. returned alreadyThat 0, ambiguous 0 item(s),
+    askBounding true, askPath false, boundingText true, changed 1, findings 3 item(s) [1 link
+    type(s) set to Room Bounding ON and read back, 0 alre..., Snowdon Towers Sample Structural.rvt:
+    Room Bounding is now O..., Rooms and spaces that were unbounded may now bound: PLACE_RO...],
+    lines 0 item(s), name Snowdon Towers Sample Structural.rvt, pathText unchanged, refusal
+    (null), refused 0 item(s), report , targetPath PathType, types 1 item(s) [Snowdon Towers
+    Sample Structural.rvt], wantedBounding 1. inputs came linkName as given; roomBounding
+    as given; pathType not given - "unchanged", the card''s own default (optional). on Snowdon
+    Towers Sample Architectural'
+  negative_case: run with linkName=No Such Link.rvt, roomBounding=True instead - chosen because
     it should not contain what this fragment reports - run inside a transaction, and Revit
-    reported the transaction group ROLLED BACK afterwards. returned alreadyThat 0, askBounding
-    true, askPath false, boundingText false, changed 0, findings 1 item(s) [No Revit link's
-    name starts "No Such Link.rvt". NOTHING WAS ...], lines 1 item(s) [No Revit link's name
-    starts "No Such Link.rvt". NOTHING WAS ...], name No Such Link.rvt, pathText unchanged,
-    refusal No Revit link's name starts "No Such Link.rvt". NOTHING WAS CHANGED., refused
-    1 item(s) [No Revit link's name starts "No Such Link.rvt". NOTHING WAS ...], report No
-    Revit link's name starts "No Such Link.rvt". NOTHING WAS CHANGED., targetPath PathType,
-    types 0 item(s), wantedBounding 0. inputs came linkName as given; roomBounding as given;
-    pathType not given - "unchanged", the card's own default (optional). on Snowdon Towers
-    Sample HVAC
+    reported the transaction group ROLLED BACK afterwards. returned alreadyThat 0, ambiguous
+    0 item(s), askBounding true, askPath false, boundingText true, changed 0, findings 1 item(s)
+    [No Revit link's name starts "No Such Link.rvt". NOTHING WAS ...], lines 1 item(s) [No
+    Revit link's name starts "No Such Link.rvt". NOTHING WAS ...], name No Such Link.rvt,
+    pathText unchanged, refusal No Revit link's name starts "No Such Link.rvt". NOTHING WAS
+    CHANGED., refused 1 item(s) [No Revit link's name starts "No Such Link.rvt". NOTHING WAS
+    ...], report No Revit link's name starts "No Such Link.rvt". NOTHING WAS CHANGED., targetPath
+    PathType, types 0 item(s), wantedBounding 1. inputs came linkName as given; roomBounding
+    as given; pathType not given - "unchanged", the card's own default (optional). on Snowdon
+    Towers Sample Architectural
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 27853436b8a9edc5
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: write
+  covers: implementation and contract
+  fingerprint: 4144766dd59678ca
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

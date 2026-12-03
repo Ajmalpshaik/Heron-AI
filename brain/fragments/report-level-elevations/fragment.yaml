@@ -373,18 +373,73 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-09-13'
+  date: '2026-12-03'
   by: Ajmal PS
-  model: >
-    Snowdon Towers Sample HVAC.rvt (9,628 elements) and Project1 (3,410 elements, unsaved default template), both open at once in Revit 2024.3
-  positive_case: >
-    Snowdon Towers: 11 levels, surveyOffset 780.5 mm, surveyOffsetKnown true, atRisk true - the model IS one where Elevation and Project Elevation can diverge, and it says so - while worstDifference 0 and typesDisagree false show none of them actually does.
-  negative_case: >
-    Project1: 2 levels, surveyOffset 0, atRisk false, worstDifference 0. A model with no survey offset is reported as not at risk rather than flagged anyway, which is what makes the Snowdon flag mean something.
-  second_route: >
-    LIST_LEVELS read the same 11 and 2 levels by a different route in the same run, and Revit's own survey point can be read on screen.
-  fingerprint: "96aeb0417c7e41bc"
-
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Night Rig 1126, Night Tag 1203 - active
+    was Night Tag 1203, Revit 2020, session 17256'
+  positive_case: 'run as it would normally be run. returned MmPerFoot 304.8, Tolerance 0.00164041994750656,
+    Vertical 1E-09, affected false, aligned 0, angleToleranceDeg 0.01, atRisk false, basesSeen
+    HashSet`1, compare Func`4, compared 0, deg Func`2, doGrids true, doLevels true, elements
+    4 item(s) [Level 1, Level 2, Level 3, ...], elevations 4 entry(ies), elevationsMm 4 entry(ies),
+    everyName ''Night Link Source.rvt : 2 : location <Not Shared>'', failingElements 0 item(s),
+    failingIds 0 item(s), failures 0, findings 6 item(s) [4 level(s), bottom to top, Level
+    1  94.2 mm, Level 2  3800 mm, ...], given , host 0 item(s), hostByName 4 entry(ies), hostDatums
+    26 item(s) [Level 1, Level 2, Level 3, ...], hostGridCount 22, hostOnly 0, includeLinks
+    false, invariant CultureInfo, levelParameterOrder 5 item(s) [FAMILY_LEVEL_PARAM, SCHEDULE_LEVEL_PARAM,
+    LEVEL_PARAM, ...], levels 4 item(s) [Level 1, Level 2, Level 3, ...], linkBlocked , linkOnly
+    0, linkRefusals 0 item(s), linkUsed , linkedMatches 1 item(s) [Host model only - links
+    not read], linkedTotal 0, linksSearched 0, mm Func`2, modelElementsRead 0, monitored 1
+    item(s) [This model has 4 level(s) and 22 grid(s); 0 of them copy-mon...], monitorsOf
+    0 entry(ies), monitorsThis Func`3, nestedLinks 0, notChecked 0, onLevel 0 entry(ies),
+    placementNames Func`2, placements 1 item(s) [Night Link Source.rvt : 2 : location <Not
+    Shared>], projectElevations 4 entry(ies), projectElevationsMm 4 entry(ies), read Func`3,
+    readLinks false, refused (null), report , rows 1 item(s) [kind | name | status | offset
+    | angle | reason | against], storeys 1 item(s) [Every level is marked Building Story -
+    4 level(s) read: Leve...], surveyOffset 0, surveyOffsetKnown true, targets 0 item(s),
+    ticked 4 item(s) [Level 1, Level 2, Level 3, ...], tidy Func`3, tiltReason the link is
+    placed TILTED - its Z axis is not straight up - so this cannot be compared, tiltedLinks
+    0 item(s), toleranceMm 0.5, typesDisagree false, unreadable 0 item(s), unticked 0 item(s),
+    usedNames 0 item(s), wantText both, worstDifference 0. inputs came includeLinks not given
+    - false (optional); linkName not given - "", the card''s own default (optional); datums
+    not given - "both", the card''s own default (optional); toleranceMm not given - "0.5",
+    the card''s own default (optional); angleToleranceDeg not given - "0.01", the card''s
+    own default (optional). on Night Rig 1126'
+  negative_case: run against 'Night Tag 1203' instead - chosen because it should not contain
+    what this fragment reports. returned MmPerFoot 304.8, Tolerance 0.00164041994750656, Vertical
+    1E-09, affected false, aligned 0, angleToleranceDeg 0.01, atRisk false, basesSeen HashSet`1,
+    compare Func`4, compared 0, deg Func`2, doGrids true, doLevels true, elements 0 item(s),
+    elevations 0 entry(ies), elevationsMm 0 entry(ies), everyName no links at all, failingElements
+    0 item(s), failingIds 0 item(s), failures 0, findings 2 item(s) [0 level(s), bottom to
+    top, Grids and levels were NOT checked against a link - links wer...], given , host 0
+    item(s), hostByName 0 entry(ies), hostDatums 0 item(s), hostGridCount 0, hostOnly 0, includeLinks
+    false, invariant CultureInfo, levelParameterOrder 5 item(s) [FAMILY_LEVEL_PARAM, SCHEDULE_LEVEL_PARAM,
+    LEVEL_PARAM, ...], levels 0 item(s), linkBlocked , linkOnly 0, linkRefusals 0 item(s),
+    linkUsed , linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0,
+    linksSearched 0, mm Func`2, modelElementsRead 0, monitored 1 item(s) [This model has 0
+    level(s) and 0 grid(s); 0 of them copy-moni...], monitorsOf 0 entry(ies), monitorsThis
+    Func`3, nestedLinks 0, notChecked 0, onLevel 0 entry(ies), placementNames Func`2, placements
+    0 item(s), projectElevations 0 entry(ies), projectElevationsMm 0 entry(ies), read Func`3,
+    readLinks false, refused (null), report , rows 1 item(s) [kind | name | status | offset
+    | angle | reason | against], storeys 0 item(s), surveyOffset 0, surveyOffsetKnown false,
+    targets 0 item(s), ticked 0 item(s), tidy Func`3, tiltReason the link is placed TILTED
+    - its Z axis is not straight up - so this cannot be compared, tiltedLinks 0 item(s), toleranceMm
+    0.5, typesDisagree false, unreadable 0 item(s), unticked 0 item(s), usedNames 0 item(s),
+    wantText both, worstDifference 0. inputs came includeLinks not given - false (optional);
+    linkName not given - "", the card's own default (optional); datums not given - "both",
+    the card's own default (optional); toleranceMm not given - "0.5", the card's own default
+    (optional); angleToleranceDeg not given - "0.01", the card's own default (optional). on
+    Night Tag 1203
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: 0013bd16816d002a
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
