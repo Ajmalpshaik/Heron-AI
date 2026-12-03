@@ -2095,7 +2095,7 @@ A need takes elements a step found inside a linked model only when its card says
 ## D-235 — A request for a job no tool does on the modeller's Revit release is told so plainly, naming the tool for another release
 
 **Status:** Accepted · **Date:** 2026-12-03 · **Asked:** Ajmal PS, as rows 5b-1388 and 5b-1389 (issue #931): what should a request reach when no card can do that job on that release?
-**Numbering:** written as D-224; renumbered D-235 on 2026-12-03 with `tools/renumber.py` - renumbered for the 2026-12-03 parallel sessions, on the orchestrator's allocation (several branches had taken D-222 to D-230).
+**Numbering:** written as D-224 on 2026-12-03; D-224 was allotted to pull request #1718 in the parallel-session id allocation, so this is D-235.
 **Accepted:** Ajmal PS, 2026-12-03, relayed by his orchestrator session in [issue #931](https://github.com/Ajmalpshaik/Heron-AI/issues/931#issuecomment-7381537635): *"Accept 'Heron says it cannot be done on this release' (what `main` does) - close"*.
 **Written by:** nested session B13, from that comment (D-206 item 2).
 
