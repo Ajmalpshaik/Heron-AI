@@ -22,8 +22,8 @@ capability: SET_CURTAIN_WALL_GRID
 # layout value 1 back as Fixed Distance, both ways; values 3 and 5 - Maximum and
 # Minimum Spacing - have still not been read back by any proof.
 # VERSION 3 (2026-10-29, on the owner's yes in the chat that day - "build the
-# three widenings too" - to docs/work-notes/plans/facade-capability.md's
-# "Waiting for the owner's word"): a CURTAIN SYSTEM TYPE too, the type Curtain
+# three widenings too" - to the facade plan's "Waiting for the owner's word";
+# that plan was retired 2026-12-03 (WN-35), the facade method holds its routes): a CURTAIN SYSTEM TYPE too, the type Curtain
 # System by Face uses (CREATE_CURTAIN_SYSTEM), by its Grid 1 and Grid 2.
 # `curtainWallType` is now the type's NAME, matched in the fragment among wall
 # types and curtain system types by the add-in's own rule, because the add-in

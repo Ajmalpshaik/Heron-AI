@@ -218,7 +218,7 @@ because it was reached independently.
 
 ### Q-B-1 — Do B3, B4 and B8 become standing rules in Heron, or stay as skills?
 
-*Tracked as GitHub issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) since 2026-11-16 (WN-61) - work it there.*
+*Done 2026-12-03 (WN-61, issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012)): no new rules - overtaken. "Fresh reads" is Article 12c; "intent, not fact" is the read-back of D-156 and D-196; "plan, split, execute" is `heron_method`.*
 
 Three working habits — *a property reports intent not fact*, *never trust your own earlier read*, *plan
 then split then execute* — are true of **every** Revit task, not of one kind of task.
@@ -233,7 +233,7 @@ these three belong there is the owner's call — and the argument against is rea
 
 ### Q-B-2 — Does Heron keep a glossary of the owner's own words?
 
-*Tracked as GitHub issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) since 2026-11-16 (WN-62) - work it there.*
+*Done 2026-12-03 (WN-62, issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012)): no glossary. When one of the owner's site words goes to the wrong tool, it is added as a sentence on the right card. [D-229](../../../decisions/D-229.md) item 11.*
 
 Skills carry `utterances`; nothing collects his vocabulary in one place.
 [15](../../../15-glossary.md) is Heron's terms, not his.

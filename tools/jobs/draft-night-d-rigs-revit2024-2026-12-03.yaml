@@ -1,0 +1,145 @@
+# DRAFT NIGHT 2026-12-03, FILE D - DRAFT cards on the small Revit 2024 scratch rigs (fabrication,
+# worksets, point cloud, family surfaces, parts, path reinforcement). Session P2 (cloud, no Revit).
+# NOT RUN IN REVIT. EVERY WRITE IS ROLLED BACK. Values from each card's tests/cases.yaml, NEEDS-CHECKING
+# and the rig's own earlier job file (named on each job).
+#
+# MORNING-RUN NOTE
+#   Scratch models: saved scratch rigs under %TEMP%\heron-work, each a few elements:
+#                   fabrication-lo; active-workset-kn (a workshared LOCAL, Workset1 active) and
+#                   active-workset-kn-plain (never workshared); scan-levels (UnionStation.rcp linked) and
+#                   no-cloud; P1102 Box and P1102 Light24 (family documents); Heron Repairs Test;
+#                   Heron MN Rebar.
+#                   ONE MODEL AT A TIME (rule 8): run one section at a time with --only, opening that
+#                   section's model(s) and closing the one before.
+#   Revit release : 2024 (the owner's PC, session 14440 on 2026-12-03 - pin the pid you see tonight)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/draft-night-d-rigs-revit2024-2026-12-03.yaml --dry-run
+#                   python tools/batch-prove.py tools/jobs/draft-night-d-rigs-revit2024-2026-12-03.yaml --unattended --session <pid> --report %TEMP%\heron-work\night-1203\d.json [--only <card>]
+#   Order         : reads first, then one-value writes, then writes behind PROVEN selection cards.
+#   Memory budget : NEW compiles = 9 DRAFT cards; setup steps all PROVEN (divide-family-surface,
+#                   filter-elements-by-category, set-selection).
+#   Worksets      : set-active-workset and rename-workset run on a workshared LOCAL - rolled back, nothing
+#                   is synchronised (Article 10), and nothing here takes ownership.
+#
+# NOT IN THIS FILE (draft-night-z-fill-in-2026-12-03.yaml): the five fabrication writes (they need the
+# service and button names report-fabrication-setup reads in job 1 here), report-element-ownership
+# (needs the OU18 central/local pair), associate/adjust-analytical-elements (need MG4's kept member's id),
+# create-conceptual-form, add-stairs-landing, import-gbxml (ids or a path from the rig).
+model: "Revit 2024 scratch rigs: fabrication-lo, active-workset-kn(-plain), scan-levels, no-cloud, P1102 Box, P1102 Light24, Heron Repairs Test, Heron MN Rebar"
+
+defaults:
+  setup: []
+
+jobs:
+  # ---- 1. Reads ---------------------------------------------------------------------------------
+  - fragment: report-fabrication-setup
+    in: "fabrication-lo"
+    expect: loadedServices
+    set: {show: "configuration; services; buttons"}
+    negative-in: "no-cloud"
+    negative-set: {show: "configuration; services; buttons"}
+    note: >
+      LO2 and PK6. The negative is a DIFFERENT PROJECT with no fabrication configuration - no-cloud, a
+      plain metric-template scratch (CHECK in MEP Fabrication Settings that none is loaded there before
+      the night) - because ZZNOTASERVICE on fabrication-lo still reports configurationName and reads NEG
+      NOT EMPTY (tools/jobs/README.md). Negative FIRST: no configuration, loadedServices 0. Positive: configurationName, loadedServices 2, the
+      two services and each palette's buttons - WRITE THE SERVICE AND BUTTON NAMES into the fabrication
+      jobs of draft-night-z-fill-in (they are its FILL INs).
+
+  - fragment: report-active-workset
+    in: "active-workset-kn"
+    negative-in: "active-workset-kn-plain"
+    expect: activeWorkset
+    note: >
+      KO2. Negative FIRST, never workshared: activeWorkset empty, workshared false, "This model is not
+      workshared". Positive: the active workset named, workshared true, userWorksets with it marked
+      ACTIVE. Write down which workset is active before the night - set-active-workset below needs it.
+
+  - fragment: propose-levels-from-point-cloud
+    in: "scan-levels"
+    expect: candidates
+    set: {}
+    negative-in: "no-cloud"
+    negative-set: {}
+    note: >
+      QR1. Negative FIRST, no-cloud: refused "No point cloud is linked in this model". Positive, every
+      value left out: pointsRead above 1,000, the lowest candidate within 100 mm of the road's spot
+      elevation, both closing lines present; element count unchanged.
+
+  - fragment: report-divided-surfaces
+    in: "P1102 Box"
+    write: true
+    setup: [divide-family-surface]
+    expect: surfaceCount
+    set: {form: "bcb0b59e-99d9-418b-a20c-4ca018a12198-0000786e", face: "top", uGrid: "20", vGrid: "4", pattern: "", withNodes: true}
+    negative-in: "P1102 Light24"
+    negative-set: {form: "bcb0b59e-99d9-418b-a20c-4ca018a12198-0000786e", face: "top", uGrid: "20", vGrid: "4", pattern: "", withNodes: true}
+    note: >
+      STALE proof. PB1, PB2, PK5 (pb-pk-p1102-box). The surface is made by a PROVEN card inside the
+      rolled-back run (rule 3). Negative FIRST, P1102 Light24: surfaceCount 0. Positive: surfaceCount 1,
+      "U rule FixedNumber 20 ... V rule FixedNumber 4"; write N, M and missingNodes down.
+
+  # ---- 2. One-value writes, no selection ----------------------------------------------------------
+  - fragment: set-active-workset
+    in: "active-workset-kn"
+    write: true
+    expect: changed
+    set: {worksetName: "Mechanical"}
+    negative-set: {worksetName: "mechanical"}
+    note: >
+      KN3. Negative FIRST: "mechanical" - changed false, "No user workset is called "mechanical" exactly
+      - did you mean "Mechanical"?". Positive: changed true, activeAfter "Mechanical". If Mechanical is
+      already active (KO2 above says), name another user workset in both legs.
+
+  - fragment: rename-workset
+    in: "active-workset-kn"
+    write: true
+    expect: renamed
+    set: {worksetName: "Workset1", newName: "HERON PROOF WS", deleteInstead: false}
+    negative-set: {worksetName: "Workset1", newName: "Mechanical", deleteInstead: false}
+    note: >
+      STALE proof. OP6, moved from Snowdon (not on this PC) to the KN rig. Positive: renamed true.
+      Negative: a name another workset holds - renamed false, `refused` whole on its own line, never cut
+      at 60 characters.
+
+  - fragment: create-workset-3d-views
+    in: "active-workset-kn"
+    write: true
+    expect: created
+    negative-in: "active-workset-kn-plain"
+    set: {namePrefix: "HERON WS - "}
+    negative-set: {namePrefix: "HERON WS - "}
+    note: >
+      Group I (I1, re-arranged as fix-project1-work, moved to the KN rig). Negative FIRST, never
+      workshared: refused "This model is not workshared ...", created empty. Positive: one "HERON WS -
+      <workset>" per user workset; write the names on the row.
+
+  # ---- 3. Writes behind PROVEN selection cards ----------------------------------------------------
+  - fragment: divide-parts
+    in: "Heron Repairs Test"
+    write: true
+    setup: [filter-elements-by-category]
+    keep-chain: true
+    setup-set: {category: "Parts"}
+    negative-setup-set: {category: "Parts"}
+    expect: divided
+    set: {cutterNames: "HERON CUT"}
+    negative-set: {cutterNames: "HERON HIGH"}
+    note: >
+      STALE proof. OU20 (ou-heron-repairs-test). Positive: divided 3 (not 5), partCountBefore 5, after 8,
+      the two missed parts named. Negative: a level that cuts none - "no part was cut ... NOTHING WAS
+      DIVIDED.", divided 0, and no "could not be taken back".
+
+  - fragment: place-reinforcement-symbols
+    in: "Heron MN Rebar"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categoryName: "Structural Path Reinforcement", inViewOnly: "FloorPlan: Level 1"}
+    negative-setup-set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1"}
+    expect: placed
+    set: {view: "Level 1"}
+    negative-set: {view: "Level 1"}
+    note: >
+      MN4. Negative FIRST, the walls: placed 0, W1 in notReinforcement. Positive: placed 1 on PR1,
+      newSymbols 1 id, "Path Reinforcement Symbol: '...', the project's default". Record any refusal
+      naming a category (row 5b-1455).

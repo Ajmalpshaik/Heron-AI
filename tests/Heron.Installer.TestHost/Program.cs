@@ -1221,6 +1221,11 @@ namespace Heron.Installer.TestHost
             // command-line actions the Setup calls - SetupChecks.
             SetupChecks.Run(Check, Names);
 
+            // =========================================== THE AUDIT LINE
+            // R-27, WN-52: one line per product put in, updated or taken out,
+            // by path and without Heron.Core - AuditChecks.
+            AuditChecks.Run(Check, Names);
+
             Console.WriteLine();
             Console.WriteLine("The install location is per user, and says why that matters");
             // READ FROM THE LIST HeronPaths WRITES, never spelled in the

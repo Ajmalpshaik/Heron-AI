@@ -1,5 +1,15 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `target` and `arrange` are in
-// scope; leaves `moved`, `notMovable` and `findings`.
+// scope; leaves `moved`, `notMovable`, `modelElements` and `findings`.
+//
+// VERSION 4 (2026-12-03) - A MODEL ELEMENT IS REFUSED, NAMING MOVE_ELEMENTS
+// (row 5b-2026, the owner's answer on issue #917). On Revit 2024, 2026-11-24,
+// sixty-one pieces of furniture handed in with a target answered "moved 61",
+// each by its location point - this card's name and purpose say annotation. A
+// model element - in a model category and not drawn in one view - handed in
+// with annotation now refuses the WHOLE call before anything moves, with its
+// id in `modelElements` and MOVE_ELEMENTS named, the same shape as
+// MOVE_ELEMENTS' own refusal of a mistyped id. A detail item (a model category
+// drawn in one view) is still moved here. One tool for each job.
 //
 // LINED UP OR SPREAD OUT, TOO (version 2, 2026-10-13, the gap fill). `arrange`
 // EMPTY or "point" moves each one to `target`, as version 1 did. Otherwise:
@@ -29,6 +39,17 @@
 var moved = new List<ElementId>();
 var notMovable = new List<ElementId>();
 var findings = new List<string>();
+// VERSION 4 (row 5b-2026): what was handed in that is a model element - a
+// model category, not drawn in one view. Any one refuses the whole call.
+var modelElements = new List<ElementId>();
+if (elements != null)
+{
+    foreach (var element in elements)
+    {
+        if (element == null || element.Category == null || element.ViewSpecific) continue;
+        if (element.Category.CategoryType == CategoryType.Model) modelElements.Add(element.Id);
+    }
+}
 
 var how = (arrange ?? "").Trim().ToLowerInvariant();
 var arranging = how != "" && how != "point";
@@ -72,6 +93,15 @@ Action<Element, XYZ> putAt = (element, to) =>
 if (elements == null || elements.Count == 0)
 {
     findings.Add("No annotation was given, so there is nothing to move");
+}
+else if (modelElements.Count > 0)
+{
+    // VERSION 4 (row 5b-2026): refused before anything moves.
+    var named = modelElements.Take(10).Select(id => id.ToString()).ToArray();
+    findings.Add(string.Format("{0} of the {1} element(s) handed in are model elements, not annotation (id {2}{3}). "
+        + "This moves tags, dimensions and text notes; MOVE_ELEMENTS moves a model element - by a distance, or "
+        + "to a point. NOTHING WAS MOVED", modelElements.Count, elements.Count, string.Join(", ", named),
+        modelElements.Count > named.Length ? ", ..." : ""));
 }
 else if (arranging && !known.Contains(how))
 {

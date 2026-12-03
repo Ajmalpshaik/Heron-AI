@@ -1,0 +1,37 @@
+# NEEDS-CHECKING Group SB - LIST_PROJECT_PARAMETERS, built 2026-12-03 in a
+# cloud session with no Revit (B13, row 5b-1448, issue #929). NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/list-project-parameters-sb-2026-12-03.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/list-project-parameters-sb-2026-12-03.yaml
+#
+# THE MODELS are scratch files, never a working model (SB1):
+# "project-parameters-sb" - a new project from Revit's metric architectural
+# template with three project parameters added by hand in Manage > Project
+# Parameters: "Heron Probe Text" (not shared, instance, Walls and Doors),
+# "Heron Probe Type" (not shared, type, Doors) and "Heron Probe Shared"
+# (shared, from a scratch shared parameter file, instance, Ducts) - and any
+# loadable family opened in the Family Editor, saved as
+# "project-parameters-sb-family". Both open in the same Revit.
+#
+# THE ARRANGEMENT: this read takes no selection, so `setup: []`. The positive
+# narrows to the three probes; the negative is the SAME read on the family
+# (`negative-in:`) - a different document, not an empty value
+# (fragment-proving, rules 3 and 5): parameterCount 0, totalInModel 0, and the
+# finding says a family has no project parameters.
+
+model: "project-parameters-sb scratch project (three Heron Probe project parameters) and project-parameters-sb-family (a loadable family), Revit 2024"
+
+jobs:
+  - fragment: list-project-parameters
+    in: "project-parameters-sb"
+    negative-in: "project-parameters-sb-family"
+    expect: parameterCount
+    setup: []
+    set: {nameContains: "Heron Probe"}
+    negative-set: {nameContains: "Heron Probe"}
+    note: >
+      SB2. Negative - THE FIRST CASE TO RUN: the family, so parameterCount 0,
+      totalInModel 0, findings "This is a family, and a family has no project
+      parameters". Positive - parameterCount 3, the three probes listed with
+      instance/type, shared/not shared and their categories as SB1 made them;
+      then read Manage > Project Parameters (SB3).

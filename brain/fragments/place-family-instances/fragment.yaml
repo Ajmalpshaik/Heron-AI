@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -82,9 +82,23 @@ capability: PLACE_FAMILY_INSTANCES
 # block below, kept as the record of what it proved); its C# moved, so it is
 # DRAFT again until NEEDS-CHECKING Group OH is run (D-30) - on the owner's word
 # of 2026-11-16 to fix every issue from #852 to #854.
-version: 8
+version: 9
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 9 (2026-12-03) - A WALL-HOSTED FAMILY IS REFUSED IN A PROJECT,
+# NAMING PLACE_HOSTED_FAMILY, and back to DRAFT. FRAGMENT-ISSUES row 5b-211,
+# the owner's answer on issue #917 (Ajmal PS, 2026-12-03, accepting the "Q2"
+# recommendation: "refuse a wall-hosted family and name Place Hosted Family
+# ... A free-standing door reported as success is a wrong model."). On
+# 2026-09-22, Project4, Revit 2024, M_Single-Flush at a point on a wall's
+# centreline came back "placed 1" and cut nothing. A family read as hosted
+# whose Host setting is Wall is now refused before anything is placed, the
+# way PLACE_HOSTED_FAMILY reads it; a floor-, ceiling- or roof-hosted family
+# and a nested placement in a family are placed as before. Version 8 was
+# PROVEN on 2026-11-23 (the proof block below, kept as the record of what it
+# proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group RY is run
+# with a door as the negative case (D-30).
 
 # VERSION 8 (2026-11-21, still DRAFT) - A NESTED FAMILY KEPT UPRIGHT ON A
 # PLANE THAT IS NOT LEVEL SAYS SO. FRAGMENT-ISSUES row 5b-1883 part (2), issue
@@ -298,7 +312,8 @@ contract:
     - name: refused
       # VERSION 4. Why NOTHING was placed, in a sentence - an unknown or
       # line-driven structural type, a family asked as another kind, a top
-      # that cannot be judged. Null when the call ran (D-52).
+      # that cannot be judged; since version 9, a wall-hosted family in a
+      # project, naming PLACE_HOSTED_FAMILY. Null when the call ran (D-52).
       role: accounting
       type: string
     - name: findings
@@ -411,7 +426,8 @@ compatibility-note: >
 # refuses, keeping nothing, what does not read back where it was asked. The
 # DOOR half - a hosted family placed with no host - is still the note above:
 # version 2 reads back its height and level, never its host. A door goes
-# through PLACE_HOSTED_FAMILY.
+# through PLACE_HOSTED_FAMILY - and since version 9 (row 5b-211) a
+# wall-hosted family handed in here is refused, naming it.
 
 # ROUTING - repeated in LOAD_FAMILY, CHANGE_ELEMENT_TYPE and
 # PLACE_LINE_BASED_FAMILY.

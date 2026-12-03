@@ -1,5 +1,5 @@
-// NOT STANDALONE. Assumes `doc`, `filePath`, `viewNames` and `into` are in
-// scope; leaves `copied`, `newViews`, `elementsCopied`, `notFound`, `clashed`,
+// NOT STANDALONE. Assumes `doc`, `filePath`, `viewNames`, `into` and
+// `duplicateTypes` are in scope; leaves `copied`, `newViews`, `elementsCopied`, `notFound`, `clashed`,
 // `refused`, `report` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) on `doc`, and opens none - on
@@ -22,10 +22,15 @@
 // owns are copied view to view into that view here, at the same coordinates -
 // Revit's own command places them at the cursor; MOVE_ELEMENTS moves them on.
 //
-// A TYPE NAME ALREADY HERE. Revit resolves it through a handler that must be
-// a class, and a fragment cannot declare one, so none is set: each view is
-// copied on its own, a refusal names that view in Revit's words, and the rest
-// go on.
+// A TYPE NAME ALREADY HERE. Revit asks its "Duplicate Types" question
+// (Dialog_Revit_PasteSimilarSymbolsPaste, seen on Revit 2020 - row 5b-2075),
+// and a handler that answers it must be a class, which a fragment cannot
+// declare. So the add-in supplies one - the ambient need `duplicateTypes`,
+// D-228, the owner's answer on issue #910 - and it always keeps THIS
+// project's types: nothing here is overwritten, only types it has not got
+// come in. Its ToString says whether Revit asked and which types were kept,
+// and the report says so. Each view is still copied on its own, a refusal
+// names that view in Revit's words, and the rest go on.
 //
 // READ BACK. Each view here is counted again after the copy - the elements it
 // owns - and set beside what the file's view held. A shortfall is named.
@@ -184,6 +189,7 @@ try
     }
 
     var options = new CopyPasteOptions();
+    options.SetDuplicateTypeNamesHandler(duplicateTypes);
     if (refused.Length == 0 && targetView != null)
     {
         // ---- Insert 2D Elements from File ----
@@ -281,6 +287,14 @@ report = refused.Length > 0 ? refused
       + (notFound.Count > 0 ? "; " + notFound.Count + " name(s) not found" : "")
       + (clashed.Count > 0 ? "; " + clashed.Count + " refused by Revit, each named" : "")
       + (openedHere ? "; the file was closed without saving" : "") + ".";
+var typesAnswer = duplicateTypes == null ? "not asked" : duplicateTypes.ToString();
+if (typesAnswer != "not asked")
+{
+    var kept = "Revit's Duplicate Types question was answered for you: this project's types were kept ("
+        + typesAnswer + "), so nothing here was overwritten.";
+    report += " " + kept;
+    findings.Add(kept);
+}
 foreach (var name in notFound) findings.Add("Not found: " + name + ".");
 foreach (var reason in clashed) findings.Add(reason);
 if (refused.Length > 0) findings.Add(refused);

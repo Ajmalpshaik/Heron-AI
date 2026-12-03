@@ -421,9 +421,67 @@ else
     var said = (view ?? "").Trim();
     var views = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Where(v => !v.IsTemplate).ToList();
     var found = views.Where(v => string.Equals(v.Name, said, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    // VERSION 3 (2026-12-03, FRAGMENT-ISSUES 5b-1826, issue #920): "FloorPlan:
+    // Level 1" and an element id, as the rest of the library takes a view. A
+    // floor plan and a ceiling plan of one level share its name in every
+    // project from the metric template, so "Level 1" named neither. The PLAIN
+    // NAME IS TRIED FIRST and wins when it names one view, so every name that
+    // worked before reaches what it reached; only then is "Kind: Name" read,
+    // the kind as the Project Browser writes it or as the enum does - spaces
+    // and capitals dropped, a plural as one ("Floor Plan", "Ceiling Plans",
+    // "Structural Plan", "RCP") - and, with no view of that name at all, the
+    // text as an element id, read off the id's own text (no ElementId is
+    // built, so nothing changes at 2024's 64-bit ids).
+    Func<ViewType, string, bool> kindNames = (type, word) =>
+    {
+        var spoken = new string((word ?? "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+        if (spoken.Length == 0) return false;
+        var enumWord = type.ToString().ToLowerInvariant();
+        foreach (var form in new[] { spoken, spoken.EndsWith("s") ? spoken.Substring(0, spoken.Length - 1) : null })
+        {
+            if (form == null || form.Length == 0) continue;
+            if (form == enumWord) return true;
+            if ((form == "structuralplan" && type == ViewType.EngineeringPlan)
+                || ((form == "reflectedceilingplan" || form == "rcp") && type == ViewType.CeilingPlan)
+                || ((form == "3d" || form == "3dview") && type == ViewType.ThreeD)
+                || (form == "drafting" && type == ViewType.DraftingView)
+                || (form == "detailview" && type == ViewType.Detail)
+                || (form == "sheet" && type == ViewType.DrawingSheet))
+                return true;
+        }
+        return false;
+    };
+    var sharedName = found.Count > 1;
+    if (found.Count != 1 && said.Length > 0)
+    {
+        var mark = said.IndexOf(':');
+        if (mark > 0)
+        {
+            var kindWord = said.Substring(0, mark).Trim();
+            var rest = said.Substring(mark + 1).Trim();
+            if (rest.Length > 0)
+            {
+                var ofKind = views.Where(v => string.Equals(v.Name, rest, StringComparison.OrdinalIgnoreCase)
+                    && kindNames(v.ViewType, kindWord)).ToList();
+                if (ofKind.Count > 0) found = ofKind;
+            }
+        }
+        if (found.Count == 0)
+        {
+            var byId = views.Where(v => v.Id.ToString() == said).ToList();
+            if (byId.Count == 1) found = byId;
+        }
+    }
+
     if (inProject && asModel && noView) { }
     else if (said.Length == 0 || found.Count != 1)
-        problems.Add((said.Length == 0 ? "No view was named." : "No single view is called \"" + said + "\".")
+        problems.Add((said.Length == 0 ? "No view was named."
+                : found.Count > 1 || sharedName
+                    ? "\"" + said + "\" names " + Math.Max(found.Count, 2) + " views - say which: "
+                      + string.Join(", or ", found.Select(v => "\"" + v.ViewType + ": " + v.Name + "\"").Distinct())
+                      + ", or its element id (" + string.Join(", ", found.Select(v => v.Id.ToString())) + ")."
+                    : "No single view is called \"" + said + "\".")
             + " This " + (inProject ? "project" : "family") + "'s views include: "
             + string.Join(", ", views.Select(v => v.Name).Take(10)) + ".");
     else if (inProject && asDetail && found[0].ViewType == ViewType.ThreeD)

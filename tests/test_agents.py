@@ -39,6 +39,12 @@ WHAT IT PROVES
 
   8. THE HEADER AUDIT IS NOT REPEATED HERE. check-metadata.py owns it, and a
      second implementation of one check is a second answer to one question.
+
+  9. AN ADD-IN AGENT'S STATUS IS ITS SIGNED PROOF (row 5b-1340, the owner's
+     answer on issue #913, 2026-12-03). Every agent wholly in the add-in
+     reads its state from tools/prove-agent.py's proof_state and not from
+     its header, and one whose header says DRAFT reads PROVEN while a
+     current signed proof stands.
 """
 
 import io
@@ -217,6 +223,30 @@ def main():
         check(not record["header_disagreements"],
               "%s spans %s and is not contested"
               % (agent_id, "/".join(record["layers"])))
+
+    print()
+    print("9. An add-in agent's status is its signed proof (row 5b-1340)")
+    addin = [a for a, files in claims.items()
+             if [f for f in files if not f.startswith("tests/")]
+             and all(f.startswith("revit/Heron.Revit.Addin/")
+                     for f in files if not f.startswith("tests/"))
+             and a not in (host or {})]
+    check(addin, "%d agent(s) are wholly in the add-in" % len(addin))
+    rows = dict((a, REG.record(a, agents, claims, host, deals) or {})
+                for a in addin)
+    wrong = [a for a in addin if rows[a].get("state_from") != "signed proof"]
+    check(not wrong, "every one takes its state from its signed proof (%s)"
+          % (", ".join(wrong[:5]) or "all do"))
+    tool = REG.proof_status if hasattr(REG, "proof_status") else None
+    differ = [a for a in addin if tool and rows[a].get("state")
+              != tool(a)["state"]]
+    check(tool is not None and not differ,
+          "and its state is exactly what prove-agent.py reads off the proof")
+    promoted = [a for a in addin if rows[a].get("state") == "PROVEN"
+                and REG.header_of(rows[a]["files"][0]).get("status") == "DRAFT"]
+    check(promoted, "an agent whose header says DRAFT reads PROVEN while its "
+                    "current signed proof stands (%d, e.g. %s)"
+          % (len(promoted), ", ".join(promoted[:2])))
 
     print()
     if FAILURES:

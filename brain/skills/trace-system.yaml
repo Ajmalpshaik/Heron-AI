@@ -89,8 +89,10 @@ purpose: |
 
   STAGE 4 - REPORT
   5. Say what was found, in Revit words.
-     -> REPORT_FINDINGS (PROVEN): what was checked, what was found, and -
-        said out loud - when nothing was found.
+     -> no Heron tool: the chat writes it from the walk's own answer - what
+        it reaches, where it stops open, and where the tags or names
+        disagree. That answer is the report, and section 4 says its shape.
+        Said out loud when the walk found nothing wrong.
 
 
   4. REPORT TO THE MODELLER
@@ -121,15 +123,17 @@ purpose: |
 utterances:
   - what is this connected to
   - trace the system from here
-  - which unit feeds this
-  - follow the pipe and tell me where it goes
+  - which unit feeds this - trace what it is connected to
+  - follow the pipe and tell me where it goes, what is it connected to
 
 # CAPABILITIES, never fragment ids. A fragment can be replaced, split or
 # retired without this file changing - that is what the registry is for.
 needs:
   - FILTER_ELEMENTS_BY_ID
   - TRACE_CONNECTIVITY
-  - REPORT_FINDINGS
+  # REPORT_FINDINGS was here and is gone (row 142; owner's answer
+  # 2026-12-03 on issue #959): it needs findings, which no step here makes,
+  # so it could never run. The walk's own answer is the report.
   # Added 2026-11-28 with `not-offered-by` (row 5b-2090): capabilities the
   # steps use, so the list served beside the method carries each one's
   # status - every one held back below, so no request is offered this

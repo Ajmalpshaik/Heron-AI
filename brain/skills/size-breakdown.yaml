@@ -130,9 +130,9 @@ purpose: |
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
-  - what sizes are the ducts
-  - give me a breakdown of the pipe sizes
-  - duct schedule by size
+  - what sizes are the ducts - give me a breakdown
+  - give me a breakdown of the pipe sizes, how many of each
+  - duct schedule by size, how many of each size
   - how many of each size
 
 # CAPABILITIES, never fragment ids. A fragment can be replaced, split or

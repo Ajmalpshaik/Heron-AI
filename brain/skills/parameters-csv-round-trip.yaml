@@ -239,7 +239,7 @@ purpose: |
        comparison, under BLANKED ON PURPOSE, and is not in the small file:
        emptying a value is a change of its own and a yes of its own (D-33,
        Article 7), never slipped in.
-       -> WRITE_ELEMENT_PARAMETERS (PROVEN) with clear=true is Revit's own
+       -> WRITE_ELEMENT_PARAMETERS (DRAFT) with clear=true is Revit's own
           clear, for a number, a tick box, a reference or text alike, on the
           elements named, one parameter at a time - its own change, asked
           for by name.
@@ -396,7 +396,7 @@ purpose: |
 utterances:
   - export the parameters to Excel, edit them and bring them back
   - round trip the parameters through a CSV
-  - update parameters from this Excel
+  - update parameters from this Excel, edit them and bring them back
 
 # CAPABILITIES, never fragment ids - in the order the purpose gives.
 # FILTER_ELEMENTS_BY_CATEGORY, the find that hands the export its elements,

@@ -296,6 +296,10 @@ def _declares_drop(provide):
     name = (provide or {}).get("name") or ""
     if any(w in name.lower() for w in DROP_WORDS):
         return True
+    # A provide the card itself declares a REFUSAL (row 5b-1505) is what it
+    # could not do - a declared dropped count by its own word.
+    if provide.get("role") == "refusal":
+        return True
     if provide.get("role") != "accounting":
         return False
     if (provide.get("type") or "").strip().lower() == "bool":

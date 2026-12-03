@@ -1,0 +1,270 @@
+# DRAFT NIGHT 2026-12-03, FILE Z - DRAFT cards that CANNOT RUN until a model fact is typed in.
+# Session P2 (cloud, no Revit). NOT RUN IN REVIT.
+#
+# DO NOT RUN THIS FILE AS A NIGHT. `batch-prove --dry-run` says WOULD RUN for a literal "FILL IN" value
+# (row 5b-2155, issue #1738), so a night started on this file would send the words "FILL IN" to
+# Revit. Each FILL IN names the model fact it needs. Type it (read it once through a PROVEN Heron read on
+# the scratch rig, or from the job that reads it - job 1 of file D gives the fabrication names), then MOVE
+# the job into its model's file (A/B: Night Rig 1126, C: Revit 2020 rigs, D: Revit 2024 rigs, E: 2025+)
+# and dry-run that file again.
+#
+# Grouped by the model each needs. Every value that is not FILL IN is taken from the card's
+# tests/cases.yaml, its NEEDS-CHECKING group, or the earlier job file named on the job.
+model: "several - each section names its scratch model and Revit release"
+
+defaults:
+  setup: []
+
+jobs:
+  # ==== Night Rig 1126, Revit 2020 (files A and B) ====================================================
+  - fragment: report-material-users
+    in: "Night Rig 1126"
+    expect: holderCount
+    set: {materialName: "FILL IN - a material Night Rig's elements hold, as Manage > Materials names it"}
+    negative-set: {materialName: "ZZZ NO SUCH MATERIAL"}
+    note: >
+      Group RT. Negative (its cases.yaml): holderCount 0 and "No material called". Positive: holderCount
+      above 0, usedBy naming the holders. The material is a model fact - read it once in the chat with
+      a PROVEN material read and type it here.
+
+  - fragment: check-sleeve-size
+    in: "Night Rig 1126"
+    setup: [filter-elements-by-category, set-selection]
+    expect: findings
+    set: {categoryName: "FILL IN - the category Night Rig's sleeves are in (Pipe Accessories or Generic Models)", inViewOnly: "Level 1 HVAC Pipe Plan", annularClearance: 99999, maxOversize: 0}
+    negative-set: {categoryName: "Ducts", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", annularClearance: 99999, maxOversize: 0}
+    note: >
+      Groups QY, BH. A clearance nothing can meet, so every sleeve is flagged. CONFIRM Night Rig has
+      sleeves at all; if it has none, take this job out - content missing, not the card.
+
+  - fragment: measure-available-fall
+    in: "Night Rig 1126"
+    set: {elementIds: "FILL IN - two ids typed UPSTREAM FIRST: a pipe fitting or plumbing fixture, then one 50 mm HIGHER (the rise case, the first to run)"}
+    negative-set: {elementIds: "FILL IN - the upstream id alone (one id typed)"}
+    note: >
+      Group QX. Positive per cases.yaml: a rise reported as a RISE with no gradient - or, with the lower
+      one second, 1 in N checked by hand. Negative: one id typed - nothing measured, "1 element id(s)
+      were typed, and this measures between exactly TWO points". Ids are a model fact.
+
+  - fragment: place-flow-arrows
+    in: "Night Rig 1126"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: placed
+    set: {categoryName: "Ducts", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", view: "Callout of Level 1 HVAC WSHP TYP", arrowFamilyName: "FILL IN - a flow arrow family Night Rig has loaded (or add load-family with its library path)", arrowTypeName: "", spacingMm: 3000}
+    negative-set: {categoryName: "Ducts", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", view: "Callout of Level 1 HVAC WSHP TYP", arrowFamilyName: "ZZZ NO SUCH FAMILY", arrowTypeName: "", spacingMm: 3000}
+    note: Group I / OI (snowdon-round2, sweep-snowdon), moved to Night Rig's 10-duct callout. Negative - no such family, placed 0.
+
+  - fragment: draw-mep-schematic
+    in: "Night Rig 1126"
+    write: true
+    expect: viewId
+    set: {systemName: "FILL IN - one duct system's name in Night Rig (System Browser)"}
+    negative-set: {systemName: "ZZZ No Such System"}
+    note: >
+      STALE proof. MW2 / OR6. Negative FIRST: refused naming the systems the model has, viewId null.
+      Positive: a new drafting view "Schematic - <system>", nodes, segments and terminals above 0.
+
+  - fragment: repoint-view-reference
+    in: "Night Rig 1126"
+    write: true
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "FILL IN - the id of one reference-section marker (draw one once through the chat, rule 3)"}
+    negative-setup-set: {elementIds: "FILL IN - the same marker's id"}
+    expect: repointed
+    set: {targetViewId: "FILL IN - another section view's name"}
+    negative-set: {targetViewId: "Level 1 HVAC Plan"}
+    note: >
+      Group OI. The marker is SELECTED BY A HERON CARD by id (rule 4), never by hand. Negative FIRST: a
+      floor plan as target - repointed 0, refused. Positive: repointed 1, read back with
+      REPORT_VIEW_REFERENCES (PROVEN).
+
+  - fragment: sync-spaces-with-linked-rooms
+    in: "Night Rig 1126"
+    write: true
+    expect: created
+    set: {linkName: "Night Link Source.rvt", phaseName: "", updateNames: false}
+    negative-set: {linkName: "No Such Link", phaseName: "", updateNames: false}
+    note: >
+      STALE proof. Groups OR, OQ, DM. FILL IN (a model fact): Night Link Source.rvt must be LOADED -
+      it reads NOT LOADED since 11-26, and no Heron card can reload it inside a rolled-back run (OQ7).
+      Reload it once by hand in Manage Links, save, then move this job to file B. Positive: one space
+      per linked room not yet matched. Negative: refused, no such link.
+
+  - fragment: draw-mep-from-cad
+    in: "FILL IN - the saved Project1 copy with MX1's MX-TEST.dwg linked (Revit 2020), or Night Rig with that DWG imported"
+    write: true
+    expect: created
+    set: {cadName: "MX-TEST.dwg", layerNames: "M-DUCT-SA", drawAs: "duct", systemType: "Supply Air", runType: "Mitered Elbows / Tees", level: "Level 1", middleElevationMm: 2700, defaultSize: "400x300"}
+    negative-set: {cadName: "MX-TEST.dwg", layerNames: "ZZZ-NO-SUCH-LAYER", drawAs: "duct", systemType: "Supply Air", runType: "Mitered Elbows / Tees", level: "Level 1", middleElevationMm: 2700, defaultSize: "400x300"}
+    note: >
+      MX2. Negative FIRST: "no layer called 'ZZZ-NO-SUCH-LAYER' is in the CAD drawing ... Nothing was
+      drawn". Positive: one duct per run, fittings, failedJoins empty.
+
+  # ==== rebar-hy, Revit 2020 (file C) =================================================================
+  - fragment: place-fabric-reinforcement
+    in: "rebar-hy"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: placed
+    set: {categoryName: "Floors", inViewOnly: "FloorPlan: Level 1", fabricSheetType: "FILL IN - a fabric sheet type rebar-hy has loaded (HY12's negative lists them)", majorDirection: "x", location: "bottom"}
+    negative-set: {categoryName: "Floors", inViewOnly: "FloorPlan: Level 1", fabricSheetType: "HY No Such Fabric Sheet", majorDirection: "x", location: "bottom"}
+    note: HY12. Negative FIRST - placed 0, refused naming the loaded types. Positive - placed 1 (S1), N2 skipped.
+
+  - fragment: place-fabric-sheet
+    in: "rebar-hy"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categoryName: "Floors", inViewOnly: "FloorPlan: Level 1"}
+    negative-setup-set: {categoryName: "Structural Columns", inViewOnly: "FloorPlan: Level 1"}
+    expect: placed
+    set: {fabricSheetType: "FILL IN - the type KF1 read", pointMm: "FILL IN - a point inside slab S1, as KF1 read it"}
+    negative-set: {fabricSheetType: "FILL IN - the type KF1 read", pointMm: "FILL IN - the same point"}
+    note: KF2. Negative FIRST - the columns, placed 0, each "not a floor, a wall, a foundation slab or a Part".
+
+  # ==== fabrication-lo / fabrication-mh, Revit 2024 (file D) - names from file D's job 1 =============
+  - fragment: convert-to-fabrication
+    in: "fabrication-lo"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: fabricationParts
+    set: {categoryName: "Ducts", inViewOnly: "FloorPlan: Level 1", service: "FILL IN - the ductwork service's exact name (LO2)"}
+    negative-set: {categoryName: "Ducts", inViewOnly: "FloorPlan: Level 1", service: "Low"}
+    note: LO3. Negative FIRST - "Low", part of a name, nothing converted, the loaded services listed.
+
+  - fragment: optimize-fabrication-lengths
+    in: "fabrication-lo-run"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: optimised
+    set: {categoryName: "MEP Fabrication Ductwork", inViewOnly: "FloorPlan: Level 1"}
+    negative-set: {categoryName: "Ducts", inViewOnly: "FloorPlan: Level 1"}
+    note: >
+      LO5. FILL IN (a model fact): fabrication-lo-run must exist - fabrication-lo with LO3's conversion
+      KEPT once, saved under that name. Negative FIRST, design ducts - nothing re-cut.
+
+  - fragment: change-fabrication-service-size
+    in: "fabrication-mh"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: changed
+    set: {categoryName: "MEP Fabrication Ductwork", inViewOnly: "FloorPlan: Level 1", service: "FILL IN - the HIGH pressure ductwork service's exact name (MH1)"}
+    negative-set: {categoryName: "Ducts", inViewOnly: "FloorPlan: Level 1", service: "FILL IN - the same name"}
+    note: MH2. Negative FIRST - the design duct, nothing changed, "Design to Fabrication makes it fabrication first".
+
+  - fragment: add-fabrication-hangers
+    in: "fabrication-mh"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: hangers
+    set: {categoryName: "MEP Fabrication Ductwork", inViewOnly: "FloorPlan: Level 1", button: "FILL IN - the low pressure service's hanger button (MH1)", spacing: 1500}
+    negative-set: {categoryName: "Ducts", inViewOnly: "FloorPlan: Level 1", button: "FILL IN - the same button", spacing: 1500}
+    note: MH3. Negative FIRST - the design duct, no hanger. Positive - two hangers per 3000 mm straight.
+
+  - fragment: place-fabrication-part
+    in: "fabrication-mh"
+    write: true
+    expect: placed
+    set: {service: "FILL IN - the low pressure ductwork service (MH1)", button: "FILL IN - its straight button (MH1)", point: "5000,3000,2700", level: "Level 1"}
+    negative-set: {service: "FILL IN - the same service", button: "FILL IN - its hanger button (MH1)", point: "5000,3000,2700", level: "Level 1"}
+    note: MH4. Negative FIRST - a hanger button, nothing placed, "a hanger is put on a fabrication straight".
+
+  # ==== other Revit 2024 rigs (file D) =================================================================
+  - fragment: report-element-ownership
+    in: "FILL IN - OU18's scratch workshared LOCAL A (two walls: one moved and synchronised from local B, one drawn in A, not synchronised)"
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {category: "Walls"}
+    negative-in: "Heron Reads Test"
+    negative-setup-set: {category: "Walls"}
+    expect: changedInCentral
+    note: STALE proof. OU18. Negative, not workshared - notWorkshared true, changedInCentral and centralStatus EMPTY.
+
+  - fragment: associate-analytical-elements
+    in: "Heron MG Analytical"
+    write: true
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "FILL IN - M9's id (MG4's kept member), B1's id"}
+    negative-setup-set: {elementIds: "FILL IN - the same two ids"}
+    expect: associated
+    set: {replace: "true"}
+    negative-set: {replace: "false"}
+    note: >
+      MG5, with the hand selection replaced by a Heron card (rule 4). Negative FIRST: replace false,
+      associated 0, refused naming B1's own member. Positive: associated 1, M9 tied to B1.
+
+  - fragment: adjust-analytical-elements
+    in: "Heron MG Analytical"
+    write: true
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "FILL IN - an element that HAS an analytical member on 2024 (M9 itself, or B1 once MG5 is kept)"}
+    negative-setup-set: {elementIds: "FILL IN - A1, the architectural wall"}
+    expect: adjusted
+    set: {offset: "0,0,-200"}
+    negative-set: {offset: "0,0,-200"}
+    note: MG3. On 2024 B1 has no analytical member (MG4, MG5), so B1 alone is POSITIVE EMPTY by arrangement.
+
+  - fragment: create-conceptual-form
+    in: "Heron QM Loft"
+    write: true
+    expect: formId
+    set: {profiles: "FILL IN - the two rectangles' line ids, LOW-1..4 | TOP-1..4", depthMm: "", path: "", axis: "", angleDegrees: "", solid: true}
+    negative-set: {profiles: "FILL IN - the same ids", depthMm: "500", path: "", axis: "", angleDegrees: "", solid: true}
+    note: STALE proof. QM (conceptual-form-loft-qm). Negative - a depth with two profiles, refused before anything is made.
+
+  - fragment: add-stairs-landing
+    in: "Heron Shaped Stair Test"
+    write: true
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "FILL IN - RUN_A, RUN_B: the first L's two runs, its landing deleted"}
+    negative-setup-set: {elementIds: "FILL IN - RUN_C, RUN_D: the second L's two runs, landing kept"}
+    expect: landings
+    note: LS6 and LS7. Negative FIRST - refused "Revit answers that it cannot join runs ... with a landing".
+
+  - fragment: import-gbxml
+    in: "Heron MM gbXML"
+    write: true
+    expect: imported
+    set: {path: "FILL IN - the full path of heron-mm.xml under %TEMP%\\heron-work (MM)"}
+    negative-set: {path: "FILL IN - the full path of not-gbxml.xml beside it"}
+    note: MM7. Negative FIRST - Revit refuses the file. Record whether the import ran inside the transaction (row 5b-1452).
+
+  - fragment: check-panel-flatness
+    in: "FILL IN - Group QB's saved scratch project (Revit 2020 or 2024) with FLAT and TWISTED placed"
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "FILL IN - FLAT's id, TWISTED's id"}
+    negative-setup-set: {elementIds: "FILL IN - a curtain wall's panels (not adaptive)"}
+    expect: overTolerance
+    set: {toleranceMm: "10"}
+    negative-set: {toleranceMm: "10"}
+    note: >
+      QB12, QB13. Place the two panels once through the chat with PLACE_ADAPTIVE_COMPONENTS on the typed
+      points in tests/cases.yaml (rule 3 fallback). Positive: worstMm 24.98, overTolerance the twisted
+      one alone. Negative: curtain panels - measured 0, each "is not an adaptive component".
+
+  # ==== Revit 2025 or later (file E) ===================================================================
+  - fragment: place-span-direction-symbols
+    in: "FILL IN - KM1's scratch structural project, Revit 2026 or 2027"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categoryName: "Floors", inViewOnly: "FloorPlan: Level 1"}
+    negative-setup-set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1"}
+    expect: placed
+    set: {view: "Level 1", symbolType: "FILL IN - the span direction symbol type KM2 read"}
+    negative-set: {view: "Level 1", symbolType: "FILL IN - the same type"}
+    note: KM3. Negative FIRST - the walls, placed 0, W1 in notFloors.
+
+  - fragment: create-radial-dimension
+    in: "FILL IN - MA1's scratch project (arc detail line L1, radius 3000 mm, and straight grid A), Revit 2025+"
+    write: true
+    expect: created
+    set: {view: "FloorPlan: Level 1", arc: "FILL IN - line L1's id", isDiameter: "false"}
+    negative-set: {view: "FloorPlan: Level 1", arc: "grid A", isDiameter: "false"}
+    note: Group MA. Negative FIRST - a straight grid, refused naming the arc requirement. Positive - "radius 3000 mm".
+
+  - fragment: create-arc-length-dimension
+    in: "FILL IN - the same MA1 scratch project, Revit 2025+"
+    write: true
+    expect: created
+    set: {view: "Level 1", arc: "FILL IN - line L1's id"}
+    negative-set: {view: "Level 1", arc: "FILL IN - straight wall W2's id"}
+    note: MA2. Negative FIRST - the straight wall, refused. Positive - "arc length 3141.6 mm".

@@ -1,7 +1,23 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `offset`, `toPoint` and
 // `stackOnOnePoint` are in scope, and leaves `moved`, `partly`, `blocked`,
 // `unverified`, `movedIds`, `notAtPoint`, `noLocationPoint`,
-// `notModelElements` and `findings` behind.
+// `notModelElements`, `tagsNotMoved` and `findings` behind.
+//
+// VERSION 7 (2026-12-03) - THREE ANSWERS OF THE OWNER'S ON ISSUE #917, each a
+// read or a name, none a change to what moves:
+//   ROW 5b-1126: a Revit link or an import moved by an offset is read back by
+//   its transform's origin. Its Location says nothing, so version 6 moved a
+//   link 5000 mm and answered "moved 0, unverified 1" - and a modeller told
+//   "moved 0" moves it again.
+//   ROW 5b-1828: an elevation marker is read back by its box in a plan view
+//   it shows in - the first plan, not a template, where Revit gives it a box,
+//   chosen before the move and used again after. It has no location and no
+//   box in the model, so version 6 called every one "could not be read back".
+//   Whether Revit gives the marker a box in a plan is NEEDS REAL REVIT.
+//   ROW 5b-1800: to a point, a tag is named in `tagsNotMoved` with
+//   MOVE_ANNOTATION, the card that puts a tag at a point by its head - never
+//   counted in `noLocationPoint` and called "positioned by a curve". One tool
+//   for each job: annotation to MOVE_ANNOTATION, model elements here.
 //
 // VERSION 6 (2026-12-01) - ROW 5b-2054 (issue #1445), Revit 2020. In a family,
 // free extrusions sketched on Ref. Level moved sideways but not up, and the
@@ -107,6 +123,34 @@
 // Whether the whole operation should fail is the caller's decision, made with
 // these four numbers in front of it.
 
+// VERSION 7 (row 5b-1828): the plan view an elevation marker is read in,
+// chosen once for each marker before the move and kept for the read after,
+// so both readings are taken in the same view.
+var markerViews = new Dictionary<ElementId, View>();
+Func<ElevationMarker, XYZ> markerAt = marker =>
+{
+    View chosen;
+    if (!markerViews.TryGetValue(marker.Id, out chosen))
+    {
+        chosen = null;
+        foreach (var plan in new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>())
+        {
+            if (plan == null || plan.IsTemplate) continue;
+            BoundingBoxXYZ seen = null;
+            try { seen = marker.get_BoundingBox(plan); } catch { seen = null; }
+            if (seen != null) { chosen = plan; break; }
+        }
+        markerViews[marker.Id] = chosen;
+    }
+    if (chosen == null) return null;
+    try
+    {
+        var box = marker.get_BoundingBox(chosen);
+        return box == null ? null : (box.Min + box.Max) * 0.5;
+    }
+    catch { return null; }
+};
+
 Func<Element, XYZ> probe = e =>
 {
     if (e == null) return null;
@@ -117,6 +161,20 @@ Func<Element, XYZ> probe = e =>
     if (independentTag != null) { try { return independentTag.TagHeadPosition; } catch { return null; } }
     var spatialTag = e as SpatialElementTag;
     if (spatialTag != null) { try { return spatialTag.TagHeadPosition; } catch { return null; } }
+
+    // VERSION 7 (row 5b-1126): a Revit link or an import is placed by its
+    // TRANSFORM - its Location says nothing, so a link moved 5000 mm read back
+    // as "could not be read" and the answer said moved 0. Its origin is read
+    // before and after like any other position.
+    if (e is RevitLinkInstance || e is ImportInstance)
+    {
+        try { return ((Instance)e).GetTotalTransform().Origin; } catch { return null; }
+    }
+
+    // VERSION 7 (row 5b-1828): an elevation marker has no location and no box
+    // in the model; it is read by its box in a plan view it shows in.
+    var marker = e as ElevationMarker;
+    if (marker != null) return markerAt(marker);
 
     var point = e.Location as LocationPoint;
     if (point != null) return point.Point;
@@ -155,6 +213,10 @@ var findings = new List<string>();
 // VERSION 3 (row 5b-1707). What was handed in that is not an element of the
 // model - a type, a family, or anything with no category.
 var notModelElements = new List<ElementId>();
+// VERSION 7 (row 5b-1800), to a point: the tags handed in. A tag has no
+// location point - it is put at a point by its head, which MOVE_ANNOTATION
+// does - so it is named here, never moved, and never called a curve.
+var tagsNotMoved = new List<ElementId>();
 // VERSION 4 (row 5b-2046): IN A FAMILY DOCUMENT A FORM OR A LINE IS AN
 // ELEMENT TO MOVE, EVEN WITH NO CATEGORY. In the Family Editor an extrusion,
 // blend, sweep, revolution or swept blend (a GenericForm) can read Category
@@ -238,6 +300,7 @@ else if (stop != null || toAPoint)
         {
             if (element == null) continue;
             if (element.Location is LocationPoint) placed.Add(element);
+            else if (element is IndependentTag || element is SpatialElementTag) tagsNotMoved.Add(element.Id);
             else noLocationPoint.Add(element.Id);
         }
         if (placed.Count > 1 && !stackOnOnePoint)
@@ -250,6 +313,7 @@ else if (stop != null || toAPoint)
     {
         findings.Add(stop);
         noLocationPoint.Clear();
+        tagsNotMoved.Clear();
     }
     else
     {
@@ -290,6 +354,15 @@ else if (stop != null || toAPoint)
             + "constraint, a group or a pin holds them), {3} have no location point - positioned by a curve, "
             + "or a family form, which has no location at all - and have no single answer to this",
             moved, notAtPoint.Count, blocked.Count, noLocationPoint.Count));
+        // VERSION 7 (row 5b-1800): a tag is named as a tag, with the card
+        // that puts one at a point.
+        if (tagsNotMoved.Count > 0)
+        {
+            var shownTags = tagsNotMoved.Take(10).Select(id => id.ToString()).ToArray();
+            findings.Add(string.Format("{0} tag(s) were not moved (id {1}{2}) - a tag has no location point; it is "
+                + "put at a point by its head. MOVE_ANNOTATION puts a tag at a point", tagsNotMoved.Count,
+                string.Join(", ", shownTags), tagsNotMoved.Count > shownTags.Length ? ", ..." : ""));
+        }
     }
 }
 else

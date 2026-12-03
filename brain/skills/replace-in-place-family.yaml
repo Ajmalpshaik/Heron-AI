@@ -246,7 +246,7 @@ purpose: |
      level line; for a face-hosted one its Schedule Level), or one they name.
      -> no Heron tool: worked out from Stage 1's record.
   2. Place it, by how the NEW family is hosted.
-     -> LEVEL OR WORK PLANE: PLACE_FAMILY_INSTANCES (PROVEN), symbol= the
+     -> LEVEL OR WORK PLANE: PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), symbol= the
         type, points= in millimetres in the model's own coordinates (Z is the
         height in the model, not above the level) and level=. It reads each
         one back.

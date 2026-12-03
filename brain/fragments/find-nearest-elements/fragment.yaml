@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,15 @@ semantic-identity: "which one of those is closest to each of these"
 kind: action
 domain: revit.geometry
 capability: FIND_NEAREST_ELEMENTS
-version: 2
+# VERSION 3 (2026-12-03): row 135, issue #917 - the owner accepted the
+# recommendation there (Q2): "Add an optional second set by ids, the same way
+# Find Clashes takes 'against' ... One set stays the default." `against` and
+# `measuredAgainst` are new, and `doc` - to look the ids up in. Given, `against`
+# is what is searched and `targets` is not read; left out, the answer is
+# version 2's. Version 2's proof below - PROVEN 2026-10-21 on MEP Night Test -
+# is kept as the record; its C# moved, so the card is DRAFT until version 3 is
+# proved on a real model (D-30), NEEDS-CHECKING Group SJ.
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -50,6 +58,11 @@ purpose: >
   which decides the whole answer, and a contract that could not say so would
   make the two interchangeable on paper while they are not.
 
+  **A SECOND SET BY IDS (version 3).** With `against` - the selection, as
+  FIND_CLASHES takes it - the nearest is searched among those elements only:
+  the FCUs selected, for each diffuser handed in. Left out, each element's
+  nearest is another of the set handed in. Version 3 is DRAFT until proved.
+
   **A TIE IS RETURNED AS A TIE.** Two candidates at the same distance is a real
   situation, and picking one on id order would make the answer depend on the
   order Revit happens to hand them back.
@@ -69,6 +82,21 @@ contract:
     - name: targets
       type: IList<Element>
       binds: elements
+    - name: against
+      # VERSION 3 (row 135, issue #917): THE SECOND SET BY IDS, taken exactly
+      # as FIND_CLASHES takes its `against` - the selection. Given, its
+      # elements are what is searched and `targets` is not read; an id not in
+      # this model is counted in `measuredAgainst`, never a reason to search
+      # `targets` instead. Left out it reads "none" - an empty set - and
+      # `targets` is searched, as in version 2.
+      type: ICollection<ElementId>
+      source: request
+      optional: true
+      absent: none
+    - name: doc
+      # VERSION 3: to look `against`'s ids up in.
+      type: Document
+      source: ambient
     - name: metric
       type: string
       source: request
@@ -100,6 +128,12 @@ contract:
       # The evidence it looked, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: measuredAgainst
+      # VERSION 3: which second set was searched - the elements given in
+      # `against`, with any id not in this model named, or `targets`. Where it
+      # looked, never a thing it found (D-52).
+      role: accounting
+      type: string
 
 proof:
   date: '2026-10-21'
