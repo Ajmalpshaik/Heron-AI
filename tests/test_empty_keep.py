@@ -93,6 +93,31 @@ def wiring():
           "which says there is no undo entry, and what Ctrl+Z would do instead")
     check('kind = "unchanged";' in raw, "under its own kind, 'unchanged'")
 
+    # ROW 5b-2152: OPEN_VIEW (noTransactionOpen) kept on Revit 2020 said "was
+    # KEPT" - it commits no transaction, so the WITNESSED rule above never saw it.
+    print("\n1b. a no-transaction job that committed nothing is the empty keep too (5b-2152)")
+    outside = re.search(r"else\s+if\s*\(\s*described\s*!=\s*null\s*&&\s*"
+                        r"described\.NothingCommittedOutside\(\s*apply\s*,\s*sendsOut\s*,\s*"
+                        r"wantsNoTransaction\s*,\s*bindAfterSetup\s*\)\s*\)\s*\{\s*"
+                        r"apply\s*=\s*false;\s*keptNothing\s*=\s*true;", run)
+    check(outside is not None,
+          "a keep of a noTransactionOpen job with no setup step and no change event is rolled "
+          "back as D-160's empty keep, not kept")
+    check(outside is not None and at < outside.start() < keep,
+          "decided beside the witnessed rule, before Assimilate")
+    check(re.search(r"else\s+if\s*\(\s*held\s*&&\s*keptNothing\s*&&\s*outsideTheGroup\s*!=\s*null"
+                    r"\s*\)\s*\{\s*verdict\s*=\s*NothingChangedOutsideSentence\(", verdict)
+          is not None,
+          "so its verdict is row 5b-1869's: nothing changed in the model, the view opened "
+          "still stands")
+    report = NOTE.code_only(NOTE.read(os.path.join(ROOT, "revit", "Heron.Revit.Addin",
+                                                   "HeronChangeReport.cs")) or "")
+    rule = NOTE.body_of(report, "bool NothingCommittedOutside(") or ""
+    check(re.search(r"keeping\s*&&\s*!sendsOut\s*&&\s*noTransactionOpen\s*&&\s*!setupRan\s*&&"
+                    r"\s*Events\s*==\s*0\s*&&\s*Unreadable\s*==\s*0", rule) is not None,
+          "and the rule is the change report's own - never a publish, never after a setup step, "
+          "only with no event and none unreadable (run in Heron.ChangeReport.TestHost)")
+
 
 def server():
     print("\n2. the server reads 'unchanged' as rolled back")

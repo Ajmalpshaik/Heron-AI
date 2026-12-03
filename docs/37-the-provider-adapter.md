@@ -1,5 +1,13 @@
 # 37 — The Provider Adapter
 
+> **RETIRED 2026-12-03 - read this page as history.** The adapter it describes was removed by
+> [D-198](decisions/D-198.md) item 2 (2026-11-24), with the router and availability modules: none of
+> `brain/heron_provider.py`, `heron_router.py` or `heron_availability.py` is in the tree. Heron makes no
+> model call of its own ([D-58](decisions/D-58.md)); which model, and the fallback, are the host's
+> ([D-65](decisions/D-65.md)). The owner closed [row 5b-1839](fragment-issues/row-5b-1839.md)'s question on
+> issue #913 that day as *retired*, and NEEDS-CHECKING [K3](needs-checking/group-k.md) was struck with it.
+> Nothing below was rewritten.
+>
 > **Status:** a scope, not an implementation. Written 2026-09-17 after the last of the five blocking
 > decisions closed and the register stopped being the bottleneck.
 >

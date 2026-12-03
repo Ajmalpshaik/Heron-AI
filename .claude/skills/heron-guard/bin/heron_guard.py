@@ -129,6 +129,14 @@ host that does not load this repository's settings, and an AI that edits
 .claude/settings.json all pass it. D-166 layer 2 is the lock: the switches
 leave heron.config. This stays as the line in the diary that says an AI tried.
 
+A THIRD RULE SINCE 2026-12-03: A CARD'S STATUS AND PROOF ARE NOT A CHAT'S TO WRITE
+---------------------------------------------------------------------------------
+D-228, the owner's answer on issue #910 (row 5b-1155), the same way as D-166's
+layer 1. A write that adds or changes a card's `proof:` block, or raises its
+`heron-status:` to PROVEN or PRODUCTION with no proof on the card before the
+edit, is refused; so is a shell command that edits a card and writes either.
+Taking a card down, retiring it and reading it are not. card_check says how.
+
 THE BOUNDARY RULE IS FOR DEVELOPING HERON; THE SWITCH RULE, FOR ANY SESSION HERE
 -------------------------------------------------------------------------------
 Hooks are the HOST's mechanism and D-01 gives the host orchestration. Nothing
@@ -381,6 +389,125 @@ def switch_check(payload):
     return "allow", ""
 
 
+# THE THIRD RULE - D-228, the owner's answer on issue #910, 2026-12-03 (row
+# 5b-1155). A card's `heron-status:` line and its `proof:` block say whether a
+# change from it may be kept (D-117), and the add-in never sees them - so a
+# chat that edits them by hand edits the one gate the Python side holds. The
+# proof is written by Heron's proving tools - `python brain/heron_validate.py
+# accept`, which a PERSON signs - never by a chat's editor.
+#
+#   REFUSED  a write that adds or changes a card's `proof:` block;
+#            a write that raises its status to PROVEN or PRODUCTION when the
+#            card held no proof before the edit - a status with nothing under
+#            it, the one hand edit D-117 cannot see through;
+#            a shell command that edits a card and writes either.
+#   ALLOWED  reading them; taking a card DOWN - to DRAFT when its C# changed,
+#            DEPRECATED or ARCHIVED when it is retired - and removing a proof,
+#            the safe side; and raising a card to PROVEN onto the proof
+#            `heron_validate accept` already wrote, unchanged - promotion is
+#            a hand edit after the signature (tools/check-signatures.py).
+#
+# A TRIPWIRE, like the second rule: a script written first and then run, or a
+# host that does not load this repository's settings, passes it. The lock is
+# the proof's fingerprint, which D-117 checks before anything is kept.
+CARD_NAME = "fragment.yaml"
+RAISED = ("PROVEN", "PRODUCTION")
+STATUS_LINE = re.compile(r"^heron-status:[ \t]*([A-Za-z]+)", re.M)
+PROOF_START = re.compile(r"^proof:", re.M)
+TOP_KEY = re.compile(r"^[^\s#]", re.M)
+# A status written in a command: the LAST one named is the one written - a sed
+# `s/old/new/`, a -replace 'old','new', a .replace(old, new).
+STATUS_SAID = re.compile(r"heron-status:\s*([A-Za-z]+)", re.I)
+PROOF_SAID = re.compile(r"(?:^|[\s'\"\\n])(?:proof:|positive_case:|negative_case:|"
+                        r"fingerprint:|second_route:)", re.I)
+NAMES_CARD = re.compile(r"fragment\.yaml|brain[\\/]+fragments", re.I)
+EDITS_FILE = re.compile(
+    r"\bsed\b[^|;&\n]*\s-[a-z]*i|\bperl\b[^|;&\n]*\s-[a-z]*i|-replace\b"
+    r"|\b(?:set|add)-content\b|\bout-file\b|\btee\b|>>?\s*[\"']?[^\s|;&]*fragment\.yaml"
+    r"|\.write\s*\(|write_text\s*\(|\bopen\s*\([^)]*['\"][wa]", re.I)
+
+CARD_REASON = (
+    "D-228: this would %s a Heron card (%s) by hand. A card's proof is written "
+    "only by Heron's proving tools - `python brain/heron_validate.py accept`, "
+    "signed by a person - and a card is raised to PROVEN only onto a proof "
+    "already there. Taking a card down to DRAFT, retiring it, or reading it "
+    "is allowed.")
+
+
+def _proof_block(text):
+    """The card's `proof:` block, up to the next top-level key; "" for none."""
+    start = PROOF_START.search(text or "")
+    if start is None:
+        return ""
+    rest = text[start.end():]
+    following = TOP_KEY.search(rest)
+    return text[start.start():start.end() + (following.start() if following else len(rest))].rstrip()
+
+
+def _status(text):
+    found = STATUS_LINE.search(text or "")
+    return found.group(1).upper() if found else ""
+
+
+def _after_edit(tool_input, before):
+    """The card's text once this edit has landed, or None when it would not
+    land - an old_string not there fails in the editor, so nothing changes."""
+    if isinstance(tool_input.get("content"), str):
+        return tool_input["content"]
+    edits = []
+    if isinstance(tool_input.get("old_string"), str) and isinstance(tool_input.get("new_string"), str):
+        edits.append((tool_input["old_string"], tool_input["new_string"],
+                      bool(tool_input.get("replace_all"))))
+    for edit in tool_input.get("edits") or []:
+        if isinstance(edit, dict) and isinstance(edit.get("old_string"), str) \
+                and isinstance(edit.get("new_string"), str):
+            edits.append((edit["old_string"], edit["new_string"], bool(edit.get("replace_all"))))
+    if not edits or before is None:
+        return None
+    text = before
+    for old, new, every in edits:
+        if old not in text:
+            return None
+        text = text.replace(old, new) if every else text.replace(old, new, 1)
+    return text
+
+
+def card_check(payload):
+    """(verdict, reason) for D-228's rule. Allow is ("allow", "")."""
+    tool_input = payload.get("tool_input") or {}
+    if not isinstance(tool_input, dict):
+        return "allow", ""
+
+    target = target_of(tool_input)
+    if target and name_of(target) == CARD_NAME:
+        before = None
+        try:
+            if os.path.isfile(target):
+                with open(target, "rb") as handle:
+                    before = handle.read().decode("utf-8", "replace")
+        except OSError:
+            before = None
+        after = _after_edit(tool_input, before)
+        if after is not None:
+            was, now = _proof_block(before or ""), _proof_block(after)
+            if now and now != was:
+                return "deny", CARD_REASON % ("write the proof of", target)
+            status = _status(after)
+            if status in RAISED and status != _status(before or "") and not was:
+                return "deny", CARD_REASON % ("set heron-status: %s on" % status, target)
+
+    command = command_of(tool_input)
+    if command and NAMES_CARD.search(command) and EDITS_FILE.search(command):
+        said = STATUS_SAID.findall(command)
+        if said and said[-1].upper() in RAISED:
+            return "deny", CARD_REASON % ("set heron-status: %s on" % said[-1].upper(),
+                                          "a command")
+        if PROOF_SAID.search(command):
+            return "deny", CARD_REASON % ("write the proof of", "a command")
+
+    return "allow", ""
+
+
 def read_payload():
     """The host's JSON, read as UTF-8 whatever this console's code page is.
 
@@ -429,6 +556,8 @@ def main():
         verdict, reason = check(payload, root)
         if verdict == "allow":
             verdict, reason = switch_check(payload)
+        if verdict == "allow":
+            verdict, reason = card_check(payload)
     except Exception as exc:                      # noqa: BLE001 - trap 2
         # TRAP 2: an unexpected death with nothing on stdout is read as
         # PERMISSION, and this hook is deny-tier. So a failure here refuses

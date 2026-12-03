@@ -746,7 +746,7 @@ def results_of(frag):
     """
     return [p.get("name") for p in frag.provides()
             if isinstance(p, dict) and p.get("name")
-            and HF.provide_role(p) != "accounting"]
+            and HF.provide_role(p) not in HF.NOT_A_RESULT]
 
 
 # ---------------------------------------------------------------------------

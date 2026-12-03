@@ -151,7 +151,7 @@ def result_names(frag):
     `accept` already read, and a second opinion here would be a second opinion.
     """
     roles, names = VALIDATE.contract_of(frag)
-    return sorted(n for n in names if roles.get(n) != "accounting"), roles
+    return sorted(n for n in names if roles.get(n) not in HF.NOT_A_RESULT), roles
 
 
 def other_request_needs(frag, need_name):

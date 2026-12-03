@@ -44,6 +44,7 @@ is the truth.
 
 import copy
 import io
+import json
 import os
 import re
 import sys
@@ -178,6 +179,13 @@ AMBIENT = {
     # an IFamilyLoadOptions, which needs a class a fragment cannot declare -
     # so the add-in supplies a factory; its bool is overwriteParameterValues.
     "familyLoadOptions": "Func<bool, IFamilyLoadOptions>",
+    # D-228, the owner's answer on issue #910 (rows 5b-1429, 5b-2075). Revit
+    # asks "Duplicate Types" when a copy between projects brings a type of a
+    # name already here, and CopyPasteOptions answers it only through an
+    # IDuplicateTypeNamesHandler - a class a fragment cannot declare. The
+    # add-in supplies one that always keeps this project's types; its
+    # ToString says whether Revit asked, and which types were kept.
+    "duplicateTypes": "IDuplicateTypeNamesHandler",
     # Q-69 and D-171, 2026-11-16. Revit saves nothing while Heron's group is
     # open, so a fragment asks the ADD-IN to save the document it works in
     # once the group has closed - after a Keep, or a preview, never after a
@@ -252,7 +260,50 @@ TRUST_LADDER = SUPPLY.TRUST
 # read as a result is what banks a proof for a run that changed nothing.
 #
 # `findings` is exempt: prose, never a quantity, dropped by NOTE_KEYS (D-51).
-ROLES = ("result", "accounting")
+#
+# A THIRD ROLE, `refusal`, SINCE 2026-12-03 - row 5b-1505, the owner's answer
+# on issue #912. `accounting` covers both what a card only COUNTED (`scanned`,
+# `jointsChecked`) and what it REFUSED (`blocked`, `skipped`, `failed`), and
+# the reply could not tell them apart - so a repeated `blocked` in a batch
+# printed as "and 1 value unchanged from the last reply", reading as a change
+# that went through. A card that opts in marks its refusals `refusal`, and the
+# reply ALWAYS prints them (heron_run_records.names_refusal). For every other
+# question a refusal is read exactly as accounting is: never a finding, never
+# counted toward "did this come back empty" (D-52) - `NOT_A_RESULT` is that
+# pair, and every reader that excluded accounting asks it. A card that has
+# not opted in keeps today's reading by name.
+ROLES = ("result", "accounting", "refusal")
+NOT_A_RESULT = ("accounting", "refusal")
+
+# WHAT UNIT A NUMBER RESULT IS IN - `unit:` on a provide, since 2026-12-03 (row
+# 5b-1158, the owner's answer on issue #912). Revit's API holds a length in
+# FEET, an area in SQUARE FEET and a volume in CUBIC FEET, and a fragment that
+# hands one back as it came - `read-room-geometry`'s `area = room.Area` - put
+# "area 403.000806001612" in a chat whose modeller works in mm and m2, 10.76
+# times off with no unit to say so. A card declares the unit each number is
+# in; the reply converts to mm, m2 or m3 and labels it, in ONE place
+# (heron_fragment_values._in_units). A unit already metric is labelled and
+# never converted. A provide with no `unit:` is printed as it came, as before
+# - so a card is opted in only once its code has been READ for the unit,
+# never guessed; tools/sweep-result-units.py lists every number result and
+# whether its card says.
+#     unit           shown as   multiplied by
+UNITS = {
+    "feet":        ("mm", 304.8),
+    "square feet": ("m\u00b2", 0.09290304),
+    "cubic feet":  ("m\u00b3", 0.028316846592),
+    "radians":     ("\u00b0", 57.29577951308232),
+    "mm":          ("mm", None),
+    "m2":          ("m\u00b2", None),
+    "m3":          ("m\u00b3", None),
+    "degrees":     ("\u00b0", None),
+}
+
+
+def provide_unit(entry):
+    """The `unit:` a provide declares, or None - never guessed."""
+    unit = str((entry or {}).get("unit") or "").strip().lower()
+    return unit if unit in UNITS else None
 
 
 def provide_role(entry):
@@ -1277,8 +1328,22 @@ class Fragment(object):
                 found.append(repo_relative(full, self.root))
         return sorted(found)
 
-    def fingerprint(self):
-        """One hash over the content of the implementation.
+    def fingerprint(self, covers=None):
+        """One hash over the content of the implementation - and, for a proof
+        that says it `covers` the contract, over the card's `contract:` too.
+
+        THE CONTRACT IS IN THE FINGERPRINT FOR PROOFS SIGNED FROM 2026-12-03
+        (row 5b-1153, the owner's answer on issue #914). The card's needs,
+        defaults and optional flags are read again on every call, so a changed
+        default changes what runs while a proof over impl/ alone still reads
+        current. A proof drafted from that day records
+        `covers: implementation and contract` and its fingerprint takes in the
+        `contract:` block, canonicalised (keys sorted, as JSON) so a comment or
+        a re-ordering is not a change. A proof without `covers:` is read as it
+        was signed - implementation only - because hashing the contract into
+        every old proof at once would read every PROVEN card stale on the day
+        it landed. `covers` is that field's value; None means implementation
+        only.
 
         Content, not timestamps - the same rule tests/test_golden.py follows,
         and for the same reason: a file touched but unchanged must not
@@ -1328,7 +1393,19 @@ class Fragment(object):
             content = io.open(os.path.normpath(os.path.join(
                 self.root or ROOT, path)), "rb").read()
             digest.update(content.replace(b"\r\n", b"\n"))
+        if covers_contract(covers):
+            digest.update(b"\0contract\0")
+            digest.update(json.dumps(self.data.get("contract"), sort_keys=True,
+                                     default=str).encode("utf-8"))
         return digest.hexdigest()[:16]
+
+    def proof_fingerprint(self, record=None):
+        """The fingerprint as `record` (the proof, by default, or an entry of
+        `proof.releases`) measured it: with the contract when it says it
+        `covers` it, the implementation alone when it does not."""
+        record = self.proof if record is None else record
+        covers = record.get("covers") if isinstance(record, dict) else None
+        return self.fingerprint(covers)
 
     def proof_is_stale(self):
         """True when the code moved under the proof.
@@ -1352,7 +1429,7 @@ class Fragment(object):
         recorded = self.proof.get("fingerprint")
         if not recorded:
             return True
-        return recorded != self.fingerprint()
+        return recorded != self.proof_fingerprint()
 
     def proof_built_on(self, release):
         """The `built_on` recorded for one Revit release, or None.
@@ -1634,10 +1711,23 @@ def _check_contract_side(side, entries, problems, where):
         elif side == "provides" and entry.get("name") != "findings":
             problems.append(
                 "%s: contract.provides[%d] %r has no `role` - say whether it is "
-                "a `result` (a thing the fragment FOUND or DID) or `accounting` "
+                "a `result` (a thing the fragment FOUND or DID), `accounting` "
                 "(a count of what it was handed and could not use, or of work "
-                "done). Nothing guesses this from the name any more"
+                "done) or `refusal` (what it declined, always printed). Nothing "
+                "guesses this from the name any more"
                 % (where, i, entry.get("name") or "?"))
+
+        # `unit` (row 5b-1158) says what unit a number RESULT is in. Checked,
+        # because a typo would quietly print a length in feet as before.
+        if entry.get("unit") is not None:
+            if side != "provides":
+                problems.append(
+                    "%s: contract.%s[%d] has `unit`, which only means something "
+                    "on a PROVIDE - a need's units are D-71's" % (where, side, i))
+            elif provide_unit(entry) is None:
+                problems.append(
+                    "%s: contract.provides[%d] unit %r is not one of %s"
+                    % (where, i, entry.get("unit"), ", ".join(sorted(UNITS))))
 
         # `binds` names the PROVIDED name that fills a need - see need_binds.
         # It is meaningless on the provides side: a provide IS the name.
@@ -1816,6 +1906,25 @@ def validate(frag):
 #
 # What caught it was a comparison - 3 against 0, side by side. So the gate is a
 # recorded proof containing a case that should come back EMPTY.
+
+# ROW 5b-1153 (the owner's answer on issue #914, 2026-12-03). What a proof's
+# fingerprint covers. A proof drafted from that day records this as
+# `covers:`, and `Fragment.fingerprint` then takes in the card's `contract:`
+# as well as impl/. A proof that records no `covers:` covers the
+# implementation only, as every proof signed before then does.
+PROOF_COVERS_CONTRACT = "implementation and contract"
+
+# The two paths a proof can have run on (`path:` on a proof drafted from
+# 2026-12-03). `read`: no transaction open, as revit_read runs it. `write`:
+# inside a transaction group, as revit_change runs it. RECORDED AND SAID,
+# NEVER REFUSED - the owner's answer, as D-174 answers a build.
+PROOF_PATHS = ("read", "write")
+
+
+def covers_contract(covers):
+    """True when a proof's `covers:` takes in the card's contract."""
+    return str(covers or "").strip().lower() == PROOF_COVERS_CONTRACT
+
 
 PROOF_REQUIRED = ("date", "by", "model", "positive_case", "negative_case",
                   "second_route")

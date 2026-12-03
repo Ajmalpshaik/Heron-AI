@@ -49,7 +49,7 @@ semantic-identity: "insert drafting views or legends from a Revit file on disk t
 kind: action
 domain: revit.views
 capability: INSERT_VIEWS_FROM_FILE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -63,8 +63,10 @@ purpose: >
   same coordinates. The file is opened detached with its worksets open, read,
   and closed without saving; a file already open in this Revit is used and
   left open. A name the file does not have, or a view that is not a drafting
-  view or legend, is named and skipped. A view Revit will not copy - most
-  often a type of the same name already here - is named and the rest go on.
+  view or legend, is named and skipped. When a type of the same name is
+  already here, Revit's Duplicate Types question is answered by keeping this
+  project's types, and the report names them. A view Revit will not copy is
+  named and the rest go on.
   Revit makes "Name(1)" for a view name already here. Every view is counted
   back against what the file's view held.
 
@@ -89,6 +91,12 @@ contract:
       source: request
       optional: true
       absent: none
+    # D-228 (issue #910, rows 5b-1429 and 5b-2075): Revit's "Duplicate
+    # Types" question, answered by the add-in - a fragment cannot declare the
+    # class it needs. It always keeps this project's types.
+    - name: duplicateTypes
+      type: IDuplicateTypeNamesHandler
+      source: ambient
   provides:
     - name: copied
       # Each view made here, or the target view, with how many elements
@@ -144,8 +152,11 @@ compatibility-note: >
   elements that are not view-specific, the view form copies the view-specific
   ones between "2D graphics views capable of drawing details". A clash of
   type names needs a handler that is a class, which a fragment cannot
-  declare, so none is set (TRANSFER_VIEWS_BETWEEN_DOCUMENTS' finding). Not
-  seen in Revit: opening a project file inside the host's open transaction on
+  declare; since version 2 the add-in supplies it, `duplicateTypes`
+  (D-228), and `CopyPasteOptions.SetDuplicateTypeNamesHandler` and
+  `DuplicateTypeAction.UseDestinationTypes` are the same 2020 to 2027.
+  Version 1 set none and met Revit's Duplicate Types box on Revit 2020,
+  2026-11-27 (row 5b-2075). Not seen in Revit: opening a project file inside the host's open transaction on
   another model (UPGRADE_FAMILY_FILES did it with families), what Revit does
   with a type of the same name when no handler is set, and whether a legend's
   legend components arrive (row 5b-1459).

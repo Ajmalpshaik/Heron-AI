@@ -187,8 +187,8 @@ purpose: |
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
-  - connect the diffusers to the units
-  - duct the diffusers to the fan coil unit
+  - "connect the diffusers to the units: draw the supply duct and run it to each"
+  - "duct the diffusers to the fan coil unit: run the supply ductwork to each"
   - draw the supply duct from the unit to the diffusers
   - connect all the diffusers to these units with duct
   - run the ductwork from each unit to its room

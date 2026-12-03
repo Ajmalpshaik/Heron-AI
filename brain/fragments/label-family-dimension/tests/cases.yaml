@@ -86,6 +86,36 @@ positive:
       labelled reading 150, the arc on the obtuse side - the parameter's
       value chooses the side; Group NE, NE6
 
+  # VERSION 4 (2026-12-03, row 5b-1482, issue #920). Each FAILS on version 3,
+  # which had no relabel and refused a parameter's second label outright.
+  - given: >
+      version 4, a scratch family from Metric Window.rft whose Width dimension
+      runs "Left" to "Right" labelled Width; an INSTANCE length "Window Width"
+      holding the same distance; fromPlane "Left", toPlane "Right",
+      parameterName "Window Width", relabelExisting=true
+    expect: >
+      labelled "Window Width drives "Left" to "Right" in place of "Width"",
+      replacedLabel "Width", the same reading; Modify | Dimensions shows the
+      dimension's Label as Window Width; no new dimension in the plan; Width
+      still in Family Types. Window Width typed differently in Properties of
+      a placed window moves the opening; Group RZ, RZ1
+
+  - given: version 4, the same dimension, relabelExisting=true and parameterName left out
+    expect: >
+      the dimension reads with no label - "no longer carries "Window Width" -
+      a plain dimension" - and replacedLabel "Window Width"; the planes did not
+      move; Group RZ, RZ2
+
+  - given: >
+      version 4, "Frame Width" holding 50 already labelling "Left" to "Frame
+      Inner Left"; "Right" and "Frame Inner Right" 50 apart; fromPlane
+      "Frame Inner Right", toPlane "Right", parameterName "Frame Width"
+    expect: >
+      labelled, a second dimension carrying Frame Width, and a finding that
+      Frame Width already labels "Left" to "Frame Inner Left", which share no
+      plane with these, so it drives both pairs; then Frame Width typed as 70
+      moves BOTH frame planes; Group RZ, RZ3
+
 negative:
   - given: >
       VERSION 2 - the ordinary height. fromPlane "Ref. Level" (a level),
@@ -189,6 +219,28 @@ negative:
 
   - given: version 3, fromPlane "Ref. Level" with an Angle parameter
     expect: refused - a level is not taken for an angle; draw a reference plane on it - nothing made
+
+  # VERSION 4 (2026-12-03, row 5b-1482).
+  - given: >
+      version 4, "Frame Width" labelling "Left" to "Frame Inner Left", asked
+      again for "Frame Inner Left" to "Mullion Left" - a pair that SHARES
+      "Frame Inner Left"
+    expect: >
+      refused - Frame Width already labels a dimension that measures from
+      "Frame Inner Left" - and no dimension made; Group RZ, RZ3's negative
+
+  - given: >
+      version 4, relabelExisting=true on "Left" to "Right" with an instance
+      "Window Width" holding 900 where the planes are 1200 apart
+    expect: >
+      refused with both numbers, naming SET_FAMILY_TYPE_VALUES; the label still
+      Width and the planes not moved; Group RZ, RZ1's negative
+
+  - given: version 4, relabelExisting=true on two planes no labelled dimension measures
+    expect: refused - nothing to relabel; leave relabelExisting out to label a new one - nothing made
+
+  - given: version 4, relabelExisting=true with an Angle parameter, or with centrePlane named
+    expect: refused - a relabel is for a distance, and makes no EQ - nothing changed
 
 second_route:
   - >

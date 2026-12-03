@@ -942,7 +942,8 @@ def revit_use_session(session: str) -> str:
 
 
 @server.tool()
-def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
+def revit_preview_move(category: str = "ducts", distance: str = "",
+                       whole_model: bool = False) -> str:
     """
     Show what moving elements up or down WOULD do, without changing anything.
 
@@ -950,6 +951,11 @@ def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
     It changes nothing: it reports how many would move, how many would be
     skipped, and in which model. What it describes is applied by
     revit_apply_move, and only once the user has said yes to it.
+
+    Which ones: the selected elements of that category when anything is
+    selected, else those in the active view. whole_model=true only when the
+    user said the whole model - "all ducts in the model". The reply's first
+    line says which it took.
 
     Category is the BIM word the user said - "ducts", "pipes", "air
     terminals". Heron resolves it to a Revit category; it is not a Revit
@@ -975,6 +981,9 @@ def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
         # As a string, matching what the add-in's JSON reader can read. The
         # number has already been validated here and is validated again there.
         "millimetres": repr(millimetres),
+        # D-228 (row 5b-666): the selection, else the active view - the whole
+        # model only when the user said so.
+        "wholeModel": "true" if whole_model else "false",
     })
     session.close()
     _ended_by_reply("revit_preview_move", reply)
@@ -1003,9 +1012,12 @@ def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
         approval.clear()
         return _ended("refused", wrong_model)
 
-    summary = "%s %s in %s" % (
-        "{:,}".format(reply.get("willMove", 0)) + " " + str(reply.get("category")),
-        describe_vertical(millimetres), reply.get("document"))
+    # WHICH ONES, FIRST (D-228, row 5b-666): "3 selected ducts", "42 ducts in
+    # view Level 1 - Mech", "724 ducts in the whole model". An add-in from
+    # before it sends no scopeSays, and the old words stand.
+    which = reply.get("scopeSays") or (
+        "{:,}".format(reply.get("willMove", 0)) + " " + str(reply.get("category")))
+    summary = "%s %s in %s" % (which, describe_vertical(millimetres), reply.get("document"))
 
     # "approvalToken", not "token" - the add-in mints it under that name so it
     # cannot collide with the session token the bridge authenticates on.
@@ -2123,13 +2135,15 @@ def revit_change(capability: str = "", values: str = "",
         _BATCH.forget(capability)
         shown, same = reply.get("provides"), []
     else:
-        shown, same = runs.shown_values(reply, capability, _BATCH)
+        shown, same = runs.shown_values(reply, capability, _BATCH,
+                                        brain.refusal_names(folder))
     # AND WHAT THE CARD'S OWN SCRIPT SET ONCE FROM LITERALS IS NAMED, NOT
     # PRINTED (row 5b-2113): read from the script this door sent.
     fixed = _card_constants(source, os.path.join(root, "brain", "fragments", folder,
                                                  "fragment.yaml"))
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
-                                 fixed)
+                                 fixed, brain.result_units(folder))
                  or ([""] if same else []))
     lines.extend(runs.unchanged_line(same))
 
@@ -2177,8 +2191,9 @@ def revit_change(capability: str = "", values: str = "",
     # a fragment that is not PROVEN is now refused before it is sent (D-117).
     #
     # A PROOF TAKEN ON ANOTHER ADD-IN OR REVIT BUILD IS SAID, NOT REFUSED -
-    # `_build_line`, D-174. The fingerprint gate above is unchanged.
-    build = _build_line(capability, folder, session)
+    # `_build_line`, D-174. The fingerprint gate above is unchanged. So is a
+    # release or a path its proof never ran on (row 5b-1153).
+    build = _build_line(capability, folder, session, "write")
     if build:
         lines.append("")
         lines.append(build)
@@ -3158,7 +3173,7 @@ def _proof_line(capability, folder):
             % (capability, status, where, when))
 
 
-def _build_line(capability, folder, session):
+def _build_line(capability, folder, session, path=None):
     """
     One sentence when the proof was taken on another add-in or Revit build
     than the one that just ran it - or "" for anything else.
@@ -3171,7 +3186,11 @@ def _build_line(capability, folder, session):
     refuses on D-30's fingerprint, read from the card alone; a proof on another
     build is said under the answer and never stops a change being kept.
     """
-    return brain.proof_build_line(capability, folder, bridge.built_on_of(session))
+    built = bridge.built_on_of(session)
+    said = [one for one in (brain.proof_build_line(capability, folder, built),
+                            brain.proof_scope_line(capability, folder, built, path)
+                            if path else "") if one]
+    return "\n".join(said)
 
 
 def _shown_elsewhere(root, folder, capability):
@@ -3419,14 +3438,17 @@ def revit_read(capability: str = "", values: str = "",
 
     lines.extend(_ignored_lines(undeclared, takeable))
 
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
-                           _card_constants(source, card))
+                           units=brain.result_units(folder),
+                           constants=_card_constants(source, card))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
     lines.append("")
     lines.append(_proof_line(capability, folder))
-    # AND WHICH BUILD IT WAS PROVED ON, said only when that has moved.
-    build = _build_line(capability, folder, session)
+    # AND WHICH BUILD, RELEASE AND PATH IT WAS PROVED ON, said only when one
+    # has moved - never refused (D-174, row 5b-1153).
+    build = _build_line(capability, folder, session, "read")
     if build:
         lines.append(build)
     # SAID FROM THE ADD-IN'S COUNT, NOT FROM "NO TRANSACTION" ALONE - row
@@ -3658,14 +3680,17 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
 
     lines.extend(_ignored_lines(undeclared, takeable))
 
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
-                           _card_constants(source, card))
+                           units=brain.result_units(folder),
+                           constants=_card_constants(source, card))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
     lines.append("")
     lines.append(_proof_line(capability, folder))
-    # AND WHICH BUILD IT WAS PROVED ON, said only when that has moved.
-    build = _build_line(capability, folder, session)
+    # AND WHICH BUILD, RELEASE AND PATH IT WAS PROVED ON, said only when one
+    # has moved - never refused (D-174, row 5b-1153).
+    build = _build_line(capability, folder, session, "read")
     if build:
         lines.append(build)
     if isinstance(counted, int):

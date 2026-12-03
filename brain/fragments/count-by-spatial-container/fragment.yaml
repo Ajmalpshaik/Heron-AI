@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -18,7 +18,18 @@ capability: COUNT_BY_SPATIAL_CONTAINER
 # counts as before); a group reads the room's name once, not "Room 1 1";
 # and a link that is not loaded is named. Version 2's proof below is kept as
 # the record; its C# moved, so it is DRAFT until re-proved (D-30).
-version: 3
+#
+# VERSION 4 (2026-12-03, row 5b-2057, issue #1457): A DEVICE IN THE CEILING
+# VOID IS COUNTED IN THE ROOM BELOW IT, the owner's rule accepted on #923
+# (row 5b-175, Q3) and #1457. On a scratch copy of Revit 2020's MEP sample
+# this counted 4 of 98 Level 1 air terminals in a room where
+# ASSIGN_LOCATION_DATA wrote a room on 97. The in-plan test now also asks at
+# the mid-height of the container's own box, and the top of its storey is the
+# larger of the next storey level up and the container's own top - both
+# ASSIGN_LOCATION_DATA's. Which of the two gave 4 against 97 was not run.
+# Version 3 was PROVEN (the proof below, kept as the record); its C# moved,
+# so it is DRAFT until NEEDS-CHECKING Group SC is run (D-30).
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -55,8 +66,10 @@ purpose: >
   TRICK.** A room's containment test is answered at the room's own level, and a
   diffuser sits at ceiling height - so testing the element's own Z reports
   everything as being in no room. The element's X and Y are used with the
-  container's Z. This is the same correction the room and space filters already
-  make, reused rather than rediscovered.
+  container's Z. Since version 4 that height is the MID-HEIGHT of the
+  container's own box, so a device in the ceiling void is counted in the room
+  below it, on its storey - the owner's rule (issue #923), and the one
+  ASSIGN_LOCATION_DATA keeps when it writes the room's name.
 
   **AN UNPLACED OR UNENCLOSED ROOM IS SKIPPED, NOT ASKED.** A room with no area
   is either not placed or not bounded; its containment test cannot mean
@@ -203,22 +216,14 @@ compatibility-note: >
 
   No `ElementId` is read as a number.
 
-# TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
+# TRAP - SETTLED 2026-12-03 BY THE OWNER (issue #923, row 5b-175, Q3).
 #
-# "Is it in the room" is a VOLUME test in Revit. Another tool, on real models
-# and mostly on Revit 2020, found a device in the ceiling void to be OUTSIDE
-# its room's volume. This fragment does not ask the volume question: it tests
-# the element's X and Y at the CONTAINER'S OWN HEIGHT (see the purpose), so a
-# diffuser in the ceiling void is counted IN the room below it.
-#
-# Two other fragments ask the volume question, and the three DISAGREE about
-# exactly that diffuser: CHECK_ROOM_MEP_COMPLETENESS and FILTER_ELEMENTS_IN_ROOM
-# test the element's own point against the room's volume, so where the room
-# stops at the ceiling they leave it out. Which answer a job wants is a
-# question about the job, and the three are to be settled with evidence, one
-# at a time - NOT by picking one here. FRAGMENT-ISSUES 5b-175 records the
-# disagreement; NEEDS-CHECKING AJ5 is the check on a real model. A note only:
-# this fragment is PROVEN and its code is unchanged.
+# Three cards answered "is a device in the ceiling void in the room below"
+# two ways (NEEDS-CHECKING AJ5). The owner's answer: yes, by plan position at
+# the room's own height, on its own storey. This card already meant that;
+# version 4 makes its plan test and its storey top ASSIGN_LOCATION_DATA's
+# (row 5b-2057), and FILTER_ELEMENTS_IN_ROOM and CHECK_ROOM_MEP_COMPLETENESS
+# version 3 keep the same rule.
 
 # ROUTING - the same rows are in the fragments named here.
 #

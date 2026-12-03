@@ -90,9 +90,15 @@ contract:
     - name: area
       role: result
       type: double
+      # In Revit's internal square feet, as the API holds it; the reply shows it in m2
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: square feet
     - name: height
       role: result
       type: double
+      # In Revit's internal feet, as the API holds it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: unbounded
       # Reported as ITS OWN FACT RATHER THAN FOLDED INTO A ZERO - an unbounded
       # room returns an area of 0 from Revit, and a layout that trusts that

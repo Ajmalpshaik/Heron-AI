@@ -133,7 +133,7 @@ purpose: |
      Revit ships, or one the modeller's office trusts: an elbow for an elbow,
      a tap for a tap.
      -> FIND_LIBRARY_FAMILIES (PROVEN) finds its file in the library folders
-        the modeller names; ACTIVATE_DOCUMENT (PROVEN) with that path opens it
+        the modeller names; ACTIVATE_DOCUMENT (DRAFT) with that path opens it
         in front, and revit_use_this_model puts the chat on it - or the
         modeller opens it. Nothing in it is changed or saved. Then four reads:
         REPORT_FAMILY_TEMPLATE (PROVEN) - category, Part Type;
@@ -141,12 +141,12 @@ purpose: |
         sits, which way it points, its system, which is primary, each one's
         Angle and the parameters sizing it; REPORT_FAMILY_TABLES_IN_PROJECT
         (PROVEN) - the table's columns and units; REPORT_FAMILY_FORMS
-        (PROVEN).
+        (DRAFT).
      * Where this method and that family disagree on a point marked UNSURE in
        docs/43 §10 - how many connectors a tap has, a lateral's branch Angle -
        THE FAMILY REVIT SHIPS WINS, and the difference is said to the
        modeller.
-     * Back to the fitting being built: ACTIVATE_DOCUMENT (PROVEN) with its
+     * Back to the fitting being built: ACTIVATE_DOCUMENT (DRAFT) with its
        path, and revit_use_this_model.
      * Skipped only when the modeller says there is none to open, and then
        said.
@@ -229,7 +229,7 @@ purpose: |
      by its centre-to-end length.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         the owner's gray rule for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT).
   STAGE 3 - GEOMETRY CREATION
   1. Straight parts.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
@@ -248,7 +248,7 @@ purpose: |
      * The profile is the pipe's outside circle on the first end face; the
        revolve turns it about that axis through Angle. Which way a part-turn
        sweeps is Revit's rule, read back in the extent and never predicted -
-       REPORT_FAMILY_FORMS (PROVEN) says where the second end landed.
+       REPORT_FAMILY_FORMS (DRAFT) says where the second end landed.
      * BUILD AN ELBOW AT 90 DEGREES. Heron's reference planes run along the
        family's own axes only, and ADD_FAMILY_CONNECTOR finds a face by the
        named plane it lies on - so the second end face lies on a plane only
@@ -335,7 +335,7 @@ purpose: |
 
   STAGES 8 AND 9 - NESTED FAMILIES, MATERIALS AND GRAPHICS
   family-creation Stages 8 and 9, unchanged - a fitting rarely nests:
-  PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN),
+  PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN),
   ADD_FAMILY_TYPE_PARAMETER (DRAFT - refused by revit_change until proved;
   try it once, or the modeller makes the Family Type parameter by hand);
   SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
@@ -367,7 +367,7 @@ purpose: |
         modeller's pipe or duct segment comes in, and the sizes with no row
         are listed: those fall to the default.
   3. Read the forms back and look at it.
-     -> REPORT_FAMILY_FORMS (PROVEN), then revit_view_image, as
+     -> REPORT_FAMILY_FORMS (DRAFT), then revit_view_image, as
         family-creation Stage 10.
 
   STAGES 11 TO 13 - FLEX, LOAD AND RUN, SAVE
@@ -384,10 +384,15 @@ purpose: |
   1. Load it into a scratch test project.
      -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
   2. Put it in the pipe or duct type's routing preferences.
-     -> REPORT_ROUTING_PREFERENCES (PROVEN) on the type FIRST; then
-        SET_ROUTING_PREFERENCE (PROVEN): the fitting in its group with a size
-        window that covers the table's sizes - a size outside every rule gets
-        no fitting, silently.
+     -> REPORT_ROUTING_PREFERENCES (PROVEN) on the type FIRST: find the
+        rule in the fitting's group whose size window covers the table's
+        sizes - a size outside every rule gets no fitting, silently. Then
+        SET_ROUTING_PREFERENCE (PROVEN) points that EXISTING rule at the
+        fitting. It keeps that rule's size window as it was and never sets a
+        new one (row 5b-1550).
+     -> no Heron tool yet: when no rule's window covers the table's sizes,
+        the modeller sets the window by hand in Routing Preferences
+        (Edit Type), and REPORT_ROUTING_PREFERENCES reads it back.
      * Name the fitting "Family: Type": its type name alone is refused when
        two loaded families have a type of that name (version 2, rows 5b-1120
        and 5b-1549).

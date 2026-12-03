@@ -307,6 +307,23 @@ negative:
       nor 0, -1000, -200 mm, where its own Offset from Host of -200 mm would
       put it" - and Heron rolls the whole call back, as version 6 did
 
+  # VERSION 9 (2026-12-03, row 5b-211, the owner's answer on issue #917).
+  # FAILS on version 8, which placed the door free-standing and counted it.
+  # NOT RUN - NEEDS-CHECKING Group RY.
+  - given: >
+      in a project, M_Single-Flush (a wall-hosted door), one point on a wall's
+      centreline, its level
+    expect: >
+      REFUSED before anything is placed - placed 0, `refused` saying it is a
+      wall-hosted family and naming PLACE_HOSTED_FAMILY - and no door in the
+      model. Version 8 answered "placed 1" and the wall's Area read full
+  - given: >
+      the same project, a ceiling-hosted or floor-hosted family (not a wall),
+      one point on its level
+    expect: >
+      placed as version 8 placed it - the refusal is for a wall-hosted family
+      only; write down what it read back
+
 second_route:
   - a schedule of that family, counted against the number asked for
   - one Ctrl+Z removes the whole layout in a single step (Golden Rule 16)

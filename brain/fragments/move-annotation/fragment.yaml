@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -12,7 +12,19 @@ capability: MOVE_ANNOTATION
 # A TEXT NOTE IS MOVED BY ITS TEXT POSITION (version 3). It has no tag head
 # and no location point, and version 2 answered every one notMovable (row
 # 5b-1115).
-version: 3
+#
+# VERSION 4 (2026-12-03) - A MODEL ELEMENT IS REFUSED, NAMING MOVE_ELEMENTS,
+# and back to DRAFT. FRAGMENT-ISSUES row 5b-2026, the owner's answer on issue
+# #917 (Ajmal PS, 2026-12-03, accepting the "Q2" recommendation: "Refuse model
+# elements and name Move Elements. The tool's name and purpose say
+# annotation."). On Revit 2024, 2026-11-24, sixty-one pieces of furniture
+# with a target answered "moved 61". Any element in a model category that is
+# not drawn in one view now refuses the whole call before anything moves,
+# named in `modelElements`; a detail item is still moved. Version 3 was PROVEN
+# on 2026-11-26 (the proof block below, kept as the record of what it
+# proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group RX is run
+# with furniture as the negative case (D-30).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -69,6 +81,13 @@ contract:
     - name: notMovable
       # Annotation with neither a tag head nor a location point - nothing here
       # can say where it should go. Given and unusable (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: modelElements
+      # VERSION 4 (row 5b-2026). What was handed in that is a model element -
+      # a model category, not drawn in one view: furniture, equipment, a wall.
+      # Any one refuses the whole call before anything moves; MOVE_ELEMENTS
+      # moves those. Evidence of a wrong selection, never a thing it moved (D-52).
       role: accounting
       type: IList<ElementId>
     - name: findings

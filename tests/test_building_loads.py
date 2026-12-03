@@ -56,7 +56,10 @@ scratch_audit.plant()
 
 PROJECT = {"design_weather": "doha-0.4", "room_dry_bulb_c": 24, "room_rh_pct": 50,
            "supply_dry_bulb_c": 13, "ground_reflectance": 0.2,
-           "outside_surface_coefficient_w_m2k": 17, "heating_outdoor_dry_bulb_c": 10,
+           "outside_surface_coefficient_w_m2k": 17,
+           # Asked since 2026-12-03 (row 5b-331, the owner's answer on issue #922): the
+           # inside film added to Revit's layer-only U. ASHRAE's still-air vertical figure.
+           "inside_surface_coefficient_w_m2k": 8.29, "heating_outdoor_dry_bulb_c": 10,
            "heating_room_dry_bulb_c": 21, "unconditioned_temp_c": 35,
            "heating_unconditioned_temp_c": 18, "ground_temp_c": 25, "altitude_m": 10}
 OFFICE = {"people_per_m2": 0.1, "sensible_w_each": 75, "latent_w_each": 55,
@@ -412,7 +415,84 @@ def test_review2_n3_a_floor_open_below_or_over_an_unconditioned_space_is_not_gro
     # Over a store: the unconditioned temperatures, cooling and heating.
     assert store["cooling"]["peak"]["total_w"] > ground["cooling"]["peak"]["total_w"]
     heat = dict((c["name"], c["w"]) for c in store["heating"]["components"])
-    assert heat["Roof (40)"] == 20.0 * 0.3 * (21 - 18)                # heating_unconditioned 18 C
+    # heating_unconditioned 18 C. Since 2026-12-03 (row 5b-331, the owner's answer on issue
+    # #922) the type's layer-only U 0.3 has the inside film added on BOTH sides, the
+    # space beyond being unconditioned air: by hand, 1 / (1/0.3 + 2/8.29) = 0.27975 W/m2.K,
+    # so 20 m2 x 0.27975 x 3 K = 16.785 W, where it was 20 x 0.3 x 3 = 18 W.
+    by_hand = 20.0 * (1.0 / (1.0 / 0.3 + 2.0 / 8.29)) * (21 - 18)
+    assert abs(heat["Roof (40)"] - by_hand) < 1e-3, (heat["Roof (40)"], by_hand)
+
+
+def _office_101_shaped():
+    """The ROOM take-off with a partition to an unconditioned store added, at Office 101's
+    100 mm blockwork by its layers - Revit's U 8.78 (NEEDS-CHECKING Group CC)."""
+    d = copy()
+    d["types"]["p"] = {"name": "Blockwork 100", "category": "Walls", "u_w_m2k": 8.78,
+                       "shgc": None, "absorptance": 0.7}
+    d["spaces"][0]["faces"].append(
+        {"element": 13, "type": "p", "side": "wall", "normal": [0.0, 1.0, 0.0],
+         "area_m2": 10.0, "beyond": "unconditioned", "beyond_space": None, "openings": []})
+    return d
+
+
+def test_5b331_the_air_films_are_added_to_revits_layer_only_u():
+    # FRAGMENT-ISSUES 5b-331, the owner's answer on issue #922 (2026-12-03): "add inside
+    # and outside air films (ASHRAE U-values include them)". With the hand check's own
+    # inside film, R 0.12 (hi = 1/0.12), and ho 17:
+    #   partition, inside film both sides: 1 / (1/8.78 + 0.24)          = 2.826 -> 2.83,
+    #       the figure Group CC's hand check of Office 101 gave (Revit's 8.78 before);
+    #   outside wall: 1 / (1/0.5 + 0.12 + 1/17)                         = 0.45896;
+    #   roof:         1 / (1/0.3 + 0.12 + 1/17)                         = 0.28473;
+    #   the window's 2.8 is a product's whole U and is taken as given.
+    t = T.read(_office_101_shaped())
+    project = dict(PROJECT, inside_surface_coefficient_w_m2k=1 / 0.12)
+    i = B.monthly_inputs(t, t.spaces[0], project, OFFICE)
+    part = dict((r["name"], r["u_w_m2k"]) for r in i["partitions"])
+    walls = dict((r["name"], r["u_w_m2k"]) for r in i["walls"])
+    roofs = dict((r["name"], r["u_w_m2k"]) for r in i["roofs"])
+    windows = dict((r["name"], r["u_w_m2k"]) for r in i["windows"])
+    assert abs(part["Blockwork 100 (13)"] - 1 / (1 / 8.78 + 0.24)) < 1e-5, part
+    assert round(part["Blockwork 100 (13)"], 2) == 2.83, part
+    assert abs(walls["Ext wall (10)"] - 1 / (1 / 0.5 + 0.12 + 1 / 17.0)) < 1e-5, walls
+    assert abs(roofs["Roof (12)"] - 1 / (1 / 0.3 + 0.12 + 1 / 17.0)) < 1e-5, roofs
+    assert windows["Window 1200 (11)"] == 2.8, windows
+    # Heating takes the same U-values, and a floor on the ground the inside film only.
+    h = B.heating_inputs(t, t.spaces[0], project, OFFICE)
+    heat = dict((r["name"], r["u_w_m2k"]) for r in h["surfaces"])
+    assert heat["Blockwork 100 (13)"] == part["Blockwork 100 (13)"], heat
+    # And the run says so.
+    r = B.run(t, project, {"Office": OFFICE})
+    assert r["spaces"][0]["status"] == "ok", r["spaces"][0]["why"]
+    assert B.FILMS_NOTE in r["notes"]
+
+
+def test_5b331_the_inside_film_is_asked_never_assumed():
+    # D-33: the inside coefficient is a value Heron asks for, with ASHRAE's table offered.
+    project = dict(PROJECT)
+    del project["inside_surface_coefficient_w_m2k"]
+    asked = dict((a["input"], a) for a in B.needs(T.read(copy()), project, {"Office": OFFICE}))
+    assert "inside_surface_coefficient_w_m2k" in asked, sorted(asked)
+    assert "surface_films" in (asked["inside_surface_coefficient_w_m2k"]["offer"] or "")
+    r = B.run(T.read(copy()), project, {"Office": OFFICE})
+    assert r["spaces"][0]["status"] == "missing" and r["building"]["block_w"] == 0
+
+
+def test_5b331_people_are_kept_as_the_fraction_the_density_gives():
+    # FRAGMENT-ISSUES 5b-331: Office 101's 27.035 m2 at 0.05 people a m2 is 1.35175
+    # people - in the gains and in the outdoor air, never rounded to 1. By hand:
+    #   people 0.05 x 27.035 = 1.35175; outdoor air 1.35175 x 2.5 + 27.035 x 0.3 = 11.490 L/s
+    #   (rounded to 1 person it was 2.5 + 8.1105 = 10.6105 L/s).
+    d = copy()
+    d["spaces"][0]["area_m2"] = 27.035
+    t = T.read(d)
+    office = dict(OFFICE, people_per_m2=0.05)
+    i = B.monthly_inputs(t, t.spaces[0], PROJECT, office)
+    assert abs(i["people"]["count"] - 1.35175) < 1e-9, i["people"]
+    assert abs(i["outdoor_air_ls"] - (1.35175 * 2.5 + 27.035 * 0.3)) < 1e-9, i["outdoor_air_ls"]
+    r = B.run(t, PROJECT, {"Office": office})
+    s = r["spaces"][0]
+    assert s["status"] == "ok", s["why"]
+    assert abs(s["air"]["people"] - 1.35175) < 1e-9, s["air"]
 
 
 def test_review2_n2_an_override_cleared_on_the_page_is_cleared():

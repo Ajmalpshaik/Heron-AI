@@ -35,6 +35,21 @@
 // The host's containers are still asked first; a link's only where none of the
 // host's was taken.
 //
+// VERSION 4 (2026-12-03, row 5b-2057, issue #1457): A DEVICE IN THE CEILING
+// VOID IS COUNTED IN THE ROOM BELOW IT - the owner's rule, accepted on issue
+// #923 (row 5b-175, Q3) and #1457: plan position at the room's own height, on
+// its own storey. On a scratch copy of Revit 2020's MEP sample this put 4 of
+// 98 Level 1 air terminals in a room, where ASSIGN_LOCATION_DATA wrote a room
+// on 97 and both agreed for spaces. The in-plan test asked only at the
+// element's own point and at the container's location-point height; it now
+// also asks at the MID-HEIGHT of the container's own box, first, as
+// ASSIGN_LOCATION_DATA does - a height that is inside the room's volume
+// whatever its base offset. And the top of its storey is the larger of the
+// next storey level up and the container's own top (its Upper Limit and Limit
+// Offset), as ASSIGN_LOCATION_DATA's is. Which of the two gave 4 against 97 was
+// not run; the owed Revit run says. findings counts the elements taken in plan
+// above a container's volume. Every other rule is version 3's.
+//
 // VERSION 3: A ROOM'S NAME IS ITS NAME PARAMETER. Revit's `Name` of a room or
 // space already carries its number, so version 2's label read "Room 1 1"
 // (its own proof). The label is ROOM_NAME and the number, as
@@ -317,6 +332,28 @@ Func<SpatialElement, Tuple<double, bool>> storeyOf = container =>
 
 var tiesTakenFirst = 0;
 var otherStoreyOnly = 0;
+// VERSION 4: elements taken in plan of a container while above its volume -
+// in the ceiling void of the room below.
+var aboveItsVolume = 0;
+
+// VERSION 4: each container's own box, in its own document - read once.
+var boxCache = new Dictionary<Document, Dictionary<ElementId, BoundingBoxXYZ>>();
+Func<SpatialElement, BoundingBoxXYZ> boxOf = container =>
+{
+    Dictionary<ElementId, BoundingBoxXYZ> inDoc;
+    if (!boxCache.TryGetValue(container.Document, out inDoc))
+    {
+        inDoc = new Dictionary<ElementId, BoundingBoxXYZ>();
+        boxCache[container.Document] = inDoc;
+    }
+    BoundingBoxXYZ box;
+    if (!inDoc.TryGetValue(container.Id, out box))
+    {
+        try { box = container.get_BoundingBox(null); } catch (Exception) { box = null; }
+        inDoc[container.Id] = box;
+    }
+    return box;
+};
 
 // The container for one point among a list of them, each with the transform
 // INTO its document (null for this model's own): -1 when none is taken.
@@ -337,13 +374,25 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
         if (asRoom == null && asSpace == null) continue;
         var at = container.Location as LocationPoint;
         var floorZ = at != null && at.Point != null ? at.Point.Z : local.Z;
+        var box = boxOf(container);
 
         bool inside, inPlan;
         try
         {
             inside = asRoom != null ? asRoom.IsPointInRoom(local) : asSpace.IsPointInSpace(local);
-            var atFloor = new XYZ(local.X, local.Y, floorZ);
-            inPlan = inside || (asRoom != null ? asRoom.IsPointInRoom(atFloor) : asSpace.IsPointInSpace(atFloor));
+            inPlan = inside;
+            // VERSION 4: in plan at the mid-height of the container's own box
+            // first - inside its volume whatever its base offset.
+            if (!inPlan && box != null)
+            {
+                var atMid = new XYZ(local.X, local.Y, (box.Min.Z + box.Max.Z) / 2.0);
+                inPlan = asRoom != null ? asRoom.IsPointInRoom(atMid) : asSpace.IsPointInSpace(atMid);
+            }
+            if (!inPlan)
+            {
+                var atFloor = new XYZ(local.X, local.Y, floorZ);
+                inPlan = asRoom != null ? asRoom.IsPointInRoom(atFloor) : asSpace.IsPointInSpace(atFloor);
+            }
         }
         catch (Exception) { continue; }
         if (!inPlan) continue;
@@ -355,7 +404,11 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
             var storey = storeyOf(container);
             var above = local.Z - floorZ;
             if (above < -tolerance && storey.Item2) { otherStorey = true; continue; }        // below its floor
-            if (storey.Item1 >= 0 && above >= storey.Item1 - tolerance) { otherStorey = true; continue; } // above its storey
+            // VERSION 4: the top of its storey is the larger of the next storey
+            // level up and the container's own top.
+            var top = storey.Item1;
+            if (top >= 0 && box != null) top = Math.Max(top, box.Max.Z - floorZ);
+            if (top >= 0 && above >= top - tolerance) { otherStorey = true; continue; } // above its storey
             rank = above >= -tolerance ? 1 : 2;      // 2: below the lowest storey's floor
             gap = Math.Abs(above);
         }
@@ -366,6 +419,7 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
         else if (rank == bestRank && Math.Abs(gap - bestGap) <= tolerance) tie = true;
     }
     if (best >= 0 && tie) tiesTakenFirst++;
+    if (best >= 0 && bestRank == 1) aboveItsVolume++;
     return Tuple.Create(best, otherStorey);
 };
 
@@ -491,6 +545,10 @@ if (otherStoreyOnly > 0)
     findings.Add(string.Format("{0} element(s) were in plan only of a {1} on ANOTHER STOREY - below its floor or "
         + "above its storey - and are counted in none: a {1} is taken only for an element inside it or on its "
         + "own storey (version 3, row 5b-1858)", otherStoreyOnly, kind == "room" ? "room" : "space"));
+if (aboveItsVolume > 0)
+    findings.Add(string.Format("{0} element(s) sat above their {1}'s volume - in the ceiling void - and were counted "
+        + "in the {1} below them, on its storey (version 4, row 5b-2057)", aboveItsVolume,
+        kind == "room" ? "room" : "space"));
 if (tiesTakenFirst > 0)
     findings.Add(string.Format("{0} element(s) were equally in two {1}s - overlapping ones - and were counted in "
         + "the first", tiesTakenFirst, kind == "room" ? "room" : "space"));

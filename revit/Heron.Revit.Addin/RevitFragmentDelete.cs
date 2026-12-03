@@ -53,6 +53,10 @@ namespace Heron.Revit.Addin
     ///
     /// AN ELEMENT WITH NO CATEGORY IS NAMED BY ITS KIND (ListedAs, 5b-1700):
     /// "(no category) SketchPlane", not "(no category)" alone.
+    ///
+    /// REVIT'S OWN ON A LINE OF ITS OWN (D-228, rows 5b-1579 and 5b-1700):
+    /// its Automatic Sketch Dimensions, and a kind with no category the same
+    /// run deleted and made again - still counted, still asked.
     /// </summary>
     internal static partial class RevitFragment
     {
@@ -178,6 +182,11 @@ namespace Heron.Revit.Addin
             }
 
             var going = changed.DeletedIds.ToList();
+
+            // WHAT THE SAME RUN MADE, read while it is still in the model -
+            // the rollback takes it away. Only kinds with no category count,
+            // so the box can say which of them Revit remade (5b-1700, D-228).
+            var madeAgain = KindsMadeAgain(target, changed.Added);
             var measured = RollBackAndCheck(group, target, watch);
 
             if (sendsOut)
@@ -197,7 +206,7 @@ namespace Heron.Revit.Addin
             }
 
             var refused = AskToDelete(app, target, name, request, going, changed.Added.Count,
-                                      changed.Changed.Count, measured, out confirmed);
+                                      changed.Changed.Count, measured, madeAgain, out confirmed);
             if (confirmed == null) return refused;
             again = true;
             return null;
@@ -223,6 +232,7 @@ namespace Heron.Revit.Addin
         private static string AskToDelete(UIApplication app, Document target, string name,
                                           string request, IList<ElementId> going, int added,
                                           int altered, HeronRollbackWitness.Outcome measured,
+                                          ICollection<string> madeAgain,
                                           out ConfirmedDelete confirmed)
         {
             confirmed = null;
@@ -238,7 +248,9 @@ namespace Heron.Revit.Addin
             {
                 ElementId root;
                 var withWhat = with.TryGetValue(id, out root) ? ListedAs(target, root) : null;
-                rows.Add(new HeronDeleteQuestion.Going(id.ToString(), ListedAs(target, id), withWhat));
+                var listed = ListedAs(target, id);
+                rows.Add(new HeronDeleteQuestion.Going(id.ToString(), listed, withWhat,
+                    HeronDeleteQuestion.RevitsOwn(listed, IsAutomaticDimension(target, id), madeAgain)));
             }
 
             UIDocument front = null;
@@ -469,6 +481,46 @@ namespace Heron.Revit.Addin
                 kind = null;
             }
             return HeronDeleteQuestion.WithoutCategory(kind);
+        }
+
+        /// <summary>
+        /// The kinds with no category the run ADDED - "(no category) Sketch" -
+        /// as ListedAs names them, read before the rollback. Null when more
+        /// were added than GoesWithCap: then nothing is called remade, and the
+        /// box lists every element as before - the safe side (D-228).
+        /// </summary>
+        private static ICollection<string> KindsMadeAgain(Document doc, ICollection<ElementId> added)
+        {
+            if (added == null || added.Count > HeronDeleteQuestion.GoesWithCap) return null;
+            var kinds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var id in added)
+            {
+                if (CategoryName(doc, id) != null) continue;
+                kinds.Add(ListedAs(doc, id));
+            }
+            return kinds;
+        }
+
+        /// <summary>
+        /// Is this one of Revit's Automatic Sketch Dimensions (OST_WeakDims)?
+        /// By the category's id, and by its English name as well, so a wrong
+        /// id lists it as before rather than hiding anything (row 5b-1579).
+        /// Never throws.
+        /// </summary>
+        private static bool IsAutomaticDimension(Document doc, ElementId id)
+        {
+            try
+            {
+                var element = doc.GetElement(id);
+                if (element == null || element.Category == null) return false;
+                return element.Category.Id.Equals(new ElementId(BuiltInCategory.OST_WeakDims))
+                    || string.Equals(element.Category.Name, HeronDeleteQuestion.AutomaticSketchDimensions,
+                                     StringComparison.Ordinal);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         /// <summary>
