@@ -9,10 +9,20 @@ semantic-identity: "make interior elevations looking out from inside a room"
 kind: action
 domain: revit.views
 capability: CREATE_ROOM_ELEVATIONS
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 3 (2026-12-04) - A POINT OUTSIDE EVERY ROOM MADE AN ELEVATION, AND
+# THE FIRST ELEVATION VIEW TYPE WAS TAKEN UNASKED, still DRAFT. FRAGMENT-ISSUES
+# row 5b-2169, issue #1771, Revit 2024 (NEEDS-CHECKING Group SG, SG2). The
+# origin is now looked up in the plan's level and phase: in no room and no
+# space, nothing is made and the refusal says so. `viewTypeName` (optional)
+# names the Elevation view type; left out, one whose name says Interior is
+# taken before the first, and the note says which. impl/ changed, so the
+# version 2 run no longer describes the code: DRAFT until SG2 is run
+# again (D-30).
+#
 # VERSION 2 (2026-12-03) - THE SUCCESS NOTE IS `note`, NOT `refused`, and back
 # to DRAFT. FRAGMENT-ISSUES row 120 (issue #912, the owner's answer that day):
 # "N elevation(s) made, pointing in the marker's DEFAULT directions ..." was
@@ -66,6 +76,15 @@ contract:
     - name: scale
       type: int
       source: request
+    # VERSION 3 (row 5b-2169). The Elevation view type the marker is made
+    # from, by its name as the Type Selector shows it. Left out ("none"): one
+    # whose name says Interior, else the first - the note names the one taken.
+    # A name no Elevation type has is refused, with the names there are.
+    - name: viewTypeName
+      type: string
+      source: request
+      optional: true
+      absent: none
   provides:
     - name: marker
       role: result

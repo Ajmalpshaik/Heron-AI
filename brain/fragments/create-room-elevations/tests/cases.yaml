@@ -12,7 +12,30 @@ positive:
   - given: a marker placed in a ceiling plan
     expect: accepted - a ceiling plan is a plan, and the elevations take its phase
 
+  - given: >
+      VERSION 3, POSITIVE. A point inside a room (Snowdon Towers L2, inside
+      "Studio Unit 203" at -9546, 10232), slotCount 4, viewTypeName left out
+    expect: >
+      a type whose name says Interior taken if the project has one, and the
+      note naming the room and the type; read the marker's MaximumViewCount -
+      4 views made where it holds 4. Then once with viewTypeName naming another
+      Elevation type, and that type used
+
 negative:
+  - given: >
+      VERSION 3 (row 5b-2169). A point inside no room and no space on the plan's
+      level - Snowdon Towers L2 at 200000, 200000 - slotCount 1
+    expect: >
+      nothing made: no marker, `created` empty, and `refused` saying the point is
+      inside no room and no space on that plan, in its phase, and to give a
+      point inside the room
+
+  - given: >
+      VERSION 3. viewTypeName naming no Elevation view type ("No Such Type"), at
+      a point inside a room
+    expect: >
+      nothing made, and `refused` naming the project's Elevation view types
+
   - given: a ROTATED room
     expect: >
       four views made, AND the report saying they point in the marker's default

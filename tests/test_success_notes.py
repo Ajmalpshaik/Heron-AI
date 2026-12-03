@@ -70,8 +70,10 @@ def main():
         note = roles.get("note") or {}
         check(note.get("type") == "string" and HF.provide_role(note) != "result",
               "the card declares note, a string that is never a finding")
-        check(card.status == "DRAFT" and str(card.data.get("version")) == "2",
-              "and is DRAFT at version 2, its C# having moved under a proof (%s v%s)"
+        # At least 2: a later version (create-room-elevations v3, row 5b-2169)
+        # keeps the note and is still DRAFT.
+        check(card.status == "DRAFT" and int(card.data.get("version") or 0) >= 2,
+              "and is DRAFT at version 2 or later, its C# having moved under a proof (%s v%s)"
               % (card.status, card.data.get("version")))
         check(HF.provide_role(roles.get("refused") or {}) == "refusal",
               "its refused is a declared refusal")
