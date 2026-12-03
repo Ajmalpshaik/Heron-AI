@@ -161,7 +161,7 @@ purpose: |
 
 # The words the modeller says before sending an IFC.
 utterances:
-  - "check the model before I export IFC: duplicate elements, building storeys"
+  - check the model before I export IFC
   - "is anything going to be lost in the IFC: find duplicate elements and GUIDs"
   - find which elements will come out as proxies, and duplicates, before IFC
   - find duplicate IFC GUIDs
