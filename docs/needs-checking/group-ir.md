@@ -47,7 +47,7 @@ Routing was measured on four backends, main against the branch, on a frozen sent
 back as the placed connector's `AllowsSlopeAdjustments`; and which domains' connectors carry a Utility box
 at all - version 4 asks any connector and refuses by name one that has none.
 
-Never on the owner's own families. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two
+Never on the owner's own families. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two
 Revits are connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |

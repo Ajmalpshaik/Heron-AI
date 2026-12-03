@@ -35,7 +35,7 @@ Compiled for Revit 2020 to 2027 on 2026-10-07. **Measured on scratch families on
 
 **THE ARRANGEMENT - KEPT, in a new scratch family `SpringProof`**, made 2026-10-07 by
 `CREATE_FAMILY_DOCUMENT` from *Metric Generic Model* (Revit 2024, session 9240), reached by `--in
-SpringProof` on every line, `HERON_CLIENT_ID=ajmal-pc` and `< /dev/null`:
+SpringProof` on every line, `HERON_CLIENT_ID=heron-pc` and `< /dev/null`:
 
 ```
 fragment --in SpringProof add-family-parameters --write --apply --set "parameterNames=Mean Radius, Wire Radius, Half Pitch, Odd Size" --set kind=length --set instance=false --set parameterGroup=

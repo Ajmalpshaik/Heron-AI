@@ -42,7 +42,7 @@ the missing `listType`.
 **A NEW SCRATCH PROJECT, never a working model and never any 4355-* model.** Revit 2020 first: a project
 from the default metric template, saved as *Heron Note List Test.rvt*. Nothing drawn - the Level 1 floor
 plan and the template's "2.5mm Arial" text type are all it needs; press the Default 3D View button once
-so that `{3D}` exists for HE7. With `HERON_CLIENT_ID=ajmal-pc`,
+so that `{3D}` exists for HE7. With `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null` on every line. Each `validate
 --write` row is ROLLED BACK: look at the Level 1 plan after each anyway - no note may be left.
 

@@ -54,7 +54,7 @@ card that claims it; *"raise the ducts 200"* now reaches `MOVE_ELEMENTS`, which 
 model. Every run below is rolled back unless the modeller keeps it. The job file is
 [`tools/jobs/analytical-elements-mg-2026-11-02.yaml`](../../tools/jobs/analytical-elements-mg-2026-11-02.yaml)
 (the create and the adjust; `--dry-run` reads it back and sends nothing). Every line below with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|

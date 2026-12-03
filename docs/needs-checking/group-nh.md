@@ -39,7 +39,7 @@ out, and the chat's side waits as long. Built and compiled for all eight release
 
 **The model - a SAVED scratch project, never a working model.** File, New, Project, the metric architectural
 template, saved as "Heron Pick Test" under `%TEMP%\heron-work\pick`, **Revit 2024**. Every call with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`. The card
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`. The card
 opens no transaction, so nothing is rolled back and nothing is kept: the model must read the same after every row.
 
 **The arrangement (NH0), by hand:** in the floor plan "Level 1", Architecture, Model Line, one straight line

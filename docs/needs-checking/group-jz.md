@@ -48,7 +48,7 @@ stand on one, are not known here.** Every run rolled back. The job file is
 (`--dry-run` reads it back and sends nothing). **Its two plan views and its type are left for JZ1 to
 read** and are marked in the file; until they are filled in, no view answers to them and the setup should
 stop there, before the foundation runs - expected, NOT RUN. Every line below with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
