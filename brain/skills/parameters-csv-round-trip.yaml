@@ -239,7 +239,7 @@ purpose: |
        comparison, under BLANKED ON PURPOSE, and is not in the small file:
        emptying a value is a change of its own and a yes of its own (D-33,
        Article 7), never slipped in.
-       -> WRITE_ELEMENT_PARAMETERS (PROVEN) with clear=true is Revit's own
+       -> WRITE_ELEMENT_PARAMETERS (DRAFT) with clear=true is Revit's own
           clear, for a number, a tick box, a reference or text alike, on the
           elements named, one parameter at a time - its own change, asked
           for by name.

@@ -63,7 +63,7 @@ purpose: |
      -> CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with the template the modeller
         NAMES - Generic Model Adaptive - and the .rfa path the modeller NAMES,
         or the modeller starts it; Heron never picks either (D-33). Then
-        ACTIVATE_DOCUMENT (PROVEN) and revit_use_this_model (family-creation
+        ACTIVATE_DOCUMENT (DRAFT) and revit_use_this_model (family-creation
         Stage 0 item 1).
      -> REPORT_FAMILY_TEMPLATE (PROVEN): it must read as an adaptive
         component; the points and lines it already holds.
@@ -163,7 +163,7 @@ purpose: |
         Its file's time is checked on disk BEFORE the load - the card's
         proof saved another open document, not the family in front.
   2. Load it into a test project (family-creation Stage 12).
-     -> ACTIVATE_DOCUMENT (PROVEN), revit_use_this_model; LOAD_FAMILY
+     -> ACTIVATE_DOCUMENT (DRAFT), revit_use_this_model; LOAD_FAMILY
         (PROVEN, version 4) with the .rfa's path.
   3. Place it by its points, in click order.
      -> the modeller clicks the points in order; or PLACE_ADAPTIVE_COMPONENTS

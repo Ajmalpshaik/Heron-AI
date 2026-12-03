@@ -92,7 +92,7 @@ purpose: |
         Admin) makes a project from the .rte template they NAME, saved to the
         .rvt path they NAME - its proof ran a family template, and the .rte
         to .rvt project route is not in it (its card), so the file is
-        checked on disk; then ACTIVATE_DOCUMENT (PROVEN) with that path and
+        checked on disk; then ACTIVATE_DOCUMENT (DRAFT) with that path and
         revit_use_this_model. Heron never picks a template or a path.
   2. Check the model has a file and when it was last saved.
      -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says

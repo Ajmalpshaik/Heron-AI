@@ -111,7 +111,7 @@ purpose: |
        .rfa path the modeller NAMES - a name alone is looked up in Revit's
        own template folder - saves it there and opens it in a window. Run
        from a family Heron is working in, it may only save it and give
-       `openNext`: ACTIVATE_DOCUMENT (PROVEN) with that path opens it. Then
+       `openNext`: ACTIVATE_DOCUMENT (DRAFT) with that path opens it. Then
        revit_use_this_model puts the chat on it, because revit_read reads
        the model the chat is pinned to, not the one in front. Heron never
        picks a template or a path itself (D-33).
@@ -860,7 +860,7 @@ purpose: |
        b. CREATE_FAMILY_DOCUMENT (PROVEN, Admin) from the host - its template
           and the part's file are asked for. It opens the part in a window,
           or, run from the host in front, saves it and gives `openNext`:
-          ACTIVATE_DOCUMENT (PROVEN) with that path opens it. An answer lost
+          ACTIVATE_DOCUMENT (DRAFT) with that path opens it. An answer lost
           while a window opens is never repeated: check what is open first -
           REPORT_OPEN_DOCUMENTS (DRAFT) is that read; it runs and says
           DRAFT, so confirm it - the modeller says which windows are open
@@ -870,7 +870,7 @@ purpose: |
           release.
        d. STOP AND SHOW THE MODELLER THE PART. Nothing goes into the host
           until the modeller says it is right.
-       e. ACTIVATE_DOCUMENT (PROVEN) aimed at the host, with the host's file -
+       e. ACTIVATE_DOCUMENT (DRAFT) aimed at the host, with the host's file -
           the host in front again.
        f. SAVE_DOCUMENT (PROVEN, Publish) aimed at the host, documentPath the
           part's file, closeWindow=true - saved, its window closed. LOAD_FAMILY
@@ -1131,7 +1131,7 @@ purpose: |
         and the .rvt path the modeller names - a .rte makes a project (its
         card's proof run made a family; the project route is on the same card
         but not in that run, so read its reply); or a scratch project the
-        modeller opens. ACTIVATE_DOCUMENT (PROVEN) and revit_use_this_model to
+        modeller opens. ACTIVATE_DOCUMENT (DRAFT) and revit_use_this_model to
         work in it; then LOAD_FAMILY (PROVEN) with the .rfa's path. A family
         of the same name already loaded is refused; reload=true, after a fix,
         is asked for, never assumed.
@@ -1186,7 +1186,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   Back in the family first: Stage 12 put the chat on the test project, so
-  ACTIVATE_DOCUMENT (PROVEN) with the .rfa's path and revit_use_this_model
+  ACTIVATE_DOCUMENT (DRAFT) with the .rfa's path and revit_use_this_model
   before any item below reads or changes the family.
   1. Create a type catalogue when the family has many types and requires
      one.
