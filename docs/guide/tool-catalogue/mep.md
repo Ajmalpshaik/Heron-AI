@@ -399,7 +399,7 @@ Checks each diffuser and grille against what it is physically joined to and flag
 3. In a Claude chat, ask in your own words, for example *"check the air terminals are on the right air system"*.
 4. Heron answers in the chat. Nothing in the model changes.
 
-Other ways to ask: *"flag a supply diffuser tapped into a return duct"* · *"find grilles on the wrong duct system"*
+Other ways to ask: *"flag a supply diffuser tapped into a return duct"* · *"which grilles sit on the wrong air system"*
 
 <a id="check-fixture-connectivity"></a>
 
