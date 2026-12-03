@@ -9,6 +9,9 @@
 """
 The values a fragment door sends, and the lines it prints of what came back:
 
+    _in_units          every number a card declares a unit for, in mm, m2 or
+                       m3 and labelled - the one place a reply converts one
+                       (row 5b-1158)
     _values_array      "name=value" lines into the {name, value} objects the
                        add-in reads (D-54: values cross as text)
     _ignored_lines     the values a capability did not take, said as IGNORED
@@ -33,6 +36,58 @@ which runs as `__main__` and would run a second time.
 The entry file imports each of them by name, so `heron_mcp_server._values_array`
 is still there for a suite that reads it off that module.
 """
+
+
+def _in_units(provides, entries, units):
+    """
+    (provides, entries) with every number the card declares a unit for shown
+    in mm, m2 or m3 and labelled - THE ONE PLACE A REPLY CONVERTS A UNIT.
+
+    Row 5b-1158, the owner's answer on issue #912, 2026-12-03: "each card says
+    what unit each result is in; the reply converts to mm and m2 and labels
+    them, in one place". `units` is heron_brain.result_units(folder) -
+    {name: (unit, label, factor)}; a factor of None is a unit already metric,
+    labelled and never converted. A value that is not a plain number - a
+    count line, a sentence, "(null)" - is left exactly as it came, and so is
+    every output the card gives no unit: never guessed. Revit's own figure is
+    kept beside a converted one, so the conversion can be checked.
+
+    A dictionary's entries (`providesEntries`) are converted entry by entry.
+    """
+    if not units:
+        return provides, entries
+
+    def number(text):
+        try:
+            value = float(str(text).strip())
+        except (TypeError, ValueError):
+            return None
+        return value if value == value and abs(value) != float("inf") else None
+
+    def shown(text, unit, label, factor):
+        value = number(text)
+        if value is None:
+            return text
+        if factor is None:
+            return "%s %s" % (str(text).strip(), label)
+        places = {"mm": 1}.get(label, 3 if label.endswith("\u00b3") else 2)
+        converted = ("%.*f" % (places, value * factor)).rstrip("0").rstrip(".")
+        return "%s %s (Revit's %s, in %s)" % (converted, label,
+                                              str(text).strip(), unit)
+
+    out = dict(provides) if isinstance(provides, dict) else provides
+    if isinstance(out, dict):
+        for name, (unit, label, factor) in units.items():
+            if name in out:
+                out[name] = shown(out[name], unit, label, factor)
+    sent = dict(entries) if isinstance(entries, dict) else entries
+    if isinstance(sent, dict):
+        for name, (unit, label, factor) in units.items():
+            table = sent.get(name)
+            if isinstance(table, dict):
+                sent[name] = dict((key, shown(value, unit, label, factor))
+                                  for key, value in table.items())
+    return out, sent
 
 
 def _values_array(values):
@@ -122,7 +177,8 @@ def _ignored_lines(undeclared, takeable):
     ]
 
 
-def _provides_lines(provides, entries=None, items=None, constants=None, unprinted=False):
+def _provides_lines(provides, entries=None, items=None, constants=None, units=None,
+                    unprinted=False):
     """
     What a fragment left behind, one aligned line each - both doors, one copy.
 
@@ -217,6 +273,13 @@ def _provides_lines(provides, entries=None, items=None, constants=None, unprinte
     """
     if not isinstance(provides, dict) or not provides:
         return ([], []) if unprinted else []
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, in mm, m2 or m3 and labelled
+    # (row 5b-1158) - `units` is heron_brain.result_units(folder), converted
+    # by `_in_units` before anything below reads a value.
+    # Asked only when there are units, so the function still runs on its own
+    # where a suite lifts it out of this file.
+    if units:
+        provides, entries = _in_units(provides, entries, units)
 
     def is_code(value):
         text = str(value).strip()

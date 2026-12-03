@@ -4,6 +4,15 @@
 # to a card of its own when main's #795 proved that card's version 2, built
 # 2026-11-02 in a cloud session with no Revit. NOT RUN.
 #
+# 2026-12-03: CONNECT_INTO_MAIN was merged back into CONNECT_AIR_TERMINALS
+# (its version 4) and is DEPRECATED - the owner's answer on issue #922, row
+# 5b-1570. The two Connect Into jobs below run `connect-air-terminals` now,
+# with the same values; their results count for NEEDS-CHECKING Group PZ
+# (PZ8 to PZ10) as well as LP3 to LP5. Their setup selects with
+# `filter-elements-by-category` (its `categories`), since
+# `select-by-category-name` is retired and batch-prove refuses it as a step
+# (row 5b-1980).
+#
 #     python tools/batch-prove.py tools/jobs/flex-and-connect-into-lp-2026-11-02.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/flex-and-connect-into-lp-2026-11-02.yaml
 #
@@ -61,18 +70,18 @@ jobs:
       If the type's name in this template differs, write it here - never on
       the card.
 
-  - fragment: connect-into-main
+  - fragment: connect-air-terminals
     expect: created
     in: "connect-lp"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
-      categoryName: "Air Terminals"
+      categories: "Air Terminals"
       inViewOnly: "FloorPlan: Level 1"
       ducts: "Ducts"
       maxDistanceMm: 1500
     negative-set:
-      categoryName: "Air Terminals"
+      categories: "Air Terminals"
       inViewOnly: "FloorPlan: Level 1"
       ducts: "Ducts"
       maxDistanceMm: 10
@@ -83,18 +92,18 @@ jobs:
       in Revit that id is the takeoff on the duct. Read `moved` - the
       held-proof question (row 5b-187) - and record it.
 
-  - fragment: connect-into-main
+  - fragment: connect-air-terminals
     expect: created
     in: "sink-lp"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
-      categoryName: "Plumbing Fixtures"
+      categories: "Plumbing Fixtures"
       inViewOnly: "FloorPlan: Level 1"
       ducts: "Pipes"
       maxDistanceMm: 1500
     negative-set:
-      categoryName: "Plumbing Fixtures"
+      categories: "Plumbing Fixtures"
       inViewOnly: "FloorPlan: Level 1"
       ducts: "Ducts"
       maxDistanceMm: 1500

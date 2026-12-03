@@ -124,7 +124,7 @@ purpose: |
   family-creation Stages 2 to 6 hold - planes, labels, forms locked to
   planes, subcategories, voids - with THE OPENING THE LIGHT LEAVES BY.
      -> CREATE_REFERENCE_PLANES (PROVEN), SET_FAMILY_PLANE_REFERENCE
-        (PROVEN), LABEL_FAMILY_DIMENSION (PROVEN); EXTRUDE_BETWEEN_PLANES
+        (PROVEN), LABEL_FAMILY_DIMENSION (DRAFT); EXTRUDE_BETWEEN_PLANES
         (PROVEN), CREATE_FAMILY_FORMS (PROVEN), LOCK_FORM_TO_PLANES (PROVEN),
         LABEL_FAMILY_RADIUS (PROVEN); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
         COMBINE_FAMILY_FORMS (PROVEN), ARRAY_FAMILY_FORMS (PROVEN).
@@ -155,7 +155,7 @@ purpose: |
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A light adds:
   1. ONE LIGHT SOURCE PER FAMILY: more lights are nested fixtures.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), in the fixture family;
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), in the fixture family;
         LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); ADD_FAMILY_TYPE_PARAMETER
         (DRAFT) where the types choose a nested fixture's type - refused by
         revit_change until proved, so try it once or the modeller makes the
@@ -216,7 +216,7 @@ purpose: |
 
   STAGE 10 - FAMILY VERIFICATION
   family-creation Stage 10 holds, all of it. A light adds:
-     -> REPORT_FAMILY_FORMS (PROVEN); SET_FAMILY_LIGHT_SOURCE's own read-back
+     -> REPORT_FAMILY_FORMS (DRAFT); SET_FAMILY_LIGHT_SOURCE's own read-back
         of every light value, per type, against the datasheet; revit_view_image
         of the plan symbol.
 
@@ -231,7 +231,7 @@ purpose: |
   1. Load it into a scratch test project and place it on its host.
      -> LOAD_FAMILY (PROVEN); PLACE_HOSTED_FAMILY (PROVEN) or
         PLACE_FAMILY_ON_FACE (PROVEN) for a hosted fixture,
-        PLACE_FAMILY_INSTANCES (PROVEN) for a free-standing one; or the
+        PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) for a free-standing one; or the
         modeller places it by hand.
   2. Check the light: it renders, or shows in a lighting analysis.
      -> revit_view_image of a Realistic view (family-creation Stage 12 item

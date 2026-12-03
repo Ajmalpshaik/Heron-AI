@@ -3,6 +3,10 @@
 // `readOnly`, `absent`, `ambiguous`, `refused`, `alreadyThat`, `findings`,
 // `cleared` and `alreadyEmpty` behind.
 //
+// VERSION 8 (2026-12-03, FRAGMENT-ISSUES 5b-1827) - A LIST PARAMETER BY THE
+// WORDS PROPERTIES SHOWS, A KEY PARAMETER BY ITS KEY NAME, AND EVERY REFUSAL
+// SAYS WHY. See "A LIST PARAMETER" and "EVERY REFUSAL SAYS WHY" below.
+//
 // VERSION 7 (2026-11-16, FRAGMENT-ISSUES 5b-1703) - A BUILT-IN PARAMETER BY
 // REVIT'S OWN NAME FOR IT. See "TWO PARAMETERS CAN ANSWER TO ONE NAME" below.
 //
@@ -119,6 +123,26 @@ var ambiguous = new List<ElementId>();
 var refused = new List<ElementId>();
 var alreadyThat = new List<ElementId>();
 var findings = new List<string>();
+
+// ===========================================================================
+// EVERY REFUSAL SAYS WHY (version 8, row 5b-1827).
+// ===========================================================================
+//
+// Measured 2026-11-16 on Revit 2024 (`Heron OC Tags`, NEEDS-CHECKING OC0 step
+// 11): a wall's Location Line written "Finish Face: Exterior", and again "2",
+// came back `refused [352519]`, `written 0` and NO LINE SAYING WHY. Every
+// element turned down here now leaves a reason, one line per reason with how
+// many it covers - read-only, absent (and whether its TYPE carries it), a
+// value Revit would not take, a list choice it does not show.
+var refuseOrder = new List<string>();
+var refuseCount = new Dictionary<string, int>();
+Action<ElementId, string> refuse = (id, why) =>
+{
+    refused.Add(id);
+    if (!refuseCount.ContainsKey(why)) { refuseCount[why] = 0; refuseOrder.Add(why); }
+    refuseCount[why]++;
+};
+var absentOnType = 0;
 
 // ===========================================================================
 // A BUILT-IN NAMED BY REVIT'S OWN NAME FOR IT (version 7, row 5b-1703).
@@ -328,10 +352,76 @@ var materialSpec = materialSpecProperty == null ? null : materialSpecProperty.Ge
 // this document, read once, the first time a name is asked for.
 List<Tuple<string, ElementId, string, ElementId>> namedElements = null;
 
+// VERSION 8 (row 5b-1827): A KEY PARAMETER - the one a key schedule of the
+// element's category is keyed on, by the parameter's name. Its schedule's name
+// and every row's Key Name and id, or null when the parameter is no key. Rows
+// are the elements the key schedule view owns, as ADD_KEY_SCHEDULE_ROWS reads
+// them. Read once per parameter name and category.
+var keyCache = new Dictionary<string, Tuple<string, List<Tuple<string, ElementId>>>>();
+Func<Parameter, Tuple<string, List<Tuple<string, ElementId>>>> keyRowsFor = p =>
+{
+    string name;
+    ElementId categoryOf = null;
+    try
+    {
+        name = p.Definition == null ? "" : p.Definition.Name;
+        var owner = p.Element;
+        if (owner != null && owner.Category != null) categoryOf = owner.Category.Id;
+    }
+    catch (Exception) { return null; }
+    if (string.IsNullOrEmpty(name)) return null;
+
+    var cacheKey = name + "|" + (categoryOf == null ? "" : categoryOf.ToString());
+    Tuple<string, List<Tuple<string, ElementId>>> found;
+    if (keyCache.TryGetValue(cacheKey, out found)) return found;
+    found = null;
+    foreach (ViewSchedule schedule in new FilteredElementCollector(doc).OfClass(typeof(ViewSchedule)))
+    {
+        try
+        {
+            if (schedule.IsTemplate || !schedule.Definition.IsKeySchedule) continue;
+            if (schedule.KeyScheduleParameterName != name) continue;
+            if (categoryOf != null && !categoryOf.Equals(schedule.Definition.CategoryId)) continue;
+            var rows = new List<Tuple<string, ElementId>>();
+            foreach (var row in new FilteredElementCollector(doc, schedule.Id).WhereElementIsNotElementType())
+            {
+                var called = "";
+                try { called = row.Name ?? ""; } catch (Exception) { called = ""; }
+                rows.Add(Tuple.Create(called, row.Id));
+            }
+            found = Tuple.Create(schedule.Name, rows);
+            break;
+        }
+        catch (Exception) { continue; }
+    }
+    keyCache[cacheKey] = found;
+    return found;
+};
+
 // The id a name resolves to, or null and the reason in words.
 Func<Parameter, string, Tuple<ElementId, string>> referenceByName = (p, text) =>
 {
     var said = (text ?? "").Trim();
+
+    // VERSION 8: A KEY PARAMETER takes the Key Name of a row of its own key
+    // schedule - the words Properties shows for it. Found first, because a
+    // key row is none of the three kinds below.
+    var key = keyRowsFor(p);
+    if (key != null)
+    {
+        if (said.Length == 0) return Tuple.Create((ElementId)null, "a blank names no key of '" + key.Item1 + "'");
+        var keyHits = key.Item2.Where(k => k.Item1 == said).ToList();
+        if (keyHits.Count == 1) return Tuple.Create(keyHits[0].Item2, (string)null);
+        if (keyHits.Count == 0)
+            return Tuple.Create((ElementId)null, "no key in the key schedule '" + key.Item1 + "' is called '" + said
+                + "' - its keys are " + (key.Item2.Count == 0 ? "none"
+                    : string.Join(", ", key.Item2.Take(12).Select(k => "'" + k.Item1 + "'").ToArray())
+                      + (key.Item2.Count > 12 ? " and " + (key.Item2.Count - 12) + " more" : ""))
+                + ". Key names are matched exactly");
+        return Tuple.Create((ElementId)null, keyHits.Count + " keys in '" + key.Item1 + "' are called '" + said
+            + "' - which one is meant would be a guess");
+    }
+
     var kind = "any";
     ElementId categoryId = null;
     try
@@ -415,6 +505,100 @@ Func<Parameter, string, Tuple<ElementId, string>> referenceByName = (p, text) =>
         + string.Join(", ", hits.Take(3).Select(n => n.Item1 + " " + n.Item4).ToArray())
         + ") - which one is meant would be a guess");
 };
+
+// ===========================================================================
+// A LIST PARAMETER BY THE WORDS PROPERTIES SHOWS (version 8, row 5b-1827).
+// ===========================================================================
+//
+// A wall's Location Line, its Function, a beam's justification: Revit keeps
+// each as a WHOLE NUMBER and shows a word for it - "Finish Face: Exterior" is
+// 2. SetValueString takes neither the word nor the number for it (measured,
+// row 5b-1827), and Revit's API has no call that lists a parameter's choices.
+// So the choices are READ FROM THE PARAMETER ITSELF, once per parameter kind:
+// each whole number from 0 to 63 is set in turn, kept only where Revit then
+// HOLDS that number and shows a word for it, and the parameter is put back to
+// what it held before anything else is done - all inside the job's one
+// transaction, before its one regeneration, so it is one undo with the write.
+//
+// ONLY A PARAMETER THAT SHOWS WORDS is read this way - one whose shown text is
+// not its number. A plain whole number that did not parse is refused as that,
+// and nothing is set. The words are matched ignoring case, then ignoring
+// spaces and punctuation - "finish face exterior" is "Finish Face: Exterior" -
+// and only where exactly ONE choice matches (D-54 s3). A number is not taken
+// for a choice: the owner's answer on issue #919 was the words Properties
+// shows. A word no choice has is refused with every choice named.
+//
+// The number chosen goes into `pending` like any other number, and after the
+// one regeneration `AsInteger` must equal it before it counts as written.
+Func<Parameter, string, Tuple<int?, string>> listChoice = null;
+((Action)(() =>
+{
+    var seen = new Dictionary<string, List<Tuple<int, string>>>();
+    Func<string, string> plain = t => new string((t ?? "").Where(char.IsLetterOrDigit)
+        .Select(char.ToLowerInvariant).ToArray());
+    listChoice = (p, text) =>
+    {
+        var askedWords = (text ?? "").Trim();
+        string shown;
+        int held;
+        try { shown = p.AsValueString(); held = p.AsInteger(); }
+        catch (Exception) { shown = null; held = 0; }
+        int shownNumber;
+        if (string.IsNullOrEmpty(shown) || int.TryParse(shown.Trim(), System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture, out shownNumber))
+            return Tuple.Create((int?)null, "'" + askedWords + "' is not a whole number, and '" + parameterName
+                + "' holds a whole number");
+
+        var definition = p.Definition as InternalDefinition;
+        var builtInHere = definition == null ? BuiltInParameter.INVALID : definition.BuiltInParameter;
+        var kindKey = builtInHere != BuiltInParameter.INVALID ? builtInHere.ToString()
+            : (p.Definition == null ? "" : p.Definition.Name) + "|"
+              + (p.Element == null || p.Element.Category == null ? "" : p.Element.Category.Id.ToString());
+
+        List<Tuple<int, string>> choices;
+        if (!seen.TryGetValue(kindKey, out choices))
+        {
+            choices = new List<Tuple<int, string>>();
+            for (var n = 0; n <= 63; n++)
+            {
+                bool took;
+                try { took = p.Set(n) && p.AsInteger() == n; }
+                catch (Exception) { took = false; }
+                if (!took) continue;
+                string word;
+                try { word = p.AsValueString(); }
+                catch (Exception) { word = null; }
+                if (string.IsNullOrEmpty(word) || word.Trim() == n.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                    continue;
+                choices.Add(Tuple.Create(n, word.Trim()));
+            }
+            bool back;
+            try { back = p.Set(held) && p.AsInteger() == held; }
+            catch (Exception) { back = false; }
+            if (!back)
+                return Tuple.Create((int?)null, "'" + parameterName + "' could not be put back to '" + shown
+                    + "' after its choices were read - press Discard in Revit to take it back");
+            seen[kindKey] = choices;
+        }
+
+        if (choices.Count == 0)
+            return Tuple.Create((int?)null, "Revit showed no choices Heron could read for '" + parameterName
+                + "', so '" + askedWords + "' could not be matched to one");
+
+        var hits = choices.Where(c => string.Equals(c.Item2, askedWords, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (hits.Count == 0 && plain(askedWords).Length > 0)
+            hits = choices.Where(c => plain(c.Item2) == plain(askedWords)).ToList();
+        var numbers = hits.Select(c => c.Item1).Distinct().ToList();
+        if (numbers.Count == 1) return Tuple.Create((int?)numbers[0], (string)null);
+
+        var named = string.Join(", ", choices.Select(c => "'" + c.Item2 + "'").Distinct().ToArray());
+        if (numbers.Count == 0)
+            return Tuple.Create((int?)null, "'" + askedWords + "' is not one of the choices Revit shows for '"
+                + parameterName + "': " + named + " - give one as Properties shows it");
+        return Tuple.Create((int?)null, "'" + askedWords + "' matches " + numbers.Count + " of the choices Revit shows for '"
+            + parameterName + "' (" + named + ") - which one is meant would be a guess");
+    };
+}))();
 
 // What the text means for a tick box: 1, 0, or null for "not a Yes/No word".
 var tickedWords = new[] { "yes", "true", "on", "1", "ticked" };
@@ -524,6 +708,12 @@ foreach (var element in elements)
         // exist on this element at all, so no value would have helped. Kept
         // apart from read-only for that reason - they need different answers.
         absent.Add(element.Id);
+        // VERSION 8: said apart when the TYPE carries it - a different, wider
+        // write, made by handing in the types.
+        Element typeOfThis = null;
+        try { typeOfThis = doc.GetElement(element.GetTypeId()); }
+        catch (Exception) { typeOfThis = null; }
+        if (typeOfThis != null && parameterOn(typeOfThis) != null) absentOnType++;
         continue;
     }
 
@@ -550,7 +740,7 @@ foreach (var element in elements)
 
         if (!parameter.Set(tickAsked.Value))
         {
-            refused.Add(element.Id);
+            refuse(element.Id, "Revit would not tick or untick '" + parameterName + "' on it");
             continue;
         }
 
@@ -574,6 +764,27 @@ foreach (var element in elements)
             // Units belong to the document, not to this code. See the note above.
             ok = parameter.SetValueString(value);
             numeric = true;
+            if (!ok && parameter.StorageType == StorageType.Integer)
+            {
+                // VERSION 8: a list parameter by the words Properties shows.
+                var choice = listChoice(parameter, value);
+                if (!choice.Item1.HasValue)
+                {
+                    refuse(element.Id, choice.Item2);
+                    continue;
+                }
+                bool tookChoice;
+                try { tookChoice = parameter.Set(choice.Item1.Value); }
+                catch (Exception) { tookChoice = false; }
+                if (!tookChoice)
+                {
+                    refuse(element.Id, "Revit would not take '" + value + "' for '" + parameterName + "' on it");
+                    continue;
+                }
+                pending.Add(element);
+                asked.Add(choice.Item1.Value);
+                continue;
+            }
             break;
 
         case StorageType.ElementId:
@@ -599,13 +810,16 @@ foreach (var element in elements)
 
         default:
             // None. Refused by name rather than attempted.
-            refused.Add(element.Id);
+            refuse(element.Id, "'" + parameterName + "' holds no value a card can write");
             continue;
     }
 
     if (!ok)
     {
-        refused.Add(element.Id);
+        refuse(element.Id, numeric
+            ? "Revit would not read '" + value + "' as a value for '" + parameterName + "' - a number in this "
+              + "model's units, with its unit if needed (for example '300' or '300 mm')"
+            : "Revit would not take the text '" + value + "' for '" + parameterName + "'");
         continue;
     }
 
@@ -656,6 +870,24 @@ if (pending.Count > 0 || pendingReference.Count > 0)
         if (Math.Abs(stored - want) <= Math.Abs(want) * 1e-9 + 1e-12) written++;
         else snapped.Add(pending[i].Id);
     }
+}
+
+// VERSION 8 (row 5b-1827): EVERY REFUSAL SAYS WHY - one line per reason.
+foreach (var why in refuseOrder)
+    findings.Add(string.Format("not written - {0}: {1} element(s)", why, refuseCount[why]));
+if (absent.Count > 0)
+{
+    findings.Add(string.Format("{0} element(s) have no parameter called '{1}', so nothing was written to them. "
+        + "A name is matched exactly, as Properties shows it.{2}", absent.Count, parameterName,
+        absentOnType > 0 && !clear
+            ? string.Format(" {0} of them carry it on their TYPE: hand in the types to write it there - it then "
+                + "changes every instance of that type", absentOnType)
+            : ""));
+}
+if (readOnly.Count > 0 && !clear)
+{
+    findings.Add(string.Format("{0} element(s) carry '{1}' as READ-ONLY - Revit works it out or locks it - so "
+        + "nothing was written to them", readOnly.Count, parameterName));
 }
 
 // VERSION 7: two parameters of one name - which, and how to name each.

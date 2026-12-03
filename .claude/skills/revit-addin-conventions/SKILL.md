@@ -171,10 +171,14 @@ alone. Its "Duplicate Types" rollback (EL4) is not run, and nothing ran on Revit
 - **A new write path asks `HeronDialogWatch.Refused` before it keeps its group**, and rolls back when it
   is true. The same suite checks every `Assimilate()` under `revit/`.
 - **Prefer the API's own answer where one exists** - `IFamilyLoadOptions` for a family already loaded,
-  `CopyPasteOptions.SetDuplicateTypeNamesHandler` for duplicate type names. Revit's failures belong to
+  `CopyPasteOptions.SetDuplicateTypeNamesHandler` for duplicate type names - a fragment declares the ambient
+  need `duplicateTypes` and hands it over, and it always keeps this project's types
+  ([D-228](../../../docs/decisions/D-228.md)). Revit's failures belong to
   the failures preprocessor, never to the watch.
 - **A `HeronDialogRule` row needs the DialogId a real run reported and that run named in `Evidence`.**
-  Never a guessed id, and never an answer other than Cancel or Close without one.
+  Never a guessed id, and never an answer other than Cancel or Close without one. The table's one row,
+  since D-228, is "Duplicate Types" (`Dialog_Revit_PasteSimilarSymbolsPaste`, seen on Revit 2020): OK,
+  this project's types - the owner's answer, for a copy whose code passes no handler.
 
 ### Saves, syncs, exports and other models during a job
 

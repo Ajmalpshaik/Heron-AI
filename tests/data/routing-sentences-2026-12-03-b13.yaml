@@ -1,0 +1,120 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - session B13,
+# for the owner's answers of 2026-12-03 on issues #929, #930 and #931 ("accept
+# every recommendation in the Recommendation for Ajmal (Q4) comment, as
+# written"). Cards in play: REPORT_MATERIAL_TAKEOFF (5b-1368),
+# SELECT_BY_PARAMETER_VALUE (5b-1366), REPORT_JOINED_ELEMENTS (5b-1373,
+# 5b-1417), REPORT_ELEMENT_OWNERSHIP (5b-1382 b), REPORT_CONNECTOR_LOADS and
+# LIST_REVISIONS (rows 116 and 144), COPY_ELEMENTS (5b-1378), COLOR_BY_PARAMETER
+# (5b-1391), and a new DRAFT read LIST_PROJECT_PARAMETERS (5b-1448).
+#
+# Read by tools/score-routing.py --sentences, main's tree against the branch,
+# lexical (the one search since D-203). The rows' own sentences are repeated
+# here; every other one is this session's, written before the edit. Never
+# reworded to buy back a rank: a sentence here is the instrument.
+groups:
+- group: '5b-1368 (#929): concrete quantity is a takeoff question'
+  sentences:
+  - say: how much concrete is in the walls
+    expect: want REPORT_MATERIAL_TAKEOFF
+  - say: how much concrete is in these floors
+    expect: not-a-write
+  - say: what volume of concrete do the walls have
+    expect: not-a-write
+  - say: place area reinforcement on this wall
+    expect: want PLACE_AREA_REINFORCEMENT
+  - say: make a material takeoff schedule for the walls
+    expect: neutral
+  - say: what is the total length of this duct run
+    expect: neutral
+- group: '5b-1366 (#930): selecting walls by type name'
+  sentences:
+  - say: select all walls of type Curtain Wall
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select every curtain wall of type Storefront
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select all the doors of type Single-Flush 900
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: select all the walls of type Generic 200
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: what type is this curtain wall
+    expect: not-a-write
+  - say: add a grid to this curtain wall
+    expect: neutral
+  - say: where is the cut plane of this section
+    expect: neutral
+- group: '5b-1373 / 5b-1417 (#930): which one cuts in a join'
+  sentences:
+  - say: which element cuts which in this join
+    expect: want REPORT_JOINED_ELEMENTS
+  - say: which one is cutting
+    expect: want REPORT_JOINED_ELEMENTS
+  - say: which wall is cutting the floor here
+    expect: not-a-write
+  - say: join these two walls
+    expect: want JOIN_GEOMETRY
+  - say: switch the join order of these
+    expect: neutral
+  - say: which elements is this cutting
+    expect: neutral
+- group: '5b-1382 b (#930): the element''s workset'
+  sentences:
+  - say: which workset is this on
+    expect: want REPORT_ELEMENT_OWNERSHIP
+  - say: which workset is this duct on
+    expect: not-a-write
+  - say: what is the active workset
+    expect: want REPORT_ACTIVE_WORKSET
+  - say: move this to the MEP workset
+    expect: want SET_ELEMENT_WORKSET
+  - say: who owns this element
+    expect: not-a-write
+- group: 'rows 116 / 144 (#930): diffuser air and unissued sheets'
+  sentences:
+  - say: how much air is this diffuser giving
+    expect: want REPORT_CONNECTOR_LOADS
+  - say: what is the airflow of this diffuser
+    expect: not-a-write
+  - say: set the airflow of this diffuser to 300 l/s
+    expect: neutral
+  - say: which sheets have not been issued
+    expect: want LIST_REVISIONS
+  - say: which sheets carry revision C
+    expect: not-a-write
+  - say: issue revision C on these sheets
+    expect: neutral
+  - say: hide everything except the walls
+    expect: neutral
+- group: '5b-1378 / 5b-1391 (#931)'
+  sentences:
+  - say: space these round a point
+    expect: want COPY_ELEMENTS
+  - say: copy these five times along the wall
+    expect: neutral
+  - say: draw room separation lines here
+    expect: want CREATE_ROOM_SEPARATION_LINES
+  - say: colour code the ducts by system
+    expect: want COLOR_BY_PARAMETER
+  - say: place a pipe legend here
+    expect: neutral
+- group: '5b-1448 (#929): what project parameters are in this model'
+  sentences:
+  - say: what project parameters are in this model
+    expect: want LIST_PROJECT_PARAMETERS
+  - say: list the project parameters
+    expect: want LIST_PROJECT_PARAMETERS
+  - say: which categories is this project parameter bound to
+    expect: not-a-write
+  - say: is Fire Rating a project parameter or a shared parameter
+    expect: not-a-write
+  - say: add a project parameter
+    expect: want ADD_PROJECT_PARAMETER
+  - say: remove a project parameter
+    expect: want REMOVE_PROJECT_PARAMETER
+  - say: bring the project parameters over from the template
+    expect: want TRANSFER_PROJECT_PARAMETERS_BETWEEN_DOCUMENTS
+  - say: what global parameters are in this model
+    expect: want REPORT_GLOBAL_PARAMETERS
+  - say: what parameters does this duct have
+    expect: want REPORT_PARAMETER_INVENTORY
+  - say: which shared parameter file is revit using
+    expect: neutral

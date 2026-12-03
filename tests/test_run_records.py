@@ -858,6 +858,47 @@ def undone_later(runs):
           "a stamp it has no words for is not read as an undo")
 
 
+def refusal_role(runs):
+    print()
+    print("15. A card's own refusals are printed every time (row 5b-1505)")
+    run = "wf-20261203-120000-0042-b2c3"
+    blocked = dict(reply_with(run=run), provides={"blocked": "2 item(s) [1, 2]",
+                                                  "moved": "0"})
+    batch = runs.Batch()
+    batch.turn(8.0, 8.1)
+    try:
+        runs.shown_values(blocked, "MOVE_ELEMENTS", batch, ("blocked",))
+        batch.turn(8.2, 8.3)
+        shown, same = runs.shown_values(dict(blocked), "MOVE_ELEMENTS", batch,
+                                        ("blocked",))
+    except TypeError:
+        shown, same = {}, ["the reply takes no card refusals"]
+    shown = shown if isinstance(shown, dict) else {}
+    check(shown.get("blocked") == "2 item(s) [1, 2]" and "blocked" not in same,
+          "an output the card declares role: refusal - MOVE_ELEMENTS' blocked - "
+          "is printed when it repeats: shown %r, left out %r" % (shown, same))
+    check(same == ["moved"], "and what else repeated is still counted")
+    plain = runs.Batch()
+    plain.turn(9.0, 9.1)
+    runs.shown_values(blocked, "MOVE_ELEMENTS", plain)
+    plain.turn(9.2, 9.3)
+    shown, same = runs.shown_values(dict(blocked), "MOVE_ELEMENTS", plain)
+    check("blocked" in same,
+          "a card that has not opted in keeps the reading by name")
+    sys.path.insert(0, os.path.join(ROOT, "brain"))
+    import heron_fragment as HF
+    check("refusal" in getattr(HF, "ROLES", ()),
+          "the card checker knows a third role, refusal")
+    check(set(getattr(HF, "NOT_A_RESULT", ())) == {"accounting", "refusal"},
+          "and reads it as accounting for every other question - never a finding")
+    folder = os.path.join(ROOT, "brain", "fragments", "move-elements")
+    if os.path.isdir(folder):
+        card = HF.load(folder)
+        roles = dict((p.get("name"), HF.provide_role(p)) for p in card.provides())
+        check(roles.get("blocked") == "refusal",
+              "MOVE_ELEMENTS declares blocked a refusal: %r" % roles.get("blocked"))
+
+
 def main():
     runs = load()
     if runs is None:
@@ -879,6 +920,7 @@ def main():
         taken_back(runs)
         judged_words(runs, folder)
         undone_later(runs)
+        refusal_role(runs)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 

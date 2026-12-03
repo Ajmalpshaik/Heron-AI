@@ -1053,6 +1053,19 @@ _ref("sol_air", "Absorptance over outside surface coefficient, for sol-air tempe
      note="the long-wave term for a roof facing the sky, 3.7 K, is part of the method and "
           "applied by Heron; a wall's is 0.")
 
+_ref("surface_films", "Surface film coefficients and resistances, non-reflective surfaces "
+     "(emittance 0.90)", "ASHRAE Handbook - Fundamentals Ch. 26, Table 10 (SI)",
+     ("surface and air", "h W/m2.K", "R m2.K/W"),
+     [("inside, still air, vertical surface, heat flow horizontal", 8.29, 0.12),
+      ("inside, still air, horizontal surface, heat flow up", 9.26, 0.11),
+      ("inside, still air, horizontal surface, heat flow down", 6.13, 0.16),
+      ("outside, moving air 3.4 m/s (summer)", 22.7, 0.044),
+      ("outside, moving air 6.7 m/s (winter)", 34.0, 0.030)],
+     note="the inside vertical row (R 0.12) and the summer outside row (0.044) are the "
+          "figures the 2026-10-06 hand check of Office 101 used (NEEDS-CHECKING Group CC); "
+          "the other rows are the table's as widely reproduced and were not read in the "
+          "Handbook's own text here. One hi is asked for every inside face.")
+
 _ref("people_heat_gain", "Heat gain from people", "ASHRAE Handbook - Fundamentals Ch. 18 "
      "Table 1 (SI)",
      ("activity", "sensible W", "latent W"),
@@ -2071,13 +2084,17 @@ def _internal_gains(a, area, rows):
     people = a.record("people", "the people in the room: count, sensible_w_each, "
                       "latent_w_each", required=False)
     if people is not None:
-        n = people.integer("count", "how many people at the design hour", 0, 100000)
+        # A count, kept as the fraction an occupant density gives (1.35 people from 27 m2
+        # at 0.05 a m2): rounding to whole persons moved the gain and the outdoor air
+        # (FRAGMENT-ISSUES 5b-331, the owner's answer on issue #922, 2026-12-03).
+        n = people.number("count", "people", "how many people at the design hour - a "
+                          "fraction where a density gives one", 0, 100000)
         s = people.number("sensible_w_each", "W", "sensible heat per person at their "
                           "activity", 0, 1000, reference=offer_table("people_heat_gain"))
         l = people.number("latent_w_each", "W", "latent heat per person at their "
                           "activity", 0, 1000, reference=offer_table("people_heat_gain"))
         if None not in (n, s, l):
-            rows.append(["people (%d)" % n, n * s, n * l, "count x heat per person"])
+            rows.append(["people (%s)" % _g(n), n * s, n * l, "count x heat per person"])
     lighting = a.record("lighting", "the lights: watts or w_per_m2, and use_factor and "
                         "allowance_factor if they apply", required=False)
     if lighting is not None:

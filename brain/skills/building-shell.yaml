@@ -410,7 +410,7 @@ purpose: |
      the .rfa path the modeller names.
      -> CREATE_FAMILY_DOCUMENT (PROVEN, Admin). Run from the project in
         front it is saved but not opened and gives openNext:
-        ACTIVATE_DOCUMENT (PROVEN) with that path opens it; then
+        ACTIVATE_DOCUMENT (DRAFT) with that path opens it; then
         revit_use_this_model puts the chat on it.
   2. One form per part: profiles= its section as one loop about 0,0, the
      path's start - rect X1,Y1 X2,Y2 for a flat ribbon - and path="spline
@@ -428,7 +428,7 @@ purpose: |
   4. The project in front again, then the family saved from there, so it
      can be loaded: a load reads the file, and LOAD_FAMILY refuses a family
      open with unsaved work.
-     -> ACTIVATE_DOCUMENT (PROVEN) with the project's file, as the family
+     -> ACTIVATE_DOCUMENT (DRAFT) with the project's file, as the family
         method brings a host back (family-creation Stage 8, its nested part
         e and f); then SAVE_DOCUMENT (PROVEN, Publish) aimed at the project,
         documentPath the family's .rfa - saved as ANOTHER open document,
@@ -438,7 +438,7 @@ purpose: |
         says.
   5. Load the .rfa and place it at 0,0,0 on the base level. A point's Z is
      its height in the model, so the family's origin lands on the project's.
-     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (PROVEN).
+     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119).
   6. Verify: the family counted once in the project; a picture of where it
      sits against the walls.
      -> COUNT_ELEMENTS (DRAFT, a read); revit_view_image.
@@ -616,7 +616,7 @@ stages:
 
 # The words the modeller says when he wants a building put up.
 utterances:
-  - build the building from this plan
+  - "build the building from this plan: draw the walls, the floor slab and the roof"
   - draw the walls of the building on this level
   - put a room in every space and a ceiling in every room
   - make the levels, the walls and the floor slab

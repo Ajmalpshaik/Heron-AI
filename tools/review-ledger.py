@@ -447,9 +447,43 @@ def register_rows():
                (_ROW.match(line) for line in body.split("\n")) if m)
 
 
+# An AI coding session says so in its environment. Claude Code sets the first
+# two; AI_AGENT is the name other agents use for the same thing.
+AI_SESSION_MARKS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "AI_AGENT")
+SESSION_ID_NAMES = ("CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_REMOTE_SESSION_ID")
+
+
 def who():
-    """One id per person. HERON_CLIENT_ID first, then git's own idea of who
-    this is - never a hardcoded default that quietly attributes work."""
+    """Whose read this is - the reader's own id, never somebody else's.
+
+    WHOSE READ IS IT WHEN AN AI SESSION READS A FILE? THE SESSION'S - the
+    owner's answer on issue #914, 2026-12-03 (row 5b-103). Until then this
+    took HERON_CLIENT_ID first, and the cloud environment sets that to the
+    owner's PC name for the bridge lease (docs/38), so every cloud session's
+    reads were signed with his name. A lease id is shared on purpose; an
+    author id is worthless shared. So, in order:
+
+      HERON_READER_ID   a reader id set on purpose - the one setting a cloud
+                        environment may carry for its sessions
+      an AI session     `ai-session-<first 8 of its session id>`, never the
+                        lease; a session that gives no id reads `ai-session`
+      HERON_CLIENT_ID   a person at their own shell, whose lease is theirs
+      git user.name     and then `unknown` - never a hardcoded default that
+                        quietly attributes work
+
+    The 24 rows signed before 2026-12-03 are left exactly as they are:
+    rewriting who read what is the one repair nobody can check afterwards.
+    """
+    w = os.environ.get("HERON_READER_ID", "").strip()
+    if w:
+        return w.replace("\t", " ")
+    if any(os.environ.get(name, "").strip() for name in AI_SESSION_MARKS):
+        for name in SESSION_ID_NAMES:
+            sid = re.sub(r"[^A-Za-z0-9]", "",
+                         os.environ.get(name, "").split("_")[-1])
+            if sid:
+                return "ai-session-%s" % sid[:8]
+        return "ai-session"
     w = os.environ.get("HERON_CLIENT_ID", "").strip()
     if w:
         return w

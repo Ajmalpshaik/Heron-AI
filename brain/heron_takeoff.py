@@ -312,11 +312,20 @@ def _sliver(gross):
     return max(1e-6, SLIVER * gross)
 
 
-def surfaces(t, space, answers=None):
+def surfaces(t, space, answers=None, films=None):
     """One Space's faces as the room engine's surface records, and what refused.
 
     An outside door carries `door: True` and its type's absorptance, which may
     be missing - the runner then asks for one door absorptance, once.
+
+    films, when given, is (inside, outside) surface resistance in m2.K/W, added
+    to the U-value of every wall, floor and roof face that is not a curtain
+    wall: Revit gives such a type's U from its layers alone, and an ASHRAE U
+    includes the films (FRAGMENT-ISSUES 5b-331, the owner's answer on issue
+    #922). Inside and outside to outside air, inside on both sides to an
+    unconditioned space, inside only against the ground. A window, door,
+    curtain panel or frame U is a product's whole U and is taken as given.
+    Left out, every U is Revit's, as before.
     """
     out = {"walls": [], "roofs": [], "windows": [], "skylights": [], "partitions": [],
            "floors": [], "exposed_floors": [], "refused": [], "assumed": []}
@@ -403,7 +412,14 @@ def surfaces(t, space, answers=None):
         if kind.get("u_w_m2k") is None:
             out["refused"].append(_no_value(name, "U-value"))
             continue
-        rec = {"name": name, "area_m2": round(net, 6), "u_w_m2k": kind["u_w_m2k"]}
+        u = kind["u_w_m2k"]
+        if films is not None and not curtain(t, face) and float(u) > 0:
+            inside, outside = films
+            added = {"wall": inside + outside, "roof": inside + outside,
+                     "exposed_floor": inside + outside, "partition": 2.0 * inside,
+                     "floor": inside}[used]
+            u = round(1.0 / (1.0 / float(u) + added), 6)
+        rec = {"name": name, "area_m2": round(net, 6), "u_w_m2k": u}
         if used == "exposed_floor":
             out["exposed_floors"].append(rec)
         elif used == "floor":

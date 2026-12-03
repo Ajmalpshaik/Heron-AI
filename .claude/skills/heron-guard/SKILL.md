@@ -1,14 +1,15 @@
 ---
 name: heron-guard
-description: Refuses, at the moment it is proposed, an edit that would put the Revit vendor namespace outside revit/ - and, since D-166, a write or shell command that would turn on Changes, Admin or Publish in heron.config or write Heron's registry policy. Wired from .claude/settings.json so it runs in every session opened in this folder. Deny-tier, fails closed, and disabled with HERON_GUARD=off. The boundary rule is for developing Heron and is not part of what a modeller installs; the switch rule guards any Claude Code session opened here, a modeller's included.
+description: Refuses, at the moment it is proposed, an edit that would put the Revit vendor namespace outside revit/ - and, since D-166, a write or shell command that would turn on Changes, Admin or Publish in heron.config or write Heron's registry policy - and, since D-228, a hand edit that writes a card's proof or raises its heron-status to PROVEN with no proof under it. Wired from .claude/settings.json so it runs in every session opened in this folder. Deny-tier, fails closed, and disabled with HERON_GUARD=off. The boundary rule is for developing Heron and is not part of what a modeller installs; the switch rule guards any Claude Code session opened here, a modeller's included.
 allowed-tools:
   - Read
 ---
 
 # Heron Guard — the adapter boundary, before the edit lands
 
-**Two rules, each checked at the moment it can still be cheap** - the adapter boundary, below, and since
-2026-11-16 the owner's switches ([the second rule](#the-second-rule--the-owners-switches-d-166)).
+**Three rules, each checked at the moment it can still be cheap** - the adapter boundary, below, since
+2026-11-16 the owner's switches ([the second rule](#the-second-rule--the-owners-switches-d-166)), and since
+2026-12-03 a card's status and proof ([the third rule](#the-third-rule--a-cards-status-and-proof-d-228)).
 [`tools/check-structure.py`](../../../tools/check-structure.py) already refuses the Revit vendor
 namespace outside `revit/` (and `tools/`, whose scripts talk about the code rather than being it - both
 let it through there) — [docs/16 §4](../../../docs/16-version-support-strategy.md), the boundary
@@ -58,9 +59,9 @@ not this hook's, and one more reason `check-structure.py` still runs before ever
 - **It does not reach a model, a fragment, or a user.** Hooks are the **host's** mechanism and
   [D-01](../../../docs/DECISIONS.md) gives the host orchestration. **This is for developing Heron. It is
   not part of what a modeller installs**, and it must never be mistaken for one.
-- **It checks two things**, and no more. Not metadata headers, not links, not counts. A hook with false
+- **It checks three things**, and no more. Not metadata headers, not links, not counts. A hook with false
   positives is a hook somebody turns off, and then the boundary is gone along with the noise. It said
-  *"one thing"* until the second rule landed, 2026-11-16.
+  *"one thing"* until the second rule landed, 2026-11-16, and *"two"* until the third, 2026-12-03.
 
 ## The second rule — the owner's switches, D-166
 
@@ -95,6 +96,30 @@ call and a real `Write`, each putting `write.enabled = true` into a scratch `her
 wrote nothing, and `hook-report.py` listed the two refusals. **Not yet seen on the owner's Windows PC.**
 `tests/test_heron_guard.py` section 9 holds the rule, and holds its keys and true words to
 `HeronPermissions.cs` and `heron_config.py`.
+
+## The third rule — a card's status and proof, D-228
+
+[D-228](../../../docs/decisions/D-228.md) item 1, the owner's answer on issue
+[#910](https://github.com/Ajmalpshaik/Heron-AI/issues/910), 2026-12-03 ([row 5b-1155](../../../docs/fragment-issues-archive/reading-defects-5b-1151-1175.md#row-5b-1155)),
+the same way as D-166's layer 1. A card's `heron-status:` line and its `proof:` block decide whether a change
+from it may be kept (D-117), and the add-in never sees them - so a chat that edits them by hand edits the one
+gate the Python side holds. The proof is written only by Heron's proving tools: `python brain/heron_validate.py
+accept`, which a person signs.
+
+| Refused | Allowed |
+|---|---|
+| A write to a file named `fragment.yaml` that adds a `proof:` block or changes one line of it | Reading either - `grep`, `cat`, the Read tool |
+| A write that raises `heron-status:` to PROVEN or PRODUCTION on a card that held **no** proof before the edit - a new card written PROVEN included | Taking a card **down** - DRAFT when its C# changed, DEPRECATED or ARCHIVED when it is retired - and removing a proof: the safe side |
+| A shell command that edits a card (`sed -i`, `-replace`, `Set-Content`, `>>`, a script's `.write(`) and whose last-named status is PROVEN or PRODUCTION, or that writes a proof line | Raising a card to PROVEN onto the proof `heron_validate accept` already wrote, unchanged - promotion is a hand edit after the signature ([`check-signatures.py`](../../../tools/check-signatures.py)) |
+
+The hook reads the card on disk and applies the edit to it, so it judges the card as it would be, not the words
+of the edit. **Write a command that names a card's status by hand with care:** this session's own heredoc that
+built a test fixture naming `fragment.yaml`, a status and `.write(` was refused on 2026-12-03 - write such text
+with the editor, or spell the status in parts, as `tests/test_heron_guard.py` section 11 does.
+
+**A tripwire, not a lock**, like the second rule: a script written first and run, or a host that does not load
+this repository's settings, passes it. The lock is the proof's fingerprint, which D-117 checks before anything is
+kept. Section 11 of `tests/test_heron_guard.py` holds it. Not yet seen on the owner's Windows PC.
 
 ## How it behaves, and why each choice was made
 

@@ -223,8 +223,39 @@ def proposals():
     return out
 
 
+def decisions():
+    """Every decision still marked Proposed, as a thing for the owner to
+    decide - accept it or withdraw it.
+
+    ADDED 2026-12-03, ON THE OWNER'S ANSWER TO ROW 5b-1582 (issue #914): this
+    queue promises everything waiting on him in one place, and until then it
+    read no decision at all, so a decision written down for him to accept sat
+    as Proposed for months and never reached him. Read from the file's own
+    status line - the one `**Status:**` line under its title - so the
+    decision itself stays the authority. A file whose status line cannot be
+    read is listed too, under UNCLASSIFIED, rather than dropped."""
+    out = []
+    folder = os.path.join(ROOT, "docs", "decisions")
+    for path in sorted(glob.glob(os.path.join(folder, "D-*.md")),
+                       key=lambda p: [int(n) for n in re.findall(r"\d+", os.path.basename(p))] or [0]):
+        rel = "docs/decisions/" + os.path.basename(path)
+        text = read(rel)
+        if text is None:
+            continue
+        status = re.search(r"^\*\*Status:\*\*\s*([A-Za-z]+)", text, re.M)
+        ident = os.path.splitext(os.path.basename(path))[0]
+        title = re.search(r"^# D-\d+[a-z]?\s*[\u2014-]+\s*(.*)$", text, re.M)
+        what = (title.group(1).strip() if title else ident)[:110]
+        if status is None:
+            out.append((ident, "no Status line could be read - " + what,
+                        "other", rel))
+        elif status.group(1).lower() == "proposed":
+            out.append((ident, what, "decision", "DECISIONS.md"))
+    return out
+
+
 def main():
-    rows = open_questions() + needs_checking() + proposals()
+    rows = open_questions() + needs_checking() + proposals() + decisions()
 
     say("What is waiting on the OWNER")
     say("=" * 62)

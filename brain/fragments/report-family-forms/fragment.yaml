@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -55,7 +55,23 @@ capability: REPORT_FAMILY_FORMS
 # lines, and past that one line names how many more, their ids (the first 240)
 # and how to read them - `formList`'s rule since version 6. Still DRAFT, until
 # NEEDS-CHECKING Group OT and Group PB (PB7, PB8) are run (D-30).
-version: 7
+#
+# Version 8 (2026-12-03, FRAGMENT-ISSUES row 5b-295, GitHub issue #920)
+# changed impl/: A CUT OR JOINED SOLID NO LONGER READS "0 L". On the owner's
+# answer on #920, 2026-12-03, accepting "Put it back now as version 8. A cut
+# solid reading 0 L is a wrong number." Every join or cut in
+# `combinationList` now carries its own volume - the combination's solids,
+# read as COMBINE_FAMILY_FORMS reads them - and a solid that reads no volume
+# of its own while it is in a join or cut says "no volume read on the form
+# itself - it is in a join or cut, and the volume is listed with that join or
+# cut" where it printed "0 L". A solid in no join or cut prints exactly as
+# before. The same two changes as commit ae7a4c59 (2026-11-11), which a merge
+# lost the next day (row 5b-1588), written again on version 7. Version 7 was
+# PROVEN on 2026-11-23 (the proof block below, kept as the record of what it
+# proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group RZ is run
+# (D-30). A READ card: revit_read still runs it meanwhile, and says DRAFT
+# (D-117 item 4).
+version: 8
 source: OFFICIAL
 risk: READ
 
@@ -198,6 +214,8 @@ contract:
     - name: combinationList
       # Every join or cut in the family, with its members, on one line - in
       # the reply ONCE since version 6.
+      # VERSION 8 (row 5b-295): each with its own volume - "... - 31796.287 L
+      # as joined or cut", or "no volume read on it".
       role: result
       type: string
     - name: scanned

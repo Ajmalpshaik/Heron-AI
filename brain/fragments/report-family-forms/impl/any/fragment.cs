@@ -2,6 +2,19 @@
 // `formList`, `combinationList`, `scanned`, `notAFamily`, `elements`,
 // `twoDCount`, `twoDList`, `refused` and `findings` behind.
 //
+// VERSION 8 (2026-12-03, FRAGMENT-ISSUES 5b-295, issue #920) - A CUT OR JOINED
+// SOLID DOES NOT READ "0 L". Measured 2026-10-02, Revit 2024: a minibus body
+// cut by a void with COMBINE_FAMILY_FORMS - which itself measured 33288.157 L
+// before and 31796.287 L after - listed here as "0 L", while every uncut form
+// read its real volume. Revit gives the cut body to the COMBINATION, which is
+// where COMBINE_FAMILY_FORMS reads it. So every join or cut in
+// `combinationList` carries its own volume, read the same way, and a solid
+// that reads no volume of its own while it is in one says so and points there
+// - a 0 that reads as an empty form is never printed for it. A solid in no
+// join or cut prints as before. Written first on 2026-11-11 (commit ae7a4c59)
+// and lost at a merge the next day (row 5b-1588); put back on the owner's
+// answer on issue #920, 2026-12-03: "Put it back now as version 8."
+//
 // VERSION 7 (2026-11-21, row 5b-1911, issue #1111) - NOTHING TYPED IS ECHOED,
 // AND A BOUND ON `twoDList`. The add-in sends every list of text a fragment
 // leaves at its top level whole beside the answer, and version 6 still left
@@ -346,7 +359,11 @@ else
 
         rows.Add(side + " " + kind + " " + f.UniqueId + " (" + planeOf(f) + ")"
             + (extent.Length > 0 ? ": " + extent : "")
-            + (f.IsSolid ? ", " + Math.Round(volume * 28.316846592, 3).ToString(invariant) + " L" : "")
+            + (!f.IsSolid ? ""
+                : volume <= 0 && inJoin.Count > 0
+                    ? ", no volume read on the form itself - it is in a join or cut, and the volume is listed "
+                      + "with that join or cut"
+                    : ", " + Math.Round(volume * 28.316846592, 3).ToString(invariant) + " L")
             + ", subcategory " + (f.Subcategory == null ? "(the family's own)" : f.Subcategory.Name)
             + (shows.Length > 0 ? ", " + shows : "")
             + (inJoin.Count > 0 ? ", in " + string.Join(" and ", inJoin) : ""));
@@ -361,7 +378,21 @@ else
             var mf = m as GenericForm;
             members.Add(mf == null ? m.UniqueId : (mf.IsSolid ? "solid " : "void ") + kindOf(mf) + " " + m.UniqueId);
         }
-        joins.Add(c.UniqueId + ": " + string.Join(", ", members));
+
+        // THE COMBINATION'S OWN VOLUME (version 8, 5b-295) - the solids left
+        // after the join or cut, read as COMBINE_FAMILY_FORMS reads them.
+        var combined = 0.0;
+        var combinedGeometry = c.get_Geometry(new Options());
+        if (combinedGeometry != null)
+            foreach (GeometryObject piece in combinedGeometry)
+            {
+                var body = piece as Solid;
+                if (body != null && body.Volume > 0) combined += body.Volume;
+            }
+        joins.Add(c.UniqueId + ": " + string.Join(", ", members) + " - "
+            + (combined > 0
+                ? Math.Round(combined * 28.316846592, 3).ToString(invariant) + " L as joined or cut"
+                : "no volume read on it"));
     }
 
     // ---- VERSION 5: THE FAMILY'S 2D SIDE ----------------------------------------
