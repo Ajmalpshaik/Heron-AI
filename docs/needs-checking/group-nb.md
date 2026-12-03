@@ -40,7 +40,7 @@ below the table. Written 2026-11-12, from that record.*
 **The model - a SAVED scratch family, never the owner's open families.** File, New, Family, the metric Generic
 Model template, saved as "Heron Detail Lock Test" under `%TEMP%\heron-work\detail-lock`, Revit 2020; and a
 detail item from the metric Detail Item template - a 600 mm arrow, its tail at the origin pointing +X - saved
-beside it and loaded. Every line with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+beside it and loaded. Every line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null`.
 
 | # | Run | Look for |

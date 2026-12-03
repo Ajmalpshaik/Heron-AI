@@ -57,7 +57,7 @@ Generic - 200mm walls on Level 1 with a partition, two rooms and one floor
 ([`revit2020-scratch-round1-2026-10-18.yaml`](../../tools/jobs/revit2020-scratch-round1-2026-10-18.yaml)
 lists it). Every run rolled back except KI5's one run. The job file is
 [`tools/jobs/tag-material-or-multi-category-ki-2026-11-01.yaml`](../../tools/jobs/tag-material-or-multi-category-ki-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **Matched to the recorded proof, 2026-12-03 (D1, a cloud session, no Revit; issue [#984](https://github.com/Ajmalpshaik/Heron-AI/issues/984)).** `tag-material-or-multi-category` is PROVEN at version 1 (signed by Ajmal PS 2026-11-13, commit ccb8b063; C# unchanged since 2026-11-04): P1102 MEP, Revit 2020, session 41776 - ten ducts given a multi-category tag, and an unknown tag type refused. **No material tag type was loaded in that model, so material tags never ran.** Each item was read against that record; nothing was run again and nothing is struck.

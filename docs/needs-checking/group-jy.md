@@ -43,7 +43,7 @@ are not known here.** Every run rolled back. The job file is
 [`tools/jobs/set-duct-lining-jy-2026-11-01.yaml`](../../tools/jobs/set-duct-lining-jy-2026-11-01.yaml)
 (`--dry-run` reads it back and sends nothing). **Its room and lining type are left for JY1 to read** and
 are marked in the file; until they are filled in, no room answers to it and the setup should stop there,
-before the lining runs - expected, NOT RUN. Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+before the lining runs - expected, NOT RUN. Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

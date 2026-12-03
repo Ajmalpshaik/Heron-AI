@@ -53,7 +53,7 @@ template with four placement points made and **kept** - `PLACE_ADAPTIVE_POINTS` 
 as *Heron JK Orientation.rfa* in `%TEMP%\heron-work\group-jk`, left open in front. A try-once needs a saved
 model. The job file is [`tools/jobs/set-adaptive-point-orientation.yaml`](../../tools/jobs/set-adaptive-point-orientation.yaml)
 (`--dry-run` reads it back and sends nothing: *WOULD RUN*, 2026-10-28). Every line below with
-`HERON_CLIENT_ID=ajmal-pc` and `--session <process id>` when two Revits are connected.
+`HERON_CLIENT_ID=heron-pc` and `--session <process id>` when two Revits are connected.
 
 | # | Run | Look for |
 |---|---|---|

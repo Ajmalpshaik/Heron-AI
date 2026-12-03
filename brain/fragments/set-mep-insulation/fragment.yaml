@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,13 +9,29 @@ semantic-identity: "put insulation on these ducts or pipes, at a stated thicknes
 kind: action
 domain: revit.mep
 capability: SET_MEP_INSULATION
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 2 (2026-12-03, FRAGMENT-ISSUES row 5b-1530, issue #919) - FITTINGS,
+# ACCESSORIES AND FLEX, ON THE OWNER'S YES ("accept every recommendation ...
+# as written", #919, 2026-12-03: "Widen SET_MEP_INSULATION. A new card would be
+# a second tool for the same job."). Version 1 refused every fitting,
+# accessory and flex run, so insulation could be taken off a fitting through
+# Heron (REMOVE_MEP_INSULATION) and never put on one. A duct fitting, duct
+# accessory or flex duct now takes duct insulation, and the pipe side pipe
+# insulation - a fitting or accessory told by its category. RevitAPI.xml
+# names a fitting or an accessory as a host both Create calls take; a flex
+# run is not named there, so it is asked and Revit's answer kept. `findings`
+# is new: each refusal with its reason, and how many fittings, accessories
+# and flex runs were insulated. A duct or a pipe runs as version 1. Version 1
+# was PROVEN (the proof below, kept as the record); its C# moved, so this card
+# is DRAFT until NEEDS-CHECKING Group RV (RV5, RV6) is run (D-30).
+
 purpose: >
-  Adds insulation to ducts and pipes at a stated thickness, replacing whatever
-  is there.
+  Adds insulation to ducts and pipes - and, from version 2, their fittings,
+  accessories and flex runs - at a stated thickness, replacing whatever is
+  there.
 
   **Insulation is the difference between a run that fits and one that does
   not.** A 400 mm duct with 50 mm insulation needs 500 mm of clear space, and
@@ -25,6 +41,13 @@ purpose: >
 
   **Duct and pipe insulation are different API types and this handles both**,
   because a modeller selects a run and does not sort it first.
+
+  **FITTINGS, ACCESSORIES AND FLEX TOO (version 2).** The fittings between
+  insulated ducts are exactly what gets missed, and it shows on site. A
+  fitting or accessory takes the insulation of its side - duct or pipe - told
+  by its category. A flex run is asked, and if Revit will not insulate it the
+  refusal says so in Revit's words. Equipment and anything else is refused by
+  name, never skipped.
 
   **Existing insulation is REPLACED, not added to.** Revit will happily carry
   two layers, and a duct wrapped twice reports a size nobody drew. The old is
@@ -57,6 +80,20 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: findings
+      # VERSION 2. Why each refused element was refused - not insulable, or
+      # Revit's own reason - and how many fittings, accessories and flex runs
+      # were insulated. Describes the run; not a thing it made (D-52).
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  VERSION 2 (2026-12-03, row 5b-1530, issue #919): impl/ changed - fittings,
+  accessories and flex taken - so the proof below is version 1's record and no
+  longer describes the code. DRAFT until NEEDS-CHECKING Group RV's RV5 (ducts,
+  fittings, accessories, a flex duct and a pipe run insulated) and RV6 (the
+  negative: equipment refused by name; a pipe insulation type on a duct
+  fitting refused with Revit's reason) are run and signed.
 
 proof:
   date: '2026-09-13'
@@ -106,6 +143,9 @@ compatibility-note: >
 # ROUTING - repeated in FIND_CLASHES and SET_MEP_SIZE.
 #
 #   "insulate these"                  -> here
+#   "insulate the fittings too"       -> here, version 2 (row 5b-1530) - a
+#                                        fitting, accessory or flex run takes
+#                                        the insulation of its side
 #   "add 50 insulation"               -> here
 #   "make the duct bigger"            -> SET_MEP_SIZE - the duct itself
 #   "remove the insulation from these
@@ -128,3 +168,7 @@ utterances:
   - put 50 mm insulation on these
   - insulate the pipework
   - change the insulation thickness
+  # ADDED 2026-12-03 (version 2, row 5b-1530, issue #919): fittings,
+  # accessories and flex, which version 1 refused. Measured main against the
+  # branch (score-routing --sentences, lexical) before it was kept.
+  - insulate the duct fittings and accessories too

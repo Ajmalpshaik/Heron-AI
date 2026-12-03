@@ -209,13 +209,16 @@ purpose: |
        changes, Update to Face is done by hand.
   4. SLABS: each mass floor's outline, one slab per outline, on its level.
      -> REPORT_MASSES (PROVEN) with withOutlines gives each outline in the
-        writing CREATE_FLOOR takes; CREATE_FLOOR (PROVEN, version 4).
+        writing CREATE_FLOOR takes; CREATE_FLOOR (DRAFT, version 5 - a
+        structural input added, row 5b-1529): revit_change refuses it until
+        NEEDS-CHECKING Group RV is run; say so, and the modeller draws the
+        slab with Revit's own Floor tool meanwhile.
      * A slab made this way does NOT follow the mass; say so.
      * An outline with a hole - a courtyard, an atrium - is the outside edge
        only: CREATE_OPENING (PROVEN, version 4) cuts the hole after, from the
        inner edge the modeller confirms.
   5. ROOF on the top outline.
-     -> CREATE_FLOOR (PROVEN) with a roof type; or Roof by Face by hand - no
+     -> CREATE_FLOOR (DRAFT - step 4) with a roof type; or Roof by Face by hand - no
         API makes one.
   6. HIDE THE MASSES, never delete them while walls hang on their faces.
      -> SET_CATEGORY_VISIBILITY (PROVEN) turns Mass off in the views that are

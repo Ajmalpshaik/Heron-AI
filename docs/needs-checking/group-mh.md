@@ -60,7 +60,7 @@ after): no question answered by a write; claimed and not reached 66 and 66.
 `%TEMP%\heron-work`, never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job
 file is
 [`tools/jobs/fabrication-change-hangers-place-mh-2026-11-02.yaml`](../../tools/jobs/fabrication-change-hangers-place-mh-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

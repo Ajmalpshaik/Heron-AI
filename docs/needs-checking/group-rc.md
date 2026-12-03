@@ -33,7 +33,7 @@ and the card's version 4 case expect, not something seen here.
 **The model is a scratch copy, never a working model** - the saved copy of Project1, Revit 2020, that
 [Group OZ](group-oz.md)'s OZ1 arranges, then Revit 2024. Every run below is ROLLED BACK. **Before
 each run select two sheets that have a title block on them** in the Project Browser: `elements` is read from the
-Revit selection, never typed. Every command line with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two
+Revit selection, never typed. Every command line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two
 Revits are connected, and `< /dev/null`, in PowerShell in the Heron folder.
 
 **Matched to the recorded proofs, 2026-12-03 (R9, a cloud session with no Revit; issue #1469).** `create-sheets` is PROVEN again at version 6 (Ajmal PS, 2026-11-26, Night Rig 1126, Revit 2020, rolled back; the fingerprint equals today's code). The proof ran the typed-numbers route only: positive `numbers` and `names` and a placeholder title block, `created` 2, `copying` false, `notCreated` empty; negative a title block no project has, nothing created. The copy job - the part version 6 changed - and a name Revit refuses were never asked, so **none of the six rows is settled.** Group OZ's OZ4 (the version 4 `:` case) is a separate group and is not read here.

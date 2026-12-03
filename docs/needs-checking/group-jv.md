@@ -47,7 +47,7 @@ whether it then leaves the first (JV8); what circuit number `SelectPanel` gives 
 (`--dry-run` reads it back and sends nothing; both of its jobs write
 `brain/proof-drafts/runs/edit-mep-system.json` since 2026-11-04 - as Group JW's job does - so read each
 before running the next).
-Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null`.
 
 | # | Run | Look for |

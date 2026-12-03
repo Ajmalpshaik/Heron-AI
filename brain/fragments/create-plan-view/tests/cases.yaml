@@ -11,7 +11,21 @@ positive:
   - given: planKind "rcp"
     expect: a reflected ceiling plan. The word is matched as well as "ceiling", because that is what gets said
 
+  # VERSION 2, added 2026-12-03 (row 5b-1532, issue #919). NOT RUN - owed as
+  # NEEDS-CHECKING Group RV, RV3. Fails on version 1, which refused the kind.
+  - given: version 2 - a level and planKind "structural", in a model whose template has a Structural Plan view type
+    expect: >
+      a structural plan for that level in the Project Browser, under
+      Structural Plans, made from that type; refused (null)
+
 negative:
+  # VERSION 2, added 2026-12-03 (row 5b-1532). NOT RUN (Group RV, RV4).
+  - given: version 2 - planKind "structural" in a model with NO Structural Plan view type
+    expect: >
+      created (null), refused "this project's template carries no structural
+      plan view type, so there is nothing to create one from" - never a floor
+      plan made in its place
+
   - given: planKind left empty
     expect: >
       refused, asking which. Defaulting to a floor plan would hand an MEP

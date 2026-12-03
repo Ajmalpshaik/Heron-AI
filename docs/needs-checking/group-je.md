@@ -40,7 +40,7 @@ The title blocks are two families from Revit 2020's own library, loaded into all
 `C:\ProgramData\Autodesk\RVT 2020\Libraries\US Imperial\Titleblocks\C 17 x 22 Horizontal.rfa` and
 `...\D 22 x 34 Horizontal.rfa`, each with one type named as its family (read from the files' own type list,
 2026-10-28). The job file is [`tools/jobs/set-sheet-title-block-je-2026-10-28.yaml`](../../tools/jobs/set-sheet-title-block-je-2026-10-28.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

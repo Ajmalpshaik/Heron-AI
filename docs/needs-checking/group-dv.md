@@ -33,7 +33,7 @@ rolled-back probe carrying the new binder methods word for word resolved *"Rooms
 refused *"Interior Fill"* naming Areas, HVAC Zones and Rooms - so Revit's half is measured, and the compiled
 binder's is DV3.
 
-With `HERON_CLIENT_ID=ajmal-pc` and `< /dev/null` on every line. The two drafts and their run records are
+With `HERON_CLIENT_ID=heron-pc` and `< /dev/null` on every line. The two drafts and their run records are
 git-ignored, so they are not in this change: they sit in the worktree that made them
 (`.claude/worktrees/vigorous-ritchie-8b204c/brain/proof-drafts/`) and a copy in
 `%TEMP%\heron-work\ritchie-6e9a05\keep`. The main checkout's `brain/proof-drafts/runs/` already holds the

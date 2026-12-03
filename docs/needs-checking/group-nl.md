@@ -46,7 +46,7 @@ a Linux container), and every Revit member added is in its card's compatibility 
 
 **The model - the scratch copies the 2026-11-02 rounds used, never a working project.** Revit 2020, with
 `P1102 MEP` open and in front: the scratch copy of `Samples\rme_advanced_sample_project.rvt` under
-`%TEMP%\heron-work\prove-1102`. Every line with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>`
+`%TEMP%\heron-work\prove-1102`. Every line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>`
 when two Revits are connected, and `< /dev/null`.
 
 **One job file, one sitting:** [`tools/jobs/silent-damage-repairs-nl-2026-11-11.yaml`](../../tools/jobs/silent-damage-repairs-nl-2026-11-11.yaml).
@@ -64,7 +64,7 @@ assumption of what the sample holds.
 id for the series, so the third line can take what the second left; `--in` stands before the card's name.
 
 ```bash
-export HERON_CLIENT_ID=ajmal-pc HERON_CONVERSATION_ID=nl0
+export HERON_CLIENT_ID=heron-pc HERON_CONVERSATION_ID=nl0
 C="python mcp/client/heron_bridge_client.py fragment --in"
 
 # every duct type, as "Family : Type"
