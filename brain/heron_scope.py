@@ -996,6 +996,11 @@ def rebuild_refusal(root=None):
     if not on_main_branch(root or FRAG.ROOT):
         return ("this is the main checkout, but on a branch that is not main - "
                 "its cards may be unmerged")
+    newer = newer_plugin_version(root)
+    if newer is not None:
+        return ("this is an older version of the Heron plugin - the newest one "
+                "installed, %s, keeps the store every chat reads"
+                % os.path.basename(newer))
     return None
 
 
@@ -1069,6 +1074,11 @@ def builds_from(path=None, root=None):
                                       main checkout cannot be found, or a main
                                       checkout on a branch that is not main -
                                       asked from it or from a worktree.
+      None                            the SHARED store, asked from an OLDER
+                                      version of the Heron plugin while a newer
+                                      one is installed beside it (row 5b-2082,
+                                      D-223): the newest version's cards win,
+                                      and an older chat reads, never writes.
 
     `root` is the asking checkout, this one by default. The cards come from
     refreshes_from(), which the suites plant; the branch is on_main_branch()'s
@@ -1087,12 +1097,81 @@ def builds_from(path=None, root=None):
         return None
     if not on_main_branch(source[1] or FRAG.ROOT):
         return None
+    if newer_plugin_version(source[1] or root) is not None:
+        return None
     return source
+
+
+# ---------------------------------------------------------------------------
+# Two versions of the Heron plugin at once - the newest one's cards win
+# ---------------------------------------------------------------------------
+#
+# ROW 5b-2082, the owner's decision of 2026-12-03 (D-223, issue #1504):
+# Claude Code installs each version of the Heron plugin into a folder of its
+# own, named for the version, beside the others, and a chat opened before an
+# update keeps the older version's server. Neither folder has a .git, so each
+# server counted itself the installed Heron and refreshed the ONE shared store,
+# and its search index, from its own cards - back and forth. The newest
+# installed version's cards win, the rule Revit's panel already keeps for the
+# saved-command runner (row 5b-2083, HeronCommandStore.NewestPluginVersion):
+# an older chat still open reads the store and never writes it.
+
+_VERSION_NAME = re.compile(r"^[0-9]+(\.[0-9]+){1,3}$")
+
+
+def _version_key(name):
+    """A folder name read as a version, comparable - or None. Read the way
+    .NET's Version.TryParse reads it on the Revit side, two to four numbers,
+    a part left out counting below 0, so both sides pick the same folder."""
+    if not _VERSION_NAME.match(name or ""):
+        return None
+    parts = [int(part) for part in name.split(".")]
+    return tuple(parts + [-1] * (4 - len(parts)))
+
+
+def newer_plugin_version(root=None):
+    """The newest installed version of the Heron plugin, when `root` is an
+    OLDER version of it - or None: `root` is the newest, or no plugin version
+    at all (a checkout, Setup's folder, a private store's suite).
+
+    A folder beside `root` counts only when heron_commands.plugin_versions_folder
+    says it is one - its own .claude-plugin/plugin.json names the version its
+    folder is named for - and it carries its cards, so a half-written or foreign
+    folder never takes the store. Never raises."""
+    root = os.path.normpath(os.path.abspath(root or ROOT))
+    try:
+        import heron_commands
+        versions = heron_commands.plugin_versions_folder(root)
+        if versions is None:
+            return None
+        mine = _version_key(os.path.basename(root))
+        best, best_key = None, mine
+        for name in os.listdir(versions):
+            key = _version_key(name)
+            if key is None or best_key is None or key <= best_key:
+                continue
+            folder = os.path.join(versions, name)
+            if (heron_commands.plugin_versions_folder(folder) is None
+                    or not os.path.isdir(os.path.join(folder, "brain", "fragments"))):
+                continue
+            best, best_key = folder, key
+        return best
+    except (OSError, ImportError):
+        return None
 
 
 def refused_because(root=None):
     """Why the shared store is not built from here, as plain sentences - the
     text of SharedStoreRefused, shown to the person as it stands."""
+    newer = newer_plugin_version(root)
+    if newer is not None:
+        return ("The shared knowledge store - the one every chat on this PC "
+                "reads - follows the newest installed version of the Heron "
+                "plugin, %s, and this chat runs an older one, %s. Nothing was "
+                "written; this chat still reads the store. Open a new chat to "
+                "run the newest version."
+                % (os.path.basename(newer),
+                   os.path.basename(os.path.normpath(os.path.abspath(root or ROOT)))))
     if refreshes_from(root) is None:
         why = "this is a worktree whose main checkout cannot be found"
         fix = "Open this chat from the main checkout"
