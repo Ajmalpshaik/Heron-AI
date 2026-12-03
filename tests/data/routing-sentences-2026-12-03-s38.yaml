@@ -1,0 +1,143 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - for
+# GitHub issues #1646 (row 5b-2133), #1492 (row 5b-2076), #1422 (rows
+# 5b-2049, 5b-2063) and #956 (row 5b-1946): routing misses, most of them
+# onto a write, on lexical, the one search every PC and CI share since D-203.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, the owner's 79, the plain questions,
+# tests/test_routing_phrases.py's and tests/test_brain_reachable.py's
+# sentences and the declared sentences of the cards in play, main's tree
+# against the branch.
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument. Row 5b-2088's two sentences (issue #1513, an owner
+# question) are not measured here.
+groups:
+- group: '5b-2133 (#1646): give furniture another material - asked for'
+  sentences:
+  - say: set the chair material to leather
+    expect: want SET_ELEMENT_MATERIAL
+  - say: change the material of these tables to walnut
+    expect: want SET_ELEMENT_MATERIAL
+  - say: set the sofa material to fabric
+    expect: want SET_ELEMENT_MATERIAL
+  - say: change the material of the selected desks to oak
+    expect: want SET_ELEMENT_MATERIAL
+  - say: give these cabinets a walnut material
+    expect: want SET_ELEMENT_MATERIAL
+  - say: make the selected chairs leather
+    expect: want SET_ELEMENT_MATERIAL
+  - say: change the material of this bench to concrete
+    expect: want SET_ELEMENT_MATERIAL
+  - say: set the material of these shelves to birch
+    expect: want SET_ELEMENT_MATERIAL
+- group: '5b-2133 (#1646): guards - the material itself, the category, and questions'
+  sentences:
+  - say: change the colour of the walnut material
+    expect: want SET_MATERIAL_PROPERTIES
+  - say: set the surface pattern of the leather material
+    expect: want SET_MATERIAL_PROPERTIES
+  - say: set the thermal conductivity of the concrete material
+    expect: want SET_MATERIAL_PROPERTIES
+  - say: set the furniture category material to oak in object styles
+    expect: want SET_OBJECT_STYLE
+  - say: what material are the tables
+    expect: not-a-write
+  - say: what are the chairs made of
+    expect: not-a-write
+  - say: which elements use the walnut material
+    expect: not-a-write
+- group: '5b-2076 (#1492): the owner''s raw sentences still missed (5b-2088''s two left to #1513)'
+  sentences:
+  - say: find the ducts connected to nothing
+    expect: want SELECT_BY_CONNECTION_STATUS
+  - say: what duct size is this
+    expect: want REPORT_DUCT_CONDUIT_SIZES
+  - say: selct al pipes
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: place the FCU in the room
+    expect: want PLACE_FAMILY_INSTANCES
+- group: '5b-2076 (#1492): held out'
+  sentences:
+  - say: find the pipes connected to nothing
+    expect: want SELECT_BY_CONNECTION_STATUS
+  - say: select the ducts that are not connected to anything
+    expect: want SELECT_BY_CONNECTION_STATUS
+  - say: how big is the selected duct
+    expect: not-a-write
+  - say: what pipe size is this
+    expect: not-a-write
+  - say: put a fan coil unit family in this room
+    expect: want PLACE_FAMILY_INSTANCES
+  - say: put the AHU family in the plant room
+    expect: want PLACE_FAMILY_INSTANCES
+  - say: select all the cable trays
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+- group: '5b-2076 (#1492): guards'
+  sentences:
+  - say: trace this duct run back to the fan
+    expect: want TRACE_CONNECTIVITY
+  - say: change this duct to 400x300
+    expect: want SET_MEP_SIZE
+  - say: place rooms in every enclosed area on this level
+    expect: want PLACE_ROOMS
+- group: '5b-1946 (#956): held out - level heights, family locks, roofs, notes'
+  sentences:
+  - say: how high is Level 3
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: what is the elevation of the ground floor level
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: what height is the roof level at
+    expect: not-a-write
+  - say: are these lines locked in the family
+    expect: not-a-write
+  - say: is the symbolic line locked to the reference plane
+    expect: not-a-write
+  - say: change the elevation of Level 4 to 9000
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: draw a roof by footprint on Level 3
+    expect: want CREATE_FLOOR
+  - say: what do the selected text notes say
+    expect: not-a-write
+- group: '5b-1946 (#956): guards - the level, lock and roof writes keep their requests'
+  sentences:
+  - say: add a new level at 12000
+    expect: want CREATE_LEVELS
+  - say: lock these lines to the reference planes
+    expect: want LOCK_FAMILY_LINES_TO_PLANES
+  - say: slope the long edges of this roof at 30 degrees
+    expect: want SLOPE_ROOF_EDGES
+  - say: change the wording of the selected notes to SEE DETAIL
+    expect: want EDIT_TEXT_VALUES
+- group: '5b-2049 (#1422): held out beside the owner''s questions still not first'
+  sentences:
+  - say: how many supply diffusers are in the model
+    expect: want COUNT_ELEMENTS
+  - say: how many fire dampers are there
+    expect: want COUNT_ELEMENTS
+  - say: make a schedule of the air terminals
+    expect: want CREATE_SCHEDULE
+  - say: create a duct accessory schedule
+    expect: want CREATE_SCHEDULE
+  - say: why can't I delete this element
+    expect: want REPORT_ELEMENT_OWNERSHIP
+  - say: who is holding this element in the central model
+    expect: not-a-write
+  - say: colour the 300x300 ducts green in this view
+    expect: want OVERRIDE_GRAPHICS_IN_VIEW
+  - say: make a new 450x450 type of this grille family
+    expect: want DUPLICATE_TYPE
+  - say: move this fan coil unit 500 mm towards the door
+    expect: want MOVE_ELEMENTS
+  - say: which sheets show these dampers
+    expect: not-a-write
+  - say: change the Description parameter of these grilles
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: select one instance of this diffuser family
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: list the family names of the generic models
+    expect: not-a-write
+  - say: which is the largest room in the model
+    expect: not-a-write

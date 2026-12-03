@@ -144,3 +144,6 @@ utterances:
   - how many sheets are in this project
   - count the dampers in the model
   - what is the total count
+  # ADDED 2026-12-03, row 5b-2049 (#1422): a count of diffusers reached
+  # COUNT_BY_SPATIAL_CONTAINER, which counts per room or space.
+  - count the diffusers in the model
