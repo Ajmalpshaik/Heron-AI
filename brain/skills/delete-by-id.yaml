@@ -60,12 +60,13 @@ purpose: |
      by its look or its place.
      -> no Heron tool yet: these are the modeller's answers.
      * Deleting needs the modeller's yes for THIS one operation, naming the
-       forms (Constitution Article 7) - step 3. A yes for an earlier delete
+       forms and the count the dry run gave (Constitution Article 7) - step
+       4. A yes for an earlier delete
        is not a yes for this one.
 
   STAGE 1 - THE FORMS NOW, AND THE ONES TO GO
   1. Read the forms the family holds now, with their ids. Its count is the
-     read-back for step 5.
+     read-back for step 6.
      -> REPORT_FAMILY_FORMS (PROVEN): `formCount`, and `formList` - solid or
         void, kind, id, plane, extent - one line per form.
   2. Pick the forms to go, by id.
@@ -75,24 +76,37 @@ purpose: |
         hands nothing on, so the delete after it never reaches part of a
         list - say which id, and stop.
 
-  STAGE 2 - SHOW, ASK, DELETE
-  3. ASK THE MODELLER FIRST, naming the forms: kind, solid or void, id, from
-     step 2's lines - deleting needs their yes for THIS one operation
-     (Constitution Article 7). Where they want to see them, put them on
-     screen first.
+  STAGE 2 - PREVIEW, SHOW, ASK, DELETE
+  3. TRY THE DELETE FIRST, AND PUT IT BACK - Revit's own count, before the
+     yes (Q-105, the owner's answer of 2026-12-03).
+     -> DELETE_ELEMENTS (PROVEN), through revit_change with dry_run=true and
+        expect_from="report-family-forms where which=<the same ids>". Revit
+        deletes them, Heron reads what went, and Revit puts it all back -
+        nothing is kept, and neither Keep or Discard nor the Delete box is
+        shown, because nothing is kept. Its `deleted` count and
+        `deletedByCategory` are what the delete really takes - "N form(s) +
+        their sketches".
+  4. ASK THE MODELLER, naming the forms: kind, solid or void, id, from step
+     2's lines - and the dry run's count, what goes with them. Deleting
+     needs their yes for THIS one operation (Constitution Article 7). Where
+     they want to see them, put them on screen first.
+     * expect_from names the ONE call that ran last - after step 3, the dry
+       run - so step 2 runs again, with the same ids, straight before each
+       call that acts on the forms.
      -> SET_SELECTION (PROVEN), through revit_show, expect_from naming step
         2's read. It changes only what is selected.
      -> no Heron tool yet: the yes is the modeller's, in words, for this
         one delete.
-  4. Delete them - only after that yes (Article 7).
-     * expect_from names the ONE call that ran last. When step 3 put the
-       forms on screen, the last call was the selection, so step 2 runs
-       again, with the same ids, straight before the delete.
+  5. Delete them - only after that yes (Article 7). Step 2 again, then:
      -> DELETE_ELEMENTS (PROVEN), through revit_change, with
-        expect_from="report-family-forms where which=<the same ids>". It
-        acts on what step 2 picked, never on what happens to be selected in
-        the window, and it reports what Revit really removed: a form's
-        sketch goes with it, counted as "N form(s) + their sketches".
+        expect_from="report-family-forms where which=<the same ids>" and
+        expectedCount= the dry run's `deleted` count. It acts on what step
+        2 picked, never on what happens to be selected in the window, and
+        it reports what Revit really removed.
+     * When Revit's count is no longer the dry run's - the family changed
+       since - NOTHING is deleted and the call refuses, naming both counts
+       and every id. Name what really goes and ask again; never send it
+       again unchanged, and never leave expectedCount out to get past it.
      * NEVER DELETE_ELEMENTS WITHOUT THE expect_from. With nothing carried
        it deletes whatever is selected in the window, which may be anything.
      * REVIT ASKS TOO. When the delete runs, Revit shows the forms and asks
@@ -103,7 +117,7 @@ purpose: |
        deleted, and it is not sent again.
 
   STAGE 3 - VERIFY
-  5. Read the forms again: fewer by the number named, and none of their ids
+  6. Read the forms again: fewer by the number named, and none of their ids
      left. The delete not failing is not the proof.
      -> REPORT_FAMILY_FORMS (PROVEN), as in step 1, beside step 1's count.
      * One Undo in Revit puts them back - never a second change to reverse
@@ -122,8 +136,9 @@ purpose: |
 
   5. ALWAYS / NEVER
 
-    * Always the modeller's yes for this delete, naming the forms, before
-      the call (Article 7).
+    * Always the dry run of the delete before the yes, and the yes naming
+      the forms and its count, before the call (Article 7, Q-105).
+    * Always expectedCount the dry run's count on the delete.
     * Always the expect_from that names step 2's read.
     * Always read the forms back after the delete.
     * Never delete by what is selected in the window.
@@ -132,8 +147,8 @@ purpose: |
 
   6. CORE PRINCIPLE
 
-  READ -> ASK -> DELETE -> VERIFY -> REPORT. What goes is named before the
-  yes, and counted after it.
+  READ -> TRY AND PUT BACK -> ASK -> DELETE -> VERIFY -> REPORT. What goes
+  is named and counted by Revit before the yes, and counted after it.
 
 # The words a modeller says when a form has to go. The owner's session's
 # own - "delete one form from the family by its id" (FRAGMENT-ISSUES 5b-399)
@@ -158,7 +173,7 @@ utterances:
 needs:
   - REPORT_FAMILY_FORMS
   - DELETE_ELEMENTS
-  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): step 3 shows the
+  # Added 2026-11-28 with `not-offered-by` (row 5b-2090): step 4 shows the
   # forms before the yes, so the list served beside the method carries its
   # status - held back below, so no request is offered this method through
   # it and its routing is as it was.
@@ -174,7 +189,7 @@ not-offered-by:
 # useful instead of deep inside a transaction (docs/09 s2).
 preconditions:
   - the family is open in the Family Editor, and the forms' ids are known - from the form tools' answers or REPORT_FAMILY_FORMS
-  - the modeller has said yes to deleting these forms, by name, for this one operation
+  - the modeller has said yes to deleting these forms, by name and the count a dry run of the delete gave, for this one operation
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
@@ -194,3 +209,9 @@ note: >
   retired card. DELETE_ELEMENTS is PROVEN at version 5 (its card, proof
   2026-11-26). DRAFT until the whole job has been run on a real family with a
   negative case (D-30).
+
+  2026-12-03 (open question Q-105, answered (a) by the owner; row 5b-2061,
+  issue #1463): the delete is tried first as a dry run through revit_change,
+  so the yes names Revit's own count, and the delete is sent with that count
+  as expectedCount. Steps 3 to 6 were 3 to 5. Not run in Revit: owed as
+  NEEDS-CHECKING Group QT, QT7.

@@ -433,7 +433,10 @@ purpose: |
     * Imported geometry as reference only, when necessary -> IMPORT_CAD
       (PROVEN), into a named view of the family as an underlay; it is taken
       out again before delivery (DELETE_ELEMENTS, PROVEN, on the modeller's
-      yes - section 5).
+      yes - section 5 - tried first with dry_run=true and expect_from naming
+      the read that picked it, so the yes names Revit's own count, then
+      sent with expectedCount= that count, as the delete-by-id method does;
+      Q-105).
   D. Geometry Selection Rules
   1. Analyse the required shape before choosing a modelling method.
   2. Select the simplest suitable Revit geometry method.
