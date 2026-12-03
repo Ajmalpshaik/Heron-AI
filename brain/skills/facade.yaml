@@ -239,7 +239,7 @@ purpose: |
         with revit_view_image.
   6. Verify - the pieces counted against the number asked for, and looked
      at.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN);
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read);
         revit_view_image.
   Report: the family, how many placed, their spacing.
 
@@ -266,7 +266,7 @@ purpose: |
   6. A colour or a material on one face only.
      -> PAINT_FACES (PROVEN).
   7. Verify - the parts counted, and looked at.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN);
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read);
         revit_view_image.
   Report: the parts and joints, what was offset, excluded or merged, the
   bands.

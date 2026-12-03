@@ -5353,7 +5353,7 @@ namespace Heron.Revit.Addin
                 }
 
                 string linkedWord;
-                need.TryGetValue(HeronBindingNote.LinkedWord, out linkedWord);
+                need.TryGetValue("linked", out linkedWord);   // HeronBindingNote.LinkedWord, Q-111
                 if (linkedWord != null
                     && linkedWord.Trim() == HeronBindingNote.LinkedPlacement)
                 {
