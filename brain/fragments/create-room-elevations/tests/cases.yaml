@@ -14,17 +14,41 @@ positive:
 
   - given: >
       VERSION 3, POSITIVE. A point inside a room (Snowdon Towers L2, inside
-      "Studio Unit 203" at -9546, 10232), slotCount 4, viewTypeName left out
+      "Studio Unit 203" at -9546,10232,0), slotCount 4, viewTypeName left out
     expect: >
       a type whose name says Interior taken if the project has one, and the
       note naming the room and the type; read the marker's MaximumViewCount -
       4 views made where it holds 4. Then once with viewTypeName naming another
       Elevation type, and that type used
 
+  - given: >
+      VERSION 3. A point inside a SPACE and no room (an MEP model with spaces)
+    expect: >
+      accepted - the note names the space
+
+  - given: >
+      VERSION 3. A project with no Elevation view type whose name says Interior,
+      viewTypeName left out
+    expect: >
+      the first Elevation view type taken, and the note naming it
+
+  - given: >
+      VERSION 3. A room whose Base Offset is above 305 mm (a raised floor), and
+      a model whose project base point was moved up or down
+    expect: >
+      still found - the lookup is one foot above the plan's level; if either
+      is refused, the height of the lookup is wrong (say so on the row)
+
 negative:
   - given: >
+      VERSION 3. A point inside a room that exists only in a LATER phase than
+      the plan's
+    expect: >
+      refused as in no room, naming the plan's phase - nothing made
+
+  - given: >
       VERSION 3 (row 5b-2169). A point inside no room and no space on the plan's
-      level - Snowdon Towers L2 at 200000, 200000 - slotCount 1
+      level - Snowdon Towers L2 at 200000,200000,0 - slotCount 1
     expect: >
       nothing made: no marker, `created` empty, and `refused` saying the point is
       inside no room and no space on that plan, in its phase, and to give a

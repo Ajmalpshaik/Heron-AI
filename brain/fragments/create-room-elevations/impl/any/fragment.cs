@@ -88,7 +88,7 @@ try
     var phaseParameter = planView.get_Parameter(BuiltInParameter.VIEW_PHASE);
     if (phaseParameter != null) planPhase = doc.GetElement(phaseParameter.AsElementId()) as Phase;
 }
-catch (Exception) { planPhase = null; }   // then any phase, as Revit's own lookup does
+catch (Exception) { planPhase = null; }   // then the project's LAST phase - what the one-argument lookup reads
 var planLevel = ((ViewPlan)planView).GenLevel;
 var lookAt = new XYZ(origin.X, origin.Y, planLevel != null ? planLevel.ProjectElevation + 1.0 : origin.Z);
 string insideOf = null;
@@ -113,7 +113,9 @@ else if (insideOf == null)
 {
     refused.Add(string.Format("the point {0:0}, {1:0} mm is inside no room and no space on '{2}'{3}, so nothing "
         + "was made - an interior elevation looks at a room's walls from inside it. Give a point inside the "
-        + "room; its own location point is one", origin.X * 304.8, origin.Y * 304.8, planView.Name,
+        + "room; its own location point is one. Only this model's rooms and spaces are looked at, never a "
+        + "linked model's: where the rooms are in a link, make spaces from them first", origin.X * 304.8,
+        origin.Y * 304.8, planView.Name,
         planPhase != null ? " in the phase '" + planPhase.Name + "'" : ""));
 }
 else

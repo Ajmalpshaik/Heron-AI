@@ -55,8 +55,19 @@ purpose: >
   the wrong plan produces four views of the wrong phase's walls - which looks
   like a modelling problem and is not one.
 
-  **The point is given in internal FEET.** A room's centre is arithmetic on its
-  geometry and belongs to the caller (D-01) - READ_ROOM_GEOMETRY provides it.
+  **THE POINT MUST BE INSIDE A ROOM OR A SPACE OF THIS MODEL (version 3).** It
+  is looked up at the plan's level, in the plan's phase; inside neither, nothing
+  is made and the refusal says so. A linked model's rooms are NOT looked at -
+  where the rooms are in a link, make spaces from them first.
+
+  **`viewTypeName` names the Elevation view type** the marker is made from, as
+  the Type Selector shows it. Left out, one whose name says Interior is taken,
+  else the first, and the note names which. A name no type has is refused with
+  the names there are. How many views a marker holds comes from its type.
+
+  **The point is typed in MILLIMETRES, x,y,z** - the add-in hands it on in
+  feet. A room's centre is arithmetic on its geometry and belongs to the caller
+  (D-01) - READ_ROOM_GEOMETRY provides it; a room's location point is inside it.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -138,6 +149,11 @@ compatibility-note: >
   through 2027 - read off the reference assemblies at both ends. The elevation
   view family type is found by walking `ViewFamilyType` and comparing
   `ViewFamily`, never by an id typed in, because that id differs per template.
+  Version 3 adds `Document.GetRoomAtPoint(XYZ, Phase)`, `GetSpaceAtPoint(XYZ,
+  Phase)`, `Level.ProjectElevation` and `BuiltInParameter.VIEW_PHASE` - not read
+  off the assemblies for this card; the same members are used by other cards in
+  the library (frame-elements-in-camera, dimension-wall-openings,
+  report-sprinkler-network), and CI compiles this one for every release.
 
 # ROUTING - repeated in CREATE_SECTION_VIEW and READ_ROOM_GEOMETRY.
 #
