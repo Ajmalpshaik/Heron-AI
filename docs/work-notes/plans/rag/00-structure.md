@@ -18,7 +18,7 @@
 > [`02-implementation.md`](02-implementation.md) says *how*, and the working note that carried the
 > live log was **retired 2026-09-12** - its durable half is in the registers, and git history holds
 > the rest; where the work stands is [01 §6](01-requirements.md)'s state column. **Structure decides
-> both**, so it sits ahead of them. *(Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-40).)*
+> both**, so it sits ahead of them. *(Done 2026-12-03 (WN-40, issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009)): NOT written as a decision, on the owner's word - §1 below was OVERTAKEN by [D-201](../../../decisions/D-201.md) (the re-ranker removed), [D-203](../../../decisions/D-203.md) (one built-in search) and [D-205](../../../decisions/D-205.md) (the usage counter removed). Read §1 as the record of 2026-09-10, not as what is built.)*
 
 ---
 
