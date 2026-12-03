@@ -316,12 +316,17 @@ namespace Heron.Installer.Cli
                 Console.Out.WriteLine(waiting);
             };
 
+            // R-27, WN-52: one audit line per product put in or updated.
+            engine.AlreadyThere = new InstalledProductsOnDisk(revit);
+            engine.Audit = HeronFolderList.Audit(root);
+
             // NEVER REMOVALS - see the class comment. Install, not Apply, and
             // Install is the overload that hands Apply a null removal list.
             var report = engine.Install(manifest, products, forReleases);
 
             Console.Out.WriteLine();
             Console.Out.WriteLine(Told(report, manifest));
+            if (report.AuditNote != null) Console.Out.WriteLine(report.AuditNote);
 
             // THE OTHER HALF OF ONE INSTALL - PythonSetup. Only when a product
             // that talks to a chat went in, and after it did: packages for a
@@ -410,10 +415,13 @@ namespace Heron.Installer.Cli
                 // EVERY RELEASE FOUND IS PASSED, with no products: the plan then
                 // has no steps AND no "not ticked" lines - an uninstall ticks
                 // nothing, so a release left unticked is not news.
+                // R-27, WN-52: one audit line per product taken out.
+                engine.Audit = HeronFolderList.Audit(root);
                 report = engine.Apply(manifest, new string[0], releases, removals);
 
                 Console.Out.WriteLine();
                 Console.Out.WriteLine(ToldRemoved(report));
+                if (report.AuditNote != null) Console.Out.WriteLine(report.AuditNote);
             }
             else
             {

@@ -929,6 +929,15 @@ def _suite(handed, block):
           "optional": "true"}, None, True),
         ({"name": "point", "type": "XYZ", "source": "request",
           "optional": "true"}, None, False),
+        # 2026-12-03 (WN-67): a curtain wall type or a curtain system type
+        # marked optional binds null, as the host's AbsentValue does.
+        ({"name": "curtainWallType", "type": "WallType", "source": "request",
+          "optional": "true"}, None, True),
+        ({"name": "curtainSystemType", "type": "CurtainSystemType", "source": "request",
+          "optional": "true"}, None, True),
+        ({"name": "wallType", "type": "WallType", "source": "request"}, None, False),
+        ({"name": "floorType", "type": "FloorType", "source": "request",
+          "optional": "true"}, None, False),
     ]
     mirrored = absent_text is not None and all(
         absent_text(need) == text and HF.need_may_be_absent(need) == may

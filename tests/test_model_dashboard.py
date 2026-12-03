@@ -354,6 +354,47 @@ def test_board_charts_from_breakdowns():
     assert got["charts"][2]["bars"][0]["label"] == "(none)"
 
 
+MARKS = [
+    {"key": "marks-doors", "unit": None, "rows": [
+        {"value": "", "count": 40, "ids": ["1"]},
+        {"value": "D-101", "count": 3, "ids": ["21", "22", "23"]},
+        {"value": "D-102", "count": 2, "ids": ["24", "25"]},
+        {"value": "D-103", "count": 1, "ids": ["26"]}]},
+    {"key": "marks-windows", "unit": None, "rows": [
+        {"value": "W1", "count": 1, "ids": ["31"]}]},
+    {"key": "marks-mech", "unit": None, "rows": None}]
+
+
+def test_duplicate_marks_board_keeps_only_marks_shared():
+    """WN-70 (issue #1013): the owner's yes to duplicate marks only."""
+    req = D.board_request("marks")
+    assert req.split(";")[0] == "marks-doors|OST_Doors|ALL_MODEL_MARK|", req
+    assert len(req.split(";")) <= D.BREAKDOWNS_MAX
+    assert all(part.split("|")[2] == "ALL_MODEL_MARK" for part in req.split(";"))
+    data = sample(breakdowns=MARKS, notRead=["breakdowns: marks-mech - the category could not be read"])
+    got = D.dashboard(data, board_key="marks")["dashboard"]
+    doors = got["board"]["charts"][0]
+    # A BLANK IS NOT A DUPLICATE, and a mark on one door is not one either.
+    assert [b["label"] for b in doors["bars"]] == ["D-101", "D-102"], doors["bars"]
+    assert got["board"]["charts"][1]["bars"] == []
+    look = row(got, "duplicates:marks-doors")
+    assert look["state"] == "look" and look["count"] == 5, look
+    assert look["ids"] == ["21", "22", "23", "24", "25"]
+    assert "'D-101' on 3" in look["why"] and "'D-102' on 2" in look["why"]
+    assert "D-103" not in look["why"]
+    assert row(got, "duplicates:marks-windows")["state"] == "ok"
+    # A CATEGORY NOT READ IS SAID - never "none found".
+    mech = row(got, "duplicates:marks-mech")
+    assert mech["state"] == "not read" and mech["count"] is None
+    assert "could not be read" in mech["why"]
+    # Worth a look first, and the chat's line counts it.
+    assert got["look"][0]["state"] == "look"
+    assert "doors with a mark another one has" in got["said"].lower() or "worth a look" in got["said"]
+    # Any other board adds no duplicate row.
+    other = D.dashboard(sample(breakdowns=BREAKDOWNS), board_key="rooms")["dashboard"]
+    assert not [r for r in other["look"] if r["key"].startswith("duplicates:")]
+
+
 def test_imports_only_the_standard_library():
     allowed = set(getattr(sys, "stdlib_module_names", ())) or {"json"}
     tree = ast.parse(open(os.path.join(ROOT, "brain", "heron_model_dashboard.py")).read())
