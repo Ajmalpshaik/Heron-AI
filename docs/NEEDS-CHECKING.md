@@ -1910,3 +1910,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SL - result units, the second pass: lengths, areas, volumes and angles declared on more cards - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sl.md`](needs-checking/group-sl.md)
+
+## Group SM - LINK_FILES' link read after Keep, the documents a rolled-back link leaves open, and the two elements SET_ELEMENT_LEVEL's delete box counted - NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sm.md`](needs-checking/group-sm.md)
