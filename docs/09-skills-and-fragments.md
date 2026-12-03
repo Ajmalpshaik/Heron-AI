@@ -130,7 +130,7 @@ Updated Date
 > `preconditions`, beside `needs`, the capabilities it uses. `python brain/heron_skill.py` validates the
 > skills and counts them.
 >
-> **A method's own sentences name the whole job (2026-12-03, [D-223](decisions/D-223.md)).** A sentence that is
+> **A method's own sentences name the whole job (2026-12-03, [D-244](decisions/D-244.md)).** A sentence that is
 > one tool's single step stays that tool's, on its card; the method's sentence says the job around it
 > (*"reinforce these beams and check the bars against the spec"*, not *"reinforce these beams"*). A method
 > is never offered through a tool it does not use. A step that changes nothing - SUGGEST and below - may

@@ -1,0 +1,50 @@
+# QUESTIONS WITH NO BIM CONTENT, WRITTEN DOWN 2026-12-03 BEFORE ANY WAS ASKED -
+# for the owner's answer to Q-99 (issue #1474): measure the "nothing here
+# covers that" cut-off once on the built-in search, the one search Heron has
+# since D-203, and drop it if the measurement does not separate these from his
+# 79 (tests/data/owner-questions.yaml).
+#
+# This file is committed before the run, so the run cannot have chosen its
+# questions. Two are A15's own, the only two of its six off-topic questions
+# ever written down (brain/retrieval-history.md, 2026-09-24); the rest are new,
+# a spread of everyday subjects, some made of the ordinary English words every
+# card carries (what, is, the, for) and some carrying a word that also means
+# something in Revit (wall, level, plan, room, sheet, pipe, door) used in its
+# everyday sense - the kind a cut-off on words or spelling has to see through.
+#
+# WHAT "SEPARATES" MEANS, fixed before the run: a column separates when one
+# value puts every question below on one side and every one of the owner's 79
+# on the other - his gap rows included, because a cut-off that refuses a real
+# BIM question to reach an unreal one fails (A15, R-55). The columns are the
+# four heron_retrieve.Contest reports: the winner's lead in ranks, how many
+# cards the words route matched, the best words score (bm25) and the best
+# nearness. Any one column that separates is reported as separating; if none
+# does, the cut-off is dropped, on the owner's word of 2026-12-03.
+#
+# Never reworded after the run, and never added to: a question here is the
+# instrument.
+questions:
+  - what is the best food for a cat
+  - how do I bake sourdough bread
+  - how long should I boil an egg
+  - what is the capital of Australia
+  - who won the football world cup in 2018
+  - how do I change a flat tyre on my car
+  - what time does the sun set in Doha today
+  - recommend a good novel to read on holiday
+  - how many calories are in a banana
+  - what is the exchange rate from dollars to euros
+  - how do I reset my email password
+  - write a short poem about the sea
+  - what is the difference between a virus and a bacterium
+  - how do I train my dog to sit
+  - what is the weather going to be like tomorrow
+  - how do I paint the wall in my bedroom
+  - what level is my character at in the game
+  - plan a three day trip to Istanbul
+  - which room in the house is best for a home office
+  - how do I fold a fitted bed sheet
+  - why is my kitchen sink pipe dripping
+  - the front door of my flat squeaks, how do I stop it
+  - what is a good stretching routine for back pain
+  - translate good morning into French

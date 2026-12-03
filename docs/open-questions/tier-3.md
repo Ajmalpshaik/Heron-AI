@@ -1289,7 +1289,7 @@ date. The owner's words, 2026-11-26, in conversation: *"Check by hand is enough"
 
 ---
 
-### 🔵 Q-99 — Heron's search has no "nothing here covers that" cut-off, and the measurement it was waiting for can no longer be made. Measure it on the built-in search, change what is measured, or drop it? *(asked 2026-11-26, after D-203)*
+### ✅ Q-99 — Heron's search has no "nothing here covers that" cut-off, and the measurement it was waiting for can no longer be made. Measure it on the built-in search, change what is measured, or drop it? → **Measure it once on the built-in search; it overlapped, so it is dropped** *(asked 2026-11-26, after D-203, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474) since 2026-11-26** - the owner answers there.
 
@@ -1336,6 +1336,9 @@ Heron still try to say *"nothing here covers that"* - and if so, measured how?**
 **Nothing is changed until this is answered.** Until then A15 stays open, R-56 to R-58 stay blocked, and the
 search ranks without a floor, as today. **Not checked:** no question was asked of the search for this entry;
 every figure above is A15's, from [`brain/retrieval-history.md`](../../brain/retrieval-history.md).
+
+
+**Answer:** measure once, then drop it if it overlaps - on 2026-12-03, the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Promoted as [D-222](../decisions/D-222.md). **What was done:** 24 questions with no BIM content were written to [`tests/data/off-topic-questions-2026-12-03.yaml`](../../tests/data/off-topic-questions-2026-12-03.yaml) and committed before they were asked, then asked beside his 79 on the built-in search (760 cards, 623 offerable, no Revit). **None of `Contest`'s four columns separates them** - on nearness 33 of his 77 sit at or below the highest off-topic question; figures in [`brain/retrieval-history.md`](../../brain/retrieval-history.md), 2026-12-03. So the cut-off is dropped: R-56, R-57, R-58 and R-59's third *nothing* are closed as not built in [the requirements](../work-notes/plans/rag/01-requirements.md). Nothing Heron does changes - it had no cut-off before. Docs only; no code, no Revit.
 
 ---
 
@@ -1714,7 +1717,7 @@ No option is recommended here: the session that found this was asked to record t
 
 **Tracked as GitHub issue [#1706](https://github.com/Ajmalpshaik/Heron-AI/issues/1706) since 2026-12-03** - the owner answers there.
 
-**Where it comes from.** [Row 140](../fragment-issues/section-5-rows-126-150.md), issue [#959](https://github.com/Ajmalpshaik/Heron-AI/issues/959). The owner answered row 140 on 2026-12-03 ([D-223](../decisions/D-223.md)): a QA sweep that ends in a sentence is a READ that reports, and a step that changes nothing - REPORT_FINDINGS, DESCRIBE_BLANK_PARAMETERS, SUGGEST and below - is allowed in a READ or ANALYZE method. `tools/prove-skill.py` no longer names those. **What the answer did not cover:** since 2026-11-28 `check-connectivity` (ANALYZE), `find-blank-parameters` (READ) and `trace-system` (ANALYZE) also list `SET_SELECTION` (EXECUTE) in their needs - the step that selects what was found, through `revit_show`. It changes what is selected on screen, not the model. `python tools/prove-skill.py --plan-only` still names it in all three: *"SET_SELECTION is EXECUTE, 2 rung(s) above this skill's own ANALYZE"*.
+**Where it comes from.** [Row 140](../fragment-issues/section-5-rows-126-150.md), issue [#959](https://github.com/Ajmalpshaik/Heron-AI/issues/959). The owner answered row 140 on 2026-12-03 ([D-244](../decisions/D-244.md)): a QA sweep that ends in a sentence is a READ that reports, and a step that changes nothing - REPORT_FINDINGS, DESCRIBE_BLANK_PARAMETERS, SUGGEST and below - is allowed in a READ or ANALYZE method. `tools/prove-skill.py` no longer names those. **What the answer did not cover:** since 2026-11-28 `check-connectivity` (ANALYZE), `find-blank-parameters` (READ) and `trace-system` (ANALYZE) also list `SET_SELECTION` (EXECUTE) in their needs - the step that selects what was found, through `revit_show`. It changes what is selected on screen, not the model. `python tools/prove-skill.py --plan-only` still names it in all three: *"SET_SELECTION is EXECUTE, 2 rung(s) above this skill's own ANALYZE"*.
 
 **Already true without a change:** a skill's declared risk reaches no gate anywhere (row 140, measured by reading); `revit_show` runs the selection under its own risk, and a question's ceiling ([D-128](../decisions/D-128.md)) keeps EXECUTE in, because it changes nothing in the model.
 
