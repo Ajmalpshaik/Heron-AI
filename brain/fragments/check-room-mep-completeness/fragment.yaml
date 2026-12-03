@@ -144,35 +144,46 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-10-18'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: Project1 (3,126 elements), Revit 2020, session 2648
+  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    select-by-category-name, set-selection with this phase''s own values. returned findings
-    4 item(s) [''Air Terminals'': 3 found across everything handed in, Room 1  - short of:
-    Air Terminals (1 of 2), Room 2  - short of: Air Terminals (1 of 2), ...], includeLinks
-    false, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s),
-    linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched
-    0, nestedLinks 0, noRule 0 item(s), ruleCount 1, shortRooms 2 item(s) [345437, 345439],
-    unbounded 0 item(s). inputs came elements from the selection (2); devices as given (3);
+    filter-elements-by-category, set-selection with this phase''s own values. returned countedFromVoid
+    HashSet`1, findings 4 item(s) [''Furniture'': 168 found across everything handed in, Studio
+    Unit 203  - short of: Furniture (2 of 100), Two Story Studio Unit 204  - short of: Furniture
+    (4 of 100), ...], holds Func`3, includeLinks false, linkBlocked , linkDocs 0 item(s),
+    linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s) [Host model only
+    - links not read], linkedTotal 0, linksSearched 0, nestedLinks 0, noRule 15 item(s) [826376,
+    826593, 826600, ...], roomShape 1 entry(ies), ruleCount 1, shapeOf Func`2, shortRooms
+    2 item(s) [829712, 829715], storeyLevels 1 entry(ies), tolerance 0.00328083989501312,
+    unbounded 0 item(s). inputs came elements from the selection (17); devices as given (168);
     ruleRoomNames as given (1); ruleCategories as given (1); ruleMinimums as given (1); includeLinks
-    as given. on Project1'
-  negative_case: 'run with categoryName=Rooms, devices=Air Terminals, inViewOnly=FloorPlan:
-    Level 1, includeLinks=False, ruleCategories=Air Terminals, ruleMinimums=1, ruleRoomNames=Room
-    instead - chosen because it should not contain what this fragment reports - the arrangement
-    was re-made first by running select-by-category-name, set-selection with this phase''s
-    own values. returned findings 2 item(s) [''Air Terminals'': 3 found across everything
-    handed in, 0 room(s) short of what the rules ask for. 0 had no area and...], includeLinks
+    as given. on Snowdon Towers Sample Architectural'
+  negative_case: 'run against ''Snowdon Towers Sample Architectural'' with devices=Furniture,
+    ruleRoomNames=ZZZ NO SUCH ROOM, ruleCategories=Furniture, ruleMinimums=100, includeLinks=false
+    arranged with categories=Rooms, inViewOnly=FloorPlan: L2 instead - chosen because it should
+    not contain what this fragment reports - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase''s own values. returned countedFromVoid
+    HashSet`1, findings 2 item(s) [''Furniture'': 168 found across everything handed in, 0
+    room(s) short of what the rules ask for. 0 had no area and...], holds Func`3, includeLinks
     false, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s),
     linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched
-    0, nestedLinks 0, noRule 0 item(s), ruleCount 1, shortRooms 0 item(s), unbounded 0 item(s).
-    inputs came elements from the selection (2); devices as given (3); ruleRoomNames as given
-    (1); ruleCategories as given (1); ruleMinimums as given (1); includeLinks as given. on
-    Project1'
+    0, nestedLinks 0, noRule 17 item(s) [826376, 826593, 826600, ...], roomShape 0 entry(ies),
+    ruleCount 1, shapeOf Func`2, shortRooms 0 item(s), storeyLevels 0 entry(ies), tolerance
+    0.00328083989501312, unbounded 0 item(s). inputs came elements from the selection (17);
+    devices as given (168); ruleRoomNames as given (1); ruleCategories as given (1); ruleMinimums
+    as given (1); includeLinks as given. on Snowdon Towers Sample Architectural'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 168a4d94490708b2
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: read
+  covers: implementation and contract
+  fingerprint: 289abc1d11ea3001
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
