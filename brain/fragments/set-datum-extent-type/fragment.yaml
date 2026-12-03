@@ -162,7 +162,11 @@ compatibility-note: >
 # ROUTING - repeated in MAXIMIZE_DATUM_EXTENTS and SET_DATUM_BUBBLES.
 #
 #   "make this grid 2d here"        -> here, viewSpecific true
-#   "is this grid 2d or 3d"         -> here - it reports before it changes
+#   "is this grid 2d or 3d"         -> REPORT_DATUM_EXTENTS, a READ (moved
+#                                      2026-12-03, row 158, issue #954). This
+#                                      card reports before it changes, but it
+#                                      is a change, so a question was handed
+#                                      a write (D-86)
 #   "put the dragged ends back"     -> here, viewSpecific false, with every view
 #                                      in `views` - RESET_DATUM_EXTENTS's job
 #                                      since version 2
@@ -180,7 +184,8 @@ utterances:
   - make this grid 2d in this view
   - change the grid from 3d to 2d
   - set this level back to 3d
-  - is this grid 2d or 3d here
+  # "is this grid 2d or 3d here" MOVED 2026-12-03 to REPORT_DATUM_EXTENTS (row
+  # 158, issue #954).
   - make the grid view specific
   # ADDED 2026-10-09, row 5b-387. The routing table above claims this
   # sentence, and a comment is not indexed, so ranking decided: "make this

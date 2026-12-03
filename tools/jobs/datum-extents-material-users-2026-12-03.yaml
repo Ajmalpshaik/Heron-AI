@@ -1,0 +1,30 @@
+# 2026-12-03, session S37 (issue #954, row 158, part 2) - the proof plan for
+# REPORT_DATUM_EXTENTS and REPORT_MATERIAL_USERS, both DRAFT v1, NEEDS-CHECKING
+# Group RT. Read back with `python tools/batch-prove.py <this file> --dry-run`,
+# which runs nothing. NOT RUN IN REVIT - written in a cloud container.
+#
+# THE MODEL IS A SCRATCH COPY, never a working model, arranged as RT1 and RT4
+# in docs/needs-checking/group-rt.md say: in the Level 1 plan, grid A's top end
+# clicked from 3D to 2D and dragged, grid B left as drawn; and a material
+# "HERON Purge Test" on a placed wall type's layer, an unplaced wall type and
+# Object Styles > Generic Models. Fill in the grid ids below once made.
+model: "a scratch copy arranged as Group RT says - write down which"
+
+jobs:
+  - fragment: report-datum-extents
+    expect: twoD
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "<grid A id>, <grid B id>"}
+    negative-setup-set: {elementIds: "<grid A id>, <grid B id>"}
+    set: {view: "Level 1"}
+    negative-set:
+      # The SAME grids, a DIFFERENT VIEW where nothing was set 2D: twoD must
+      # come back 0, because a 2D end belongs to the one view it was set in.
+      view: "<a section grid A crosses>"
+
+  - fragment: report-material-users
+    expect: holderCount
+    set: {materialName: "HERON Purge Test"}
+    negative-set:
+      # A material that exists and that nothing holds - not a missing name.
+      materialName: "HERON Purge Free"
