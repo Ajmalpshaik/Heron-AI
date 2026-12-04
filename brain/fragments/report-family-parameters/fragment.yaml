@@ -161,7 +161,10 @@ compatibility-note: >
   What a Yes/No IS is asked by reflection, because the member moved:
   `Definition.ParameterType` on 2020 and 2021, `Definition.GetDataType()`
   against `SpecTypeId.Boolean.YesNo` from 2022 - the check
-  IMPORT_PARAMETER_VALUES and CREATE_SHEETS_FROM_TABLE already carry.
+  SET_PARAMETER_VALUES_BY_ID and CREATE_SHEETS already carry (named here
+  until 2026-12-04 by the cards merged into them, IMPORT_PARAMETER_VALUES and
+  CREATE_SHEETS_FROM_TABLE; the comment in impl/ still names those two and is
+  corrected with this card's next re-proof - row 5b-1936).
 
   `FamilyParameter.DisplayUnitType` is DELIBERATELY NOT READ. It is the
   property that became ForgeTypeId at 2021, and touching it is what makes one

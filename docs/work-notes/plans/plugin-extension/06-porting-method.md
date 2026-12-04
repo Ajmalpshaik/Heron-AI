@@ -4,7 +4,7 @@
 > [Constitution](../../../../HERON_CONSTITUTION.md), the [Golden Rules](../../../14-golden-rules.md) or
 > [DECISIONS.md](../../../DECISIONS.md), **those win and this note is out of date.**
 > **Status:** **Active — method agreed, nothing ported.** Opened 2026-09-21. **Owner:** Ajmal PS.
-> **Read [`05-phases.md`](05-phases.md) first.** This is Phase 2's method, not Phase 2's design.
+> **The porting rule in the owner's words is in [31 research §3.1](../../../31-research.md#31-porting-a-tool-the-owner-already-uses)** (moved from `05-phases.md`, retired 2026-12-04). This is Phase 2's method, not Phase 2's design.
 
 ---
 
@@ -205,8 +205,8 @@ work. [`fragment-proving`](../../../../.claude/skills/fragment-proving/SKILL.md)
 [`tools/batch-prove.py`](../../../../tools/batch-prove.py) record it.
 
 **Record it as it happens.** Otherwise the library keeps saying `DRAFT` about fragments the owner
-personally watched work, and the status stops meaning anything to anybody — including to the debugging
-engine ([07](07-debugging-engine.md)), which reads that status to decide what it may fix by itself.
+personally watched work, and the status stops meaning anything to anybody — including to any session
+that repairs a fragment, which reads that status to decide what it may fix by itself ([09 §6](../../../09-skills-and-fragments.md#6-fragment-split--merge--evolution)).
 
 ---
 

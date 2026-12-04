@@ -1852,6 +1852,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-rv.md`](needs-checking/group-rv.md)
 
+## Group RW - the door report's two facts, place-rooms' two repairs and room tags read as tags (issue #923) - DRAFT until proved (2026-12-03)
+
+**Its own file:** [`needs-checking/group-rw.md`](needs-checking/group-rw.md)
+
 ## Group RX - MOVE_ANNOTATION version 4: a model element refused, naming MOVE_ELEMENTS - DRAFT until proved (2026-12-03)
 
 **Its own file:** [`needs-checking/group-rx.md`](needs-checking/group-rx.md)
@@ -1910,3 +1914,15 @@ Step 6 is finished, and not before. At that point:
 ## Group SL - result units, the second pass: lengths, areas, volumes and angles declared on more cards - BUILT, NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sl.md`](needs-checking/group-sl.md)
+
+## Group SM - LINK_FILES' link read after Keep, the documents a rolled-back link leaves open, and the two elements SET_ELEMENT_LEVEL's delete box counted - NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sm.md`](needs-checking/group-sm.md)
+
+## Group SN - issue #949's four open rows: which round or hooked tie Revit takes, and which material read throws - NOT RUN IN REVIT (2026-12-03)
+
+**Its own file:** [`needs-checking/group-sn.md`](needs-checking/group-sn.md)
+
+## Group SO - a chat asking to sync with central, with Changes on and Publish off - NOT RUN IN REVIT (2026-12-04)
+
+**Its own file:** [`needs-checking/group-so.md`](needs-checking/group-so.md)

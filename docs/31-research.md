@@ -93,6 +93,38 @@ speculative.
 two unrelated entries is usually two fragments. Over-splitting is equally real and passes every check a
 tool can run.
 
+### 3.1 Porting a tool the owner already uses
+
+Moved here on 2026-12-04 from the plugin plan's phase page, retired under
+[row 5b-2146](fragment-issues/row-5b-2146.md). The owner, 2026-09-21, on bringing his own working
+tools across onto Heron's fragments:
+
+> 1. Copy the tool entirely.
+> 2. Delete the unnecessary parts based on the fragments we have.
+> 3. Wire these fragments to the tools.
+>
+> *"The reason I told you to copy from there is just to get the complete idea of the tools, because this
+> tool is already working. I was successfully using it for Revit 2020, so there is almost no chance of
+> mistakes in the logic itself."*
+
+**Step 1 is a reading step** - start from the whole working tool so its complete behaviour is visible,
+never paste it in and keep it. Steps 2 and 3 are the rewrite, under the rules above. Read that way it is
+the same instruction as 2026-08-28, and it does not conflict with [D-25](decisions/D-25.md): what is
+copied is the understanding; what lands in Heron is re-authored.
+
+- **Why port at all, in his words:** *"if there is any mistake in the fragments, we will understand it
+  immediately. I can use these tools, and the AI can use them as well."* A tool built on fragments is a
+  test of those fragments that someone actually wants to run - a ribbon button and the AI then call the
+  same fragment body, so a fault shows whichever door opened it.
+- **The risk he named is the right one:** Revit and .NET versions, 2024 to 2027. The logic ports; the API
+  surface may not. [16](16-version-support-strategy.md) names the breaking changes, and
+  [`tools/check-api-surface.py`](../tools/check-api-surface.py) answers whether every member the code
+  calls exists in every release it claims (it needs a .NET SDK).
+- **A ported tool's fragments arrive `DRAFT`, however long the original worked** - [D-44](decisions/D-44.md),
+  and `proof_problems` in [`brain/heron_fragment.py`](../brain/heron_fragment.py) enforces it: a proof
+  carried from elsewhere cannot match the fragment's own fingerprint. That serves his aim - a fragment
+  that arrived already `PROVEN` is the one nobody would check.
+
 ---
 
 ## 4. What the owner's own library taught
@@ -117,6 +149,60 @@ folder in [`brain/fragments/`](../brain/fragments/); among them `PLAN_CONNECTION
   estimate; nobody had read the remaining files.
 - **Creators need no fourth kind.** They are `kind: action` with `risk: MODIFY`; `kind` says how a thing
   composes, `risk` says what it may do.
+
+### 4.1 The second read: everything else in it (2026-09-22/23)
+
+On 2026-09-22 the owner asked for **everything** in that library to be checked, not only its fragments -
+*"do not take blindly … it needs to be part of Heron, connect everything, nothing needs to be broken"* -
+and it was read area by area on his PC, every *"Heron already has this"* proved by reading the Heron file
+that does the job. The plan it produced (eleven packages, C1 to C11, built in cloud sessions and proved on
+the PC) was a work-note folder, `work-notes/plans/earlier-brain/`, **retired 2026-12-04** under
+[row 5b-2146](fragment-issues/row-5b-2146.md) on the owner's word ([D-229](decisions/D-229.md) item 11).
+Git history holds its full text. What lasts:
+
+**Not taken, because Heron already does it better:** running code pasted into a chat (Heron runs only named
+fragments - [D-03](decisions/D-03.md)); a call log kept by one AI app (the add-in logs every call itself,
+refusals included); a word-swap table before search (forbidden by [D-34](decisions/D-34.md)); a search
+result pushed into every message ([D-01](decisions/D-01.md), [19](19-context-and-cost.md)); end-of-turn
+reminders (they never reached the AI - each exited 0 and the combining script passed a warning on only on
+failure); a knowledge graph and notes vault (its own record shows the graph called zero times; Heron
+measured one and it did not help - `tools/measure-graph.py`); an API index from one running Revit
+(`tools/check-api-surface.py` checks all eight releases); second-hand NFPA numbers (the company's
+licensed, adopted edition is the source - [10](10-memory-and-knowledge.md),
+[20](20-knowledge-trust-and-conflict.md)). A voice narration system was declined by the owner.
+
+**Dangers the comparison found in Heron itself, and where each went:**
+
+| | What | Where it went |
+|---|---|---|
+| H1 | `revit_change` never called `risk_refusal`, so a chat could run a PUBLISH or ADMIN fragment the command line refused | PR [#299](https://github.com/Ajmalpshaik/Heron-AI/pull/299), row 5b-155; since [D-106](decisions/D-106.md) the add-in refuses it by the owner's switch. Owed: NEEDS-CHECKING [Group SO](needs-checking/group-so.md) |
+| H2 | The `heron-guard` hook ran only in a session that had loaded its skill | Package C1, PR [#308](https://github.com/Ajmalpshaik/Heron-AI/pull/308): wired from `.claude/settings.json`. Owed: [Group AI](needs-checking/group-ai.md) |
+| H3 | `revit_change` kept a change with no preview, and no decision recorded the exception to Article 9 | [D-99](decisions/D-99.md), the owner's answer (D1) |
+| H4 | Fragment writes had no Revit failure handling, where the move path had | Package C3, PR [#306](https://github.com/Ajmalpshaik/Heron-AI/pull/306). [Group E](needs-checking/group-e.md) E19-E24 |
+| H5, H6 | A terminal lifted to meet its duct by a call whose card said *nothing is moved*; resizing a connected run leaving fittings at the old size | Package C4, PR [#309](https://github.com/Ajmalpshaik/Heron-AI/pull/309), rows 5b-173, 5b-187, 5b-188. [Group AJ](needs-checking/group-aj.md) |
+| H7 | Two decision numbers reused | handed to the register split of 2026-09-22 |
+| H8 | Drift an outside checker would catch - unnamed tools, control bytes, a stale tool count | Package C1, now `tools/check-docs.py` |
+
+**The packages, and what each became:** C1 the development hooks (above); C2 the read-only door, the rules
+in every chat and D1 answered as D-99 (PR [#307](https://github.com/Ajmalpshaik/Heron-AI/pull/307)); C3
+failure handling and *changed in central?* on the write path; C4 Revit traps written into 25 fragment
+folders; C6 a score of the owner's real questions, report only - [D-100](decisions/D-100.md), first score in
+[`brain/retrieval-history.md`](../brain/retrieval-history.md) (PR [#305](https://github.com/Ajmalpshaik/Heron-AI/pull/305));
+C7 the [`heron-fragment-author`](../.claude/agents/heron-fragment-author.md) agent (PR
+[#330](https://github.com/Ajmalpshaik/Heron-AI/pull/330)), each card it writes owing its own proof; C8 link
+reads in `check-surface-fit`, `check-ceiling-coordination` and `check-valve-accessibility` (PRs #359, #361),
+*changed in central?* as a column of `REPORT_ELEMENT_OWNERSHIP` ([Group OU](needs-checking/group-ou.md)
+OU18) and placeholder sheets in `CREATE_SHEETS` ([Group PE](needs-checking/group-pe.md) PE3); C11 family
+creation (PR [#328](https://github.com/Ajmalpshaik/Heron-AI/pull/328), [Group AN](needs-checking/group-an.md)).
+**Dropped on the owner's word, 2026-09-24:** C5 (his site words and grey-out values - loaded nowhere,
+confirmed by D-229 item 11: a word that reaches the wrong tool becomes a sentence on the right card, and
+each grey-out choice is asked the first time a job needs it), C9 (skills that carry a method, and the duct
+tools it needed) and C10 (tagging and sprinkler methods).
+
+**What the owner actually used** (the old library's own run log, 2026-08-13 to 08-27, counts only): 723 runs,
+the job named in 120. The most used were selection by category and by id, clash reports, highlight-and-grey,
+connector reports and room dimensions; **duct routing from an FCU to its diffusers was 32 of the 120, with
+no Heron skill** - C9's ground, dropped. Usage is not proof ([D-30](decisions/D-30.md)).
 
 ---
 
@@ -225,6 +311,12 @@ pattern's number in the former note 34, kept so older references can be followed
 | 2.21 | **A superseded record says so where a citation of it lands** | BUILT | [`tools/check-supersessions.py`](../tools/check-supersessions.py), run by `check-docs.py` ([D-144](decisions/D-144.md)) |
 | 2.22 | **A fabrication check that calls no model** | BUILT | §7.1 |
 | 2.23 | **A chunk carries its heading path; a rule is never cut from its exception** | BUILT | §7.2 |
+| - | **The citation points at the item, not the document** (read 2026-09-10 with 2.22 in two production RAG systems; that note retired 2026-12-04) | BUILT | R-63 to R-65 of the RAG plan's requirements: `Part.citation` names the chunk and its locator, the marker survives into the draft, and a claim with no pointer is uncited |
+| - | **Refuse the out-of-domain question before retrieving; grade what came back before using it** | NOT BUILT, measured | [D-222](decisions/D-222.md): measured once on the one search, no figure separates a question with no BIM content from the owner's own, so there is no "nothing here covers that" cut-off. The empty store and the release-blocked refusals are built |
+| - | **Rewrite the query and retrieve again, at most twice** | DECISION [D-229](decisions/D-229.md) item 12 | no loop inside Heron: the host asks again in other words ([D-01](decisions/D-01.md)) |
+| - | **Chunks that overlap** | DECISION D-229 item 13 | no overlap: each chunk is one whole clause, so each citation names one clause |
+| - | **A timing span for every retrieval stage** | DECISION D-229 item 14 | the whole call is timed; since [D-203](decisions/D-203.md) the search is one step |
+| - | **The stack those systems run on** - a workflow scheduler, search servers, a database server, a cache, containers, a remote embedding API | REJECTED | each needs a service or an administrator; [D-23](decisions/D-23.md) chose SQLite and [D-24](decisions/D-24.md) local embeddings on the same argument |
 | - | **A trust table of who is speaking** (modeller, host, pipe, linked document, imported package, indexed standard...) | BUILT | [24 §7](24-trust-model.md) - every row derived from an existing rule |
 | - | **A benchmark is positive and negative samples** | NOT BUILT | the shape is D-30's; the cases must be real Revit tasks only the owner can write |
 | - | **A prefix cache wants volatile parts last; Heron's packet puts the request first** | RECORDED, no change | Heron makes no model call and cannot see the host's cache ([D-58](decisions/D-58.md)); a reader gets the request first, on purpose |

@@ -32,7 +32,7 @@ only at the part that had never been examined — **how it debugs itself and how
 
 ## 2. The eight lessons
 
-### B1 — "Do it and say so" is the permission model, and it answers [Q-DE-1](07-debugging-engine.md)
+### B1 — "Do it and say so" is the permission model, and it answers Q-DE-1 ([09 §6](../../../09-skills-and-fragments.md#6-fragment-split--merge--evolution))
 
 Its standing rule for improving itself, in its own words:
 
@@ -40,7 +40,7 @@ Its standing rule for improving itself, in its own words:
 > but always say what happened**. Deleting or replacing something that already exists still needs the
 > user's explicit OK.*
 
-**That is the answer to the question [07](07-debugging-engine.md) left open** — may the engine fix a
+**That is the answer to the question the debugging-engine survey ([09 §6](../../../09-skills-and-fragments.md#6-fragment-split--merge--evolution)) left open** — may the engine fix a
 `DRAFT` fragment without asking? The line is not *fragment versus agent*. It is:
 
 | | |
@@ -62,13 +62,13 @@ It carries a checker that finds every Revit installed on the machine and **compi
 against that release's real API files, without launching Revit.** Its rule: *green means safe; a FAIL
 list is what gets sent to be fixed.*
 
-**That is the front half of the debugging engine [07](07-debugging-engine.md) is planning**, already
+**That is the front half of the debugging engine the debugging-engine survey ([09 §6](../../../09-skills-and-fragments.md#6-fragment-split--merge--evolution)) is planning**, already
 working somewhere else — and **Heron has the same capability and does not use it that way**.
 [`check-api-surface.py`](../../../../tools/check-api-surface.py) answers *does every API member this code
 calls exist in every release it claims*, and
 [`check-fragments-compile.py`](../../../../tools/check-fragments-compile.py) compiles every fragment
 against every release. **What Heron lacks is the last step: the failure list becoming a repair job.**
-→ **[07 §5 step 1](07-debugging-engine.md)**
+→ **07 §5 step 1 (no engine - D-229 item 9)**
 
 **Its own stated limit is the one worth copying verbatim in meaning:**
 
@@ -199,8 +199,8 @@ more than any of the checkers.
 
 | | Lesson | Becomes |
 |---|---|---|
-| B1 | Add freely and report; change or delete asks first | **[R-51, R-52](01-requirements.md)** — and it **answers [Q-DE-1](07-debugging-engine.md)** |
-| B2 | The version check's FAIL list is the fixer's input | **[07 §5](07-debugging-engine.md)** — Heron has the checker, not the loop |
+| B1 | Add freely and report; change or delete asks first | **[R-51, R-52](01-requirements.md)** — and it **answers Q-DE-1 ([09 §6](../../../09-skills-and-fragments.md#6-fragment-split--merge--evolution))** |
+| B2 | The version check's FAIL list is the fixer's input | **07 §5 (no engine - D-229 item 9)** — Heron has the checker, not the loop |
 | B3 | A property reports intent, not fact | [Q-B-1](#5-open-questions) |
 | B4 | Fresh reads, never recall | [Q-B-1](#5-open-questions) |
 | B5 | No number is ever a default | already [D-83](../../../DECISIONS.md), and stronger there |

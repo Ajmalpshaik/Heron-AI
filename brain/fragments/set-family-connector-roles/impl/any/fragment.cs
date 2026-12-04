@@ -105,6 +105,23 @@
 // what was set beside it (flowConfigurationSet), so "Demand" is answered
 // "asked Demand, set Fixture Units" rather than echoed as if it were set.
 //
+// VERSION 10 (2026-12-04): the refusal for a driving parameter this Revit
+// cannot make names ADD_FAMILY_PARAMETERS, which adds shared parameters from
+// the shared parameter file; it named ADD_FAMILY_SHARED_PARAMETERS, retired
+// into it (rows 5b-1363 and 5b-1365). Words only.
+//
+// VERSION 9 (2026-12-04): A PIPE CONNECTOR'S LOSS COEFFICIENT (row 5b-2157).
+// "lossCoefficient" looked for RBS_LOSS_COEFFICIENT on every connector, and on
+// Revit 2020 a Domestic Cold Water pipe connector was refused "has no Loss
+// Coefficient in this Revit" - also with "lossMethod=Coefficient" in the same
+// call, refused before the loss method was written (Group IR, IR11). It is
+// looked up by domain now (coefficientOf), the way version 6 looks up Pressure
+// Drop, in the report, the check, the write and the read-back; and with
+// lossMethod in the same call it is looked up after the loss method is written
+// and Revit has regenerated - a coefficient still missing then, or read-only,
+// fails the call and Revit rolls the loss method back with it. The findings
+// name the parameter written, for IR19 to settle.
+//
 // `settings` IS ONE VALUE, "system=Global; flowDirection=In; flip=true". The
 // binder refuses an absent string need (HeronBindingNote.AbsentValue), so ten
 // separate optional settings would have to be typed empty on every call; one
@@ -270,6 +287,45 @@ Func<ConnectorElement, Parameter> pressureOf = c =>
     return null;
 };
 
+// VERSION 9: A CONNECTOR'S LOSS COEFFICIENT, by domain (row 5b-2157).
+// Versions 2 to 8 asked every connector for RBS_LOSS_COEFFICIENT alone, and a
+// family PIPE connector in Revit 2020 has not got it - "lossCoefficient=0.5"
+// was refused "has no Loss Coefficient in this Revit" on a Domestic Cold Water
+// connector, with lossMethod=Coefficient in the same call too (IR11). The Revit
+// 2020 API reference labels RBS_LOSS_COEFFICIENT "Loss Coefficient" and
+// RBS_PIPE_FITTING_LOSS_KFACTOR_PARAM "K Coefficient" (a pipe TYPE has its own,
+// RBS_PIPE_TYPE_FITTING_LOSS_KFACTOR_PARAM, never a connector's); both are
+// present 2020 to 2027 (tools/api-surface --members, 2026-12-04). A pipe
+// connector is asked for the K Coefficient, then RBS_LOSS_COEFFICIENT; a duct
+// connector for RBS_LOSS_COEFFICIENT, as before - never another domain's. Last,
+// the connector's own BUILT-IN number parameter whose name in Properties is
+// "Loss Coefficient" or "K Coefficient" (English Revit only). The first the
+// connector carries as a number is its coefficient, and the findings name which
+// one was written. Which one a pipe connector carries is measured by Group IR's
+// IR19, not here.
+Func<ConnectorElement, Parameter> coefficientOf = c =>
+{
+    BuiltInParameter[] order;
+    if (c.Domain == Domain.DomainPiping)
+        order = new[] { BuiltInParameter.RBS_PIPE_FITTING_LOSS_KFACTOR_PARAM, BuiltInParameter.RBS_LOSS_COEFFICIENT };
+    else if (c.Domain == Domain.DomainHvac)
+        order = new[] { BuiltInParameter.RBS_LOSS_COEFFICIENT };
+    else return null;
+    foreach (var bip in order)
+    {
+        var p = c.get_Parameter(bip);
+        if (p != null && p.StorageType == StorageType.Double) return p;
+    }
+    foreach (Parameter p in c.Parameters)
+    {
+        var own = p.Definition as InternalDefinition;
+        if (own == null || own.BuiltInParameter == BuiltInParameter.INVALID || p.StorageType != StorageType.Double) continue;
+        if (string.Equals(own.Name, "Loss Coefficient", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(own.Name, "K Coefficient", StringComparison.OrdinalIgnoreCase)) return p;
+    }
+    return null;
+};
+
 // Which built-in parameter a value was found as - for the findings.
 Func<Parameter, string> builtInName = p =>
 {
@@ -278,7 +334,8 @@ Func<Parameter, string> builtInName = p =>
 };
 
 // The connector's number values by their names in Properties - said when no
-// Pressure Drop is found, so the refusal shows what the connector does carry.
+// Pressure Drop or Loss Coefficient is found, so the refusal shows what the
+// connector does carry.
 Func<ConnectorElement, string> numberNames = c =>
 {
     var names = new List<string>();
@@ -672,8 +729,8 @@ Func<ConnectorElement, List<Tuple<string, string>>> settingsOf = c =>
     add("Flow Configuration", shown(enumRead(c, flowConfigurationOf(c))));
     add("Loss Method", shown(enumRead(c, lossMethodOf(c))));
     add("Power Factor State", shown(enumRead(c, powerFactorStateOf(c))));
-    var coefficient = c.get_Parameter(BuiltInParameter.RBS_LOSS_COEFFICIENT);
-    if (coefficient != null && coefficient.StorageType == StorageType.Double)
+    var coefficient = coefficientOf(c);
+    if (coefficient != null)
         add("Loss Coefficient", Math.Round(coefficient.AsDouble(), 6).ToString(invariant));
     var pressure = pressureOf(c);
     if (pressure != null) add("Pressure Drop", Math.Round(pressure.AsDouble() / pascal, 3).ToString(invariant) + " Pa");
@@ -1058,8 +1115,22 @@ else
             canTake("Flow Configuration", "a duct or pipe connector's", flowConfigurationOf(c), askedFlowConfiguration);
             canTake("Loss Method", "a duct or pipe connector's", lossMethodOf(c), wantLossMethod);
             canTake("Power Factor State", "an electrical connector's", powerFactorStateOf(c), wantPowerFactorState);
-            if (wantCoefficient.HasValue && c.get_Parameter(BuiltInParameter.RBS_LOSS_COEFFICIENT) == null)
-                problems.Add(label(c) + " has no Loss Coefficient in this Revit.");
+            // VERSION 9: by domain (coefficientOf), as Pressure Drop below. With
+            // lossMethod in the same call the coefficient is looked up again
+            // AFTER the loss method is written, so a connector whose field
+            // appears only then is not refused here; one that has none even
+            // then fails the call there.
+            if (wantCoefficient.HasValue && c.Domain != Domain.DomainHvac && c.Domain != Domain.DomainPiping)
+                problems.Add(label(c) + " is " + (domainWords(c) == "electrical" ? "an " : "a ") + domainWords(c)
+                    + " connector - Loss Coefficient is a duct or pipe connector's.");
+            else if (wantCoefficient.HasValue && wantLossMethod == null && coefficientOf(c) == null)
+            {
+                var lossNow = enumRead(c, lossMethodOf(c));
+                problems.Add(label(c) + " has no Loss Coefficient in this Revit"
+                    + (lossNow == null || lossNow == "Coefficient" ? ""
+                        : " while its Loss Method reads " + spaced(lossNow) + " - give lossMethod=Coefficient in the same call")
+                    + " (" + numberNames(c) + ").");
+            }
             // VERSION 6: by domain (pressureOf). With lossMethod in the same call
             // the Pressure Drop is looked up again AFTER the loss method is
             // written, so a connector whose field appears only then is not
@@ -1208,7 +1279,7 @@ else
                 {
                     if (addParameterFor(kindOf(own.Definition), what.Item4) == null)
                         problems.Add("\"" + e.Item4 + "\" is not a parameter of this family, and this Revit gives no "
-                            + "way to make one of " + e.Item1 + "'s kind here - ADD_FAMILY_SHARED_PARAMETERS adds one "
+                            + "way to make one of " + e.Item1 + "'s kind here - ADD_FAMILY_PARAMETERS adds one "
                             + "from the shared parameter file.");
                 }
                 else if (!sameKind(kindOf(driver.Definition), kindOf(own.Definition)))
@@ -1441,12 +1512,13 @@ else if (refused == null)
         if (wantLossMethod != null && (wantCoefficient.HasValue || wantPressure.HasValue)) doc.Regenerate();
         if (wantCoefficient.HasValue)
         {
-            var coefficient = c.get_Parameter(BuiltInParameter.RBS_LOSS_COEFFICIENT);
+            var coefficient = coefficientOf(c);
             if (coefficient == null)
                 throw new InvalidOperationException(label(c) + " has no Loss Coefficient in this Revit with its Loss "
-                    + "Method " + spaced(enumRead(c, lossMethodOf(c)) ?? "as it reads") + ". The call failed, and Heron "
-                    + "rolls the whole call back.");
+                    + "Method " + spaced(enumRead(c, lossMethodOf(c)) ?? "as it reads") + " (" + numberNames(c) + "). "
+                    + "The call failed, and Heron rolls the whole call back.");
             setNumber(c, coefficient, wantCoefficient.Value, "Loss Coefficient", wantCoefficient.Value.ToString(invariant));
+            findings.Add(label(c) + "'s Loss Coefficient is Revit's " + builtInName(coefficient) + ".");
         }
         if (wantPressure.HasValue)
         {
@@ -1629,7 +1701,7 @@ else if (refused == null)
         if (wantLossMethod != null && enumRead(c, lossMethodOf(c)) != enumWord(lossMethodOf(c).Item2, wantLossMethod))
             wrong(label(c) + "'s Loss Method reads " + enumRead(c, lossMethodOf(c)) + ", not " + wantLossMethod + ".");
         if (wantCoefficient.HasValue
-            && Math.Abs(c.get_Parameter(BuiltInParameter.RBS_LOSS_COEFFICIENT).AsDouble() - wantCoefficient.Value) > 1e-6)
+            && (coefficientOf(c) == null || Math.Abs(coefficientOf(c).AsDouble() - wantCoefficient.Value) > 1e-6))
             wrong(label(c) + "'s Loss Coefficient does not read " + wantCoefficient.Value.ToString(invariant) + ".");
         if (wantPressure.HasValue
             && (pressureOf(c) == null || Math.Abs(pressureOf(c).AsDouble() - wantPressure.Value) > 1e-6))

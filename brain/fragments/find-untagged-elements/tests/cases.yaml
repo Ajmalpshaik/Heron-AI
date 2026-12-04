@@ -7,7 +7,22 @@ positive:
       the 7 are tagged and the 5 are never handed on - the composition the
       dependency graph said could not be assembled before this fragment existed
 
+  # VERSION 2 (row 5b-213, issue #923, 2026-12-03). NOT RUN - NEEDS-CHECKING
+  # Group RW, RW6 and RW7.
+  - given: 6 rooms in a floor plan, 4 of them carrying a room tag
+    expect: >
+      alreadyTagged holds those 4 room ids and elements is narrowed to the other
+      2. Version 1 reported all 6 untagged - a room tag is not an IndependentTag
+
+  - given: spaces in a plan, some with space tags; areas in an area plan, some with area tags
+    expect: the tagged ones in alreadyTagged, the rest handed on, as for rooms
+
 negative:
+  - given: 6 rooms in a floor plan with NO room tag, the room tags shown only in another plan
+    expect: >
+      all 6 come back untagged - a room tag in another view does not tag the
+      room in this one. Version 2 must not credit tags model-wide
+
   - given: a duct tagged on the coordination plan, asked about the SECTION view
     expect: >
       it comes back UNTAGGED. A model-wide answer would call it tagged, the

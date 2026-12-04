@@ -57,3 +57,5 @@ runs JC1's rolled-back half and JC3.
 | ~~**JC8**~~ | The signature, on the owner's word only, after JC0 to JC5a — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | `python brain/heron_validate.py accept copy-graphic-display-options --by "Ajmal PS"`… |
 
 A row that fails stays open; nothing in a row changes to make it pass.
+
+**JC7, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed.** *"turn on cast shadows in Level 1"* reaches `COPY_GRAPHIC_DISPLAY_OPTIONS` (this card) first, as on the container; `SET_GRAPHIC_DISPLAY_OPTIONS` is not in the first five. **Which of the two it should reach is still the owner's question** - the run only says where it lands.

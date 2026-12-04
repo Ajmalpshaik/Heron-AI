@@ -1,0 +1,69 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, BEFORE ANY CARD WAS EDITED - rows
+# 5b-2148 (issue #1719) and 5b-2144 (issue #1698), session H3. Read by
+# tools/score-routing.py --sentences, main against the branch. Never reworded
+# to buy back a rank: a sentence here is the instrument. Each row's own
+# sentence, the plain-words forms beside it, the neighbours that must keep
+# their card (the writes included), and the sentences a new word could drift,
+# each held to not-a-write or neutral.
+groups:
+  - group: which unit serves a terminal (row 5b-2148)
+    expect: not-a-write
+    sentences:
+      - which FCU serves this diffuser
+      - which fan coil unit serves this diffuser
+      - which AHU serves this room
+      - which unit serves these grilles
+      - what serves this diffuser
+      - which pump serves this riser
+      - which FCU is this diffuser on
+  - group: what is joined (TRACE_CONNECTIVITY's own words)
+    expect: want TRACE_CONNECTIVITY
+    sentences:
+      - which unit feeds this
+      - what is this duct connected to
+      - what does this connect to
+      - trace this system
+      - follow the pipe and tell me where it goes
+  - group: what is near (FIND_NEAREST_ELEMENTS' own words)
+    expect: want FIND_NEAREST_ELEMENTS
+    sentences:
+      - which FCU is nearest to this terminal
+      - which is the nearest light to each switch
+      - pair each of these with the closest
+  - group: near, by a second set (row 135's own)
+    expect: not-a-write
+    sentences:
+      - nearest selected FCU to each of these diffusers
+      - how far is the nearest FCU from each diffuser
+  - group: the type change must keep its own (writes asked for)
+    expect: want CHANGE_ELEMENT_TYPE
+    sentences:
+      - use a different diffuser type
+      - swap them for the other diffuser
+      - change the type of these air terminals to another type
+      - change this diffuser to another type
+  - group: floor area of a massing (row 5b-2144)
+    expect: want REPORT_MASSES
+    sentences:
+      - check the GFA and FAR of this massing against the brief
+      - check the gross floor area and floor area ratio of this massing against the brief
+      - what is the gross floor area of this massing
+      - give me the floor area ratio for this site
+      - what is the GFA of this massing
+      - what is the FAR of the massing
+      - what is the total GFA of the mass model
+      - what is the plot ratio of this massing on a 4500 m2 site
+  - group: the rebar check must keep its own
+    expect: want CHECK_REBAR_AGAINST_SPEC
+    sentences:
+      - check anchorage and bar length
+      - a checklist for anchorage, terminations and bar-length limits
+  - group: words a GFA or FAR declaration could pull
+    expect: neutral
+    sentences:
+      - check the rebar against the spec
+      - check this against the brief
+      - how far apart are these two
+      - is this too far from the wall
+      - how far is it to the nearest exit
+      - check the room areas against the brief
