@@ -12,7 +12,7 @@
 
 **Reconciled 2026-12-03 (D2, a cloud session, no Revit; issue [#985](https://github.com/Ajmalpshaik/Heron-AI/issues/985)).** Each owed item was read against the proof block on its card as `main` holds it, and against every other recorded run of that card in the register. Nothing was run again and nothing was signed. An item is struck only where a recorded run on a named model ran its own case, positive and negative, on the release it asks. Every card here is PROVEN and none is stale (`tools/check-signatures.py`): `report-spot-dimensions` is version 2 (the version DL10 names), `create-line-style` is version 4, `edit-text-values` is version 10, the rest are version 1. Their proofs ran on other models than this group's arrangement (*Project2* on Revit 2020, 2026-10-18; Snowdon Towers Sample Architectural on Revit 2024 for the keynotes), so only DL9, a signing step, is struck. **Struck: DL9. Still owed: DL1 to DL8, DL10, DL11, DL12, DL14. Re-run on a new version: none.** DL13 was struck already.
 
-The third batch of the gap fill ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)),
+The third batch of the gap fill (`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*),
 the annotation jobs no fragment did.
 
 **What was built.** One widening and seven new capabilities:

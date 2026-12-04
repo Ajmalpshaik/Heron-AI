@@ -1,0 +1,58 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, BEFORE ANY CARD WAS EDITED - row
+# 5b-2172 (issue #1797), session J1. Read by tools/score-routing.py
+# --sentences, main against the branch. Never reworded to buy back a rank: a
+# sentence here is the instrument. The row's two sentences, the plain-words
+# forms beside them, the neighbours that must keep their card (the writes
+# included), and the sentences a new word could drift, each held to
+# not-a-write or neutral.
+groups:
+  - group: which unit serves these (row 5b-2172)
+    expect: not-a-write
+    sentences:
+      - which unit serves these grilles
+      - which pump serves this riser
+      - which AHU serves these grilles
+      - which unit serves this grille
+      - which pump serves this pipe riser
+      - which pump is this riser on
+      - what pump feeds this riser
+      - which equipment serves these terminals
+      - which fan serves these grilles
+      - which FCU serves this diffuser
+      - what serves this diffuser
+      - which AHU serves this room
+  - group: what is joined (TRACE_CONNECTIVITY's own words)
+    expect: want TRACE_CONNECTIVITY
+    sentences:
+      - which unit feeds this
+      - what is this duct connected to
+      - what does this connect to
+      - trace this system
+      - follow the pipe and tell me where it goes
+  - group: the system create must keep its own (writes asked for)
+    expect: want CREATE_MEP_SYSTEM
+    sentences:
+      - make a duct system from these diffusers and the fan coil unit
+      - create a duct system for this equipment
+      - create a piping system for this pump and the fixtures
+      - put these terminals on one system with the FCU as base equipment
+      - put these diffusers on the FCU's system
+      - make a supply air system from these
+      - put these grilles on the AHU's system
+      - make a system from this pump and the riser
+  - group: near, not joined (FIND_NEAREST_ELEMENTS' own words)
+    expect: want FIND_NEAREST_ELEMENTS
+    sentences:
+      - which FCU is nearest to this terminal
+      - which is the nearest light to each switch
+  - group: words a "serves" declaration could pull
+    expect: neutral
+    sentences:
+      - which system is this grille on
+      - what system is this pump on
+      - list the grilles in this system
+      - which rooms does this AHU serve
+      - what does this pump serve
+      - size this riser
+      - which panel feeds this circuit
+      - which grilles are not connected

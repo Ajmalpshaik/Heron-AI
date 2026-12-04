@@ -325,14 +325,14 @@ Once it is proved, you will ask: *"link the architect's model"* · *"link every 
 
 **What it does:** the layer list of each CAD file linked or imported into this model.
 
-Gives the layer names of every CAD file - DWG, DXF or DGN - placed in this model, file by file, and whether each was linked or imported. It changes nothing.
+Gives the layer names of every CAD file - DWG, DXF or DGN - placed in this model, file by file, and whether each was linked or imported. Given layer names, it also lists the coordinates of the lines on those layers - each segment's two ends in millimetres. It changes nothing.
 
 | | |
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **cad name** - text; optional |
-| **You get** | layers, layer count, findings |
+| **You say** | **cad name** - text; optional<br>**layer names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none* |
+| **You get** | layers, layer count, segments, segment count, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
 | **Capability** | `LIST_CAD_LAYER_NAMES` |
@@ -343,7 +343,7 @@ Gives the layer names of every CAD file - DWG, DXF or DGN - placed in this model
 2. In a Claude chat, ask in your own words, for example *"what layers are in this cad file"*. Say the values under **You say** in the same sentence.
 3. Heron answers in the chat. Nothing in the model changes.
 
-Other ways to ask: *"what layers are in this dwg"*
+Other ways to ask: *"what layers are in this dwg"* · *"list the coordinates of the lines on this cad layer"*
 
 <a id="list-categories"></a>
 

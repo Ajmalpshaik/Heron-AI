@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "edit a connector already in the family being edited - set it
 kind: action
 domain: revit.families
 capability: SET_FAMILY_CONNECTOR_ROLES
-version: 8
+version: 10
 source: OFFICIAL
 risk: MODIFY
 
@@ -121,6 +121,16 @@ purpose: >
   "Demand" is answered as asked AND as set - askedFlowConfiguration Demand,
   flowConfigurationSet Fixture Units, and a finding saying both. DRAFT
   until run on Revit 2020 (Group IR, IR18).
+
+  **VERSION 10 (2026-12-04)** (rows 5b-1363 and 5b-1365): one refusal names
+  ADD_FAMILY_PARAMETERS, the live card that adds a shared parameter, where
+  it named the retired ADD_FAMILY_SHARED_PARAMETERS. Words only. DRAFT until
+  run on Revit 2020 (Group IR, IR20, beside IR19, which now asks version 10).
+
+  **VERSION 9 (2026-12-04)** (row 5b-2157): on a pipe connector,
+  lossCoefficient is looked up as a pipe connector's own field, and after a
+  lossMethod given in the same call. DRAFT until run on Revit 2020 (Group
+  IR, IR19); version 8's proof below is the record.
 
   **A CONNECTOR'S VALUES ARE SET BY ID HERE** (row 5b-1569). A connector is
   named by the id REPORT_FAMILY_CONNECTORS prints, or its UniqueId;
@@ -474,6 +484,18 @@ compatibility-note: >
   2026-12-01, Revit 2020 (row 5b-2111): a family pipe connector has NO
   RBS_PRESSURE_DROP. Which parameter it does carry, and whether it is
   writable at Specific Loss, is what IR16 measures.
+  Version 9 adds the built-in parameter RBS_PIPE_FITTING_LOSS_KFACTOR_PARAM
+  ("K Coefficient" in the Revit 2020 RevitAPI.xml) beside
+  RBS_LOSS_COEFFICIENT ("Loss Coefficient"); both present 2020 to 2027
+  with one value each, and PipeLossMethodType / DuctLossMethodType
+  Coefficient = 6 on all eight (tools/api-surface --members, read
+  2026-12-04 off all eight releases). A pipe connector is asked for
+  RBS_PIPE_FITTING_LOSS_KFACTOR_PARAM, then RBS_LOSS_COEFFICIENT; a duct
+  connector RBS_LOSS_COEFFICIENT; never another domain's; last, the
+  connector's own built-in number parameter named "Loss Coefficient" or "K
+  Coefficient" in Properties (English Revit only). The findings name the
+  one written. Which parameter a family pipe connector carries, and whether
+  it is writable at Loss Method Coefficient, is what IR19 measures.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

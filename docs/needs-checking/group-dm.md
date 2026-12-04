@@ -14,7 +14,7 @@
 
 On 2026-10-12 the owner asked for the Revit jobs Heron could not do yet to be built the Heron way -
 general, widening an existing fragment where one nearly fits. The plan and its build list are in
-[`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md). This group is
+`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*. This group is
 its first batch, the MEP one: five jobs no fragment did.
 
 **What was built - five new capabilities, after the nearest were weighed.**

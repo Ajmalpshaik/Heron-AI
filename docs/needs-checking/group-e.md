@@ -189,7 +189,7 @@ deployed.
 ### E19-E24 - a fragment write answers Revit's failures itself, and a move skips what changed in central (2026-09-23)
 
 **Built in the cloud, compiled on all eight releases, and NEVER RUN IN REVIT.** Package C3 of the
-[earlier-brain plan](../work-notes/plans/earlier-brain/02-work-packages.md).
+earlier-brain plan (retired 2026-12-04; what it built is in [31 research §4.1](../31-research.md#41-the-second-read-everything-else-in-it-2026-09-2223)).
 
 Until this change a fragment write - every capability `revit_change` runs - had **no Revit failure
 handling at all**: whatever Revit posted at commit went to Revit's own handling, and Revit's handling
