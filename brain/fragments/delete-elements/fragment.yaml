@@ -347,3 +347,11 @@ utterances:
   # and eighth, so the re-ranker reads them beside the identity (D-134).
   - delete this roof
   - delete these two walls
+  # ADDED 2026-12-04, row 5b-2163 (issue #1759). "Delete the dimension in this
+  # family" reached DELETE_FAMILY_PARAMETERS, whose own phrasings say
+  # "dimension" three times: a dimension is an element, and a family
+  # parameter is not. Measured with
+  # tests/data/routing-sentences-2026-12-04-delete-dimension.yaml.
+  - delete the dimension in this family
+  - delete this dimension
+  - remove these dimensions
