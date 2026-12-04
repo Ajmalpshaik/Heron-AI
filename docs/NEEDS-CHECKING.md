@@ -1926,3 +1926,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SO - a chat asking to sync with central, with Changes on and Publish off - NOT RUN IN REVIT (2026-12-04)
 
 **Its own file:** [`needs-checking/group-so.md`](needs-checking/group-so.md)
+
+## Group SP - REPORT_FAMILY_CONNECTORS version 3 prints a family connector's Pressure Drop and Loss Coefficient - BUILT, NOT RUN IN REVIT (2026-12-04)
+
+**Its own file:** [`needs-checking/group-sp.md`](needs-checking/group-sp.md)
