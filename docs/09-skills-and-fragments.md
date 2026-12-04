@@ -339,6 +339,22 @@ Side doors
 > [`heron_evolve.py`](../brain/heron_evolve.py) routes each verdict to the agent that owns it. Each
 > returns a proposal and writes nothing. All are `DRAFT`, and no MCP tool reaches them.
 
+**[NOTE] Kept apart on purpose, and what an outside review of the library taught (2026-09-07, retired
+2026-12-04).** An outside review checked every card for duplicates and split candidates; its fixes are on
+the cards it named (each card's own version note says which). What it left that holds for any card:
+
+- **Look alike, kept apart:** duct sizing and pipe sizing (a pipe's bore is not its nominal size, so the
+  sums differ); connecting open ends, tapping air terminals and fitting open ends (three different
+  connection operations - `CONNECT_OPEN_ENDS`, `CONNECT_AIR_TERMINALS`, `FIT_MEP_JOINTS` today); a
+  single-item and a batch tool where their contracts really differ. The other way round, one card does
+  rooms and spaces (`PLACE_ROOMS`), and cable tray and conduit runs are one card on purpose (today
+  `CREATE_MEP_RUNS`). **Never merge on a similar name alone**, and never split a card for size alone.
+- **No splits or merges of PROVEN cards for tidiness** - [D-229](decisions/D-229.md) item 10 dropped the
+  review's five splits on the owner's word: each would make a proof stale for no gain to a modeller.
+- **A check is a gate before the first write, never a message after it.** The review found a card that
+  printed *UNIT CHECK ... STOP* and then wrote sizes anyway; a modeller reading STOP after the write is
+  not a check.
+
 ---
 
 ## 7. Version compatibility (§24)

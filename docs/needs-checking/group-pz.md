@@ -12,7 +12,7 @@
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
 **Why:** work-note item WN-79 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005) - C05 of
-[the fragment review plan](../work-notes/plans/FRAGMENT-REVIEW-PLAN-CHATGPT-2026-09-07.md). Version 2 of
+the fragment review plan *(retired 2026-12-04, row 5b-2146 - its lasting part in [09 §6](../09-skills-and-fragments.md#6-fragment-split--merge--evolution))*. Version 2 of
 [`CONNECT_AIR_TERMINALS`](../../brain/fragments/connect-air-terminals/fragment.yaml) took a terminal's first End
 connector whatever its domain, let the `IsConnected` flag decide both the skip and the result, and chose the
 nearest duct before asking whether it could take the terminal. **Version 3** taps Air Terminals only (by
