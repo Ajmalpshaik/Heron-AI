@@ -162,7 +162,7 @@ def _knowledge(components, notes):
         return None
 
     skills = found.get("skills") or []
-    ready = [s for s in skills if s.get("ready")]
+    ready = [s for s in skills if s.get("parts_provided")]
     if not skills:
         components.append(_component(
             "knowledge", HEALTH.DEGRADED,
@@ -174,7 +174,10 @@ def _knowledge(components, notes):
     else:
         components.append(_component(
             "knowledge", HEALTH.HEALTHY,
-            "%d job(s) known, %d ready" % (len(skills), len(ready))))
+            # "every part provided", never "ready": a card on disk for each
+            # part is not a job Heron can run, nor one proved (row 132).
+            "%d job(s) known, %d with every part provided"
+            % (len(skills), len(ready))))
     return found
 
 
