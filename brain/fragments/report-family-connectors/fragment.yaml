@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,16 @@ semantic-identity: "what connectors this open family has, where each points, its
 kind: action
 domain: revit.families
 capability: REPORT_FAMILY_CONNECTORS
-version: 2
+# Version 3 (2026-12-04, FRAGMENT-ISSUES row 5b-2178, GitHub issue #1826)
+# changed impl/: A DUCT OR PIPE CONNECTOR'S PRESSURE DROP AND LOSS COEFFICIENT
+# are printed in its row, after its Loss Method, each with the family parameter
+# driving it - looked up by domain exactly as SET_FAMILY_CONNECTOR_ROLES
+# version 9 looks them up and reads them back. Until now no read printed either
+# in the Family Editor. Version 2 was PROVEN on 2026-11-02 (the proof block
+# below, kept as the record of what it proved); its C# moved, so it is DRAFT
+# until NEEDS-CHECKING Group SP is run (D-30). A READ card: revit_read still
+# runs it meanwhile, and says DRAFT (D-117 item 4).
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -37,6 +46,10 @@ purpose: >
   Flow Factor, and an electrical connector's Voltage, Number of Poles,
   Apparent Load, Power Factor, Power Factor State and Load Classification.
 
+  **VERSION 3 (2026-12-04).** Each duct or pipe connector's Pressure Drop
+  is read too, in pascals, beside the rest of its row, with the family
+  parameter driving it.
+
   **ONE LINE**, as REPORT_FAMILY_FORMS answers: a list is cut to three entries
   before anyone reads it.
 
@@ -54,7 +67,8 @@ contract:
       # Every connector on ONE line: domain, id, the plane it lies on, system,
       # size and driving parameters, an electrical one's voltage, poles,
       # load, power factor, power factor state and load classification, flow
-      # direction and configuration, loss method, description, a pipe one's
+      # direction and configuration, loss method, its loss coefficient and
+      # pressure drop (version 3), description, a pipe one's
       # slope adjustments box, utility where ticked, a fitting's angle, a
       # preset flow or flow factor, pointing, position, primary, linked.
       role: result
@@ -131,7 +145,12 @@ compatibility-note: >
   RBS_ELEC_POWER_FACTOR_STATE and RBS_ELEC_LOAD_CLASSIFICATION, and the enum
   PowerFactorStateType - every one present 2020 to 2027 (tools/api-surface
   --members, read 2026-10-22 off all eight releases); not yet run in Revit when
-  this was written.
+  this was written. Version 3 reads RBS_PIPE_PRESSUREDROP_PARAM,
+  RBS_PRESSURE_DROP, RBS_DUCT_PRESSURE_DROP, RBS_PIPE_FITTING_LOSS_KFACTOR_PARAM
+  and RBS_LOSS_COEFFICIENT, as SET_FAMILY_CONNECTOR_ROLES version 9 does -
+  each present 2020 to 2027 (that card's note, tools/api-surface --members,
+  2026-12-04); compiled 2020 to 2027 by tools/check-fragments-compile.py on
+  2026-12-04; not yet run in Revit.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
@@ -139,6 +158,9 @@ compatibility-note: >
 #   "which way does the connector point"         -> here
 #   "does the outlet connector allow slope adjustments" -> here, a read
 #   "what loss method does this pipe connector use" -> here, a read (row 5b-2173)
+#   "what pressure drop is set on the connectors in this family" -> here, a read (row 5b-2178)
+#   "what is the pressure drop on this connector" -> REPORT_CONNECTOR_LOADS, a
+#                                                   placed element (row 5b-2176)
 #   "set the loss method of the connector to coefficient" -> SET_FAMILY_CONNECTOR_ROLES
 #   "set the connectors to Global", "flip it"    -> SET_FAMILY_CONNECTOR_ROLES
 #   "tick allow slope adjustments on the outlet connector" -> SET_FAMILY_CONNECTOR_ROLES
@@ -153,6 +175,9 @@ utterances:
   # ADDED 2026-12-04 (row 5b-2173): the Loss Method is printed in each
   # connector's row here, and the question reached SET_FAMILY_CONNECTOR_ROLES.
   - what loss method does this pipe connector use
+  # ADDED 2026-12-04 (row 5b-2178): version 3 prints each connector's
+  # Pressure Drop and Loss Coefficient; the question reached the write.
+  - what pressure drop is set on the connectors in this family
   - which connectors allow slope adjustments
   - is the connector a utility connector
   - what flow factor does the duct connector have
