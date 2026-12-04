@@ -1811,6 +1811,38 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.** **Not checked:** any of it in Revit.
 
+### 🟡 Q-116 — "What is in this sheet list spreadsheet" reaches the tool that MAKES sheets. Close it as handled by the spreadsheet method, give the question to a read, or reword the sheet tool? *(asked 2026-12-04, from row 5b-1937)*
+
+**Tracked as GitHub issue [#1804](https://github.com/Ajmalpshaik/Heron-AI/issues/1804) since 2026-12-04** - the owner answers there.
+
+**Where it comes from.** [Row 5b-1937](../fragment-issues/row-5b-1937.md), issue [#950](https://github.com/Ajmalpshaik/Heron-AI/issues/950), where this choice was first put to the owner in a comment on 2026-11-21 and never answered. Measured again 2026-12-04 by session I5 in a cloud container (no Revit), `heron_lookup` on main `610066f`, lexical (the one search since [D-203](../decisions/D-203.md)): asked plain, *"what is in this sheet list spreadsheet"* reaches [`CREATE_SHEETS`](../../brain/fragments/create-sheets/fragment.yaml) (PROVEN, MODIFY), with `FIND_SHEETS` (READ) 2nd; asked with the host's question flag ([D-128](../decisions/D-128.md)) it reaches `FIND_SHEETS`. The same answer names the job `sheets-from-excel`, whose stage 0 reads the file with `heron_sheet_list` - a Heron tool that reads the spreadsheet in Python and touches no model. No fragment can answer the question: the file is on the modeller's PC, not in Revit. `CREATE_SHEETS` given no numbers and no table makes nothing (its title block has no default), and anything it does make stops at Revit's Keep or Discard box.
+
+**The question, in a modeller's words: when a modeller asks what is in their sheet-list spreadsheet, Heron's search offers the tool that makes sheets, and points at the spreadsheet method whose first step reads the file. Which do you want?**
+
+- **(a) Close it as handled.** The question flag sends it to a read, and without the flag the answer already names the spreadsheet method, whose first step reads the file and changes nothing. **Cost:** a plain-worded question still names a write first in the lookup.
+- **(b) Give it to a read by its words.** Declare the question, or lines like it, on `FIND_SHEETS`. **Cost:** `FIND_SHEETS` reads the sheets in the model, not the file, so it answers a different question; and the sentence stops testing anything.
+- **(c) Reword `CREATE_SHEETS`** so a question about the file does not reach it, measured main against the branch. **Cost:** its words also carry *"make the sheets from this Excel"*, which must keep reaching it; earlier sessions found each wording that moves one moves the other.
+
+**Recommended: (a)** - the right first step is already named in the same answer, and no Revit tool can read the file.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit.
+
+### 🟡 Q-117 — Held-out requests about a level's height, a footprint roof and a family line's lock still miss their tool, and every wording tried moved none of them. Write the questions among them into their read tools word for word, or close them as a limit of the search? *(asked 2026-12-04, from row 5b-1946)*
+
+**Tracked as GitHub issue [#1805](https://github.com/Ajmalpshaik/Heron-AI/issues/1805) since 2026-12-04** - the owner answers there.
+
+**Where it comes from.** [Row 5b-1946](../fragment-issues/row-5b-1946.md), issue [#956](https://github.com/Ajmalpshaik/Heron-AI/issues/956). The row asks that each held-out sentence reach its tool *without declaring these sentences word for word* (they are the instrument). Sessions S38, S44 and F9 (2026-12-03, PRs [#1657](https://github.com/Ajmalpshaik/Heron-AI/pull/1657), [#1681](https://github.com/Ajmalpshaik/Heron-AI/pull/1681), [#1773](https://github.com/Ajmalpshaik/Heron-AI/pull/1773)) each tried lines in the modeller's own words on `REPORT_LEVEL_ELEVATIONS`, `REPORT_FAMILY_FORMS`, `WRITE_ELEMENT_PARAMETERS` and `SET_FAMILY_TYPE_VALUES`, and shortened two purposes under [Q-108](tier-3.md); none moved the row's level, roof or lock sentences, and some lines moved another answer the wrong way, so each was taken back. Measured again 2026-12-04 by session I5 (lexical, main `610066f`): four QUESTIONS still reach a write - *"what is the elevation of Level 2"* and *"at what height is Level 4"* reach `CREATE_LEVELS`, *"are the detail lines in this family locked"* and *"is the arrow line locked to the plane"* reach `LOCK_FAMILY_LINES_TO_PLANES` - and the level-height, footprint-roof, keynote and datum-from-link REQUESTS reach another write.
+
+**The question, in a modeller's words: these requests are the ones Heron keeps for testing, and no change of wording brings them to their tool. Should Heron write the four questions into the read tools that answer them, or leave the row as a known limit?**
+
+- **(a) Write the four questions in.** Declare them on `REPORT_LEVEL_ELEVATIONS` and `REPORT_FAMILY_FORMS`, so a question never reaches a write by those words ([D-86](../decisions/D-86.md)); new held-out wordings keep measuring, and the requests that land on another write stay open as a known limit. **Cost:** those four stop testing anything; the next modeller's wording may still miss.
+- **(b) Close the row as a known limit.** Every write still stops at Revit's Keep or Discard box, and the host's question flag ([D-128](../decisions/D-128.md)) sends a question to a read. **Cost:** a plain question keeps naming a write first.
+- **(c) Leave it open** until a change to the ranking itself is chosen. **Cost:** no such change is planned; the row stays open with nothing to do.
+
+**Recommended: (a)** - it stops four questions reaching a change today, which matters more than keeping them as test sentences.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit.
+
 ### 🟡 Q-118 — "Which pump serves this riser" reaches the tool that MAKES a system, and the one line that sends it to the connection trace also pulls "make a system from this pump and the riser" onto that read. Accept that trade, or leave it? *(asked 2026-12-04, from row 5b-2172)*
 
 **Tracked as GitHub issue [#1819](https://github.com/Ajmalpshaik/Heron-AI/issues/1819) since 2026-12-04** - the owner answers there.
