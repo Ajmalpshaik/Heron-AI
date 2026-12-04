@@ -143,6 +143,10 @@ compatibility-note: >
 #                                       creates nothing, but this card is a
 #                                       MODIFY, so a question declared here
 #                                       was handed a change (D-86)
+#   "list the coordinates of the
+#    lines on this cad layer"        -> LIST_CAD_LAYER_NAMES, a READ, with
+#                                       layerNames (moved 2026-12-04, row
+#                                       5b-2132, issue #954)
 #   "draw a line from here to
 #    there"                          -> DRAW_FAMILY_DETAIL_LINES - one line somebody
 #                                       specifies, not linework read out of a
@@ -163,4 +167,6 @@ utterances:
   - extract curves from this cad link
   - convert cad linework to detail lines
   - trace this cad background
-  - list the coordinates of the lines on this cad layer
+  # "list the coordinates of the lines on this cad layer" MOVED 2026-12-04 to
+  # LIST_CAD_LAYER_NAMES version 2, which lists a named layer's line ends in a
+  # read (row 5b-2132, issue #954, D-86). listOnly here is unchanged.
