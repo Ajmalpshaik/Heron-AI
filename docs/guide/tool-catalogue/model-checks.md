@@ -339,7 +339,7 @@ Other ways to ask: *"check every toilet has an extract"* · *"what is missing fr
 
 ### Check sleeve size
 
-**Usable in a chat.** Proved on a real model on 2026-12-04 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-12-04 (Revit 2020, 2024).
 
 **What it does:** are the sleeves the right size for what passes through them.
 
@@ -353,7 +353,7 @@ Checks every sleeve against the service that actually passes through it - is the
 | **You say** | **annular clearance** - a number - digits only - 250 or 250.5, not 250mm<br>**max oversize** - a number - digits only - 250 or 250.5, not 250mm<br>**include links** - yes or no - true or false; optional |
 | **You get** | findings, undersized, orphaned |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `CHECK_SLEEVE_SIZE` |
 
 **How to use it**

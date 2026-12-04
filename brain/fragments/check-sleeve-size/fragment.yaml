@@ -23,7 +23,10 @@ capability: CHECK_SLEEVE_SIZE
 # Group QY's run is version 4's (QY8, QY9, QY12, QY15 to QY17).
 # PROVEN 2026-12-04 on Revit 2020 (Night Rig 1126, a scratch copy), signed
 # as Ajmal PS on his standing word: 489 pipe fittings read as sleeves, then
-# 4 levels as the negative (0 undersized, 0 orphaned). Revit 2024 is not run.
+# 4 levels as the negative (0 undersized, 0 orphaned). Revit 2024 added the
+# same day (QY Rig 2024, a scratch project): 4 pipe elbows as sleeves round a
+# pipe, a 250 x 400 duct (read 250, its Width), a 400 x 250 duct and a 300
+# cable tray, then 2 levels as the negative - signed under proof.releases.
 version: 4
 source: OFFICIAL
 risk: READ
@@ -205,6 +208,47 @@ proof:
   path: read
   covers: implementation and contract
   fingerprint: a12112bda63e8931
+  releases:
+  - release: '2024'
+    date: '2026-12-04'
+    by: Ajmal PS
+    model: QY Rig 2024 (4,011 elements), Revit 2024, session 37336
+    positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+      filter-elements-by-category, set-selection with this phase''s own values. returned LINKED_HOST_CATEGORIES
+      6 item(s) [OST_Walls, OST_Floors, OST_Roofs, ...], MillimetresPerFoot 304.8, SERVICE_CATEGORIES
+      4 item(s) [OST_PipeCurves, OST_DuctCurves, OST_CableTray, ...], SIZE_NAMES 9 item(s) [Diameter,
+      Sleeve Diameter, Nominal Diameter, ...], annularClearance 0.0820209973753281, combined
+      4 item(s) [1347281, 1347314, 1347316, ...], findings 16 item(s) [4 sleeve(s) checked:
+      4 undersized, 0 with nothing through th..., sleeve 1347281: COMBINED - 2 services pass
+      through it (Pipes..., sleeve 1347281 (Nominal Diameter = 100 mm) round Pipes 13472...,
+      ...], fireRatingOf Func`2, includeLinks false, linkDocs 0 item(s), linkPlacements 0 item(s),
+      linkTypes 0 item(s), linkedHostsAt Func`2, linkedMatches 1 item(s) [Host model only -
+      links not read], linkedTotal 0, linksSearched 0, maxOversize 1.64041994750656, nameIsShared
+      Func`3, nestedLinks 0, orphaned 0 item(s), readNamed Func`3, serviceSizeOf Func`2, services
+      18 item(s) [Standard, Standard, Standard, ...], undersized 4 item(s) [1347281, 1347314,
+      1347316, ...], unreadable 0. inputs came sleeves from the selection (4); annularClearance
+      as given; maxOversize as given; includeLinks not given - false (optional). on QY Rig 2024'
+    negative_case: 'run arranged with categories=Levels instead - chosen because it should not
+      contain what this fragment reports - the arrangement was re-made first by running filter-elements-by-category,
+      set-selection with this phase''s own values. returned LINKED_HOST_CATEGORIES 6 item(s)
+      [OST_Walls, OST_Floors, OST_Roofs, ...], MillimetresPerFoot 304.8, SERVICE_CATEGORIES
+      4 item(s) [OST_PipeCurves, OST_DuctCurves, OST_CableTray, ...], SIZE_NAMES 9 item(s) [Diameter,
+      Sleeve Diameter, Nominal Diameter, ...], annularClearance 0.0820209973753281, combined
+      0 item(s), findings 3 item(s) [2 sleeve(s) checked: 0 undersized, 0 with nothing through
+      th..., sleeve 311: no readable geometry - not checked, sleeve 694: no readable geometry
+      - not checked], fireRatingOf Func`2, includeLinks false, linkDocs 0 item(s), linkPlacements
+      0 item(s), linkTypes 0 item(s), linkedHostsAt Func`2, linkedMatches 1 item(s) [Host model
+      only - links not read], linkedTotal 0, linksSearched 0, maxOversize 1.64041994750656,
+      nameIsShared Func`3, nestedLinks 0, orphaned 0 item(s), readNamed Func`3, serviceSizeOf
+      Func`2, services 18 item(s) [Standard, Standard, Standard, ...], undersized 0 item(s),
+      unreadable 2. inputs came sleeves from the selection (2); annularClearance as given; maxOversize
+      as given; includeLinks not given - false (optional). on QY Rig 2024'
+    fingerprint: 159bff9da2d19b95
+    built_on:
+      revit_release: '2024'
+      revit_build: 24.3.60.12
+      addin_version: 0.4.0.0
+      addin_hash: 2dfd263549b9bb30
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
