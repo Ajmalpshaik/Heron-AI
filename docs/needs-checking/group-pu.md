@@ -18,10 +18,10 @@
 2 each of *Phase-Demo*, *Phase-Exist* and *Phase-Temp*, and versions 1 to 3 paired before and after by NAME.
 [`LOAD_FAMILY`](../../brain/fragments/load-family/fragment.yaml) **version 4** reads each material by its element id
 before the load and the same id after, labels a repeated name `Name (id N)`, and names every repeated name in one
-`findings` line. Its C# changed, so it is **DRAFT** until this group runs and Ajmal PS signs (D-30). The version 3
+`findings` line. Its C# changed, so it went to DRAFT (D-30); it was signed PROVEN on 2026-11-26 from a run that did not hold a repeated name, so this group is still owed (see the owner's answer above). The version 3
 proof stays on the card as the record.
 
-**Not yet run anywhere.** Compiled for Revit 2020 to 2027 (`tools/check-fragments-compile.py`, in a cloud container,
+**PU1 to PU3 not yet run anywhere** (corrected 2026-12-03, G2: this line read *Not yet run anywhere*, written before the proof of 2026-11-26). Compiled for Revit 2020 to 2027 (`tools/check-fragments-compile.py`, in a cloud container,
 2026-11-23); `tests/test_load_family_material_ids.py` holds the rule as text.
 
 **The model: a scratch copy, never the working model.** Revit's Material Browser is expected to refuse a name

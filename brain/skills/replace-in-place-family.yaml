@@ -409,7 +409,7 @@ purpose: |
   2. Try the delete and put it back - Revit's own count, before the yes
      (Q-105, the owner's answer of 2026-12-03).
      -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
-        0's categories; then DELETE_ELEMENTS (PROVEN) through revit_change
+        0's categories; then DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) through revit_change
         with dry_run=true and expect_from="select-by-parameter-value where
         matchText=<old family>". Revit deletes them, Heron reads what went,
         and Revit puts it all back - nothing is kept and no box is shown.
@@ -427,7 +427,7 @@ purpose: |
   4. Delete.
      -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
         0's categories - expect_from names the ONE call that ran last, and
-        that was the dry run; then DELETE_ELEMENTS (PROVEN), expectedCount=
+        that was the dry run; then DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)), expectedCount=
         the dry run's `deleted` count and expect_from="select-by-parameter-value
         where matchText=<old family>" - never without the expect_from,
         which deletes whatever is selected in the window.

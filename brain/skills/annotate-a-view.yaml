@@ -107,7 +107,8 @@ purpose: |
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with categories the ones asked
         for, comma separated - "Ducts, Duct Accessories, Air Terminals" - and
         inViewOnly the view, so only what that view draws is read. Then
-     -> FIND_UNTAGGED_ELEMENTS (PROVEN) with view the same view, expect_from
+     -> FIND_UNTAGGED_ELEMENTS (DRAFT, version 2 - room, space and area tags
+        now count, row 5b-213; Group RW owes its re-proof) with view the same view, expect_from
         naming the filter: `elements` is the untagged ones and alreadyTagged
         the rest.
      * Say both counts to the modeller before anything is tagged - that is
@@ -235,7 +236,7 @@ purpose: |
 
   STAGE 4 - VERIFY - THE CHECK IS THE PROOF
   7. THE CHECK.
-     -> FIND_UNTAGGED_ELEMENTS (PROVEN) again as step 1 ran it: what is still
+     -> FIND_UNTAGGED_ELEMENTS (DRAFT) again as step 1 ran it: what is still
         untagged is named, with step 2's reason for each kind.
      -> FIND_OVERLAPPING_TAGS (PROVEN) again.
      -> REPORT_TAGS_AND_TARGETS (PROVEN) with view: orphanTags are tags

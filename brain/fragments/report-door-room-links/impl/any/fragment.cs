@@ -5,13 +5,18 @@
 //
 // READ ONLY. Opens no transaction and needs none.
 //
-// FromRoom AND ToRoom ARE DECIDED BY THE DOOR'S FACING, NOT BY THE ROOMS. Flip
-// a door and the two swap: the plan still looks right and the schedule reads
-// backwards, with no warning. So each is CHECKED against geometry - a point a
-// short way either side along the door's own facing normal, asked of each room.
-// WHERE THE GEOMETRY DISAGREES, THE GEOMETRY WINS AND THE DISAGREEMENT IS
-// REPORTED, NEVER SILENTLY CORRECTED: a flipped door is a modelling problem
-// worth knowing about, not just a reporting one.
+// THE SWING SIDE AND THE TO ROOM ARE TWO SETTINGS, AND THIS REPORTS BOTH
+// (version 3, row 5b-212 - the owner's answer on issue #923, 2026-12-03).
+// Revit makes them agree when a door is placed, and flipping one leaves the
+// other where it was: MEASURED 2026-09-24, Revit 2024, M_Single-Flush - four
+// doors whose facing was flipped kept To Room Corridor until From/To Room was
+// flipped too. So neither one is "the right one": an office door that swings
+// into the corridor and is numbered by its office is normal. Each door is
+// probed a short way either side along its own facing - the side it swings to
+// - and where the rooms it swings between are not its From Room and To Room,
+// BOTH FACTS ARE REPORTED side by side and NOTHING IS CORRECTED. Version 2
+// called such a door "very likely flipped" and the geometry "the one to
+// believe"; that was a judgement only the modeller can make.
 //
 // FROM AND TO ARE PHASE-DEPENDENT and the bare property answers for the LAST
 // phase only. On a refurbishment that is wrong for every phase but one, so the
@@ -140,7 +145,8 @@ else
             continue;
         }
 
-        // ToRoom is the room the door FACES. Compare with what the probe found.
+        // The swing side against From/To Room - two facts, compared to say
+        // whether they point the same way, never to say which one is wrong.
         var agrees = true;
         if (probed)
         {
@@ -164,16 +170,18 @@ else
         {
             var geomFrom = geomBehind == null ? "(outside)" : geomBehind.Name;
             var geomTo = geomFacing == null ? "(outside)" : geomFacing.Name;
-            disagreements.Add(string.Format("{0} - Revit says {1} -> {2}, the GEOMETRY says {3} -> "
-                + "{4}. The door is very likely flipped; the geometry is the one to believe",
+            disagreements.Add(string.Format("{0} - swings from {3} into {4}; its From Room is {1} "
+                + "and its To Room is {2}. The swing and the From/To Room are two settings in Revit "
+                + "and neither is wrong by itself - check which one you meant",
                 label, fromName, toName, geomFrom, geomTo));
-            findings.Add(string.Format("{0}: {1} -> {2}   <-- DISAGREES with geometry ({3} -> {4})",
+            findings.Add(string.Format("{0}: {1} -> {2}   <-- swings from {3} into {4}",
                 label, fromName, toName, geomFrom, geomTo));
         }
     }
 
-    findings.Insert(0, string.Format("{0} door(s) checked on phase '{1}'. {2} disagree with the "
-        + "geometry; {3} have no room on either side",
+    findings.Insert(0, string.Format("{0} door(s) checked on phase '{1}'. {2} swing between rooms "
+        + "other than their From Room and To Room - both are reported, nothing is corrected; {3} "
+        + "have no room on either side",
         doorsChecked, phaseUsed, disagreements.Count, noRoomEitherSide.Count));
 }
 
@@ -325,8 +333,8 @@ for (var i = 0; i < linkDocs.Count; i++)
 
         if (!(toMatches && fromMatches))
         {
-            linkDisagree.Add(string.Format("  {0}: Door {1} ('{2}') - Revit says {3} -> {4}, the "
-                + "GEOMETRY says {5} -> {6}", linked.Title, door.Id, door.Name,
+            linkDisagree.Add(string.Format("  {0}: Door {1} ('{2}') - From Room {3}, To Room {4}; "
+                + "swings from {5} into {6}", linked.Title, door.Id, door.Name,
                 fromRoom == null ? "(outside)" : fromRoom.Name,
                 toRoom == null ? "(outside)" : toRoom.Name,
                 geomBehind == null ? "(outside)" : geomBehind.Name,
@@ -335,8 +343,8 @@ for (var i = 0; i < linkDocs.Count; i++)
     }
 
     linkedTotal += linkDisagree.Count;
-    linkedMatches.Add(string.Format("{0}: {1} door(s) on phase '{2}'{3}; {4} disagree with the "
-        + "geometry, {5} have no room on either side{6}", linked.Title, linkDoors.Count,
+    linkedMatches.Add(string.Format("{0}: {1} door(s) on phase '{2}'{3}; {4} swing between rooms "
+        + "other than their From Room and To Room, {5} have no room on either side{6}", linked.Title, linkDoors.Count,
         linkPhase.Name,
         !string.IsNullOrEmpty(linkPhaseWanted)
             && !string.Equals(linkPhase.Name, linkPhaseWanted, StringComparison.OrdinalIgnoreCase)
@@ -356,7 +364,8 @@ else if (linkBlocked.Length > 0)
 else if (linksSearched == 0)
     linkedMatches.Insert(0, "Links asked for, NONE loaded - host only");
 else
-    linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} linked door(s) disagree",
+    linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} linked door(s) swing between "
+        + "rooms other than their From Room and To Room",
         linksSearched, linkedTotal));
 
 if (includeLinks && nestedLinks > 0)

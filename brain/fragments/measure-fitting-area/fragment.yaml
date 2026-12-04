@@ -61,9 +61,15 @@ contract:
     - name: fittingAreas
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal square feet (the sum of Face.Area, less connector openings), as the C# keeps it; the reply shows it in m2
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: square feet
     - name: grossAreas
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal square feet (the sum of Face.Area), as the C# keeps it; the reply shows it in m2
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: square feet
     - name: partTypes
       role: result
       type: IDictionary<ElementId, string>

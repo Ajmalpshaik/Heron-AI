@@ -443,10 +443,11 @@ compatibility-note: >
 #                                       category=HVAC Zones and the plan's level
 #   "centre the room tags"           -> CENTER_ROOM_TAGS, which only MOVES room
 #                                       tags that already exist
-#   "which rooms are not tagged"     -> FIND_UNTAGGED_ELEMENTS - a READ; it
-#                                       reads the independent tag class only,
-#                                       so to it every room is untagged (row
-#                                       recorded on TAG_ROOMS, 2026-09-24)
+#   "which rooms are not tagged"     -> FIND_UNTAGGED_ELEMENTS - a READ. It
+#                                       read the independent tag class only,
+#                                       so to it every room was untagged, until
+#                                       its version 2 read room, space and area
+#                                       tags too (row 5b-213, 2026-12-03)
 #   "put beam tags at mid-span on every beam in this view"
 #                                    -> ADD_BEAM_ANNOTATIONS (2026-11-02) - a
 #                                       tag at a beam's start, middle or end,
