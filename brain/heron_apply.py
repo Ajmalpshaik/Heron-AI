@@ -27,9 +27,10 @@ is handed" - and the ruled-out list is exactly where the reasons live.
 THREE OF THE EIGHT ARE NOT THIS AGENT'S TO APPLY
 --------------------------------------------------
 SPLIT and MERGE do not change a fragment; they create or destroy one.
-Their own agents are SUGGEST and docs/09 s118 says they only PROPOSE, so
-nothing here applies them. BRANCH is HERON-GIT-BRN-003's, and a branch
-is a repository act rather than a fragment one.
+Their owners only PROPOSE (docs/09 s118), so nothing here applies them.
+BRANCH is docs/14 rule 4's last resort, and a branch is a repository act
+rather than a fragment one. The owner named is HERON-FRG-EVO-005's
+OWNS, never a retired agent (D-198, row 5b-2180).
 
 They are handed on by name rather than refused as nonsense - somebody
 chose them, and the answer says who does them.
