@@ -64,6 +64,14 @@ negative:
     expect: refused, asking rooms or spaces - nothing placed
   - given: placeKind space at points with no plan view
     expect: placed - a space at a point needs no plan view
+  # VERSION 5 - rows 5b-1363 and 5b-1365: the untagged finding names the
+  # live tag tool. NEGATIVE: placeKind rooms at points - no such finding.
+  - given: placeKind space at two points inside enclosed regions
+    expect: >
+      created 2, and `untagged` says the spaces were placed without tags and
+      that TAG_ELEMENTS_IN_VIEW tags them - never TAG_ROOMS, the retired card
+      version 4 named. With placeKind rooms at the same points, no `untagged`
+      finding at all
   - given: a point Revit refuses outright among three
     expect: pointsRefused 1, refusedPoints naming it, the other two placed
   - given: a Z value in the points

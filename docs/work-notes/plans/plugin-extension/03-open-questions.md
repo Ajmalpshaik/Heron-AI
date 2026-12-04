@@ -30,14 +30,12 @@ half answered and Q-PE-5 narrowed, the same day. Three were raised.**
 ```bash
 grep -c '^### Q-PE'   docs/work-notes/plans/plugin-extension/03-open-questions.md   # open here
 grep -c '^### ~~Q-PE' docs/work-notes/plans/plugin-extension/03-open-questions.md   # closed here
-grep -c '^### Q-DE'   docs/work-notes/plans/plugin-extension/07-debugging-engine.md # the engine's own
 ```
 
 Derive both rather than trusting this line:
 
 ```bash
 grep -c '^### Q-PE' docs/work-notes/plans/plugin-extension/03-open-questions.md
-grep -c '^### Q-DE' docs/work-notes/plans/plugin-extension/07-debugging-engine.md
 ```
 
 ### Q-PE-1 — What is "Heron Tools"? — ~~half answered 2026-09-21~~, content still open

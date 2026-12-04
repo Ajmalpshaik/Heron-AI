@@ -1,0 +1,55 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, BEFORE ANY CARD WAS EDITED - session
+# I5, branch claude/i5-routing, for issue #954 row 5b-2132 (a request to READ
+# a CAD layer's line ends is declared on EXTRACT_CAD_CURVES, a MODIFY), issue
+# #950 row 5b-1937 and issue #956 rows 5b-1950 and 5b-1946 (measured only).
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml and the declared sentences of every live card,
+# main's tree against the branch, lexical (the one search since D-203), with
+# and without --revit 2024.
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+groups:
+- group: '5b-2132 (#954): reading a CAD layer''s lines is a read'
+  sentences:
+  - say: list the coordinates of the lines on this cad layer
+    expect: want LIST_CAD_LAYER_NAMES
+  - say: what are the end points of the lines on the A-WALL layer of this dwg
+    expect: not-a-write
+  - say: where do the lines on this cad layer start and end
+    expect: not-a-write
+  - say: read me the coordinates of the dwg lines on layer S-GRID
+    expect: not-a-write
+  - say: what layers are in this dwg
+    expect: want LIST_CAD_LAYER_NAMES
+- group: '5b-2132 guards: tracing CAD lines is still the change'
+  sentences:
+  - say: trace this cad background into revit lines
+    expect: want EXTRACT_CAD_CURVES
+  - say: turn the lines on the A-WALL layer of the dwg into detail lines
+    expect: want EXTRACT_CAD_CURVES
+  - say: draw model lines from the dwg layer S-GRID
+    expect: want EXTRACT_CAD_CURVES
+  - say: convert the linework of this cad link into model lines
+    expect: want EXTRACT_CAD_CURVES
+- group: '5b-1937 (#950): the sheet list spreadsheet (measured only)'
+  sentences:
+  - say: what is in this sheet list spreadsheet
+    expect: not-a-write
+  - say: make the sheets from this excel sheet register
+    expect: want CREATE_SHEETS
+- group: '5b-1950 / 5b-1946 (#956): a level''s elevation (measured only)'
+  sentences:
+  - say: Set the parameter elevation to 3000 on the level called level 2
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: what is the elevation of Level 2
+    expect: not-a-write
+  - say: at what height is Level 4
+    expect: not-a-write
+  - say: is the arrow line locked to the plane
+    expect: not-a-write
+  - say: are the detail lines in this family locked
+    expect: not-a-write
