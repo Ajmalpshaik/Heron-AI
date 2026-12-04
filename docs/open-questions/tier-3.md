@@ -1825,3 +1825,19 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (a)** - a request answered by a read changes nothing and is asked again; a question answered by a change is the failure D-86 exists to stop.
 
 **Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
+
+### 🟡 Q-119 — "Is the connector loss method set to coefficient" reaches the tool that CHANGES a family connector, and the one line that sends it to the family connector read also pulls two change requests onto that read. Close it on the question flag, or accept that trade? *(asked 2026-12-04, from row 5b-2176)*
+
+**Tracked as GitHub issue [#1827](https://github.com/Ajmalpshaik/Heron-AI/issues/1827) since 2026-12-04** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2176](../fragment-issues/row-5b-2176.md), issue [#1822](https://github.com/Ajmalpshaik/Heron-AI/issues/1822). On the one search every PC uses ([D-203](../decisions/D-203.md)), the question reached [`SET_FAMILY_CONNECTOR_ROLES`](../../brain/fragments/set-family-connector-roles/fragment.yaml), a change. Session J3 (2026-12-04, a cloud container, no Revit, branch `claude/j3-1822`, lexical, the frozen set `tests/data/routing-sentences-2026-12-04-j3.yaml`) declared it on [`REPORT_FAMILY_CONNECTORS`](../../brain/fragments/report-family-connectors/fragment.yaml), which prints each connector's Loss Method: it moved there, and so did *"change the pipe connector loss method to specific loss"* and *"make the connector loss method coefficient"* - 2 bad moves - so the line was taken back. Session J2 (PR [#1823](https://github.com/Ajmalpshaik/Heron-AI/pull/1823)) met the same trade with a second loss-method line and dropped it too. The row's other sentence, *"what is the pressure drop on this connector"*, was fixed in the same change with 0 bad moves. Asked through `heron_lookup` with the question flag ([D-128](../decisions/D-128.md), `question: true`) on this checkout, the sentence reached `REPORT_FAMILY_CONNECTORS`; without it, `SET_FAMILY_CONNECTOR_ROLES`, which is DRAFT, so `revit_change` refuses it until it is proved ([D-117](../decisions/D-117.md)).
+
+**The question, in a modeller's words: when a modeller asks whether a family connector's loss method is Coefficient, Heron's plain search offers the tool that changes connectors. The line that fixes it also makes two "change the loss method" requests land on the report. Which do you want?**
+
+- **(a) Close it on the question flag.** The host marks a question, and the write is then never offered - measured above. **Cost:** a lookup without the flag still names the write first.
+- **(b) Accept the trade.** Declare the question on the read. **Cost:** two change requests are answered by a report, which changes nothing; the modeller asks again - against the rule of 0 wrong moves.
+- **(c) Leave it open** until the family connector read or write is reworded. **Cost:** each wording tried so far (J2, J3) moved a change request too.
+
+**Recommended: (a)** - the flag already keeps the write out, the write cannot run until it is proved, and (b) breaks two change requests to mend one question.
+
+**Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
