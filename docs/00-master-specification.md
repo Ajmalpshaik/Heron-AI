@@ -306,7 +306,7 @@ Installer, Update system, Package manager, Agent registry, Agent creator, Agent 
 > | Package manager | the product list as data, and a DRAFT resolver (§61) | `platform/heron-products.json`, [D-93](DECISIONS.md) |
 > | Agent registry, creator, training, validation | brain modules, DRAFT; the register is [28](28-agent-registry.md) (§37–§40) | `python tools/agent-count.py` |
 > | Workspace management, Backup, Recovery | the path manager is built and used everywhere; backup and restore are a tool run by hand (§32) | `HeronPaths.cs`, `tools/heron-backup.py` |
-> | GitHub integration | DRAFT modules no tool reaches (§36) | `brain/heron_github.py` and its siblings |
+> | GitHub integration | ~~DRAFT modules no tool reaches~~ **none: the modules were retired and their code removed by [D-198](decisions/D-198.md) and [D-199](decisions/D-199.md)** (§36) | ~~`brain/heron_github.py` and its siblings~~ the host's `git` and `gh` |
 > | Health monitoring | on request, not continuous (§13) | `revit_health`, `heron_diagnose` |
 > | Documentation, Release management | hand-written documents checked by a gate; releases built by CI on a tag, unsigned (§63) | `tools/check-docs.py`, [`release.yml`](../.github/workflows/release.yml) |
 >
@@ -1135,6 +1135,7 @@ User approval should be required before personal knowledge is submitted external
 > ([D-41](DECISIONS.md)). Code for the parts exists — `brain/heron_contribution.py` and
 > `brain/heron_pullrequest.py`, DRAFT — and no tool reaches it. Nothing leaves the PC on its own
 > ([Golden Rule 12](14-golden-rules.md), [Article 10](../HERON_CONSTITUTION.md)).
+> **2026-12-04:** both modules were retired and their code removed by [D-198](decisions/D-198.md) on 2026-11-24 ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 36. GitHub Department
 
@@ -1165,6 +1166,10 @@ GitHub should never be treated as the user's private memory automatically.
 > **2026-11-20:** v0.1.0 is no longer the one published: v0.2.0 was published on 2026-11-16, also
 > unsigned - its Setup is `HeronSetup-0.2.0-unsigned.exe`, as [D-173](decisions/D-173.md) asks a release
 > to say plainly - and `git ls-remote --tags origin` lists both tags.
+> **2026-12-04:** none of the ten modules is built now. [D-198](decisions/D-198.md) retired and removed `heron_github.py`,
+> `heron_repository.py`, `heron_branch.py`, `heron_pullrequest.py`, `heron_issue.py`, `heron_upstream.py`
+> and `heron_contribution.py` on 2026-11-24, and [D-199](decisions/D-199.md) `heron_commit.py`, `heron_tag.py` and
+> `heron_versioning.py`; [28](28-agent-registry.md) marks all ten GitHub agents RETIRED ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 37. Agent Creation System
 

@@ -25,9 +25,10 @@ input:
     type: map
     required: false
     description: >
-      verdict -> what supports it, from the agents that own each. SPLIT
-      needs one from HERON-FRG-SPL-003 and MERGE one from
-      HERON-FRG-MRG-004; without them those verdicts are ruled out
+      verdict -> what supports it, from whoever owns each. SPLIT needs a
+      proposal under docs/09 s120's rule (HERON-FRG-SPL-003 was retired
+      by D-198) and MERGE one from HERON-FRG-MRG-004; without them those
+      verdicts are ruled out
       rather than offered, because a verdict nobody can act on is a menu
       item. A key that is not one of docs/28's eight is refused.
 
