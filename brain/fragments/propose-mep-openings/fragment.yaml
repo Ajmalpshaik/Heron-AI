@@ -220,8 +220,10 @@ compatibility-note: >
 
   A pipe's size is its Outside Diameter, `BuiltInParameter.RBS_PIPE_OUTER_DIAMETER`
   (version 4, row 5b-2055) - read by the built-in, never by name, so a shared
-  parameter of that name or a Revit in another language cannot change it. Where
-  it is missing or reads nothing, `.Diameter` is used. Compiled for every release.
+  parameter of that name or a Revit in another language cannot change it. A
+  conduit's is `BuiltInParameter.RBS_CONDUIT_OUTER_DIAM_PARAM` (version 5, row
+  5b-2171), read after a pipe's. Where both are missing or read nothing - a duct
+  - `.Diameter` is used. Compiled for every release.
 
 # ROUTING - cross-referenced in AUDIT_MEP_OPENINGS, CHECK_SLEEVE_SIZE and FIND_CLASHES.
 #
