@@ -39,7 +39,7 @@ only. **QY13** and **QY14** are version 4's owed run; QY10 to QY12 are run on ve
 
 **2026-12-04, row 5b-2171 (pull request #1789 adds its file), issue [#1790](https://github.com/Ajmalpshaik/Heron-AI/issues/1790):**
 `PROPOSE_MEP_OPENINGS` is version 5 - a CONDUIT's hole is sized from its outside diameter, by the conduit's own
-built-in, after a pipe's; its `Diameter` is the trade size. **QY18** and **QY19** are version 5's owed run (QY15 to
+built-in, after a pipe's; its `Diameter` is the trade size. PROVEN 2026-12-04 on Revit 2020 (Night Rig 1126, scratch copy; QY18's proposal half and QY19 PASS, Revit 2024 not run). **QY18** and **QY19** are version 5's run (QY15 to
 QY17 are `CHECK_SLEEVE_SIZE` version 4's, pull request #1789); QY10 to QY14 are run on version 5 too.
 
 **The model: scratch, never a working one** - Revit 2024 first (version 4's proof ran there), then 2020.
