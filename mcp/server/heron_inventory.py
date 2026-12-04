@@ -1513,6 +1513,28 @@ def revit_imports() -> str:
     return "\n".join(lines)
 
 
+def _annotation_tags(reply):
+    """The tag count of one `list_annotation` reply, saying which tags it holds.
+
+    Room, space and area tags are not IndependentTags, and until row 5b-2141
+    the add-in counted none of them: a plan whose only tags were room tags
+    answered "0 tag(s)". The add-in now sends them apart (`roomTags`,
+    `spaceTags`, `areaTags`) beside `tags`, which stays the element and
+    category tags. An add-in older than that sends none of the three, and its
+    count is named for what it is rather than believed as every tag.
+    """
+    if "tagsAll" not in reply:
+        return ("%s element tag(s) (room, space and area tags not counted - "
+                "this add-in is older than that; restart Revit after updating "
+                "Heron)" % "{:,}".format(reply.get("tags", 0)))
+    return ("%s tag(s) - %s element, %s room, %s space, %s area"
+            % ("{:,}".format(reply.get("tagsAll", 0)),
+               "{:,}".format(reply.get("tags", 0)),
+               "{:,}".format(reply.get("roomTags", 0)),
+               "{:,}".format(reply.get("spaceTags", 0)),
+               "{:,}".format(reply.get("areaTags", 0))))
+
+
 @server.tool()
 def revit_annotation() -> str:
     """
@@ -1557,10 +1579,10 @@ def revit_annotation() -> str:
 
     where = "%s (Revit %s, session %s)" % (reply.get("document"),
                                            session.revit_version, session.pid)
-    lines = ["%s: %s dimension(s), %s tag(s), %s text note(s), %s keynote(s)."
+    lines = ["%s: %s dimension(s), %s, %s text note(s), %s keynote(s)."
              % (where,
                 "{:,}".format(reply.get("dimensions", 0)),
-                "{:,}".format(reply.get("tags", 0)),
+                _annotation_tags(reply),
                 "{:,}".format(reply.get("textNotes", 0)),
                 "{:,}".format(reply.get("keynotes", 0))), ""]
 
