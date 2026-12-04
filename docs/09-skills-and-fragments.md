@@ -334,10 +334,13 @@ Side doors
 **[NOTE]** Split has a real failure mode: over-decomposition. Ten fragments each three lines long, with nine layers of indirection, is worse than one clear fragment. Suggested guard: a fragment should only be split when the extracted part has **at least two distinct consumers, actual or clearly imminent**. Reuse justifies a split; tidiness does not.
 
 > **As built (2026-10-18):** all three propose and none applies.
-> `heron_split.py` proposes a split only where two real consumers exist,
+> ~~`heron_split.py` proposes a split only where two real consumers exist,~~
+> **Corrected 2026-12-04: `heron_split.py` is gone - [D-198](decisions/D-198.md) retired it on
+> 2026-11-24 and removed its code, as nothing in Heron called it; the two-consumer guard above is kept by
+> a person. What is left:**
 > [`heron_merge.py`](../brain/heron_merge.py) proposes merge, replace, keep separate or deprecate, and
 > [`heron_evolve.py`](../brain/heron_evolve.py) routes each verdict to the agent that owns it. Each
-> returns a proposal and writes nothing. All are `DRAFT`, and no MCP tool reaches them.
+> returns a proposal and writes nothing. ~~All are~~ **Both are** `DRAFT`, and no MCP tool reaches them.
 
 **[NOTE] Kept apart on purpose, and what an outside review of the library taught (2026-09-07, retired
 2026-12-04).** An outside review checked every card for duplicates and split candidates; its fixes are on

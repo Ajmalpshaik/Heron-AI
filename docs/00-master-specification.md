@@ -815,8 +815,10 @@ Validate Result
 
 A generic `Select Elements` fragment may then be reused by Select Ducts, Select Pipes, Select Cable Trays, Select Equipment, Select Doors.
 
-> **As built (2026-10-18):** `brain/heron_split.py` (DRAFT) proposes a split only where two real
-> consumers exist, and writes nothing; no tool reaches it ([09 §6](09-skills-and-fragments.md)). The
+> **As built (2026-10-18):** ~~`brain/heron_split.py` (DRAFT) proposes a split only where two real
+> consumers exist, and writes nothing; no tool reaches it~~ **no module proposes a split:
+> `brain/heron_split.py` was retired and its code removed by [D-198](decisions/D-198.md) on 2026-11-24,
+> as nothing called it** ([09 §6](09-skills-and-fragments.md)). The
 > library already has this shape: a filter such as `filter-elements-by-category` provides `elements`, and
 > `SET_SELECTION` consumes it. *Create transaction* is never a fragment: the add-in opens one named
 > `TransactionGroup` around the whole change ([Golden Rule 16](14-golden-rules.md)).
