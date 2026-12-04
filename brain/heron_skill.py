@@ -111,6 +111,12 @@ class Skill(object):
         held = set(self.not_offered_by())
         return [c for c in self.needs() if c not in held]
 
+    def offered_when_said(self):
+        """Words a request must say, one of them at least, for this method to
+        be offered - see methods_for. [] for a skill that names none, which
+        is offered on any shared word, as before the field existed (Q-110)."""
+        return list(self.data.get("offered-when-said", []) or [])
+
     @property
     def purpose(self):
         """The method, in the skill's own words - for a family, every step in
@@ -367,6 +373,36 @@ def validate(skill):
                     "%s: not-offered-by holds back every need, so no request "
                     "could ever be offered this method" % where)
 
+    # `offered-when-said` IS A LIST OF PLAIN WORDS, AND THE METHOD'S OWN
+    # SENTENCES SAY ONE (Q-110). A word that is two words, or one every
+    # request has, or one written in a form _words never gives ("families"
+    # is read "family") would match nothing - and a method whose own example
+    # sentence says none of them would stop being offered for it.
+    said = skill.data.get("offered-when-said")
+    if said is not None:
+        if not isinstance(said, list) or not said:
+            problems.append("%s: offered-when-said must be a list of words, "
+                            "not %r" % (where, said))
+        else:
+            words = set()
+            for word in said:
+                if not isinstance(word, str) or _words(word) != [word]:
+                    problems.append(
+                        "%s: offered-when-said names %r, which is not one "
+                        "word as a request is read (lower case, singular, "
+                        "not a word every request has) - it would match "
+                        "nothing" % (where, word))
+                else:
+                    words.add(word)
+            if words:
+                for utterance in skill.utterances():
+                    if not words.intersection(_words(str(utterance))):
+                        problems.append(
+                            "%s: its own sentence %r says none of "
+                            "offered-when-said (%s), so it would never be "
+                            "offered for it" % (where, utterance,
+                                                 ", ".join(sorted(words))))
+
     # A METHOD SERVED IN STAGES MUST CUT WHERE IT SAYS (Skill.parts): a
     # heading reworded in the purpose and not in `stages` is refused here,
     # not discovered as a stage that swallowed the next one.
@@ -467,6 +503,23 @@ def methods_for(skills, request, capabilities, limit=2, ceiling=None):
     declared risk is above `ceiling` is left out; one with no risk a
     permission level knows is left out too, because nothing says it is
     below. None - not a question - leaves every method in, as before.
+
+    TWO RULES THE OWNER CHOSE (Q-110, answered (b) on 2026-12-03; row
+    5b-2094). The family method uses many tools and its sentences say
+    "material", "duct", "connector" and "equipment", so it was named beside
+    hundreds of requests that never say "family" - "list the materials in
+    this model". Holding back more of its needs only let another method take
+    the freed place. So:
+    1. A skill's `offered-when-said` lists words a request must say, one at
+       least, for it to be offered at all. family-creation has "family";
+       so does each other method that builds a family, with a word of its
+       own where one of its sentences does not say "family" ("fitting",
+       "mass") - with only family-creation held, those took its freed place
+       beside "list the materials in this model". A skill without the field
+       is offered on any shared word, as before.
+    2. A second method is named only when it shares as many of the
+       request's words as the first. A weaker one in second place is left
+       out, so freeing the first place never hands it to a weak match.
     """
     if ceiling is not None:
         top = CAP.RISK_ORDER.index(ceiling)
@@ -484,6 +537,11 @@ def methods_for(skills, request, capabilities, limit=2, ceiling=None):
         linked = len([c for c in set(wanted) if c in needs])
         if not linked:
             continue
+        # Q-110 rule 1: a method that names the words a request must say is
+        # offered only for a request that says one of them.
+        must = skill.offered_when_said()
+        if must and not asked.intersection(must):
+            continue
         said = _words(" ".join([skill.name or "", (skill.id or "").replace(
             "-", " ")] + [str(u) for u in skill.utterances()]))
         shared = asked.intersection(said)
@@ -492,6 +550,11 @@ def methods_for(skills, request, capabilities, limit=2, ceiling=None):
         recur = len([w for w in said if w in shared])
         ranked.append(((-len(shared), -recur, -linked, skill.id or ""), skill))
     ranked.sort(key=lambda pair: pair[0])
+    # Q-110 rule 2: after the first, only a method that shares as many of the
+    # request's words as the first does.
+    if ranked:
+        best = ranked[0][0][0]
+        ranked = [pair for pair in ranked if pair[0][0] == best]
     return [skill for _key, skill in ranked[:limit]]
 
 

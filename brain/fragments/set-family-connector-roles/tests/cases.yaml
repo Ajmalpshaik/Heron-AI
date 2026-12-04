@@ -202,7 +202,203 @@ positive:
   - given: the same family; nothing given at all - connectors, settings, primary and links all left out
     expect: every connector listed, nothing changed - the read mode, the same as all four typed empty
 
+  # VERSION 6, ROW 5b-2111 (2026-12-01): a PIPE connector's Pressure Drop.
+  # Version 5 refused the first two "has no Pressure Drop in this Revit"
+  # (runs wf-20261201-082036-0109-0aec and -082042-0111-1cb0, Revit 2020),
+  # so they fail on the old C#; the duct case only records. Group IR, IR16.
+  - given: >
+      VERSION 6. A scratch Mechanical Equipment family from Metric Mechanical
+      Equipment.rft with a Hydronic Supply pipe connector, round 20 mm, Flow
+      Configuration Preset, on a face lying on "CHW Supply Port", Loss Method
+      Not Defined; connectors "CHW Supply Port", settings "lossMethod=Specific
+      Loss; pressureDrop=25000" in ONE call
+    expect: >
+      runs; changed names Loss Method Not Defined -> Specific Loss, then
+      Pressure Drop 25000 Pa - in that order, the pressure looked up after
+      the loss method is written; the connector's Properties read Loss
+      Method Specific Loss and Pressure Drop 25000 Pa (25 kPa); a finding
+      names the Revit parameter written - RECORD it. Before the fix:
+      refused, nothing changed
+
+  - given: >
+      the same connector at Loss Method Specific Loss (kept from the case
+      above, or set by hand); settings "pressureDrop=12000" alone
+    expect: >
+      runs; Pressure Drop reads 12000 Pa in the read-back and in the
+      connector's Properties; the loss method unchanged
+
+  - given: >
+      a duct connector on the same family; settings "lossMethod=Specific
+      Loss; pressureDrop=50"
+    expect: >
+      RECORD what Revit does - set and read back 50 Pa, or refused with the
+      words why (Group BZ's BZ6 never ran; the duct side is first measured
+      here)
+
+  - given: >
+      the pipe connector at Not Defined; settings "lossMethod=Coefficient;
+      lossCoefficient=0.5" in one call (the coefficient is now written after
+      Revit regenerates)
+    expect: >
+      RECORD what Revit does - set and read back 0.5, or failed and rolled
+      back with Loss Method still Not Defined (IR11's K Coefficient
+      question; version 6 changed only the order)
+
+  # VERSION 7, ROW 5b-2112 (2026-12-01): Flow Configuration "Fixture Units"
+  # on a PIPE connector. Version 6 refused it as not one of "Calculated,
+  # Preset, System, Demand" (run wf-20261201-082943-0152-e297, Revit 2020)
+  # and kept "Demand" (run wf-20261201-082946-0153-c989), so the first case
+  # fails on the old C#. Group IR, IR17.
+  - given: >
+      VERSION 7. A scratch Mechanical Equipment family with a Sanitary pipe
+      connector, round, Flow Configuration Calculated; that connector,
+      settings "flowConfiguration=Fixture Units"
+    expect: >
+      runs; changed says Flow Configuration Calculated -> Fixture Units (not
+      Demand); the connector's row and its Properties read Flow
+      Configuration Fixture Units. Before the fix: refused, nothing changed
+
+  - given: >
+      the same connector set back to Calculated; settings
+      "flowConfiguration=Demand"
+    expect: >
+      runs as before; changed and the row say Fixture Units - the API's
+      word is still taken, and answered with Revit's
+
+  # VERSION 8, ROW 5b-2131 (2026-12-03): every setting that changed is in
+  # `changed`. On Revit 2020 (IR17(a), 2026-12-02, Heron Prove Unit, pipe
+  # connector 2581) Fixture Units also turned Flow from Bidirectional to In
+  # and `changed` named only the Flow Configuration; with "Demand" the reply
+  # printed wantFlowConfiguration Demand. Both cases fail on version 7's C#.
+  # Group IR, IR18.
+  - given: >
+      VERSION 8. The Sanitary pipe connector at Flow Bidirectional and Flow
+      Configuration Calculated; settings "flowConfiguration=Fixture Units"
+    expect: >
+      changed holds "Flow Configuration Calculated -> Fixture Units." AND
+      "Flow Direction Bidirectional -> In - not asked; Revit changed it
+      itself in this call." (whatever Flow Revit gives, the line names it);
+      the read-back row reads flow In. Version 7 listed the first line only
+
+  - given: >
+      the same connector set back; settings "flowConfiguration=Demand"
+    expect: >
+      the reply prints askedFlowConfiguration Demand and
+      flowConfigurationSet Fixture Units, and a finding "Flow Configuration:
+      asked "Demand", set Fixture Units"; no field reads Demand as if it
+      were set. Version 7 printed wantFlowConfiguration Demand alone
+
 negative:
+  - given: >
+      VERSION 8. A connector whose setting moves nothing else - the
+      Hydronic Supply pipe connector, settings "description=Inlet"
+    expect: >
+      changed holds that one line, "described "Inlet"", and no line marked
+      "not asked" - a call that moves nothing else lists only itself.
+      RECORD every line changed holds
+
+  - given: >
+      the Sanitary pipe connector; settings "flowConfiguration=Fixture Units"
+    expect: >
+      no OTHER connector of the family gains a "not asked" line - only
+      that connector's own settings were touched
+
+  # VERSION 9, ROW 5b-2157 (2026-12-04): a PIPE connector's Loss Coefficient.
+  # Version 8 refused the first two "has no Loss Coefficient in this Revit"
+  # (Group IR, IR11, Revit 2020, 2026-12-03), so they fail on the old C#;
+  # tests/test_connector_loss_coefficient.py reads the lookup without Revit.
+  # Group IR, IR19.
+  - given: >
+      VERSION 9. A scratch family with a Domestic Cold Water pipe connector,
+      Loss Method Not Defined; that connector, settings
+      "lossMethod=Coefficient; lossCoefficient=0.5" in ONE call
+    expect: >
+      runs; changed names Loss Method Not Defined -> Coefficient, then Loss
+      Coefficient 0.5 - in that order, the coefficient looked up after the
+      loss method is written; the connector's Properties read Loss Method
+      Coefficient and 0.5; a finding names the Revit parameter written -
+      RECORD it. Before the fix: refused, nothing changed
+
+  - given: >
+      the same connector at Loss Method Coefficient (kept from the case
+      above, or set by hand); settings "lossCoefficient=0.8" alone
+    expect: >
+      runs; the coefficient reads 0.8 in the read-back and in the
+      connector's Properties; the loss method unchanged
+
+  - given: >
+      a duct connector on the same family; settings "lossMethod=Coefficient;
+      lossCoefficient=0.5"
+    expect: >
+      runs as version 8 did - set and read back 0.5; the finding names
+      RBS_LOSS_COEFFICIENT
+
+  - given: >
+      a pipe connector at Loss Method Not Defined; settings
+      "lossCoefficient=0.5" alone
+    expect: >
+      either refused before anything changes - "has no Loss Coefficient in
+      this Revit while its Loss Method reads Not Defined - give
+      lossMethod=Coefficient in the same call", with the connector's number
+      values - or failed and rolled back as read-only while its Loss Method
+      reads Not Defined; nothing changed either way - RECORD which
+
+  - given: >
+      the negative: the ELECTRICAL connector; settings "lossCoefficient=0.5"
+    expect: >
+      refused before anything changes - "is an electrical connector - Loss
+      Coefficient is a duct or pipe connector's" - nothing changed
+  - given: >
+      VERSION 7. A duct connector on the same family; settings
+      "flowConfiguration=Fixture Units"
+    expect: >
+      refused before anything changes - Flow Configuration "Fixture Units"
+      is not one of Calculated, Preset, System on a duct connector - and
+      nothing changed
+
+  - given: >
+      the Sanitary pipe connector; settings "flowConfiguration=Fixture Unit
+      Count"
+    expect: >
+      refused before anything changes, the list naming Calculated, Preset,
+      System, Fixture Units - never Demand - and nothing changed
+
+  - given: >
+      VERSION 6. The same scratch family's electrical connector (added with
+      ADD_FAMILY_CONNECTOR "Power Balanced"); settings "pressureDrop=25000"
+    expect: >
+      refused before anything changes - "is an electrical connector -
+      Pressure Drop is a duct or pipe connector's" - and nothing changed.
+      Version 5 refused it too, in the words "has no Pressure Drop"
+
+  - given: >
+      the Hydronic Supply pipe connector at Loss Method Not Defined; settings
+      "pressureDrop=25000" alone
+    expect: >
+      either refused before anything changes - "has no Pressure Drop in this
+      Revit while its Loss Method reads Not Defined - give lossMethod=Specific
+      Loss in the same call", with the connector's number values - or failed
+      and rolled back, its Pressure Drop "read-only while its Loss Method
+      reads Not Defined"; nothing changed either way - RECORD which. RECORD
+      too if it ran instead: Revit then lets Pressure Drop be written at Not
+      Defined
+
+  - given: >
+      the pipe connector at Not Defined; settings "lossMethod=Coefficient;
+      pressureDrop=25000" in one call - the path where the loss method is
+      WRITTEN before the pressure fails
+    expect: >
+      fails and the WHOLE call rolls back - Pressure Drop read-only, or not
+      there, with Loss Method Coefficient; afterwards Loss Method still reads
+      Not Defined in Properties and in REPORT_FAMILY_CONNECTORS. Version 5
+      refused this before anything changed. A Loss Method left at
+      Coefficient is a FAIL: the rollback did not hold
+
+  - given: settings "pressureDrop=-5" on the pipe connector
+    expect: >
+      refused - a number of pascals, zero or more - nothing changed (as in
+      version 5; kept so the number check stays)
+
   - given: connectors "Port Middle", where no connector lies on such a plane
     expect: refused, naming the family's connectors - nothing changed. MEASURED 2026-10-04
 
@@ -307,6 +503,21 @@ negative:
 
   - given: a project in front
     expect: notAFamily true and nothing changed
+
+  # VERSION 10 - rows 5b-1363 and 5b-1365: the refusal names the live card.
+  - given: >
+      VERSION 10. A connector value driven by a family parameter NAME that is
+      not in the family, of a kind this Revit cannot add there
+    expect: >
+      refused for that connector, saying the name is not a parameter of this
+      family and that ADD_FAMILY_PARAMETERS adds one from the shared parameter
+      file - never ADD_FAMILY_SHARED_PARAMETERS, the retired card version 9
+      named. RECORD the kind. If Revit adds the parameter instead, the message
+      is not reached: record that
+  - given: >
+      NEGATIVE. The same, naming a family parameter the family already has,
+      of the right kind
+    expect: the value is driven by it; no such refusal
 
 second_route:
   - >

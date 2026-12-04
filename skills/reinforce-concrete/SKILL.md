@@ -1,7 +1,7 @@
 ---
 name: reinforce-concrete
 description: "Reinforce concrete columns, beams, footings, slabs and walls from a spec - read it, confirm it, place, check. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"Rebar from a spec\"; \"read the bar sizes and covers from a given spec, then place, then check anchorage and bar length\"; \"reinforce these beams from this spec\"; \"put 4 T16 main bars and T8 links at 150 in these columns, 40 cover\"; \"reinforce these beams\"; \"reinforce a column\"; \"reinforce a beam\"; \"reinforce a footing\"; \"reinforce this slab top and bottom\"; \"add rebar from the structural drawings\"; \"detail the reinforcement in these concrete members\"."
+when_to_use: "When the modeller asks for this job, in words like: \"Rebar from a spec\"; \"read the bar sizes and covers from a given spec, then place, then check anchorage and bar length\"; \"reinforce these beams from this spec\"; \"put 4 T16 main bars and T8 links at 150 in these columns, 40 cover\"; \"reinforce these beams from this spec, then check anchorage and bar length\"; \"reinforce a column\"; \"reinforce a beam\"; \"reinforce a footing\"; \"reinforce this slab top and bottom\"; \"add rebar from the structural drawings\"; \"detail the reinforcement in these concrete members\"."
 ---
 
 # Reinforce concrete columns, beams, footings, slabs and walls from a spec - read it, confirm it, place, check

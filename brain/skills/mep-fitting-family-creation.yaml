@@ -137,7 +137,7 @@ purpose: |
         in front, and revit_use_this_model puts the chat on it - or the
         modeller opens it. Nothing in it is changed or saved. Then four reads:
         REPORT_FAMILY_TEMPLATE (PROVEN) - category, Part Type;
-        REPORT_FAMILY_CONNECTORS (PROVEN) - how many connectors, where each
+        REPORT_FAMILY_CONNECTORS (DRAFT) - how many connectors, where each
         sits, which way it points, its system, which is primary, each one's
         Angle and the parameters sizing it; REPORT_FAMILY_TABLES_IN_PROJECT
         (PROVEN) - the table's columns and units; REPORT_FAMILY_FORMS
@@ -188,7 +188,7 @@ purpose: |
      * The table's name goes in a TYPE TEXT parameter - "Lookup Table Name" -
        because size_lookup refuses the bare name (seen in Revit 2024, docs/43
        §5).
-     -> SET_FAMILY_TYPE_VALUES (PROVEN): a real size and a real angle before
+     -> SET_FAMILY_TYPE_VALUES (DRAFT): a real size and a real angle before
         any form is drawn.
   3. THE SIZE TABLE.
      -> WRITE_FAMILY_SIZE_TABLE (PROVEN) imports the modeller's CSV - headers
@@ -228,8 +228,8 @@ purpose: |
      lines, a tee's run and branch. Each end gets a reference plane, labelled
      by its centre-to-end length.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
-        the owner's gray rule for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        Heron's default gray for every plane the build adds;
+        LABEL_FAMILY_DIMENSION (DRAFT).
   STAGE 3 - GEOMETRY CREATION
   1. Straight parts.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
@@ -308,7 +308,9 @@ purpose: |
         degrees.
      * Each points OUT of the fitting along its leg.
   2. Its roles.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN):
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9) - while DRAFT,
+        revit_change refuses it; do what family-creation Stage 7 says
+        meanwhile. Once proved:
        - `primary` naming the end plane of the connector lying on the X axis -
          Autodesk's help puts a fitting's primary there, and the tool reports
          one that is not; a tee's or cross's is a RUN end.
@@ -322,18 +324,18 @@ purpose: |
          "allowSlopeAdjustments=yes" on its pipe connectors, so a run laid to
          a fall joins it a little off square. Whether Revit keeps the tick on
          a Fitting connector is UNSURE (docs/43 §10, Group IR) - the tool
-         reads it back, and REPORT_FAMILY_CONNECTORS (PROVEN) says what
+         reads it back, and REPORT_FAMILY_CONNECTORS (DRAFT) says what
          stayed.
      * A fitting's connectors are NOT linked as a pair and NOT Global: that is
        an accessory's or equipment's way of passing a system through.
   3. Read every connector back.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN): count, position, direction,
+     -> REPORT_FAMILY_CONNECTORS (DRAFT): count, position, direction,
         system, primary, Angle and size parameters, against Revit's own
         fitting read at Stage 0 item 3.
 
   STAGES 8 AND 9 - NESTED FAMILIES, MATERIALS AND GRAPHICS
   family-creation Stages 8 and 9, unchanged - a fitting rarely nests:
-  PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN),
+  PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN),
   ADD_FAMILY_TYPE_PARAMETER (DRAFT - refused by revit_change until proved;
   try it once, or the modeller makes the Family Type parameter by hand);
   SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
@@ -356,7 +358,7 @@ purpose: |
        multi port or flange - read Revit's own at Stage 0 item 3); each
        connector Fitting; one primary on the X axis; an elbow's connector
        Angle driven by an INSTANCE parameter. REPORT_FAMILY_CONNECTORS
-       (PROVEN) is the read when a row needs the detail.
+       (DRAFT) is the read when a row needs the detail.
   2. The size tables.
      -> CHECK_FAMILY_SIZE_TABLES (PROVEN): every size_lookup finds its table,
         its column and a row. A key that is an instance parameter - a
@@ -382,22 +384,29 @@ purpose: |
   1. Load it into a scratch test project.
      -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
   2. Put it in the pipe or duct type's routing preferences.
-     -> REPORT_ROUTING_PREFERENCES (PROVEN) on the type FIRST; then
-        SET_ROUTING_PREFERENCE (PROVEN): the fitting in its group with a size
-        window that covers the table's sizes - a size outside every rule gets
-        no fitting, silently.
+     -> REPORT_ROUTING_PREFERENCES (PROVEN) on the type FIRST: find the
+        rule in the fitting's group whose size window covers the table's
+        sizes - a size outside every rule gets no fitting, silently. Then
+        SET_ROUTING_PREFERENCE (PROVEN) points that EXISTING rule at the
+        fitting. It keeps that rule's size window as it was and never sets a
+        new one (row 5b-1550).
+     -> no Heron tool yet: when no rule's window covers the table's sizes,
+        the modeller sets the window by hand in Routing Preferences
+        (Edit Type), and REPORT_ROUTING_PREFERENCES reads it back.
      * Name the fitting "Family: Type": its type name alone is refused when
        two loaded families have a type of that name (version 2, rows 5b-1120
        and 5b-1549).
   3. A run drawn through it, at three sizes and the angles above.
-     -> CREATE_MEP_RUNS (PROVEN) draws the straight pieces of each run, at its
+     -> CREATE_MEP_RUNS (DRAFT, version 4 until NEEDS-CHECKING group RJ
+        proves it - revit_change refuses a DRAFT, D-117; it runs once behind
+        Keep or Discard, D-119) draws the straight pieces of each run, at its
         size, meeting where the fitting belongs - it connects nothing; then
         FIT_MEP_JOINTS (PROVEN) fits the joints, and the type's routing
         preference picks the fitting, so a joint fitted with another family,
         or not fitted, says the fitting was not offered at that size. Or the
         modeller draws the run by hand.
      -> FIND_DEAD_ENDS (PROVEN) on the run names any end the fitting left
-        open, and REPORT_CONNECTORS (PROVEN) on a placed fitting shows its
+        open, and REPORT_CONNECTORS (DRAFT) on a placed fitting shows its
         sizes taken from the run.
   4. A project already holding many fittings.
      -> REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads every fitting's table
@@ -597,3 +606,12 @@ note: >
   belongs to, and SET_ROUTING_PREFERENCE's old "DRAFT when this was written"
   hedge taken out - its card is PROVEN at version 2. Every step is DRAFT
   until it has been run on a real family with a negative case (D-30).
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family" or "fitting".
+offered-when-said:
+  - family
+  - fitting

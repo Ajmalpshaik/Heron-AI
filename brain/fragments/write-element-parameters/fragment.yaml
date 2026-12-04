@@ -9,7 +9,7 @@ semantic-identity: "write one parameter value onto these elements"
 kind: action
 domain: revit.parameters
 capability: WRITE_ELEMENT_PARAMETERS
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -98,6 +98,23 @@ purpose: >
 # of what it proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING
 # Group OH is run (D-30) - on the owner's word of 2026-11-16 to fix every
 # issue from #852 to #854. Kept out of the purpose: it is searched.
+#
+# VERSION 8 (2026-12-03, FRAGMENT-ISSUES 5b-1827) - A LIST PARAMETER BY ITS
+# WORDS, A KEY PARAMETER BY ITS KEY NAME, EVERY REFUSAL WITH ITS REASON, and
+# back to DRAFT. The owner's yes on issue #919 (accepting the "Recommendation
+# for Ajmal (Q2)" comment, 2026-12-03). Measured 2026-11-16 on Revit 2024
+# (`Heron OC Tags`, NEEDS-CHECKING OC0 step 11): a wall's Location Line written
+# "Finish Face: Exterior", and again "2", came back refused with no reason.
+# Now a whole-number parameter that SHOWS WORDS takes one of its words -
+# matched ignoring case, then spaces and punctuation, only where one choice
+# matches; the choices are read from the parameter itself inside the job's
+# transaction and it is put back before anything else (Revit's API lists no
+# choices). A parameter a key schedule of the element's category is keyed on
+# takes a row's Key Name, exactly. Every element in `refused`, `absent` or
+# `readOnly` leaves a line in `findings` saying why, with how many. Version 7
+# was PROVEN on 2026-11-16 (the proof block below, kept as the record of what
+# it proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group SA is run
+# (D-30). A bulk write still asks first (Article 7).
 contract:
   needs:
     # Needed for the ONE regeneration that makes the snap visible. Without it
@@ -175,7 +192,10 @@ contract:
       # Why a value was turned down, in words - a value that is not a Yes/No
       # word on a Yes/No parameter, naming it and the words that are; and
       # since version 5 a name that names no material, level or family type,
-      # or names two, with the reason.
+      # or names two, with the reason. Since version 8 EVERY element in
+      # `refused`, `absent` or `readOnly` has its reason here, one line per
+      # reason with how many - a list choice Revit does not show names the
+      # choices it does.
       # A sentence about a refusal, never a thing found (D-52).
       role: accounting
       type: IList<string>
@@ -197,45 +217,57 @@ contract:
 # time, until NEEDS-CHECKING Group HZ proves version 5 (D-30). Every value that
 # is not an element reference still takes the road this proof ran.
 proof:
-  date: '2026-11-16'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: Heron OB Test (3,205 elements), Revit 2024, session 29520
-  positive_case: run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-category, set-selection with this phase's own values - run inside a
-    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    absent 0 item(s), alreadyEmpty 0 item(s), alreadyThat 0 item(s), ambiguous 0 item(s),
-    asked 0 item(s), askedReference 1 item(s) [352514], bracesFinding Func`2, clashFinding
-    Func`1, clear false, clearAndValue false, clearOnType 0, clearRefusals 0 item(s), cleared
-    0, findings 0 item(s), isYesNo Func`2, materialSpec ForgeTypeId, materialSpecProperty
-    RuntimePropertyInfo, namedElements 704 item(s) [(material, , Default, 23), (material,
-    , Default Wall, 24), (material, , Default Roof, 25), ...], notAYesNoWord 0, notThere 0,
-    noteClash Action`1, numericValue Func`2, parameterOn Func`2, pending 0 item(s), pendingReference
-    1 item(s) [457 x 475mm], readOnly 0 item(s), referenceByName Func`3, refused 0 item(s),
-    said heron ob roof, snapped 0 item(s), tickAsked (null), tickedWords 5 item(s) [yes, true,
-    on, ...], untickedWords 5 item(s) [no, false, off, ...], unverified 0 item(s), written
-    1, yesNoProperty RuntimePropertyInfo, yesNoSpec ForgeTypeId, yesNoSpecs RuntimeType. inputs
-    came elements from the selection (1); parameterName as given; value as given; clear not
-    given - false (optional). on Heron OB Test
-  negative_case: run with category=Columns, parameterName=Top Level, value=Heron OB Roof instead
-    - chosen because it should not contain what this fragment reports - the arrangement was
-    re-made first by running filter-elements-by-category, set-selection with this phase's
-    own values - run inside a transaction, and Revit reported the transaction group ROLLED
-    BACK afterwards. returned absent 0 item(s), alreadyEmpty 0 item(s), alreadyThat 0 item(s),
-    ambiguous 1 item(s) [352515], asked 0 item(s), askedReference 0 item(s), bracesFinding
-    Func`2, clashFinding Func`1, clear false, clearAndValue false, clearOnType 0, clearRefusals
-    0 item(s), cleared 0, findings 1 item(s) [1 element(s) carry more than one parameter called
-    'Top Level...], isYesNo Func`2, materialSpec ForgeTypeId, materialSpecProperty RuntimePropertyInfo,
-    namedElements (null), notAYesNoWord 0, notThere 0, noteClash Action`1, numericValue Func`2,
-    parameterOn Func`2, pending 0 item(s), pendingReference 0 item(s), readOnly 0 item(s),
-    referenceByName Func`3, refused 0 item(s), said heron ob roof, snapped 0 item(s), tickAsked
+  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned absent 0 item(s),
+    absentOnType 0, alreadyEmpty 0 item(s), alreadyThat 0 item(s), ambiguous 0 item(s), asked
+    2 item(s) [2, 2], askedReference 0 item(s), bracesFinding Func`2, clashFinding Func`1,
+    clear false, clearAndValue false, clearOnType 0, clearRefusals 0 item(s), cleared 0, findings
+    0 item(s), isYesNo Func`2, keyCache 0 entry(ies), keyRowsFor Func`2, listChoice Func`3,
+    materialSpec ForgeTypeId, materialSpecProperty RuntimePropertyInfo, namedElements (null),
+    notAYesNoWord 0, notThere 0, noteClash Action`1, numericValue Func`2, parameterOn Func`2,
+    pending 2 item(s) [Exterior - 13 5/8" Rainscreen (Two Sides) w Insultation on Metal Stud,
+    Core - Concrete 12"], pendingReference 0 item(s), readOnly 0 item(s), referenceByName
+    Func`3, refuse Action`2, refuseCount 0 entry(ies), refuseOrder 0 item(s), refused 0 item(s),
+    said finish face: exterior, snapped 0 item(s), tickAsked (null), tickedWords 5 item(s)
+    [yes, true, on, ...], untickedWords 5 item(s) [no, false, off, ...], unverified 0 item(s),
+    written 2, yesNoProperty RuntimePropertyInfo, yesNoSpec ForgeTypeId, yesNoSpecs RuntimeType.
+    inputs came elements from the selection (2); parameterName as given; value as given; clear
+    not given - false (optional). on Snowdon Towers Sample Architectural'
+  negative_case: run against 'Snowdon Towers Sample Architectural' with parameterName=Location
+    Line, value=Middle arranged with elementIds=619340, 619404 instead - chosen because it
+    should not contain what this fragment reports - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned absent 0 item(s),
+    absentOnType 0, alreadyEmpty 0 item(s), alreadyThat 0 item(s), ambiguous 0 item(s), asked
+    0 item(s), askedReference 0 item(s), bracesFinding Func`2, clashFinding Func`1, clear
+    false, clearAndValue false, clearOnType 0, clearRefusals 0 item(s), cleared 0, findings
+    1 item(s) [not written - 'Middle' is not one of the choices Revit shows...], isYesNo Func`2,
+    keyCache 0 entry(ies), keyRowsFor Func`2, listChoice Func`3, materialSpec ForgeTypeId,
+    materialSpecProperty RuntimePropertyInfo, namedElements (null), notAYesNoWord 0, notThere
+    0, noteClash Action`1, numericValue Func`2, parameterOn Func`2, pending 0 item(s), pendingReference
+    0 item(s), readOnly 0 item(s), referenceByName Func`3, refuse Action`2, refuseCount 1
+    entry(ies), refuseOrder 1 item(s) ['Middle' is not one of the choices Revit shows for
+    'Location...], refused 2 item(s) [619340, 619404], said middle, snapped 0 item(s), tickAsked
     (null), tickedWords 5 item(s) [yes, true, on, ...], untickedWords 5 item(s) [no, false,
     off, ...], unverified 0 item(s), written 0, yesNoProperty RuntimePropertyInfo, yesNoSpec
-    ForgeTypeId, yesNoSpecs RuntimeType. inputs came elements from the selection (1); parameterName
-    as given; value as given; clear not given - false (optional). on Heron OB Test
+    ForgeTypeId, yesNoSpecs RuntimeType. inputs came elements from the selection (2); parameterName
+    as given; value as given; clear not given - false (optional). on Snowdon Towers Sample
+    Architectural
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 2cddff5fe0560a27
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: write
+  covers: implementation and contract
+  fingerprint: cabdc2eb6e6aeda2
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -280,6 +312,13 @@ compatibility-note: >
   `SpecTypeId.Reference.Material` from 2022 (read in the 2023 reference
   assembly), `ParameterType.Material` and `ParameterType.FamilyType` on 2020
   and 2021 (read in the 2020 one). No `ElementId` is built from a number.
+
+  Version 8 reads a list parameter's choices with `Parameter.Set(int)`,
+  `AsInteger` and `AsValueString`, and a key schedule with
+  `ViewSchedule.KeyScheduleParameterName`, `ScheduleDefinition.IsKeySchedule`
+  and `CategoryId`, `Parameter.Element` and a `FilteredElementCollector` on the
+  schedule's id - compiled against all eight releases on 2026-12-03. What
+  `AsValueString` shows for a list choice is read on the running release.
 
 # ROUTING - the same rows are in the fragments named here.
 #
@@ -351,6 +390,16 @@ compatibility-note: >
 # LOAD_KEYNOTE_FILE; which file is loaded is REPORT_KEYNOTE_FILE.
 #
 #   "change the keynote on these"            -> here, the Keynote parameter
+#
+# ROUTING (2026-12-03, row 5b-1827) - a list parameter by its words.
+#
+#   "set this wall's location line to finish face exterior" -> here, version 8
+#                                              - never CREATE_WALL_ELEVATION,
+#                                              which it reached on main
+#   "set the room style key on these"        -> here, a key parameter by its
+#                                              key name; ADD_KEY_SCHEDULE_ROWS
+#                                              adds keys, CREATE_KEY_SCHEDULE
+#                                              makes the schedule
 #   "load the keynote file C:\Standards\Keynotes.txt" -> LOAD_KEYNOTE_FILE -
 #                                              the file, not a value on these
 
@@ -433,3 +482,22 @@ utterances:
   - change the description of this type
   - set the type comments of these
   - write a new description on this family type
+  # ADDED 2026-12-03, row 5b-1827 (issue #919): a list parameter set by the
+  # words Properties shows (version 8). The row's own request reached
+  # CREATE_WALL_ELEVATION on main, lexical.
+  - set this wall's location line to finish face exterior
+  - change the location line of the selected walls
+  - set a list parameter to one of the choices Properties shows
+  # ADDED 2026-12-03 with version 8: going back to DRAFT drops the PROVEN
+  # tie-break nudge (brain/heron_retrieve.py QUALITY), and on that alone -
+  # main's words, only the status changed - "change the Description parameter
+  # of these grilles" moved to READ_ELEMENT_PARAMETERS, measured lexical.
+  - set the Description parameter on these
+  - set the location line of these walls
+  - change the function of these walls
+  - set the structural usage of the selected walls
+  - set the key value on these rooms
+  - pick a different value for this parameter from its list
+  - change the wall function parameter
+  - set the location line parameter on these walls
+  - choose another value from the drop-down for this parameter

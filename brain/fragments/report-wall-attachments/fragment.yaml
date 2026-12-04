@@ -45,20 +45,39 @@ version: 1
 source: OFFICIAL
 risk: READ
 
+# THE PURPOSE AS IT STOOD UNTIL 2026-12-03, KEPT WORD FOR WORD. Rewritten
+# shorter that day, on the owner's answer to Q-108 (issue #1625), and for
+# row 5b-2135 (issue #1663): on Revit 2024, where ATTACH_WALLS does not
+# exist, "attach these walls to the roof" reached this read first because
+# its purpose named Revit's Attach Top/Base. The new purpose says the same
+# job in a modeller's words without it, and names the roof less often, so
+# that request reaches SHAPE_WALL_TOPS_TO_ROOF. Measured main against the
+# branch with tools/score-routing.py (row 5b-2135). The detail is here, for
+# whoever reads the card; the search does not read comments.
+#
+# Answers a question, and changes nothing in the model: which walls are held
+# by a roof through Attach Top/Base. Each wall that is held is named, with its
+# type, which end is held - its top, its base, or both - and the roof that
+# holds it, by name and id. The roofs in the selection are the ones the
+# question is about, and any roof counts when none is selected; the walls in
+# the selection are the ones read, and every wall in the model is read when
+# none is selected. Anything else in the selection is named and left out.
+#
+# A wall that could not be read is named with the reason and is never
+# counted as free. Revit 2020 to 2024 record only whether a wall end is held,
+# not by what - it may be a floor or a ceiling as well as a roof - so on those
+# releases the answer lists those walls apart and says plainly that the roof
+# cannot be confirmed. Revit 2025 and later name the element itself.
 purpose: >
-  Answers a question, and changes nothing in the model: which walls are held
-  by a roof through Attach Top/Base. Each wall that is held is named, with its
-  type, which end is held - its top, its base, or both - and the roof that
-  holds it, by name and id. The roofs in the selection are the ones the
-  question is about, and any roof counts when none is selected; the walls in
-  the selection are the ones read, and every wall in the model is read when
-  none is selected. Anything else in the selection is named and left out.
-
-  A wall that could not be read is named with the reason and is never
-  counted as free. Revit 2020 to 2024 record only whether a wall end is held,
-  not by what - it may be a floor or a ceiling as well as a roof - so on those
-  releases the answer lists those walls apart and says plainly that the roof
-  cannot be confirmed. Revit 2025 and later name the element itself.
+  Answers if this wall or these walls meet the roof above them by being held
+  to it at the top or the base, and changes nothing. Each held wall is named
+  with its type, the end held (top, base or both) and what holds it, by name
+  and id. Selected roofs are the ones asked about, any roof when none is;
+  selected walls are read, every wall when none is. It reads how the wall is
+  held, not if the shapes touch. A wall that could not be read is named with
+  the reason, never counted as free. Revit 2020 to 2024 record only that an end
+  is held, not by what - a floor or ceiling can hold it too - so those walls are
+  listed apart.
 
 contract:
   needs:
@@ -121,3 +140,38 @@ utterances:
   - are the walls connected to the roof
   - which roof holds each wall
   - find the walls held by a roof
+  # ADDED 2026-12-01, row 5b-2023 (issue #1351). On lexical "check whether
+  # the walls reach the roof" - a question - reached SHAPE_WALL_TOPS_TO_ROOF,
+  # a write, on a near tie that any card's text tips. A wall that reaches the
+  # roof is one held there; this is that question in the modeller's words,
+  # not the row's own sentence. A second line ("do the walls reach the roof
+  # yet") also moved "do these walls go up to the roof" here, but tipped
+  # tests/test_routing_phrases.py's "turn the opening tags to match the wall
+  # direction" onto CREATE_OPENING, so it was taken back.
+  - check if each wall top reaches the roof
+  # ADDED 2026-12-01 (row 5b-2122, issue #1612): "is this wall reaching the roof
+  # or not" and "do these walls go up to the roof" - questions - reached
+  # SHAPE_WALL_TOPS_TO_ROOF and ATTACH_WALLS, writes, on lexical. Two lines
+  # without the word roof: every line measured that named it lifted this card
+  # in nearness past SHAPE_WALL_TOPS_TO_ROOF for "join this roof to that roof"
+  # (tests/test_brain_reachable.py), and others past PLACE_HOSTED_FAMILY for
+  # "put a door in the wall" (won on main by 0.00006 in fused score), past
+  # OFFSET_TAGS_FROM_HOST for "turn the opening tags to match the wall
+  # direction", or cost "which of these walls are attached at the base" - so
+  # "tell me if the walls meet the roof" is left open.
+  - is each wall attached up to it
+  - is each wall reaching up
+  # ADDED 2026-12-03 (row 5b-2122, issue #1612, session F4): "tell me if the
+  # walls meet the roof", "are these walls meeting the roof", "does each wall
+  # go all the way up to the roof" and "check if the wall tops touch the roof"
+  # - questions - reached SHAPE_WALL_TOPS_TO_ROOF, a write, on lexical. After
+  # S44 shortened this card's purpose, three lines in a modeller's words (not
+  # the row's sentences) move all of them here, measured main against the
+  # branch on tests/data/routing-sentences-2026-12-03-f4.yaml with 0 bad; the
+  # guards above ("put a door in the wall", "turn the opening tags to match
+  # the wall direction", "join this roof to that roof") hold. Tried and taken
+  # back: "do the tops go all the way up" tipped the tag guard onto
+  # CREATE_OPENING.
+  - do the walls meet the roof above them
+  - does each one go all the way up
+  - check whether the tops meet it

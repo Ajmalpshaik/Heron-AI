@@ -1,7 +1,7 @@
 ---
 name: size-breakdown
 description: "What sizes are these. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"what sizes are the ducts\"; \"give me a breakdown of the pipe sizes\"; \"duct schedule by size\"; \"how many of each size\"."
+when_to_use: "When the modeller asks for this job, in words like: \"what sizes are the ducts - give me a breakdown\"; \"give me a breakdown of the pipe sizes, how many of each\"; \"duct schedule by size, how many of each size\"; \"how many of each size\"."
 ---
 
 # What sizes are these

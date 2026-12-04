@@ -1,0 +1,118 @@
+heron-agent: HERON-REVIT-LVL-027
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-180
+semantic-identity: "which datum ends follow the shared model extent and which keep one of their own in this view"
+kind: action
+domain: revit.datums
+capability: REPORT_DATUM_EXTENTS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
+# searched and long text pulls other sentences here.
+#
+# ROW 158, ISSUE #954 (2026-12-03): "is this grid 2d or 3d here" was declared
+# on SET_DATUM_EXTENT_TYPE, a MODIFY, so the question resolved by identity to
+# a write (D-86). No read gave a datum's extent type in a view - LIST_GRIDS
+# lists grid lines, not their ends. This is that read; the sentence moved
+# here from it.
+#
+# EACH END IS ASKED ON ITS OWN, in the one view named: the 3D / 2D toggle at
+# a grid's or level's end is per end and per view.
+#
+# READ ONLY - opens no transaction, switches nothing.
+purpose: >
+  Reads, for each grid or level handed in, whether each end follows the
+  extent every view shares or keeps one of its own in the view named - the
+  toggle at the end. It changes nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The view asked about - an end is 3D or 2D in one view.
+    - name: view
+      type: View
+      source: request
+    - name: elements
+      type: IList<Element>
+  provides:
+    - name: extents
+      # ONE STRING, a line per grid or level: 3D or 2D, then each end shown.
+      role: result
+      type: string
+    - name: twoD
+      # Grids and levels with at least one end 2D in this view.
+      role: result
+      type: int
+    - name: threeD
+      # Grids and levels 3D at every end this view shows.
+      role: result
+      type: int
+    - name: notShown
+      # Grids and levels this view does not draw, so Revit gives no extent
+      # type for them here - never read as 3D or 2D (D-64).
+      role: accounting
+      type: int
+    - name: notADatum
+      # Handed in but not a grid or a level (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-12-03'
+  by: Ajmal PS
+  model: P1102 MEP, Revit 2020, session 17256 - the count is NOT recorded because 21,574 elements
+    was measured on Night Rig 1126, the document in front, and this ran against another one
+    (row 15)
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase''s own values. returned extents Grid
+    A - 3D: end 1 3D (shared by every view), end 2 3D (shared by every view)
+
+    Grid D - 2D: end 1 3D (shared by every view), end 2 2D (this view only), findings 1 item(s)
+    [In Level 1 HVAC Plan: 1 datum(s) 3D at every end shown, 1 wi...], lines 2 item(s) [Grid
+    A - 3D: end 1 3D (shared by every view), end 2 3D (shar..., Grid D - 2D: end 1 3D (shared
+    by every view), end 2 2D (this...], notADatum 0, notShown 0, threeD 1, twoD 1. inputs
+    came view as given; elements from the selection (2). on P1102 MEP'
+  negative_case: 'run with view=Level 1 HVAC Plan arranged with elementIds=573298,392168 instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-id, set-selection with this phase''s own values.
+    returned extents , findings 1 item(s) [In Level 1 HVAC Plan: 0 datum(s) 3D at every end
+    shown, 0 wi...], lines 0 item(s), notADatum 2, notShown 0, threeD 0, twoD 0. inputs came
+    view as given; elements from the selection (2). on P1102 MEP'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  fingerprint: 72585b0337ba1135
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. DatumPlane.GetDatumExtentTypeInView,
+  DatumEnds and DatumExtentType are present 2020 through 2027 - read off the
+  reference assemblies with tools/api-surface on 2026-12-03, and the same
+  call SET_DATUM_EXTENT_TYPE (PROVEN) reads back with.
+
+# ROUTING - the same row is in SET_DATUM_EXTENT_TYPE.
+#
+#   "is this grid 2d or 3d here"         -> here. A QUESTION
+#   "make this grid 2d in this view"     -> SET_DATUM_EXTENT_TYPE. A CHANGE
+#   "list the grids"                     -> LIST_GRIDS
+
+utterances:
+  # MOVED 2026-12-03 from SET_DATUM_EXTENT_TYPE (row 158, issue #954).
+  - is this grid 2d or 3d here

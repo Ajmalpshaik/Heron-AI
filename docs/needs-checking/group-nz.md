@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `place-legend-components` is PROVEN at version 1 (2026-11-26, Night Rig 1126, Revit 2020, commit fcc95933) and unchanged since the group was written: positive 3 components placed in a legend with 4 already shown, negative Casework refused (*No placed type of Casework in this model*). That is NZ2's pair in outline, on Revit 2020 and not on the Revit 2024 arrangement named; NZ3 to NZ5 were not run. Nothing is struck: NZ2 asks for Revit 2024 and its own two door types.
+
 Asked for in the field: Sruthina's drawing set on Revit 2024, model `villa 2`, wanted a symbol legend - a legend view
 of legend components for the doors, windows and fixtures - and *"no capability exists"*; a keynote legend and
 schedules stood in ([Ajmalpshaik/Heron-AI#854](https://github.com/Ajmalpshaik/Heron-AI/issues/854) item f,
@@ -47,7 +49,7 @@ names neither card.
 **The model** - a scratch project from Revit 2024's default architectural template, saved under `%TEMP%\heron-work`,
 never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job file is
 [`tools/jobs/legend-components-nz-2026-11-15.yaml`](../../tools/jobs/legend-components-nz-2026-11-15.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

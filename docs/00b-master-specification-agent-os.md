@@ -859,11 +859,15 @@ The main mechanism for keeping the knowledge base clean.
 
 > **As built (2026-10-18):** [`heron_evolve.py`](../brain/heron_evolve.py) (`HERON-FRG-EVO-005`, risk
 > SUGGEST, DRAFT) decides none of the eight. It says which are open for a fragment, who owns each - split
-> (`heron_split.py`), merge ([`heron_merge.py`](../brain/heron_merge.py)),
+> (`heron_split.py`, **retired and its code removed by [D-198](decisions/D-198.md) on 2026-11-24**), merge ([`heron_merge.py`](../brain/heron_merge.py)),
 > branch (`heron_branch.py`) - and in what order Golden Rule 4 prefers them;
 > every verdict is a proposal, and no MCP tool reaches it. In practice the library is kept clean by the
 > fragment author's rule - one job, one fragment, widened rather than duplicated
 > ([`heron-fragment-author`](../.claude/agents/heron-fragment-author.md)) - and by a person.
+> **2026-12-04:** `heron_branch.py` was retired and its code removed by [D-198](decisions/D-198.md) on 2026-11-24, with its
+> agent `HERON-GIT-BRN-003`. `heron_evolve.py` now names the rule a retired agent applied as its verdict's
+> owner - [09 §6](09-skills-and-fragments.md) for split, [Golden Rule 4](14-golden-rules.md) for branch
+> ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 28. Skill Architecture
 
@@ -973,6 +977,7 @@ Community -> Import -> Security Scan -> Compatibility Check
 > re-authored fragment starts unproven whatever it was elsewhere ([D-44](DECISIONS.md)).
 > `heron_contribution.py` and
 > `heron_pullrequest.py` are DRAFT, and no MCP tool reaches them.
+> **2026-12-04:** both were retired and their code removed by [D-198](decisions/D-198.md) on 2026-11-24 ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 34. External Folder Intelligence
 
@@ -1052,6 +1057,8 @@ Heron should never blindly push experimental code into production.
 > draft release with checksums, and nothing in it is signed yet. Opening a pull request needs a
 > confirmation naming the head it opens, every time
 > (`heron_pullrequest.py`).
+> **2026-12-04:** `heron_github.py` and `heron_pullrequest.py` were retired and their code removed by
+> [D-198](decisions/D-198.md) on 2026-11-24, with every GitHub contract; the host and CI do all of this ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 39. Repository Intelligence
 
@@ -1062,6 +1069,7 @@ The GitHub Agent understands repository structure, branches, tags, releases, iss
 > `heron_upstream.py` (`HERON-GIT-CHG-009`) takes the paths a change
 > touched and names the fragments it reached, and the skills reached through their capabilities. Both are
 > DRAFT, run from their own command lines; the host has the network.
+> **2026-12-04:** both were retired and their code removed by [D-198](decisions/D-198.md) on 2026-11-24 ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 40. Automatic Update Intelligence
 

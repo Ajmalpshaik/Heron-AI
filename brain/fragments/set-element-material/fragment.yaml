@@ -199,3 +199,25 @@ utterances:
   - give these ducts the galvanised material
   - assign the copper material to these pipes
   - set the material of all the furniture to oak
+  # ADDED 2026-12-01 (row 5b-2123, issue #1613): "make these chairs oak" - a
+  # short material request - reached CREATE_SCHEDULE, a write that does
+  # something else, on lexical; this card was not in the shortlist, its long
+  # purpose keeping it far down by nearness. Three short requests of that shape.
+  - make these desks oak
+  - make these beams steel
+  - make these benches beech
+  # ADDED 2026-12-03, row 5b-2133 (#1646): "set the X material to Y"
+  # reached SET_MATERIAL_PROPERTIES, which changes the material itself.
+  # Lines naming chairs or furniture pulled material QUESTIONS here.
+  - change the material of these to walnut
+  - make these sofas leather
+  # ADDED 2026-12-03 (session B13, rows 5b-1368 / issue #929): declaring
+  # "how much concrete is in the walls" on REPORT_MATERIAL_TAKEOFF - the
+  # owner's answer - tipped "change the material of this bench to concrete"
+  # (session S38's frozen set, left undeclared) from here to that read, on
+  # lexical: a near tie, any extra "concrete" in the takeoff card tips it. One
+  # short request in this card's own "make these X Y" shape holds it. Four
+  # other lines were measured against every committed frozen set and each
+  # tipped another near tie (ducts lined up, pipes made copper, an object
+  # style); this one moved nothing else.
+  - make this bench concrete

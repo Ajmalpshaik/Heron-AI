@@ -10,7 +10,7 @@
 **Tracked as GitHub issue [#979](https://github.com/Ajmalpshaik/Heron-AI/issues/979) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked 2026-11-11 by the audit of every capability a family's 2D side needs
-([work note](../work-notes/investigations/2026-11-11-family-2d-capabilities.md)): after a flow arrow is placed,
+(work note *(retired 2026-12-04, row 5b-2146 - its findings on the cards it names and in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*): after a flow arrow is placed,
 locked and stretched in a diffuser family, nothing in Heron read back what was locked to what. **Widened, not
 made new**, on the owner's word - no second tool for the same kind of job: `REPORT_FAMILY_FORMS` (READ) goes from
 version 4 to 5 and back to DRAFT. Why, and what is not known, is
@@ -26,7 +26,7 @@ every run below changes nothing, so no Keep or Discard is asked.
 
 **The model - SAVED scratch families, never the owner's own families.** File, New, Family, the metric Detail
 Item template, saved as "Heron 2D Read Test" under `%TEMP%\heron-work\2d-read`, Revit 2020. Every call with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **The arrangement (ND0), made with Heron's own PROVEN tools and KEPT:** reference planes "Tip" at X 600 and "Head
 Top" at Y 80 (`CREATE_REFERENCE_PLANES`); a detail line "path 0,0; 300,0" in Ref. Level, `lockToPlanes` true
@@ -62,6 +62,6 @@ region, again "nothing holds it". [Group NF](group-nf.md)'s NF12 used the card t
 proof. Nothing on record reads a lock, a label or a link back (ND2's "locked along" and "locked at an end to",
 ND5's "linked to Show Arrow"), refuses a changed id or a region's edge (ND1, ND3), reads a form beside a symbolic
 line (ND4) or a nested detail item (ND5), or compares by hand (ND6). The 2024 run's own
-[work note](../work-notes/investigations/2026-11-11-family-2d-capabilities.md) lists "Group ND's lock rows" as
+work note *(retired 2026-12-04, row 5b-2146 - its findings on the cards it names and in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))* lists "Group ND's lock rows" as
 still owed. "Nothing here has run in Revit" and "back to DRAFT", above, were true on 2026-11-11.
 *Written back 2026-11-12 from the card, in a cloud container (no Revit); nothing was run here.*

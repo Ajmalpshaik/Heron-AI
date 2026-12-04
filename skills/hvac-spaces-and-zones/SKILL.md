@@ -1,7 +1,7 @@
 ---
 name: hvac-spaces-and-zones
 description: "From the architect's linked rooms to HVAC zones - bounding first, then each one's top, then the zoning. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"do the HVAC zoning from the architect's linked layout\"; \"make the HVAC zones over the architect's layout\"; \"zone the architect's layout for HVAC\"."
+when_to_use: "When the modeller asks for this job, in words like: \"make the HVAC zones from the architect's linked rooms\"; \"make the HVAC zones over the architect's layout\"; \"zone the architect's layout for HVAC\"."
 ---
 
 # From the architect's linked rooms to HVAC zones - bounding first, then each one's top, then the zoning

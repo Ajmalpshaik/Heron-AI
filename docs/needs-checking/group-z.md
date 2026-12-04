@@ -11,6 +11,8 @@
 
 **Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971)) - re-run on the new version.** Z4 to Z8 and Z11 were written on 2026-09-20 for the Bridge Status window as it then was. The window was rebuilt in the brand's colours on 2026-11-07 (commit 91c23e8e), and [D-150](../decisions/D-150.md) moved the Changes padlock off the ribbon into Heron's Settings window the same day: **Z6 and Z11 name the ribbon padlock - run them from Settings.** Nothing recorded since the group was written, so every item here is still owed, on today's window.
+
 [D-85](../DECISIONS.md) renamed two ribbon labels and the Bridge Status dialog became a window.
 **All of it compiles on all eight releases with 0 warnings, and none of it has been seen in Revit** -
 the ribbon is built at `OnStartup`, so every row here needs the add-in deployed and Revit restarted.

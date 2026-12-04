@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 16
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,12 +9,24 @@ semantic-identity: "make the floor or ceiling plan for this level"
 kind: action
 domain: revit.views
 capability: CREATE_PLAN_VIEW
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 2 (2026-12-03, FRAGMENT-ISSUES row 5b-1532, issue #919) - A
+# STRUCTURAL PLAN, ON THE OWNER'S YES ("accept every recommendation ... as
+# written", #919, 2026-12-03: "Yes, add a structural plan kind to
+# CREATE_PLAN_VIEW. Refuse it when the template has no Structural Plan view
+# type."). A planKind that says "structural" makes the plan from a view type
+# whose family is ViewFamily.StructuralPlan, found by what it is, and is
+# refused by name where the template has none. A floor or ceiling kind is
+# version 1's run. Version 1 was PROVEN (the proof below, kept as the record);
+# its C# moved, so this card is DRAFT until NEEDS-CHECKING Group RV (RV3, RV4)
+# is run (D-30). The identity is unchanged, so routing by it is unchanged.
+
 purpose: >
-  Creates a floor plan or a reflected ceiling plan for one level.
+  Creates a floor plan, a reflected ceiling plan or (version 2) a structural
+  plan for one level.
 
   **It closes a hole CREATE_LEVELS opens.** A level made through the API comes
   with no views - Revit's Level *tool* makes them, the level itself does not -
@@ -28,6 +40,11 @@ purpose: >
   a reflected ceiling plan looks upward and shows different things, and handing
   somebody the wrong one wastes the trip.
 
+  **A STRUCTURAL PLAN (version 2)** is the third kind - the plan span
+  direction and reinforcement symbols are placed in. It is made from the
+  template's Structural Plan view type, and refused by name where the
+  template has none.
+
 contract:
   needs:
     - name: doc
@@ -35,6 +52,7 @@ contract:
     - name: levelId
       type: ElementId
       source: request
+    # "floor", "ceiling" (or "rcp") or, from version 2, "structural".
     - name: planKind
       type: string
       source: request
@@ -52,26 +70,42 @@ contract:
       role: accounting
       type: string
 
+proof-held: >
+  VERSION 2 (2026-12-03, row 5b-1532, issue #919): impl/ changed - the
+  structural plan kind - so the proof below is version 1's record and no
+  longer describes the code. DRAFT until NEEDS-CHECKING Group RV's RV3 (a
+  structural plan made) and RV4 (the negative: a template with no
+  Structural Plan view type refused by name; an unknown kind refused) are run
+  and signed.
+
 proof:
-  date: '2026-09-13'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: test projject (3,432 elements), Revit 2024, session 40932
+  model: Project1, Revit 2024, session 14440 - the count is NOT recorded because 34,509 elements
+    was measured on Snowdon Towers Sample Architectural, the document in front, and this ran
+    against another one (row 15)
   positive_case: run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned created 1 item(s) [id 925846],
-    kind floorplan, refused (null), wantCeiling false, wantFloor true. inputs came levelId
-    as given; planKind as given; viewName as given. on test projject
-  negative_case: run with levelId=Level 2, planKind=ZZZNOSUCHKIND, viewName=HERON TEST PLAN
-    2 instead - chosen because it should not contain what this fragment reports - run inside
-    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    created (null), kind zzznosuchkind, refused say which plan - a floor plan or a reflected
-    ceiling plan. They are different drawings and an RCP looks upward, wantCeiling false,
-    wantFloor false. inputs came levelId as given; planKind as given; viewName as given. on
-    test projject
+    the transaction group ROLLED BACK afterwards. returned created 1 item(s) [id 1594279],
+    kind structural, refused (null), wantCeiling false, wantFloor false, wantStructural true.
+    inputs came levelId as given; planKind as given; viewName as given. on Project1
+  negative_case: run against 'Project1' with levelId=L1, planKind=zzznosuchkind, viewName=HERON
+    RV4 Unknown instead - chosen because it should not contain what this fragment reports
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned created (null), kind zzznosuchkind, refused say which plan - a floor plan, a
+    reflected ceiling plan or a structural plan. They are different drawings and an RCP looks
+    upward, wantCeiling false, wantFloor false, wantStructural false. inputs came levelId
+    as given; planKind as given; viewName as given. on Project1
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: fe316d4128ce5a2e
-
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: write
+  covers: implementation and contract
+  fingerprint: 0a8f9c962f847237
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -86,6 +120,9 @@ compatibility-note: >
 #
 #   "make the plan for this level"  -> here
 #   "add the ceiling plan"          -> here, with ceiling asked for
+#   "make a structural plan for level 2"
+#                                   -> here, with structural asked for
+#                                      (version 2, row 5b-1532)
 #   "add 4 more floors"             -> CREATE_LEVELS then here, once per level.
 #                                      Levels alone give nothing to draw on
 #   "duplicate this view"           -> DUPLICATE_VIEWS - copies a view that
@@ -104,3 +141,7 @@ utterances:
   - the new level has no plan
   - make a plan view
   - I need the RCP for this level
+  # ADDED 2026-12-03 (version 2, row 5b-1532, issue #919): the structural plan
+  # kind, in the words a structural modeller uses. Measured main against the
+  # branch (score-routing --sentences, lexical) before it was kept.
+  - make a structural plan for this level

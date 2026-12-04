@@ -184,6 +184,12 @@ purpose: |
      * Where the modeller wants typical proportions, they go in the list as
        proposals to accept, marked typical rather than a maker's figures
        (D-33).
+     * THE SAME LIST SAYS ONCE, for this family, that its reference planes
+       come out in Heron's default colours - the outline and centre planes
+       green, every other plane gray on a "Secondary References"
+       subcategory (Stage 2 item 6) - and that the modeller can say no. A
+       no leaves every plane on Reference Planes; it is for this family
+       only, and is not asked again in it (D-236).
   8. Identify missing, conflicting or unclear dimensions.
      -> no Heron tool: asked; never resolved silently.
   9. Identify the required family classification.
@@ -276,16 +282,16 @@ purpose: |
   9. Set parameter groups.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - parameterGroup.
   10. Create the first family type.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN) - it makes the type if it is new.
+     -> SET_FAMILY_TYPE_VALUES (DRAFT) - it makes the type if it is new.
   11. Enter all supplied parameter values.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN).
+     -> SET_FAMILY_TYPE_VALUES (DRAFT).
      * BEFORE any dimension is labelled: a new length reads 0, and a label
        on a 0 drives its planes onto each other.
      * The SAME values into several types - typeName "all", or a comma list
        of types the family has - is ONE call, never one per type (row
        5b-1504).
   12. Create additional types only when required.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN), a new typeName - it also renames or
+     -> SET_FAMILY_TYPE_VALUES (DRAFT), a new typeName - it also renames or
         deletes a type.
   13. Add formulas for genuine dimensional relationships.
      -> SET_FAMILY_FORMULA (PROVEN).
@@ -341,17 +347,20 @@ purpose: |
        lowest point sits on Ref. Level, the level stands for Bottom. After
        Stage 3, REPORT_FAMILY_FORMS' overall extents are checked against
        them, and a plane the forms do not reach, or pass, is said.
-     * THE OWNER'S STANDING RULE FOR PLANE COLOURS (2026-11-17), every
-       family - the owner's rule, kept as he gave it while his decision on
-       it is pending: the outline planes (Left, Right, Front, Back, Top,
-       Bottom) and both centre planes (Center (Left/Right), Center
-       (Front/Back)) stay on Reference Planes itself, Revit's default green;
-       every other plane goes on a gray subcategory of Reference Planes.
+     * HERON'S DEFAULT PLANE COLOURS, every family unless the modeller says
+       no for it (D-236; the owner's office standard of 2026-11-17, made
+       Heron's default, not law, on 2026-12-03 - D-27): the outline planes
+       (Left, Right, Front, Back, Top, Bottom) and both centre planes
+       (Center (Left/Right), Center (Front/Back)) stay on Reference Planes
+       itself, Revit's default green; every other plane goes on a gray
+       subcategory of Reference Planes. Item 7's list has said so once; a
+       modeller who said no gets none of this item's colouring - no gray
+       subcategory, every plane left on Reference Planes.
        Once, before the first such plane is coloured: CREATE_LINE_STYLE,
        parentCategory "Reference Planes", styleName "Secondary References",
        colour "128,128,128", and patternName the SAME line pattern the green
        planes have (updateExisting true when the family has it already).
-       ONLY THE COLOUR CHANGES (the owner's rule, 2026-11-29): a gray plane
+       ONLY THE COLOUR CHANGES (part of the default, 2026-11-29): a gray plane
        is drawn dash-dot like a green one, never solid. Read the green
        planes' pattern first - LIST_CATEGORIES (PROVEN), categories
        "Reference Planes", its projection line pattern column; Revit 2020's
@@ -364,17 +373,31 @@ purpose: |
        Its findings name every outline or centre plane it left on Reference
        Planes; one named as on another subcategory goes back with
        subcategories "<plane>=Reference Planes". Only where the modeller says
-       otherwise for a family, ask; never drop the rule silently.
+       otherwise for a family, ask; never drop the default silently.
   7. Add dimensions between reference planes.
   8. Label dimensions with appropriate parameters.
-     -> LABEL_FAMILY_DIMENSION (PROVEN), for items 7 and 8 in one call.
+     -> LABEL_FAMILY_DIMENSION (DRAFT), for items 7 and 8 in one call.
+     * THE LABEL TOOL IS NOT PROVED NOW: LABEL_FAMILY_DIMENSION (DRAFT,
+       version 4 - a relabel, and one parameter on a second pair of planes,
+       row 5b-1482) is refused by revit_change until NEEDS-CHECKING Group
+       RZ re-proves it (D-117). Say so before this item, and the modeller
+       chooses: try it once - the bridge client's try-once, on the family
+       saved first, kept only if the modeller presses Keep (D-119, D-121) -
+       or dimension and label by hand (Annotate > Aligned, then the Label
+       drop-down on Modify | Dimensions). REPORT_FAMILY_FORMS (DRAFT,
+       version 8) is a read and still answers through revit_read, saying
+       DRAFT.
+       A size the template already labels - a window's Width - is given an
+       instance parameter with relabelExisting=true, not a second
+       dimension; a second pair of planes sharing no plane with the first
+       may carry the same parameter, so no formula copy is needed.
      * Every straight size, with the family's centre plane for left-right
        and front-back - which also adds the EQ dimension, so the shape stays
        centred on its insertion point - and from Ref. Level for a height.
        The values are in first (Stage 1 item 11).
   9. Establish angular and radial references where required.
      -> CREATE_REFERENCE_PLANES (PROVEN) with axis=angle, and
-        LABEL_FAMILY_DIMENSION (PROVEN) with an Angle parameter.
+        LABEL_FAMILY_DIMENSION (DRAFT) with an Angle parameter.
      * A sloped plane: each entry of `planes` is Name=degrees, not
        millimetres - a vertical plane drawn in the floor plan, its line
        turned that many degrees from the left-right line towards the back -
@@ -389,7 +412,7 @@ purpose: |
         No Heron read lists which dimension holds a plane in a 3D family:
         item 11 and Stage 11 show it by moving them.
   11. Test the reference framework before geometry creation.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN) with other sizes, then
+     -> SET_FAMILY_TYPE_VALUES (DRAFT) with other sizes, then
         REPORT_FAMILY_TEMPLATE (PROVEN): every labelled plane must have moved
         to its new size; then the real values back.
   Do not create unnecessary reference planes.
@@ -433,7 +456,10 @@ purpose: |
     * Imported geometry as reference only, when necessary -> IMPORT_CAD
       (PROVEN), into a named view of the family as an underlay; it is taken
       out again before delivery (DELETE_ELEMENTS, PROVEN, on the modeller's
-      yes - section 5).
+      yes - section 5 - tried first with dry_run=true and expect_from naming
+      the read that picked it, so the yes names Revit's own count, then
+      sent with expectedCount= that count, as the delete-by-id method does;
+      Q-105).
   D. Geometry Selection Rules
   1. Analyse the required shape before choosing a modelling method.
   2. Select the simplest suitable Revit geometry method.
@@ -599,9 +625,9 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   1. Label required linear dimensions.
-     -> LABEL_FAMILY_DIMENSION (PROVEN), done in Stage 2.
+     -> LABEL_FAMILY_DIMENSION (DRAFT), done in Stage 2.
   2. Label angular dimensions where applicable.
-     -> LABEL_FAMILY_DIMENSION (PROVEN), an Angle parameter (Stage 2 item 9).
+     -> LABEL_FAMILY_DIMENSION (DRAFT), an Angle parameter (Stage 2 item 9).
   3. Label radial and diameter dimensions where applicable.
      -> LABEL_FAMILY_RADIUS (PROVEN), the parameter holding the size first,
         as in Stage 1 item 11.
@@ -625,7 +651,7 @@ purpose: |
      -> REPORT_FAMILY_PARAMETERS (PROVEN): every value the current type
         sets.
   7. Check equality constraints where needed.
-     -> LABEL_FAMILY_DIMENSION (PROVEN) adds the EQ dimension when the
+     -> LABEL_FAMILY_DIMENSION (DRAFT) adds the EQ dimension when the
         centre plane is named (Stage 2 item 8). An EQ anywhere else: no
         Heron tool yet - the modeller adds it by hand.
   8. Check alignment constraints.
@@ -705,6 +731,17 @@ purpose: |
 
   STAGE 7 - MEP CONNECTORS
   For MEP families, identify every required connector.
+  * SET_FAMILY_CONNECTOR_ROLES IS DRAFT again at version 9 (row 5b-2157:
+    a pipe connector's Loss Coefficient is now looked up as a pipe
+    connector's, after a Loss Method asked in the same call). Version 8 -
+    every setting that changed listed, a Flow Revit moved by itself
+    included - was proved on Revit 2020 (Group IR, IR18); revit_change
+    refuses version 9 until it is proved again (IR19). Meanwhile ADD_FAMILY_CONNECTOR
+    still makes each connector with its system and size, and the modeller
+    sets the rest in the connector's Properties and with the Family Editor's
+    own connector tools (flip, primary, link); a connector value a family
+    parameter should drive - Pressure Drop, Flow, Voltage - is tied with
+    LINK_FAMILY_PARAMETER (PROVEN).
   Connector configuration
   1. Identify connector locations from supplied drawings.
      -> no Heron tool: from the drawings, in Stage 0's list.
@@ -767,14 +804,14 @@ purpose: |
      * An ELECTRICAL connector has no size: its sizeParameters is given EMPTY
        (the word none was refused on 2026-11-28).
   4. Use suitable work planes when required.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), host=<reference plane>, moves a
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), host=<reference plane>, moves a
         connector already made onto a reference plane with no solid face
         under it, so the solid it was made on can go - Revit 2023 and later
         only. On Revit 2020 to 2022 no Heron tool puts a connector on a
         reference plane: use a thin solid with Visible off, or the modeller
         places it on the work plane by hand.
   5. Set connector shape.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), shape=Round, Rectangular or
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), shape=Round, Rectangular or
         Oval on a duct connector - in the same call as its sizeParameters.
   6. Set connector dimensions.
      -> ADD_FAMILY_CONNECTOR (PROVEN), sizeParameters: two for a rectangular
@@ -788,13 +825,13 @@ purpose: |
        and nothing is kept.
   7. Set system classification.
      -> ADD_FAMILY_CONNECTOR (PROVEN) system=; SET_FAMILY_CONNECTOR_ROLES
-        (PROVEN) system= to change it.
+        (DRAFT, version 9) system= to change it.
   8. Set flow direction.
   9. Set flow configuration where applicable.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN): flowDirection, flowConfiguration,
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9): flowDirection, flowConfiguration,
         presetFlow (a value or a [family parameter]).
   10. Set appropriate connector parameters.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN).
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9).
      * An ELECTRICAL connector is made with Revit's defaults and no load;
        this gives it its Voltage, Number of Poles, Apparent Load and Power
        Factor - "voltage=400 V; poles=3; apparentLoad=1.5 kVA;
@@ -805,25 +842,25 @@ purpose: |
        the pipework drawn from them can be given a fall:
        "allowSlopeAdjustments=yes" on each - a pipe connector's box only.
   11. Configure primary connectors where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), primary=.
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), primary=.
   12. Check connector orientation.
   13. Check connector elevation and alignment.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN): where each sits and points;
-        SET_FAMILY_CONNECTOR_ROLES (PROVEN) flip=true turns one round.
+     -> REPORT_FAMILY_CONNECTORS (DRAFT): where each sits and points;
+        SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9) flip=true turns one round.
   14. Associate connector dimensions with family parameters where
       appropriate.
      -> ADD_FAMILY_CONNECTOR (PROVEN) ties them as it makes the connector and
-        reads the size back; SET_FAMILY_CONNECTOR_ROLES (PROVEN)
+        reads the size back; SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9)
         sizeParameters changes them.
   15. Configure connector relationships where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), links= "Inlet > Outlet" - a
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), links= "Inlet > Outlet" - a
         linked pair passes a system through a coil, a pump or a valve body,
         and only when both are Global ("system=Global" in the same call).
   Connector verification
   Verify each connector individually: correct location, direction,
   orientation, shape, size, classification, flow settings and connectivity
   behaviour.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN) for each in the family;
+     -> REPORT_FAMILY_CONNECTORS (DRAFT) for each in the family;
         connectivity behaviour in a project, Stage 12. A wrong one:
         REMOVE_FAMILY_CONNECTOR (PROVEN), and make it again.
   Never report connectors as correct merely because they exist.
@@ -869,7 +906,7 @@ purpose: |
           point, then count the host's elements of that category against the
           number placed - a stray copy is found by the count (row 5b-350).
   4. Place it at the correct location.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), nested in the family being edited,
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), nested in the family being edited,
         on the plane it sits on - workPlane= a reference plane, or the level.
         A Work Plane-Based family is placed on every release, a level-based
         one only from Revit 2024.
@@ -961,7 +998,7 @@ purpose: |
      -> DRAW_FAMILY_FILLED_REGION (PROVEN) - in a 3D family from Revit 2023,
         a masking region from 2024.
   4. Add labels and text.
-     -> ADD_FAMILY_MODEL_TEXT (PROVEN) - a nameplate, a panel's legend, a
+     -> ADD_FAMILY_MODEL_TEXT (DRAFT) - a nameplate, a panel's legend, a
         label that must stand out in 3D: one call for every text, each on a
         named plane at a point in that plane's own two model coordinates,
         its height, depth and material on the row, so it stays editable text.
@@ -1020,7 +1057,7 @@ purpose: |
         3); dimensions, constraints and locks are shown by Stage 11.
   D. Connector verification
   Verify every connector individually.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN), against Stage 7's list.
+     -> REPORT_FAMILY_CONNECTORS (DRAFT), against Stage 7's list.
   E. Visual verification
   1. Generate or inspect a 3D view image.
   2. Inspect the complete family.
@@ -1041,7 +1078,9 @@ purpose: |
      * The quick look: revit_view_image with elements= the main forms' ids -
        it frames them in a temporary isometric 3D view, a section box round
        them, connectors hidden unless asked for - with no view of the
-       family changed.
+       family changed. Add side="front-right" (or front, back, left, right,
+       another corner) to see the face that matters - the service face of
+       equipment - since Revit's own corner may not show it (row 5b-2099).
      * The modeller's own View 1, in this order, since a call between the
        select and the zoom clears what the select left: OPEN_VIEW (PROVEN)
        viewName=View 1 through revit_show; SET_VIEW_PROPERTIES (PROVEN)
@@ -1056,7 +1095,10 @@ purpose: |
        Then revit_view_image with view "View 1".
      * Plan and elevations: revit_view_image with view "Ref. Level", and
        "Front" (and "Right" or "Back") for a product with a front - a
-       monitor, a panel, a unit.
+       monitor, a panel, a unit. Give around= the main forms' ids with each
+       one: an elevation pictured whole is its whole view extent, and a
+       small family is a few pixels in it (row 5b-2099); around crops a
+       temporary copy to the forms, the elevation itself unchanged.
      * Section views: CREATE_SECTION_VIEW (PROVEN) cuts a section through
        elements, but its card does not say it was ever run in a family; on a
        scratch family try it, then revit_view_image of that section. Refused,
@@ -1094,8 +1136,8 @@ purpose: |
      -> FLEX_FAMILY (PROVEN): tries the family at each set of sizes, reads
         the geometry back - every solid and every nested family - and puts
         everything back. The connectors at another size:
-        SET_FAMILY_TYPE_VALUES (PROVEN) to that size, REPORT_FAMILY_CONNECTORS
-        (PROVEN), then the real values back.
+        SET_FAMILY_TYPE_VALUES (DRAFT) to that size, REPORT_FAMILY_CONNECTORS
+        (DRAFT), then the real values back.
      * Last, at sizes that are really different and not square - the only
        step that PROVES the family follows. "The calls did not fail" is not
        the proof; the geometry read back at another size is.
@@ -1118,7 +1160,7 @@ purpose: |
         is asked for, never assumed.
   2. Check placement behaviour.
   3. Check hosting behaviour.
-     -> PLACE_FAMILY_INSTANCES (PROVEN) for a level- or work-plane-based
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) for a level- or work-plane-based
         family; PLACE_HOSTED_FAMILY (PROVEN) into a wall, floor, ceiling or
         roof; PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one;
         PLACE_LINE_BASED_FAMILY (PROVEN) for a line-based one. Moving or
@@ -1138,10 +1180,15 @@ purpose: |
   7. Check Type and Instance parameters.
      -> REPORT_PARAMETER_INVENTORY (PROVEN) on the placed instance.
   8. Check MEP connector connectivity where applicable.
-     -> CREATE_MEP_RUNS (PROVEN) draws a duct or pipe run to the connector
-        (its card routes by reading connectors; whether it starts from a new
-        family's connector is not yet checked - say what it did);
-        REPORT_CONNECTORS (PROVEN) grades every joint on the placed family -
+     -> CREATE_MEP_RUNS (DRAFT, version 4 until NEEDS-CHECKING group RJ
+        proves it - revit_change refuses a DRAFT, D-117; it runs once behind
+        Keep or Discard, D-119) draws a duct or pipe run from the connector's
+        point, size first: `800x200: 0,-280,2943; 0,-1500,2943` or
+        `d20: -625,120,2870; -1200,120,2870`. With joinEnds=true it joins the
+        run's end to the connector it lands on and names the joint - one
+        call, no select step (2026-12-01, Revit 2020: a run drawn there
+        without it is NOT joined; say what it did);
+        REPORT_CONNECTORS (DRAFT) grades every joint on the placed family -
         what is really plugged in, size, shape and domain; TRACE_CONNECTIVITY
         (PROVEN) walks the system; CONNECT_OPEN_ENDS (PROVEN) joins an end
         that touches but is not joined.
@@ -1253,7 +1300,7 @@ purpose: |
         sized by - a Length, or a Duct Size or Pipe Size parameter - and any
         a project must schedule.
   6. Create the first type and enter supplied values.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN): the connector sizes' values, before
+     -> SET_FAMILY_TYPE_VALUES (DRAFT): the connector sizes' values, before
         any connector is made.
   7. Establish only the reference planes required for geometry and
      connectors.
@@ -1265,8 +1312,8 @@ purpose: |
         connector takes the form's own face. Then SET_FAMILY_PLANE_REFERENCE
         (PROVEN): the outline planes' Is Reference, and
         otherPlanesSubcategory "Secondary References" so every other plane
-        goes gray, drawn with the green planes' own line pattern (the owner's
-        plane colour rule, Stage 2 item 6).
+        goes gray, drawn with the green planes' own line pattern (Heron's
+        default plane colours, Stage 2 item 6, unless the modeller said no).
   8. Build geometry using suitable Revit solid form tools.
      -> CREATE_STARTER_MATERIALS (PROVEN) FIRST, so every form row can name
         its material; then CREATE_FAMILY_FORMS (PROVEN), ONE CALL PER GROUP,
@@ -1285,7 +1332,7 @@ purpose: |
      -> ADD_FAMILY_CONNECTOR (PROVEN), with form= the spigot's id and
         facing= the way it points, facePlane left out (Stage 7 items 2 and
         3); an electrical connector's sizeParameters
-        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (PROVEN): flow direction,
+        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9): flow direction,
         links, Allow Slope Adjustments, and an electrical connector's values
         (Stage 7).
   12. Configure Object Styles and Subcategories.
@@ -1550,12 +1597,27 @@ needs:
 # Needs above that a request never offers this method through - each is a
 # tool the stages use along the way, not what a family request asks for
 # (heron_skill.methods_for). Still served with the method, with its status.
+# REPORT_OPEN_DOCUMENTS since 2026-12-03 (row 5b-2094): Stages 0, 8 and 13
+# read it to see whether a family has a file, and through it
+# "which toilet has no exhaust" named this method (the word "no" of "no
+# parameters"). Held back, that request names none and nothing else moved,
+# over 1570 requests replayed that day.
 not-offered-by:
   - REMOVE_FAMILY_CONNECTOR
   - CREATE_SECTION_VIEW
   - CREATE_MEP_RUNS
   - CREATE_SCHEDULE
   - DELETE_ELEMENTS
+  - REPORT_OPEN_DOCUMENTS
+
+# The words a request must say, one at least, for this method to be offered
+# at all (heron_skill.methods_for). Since 2026-12-03, the owner's answer (b)
+# to Q-110 (row 5b-2094): its sentences say "material", "duct", "connector"
+# and "equipment", so it was named beside requests that never say "family" -
+# 222 of 1600 replayed that day, "list the materials in this model" among
+# them. Every one of its own sentences above says "family".
+offered-when-said:
+  - family
 
 # What must be true BEFORE it runs, so it fails early with something
 # useful instead of deep inside a transaction (docs/09 s2).

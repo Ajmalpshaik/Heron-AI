@@ -1,7 +1,7 @@
 ---
 name: check-connectivity
 description: "Is this still connected. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"is the ductwork still connected\"; \"check the connections\"; \"did anything come apart\"; \"check the system is complete\"."
+when_to_use: "When the modeller asks for this job, in words like: \"is the ductwork still connected - check the connections of the system\"; \"check the connections: is the ductwork still connected, is the system complete\"; \"did anything come apart - check the ductwork is still connected\"; \"check the system is complete and the ductwork still connected\"."
 ---
 
 # Is this still connected

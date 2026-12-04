@@ -149,19 +149,19 @@ they are working on — while Heron binds to the PID underneath.
 - **List numbers are per-question, not identities.** They are never reused across prompts and never
   stored.
 
-> **As built (2026-10-18) — two of these requirements are not met.** The picker is
-> `SessionBinding.describe` in [`heron_session.py`](../mcp/server/heron_session.py). Each row is the
-> list number, the Revit release, `(session <pid>)` — the Revit **process id** — and the lease state from
-> `availability` in [`heron_bridge_client.py`](../mcp/client/heron_bridge_client.py): `(free)`,
-> `(in use by this chat)`, `(in use by another chat, ~N min left)` or `(availability unknown)`.
-> **It names no project**, and **it shows the process number** that the quotation above asks never to
-> show. `revit_health` names the model of the Revit this chat is bound to and, since 2026-11-07, the model in
-> front in each other one whose add-in reports it (`open_model_named`, from the lease-exempt `info` -
-> [row 5b-1470](fragment-issues/section-5b-rows-1451-1475.md) (c)); an older add-in names none. Choosing by
-> list number works: `revit_use_session` takes the number or the session id. This section and
-> [`mcp/README.md`](../mcp/README.md) rule 4 state the requirement. The code does not meet it yet, and
-> whether it should is the owner's to decide. Recorded the same day as
-> [FRAGMENT-ISSUES row 5b-1132](fragment-issues/section-5b-rows-1126-1150.md).
+> **As built (2026-12-03) — the owner's answer to [row 5b-1132](fragment-issues/section-5b-rows-1126-1150.md)
+> ([D-225](DECISIONS.md), issue [#927](https://github.com/Ajmalpshaik/Heron-AI/issues/927)).** The picker is
+> `SessionBinding.describe` in [`heron_session.py`](../mcp/server/heron_session.py). Each row is the list
+> number, the Revit release, **the model in front** - from the lease-exempt `info` (`open_model_named`), or
+> *no model named* when the add-in sends none - and the lease state from `availability` in
+> [`heron_bridge_client.py`](../mcp/client/heron_bridge_client.py): `(free)`, `(in use by this chat)`,
+> `(in use by another chat, ~N min left)` or `(availability unknown)`. **The process number is shown only
+> to break a tie**: two lines that would otherwise read the same - two Revit 2024s with one project, or
+> with none named - each add `, session <pid>`, and no other line carries one. Choosing by list number
+> works: `revit_use_session` takes the number or the session id. Held by
+> [`tests/test_session_binding.py`](../tests/test_session_binding.py); not yet seen on a PC with two
+> Revits open ([Group SD](needs-checking/group-sd.md) SD1). Until 2026-12-03 each row showed
+> `(session <pid>)` and no project.
 
 ---
 
@@ -180,7 +180,8 @@ Proven behaviour, adopted wholesale:
 
 > **As built (2026-10-18) — one model, one chat at a time ([D-141](DECISIONS.md), the owner's design).**
 > The last row holds between two **people**, not between one person's chats. The lease is held by the
-> request's `client` id, and `.mcp.json` sends the same one from every chat on the PC (`ajmal-pc`), so
+> request's `client` id, and `.mcp.json` sends the same one from every chat on the PC (`heron-pc` since
+> [D-224](decisions/D-224.md), `ajmal-pc` before), so
 > the owner's own chats never refused each other - and shared what the add-in kept for one chat. Since
 > D-141 every request also carries the chat's own `conversation` id, and the add-in **holds a model for
 > the chat whose request ran against it**:
@@ -219,7 +220,7 @@ Track **how** the current session was arrived at, and the four cases resolve dif
 | How it was bound | What changes | What must happen |
 |---|---|---|
 | Assumed — only one was open | a second Revit appears | **Ask.** The user never chose this one |
-| Assumed — only one was open | it closes | Quietly take the remaining one. Nothing of theirs is contradicted |
+| Assumed — only one was open | it closes | **Stop and say so** - *"the Revit you were using closed - which one now?"* - the same as a choice. [Article 12a](../HERON_CONSTITUTION.md) stands ([D-225](DECISIONS.md), row 5b-1157); until 2026-12-03 this row said *quietly take the remaining one*, against the Article |
 | **Chosen** by the user | more Revits appear | Keep their choice. Do not ask again |
 | **Chosen** by the user | it closes | **Stop and say so.** Never slide onto another project |
 
@@ -249,7 +250,6 @@ flowchart TD
     B{"This chat already<br/>bound to one?"}
     LIVE{"Still<br/>connected?"}
     CH{"You chose it,<br/>or it is the only one?"}
-    CH2{"Had you<br/>chosen it?"}
     N{"How many<br/>connected?"}
     USE["Use that Revit<br/>every call goes there"]
     ASK["Nothing sent<br/>Heron lists them by number"]
@@ -263,9 +263,7 @@ flowchart TD
     LIVE -->|yes| CH
     CH -->|yes| USE
     CH -->|"no: assumed, and<br/>another appeared"| ASK
-    LIVE -->|"no, it closed"| CH2
-    CH2 -->|yes| STOP
-    CH2 -->|"no, it was assumed"| N
+    LIVE -->|"no, it closed<br/>chosen or assumed"| STOP
     N -->|"one · assumed"| USE
     N -->|"more than one"| ASK
     ASK -.->|"you choose · revit_use_session"| USE
@@ -274,7 +272,7 @@ flowchart TD
     classDef brain fill:#FD641A,stroke:#0F0F10,stroke-width:1.5px,color:#0F0F10
     classDef revit fill:#1B1B1F,stroke:#FD641A,stroke-width:1.5px,color:#F7F5F2
     class Q,NONE,ASK,STOP user
-    class N0,B,LIVE,CH,CH2,N brain
+    class N0,B,LIVE,CH,N brain
     class USE revit
 ```
 
@@ -292,7 +290,9 @@ A Heron call that needs Revit
                                                      no  -> it was assumed and another Revit has
                                                             appeared: nothing sent, Heron lists them
              no  -> had you chosen it?               yes -> STOP and say so; never slide onto another
-                                                     no  -> it was assumed: count again, as above
+                                                     no  -> it was assumed: STOP and say so too
+                                                            (Article 12a, D-225 - this counted again
+                                                            and took the one left until 2026-12-03)
 
 From the list you choose with revit_use_session (a list number or a session id). That is CHOSEN:
 it stays bound while other Revits come and go. Choosing also moves the model pin to that Revit's
@@ -469,7 +469,7 @@ Every step was individually correct. Nobody made a mistake. The model was still 
 > before anything runs — [D-74](DECISIONS.md), still *Proposed*, and `RevitFragment.Run`. So rule 3's
 > *"never by window title"* is kept for a saved model and not for an unsaved one. The model's own id is
 > `Document.CreationGUID`, readable on Revit 2024 and later, and a project's kept answers are filed under
-> it ([D-113](DECISIONS.md), *Proposed*); the Project Information `UniqueId` is not identity, because a
+> it ([D-113](DECISIONS.md), accepted 2026-12-03); the Project Information `UniqueId` is not identity, because a
 > new project inherits it from its template. [`DocumentPin`](../mcp/server/heron_write.py) holds all
 > three. **NEEDS REAL REVIT:** E16 to E18 in [Group E](needs-checking/group-e.md), which would show the
 > aiming in front of a model, have not been run.

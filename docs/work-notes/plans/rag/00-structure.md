@@ -18,7 +18,7 @@
 > [`02-implementation.md`](02-implementation.md) says *how*, and the working note that carried the
 > live log was **retired 2026-09-12** - its durable half is in the registers, and git history holds
 > the rest; where the work stands is [01 §6](01-requirements.md)'s state column. **Structure decides
-> both**, so it sits ahead of them. *(Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-40).)*
+> both**, so it sits ahead of them. *(Done 2026-12-03 (WN-40, issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009)): NOT written as a decision, on the owner's word - §1 below was OVERTAKEN by [D-201](../../../decisions/D-201.md) (the re-ranker removed), [D-203](../../../decisions/D-203.md) (one built-in search) and [D-205](../../../decisions/D-205.md) (the usage counter removed). Read §1 as the record of 2026-09-10, not as what is built.)*
 
 ---
 
@@ -289,7 +289,7 @@ that has none — it shows the cell empty, and you go and fill it in. That empty
   sentence in a proposed answer that makes a factual claim is compared against the chunk it cites —
   **deterministically, with no model call and no network** — and what disagrees is flagged with how
   far off it is. Taken from an outside repository and re-authored:
-  [`the reading` §3.1](../../investigations/rag-engineering-practices-2026-09-10.md). Mechanism below.
+  `the reading` §3.1 *(retired 2026-12-04, row 5b-2146 - its rows in [31 research §7](../../../31-research.md#7-the-patterns-and-what-each-became))*. Mechanism below.
 
 #### 3.6a The check, and why it belongs here
 
@@ -328,7 +328,7 @@ its source **passes**; and the whole thing runs with no network and no keys.
 ### 3.7 The three taken on 2026-09-10 — *one measurement, three thresholds*
 
 The owner took the remaining three rows from
-[`the investigation`](../../investigations/rag-engineering-practices-2026-09-10.md) — the item-level
+`the investigation` *(retired 2026-12-04, row 5b-2146 - its rows in [31 research §7](../../../31-research.md#7-the-patterns-and-what-each-became))* — the item-level
 citation (§3.2 there), the out-of-domain refusal (§3.3), and grading what came back (§3.4).
 
 **Written up together, because they are not three features.** Two of them rest on **one question**,

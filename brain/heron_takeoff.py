@@ -312,11 +312,20 @@ def _sliver(gross):
     return max(1e-6, SLIVER * gross)
 
 
-def surfaces(t, space, answers=None):
+def surfaces(t, space, answers=None, films=None):
     """One Space's faces as the room engine's surface records, and what refused.
 
     An outside door carries `door: True` and its type's absorptance, which may
     be missing - the runner then asks for one door absorptance, once.
+
+    films, when given, is (inside, outside) surface resistance in m2.K/W, added
+    to the U-value of every wall, floor and roof face that is not a curtain
+    wall: Revit gives such a type's U from its layers alone, and an ASHRAE U
+    includes the films (FRAGMENT-ISSUES 5b-331, the owner's answer on issue
+    #922). Inside and outside to outside air, inside on both sides to an
+    unconditioned space, inside only against the ground. A window, door,
+    curtain panel or frame U is a product's whole U and is taken as given.
+    Left out, every U is Revit's, as before.
     """
     out = {"walls": [], "roofs": [], "windows": [], "skylights": [], "partitions": [],
            "floors": [], "exposed_floors": [], "refused": [], "assumed": []}
@@ -338,7 +347,15 @@ def surfaces(t, space, answers=None):
         kind = t.types.get(str(face.get("type"))) or {}
         name = _name(t, face.get("type"), face.get("element"))
         side = face.get("side")
-        facing = azimuth_deg(face["normal"], north) if side == "wall" else None
+        if used == "wall" and not face.get("normal"):
+            # An outside wall's sun and wind need the way it faces: no direction, no load -
+            # refused, in words, like summary() and share() skip it rather than crash.
+            why = "%s has no direction in the model, so which way it faces is not known" % name
+            if why not in out["refused"]:
+                out["refused"].append(why)
+            continue
+        facing = azimuth_deg(face["normal"], north) if side == "wall" and face.get("normal") \
+            else None
         gross = net = float(face.get("area_m2") or 0.0)
         panel_ua = panel_a = 0.0
         for o, area in counted(t, face):
@@ -387,11 +404,22 @@ def surfaces(t, space, answers=None):
                 out["windows"].append(dict(frames, shgc=0.0, facing=facing))
             elif used in ("partition", "floor"):
                 (out["floors"] if used == "floor" else out["partitions"]).append(frames)
+            elif used == "exposed_floor":
+                out["exposed_floors"].append(frames)        # conduction only, no sun
+            else:                                           # "roof": overhead glazing frames
+                out["skylights"].append(dict(frames, shgc=0.0))
             continue
         if kind.get("u_w_m2k") is None:
             out["refused"].append(_no_value(name, "U-value"))
             continue
-        rec = {"name": name, "area_m2": round(net, 6), "u_w_m2k": kind["u_w_m2k"]}
+        u = kind["u_w_m2k"]
+        if films is not None and not curtain(t, face) and float(u) > 0:
+            inside, outside = films
+            added = {"wall": inside + outside, "roof": inside + outside,
+                     "exposed_floor": inside + outside, "partition": 2.0 * inside,
+                     "floor": inside}[used]
+            u = round(1.0 / (1.0 / float(u) + added), 6)
+        rec = {"name": name, "area_m2": round(net, 6), "u_w_m2k": u}
         if used == "exposed_floor":
             out["exposed_floors"].append(rec)
         elif used == "floor":

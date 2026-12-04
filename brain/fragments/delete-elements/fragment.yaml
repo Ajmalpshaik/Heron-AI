@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,22 @@ semantic-identity: "delete these elements from the model"
 kind: action
 domain: revit.elements
 capability: DELETE_ELEMENTS
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 6 (2026-12-03) - A REFUSED ID SAYS WHY, and back to DRAFT.
+# FRAGMENT-ISSUES row 5b-2140 (issue #1685), Revit 2024, Metric Window.rft:
+# the template's Height dimension, id 146, came back `refused [146]` with
+# `refusedWhy` empty - the delete loop dropped Revit's message and an empty
+# return said nothing. Now each id the loop refuses is kept with what Revit
+# said - the exception's own message, or "Revit removed nothing" - and
+# `refusedWhy` lists them, every id with its reason. The count check's stop
+# is unchanged and its words are never replaced: when it stops, the loop does
+# not run. Version 5 was PROVEN on 2026-11-26 (the proof block below, kept as
+# the record of what it proved); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group QV item QV8 is run (D-30).
+#
 # VERSION 5 (2026-11-26) - THE COUNT STOP IS A REFUSAL, NOT A THROWN ERROR,
 # and still DRAFT. FRAGMENT-ISSUES row 5b-2060 (issue #1462), Revit 2020, a
 # scratch copy of the MEP sample: 78 rooms that Revit's delete takes as 81,
@@ -105,7 +117,7 @@ purpose: >
 
   **A COUNT THE YES NAMED IS CHECKED BEFORE ANYTHING GOES** (version 4).
   With `expectedCount` given - the number the modeller said yes to, which
-  REPORT_ELEMENT_DEPENDENCIES gives as `goesTotal` - the whole request is
+  this card's own dry run gives as `deleted` (Q-105) - the whole request is
   first deleted in one SubTransaction and rolled back. When Revit's own count
   differs, NOTHING is deleted: the call stops and says the two numbers,
   Revit's list by category and every id that would go, so the question can be
@@ -116,6 +128,11 @@ purpose: >
   every id asked for is in `refused`, and `deleted` is empty - the call
   answers that it refused, never that it threw. A trial that cannot start,
   so the count cannot be checked, is refused the same way.
+
+  **A REFUSED ID SAYS WHY** (version 6). An element Revit will not delete -
+  a template's built-in dimension, a pinned element, one owned by another
+  user - is in `refused`, and `refusedWhy` names each such id with what
+  Revit said, or that Revit removed nothing. Never a bare id.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -155,7 +172,8 @@ contract:
     - name: refused
       # The ids asked for that were NOT deleted: each one Revit refused or
       # removed nothing for, and - version 5 - every id asked for when the
-      # count check stopped the delete (why is in `refusedWhy`). The evidence
+      # count check stopped the delete (why is in `refusedWhy`; version 6,
+      # each id the delete refused is there with Revit's reason). The evidence
       # it looked and said no. Never a thing it FOUND, so it must not count
       # toward "did this come back empty" (D-52).
       role: accounting
@@ -165,7 +183,10 @@ contract:
       # words: the count the yes named, Revit's own count, its list by
       # category and every id beyond those asked for - or that the trial
       # could not start, so the count could not be checked. Nothing was
-      # deleted. Empty when it did not stop (D-52).
+      # deleted. Version 6 (row 5b-2140): when it did not stop, each id
+      # Revit would not delete, with what Revit said - its own message, or
+      # that it removed nothing - so a refusal is never a bare id. Empty
+      # when nothing was refused (D-52).
       role: accounting
       type: string
     - name: attachedBefore
@@ -276,7 +297,9 @@ compatibility-note: >
   printed with `ElementId.ToString()`. Version 4 adds no API member: the
   same `SubTransaction`, `Document.Delete(ElementId)`,
   `Document.GetElement` and `Element.Category` on every release. Version 5
-  adds no API member: it changes only how the stop is answered.
+  adds no API member: it changes only how the stop is answered. Version 6
+  adds no API member: it keeps `Exception.Message`, plain .NET, beside each
+  refused id.
 
 # ROUTING - repeated in HIDE_ELEMENTS, which is what is usually meant.
 #
@@ -324,3 +347,11 @@ utterances:
   # and eighth, so the re-ranker reads them beside the identity (D-134).
   - delete this roof
   - delete these two walls
+  # ADDED 2026-12-04, row 5b-2163 (issue #1759). "Delete the dimension in this
+  # family" reached DELETE_FAMILY_PARAMETERS, whose own phrasings say
+  # "dimension" three times: a dimension is an element, and a family
+  # parameter is not. Measured with
+  # tests/data/routing-sentences-2026-12-04-delete-dimension.yaml.
+  - delete the dimension in this family
+  - delete this dimension
+  - remove these dimensions

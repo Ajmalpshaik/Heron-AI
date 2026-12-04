@@ -1,7 +1,7 @@
 ---
 name: ifc-export-readiness
 description: "Check the model before it goes out as IFC. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"check the model before I export IFC\"; \"is anything going to be lost in the IFC\"; \"which elements will come out as proxies\"; \"find duplicate IFC GUIDs\"; \"which levels are not building storeys\"."
+when_to_use: "When the modeller asks for this job, in words like: \"check the model before I export IFC\"; \"is anything going to be lost in the IFC: find duplicate elements and GUIDs\"; \"find which elements will come out as proxies, and duplicates, before IFC\"; \"find duplicate IFC GUIDs\"; \"which levels are not building storeys\"."
 ---
 
 # Check the model before it goes out as IFC

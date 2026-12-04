@@ -104,6 +104,8 @@ compatibility-note: >
 # ROUTING - repeated in REPORT_CONNECTORS.
 #
 #   "what flow does this connector carry" -> here
+#   "what is the pressure drop on this connector" -> here, a read (row 5b-2176)
+#   "set the pressure drop on the connector to 25 pa" -> SET_FAMILY_CONNECTOR_ROLES
 #   "are the equipment connectors the right size for the duct" ->
 #                                        REPORT_CONNECTORS - whether it
 #                                        MATCHES, not what it carries
@@ -149,3 +151,11 @@ utterances:
   # SET_AIR_TERMINAL_FLOW, a write, on both backends. Nothing on any frozen set
   # became riskier (brain/retrieval-history.md, 2026-10-17).
   - which air terminals have no flow
+  # ADDED 2026-12-03, rows 116 and 144 (issue #930), on the owner's answer
+  # that day: the air one diffuser gives is the flow on its connector. It
+  # reached CHANGE_ELEMENT_TYPE, a write, on lexical (check-risk-crossings).
+  - how much air is this diffuser giving
+  # ADDED 2026-12-04 (row 5b-2176): the Pressure Drop assigned on a placed
+  # element's connector is read here (AssignedPressureDrop), and the question
+  # reached SET_FAMILY_CONNECTOR_ROLES, a write.
+  - what is the pressure drop on this connector

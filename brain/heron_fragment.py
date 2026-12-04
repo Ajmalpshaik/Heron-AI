@@ -44,6 +44,7 @@ is the truth.
 
 import copy
 import io
+import json
 import os
 import re
 import sys
@@ -178,6 +179,13 @@ AMBIENT = {
     # an IFamilyLoadOptions, which needs a class a fragment cannot declare -
     # so the add-in supplies a factory; its bool is overwriteParameterValues.
     "familyLoadOptions": "Func<bool, IFamilyLoadOptions>",
+    # D-228, the owner's answer on issue #910 (rows 5b-1429, 5b-2075). Revit
+    # asks "Duplicate Types" when a copy between projects brings a type of a
+    # name already here, and CopyPasteOptions answers it only through an
+    # IDuplicateTypeNamesHandler - a class a fragment cannot declare. The
+    # add-in supplies one that always keeps this project's types; its
+    # ToString says whether Revit asked, and which types were kept.
+    "duplicateTypes": "IDuplicateTypeNamesHandler",
     # Q-69 and D-171, 2026-11-16. Revit saves nothing while Heron's group is
     # open, so a fragment asks the ADD-IN to save the document it works in
     # once the group has closed - after a Keep, or a preview, never after a
@@ -189,6 +197,12 @@ AMBIENT = {
     # the group, by the same rule, where until then the fragment saved it
     # inside the run, before Revit's Keep or Discard box.
     "saveOtherWhenKept": "Action<string, bool>",
+    # D-230, 2026-12-03 (issue #1063). A card asks the ADD-IN to close a test
+    # model WITHOUT SAVING it - its title or full path. The add-in closes only
+    # a model this chat made, never the window in front, and only after the
+    # modeller presses "Close without saving" in Revit's own box. Bound only
+    # beside noGroupOpen.
+    "closeWithoutSaving": "Action<string>",
 }
 
 # WHERE A NEEDED NAME CAN COME FROM. Found the same way AMBIENT was - by writing
@@ -246,7 +260,50 @@ TRUST_LADDER = SUPPLY.TRUST
 # read as a result is what banks a proof for a run that changed nothing.
 #
 # `findings` is exempt: prose, never a quantity, dropped by NOTE_KEYS (D-51).
-ROLES = ("result", "accounting")
+#
+# A THIRD ROLE, `refusal`, SINCE 2026-12-03 - row 5b-1505, the owner's answer
+# on issue #912. `accounting` covers both what a card only COUNTED (`scanned`,
+# `jointsChecked`) and what it REFUSED (`blocked`, `skipped`, `failed`), and
+# the reply could not tell them apart - so a repeated `blocked` in a batch
+# printed as "and 1 value unchanged from the last reply", reading as a change
+# that went through. A card that opts in marks its refusals `refusal`, and the
+# reply ALWAYS prints them (heron_run_records.names_refusal). For every other
+# question a refusal is read exactly as accounting is: never a finding, never
+# counted toward "did this come back empty" (D-52) - `NOT_A_RESULT` is that
+# pair, and every reader that excluded accounting asks it. A card that has
+# not opted in keeps today's reading by name.
+ROLES = ("result", "accounting", "refusal")
+NOT_A_RESULT = ("accounting", "refusal")
+
+# WHAT UNIT A NUMBER RESULT IS IN - `unit:` on a provide, since 2026-12-03 (row
+# 5b-1158, the owner's answer on issue #912). Revit's API holds a length in
+# FEET, an area in SQUARE FEET and a volume in CUBIC FEET, and a fragment that
+# hands one back as it came - `read-room-geometry`'s `area = room.Area` - put
+# "area 403.000806001612" in a chat whose modeller works in mm and m2, 10.76
+# times off with no unit to say so. A card declares the unit each number is
+# in; the reply converts to mm, m2 or m3 and labels it, in ONE place
+# (heron_fragment_values._in_units). A unit already metric is labelled and
+# never converted. A provide with no `unit:` is printed as it came, as before
+# - so a card is opted in only once its code has been READ for the unit,
+# never guessed; tools/sweep-result-units.py lists every number result and
+# whether its card says.
+#     unit           shown as   multiplied by
+UNITS = {
+    "feet":        ("mm", 304.8),
+    "square feet": ("m\u00b2", 0.09290304),
+    "cubic feet":  ("m\u00b3", 0.028316846592),
+    "radians":     ("\u00b0", 57.29577951308232),
+    "mm":          ("mm", None),
+    "m2":          ("m\u00b2", None),
+    "m3":          ("m\u00b3", None),
+    "degrees":     ("\u00b0", None),
+}
+
+
+def provide_unit(entry):
+    """The `unit:` a provide declares, or None - never guessed."""
+    unit = str((entry or {}).get("unit") or "").strip().lower()
+    return unit if unit in UNITS else None
 
 
 def provide_role(entry):
@@ -333,7 +390,10 @@ def need_may_be_absent(entry):
 # empty one, and - since 2026-11-01 - one Element or one duct-or-pipe system
 # type to null, and a point list to an empty one (CREATE_OPENING's family
 # half, merged in from CREATE_FAMILY_HOST_OPENING, names neither).
-ABSENT_BINDS = ("bool", "View", "IList<View>", "Element", "MEPSystemType", "IList<XYZ>")
+# And since 2026-12-03 a curtain wall type or a curtain system type, to null -
+# REPORT_CURTAIN_WALL_TYPE version 3 reads one of the two (WN-67).
+ABSENT_BINDS = ("bool", "View", "IList<View>", "Element", "MEPSystemType", "IList<XYZ>",
+                "WallType", "CurtainSystemType")
 
 
 # The element lists HeronBindingNote.EmptyWhenAbsent binds empty - its switch,
@@ -368,6 +428,95 @@ def need_may_be_empty(entry):
             and (shape in NULL_WHEN_ABSENT
                  or ("ElementId" not in shape and shape in EMPTY_WHEN_ABSENT))
             and str(entry.get("optional")).strip().lower() == "true")
+
+
+def need_fills_from_selection(entry):
+    """Does the add-in fill this need from the Revit selection when no step handed one on?
+
+    THE ADD-IN'S RULE, MIRRORED (RevitFragment.BindNeeds, IsElementList): a
+    `source: fragment` need whose type is a list of ELEMENTS - never of
+    ElementIds - is read off the Revit selection when nothing earlier left it.
+    So such a need is not a setup chain's to fill, whatever name it binds.
+    `tools/batch-prove.py` (chain_refusal, row 5b-1976) and
+    `tools/generate-jobs.py` (rule (c), row 5b-2154) both ask this one
+    question here, so the two tools cannot disagree about a card again.
+    """
+    shape = str(entry.get("type") or "").replace(" ", "")
+    return (need_source(entry) == "fragment"
+            and "ElementId" not in shape and "<Element>" in shape)
+
+
+# OPEN-QUESTIONS Q-111, answered (a) by the owner 2026-12-03: a need may take
+# elements a step found inside a LINKED model only when its card says so -
+# `linked: read` on the element list, and optionally `linked: placement` on a
+# Transform the link's placement fills. The add-in's words, mirrored:
+# HeronBindingNote.LinkedWord, LinkedRead, LinkedPlacement.
+LINKED_WORD = "linked"
+LINKED_READ = "read"
+LINKED_PLACEMENT = "placement"
+
+
+def need_linked(entry):
+    """`read`, `placement` or None - what this need says about a linked model."""
+    word = entry.get(LINKED_WORD) if isinstance(entry, dict) else None
+    return None if word is None else str(word).strip()
+
+
+def linked_problems(data, where):
+    """Why a card's `linked:` words cannot stand, as a list - empty when they can.
+
+    Q-111 (a): ONLY A READING TOOL THAT SAYS IT CAN. A linked model cannot be
+    changed from the host, so a card that is not READ may not say it; and the
+    add-in looks the elements up in the link's own model only for a list of
+    elements, handed on by another step - never an id list, which the tool
+    would look up in this model, and never a value the caller types. One
+    `read` need a card, so a `placement` need always means one link. The run's
+    own path is the add-in's second lock (HeronBindingNote.TakesLinked).
+    """
+    contract = data.get("contract") if isinstance(data, dict) else None
+    needs = contract.get("needs") if isinstance(contract, dict) else None
+    if not isinstance(needs, list):
+        return []
+    found = []
+    reads = []
+    placements = []
+    for i, entry in enumerate(needs):
+        word = need_linked(entry)
+        if word is None:
+            continue
+        label = "%s: contract.needs[%d] %r says `linked: %s`" % (
+            where, i, entry.get("name") or "?", word)
+        shape = str(entry.get("type") or "").replace(" ", "")
+        if word == LINKED_READ:
+            reads.append(i)
+            if ("ElementId" in shape or "<Element>" not in shape
+                    or need_source(entry) != "fragment"):
+                found.append("%s, which only an element list another step hands on "
+                             "may say - the add-in looks those up in the link's own "
+                             "model, and nothing else (Q-111)" % label)
+        elif word == LINKED_PLACEMENT:
+            placements.append(i)
+            if shape != "Transform" or need_source(entry) != "fragment":
+                found.append("%s, which only a `Transform` need may say - the add-in "
+                             "fills it with the link's placement (Q-111)" % label)
+        else:
+            found.append("%s - the word takes `%s` or `%s` (Q-111)"
+                         % (label, LINKED_READ, LINKED_PLACEMENT))
+    if (reads or placements) and str(data.get("risk") or "").strip() != "READ":
+        found.append("%s: a card that is not READ says `linked:` - only a reading tool "
+                     "may take a linked model's elements; nothing can be changed in a "
+                     "link from this model (Q-111)" % where)
+    if len(reads) > 1:
+        found.append("%s: %d needs say `linked: read` - one a card, so its placement "
+                     "is one link's (Q-111)" % (where, len(reads)))
+    if placements and not reads:
+        found.append("%s: a need says `linked: placement` and none says `linked: "
+                     "read` - there is no linked list for it to be the placement "
+                     "of (Q-111)" % where)
+    if len(placements) > 1:
+        found.append("%s: %d needs say `linked: placement` - one is enough (Q-111)"
+                     % (where, len(placements)))
+    return found
 
 
 def need_binds(entry):
@@ -830,6 +979,14 @@ def how_to_type(declared, need_name=None):
         # that kind and the ambiguity a bare `Element` type name carries
         # largely goes away. What is left worth saying is how to write it.
         hints.append('by name, as Revit writes it')
+    # A NAME HOLDING A COMMA GOES IN DOUBLE QUOTES (row 5b-1364):
+    # HeronBindingNote.ListParts keeps it whole, and \" is a quote. ONE such
+    # name alone takes two pairs, because revit_change takes the outer pair
+    # off a value written whole in quotes (_values_array). Last, so the
+    # separator and the name rule read first; never for a list of numbers.
+    if "<" in wanted and not re.search(r"<(int|Int32|double|Double)>$", wanted):
+        hints.append('a name holding a comma in double quotes - "Smith, John", '
+                     'Level 2; one such name alone in two pairs - ""Smith, John""')
     return ", ".join(hints)
 
 
@@ -1187,8 +1344,22 @@ class Fragment(object):
                 found.append(repo_relative(full, self.root))
         return sorted(found)
 
-    def fingerprint(self):
-        """One hash over the content of the implementation.
+    def fingerprint(self, covers=None):
+        """One hash over the content of the implementation - and, for a proof
+        that says it `covers` the contract, over the card's `contract:` too.
+
+        THE CONTRACT IS IN THE FINGERPRINT FOR PROOFS SIGNED FROM 2026-12-03
+        (row 5b-1153, the owner's answer on issue #914). The card's needs,
+        defaults and optional flags are read again on every call, so a changed
+        default changes what runs while a proof over impl/ alone still reads
+        current. A proof drafted from that day records
+        `covers: implementation and contract` and its fingerprint takes in the
+        `contract:` block, canonicalised (keys sorted, as JSON) so a comment or
+        a re-ordering is not a change. A proof without `covers:` is read as it
+        was signed - implementation only - because hashing the contract into
+        every old proof at once would read every PROVEN card stale on the day
+        it landed. `covers` is that field's value; None means implementation
+        only.
 
         Content, not timestamps - the same rule tests/test_golden.py follows,
         and for the same reason: a file touched but unchanged must not
@@ -1238,7 +1409,19 @@ class Fragment(object):
             content = io.open(os.path.normpath(os.path.join(
                 self.root or ROOT, path)), "rb").read()
             digest.update(content.replace(b"\r\n", b"\n"))
+        if covers_contract(covers):
+            digest.update(b"\0contract\0")
+            digest.update(json.dumps(self.data.get("contract"), sort_keys=True,
+                                     default=str).encode("utf-8"))
         return digest.hexdigest()[:16]
+
+    def proof_fingerprint(self, record=None):
+        """The fingerprint as `record` (the proof, by default, or an entry of
+        `proof.releases`) measured it: with the contract when it says it
+        `covers` it, the implementation alone when it does not."""
+        record = self.proof if record is None else record
+        covers = record.get("covers") if isinstance(record, dict) else None
+        return self.fingerprint(covers)
 
     def proof_is_stale(self):
         """True when the code moved under the proof.
@@ -1262,7 +1445,7 @@ class Fragment(object):
         recorded = self.proof.get("fingerprint")
         if not recorded:
             return True
-        return recorded != self.fingerprint()
+        return recorded != self.proof_fingerprint()
 
     def proof_built_on(self, release):
         """The `built_on` recorded for one Revit release, or None.
@@ -1544,10 +1727,23 @@ def _check_contract_side(side, entries, problems, where):
         elif side == "provides" and entry.get("name") != "findings":
             problems.append(
                 "%s: contract.provides[%d] %r has no `role` - say whether it is "
-                "a `result` (a thing the fragment FOUND or DID) or `accounting` "
+                "a `result` (a thing the fragment FOUND or DID), `accounting` "
                 "(a count of what it was handed and could not use, or of work "
-                "done). Nothing guesses this from the name any more"
+                "done) or `refusal` (what it declined, always printed). Nothing "
+                "guesses this from the name any more"
                 % (where, i, entry.get("name") or "?"))
+
+        # `unit` (row 5b-1158) says what unit a number RESULT is in. Checked,
+        # because a typo would quietly print a length in feet as before.
+        if entry.get("unit") is not None:
+            if side != "provides":
+                problems.append(
+                    "%s: contract.%s[%d] has `unit`, which only means something "
+                    "on a PROVIDE - a need's units are D-71's" % (where, side, i))
+            elif provide_unit(entry) is None:
+                problems.append(
+                    "%s: contract.provides[%d] unit %r is not one of %s"
+                    % (where, i, entry.get("unit"), ", ".join(sorted(UNITS))))
 
         # `binds` names the PROVIDED name that fills a need - see need_binds.
         # It is meaningless on the provides side: a provide IS the name.
@@ -1669,6 +1865,7 @@ def validate(frag):
     if isinstance(contract, dict):
         _check_contract_side("needs", contract.get("needs", []), problems, where)
         _check_contract_side("provides", contract.get("provides", []), problems, where)
+        problems.extend(linked_problems(frag.data, where))
         # A filter or action that provides nothing cannot be composed with
         # anything, which is the one thing D-29 says a fragment is FOR.
         if frag.kind in ("filter", "action") and not contract.get("provides"):
@@ -1725,6 +1922,25 @@ def validate(frag):
 #
 # What caught it was a comparison - 3 against 0, side by side. So the gate is a
 # recorded proof containing a case that should come back EMPTY.
+
+# ROW 5b-1153 (the owner's answer on issue #914, 2026-12-03). What a proof's
+# fingerprint covers. A proof drafted from that day records this as
+# `covers:`, and `Fragment.fingerprint` then takes in the card's `contract:`
+# as well as impl/. A proof that records no `covers:` covers the
+# implementation only, as every proof signed before then does.
+PROOF_COVERS_CONTRACT = "implementation and contract"
+
+# The two paths a proof can have run on (`path:` on a proof drafted from
+# 2026-12-03). `read`: no transaction open, as revit_read runs it. `write`:
+# inside a transaction group, as revit_change runs it. RECORDED AND SAID,
+# NEVER REFUSED - the owner's answer, as D-174 answers a build.
+PROOF_PATHS = ("read", "write")
+
+
+def covers_contract(covers):
+    """True when a proof's `covers:` takes in the card's contract."""
+    return str(covers or "").strip().lower() == PROOF_COVERS_CONTRACT
+
 
 PROOF_REQUIRED = ("date", "by", "model", "positive_case", "negative_case",
                   "second_route")

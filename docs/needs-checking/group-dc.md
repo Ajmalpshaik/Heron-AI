@@ -37,7 +37,7 @@ the sketch plane's own X with its Y as up and stands them out along its normal; 
 baseline at the alignment's end; the metric templates hold a Model Text type; model text takes
 `MATERIAL_ID_PARAM`.
 
-Never on the owner's own families. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two
+Never on the owner's own families. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two
 Revits are connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |
@@ -50,4 +50,4 @@ Revits are connected, and `< /dev/null` on every line.
 | **DC6** | The refusals: `heightMm=0`; `readFrom=front` on Ref. Level; a project in front; and, if DC1 found no Model Text type, any row | each refused with its reason and nothing placed; the project names CREATE_TEXT_NOTE, `notAFamily` true |
 | **DC7** | The second route: Revit's own Model Text button places "FIRE ALARM" by hand on the same face, beside DC3's | the two read the same way, at the same height and depth |
 | **DC8** | DC2 and DC3 on **Revit 2024** and **2027**, the arrangement made again from that release's template | the same answers. Compiled on all eight releases; what Revit DOES was measured on none |
-| **DC9** | The signature, on the owner's word only, after DC2, DC3 and DC7 | `python brain/heron_validate.py accept add-family-model-text --by "Ajmal PS"` |
+| ~~**DC9**~~ | The signature, on the owner's word only, after DC2, DC3 and DC7 | `python brain/heron_validate.py accept add-family-model-text --by "Ajmal PS"` **STRUCK 2026-12-03 (R2, a cloud session, no Revit) - the sign step is done: add-family-model-text is PROVEN at version 4, signed by Ajmal PS on 2026-12-02 (Revit 2020), positive and negative on the card ; nothing was run again** |

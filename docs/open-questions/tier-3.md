@@ -1164,11 +1164,11 @@ words, 2026-11-20, answering question 1 on pull request [#1096](https://github.c
 pull request [#1135](https://github.com/Ajmalpshaik/Heron-AI/pull/1135). The answer was written here on
 2026-11-21, when this question was found still reading open.
 
-**Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-16 (WN-39)** - the owner answers there.
+**Done 2026-12-03 (WN-39, issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009))** - the answer above, then overtaken: [D-205](../decisions/D-205.md) (2026-11-26) removed the usage counter entirely.
 
 ---
 
-### 🔵 Q-95 — The cloud index for documents: which service makes it, and does the switch stay off until you turn it on? *(asked 2026-11-20 on pull request #1096, carried here 2026-11-21)*
+### ✅ Q-95 — The cloud index for documents: which service makes it, and does the switch stay off until you turn it on? *(asked 2026-11-20 on pull request #1096, carried here 2026-11-21)*
 
 **Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-21** - the owner answers there.
 
@@ -1194,9 +1194,17 @@ service does that - and is it switched off until you switch it on yourself?**
 **Nothing is built until both are answered.** Until then every document is indexed on this PC only, as
 today.
 
+**Answer:** name no service; documents stay indexed on this PC only, and the cloud switch is not built. The owner's
+words, 2026-12-03, accepting as written the recommendations on issue
+[#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972) and
+[#1006](https://github.com/Ajmalpshaik/Heron-AI/issues/1006#issuecomment-7381552312): *"Keep the switch off by
+default: yes. Do not name a service yet. Keep indexing every document on this PC, as it works today. Name a service
+only if local search proves too slow on a real document set."* Recorded as [D-239](../decisions/D-239.md) item 1 by
+session B15. R-30 (WN-13) stays unbuilt, on purpose.
+
 ---
 
-### 🔵 Q-96 — Adding a document to Heron's knowledge from the chat, in one step: build it? *(asked 2026-11-20 on pull request #1096, carried here 2026-11-21)*
+### ✅ Q-96 — Adding a document to Heron's knowledge from the chat, in one step: build it? *(asked 2026-11-20 on pull request #1096, carried here 2026-11-21)*
 
 **Tracked as GitHub issue [#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009) since 2026-11-21** - the owner answers there.
 
@@ -1219,6 +1227,15 @@ one more tool the chat can call, and it reads a file from your PC - only the one
 your folders.
 
 **Nothing is built until this is answered.** The typed command stays the way in.
+
+**Answer:** yes, build it. The owner's words, 2026-12-03, accepting as written the recommendations on issue
+[#1009](https://github.com/Ajmalpshaik/Heron-AI/issues/1009#issuecomment-7381538972) and
+[#1006](https://github.com/Ajmalpshaik/Heron-AI/issues/1006#issuecomment-7381552312): *"Yes, build it. It reads
+only the one file named. It says first, in plain words, where the document goes (which scope, on this PC), waits
+for your OK, then writes only Heron's own store on this PC. It sends nothing anywhere and touches nothing in
+Revit."* Recorded as [D-239](../decisions/D-239.md) items 2 to 4 and built by session B15 as the chat tool
+`heron_add_document` (`brain/heron_ingest.py` `add_from_chat`; held by `tests/test_knowledge_rules.py` section 8
+and `tests/test_mcp_serves.py`). The typed command stays as it was.
 
 ---
 
@@ -1289,7 +1306,7 @@ date. The owner's words, 2026-11-26, in conversation: *"Check by hand is enough"
 
 ---
 
-### 🔵 Q-99 — Heron's search has no "nothing here covers that" cut-off, and the measurement it was waiting for can no longer be made. Measure it on the built-in search, change what is measured, or drop it? *(asked 2026-11-26, after D-203)*
+### ✅ Q-99 — Heron's search has no "nothing here covers that" cut-off, and the measurement it was waiting for can no longer be made. Measure it on the built-in search, change what is measured, or drop it? → **Measure it once on the built-in search; it overlapped, so it is dropped** *(asked 2026-11-26, after D-203, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474) since 2026-11-26** - the owner answers there.
 
@@ -1337,9 +1354,12 @@ Heron still try to say *"nothing here covers that"* - and if so, measured how?**
 search ranks without a floor, as today. **Not checked:** no question was asked of the search for this entry;
 every figure above is A15's, from [`brain/retrieval-history.md`](../../brain/retrieval-history.md).
 
+
+**Answer:** measure once, then drop it if it overlaps - on 2026-12-03, the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to [issue #1474](https://github.com/Ajmalpshaik/Heron-AI/issues/1474#issuecomment-7381542178): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Measure once on the built-in search; if it does not separate BIM questions from off-topic ones, drop the cut-off (close R-56, R-57, R-58 and R-59's third 'nothing' as not built)."* Promoted as [D-222](../decisions/D-222.md). **What was done:** 24 questions with no BIM content were written to [`tests/data/off-topic-questions-2026-12-03.yaml`](../../tests/data/off-topic-questions-2026-12-03.yaml) and committed before they were asked, then asked beside his 79 on the built-in search (760 cards, 623 offerable, no Revit). **None of `Contest`'s four columns separates them** - on nearness 33 of his 77 sit at or below the highest off-topic question; figures in [`brain/retrieval-history.md`](../../brain/retrieval-history.md), 2026-12-03. So the cut-off is dropped: R-56, R-57, R-58 and R-59's third *nothing* are closed as not built in [the requirements](../work-notes/plans/rag/01-requirements.md). Nothing Heron does changes - it had no cut-off before. Docs only; no code, no Revit.
+
 ---
 
-### 🔵 Q-100 — Every Heron install carries your PC's name, "ajmal-pc", as its client id. Change it to a neutral one, such as "heron-pc"? *(asked 2026-11-27, in the plugin-directory follow-up)*
+### ✅ Q-100 — Every Heron install carries your PC's name, "ajmal-pc", as its client id. Change it to a neutral one, such as "heron-pc"? → **Change it to "heron-pc", in a pull request of its own** *(asked 2026-11-27, in the plugin-directory follow-up, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488) since 2026-11-27** - the owner answers there.
 
@@ -1381,6 +1401,9 @@ change of the value alone would break the documented commands and race your own 
 command was run with another value; nothing was run in Revit or on your PC; whether the comments that quote
 `"ajmal-pc"` - in `mcp/client/heron_bridge_client.py`, `revit/Heron.Revit.Addin/HeronKeepGrant.cs` and
 [D-141](../decisions/D-141.md) - should change with it was not looked at.
+
+
+**Answer:** change it to `heron-pc`, one pull request, and Setup run again - on 2026-12-03, the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to [issue #1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488#issuecomment-7381542547): *"accept every recommendation in the 'Recommendation for Ajmal (Q7)' comment above, as written"* - the recommendation being *"Change it to `heron-pc`, in one pull request of its own"*, then Setup run again on his PC once, the same day it merges. Promoted as [D-224](../decisions/D-224.md). **What changed:** `.mcp.json`, `platform/Heron.Plugin/.mcp.json` and `.codex/config.toml` send `heron-pc`; the documented commands in `tools/jobs/`, the NEEDS-CHECKING groups, docs 38 and 40 and the PC-proving note say `HERON_CLIENT_ID=heron-pc`; the comments in `heron_bridge_client.py`, `HeronKeepGrant.cs` and doc 25 name both values; [`tests/test_model_hold.py`](../../tests/test_model_hold.py) checks all three files send `heron-pc` and none names a PC (4 checks fail on the old files). Not rewritten: decisions (D-141), register rows, the review ledger and one recorded run result (EZ3), which keep the id of the time. **Owed on your PC:** NEEDS-CHECKING [OA21](../needs-checking/group-oa.md) - run Setup again the day it merges.
 
 ---
 
@@ -1464,7 +1487,7 @@ tried; the 3,785 and the 11 are the branch that fixes row 5b-2080, measured befo
 
 ---
 
-### 🟡 Q-102 — Heron's family method colours every family's reference planes by your own standard: outline and centre planes green, all the rest gray. Keep that for every modeller, or make it an option? *(asked 2026-11-28, from the family method rebuild)*
+### ✅ Q-102 — Heron's family method colours every family's reference planes by your own standard: outline and centre planes green, all the rest gray. Keep that for every modeller, or make it an option? → **(c) Heron's default, said once at the start of each family; the modeller can say no** *(asked 2026-11-28, from the family method rebuild, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1516](https://github.com/Ajmalpshaik/Heron-AI/issues/1516) since 2026-11-28** - the owner answers there.
 
@@ -1482,9 +1505,11 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.** Until then the method keeps your rule for every family, as today. **Not checked:** how other modellers' offices colour reference planes; whether any other method (for example the mass-family one) carries the rule - a search of `brain/skills/` for *Secondary References* found only `family-creation.yaml`; which of #1503's stages would change under each option.
 
+
+**Answer:** (c), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), accepting as written the recommendation on [issue #1516](https://github.com/Ajmalpshaik/Heron-AI/issues/1516#issuecomment-7381543428): *"Q-102: (c) - keep green/gray as Heron's default, say it once at the start, modeller can say no."* Promoted as [D-236](../decisions/D-236.md). **What changed (text only, no C#, no card's status):** `family-creation` Stage 2 item 6 calls the colours *Heron's default plane colours* (D-27: defaults, not law), not *the owner's standing rule*; Stage 0 item 7's one list says them once for the family and that the modeller can say no, and a no leaves every plane on Reference Planes for that family; the six other family methods that pointed at the rule (`detail-`, `profile-`, `door-window-`, `hosted-`, `line-based-`, `mep-fitting-`, `structural-family-creation`) say *Heron's default* too; the header comments of [`set-family-plane-reference`](../../brain/fragments/set-family-plane-reference/fragment.yaml) and [`create-line-style`](../../brain/fragments/create-line-style/fragment.yaml) say the same. No method's own sentences changed. **Not built:** a place that keeps one modeller's choice from family to family - none was asked for; the no is said again for each family.
 ---
 
-### 🟡 Q-103 — Every Heron job method names the card's status beside each step, except three that a test forbids it in. One rule for all 51: change the test, or take the status out of the other 48? *(asked 2026-11-28, from the method rewrite)*
+### ✅ Q-103 — Every Heron job method names the card's status beside each step, except three that a test forbids it in. One rule for all 51: change the test, or take the status out of the other 48? → **(a) Show it everywhere, held to the card by a test** *(asked 2026-11-28, from the method rewrite, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1549](https://github.com/Ajmalpshaik/Heron-AI/issues/1549) since 2026-11-28** - the owner answers there.
 
@@ -1502,9 +1527,11 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.** **Not checked:** how the three read to a chat without the status (the served list carries it; nothing was run in a chat); whether any other test pins the absence of a typed status for another method; the test's own history, beyond its message.
 
+
+**Answer:** (a), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), accepting as written the recommendation on [issue #1549](https://github.com/Ajmalpshaik/Heron-AI/issues/1549#issuecomment-7381544369): *"Q-103: (a) - status on every step in all 51; change the old test to check it against the card."* Promoted as [D-237](../decisions/D-237.md). **What changed:** `annotate-a-view`, `system-colours` and `hvac-spaces-and-zones` type `(STATUS)` beside every capability after a step's `->` - each the status on its card on 2026-12-03 - and their *HOW TO READ IT* says so as the other methods' does. The check in [`tests/test_brain_reachable.py`](../../tests/test_brain_reachable.py) that forbade a typed status in the three **was changed on this answer, not to make a red test pass**: it now asks that every capability after a `->`, and every step the check names, types a status, and that every typed `(PROVEN)` is a PROVEN card - the direction [`tests/test_skills.py`](../../tests/test_skills.py) section 9 holds for the rest - with a planted step that fails it. Run on the three methods as `main` held them, it fails all three (6 checks). No card changed status.
 ---
 
-### 🟡 Q-104 — One of the methods' own sentences, *"check the GFA and FAR of this massing against the brief"*, uses two abbreviations. Spell them out, keep them, or give both? *(asked 2026-11-28, from the final sweep)*
+### ✅ Q-104 — One of the methods' own sentences, *"check the GFA and FAR of this massing against the brief"*, uses two abbreviations. Spell them out, keep them, or give both? → **(c) Both - the GFA/FAR sentence kept, a spelled-out one added** *(asked 2026-11-28, from the final sweep, answered 2026-12-03)*
 
 **Tracked as GitHub issue [#1550](https://github.com/Ajmalpshaik/Heron-AI/issues/1550) since 2026-11-28** - the owner answers there.
 
@@ -1520,4 +1547,329 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing is changed until this is answered.** **Not checked:** the routing under (a) or (c) - no sentence was reworded; whether the host's cleaning turns *GFA* and *FAR* into plain words (that is the host's, not seen here); the 17 other all-capitals sentences' own routing; any sentence on a card, not a method.
 
+
+**Answer:** (c), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), accepting as written the recommendation on [issue #1550](https://github.com/Ajmalpshaik/Heron-AI/issues/1550#issuecomment-7381544876): *"Q-104: (c) - keep the GFA/FAR sentence and add the spelled-out one; measure routing first."* **What changed:** [`massing-study`](../../brain/skills/massing-study.yaml) keeps *"check the GFA and FAR of this massing against the brief"* and adds *"check the gross floor area and floor area ratio of this massing against the brief"* beside it. **Measured first** (`tools/score-routing.py --sentences`, lexical, `main` at `896be0e1` against the branch, 71 frozen sentences - every utterance of the methods this change touched, the new sentence and two plain ones): **0 answers changed, 0 bad**; and the methods `heron_brain.lookup` names, asked the same way on both trees: **0 changed** - all four floor-area sentences name `massing-study` on both. The new sentence's first card is `REPORT_MASSES`; the GFA one's is still `CHECK_REBAR_AGAINST_SPEC` on both trees, recorded as [row 5b-2144](../fragment-issues/row-5b-2144.md), not fixed. **Not a rule:** it sets nothing for the 16 other all-capitals sentences, which are file formats and trade names, so no decision was written.
 ---
+
+### ✅ Q-105 — Before the yes on a delete, may Heron try the delete and put it back, so the number it asks about is Revit's own? → **(a) Yes - the job methods try the delete first** *(asked 2026-12-01, row 5b-2061, answered 2026-12-03)*
+
+**Tracked as GitHub issue [#1604](https://github.com/Ajmalpshaik/Heron-AI/issues/1604) since 2026-12-01** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2061](../fragment-issues/row-5b-2061.md), issue [#1463](https://github.com/Ajmalpshaik/Heron-AI/issues/1463). On 2026-11-26, Revit 2020, a scratch copy of the MEP sample: [`REPORT_ELEMENT_DEPENDENCIES`](../../brain/fragments/report-element-dependencies/fragment.yaml) said the model's 78 rooms take 78 elements with them; Revit's own delete took **81** - the rooms and three elements with no category that no list named. The job methods ask the yes on the report's number (`goesTotal`), and [`DELETE_ELEMENTS`](../../brain/fragments/delete-elements/fragment.yaml) then tries the delete, puts it back, sees 81, deletes nothing and names the 81 - so the yes is asked a second time, with the right number. Nothing goes wrong, but the first yes names a wrong count.
+
+**Why the report cannot fix this by itself.** It is a read, and a read opens no transaction - Heron refuses one that tries ([D-115](../decisions/D-115.md); the check is in the add-in's run path). It can only add up what Revit lists element by element, and here Revit's list held nothing for any room. Only a delete that is tried and rolled back counts what Revit really takes. Version 4 of the report (2026-12-01) no longer calls an element *standalone* when Revit would not give its list, and no longer says its number is Revit's - but on that model it would still say 78.
+
+**The question, in a modeller's words: should the first yes on a delete already name Revit's own count?**
+
+- **(a) Yes - try the delete before asking.** The job methods run `DELETE_ELEMENTS` once as a preview through `revit_change` (Revit deletes, Heron reads what went by category, and puts it all back - nothing kept), then ask the yes on that number and send the real delete with it as `expectedCount`. Uses what exists; changes the methods, not the read path. **Cost:** one more step in every delete method, and Revit runs the delete twice.
+- **(b) Yes - let the report try it.** `REPORT_ELEMENT_DEPENDENCIES` runs only as a change from then on, tries the delete inside it and rolls it back. **Cost:** a read tool becomes a change tool, against the rule that a read opens no transaction.
+- **(c) No - keep it as it is.** The report counts what Revit lists; `DELETE_ELEMENTS` stops and names the real count when Revit takes more, and the yes is asked again. **Cost:** on a model like this one, every such delete asks twice.
+
+**Recommended: (a)** - it gives the right number at the first yes without changing what a read may do. The session that found this did not make the change: it moves every delete method, which is your call.
+
+**Nothing is changed until this is answered.** **Not checked:** what the three no-category elements are, and whether one room alone takes any of them or only the last ones do (NEEDS-CHECKING [Group QT](../needs-checking/group-qt.md), QT6); whether a preview of a DRAFT `DELETE_ELEMENTS` through `revit_change` is put back without a Keep or Discard box on every release.
+
+**Answer:** (a), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), relayed to [issue #1604](https://github.com/Ajmalpshaik/Heron-AI/issues/1604#issuecomment-7376325939): *"(a) - job methods preview DELETE_ELEMENTS first, so the first yes already names Revit's own count, then ask"*. Promoted as [D-214](../decisions/D-214.md). **What changed:** every job method that deletes with `DELETE_ELEMENTS` - `delete-by-id`, `builders-work-layout`, `health-audit-cleanup` (steps 7 and 9), `replace-in-place-family` (Stage 10), and the deletes in passing in `family-creation` and `structural-family-creation` - now runs it first through `revit_change` with `dry_run=true` and the same `expect_from`, asks the yes on that run's `deleted` count, and sends the delete with `expectedCount=` that count after the find again. `REPORT_ELEMENT_DEPENDENCIES` stays a read and still names what goes; its `goesTotal` is no longer the count asked on. The yes before the delete, Revit's Delete box (D-142) and the `expectedCount` stop are unchanged. [`tests/test_delete_preview_methods.py`](../../tests/test_delete_preview_methods.py) holds it, and fails on the methods as they were. **Not run in Revit:** NEEDS-CHECKING [Group QT](../needs-checking/group-qt.md), QT7 (issue [#1670](https://github.com/Ajmalpshaik/Heron-AI/issues/1670)) - that the dry run is put back with no box on 2020 and 2024 and the real delete's count is the dry run's. **Left as it was:** deletes by other tools - `REMOVE_TAGS`, `EDIT_REVISION_CLOUDS`, a view filter deleted from the project - do not go through `DELETE_ELEMENTS` and were not part of this question; `DELETE_ELEMENTS`' own card still says the count comes from `goesTotal` ([row 5b-2136](../fragment-issues/row-5b-2136.md), issue [#1669](https://github.com/Ajmalpshaik/Heron-AI/issues/1669)).
+
+---
+
+### ✅ Q-106 — In a family, should Move elements LIFT a form itself, by changing its own start and end, when a plain move leaves it where it was? → **(b) Move only says why; lifting a form is a separate tool if ever wanted** *(asked 2026-12-01, from row 5b-2054, answered 2026-12-03)*
+
+**Tracked as GitHub issue [#1609](https://github.com/Ajmalpshaik/Heron-AI/issues/1609) since 2026-12-01** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2054](../fragment-issues/row-5b-2054.md), issue [#1445](https://github.com/Ajmalpshaik/Heron-AI/issues/1445). On Revit 2020 (NEEDS-CHECKING [Group QS](../needs-checking/group-qs.md), QS2, QS3, QS8), in a scratch family, two free extrusions sketched on *Ref. Level* moved 100 mm sideways with [`MOVE_ELEMENTS`](../../brain/fragments/move-elements/fragment.yaml) but not at all 100 mm up, and boxes locked to reference planes did not go up either. So your fan body still cannot be lifted 240 mm onto its stand this way. Version 6 of the card (2026-12-01) now **says why** - a form is most likely held to the plane it is sketched on - and names the next step (its Extrusion Start and Extrusion End, or moving that plane). **It still does not lift anything.**
+
+**The question, in a modeller's words: when you ask Heron to move a family's forms up or down and they stay put, should Heron change each form's own start and end for you, so the form goes up - or only tell you, as it does now?**
+
+- **(a) Lift it** - for an extrusion, add the vertical part of the move to its Extrusion Start and Extrusion End when the form is sketched on a level; say each one it changed. **Cost:** a move tool that changes a form's own settings is a different job from moving; a form locked to reference planes or driven by a labelled parameter would fight it, and every kind of form (blend, sweep, revolve) needs its own rule - none of which has been seen in Revit.
+- **(b) Only say why** - as version 6 does; the lift is done in Properties or by moving the plane. **Cost:** your fan-body job stays a manual step.
+
+No option is recommended here: the session that found this was asked to record the choice, not to make it.
+
+**Nothing is changed until this is answered.** **Not checked:** the Revit rule itself (that a form is held to its sketch plane by the API move), a form on a vertical plane, a blend, sweep or revolve, Revit 2021 to 2027, and your fan family.
+
+
+**Answer:** (b), on 2026-12-03 - the owner, in the orchestrator session [session_01XqSwbbbLRrDrYMdyH9WQiX](https://claude.ai/code/session_01XqSwbbbLRrDrYMdyH9WQiX), accepting as written the recommendation on [issue #1609](https://github.com/Ajmalpshaik/Heron-AI/issues/1609#issuecomment-7381545323): *"Q-106: (b) - Move only says why; lifting a form is a separate tool if ever wanted."* Promoted as [D-238](../decisions/D-238.md). **Nothing changed for it:** pull request #1620 (`MOVE_ELEMENTS` version 6) already says why a family form did not go up and names the next step, and lifts nothing. The fan-body lift stays one manual step - Extrusion Start and End in Properties, or moving the sketch plane. `MOVE_ELEMENTS` stays DRAFT until NEEDS-CHECKING [Group QS](../needs-checking/group-qs.md) (QS2, QS3, QS8) is run on version 6.
+---
+
+### 🟡 Q-107 — "Check the model before I export IFC" reaches the IFC export, a PUBLISH. May the first step of the IFC readiness method claim it, so the method is offered instead? *(asked 2026-12-01, row 132)*
+
+**Tracked as GitHub issue [#1623](https://github.com/Ajmalpshaik/Heron-AI/issues/1623) since 2026-12-01** - the owner answers there.
+
+**Where it comes from.** [Row 132](../fragment-issues/section-5-rows-126-150.md), issue [#959](https://github.com/Ajmalpshaik/Heron-AI/issues/959). The [`ifc-export-readiness`](../../brain/skills/ifc-export-readiness.yaml) skill lists *"check the model before I export IFC"* first among the words a modeller says. On lexical, the one search since [D-203](../DECISIONS.md), it reaches `EXPORT_MODEL_TO_IFC` (PUBLISH, DRAFT) - and so do *"check my model before exporting to IFC"*, *"is the model OK to send as IFC"*, *"what will go wrong when I export to IFC"* and *"is the model ready for the IFC export"*. Because no capability the method needs is among the answers, the method is **not offered** for any of them. A skill's own words cannot change this: a method is offered only through a capability it needs that a lookup returned ([`methods_for`](../../brain/heron_skill.py)), and only a card's own sentences resolve a request by identity.
+
+**Why nobody has declared it.** [D-86](../DECISIONS.md) says a sentence is declared on the read that answers it, and no single read answers this one - the whole sweep does. The nearest read is the method's first step, [`REPORT_LEVEL_ELEVATIONS`](../../brain/fragments/report-level-elevations/fragment.yaml) (DRAFT): each level's Building Story tick, which is how the exporter makes its storeys. It answers part of the question, not all of it. Row 132 left it for you on 2026-11-21.
+
+**What was measured (2026-12-01, lexical, main `9f730456` against a scratch copy with the one sentence added; 714 sentences - every committed routing set, with this session's, de-duplicated; nothing was committed):**
+
+- **(a) Declare the sentence on `REPORT_LEVEL_ELEVATIONS`.** One answer changed that this edit caused: the sentence, `EXPORT_MODEL_TO_IFC` (PUBLISH) -> `REPORT_LEVEL_ELEVATIONS` (READ). Nothing moved to a worse tool. The lookup then names the method, and the card is DRAFT, so the answer says *offered, not run*. **Cost:** the lookup says "would need the level report" for a request that asks for the whole sweep, so a host that skips the method line reads one step as the answer. The four other sentences above still reach the export.
+- **(b) Declare it on `CHECK_MODEL_STANDARDS`** (the method's step 6, PROVEN, which already declares *"is this model ready to submit"*). The sentence and *"check the model before the IFC goes out"* reach it, but one neighbour moved (*"which parameters are still empty"*, `DESCRIBE_BLANK_PARAMETERS` -> `REPORT_FILTERABLE_PARAMETERS`, read to read). **Cost:** it is PROVEN, so *"may run without asking"* - a host can run a naming check and call it the IFC check.
+- **(c) Leave it.** The sentence keeps reaching the export; its card is DRAFT and `revit_change` refuses a DRAFT change, so nothing is exported, and the lookup already says *check this is a change you meant to make*. **Cost:** the method is never offered for these five sentences.
+
+**The question, in a modeller's words: when someone says "check the model before I export IFC", should Heron answer with the level report and name the IFC readiness method beside it?**
+
+**Recommended: (a)** - the one change that fixes the sentence without moving another, on a DRAFT card that cannot run unasked. It is a card edit on a report that another session was changing the same day, so it was not made here.
+
+**Nothing is changed until this is answered.** **Not checked:** the model and neither backend but lexical (no encoder since D-203); what a host does with the method line - that is the host's; the other four sentences above under (a) - a card holds one sentence each, and declaring all five is the same question five times.
+
+**Answer:** (a), on 2026-12-03 - the owner on issue [#1623](https://github.com/Ajmalpshaik/Heron-AI/issues/1623): *"(a) - declare "check the model before I export IFC" on REPORT_LEVEL_ELEVATIONS, the IFC method's first step"*. Done by session S43 on branch `claude/s43-q108-a`: the sentence is the last of [`REPORT_LEVEL_ELEVATIONS`](../../brain/fragments/report-level-elevations/fragment.yaml)' utterances, with a comment naming this answer. `heron_brain.lookup` of it now answers `REPORT_LEVEL_ELEVATIONS` (READ) by identity and names `ifc-export-readiness` beside it; on main it answered `EXPORT_MODEL_TO_IFC` (PUBLISH) and named no method. The four neighbours above stay undeclared, as (a) chose, and still reach the export - a DRAFT PUBLISH that `revit_change` refuses. Measured together with Q-108's shorter purpose on the same card: `tools/score-routing.py --sentences`, lexical, main `7c88bfa` against the branch, 5,462 sentences - 0 answers moved the wrong way; against main `0e05574` after merging it, one - a words tie between two other cards, repaired by declaring it on the read ([row 5b-2138](../fragment-issues/row-5b-2138.md)); 0 against main `896be0e`. Q-108 has the numbers. A one-sentence choice, not a rule, so no decision is added.
+
+---
+
+### 🟡 Q-108 — "Select the level called Level 3" reaches a tool that CREATES levels, and words alone cannot move it. Make the select tool's long description shorter, or declare such sentences one by one? *(asked 2026-12-01, from rows 5b-2124 and 5b-2125)*
+
+**Tracked as GitHub issue [#1625](https://github.com/Ajmalpshaik/Heron-AI/issues/1625) since 2026-12-01** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2124](../fragment-issues/row-5b-2124.md) and [row 5b-2125](../fragment-issues/row-5b-2125.md), issue [#1616](https://github.com/Ajmalpshaik/Heron-AI/issues/1616). On the one search every PC uses ([D-203](../decisions/D-203.md)), *"select the level called Level 3"* reaches `CREATE_LEVELS` and *"pick the grid named B"* `CREATE_LINEAR_DIMENSION` - both changes. The tool that does the job, [`SELECT_BY_PARAMETER_VALUE`](../../brain/fragments/select-by-parameter-value/fragment.yaml), already says in its description that a level or grid picked by its name is "Name equals that text". Session S26 added four example sentences to it on 2026-12-01 and measured: even when it is first by words, it is 13th by nearness, so the creating tool still wins. Its description is long - several pages of rules - and the search compares one summary of the whole card, so a few sentences barely move it. The same limit keeps `SET_ELEMENT_MATERIAL` from *"make these doors timber"* ([row 5b-2123](../fragment-issues/row-5b-2123.md)) and `PLACE_HOSTED_FAMILY` hanging on to *"put a door in the wall"* by a hair ([row 5b-2122](../fragment-issues/row-5b-2122.md)).
+
+**The question, in a modeller's words: when a tool's description is so long that the search cannot find it from a short request, should Heron shorten that description, or keep it and add the exact request it missed?**
+
+- **(a) Shorten the description** - move the long rules of `SELECT_BY_PARAMETER_VALUE` out of the text the search reads, into a note beside it (the card already keeps one rule there for this reason), and measure every sentence before and after. **Cost:** a change to the card's contract text, not just its words; the card's routing moves for every sentence, so it needs a full measurement and may move other answers.
+- **(b) Declare the exact sentences** - write *"select the level called Level 3"* and *"pick the grid named B"* into the card, so the search matches them word for word. **Cost:** it fixes only those two wordings; *"pick the level named Roof"* and the next modeller's own words still miss, and the test sentences stop testing anything.
+- **(c) Leave it** - a selection that reaches a change still stops at Revit's Keep or Discard box. **Cost:** the modeller is offered the wrong tool.
+
+**Recommended: (a)** - it is the only one that helps wordings nobody has written down yet, and the card already shows the way.
+
+**The same limit, found again 2026-12-03 (session S30, issues [#1127](https://github.com/Ajmalpshaik/Heron-AI/issues/1127), [#1365](https://github.com/Ajmalpshaik/Heron-AI/issues/1365) and [#1612](https://github.com/Ajmalpshaik/Heron-AI/issues/1612)).** On the same search, each of these reads is FIRST or near first by words for a question it answers, and too far down by nearness to win, so the question reaches a change: `LIST_REVISIONS` for *"what numbering does revision C use"* (4th to 6th by nearness; `DELETE_REVISION_NUMBERING_SEQUENCE` answers), `LIST_LINKED_MODELS` for *"is the architectural link set to room bounding"* (7th; `SET_LINK_ROOM_BOUNDING`), `READ_ELEMENT_PARAMETERS` for *"how thick is the insulation on these pipes"* (11th; `SET_MEP_INSULATION`), `REPORT_CURTAIN_ELEMENTS` for *"list the curtain systems in the model"* (outside the shortlist; `RUN_SYSTEMS_ANALYSIS`), and `REPORT_WALL_ATTACHMENTS` for *"tell me if the walls meet the roof"* (3rd; `SHAPE_WALL_TOPS_TO_ROOF`). One or two lines on each were measured and taken back - they moved nothing, or tipped another sentence ([rows 5b-1924](../fragment-issues/row-5b-1924.md), [5b-2028](../fragment-issues/row-5b-2028.md), [5b-2122](../fragment-issues/row-5b-2122.md)). An answer of (a) here would be asked of these cards too, each measured on its own.
+
+**The same limit, found again 2026-12-03 (session S38, issues [#956](https://github.com/Ajmalpshaik/Heron-AI/issues/956), [#1422](https://github.com/Ajmalpshaik/Heron-AI/issues/1422) and [#1492](https://github.com/Ajmalpshaik/Heron-AI/issues/1492)).** Each sentence below reaches the wrong card on the same search; the card that answers it is first or near first by words and far down by nearness, and the lines tried on it moved nothing or tipped another sentence, so they were taken back ([rows 5b-1946](../fragment-issues/row-5b-1946.md), [5b-2049](../fragment-issues/row-5b-2049.md), [5b-2076](../fragment-issues/row-5b-2076.md)). Rank overall, then by words and by nearness ("none" = outside the shortlist of 20), on branch `claude/s38-routing-batch-4`, with each card's purpose length in words:
+
+| Sentence | Reaches | Card that answers it (purpose) | Rank · words · nearness |
+|---|---|---|---|
+| *"what is the elevation of Level 2"* | `CREATE_LEVELS` | `REPORT_LEVEL_ELEVATIONS` (~1,000) | 3rd · 2 · 6 |
+| *"at what height is Level 4"* | `CREATE_LEVELS` | `REPORT_LEVEL_ELEVATIONS` | 2nd · 2 · 3 |
+| *"are the detail lines in this family locked"* | `LOCK_FAMILY_LINES_TO_PLANES` | `REPORT_FAMILY_FORMS` (~580) | 4th · 3 · 7 |
+| *"is the arrow line locked to the plane"* | `LOCK_FAMILY_LINES_TO_PLANES` | `REPORT_FAMILY_FORMS` | 11th · 5 · none |
+| *"read me the wording of the selected notes"* | `EDIT_TEXT_VALUES` | `READ_ELEMENT_PARAMETERS` | 3rd · 1 · none |
+| *"put a footprint roof on the top level"* | `SHAPE_WALL_TOPS_TO_ROOF` | `CREATE_FLOOR` (~390) | 2nd · 1 · 11 |
+| *"add a roof by footprint over this outline"* | `SLOPE_ROOF_EDGES` | `CREATE_FLOOR` | 3rd · 2 · 20 |
+| *"set the elevation of Level 3 to 6000"* | `CREATE_LEVELS` | `WRITE_ELEMENT_PARAMETERS` (~550) | 2nd · 4 · 4 |
+| *"give this family type the keynote 08 71 00"* | `REPORT_KEYNOTE_FILE` | `SET_FAMILY_TYPE_VALUES` (~890) | 4th · 9 · 5 |
+| *"what duct size is this"* | `EDIT_MEP_SIZES` | `REPORT_DUCT_CONDUIT_SIZES` (~80) | 2nd · 1 · 10 |
+| his #13 *"Change the 250x250 ducts to RGB(185,193,186) in the view ..."* | `AUTO_SIZE_MEP` | `OVERRIDE_GRAPHICS_IN_VIEW` (~190) | 2nd · 1 · none |
+| his #37 *"Colour all the louvres red and the rest grey ..."* | `SET_CATEGORY_GRAPHICS` | `HIGHLIGHT_VS_REST` (~240) | 4th · 1 · none |
+| his #50 *"When you colour ducts or duct accessories, colour their insulation too."* | `APPLY_COLOR_FILL_SCHEME` | `HIGHLIGHT_VS_REST` | 3rd · 1 · 9 |
+| his #39 *"How do I stop ducts overlapping the ceiling?"* | `MEASURE_CEILING_HEIGHT` | `FIND_CLASHES` (~490) | 9th · 1 · none |
+| his #76 *"Find the VCDs."* | `FIND_VIEWS` | `SELECT_BY_PARAMETER_VALUE` (~570) | 2nd · 1 · none |
+| his #31 *"These four duct accessories are not on any duct layout plan ..."* | `FIT_MEP_JOINTS` | `FIND_VIEWS_SHOWING_ELEMENT` (~140) | 3rd · 2 · none |
+| his #8 *"What is the biggest space?"* | `READ_SPACE_LOADS` | `REPORT_ROOM_SPACE_DATA` (~360) | 6th · 2 · none |
+
+**Not every card here is long** - `REPORT_DUCT_CONDUIT_SIZES`, `FIND_VIEWS_SHOWING_ELEMENT` and `OVERRIDE_GRAPHICS_IN_VIEW` are short, and the owner's long sentences are far by nearness to many cards - so an answer of (a) would not reach all of them; each would be measured on its own. The ranks come from `heron_retrieve.retrieve` on a store built from the branch, lexical; the first pick from `tools/score-routing.py --sentences`, 1,562 sentences, origin/main `2abfe1d` against the branch.
+
+**Nothing is changed until this is answered.** **Not checked:** what (a) moves on the other cards' sentences; the owner's PC (it ranks on the same search and should answer the same).
+
+**Answered, being applied - the question stays open until every long read card above has been measured on its own.** The owner on issue [#1625](https://github.com/Ajmalpshaik/Heron-AI/issues/1625), 2026-12-03: *"Yes - shorten the purpose text of the long read cards so short questions can reach them (Q-108). The change is measured main vs branch with 0 bad routing moves."* - that is (a). Each card is shortened and measured in its own change; whoever measures the last one writes its Answer paragraph and promotes the rule into [DECISIONS.md](../DECISIONS.md).
+
+- **Session S43, 2026-12-03 - `SELECT_BY_PARAMETER_VALUE` (purpose 572 -> 192 words) and `REPORT_LEVEL_ELEVATIONS` (1,016 -> 67).** The old text is kept word for word as a comment under each purpose, where the search does not read it; impl/ is unchanged, so each card keeps its state and version (words only - [`heron-fragment-edit-checker`](../../.claude/agents/heron-fragment-edit-checker.md)). Measured with `tools/score-routing.py --sentences`, lexical, main `7c88bfa` against the branch, on 5,462 sentences: [`tests/data/routing-sentences-2026-12-03-s43.yaml`](../../tests/data/routing-sentences-2026-12-03-s43.yaml) (44, frozen before any card was edited), every other committed set, the owner's 79, the plain questions, `tests/test_routing_phrases.py`'s sentences and every declared sentence of every live card, de-duplicated. **21 answers changed - 8 wanted, 0 bad, 13 neutral**; wanted 4,887 -> 4,894 of 5,086; questions reaching a change 75 -> 74 of 335. The owner's 79 answer the same on both (first 41, top three 49). Repaired: *"do our grids match the architect's link"* (was `ACQUIRE_COORDINATES`, ADMIN), *"check the copy monitored levels against the structural model"*, *"is the architect's Level 2 at the same height as mine"*, *"show me all the levels and grids"* (each was a change) and *"check the model before I export IFC"* (Q-107) now reach `REPORT_LEVEL_ELEVATIONS`; *"select the grid called A"* and *"pick out the lights whose Comments say emergency"* reach the select card. **Measured again after merging main `0e05574`** (S44's five cuts, #1681), 5,478 sentences: **22 changed - 9 wanted, 1 bad, 12 neutral**; wanted 4,896 -> 4,903 of 5,095; questions reaching a change 74 -> 73 of 341; the owner's 79 the same on both (first 42, top three 49). The bad one is not either card's sentence: *"check if automatically embed is enabled on this curtain wall"* goes from `REPORT_CURTAIN_WALL_TYPE` to `SET_CURTAIN_WALL_EMBED`, a change - the two are 0.003 apart by words on main and bm25 divides by the library's average length, so S44's cuts and these together tie them; either card cut alone keeps the read first. Recorded as [row 5b-2138](../fragment-issues/row-5b-2138.md), issue [#1682](https://github.com/Ajmalpshaik/Heron-AI/issues/1682), and repaired in the same change on the coordinator's word: the sentence is declared on `REPORT_CURTAIN_WALL_TYPE`, the read that answers it (D-86). **Final measurement, main `896be0e` against the branch, 5,478 sentences: 20 changed - 8 wanted, 0 bad, 12 neutral**; wanted 4,896 -> 4,903 of 5,095; questions reaching a change 74 -> 73 of 341; the owner's 79 the same on both.
+- **What it showed about (a).** Shortening is not enough for every card. *"Select the level called Level 3"* and *"pick the grid named B"* still reach `CREATE_LEVELS` and `CREATE_LINEAR_DIMENSION`: with even an EMPTY purpose the select card stays 10th by nearness for the first (measured offline with the search's own encoder over every live card), because its 47 utterances - VCDs, curtain walls, ducts - now set its vector, not its purpose. *"What is the elevation of Level 2"*, *"at what height is Level 4"* still reach `CREATE_LEVELS`, and four grid-against-link questions still miss the datum card, each now reaching a read (Q-108's table and [row 5b-2058](../fragment-issues/row-5b-2058.md)). And a shorter purpose raises the card's WORDS score on every sentence that shares a word with it (bm25 favours a short text): the first cut, 130 words, sent *"set the Comments of the selected lights to check"* and *"change the Description parameter of these grilles"* off `WRITE_ELEMENT_PARAMETERS`, until "selected" and "parameter" were kept out of the purpose and it was left at 192 words. Each card shortened after this one needs the same full measurement, not a spot check.
+
+---
+
+### 🟡 Q-109 — Should a standards packet also read the pinned project's own documents - each under its own label, or with the project's rule put first - once the model's id is proven in Revit? *(asked 2026-12-03, from WN-8 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005))*
+
+**Tracked as GitHub issue [#1634](https://github.com/Ajmalpshaik/Heron-AI/issues/1634) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** WN-8 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005): item 5 of the PC queue of 2026-09-09, *"the project knowledge scope"* ([the archived handover](../handover-archive/2026-11-24-the-long-handover-kept-whole-when-handover-was-cut-to-one-page.md)). Read in the code 2026-12-03, not run: `_Open._prepare` in [`heron_brain.py`](../../mcp/server/heron_brain.py) opens only the GLOBAL store (`SCOPE.open_scope(SCOPE.GLOBAL)`, twice - the open and the reopen after a rebuild). That is right for the tool library, which is one library for every project ([10 §2](../10-memory-and-knowledge.md#2-project-context-isolation)). It also means `heron_context` reads document clauses from the GLOBAL store alone, and its situation part says `knowledge scope: global` on every packet: a document a modeller kept *"for this project only"* never reaches a standards packet. `heron_standards` already reads the project's store when it is given the pinned model's key - one store open at a time, each answer under its own label, no winner chosen ([`heron_conflict.py`](../../brain/heron_conflict.py)).
+
+**What is decided, and what is not.** [10 §2](../10-memory-and-knowledge.md#2-project-context-isolation) rule 2: the scope is resolved from the active Revit model before anything is read. [20 §2](../20-knowledge-trust-and-conflict.md#2-knowledge-hierarchy): project knowledge comes first and must never silently replace the company default - and as built that order is named and **not applied**. Nothing says whether a context packet reads one scope or several, or which comes first. The key that names a project's store is the model's own id ([D-113](../decisions/D-113.md), still **Proposed**), which Revit 2020 to 2023 do not have ([Q-60](tier-2.md)). That it stays the same across a save, a rename and a move of the model is NEEDS-CHECKING [A11](../needs-checking/group-a.md), issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968), **never run in Revit**.
+
+**The question, in a modeller's words: when the chat is pinned to a project that has its own documents, should Heron's standards packet read them too - and if so, beside the company and general ones, or ahead of them?**
+
+- **(a) Both, each under its own label** - the packet reads the general store as today, then the pinned project's store, and shows the project's clauses as their own part, saying which project they came from; no winner, as `heron_standards` does. Where the model has no id (Revit 2020 to 2023, an old add-in) the packet says the project's documents were not read. **Cost:** a second store opened per packet; waits for A11 to pass in Revit and D-113 to be accepted.
+- **(b) Project first** - the same two reads, and the project's clause is put ahead, the packet saying it differs from the company default (20 §2 applied). **Cost:** the first place the order is applied, against today's rule that nothing picks a winner; the same wait as (a).
+- **(c) Leave it** - project documents reach a chat only through `heron_standards`; the packet keeps saying `knowledge scope: global`. **Cost:** a standard kept for this project is never in the packet the host plans from.
+
+**Recommended: (a)** - it keeps one project's knowledge in its own store and its own label, matches what `heron_standards` already does, and decides no winner the owner has not chosen.
+
+**Nothing is changed until this is answered, and A11 has passed.** **Not checked:** any of it in Revit; whether any other brain tool that opens the store through `_Open` needs the project's documents too.
+
+**Answer:** (a), on 2026-12-03 - the owner, on [issue #1634](https://github.com/Ajmalpshaik/Heron-AI/issues/1634#issuecomment-7376326360): *"(a) - a standards packet reads both stores, each under its own label, no winner - built only after check A11 (#968) passes on a real Revit (Q-109). Until then nothing changes."* Recorded as [D-215](../decisions/D-215.md). **Nothing is built yet: it waits on [A11](../needs-checking/group-a.md) (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)) passing on a real Revit.** Until then the packet reads the general store alone and says `knowledge scope: global`, as today.
+
+---
+
+### 🟡 Q-110 — The family method is named beside hundreds of requests that never say "family". Offer it only when the request says "family", and name a second method only when it matches as well as the first? *(asked 2026-12-03, from row 5b-2094)*
+
+**Tracked as GitHub issue [#1637](https://github.com/Ajmalpshaik/Heron-AI/issues/1637) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2094](../fragment-issues/row-5b-2094.md), issue [#1544](https://github.com/Ajmalpshaik/Heron-AI/issues/1544). `heron_lookup` names up to two job methods beside its answer ([`heron_skill.methods_for`](../../brain/heron_skill.py)): any method that uses one of the tools the search returned and shares one word with the request. The family method [`family-creation`](../../brain/skills/family-creation.yaml) uses many tools and its example sentences say *material*, *duct*, *connector*, *equipment*, *parameter* and *no*, so it is named beside *"what connectors does this pump have"*, *"list the materials in this model"* and *"make a schedule of the mechanical equipment"*. On 2026-12-03 (session S33, main `98c91421`, the one search every PC uses, no Revit) 1570 requests were run through `heron_brain.lookup` - every question and sentence in `tests/data` and every method's own example sentences - and **227 that never say "family" named the family method**: 166 through the word *material*, 41 through *duct*. *"Which toilet has no exhaust"* is fixed by this change (the tool it linked through is held back - nothing else moved).
+
+**What was measured for the rest, replayed over the same 1570 requests:**
+
+- Holding more of its tools back - the row's own finding, again: each tool held back frees the place and another method takes it.
+- **A rule for every method** - a request must share a word of the method's name, or one most of its example sentences say: 634 or 617 requests move, and 12 or 11 of the methods' own example sentences stop naming their method. Refused, as row 5b-2090 refused the same kind of rule.
+- **The family method only for a request that says "family"** (every one of its 13 example sentences says it): it is named 309 times, then 83, and no method loses its own sentence. But in 35 requests another method takes the freed second place - *mass-family-creation* beside *"list the materials in this model"*, *tag-family-creation* beside *"make a schedule of the mechanical equipment"*. The same word rule on every family method is refused: 10 of their own example sentences would lose their method, because they do not say "family" (*"make a pipe tee fitting that works with routing preferences"*).
+- **A second method only when it shares as many of the request's words as the first**: alone, 484 requests keep one method in place of two, nothing new is named, no method loses its own sentence; the family method 309 to 205.
+- **The two together**: 641 requests move, the family method 309 to 43, 18 requests that named a method name none, and a few still gain another family method (*mass-family-creation* in 3).
+
+**Already true without a change:** a request the host marks as a question (`heron_lookup` with `question` true, and every lookup `revit_read` makes) is never named a method that changes the model ([D-128](../decisions/D-128.md), row 5b-650). Asked that way, *"what connectors does this pump have"*, *"list the materials in this model"* and *"which toilet has no exhaust"* already name no family method. *"Make a schedule of the mechanical equipment"* is a change, so the rule does not reach it.
+
+**The question, in a modeller's words: when you ask Heron something that is not about building a family, the family method still shows beside the answer. How strict should Heron be about which job methods it names?**
+
+- **(a) The family method only when you say "family".** A new line on the method lists the word a request must say; only the family method gets it. **Cost:** a request like *"make an air terminal with a duct connector"* (no word "family") loses the method, and the freed second place goes to another weak match in 35 of the 1570.
+- **(b) (a), and a second method only when it matches as well as the first.** **Cost:** most answers name one method, not two - 641 requests change - and 18 that named a weak method name none.
+- **(c) Leave it.** The host's question mark already clears the three questions. **Cost:** a change request like the schedule one keeps the family method beside it, and so do the 227.
+
+**Recommended: (b)** - (a) alone only moves the problem to another method, which is what this row was opened for; the second-place rule is what stops that.
+
+**Nothing is changed until this is answered.** **Not checked:** the owner's PC (it ranks on the same search and should answer the same); any Revit release but the lookup's default; the live lookup after (a) or (b) - both were measured by replaying `methods_for` over the recorded lookups, which reproduced the live run with no difference; whether a host sets `question` the way the tool asks.
+
+**Answer:** (b), on 2026-12-03 - the owner, on [issue #1637](https://github.com/Ajmalpshaik/Heron-AI/issues/1637#issuecomment-7376324750): *"(b) - offer the family method only when the request says 'family', and name a second method only when it matches as well as the first (Q-110)."* Recorded as [D-216](../decisions/D-216.md) and built the same day by session S45 (row [5b-2094](../fragment-issues/row-5b-2094.md), issue [#1544](https://github.com/Ajmalpshaik/Heron-AI/issues/1544)): a method's `offered-when-said` lists the words a request must say, and [`methods_for`](../../brain/heron_skill.py) names a second method only when it shares as many of the request's words as the first. **One step past (a)'s wording, said plainly:** with only `family-creation` held to "family", `mass-family-creation` took the freed place beside *"list the materials in this model"* and `tag-family-creation` beside *"make a schedule of the mechanical equipment"* - the move this question was asked to stop. So the twelve other methods that build a family hold to "family" too, each with one word of its own where one of its own sentences does not say it (*adaptive*, *component*, *mass*, *fitting*, *pattern*, *profile*). If you want `family-creation` alone, those twelve lines are deleted and nothing else changes. **Measured** (`heron_brain.lookup`, 1600 requests - every question and sentence in `tests/data` and every method's own example sentences - `origin/main` `7c88bfa2` against the branch, lexical, no Revit): no request's answer moved; no method lost one of its own sentences; the family method is named 296 times, then 40, every one a request that says "family" (222 of the 296 did not); answers naming two methods 873, then 297; requests naming any method 1154, then 1105; 632 requests' methods changed. The row's three requests name no family method: *"what connectors does this pump have"* none, *"list the materials in this model"* `visualise-a-view`, *"make a schedule of the mechanical equipment"* `drawing-set`. **Cost, as the question said:** a tie still names two weak methods (*"we do not have a brass material yet, make one"*: `visualise-a-view` and `scan-to-bim`), and a misspelt family request (*"creat famly of a box"*) names none.
+
+---
+
+### ✅ Q-111 — Elements a step took from a linked model are refused by every next step. Let a reading tool that says so take them, in the link's own model and with the link's placement - or leave the refusal? → **(a), only a reading tool whose card says so** *(asked 2026-12-03, from row 75 part (3), answered 2026-12-03)*
+
+**Tracked as GitHub issue [#1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 75](../fragment-issues/section-5-rows-051-075.md) ([full row](../fragment-issues-archive/proving-defects-051-075.md#row-75)), issue [#933](https://github.com/Ajmalpshaik/Heron-AI/issues/933), part (3): *"a carried value usable in its own document - a build"*. Read in the code 2026-12-03 (session S41, main `2abfe1d1`), not run, no Revit. Today `RevitFragment.Remember` keeps a carried element list as ids, with the TITLE of any other model they came from (`Chain.Elsewhere`); the binder refuses that need by name before anything is looked up (`HeronBindingNote.CarriedFromElsewhere`, `needs_unbound`, *NOTHING WAS BOUND*). So *"select the beams in the structural link"* ([`select-from-link`](../../brain/fragments/select-from-link/fragment.yaml), PROVEN) works alone, and *"... then list their sizes"* is refused at the second step. That refusal is safe and stays whatever is chosen here. Part (3) asks for the next step to be able to USE those elements, and the row does not say how. Three things it leaves open:
+
+- **Which tools may take them.** A linked model cannot be changed from the host, and a tool written for this model may look an element up by its number in this model (`doc.GetElement`). Counted 2026-12-03 over the cards not DEPRECATED: 87 READ cards take an element list from the chain, and 42 of them call `doc.GetElement` somewhere in their C# (not read whether on the handed-in element); 199 cards that are not READ take one.
+- **Where the elements are.** A link placed with an offset or a rotation has its elements in its own coordinates. `select-from-link` already hands on `linkTransform`; no consumer reads it.
+- **Which copy of the link.** One linked file placed twice is one model and two placements. `select-from-link` names one placement (a name matching several is refused), and the chain keeps only the model's title.
+
+**The question, in a modeller's words: after Heron picks elements inside a linked model, should the next tool be able to read them - their sizes, parameters, where they are - or should Heron keep refusing and say so?**
+
+- **(a) Only a reading tool that says it can.** A card's need may say it takes elements from a linked model; only a READ card may say so, and only after its C# is read for `doc.GetElement` and coordinates. The chain keeps which link placement the elements came from (its id, and the linked model by identity as row 5b-1164 did for the host - never a title); the binder looks the ids up in THAT model and hands the tool the link's placement beside them. Every other tool keeps today's refusal, word for word. **Cost:** a new contract word and a change to the binder and the chain; each card that opts in is a change of its own, back to DRAFT with a Revit run owed (a linked model placed with a rotation, and the same file placed twice).
+- **(b) Every reading tool takes them.** The same binder change, with no word on the card. **Cost:** a READ card that looks an element up in this model, or measures against this model's geometry without the link's placement, gives a wrong answer with no refusal - the failure row 75 was opened for.
+- **(c) Leave the refusal.** Linked elements are reached only by tools that open the link themselves (`select-from-link`, `copy-from-link`, `find-clashes` with links asked for). **Cost:** a two-step job on a linked model - pick, then read - stays impossible; row 75 part (3) is closed as not wanted.
+
+**Recommended: (a)** - it lets the jobs that are safe happen, keeps the refusal for everything else, and never lets a tool see a linked element it was not written for.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit; which of the 87 READ cards would be safe to opt in (each needs its C# read); whether `Selection.GetReferences` (2023 and later) is the right way to take a linked element from a selection - that is row 5b-202's subject, issue [#946](https://github.com/Ajmalpshaik/Heron-AI/issues/946), not this question.
+
+**Answer:** (a), on 2026-12-03 - *"(a) - a reading tool takes an element from a linked model only when its card opts in (Q-111)"*, the owner's answer relayed by his orchestrator session in [issue #1650](https://github.com/Ajmalpshaik/Heron-AI/issues/1650#issuecomment-7376325176). Promoted to [D-217](../decisions/D-217.md). Built the same day by session S46, not run in Revit: a need says `linked: read` (only on a READ card, only an element list handed on - checked by `heron_fragment.linked_problems`); on a read the add-in looks the carried ids up in that link's own model through the placement the chain recorded (the link instance's id and the linked model's key, never a title), and a `linked: placement` need is handed that placement. A file linked twice is read only when the step's own `linkTransform` names one placement; otherwise the opted-in card is refused, saying so. Every other card keeps the refusal word for word. The first card to opt in is `count-elements` (version 2, held at DRAFT with its unchanged proof): it reads `elements.Count` and nothing else. The Revit runs owed are NEEDS-CHECKING [Group RU](../needs-checking/group-ru.md), issue [#1671](https://github.com/Ajmalpshaik/Heron-AI/issues/1671).
+
+---
+
+### 🟡 Q-112 — Three read methods end by selecting what they found in Revit. Is that selection step also allowed in a read method, like a report step is? *(asked 2026-12-03, from row 140)*
+
+**Tracked as GitHub issue [#1706](https://github.com/Ajmalpshaik/Heron-AI/issues/1706) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 140](../fragment-issues/section-5-rows-126-150.md), issue [#959](https://github.com/Ajmalpshaik/Heron-AI/issues/959). The owner answered row 140 on 2026-12-03 ([D-244](../decisions/D-244.md)): a QA sweep that ends in a sentence is a READ that reports, and a step that changes nothing - REPORT_FINDINGS, DESCRIBE_BLANK_PARAMETERS, SUGGEST and below - is allowed in a READ or ANALYZE method. `tools/prove-skill.py` no longer names those. **What the answer did not cover:** since 2026-11-28 `check-connectivity` (ANALYZE), `find-blank-parameters` (READ) and `trace-system` (ANALYZE) also list `SET_SELECTION` (EXECUTE) in their needs - the step that selects what was found, through `revit_show`. It changes what is selected on screen, not the model. `python tools/prove-skill.py --plan-only` still names it in all three: *"SET_SELECTION is EXECUTE, 2 rung(s) above this skill's own ANALYZE"*.
+
+**Already true without a change:** a skill's declared risk reaches no gate anywhere (row 140, measured by reading); `revit_show` runs the selection under its own risk, and a question's ceiling ([D-128](../decisions/D-128.md)) keeps EXECUTE in, because it changes nothing in the model.
+
+**The question, in a modeller's words: at the end of a model check, Heron selects what it found so you can look at it. Should the checker treat that selection like a report step - allowed in a read method?**
+
+- **(a) Yes, allowed.** The allowed case in `tools/prove-skill.py` goes up to EXECUTE for a READ or ANALYZE method. **Cost:** an EXECUTE step that does more than select - isolating, zooming - would also pass the check without being named.
+- **(b) Yes, but `SET_SELECTION` only.** The allowed case names that one capability. **Cost:** one named exception in the checker.
+- **(c) No - keep it named.** The checker keeps reporting it; the three methods stay BLOCKED in `prove-skill.py` for it. **Cost:** a blocker that is never fixed, because raising the methods' risk is the forbidden move.
+
+**Recommended: (b)** - it lets the one step that is plainly safe pass, and every other EXECUTE step is still named.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit; whether another READ or ANALYZE method lists an EXECUTE step other than `SET_SELECTION`.
+
+---
+
+### 🟡 Q-113 — "Select the level called Level 3" and "pick the grid named B" still reach a tool that changes the model, after the select tool's description was shortened. Write those two sentences into the select tool, or leave them? *(asked 2026-12-03, from rows 5b-2124 and 5b-2125)*
+
+**Tracked as GitHub issue [#1751](https://github.com/Ajmalpshaik/Heron-AI/issues/1751) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2124](../fragment-issues/row-5b-2124.md) and [row 5b-2125](../fragment-issues/row-5b-2125.md), issue [#1616](https://github.com/Ajmalpshaik/Heron-AI/issues/1616). The owner answered Q-108 (above) (a): shorten the description. Session S43 did, for [`SELECT_BY_PARAMETER_VALUE`](../../brain/fragments/select-by-parameter-value/fragment.yaml) (572 words to 192), and the two sentences did not move: *"select the level called Level 3"* still reaches `CREATE_LEVELS` and *"pick the grid named B"* `CREATE_LINEAR_DIMENSION`, both changes. Session F4 (2026-12-03, a cloud container, no Revit, `brain/heron_retrieve.py`'s ranks on a store built from branch `claude/f4-routing`, lexical) tried lines in a modeller's own words on the select card - *"pick a grid by the letter on its bubble"*, *"pick a level by the name on its head"*, *"pick grid 1 by its name"* - and none moved either sentence. Only lines in the rows' own shape moved anything: *"pick the grid named A"* moved *"pick the grid named B"* to the select card, and *"select the Roof level by its name"* moved held-out *"pick the level named Roof"* - each a one-word change of the sentence it moved, which is Q-108's (b), not chosen. *"Select the level called Level 3"* moved for none of them (the card is first by words and 5th to 9th by nearness; its example sentences about VCDs, ducts and curtain walls set its nearness, as S43 found). Nothing was kept; the card is unchanged.
+
+**The question, in a modeller's words: the select tool's description is short now, and these two requests still go to a tool that creates levels or dimensions. Should Heron write these exact requests into the select tool, or leave them?**
+
+- **(a) Write the two sentences in.** *"select the level called Level 3"* and *"pick the grid named B"* go into the select card's example sentences and are answered word for word. **Cost:** only those two wordings are fixed; *"pick the level named Roof"*, *"highlight grid line 4"* and the next modeller's words still miss, and these two sentences stop testing anything - the held-out ones in [`routing-sentences-2026-12-03-f4.yaml`](../../tests/data/routing-sentences-2026-12-03-f4.yaml) keep measuring.
+- **(b) A select tool of its own for levels and grids by name.** A small card that picks one level or grid by the name its head or bubble shows, so its words are only about that. **Cost:** a second card for part of the select tool's job - a duplicate check, new C#, and a Revit proof before it is offered.
+- **(c) Leave it.** Close both rows as a known limit. **Cost:** the modeller is offered a tool that creates; it still stops at Revit's Keep or Discard box, and `CREATE_LEVELS` asks for an elevation the sentence does not give.
+
+**Recommended: (a)** - it is the smallest change that stops these two requests reaching a change, and the held-out sentences still show whether other wordings move.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
+
+---
+
+### 🟡 Q-114 — Grid checks against a link miss the datum tool, and every line that brings them to it also pulls "copy the architect's grids into our model" onto that read. Accept that trade, give the link check a tool of its own, or leave it? *(asked 2026-12-03, from row 5b-2058)*
+
+**Tracked as GitHub issue [#1752](https://github.com/Ajmalpshaik/Heron-AI/issues/1752) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2058](../fragment-issues/row-5b-2058.md), issue [#1460](https://github.com/Ajmalpshaik/Heron-AI/issues/1460). After the datum merge and S43's shorter purpose, on the one search every PC uses ([D-203](../decisions/D-203.md)): *"are our grids in the same place as the linked model's"* and *"are the copy-monitored grids still where the link has them"* reach `LIST_GRIDS`, *"check the levels against the structural link"* `CHECK_LINK_COORDINATES` (reads), and *"do the structural grids line up with ours"* and held-out *"compare our grid positions with the structural model"* reach `CREATE_GRIDS`, a change. [`REPORT_LEVEL_ELEVATIONS`](../../brain/fragments/report-level-elevations/fragment.yaml) is first by words for each and far down by nearness - its example sentences are about level heights. Session F4 (2026-12-03, a cloud container, no Revit, branch `claude/f4-routing`, lexical) added five lines in a modeller's words - *"are the grids where the linked model has them"*, *"compare the grids with the link"*, *"which copy-monitored grids have moved"*, *"do the grids in the link agree with ours"*, *"is any grid out of position against the link"* - and measured with `tools/score-routing.py --sentences` on 5,958 sentences against main: seven of the eight link questions in [`routing-sentences-2026-12-03-f4.yaml`](../../tests/data/routing-sentences-2026-12-03-f4.yaml) reached the datum read and none reached a change, **but four answers went the wrong way**: *"I need the architect's grids in our file"*, *"get the architect's grids into our model"* and *"pull the levels in from the linked structural model"* went from `COPY_ELEMENTS_BETWEEN_DOCUMENTS` (the copy they ask for) to the datum read, and *"what grids are in this model"* from `LIST_GRIDS` to it. Every one of the 31 subsets of those five lines that moved any link question cost at least one of the four (ranks from `brain/heron_retrieve.py`), and other lines tried - about datums, levels, alignment - moved nothing or cost the same; lines on the copy card did not hold it (it wins *"I need the architect's grids in our file"* on main by 0.001 in fused score, first by words and 13th by nearness). Nothing was kept; the card is unchanged.
+
+**The question, in a modeller's words: when a modeller asks whether our grids match the linked model, Heron offers the grid list or the grid-making tool instead of the check. The words that fix it also make "copy the architect's grids into our model" land on the check. Which do you want?**
+
+- **(a) Accept the trade.** Keep the five lines: grid and level checks against a link reach the datum read; a few requests to copy grids or levels from a link reach that read too, which reports and changes nothing, and the modeller asks again for the copy. **Cost:** a copy request answered by a report - four answers measured wrong, against the rule of 0 wrong moves.
+- **(b) A link check of its own.** Split the grid-and-level-against-a-link check back out of `REPORT_LEVEL_ELEVATIONS` into a small read card whose words are only about that (undoing part of the datum merge, [row 5b-1878](../fragment-issues/row-5b-1878.md) (C)). **Cost:** a card to write, its C# and a Revit proof before it is offered; a duplicate check against the datum card.
+- **(c) Leave it.** **Cost:** *"do the structural grids line up with ours"* - a question - keeps reaching `CREATE_GRIDS`, a change; it still stops at Revit's Keep or Discard box.
+
+**Recommended: (b)** - it is the only one that brings the check its own questions without sending another job's requests to it; (a) breaks the 0-wrong-moves rule every routing change keeps.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
+
+### 🟡 Q-115 — "Which faces of this mass already have a curtain system" reaches the tool that MAKES a curtain system, because no read answers it. Teach the curtain read to take a mass, build a small read of its own, or leave it? *(asked 2026-12-03, from row 5b-2028)*
+
+**Tracked as GitHub issue [#1769](https://github.com/Ajmalpshaik/Heron-AI/issues/1769) since 2026-12-03** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2028](../fragment-issues/row-5b-2028.md), issue [#1365](https://github.com/Ajmalpshaik/Heron-AI/issues/1365). On the one search every PC uses ([D-203](../decisions/D-203.md)), *"which faces of this mass already have a curtain system"*, *"does this mass face have a curtain system on it"* and session F9's held-out *"is there a curtain system on any face of this mass"* and *"which mass faces are already covered by curtain systems"* reach [`CREATE_CURTAIN_SYSTEM`](../../brain/fragments/create-curtain-system/fragment.yaml), a change - first by words and by nearness. [`REPORT_CURTAIN_ELEMENTS`](../../brain/fragments/report-curtain-elements/fragment.yaml) is second, but it reads a curtain system the modeller hands it, face by face; it does not take a mass and say which of its faces carry one. `CREATE_CURTAIN_SYSTEM` version 2 lists a mass's faces, and which already carry a curtain system, only in its dry run - the reply of a tool that changes the model. So no card word can send the question to a tool that answers it: a line on the curtain read would claim a job its C# does not do. Measured 2026-12-03 by session F9 in a cloud container (no Revit), `tools/score-routing.py --sentences` and per-sentence probes, lexical, on [`routing-sentences-2026-12-03-f9.yaml`](../../tests/data/routing-sentences-2026-12-03-f9.yaml).
+
+**The question, in a modeller's words: when a modeller asks which faces of a mass already have a curtain system, Heron offers the tool that puts one on. Which do you want?**
+
+- **(a) Teach the curtain read to take a mass.** [`REPORT_CURTAIN_ELEMENTS`](../../brain/fragments/report-curtain-elements/fragment.yaml) also accepts a mass or generic model, finds the curtain systems on its faces and lists the faces with and without one. **Cost:** its C# changes, so the PROVEN card goes back to DRAFT with a version bump and owes a Revit run with a negative case.
+- **(b) A small read of its own.** A new read card, "which faces of this mass carry a curtain system", built from the face reading `CREATE_CURTAIN_SYSTEM` already does in its dry run. **Cost:** a card to write, its C#, a Revit proof before it is offered, and a duplicate check against the curtain read.
+- **(c) Leave it.** **Cost:** the question keeps reaching a change. With the host's question flag ([D-128](../decisions/D-128.md)) no write is offered; without it, it still stops at Revit's Keep or Discard box.
+
+**Recommended: (a)** - one curtain read answers every curtain question, and no second tool does half of the same job.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit.
+
+### 🟡 Q-116 — "What is in this sheet list spreadsheet" reaches the tool that MAKES sheets. Close it as handled by the spreadsheet method, give the question to a read, or reword the sheet tool? *(asked 2026-12-04, from row 5b-1937)*
+
+**Tracked as GitHub issue [#1804](https://github.com/Ajmalpshaik/Heron-AI/issues/1804) since 2026-12-04** - the owner answers there.
+
+**Where it comes from.** [Row 5b-1937](../fragment-issues/row-5b-1937.md), issue [#950](https://github.com/Ajmalpshaik/Heron-AI/issues/950), where this choice was first put to the owner in a comment on 2026-11-21 and never answered. Measured again 2026-12-04 by session I5 in a cloud container (no Revit), `heron_lookup` on main `610066f`, lexical (the one search since [D-203](../decisions/D-203.md)): asked plain, *"what is in this sheet list spreadsheet"* reaches [`CREATE_SHEETS`](../../brain/fragments/create-sheets/fragment.yaml) (PROVEN, MODIFY), with `FIND_SHEETS` (READ) 2nd; asked with the host's question flag ([D-128](../decisions/D-128.md)) it reaches `FIND_SHEETS`. The same answer names the job `sheets-from-excel`, whose stage 0 reads the file with `heron_sheet_list` - a Heron tool that reads the spreadsheet in Python and touches no model. No fragment can answer the question: the file is on the modeller's PC, not in Revit. `CREATE_SHEETS` given no numbers and no table makes nothing (its title block has no default), and anything it does make stops at Revit's Keep or Discard box.
+
+**The question, in a modeller's words: when a modeller asks what is in their sheet-list spreadsheet, Heron's search offers the tool that makes sheets, and points at the spreadsheet method whose first step reads the file. Which do you want?**
+
+- **(a) Close it as handled.** The question flag sends it to a read, and without the flag the answer already names the spreadsheet method, whose first step reads the file and changes nothing. **Cost:** a plain-worded question still names a write first in the lookup.
+- **(b) Give it to a read by its words.** Declare the question, or lines like it, on `FIND_SHEETS`. **Cost:** `FIND_SHEETS` reads the sheets in the model, not the file, so it answers a different question; and the sentence stops testing anything.
+- **(c) Reword `CREATE_SHEETS`** so a question about the file does not reach it, measured main against the branch. **Cost:** its words also carry *"make the sheets from this Excel"*, which must keep reaching it; earlier sessions found each wording that moves one moves the other.
+
+**Recommended: (a)** - the right first step is already named in the same answer, and no Revit tool can read the file.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit.
+
+### 🟡 Q-117 — Held-out requests about a level's height, a footprint roof and a family line's lock still miss their tool, and every wording tried moved none of them. Write the questions among them into their read tools word for word, or close them as a limit of the search? *(asked 2026-12-04, from row 5b-1946)*
+
+**Tracked as GitHub issue [#1805](https://github.com/Ajmalpshaik/Heron-AI/issues/1805) since 2026-12-04** - the owner answers there.
+
+**Where it comes from.** [Row 5b-1946](../fragment-issues/row-5b-1946.md), issue [#956](https://github.com/Ajmalpshaik/Heron-AI/issues/956). The row asks that each held-out sentence reach its tool *without declaring these sentences word for word* (they are the instrument). Sessions S38, S44 and F9 (2026-12-03, PRs [#1657](https://github.com/Ajmalpshaik/Heron-AI/pull/1657), [#1681](https://github.com/Ajmalpshaik/Heron-AI/pull/1681), [#1773](https://github.com/Ajmalpshaik/Heron-AI/pull/1773)) each tried lines in the modeller's own words on `REPORT_LEVEL_ELEVATIONS`, `REPORT_FAMILY_FORMS`, `WRITE_ELEMENT_PARAMETERS` and `SET_FAMILY_TYPE_VALUES`, and shortened two purposes under [Q-108](tier-3.md); none moved the row's level, roof or lock sentences, and some lines moved another answer the wrong way, so each was taken back. Measured again 2026-12-04 by session I5 (lexical, main `610066f`): four QUESTIONS still reach a write - *"what is the elevation of Level 2"* and *"at what height is Level 4"* reach `CREATE_LEVELS`, *"are the detail lines in this family locked"* and *"is the arrow line locked to the plane"* reach `LOCK_FAMILY_LINES_TO_PLANES` - and the level-height, footprint-roof, keynote and datum-from-link REQUESTS reach another write.
+
+**The question, in a modeller's words: these requests are the ones Heron keeps for testing, and no change of wording brings them to their tool. Should Heron write the four questions into the read tools that answer them, or leave the row as a known limit?**
+
+- **(a) Write the four questions in.** Declare them on `REPORT_LEVEL_ELEVATIONS` and `REPORT_FAMILY_FORMS`, so a question never reaches a write by those words ([D-86](../decisions/D-86.md)); new held-out wordings keep measuring, and the requests that land on another write stay open as a known limit. **Cost:** those four stop testing anything; the next modeller's wording may still miss.
+- **(b) Close the row as a known limit.** Every write still stops at Revit's Keep or Discard box, and the host's question flag ([D-128](../decisions/D-128.md)) sends a question to a read. **Cost:** a plain question keeps naming a write first.
+- **(c) Leave it open** until a change to the ranking itself is chosen. **Cost:** no such change is planned; the row stays open with nothing to do.
+
+**Recommended: (a)** - it stops four questions reaching a change today, which matters more than keeping them as test sentences.
+
+**Nothing is changed until this is answered.** **Not checked:** any of it in Revit.
+
+### 🟡 Q-118 — "Which pump serves this riser" reaches the tool that MAKES a system, and the one line that sends it to the connection trace also pulls "make a system from this pump and the riser" onto that read. Accept that trade, or leave it? *(asked 2026-12-04, from row 5b-2172)*
+
+**Tracked as GitHub issue [#1819](https://github.com/Ajmalpshaik/Heron-AI/issues/1819) since 2026-12-04** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2172](../fragment-issues/row-5b-2172.md), issue [#1797](https://github.com/Ajmalpshaik/Heron-AI/issues/1797). On the one search every PC uses ([D-203](../decisions/D-203.md)), *"which unit serves these grilles"* and *"which pump serves this riser"* reached [`CREATE_MEP_SYSTEM`](../../brain/fragments/create-mep-system/fragment.yaml), a change, whose identity names "the equipment and what it serves". Session J1 (2026-12-04, a cloud container, no Revit, branch `claude/j1-1797`, lexical) declared both on [`TRACE_CONNECTIVITY`](../../brain/fragments/trace-connectivity/fragment.yaml) and measured with `tools/score-routing.py --sentences` on 5,564 sentences (every committed set, [`routing-sentences-2026-12-04-j1.yaml`](../../tests/data/routing-sentences-2026-12-04-j1.yaml) first, and every live card's own sentences) against main at `4100fa0`, `--revit 2024`. Both lines: questions reaching a change 86 -> 81, **but one answer went the wrong way** - *"make a system from this pump and the riser"*, a request to make a system, went from `CREATE_MEP_SYSTEM` to the trace. The grilles line alone moved 1 question off the change with 0 wrong; the pump line is what costs the create request. The grilles line was kept; the pump line was taken back.
+
+**The question, in a modeller's words: when a modeller asks which pump serves a riser, Heron offers the tool that makes a system instead of the trace. The line that fixes it also makes "make a system from this pump and the riser" land on the trace. Which do you want?**
+
+- **(a) Accept the trade.** Declare *"which pump serves this riser"* on the trace. Four pump-and-riser questions measured reach the trace instead of a change. **Cost:** that one create request is answered by the trace, which reports and changes nothing; the modeller asks again for the system - against the rule of 0 wrong moves.
+- **(b) Leave it.** **Cost:** *"which pump serves this riser"* - a question - keeps reaching `CREATE_MEP_SYSTEM`, a change; it still stops behind the write padlock and Revit's Keep or Discard box.
+
+**Recommended: (a)** - a request answered by a read changes nothing and is asked again; a question answered by a change is the failure D-86 exists to stop.
+
+**Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
+
+### 🟡 Q-119 — "Is the connector loss method set to coefficient" reaches the tool that CHANGES a family connector, and the one line that sends it to the family connector read also pulls two change requests onto that read. Close it on the question flag, or accept that trade? *(asked 2026-12-04, from row 5b-2176)*
+
+**Tracked as GitHub issue [#1827](https://github.com/Ajmalpshaik/Heron-AI/issues/1827) since 2026-12-04** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2176](../fragment-issues/row-5b-2176.md), issue [#1822](https://github.com/Ajmalpshaik/Heron-AI/issues/1822). On the one search every PC uses ([D-203](../decisions/D-203.md)), the question reached [`SET_FAMILY_CONNECTOR_ROLES`](../../brain/fragments/set-family-connector-roles/fragment.yaml), a change. Session J3 (2026-12-04, a cloud container, no Revit, branch `claude/j3-1822`, lexical, the frozen set `tests/data/routing-sentences-2026-12-04-j3.yaml`) declared it on [`REPORT_FAMILY_CONNECTORS`](../../brain/fragments/report-family-connectors/fragment.yaml), which prints each connector's Loss Method: it moved there, and so did *"change the pipe connector loss method to specific loss"* and *"make the connector loss method coefficient"* - 2 bad moves - so the line was taken back. Session J2 (PR [#1823](https://github.com/Ajmalpshaik/Heron-AI/pull/1823)) met the same trade with a second loss-method line and dropped it too. The row's other sentence, *"what is the pressure drop on this connector"*, was fixed in the same change with 0 bad moves. Asked through `heron_lookup` with the question flag ([D-128](../decisions/D-128.md), `question: true`) on this checkout, the sentence reached `REPORT_FAMILY_CONNECTORS`; without it, `SET_FAMILY_CONNECTOR_ROLES`, which is DRAFT, so `revit_change` refuses it until it is proved ([D-117](../decisions/D-117.md)).
+
+**The question, in a modeller's words: when a modeller asks whether a family connector's loss method is Coefficient, Heron's plain search offers the tool that changes connectors. The line that fixes it also makes two "change the loss method" requests land on the report. Which do you want?**
+
+- **(a) Close it on the question flag.** The host marks a question, and the write is then never offered - measured above. **Cost:** a lookup without the flag still names the write first.
+- **(b) Accept the trade.** Declare the question on the read. **Cost:** two change requests are answered by a report, which changes nothing; the modeller asks again - against the rule of 0 wrong moves.
+- **(c) Leave it open** until the family connector read or write is reworded. **Cost:** each wording tried so far (J2, J3) moved a change request too.
+
+**Recommended: (a)** - the flag already keeps the write out, the write cannot run until it is proved, and (b) breaks two change requests to mend one question.
+
+**Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).

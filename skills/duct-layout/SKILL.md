@@ -1,7 +1,7 @@
 ---
 name: duct-layout
 description: "Duct a unit to its diffusers. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"connect the diffusers to the units\"; \"duct the diffusers to the fan coil unit\"; \"draw the supply duct from the unit to the diffusers\"; \"connect all the diffusers to these units with duct\"; \"run the ductwork from each unit to its room\"."
+when_to_use: "When the modeller asks for this job, in words like: \"connect the diffusers to the units: draw the supply duct and run it to each\"; \"duct the diffusers to the fan coil unit: run the supply ductwork to each\"; \"draw the supply duct from the unit to the diffusers\"; \"connect all the diffusers to these units with duct\"; \"run the ductwork from each unit to its room\"."
 ---
 
 # Duct a unit to its diffusers

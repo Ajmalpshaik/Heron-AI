@@ -1,7 +1,7 @@
 ---
 name: find-blank-parameters
 description: "Which of these is missing something. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"which ducts have no system name\"; \"find the blank parameters\"; \"what is missing before I issue this\"; \"check for empty values\"."
+when_to_use: "When the modeller asks for this job, in words like: \"which ducts have no system name - find the blank parameters\"; \"find the blank parameters\"; \"what is missing before I issue this - find the blank parameters\"; \"check for empty values and find the blank parameters\"."
 ---
 
 # Which of these is missing something

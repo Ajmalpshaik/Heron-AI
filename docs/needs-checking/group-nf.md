@@ -30,7 +30,7 @@ by `tools/batch-prove.py --dry-run` (20 WOULD RUN); its upper-case ids are place
 
 **The models - SAVED scratch families, never the owner's own** (not the KDF diffuser, not
 `Diffuser Flow Arrow_DRAFT.rfa`). Revit 2020, all under `%TEMP%\heron-work\family-2d-widen`. Every call with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **The arrangement (NF0), made with Heron's own PROVEN tools and KEPT:**
 - *"Heron NF Arrow"* - File, New, Family, metric Detail Item. `ADD_FAMILY_PARAMETERS` a length type parameter "Arc
@@ -112,7 +112,7 @@ await the owner's signature.
 `SET_FAMILY_FORM_SUBCATEGORY` version 2 on NF7b, `LABEL_FAMILY_RADIUS` version 6 on NF10 and
 `SET_FAMILY_FORM_VISIBILITY` version 2 on NF6. **Revit 2024, the same day:** each carries a `proof.releases`
 entry signed by Ajmal PS - session 13164, the scratch files "R24 Generic" and "R24 Project", both halves rolled
-back (the 2024 section of the [work note](../work-notes/investigations/2026-11-11-family-2d-capabilities.md)).
+back (the 2024 section of the work note *(retired 2026-12-04, row 5b-2146 - its findings on the cards it names and in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*).
 **`PLACE_DETAIL_COMPONENTS` is proved on its PROJECT path on both releases; a detail item placed in a family's own
 view, NF2, has no run that held** - [FRAGMENT-ISSUES row 5b-1499](../fragment-issues/section-5b-rows-1476-1500.md)
 stays open for it. Still open: NF2; NF1's and NF6's own negatives; NF12's second size; NF13 (second route). "Each went back to DRAFT" and

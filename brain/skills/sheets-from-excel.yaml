@@ -216,9 +216,9 @@ stages:
 # The owner's own words: docs/48 section 5 item 7 and its section 2 row, and
 # the request the modeller is to make (the owner's brief of 2026-11-09).
 utterances:
-  - Sheets from Excel
-  - read the sheet list from a spreadsheet, preview, create
-  - make the sheets from this Excel
+  - create the sheets from the sheet list in Excel
+  - read the sheet list from a spreadsheet, preview, then create the sheets
+  - make the sheets from this Excel, read the sheet list first
 
 # CAPABILITIES, never fragment ids. heron_sheet_list, revit_families,
 # revit_sheets and revit_view_image are Heron tools of their own, not

@@ -29,11 +29,11 @@ table. Written 2026-11-12, from those records.*
 Model template, saved as "Heron Sketch Lock Test" under `%TEMP%\heron-work\sketch-lock`, Revit 2020. The job
 file is [`tools/jobs/lock-form-sketch-na-2026-11-10.yaml`](../../tools/jobs/lock-form-sketch-na-2026-11-10.yaml)
 (`--dry-run` reads it back and sends nothing); its header has the arrangement. Every line with
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
-| **NA0** | *Open and arrange, KEEP it.* The scratch family; its planes, the sweep and the circle extrusion as the job file's header says, made with Heron's own tools; record both forms' ids into the job file. Save | The title bar names the scratch family; the sweep's faces carry NO locks |
+| ~~**NA0**~~ | *Open and arrange, KEEP it.* The scratch family; its planes, the sweep and the circle extrusion as the job file's header says, made with Heron's own tools; record both forms' ids into the job file. Save | The title bar names the scratch family; the sweep's faces carry NO locks **STRUCK 2026-12-03 (R2, a cloud session, no Revit) - the family was opened, arranged and kept in the run of 2026-11-10 (Revit 2020, session 9912) that passed NA1 to NA5; nothing was run again** |
 | ~~**NA1**~~ | The D-30 negative FIRST, then the positive - the sweep. The job file's first job, rolled back — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | Negative ("Ring Left, Spigot Y" - all or nothing): refused, the nearest path lines named… |
 | ~~**NA2**~~ | The circle - negative first, then positive. The job file's second job, rolled back — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | Negative: the centre named 450 mm off "Ring Left". |
 | ~~**NA3**~~ | A plane that cannot be locked. The job file's third job: the sweep with planes "Ref. — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | Refused as not standing square to the path, saying a sweep's ends follow its path - and… |

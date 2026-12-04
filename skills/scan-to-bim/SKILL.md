@@ -1,7 +1,7 @@
 ---
 name: scan-to-bim
 description: "Model a building from a point cloud - link the scan, read it in sections and slices, then build to it. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"scan to BIM\"; \"model the building from the point cloud\"; \"link the point cloud and trace the walls\"; \"build the as-built model from the laser scan\"; \"teach me scan to BIM step by step\"; \"I have an e57 file, how do I get it into Revit\"."
+when_to_use: "When the modeller asks for this job, in words like: \"scan to BIM: trace the walls from the point cloud\"; \"model the building from the point cloud\"; \"link the point cloud and trace the walls\"; \"build the as-built model from the laser scan\"; \"teach me scan to BIM, from the point cloud to the walls\"; \"I have an e57 file, how do I get it into Revit\"."
 ---
 
 # Model a building from a point cloud - link the scan, read it in sections and slices, then build to it

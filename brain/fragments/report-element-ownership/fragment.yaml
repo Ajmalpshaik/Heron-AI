@@ -180,3 +180,6 @@ utterances:
   # in a synchronised cloud model reached DELETE_ELEMENTS, a write.
   - why can I not delete this element
   - this will not move in the central model, who has it
+  # ADDED 2026-12-03, row 5b-2049 (#1422): a question with "deleted" and
+  # "moved" in it still reached DELETE_ELEMENTS, a write.
+  - why can't it be deleted or moved after it was synchronised

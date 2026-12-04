@@ -35,7 +35,7 @@ same eight on every release. Nothing carries a status's lines, patterns, halfton
 **The model - scratch, never a working project.** A new project from the Metric architectural template in
 Revit 2020, saved as `%TEMP%\heron-work\group-js\JS Phase Filters.rvt`. The job file is
 [`tools/jobs/phase-filters-js-2026-10-31.yaml`](../../tools/jobs/phase-filters-js-2026-10-31.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
@@ -50,7 +50,7 @@ Revit 2020, saved as `%TEMP%\heron-work\group-js\JS Phase Filters.rvt`. The job 
 | **JS7** | *A value that is not one of the three.* By hand, `--write` without `--apply`: `filterName=As-Built`, `demolishedDisplay=Halftone` | *NOTHING WAS MADE*, *Halftone* named, the Graphic Overrides tab named as by hand; no *As-Built* row in the Phase Filters tab |
 | **JS8** | *A name differing only in case.* `filterName=show complete` | `created` 0, Show Complete named |
 | **JS9** | *Kept, through `try-once`, on the modeller's yes.* `create-phase-filter` *As-Built* as JS5, on the saved copy | Keep: the Phase Filters tab shows *As-Built* with the four as asked; then `REPORT_PHASE_FILTERS` names it - the second route |
-| **JS10** | *Then put it on a view.* `SET_VIEW_PHASE` on Level 1's plan with *As-Built*, rolled back | `phaseFilterSet` Level 1's plan - the two tools chain by the filter's name |
+| **JS10** | *Then put it on a view.* `SET_VIEW_PHASE` on Level 1's plan with *As-Built*, rolled back | `phaseFilterSet` Level 1's plan - the two tools chain by the filter's name **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 4 of `set-view-properties`.** `SET_VIEW_PHASE` (retired into `set-view-properties`) moved on since this check was written. `set-view-phase` was merged on 2026-11-01 (commit d0d7ca68, #777); put the filter on a view with the live card. |
 
 **Then sign**, on the owner's word only, one card at a time: `python brain/heron_validate.py accept <fragment>
 --by "Ajmal PS"` once its positive and negative pass, and `heron-status` set to PROVEN in the same change. A

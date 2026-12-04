@@ -16,7 +16,23 @@ capability: DRAW_FAMILY_DETAIL_LINES
 # Version 1's proof below no longer described the code (impl/ changed) and was
 # kept as the record; DRAFT at the time, until version 2 is proved on a real
 # model (D-30).
-version: 2
+#
+# VERSION 3 (2026-12-03) - A VIEW BY "KIND: NAME" OR BY ITS ID, and back to
+# DRAFT. FRAGMENT-ISSUES row 5b-1826, GitHub issue #920: on Revit 2024
+# (2026-11-16, NEEDS-CHECKING OC0) a project from the metric template has a
+# floor plan and a ceiling plan both called "Level 1", and "FloorPlan: Level
+# 1", "Floor Plan: Level 1" and the plan's id were each refused "No single
+# view is called ..." - so no detail line could be drawn in that plan. The
+# owner (Ajmal PS) accepted on 2026-12-03 the recommendation "Take
+# "FloorPlan: Name" and an id, as other view inputs already do." The plain
+# name is still tried first and wins when it names one view, so every name
+# that worked before reaches what it reached; then "Kind: Name", the kind as
+# the Project Browser or the enum writes it (OPEN_VIEW's reading); then, with
+# no view of that name, the element id. A shared name is refused listing each
+# view as "Kind: Name" with its id. Version 2 was PROVEN (the proof block
+# below, kept as the record of what it proved); its C# moved, so it is DRAFT
+# until NEEDS-CHECKING Group RZ is run (D-30).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -66,6 +82,8 @@ contract:
     # project (version 2) the view a detail line is drawn in, or whose two
     # coordinates a model line is written in. Left out ("none"): model lines
     # on a horizontal plane, X,Y; refused for detail lines and in a family.
+    # VERSION 3 (row 5b-1826): when two views share the name, "FloorPlan:
+    # Level 1" or "Floor Plan: Level 1" says which - or the view's element id.
     - name: view
       type: string
       source: request
@@ -135,47 +153,58 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-02'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: P1102 MEP, P1102 Family - active was P1102
-    MEP, Revit 2020, session 59096'
+  model: Project1, Revit 2024, session 14440 - the count is NOT recorded because 34,509 elements
+    was measured on Snowdon Towers Sample Architectural, the document in front, and this ran
+    against another one (row 15)
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
     the transaction group ROLLED BACK afterwards. returned along Func`3, asDetail true, asModel
     false, axisOf Func`2, category (null), created 4 item(s) [DetailLine, DetailLine, DetailLine,
-    ...], drawn 4 detail line(s) in 1 shape(s) in "Callout of Level 1 HVAC WSHP TYP", 200
-    mm in all, on Revit''s default style, "Thin Lines" - read back., family (null), findings
-    2 item(s) [4 detail line(s) in 1 shape(s) in "Callout of Level 1 HVAC W..., These are
-    DETAIL lines: they belong to "Callout of Level 1 H...], halfMillimetre 0.00164041994750656,
-    inPlane 3 item(s) [System.Int32[], System.Int32[], System.Int32[]], inProject true, invariant
-    CultureInfo, isCategory Func`2, kindSaid detail, kindUnsaid false, lineIds a06ea08f-f92a-4353-b52d-fc3053e92b10-000f917a,a06ea08f-f92a-4353-b52d-fc3053e92b10-000f917b,a06ea08f-f92a-4353-b52d-fc3053e92b10-000f917c,a06ea08f-f92a-4353-b52d-fc3053e92b10-000f917d,
+    ...], drawn 4 detail line(s) in 1 shape(s) in "L1 - Architectural", 3000 mm in all, on
+    Revit''s default style, "<Thin Lines>" - read back., family (null), findings 2 item(s)
+    [4 detail line(s) in 1 shape(s) in "L1 - Architectural", 3000..., These are DETAIL lines:
+    they belong to "L1 - Architectural" ...], halfMillimetre 0.00164041994750656, inPlane
+    3 item(s) [System.Int32[], System.Int32[], System.Int32[]], inProject true, invariant
+    CultureInfo, isCategory Func`2, kindSaid detail, kindUnsaid false, lineIds a7c92004-ab9c-4919-b7c1-aee3f5db5dcf-00185366,a7c92004-ab9c-4919-b7c1-aee3f5db5dcf-00185367,a7c92004-ab9c-4919-b7c1-aee3f5db5dcf-00185368,a7c92004-ab9c-4919-b7c1-aee3f5db5dcf-00185369,
     lockToPlanes false, loopOf Func`3, mm Func`2, noView false, notAFamily true, number Func`2,
     onCategory true, openOf Func`3, ownName Func`2, pair Func`2, pieces 1 item(s) [(System.Collections.Generic.List`1[System.Double[]],
     True)], plain Func`2, planeAtMm 0, planeGiven false, planeSaid none, problems 0 item(s),
     profile false, refused (null), shortest 0.7803686370625, squash Func`2, target ViewPlan,
     twoD false, wanted (null), wantedName none. inputs came view as given; shapes as given;
     subcategory as given; lockToPlanes as given; lineKind as given; planeMm not given - "none",
-    the card''s own default (optional). on P1102 MEP'
-  negative_case: run against 'P1102 Family' with lineKind=detail, lockToPlanes=False, shapes=rect
-    -25,0 25,50, subcategory=none, view=Ref. Level instead - chosen because it should not
-    contain what this fragment reports - run inside a transaction, and Revit reported the
-    transaction group ROLLED BACK afterwards. returned along Func`3, asDetail true, asModel
-    false, axisOf Func`2, category Category, created 0 item(s), drawn , family Family, findings
-    1 item(s) [This is a 3D model family (Generic Models). Its 2D symbol is...], halfMillimetre
-    0.00164041994750656, inPlane 3 item(s) [System.Int32[], System.Int32[], System.Int32[]],
-    inProject false, invariant CultureInfo, isCategory Func`2, kindSaid detail, kindUnsaid
-    false, lineIds , lockToPlanes false, loopOf Func`3, mm Func`2, noView false, notAFamily
-    false, number Func`2, onCategory true, openOf Func`3, ownName Func`2, pair Func`2, pieces
-    0 item(s), plain Func`2, planeAtMm 0, planeGiven false, planeSaid none, problems 0 item(s),
-    profile false, refused This is a 3D model family (Generic Models). Its 2D symbol is drawn
-    with DRAW_FAMILY_SYMBOLIC_LINES; detail lines belong to a profile, a detail item, an annotation
-    or a title block. Nothing was drawn., shortest 0.7803686370625, squash Func`2, target
-    (null), twoD false, wanted (null), wantedName none. inputs came view as given; shapes
-    as given; subcategory as given; lockToPlanes as given; lineKind as given; planeMm not
-    given - "none", the card's own default (optional). on P1102 Family
+    the card''s own default (optional). on Project1'
+  negative_case: 'run against ''Project1'' with lineKind=detail, shapes=rect 0,0 1000,500,
+    view=L1 - Architectural, subcategory=none, lockToPlanes=false instead - chosen because
+    it should not contain what this fragment reports - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned along Func`3, asDetail
+    true, asModel false, axisOf Func`2, category (null), created 0 item(s), drawn , family
+    (null), findings 1 item(s) [Nothing was drawn. "L1 - Architectural" names 2 views - say
+    ...], halfMillimetre 0.00164041994750656, inPlane 3 item(s) [System.Int32[], System.Int32[],
+    System.Int32[]], inProject true, invariant CultureInfo, isCategory Func`2, kindSaid detail,
+    kindUnsaid false, lineIds , lockToPlanes false, loopOf Func`3, mm Func`2, noView false,
+    notAFamily true, number Func`2, onCategory true, openOf Func`3, ownName Func`2, pair Func`2,
+    pieces 1 item(s) [(System.Collections.Generic.List`1[System.Double[]], True)], plain Func`2,
+    planeAtMm 0, planeGiven false, planeSaid none, problems 1 item(s) ["L1 - Architectural"
+    names 2 views - say which: "FloorPlan: ...], profile false, refused Nothing was drawn.
+    "L1 - Architectural" names 2 views - say which: "FloorPlan: L1 - Architectural", or "CeilingPlan:
+    L1 - Architectural", or its element id (32, 36). This project''s views include: L1 - Architectural,
+    L1 - Architectural, Project View, L2 - Architectural, L2 - Architectural, East - Architectural,
+    North - Architectural, West - Architectural, South - Architectural, Site., shortest 0.7803686370625,
+    squash Func`2, target (null), twoD false, wanted (null), wantedName none. inputs came
+    view as given; shapes as given; subcategory as given; lockToPlanes as given; lineKind
+    as given; planeMm not given - "none", the card''s own default (optional). on Project1'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 7f9dd6ceb0471034
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: write
+  covers: implementation and contract
+  fingerprint: 4e32f90ed99b4f5a
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

@@ -1,7 +1,7 @@
 ---
 name: count-elements
 description: "How many of these are there. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"how many ducts are there\"; \"count the air terminals\"; \"how many sprinklers on level 2\"; \"give me the number of fire dampers\"."
+when_to_use: "When the modeller asks for this job, in words like: \"how many ducts are there, give me the number\"; \"count the air terminals\"; \"how many sprinklers on level 2\"; \"give me the number of fire dampers\"."
 ---
 
 # How many of these are there

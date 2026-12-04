@@ -39,7 +39,7 @@ single-form tools' own, copied line for line, so a row reads exactly as those to
 Compiled for Revit 2020 to 2027 on 2026-10-11 (`tools/check-fragments-compile.py`, every release ok).
 **Nothing below has run in Revit.** The job file is
 [`family-forms-many-2026-10-11.yaml`](../../tools/jobs/family-forms-many-2026-10-11.yaml). Every run is
-on a scratch family made for it, never on a family somebody is building; with `HERON_CLIENT_ID=ajmal-pc`,
+on a scratch family made for it, never on a family somebody is building; with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |
@@ -92,8 +92,8 @@ Save the scratch family first (Ctrl+S): `try-once` refuses a model with changes 
 ```bash
 mkdir -p C:/Users/ajmal/AppData/Local/Temp/heron-work/da
 cp tools/jobs/family-forms-ten-2026-10-17.rows.txt C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py try-once --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --in "Heron Forms Scratch" report-family-forms < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py try-once --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --in "Heron Forms Scratch" report-family-forms < /dev/null
 ```
 
 Look for: Revit shows the ten forms and asks Keep or Discard - press **Keep**; the client prints `KEPT`,
@@ -112,10 +112,10 @@ cp tools/jobs/family-forms-shallow-row-2026-10-17.rows.txt C:/Users/ajmal/AppDat
 cp tools/jobs/family-forms-blend-row-2026-10-17.rows.txt C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-blend.txt
 cp tools/jobs/family-forms-ten-2026-10-17.rows.txt C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt
 cp tools/jobs/family-forms-ten-2026-10-17.rows.txt C:/Users/ajmal/heron-da-outside/forms-ten.txt
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-shallow.txt" < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-blend.txt" < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/heron-da-outside/forms-ten.txt" < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Project Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-shallow.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-blend.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/heron-da-outside/forms-ten.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Project Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" < /dev/null
 rm -r C:/Users/ajmal/heron-da-outside
 ```
 
@@ -138,16 +138,16 @@ A second scratch family the same way: the metric Generic Model template, saved a
 **Heron Forms Scratch 2**, open and in front.
 
 ```bash
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Ref. Level" --set "profile=circle 0,0 150" --set startMm=0 --set endMm=500 --set solid=true < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Ref. Level" --set "profile=rect -300,-200 300,200 | circle 0,0 50" --set startMm=-20 --set endMm=0 --set solid=true < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Center (Front/Back)" --set "profile=0,0; 600,0; 600,100; 100,100; 100,400; 0,400" --set startMm=-50 --set endMm=50 --set solid=true < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Center (Left/Right)" --set "profile=polygon 0,250 60 6" --set startMm=-100 --set endMm=100 --set solid=true < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Ref. Level" --set "profile=rect -20,-20 20,20" --set startMm=100 --set endMm=400 --set solid=false < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=0,600; 150,600; 0,800" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=360 --set solid=true < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=0,0; 40,0; 40,80; 0,80" --set "axisLine=0,0 0,100" --set startDegrees=0 --set endDegrees=360 --set solid=false < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Left/Right)" --set "profile=circle 300,100 20" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=360 --set solid=true < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=0,900; arc 50,950 0,1000" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=360 --set solid=true < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=200,0; 260,0; 260,40; 200,40" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=180 --set solid=true < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Ref. Level" --set "profile=circle 0,0 150" --set startMm=0 --set endMm=500 --set solid=true < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Ref. Level" --set "profile=rect -300,-200 300,200 | circle 0,0 50" --set startMm=-20 --set endMm=0 --set solid=true < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Center (Front/Back)" --set "profile=0,0; 600,0; 600,100; 100,100; 100,400; 0,400" --set startMm=-50 --set endMm=50 --set solid=true < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Center (Left/Right)" --set "profile=polygon 0,250 60 6" --set startMm=-100 --set endMm=100 --set solid=true < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-extrusion --set "workPlane=Ref. Level" --set "profile=rect -20,-20 20,20" --set startMm=100 --set endMm=400 --set solid=false < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=0,600; 150,600; 0,800" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=360 --set solid=true < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=0,0; 40,0; 40,80; 0,80" --set "axisLine=0,0 0,100" --set startDegrees=0 --set endDegrees=360 --set solid=false < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Left/Right)" --set "profile=circle 300,100 20" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=360 --set solid=true < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=0,900; arc 50,950 0,1000" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=360 --set solid=true < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch 2" create-family-revolution --set "workPlane=Center (Front/Back)" --set "profile=200,0; 260,0; 260,40; 200,40" --set "axisLine=0,0 0,1000" --set startDegrees=0 --set endDegrees=180 --set solid=true < /dev/null
 ```
 
 Look for: call N's `built` reads the same X, Y and Z extents, and a solid the same volume, as entry N of
@@ -162,7 +162,7 @@ both families and the ten undo entries - once `create-family-extrusion` is PROVE
 ```bash
 mkdir -p C:/Users/ajmal/AppData/Local/Temp/heron-work/da
 cp tools/jobs/family-forms-pump-set-2026-10-17.rows.txt C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-pump-set.txt
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-pump-set.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-pump-set.txt" < /dev/null
 grep '"fragment": "create-family-forms"' C:/Users/ajmal/AppData/Roaming/Heron/audit/audit-$(date -u +%Y%m).jsonl | tail -1
 ```
 
@@ -184,8 +184,8 @@ ones above with `--session <pid>` after `--write`.
 mkdir -p C:/Users/ajmal/AppData/Local/Temp/heron-work/da
 cp tools/jobs/family-forms-ten-2026-10-17.rows.txt C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt
 cp tools/jobs/family-forms-row7-plane-2026-10-17.rows.txt C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-row7.txt
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py validate --session <pid> --in "Heron Forms Scratch" --out C:/Users/ajmal/AppData/Local/Temp/heron-work/da/da6-<release>.json --write --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" --negative-set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-row7.txt" create-family-forms < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --session <pid> --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --session <pid> --in "Heron Forms Scratch" --out C:/Users/ajmal/AppData/Local/Temp/heron-work/da/da6-<release>.json --write --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" --negative-set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-row7.txt" create-family-forms < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --session <pid> --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" < /dev/null
 ```
 
 Look for: DA1's and DA3's answers on 2024, word for word except the numbers Revit measures; DA2's
@@ -198,9 +198,9 @@ mkdir -p C:/Users/ajmal/AppData/Local/Temp/heron-work/da C:/Users/ajmal/AppData/
 cp tools/jobs/family-forms-ten-2026-10-17.rows.txt C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt
 cp tools/jobs/family-forms-ten-2026-10-17.rows.txt C:/Users/ajmal/AppData/Local/Temp/elsewhere/rows.txt
 cp tools/jobs/family-forms-ten-2026-10-17.rows.txt C:/Users/ajmal/AppData/Local/Temp/heron-workshop/rows.txt
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/elsewhere/rows.txt" < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-workshop/rows.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-work/da/forms-ten.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/elsewhere/rows.txt" < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "Heron Forms Scratch" create-family-forms --set "forms=C:/Users/ajmal/AppData/Local/Temp/heron-workshop/rows.txt" < /dev/null
 rm -r C:/Users/ajmal/AppData/Local/Temp/elsewhere C:/Users/ajmal/AppData/Local/Temp/heron-workshop
 ```
 
@@ -225,8 +225,8 @@ halves**, and nothing else is run before the first fragment.
 3. Run the same read twice, then read its two times and the log:
 
 ```bash
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --in "Heron Forms Scratch" report-family-forms < /dev/null
-HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --in "Heron Forms Scratch" report-family-forms < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --in "Heron Forms Scratch" report-family-forms < /dev/null
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --in "Heron Forms Scratch" report-family-forms < /dev/null
 grep '"fragment": "report-family-forms"' C:/Users/ajmal/AppData/Roaming/Heron/audit/audit-$(date -u +%Y%m).jsonl | tail -2
 grep -E "Heron loaded|Fragment warm-up" C:/Users/ajmal/AppData/Local/Heron/logs/addin-$(date -u +%Y%m%d).log | tail -3
 ```

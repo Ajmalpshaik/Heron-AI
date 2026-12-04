@@ -87,14 +87,14 @@ purpose: |
   2. The sizes as parameters, their values FIRST, then formulas -
      family-creation Stage 1 items 4 to 14.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin), SET_FAMILY_TYPE_VALUES (PROVEN), SET_FAMILY_FORMULA
+        (PROVEN, Admin), SET_FAMILY_TYPE_VALUES (DRAFT), SET_FAMILY_FORMULA
         (PROVEN).
 
   STAGE 2 - REFERENCE FRAMEWORK
   family-creation Stage 2 items 2 and 4 to 8, in the profile's one plan:
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
-     SET_FAMILY_PLANE_REFERENCE (PROVEN), with the owner's plane colour rule;
-     then LABEL_FAMILY_DIMENSION (PROVEN) between them. Whether that tool,
+     SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours;
+     then LABEL_FAMILY_DIMENSION (DRAFT) between them. Whether that tool,
      written for a 3D family's plan and elevation, labels a profile's two
      directions in its one plan is NEEDS-CHECKING BV11: where it refuses, the
      modeller labels that dimension by hand.
@@ -109,7 +109,7 @@ purpose: |
   STAGE 4 - FAMILY VERIFICATION AND FLEX
   This stage is mandatory.
   1. Read back every line.
-     -> REPORT_FAMILY_FORMS (PROVEN, version 7), which=2d: each line's ends in
+     -> REPORT_FAMILY_FORMS (DRAFT, version 8), which=2d: each line's ends in
         millimetres and what holds it - "locked along ...", "labelled ..." -
         against Stage 0's list: closed loops, every edge a size moves locked.
   2. LOOK AT IT: revit_view_image of the profile's view, a read (D-123).
@@ -119,7 +119,7 @@ purpose: |
      -> FLEX_FAMILY (PROVEN): it measures every labelled dimension against its
         parameter, and solids, which a profile has none of - so it does NOT
         show that the lines followed. For that: SET_FAMILY_TYPE_VALUES
-        (PROVEN) to the second size and REPORT_FAMILY_FORMS which=2d again -
+        (DRAFT) to the second size and REPORT_FAMILY_FORMS which=2d again -
         the ends where the planes now are; then the real values back.
 
   STAGE 5 - PUT TO WORK IN A SWEEP
@@ -228,3 +228,12 @@ note: >
   On 2026-11-28 rebuilt on the owner's family creation standard, the Heron
   capability and its status under every step. Every step is DRAFT until it
   has been run on a real family with a negative case (D-30).
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family" or "profile".
+offered-when-said:
+  - family
+  - profile

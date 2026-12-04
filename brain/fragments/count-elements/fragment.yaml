@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "count how many elements there are - of a category, in the se
 kind: action
 domain: revit.reporting
 capability: COUNT_ELEMENTS
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -31,6 +31,14 @@ contract:
   needs:
     - name: elements
       type: IList<Element>
+      # Q-111 (a), the owner's answer of 2026-12-03 (issue #1650): this card
+      # may count elements a step found inside a LINKED model - "pick the beams
+      # in the structural link, then count them". The add-in looks them up in
+      # the link's own model on a read only. The first card to say so, and the
+      # simplest: its C# reads `elements.Count` and nothing else - no element
+      # looked up by number in this model, no coordinate - so a linked element
+      # cannot be misread here. C# unchanged; version 2 for the contract.
+      linked: read
   provides:
     - name: count
       role: result
@@ -61,6 +69,13 @@ proof:
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   fingerprint: 2f675c8a9e45d556
+
+proof-held: >
+  version 2 added `linked: read` to its contract on the owner's answer to Q-111
+  (a), 2026-12-03 - it may now count elements a step found in a linked model.
+  Its C# is unchanged and the proof below still matches it, but no run has
+  counted a linked model's elements through it yet: NEEDS-CHECKING Group RU
+  is owed (a linked count, and a card that did not opt in still refusing).
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
@@ -144,3 +159,6 @@ utterances:
   - how many sheets are in this project
   - count the dampers in the model
   - what is the total count
+  # ADDED 2026-12-03, row 5b-2049 (#1422): a count of diffusers reached
+  # COUNT_BY_SPATIAL_CONTAINER, which counts per room or space.
+  - count the diffusers in the model

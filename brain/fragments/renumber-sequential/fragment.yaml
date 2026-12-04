@@ -192,6 +192,23 @@ compatibility-note: >
 # ROUTING (2026-10-13, the gap fill)
 #
 #   "number the doors left to right"         -> ORDER_ELEMENTS_BY_POSITION, then here
+
+# ROUTING (2026-12-03, row 5b-214 - the owner's answer on GitHub issue #923:
+# "accept every recommendation ... as written"). WHO NAMES ROOMS:
+#
+#   "name the rooms Office 01 to Office 14"  -> here - a NUMBERED SERIES of
+#                                               names: parameterName Name,
+#                                               prefix "Office ", startAt 1,
+#                                               width 2 (version 3's padding is
+#                                               still owed its Revit run, MR8)
+#   "name room 101 Kitchen and 102 Store"    -> SET_PARAMETER_VALUES_BY_ID -
+#                                               names given ONE BY ONE, each
+#                                               room found by its Number
+#
+# Before this, the first reached SET_MASS_FLOOR_USAGE, PLACE_ROOMS or
+# TAG_ROOMS - writes that make or change something else. Routing words only,
+# outside impl/, so no proof goes stale. Measured main against this branch,
+# lexical: tests/data/routing-sentences-2026-12-03-b10.yaml.
 utterances:
   - renumber these
   - number them in order
@@ -200,3 +217,9 @@ utterances:
   - number the sprinklers along the branch
   - they have duplicate numbers
   - renumber the rooms
+  # ADDED 2026-12-03, row 5b-214 (issue #923) - see the routing note above.
+  - name the rooms Office 01 to Office 14
+  - set the room names to Office 01 to Office 14
+  # ADDED 2026-12-04, row 5b-2143 (issue #1692): a numbered series of room
+  # names. Measured with tests/data/routing-sentences-2026-12-04-room-names-tags.yaml.
+  - name these rooms Bedroom 1 to Bedroom 4

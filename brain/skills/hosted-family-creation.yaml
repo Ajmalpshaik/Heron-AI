@@ -128,7 +128,7 @@ purpose: |
         guessed (D-33).
   3. Parameters, values and formulas, as family-creation Stage 1.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN) before any label;
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT) before any label;
         SET_FAMILY_FORMULA (PROVEN).
 
   STAGE 2 - REFERENCE FRAMEWORK
@@ -136,8 +136,8 @@ purpose: |
   1. Measure every size from the template's HOST FACE or its centre planes,
      never from the edge of a form.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
-        with the owner's gray rule for the planes the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        with Heron's default gray for the planes the build adds;
+        LABEL_FAMILY_DIMENSION (DRAFT).
   2. A plane that a reference line would carry.
      -> no Heron tool yet (family-creation Stage 2 item 3): a part that swings
         about a pivot is drawn by the modeller by hand.
@@ -209,15 +209,17 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A host adds:
   1. Put each connector on the face the service leaves by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN); SET_FAMILY_CONNECTOR_ROLES (PROVEN)
+     -> ADD_FAMILY_CONNECTOR (PROVEN); SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9)
         for its flow, system and links. An electrical connector's
-        sizeParameters is given EMPTY.
+        sizeParameters is given EMPTY. While SET_FAMILY_CONNECTOR_ROLES is
+        DRAFT, revit_change refuses it - do what family-creation Stage 7
+        says meanwhile.
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A host adds:
   1. Keep a nested symbol readable in plan on a wall.
      -> SET_FAMILY_SETTINGS (PROVEN), Maintain Annotation Orientation.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), LOCK_NESTED_FAMILY_TO_PLANES
         (PROVEN), LINK_FAMILY_PARAMETER (PROVEN); ADD_FAMILY_TYPE_PARAMETER
         (DRAFT) where the types choose the nested part's type - refused by
         revit_change until proved, so try it once or the modeller makes the
@@ -408,3 +410,11 @@ note: >
   and its status under every step, and every earlier rule under the stage it
   belongs to (old step 5 is Stage 6). Every step is DRAFT until it has been
   run on a real family with a negative case (D-30).
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family".
+offered-when-said:
+  - family

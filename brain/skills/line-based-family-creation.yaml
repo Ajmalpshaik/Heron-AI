@@ -108,7 +108,7 @@ purpose: |
         guessed (D-33).
   2. The section's parameters and values, first.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN).
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT).
   3. A count that follows the length.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin), an Integer; SET_FAMILY_FORMULA
         (PROVEN): "Bracket Count = rounddown(Length / Bracket Spacing) + 1".
@@ -128,8 +128,8 @@ purpose: |
   family-creation Stage 2 holds. A line-based family adds:
   1. Planes for the section - ACROSS the line, never along it.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE
-        (PROVEN), the owner's gray rule for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        (PROVEN), Heron's default gray for every plane the build adds;
+        LABEL_FAMILY_DIMENSION (DRAFT).
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A line-based family adds:
@@ -171,7 +171,7 @@ purpose: |
   (PROVEN).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119),
   LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
   refused by revit_change until proved; try it once, or the modeller makes
   the Family Type parameter by hand). A part in the row that a size
@@ -331,3 +331,11 @@ note: >
   copied, the Heron capability and its status under every step, and every
   earlier rule under the stage it belongs to. Every step is DRAFT until it has
   been run on a real family with a negative case (D-30).
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family".
+offered-when-said:
+  - family

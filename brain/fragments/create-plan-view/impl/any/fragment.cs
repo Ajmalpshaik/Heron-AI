@@ -13,6 +13,13 @@
 // wanted a floor plan gives a drawing that is correct, unexpected and wastes
 // the trip, so the kind is required rather than defaulted.
 //
+// VERSION 2 (2026-12-03, FRAGMENT-ISSUES row 5b-1532, issue #919, on the
+// owner's yes) - A STRUCTURAL PLAN. A kind that says "structural" makes a
+// plan from a view type whose family is ViewFamily.StructuralPlan - found by
+// what it is, like the other two - and is refused by name when the project's
+// template has none. It is asked before floor, because "structural plan"
+// also says "plan". A floor or ceiling kind runs as version 1.
+//
 // THIS DOES NOT CHECK WHETHER A PLAN ALREADY EXISTS. Revit's own Plan Views
 // dialog hides levels that already have one, which reads like a rule and is
 // not: the API creates a second happily, and a second plan on a level is a
@@ -24,13 +31,15 @@ string refused = null;
 
 var kind = (planKind ?? "").Trim().ToLowerInvariant();
 
-var wantCeiling = kind.Contains("ceiling") || kind.Contains("rcp");
-var wantFloor = kind.Contains("floor") || kind.Contains("plan") && !wantCeiling;
+// VERSION 2: structural first - "structural plan" says "plan" too.
+var wantStructural = kind.Contains("structur");
+var wantCeiling = !wantStructural && (kind.Contains("ceiling") || kind.Contains("rcp"));
+var wantFloor = !wantStructural && (kind.Contains("floor") || kind.Contains("plan") && !wantCeiling);
 
-if (!wantCeiling && !wantFloor)
+if (!wantCeiling && !wantFloor && !wantStructural)
 {
-    refused = "say which plan - a floor plan or a reflected ceiling plan. They are "
-            + "different drawings and an RCP looks upward";
+    refused = "say which plan - a floor plan, a reflected ceiling plan or a structural plan. "
+            + "They are different drawings and an RCP looks upward";
 }
 else if (!(doc.GetElement(levelId) is Level))
 {
@@ -38,7 +47,8 @@ else if (!(doc.GetElement(levelId) is Level))
 }
 else
 {
-    var family = wantCeiling ? ViewFamily.CeilingPlan : ViewFamily.FloorPlan;
+    var family = wantStructural ? ViewFamily.StructuralPlan
+               : wantCeiling ? ViewFamily.CeilingPlan : ViewFamily.FloorPlan;
 
     ViewFamilyType planType = null;
     foreach (var candidate in new FilteredElementCollector(doc)
@@ -52,7 +62,8 @@ else
     {
         refused = string.Format(
             "this project's template carries no {0} view type, so there is nothing to "
-            + "create one from", wantCeiling ? "ceiling plan" : "floor plan");
+            + "create one from", wantStructural ? "structural plan"
+                                 : wantCeiling ? "ceiling plan" : "floor plan");
     }
     else
     {

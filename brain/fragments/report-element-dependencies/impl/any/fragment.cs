@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `elements` and `doc` are in scope, and leaves
 // `dependents`, `joined`, `undeletable`, `standalone`, `dimensionsDeleted`,
-// `dimensionsCut`, `dimensionLines`, `dimensionsRead`, `dimensionsUnread` and
-// `goesTotal` behind.
+// `dimensionsCut`, `dimensionLines`, `dimensionsRead`, `dimensionsUnread`,
+// `dependentsUnread` and `goesTotal` behind.
 //
 // READ ONLY. Opens no transaction and changes nothing - which is the point:
 // the question is asked BEFORE the change, not discovered after it.
@@ -36,8 +36,9 @@
 // Each one is a line in `dimensionLines` with its view, so the question
 // before a delete can name them by view. `goesTotal` is every distinct
 // element the delete is expected to take - the ones given, Revit's
-// dependents and `dimensionsDeleted` - the number Revit's Delete box should
-// show. THE DELETED/CUT RULE IS READ FROM WHAT REVIT DID ON 2026-11-23, NOT
+// dependents and `dimensionsDeleted` - what Revit lists, element by element;
+// a delete of all of them together has been seen to take more (row 5b-2061,
+// at the end of this file). THE DELETED/CUT RULE IS READ FROM WHAT REVIT DID ON 2026-11-23, NOT
 // FROM ANY API PROMISE: nothing in the API says in advance what a delete will
 // do to a dimension, so the rule is checked in Revit before this is trusted
 // (NEEDS-CHECKING group QT). A dimension whose references Revit will not give
@@ -73,18 +74,27 @@ var dependents = new Dictionary<ElementId, IList<ElementId>>();
 var joined = new Dictionary<ElementId, IList<ElementId>>();
 var undeletable = new List<ElementId>();
 var standalone = new List<ElementId>();
+var dependentsUnread = new List<ElementId>();
 
 foreach (var element in elements)
 {
     if (element == null) continue;
     var id = element.Id;
 
+    // VERSION 4 (row 5b-2061, issue #1463): AN ELEMENT REVIT WOULD NOT ANSWER
+    // FOR IS NOT FREE. Version 3 swallowed a throw here and went on, so an
+    // element whose list Revit would not give read exactly like one with
+    // nothing attached - and was called standalone. It is in
+    // `dependentsUnread` now - looked at, not answered, as `dimensionsUnread`
+    // is - and never in `standalone`.
     var attached = new List<ElementId>();
+    var answered = false;
     try
     {
         var reported = element.GetDependentElements(null);
         if (reported != null)
         {
+            answered = true;
             foreach (var dependentId in reported)
             {
                 // The element itself is always in there. Excluded by identity,
@@ -94,7 +104,8 @@ foreach (var element in elements)
             }
         }
     }
-    catch { }
+    catch { answered = false; }
+    if (!answered) dependentsUnread.Add(id);
 
     // VERSION 3 (row 5b-2068, issue #1478): ONLY AN ELEMENT SOMETHING GOES
     // WITH IS A KEY, as `joined` already was. Version 2 wrote an empty list for
@@ -121,8 +132,8 @@ foreach (var element in elements)
     // Nothing attached, nothing joined, and Revit will allow it. Said as its
     // own fact rather than left to be inferred from three empty collections,
     // because that inference is exactly where "I checked" and "I found nothing
-    // to check" get confused.
-    if (canDelete && attached.Count == 0 && joinedTo.Count == 0) standalone.Add(id);
+    // to check" get confused. Only where Revit gave its list (version 4).
+    if (answered && canDelete && attached.Count == 0 && joinedTo.Count == 0) standalone.Add(id);
 }
 
 // EVERY DIMENSION IN THE MODEL THAT MEASURES TO WHAT GOES - VERSION 2.
@@ -235,4 +246,14 @@ foreach (var candidate in allDimensions)
 // ELEMENTS GIVEN, so it is never 0 for a selection - which is why the contract
 // calls it accounting from version 3 (row 5b-2068): the number DELETE_ELEMENTS
 // is handed, not the evidence that anything goes with them.
+//
+// IT IS WHAT REVIT LISTS, ELEMENT BY ELEMENT - NOT WHAT REVIT'S DELETE OF ALL
+// OF THEM TOGETHER TAKES (row 5b-2061, issue #1463). On 2026-11-26, Revit
+// 2020, the MEP sample's 78 rooms: this said 78, and Revit's own delete took
+// 81 - the rooms and three elements with no category that no list here named.
+// Why is not known (QT6 asks). Only a delete tried and rolled back counts what
+// Revit really takes, and a read opens no transaction, so this cannot try
+// one: DELETE_ELEMENTS' expectedCount trial is the check, and it names the
+// extras before anything goes. An element in `dependentsUnread` adds nothing
+// here, so while that list holds anything this is short by its dependents.
 var goesTotal = goes.Count + dimensionsDeleted.Count;

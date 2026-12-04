@@ -10,7 +10,7 @@
 
 **Tracked as GitHub issue [#993](https://github.com/Ajmalpshaik/Heron-AI/issues/993) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-The gap fill's first batch of widenings ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)):
+The gap fill's first batch of widenings (`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*):
 jobs Heron did in part, finished by widening a card that was DRAFT already - so no PROVEN card's proof went stale.
 
 **What changed - ten widenings and one new card.** `LIST_GRIDS` v3: `withIntersections`, where each two grids
@@ -32,22 +32,22 @@ releases (Revit 2026 changed how two curves intersect; `LIST_GRIDS` takes each r
 compiles on every release it declares, all eight run; the job file reads `4 WOULD RUN` and the two job files that
 gained `withinMm` read as they did. **Nothing below has run in Revit.**
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |
 |---|---|---|
 | **DS1** | Arrange on **Revit 2024**: the two scratch projects the header of [`gap-fill-widenings-2026-10-13.yaml`](../../tools/jobs/gap-fill-widenings-2026-10-13.yaml) describes; then `python tools/batch-prove.py` on it, the face-based type filled | six intersections A/1 to B/3; the doors in reading order; the stray area unenclosed; two downlights hosted on the ceiling, nothing from the negative |
 | **DS2** | `PLACE_FAMILY_ON_FACE` with the ceiling in a loaded architectural **link**, searchLinks true | hosted on the linked ceiling - or Revit's refusal named per point. **This settles what version 1 only believed** |
-| **DS3** | A Cable Tray Fittings family: `ADD_FAMILY_CONNECTOR` system "Cable Tray", two size parameters; a Conduit Fittings family, "Conduit", one | a tray connector sized by both and a conduit connector by its diameter, each read back and following a FLEX_FAMILY resize |
-| **DS4** | `LIST_MATERIALS` withAssets true on a project whose Concrete has physical and thermal assets | the density and conductivity on Concrete's line, the same as Properties shows |
+| **DS3** | A Cable Tray Fittings family: `ADD_FAMILY_CONNECTOR` system "Cable Tray", two size parameters; a Conduit Fittings family, "Conduit", one | a tray connector sized by both and a conduit connector by its diameter, each read back and following a FLEX_FAMILY resize **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 10.** `ADD_FAMILY_CONNECTOR` moved on since this check was written. PROVEN at version 10 (2026-11-30); the Cable Tray and Conduit size-parameter cases named here were not part of a recorded proof. |
+| **DS4** | `LIST_MATERIALS` withAssets true on a project whose Concrete has physical and thermal assets | the density and conductivity on Concrete's line, the same as Properties shows **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 7.** `LIST_MATERIALS` moved on since this check was written. PROVEN at version 7 (2026-11-13); the physical and thermal assets case was not recorded. |
 | **DS5** | `EXTRACT_CAD_CURVES` listOnly true on a DWG's grid layer | the segments in millimetres, against the DWG opened in CAD; nothing drawn |
 | **DS6** | `FIND_NEAREST_ELEMENTS` withinMm 3000, terminals to lights | every light within 3 m of each terminal, nearest first, read against a measured plan |
-| **DS7** | `CREATE_VIEW_FILTER` with moreRules "Comments contains L2", combine and, then or | the filter's rules in Visibility/Graphics match the two runs |
+| **DS7** | `CREATE_VIEW_FILTER` with moreRules "Comments contains L2", combine and, then or | the filter's rules in Visibility/Graphics match the two runs **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 6.** `CREATE_VIEW_FILTER` moved on since this check was written. PROVEN at version 6 (2026-11-24, Revit 2024); the `moreRules` and/or case was not recorded. |
 | **DS10** | `MOVE_ANNOTATION` arrange "align left", then "spread down", on four ragged text notes in a plan | lined up on the leftmost, then evenly spaced, each read back within 1 mm |
 | **DS11** | A family with a solid cut by a void: `COMBINE_FAMILY_FORMS` forms "list", then "separate" and the solid's id | the one combination and its two forms; then both forms standing alone, the hole gone, both still in the family |
 | **DS8** | The rest on **Revit 2020** and **2027** | the same answers; on 2027 the intersections come from the newer call. Compiled on every declared release; what Revit DOES was measured on none |
-| **DS9** | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each |
+| ~~**DS9**~~ | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** Every card this group named is PROVEN on main with its own proof block: `list-grids`, `select-unenclosed-rooms`, `place-family-on-face`, `extract-cad-curves` and `find-nearest-elements` (2026-10-18 and 10-21), `add-family-connector` (version 10, 2026-11-30), `list-materials` (version 7), `create-view-filter` (version 6), `move-annotation` and `combine-family-forms`. |
 
 ### 2026-10-15 - DS7: `CREATE_VIEW_FILTER` version 3 ran on Revit 2020; signature owed
 

@@ -1,7 +1,7 @@
 ---
 name: project-setup
 description: "Set up a project - project information, the link it follows, coordinates, levels, grids, worksets. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"set up a new project\"; \"set up the project with its levels, grids and worksets\"; \"project set-up with levels, grids, worksets, coordinates and project information\"."
+when_to_use: "When the modeller asks for this job, in words like: \"set up a new project\"; \"set up the new project with levels, grids, worksets and project information\"; \"project set-up with levels, grids, worksets, coordinates and project information\"."
 ---
 
 # Set up a project - project information, the link it follows, coordinates, levels, grids, worksets

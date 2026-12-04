@@ -1,7 +1,7 @@
 ---
 name: mep-grayout
 description: "Do the grayout. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"do the grayout\"; \"do the grayout for MEP\"; \"grey out the background\"; \"make the architecture light and the services strong\"; \"grey the background and turn the rebar off\"."
+when_to_use: "When the modeller asks for this job, in words like: \"do the grayout: grey out the background and make the services strong\"; \"do the grayout for MEP\"; \"grey out the background\"; \"make the architecture light and the services strong\"; \"grey the background and turn the rebar off\"."
 ---
 
 # Do the grayout

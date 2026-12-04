@@ -306,7 +306,7 @@ Installer, Update system, Package manager, Agent registry, Agent creator, Agent 
 > | Package manager | the product list as data, and a DRAFT resolver (§61) | `platform/heron-products.json`, [D-93](DECISIONS.md) |
 > | Agent registry, creator, training, validation | brain modules, DRAFT; the register is [28](28-agent-registry.md) (§37–§40) | `python tools/agent-count.py` |
 > | Workspace management, Backup, Recovery | the path manager is built and used everywhere; backup and restore are a tool run by hand (§32) | `HeronPaths.cs`, `tools/heron-backup.py` |
-> | GitHub integration | DRAFT modules no tool reaches (§36) | `brain/heron_github.py` and its siblings |
+> | GitHub integration | ~~DRAFT modules no tool reaches~~ **none: the modules were retired and their code removed by [D-198](decisions/D-198.md) and [D-199](decisions/D-199.md)** (§36) | ~~`brain/heron_github.py` and its siblings~~ the host's `git` and `gh` |
 > | Health monitoring | on request, not continuous (§13) | `revit_health`, `heron_diagnose` |
 > | Documentation, Release management | hand-written documents checked by a gate; releases built by CI on a tag, unsigned (§63) | `tools/check-docs.py`, [`release.yml`](../.github/workflows/release.yml) |
 >
@@ -815,8 +815,10 @@ Validate Result
 
 A generic `Select Elements` fragment may then be reused by Select Ducts, Select Pipes, Select Cable Trays, Select Equipment, Select Doors.
 
-> **As built (2026-10-18):** `brain/heron_split.py` (DRAFT) proposes a split only where two real
-> consumers exist, and writes nothing; no tool reaches it ([09 §6](09-skills-and-fragments.md)). The
+> **As built (2026-10-18):** ~~`brain/heron_split.py` (DRAFT) proposes a split only where two real
+> consumers exist, and writes nothing; no tool reaches it~~ **no module proposes a split:
+> `brain/heron_split.py` was retired and its code removed by [D-198](decisions/D-198.md) on 2026-11-24,
+> as nothing called it** ([09 §6](09-skills-and-fragments.md)). The
 > library already has this shape: a filter such as `filter-elements-by-category` provides `elements`, and
 > `SET_SELECTION` consumes it. *Create transaction* is never a fragment: the add-in opens one named
 > `TransactionGroup` around the whole change ([Golden Rule 16](14-golden-rules.md)).
@@ -996,7 +998,7 @@ If a file is renamed, Heron should still recognize it as the same knowledge obje
 > the code it proved ([09 §4](09-skills-and-fragments.md), [23 §7](23-heron-kernel.md)). Identity is the
 > card's `id`, never its folder name, and the chat reaches a fragment by capability, never by id
 > ([10 §6](10-memory-and-knowledge.md)). A project's store is named by the model's own
-> `CreationGUID`, never its file name — built, under [D-113](DECISIONS.md), which is still proposed.
+> `CreationGUID`, never its file name — built, under [D-113](DECISIONS.md), accepted by the owner 2026-12-03.
 > `heron_rename.py` refuses to rename
 > anything before its identity exists, and `heron_references.py` lists what a rename must update; both
 > are DRAFT and write nothing.
@@ -1133,6 +1135,7 @@ User approval should be required before personal knowledge is submitted external
 > ([D-41](DECISIONS.md)). Code for the parts exists — `brain/heron_contribution.py` and
 > `brain/heron_pullrequest.py`, DRAFT — and no tool reaches it. Nothing leaves the PC on its own
 > ([Golden Rule 12](14-golden-rules.md), [Article 10](../HERON_CONSTITUTION.md)).
+> **2026-12-04:** both modules were retired and their code removed by [D-198](decisions/D-198.md) on 2026-11-24 ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 36. GitHub Department
 
@@ -1163,6 +1166,10 @@ GitHub should never be treated as the user's private memory automatically.
 > **2026-11-20:** v0.1.0 is no longer the one published: v0.2.0 was published on 2026-11-16, also
 > unsigned - its Setup is `HeronSetup-0.2.0-unsigned.exe`, as [D-173](decisions/D-173.md) asks a release
 > to say plainly - and `git ls-remote --tags origin` lists both tags.
+> **2026-12-04:** none of the ten modules is built now. [D-198](decisions/D-198.md) retired and removed `heron_github.py`,
+> `heron_repository.py`, `heron_branch.py`, `heron_pullrequest.py`, `heron_issue.py`, `heron_upstream.py`
+> and `heron_contribution.py` on 2026-11-24, and [D-199](decisions/D-199.md) `heron_commit.py`, `heron_tag.py` and
+> `heron_versioning.py`; [28](28-agent-registry.md) marks all ten GitHub agents RETIRED ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 37. Agent Creation System
 
@@ -1926,7 +1933,7 @@ Project information should not accidentally contaminate another project.
 
 > **As built (2026-10-18):** what is per project is the knowledge, not the skills or the fragments,
 > which ship with Heron and serve every model. A project's store is keyed by the model's own
-> `Document.CreationGUID` (built, under [D-113](DECISIONS.md), still proposed) and holds the answers that
+> `Document.CreationGUID` (built, under [D-113](DECISIONS.md), accepted 2026-12-03) and holds the answers that
 > project gave, such as its governing standards, asked once ([D-111](DECISIONS.md)). On Revit 2020 to
 > 2023 a model has no id of its own, so nothing is kept for it and each answer says so. A store may not
 > open another, so one project's answers cannot reach another's ([10 §2](10-memory-and-knowledge.md)).

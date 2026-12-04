@@ -34,7 +34,7 @@ the renderer are the owner's, built beside it on the same branch, and are not pa
 `Snowdon Towers Sample HVAC.rvt` - its building is in its six Revit links, so the host holds the ducts, air
 terminals and mechanical equipment. The job file is
 [`tools/jobs/report-model-geometry-2026-11-01.yaml`](../../tools/jobs/report-model-geometry-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`. **The fragment reads the active
 view of the model in FRONT** - arrange each row by bringing the view named to the front first; `--in` reads
 a model without bringing it forward.

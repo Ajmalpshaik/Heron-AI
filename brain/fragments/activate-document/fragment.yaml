@@ -13,10 +13,22 @@ semantic-identity: "make a document on disk the window in front, opening its fil
 kind: action
 domain: revit.document
 capability: ACTIVATE_DOCUMENT
-version: 3
+version: 4
 source: OFFICIAL
 risk: EXECUTE
 
+# VERSION 4 (2026-12-03) - OPEN DETACHED FROM CENTRAL, OR WITH AUDIT, and back
+# to DRAFT. FRAGMENT-ISSUES row 5b-475, the owner's yes on issue #919 (accepting
+# the "Recommendation for Ajmal (Q2)" comment, 2026-12-03): `detach` opens a
+# workshared file detached with its worksets KEPT, `audit` audits it as it
+# opens - Revit's ModelPath and OpenOptions overload of OpenAndActivateDocument,
+# its detach prompt off. A file already open, or detach on a file Revit's file
+# information says is not workshared, is refused with nothing changed.
+# `detachedAfter` is read back from the opened document. Without either option
+# the code takes version 3's road unchanged. Version 3 was PROVEN on 2026-11-24
+# (the proof block below, kept as the record of what it proved); its C# moved,
+# so it is DRAFT until NEEDS-CHECKING Group SA is run (D-30).
+#
 # VERSION 3 (2026-11-18) - THE DOCUMENT LEFT BEHIND IS READ BEFORE AND AFTER,
 # and back to DRAFT. FRAGMENT-ISSUES row 5b-1851: on Revit 2020, on
 # 2026-11-18, the document in front was written to its file within about a
@@ -64,6 +76,11 @@ purpose: >
 
   It changes no element in any document.
 
+  **IT CAN OPEN A FILE DETACHED FROM CENTRAL, OR WITH AUDIT** - the two boxes
+  ticked most in Revit's Open dialog. Detached keeps the worksets and never
+  writes to the central file. Either one is refused for a file already open,
+  because Revit applies them only as a file opens from disk.
+
 contract:
   needs:
     - name: doc
@@ -74,6 +91,18 @@ contract:
     - name: documentPath
       type: string
       source: request
+    - name: detach
+      # Version 4 (row 5b-475). True opens a workshared file detached from its
+      # central, worksets kept. Left out it is false - opened as it is.
+      type: bool
+      source: request
+      optional: true
+    - name: audit
+      # Version 4 (row 5b-475). True asks Revit to audit the file as it opens.
+      # Left out it is false.
+      type: bool
+      source: request
+      optional: true
   provides:
     - name: activated
       role: result
@@ -100,8 +129,17 @@ contract:
       # this save - it is reported because it happened (D-52).
       role: accounting
       type: bool
+    - name: detachedAfter
+      # Version 4. With detach: the opened document reads as detached from its
+      # central - Revit's own IsDetached, read back, never assumed from the
+      # option. False without detach, and when it does not read as detached,
+      # which a finding then says.
+      role: accounting
+      type: bool
     - name: problem
-      # Revit's own words when it refused, empty when it did not.
+      # Revit's own words when it refused, empty when it did not. Since
+      # version 4 also "already open" or "not workshared" when detach or audit
+      # was refused before anything was called.
       role: accounting
       type: string
     - name: findings
@@ -112,28 +150,59 @@ contract:
 # was PROVEN on 2026-09-16 on PIPE, Revit 2020; that record is in git history.
 
 proof:
-  date: '2026-11-24'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Project1, Night Rig 1124 - active was Project1,
-    Revit 2024, session 26904'
-  positive_case: 'run as it would normally be run. returned activated true, activeAfter Night
-    Rig 1124, findings 2 item(s) [activated; in front now: Night Rig 1124, ''Night Rig 1124''
-    is now the document in front (was ''Project1...], leftBehindWritten false, path C:\Users\ajmal\AppData\Local\Temp\heron-work\night-1124\Night
-    Rig 1124.rvt, problem , wasAlready false. inputs came documentPath as given. on Project1'
-  negative_case: 'run with documentPath=C:\nope\missing-1124.rvt instead - chosen because
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Project1, pt-ahu-qp9-2020 - active was Project1,
+    Revit 2020, session 46780'
+  positive_case: 'run as it would normally be run. returned activated true, activeAfter pt-ahu-qp9-2020,
+    asOpened , audit false, detach false, detachedAfter false, findings 2 item(s) [activated;
+    in front now: pt-ahu-qp9-2020, ''pt-ahu-qp9-2020'' is now the document in front (was ''Project...],
+    leftBehindWritten false, options 0 item(s), path C:\Users\ajmal\AppData\Local\Temp\heron-work\session-1204\qp9\pt-ahu-qp9-2020.rfa,
+    problem , wasAlready false. inputs came documentPath as given; detach not given - false
+    (optional); audit not given - false (optional). on Project1'
+  negative_case: 'run with documentPath=C:\nope\missing-1204.rfa instead - chosen because
     it should not contain what this fragment reports. returned activated false, activeAfter
-    , findings 2 item(s) [NOT activated; in front now: <unchanged>, There is no file at "C:\nope\missing-1124.rvt".],
-    leftBehindWritten false, path C:\nope\missing-1124.rvt, problem , wasAlready false. inputs
-    came documentPath as given. on Night Rig 1124'
+    , asOpened , audit false, detach false, detachedAfter false, findings 2 item(s) [NOT activated;
+    in front now: <unchanged>, There is no file at "C:\nope\missing-1204.rfa".], leftBehindWritten
+    false, options 0 item(s), path C:\nope\missing-1204.rfa, problem , wasAlready false. inputs
+    came documentPath as given; detach not given - false (optional); audit not given - false
+    (optional). on pt-ahu-qp9-2020'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2024'
-    revit_build: 24.3.60.12
-    addin_version: 0.3.0.0
-    addin_hash: b5c1b9426090689f
-  fingerprint: 91b884fb7cf40eec
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: 99ec9b6ccefd39a4
+  releases:
+  - release: '2024'
+    date: '2026-12-04'
+    by: Ajmal PS
+    model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Project1, pt-ahu-qp9-2024 - active was Project1,
+      Revit 2024, session 37336'
+    positive_case: 'run as it would normally be run. returned activated true, activeAfter pt-ahu-qp9-2024,
+      asOpened , audit false, detach false, detachedAfter false, findings 2 item(s) [activated;
+      in front now: pt-ahu-qp9-2024, ''pt-ahu-qp9-2024'' is now the document in front (was ''Project...],
+      leftBehindWritten false, options 0 item(s), path C:\Users\ajmal\AppData\Local\Temp\heron-work\session-1204\qp9\pt-ahu-qp9-2024.rfa,
+      problem , wasAlready false. inputs came documentPath as given; detach not given - false
+      (optional); audit not given - false (optional). on Project1'
+    negative_case: 'run with documentPath=C:\nope\missing-1204.rfa instead - chosen because
+      it should not contain what this fragment reports. returned activated false, activeAfter
+      , asOpened , audit false, detach false, detachedAfter false, findings 2 item(s) [NOT activated;
+      in front now: <unchanged>, There is no file at "C:\nope\missing-1204.rfa".], leftBehindWritten
+      false, options 0 item(s), path C:\nope\missing-1204.rfa, problem , wasAlready false. inputs
+      came documentPath as given; detach not given - false (optional); audit not given - false
+      (optional). on pt-ahu-qp9-2024'
+    fingerprint: f9ef6e3176df1a35
+    built_on:
+      revit_release: '2024'
+      revit_build: 24.3.60.12
+      addin_version: 0.4.0.0
+      addin_hash: 2dfd263549b9bb30
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -143,6 +212,12 @@ compatibility-note: >
   `UIApplication.OpenAndActivateDocument(string)` are present 2020 through
   2027, confirmed by reflection on the 2020 assemblies on 2026-09-16. No unit
   is read, so the 2021 units move cannot reach it.
+
+  Version 4 adds the `OpenAndActivateDocument(ModelPath, OpenOptions, bool)`
+  overload, `ModelPathUtils.ConvertUserVisiblePathToModelPath`,
+  `OpenOptions.Audit` and `DetachFromCentralOption.DetachAndPreserveWorksets`,
+  `BasicFileInfo.Extract(...).IsWorkshared` and `Document.IsDetached` - one
+  code for every release, compiled against all eight on 2026-12-03.
 
 # SWITCH_ACTIVE_PROJECT WAS MERGED INTO THIS CARD on 2026-11-01, on the
 # owner's instruction in conversation: "now merge the other duplicates also",
@@ -189,6 +264,9 @@ compatibility-note: >
 #   "open that family for editing" -> OPEN_FAMILY_FOR_EDITING, which needs the
 #                                     PROJECT in front to find the family
 #   "which document is in front"   -> REPORT_OPEN_DOCUMENTS
+#   "open the central model detached" -> here, detach=true (row 5b-475) -
+#                                    never SYNC_WITH_CENTRAL, a publish
+#   "open the model with audit"    -> here, audit=true
 
 utterances:
   - make that document the active one
@@ -218,3 +296,10 @@ utterances:
   - switch to the MEP project
   - work in the other model now
   - go to the architecture file
+  # ADDED 2026-12-03, row 5b-475 (issue #919): the row's own three requests
+  # reached COMPARE_MODELS, READ_MODEL_FILE_INFO and AUDIT_MEP_OPENINGS on
+  # main, lexical; this card opens a file detached or with audit since
+  # version 4.
+  - open the central model detached
+  - detach this model from central
+  - open the model with audit

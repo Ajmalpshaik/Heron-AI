@@ -1,7 +1,7 @@
 ---
 name: select-elements
 description: "Show me these on screen. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"select all the ducts\"; \"highlight them\"; \"show me the ones you found\"; \"select the 300x300 dampers\"."
+when_to_use: "When the modeller asks for this job, in words like: \"select all the ducts\"; \"highlight them\"; \"show me the ones you found and select them\"; \"select the 300x300 dampers\"."
 ---
 
 # Show me these on screen

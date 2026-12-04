@@ -1,7 +1,7 @@
 ---
 name: building-shell
 description: "Build a building's shell from a plan. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"build the building from this plan\"; \"draw the walls of the building on this level\"; \"put a room in every space and a ceiling in every room\"; \"make the levels, the walls and the floor slab\"; \"build the shell of the house with a roof\"; \"add the stairs between the floors and the railings on the terraces\"."
+when_to_use: "When the modeller asks for this job, in words like: \"build the building from this plan: draw the walls, the floor slab and the roof\"; \"draw the walls of the building on this level\"; \"put a room in every space and a ceiling in every room\"; \"make the levels, the walls and the floor slab\"; \"build the shell of the house with a roof\"; \"add the stairs between the floors and the railings on the terraces\"."
 ---
 
 # Build a building's shell from a plan

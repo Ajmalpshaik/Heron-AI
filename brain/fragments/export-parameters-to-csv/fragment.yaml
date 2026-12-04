@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,30 @@ semantic-identity: "get these parameters out into a spreadsheet"
 kind: action
 domain: revit.parameters
 capability: EXPORT_PARAMETERS_TO_CSV
-version: 2
+version: 3
 source: OFFICIAL
 risk: PUBLISH
 
+# VERSION 3 (2026-12-01, FRAGMENT-ISSUES row 5b-2027, issue #1360) - still
+# DRAFT. Two repairs, the file's shape unchanged:
+#
+#   "LEVEL" IS READ THE WAY READ_ELEMENT_PARAMETERS READS IT. On Revit 2024's
+#   Snowdon Towers sample the 61 furniture pieces on L2 read their level
+#   through READ_ELEMENT_PARAMETERS and came out of version 2 with the Level
+#   column blank on every row, each turned down as carrying two parameters
+#   called Level. A column named Level is now read as the read card reads it -
+#   the element's own level, then the first of five built-in level parameters
+#   that holds a level, each by its built-in id - and findings says which of
+#   them each element's cell came from.
+#
+#   `written` IS THE RESULT. Version 2's one result was `rows`, one per element
+#   whatever the columns held - 61 for Level and 61 for a name nothing carries -
+#   so it could never come back empty and the card could never pass a D-30
+#   negative on it. `written` counts the values written beside the ids, 0 when
+#   no cell holds one; `rows` stays, as accounting.
+#
+# NEEDS-CHECKING Group OU, check OU7, now describes version 3.
+#
 # VERSION 2 (2026-11-20, FRAGMENT-ISSUES rows 5b-203 and 5b-1551) - back to
 # DRAFT. Two repairs, both in what is read and said; the file's shape, its
 # quoting and its id column are version 1's, statement for statement.
@@ -68,6 +88,15 @@ purpose: >
   **A parameter an element does not carry is written as empty, not skipped.**
   Every row has the same columns, or the file is not a table.
 
+  **"Level" is the element's level, read as READ_ELEMENT_PARAMETERS reads it**
+  - its own level first, then the first of its level parameters that holds a
+  level - and the answer says which one each cell came from. Level is not one
+  parameter, and counting the name alone turns most elements down.
+
+  **The answer counts the values written, not only the rows.** Every element
+  gets a row, so a file of empty rows looks like a full one until it is opened;
+  `written` is 0 when no cell beside the ids holds a value.
+
 contract:
   needs:
     - name: doc
@@ -81,8 +110,16 @@ contract:
       type: string
       source: request
   provides:
-    - name: rows
+    # VERSION 3 (5b-2027). The values written beside the element ids, in a
+    # file that was written - 0 when no cell holds one, so a negative can be
+    # an empty D-30 leg.
+    - name: written
       role: result
+      type: int
+    # One per element given, whatever its cells hold. The result until
+    # version 3, which could never come back empty (5b-2027).
+    - name: rows
+      role: accounting
       type: int
     - name: findings
       type: IList<string>
@@ -106,32 +143,39 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-09-13'
+  date: '2026-12-03'
   by: Ajmal PS
-  model: test projject (3,509 elements), Revit 2024, session 40932
+  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
   positive_case: run as it would normally be run - the arrangement was re-made first by running
-    select-by-category-name, set-selection with this phase's own values. returned findings
-    2 item(s) [19 row(s) and 1 parameter column(s) written to 'C:/Users/Ajm..., Values are
-    written as Revit DISPLAYS them - a length as mill...], rows 19. inputs came elements from
-    the selection (19); parameterNames as given (1); csvPath as given. on test projject
-  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). export-parameters-to-csv\
-    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
-    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
-    \ about a set it was not given - is caught here by the answer following the input exactly\
-    \ across 4 different inputs:\n\n      selection \"Ducts in {3D}\" (6) -> rows 6\n    \
-    \  selection \"Walls in {3D}\" (19) -> rows 19\n      selection \"Pipes in {3D}\" (2)\
-    \ -> rows 2\n      selection \"Ducts in {3D}\" (6), parameter name the model has not got\
-    \ - still one row per ELEMENT -> rows 6\n\n    Different inputs, exact matches every time.\
-    \ A fragment falling back to the active view, the whole model, or a previous run could\
-    \ not do that."
-  second_route: the CSV files these runs wrote were read back OFF DISK and their data lines
-    counted, independently of anything the fragment reported - the file is the work, and counting
-    it does not take the fragment's word for what it did. returned ducts.csv 6 data line(s),
-    fragment said 6, none.csv 6 data line(s), fragment said 6, pipes.csv 2 data line(s), fragment
-    said 2, walls.csv 19 data line(s), fragment said 19. inputs came the four files written
-    by the runs above. on test projject (3,509 elements), Revit 2024, session 40932
-  fingerprint: 8df4c1d806624229
-
+    filter-elements-by-category, set-selection with this phase's own values - run inside a
+    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    ambiguous 0 item(s), blankEverywhere 0 item(s), findings 3 item(s) [61 row(s) and 1 parameter
+    column(s) written to 'C:/Users/ajm..., Values are written as Revit DISPLAYS them - a length
+    as mill..., 'Level' is read as READ_ELEMENT_PARAMETERS reads it - the el...], notCarried
+    0 item(s), rows 61, written 61. inputs came elements from the selection (61); parameterNames
+    as given (1); csvPath as given. on Snowdon Towers Sample Architectural
+  negative_case: 'run with categories=Furniture, inViewOnly=FloorPlan: L2, parameterNames=ZZZNOTHINGHERE,
+    csvPath=C:/Users/ajmal/AppData/Local/Temp/heron-work/stale-1203/ou7-neg.csv instead -
+    chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-category, set-selection with this phase''s
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned ambiguous 0 item(s), blankEverywhere 0 item(s), findings 4 item(s)
+    [61 row(s) and 1 parameter column(s) written to ''C:/Users/ajm..., NO VALUE WAS WRITTEN
+    - every cell after the element id is em..., Values are written as Revit DISPLAYS them
+    - a length as mill..., ...], notCarried 1 item(s) [ZZZNOTHINGHERE], rows 61, written 0.
+    inputs came elements from the selection (61); parameterNames as given (1); csvPath as
+    given. on Snowdon Towers Sample Architectural'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: write
+  covers: implementation and contract
+  fingerprint: fab5255a79c236d7
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

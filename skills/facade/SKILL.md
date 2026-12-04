@@ -1,7 +1,7 @@
 ---
 name: facade
 description: "Build a facade - pick the route by what the facade is, then follow it. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"build a facade\"; \"make a parametric facade\"; \"model the building facade with glazing and fins\"; \"create a facade on this mass\"; \"make a curtain wall facade with spandrel panels\"; \"put a diamond pattern facade on the tower\"; \"model a rainscreen cladding facade\"; \"add louvres and shading fins to the facade\"."
+when_to_use: "When the modeller asks for this job, in words like: \"build a facade\"; \"make a parametric facade\"; \"model the building facade with curtain wall glazing and fins\"; \"create a facade on this mass\"; \"make a curtain wall facade with spandrel panels\"; \"put a diamond pattern facade on the tower\"; \"model a rainscreen cladding facade\"; \"add louvres and shading fins to the facade\"."
 ---
 
 # Build a facade - pick the route by what the facade is, then follow it

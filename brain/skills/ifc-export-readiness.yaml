@@ -65,7 +65,7 @@ purpose: |
   1. Each level's Building Story tick, and how many elements sit on a level
      without it. The exporter makes a storey only from a ticked level, so
      what sits on an unticked one is filed somewhere else.
-     -> REPORT_LEVEL_ELEVATIONS (DRAFT): `storeys` - how many levels are
+     -> REPORT_LEVEL_ELEVATIONS (PROVEN): `storeys` - how many levels are
         ticked, then one line per unticked level with its element count;
         `unreadable` names a level whose tick would not read. Which storey
         an element on an unticked level is filed under is NOT MEASURED
@@ -162,8 +162,8 @@ purpose: |
 # The words the modeller says before sending an IFC.
 utterances:
   - check the model before I export IFC
-  - is anything going to be lost in the IFC
-  - which elements will come out as proxies
+  - "is anything going to be lost in the IFC: find duplicate elements and GUIDs"
+  - find which elements will come out as proxies, and duplicates, before IFC
   - find duplicate IFC GUIDs
   - which levels are not building storeys
 

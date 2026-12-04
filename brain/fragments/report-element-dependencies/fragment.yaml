@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,26 @@ semantic-identity: "what else goes if this element goes"
 kind: action
 domain: revit.qa
 capability: REPORT_ELEMENT_DEPENDENCIES
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
 
+# VERSION 4 (2026-12-01, FRAGMENT-ISSUES row 5b-2061, issue #1463) - AN
+# ELEMENT REVIT WOULD NOT ANSWER FOR IS NOT CALLED FREE, AND `goesTotal` STOPS
+# CLAIMING TO BE REVIT'S COUNT. On 2026-11-26, Revit 2020, the MEP sample's 78
+# rooms read standalone with goesTotal 78; Revit's own delete of them took 81 -
+# three elements with no category that nothing here named. Version 3 swallowed
+# a throw from GetDependentElements, so an element whose list Revit would not
+# give read as one with nothing attached and was put in `standalone`; it is in
+# the new `dependentsUnread` now, never in `standalone`. Whether that is why the
+# rooms read 78 is NOT KNOWN - NEEDS-CHECKING Group QT's QT6 asks. A delete of
+# the whole set tried and rolled back is the only count of what Revit really
+# takes, and a read opens no transaction, so `goesTotal` stays what Revit lists
+# element by element and DELETE_ELEMENTS' expectedCount trial remains the
+# check. Whether the count the yes names should come from such a trial is the
+# owner's decision, open question Q-105. impl/
+# changed, so still DRAFT (D-30).
+#
 # VERSION 3 (2026-11-26, FRAGMENT-ISSUES row 5b-2068, issue #1478) - A FREE
 # ELEMENT LEAVES NOTHING TO COUNT. Version 2 keyed `dependents` by every
 # element given, an empty list for a free one, and `goesTotal` always counts
@@ -77,7 +93,11 @@ purpose: >
   **WHAT IT CANNOT SEE, SAID OUT LOUD:** a reference from a linked model,
   which sheets show the element, and what a delete changes in a view itself
   (on 2026-11-23 a delete also modified seven 3D views). A clean report here does not mean nothing
-  downstream breaks.
+  downstream breaks. Nor is its count of what goes Revit's own: it adds up what
+  Revit lists element by element, and Revit's delete of all of them together
+  has taken more - 78 rooms counted 78, the delete took 81, three of them
+  elements with no category. Only a delete tried and rolled back counts that,
+  and a read tries none.
 
 contract:
   needs:
@@ -130,8 +150,12 @@ contract:
       type: IList<string>
     - name: goesTotal
       # VERSION 2. Every distinct element the delete is expected to take - the
-      # elements, Revit's dependents and `dimensionsDeleted` - the number
-      # Revit's Delete box should show. Expected, not promised (group QT).
+      # elements, Revit's dependents and `dimensionsDeleted` - what Revit
+      # lists, element by element. Expected, not promised (group QT): Revit's
+      # delete of the 78 rooms took 81, three with no category that no list
+      # named (version 4, row 5b-2061), and an element in `dependentsUnread`
+      # adds none of its dependents. DELETE_ELEMENTS' expectedCount trial is
+      # the check.
       # ACCOUNTING FROM VERSION 3 (row 5b-2068): it counts the elements given,
       # so it is never 0 for a selection and cannot say nothing goes with them.
       role: accounting
@@ -146,28 +170,49 @@ contract:
       # at, not answered. Never counted as clear of what goes.
       role: accounting
       type: IList<ElementId>
+    - name: dependentsUnread
+      # VERSION 4 (row 5b-2061). Elements given whose dependents Revit would
+      # not give - GetDependentElements threw or gave nothing: looked at, not
+      # answered. Never in `standalone`, and nothing that goes with them is in
+      # `goesTotal`.
+      role: accounting
+      type: IList<ElementId>
 
 proof:
-  date: '2026-09-09'
+  date: '2026-12-03'
   by: Ajmal PS
-  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 17356
-  positive_case: run as it would normally be run. returned dependents 17 entry(ies), joined
-    0 entry(ies), standalone 0 item(s), undeletable 0 item(s). inputs came elements from the
-    selection (17). on Snowdon-scratch_ajmal.al
-  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). report-element-dependencies\
-    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
-    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
-    \ about a set it was not given - is caught here by the answer following the input exactly\
-    \ across 5 different inputs:\n\n      22 ducts in M1 -> dependents 22 entry(ies)\n   \
-    \   air terminals in M1 -> dependents 10 entry(ies)\n      mechanical equipment in L3\
-    \ -> dependents 10 entry(ies)\n      duct tags in M1 -> dependents 9 entry(ies)\n    \
-    \  spaces in L3 -> dependents 17 entry(ies)\n\n    Different inputs, exact matches every\
-    \ time. A fragment falling back to the active view, the whole model, or a previous run\
-    \ could not do that."
+  model: Night Rig 1126, Revit 2020, session 17256 - the count is NOT recorded because 7,750
+    elements was measured on pt-ahu, the document in front, and this ran against another one
+    (row 15)
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values. returned allDimensions
+    1180 item(s) [Alignment, Alignment, Alignment, ...], dependents 3 entry(ies), dependentsUnread
+    0 item(s), dimensionLines 14 item(s) [(no view) | Automatic Sketch Dimensions (Linear)
+    584949 | DE..., (no view) | Automatic Sketch Dimensions (Linear) 584950 | DE..., (no view)
+    | Automatic Sketch Dimensions (Linear) 584951 | DE..., ...], dimensionsCut 0 item(s),
+    dimensionsDeleted 0 item(s), dimensionsRead 1180, dimensionsUnread 30 item(s) [582164,
+    582283, 582284, ...], goes HashSet`1, goesTotal 20, joined 2 entry(ies), standalone 0
+    item(s), undeletable 0 item(s). inputs came elements from the selection (3). on Night
+    Rig 1126
+  negative_case: run arranged with elementIds=573780, 573782, 576037 instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running filter-elements-by-id, set-selection with this phase's own values. returned allDimensions
+    1180 item(s) [Alignment, Alignment, Alignment, ...], dependents 0 entry(ies), dependentsUnread
+    0 item(s), dimensionLines 0 item(s), dimensionsCut 0 item(s), dimensionsDeleted 0 item(s),
+    dimensionsRead 1180, dimensionsUnread 30 item(s) [582164, 582283, 582284, ...], goes HashSet`1,
+    goesTotal 3, joined 0 entry(ies), standalone 3 item(s) [573780, 573782, 576037], undeletable
+    0 item(s). inputs came elements from the selection (3). on Night Rig 1126
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 1564630cef5240c8
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: 38af0d1b3b9d5df4
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

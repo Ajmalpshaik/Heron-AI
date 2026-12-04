@@ -1,7 +1,7 @@
 ---
 name: parameters-csv-round-trip
 description: "Parameters out to Excel and back - export a CSV, edit it, bring it back. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"export the parameters to Excel, edit them and bring them back\"; \"round trip the parameters through a CSV\"; \"update parameters from this Excel\"."
+when_to_use: "When the modeller asks for this job, in words like: \"export the parameters to Excel, edit them and bring them back\"; \"round trip the parameters through a CSV\"; \"update parameters from this Excel, edit them and bring them back\"."
 ---
 
 # Parameters out to Excel and back - export a CSV, edit it, bring it back

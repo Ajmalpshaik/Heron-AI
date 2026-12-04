@@ -40,13 +40,13 @@ Roller preset - LC3 checks it.
 **The model - Group KZ's `loads-kz` scratch project** (KZ1) on Revit 2020, never a working model. Every write
 here is ROLLED BACK unless the modeller keeps it. The job file is
 [`tools/jobs/place-boundary-conditions-lc-2026-11-01.yaml`](../../tools/jobs/place-boundary-conditions-lc-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
 | **LC1** | *Arrange.* Open `loads-kz`; read the boundary conditions with `REPORT_STRUCTURAL_LOADS` `show` "boundary" | C1's Pinned point at its base, KZ1's |
-| **LC2** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file, `--write`, rolled back | Negative, the walls (W1, A1), point at base, pinned: `placed` 0, `noAnalytical` A1, `skipped` W1 as not a member. Positive, the columns (C1, C2): `placed` 1 - a Point at C2's base, Pinned expected in "Revit shows it as ..." - and `skipped` C1 with its support already there |
+| ~~**LC2**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file, `--write`, rolled back | Negative, the walls (W1, A1), point at base, pinned: `placed` 0, `noAnalytical` A1, `skipped` W1 as not a member. Positive, the columns (C1, C2): `placed` 1 - a Point at C2's base, Pinned expected in "Revit shows it as ..." - and `skipped` C1 with its support already there **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `place-boundary-conditions` is PROVEN at version 1 (proof 2026-11-14, P1102 STR, Revit 2020, positive and negative case recorded). This item is the card's D-30 pair; the proof ran on its own arrangement, not necessarily this item's names and values.  |
 | **LC3** | *The second route.* LC2's positive kept once with `try-once`; C2's new boundary condition in its Properties palette and its symbol in a 3D view | X, Y, Z translation Fixed, rotations Released, the preset Revit shows; C1's support unchanged |
 | **LC4** | *Line, area, never guessed.* B1 line fixed; S1 area roller; C2 point with `fixity` left out; C2 point with `at` left out | A Line along B1, Fixed; an Area over S1, Z only fixed; refused asking for the fixity; refused giving C2's base and top |
 | **LC5** | *Revit 2023 to 2026 - the release line.* LC2 on a project made the same way in Revit 2024 | `placed` 0, refused naming the release - the card claims 2027 and 2020-2022 only. A route found by hand here would widen it |

@@ -86,7 +86,7 @@ before the card is signed: a read that answers it, or the owner's recorded decis
 on), with ONE test DWG linked. Never a working model. Every run below is rolled back except the arrangement
 (MX1) and MX9's one run. The job file is
 [`tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml`](../../tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session
 <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

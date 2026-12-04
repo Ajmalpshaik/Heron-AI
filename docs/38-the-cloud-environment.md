@@ -34,7 +34,7 @@ still set to that Custom list works as before; the four hosts are simply unused,
 ### Environment variables
 
     HERON_KNOWLEDGE=/opt/heron-kb
-    HERON_CLIENT_ID=ajmal-pc
+    HERON_CLIENT_ID=heron-pc
     DOTNET_CLI_TELEMETRY_OPTOUT=1
     DOTNET_NOLOGO=1
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
@@ -63,6 +63,13 @@ reason, so this is the supported path rather than a workaround.
 `HERON_CLIENT_ID` matches [`.mcp.json`](../.mcp.json), so a command typed at a shell carries the same
 chat id as the MCP server. No Revit is reachable from a cloud session, so it can never compete for a
 lease — it is set so that a command copied out of a session prompt is correct wherever it is run.
+
+**It is not who read a file.** Since 2026-12-03 ([row 5b-103](fragment-issues/section-5b-rows-101-125.md),
+the owner's answer on issue #914: *the session's*), `tools/review-ledger.py` signs a read made by an AI
+session with that session's own id, `ai-session-<first 8 of its id>`, and never with `HERON_CLIENT_ID`.
+An optional `HERON_READER_ID` in this box, which only the owner can set, would name every cloud session's
+reads with one id of his choosing instead; it is not needed for the rule to hold. The rows signed with
+the PC's name before that day are left as they were.
 
 ### Setup script
 
@@ -208,18 +215,18 @@ real edit does.
 | Every test suite but the ones below | yes |
 | `test_bridge_roundtrip` | yes, after the build in §3 |
 | `test_mcp_serves`, `test_served_claims`, `test_mcp_stdio`, `test_loads_finalize`, `test_outcome_line`, `test_checklist_tool`, `test_commands_tool`, `test_sheet_list_tool` | yes — the script installs `mcp` |
-| `test_routing_phrases` | yes, where §2's one-line check answers `model`; otherwise it exits 3, COULD NOT RUN |
+| `test_routing_phrases` | yes - on the one built-in search, as everywhere (D-203) |
 | The `heron` server's library tools - `heron_lookup`, `heron_resolve`, `heron_capabilities`, `heron_method`, `heron_standards`, `heron_why` | yes - served from 2026-10-17 (`heron_why` from 2026-11-15, [PROPOSALS F1](proposals/part-f.md)), and no `revit_` tool ([D-132](DECISIONS.md)) |
 | The brain: lookup, gaps, routing, retrieval | yes |
 | **Proving a fragment or skill against a model** | **no. Needs Revit** |
 | **Add-in load, upgrade, rollback, manifest discovery** | **no. Needs a real Windows install** |
 
 So a cloud session goes **further than CI does**. Since 2026-11-21 `gates.yml` builds the .NET host and
-runs the suites that need the MCP SDK on a venv holding the pinned lock, but it leaves
-`test_routing_phrases.py` on its not-runnable list: since D-203 it runs on the one built-in search
-everywhere and exits 3 - waiting on the owner - while five of its guards are recorded open
-([row 5b-2053](fragment-issues/row-5b-2053.md)). It answers the same here, in CI and on the owner's PC,
-so **nothing in `tests/` is out of this environment's reach**.
+runs the suites that need the MCP SDK on a venv holding the pinned lock. `test_routing_phrases.py`
+runs on the one built-in search everywhere since D-203, and came off CI's not-runnable list on
+2026-12-03, when the owner closed its last three open guards as by design
+([row 5b-2053](fragment-issues/row-5b-2053.md), issue #1440). It answers the same here, in CI and on the
+owner's PC, so **nothing in `tests/` is out of this environment's reach**.
 
 No total is written here on purpose. One was — *"196 of 199"* — and
 [`check-docs.py`](../tools/check-docs.py) caught it on this page's first run: the source said **219**.

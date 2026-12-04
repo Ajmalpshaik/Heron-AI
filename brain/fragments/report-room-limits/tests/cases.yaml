@@ -1,0 +1,57 @@
+# D-30: the negative case is what catches "succeeded and said the wrong
+# thing" - for this read, a room that stops short called reaching the slab, a
+# room set through the slab called short of it, or the slab it stands on taken
+# for the one above it.
+#
+# THE ARRANGEMENT (NEEDS-CHECKING Group RR). A scratch copy of Project2 or the
+# owner's test model, never a working model: Level 1 at 0 and Level 2 at 4000
+# mm, a 300 mm floor on Level 2 over the rooms (underside 3700 mm), and three
+# rooms on Level 1 - ROOM A with Upper Limit Level 2 and Limit Offset -300
+# (top 3700), ROOM B with Upper Limit Level 1 and Limit Offset 2700 (top
+# 2700), ROOM C with Upper Limit Level 2 and Limit Offset 0 (top 4000). Write
+# each room's Upper Limit and Limit Offset down from the Properties palette
+# before the first run. It is a read: every case leaves the undo list as it was.
+
+positive:
+  - given: >
+      rooms A, B and C selected - "which rooms go up to the slab" - THE CASE
+      THAT MATTERS, RUN FIRST
+    expect: >
+      reachesSlab [A], stopsShort [B], throughSlab [C]; gapsMm A 0, B 1000,
+      C -300; upperLimits A "Level 2", B "Level 1", C "Level 2";
+      limitOffsetsMm A -300, B 2700, C 0; the slab named for each is the
+      Level 2 floor, its underside 3700 mm above the floor. Every Upper Limit
+      and Limit Offset matches what was written down from the Properties
+      palette
+
+  - given: >
+      room A and a space placed under the same floor with Upper Limit Level 2
+      and Limit Offset -300
+    expect: >
+      both in reachesSlab - a space is read exactly as a room is
+
+negative:
+  - given: >
+      a room on Level 2, on top of the Level 2 floor, with no floor or roof
+      above it in this model
+    expect: >
+      noSlabAbove holds it and NONE of reachesSlab, stopsShort or throughSlab
+      does - the floor it stands on is never taken for a slab over it. A room
+      named as reaching the Level 2 floor here is the failure
+
+  - given: two walls and a door selected
+    expect: >
+      notSpatial holds all three, every other list empty, and nothing in the
+      model changed
+
+  - given: a room placed and then made unenclosed by deleting one of its walls
+    expect: >
+      unplaced holds it, with "not placed, or not enclosed" - never a top or a
+      gap
+
+second_route:
+  - >
+      Revit's own Properties palette for each room's Upper Limit and Limit
+      Offset, and a section through each room showing the Level 2 floor's
+      underside against the room's top (Visibility/Graphics, Rooms > Interior
+      Fill on), compared with this read's gapsMm

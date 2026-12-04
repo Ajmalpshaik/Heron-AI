@@ -101,14 +101,18 @@ purpose: |
 
   STAGE 1 - PLACE
   1. One call for each level.
-     -> PLACE_ROOMS (PROVEN, version 3): levelId the level by its name,
-        placeKind rooms or spaces, phaseId the phase by its name. It fills
-        every enclosed area; `unbounded` are the ones that got nothing. Or at
-        chosen points, with `points` in millimetres.
+     -> PLACE_ROOMS (DRAFT, version 4 - rows 5b-1113 and 5b-1118, Group RW
+        owes its re-proof): levelId the level by its name, placeKind rooms or
+        spaces, phaseId the phase by its name. It fills every enclosed area.
+        Rooms there: a level with no plan view is refused by name - make a
+        floor plan of it first - and a room Revit makes with no area is not
+        kept, `notKept` says how many; none left means every enclosed area
+        already has a room. Or at chosen points, with `points` in
+        millimetres, where one with no area is kept and named in `unbounded`.
      * IT PLACES AND DOES NOT NUMBER OR NAME: `names` and `numbers` are for
        areas only, and given with rooms or spaces the whole call is refused
        and nothing is placed. Each room takes the number Revit gives it.
-  Report: rooms or spaces placed per level, and `unbounded`.
+  Report: rooms or spaces placed per level, `notKept`, and `unbounded`.
 
   STAGE 2 - THE ONES THAT DID NOT ENCLOSE
   1. Find them.
@@ -203,11 +207,10 @@ purpose: |
         CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3), expect_from naming
         the filter: revit_change refuses it while it is DRAFT - its version
         2 waited on NEEDS-CHECKING Group HX (FRAGMENT-ISSUES row 5b-1643) - so
-        its change is not kept from a chat; say so. Meanwhile CREATE_FLOOR
-        (PROVEN) draws one floor, or on Revit 2022 and later one ceiling,
-        from an outline the modeller gives, one per room - its holes not
-        cut; or the modeller places them with Revit's own Floor and Ceiling
-        tools.
+        its change is not kept from a chat; say so. CREATE_FLOOR, which
+        draws one floor or ceiling from an outline, is DRAFT too (version 5,
+        row 5b-1529 - NEEDS-CHECKING Group RV). Meanwhile the modeller places
+        them with Revit's own Floor and Ceiling tools.
      * The hostType decides what is made - a floor type makes floors, a
        ceiling type makes ceilings - so floors and ceilings are two calls.
      * heightAboveLevel is the ceiling's height in millimetres; `rooms`

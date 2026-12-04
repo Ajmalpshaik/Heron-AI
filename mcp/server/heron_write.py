@@ -705,6 +705,26 @@ class DocumentPin(object):
         return self.repin(moved)
 
 
+def after_close(reply):
+    """
+    The lines that say what the close after the run did - D-230: a test model
+    this chat made, closed WITHOUT SAVING only after the modeller pressed
+    "Close without saving" in Revit's own box. The words are the add-in's
+    (`close.said`), the one side that saw whether Revit closed it. No `close`
+    block in the reply: no lines.
+    """
+    close = reply.get("close") if isinstance(reply, dict) else None
+    if not isinstance(close, dict):
+        return []
+    said = close.get("said")
+    if said:
+        return ["", str(said)]
+    if close.get("closed") is True:
+        return ["", "CLOSED WITHOUT SAVING. Its unsaved changes are gone; its file is as it "
+                    "was last saved."]
+    return ["", "NOTHING CLOSED. Revit's Heron did not say why."]
+
+
 def after_save(pin, reply):
     """
     (reply, lines): what a change's reply says its SAVE did, and the reply as

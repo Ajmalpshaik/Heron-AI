@@ -92,16 +92,16 @@ purpose: |
   STAGE 1 - PARAMETERS
   family-creation Stage 1 items 4 to 14, in this family:
   -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, then ADD_FAMILY_PARAMETERS
-     (PROVEN, Admin) for the sizes; SET_FAMILY_TYPE_VALUES (PROVEN) - their
+     (PROVEN, Admin) for the sizes; SET_FAMILY_TYPE_VALUES (DRAFT) - their
      values FIRST, before any label; SET_FAMILY_FORMULA (PROVEN) for a size
      that follows another.
 
   STAGE 2 - REFERENCE FRAMEWORK
   family-creation Stage 2 items 2 and 4 to 8, in the family's one view:
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
-     SET_FAMILY_PLANE_REFERENCE (PROVEN), with the owner's plane colour rule
+     SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours
      (CREATE_LINE_STYLE, PROVEN, for the gray subcategory); and
-     LABEL_FAMILY_DIMENSION (PROVEN) between them.
+     LABEL_FAMILY_DIMENSION (DRAFT) between them.
 
   STAGE 3 - LINES AND FILLS
   1. The lines.
@@ -148,7 +148,7 @@ purpose: |
   STAGE 5 - FAMILY VERIFICATION AND FLEX
   This stage is mandatory.
   1. Read back every line and fill.
-     -> REPORT_FAMILY_FORMS (PROVEN, version 7), which=2d: every detail line,
+     -> REPORT_FAMILY_FORMS (DRAFT, version 8), which=2d: every detail line,
         filled and masking region and nested family, its ends in millimetres,
         its line style or region type, its Visible, and what holds it -
         "locked along ...", "locked at an end to ...", "labelled ..." -
@@ -161,7 +161,7 @@ purpose: |
      -> FLEX_FAMILY (PROVEN): it measures every labelled dimension against
         its parameter, and solids, which a 2D family has none of - so it does
         NOT show that the lines followed. For that: SET_FAMILY_TYPE_VALUES
-        (PROVEN) to the second size, REPORT_FAMILY_FORMS which=2d again - the
+        (DRAFT) to the second size, REPORT_FAMILY_FORMS which=2d again - the
         ends where the planes now are - and LOCK_FAMILY_LINES_TO_PLANES
         (PROVEN) run again, every lock said as already there (row 5b-1493);
         then the real values back.
@@ -293,3 +293,12 @@ note: >
   On 2026-11-28 rebuilt on the owner's family creation standard, the Heron
   capability and its status under every step. Every step is DRAFT until it
   has been run on a real family with a negative case (D-30).
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family" or "component".
+offered-when-said:
+  - family
+  - component

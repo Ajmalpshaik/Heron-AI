@@ -179,7 +179,7 @@ purpose: |
   1. Every label: REPORT_FAMILY_LABELS (PROVEN) against Stage 0's list - the
      parameters on 2027; on 2020 to 2026, what it reads, and Edit Label by the
      modeller for the rest (IJ10).
-  2. Every line and fill: REPORT_FAMILY_FORMS (PROVEN, version 7), which=2d -
+  2. Every line and fill: REPORT_FAMILY_FORMS (DRAFT, version 8), which=2d -
      each detail line and region, its ends in millimetres and its style.
   3. LOOK AT IT: revit_view_image of the tag's view, which is a read (D-123)
      - every label where it belongs against the insertion point, inside its
@@ -318,3 +318,11 @@ note: >
   capability and its status under every step, and every earlier rule kept
   under the step it belongs to. Every step is DRAFT until it has been run on
   a real family with a negative case (D-30): NEEDS-CHECKING Group IJ.
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family".
+offered-when-said:
+  - family

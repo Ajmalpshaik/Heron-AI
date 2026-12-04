@@ -292,7 +292,7 @@ stages:
 # note on "create the levels".
 utterances:
   - set up a new project
-  - set up the project with its levels, grids and worksets
+  - set up the new project with levels, grids, worksets and project information
   - project set-up with levels, grids, worksets, coordinates and project information
 
 # CAPABILITIES, never fragment ids - in the order the stages use them.

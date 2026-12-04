@@ -1,7 +1,7 @@
 ---
 name: trace-system
 description: "What connects to what. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"what is this connected to\"; \"trace the system from here\"; \"which unit feeds this\"; \"follow the pipe and tell me where it goes\"."
+when_to_use: "When the modeller asks for this job, in words like: \"what is this connected to\"; \"trace the system from here\"; \"which unit feeds this - trace what it is connected to\"; \"follow the pipe and tell me where it goes, what is it connected to\"."
 ---
 
 # What connects to what

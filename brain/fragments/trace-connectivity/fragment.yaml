@@ -248,3 +248,39 @@ utterances:
   # SET_PROJECT_UNITS, an ADMIN write, through check-skill-routing.py.
   # Declared on the read that answers it (D-86).
   - which unit feeds this
+  # MOVED 2026-12-01 from READ_MEP_SYSTEM, row 132 (GitHub issue #959). The
+  # check-connectivity skill's own sentence: whether the system is complete is
+  # whether it is joined end to end and reaches a plant, which is islandCount
+  # and `sourceless` here - the step of that skill's plan that answers it. READ_MEP_SYSTEM
+  # declared it from 2026-09-20 (row 133, to keep it off AUTO_SIZE_MEP) and
+  # answered with a system name. Still declared, so it still resolves by
+  # `identity` and no ranking can move it (D-86). The two held-out forms of it
+  # that READ_MEP_SYSTEM's declaration had been keeping off a write - measured
+  # 2026-12-01 on the move alone, "is the duct system complete" went to
+  # AUTO_SIZE_MEP and "is the pipe system complete" to AUTO_SIZE_PIPE - are
+  # declared with it, and a third, "check the duct system is complete", from
+  # a second held-out batch written after that measure, which went the same way
+  # - so the move leaves no neighbour on a worse tool.
+  - check the system is complete
+  - is the duct system complete
+  - is the pipe system complete
+  - check the duct system is complete
+  # ADDED 2026-12-04, row 5b-2148 (GitHub issue #1719). Asked as a question,
+  # it reached CHANGE_ELEMENT_TYPE, a write ("diffuser" is in that card's
+  # words). The unit that serves a terminal is the one its network reaches -
+  # walked from the diffuser with `start`, as "which unit feeds this" above.
+  # FIND_NEAREST_ELEMENTS' own card says the nearest FCU is not necessarily
+  # the serving one and names this read for what is joined. Its `against`
+  # (row 135) stays the answer for "the nearest selected FCU", where nothing
+  # is connected yet. Declaring, not demoting (D-86).
+  - which FCU serves this diffuser
+  # ADDED 2026-12-04, row 5b-2172 (GitHub issue #1797). A neighbour of
+  # "which FCU serves this diffuser" above: asked as a question, it reached
+  # CREATE_MEP_SYSTEM, a write, whose identity names "the equipment and what
+  # it serves". The unit that serves a terminal is the one its network
+  # reaches - walked from it with `start`, as "which unit feeds this" above.
+  # Declaring, not demoting (D-86). Its sibling "which pump serves this
+  # riser" is NOT declared: measured that day, it also pulled "make a system
+  # from this pump and the riser" off CREATE_MEP_SYSTEM onto this read - a
+  # bad move - so it waits on the owner, Q-118.
+  - which unit serves these grilles

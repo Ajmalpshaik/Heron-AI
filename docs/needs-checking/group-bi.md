@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#991](https://github.com/Ajmalpshaik/Heron-AI/issues/991) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Written at version 2 of each card (2026-09-29). Every proof on a live card here ran with `includeLinks` false (`linkDocs 0`), so none read a linked model, which is what this group exists to check. Moved on since: `propose-mep-openings` v3, `find-clashes` v4, `measure-ceiling-height` v3 (PROVEN, host-only). `check-ceiling-coordination`, `check-room-mep-completeness` and `check-equipment-clearance` are still version 2 (PROVEN 2026-10-18, host-only). Nothing is struck.
+
 **The same shape as [Group BH](group-bh.md), on six coordination checks whose other side is usually in the
 architect's or structural link** - `includeLinks` (absent means this model only), `linksSearched` and
 `linkedMatches`. Nothing from a link is selected or carried ([row 75](../FRAGMENT-ISSUES.md)); a tool's
@@ -24,10 +26,10 @@ with no links, checked in Manage Links first.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **BI1** | `propose-mep-openings` with pipes that cross a wall of the architectural link, `hosts` EMPTY, `allowanceMm=25`, `includeLinks=true` | `proposals` empty, and each crossing in `linkedMatches` with the linked wall's type, id in the link, Fire Rating, hole size and a centre that lands on the wall in a section of THIS model. **Negative:** the same with `includeLinks` absent is refused - *"Both services and hosts are needed"* |
-| **BI2** | `find-clashes` with ducts, one through a linked beam, `against` EMPTY, `includeLinks=true` | The link's line reads `1 of N element(s) clash` and names the duct and the beam. **Negative:** ducts clear of the link read `0 of N` |
+| **BI1** | `propose-mep-openings` with pipes that cross a wall of the architectural link, `hosts` EMPTY, `allowanceMm=25`, `includeLinks=true` | `proposals` empty, and each crossing in `linkedMatches` with the linked wall's type, id in the link, Fire Rating, hole size and a centre that lands on the wall in a section of THIS model. **Negative:** the same with `includeLinks` absent is refused - *"Both services and hosts are needed"* **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `propose-mep-openings` moved on since this check was written. PROVEN 2026-11-26 with `includeLinks` false. |
+| **BI2** | `find-clashes` with ducts, one through a linked beam, `against` EMPTY, `includeLinks=true` | The link's line reads `1 of N element(s) clash` and names the duct and the beam. **Negative:** ducts clear of the link read `0 of N` **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 4.** `find-clashes` moved on since this check was written. PROVEN 2026-11-02 with `includeLinks` false. |
 | **BI3** | `check-ceiling-coordination` on air terminals under ceilings that are only in the link, `tolerance=5`, `includeLinks=true` | `outOfPlane` and `noCeilingAbove` unchanged; each terminal's line gives the gap to the linked ceiling. **Negative:** hide the link in the first 3D view - every device reads `no ceiling above`, and the summary names that view |
-| **BI4** | `measure-ceiling-height` on this model's spaces, `includeLinks=true` | Every dictionary unchanged; each space's line gives the linked ceiling's clear height in mm, matching the ceiling's Height Offset From Level in the link |
+| **BI4** | `measure-ceiling-height` on this model's spaces, `includeLinks=true` | Every dictionary unchanged; each space's line gives the linked ceiling's clear height in mm, matching the ceiling's Height Offset From Level in the link **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `measure-ceiling-height` moved on since this check was written. PROVEN 2026-11-13 with `includeLinks` false. |
 | **BI5** | `check-room-mep-completeness`, devices = the smoke detectors, one rule "every room needs 1 Fire Alarm Devices", `includeLinks=true` | `shortRooms` unchanged; the link's counts, and each short linked room named. Open one in plan with the link shown. **Negative:** no rules - `Links NOT read` |
 | **BI6** | `check-equipment-clearance` on an AHU with a linked column in its front zone, `includeLinks=true` | `blocked` unchanged; the AHU's line names the linked column. **Negative:** a zone overlapping only a linked room gives no line |
 

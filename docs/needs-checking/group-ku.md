@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#1003](https://github.com/Ajmalpshaik/Heron-AI/issues/1003) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Matched to the recorded proofs, 2026-12-03 (session R4, a cloud session with no Revit; issue #1003).** Struck: KU2. Still owed: KU1, KU3, KU4, KU5. `report-electrical-settings` is PROVEN at version 2 (signed 2026-11-14, P1102 MEP, **Revit 2020**, session 26612). Each item below was read against the proof block on its card as `main` holds it; nothing was run again and nothing was signed. An item is struck only where a recorded run on a named model ran its own case, positive and negative, on the release it asks.
+
 Asked for in the modeller's words: *"what voltages and distribution systems are set up in this model"* and
 *"list the load classifications and demand factors"* - Revit's Manage > MEP Settings > Electrical Settings
 (Voltage Definitions, Distribution Systems, Wiring Types), Load Classifications and Demand Factors. No card
@@ -45,13 +47,13 @@ fraction (0.8 shown as 80%), and that an open-ended step's upper end reads back 
 **The model - a scratch project new from Revit's metric ELECTRICAL template in Revit 2020**, never a
 working model. Nothing below changes the model. The job file is
 [`tools/jobs/report-electrical-settings-ku-2026-11-01.yaml`](../../tools/jobs/report-electrical-settings-ku-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
-| **KU1** | *Arrange.* A new project from the metric electrical template (Systems template where there is none), saved as `electrical-settings-ku` under `%TEMP%\heron-work`. Open Manage > MEP Settings > Electrical Settings, Load Classifications and Demand Factors and write down every name and value | The lists the template ships |
-| **KU2** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative, voltages narrowed to **ZZNOTASETTING**: `voltageTypes` 0, findings *Nothing in the lists read has a name containing "ZZNOTASETTING"*. Positive, `show` voltages: every voltage type KU1 wrote down with its actual, minimum and maximum volts; the other four counts 0 |
-| **KU3** | *The second route.* The card with `show` and `nameContains` left out | Every list as KU1 wrote it down - each distribution system's phase, wires and voltages, each load classification's demand factor, each demand factor's rule and percentages **as percentages** (80%, not 0.8%) and kVA (not 10,000 kVA) |
-| **KU4** | *A list word that is not one.* `show` "panels" | findings name "panels" as not one of the lists; every count 0 |
-| **KU5** | *Revit 2026 or 2027.* KU1 to KU3 again on a project from that release's template | The same answers; the wire types' material, insulation and temperature rating names read through the 2026 `ElementId` branch, not "none" |
+| **KU1** | *Arrange.* A new project from the metric electrical template (Systems template where there is none), saved as `electrical-settings-ku` under `%TEMP%\heron-work`. Open Manage > MEP Settings > Electrical Settings, Load Classifications and Demand Factors and write down every name and value | The lists the template ships **Proof read 2026-12-03 (R4, a cloud session, no Revit; issue #1003) - still owed.** The arrangement; nothing recorded. |
+| ~~**KU2**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative, voltages narrowed to **ZZNOTASETTING**: `voltageTypes` 0, findings *Nothing in the lists read has a name containing "ZZNOTASETTING"*. Positive, `show` voltages: every voltage type KU1 wrote down with its actual, minimum and maximum volts; the other four counts 0 **PASSED - matched 2026-12-03 (R4, a cloud session, no Revit; issue #1003) to a recorded run; nothing was run again.** Version 2's proof (2026-11-14, P1102 MEP, Revit 2020, rolled back): positive read 5 voltages with minimum and maximum (and 3 distribution systems); negative `nameContains=ZZZ`, `show=voltages` - *Nothing in the lists read has a name containing "ZZZ"*, `Voltages (0): none`. The card was widened for the naming list before it was signed, so this is its current version. |
+| **KU3** | *The second route.* The card with `show` and `nameContains` left out | Every list as KU1 wrote it down - each distribution system's phase, wires and voltages, each load classification's demand factor, each demand factor's rule and percentages **as percentages** (80%, not 0.8%) and kVA (not 10,000 kVA) **Proof read 2026-12-03 (R4, a cloud session, no Revit; issue #1003) - still owed.** The proof's positive did not leave `show` out, and no percentage or kVA read is recorded. |
+| **KU4** | *A list word that is not one.* `show` "panels" | findings name "panels" as not one of the lists; every count 0 **Proof read 2026-12-03 (R4, a cloud session, no Revit; issue #1003) - still owed.** No recorded run with `show` *panels*. |
+| **KU5** | *Revit 2026 or 2027.* KU1 to KU3 again on a project from that release's template | The same answers; the wire types' material, insulation and temperature rating names read through the 2026 `ElementId` branch, not "none" **Proof read 2026-12-03 (R4, a cloud session, no Revit; issue #1003) - still owed.** Needs a Revit 2026 or 2027 project. Nothing recorded. |

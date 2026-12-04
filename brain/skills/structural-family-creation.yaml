@@ -115,7 +115,7 @@ purpose: |
   2. The section's parameters, as TYPE lengths - depth, width, web and
      flange thickness.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN), every value before
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT), every value before
         any label.
   3. A whole steel range.
      -> WRITE_FAMILY_SIZE_TABLE (PROVEN) from the modeller's CSV, with
@@ -137,8 +137,8 @@ purpose: |
   1. Planes for the section, in the view that sees it - the Left elevation for
      a beam, the plan for a column.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
-        the owner's gray rule for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN) for each size.
+        Heron's default gray for every plane the build adds;
+        LABEL_FAMILY_DIMENSION (DRAFT) for each size.
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A structural family adds:
@@ -147,8 +147,11 @@ purpose: |
      -> CREATE_FAMILY_FORMS (PROVEN): a kind=extrusion row on a plane facing
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
-     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (PROVEN) on
-        the modeller's yes for that delete (Constitution 7).
+     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) on
+        the modeller's yes for that delete (Constitution 7) - tried first
+        with dry_run=true and expect_from="report-family-forms where
+        which=<its id>", so the yes names Revit's own count, then sent with
+        expectedCount= that count, as the delete-by-id method does (Q-105).
   3. A COLUMN.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
         extrusion in plan, sketched on `Lower Ref. Level`.
@@ -191,7 +194,7 @@ purpose: |
   (PROVEN).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119),
   LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
   refused by revit_change until proved; try it once, or the modeller makes
   the Family Type parameter by hand).
@@ -226,7 +229,7 @@ purpose: |
         - asked for and never assumed; Cut Length read with
         REPORT_PARAMETER_INVENTORY as family-creation Stage 12 item 7.
   3. A column placed between two levels must follow both.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), structuralType column, on its base
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), structuralType column, on its base
         level with `topLevelName` its top level; or the modeller places it by
         hand.
      -> moving a level and watching the column follow: no Heron tool yet -
@@ -360,3 +363,11 @@ note: >
   the template sample's delete made the modeller's yes (Constitution 7).
   Every step is DRAFT until it has been run on a real family with a negative
   case (D-30).
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family".
+offered-when-said:
+  - family

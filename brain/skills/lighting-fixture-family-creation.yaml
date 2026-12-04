@@ -117,14 +117,14 @@ purpose: |
         guessed (D-33).
   3. The body's parameters, values and formulas.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN); SET_FAMILY_FORMULA
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT); SET_FAMILY_FORMULA
         (PROVEN).
 
   STAGES 2 TO 6 - THE BODY
   family-creation Stages 2 to 6 hold - planes, labels, forms locked to
   planes, subcategories, voids - with THE OPENING THE LIGHT LEAVES BY.
      -> CREATE_REFERENCE_PLANES (PROVEN), SET_FAMILY_PLANE_REFERENCE
-        (PROVEN), LABEL_FAMILY_DIMENSION (PROVEN); EXTRUDE_BETWEEN_PLANES
+        (PROVEN), LABEL_FAMILY_DIMENSION (DRAFT); EXTRUDE_BETWEEN_PLANES
         (PROVEN), CREATE_FAMILY_FORMS (PROVEN), LOCK_FORM_TO_PLANES (PROVEN),
         LABEL_FAMILY_RADIUS (PROVEN); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
         COMBINE_FAMILY_FORMS (PROVEN), ARRAY_FAMILY_FORMS (PROVEN).
@@ -141,18 +141,21 @@ purpose: |
         Revit names it), its sizeParameters given EMPTY.
   2. Its Voltage, Load Classification and Apparent Load, so the types carry
      them.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN): Voltage and Apparent Load each a
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9): Voltage and Apparent Load each a
         value the modeller gave and/or a family parameter in square brackets -
         "voltage=230 V [Voltage]" - a shared one where a project must
         schedule it; Load Classification is a classification's name in the
-        family, set as a value only.
+        family, set as a value only. While SET_FAMILY_CONNECTOR_ROLES is
+        DRAFT, revit_change refuses it: the modeller sets these in the
+        connector's Properties, and LINK_FAMILY_PARAMETER (PROVEN) ties one to
+        a family parameter (family-creation Stage 7).
      -> or LINK_FAMILY_PARAMETER (PROVEN), linking the connector's own
         parameters to family parameters already made.
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A light adds:
   1. ONE LIGHT SOURCE PER FAMILY: more lights are nested fixtures.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), in the fixture family;
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), in the fixture family;
         LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); ADD_FAMILY_TYPE_PARAMETER
         (DRAFT) where the types choose a nested fixture's type - refused by
         revit_change until proved, so try it once or the modeller makes the
@@ -186,7 +189,7 @@ purpose: |
      * A shape size or angle that must DIFFER by type is linked to a family
        type parameter first - LINK_FAMILY_PARAMETER (PROVEN) naming the Light
        Source element - then set per type with SET_FAMILY_TYPE_VALUES
-       (PROVEN).
+       (DRAFT).
      * NEEDS-CHECKING Group IK (issue #981) is still owed on a real family:
        until it runs, item 1, the move and aim of item 2 and the wattage of
        item 3 each fail safe - nothing kept, the reason said - where Revit
@@ -228,7 +231,7 @@ purpose: |
   1. Load it into a scratch test project and place it on its host.
      -> LOAD_FAMILY (PROVEN); PLACE_HOSTED_FAMILY (PROVEN) or
         PLACE_FAMILY_ON_FACE (PROVEN) for a hosted fixture,
-        PLACE_FAMILY_INSTANCES (PROVEN) for a free-standing one; or the
+        PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) for a free-standing one; or the
         modeller places it by hand.
   2. Check the light: it renders, or shows in a lighting analysis.
      -> revit_view_image of a Realistic view (family-creation Stage 12 item
@@ -237,7 +240,7 @@ purpose: |
      -> CREATE_MEP_SYSTEM (PROVEN): its circuitType power, a circuit from the
         placed fixture on the `panel` the modeller names - never a panel
         Heron picks - reading back its number and panel; then
-        REPORT_CONNECTORS (PROVEN) reads the joint, as family-creation Stage
+        REPORT_CONNECTORS (DRAFT) reads the joint, as family-creation Stage
         12 item 8.
 
   STAGE 13 - FINAL SAVE AND DELIVERY
@@ -373,3 +376,11 @@ note: >
   family-creation Stage 7 sets them, LINK_FAMILY_PARAMETER kept as the other
   route. Every step is DRAFT until it has been run on a real family with a
   negative case (D-30).
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family".
+offered-when-said:
+  - family

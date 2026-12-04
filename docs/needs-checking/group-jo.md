@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#994](https://github.com/Ajmalpshaik/Heron-AI/issues/994) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `report-masses` went from version 1 to version 2 (PROVEN 2026-11-26); `create-floor` from version 2 to 4 (PROVEN 2026-11-27). The other mass cards are PROVEN at version 1 and have not moved (2026-10-18 and 2026-11-02, general cases).
+
 Asked for by the owner on 2026-10-28: Heron's massing tools brought up to what a massing study needs. Before
 this, Heron could build forms in a mass family and add mass floors in a project
 ([`CREATE_MASS_FLOORS`](../../brain/fragments/create-mass-floors/fragment.yaml)), and nothing else - no tool
@@ -38,17 +40,17 @@ card is DRAFT.
 **The model - scratch, never a working project.** A new project from the Metric architectural template in
 Revit 2020, saved as `%TEMP%\heron-work\group-jo\JO Massing.rvt`. The job file is
 [`tools/jobs/massing-jo-2026-10-28.yaml`](../../tools/jobs/massing-jo-2026-10-28.yaml) (`--dry-run` reads it
-back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two
+back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two
 Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
 | **JO0** | *Open.* The scratch project open and in front in Revit 2020 | The title bar reads *JO Massing* |
 | **JO1** | *Arrange, by hand, kept in the copy.* Levels 1 to 4 at 0, 3000, 6000 and 9000 mm. Massing & Site > In-Place Mass *A*: a 30000 x 20000 mm rectangle from 0,0 on Level 1, Create Form, 12000 mm high. In-Place Mass *B*: 10000 x 10000 mm from 25000,5000, 6000 mm high - half of it inside A, **not joined**. Select A, Mass Floors, tick Levels 1 to 4. One Generic - 200mm wall away from both | A's Properties: Gross Floor Area 2400 m2; B's 0 m2 |
-| **JO2** | *`REPORT_MASSES`, the D-30 positive.* The job file's `report-masses` leg: `siteArea=4500`, `withOutlines=true` | `massCount` 2; A 2400 m2 over four floors of 600 m2; the finding *"Masses A and B overlap by ..."* with about 300 m3 (5 x 10 x 6); plot ratio 0.53 on 4500 m2; four outlines, each four corners 30000 x 20000 mm. **FAIL:** a floor without its level's name - it means `MassLevelData.LevelId` is not the mass floor's level, and the floors' order and names are wrong |
-| **JO3** | *Its negative.* `masses=NoSuchFamily` | `massCount` 0, the finding naming *NoSuchFamily* |
-| **JO4** | *A second route for JO2.* A Mass Floor schedule by hand - Mass: Type, Level, Floor Area, Usage - beside JO2's answer | Each row's area as JO2 gave it |
-| **JO5** | *Join, then read again.* `JOIN_GEOMETRY` on A and B, kept; `REPORT_MASSES` again | The overlap finding gone; whether the gross floor area of B changes is **recorded, not assumed** - Autodesk Help says the joined mass floors are adjusted |
+| **JO2** | *`REPORT_MASSES`, the D-30 positive.* The job file's `report-masses` leg: `siteArea=4500`, `withOutlines=true` | `massCount` 2; A 2400 m2 over four floors of 600 m2; the finding *"Masses A and B overlap by ..."* with about 300 m3 (5 x 10 x 6); plot ratio 0.53 on 4500 m2; four outlines, each four corners 30000 x 20000 mm. **FAIL:** a floor without its level's name - it means `MassLevelData.LevelId` is not the mass floor's level, and the floors' order and names are wrong **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2.** `report-masses` moved on since this check was written. |
+| **JO3** | *Its negative.* `masses=NoSuchFamily` | `massCount` 0, the finding naming *NoSuchFamily* **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2.** `report-masses` moved on since this check was written. |
+| **JO4** | *A second route for JO2.* A Mass Floor schedule by hand - Mass: Type, Level, Floor Area, Usage - beside JO2's answer | Each row's area as JO2 gave it **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2.** `report-masses` moved on since this check was written. |
+| **JO5** | *Join, then read again.* `JOIN_GEOMETRY` on A and B, kept; `REPORT_MASSES` again | The overlap finding gone; whether the gross floor area of B changes is **recorded, not assumed** - Autodesk Help says the joined mass floors are adjusted **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2.** `report-masses` moved on since this check was written. |
 | **JO6** | *`SET_MASS_FLOOR_USAGE`, positive and negative.* The job file's leg - both masses selected, `usage=Level 1=Retail; Level 2..Level 4=Office`; negative the wall | `changed` 4 on A, B named as having no mass floors; negative *NOTHING WAS CHANGED*, the wall not a mass; rolled back |
 | **JO7** | *`SET_MASS_FLOOR_USAGE`, a level the model has not got.* By hand through the bridge client, `--write` without `--apply`: `usage=Level 9=Office` | *NOTHING WAS CHANGED*, Level 9 named and the levels listed |
 | **JO8** | *`REMOVE_MASS_FLOORS`, positive and negative.* The job file's leg: `levelNames=Level 4`; negative the wall | `removed` 1, A's floors Levels 1 to 3 after, `notThere` 1 for B; negative *NOTHING WAS REMOVED*; rolled back |
@@ -57,7 +59,7 @@ Revits are connected, and `< /dev/null`.
 | **JO11** | *`CREATE_WALLS_BY_FACE`, twice.* Kept through `try-once` on the saved copy, then the same call again rolled back | Second call `created` 0, `skipped` 2, each mass named as already carrying walls by face. **FAIL:** a second set of walls - `GetJoinedElementIds` does not list walls by face, and the skip needs another way to see them |
 | **JO12** | *`CREATE_WALLS_BY_FACE`, a curtain system type.* `wallType=` a curtain system type the model has | *NOTHING WAS MADE*, the finding naming `CREATE_CURTAIN_SYSTEM` |
 | **JO13** | *`CREATE_WALLS_BY_FACE`, a floor type.* `wallType=Generic 300mm` | *NOTHING WAS MADE*, Floor by Face named as having no API, `REPORT_MASSES` and `CREATE_FLOOR` named |
-| **JO14** | *A slab from an outline.* One outline from JO2 into `CREATE_FLOOR` on Level 2, rolled back | A floor whose Area is 600 m2 |
+| **JO14** | *A slab from an outline.* One outline from JO2 into `CREATE_FLOOR` on Level 2, rolled back | A floor whose Area is 600 m2 **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 4.** `create-floor` moved on since this check was written. PROVEN 2026-11-27 (Revit 2020). |
 | **JO15** | *A Mass Floor schedule through Heron* - `massing-study` step 9: `CREATE_SCHEDULE` of the Mass Floor category with Level, Usage and Floor Area | The schedule made, its rows A's floors. **FAIL:** the category refused - the step needs another route, and the method is corrected the same day |
 | **JO16** | *`mass-family-creation`, end to end, watching, not a proof.* A new Conceptual Mass; *"make a mass family for a 20 x 15 m block 24 m tall"* | Points, four reference lines, one extrusion 24000 mm; a void cut through `COMBINE_FAMILY_FORMS` if asked - **record whether that call takes a mass family**; loaded and placed with `PLACE_FAMILY_INSTANCES` on Level 1 |
 | **JO17** | *`massing-study`, end to end, watching, not a proof.* JO1's project; *"massing study on a 4500 m2 site, retail on Level 1 and offices above"* | The brief table asked for before anything is built; mass floors, usage, the overlap joined, then plot ratio and area by use reported - and nothing called compliant |

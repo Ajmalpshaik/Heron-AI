@@ -10,7 +10,7 @@
 
 **Tracked as GitHub issue [#993](https://github.com/Ajmalpshaik/Heron-AI/issues/993) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-The sixth batch of the gap fill ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)).
+The sixth batch of the gap fill (`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*).
 
 **What was built - seven new capabilities.** `ATTACH_WALLS` (FRG-ELE-081, Revit 2025 on - the release that
 opened wall attachment to code). `PAINT_FACES` (082): all, vertical, top, bottom, a wall's sides, or its
@@ -31,7 +31,7 @@ reference packages for all eight releases. Each fragment compiles on every relea
 (`tools/check-fragments-compile.py`, all eight run), passes the author gate, and the job file reads `7 WOULD RUN`
 under `batch-prove --dry-run`. **Nothing below has run in Revit.**
 
-Never on a working project. With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are
+Never on a working project. With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are
 connected, and `< /dev/null` on every line.
 
 | # | Run | Look for |
@@ -43,6 +43,6 @@ connected, and `< /dev/null` on every line.
 | **DP5** | place-wall-sweeps skirting, kept | the skirting runs each wall and stops at the door |
 | **DP6** | `WRITE_ELEMENT_PARAMETERS` on a wall: Location Line = Core Centerline, then Cross-Section = Slanted with Angle From Vertical 5 | both read back in Properties - the two jobs the plan says need no new card |
 | **DP7** | The rest on **Revit 2020** and **2027** (attach-walls on 2027 only) | the same answers. Compiled on every declared release; what Revit DOES was measured on none |
-| **DP8** | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each of the seven |
+| ~~**DP8**~~ | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each of the seven **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** All seven cards this row names were signed: `attach-walls` (2026-11-07), `paint-faces`, `create-mass-floors`, `place-wall-sweeps`, `create-edge-sweeps` and `set-reference-plane-length` (2026-10-18, PROVEN, none moved since), and `create-radial-grids` (signed 2026-10-19, then merged into `create-grids` on 2026-11-01). |
 
 **`ATTACH_WALLS` run on 2026-11-07, Revit 2026, for issue #799 item 2** (session 35148, every run rolled back), on a scratch project `Attach Walls Scratch 2026` (Revit 2026's DefaultMetric template, made and opened by Heron, saved under the owner's Desktop\Heron Test): four Generic - 200mm walls, 3000 mm high on Level 1, in a 10 x 8 m rectangle, under a flat Basic Roof: Generic - 400mm at Level 2 (4000 mm); two more walls 20 m away with nothing over them. Each set picked with SELECT_IN_REGION. **Positive** (the four, where top): `attached 4`, *"wall 354975: top attached to Roofs 354983"* and the same for 354976 to 354978, *"4 wall(s) attached at the top and read back"*. **Negative** (the two): `attached 0`, `noTarget 2 item(s) [354979, 354980]`, *"Nothing to attach to above"*. The draft waits for the owner's signature. Not run here: a base attached to a floor below or a toposolid (DR8), and `detach`.

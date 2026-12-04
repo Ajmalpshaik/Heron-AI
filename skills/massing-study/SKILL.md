@@ -1,7 +1,7 @@
 ---
 name: massing-study
 description: "Run a massing study - masses, mass floors, area by use and plot ratio, then the building on its faces. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"do a massing study for this site\"; \"build the massing and give me the area per floor and the plot ratio\"; \"massing study with retail on the ground floor and offices above\"; \"check the GFA and FAR of this massing against the brief\"; \"turn the agreed massing into walls, glazing and floors\"."
+when_to_use: "When the modeller asks for this job, in words like: \"do a massing study for this site\"; \"build the massing and give me the area per floor and the plot ratio\"; \"massing study with retail on the ground floor and offices above\"; \"check the GFA and FAR of this massing against the brief\"; \"check the gross floor area and floor area ratio of this massing against the brief\"; \"turn the agreed massing into walls, glazing and floors\"."
 ---
 
 # Run a massing study - masses, mass floors, area by use and plot ratio, then the building on its faces

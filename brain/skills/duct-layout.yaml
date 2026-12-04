@@ -92,7 +92,7 @@ purpose: |
   STAGE 1 - READ THE CONNECTORS AND WORK THE ROUTE OUT
   1. Read where every unit outlet and diffuser neck is, which way it faces
      and whether it is supply or return.
-     -> REPORT_CONNECTORS (PROVEN). The route is worked out from these, in
+     -> REPORT_CONNECTORS (DRAFT). The route is worked out from these, in
         each unit's own direction, before anything is drawn.
   2. Size each run.
      -> heron_hvac, its duct_size calculation, on the flow the diffusers each
@@ -129,8 +129,11 @@ purpose: |
 
   STAGE 2 - DRAW, FIT, JOIN - THREE CALLS
   4. Draw every main and every branch in one call.
-     -> CREATE_MEP_RUNS (PROVEN), the duct type and system given, each run
-        at its size from step 2.
+     -> CREATE_MEP_RUNS (DRAFT, version 4 - the version 3 it was PROVEN at
+        took no `joinEnds`; NEEDS-CHECKING group RJ proves version 4), the
+        duct type and system given, each run at its size from step 2.
+        While DRAFT, revit_change refuses it (D-117) and it runs once behind
+        Keep or Discard (D-119), or the modeller draws the runs by hand.
   5. Fit every joint in one call: the transition on each outlet, a tap for
      every branch, an elbow onto every diffuser.
      -> FIT_MEP_JOINTS (PROVEN), on what step 4 drew: it fits them all or
@@ -184,8 +187,8 @@ purpose: |
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
-  - connect the diffusers to the units
-  - duct the diffusers to the fan coil unit
+  - "connect the diffusers to the units: draw the supply duct and run it to each"
+  - "duct the diffusers to the fan coil unit: run the supply ductwork to each"
   - draw the supply duct from the unit to the diffusers
   - connect all the diffusers to these units with duct
   - run the ductwork from each unit to its room

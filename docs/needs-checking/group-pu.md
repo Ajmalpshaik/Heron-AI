@@ -5,9 +5,11 @@
 > this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py) reads it back
 > into the register for every tool that reads it, so a row here is seen exactly as it was seen there.
 
-## Group PU - LOAD_FAMILY version 4: each material compared with itself by id, never with another of its name - DRAFT until proved (2026-11-23)
+## Group PU - LOAD_FAMILY version 4: each material compared with itself by id, never with another of its name - PROVEN; still owed: the same-named materials, PU1 to PU3 (2026-11-23)
 
 **Tracked as GitHub issue [#945](https://github.com/Ajmalpshaik/Heron-AI/issues/945) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+**The owner's answer, 2026-12-03 ([row 5b-2096](../fragment-issues/row-5b-2096.md), issue [#1546](https://github.com/Ajmalpshaik/Heron-AI/issues/1546)): a later proof counts only for the cases it really ran.** Here: `load-family` stays PROVEN at version 4 on its proof of 2026-11-26 (a new load, 0 materials changed; a missing file refused; Night Rig 1126, Revit 2020), and that proof counts only for the cases it ran. No session has yet matched it to PU1 to PU3 case by case, so none is struck; **PU1 is the very defect version 4 fixed, so it is still wanted as written**, on the scratch project that holds the repeated *Poche* and *Default* names; issue #945 stays open until it runs. Until 2026-12-03 this heading read *"DRAFT until proved"*.
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
@@ -16,10 +18,10 @@
 2 each of *Phase-Demo*, *Phase-Exist* and *Phase-Temp*, and versions 1 to 3 paired before and after by NAME.
 [`LOAD_FAMILY`](../../brain/fragments/load-family/fragment.yaml) **version 4** reads each material by its element id
 before the load and the same id after, labels a repeated name `Name (id N)`, and names every repeated name in one
-`findings` line. Its C# changed, so it is **DRAFT** until this group runs and Ajmal PS signs (D-30). The version 3
+`findings` line. Its C# changed, so it went to DRAFT (D-30); it was signed PROVEN on 2026-11-26 from a run that did not hold a repeated name, so this group is still owed (see the owner's answer above). The version 3
 proof stays on the card as the record.
 
-**Not yet run anywhere.** Compiled for Revit 2020 to 2027 (`tools/check-fragments-compile.py`, in a cloud container,
+**PU1 to PU3 not yet run anywhere** (corrected 2026-12-03, G2: this line read *Not yet run anywhere*, written before the proof of 2026-11-26). Compiled for Revit 2020 to 2027 (`tools/check-fragments-compile.py`, in a cloud container,
 2026-11-23); `tests/test_load_family_material_ids.py` holds the rule as text.
 
 **The model: a scratch copy, never the working model.** Revit's Material Browser is expected to refuse a name

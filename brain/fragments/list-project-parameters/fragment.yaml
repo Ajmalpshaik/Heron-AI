@@ -1,0 +1,153 @@
+heron-agent: HERON-REVIT-PAR-011
+heron-step: 17
+heron-status: PROVEN
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-037
+semantic-identity: "which project parameters this model has - Manage > Project Parameters as a list: each one instance or type, shared or not, and the categories it is bound to"
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-03, row 5b-1448 (issue #929): the owner said "what project
+# parameters are in this model" is a modeller's own question. No card in the
+# library answered it - checked that day by grep of brain/fragments for
+# ParameterBindings: only ADD_PROJECT_PARAMETER, REMOVE_PROJECT_PARAMETER,
+# TRANSFER_PROJECT_PARAMETERS_BETWEEN_DOCUMENTS (all ADMIN writes) and
+# SET_CIRCUIT_NAMING_SCHEME read it, and revit_parameters reads one category's
+# values, not the bindings. Measured on main 896be0e, lexical: the question
+# reached REPORT_PARAMETER_INVENTORY (an element's parameters, the wrong job)
+# and, without the host's question flag at the time the row was written, the
+# ADMIN transfer tool.
+#
+# A NEW READ, NOT A WIDENING. REPORT_PARAMETER_INVENTORY (PROVEN) lists the
+# parameters ONE ELEMENT carries and says itself that it cannot tell a project
+# parameter from a family one; REPORT_GLOBAL_PARAMETERS (PROVEN) is one value
+# for the whole model; REPORT_SHARED_PARAMETER_FILE (PROVEN) reads the .txt
+# file outside the model. Each is PROVEN and a change under its impl/ would
+# make its proof stale for a job it does not do. REMOVE_PROJECT_PARAMETER
+# already walks the same bindings, but it is an ADMIN write and a question
+# never goes to one (D-86).
+#
+# THE GROUP AND THE DATA TYPE ARE NOT REPORTED, for the reason
+# REPORT_PARAMETER_INVENTORY gives: Definition.ParameterGroup is gone after
+# 2024 and GetGroupTypeId is not on 2020 or 2021; ParameterType is gone after
+# 2022 and GetDataType is not on 2020 or 2021. One implementation runs on all
+# eight releases, and the dialog shows both.
+#
+# READ ONLY - opens no transaction and needs none.
+kind: action
+domain: revit.parameters
+capability: LIST_PROJECT_PARAMETERS
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Lists the model's project parameters - what Manage > Project Parameters
+  shows: each one by name, instance or type, shared (with its GUID) or not,
+  and the categories it is bound to. Narrowed to part of a name when one is
+  given. A family is answered as having no project parameters, never as an
+  empty project. It only reads.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Part of a parameter's name - "Fire" - or several with commas or
+    # semicolons between; any one matches, ignoring case. Left out, "all":
+    # every project parameter.
+    - name: nameContains
+      type: string
+      source: request
+      optional: true
+      absent: all
+  provides:
+    - name: parameterCount
+      # Project parameters listed, after narrowing.
+      role: result
+      type: int
+    - name: parameterList
+      # One line each, joined by "  ||  ", sorted by name: name | instance or
+      # type | shared, GUID or not shared | varies across groups or not | the
+      # categories. A string, because a list reaches a chat as its first
+      # three.
+      role: result
+      type: string
+    - name: sharedCount
+      # Of those listed, how many are shared parameters (D-52).
+      role: accounting
+      type: int
+    - name: totalInModel
+      # Every project parameter in the model, before narrowing - so a narrowed
+      # zero reads against the whole (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+proof:
+  date: '2026-12-03'
+  by: Ajmal PS
+  model: Night Rig 1126, Revit 2020, session 17256 - the count is NOT recorded because 1,446
+    elements was measured on Night Tag 1203, the document in front, and this ran against another
+    one (row 15)
+  positive_case: run as it would normally be run. returned findings 8 item(s) [7 project parameter(s);
+    3 shared, 4 not shared., Faktor Anrechenbarkeit | instance | not shared | same value ...,
+    Filter Tragend / Nichttragend | type | shared, GUID 562f6658..., ...], parameterCount
+    7, parameterList Faktor Anrechenbarkeit | instance | not shared | same value in every
+    group instance | Rooms  ||  Filter Tragend / Nichttragend | type | shared, GUID 562f6658-f3ea-4fdb-983b-668427e3e49e
+    | same value in every group instance | Columns, Floors, Structural Beam Systems, Structural
+    Columns, Structural Framing, Walls  ||  OK FFB | instance | shared, GUID a1a579ca-846a-42f8-96d8-52966483460d
+    | same value in every group instance | Rooms  ||  OK RFB | instance | shared, GUID 5ab7acb8-764a-40ed-91c5-9d44ebd26414
+    | same value in every group instance | Rooms  ||  Putzabzug | instance | not shared |
+    same value in every group instance | Rooms  ||  Sub-Discipline | instance | not shared
+    | same value in every group instance | Views  ||  View Classification | instance | not
+    shared | same value in every group instance | Views, parts 0 item(s), said all, sharedCount
+    3, totalInModel 7. inputs came nameContains given empty - "all", the card's own default
+    (optional). on Night Rig 1126
+  negative_case: run with nameContains=no such name instead - chosen because it should not
+    contain what this fragment reports. returned findings 1 item(s) [No project parameter's
+    name holds "no such name" - the model...], parameterCount 0, parameterList , parts 1 item(s)
+    [no such name], said no such name, sharedCount 0, totalInModel 7. inputs came nameContains
+    as given. on Night Rig 1126
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: 2e7c064ee58d6a1e
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Document.ParameterBindings,
+  DefinitionBindingMap.ForwardIterator, DefinitionBindingMapIterator Key and
+  Current, ElementBinding.Categories, InstanceBinding, InternalDefinition.Id
+  and VariesAcrossGroups, SharedParameterElement.GuidValue, Definition.Name,
+  Document.IsFamilyDocument and Category.Name carry the same signatures 2020
+  through 2027 - read with tools/api-surface --members on 2026-12-03. No
+  group, data type or unit is read, so nothing here changes between releases.
+
+# ROUTING (2026-12-03) - the same rows are in ADD_PROJECT_PARAMETER,
+# REMOVE_PROJECT_PARAMETER and REPORT_PARAMETER_INVENTORY by their routing
+# notes' sense; this card is the read.
+#
+#   "what project parameters are in this model" -> here
+#   "add a project parameter"                   -> ADD_PROJECT_PARAMETER - ADMIN
+#   "remove a project parameter"                -> REMOVE_PROJECT_PARAMETER - ADMIN
+#   "bring the project parameters over from the template"
+#                                               -> TRANSFER_PROJECT_PARAMETERS_BETWEEN_DOCUMENTS
+#   "what parameters does this duct have"       -> REPORT_PARAMETER_INVENTORY -
+#                                                  one element's, not the bindings
+#   "what global parameters are in this model"  -> REPORT_GLOBAL_PARAMETERS
+#   "which shared parameter file is Revit using" -> REPORT_SHARED_PARAMETER_FILE
+utterances:
+  # The owner's words, 2026-12-03 (row 5b-1448, issue #929).
+  - what project parameters are in this model

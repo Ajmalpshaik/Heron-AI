@@ -1,6 +1,6 @@
 {
   "name": "heron",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Heron AI's chat side for Revit: ask about the open model, and work on it, in plain words. The Revit add-in comes from Heron's Setup. A change reaches the model only while Heron's Changes switch is on in Revit.",
   "author": {
     "name": "Ajmal PS",

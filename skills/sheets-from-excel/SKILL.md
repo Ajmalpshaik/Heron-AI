@@ -1,7 +1,7 @@
 ---
 name: sheets-from-excel
 description: "Make the sheets from a spreadsheet - read the sheet list, preview, create. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"Sheets from Excel\"; \"read the sheet list from a spreadsheet, preview, create\"; \"make the sheets from this Excel\"."
+when_to_use: "When the modeller asks for this job, in words like: \"create the sheets from the sheet list in Excel\"; \"read the sheet list from a spreadsheet, preview, then create the sheets\"; \"make the sheets from this Excel, read the sheet list first\"."
 ---
 
 # Make the sheets from a spreadsheet - read the sheet list, preview, create

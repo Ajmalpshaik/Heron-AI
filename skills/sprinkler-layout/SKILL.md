@@ -1,7 +1,7 @@
 ---
 name: sprinkler-layout
 description: "Sprinkler heads and spacing. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"how many sprinklers do I need\"; \"how many sprinklers for this room\"; \"check my sprinkler spacing\"; \"lay out the heads\"; \"there is a beam in the room\"; \"pendent or upright here\"."
+when_to_use: "When the modeller asks for this job, in words like: \"how many sprinklers do I need\"; \"check my sprinkler spacing\"; \"lay out the heads\"; \"lay out the heads, there is a beam in the room\"; \"pendent or upright here\"."
 ---
 
 # Sprinkler heads and spacing

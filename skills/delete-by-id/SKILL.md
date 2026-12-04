@@ -1,7 +1,7 @@
 ---
 name: delete-by-id
 description: "Delete by id the solids and voids just modelled. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"delete this void by its id\"; \"remove the solid with this id\"; \"delete the ones with these ids\"."
+when_to_use: "When the modeller asks for this job, in words like: \"delete this void by its id\"; \"remove the solid with this id\"; \"delete the ones with these ids, void or solid\"."
 ---
 
 # Delete by id the solids and voids just modelled

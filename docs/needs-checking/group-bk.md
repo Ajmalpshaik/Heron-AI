@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971)) - listed settled, not struck.** [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) listed BK12 as *already settled, not yet struck*, but this file holds no result for it (read 2026-12-03), and no other document in `docs/` records one. They are left open until a run is written back or the owner says they were seen.
+
 **What was built** ([D-108](../DECISIONS.md), [40 §6](../40-heron-companion.md)): the add-in writes a small file,
 `%LOCALAPPDATA%\Heron\live\pid-N.json`, whenever the model, view or selection changes - only while the Heron
 button is connected - and the chat's `heron_companion` tool opens a page in the browser that reads it. The page

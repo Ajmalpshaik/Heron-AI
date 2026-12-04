@@ -1,7 +1,7 @@
 ---
 name: mass-family-creation
 description: "Build a conceptual mass family - a block, a tapering or twisting tower, a cut-back - for a massing study. A Revit job of several steps; Heron holds its whole method."
-when_to_use: "When the modeller asks for this job, in words like: \"make a mass family for this block\"; \"build a conceptual mass of a tower that tapers to the top\"; \"model a twisting tower mass for the massing study\"; \"make a podium mass with a cut-back corner\"."
+when_to_use: "When the modeller asks for this job, in words like: \"make a mass family for this block\"; \"build a conceptual mass family of a tower that tapers to the top\"; \"model a twisting tower mass family for the massing study\"; \"make a podium mass family with a cut-back corner\"."
 ---
 
 # Build a conceptual mass family - a block, a tapering or twisting tower, a cut-back - for a massing study
