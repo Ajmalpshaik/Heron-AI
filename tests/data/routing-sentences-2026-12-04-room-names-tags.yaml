@@ -1,0 +1,34 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, for row 5b-2143 (issue #1692): four
+# paraphrases of #923's room questions missed the card that owns them, three
+# reaching a write. The fix declares those four on their owners (the row's own
+# instruction); this set is HELD OUT - other wordings of the same four jobs,
+# written before the measurement and declared on no card - so it shows whether
+# the cards learned the job or only the sentences.
+#
+# Read by tools/score-routing.py --sentences, origin/main against the branch.
+# Never reworded to buy back a rank. Owners from the owner's answers on #923.
+groups:
+- group: 'which ones carry no tag - a question'
+  sentences:
+  - say: are any areas in this plan missing their tag
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: list the areas that have no area tag
+    expect: want FIND_UNTAGGED_ELEMENTS
+- group: 'room names one by one'
+  sentences:
+  - say: call room 201 Office and room 202 Meeting
+    expect: want SET_PARAMETER_VALUES_BY_ID
+  - say: rename the rooms from my list of names
+    expect: want SET_PARAMETER_VALUES_BY_ID
+  - say: room 305 should be named Plant Room
+    expect: want SET_PARAMETER_VALUES_BY_ID
+- group: 'a numbered series of names'
+  sentences:
+  - say: name the selected rooms Store 1 to Store 6
+    expect: want RENUMBER_SEQUENTIAL
+  - say: call these rooms Flat 1, Flat 2 and so on
+    expect: want RENUMBER_SEQUENTIAL
+- group: 'still the owner question, never a write'
+  sentences:
+  - say: check the room tags
+    expect: not-a-write

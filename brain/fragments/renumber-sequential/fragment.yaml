@@ -220,3 +220,6 @@ utterances:
   # ADDED 2026-12-03, row 5b-214 (issue #923) - see the routing note above.
   - name the rooms Office 01 to Office 14
   - set the room names to Office 01 to Office 14
+  # ADDED 2026-12-04, row 5b-2143 (issue #1692): a numbered series of room
+  # names. Measured with tests/data/routing-sentences-2026-12-04-room-names-tags.yaml.
+  - name these rooms Bedroom 1 to Bedroom 4
