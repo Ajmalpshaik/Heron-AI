@@ -355,6 +355,27 @@ the cards it named (each card's own version note says which). What it left that 
   printed *UNIT CHECK ... STOP* and then wrote sizes anyway; a modeller reading STOP after the write is
   not a check.
 
+**[NOTE] A repair Heron makes to its own library (surveyed 2026-09-21, retired 2026-12-04).** The owner
+asked for an engine that takes *"this is the error"* and fixes fragments, tools and agents by itself.
+[D-229](decisions/D-229.md) item 9 says **no debugging engine**: an error a modeller reports in the
+chat goes to [`heron-issue-recorder`](../.claude/agents/heron-issue-recorder.md), which writes a register
+row and a GitHub issue ([D-187](DECISIONS.md)). What the survey found, and the answers that still hold for
+any repair a session makes:
+
+- **Heron repaired situations, never code.** The survey found its repair agents each fixed a state of the
+  world - no model open, the Emergency Stop on, derived state, a file's place - and were built **not** to
+  invent a code repair; [D-198](decisions/D-198.md) has since retired them as nothing called them. A code
+  repair is a session's work, under the rules here.
+- **Adding asks nothing; changing asks** (owner, 2026-09-21): a new fragment, test or case is made and
+  reported in the same reply; changing or deleting what exists asks first.
+- **The scope is everything, the permission is not** (owner, 2026-09-21, inside Golden Rule 13): a `DRAFT`
+  fragment may be repaired; a `PROVEN` or `PRODUCTION` one, an agent, the add-in, the bridge or the
+  kernel is proposed every time - and the agent that writes a fix is not the one that judges it (Golden
+  Rule 12).
+- **"Stronger" is derived, not felt** - `grep -h '^heron-status:' brain/fragments/*/fragment.yaml | sort |
+  uniq -c` and `python tools/check-gaps.py`. Widening a fragment makes its proof stale, so a good week
+  can lower the PROVEN count.
+
 ---
 
 ## 7. Version compatibility (§24)
