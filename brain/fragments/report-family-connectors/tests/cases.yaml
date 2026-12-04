@@ -19,6 +19,17 @@ positive:
       slope adjustments" and "preset flow 12 L/s"; an electrical connector's
       row reads its voltage, poles, load, power factor and power factor state
 
+  - given: >
+      VERSION 3 (row 5b-2178). The same family after SET_FAMILY_CONNECTOR_ROLES
+      "lossMethod=Specific Loss; pressureDrop=25000" on Port Left and
+      "lossMethod=Coefficient; lossCoefficient=0.5" on Port Right, in the same
+      rolled-back run
+    expect: >
+      Port Left's row reads "loss method Specific Loss" then "pressure drop
+      25000 Pa"; Port Right's reads "loss method Coefficient" then "loss
+      coefficient 0.5" - each the figure the write read back, and a value
+      driven by a family parameter names it "(<- name)"
+
 negative:
   - given: the same family with one connector flipped by SET_FAMILY_CONNECTOR_ROLES in the same rolled-back run
     expect: that connector reads pointing the other way - the report reads the connector, not the face
@@ -27,6 +38,9 @@ negative:
     expect: >
       its row says nothing of slope adjustments - the box is a pipe
       connector's - and nothing of an angle unless its system is Fitting
+
+  - given: VERSION 3. An electrical connector in the same family
+    expect: its row says nothing of a pressure drop or a loss coefficient - neither is an electrical connector's
 
   - given: a project in front
     expect: notAFamily true, connectorCount 0, nothing read
