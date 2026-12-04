@@ -1,5 +1,6 @@
-// NOT STANDALONE. Assumes `doc` and `cadName` are in scope; leaves `layers`,
-// `layerCount`, `cadFiles`, `skippedImports` and `findings` behind.
+// NOT STANDALONE. Assumes `doc`, `cadName` and `layerNames` are in scope;
+// leaves `layers`, `layerCount`, `segments`, `segmentCount`, `cadFiles`,
+// `skippedImports` and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -20,6 +21,16 @@
 //
 // AN IMPORT WHOSE CATEGORY REVIT WILL NOT GIVE is counted in
 // `skippedImports`, never read as a file with no layers (D-64).
+//
+// VERSION 2 (row 5b-2132, issue #954): with `layerNames` given, the line
+// segments on those layers are listed too - each one's file, layer and two
+// ends in millimetres where it sits in this model, the first 200. The same
+// walk EXTRACT_CAD_CURVES' listOnly mode makes, here inside a read, so the
+// request to read them is not handed a write. Layer names match exactly, case
+// included - a CAD layer is whatever the other office typed. Polylines count
+// as their straight pieces; arcs by their two ends; splines and ellipses are
+// counted and never approximated. A placed file is walked once per placement:
+// the same file placed twice is two sets of lines in two places.
 
 var lines = new List<string>();
 var layerCount = 0;
@@ -36,6 +47,7 @@ var fileCategories = new List<Category>();
 var placedCount = new List<int>();
 var linkedCount = new List<int>();
 var viewOnlyCount = new List<int>();
+var matchedImports = new List<ImportInstance>();
 
 foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(ImportInstance)))
 {
@@ -65,6 +77,7 @@ foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(ImportI
         at = fileCategories.Count - 1;
     }
     placedCount[at]++;
+    matchedImports.Add(import);
     try { if (import.IsLinked) linkedCount[at]++; } catch (Exception) { }
     try { if (import.ViewSpecific) viewOnlyCount[at]++; } catch (Exception) { }
 }
@@ -107,6 +120,82 @@ for (var i = 0; i < fileCategories.Count; i++)
 cadFiles = fileCategories.Count;
 var layers = string.Join("\n", lines.ToArray());
 
+// VERSION 2: the line segments on the layers named.
+var wantedLayers = new List<string>();
+if (layerNames != null)
+{
+    foreach (var name in layerNames)
+    {
+        var trimmed = (name ?? "").Trim();
+        if (trimmed.Length == 0) continue;
+        if (string.Equals(trimmed, "none", StringComparison.OrdinalIgnoreCase)) continue;
+        if (!wantedLayers.Contains(trimmed)) wantedLayers.Add(trimmed);
+    }
+}
+var segmentLines = new List<string>();
+var segmentCount = 0;
+var layersSeen = new List<string>();
+var curvedSkipped = 0;
+var unreadableGeometry = 0;
+var invariant = System.Globalization.CultureInfo.InvariantCulture;
+Func<XYZ, string> mm = p => "(" + Math.Round(p.X * 304.8).ToString(invariant) + ", "
+    + Math.Round(p.Y * 304.8).ToString(invariant) + ", " + Math.Round(p.Z * 304.8).ToString(invariant) + ")";
+
+if (wantedLayers.Count > 0)
+{
+    foreach (var import in matchedImports)
+    {
+        GeometryElement geometry = null;
+        try { geometry = import.get_Geometry(new Options()); } catch (Exception) { geometry = null; }
+        if (geometry == null) { unreadableGeometry++; continue; }
+        var fileName = import.Category != null ? import.Category.Name : "(unnamed CAD file)";
+
+        foreach (GeometryObject top in geometry)
+        {
+            var nested = top as GeometryInstance;
+            if (nested == null) continue;
+
+            // GetInstanceGeometry, not GetSymbolGeometry: the placement is
+            // applied, so the ends are where the linework sits in this model.
+            foreach (GeometryObject item in nested.GetInstanceGeometry())
+            {
+                var style = doc.GetElement(item.GraphicsStyleId) as GraphicsStyle;
+                if (style == null || style.GraphicsStyleCategory == null) continue;
+                var layer = style.GraphicsStyleCategory.Name;
+                if (!wantedLayers.Contains(layer)) continue;
+                if (!layersSeen.Contains(layer)) layersSeen.Add(layer);
+
+                var ends = new List<XYZ[]>();
+                if (item is Line || item is Arc)
+                {
+                    var curve = (Curve)item;
+                    ends.Add(new[] { curve.GetEndPoint(0), curve.GetEndPoint(1) });
+                }
+                else if (item is PolyLine)
+                {
+                    var points = ((PolyLine)item).GetCoordinates();
+                    for (var k = 0; k < points.Count - 1; k++)
+                        if (points[k].DistanceTo(points[k + 1]) > 1e-6)
+                            ends.Add(new[] { points[k], points[k + 1] });
+                }
+                else if (item is Curve)
+                {
+                    curvedSkipped++;   // spline or ellipse - counted, never approximated
+                    continue;
+                }
+
+                foreach (var pair in ends)
+                {
+                    segmentCount++;
+                    if (segmentLines.Count < 200)
+                        segmentLines.Add(fileName + " | " + layer + ": " + mm(pair[0]) + " to " + mm(pair[1]));
+                }
+            }
+        }
+    }
+}
+var segments = string.Join("\n", segmentLines.ToArray());
+
 if (placedAtAll == 0)
 {
     findings.Add("This model holds no CAD file, linked or imported, so there are no layers to list. "
@@ -122,6 +211,24 @@ else
 {
     findings.Add(string.Format("{0} CAD file(s), {1} layer(s) between them. Layer names are exactly as the "
         + "file spells them, case included.", cadFiles, layerCount));
+}
+if (wantedLayers.Count > 0 && cadFiles > 0)
+{
+    findings.Add(string.Format("{0} line segment(s) on the layer(s) named, ends in millimetres in this model's "
+        + "coordinates{1}. Nothing was drawn or changed.", segmentCount,
+        segmentCount > segmentLines.Count ? " - the first " + segmentLines.Count + " listed" : ""));
+    foreach (var name in wantedLayers)
+    {
+        if (!layersSeen.Contains(name))
+            findings.Add(string.Format("No line on a layer called '{0}' in the CAD file(s) read. Layer names "
+                + "match exactly, case included - take one from the layer list above.", name));
+    }
+    if (curvedSkipped > 0)
+        findings.Add(string.Format("{0} spline or ellipse object(s) on those layers were counted and not listed - "
+            + "they have no straight ends to give.", curvedSkipped));
+    if (unreadableGeometry > 0)
+        findings.Add(string.Format("{0} placed CAD file(s) whose linework Revit would not give were passed over - "
+            + "not counted as having no lines.", unreadableGeometry));
 }
 if (skippedImports > 0)
 {

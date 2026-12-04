@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -84,6 +84,43 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-03'
+  by: Ajmal PS
+  model: Night Rig 1126, Revit 2020, session 17256 - the count is NOT recorded because 1,446
+    elements was measured on Night Tag 1203, the document in front, and this ran against another
+    one (row 15)
+  positive_case: run as it would normally be run. returned findings 8 item(s) [7 project parameter(s);
+    3 shared, 4 not shared., Faktor Anrechenbarkeit | instance | not shared | same value ...,
+    Filter Tragend / Nichttragend | type | shared, GUID 562f6658..., ...], parameterCount
+    7, parameterList Faktor Anrechenbarkeit | instance | not shared | same value in every
+    group instance | Rooms  ||  Filter Tragend / Nichttragend | type | shared, GUID 562f6658-f3ea-4fdb-983b-668427e3e49e
+    | same value in every group instance | Columns, Floors, Structural Beam Systems, Structural
+    Columns, Structural Framing, Walls  ||  OK FFB | instance | shared, GUID a1a579ca-846a-42f8-96d8-52966483460d
+    | same value in every group instance | Rooms  ||  OK RFB | instance | shared, GUID 5ab7acb8-764a-40ed-91c5-9d44ebd26414
+    | same value in every group instance | Rooms  ||  Putzabzug | instance | not shared |
+    same value in every group instance | Rooms  ||  Sub-Discipline | instance | not shared
+    | same value in every group instance | Views  ||  View Classification | instance | not
+    shared | same value in every group instance | Views, parts 0 item(s), said all, sharedCount
+    3, totalInModel 7. inputs came nameContains given empty - "all", the card's own default
+    (optional). on Night Rig 1126
+  negative_case: run with nameContains=no such name instead - chosen because it should not
+    contain what this fragment reports. returned findings 1 item(s) [No project parameter's
+    name holds "no such name" - the model...], parameterCount 0, parameterList , parts 1 item(s)
+    [no such name], said no such name, sharedCount 0, totalInModel 7. inputs came nameContains
+    as given. on Night Rig 1126
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: 2e7c064ee58d6a1e
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

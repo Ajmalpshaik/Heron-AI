@@ -16,9 +16,9 @@
 
 ## What this folder is
 
-> **This folder is Phase 1 of three** — see [`05-phases.md`](05-phases.md). Phase 2 brings AJ AI's
-> chat-to-fix and chat-to-create across and ports the AJ Tools tools onto Heron fragments; Phase 3 has
-> not been told yet and reaches back into Phase 2, so Phase 2 is not designed in detail until it is.
+> **This folder was Phase 1 of three.** The phase page, `05-phases.md`, was retired 2026-12-04 (row 5b-2146):
+> there is no Phase 3 for now ([D-229](../../../decisions/D-229.md) item 1), no debugging engine (item 9),
+> and its porting rule is in [31 research §3.1](../../../31-research.md#31-porting-a-tool-the-owner-already-uses).
 
 
 > **Stage 2 was the stop, and it was passed without being answered — 2026-09-21.** Everything after it
@@ -48,9 +48,7 @@ applies — and so that an AI picking this up **reads facts instead of inventing
 | [`02-implementation.md`](02-implementation.md) | **How it gets built.** Ten stages, and what proves each one |
 | [`03-open-questions.md`](03-open-questions.md) | **What is not decided**, and the parking space for new ideas. Counted, never typed: `grep -c '^### Q-PE-' 03-open-questions.md` is the open ones, `grep -c '^### ~~Q-PE-'` the answered |
 | [`04-lessons-from-aj-tools.md`](04-lessons-from-aj-tools.md) | **What AJ Tools' installer already learned the hard way.** Eight lessons, three of which corrected a row written the day before |
-| [`05-phases.md`](05-phases.md) | **Where this folder sits.** The installer is Phase 1 of three. Phase 2 outlined, Phase 3 not told yet |
 | [`06-porting-method.md`](06-porting-method.md) | **How one AJ Tools tool is brought across**, and why widening the fragment is the deliverable. Nothing taken yet |
-| [`07-debugging-engine.md`](07-debugging-engine.md) | **The debugging engine survey.** Two-thirds of it already exists; Heron repairs situations, not code, and that is the gap |
 | [`08-lessons-from-the-brain.md`](08-lessons-from-the-brain.md) | **What the earlier brain already learned.** Eight lessons; three Heron already has, and one answers an open question |
 | [`PROMPTS-remaining-work.md`](PROMPTS-remaining-work.md) | **The hand-out prompts for what was left.** A, B and C are done (merged as #253); its banner says D, the proving on the owner's Windows PC, is what remains |
 
@@ -72,8 +70,8 @@ What that pass found and fixed:
 |---|---|
 | Routes were still called **A, B, C** in five files | renamed 1, 2, 3 — and **R-28/R-29 still described the superseded "cloud" and "setup file" version** |
 | **Install All / Custom Install** was only in the brainstorm | now [R-36a, R-36b](01-requirements.md) |
-| `AJ-AI-Brain` looked studied | it has **not been read** — said so plainly in [`05-phases.md`](05-phases.md) |
-| The debugging engine's scope read *"fragments only"* | the owner widened it to **everything**; [Q-DE-2](07-debugging-engine.md) answered, with the permission split Golden Rule 13 requires |
+| `AJ-AI-Brain` looked studied | it has **not been read** — said so plainly in the phase page, `05-phases.md` *(retired 2026-12-04, row 5b-2146 - its porting rule in [31 research §3.1](../../../31-research.md#31-porting-a-tool-the-owner-already-uses))* |
+| The debugging engine's scope read *"fragments only"* | the owner widened it to **everything**; Q-DE-2 has its answer in `07-debugging-engine.md` *(retired 2026-12-04, row 5b-2146 - its survey and answers in [09 §6](../../../09-skills-and-fragments.md#6-fragment-split--merge--evolution); no engine, D-229 item 9)*, with the permission split Golden Rule 13 requires |
 | Counts here were stale | corrected, and derived with the commands in each file rather than typed |
 
 **A review that found nothing would have been the suspicious result.**
