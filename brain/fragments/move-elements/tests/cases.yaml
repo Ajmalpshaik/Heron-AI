@@ -1,6 +1,13 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
+  - given: >
+      VERSION 9 (row 5b-2166), THE CONTROL. Elements none of which is pinned,
+      moved by an offset
+    expect: >
+      `pinned` empty and no PINNED sentence - every element moved or reported
+      exactly as version 8 did
+
   - given: 4 free-standing ducts, offset 200 mm up
     expect: >
       moved = 4, and MEASURE ONE IN REVIT. A count of 4 is what the broken
@@ -94,6 +101,19 @@ positive:
       finding at all
 
 negative:
+  - given: >
+      VERSION 9 (row 5b-2166). A Revit link that is PINNED, and an unpinned
+      element beside it, moved by an offset - then a PINNED point-based family
+      instance put at a point (a link at a point is in `noLocationPoint`, as
+      before, and never tried)
+    expect: >
+      the pinned link not moved - in `blocked` and in `pinned` by its id, and one
+      sentence saying it is pinned and how to unpin it (Modify > Unpin, or
+      SET_PIN_STATE). The unpinned element still moved, and the job is NOT
+      refused as a whole: no "Can't move pinned element." and nothing rolled
+      back. Run once with a pin made by a setup step and once with a pin SAVED in
+      the scratch model
+
   # VERSION 6 (2026-12-01) - row 5b-2054. NOT RUN. NEEDS-CHECKING QS11. The
   # reason is for a family form that did not move, and for nothing else.
   - given: the two free extrusions, offset 100,0,0 - sideways, as QS2 moved them on version 4

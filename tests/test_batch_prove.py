@@ -627,6 +627,55 @@ def test_every_proven_fragment_in_the_library_is_refused():
 # The job file itself - refusals that happen before Revit is touched
 # ---------------------------------------------------------------------------
 
+def test_a_value_still_reading_fill_in_is_refused():
+    print("A job whose values still read FILL IN is refused, naming each (row 5b-2155)")
+
+    library = {"sample": FakeFragment("sample", [{"name": "found"}])}
+
+    def job(**over):
+        base = {"fragment": "sample", "setup": [],
+                "set": {"categoryName": "Ducts"},
+                "negative-set": {"categoryName": "Sheets"},
+                "write": False, "cross": None, "in": None, "negative-in": None,
+                "expect": None, "timeout": 60}
+        base.update(over)
+        return base
+
+    verdict, why = BP.job_refusal(job(), library)
+    check(verdict is None, "THE CONTROL: the same job with real values is runnable")
+
+    words = "FILL IN - a material the model's elements hold"
+    for key in ("set", "negative-set", "setup-set", "negative-setup-set"):
+        verdict, why = BP.job_refusal(job(**{key: {"materialName": words}}), library)
+        check(verdict == BP.REFUSED, "FILL IN in `%s` is refused (%s)" % (key, verdict))
+        check(why and ("`%s` materialName" % key) in why and "FILL IN" in why,
+              "and the refusal names the key and the value: %s" % why)
+
+    for key in ("in", "negative-in"):
+        verdict, why = BP.job_refusal(job(**{key: "FILL IN"}), library)
+        check(verdict == BP.REFUSED, "FILL IN as `%s` is refused (%s)" % (key, verdict))
+
+    verdict, why = BP.job_refusal(
+        job(set={"a": "FILL IN", "b": "FILL IN - two"}), library)
+    check(why is not None and why.startswith("2 value(s)"),
+          "two placeholders are both named, not only the first: %s" % why)
+
+    # THE DRY RUN, END TO END. Before the fix it printed WOULD RUN.
+    workspace = tempfile.mkdtemp(prefix="heron-batch-")
+    try:
+        job_file = os.path.join(workspace, "fill-in.yaml")
+        with io.open(job_file, "w", encoding="utf-8") as fh:
+            fh.write(u"jobs:\n  - fragment: sample\n    set:\n"
+                     u"      materialName: \"FILL IN - a material\"\n"
+                     u"    negative-set:\n      materialName: ZZZ\n")
+        jobs, problems = BP.read_jobs(job_file)
+        check(not problems and len(jobs) == 1, "the job file reads")
+        verdicts = [BP.job_refusal(j, library)[0] for j in jobs]
+        check(verdicts == [BP.REFUSED], "and its job is REFUSED, not WOULD RUN (%s)" % verdicts)
+    finally:
+        shutil.rmtree(workspace, ignore_errors=True)
+
+
 def test_a_job_with_no_negative_arrangement_is_refused():
     print("A job that would stop and wait at the keyboard is refused instead")
 
@@ -1972,6 +2021,7 @@ def main():
                  test_a_retired_setup_step_is_refused_naming_its_successor,
                  test_a_need_only_another_fragment_can_fill_must_be_filled_by_the_setup,
                  test_the_job_file_is_checked_against_the_contract,
+                 test_a_value_still_reading_fill_in_is_refused,
                  test_an_admin_or_publish_fragment_is_never_sent_by_a_batch,
                  test_defaults_merge_key_by_key,
                  test_the_command_line_is_one_the_client_actually_parses,
