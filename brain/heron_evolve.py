@@ -18,11 +18,16 @@ ARCHIVE. ALWAYS PROPOSES." T3, risk SUGGEST.
 
 IT ROUTES; IT DOES NOT RE-DECIDE
 ----------------------------------
-Every one of those eight is already somebody's. SPLIT is
-HERON-FRG-SPL-003's, on a count of consumers. MERGE is
-HERON-FRG-MRG-004's, on a contract signature. BRANCH is
-HERON-GIT-BRN-003's, on Golden Rule 4's last resort. DEPRECATED and
-ARCHIVED are docs/09 s98's lifecycle transitions.
+Every one of those eight is already somebody's. SPLIT is docs/09
+s120's rule, on a count of consumers. MERGE is HERON-FRG-MRG-004's, on a
+contract signature. BRANCH is docs/14 rule 4's last resort. DEPRECATED
+and ARCHIVED are docs/09 s98's lifecycle transitions.
+
+SPLIT and BRANCH once named agents of their own, HERON-FRG-SPL-003 and
+HERON-GIT-BRN-003. D-198 retired both on 2026-11-24 and removed their
+code, so an owner here is never a retired agent: a verdict routed to an
+agent that no longer exists is routed nowhere (row 5b-2180). What is
+left is the rule each one applied, and a person applies it.
 
 So this file decides nothing and holds no rule of its own. What it does
 is the thing none of them can: say which of the eight are even
@@ -52,8 +57,8 @@ reported beside the ladder rather than inside it.
 
 A VERDICT NOTHING SUPPORTS IS NOT OFFERED
 -------------------------------------------
-SPLIT is available only if HERON-FRG-SPL-003 proposed one. MERGE only if
-HERON-FRG-MRG-004 found a group. ARCHIVE only from DEPRECATED, because
+SPLIT is available only if somebody proposed one under docs/09 s120's
+rule. MERGE only if HERON-FRG-MRG-004 found a group. ARCHIVE only from DEPRECATED, because
 docs/09 s98 says so. Offering a verdict nobody can act on is how a
 proposal becomes a menu.
 
@@ -91,11 +96,11 @@ OWNS = {
     "KEEP": ("this fragment's owner", "nothing needs doing"),
     "UPDATE": ("HERON-FRG-UPD-008", "applies what this agent proposes"),
     "EXTEND": ("HERON-FRG-UPD-008", "applies what this agent proposes"),
-    "SPLIT": ("HERON-FRG-SPL-003",
-              "at least two distinct consumers per part, docs/09 s120"),
+    "SPLIT": ("docs/09 s120",
+              "at least two distinct consumers per part"),
     "MERGE": ("HERON-FRG-MRG-004",
               "a shared contract signature AND a shared capability"),
-    "BRANCH": ("HERON-GIT-BRN-003",
+    "BRANCH": ("docs/14 rule 4",
                "Golden Rule 4's last resort, and the cherry-pick cost"),
     "DEPRECATE": ("docs/09 s98", "replaced, unreliable, or incompatible"),
     "ARCHIVE": ("docs/09 s98", "after a retention period; never deleted"),
@@ -163,9 +168,9 @@ def consider(fragment, because=None, findings=None):
         if verdict in ("SPLIT", "MERGE") and not supported:
             ruled_out.append({
                 "verdict": verdict, "owner": owner,
-                "why": "%s has proposed none for '%s'. Offering it anyway "
-                       "would be a menu rather than a proposal."
-                       % (owner, who)})
+                "why": "nobody has proposed a %s for '%s' (%s). Offering "
+                       "it anyway would be a menu rather than a proposal."
+                       % (verdict, who, owner)})
             continue
         if verdict == DO_ARCHIVE and status != DEPRECATED:
             ruled_out.append({
@@ -246,7 +251,7 @@ def main(argv):
         {"id": "count-elements", "heron-status": "PROVEN"},
         because="it failed twice on Revit 2021 and nobody has run it "
                 "there since",
-        findings={"SPLIT": "HERON-FRG-SPL-003 proposed two parts"})
+        findings={"SPLIT": "two parts proposed, each with two consumers"})
     print("\n%s" % answer["why"])
     for one in answer["available"]:
         print("  %-10s %-22s %s" % (one["verdict"], one["owner"],
