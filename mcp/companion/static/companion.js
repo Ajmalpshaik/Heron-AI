@@ -1222,7 +1222,7 @@ function loadsSteps(L, project, profiles, overrides, said) {
   finalize.disabled = !ok.length || !L.confirmed;
   finalize.title = L.confirmed
     ? "Reads the model again, then writes the loads and airflows into " + ok.length + " Spaces and " +
-      terminals + " diffusers - one undo entry for the Spaces, and one more if diffusers are written."
+      terminals + " diffusers - one undo entry in Revit for all of it (D-195)."
     : "Confirm the take-off first - check the 3D view, then press 'The take-off is right'.";
   finalize.addEventListener("click", () => {
     if (confirm(finalize.title + " Go ahead?")) loadsPost("/api/loads/finalize", {}, said);
