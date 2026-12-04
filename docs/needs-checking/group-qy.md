@@ -38,7 +38,7 @@ question, not settled here.
 only. **QY13** and **QY14** are version 4's owed run; QY10 to QY12 are run on version 4 too.
 
 **2026-12-04, row [5b-2162](../fragment-issues/row-5b-2162.md), issue [#1756](https://github.com/Ajmalpshaik/Heron-AI/issues/1756):**
-`CHECK_SLEEVE_SIZE` is version 4 and DRAFT - a service's size is read by Revit's built-in parameters, never by its
+`CHECK_SLEEVE_SIZE` is version 4 - PROVEN 2026-12-04 on Revit 2020 (Night Rig 1126, scratch copy; QY15 PASS, QY17 in part, Revit 2024 not run) - a service's size is read by Revit's built-in parameters, never by its
 English names. Version 3 was never run, so QY8, QY9 and QY12 are run on version 4; **QY15** to **QY17** are its new rows.
 
 **The model: scratch, never a working one** - Revit 2024 first (version 4's proof ran there), then 2020.
