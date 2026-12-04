@@ -184,7 +184,9 @@ purpose: |
      parameters the modeller names set on the new one.
      -> the method replace-in-place-family (heron_method), widened on
         2026-10-17 to swap a LOADABLE family too, whatever its hosting (row
-        5b-740). It is DRAFT and carries one gap of its own - a GUID write.
+        5b-740). It is DRAFT; it writes a value by GUID with
+        SET_PARAMETER_VALUES_BY_ID ("Name {GUID}") and names no gap (row
+        5b-1981; until 2026-12-04 this line said a write by GUID was its gap).
         Its last step names every tag and dimension a delete takes, as step 8
         does here.
   5. THE OPENING DEPTH.

@@ -12,7 +12,7 @@
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Of the five cards this group named, `unload-links`, `set-link-path-type`, `report-material-textures` and `find-unused-images` were retired on 2026-11-01 (commit d0d7ca68, #777); `check-link-coordinates` is DRAFT at version 2 and `link-files` at version 3 (`reload-links` DRAFT at version 3). DO7 is listed by the issue as settled but is not: two cards were retired without ever being signed, and two are DRAFT again.
 
-The fifth batch of the gap fill ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)).
+The fifth batch of the gap fill (`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*).
 
 **What was built - five new capabilities.** `LINK_FILES` (FRG-DOC-043): a Revit model or CAD drawings, one,
 several or a folder - `RELOAD_LINKS` and `UNLOAD_LINKS` act on links already there. `SET_LINK_PATH_TYPE` (044).

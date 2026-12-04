@@ -9,10 +9,18 @@ semantic-identity: "make a surface, an extrusion, a loft, a sweep or a revolve o
 kind: action
 domain: revit.families
 capability: CREATE_CONCEPTUAL_FORM
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 3 (2026-12-04) - ITS REFUSAL NAMES THE LIVE TOOL. Rows 5b-1363 and
+# 5b-1365 (GitHub #950): in a classic family the refusal sent the modeller to
+# CREATE_FAMILY_EXTRUSION and CREATE_FAMILY_SWEEP, both retired into
+# CREATE_FAMILY_FORMS on 2026-11-01 and never handed out since. One message's
+# words; nothing else moved. tools/check-routing.py --targets now fails a card
+# that is not PROVEN whose C# names a retired capability. NEEDS-CHECKING Group
+# QM's QM4 owes its run beside QM1 to QM3, which now ask version 3.
+#
 # VERSION 2 (2026-11-24) - A LOFT REVIT REFUSES SAYS WHAT IS IN THE PROFILES.
 # FRAGMENT-ISSUES row 5b-2021 (GitHub #1345): on Revit 2024, in the Tower 171
 # glass-mass family, two lofts through 3 closed profiles answered only Revit's

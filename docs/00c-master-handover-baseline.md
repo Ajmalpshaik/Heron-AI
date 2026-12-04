@@ -704,7 +704,8 @@ Determines: `KEEP` · `UPDATE` · `EXTEND` · `SPLIT` · `MERGE` · `BRANCH` · 
 This is the main self-growing knowledge mechanism.
 
 > **As built (2026-10-18), §28 to §30:** each has a module that **proposes and never acts** —
-> `brain/heron_split.py` (reuse justifies a split, tidiness does not), `heron_merge.py` (by contract
+> `brain/heron_split.py` (reuse justifies a split, tidiness does not; **retired and its code removed by
+> [D-198](decisions/D-198.md) on 2026-11-24, so split has no module now**), `heron_merge.py` (by contract
 > signature) and `heron_evolve.py`, which lists the same eight verdicts and says who owns each;
 > `heron_apply.py` would carry one out and leaves the changed fragment at `DRAFT`. All are `DRAFT`, and no
 > conversation reaches them (`python tools/module-reach.py --list`). The library grows today by a person,
