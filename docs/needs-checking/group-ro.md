@@ -7,7 +7,9 @@
 
 ## Group RO - checks left owed by rows closed or answered in the 2026-12-01 tidy: a real chat's instructions, a camera view in a family, and six open questions from the duplicate merges (2026-12-01)
 
-**Tracked as GitHub issues [#1497](https://github.com/Ajmalpshaik/Heron-AI/issues/1497) (RO1), [#1070](https://github.com/Ajmalpshaik/Heron-AI/issues/1070) (RO2) and [#950](https://github.com/Ajmalpshaik/Heron-AI/issues/950) (RO3 to RO8) since 2026-12-01** - each check is owed under the issue its line names; tick it there when it is done. Every result stays in this file.
+Tracked as GitHub issue [#990](https://github.com/Ajmalpshaik/Heron-AI/issues/990) since 2026-12-04: check RO2 - tick it there.
+
+**Tracked as GitHub issues [#1497](https://github.com/Ajmalpshaik/Heron-AI/issues/1497) (RO1), [#1070](https://github.com/Ajmalpshaik/Heron-AI/issues/1070) (RO2) and [#950](https://github.com/Ajmalpshaik/Heron-AI/issues/950) (RO3 to RO8) since 2026-12-01** - each check is owed under the issue its line names; tick it there when it is done. Every result stays in this file. **2026-12-04 ([row 5b-2156](../fragment-issues/row-5b-2156.md)):** RO1 passed and is struck, so #1497 being closed leaves nothing owed; #1070 was closed with RO2 still owed, so RO2 is held by [#990](https://github.com/Ajmalpshaik/Heron-AI/issues/990) now, as the line above says.
 
 **Why:** three rows were found done in code or answered by the owner, with one Revit or PC check still owed that lived only in a row's state cell. The cell is where nobody looks for a run, so each is written here as a check with a pass. **Written in a cloud container with no Revit: nothing here has run.**
 
