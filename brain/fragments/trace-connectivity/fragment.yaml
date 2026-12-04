@@ -265,3 +265,12 @@ utterances:
   - is the duct system complete
   - is the pipe system complete
   - check the duct system is complete
+  # ADDED 2026-12-04, row 5b-2148 (GitHub issue #1719). Asked as a question,
+  # it reached CHANGE_ELEMENT_TYPE, a write ("diffuser" is in that card's
+  # words). The unit that serves a terminal is the one its network reaches -
+  # walked from the diffuser with `start`, as "which unit feeds this" above.
+  # FIND_NEAREST_ELEMENTS' own card says the nearest FCU is not necessarily
+  # the serving one and names this read for what is joined. Its `against`
+  # (row 135) stays the answer for "the nearest selected FCU", where nothing
+  # is connected yet. Declaring, not demoting (D-86).
+  - which FCU serves this diffuser
