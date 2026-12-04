@@ -550,20 +550,31 @@ SHARED_INPUTS = ["categories", "inViewOnly"]
 
 # CARDS WHOSE TWO NEEDS ARE THE ONE SET ON PURPOSE (row 5b-1975). A card that
 # binds two needs to the chain's one `elements` is refused as "the same set",
-# and for most of them that is right: FIND_NEAREST_ELEMENTS measures from a set
-# to itself and answers with nothing. Which is which is the CARD'S meaning and
-# no field of a contract says it, so the cards where a set against itself IS
-# the question are named here, each with the evidence that it ran:
+# because for a card that means two different sets the answer would mean
+# nothing. Which is which is the CARD'S meaning and no field of a contract says
+# it, so the cards where a set against itself IS the question are named here,
+# each with the evidence that it ran:
 #
 #   check-minimum-clearance   "every pair closer than they are allowed to be"
 #                             - pairs within a set. Version 3's proof bound
 #                             `elements` and `targets` from one
 #                             filter-elements-by-category with `keep-chain`
 #                             (tools/jobs/p1102-round3-2026-11-02.yaml).
+#   find-nearest-elements     "pair each of these with the closest" - each
+#                             element's nearest OTHER one in the set. Version
+#                             2's proof (2026-10-21, MEP Night Test, Revit 2020)
+#                             bound `elements` and `targets` from one
+#                             set-selection of 105 and answered `nearest` with
+#                             105 entries. Version 3 added the second set by
+#                             ids, `against`; left out, the one set is the
+#                             default (the owner's answer on #917, row 135).
+#                             Until 2026-12-04 this comment said the card
+#                             "answers with nothing" from one set, which its
+#                             own proof does not show (row 5b-2149).
 #
 # test_generate_jobs.py reads each named card and fails when it no longer binds
 # two needs to one name, so an entry cannot outlive its reason.
-SAME_SET_ON_PURPOSE = ("check-minimum-clearance",)
+SAME_SET_ON_PURPOSE = ("check-minimum-clearance", "find-nearest-elements")
 
 
 def chain_provides(library):
@@ -668,9 +679,17 @@ def blockers(frag, supply, threshold_ordinal, ladder):
 
     # (c) SOMETHING THE SETUP CHAIN DOES NOT LEAVE BEHIND. The name looked for is
     #     the BOUND one, which is not always the need's own - a fragment may want
-    #     `targets` filled by a provide called `elements`.
+    #     `targets` filled by a provide called `elements`. An ELEMENT LIST is
+    #     not the chain's to leave: the add-in reads it off the Revit selection,
+    #     which the chain's last step sets - `batch-prove.py`'s chain_refusal
+    #     rule 2, and the one test both ask (HF.need_fills_from_selection).
+    #     Until 2026-12-04 this rule had no such exception, so CHECK_SLEEVE_SIZE,
+    #     whose `sleeves` its own proof bound "from the selection (47)", got no
+    #     job (row 5b-2154).
     for need in frag.needs():
         if HF.need_source(need) != "fragment":
+            continue
+        if HF.need_fills_from_selection(need):
             continue
         bound = HF.need_binds(need)
         if supply.get(bound) != need.get("type"):
@@ -678,12 +697,26 @@ def blockers(frag, supply, threshold_ordinal, ladder):
                          "setup chain does not leave one"
                          % (need.get("name"), bound, need.get("type")))
 
-    # (d) TWO NEEDS FILLED FROM ONE VALUE. `find-nearest-elements` wants the
-    #     things to measure FROM and the things to measure TO, and both are
-    #     `elements`. The chain leaves one selection, so both would arrive as the
-    #     same set - which RUNS, and answers, and the answer means nothing. That
-    #     is worse than a refusal, and it is the shape 3h.1 is about.
-    bound = [HF.need_binds(n) for n in frag.needs()
+    # (d) TWO NEEDS FILLED FROM ONE VALUE. A card that wants the things to
+    #     measure FROM and the things to measure TO, both bound to `elements`,
+    #     gets the chain's one selection twice - which RUNS, and answers, and
+    #     for a card meaning two sets the answer means nothing. That is worse
+    #     than a refusal, and it is the shape 3h.1 is about. The cards where one
+    #     set IS the question are SAME_SET_ON_PURPOSE, above.
+    #     AN ELEMENT LIST THE SELECTION FILLS IS THE CHAIN'S SET TOO (row
+    #     5b-2154). Rule (c) lets such a list through under any name, because
+    #     the add-in reads it off the Revit selection - and the chain's last
+    #     step sets that selection to the chain's own `elements`. So a card
+    #     with two element lists, one bound to `elements` and one under a name
+    #     the chain does not leave, gets the one set twice just the same: both
+    #     are counted here under `elements`.
+    def filled_by(need):
+        name = HF.need_binds(need)
+        if supply.get(name) is None and HF.need_fills_from_selection(need):
+            return "elements"
+        return name
+
+    bound = [filled_by(n) for n in frag.needs()
              if HF.need_source(n) == "fragment"]
     for name in sorted(set(b for b in bound if bound.count(b) > 1)):
         if frag.slug in SAME_SET_ON_PURPOSE:

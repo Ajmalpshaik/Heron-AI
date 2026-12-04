@@ -717,7 +717,7 @@ def chain_refusal(job, library):
             wanted = shape(need.get("type"))
             bound = HF.need_binds(need)
             if (shape(supply.get(bound)) == wanted
-                    or ("ElementId" not in wanted and "<Element>" in wanted)
+                    or HF.need_fills_from_selection(need)
                     or HF.need_may_be_empty(need)):
                 continue
             who = ("the fragment" if name == job["fragment"]
