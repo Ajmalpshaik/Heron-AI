@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,6 +9,20 @@ semantic-identity: "where the services go through, and how big the hole needs to
 kind: action
 domain: revit.qa
 capability: PROPOSE_MEP_OPENINGS
+# VERSION 5 (2026-12-04): row 5b-2171, issue #1790 - a CONDUIT's hole is sized
+# from its outside diameter too, read by the conduit's own built-in
+# (RBS_CONDUIT_OUTER_DIAM_PARAM) after a pipe's; version 4 took a conduit's
+# `Diameter`, its trade size, while CHECK_SLEEVE_SIZE starts a conduit from
+# its outside diameter. The C# moved, so the card stays DRAFT; version 4 is
+# not yet proved either - NEEDS-CHECKING Group QY, QY18 and QY19, with QY13
+# and QY14 run on version 5.
+# PROVEN 2026-12-04 on Revit 2020 (Night Rig 1126, a scratch copy), signed
+# as Ajmal PS on his standing word: a 2-inch conduit drawn through a wall in
+# the rolled-back run is proposed at 110 x 110 (outside diameter 60.3 + 2 x 25);
+# negative, hosts Roofs, nothing proposed. Revit 2024 added the same day (QY
+# Rig 2024, a scratch project): a 2-inch Rigid Metal Conduit proposed at 110 x
+# 110, Roofs nothing - signed under proof.releases. The printed size is rounded
+# to the nearest mm, so 110.3 prints 110: row 5b-2179, issue #1828, not fixed.
 # VERSION 4 (2026-12-03): row 5b-2055, issue #1452 - a pipe's hole is sized
 # from its Outside Diameter, read by its built-in parameter, where version 3
 # took `MEPCurve.Diameter` alone; a run with none (a duct, a conduit) keeps
@@ -23,7 +37,7 @@ capability: PROPOSE_MEP_OPENINGS
 # proof below - PROVEN 2026-10-18 on Project2 - is kept as the record; its C#
 # moved, so the card is DRAFT until version 3 is proved on a real model
 # (D-30), NEEDS-CHECKING Group QY.
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -160,43 +174,86 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-26'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
+  model: Night Rig 1126 (21,494 elements), Revit 2020, session 46780
   positive_case: run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-category, set-selection with this phase's own values. returned allowanceMm
-    50, describeLinked Func`3, findings 3 item(s) [59 opening(s) proposed across 256 service(s)
-    and 166 host(s)..., 0 of the services carry insulation in the model, and their h..., NOTHING
-    WAS CREATED. This is a proposal to read and argue wi...], fireRatingOf Func`2, hostCount
-    166, hostIds 59 item(s) [573609, 573604, 573606, ...], includeLinks false, insulatedRuns
-    HashSet`1, insulationOf Func`2, insulationWords Func`2, linkBlocked , linkDocs 0 item(s),
-    linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s) [Host model only
-    - links not read], linkedTotal 0, linksSearched 0, mmPerFoot 304.8, nestedLinks 0, proposals
-    59 item(s) [host 573609 - service 392168 - opening 400 x 400 mm (no insu..., host 573604
-    - service 392170 - opening 400 x 400 mm (no insu..., host 573606 - service 392689 - opening
-    450 x 450 mm (no insu..., ...], runIds 59 item(s) [392168, 392170, 392689, ...], unmeasured
-    0 item(s). inputs came elements from the selection (256); hosts as given (166); allowanceMm
-    as given; includeLinks as given. on Night Rig 1126
-  negative_case: run with allowanceMm=50, hosts=Roofs, includeLinks=False arranged with category=Ducts,
-    levelId=Level 1 instead - chosen because it should not contain what this fragment reports
-    - the arrangement was re-made first by running filter-elements-by-category, set-selection
-    with this phase's own values. returned allowanceMm 50, describeLinked Func`3, findings
-    1 item(s) [Both services and hosts are needed, and at least one list wa...], fireRatingOf
-    Func`2, hostCount 0, hostIds 0 item(s), includeLinks false, insulatedRuns HashSet`1, insulationOf
-    Func`2, insulationWords Func`2, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s),
-    linkTypes 0 item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal
-    0, linksSearched 0, mmPerFoot 304.8, nestedLinks 0, proposals 0 item(s), runIds 0 item(s),
-    unmeasured 0 item(s). inputs came elements from the selection (256); hosts as given (0);
-    allowanceMm as given; includeLinks as given. on Night Rig 1126
+    create-mep-runs with this phase's own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned allowanceMm 25, describeLinked
+    Func`3, findings 3 item(s) [1 opening(s) proposed across 1 service(s) and 166 host(s),
+    e..., 0 of the services carry insulation in the model, and their h..., NOTHING WAS CREATED.
+    This is a proposal to read and argue wi...], fireRatingOf Func`2, hostCount 166, hostIds
+    1 item(s) [576054], includeLinks false, insulatedRuns HashSet`1, insulationOf Func`2,
+    insulationWords Func`2, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes
+    0 item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0,
+    linksSearched 0, mmPerFoot 304.8, nestedLinks 0, proposals 1 item(s) [host 576054 - service
+    1021772 - opening 110 x 110 mm (round ...], roundSizeOf Func`2, roundWords Func`3, runIds
+    1 item(s) [1021772], unmeasured 0 item(s). inputs came elements from create-mep-runs (1);
+    hosts as given (166); allowanceMm as given; includeLinks not given - false (optional).
+    on Night Rig 1126
+  negative_case: 'run with ductType=Conduit without Fittings: Rigid Nonmetallic Conduit (RNC
+    Sch 80), level=Level 3, runs=d50.8: 12765,32000,9700; 12765,33000,9700, hosts=Roofs, allowanceMm=25
+    instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running create-mep-runs with this phase''s own values - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    allowanceMm 25, describeLinked Func`3, findings 1 item(s) [Both services and hosts are
+    needed, and at least one list wa...], fireRatingOf Func`2, hostCount 0, hostIds 0 item(s),
+    includeLinks false, insulatedRuns HashSet`1, insulationOf Func`2, insulationWords Func`2,
+    linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches
+    1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched 0, mmPerFoot
+    304.8, nestedLinks 0, proposals 0 item(s), roundSizeOf Func`2, roundWords Func`3, runIds
+    0 item(s), unmeasured 0 item(s). inputs came elements from create-mep-runs (1); hosts
+    as given (0); allowanceMm as given; includeLinks not given - false (optional). on Night
+    Rig 1126'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
     revit_release: '2020'
     revit_build: 20191106_1200(x64)
-    addin_version: 0.3.0.0
-    addin_hash: df0d401c52ca05f4
-  fingerprint: bbd802f8ee5e322b
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: write
+  covers: implementation and contract
+  fingerprint: 60a2f039ffa89015
+  releases:
+  - release: '2024'
+    date: '2026-12-04'
+    by: Ajmal PS
+    model: QY Rig 2024 (4,021 elements), Revit 2024, session 37336
+    positive_case: run as it would normally be run - the arrangement was re-made first by running
+      create-mep-runs with this phase's own values - run inside a transaction, and Revit reported
+      the transaction group ROLLED BACK afterwards. returned allowanceMm 25, describeLinked
+      Func`3, findings 3 item(s) [1 opening(s) proposed across 1 service(s) and 1 host(s), eac...,
+      0 of the services carry insulation in the model, and their h..., NOTHING WAS CREATED.
+      This is a proposal to read and argue wi...], fireRatingOf Func`2, hostCount 1, hostIds
+      1 item(s) [1347254], includeLinks false, insulatedRuns HashSet`1, insulationOf Func`2,
+      insulationWords Func`2, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes
+      0 item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0,
+      linksSearched 0, mmPerFoot 304.8, nestedLinks 0, proposals 1 item(s) [host 1347254 - service
+      1347345 - opening 110 x 110 mm (round...], roundSizeOf Func`2, roundWords Func`3, runIds
+      1 item(s) [1347345], unmeasured 0 item(s). inputs came elements from create-mep-runs (1);
+      hosts as given (1); allowanceMm as given; includeLinks not given - false (optional). on
+      QY Rig 2024
+    negative_case: 'run with ductType=Conduit with Fittings: Rigid Metal Conduit (RMC), level=Level
+      1, runs=d53: 8000,-2000,2500; 8000,2000,2500, hosts=Roofs, allowanceMm=25 instead - chosen
+      because it should not contain what this fragment reports - the arrangement was re-made
+      first by running create-mep-runs with this phase''s own values - run inside a transaction,
+      and Revit reported the transaction group ROLLED BACK afterwards. returned allowanceMm
+      25, describeLinked Func`3, findings 1 item(s) [Both services and hosts are needed, and
+      at least one list wa...], fireRatingOf Func`2, hostCount 0, hostIds 0 item(s), includeLinks
+      false, insulatedRuns HashSet`1, insulationOf Func`2, insulationWords Func`2, linkBlocked
+      , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s)
+      [Host model only - links not read], linkedTotal 0, linksSearched 0, mmPerFoot 304.8, nestedLinks
+      0, proposals 0 item(s), roundSizeOf Func`2, roundWords Func`3, runIds 0 item(s), unmeasured
+      0 item(s). inputs came elements from create-mep-runs (1); hosts as given (0); allowanceMm
+      as given; includeLinks not given - false (optional). on QY Rig 2024'
+    fingerprint: 475e3d64b0e5c91d
+    built_on:
+      revit_release: '2024'
+      revit_build: 24.3.60.12
+      addin_version: 0.4.0.0
+      addin_hash: 2dfd263549b9bb30
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -213,8 +270,10 @@ compatibility-note: >
 
   A pipe's size is its Outside Diameter, `BuiltInParameter.RBS_PIPE_OUTER_DIAMETER`
   (version 4, row 5b-2055) - read by the built-in, never by name, so a shared
-  parameter of that name or a Revit in another language cannot change it. Where
-  it is missing or reads nothing, `.Diameter` is used. Compiled for every release.
+  parameter of that name or a Revit in another language cannot change it. A
+  conduit's is `BuiltInParameter.RBS_CONDUIT_OUTER_DIAM_PARAM` (version 5, row
+  5b-2171), read after a pipe's. Where both are missing or read nothing - a duct
+  - `.Diameter` is used. Compiled for every release.
 
 # ROUTING - cross-referenced in AUDIT_MEP_OPENINGS, CHECK_SLEEVE_SIZE and FIND_CLASHES.
 #

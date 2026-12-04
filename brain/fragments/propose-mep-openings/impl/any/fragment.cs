@@ -2,6 +2,13 @@
 // `includeLinks` are in scope; leaves `proposals`, `hostIds`, `runIds`,
 // `unmeasured`, `findings`, `linksSearched` and `linkedMatches` behind.
 //
+// VERSION 5 (2026-12-04, row 5b-2171, issue #1790): A CONDUIT'S HOLE IS SIZED
+// FROM ITS OUTSIDE DIAMETER TOO, read by the conduit's own built-in
+// (RBS_CONDUIT_OUTER_DIAM_PARAM) after a pipe's. A conduit's `Diameter` is
+// its trade size, and CHECK_SLEEVE_SIZE starts a conduit from its outside
+// diameter, so a hole proposed here could read UNDERSIZED there. A duct has
+// neither built-in and keeps `Diameter`.
+//
 // VERSION 4 (2026-12-03, row 5b-2055, issue #1452): A PIPE'S HOLE IS SIZED
 // FROM ITS OUTSIDE DIAMETER, the size CHECK_SLEEVE_SIZE reads first - one rule
 // for the two cards. Version 3 took `MEPCurve.Diameter` alone; where that is the
@@ -9,9 +16,9 @@
 // outside diameter there, and the hole proposed with the same gap read
 // UNDERSIZED by the difference. The pipe's own Outside Diameter is read by its
 // built-in parameter, never by name, so a shared parameter of that name or a
-// Revit in another language cannot change it. Where a run has none - a duct, a
-// conduit - or it reads nothing, `Diameter` is used as before, and each
-// proposal says which it was.
+// Revit in another language cannot change it. Where a run has none - a duct, and
+// until version 5 a conduit - or it reads nothing, `Diameter` is used as before,
+// and each proposal says which it was.
 //
 // VERSION 3 (2026-11-26, row 5b-1879 item 2, issue #1088, D-208): THE HOLE IS
 // SIZED ROUND THE INSULATION WHEN THE RUN CARRIES SOME, AND ONLY THEN. Each pipe
@@ -81,20 +88,27 @@ Func<Element, double> insulationOf = run =>
     return thickest;
 };
 // VERSION 4: a round run's size, in feet - its Outside Diameter where it has
-// one (a pipe), else `Diameter`; 0 when neither reads. `outside` says which.
+// one, else `Diameter`; 0 when neither reads. `outside` says which.
 // Diameter THROWS for a rectangular run, and that throw means "not round".
+// VERSION 5 (row 5b-2171): a CONDUIT's outside diameter too, by its own
+// built-in, after a pipe's - a conduit's `Diameter` is its trade size, and
+// CHECK_SLEEVE_SIZE starts a conduit from its outside diameter.
 Func<MEPCurve, KeyValuePair<double, bool>> roundSizeOf = c =>
 {
     var d = 0.0;
     try { d = c.Diameter; } catch { return new KeyValuePair<double, bool>(0, false); }
     if (d <= 0) return new KeyValuePair<double, bool>(0, false);
-    try
+    foreach (var outer in new[] { BuiltInParameter.RBS_PIPE_OUTER_DIAMETER,
+                                  BuiltInParameter.RBS_CONDUIT_OUTER_DIAM_PARAM })
     {
-        var od = c.get_Parameter(BuiltInParameter.RBS_PIPE_OUTER_DIAMETER);
-        if (od != null && od.HasValue && od.StorageType == StorageType.Double && od.AsDouble() > 0)
-            return new KeyValuePair<double, bool>(od.AsDouble(), true);
+        try
+        {
+            var od = c.get_Parameter(outer);
+            if (od != null && od.HasValue && od.StorageType == StorageType.Double && od.AsDouble() > 0)
+                return new KeyValuePair<double, bool>(od.AsDouble(), true);
+        }
+        catch { }
     }
-    catch { }
     return new KeyValuePair<double, bool>(d, false);
 };
 Func<bool, bool, string> roundWords = (round, outside) => !round ? ""
@@ -277,7 +291,7 @@ else
         var heightFt = 0.0;
         var round = false;
 
-        // Version 4: a pipe by its outside diameter - see roundSizeOf.
+        // Versions 4 and 5: a pipe or a conduit by its outside diameter - see roundSizeOf.
         var roundSize = roundSizeOf(curve);
         var outside = roundSize.Value;
         if (roundSize.Key > 0) { widthFt = roundSize.Key; heightFt = roundSize.Key; round = true; }
