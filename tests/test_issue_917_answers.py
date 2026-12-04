@@ -127,7 +127,12 @@ def move_elements():
     check(provides(yaml_text, "tagsNotMoved"), "5b-1800: tagsNotMoved is declared in the contract")
 
     check(version_of(yaml_text) >= 7, "the card is version 7 or later: its C# moved")
-    check(status_of(yaml_text) == "DRAFT", "the card is DRAFT: no Revit run has seen version 7")
+    # Version 7 is of 2026-12-03; a proof dated that day or later saw it.
+    proved = re.search(r"^proof:\s*\n\s+date:\s*'?(\d{4}-\d{2}-\d{2})", yaml_text, re.M)
+    check(status_of(yaml_text) == "DRAFT"
+          or (status_of(yaml_text) == "PROVEN" and proved is not None
+              and proved.group(1) >= "2026-12-03"),
+          "the card is DRAFT, or PROVEN on a proof that saw version 7 (2026-12-03 or later)")
     check("5b-1126" in cases and "5b-1828" in cases and "5b-1800" in cases,
           "the card's cases hold the three version-7 cases")
 
