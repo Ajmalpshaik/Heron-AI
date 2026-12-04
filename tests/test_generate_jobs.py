@@ -1029,6 +1029,13 @@ def test_a_need_the_chain_cannot_fill_is_marked():
     check(any("setup chain does not leave one" in r
               for r in GJ.blockers(ids, supply, ordinal, ladder)),
           "an id list under that name still is - the selection does not fill it")
+    # ...but the selection IS the chain's set, so two element lists - one
+    # bound to `elements`, one the selection fills - are still the same set.
+    two = FakeFragment("measures-sleeves-against-hosts", needs=[
+        {"name": "elements", "type": "IList<Element>"},
+        {"name": "sleeves", "type": "IList<Element>"}])
+    check(any("same set" in r for r in GJ.blockers(two, supply, ordinal, ladder)),
+          "two element lists, one from the chain and one from the selection, are the same set")
     found, _ = HF.load_all()
     real = dict((f.slug, f) for f in found.values())
     check(not any("setup chain does not leave one" in r for r in

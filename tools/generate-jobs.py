@@ -703,7 +703,20 @@ def blockers(frag, supply, threshold_ordinal, ladder):
     #     for a card meaning two sets the answer means nothing. That is worse
     #     than a refusal, and it is the shape 3h.1 is about. The cards where one
     #     set IS the question are SAME_SET_ON_PURPOSE, above.
-    bound = [HF.need_binds(n) for n in frag.needs()
+    #     AN ELEMENT LIST THE SELECTION FILLS IS THE CHAIN'S SET TOO (row
+    #     5b-2154). Rule (c) lets such a list through under any name, because
+    #     the add-in reads it off the Revit selection - and the chain's last
+    #     step sets that selection to the chain's own `elements`. So a card
+    #     with two element lists, one bound to `elements` and one under a name
+    #     the chain does not leave, gets the one set twice just the same: both
+    #     are counted here under `elements`.
+    def filled_by(need):
+        name = HF.need_binds(need)
+        if supply.get(name) is None and HF.need_fills_from_selection(need):
+            return "elements"
+        return name
+
+    bound = [filled_by(n) for n in frag.needs()
              if HF.need_source(n) == "fragment"]
     for name in sorted(set(b for b in bound if bound.count(b) > 1)):
         if frag.slug in SAME_SET_ON_PURPOSE:
