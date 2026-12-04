@@ -50,7 +50,7 @@ positive:
       "+ 25 mm insulation" on the other. A jacket is never borrowed from the
       pipe beside it
 
-  # Row 5b-2162, added 2026-12-04 within version 3. NOT RUN - Group QY.
+  # Row 5b-2162, added 2026-12-04 within version 3. NOT RUN - Group QY, QY15 and QY16.
   - given: >
       a 200 mm sleeve round a 150 mm pipe whose Diameter, Outside Diameter and
       Width each carry a SECOND parameter of the same name - a project
