@@ -70,8 +70,12 @@ def main():
         note = roles.get("note") or {}
         check(note.get("type") == "string" and HF.provide_role(note) != "result",
               "the card declares note, a string that is never a finding")
-        check(card.status == "DRAFT" and str(card.data.get("version")) == "2",
-              "and is DRAFT at version 2, its C# having moved under a proof (%s v%s)"
+        # Or PROVEN again: re-run and signed on 2026-12-03 or later, on the code as it now is.
+        signed = str((card.data.get("proof") or {}).get("date") or "")
+        check(str(card.data.get("version")) == "2"
+              and (card.status == "DRAFT" or (card.status == "PROVEN" and signed >= "2026-12-03")),
+              "and is DRAFT at version 2, its C# having moved under a proof, or PROVEN again on it "
+              "(%s v%s)"
               % (card.status, card.data.get("version")))
         check(HF.provide_role(roles.get("refused") or {}) == "refusal",
               "its refused is a declared refusal")

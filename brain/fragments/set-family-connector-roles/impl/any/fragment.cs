@@ -105,6 +105,11 @@
 // what was set beside it (flowConfigurationSet), so "Demand" is answered
 // "asked Demand, set Fixture Units" rather than echoed as if it were set.
 //
+// VERSION 10 (2026-12-04): the refusal for a driving parameter this Revit
+// cannot make names ADD_FAMILY_PARAMETERS, which adds shared parameters from
+// the shared parameter file; it named ADD_FAMILY_SHARED_PARAMETERS, retired
+// into it (rows 5b-1363 and 5b-1365). Words only.
+//
 // VERSION 9 (2026-12-04): A PIPE CONNECTOR'S LOSS COEFFICIENT (row 5b-2157).
 // "lossCoefficient" looked for RBS_LOSS_COEFFICIENT on every connector, and on
 // Revit 2020 a Domestic Cold Water pipe connector was refused "has no Loss
@@ -1274,7 +1279,7 @@ else
                 {
                     if (addParameterFor(kindOf(own.Definition), what.Item4) == null)
                         problems.Add("\"" + e.Item4 + "\" is not a parameter of this family, and this Revit gives no "
-                            + "way to make one of " + e.Item1 + "'s kind here - ADD_FAMILY_SHARED_PARAMETERS adds one "
+                            + "way to make one of " + e.Item1 + "'s kind here - ADD_FAMILY_PARAMETERS adds one "
                             + "from the shared parameter file.");
                 }
                 else if (!sameKind(kindOf(driver.Definition), kindOf(own.Definition)))

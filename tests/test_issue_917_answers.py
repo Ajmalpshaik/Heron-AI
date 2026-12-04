@@ -84,6 +84,16 @@ def status_of(yaml_text):
     return found.group(1) if found else ""
 
 
+def draft_or_proven_again(yaml_text):
+    """DRAFT, or PROVEN again on a proof signed on 2026-12-03 or later - the
+    night run that re-ran these cards on the code as it now is."""
+    if status_of(yaml_text) == "DRAFT":
+        return True
+    proved = re.search(r"^proof:\s*\n\s+date:\s*'?(\d{4}-\d{2}-\d{2})", yaml_text, re.M)
+    return (status_of(yaml_text) == "PROVEN" and proved is not None
+            and proved.group(1) >= "2026-12-03")
+
+
 def provides(yaml_text, name):
     return re.search(r"^\s+- name:\s*%s\s*$" % re.escape(name), yaml_text, re.M) is not None
 
@@ -158,7 +168,8 @@ def move_annotation():
           "the refusal names MOVE_ELEMENTS and says nothing was moved")
     check(provides(yaml_text, "modelElements"), "modelElements is declared in the contract")
     check(version_of(yaml_text) >= 4, "the card is version 4 or later: its C# moved")
-    check(status_of(yaml_text) == "DRAFT", "the card is DRAFT: its PROVEN v3 proof no longer describes it")
+    check(draft_or_proven_again(yaml_text),
+          "the card is DRAFT: its PROVEN v3 proof no longer describes it - or PROVEN again on version 4")
     check("modelElements" in cases and "furniture" in cases.lower(),
           "the card's cases hold furniture as the negative case")
 
@@ -187,7 +198,8 @@ def place_family_instances():
           and "Nothing was placed" in source,
           "the refusal names PLACE_HOSTED_FAMILY and says nothing was placed")
     check(version_of(yaml_text) >= 9, "the card is version 9 or later: its C# moved")
-    check(status_of(yaml_text) == "DRAFT", "the card is DRAFT: its PROVEN v8 proof no longer describes it")
+    check(draft_or_proven_again(yaml_text),
+          "the card is DRAFT: its PROVEN v8 proof no longer describes it - or PROVEN again on version 9")
     check("5b-211" in cases and "M_Single-Flush" in cases,
           "the card's cases hold the door at a wall point as the negative case")
 

@@ -12,7 +12,7 @@
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Since this group was written: `straighten-off-axis-lines` is PROVEN at version 1 (last proof 2026-10-18, Project1, Revit 2020); `rotate-elements` is PROVEN at version 4 (last proof 2026-11-16, Heron OB Test, Revit 2024); it was version 1 when this was written; `select-with-warnings` was retired (DEPRECATED, merged into `read-model-warnings`). DK8 is struck: the card is signed. DK3 named a retired card and is re-run with the live one.
 
-The second batch of the gap fill ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)).
+The second batch of the gap fill (`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*).
 Revit's "slightly off axis" warning comes on walls, grids, lines, reference planes, room separation, area
 boundary and sketch lines. Here it is one job, because it is: a straight line a fraction of a degree off an
 axis, turned about one end until it lies on it.

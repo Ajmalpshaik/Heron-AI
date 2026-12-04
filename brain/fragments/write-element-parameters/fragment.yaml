@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -217,45 +217,57 @@ contract:
 # time, until NEEDS-CHECKING Group HZ proves version 5 (D-30). Every value that
 # is not an element reference still takes the road this proof ran.
 proof:
-  date: '2026-11-16'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: Heron OB Test (3,205 elements), Revit 2024, session 29520
-  positive_case: run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-category, set-selection with this phase's own values - run inside a
-    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    absent 0 item(s), alreadyEmpty 0 item(s), alreadyThat 0 item(s), ambiguous 0 item(s),
-    asked 0 item(s), askedReference 1 item(s) [352514], bracesFinding Func`2, clashFinding
-    Func`1, clear false, clearAndValue false, clearOnType 0, clearRefusals 0 item(s), cleared
-    0, findings 0 item(s), isYesNo Func`2, materialSpec ForgeTypeId, materialSpecProperty
-    RuntimePropertyInfo, namedElements 704 item(s) [(material, , Default, 23), (material,
-    , Default Wall, 24), (material, , Default Roof, 25), ...], notAYesNoWord 0, notThere 0,
-    noteClash Action`1, numericValue Func`2, parameterOn Func`2, pending 0 item(s), pendingReference
-    1 item(s) [457 x 475mm], readOnly 0 item(s), referenceByName Func`3, refused 0 item(s),
-    said heron ob roof, snapped 0 item(s), tickAsked (null), tickedWords 5 item(s) [yes, true,
-    on, ...], untickedWords 5 item(s) [no, false, off, ...], unverified 0 item(s), written
-    1, yesNoProperty RuntimePropertyInfo, yesNoSpec ForgeTypeId, yesNoSpecs RuntimeType. inputs
-    came elements from the selection (1); parameterName as given; value as given; clear not
-    given - false (optional). on Heron OB Test
-  negative_case: run with category=Columns, parameterName=Top Level, value=Heron OB Roof instead
-    - chosen because it should not contain what this fragment reports - the arrangement was
-    re-made first by running filter-elements-by-category, set-selection with this phase's
-    own values - run inside a transaction, and Revit reported the transaction group ROLLED
-    BACK afterwards. returned absent 0 item(s), alreadyEmpty 0 item(s), alreadyThat 0 item(s),
-    ambiguous 1 item(s) [352515], asked 0 item(s), askedReference 0 item(s), bracesFinding
-    Func`2, clashFinding Func`1, clear false, clearAndValue false, clearOnType 0, clearRefusals
-    0 item(s), cleared 0, findings 1 item(s) [1 element(s) carry more than one parameter called
-    'Top Level...], isYesNo Func`2, materialSpec ForgeTypeId, materialSpecProperty RuntimePropertyInfo,
-    namedElements (null), notAYesNoWord 0, notThere 0, noteClash Action`1, numericValue Func`2,
-    parameterOn Func`2, pending 0 item(s), pendingReference 0 item(s), readOnly 0 item(s),
-    referenceByName Func`3, refused 0 item(s), said heron ob roof, snapped 0 item(s), tickAsked
+  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned absent 0 item(s),
+    absentOnType 0, alreadyEmpty 0 item(s), alreadyThat 0 item(s), ambiguous 0 item(s), asked
+    2 item(s) [2, 2], askedReference 0 item(s), bracesFinding Func`2, clashFinding Func`1,
+    clear false, clearAndValue false, clearOnType 0, clearRefusals 0 item(s), cleared 0, findings
+    0 item(s), isYesNo Func`2, keyCache 0 entry(ies), keyRowsFor Func`2, listChoice Func`3,
+    materialSpec ForgeTypeId, materialSpecProperty RuntimePropertyInfo, namedElements (null),
+    notAYesNoWord 0, notThere 0, noteClash Action`1, numericValue Func`2, parameterOn Func`2,
+    pending 2 item(s) [Exterior - 13 5/8" Rainscreen (Two Sides) w Insultation on Metal Stud,
+    Core - Concrete 12"], pendingReference 0 item(s), readOnly 0 item(s), referenceByName
+    Func`3, refuse Action`2, refuseCount 0 entry(ies), refuseOrder 0 item(s), refused 0 item(s),
+    said finish face: exterior, snapped 0 item(s), tickAsked (null), tickedWords 5 item(s)
+    [yes, true, on, ...], untickedWords 5 item(s) [no, false, off, ...], unverified 0 item(s),
+    written 2, yesNoProperty RuntimePropertyInfo, yesNoSpec ForgeTypeId, yesNoSpecs RuntimeType.
+    inputs came elements from the selection (2); parameterName as given; value as given; clear
+    not given - false (optional). on Snowdon Towers Sample Architectural'
+  negative_case: run against 'Snowdon Towers Sample Architectural' with parameterName=Location
+    Line, value=Middle arranged with elementIds=619340, 619404 instead - chosen because it
+    should not contain what this fragment reports - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned absent 0 item(s),
+    absentOnType 0, alreadyEmpty 0 item(s), alreadyThat 0 item(s), ambiguous 0 item(s), asked
+    0 item(s), askedReference 0 item(s), bracesFinding Func`2, clashFinding Func`1, clear
+    false, clearAndValue false, clearOnType 0, clearRefusals 0 item(s), cleared 0, findings
+    1 item(s) [not written - 'Middle' is not one of the choices Revit shows...], isYesNo Func`2,
+    keyCache 0 entry(ies), keyRowsFor Func`2, listChoice Func`3, materialSpec ForgeTypeId,
+    materialSpecProperty RuntimePropertyInfo, namedElements (null), notAYesNoWord 0, notThere
+    0, noteClash Action`1, numericValue Func`2, parameterOn Func`2, pending 0 item(s), pendingReference
+    0 item(s), readOnly 0 item(s), referenceByName Func`3, refuse Action`2, refuseCount 1
+    entry(ies), refuseOrder 1 item(s) ['Middle' is not one of the choices Revit shows for
+    'Location...], refused 2 item(s) [619340, 619404], said middle, snapped 0 item(s), tickAsked
     (null), tickedWords 5 item(s) [yes, true, on, ...], untickedWords 5 item(s) [no, false,
     off, ...], unverified 0 item(s), written 0, yesNoProperty RuntimePropertyInfo, yesNoSpec
-    ForgeTypeId, yesNoSpecs RuntimeType. inputs came elements from the selection (1); parameterName
-    as given; value as given; clear not given - false (optional). on Heron OB Test
+    ForgeTypeId, yesNoSpecs RuntimeType. inputs came elements from the selection (2); parameterName
+    as given; value as given; clear not given - false (optional). on Snowdon Towers Sample
+    Architectural
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 2cddff5fe0560a27
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: write
+  covers: implementation and contract
+  fingerprint: cabdc2eb6e6aeda2
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
