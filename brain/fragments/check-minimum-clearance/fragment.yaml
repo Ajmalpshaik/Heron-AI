@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -295,80 +295,86 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-26'
+  date: '2026-12-03'
   by: Ajmal PS
-  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
-  positive_case: run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-category with this phase's own values. returned MillimetresPerFoot
-    304.8, assumeThicknessMm 0, assumedFeet 0, assumedJacket HashSet`1, axisGap Func`5, bareCount
-    10, buildingCategories 9 item(s) [OST_Walls, OST_Floors, OST_Roofs, ...], clashing 0,
-    clearances 0 entry(ies), connectedTo Func`2, defaultClearance 16.4041994750656, describeLinked
-    Func`3, findings 46 item(s) [45 pair(s) too close of 45 checked, bare geometry. Distances...,   Mitered
-    Elbows / Taps (id 404243) to Mitered Elbows / Taps...,   Mitered Elbows / Taps (id 404243)
-    to Mitered Elbows / Taps..., ...], fireRatingOf Func`2, flagged HashSet`1, gapsMm 45 entry(ies),
-    hostElements 10 item(s) [Mitered Elbows / Taps, Mitered Elbows / Taps, Mitered Elbows
-    / Taps, ...], hostTargets 10 item(s) [Mitered Elbows / Taps, Mitered Elbows / Taps, Mitered
-    Elbows / Taps, ...], ignoreConnected false, includeInsulation false, includeLinks false,
-    insulatedCount 0, insulationOn false, jacketCache 0 entry(ies), jacketOf Func`2, judgedBy
-    45 entry(ies), linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0
-    item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched
-    0, maxRows 50, measurable HashSet`1, measure Func`6, modelBox Func`2, modelledInsulated
-    HashSet`1, modelledJacketOf Func`2, nestedLinks 0, noModelGeometry HashSet`1, notStacked
-    0, noteSlope Action`2, overlapAsClash true, overlapAsZero false, overlapWord clash, overlapsMm
-    0 entry(ies), pairsChecked 45, pairsSeen HashSet`1, reach 16.4041994750656, refused false,
-    rowLimit 50, rows 45 item(s) [  Mitered Elbows / Taps (id 404243) to Mitered Elbows /
-    Taps...,   Mitered Elbows / Taps (id 404243) to Mitered Elbows / Taps...,   Mitered Elbows
-    / Taps (id 404243) to Mitered Elbows / Taps..., ...], sloped HashSet`1, slopedOrVertical
-    0, stackedOnly false, targetInfo 10 item(s) [[Autodesk.Revit.DB.Mechanical.Duct, Autodesk.Revit.DB.Boundi...,
-    [Autodesk.Revit.DB.Mechanical.Duct, Autodesk.Revit.DB.Boundi..., [Autodesk.Revit.DB.Mechanical.Duct,
-    Autodesk.Revit.DB.Boundi..., ...], targetJacket 10 entry(ies), tooClose 45 item(s) [404243
-    -> 411658, 404243 -> 411660, 404243 -> 411724, ...], tooCloseIds 10 item(s) [404243, 411658,
-    411660, ...], violations 45, withoutBox HashSet`1. inputs came elements from filter-elements-by-category
-    (10); targets from filter-elements-by-category as 'elements' (10); defaultClearance as
-    given; rules as given (0); includeInsulation as given; assumeThicknessMm not given - "0",
-    the card's own default (optional); ignoreConnected not given - false (optional); maxRows
-    not given - "50", the card's own default (optional); includeLinks not given - false (optional);
-    stackedOnly not given - false (optional); overlapAs not given - "clash", the card's own
-    default (optional). on Night Rig 1126
-  negative_case: run with category=Sprinklers, defaultClearance=1, includeInsulation=False,
-    rules= instead - chosen because it should not contain what this fragment reports - the
-    arrangement was re-made first by running filter-elements-by-category with this phase's
-    own values. returned MillimetresPerFoot 304.8, assumeThicknessMm 0, assumedFeet 0, assumedJacket
-    HashSet`1, axisGap Func`5, bareCount 6, buildingCategories 9 item(s) [OST_Walls, OST_Floors,
-    OST_Roofs, ...], clashing 0, clearances 0 entry(ies), connectedTo Func`2, defaultClearance
-    0.00328083989501312, describeLinked Func`3, findings 1 item(s) [0 pair(s) too close of
-    15 checked, bare geometry. Distances ...], fireRatingOf Func`2, flagged HashSet`1, gapsMm
-    0 entry(ies), hostElements 6 item(s) [15 mm Pendent on Drop with Guard, 15 mm Pendent
-    on Drop with Guard, 15 mm Pendent on Drop with Guard, ...], hostTargets 6 item(s) [15
-    mm Pendent on Drop with Guard, 15 mm Pendent on Drop with Guard, 15 mm Pendent on Drop
-    with Guard, ...], ignoreConnected false, includeInsulation false, includeLinks false,
-    insulatedCount 0, insulationOn false, jacketCache 0 entry(ies), jacketOf Func`2, judgedBy
-    0 entry(ies), linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0
-    item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched
-    0, maxRows 50, measurable HashSet`1, measure Func`6, modelBox Func`2, modelledInsulated
-    HashSet`1, modelledJacketOf Func`2, nestedLinks 0, noModelGeometry HashSet`1, notStacked
-    0, noteSlope Action`2, overlapAsClash true, overlapAsZero false, overlapWord clash, overlapsMm
-    0 entry(ies), pairsChecked 15, pairsSeen HashSet`1, reach 0.00328083989501312, refused
-    false, rowLimit 50, rows 0 item(s), sloped HashSet`1, slopedOrVertical 0, stackedOnly
-    false, targetInfo 6 item(s) [[Autodesk.Revit.DB.FamilyInstance, Autodesk.Revit.DB.Boundin...,
+  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category with this phase''s own values. returned MillimetresPerFoot
+    304.8, againstElements 0 item(s), againstGiven false, againstIds 0 item(s), againstMissing
+    0 item(s), assumeThicknessMm 0, assumedFeet 0, assumedJacket HashSet`1, axisGap Func`5,
+    bareCount 61, buildingCategories 9 item(s) [OST_Walls, OST_Floors, OST_Roofs, ...], clashing
+    92, clearances 0 entry(ies), connectedTo Func`2, defaultClearance 16.4041994750656, describeLinked
+    Func`3, findings 54 item(s) [1364 pair(s) too close of 1830 checked, bare geometry. Dista...,
+    Second set: `targets` - `against` was left out. Filled from ..., 92 pair(s) OVERLAP -
+    reported as CLASH with the depth of the..., ...], fireRatingOf Func`2, flagged HashSet`1,
+    gapsMm 1364 entry(ies), hostElements 61 item(s) [96" x 12" x 84", 72" x 12" x 72", 66"
+    x 36", ...], hostTargets 61 item(s) [96" x 12" x 84", 72" x 12" x 72", 66" x 36", ...],
+    ignoreConnected false, includeInsulation false, includeLinks false, insulatedCount 0,
+    insulationOn false, jacketCache 0 entry(ies), jacketOf Func`2, judgedBy 1364 entry(ies),
+    linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches
+    1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched 0, maxRows
+    50, measurable HashSet`1, measure Func`6, modelBox Func`2, modelledInsulated HashSet`1,
+    modelledJacketOf Func`2, nestedLinks 0, noModelGeometry HashSet`1, notStacked 0, noteSlope
+    Action`2, overlapAsClash true, overlapAsZero false, overlapWord clash, overlapsMm 92 entry(ies),
+    pairsChecked 1830, pairsSeen HashSet`1, reach 16.4041994750656, refused false, rowLimit
+    50, rows 50 item(s) [  96" x 12" x 84" (id 804526) to 72" x 12" x 72" (id 804787)...,   CLASH:
+    66" x 36" (id 1262326) and Banquette - Single (id 1...,   CLASH: 66" x 36" (id 1262326)
+    and Banquette - Single (id 1..., ...], secondSet 61 item(s) [96" x 12" x 84", 72" x 12"
+    x 72", 66" x 36", ...], sloped HashSet`1, slopedOrVertical 0, sourcesMeasurable 61, stackedOnly
+    false, targetInfo 61 item(s) [[Autodesk.Revit.DB.FamilyInstance, Autodesk.Revit.DB.Boundin...,
     [Autodesk.Revit.DB.FamilyInstance, Autodesk.Revit.DB.Boundin..., [Autodesk.Revit.DB.FamilyInstance,
-    Autodesk.Revit.DB.Boundin..., ...], targetJacket 6 entry(ies), tooClose 0 item(s), tooCloseIds
-    0 item(s), violations 0, withoutBox HashSet`1. inputs came elements from filter-elements-by-category
-    (6); targets from filter-elements-by-category as 'elements' (6); defaultClearance as given;
-    rules as given (0); includeInsulation as given; assumeThicknessMm not given - "0", the
-    card's own default (optional); ignoreConnected not given - false (optional); maxRows not
-    given - "50", the card's own default (optional); includeLinks not given - false (optional);
-    stackedOnly not given - false (optional); overlapAs not given - "clash", the card's own
-    default (optional). on Night Rig 1126
+    Autodesk.Revit.DB.Boundin..., ...], targetJacket 61 entry(ies), tooClose 1364 item(s)
+    [804526 -> 804787, 1262326 -> 1262871, 1262326 -> 1263067, ...], tooCloseIds 61 item(s)
+    [804526, 804787, 1262326, ...], violations 1364, withoutBox HashSet`1. inputs came elements
+    from filter-elements-by-category (61); targets from filter-elements-by-category as ''elements''
+    (61); against not given - "none", the card''s own default (optional); defaultClearance
+    as given; rules as given (0); includeInsulation as given; assumeThicknessMm not given
+    - "0", the card''s own default (optional); ignoreConnected not given - false (optional);
+    maxRows not given - "50", the card''s own default (optional); includeLinks not given -
+    false (optional); stackedOnly not given - false (optional); overlapAs not given - "clash",
+    the card''s own default (optional). on Snowdon Towers Sample Architectural'
+  negative_case: 'run with categories=Sheets, defaultClearance=5000, includeInsulation=False,
+    rules= instead - chosen because it should not contain what this fragment reports - the
+    arrangement was re-made first by running filter-elements-by-category with this phase''s
+    own values. returned MillimetresPerFoot 304.8, againstElements 0 item(s), againstGiven
+    false, againstIds 0 item(s), againstMissing 0 item(s), assumeThicknessMm 0, assumedFeet
+    0, assumedJacket HashSet`1, axisGap Func`5, bareCount 0, buildingCategories 9 item(s)
+    [OST_Walls, OST_Floors, OST_Roofs, ...], clashing 0, clearances 0 entry(ies), connectedTo
+    Func`2, defaultClearance 16.4041994750656, describeLinked Func`3, findings 4 item(s) [0
+    pair(s) too close of 0 checked, bare geometry. Distances a..., Second set: `targets` -
+    `against` was left out. Filled from ..., 55 element(s) had NO readable extent and were
+    skipped - 55 o..., ...], fireRatingOf Func`2, flagged HashSet`1, gapsMm 0 entry(ies),
+    hostElements 55 item(s) [Site Plan, Parking Deck Floor Plan, First Floor Plan, ...], hostTargets
+    55 item(s) [Site Plan, Parking Deck Floor Plan, First Floor Plan, ...], ignoreConnected
+    false, includeInsulation false, includeLinks false, insulatedCount 0, insulationOn false,
+    jacketCache 0 entry(ies), jacketOf Func`2, judgedBy 0 entry(ies), linkBlocked , linkDocs
+    0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s) [Host
+    model only - links not read], linkedTotal 0, linksSearched 0, maxRows 50, measurable HashSet`1,
+    measure Func`6, modelBox Func`2, modelledInsulated HashSet`1, modelledJacketOf Func`2,
+    nestedLinks 0, noModelGeometry HashSet`1, notStacked 0, noteSlope Action`2, overlapAsClash
+    true, overlapAsZero false, overlapWord clash, overlapsMm 0 entry(ies), pairsChecked 0,
+    pairsSeen HashSet`1, reach 16.4041994750656, refused false, rowLimit 50, rows 0 item(s),
+    secondSet 55 item(s) [Site Plan, Parking Deck Floor Plan, First Floor Plan, ...], sloped
+    HashSet`1, slopedOrVertical 0, sourcesMeasurable 0, stackedOnly false, targetInfo 0 item(s),
+    targetJacket 0 entry(ies), tooClose 0 item(s), tooCloseIds 0 item(s), violations 0, withoutBox
+    HashSet`1. inputs came elements from filter-elements-by-category (55); targets from filter-elements-by-category
+    as ''elements'' (55); against not given - "none", the card''s own default (optional);
+    defaultClearance as given; rules as given (0); includeInsulation as given; assumeThicknessMm
+    not given - "0", the card''s own default (optional); ignoreConnected not given - false
+    (optional); maxRows not given - "50", the card''s own default (optional); includeLinks
+    not given - false (optional); stackedOnly not given - false (optional); overlapAs not
+    given - "clash", the card''s own default (optional). on Snowdon Towers Sample Architectural'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2020'
-    revit_build: 20191106_1200(x64)
-    addin_version: 0.3.0.0
-    addin_hash: df0d401c52ca05f4
-  fingerprint: c99d2893a541796b
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: read
+  covers: implementation and contract
+  fingerprint: 2fdece6229d75b39
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

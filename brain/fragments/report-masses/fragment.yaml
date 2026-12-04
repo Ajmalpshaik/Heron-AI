@@ -208,3 +208,11 @@ utterances:
   - which levels have mass floors
   - how many mass floors does this mass have
   - show the area of each mass floor
+  # ADDED 2026-12-04, row 5b-2144 (GitHub issue #1698). The massing-study
+  # method's own sentence (kept as written, Q-104 (c)); step 1 of its Stage 4
+  # - gross floor area by level and use, and the floor area ratio against the
+  # site - is this read. Ranked, it reached CHECK_REBAR_AGAINST_SPEC first
+  # ("check ... against"), and GFA and FAR are no card's words on their own.
+  # Declared on the read that answers it, not a glossary of abbreviations
+  # (the owner's 2026-11-28 word, row 5b-2076).
+  - check the GFA and FAR of this massing against the brief

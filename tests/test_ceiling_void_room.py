@@ -127,8 +127,13 @@ def the_card(folder, capability, version):
     print("%s - the card" % capability)
     card = read(os.path.join(FRAGMENTS, folder, "fragment.yaml"))
     check(card_field(card, "capability") == capability, "%s: its card is there" % folder)
-    check(card_field(card, "heron-status") == "DRAFT",
-          "%s: DRAFT - its C# moved, so its proof is stale (D-30)" % folder)
+    # Or PROVEN again: re-run and signed on 2026-12-03 or later, on the code as it now is.
+    proved = re.search(r"^proof:\s*\n\s+date:\s*'?(\d{4}-\d{2}-\d{2})", card, re.M)
+    check(card_field(card, "heron-status") == "DRAFT"
+          or (card_field(card, "heron-status") == "PROVEN" and proved is not None
+              and proved.group(1) >= "2026-12-03"),
+          "%s: DRAFT - its C# moved, so its proof is stale (D-30) - or PROVEN on a proof of the "
+          "new code" % folder)
     got = card_field(card, "version")
     # THE VERSION THE RULE ARRIVED IN, OR A LATER ONE. A later change to the
     # same card raises its version again (COUNT_BY_SPATIAL_CONTAINER version 5,
