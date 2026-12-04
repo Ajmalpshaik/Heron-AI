@@ -122,6 +122,30 @@ namespace Heron.Revit.Addin
                 if (IsOrphan(tag)) orphanTags++;
             }
 
+            // --- room, space and area tags --------------------------------
+            // These are NOT IndependentTags: each is a SpatialElementTag, and
+            // until row 5b-2141 none of them was counted, so a plan whose only
+            // tags were room tags answered "0 tags" and an orphaned room tag
+            // (its room deleted) was never found. Revit's class filter refuses
+            // RoomTag, SpaceTag and AreaTag themselves, so the collector asks
+            // for their shared base class and each is sorted by what it is.
+            var roomTags = 0;
+            var spaceTags = 0;
+            var areaTags = 0;
+            foreach (var element in new FilteredElementCollector(doc)
+                                        .OfClass(typeof(SpatialElementTag))
+                                        .WhereElementIsNotElementType())
+            {
+                var spatialTag = element as SpatialElementTag;
+                if (spatialTag == null) continue;
+                if (spatialTag is Autodesk.Revit.DB.Architecture.RoomTag) roomTags++;
+                else if (spatialTag is Autodesk.Revit.DB.Mechanical.SpaceTag) spaceTags++;
+                else if (spatialTag is AreaTag) areaTags++;
+                else continue;
+                if (IsOrphan(spatialTag)) orphanTags++;
+            }
+            var allTags = tags + roomTags + spaceTags + areaTags;
+
             // --- text and keynotes ----------------------------------------
             var textNotes = Count(doc, typeof(TextNote));
             var keynotes = CountCategory(doc, BuiltInCategory.OST_KeynoteTags);
@@ -131,14 +155,23 @@ namespace Heron.Revit.Addin
                 Json.Num("dimensions", dimensions),
                 Json.Num("dimensionsOverridden", overridden),
                 Json.Num("tags", tags),
+                Json.Num("roomTags", roomTags),
+                Json.Num("spaceTags", spaceTags),
+                Json.Num("areaTags", areaTags),
+                Json.Num("tagsAll", allTags),
                 Json.Num("tagsWithNoHost", orphanTags),
+                Json.Str("tagsCounted",
+                    "tags: element and category tags (IndependentTag) only; "
+                  + "roomTags, spaceTags, areaTags: room, space and area tags, "
+                  + "which are another class; tagsAll: all four; "
+                  + "tagsWithNoHost: orphaned tags of all four kinds"),
                 Json.Num("textNotes", textNotes),
                 Json.Num("keynotes", keynotes),
                 Json.Str("document", doc.Title),
                 Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
                 Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
                 Json.Bool("modifiedAnything", false),
-                Json.Str("reads", Reads(dimensions, overridden, tags,
+                Json.Str("reads", Reads(dimensions, overridden, allTags,
                                         orphanTags, textNotes)));
         }
 
@@ -269,6 +302,24 @@ namespace Heron.Revit.Addin
         /// described rather than spelled.
         /// </summary>
         private static bool IsOrphan(IndependentTag tag)
+        {
+            try
+            {
+                return tag.IsOrphaned;
+            }
+            catch (Autodesk.Revit.Exceptions.ApplicationException) { return false; }
+            catch (InvalidOperationException) { return false; }
+        }
+
+        /// <summary>
+        /// Has this room, space or area tag lost its room, space or area?
+        ///
+        /// `SpatialElementTag.IsOrphaned` is Revit's own answer, asked rather
+        /// than inferred from a null `Room`, `Space` or `Area` - a room tag on
+        /// a LINKED room has no local room and is not an orphan. Row 5b-2141.
+        /// Built, not yet run in Revit.
+        /// </summary>
+        private static bool IsOrphan(SpatialElementTag tag)
         {
             try
             {
