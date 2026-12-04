@@ -19,7 +19,10 @@ capability: PROPOSE_MEP_OPENINGS
 # PROVEN 2026-12-04 on Revit 2020 (Night Rig 1126, a scratch copy), signed
 # as Ajmal PS on his standing word: a 2-inch conduit drawn through a wall in
 # the rolled-back run is proposed at 110 x 110 (outside diameter 60.3 + 2 x 25);
-# negative, hosts Roofs, nothing proposed. Revit 2024 is not run.
+# negative, hosts Roofs, nothing proposed. Revit 2024 added the same day (QY
+# Rig 2024, a scratch project): a 2-inch Rigid Metal Conduit proposed at 110 x
+# 110, Roofs nothing - signed under proof.releases. The printed size is rounded
+# to the nearest mm, so 110.3 prints 110: row 5b-2179, issue #1828, not fixed.
 # VERSION 4 (2026-12-03): row 5b-2055, issue #1452 - a pipe's hole is sized
 # from its Outside Diameter, read by its built-in parameter, where version 3
 # took `MEPCurve.Diameter` alone; a run with none (a duct, a conduit) keeps
@@ -213,6 +216,44 @@ proof:
   path: write
   covers: implementation and contract
   fingerprint: 60a2f039ffa89015
+  releases:
+  - release: '2024'
+    date: '2026-12-04'
+    by: Ajmal PS
+    model: QY Rig 2024 (4,021 elements), Revit 2024, session 37336
+    positive_case: run as it would normally be run - the arrangement was re-made first by running
+      create-mep-runs with this phase's own values - run inside a transaction, and Revit reported
+      the transaction group ROLLED BACK afterwards. returned allowanceMm 25, describeLinked
+      Func`3, findings 3 item(s) [1 opening(s) proposed across 1 service(s) and 1 host(s), eac...,
+      0 of the services carry insulation in the model, and their h..., NOTHING WAS CREATED.
+      This is a proposal to read and argue wi...], fireRatingOf Func`2, hostCount 1, hostIds
+      1 item(s) [1347254], includeLinks false, insulatedRuns HashSet`1, insulationOf Func`2,
+      insulationWords Func`2, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes
+      0 item(s), linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0,
+      linksSearched 0, mmPerFoot 304.8, nestedLinks 0, proposals 1 item(s) [host 1347254 - service
+      1347345 - opening 110 x 110 mm (round...], roundSizeOf Func`2, roundWords Func`3, runIds
+      1 item(s) [1347345], unmeasured 0 item(s). inputs came elements from create-mep-runs (1);
+      hosts as given (1); allowanceMm as given; includeLinks not given - false (optional). on
+      QY Rig 2024
+    negative_case: 'run with ductType=Conduit with Fittings: Rigid Metal Conduit (RMC), level=Level
+      1, runs=d53: 8000,-2000,2500; 8000,2000,2500, hosts=Roofs, allowanceMm=25 instead - chosen
+      because it should not contain what this fragment reports - the arrangement was re-made
+      first by running create-mep-runs with this phase''s own values - run inside a transaction,
+      and Revit reported the transaction group ROLLED BACK afterwards. returned allowanceMm
+      25, describeLinked Func`3, findings 1 item(s) [Both services and hosts are needed, and
+      at least one list wa...], fireRatingOf Func`2, hostCount 0, hostIds 0 item(s), includeLinks
+      false, insulatedRuns HashSet`1, insulationOf Func`2, insulationWords Func`2, linkBlocked
+      , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedMatches 1 item(s)
+      [Host model only - links not read], linkedTotal 0, linksSearched 0, mmPerFoot 304.8, nestedLinks
+      0, proposals 0 item(s), roundSizeOf Func`2, roundWords Func`3, runIds 0 item(s), unmeasured
+      0 item(s). inputs came elements from create-mep-runs (1); hosts as given (0); allowanceMm
+      as given; includeLinks not given - false (optional). on QY Rig 2024'
+    fingerprint: 475e3d64b0e5c91d
+    built_on:
+      revit_release: '2024'
+      revit_build: 24.3.60.12
+      addin_version: 0.4.0.0
+      addin_hash: 2dfd263549b9bb30
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

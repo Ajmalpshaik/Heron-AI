@@ -696,7 +696,7 @@ Other ways to ask: *"the drawing prints heavy for no reason"* · *"clean up the 
 
 ### Propose MEP openings
 
-**Usable in a chat.** Proved on a real model on 2026-12-04 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-12-04 (Revit 2020, 2024).
 
 **What it does:** where the services go through, and how big the hole needs to be.
 
@@ -710,7 +710,7 @@ Finds where MEP runs pass through walls and floors, and PROPOSES an opening at e
 | **You say** | **hosts** - a CATEGORY name - "Ducts", or "Ducts, Duct Fittings" for more than one - and it means every one in the MODEL, not in a view. This is the SECOND set, so `selected` is refused: the first set is what is selected<br>**allowance mm** - a number - digits only - 250 or 250.5, not 250mm<br>**include links** - yes or no - true or false; optional |
 | **You get** | proposals, host ids, run ids, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `PROPOSE_MEP_OPENINGS` |
 
 **How to use it**
