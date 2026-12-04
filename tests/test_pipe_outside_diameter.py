@@ -26,7 +26,9 @@ does not count)
      diameter - so neither the host loop nor the link loop can size a pipe
      from Diameter alone again.
   3. That helper is used in both loops.
-  4. The sleeve check still tries "Outside Diameter" before "Diameter".
+  4. The sleeve check still tries the pipe's outside diameter before its
+     Diameter - by built-in parameters since its version 4 (row 5b-2162),
+     never by the English names, which a Revit in another language lacks.
   5. The proposal's card is version 4 or later and DRAFT, and cites the row.
 
 WHAT IT CANNOT DO
@@ -84,9 +86,16 @@ def main():
     check(len(uses) == 2,
           "3. roundSizeOf sizes the host loop and the link loop (found %d)" % len(uses))
 
-    order = re.search(r'new\[\]\s*\{\s*"Outside Diameter",\s*"Diameter"', sleeve)
-    check(order is not None,
-          "4. the sleeve check tries Outside Diameter before Diameter")
+    # Until 2026-12-04 the sleeve check asked by name - "Outside Diameter",
+    # then "Diameter" - and this looked for that list. Version 4 (row 5b-2162)
+    # reads the same order by built-in parameters.
+    outside = sleeve.find("BuiltInParameter.RBS_PIPE_OUTER_DIAMETER")
+    diameter = sleeve.find(".Diameter")
+    check(outside >= 0 and diameter > outside,
+          "4. the sleeve check tries the pipe's outside diameter, by its built-in, "
+          "before Diameter")
+    check('"Outside Diameter"' not in sleeve,
+          "4. ... and never by the name")
 
     with open(os.path.join(PROPOSE, "fragment.yaml"), encoding="utf-8") as handle:
         card = handle.read()
