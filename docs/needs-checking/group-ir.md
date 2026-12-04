@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#981](https://github.com/Ajmalpshaik/Heron-AI/issues/981) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+Tracked as GitHub issue [#1801](https://github.com/Ajmalpshaik/Heron-AI/issues/1801) since 2026-12-04: check IR19 - tick it there.
+
 Tracked as GitHub issue [#1640](https://github.com/Ajmalpshaik/Heron-AI/issues/1640) since 2026-12-03: check IR18 - tick it there.
 
 Tracked as GitHub issue [#1575](https://github.com/Ajmalpshaik/Heron-AI/issues/1575) since 2026-12-01: check IR17 - tick it there.
@@ -233,3 +235,24 @@ down the route (chat or command line).
 
 **Not asked here:** Revit 2021 to 2027; whether Revit moves Flow for any other Flow Configuration, or on a Domestic
 Cold Water or Hydronic connector.
+
+### Added 2026-12-04 - IR19: version 9's Loss Coefficient on a pipe connector ([row 5b-2157](../fragment-issues/row-5b-2157.md))
+
+IR11 on 2026-12-03 found `"lossCoefficient=0.5"` refused on the Domestic Cold Water pipe connector 2582 - *"has no
+Loss Coefficient in this Revit"* - and the same with `lossMethod=Coefficient` in one call, before the loss method was
+written: version 8 asked every connector for the duct connector's `RBS_LOSS_COEFFICIENT`. Version 9 (FRG-MEP-055,
+DRAFT) looks it up by domain - a pipe connector's `RBS_PIPE_FITTING_LOSS_KFACTOR_PARAM` ("K Coefficient") first,
+then `RBS_LOSS_COEFFICIENT`, then its own built-in number named "Loss Coefficient" or "K Coefficient" - in the
+report, the check, the write and the read-back, and with `lossMethod` in the same call looks it up only after the
+loss method is written and Revit regenerates. A finding names the parameter written. **None of it has run in Revit.**
+
+**Where:** Revit 2020 - the owner's Windows PC; nothing in the cloud can run it. Heron from `main` once the pull
+request for row 5b-2157 merges, its add-in built from it. IR16-IR18's scratch *Heron Prove Unit* family in
+`%TEMP%\heron-work` will do - never a job model. Every part rolled back unless the owner chooses Keep. Write down
+the route (chat or command line).
+
+| # | Run | Look for |
+|---|---|---|
+| **IR19** | Revit 2020: `SET_FAMILY_CONNECTOR_ROLES` version 9 (row 5b-2157), each part rolled back unless the owner chooses Keep. **(a)** the Domestic Cold Water pipe connector at Loss Method Not Defined: settings "lossMethod=Coefficient; lossCoefficient=0.5" in ONE call. **(b)** after (a) kept, or on a pipe connector already at Coefficient: "lossCoefficient=0.8" alone. **(c)** "lossCoefficient=0.5" alone on a pipe connector at Loss Method Not Defined. **(d)** the negative: "lossCoefficient=0.5" on the ELECTRICAL connector. **(e)** the duct connector: "lossMethod=Coefficient; lossCoefficient=0.5" | **(a)** runs; `changed` says Loss Method Not Defined -> **Coefficient**, then Loss Coefficient **0.5**; the connector's Properties show Loss Method Coefficient and 0.5. A finding names the Revit parameter written (*"Loss Coefficient is Revit's ..."*) - write it down: it settles which one a pipe connector carries. **(b)** runs; the read-back and Properties both read **0.8**; the loss method unchanged. **(c)** either refused before anything changes - *"has no Loss Coefficient in this Revit while its Loss Method reads Not Defined - give lossMethod=Coefficient in the same call"*, with the connector's number values - or failed and rolled back as *"read-only while its Loss Method reads Not Defined"*; nothing changed either way - write down which. **(d)** refused before anything changes - *"is an electrical connector - Loss Coefficient is a duct or pipe connector's"* - nothing changed (version 8 said *"has no Loss Coefficient"*: that wording means the add-in is not version 9). **(e)** set and read back 0.5, the finding naming `RBS_LOSS_COEFFICIENT` - the duct side as before. **A FAIL proves something:** (a) refused or failed *"has no Loss Coefficient"* means neither of the two built-in parameters nor one by those names is the one - the words list the connector's number values; RevitLookup the connector, write down which parameter its Properties coefficient is, and that is a new 5b row. (a) failed as read-only after the loss method was written means Revit 2020 does not make it writable in the call that sets Coefficient - record it in Revit's words. **Then**, and only on the owner's word, after the proof draft: `python brain/heron_validate.py accept set-family-connector-roles --by "Ajmal PS"` |
+
+**Not asked here:** Revit 2021 to 2027; the pipe Loss Method Table.
