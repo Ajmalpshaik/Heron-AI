@@ -147,7 +147,7 @@ purpose: |
      -> CREATE_FAMILY_FORMS (PROVEN): a kind=extrusion row on a plane facing
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
-     -> REPORT_FAMILY_FORMS (DRAFT) for its id; DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) on
+     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) on
         the modeller's yes for that delete (Constitution 7) - tried first
         with dry_run=true and expect_from="report-family-forms where
         which=<its id>", so the yes names Revit's own count, then sent with
@@ -212,7 +212,7 @@ purpose: |
 
   STAGE 10 - FAMILY VERIFICATION
   family-creation Stage 10 holds, all of it.
-     -> REPORT_FAMILY_FORMS (DRAFT): the new section between Member Left and
+     -> REPORT_FAMILY_FORMS (PROVEN): the new section between Member Left and
         Member Right and the sample gone, or the column between its levels.
 
   STAGE 11 - FLEX TESTING

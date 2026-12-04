@@ -9,7 +9,7 @@ semantic-identity: "the layer list of each CAD file linked or imported into this
 kind: action
 domain: revit.document
 capability: LIST_CAD_LAYER_NAMES
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -33,11 +33,22 @@ risk: READ
 # this starts from the CAD files placed in the model, names each one linked or
 # imported, and needs no file name typed first.
 #
+# VERSION 2 - ROW 5b-2132, ISSUE #954 (2026-12-04, session I5): "list the
+# coordinates of the lines on this cad layer" was declared on
+# EXTRACT_CAD_CURVES, a MODIFY, whose listOnly mode answers it creating
+# nothing - but at the risk of a change, so a request to READ resolved by
+# identity to a write (D-86). With layerNames given, this now lists each
+# named layer's line segments, both ends in millimetres, the first 200 - the
+# same walk listOnly does, here inside a read; the sentence moved here.
+# EXTRACT_CAD_CURVES keeps its listOnly mode unchanged (it is PROVEN, and a
+# trace job may want the ends beside the lines it draws).
+#
 # READ ONLY - opens no transaction.
 purpose: >
   Gives the layer names of every CAD file - DWG, DXF or DGN - placed in this
-  model, file by file, and whether each was linked or imported. It changes
-  nothing.
+  model, file by file, and whether each was linked or imported. Given layer
+  names, it also lists the coordinates of the lines on those layers - each
+  segment's two ends in millimetres. It changes nothing.
 
 contract:
   needs:
@@ -50,6 +61,14 @@ contract:
       source: request
       optional: true
       absent: ""
+    # Version 2. Layers whose line segments to list, each matched exactly,
+    # case included, as the layer list spells them. Left out it is "none":
+    # names only, as version 1.
+    - name: layerNames
+      type: IList<string>
+      source: request
+      optional: true
+      absent: none
   provides:
     - name: layers
       # ONE STRING, a line per CAD file: its name, linked or imported, how
@@ -65,6 +84,18 @@ contract:
       # which the findings say (D-52).
       role: accounting
       type: int
+    - name: segments
+      # Version 2, with layerNames: ONE STRING, a line per segment - the CAD
+      # file, the layer, and both ends in millimetres (X, Y, Z) where the
+      # linework sits in this model - the first 200. Empty without layerNames.
+      role: result
+      type: string
+    - name: segmentCount
+      # Version 2: every straight segment found on the named layers, listed
+      # or not. Arcs give their two ends; splines and ellipses are counted in
+      # the findings, never approximated.
+      role: result
+      type: int
     - name: skippedImports
       # Placed CAD files, or files' layer lists, Revit would not give - never
       # read as a file with no layers (D-64).
@@ -72,6 +103,39 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-03'
+  by: Ajmal PS
+  model: Project1, Revit 2024, session 14440 - the count is NOT recorded because 34,509 elements
+    was measured on Snowdon Towers Sample Architectural, the document in front, and this ran
+    against another one (row 15)
+  positive_case: 'run as it would normally be run. returned allNames 1 item(s) [3D Duct &
+    Equipment], cadFiles 1, fileCategories 1 item(s) [Autodesk.Revit.DB.Category], findings
+    1 item(s) [1 CAD file(s), 11 layer(s) between them. Layer names are exa...], layerCount
+    11, layers 3D Duct & Equipment (imported, placed 1 time(s)) - 11 layer(s): 0, 3D Duct
+    _ Equipment, A-DOOR, A-WALL, E-ELEC-EQPM, E-ELEC-FIXT, E-LITE-EQPM, M-HVAC-CDFF, M-HVAC-DUCT,
+    M-HVAC-DUCT-CNTR, P-PIPE, lines 1 item(s) [3D Duct & Equipment (imported, placed 1 time(s))
+    - 11 layer(...], linkedCount 1 item(s) [0], placedAtAll 1, placedCount 1 item(s) [1],
+    skippedImports 0, viewOnlyCount 1 item(s) [0], wanted . inputs came cadName given empty
+    - "", the card''s own default (optional). on Project1'
+  negative_case: run with cadName=ZZZ NO SUCH DRAWING instead - chosen because it should not
+    contain what this fragment reports. returned allNames 1 item(s) [3D Duct & Equipment],
+    cadFiles 0, fileCategories 0 item(s), findings 1 item(s) [No CAD file called or starting
+    with 'ZZZ NO SUCH DRAWING' is...], layerCount 0, layers , lines 0 item(s), linkedCount
+    0 item(s), placedAtAll 1, placedCount 0 item(s), skippedImports 0, viewOnlyCount 0 item(s),
+    wanted ZZZ NO SUCH DRAWING. inputs came cadName as given. on Project1
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: read
+  covers: implementation and contract
+  fingerprint: 963fb12fc7f8be6f
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
@@ -81,12 +145,17 @@ compatibility-note: >
   One implementation for every release. ImportInstance with IsLinked,
   Element.Category and ViewSpecific, and Category.SubCategories and Name are
   present 2020 through 2027 - read off the reference assemblies with
-  tools/api-surface on 2026-12-03.
+  tools/api-surface on 2026-12-03. Version 2 adds Element.get_Geometry,
+  GeometryInstance.GetInstanceGeometry, PolyLine.GetCoordinates,
+  Curve.GetEndPoint and GraphicsStyle.GraphicsStyleCategory - the calls
+  EXTRACT_CAD_CURVES' listOnly mode makes on every release from 2020.
 
 # ROUTING - the same rows are in EXTRACT_CAD_CURVES.
 #
 #   "what layers are in this dwg"        -> here. A QUESTION
 #   "what layers are in this cad file"   -> here
+#   "list the coordinates of the lines
+#    on this cad layer"                  -> here, with layerNames. A READ
 #   "trace this cad background into
 #    revit lines"                        -> EXTRACT_CAD_CURVES. A CHANGE, and it
 #                                           takes the layer names listed here
@@ -97,3 +166,5 @@ utterances:
   # MOVED 2026-12-03 from EXTRACT_CAD_CURVES (row 158, issue #954).
   - what layers are in this cad file
   - what layers are in this dwg
+  # MOVED 2026-12-04 from EXTRACT_CAD_CURVES (row 5b-2132, issue #954).
+  - list the coordinates of the lines on this cad layer

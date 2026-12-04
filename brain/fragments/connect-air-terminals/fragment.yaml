@@ -212,40 +212,55 @@ proof-held: >
   PZ proves it on a real model (D-30).
 
 proof:
-  date: '2026-11-02'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: Project2 (6,036 elements), Revit 2024, session 57392
+  model: P1102 MEP, Revit 2020, session 17256 - the count is NOT recorded because 1,446 elements
+    was measured on Night Tag 1203, the document in front, and this ran against another one
+    (row 15)
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-category, set-selection with this phase''s own values - run inside
-    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    alreadyConnected 0 item(s), branched 0, called 2, connected 2, connectorOf Func`2, endClearMin
-    0.328083989501312, facingBefore 2 entry(ies), facingOf Func`2, findings 4 item(s) [1201648
-    tapped into 1201669, 498 mm away, 1201649 tapped into 1201669, 498 mm away, 2 terminal(s)
-    tapped in. 0 were already connected, 0 had no ..., ...], furthestMm 500, headsSeen HashSet`1,
-    isPipeHead Func`2, mains 0 item(s), mainsUsed HashSet`1, maxDistance 9.84251968503937,
-    maxDistanceMm 3000, minArm 0.00328083989501312, minRiser 0.164041994750656, mmPerFoot
-    304.8, moved 2 item(s) [1201648: moved 500.0 mm (x 0.0, y 0.0, z +500.0), 1201649: moved
-    500.0 mm (x 0.0, y 0.0, z +500.0)], noDuctNear 0 item(s), noMainNear 0 item(s), notMeasured
-    0 item(s), pointBefore 2 entry(ies), pointOf Func`2, refused 0 item(s), runs 0 item(s).
-    inputs came elements from the selection (2); ducts as given (1); maxDistanceMm as given.
-    on Project2'
-  negative_case: run with category=Air Terminals, ducts=Ducts, levelId=L1, maxDistanceMm=10
-    instead - chosen because it should not contain what this fragment reports - the arrangement
-    was re-made first by running filter-elements-by-category, set-selection with this phase's
-    own values - run inside a transaction, and Revit reported the transaction group ROLLED
-    BACK afterwards. returned alreadyConnected 0 item(s), branched 0, called 0, connected
-    0, connectorOf Func`2, endClearMin 0.328083989501312, facingBefore 2 entry(ies), facingOf
-    Func`2, findings 1 item(s) [0 terminal(s) tapped in. 0 were already connected, 2 had no
-    ...], furthestMm 0, headsSeen HashSet`1, isPipeHead Func`2, mains 0 item(s), mainsUsed
-    HashSet`1, maxDistance 0.0328083989501312, maxDistanceMm 10, minArm 0.00328083989501312,
-    minRiser 0.164041994750656, mmPerFoot 304.8, moved 0 item(s), noDuctNear 2 item(s) [1201648,
-    1201649], noMainNear 0 item(s), notMeasured 0 item(s), pointBefore 2 entry(ies), pointOf
-    Func`2, refused 0 item(s), runs 0 item(s). inputs came elements from the selection (2);
-    ducts as given (1); maxDistanceMm as given. on Project2
+    filter-elements-by-id, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned airSystemOf
+    Func`2, airTerminalCategory 1 item(s) [id -2008013], alreadyConnected 0 item(s), branched
+    0, called 1, classOf Func`2, connected 1, created 0 item(s), ductEndsOf Func`2, ductSystemOf
+    Func`2, endClearMin 0.328083989501312, facingBefore 1 entry(ies), facingOf Func`2, findings
+    3 item(s) [1021514 tapped into 404243, 121 mm away, 1 terminal(s) tapped in. 0 were already
+    connected, 0 had no ..., 1 element(s) handed in are NOT where they were when this ran...],
+    furthestMm 0.164128727683539, headsSeen HashSet`1, isAirTerminal Func`2, isPipeHead Func`2,
+    mains 0 item(s), mainsUsed HashSet`1, maxDistance 4.92125984251969, maxDistanceMm 1500,
+    minArm 0.00328083989501312, minRiser 0.164041994750656, mmPerFoot 304.8, moveLimitMm 1,
+    moved 1 item(s) [1021514: moved 0.2 mm (x -0.2, y 0.0, z 0.0)], needsDrop 0 item(s), noDuctNear
+    0 item(s), noMainNear 0 item(s), notJoinedTo Func`3, notMeasured 0 item(s), partnersOf
+    Func`2, pointBefore 1 entry(ies), pointOf Func`2, refused 0 item(s), runs 0 item(s). inputs
+    came elements from the selection (1); ducts as given (728); maxDistanceMm as given. on
+    P1102 MEP'
+  negative_case: 'run against ''P1102 MEP'' arranged with elementIds=1021512 instead - chosen
+    because it should not contain what this fragment reports - the arrangement was re-made
+    first by running filter-elements-by-id, set-selection with this phase''s own values -
+    run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned airSystemOf Func`2, airTerminalCategory 1 item(s) [id -2008013], alreadyConnected
+    0 item(s), branched 0, called 1, classOf Func`2, connected 0, created 0 item(s), ductEndsOf
+    Func`2, ductSystemOf Func`2, endClearMin 0.328083989501312, facingBefore 1 entry(ies),
+    facingOf Func`2, findings 3 item(s) [0 terminal(s) tapped in. 0 were already connected,
+    0 had no ..., 1 terminal(s) need a drop (flex or rigid), not a direct tap:..., No terminal
+    moved: every one handed in is at the same point,...], furthestMm 0, headsSeen HashSet`1,
+    isAirTerminal Func`2, isPipeHead Func`2, mains 0 item(s), mainsUsed HashSet`1, maxDistance
+    4.92125984251969, maxDistanceMm 1500, minArm 0.00328083989501312, minRiser 0.164041994750656,
+    mmPerFoot 304.8, moveLimitMm 1, moved 0 item(s), needsDrop 1 item(s) [1021512], noDuctNear
+    0 item(s), noMainNear 0 item(s), notJoinedTo Func`3, notMeasured 0 item(s), partnersOf
+    Func`2, pointBefore 1 entry(ies), pointOf Func`2, refused 1 item(s) [1021512: Revit would
+    move it 682.6 mm (x -0.2, y 0.0, z +682...], runs 0 item(s). inputs came elements from
+    the selection (1); ducts as given (728); maxDistanceMm as given. on P1102 MEP'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: f749ba881bead58f
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: write
+  covers: implementation and contract
+  fingerprint: 77f14c8318c26e02
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
