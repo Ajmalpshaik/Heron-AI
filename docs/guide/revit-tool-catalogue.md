@@ -67,7 +67,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Geometry and placement](tool-catalogue/geometry.md) | 34 | 30 | 2 | 2 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 9 | 1 | 0 |
 | [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 85 | 71 | 3 | 11 |
-| [Model checks](tool-catalogue/model-checks.md) | 30 | 25 | 5 | 0 |
+| [Model checks](tool-catalogue/model-checks.md) | 30 | 26 | 4 | 0 |
 | [Model elements and types](tool-catalogue/elements.md) | 126 | 108 | 4 | 14 |
 | [Parameters](tool-catalogue/parameters.md) | 18 | 17 | 0 | 1 |
 | [Phases](tool-catalogue/phases.md) | 3 | 3 | 0 | 0 |
