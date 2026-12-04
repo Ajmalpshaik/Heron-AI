@@ -16,12 +16,12 @@ capability: CHECK_SLEEVE_SIZE
 # 2026-10-22 on Heron Capture Test - is kept as the record; its C# moved, so
 # the card is DRAFT until version 3 is proved on a real model (D-30),
 # NEEDS-CHECKING Group QY.
-# CHANGED 2026-12-04 WITHIN VERSION 3, which was not yet proved (row 5b-2162,
-# issue #1756): a service's size is read by Revit's built-in parameters - the
+# VERSION 4 (2026-12-04, row 5b-2162, issue #1756): a service's size is read by Revit's built-in parameters - the
 # outside diameter of a pipe or conduit, then the run's Diameter, then its
 # Width - never by name, so a Revit in another language reads it too, the
-# same way PROPOSE_MEP_OPENINGS version 4 does. Group QY's run covers it.
-version: 3
+# same way PROPOSE_MEP_OPENINGS version 4 does. Version 3 was never run, so
+# Group QY's run is version 4's (QY8, QY9, QY12, QY15 to QY17).
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -201,7 +201,9 @@ tests: tests/
 
 compatibility-note: >
   One implementation for every release. `InsulationLiningBase.GetInsulationIds`,
-  `Element.GetParameters(string)`,
+  `Element.GetParameters(string)`, `Element.get_Parameter(BuiltInParameter)` with
+  `RBS_PIPE_OUTER_DIAMETER` and `RBS_CONDUIT_OUTER_DIAM_PARAM`, `MEPCurve.Diameter`
+  and `MEPCurve.Width` (version 4),
   `BoundingBoxXYZ` and the geometry options are unchanged 2020 through 2027 -
   read off the reference assemblies at both ends. `annularClearance` and
   `maxOversize` arrive in millimetres and are divided by 304.8 in the code
