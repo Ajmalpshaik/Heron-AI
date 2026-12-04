@@ -1283,6 +1283,105 @@ def main():
               "live cards - got %r" % (here,))
     print()
 
+    print("18. A CARD NOT PROVEN WHOSE C# MESSAGE NAMES A RETIRED CAPABILITY FAILS "
+          "THE RUN (rows 5b-1363, 5b-1365)")
+    # The owner's "wait" of 2026-11-20: a PROVEN card's message naming a
+    # retired tool is repointed with its next change of C# - and nothing but
+    # the rows remembered it. ASKED BEFORE IT IS CALLED: on the checker as it
+    # stood there is no retired_names_in_messages(), and the stand-in finds
+    # nothing - so the checks below fail rather than raise.
+    spoken_in = getattr(CR, "retired_names_in_messages", None)
+    check(spoken_in is not None,
+          "the checker lists the live cards' C# messages that name a retired "
+          "capability")
+    if spoken_in is None:
+        spoken_in = lambda folder=None: []                      # noqa: E731
+    lib = tempfile.mkdtemp(prefix="heron-routing-spoken-")
+    try:
+        cards = (
+            ("set-keeper", 'heron-status: PROVEN\ncapability: SET_KEEPER\n', None),
+            ("set-old", 'heron-status: DEPRECATED\ncapability: SET_OLD\n'
+                        'deprecated:\n  superseded-by: SET_KEEPER\n',
+             # A retired card's own C# is its record: never read.
+             'var a = "use SET_OLD";\n'),
+            ("draft-one", 'heron-status: DRAFT\ncapability: DRAFT_ONE\n',
+             '// a comment naming SET_OLD is not read\n'
+             'var a = 1; // nor this SET_OLD\n'
+             'refused = "pick them with SET_OLD first";\n'
+             'var b = \'"\';\n'
+             '/* SET_OLD in a block\n   comment */\n'
+             'var c = @"two lines,\n then SET_OLD ""quoted""";\n'
+             'var d = "SET_OLDER is another name, SET_KEEPER is live";\n'),
+            ("proven-one", 'heron-status: PROVEN\ncapability: PROVEN_ONE\n',
+             'var e = $"{n} - SET_OLD does it";\n'),
+        )
+        for folder, text, cs in cards:
+            os.makedirs(os.path.join(lib, folder, "impl", "any"))
+            with io.open(os.path.join(lib, folder, "fragment.yaml"), "w",
+                         encoding="utf-8") as fh:
+                fh.write(text)
+            if cs is not None:
+                with io.open(os.path.join(lib, folder, "impl", "any",
+                                          "fragment.cs"), "w",
+                             encoding="utf-8") as fh:
+                    fh.write(cs)
+        try:
+            got = spoken_in(lib)
+        except BaseException as raised:          # noqa: BLE001 - that IS the check
+            got = "raised %s" % type(raised).__name__
+        want = [("draft-one", "DRAFT", "impl/any/fragment.cs", 3, "SET_OLD", "SET_KEEPER"),
+                ("draft-one", "DRAFT", "impl/any/fragment.cs", 7, "SET_OLD", "SET_KEEPER"),
+                ("proven-one", "PROVEN", "impl/any/fragment.cs", 1, "SET_OLD", "SET_KEEPER")]
+        check(got == want,
+              "a string naming SET_OLD is listed by card, status, file and the "
+              "line it opens on, with its live successor - a verbatim string over "
+              "two lines and an interpolated one included; comments, a char "
+              "literal, a longer name holding it, a live name and the retired "
+              "card's own C# are not - got %r" % (got,))
+        if isinstance(got, list) and got:
+            said = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(said):
+                    code = CR.targets_verdict([], {}, 7, [], [], got)
+            except BaseException as raised:      # noqa: BLE001 - that IS the check
+                code = "raised %s" % type(raised).__name__
+            text = said.getvalue()
+            check(code == 1 and "draft-one/impl/any/fragment.cs:3" in text
+                  and "WAITING (1)" in text
+                  and "proven-one/impl/any/fragment.cs:1" in text,
+                  "and the verdict FAILS on the DRAFT card's two and lists the "
+                  "PROVEN card's as waiting - got %r" % (code,))
+            proven_only = [g for g in got if g[1] == "PROVEN"]
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = CR.targets_verdict([], {}, 7, [], [], proven_only)
+            except BaseException as raised:      # noqa: BLE001 - that IS the check
+                code = "raised %s" % type(raised).__name__
+            check(code == 0, "NEGATIVE: a PROVEN card's alone does not fail the "
+                  "run - the owner's \"wait\" - got %r" % (code,))
+        if getattr(CR, "retired_names_in_messages", None) is None:
+            code = "not called - the checker has no retired_names_in_messages()"
+        else:
+            was = CR.FRAGMENTS, CR.KNOWN_DANGLING
+            CR.FRAGMENTS, CR.KNOWN_DANGLING = lib, {}
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = CR.main(["--targets"])
+            except BaseException as raised:      # noqa: BLE001 - that IS the check
+                code = "raised %s" % type(raised).__name__
+            finally:
+                CR.FRAGMENTS, CR.KNOWN_DANGLING = was
+        check(code == 1, "and `--targets` exits 1 on a library whose only fault "
+              "is a DRAFT card's message naming a retired capability - got %r"
+              % (code,))
+    finally:
+        shutil.rmtree(lib, ignore_errors=True)
+    if getattr(CR, "retired_names_in_messages", None) is not None:
+        here = [s for s in CR.retired_names_in_messages() if s[1] != "PROVEN"]
+        check(here == [], "and no card in this library that is not PROVEN names "
+              "a retired capability in a message - got %r" % (here,))
+    print()
+
     if FAILURES:
         print("FAILED - %d check(s):" % len(FAILURES))
         for line in FAILURES:

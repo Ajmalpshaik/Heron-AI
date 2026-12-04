@@ -149,7 +149,7 @@ purpose: |
 
   STAGE 1 - ROOM BOUNDING, FIRST
   3. ROOM BOUNDING, FIRST.
-     -> SET_LINK_ROOM_BOUNDING (DRAFT) with linkName the link and
+     -> SET_LINK_ROOM_BOUNDING (PROVEN) with linkName the link and
         roomBounding=on; pathType is left out, so no path is touched.
      * IT IS THE LINK TYPE'S OWN SETTING AND IT TOUCHES A LINKED MODEL: every
        placed copy of that link changes with it, so the modeller is asked

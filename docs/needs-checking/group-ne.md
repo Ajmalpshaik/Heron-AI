@@ -109,7 +109,7 @@ PROVEN** on Run 1's two drafts (the proof block in each card: "Heron Link Detail
 "Heron Link Angle Test", 1,546 elements; Revit 2020, session 33000). **Revit 2024, the same day:** each card
 carries a `proof.releases` entry signed by Ajmal PS - "R24 Generic", Revit 2024, session 13164, both halves
 rolled back; the link on a symbolic line, a masking region and model text, the angle at 150 degrees (the 2024
-section of the [work note](../work-notes/investigations/2026-11-11-family-2d-capabilities.md)). That is the other
+section of the work note *(retired 2026-12-04, row 5b-2146 - its findings on the cards it names and in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*). That is the other
 release NE8 asked for, on scratch files made for it and not on a copy of NE0, so NE8 is left as written. Still
 open: NE7 (the kept flex), NE9 (second routes), and NE3's own negative - a level refused by name. "Both are DRAFT again" and "Nothing here has run
 in Revit", above, were true on 2026-11-11.
