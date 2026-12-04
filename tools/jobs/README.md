@@ -22,8 +22,10 @@ and `pick-on-screen` are not in them.
 | [`draft-night-e-revit2025plus-2026-12-03.yaml`](draft-night-e-revit2025plus-2026-12-03.yaml) | 2025+ | qd-attach, site-mj-2027 | a read and a write - not on the owner's PC as it stands |
 | [`draft-night-z-fill-in-2026-12-03.yaml`](draft-night-z-fill-in-2026-12-03.yaml) | mixed | each job names its own | **not a night file**: each waits on a model fact named in its FILL IN, then moves to its model's file |
 
-**`--dry-run` does not refuse a "FILL IN" value** - it says WOULD RUN and would send the words to Revit. That is
-why the jobs that still carry one are in a file of their own that no night command names ([row 5b-2155](../../docs/fragment-issues/row-5b-2155.md), issue #1738).
+**A "FILL IN" value is refused** - since 2026-12-04 `batch-prove` (dry run and real run) says REFUSED and names
+each value still reading FILL IN, and sends nothing ([row 5b-2155](../../docs/fragment-issues/row-5b-2155.md),
+issue #1738). Until then it said WOULD RUN and would have sent the words to Revit, which is why the jobs that
+still carry one are in a file of their own that no night command names.
 
 ## The file of 2026-12-03 - re-prove every STALE card
 
@@ -69,7 +71,8 @@ run replaces the first:
 DRAFT is in one of the tables below.
 
 **A value in CAPITALS in a job file** - `"LINE L1'S ID"`, `"THE ACTIVE OPTION'S NAME"`, `LEG-FORM-ID` - is a value
-nobody recorded. Type the model's own value in before the run: the dry run does not catch it (row 5b-2155). They are
+nobody recorded. Type the model's own value in before the run: the dry run does not catch it - it refuses FILL IN,
+and a name in capitals cannot be told from a real one (row 5b-2155). They are
 all in the list *Values that need the model's own name* below.
 
 ### By release, then file
