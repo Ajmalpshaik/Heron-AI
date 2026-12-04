@@ -72,6 +72,16 @@ positive:
       CHECK_SLEEVE_SIZE on a sleeve that size, annularClearance 25, reads "ok",
       not UNDERSIZED by 14.3
 
+  # VERSION 5, added 2026-12-04 - row 5b-2171, issue #1790. NOT RUN - Group
+  # QY, QY18. FAILS on version 4, which sized a conduit from its Diameter.
+  - given: >
+      a conduit whose Outside Diameter is larger than its Diameter in
+      Properties, crossing one wall, allowanceMm 25
+    expect: >
+      one proposal of its Outside Diameter + 2 x 25, its line saying "round
+      service at its outside diameter"; CHECK_SLEEVE_SIZE on a sleeve that
+      size, annularClearance 25, reads "ok", not UNDERSIZED
+
 negative:
   - given: a model where no service crosses any host
     expect: >
@@ -163,6 +173,13 @@ negative:
       the rectangular duct 500 x 350 and the round duct 400 x 400 "(round
       service, squared off)" - exactly version 3's sizes. A duct has no
       Outside Diameter, so nothing in version 4 may change it
+
+  # VERSION 5, added 2026-12-04 - row 5b-2171. NOT RUN - Group QY, QY19.
+  - given: >
+      the DN100 steel pipe and the two ducts above, as there
+    expect: >
+      exactly version 4's sizes - the pipe at its Outside Diameter, the ducts
+      unchanged. A pipe's built-in is still read first, and a duct has neither
 
 second_route:
   - >

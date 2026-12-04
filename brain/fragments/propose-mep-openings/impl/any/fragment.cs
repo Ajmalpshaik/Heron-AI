@@ -81,20 +81,27 @@ Func<Element, double> insulationOf = run =>
     return thickest;
 };
 // VERSION 4: a round run's size, in feet - its Outside Diameter where it has
-// one (a pipe), else `Diameter`; 0 when neither reads. `outside` says which.
+// one, else `Diameter`; 0 when neither reads. `outside` says which.
 // Diameter THROWS for a rectangular run, and that throw means "not round".
+// VERSION 5 (row 5b-2171): a CONDUIT's outside diameter too, by its own
+// built-in, after a pipe's - a conduit's `Diameter` is its trade size, and
+// CHECK_SLEEVE_SIZE starts a conduit from its outside diameter.
 Func<MEPCurve, KeyValuePair<double, bool>> roundSizeOf = c =>
 {
     var d = 0.0;
     try { d = c.Diameter; } catch { return new KeyValuePair<double, bool>(0, false); }
     if (d <= 0) return new KeyValuePair<double, bool>(0, false);
-    try
+    foreach (var outer in new[] { BuiltInParameter.RBS_PIPE_OUTER_DIAMETER,
+                                  BuiltInParameter.RBS_CONDUIT_OUTER_DIAM_PARAM })
     {
-        var od = c.get_Parameter(BuiltInParameter.RBS_PIPE_OUTER_DIAMETER);
-        if (od != null && od.HasValue && od.StorageType == StorageType.Double && od.AsDouble() > 0)
-            return new KeyValuePair<double, bool>(od.AsDouble(), true);
+        try
+        {
+            var od = c.get_Parameter(outer);
+            if (od != null && od.HasValue && od.StorageType == StorageType.Double && od.AsDouble() > 0)
+                return new KeyValuePair<double, bool>(od.AsDouble(), true);
+        }
+        catch { }
     }
-    catch { }
     return new KeyValuePair<double, bool>(d, false);
 };
 Func<bool, bool, string> roundWords = (round, outside) => !round ? ""

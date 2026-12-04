@@ -28,6 +28,10 @@ does not count)
   3. That helper is used in both loops.
   4. The sleeve check still tries "Outside Diameter" before "Diameter".
   5. The proposal's card is version 4 or later and DRAFT, and cites the row.
+  6. Row 5b-2171 (issue #1790): the proposal's helper reads a CONDUIT's
+     outside diameter too, by RBS_CONDUIT_OUTER_DIAM_PARAM, after a pipe's -
+     a conduit's `Diameter` is its trade size, and the sleeve check starts a
+     conduit from its outside diameter. The card is then version 5 or later.
 
 WHAT IT CANNOT DO
 Run either fragment. Which size `MEPCurve.Diameter` returns for a pipe, and
@@ -96,6 +100,16 @@ def main():
     check(re.search(r"^heron-status:\s*DRAFT", card, re.M) is not None,
           "5. ... DRAFT, its C# having moved since its proof")
     check("5b-2055" in card, "5. ... and cites row 5b-2055")
+
+    body = helper.group(1) if helper is not None else ""
+    pipe_at = body.find("RBS_PIPE_OUTER_DIAMETER")
+    conduit_at = body.find("RBS_CONDUIT_OUTER_DIAM_PARAM")
+    check(conduit_at > pipe_at >= 0,
+          "6. roundSizeOf reads a conduit's outside diameter by its built-in, "
+          "after a pipe's (row 5b-2171)")
+    check(version is not None and int(version.group(1)) >= 5
+          and "5b-2171" in card,
+          "6. ... and the card is version 5 or later and cites row 5b-2171")
 
     if failures:
         print("\n%d check(s) failed, %d passed" % (len(failures), passes[0]))

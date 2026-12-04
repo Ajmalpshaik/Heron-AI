@@ -9,6 +9,13 @@ semantic-identity: "where the services go through, and how big the hole needs to
 kind: action
 domain: revit.qa
 capability: PROPOSE_MEP_OPENINGS
+# VERSION 5 (2026-12-04): row 5b-2171, issue #1790 - a CONDUIT's hole is sized
+# from its outside diameter too, read by the conduit's own built-in
+# (RBS_CONDUIT_OUTER_DIAM_PARAM) after a pipe's; version 4 took a conduit's
+# `Diameter`, its trade size, while CHECK_SLEEVE_SIZE starts a conduit from
+# its outside diameter. The C# moved, so the card stays DRAFT; version 4 is
+# not yet proved either - NEEDS-CHECKING Group QY, QY18 and QY19, with QY13
+# and QY14 run on version 5.
 # VERSION 4 (2026-12-03): row 5b-2055, issue #1452 - a pipe's hole is sized
 # from its Outside Diameter, read by its built-in parameter, where version 3
 # took `MEPCurve.Diameter` alone; a run with none (a duct, a conduit) keeps
@@ -23,7 +30,7 @@ capability: PROPOSE_MEP_OPENINGS
 # proof below - PROVEN 2026-10-18 on Project2 - is kept as the record; its C#
 # moved, so the card is DRAFT until version 3 is proved on a real model
 # (D-30), NEEDS-CHECKING Group QY.
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
 
