@@ -1137,7 +1137,7 @@ purpose: |
         the geometry back - every solid and every nested family - and puts
         everything back. The connectors at another size:
         SET_FAMILY_TYPE_VALUES (DRAFT) to that size, REPORT_FAMILY_CONNECTORS
-        (PROVEN), then the real values back.
+        (DRAFT), then the real values back.
      * Last, at sizes that are really different and not square - the only
        step that PROVES the family follows. "The calls did not fail" is not
        the proof; the geometry read back at another size is.

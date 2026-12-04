@@ -358,7 +358,7 @@ purpose: |
        multi port or flange - read Revit's own at Stage 0 item 3); each
        connector Fitting; one primary on the X axis; an elbow's connector
        Angle driven by an INSTANCE parameter. REPORT_FAMILY_CONNECTORS
-       (PROVEN) is the read when a row needs the detail.
+       (DRAFT) is the read when a row needs the detail.
   2. The size tables.
      -> CHECK_FAMILY_SIZE_TABLES (PROVEN): every size_lookup finds its table,
         its column and a row. A key that is an instance parameter - a
