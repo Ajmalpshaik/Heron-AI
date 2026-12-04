@@ -18,7 +18,7 @@
 | [Import gbxml](#import-gbxml) | refused until proved | MODIFY |
 | [Import image](#import-image) | usable | MODIFY |
 | [Link files](#link-files) | refused until proved | MODIFY |
-| [List CAD layer names](#list-cad-layer-names) | stale, runs | READ |
+| [List CAD layer names](#list-cad-layer-names) | draft, runs | READ |
 | [List categories](#list-categories) | usable | READ |
 | [List images](#list-images) | usable | READ |
 | [List linked models](#list-linked-models) | usable | READ |
@@ -321,7 +321,7 @@ Once it is proved, you will ask: *"link the architect's model"* · *"link every 
 
 ### List CAD layer names
 
-**STALE - runs in a chat, and its answer says so.** It changes nothing in the model, so it is not refused, but its proof no longer matches its code.
+**DRAFT - runs in a chat, and its answer says so.** It changes nothing in the model, so it is not refused, but it has not been proved on a real model yet.
 
 **What it does:** the layer list of each CAD file linked or imported into this model.
 
