@@ -216,7 +216,7 @@ purpose: |
 
   STAGE 10 - FAMILY VERIFICATION
   family-creation Stage 10 holds, all of it. A light adds:
-     -> REPORT_FAMILY_FORMS (DRAFT); SET_FAMILY_LIGHT_SOURCE's own read-back
+     -> REPORT_FAMILY_FORMS (PROVEN); SET_FAMILY_LIGHT_SOURCE's own read-back
         of every light value, per type, against the datasheet; revit_view_image
         of the plan symbol.
 
