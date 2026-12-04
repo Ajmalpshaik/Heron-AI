@@ -120,10 +120,23 @@ status, version, lfd_yaml = card_head("label-family-dimension")
 check(status == "DRAFT" and version == 4, "label-family-dimension is DRAFT at version 4 (read %s %s)" % (status, version))
 check("relabelExisting" in need_names(lfd_yaml, "needs"), "label-family-dimension needs relabelExisting")
 check("replacedLabel" in need_names(lfd_yaml, "provides"), "label-family-dimension provides replacedLabel")
-status, version, _ = card_head("report-family-forms")
-check(status == "DRAFT" and version == 8, "report-family-forms is DRAFT at version 8 (read %s %s)" % (status, version))
-status, version, _ = card_head("draw-family-detail-lines")
-check(status == "DRAFT" and version == 3, "draw-family-detail-lines is DRAFT at version 3 (read %s %s)" % (status, version))
+
+
+def draft_or_proven_again(status, yaml_text):
+    """DRAFT, or PROVEN again on a proof signed on 2026-12-03 or later - the
+    night run that re-ran these cards on the code as it now is."""
+    if status == "DRAFT":
+        return True
+    proved = re.search(r"^proof:\s*\n\s+date:\s*'?(\d{4}-\d{2}-\d{2})", yaml_text, re.M)
+    return status == "PROVEN" and proved is not None and proved.group(1) >= "2026-12-03"
+
+
+status, version, rff_yaml = card_head("report-family-forms")
+check(draft_or_proven_again(status, rff_yaml) and version == 8,
+      "report-family-forms is DRAFT at version 8, or PROVEN again on it (read %s %s)" % (status, version))
+status, version, dfdl_yaml = card_head("draw-family-detail-lines")
+check(draft_or_proven_again(status, dfdl_yaml) and version == 3,
+      "draw-family-detail-lines is DRAFT at version 3, or PROVEN again on it (read %s %s)" % (status, version))
 
 print("2. LABEL_FAMILY_DIMENSION - a relabel, and a second pair that shares no plane")
 lfd = squash(code_of("label-family-dimension"))

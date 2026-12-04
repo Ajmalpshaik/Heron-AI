@@ -439,7 +439,7 @@ purpose: |
         cuts nothing until Stage 6 combines it.
   C. Other Modelling Methods
     * Model Lines -> no Heron tool yet in a 3D family: DRAW_FAMILY_DETAIL_LINES
-      (DRAFT) draws a 2D family's lines and refuses a 3D one. A plan or
+      (PROVEN) draws a 2D family's lines and refuses a 3D one. A plan or
       elevation symbol is DRAW_FAMILY_SYMBOLIC_LINES (Stage 9); a model line
       is drawn by the modeller by hand.
     * Reference Lines -> no Heron tool yet (Stage 2 item 3).
@@ -559,7 +559,7 @@ purpose: |
   11. Check joins, intersections and overlaps.
   12. Avoid unnecessary duplicate geometry.
      -> CREATE_FAMILY_FORMS (PROVEN), ONE call PER GROUP, with each row's
-        material named; REPORT_FAMILY_FORMS (DRAFT) reads the group back;
+        material named; REPORT_FAMILY_FORMS (PROVEN) reads the group back;
         locks are Stage 5, joins and cuts Stage 6.
      * BUILD IT PART BY PART, NEVER IN ONE CLICK AT THE END (the owner's
        rule, 2026-10-11). The family decides the groups: how many, what goes
@@ -692,7 +692,7 @@ purpose: |
        wall or ceiling is CREATE_OPENING (PROVEN), in that method.
   4. Verify that every cut is successful.
   5. Check void behaviour and constraints.
-     -> REPORT_FAMILY_FORMS (DRAFT): the cut or join each form is in, and
+     -> REPORT_FAMILY_FORMS (PROVEN): the cut or join each form is in, and
         each solid's volume; FLEX_FAMILY (PROVEN) at other sizes.
   6. Create required arrays.
   7. Set array counts and spacing.
@@ -726,7 +726,7 @@ purpose: |
   9. Verify minimum and maximum supported values.
      -> FLEX_FAMILY (PROVEN), at the smallest and largest sizes (Stage 11).
   10. Check for overlapping or broken geometry.
-     -> REPORT_FAMILY_FORMS (DRAFT) and a picture (Stage 10).
+     -> REPORT_FAMILY_FORMS (PROVEN) and a picture (Stage 10).
   Avoid excessive voids and arrays.
 
   STAGE 7 - MEP CONNECTORS
@@ -934,7 +934,7 @@ purpose: |
   9. Check nested family category and hosting behaviour.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), in the nested family's own window.
   10. Verify nested family geometry and placement.
-     -> REPORT_FAMILY_FORMS (DRAFT), which=nested: each nested family's
+     -> REPORT_FAMILY_FORMS (PROVEN), which=nested: each nested family's
         type, point, rotation, mirror and linked parameters; FLEX_FAMILY
         (PROVEN) reads every nested family's extent too.
   Avoid unnecessary nesting and excessive parameter associations.
@@ -1022,7 +1022,7 @@ purpose: |
   7. Check unexpected overlaps.
   8. Check missing geometry.
   9. Check material assignments.
-     -> REPORT_FAMILY_FORMS (DRAFT), which=solid and which=void: every form
+     -> REPORT_FAMILY_FORMS (PROVEN), which=solid and which=void: every form
         with its id, plane, extent, volume, subcategory, where it shows, and
         the cut or join it is in - read against Stage 0's list. Item 9, the
         materials: CREATE_FAMILY_FORMS's own read-back of each row, and the
@@ -1044,7 +1044,7 @@ purpose: |
   7. Check nested parameter associations.
      -> REPORT_FAMILY_PARAMETERS (PROVEN) for items 1 to 5; that a label
         still drives its size is shown by Stage 11; REPORT_FAMILY_FORMS
-        (DRAFT) which=nested for item 7.
+        (PROVEN) which=nested for item 7.
   C. Reference verification
   1. Check reference planes.
   2. Check reference lines.
@@ -1343,7 +1343,7 @@ purpose: |
      -> Stage 9 (DRAW_FAMILY_SYMBOLIC_LINES, ADD_FAMILY_MODEL_TEXT, each
         PROVEN).
   15. Read back all geometry.
-     -> REPORT_FAMILY_FORMS (DRAFT): the number of forms and the overall
+     -> REPORT_FAMILY_FORMS (PROVEN): the number of forms and the overall
         extents against the plan, and against the origin planes (Stage 10 A).
   16. Inspect the 3D image and compare against references.
      -> revit_view_image with elements= the main form ids when View 1 is not
