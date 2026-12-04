@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -21,6 +21,9 @@ capability: CHECK_SLEEVE_SIZE
 # Width - never by name, so a Revit in another language reads it too, the
 # same way PROPOSE_MEP_OPENINGS version 4 does. Version 3 was never run, so
 # Group QY's run is version 4's (QY8, QY9, QY12, QY15 to QY17).
+# PROVEN 2026-12-04 on Revit 2020 (Night Rig 1126, a scratch copy), signed
+# as Ajmal PS on his standing word: 489 pipe fittings read as sleeves, then
+# 4 levels as the negative (0 undersized, 0 orphaned). Revit 2024 is not run.
 version: 4
 source: OFFICIAL
 risk: READ
@@ -157,44 +160,51 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-10-22'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: Heron Capture Test (21,317 elements), Revit 2020, session 60544
+  model: Night Rig 1126 (21,494 elements), Revit 2020, session 46780
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    select-by-category-name, set-selection with this phase''s own values. returned LINKED_HOST_CATEGORIES
+    filter-elements-by-category, set-selection with this phase''s own values. returned LINKED_HOST_CATEGORIES
     6 item(s) [OST_Walls, OST_Floors, OST_Roofs, ...], MillimetresPerFoot 304.8, SERVICE_CATEGORIES
     4 item(s) [OST_PipeCurves, OST_DuctCurves, OST_CableTray, ...], SIZE_NAMES 9 item(s) [Diameter,
-    Sleeve Diameter, Nominal Diameter, ...], annularClearance 0.0820209973753281, findings
-    48 item(s) [47 sleeve(s) checked: 0 undersized, 44 with nothing through ..., sleeve 573692:
-    NOTHING passes through it. Either an orphan l..., sleeve 573693: NOTHING passes through
-    it. Either an orphan l..., ...], fireRatingOf Func`2, includeLinks false, linkDocs 0 item(s),
-    linkPlacements 0 item(s), linkTypes 0 item(s), linkedHostsAt Func`2, linkedMatches 1 item(s)
-    [Host model only - links not read], linkedTotal 0, linksSearched 0, maxOversize 0.164041994750656,
-    nameIsShared Func`3, nestedLinks 0, orphaned 44 item(s) [573692, 573693, 573694, ...],
-    readNamed Func`3, services 1235 item(s) [Standard, Standard, Standard, ...], undersized
-    0 item(s), unreadable 3. inputs came sleeves from the selection (47); annularClearance
-    as given; maxOversize as given; includeLinks not given - false (optional). on Heron Capture
-    Test'
-  negative_case: 'run with annularClearance=25, maxOversize=50 arranged with categoryName=Levels,
-    inViewOnly=Elevation: North - Mech instead - chosen because it should not contain what
-    this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    Sleeve Diameter, Nominal Diameter, ...], annularClearance 0.0820209973753281, combined
+    266 item(s) [513854, 513911, 527398, ...], findings 1111 item(s) [489 sleeve(s) checked:
+    344 undersized, 49 with nothing throu..., sleeve 513769: no size parameter this recognises.
+    Tried Diam..., sleeve 513778 (Nominal Diameter = 150 mm) round Pipes 152.4 ..., ...],
+    fireRatingOf Func`2, includeLinks false, linkDocs 0 item(s), linkPlacements 0 item(s),
+    linkTypes 0 item(s), linkedHostsAt Func`2, linkedMatches 1 item(s) [Host model only -
+    links not read], linkedTotal 0, linksSearched 0, maxOversize 1.64041994750656, nameIsShared
+    Func`3, nestedLinks 0, orphaned 49 item(s) [527441, 527455, 527507, ...], readNamed Func`3,
+    serviceSizeOf Func`2, services 1252 item(s) [Standard, Standard, Standard, ...], undersized
+    344 item(s) [513778, 513854, 513871, ...], unreadable 96. inputs came sleeves from the
+    selection (489); annularClearance as given; maxOversize as given; includeLinks not given
+    - false (optional). on Night Rig 1126'
+  negative_case: 'run arranged with categories=Levels instead - chosen because it should not
+    contain what this fragment reports - the arrangement was re-made first by running filter-elements-by-category,
     set-selection with this phase''s own values. returned LINKED_HOST_CATEGORIES 6 item(s)
     [OST_Walls, OST_Floors, OST_Roofs, ...], MillimetresPerFoot 304.8, SERVICE_CATEGORIES
     4 item(s) [OST_PipeCurves, OST_DuctCurves, OST_CableTray, ...], SIZE_NAMES 9 item(s) [Diameter,
-    Sleeve Diameter, Nominal Diameter, ...], annularClearance 0.0820209973753281, findings
-    5 item(s) [4 sleeve(s) checked: 0 undersized, 0 with nothing through th..., sleeve 378117:
-    no readable geometry - not checked, sleeve 378118: no readable geometry - not checked,
-    ...], fireRatingOf Func`2, includeLinks false, linkDocs 0 item(s), linkPlacements 0 item(s),
-    linkTypes 0 item(s), linkedHostsAt Func`2, linkedMatches 1 item(s) [Host model only -
-    links not read], linkedTotal 0, linksSearched 0, maxOversize 0.164041994750656, nameIsShared
-    Func`3, nestedLinks 0, orphaned 0 item(s), readNamed Func`3, services 1235 item(s) [Standard,
-    Standard, Standard, ...], undersized 0 item(s), unreadable 4. inputs came sleeves from
-    the selection (4); annularClearance as given; maxOversize as given; includeLinks not given
-    - false (optional). on Heron Capture Test'
+    Sleeve Diameter, Nominal Diameter, ...], annularClearance 0.0820209973753281, combined
+    0 item(s), findings 5 item(s) [4 sleeve(s) checked: 0 undersized, 0 with nothing through
+    th..., sleeve 378117: no readable geometry - not checked, sleeve 378118: no readable geometry
+    - not checked, ...], fireRatingOf Func`2, includeLinks false, linkDocs 0 item(s), linkPlacements
+    0 item(s), linkTypes 0 item(s), linkedHostsAt Func`2, linkedMatches 1 item(s) [Host model
+    only - links not read], linkedTotal 0, linksSearched 0, maxOversize 1.64041994750656,
+    nameIsShared Func`3, nestedLinks 0, orphaned 0 item(s), readNamed Func`3, serviceSizeOf
+    Func`2, services 1252 item(s) [Standard, Standard, Standard, ...], undersized 0 item(s),
+    unreadable 4. inputs came sleeves from the selection (4); annularClearance as given; maxOversize
+    as given; includeLinks not given - false (optional). on Night Rig 1126'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 60d5e84123c925b4
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: a12112bda63e8931
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
