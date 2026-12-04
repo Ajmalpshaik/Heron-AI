@@ -145,7 +145,7 @@ purpose: |
   STAGE 5 - FAMILY VERIFICATION
   This stage is mandatory.
   1. Read back every form.
-     -> REPORT_FAMILY_FORMS (DRAFT): its extent and its volume or area,
+     -> REPORT_FAMILY_FORMS (PROVEN): its extent and its volume or area,
         against Stage 0's list; the points against REPORT_FAMILY_TEMPLATE's
         pointList.
   2. LOOK AT IT.
