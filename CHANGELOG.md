@@ -13,8 +13,8 @@ today is the same command on `main`, and the [Revit tool catalogue](docs/guide/r
 
 ## v0.5.0 - 2026-12-04
 
-**The release that turns the owner's answers of 2026-12-03 into Heron, proves the tools a fan coil unit
-family build leaned on, and is the first a Claude Code plugin can be updated to.** 130 pull requests were
+**The release that turns the owner's answers of 2026-12-03 into Heron, signs fresh proofs for 37 tools on
+Revit 2020 and 2024, and is the first a Claude Code plugin can be updated to.** 130 pull requests were
 merged between the v0.4.0 tag and this release's own pull request (`git log --first-parent v0.4.0..`
 lists them); three of them ([#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749), [#1770](https://github.com/Ajmalpshaik/Heron-AI/pull/1770), [#1783](https://github.com/Ajmalpshaik/Heron-AI/pull/1783)) each combine finished pull requests of their own -
 every one is listed at the end of this section.
@@ -29,9 +29,13 @@ every one is listed at the end of this section.
   and 4 DRAFT; 13 went back from PROVEN to DRAFT, and 1 was retired. Of the 13 that went back, 12 had their
   code changed - fixed or widened - and changed code is proved again before a chat may use it to change
   a model (D-30); the 13th, Count Elements, kept its code and widened what it may read (elements found in
-  a linked model, [D-217](docs/decisions/D-217.md)), which no run has covered yet.
-- **37 PROVEN tools carry a proof signed between 2026-12-02 and 2026-12-04**, each run against a scratch
-  copy or a Revit sample on Revit 2020 or 2024, rolled back, and signed as the owner on his word: 24 in the
+  a linked model, [D-217](docs/decisions/D-217.md)), which no run has covered yet. **Of those 13, the 7
+  that change the model are refused until proved again** - Delete Elements, Place Rooms, Create Floor,
+  Create Plan View, Set MEP Insulation, Label Family Dimension and Set Family Connector Roles - and the 6
+  reads still run, saying DRAFT.
+- **37 PROVEN tools carry a proof signed between 2026-12-02 and 2026-12-04**, each run on Revit 2020 or
+  2024 - on scratch copies and Revit's samples, the pull requests say - and signed by the owner or on his
+  word: 24 in the
   night run of 2026-12-03/04 ([#1764](https://github.com/Ajmalpshaik/Heron-AI/pull/1764)), 4 in [#1633](https://github.com/Ajmalpshaik/Heron-AI/pull/1633), 2 in [#1722](https://github.com/Ajmalpshaik/Heron-AI/pull/1722), and one each where a fix was proved in
   its own pull request ([#1772](https://github.com/Ajmalpshaik/Heron-AI/pull/1772), [#1777](https://github.com/Ajmalpshaik/Heron-AI/pull/1777), [#1782](https://github.com/Ajmalpshaik/Heron-AI/pull/1782), [#1789](https://github.com/Ajmalpshaik/Heron-AI/pull/1789), [#1795](https://github.com/Ajmalpshaik/Heron-AI/pull/1795), [#1796](https://github.com/Ajmalpshaik/Heron-AI/pull/1796), [#1814](https://github.com/Ajmalpshaik/Heron-AI/pull/1814)). Four more were proved
   and signed in [#1764](https://github.com/Ajmalpshaik/Heron-AI/pull/1764) and stay DRAFT until the owner lifts the `proof-held:` line on each: a floor, a
@@ -48,28 +52,33 @@ every one is listed at the end of this section.
   ([#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749)). Of these, the datum extents, material users, HVAC zones, room limits and project parameter
   reads are PROVEN at this tag; the CAD layer, paper size and air-system reads are DRAFT, and run.
 - **Close a test model Heron made in this chat without saving** - never the window in front, and only
-  after the modeller presses *Close without saving* in Revit's own box ([D-230](docs/decisions/D-230.md), [#1724](https://github.com/Ajmalpshaik/Heron-AI/pull/1724); DRAFT).
+  after the modeller presses *Close without saving* in Revit's own box ([D-230](docs/decisions/D-230.md), [#1724](https://github.com/Ajmalpshaik/Heron-AI/pull/1724); DRAFT,
+  refused until proved).
 - **Add one named document to Heron's own store on this PC from the chat**, in two steps: it says where
   the file goes first, and adds it only on the modeller's OK ([D-239](docs/decisions/D-239.md), [#1707](https://github.com/Ajmalpshaik/Heron-AI/pull/1707)).
-- **Open a file detached from central or with audit** ([#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749), proved in [#1814](https://github.com/Ajmalpshaik/Heron-AI/pull/1814)); **write a parameter
-  that shows words** - a wall's Location Line as *Finish Face: Exterior* - and a key parameter by its key
-  name ([#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749), proved in [#1764](https://github.com/Ajmalpshaik/Heron-AI/pull/1764)).
+- **Open a file detached from central or with audit** ([#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749)): the tool is PROVEN on a plain open
+  ([#1814](https://github.com/Ajmalpshaik/Heron-AI/pull/1814)), and its detach and audit runs (Group SA's SA1 to SA4) are still owed. **Write a parameter that
+  shows words** - a wall's Location Line as *Finish Face: Exterior* - and a key parameter by its key name
+  ([#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749)): PROVEN on the Location Line run ([#1764](https://github.com/Ajmalpshaik/Heron-AI/pull/1764)), the key-parameter run (SA8) still owed.
 - **Structural floors and structural plans**, and insulation on duct and pipe fittings, accessories and
-  flex ([#1732](https://github.com/Ajmalpshaik/Heron-AI/pull/1732)); **a scope box on grids, levels and reference planes** when asked ([#1731](https://github.com/Ajmalpshaik/Heron-AI/pull/1731)); **a curtain
-  system type's grids read** and **duplicate marks** on the Model Dashboard ([#1731](https://github.com/Ajmalpshaik/Heron-AI/pull/1731)); **a second set by
+  flex ([#1732](https://github.com/Ajmalpshaik/Heron-AI/pull/1732)) - DRAFT and refused until proved: signed in [#1764](https://github.com/Ajmalpshaik/Heron-AI/pull/1764), held until the owner lifts their
+  `proof-held:` lines; **a scope box on grids, levels and reference planes** when asked ([#1731](https://github.com/Ajmalpshaik/Heron-AI/pull/1731)); **a curtain
+  system type's grids read** (DRAFT, runs) and **duplicate marks** on the Model Dashboard ([#1731](https://github.com/Ajmalpshaik/Heron-AI/pull/1731)); **a second set by
   ids** for the clearance check and the nearest search, the way Find Clashes takes it ([#1725](https://github.com/Ajmalpshaik/Heron-AI/pull/1725)).
 - **Family connectors:** Pressure Drop, Fixture Units and Loss Coefficient set on a pipe connector, and
   every setting that changed listed ([#1573](https://github.com/Ajmalpshaik/Heron-AI/pull/1573), [#1601](https://github.com/Ajmalpshaik/Heron-AI/pull/1601), [#1644](https://github.com/Ajmalpshaik/Heron-AI/pull/1644), [#1802](https://github.com/Ajmalpshaik/Heron-AI/pull/1802)); each connector's Pressure Drop and
   Loss Coefficient read ([#1837](https://github.com/Ajmalpshaik/Heron-AI/pull/1837)); connector tests in fewer calls - a run joins the open connectors at its
-  ends ([#1602](https://github.com/Ajmalpshaik/Heron-AI/pull/1602)). Setting and reading connector roles are DRAFT at this tag.
+  ends ([#1602](https://github.com/Ajmalpshaik/Heron-AI/pull/1602)). At this tag setting connector roles is DRAFT and refused until proved; reading them is
+  DRAFT and runs.
 - **Family pictures** with thin edges, an elevation framed on the family, and a chosen 3D side ([#1649](https://github.com/Ajmalpshaik/Heron-AI/pull/1649));
   **room, space and area tags** counted beside element tags ([#1798](https://github.com/Ajmalpshaik/Heron-AI/pull/1798)).
 - **Rooms and devices:** a device in the ceiling void counts in the room below ([D-234](docs/decisions/D-234.md), [#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749)), and each
   device can be listed with the room, space or zone it was counted in ([#1707](https://github.com/Ajmalpshaik/Heron-AI/pull/1707)); a door whose swing and
   From/To Room differ is described without calling either wrong, rooms are placed in every area of a
-  level, and room tags count as tags ([#1694](https://github.com/Ajmalpshaik/Heron-AI/pull/1694)).
+  level, and room tags count as tags ([#1694](https://github.com/Ajmalpshaik/Heron-AI/pull/1694)) - all three DRAFT; placing rooms is refused until proved.
 - **MEP and loads:** Heron never moves an air terminal to connect it - a tap that would is rolled back and
-  named; Connect Into is merged into Connect Air Terminals ([D-231](docs/decisions/D-231.md), [#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749)); the loads add the inside and
+  named; Connect Into is merged into Connect Air Terminals ([D-231](docs/decisions/D-231.md), [#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749); DRAFT
+  and refused until proved - signed in [#1764](https://github.com/Ajmalpshaik/Heron-AI/pull/1764), held like the floor above); the loads add the inside and
   outside air films and keep people as the fraction a density gives ([D-232](docs/decisions/D-232.md), [#1749](https://github.com/Ajmalpshaik/Heron-AI/pull/1749)).
 
 ### Fixed from field reports
@@ -93,7 +102,8 @@ every one is listed at the end of this section.
   ([#1614](https://github.com/Ajmalpshaik/Heron-AI/pull/1614)); CAD to DirectShape says why each solid was skipped ([#1618](https://github.com/Ajmalpshaik/Heron-AI/pull/1618)); Export CSV reads Level as the read
   does ([#1593](https://github.com/Ajmalpshaik/Heron-AI/pull/1593)); a damper asked into many joined ducts leaves alone a duct it cannot split ([#1803](https://github.com/Ajmalpshaik/Heron-AI/pull/1803)); Delete
   Elements says why Revit refused an element ([#1770](https://github.com/Ajmalpshaik/Heron-AI/pull/1770)) and names its own dry run as the count to agree to
-  ([#1787](https://github.com/Ajmalpshaik/Heron-AI/pull/1787)); takeoff surfaces, the fire farthest-point check, the sprinkler panel and the Companion page
+  ([#1787](https://github.com/Ajmalpshaik/Heron-AI/pull/1787)). Of these, CAD to DirectShape, the damper and Delete Elements are DRAFT and refused until
+  proved; takeoff surfaces, the fire farthest-point check, the sprinkler panel and the Companion page
   ([#1589](https://github.com/Ajmalpshaik/Heron-AI/pull/1589), [#1577](https://github.com/Ajmalpshaik/Heron-AI/pull/1577), [#1581](https://github.com/Ajmalpshaik/Heron-AI/pull/1581), [#1579](https://github.com/Ajmalpshaik/Heron-AI/pull/1579), [#1597](https://github.com/Ajmalpshaik/Heron-AI/pull/1597)).
 - **Verdicts that told the truth only in part:** opening a view, and a Discard of work done outside the
   model, now say what still stands ([#1680](https://github.com/Ajmalpshaik/Heron-AI/pull/1680), [#1750](https://github.com/Ajmalpshaik/Heron-AI/pull/1750)).
@@ -161,6 +171,8 @@ every one is listed at the end of this section.
 - **Revit 2021, 2022, 2023 and 2025 have never been run.** On 2026 and 2027 Heron is built and was
   installed by v0.2.0's Setup, with one tool proved on 2026 and none on 2027.
 - **Ask to Delete ([D-197](docs/decisions/D-197.md)) is still recorded as built, not yet run in Revit.**
+- **Delete Elements is DRAFT at this tag** - its code changed after its last proof - so a chat refuses it
+  until it is proved again; the job methods that delete wait on it too.
 - **The plugin:** still never installed from GitHub or on Windows
   ([Group RG](docs/needs-checking/group-rg.md), issue [#1531](https://github.com/Ajmalpshaik/Heron-AI/issues/1531));
   an update from 0.4.0 to this release is the first that can be tried (RG4); RG6 and RG7 need two releases
