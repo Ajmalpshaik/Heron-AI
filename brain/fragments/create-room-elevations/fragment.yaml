@@ -9,10 +9,20 @@ semantic-identity: "make interior elevations looking out from inside a room"
 kind: action
 domain: revit.views
 capability: CREATE_ROOM_ELEVATIONS
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 3 (2026-12-04) - A POINT OUTSIDE EVERY ROOM MADE AN ELEVATION, AND
+# THE FIRST ELEVATION VIEW TYPE WAS TAKEN UNASKED, still DRAFT. FRAGMENT-ISSUES
+# row 5b-2169, issue #1771, Revit 2024 (NEEDS-CHECKING Group SG, SG2). The
+# origin is now looked up in the plan's level and phase: in no room and no
+# space, nothing is made and the refusal says so. `viewTypeName` (optional)
+# names the Elevation view type; left out, one whose name says Interior is
+# taken before the first, and the note says which. impl/ changed, so the
+# version 2 run no longer describes the code: DRAFT until SG2 is run
+# again (D-30).
+#
 # VERSION 2 (2026-12-03) - THE SUCCESS NOTE IS `note`, NOT `refused`, and back
 # to DRAFT. FRAGMENT-ISSUES row 120 (issue #912, the owner's answer that day):
 # "N elevation(s) made, pointing in the marker's DEFAULT directions ..." was
@@ -45,8 +55,19 @@ purpose: >
   the wrong plan produces four views of the wrong phase's walls - which looks
   like a modelling problem and is not one.
 
-  **The point is given in internal FEET.** A room's centre is arithmetic on its
-  geometry and belongs to the caller (D-01) - READ_ROOM_GEOMETRY provides it.
+  **THE POINT MUST BE INSIDE A ROOM OR A SPACE OF THIS MODEL (version 3).** It
+  is looked up at the plan's level, in the plan's phase; inside neither, nothing
+  is made and the refusal says so. A linked model's rooms are NOT looked at -
+  where the rooms are in a link, make spaces from them first.
+
+  **`viewTypeName` names the Elevation view type** the marker is made from, as
+  the Type Selector shows it. Left out, one whose name says Interior is taken,
+  else the first, and the note names which. A name no type has is refused with
+  the names there are. How many views a marker holds comes from its type.
+
+  **The point is typed in MILLIMETRES, x,y,z** - the add-in hands it on in
+  feet. A room's centre is arithmetic on its geometry and belongs to the caller
+  (D-01) - READ_ROOM_GEOMETRY provides it; a room's location point is inside it.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -66,6 +87,15 @@ contract:
     - name: scale
       type: int
       source: request
+    # VERSION 3 (row 5b-2169). The Elevation view type the marker is made
+    # from, by its name as the Type Selector shows it. Left out ("none"): one
+    # whose name says Interior, else the first - the note names the one taken.
+    # A name no Elevation type has is refused, with the names there are.
+    - name: viewTypeName
+      type: string
+      source: request
+      optional: true
+      absent: none
   provides:
     - name: marker
       role: result
@@ -90,21 +120,26 @@ contract:
 proof:
   date: '2026-12-04'
   by: Ajmal PS
-  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
+  model: Snowdon Arch QH (34,509 elements), Revit 2024, session 37336
   positive_case: run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned created 1 item(s) [ViewSection],
-    elevationType ViewFamilyType, marker ElevationMarker, note 1 elevation(s) made, pointing
-    in the marker's DEFAULT directions. They are not turned to face the walls - if this room
-    is rotated, rotate the marker and the views follow, refused 0 item(s), scale 50, slotCount
-    1. inputs came planView as given; origin as given; slotCount as given; scale as given.
-    on Snowdon Towers Sample Architectural
-  negative_case: 'run against ''Snowdon Towers Sample Architectural'' with planView=FloorPlan:
-    L2, origin=200000,200000,0, slotCount=0, scale=50 instead - chosen because it should not
-    contain what this fragment reports - run inside a transaction, and Revit reported the
-    transaction group ROLLED BACK afterwards. returned created 0 item(s), elevationType ViewFamilyType,
-    marker ElevationMarker, note (null), refused 1 item(s) [no elevations asked for - the
-    marker was placed and left emp...], scale 50, slotCount 0. inputs came planView as given;
-    origin as given; slotCount as given; scale as given. on Snowdon Towers Sample Architectural'
+    the transaction group ROLLED BACK afterwards. returned created 4 item(s) [ViewSection,
+    ViewSection, ViewSection, ...], elevationType ViewFamilyType, elevationTypes 2 item(s)
+    [Building Elevation, Interior Elevation], marker ElevationMarker, note 4 elevation(s)
+    made, pointing in the marker's DEFAULT directions. They are not turned to face the walls
+    - if this room is rotated, rotate the marker and the views follow. In the room 'Studio
+    Unit 203', view type 'Interior Elevation', refused 0 item(s), scale 100, slotCount 4,
+    typeNamed false, typeNames 'Building Elevation', 'Interior Elevation', typeWord none.
+    inputs came planView as given; origin as given; slotCount as given; scale as given; viewTypeName
+    not given - "none", the card's own default (optional). on Snowdon Arch QH
+  negative_case: 'run with planView=FloorPlan: L2, origin=200000,200000,0, slotCount=4, scale=100
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    created 0 item(s), elevationType ViewFamilyType, elevationTypes 2 item(s) [Building Elevation,
+    Interior Elevation], marker (null), note (null), refused 1 item(s) [the point 200000,
+    200000 mm is inside no room and no space o...], scale 100, slotCount 4, typeNamed false,
+    typeNames ''Building Elevation'', ''Interior Elevation'', typeWord none. inputs came planView
+    as given; origin as given; slotCount as given; scale as given; viewTypeName not given
+    - "none", the card''s own default (optional). on Snowdon Arch QH'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
@@ -115,7 +150,7 @@ proof:
     addin_hash: 2dfd263549b9bb30
   path: write
   covers: implementation and contract
-  fingerprint: 221a91076e4dcf20
+  fingerprint: 91da485e7840eba7
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -126,6 +161,11 @@ compatibility-note: >
   through 2027 - read off the reference assemblies at both ends. The elevation
   view family type is found by walking `ViewFamilyType` and comparing
   `ViewFamily`, never by an id typed in, because that id differs per template.
+  Version 3 adds `Document.GetRoomAtPoint(XYZ, Phase)`, `GetSpaceAtPoint(XYZ,
+  Phase)`, `Level.ProjectElevation` and `BuiltInParameter.VIEW_PHASE` - not read
+  off the assemblies for this card; the same members are used by other cards in
+  the library (frame-elements-in-camera, dimension-wall-openings,
+  report-sprinkler-network), and CI compiles this one for every release.
 
 # ROUTING - repeated in CREATE_SECTION_VIEW and READ_ROOM_GEOMETRY.
 #
