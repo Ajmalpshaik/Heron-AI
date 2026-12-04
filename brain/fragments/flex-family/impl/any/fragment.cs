@@ -1,6 +1,16 @@
 // NOT STANDALONE. Assumes `doc` and `trials` are in scope; leaves `allHeld`,
 // `trialResults`, `restored`, `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 4 (2026-12-04, row 5b-2160, issue #1746): A DUCT SIZE OR PIPE SIZE
+// PARAMETER IS TRIED AS A LENGTH. ADD_FAMILY_CONNECTOR sizes a duct connector
+// by Duct Size parameters and a pipe connector by Pipe Size ones, and sends the
+// modeller here to check the connector follows through a resize - and version 3
+// refused both kinds before any trial. Each holds a length in Revit's feet, so
+// millimetres convert as a length's do: `HVACDuctSize` and `PipeSize` on 2020
+// and 2021, `SpecTypeId.DuctSize` and `.PipeSize` from 2022. A parameter of a
+// kind this card does not try is now refused NAMING that kind, not with the
+// words about digits, which answered a value that was digits in millimetres.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
 // THIS WRITES, AND IS DECLARED MODIFY FOR THAT REASON. A read may not change a
@@ -94,11 +104,16 @@ var kindsNew = new List<KeyValuePair<string, object>>
     new KeyValuePair<string, object>("number",  specNamed("SpecTypeId", "Number")),
     new KeyValuePair<string, object>("integer", specNamed("SpecTypeId+Int", "Integer")),
     new KeyValuePair<string, object>("yesno",   specNamed("SpecTypeId+Boolean", "YesNo")),
+    // VERSION 4: a Duct Size or Pipe Size parameter is a length in Revit's feet.
+    new KeyValuePair<string, object>("length",  specNamed("SpecTypeId", "DuctSize")),
+    new KeyValuePair<string, object>("length",  specNamed("SpecTypeId", "PipeSize")),
 };
 var kindsOld = new Dictionary<string, string>
 {
     { "Length", "length" }, { "Angle", "angle" }, { "Number", "number" },
     { "Integer", "integer" }, { "YesNo", "yesno" },
+    // VERSION 4: Revit 2020 and 2021's names for Duct Size and Pipe Size.
+    { "HVACDuctSize", "length" }, { "PipeSize", "length" },
 };
 
 Func<FamilyParameter, string> kindOf = p =>
@@ -202,8 +217,14 @@ else
 
             if (value == null)
             {
-                problems.Add("\"" + text + "\" cannot be tried for \"" + name + "\" (" + kindWord + ") - a "
-                    + "length is millimetres, digits only; an angle degrees; a yes/no true or false.");
+                var tried = kindWord == "length" || kindWord == "angle" || kindWord == "number"
+                    || kindWord == "integer" || kindWord == "yesno";
+                problems.Add(tried
+                    ? "\"" + text + "\" cannot be tried for \"" + name + "\" (" + kindWord + ") - a "
+                        + "length is millimetres, digits only; an angle degrees; a yes/no true or false."
+                    : "\"" + name + "\" is a " + kindWord + " parameter, a kind this card does not try - "
+                        + "it tries lengths (with Duct Size and Pipe Size), angles, numbers, integers "
+                        + "and yes/no. Flex it by hand in Family Types.");
                 continue;
             }
 

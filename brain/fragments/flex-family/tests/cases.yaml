@@ -40,7 +40,28 @@ positive:
       every trial line and finding word for word as version 2 gave them - no
       "nested" anywhere
 
+  # VERSION 4, added 2026-12-04 - row 5b-2160, issue #1746. NOT RUN -
+  # NEEDS-CHECKING Group QP, QP9. FAILS on version 3, which refused a Duct Size
+  # parameter before any trial.
+  - given: >
+      a family whose duct connector is sized by Supply_Air_Width and
+      Supply_Air_Height, Duct Size parameters (ADD_FAMILY_CONNECTOR's sizing);
+      trials "Supply_Air_Width=200 | Supply_Air_Width=300"
+    expect: >
+      both trials run, each reading the connector width equal to the parameter
+      (200, then 300), and the family back as it was. A Pipe Size parameter
+      sizing a pipe connector is tried the same way
+
 negative:
+  # VERSION 4, added 2026-12-04 - row 5b-2160. NOT RUN - Group QP, QP10.
+  - given: >
+      the same family; trials "Supply_Air_Width=abc", then a Text parameter
+      "Model=X"
+    expect: >
+      both refused, nothing tried: the first as a length with the words about
+      digits; the second NAMING its kind as one this card does not try - never
+      the words about digits, which version 3 gave for every kind it skipped
+
   - given: >
       VERSION 3 (5b-367) - the same host, the nested one-turn family placed
       at Z 30 by MOVE_ELEMENTS but NOT locked to "Pitch", no array; a labelled

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,20 @@ semantic-identity: "flex the family through these sizes, read the geometry back,
 kind: action
 domain: revit.families
 capability: FLEX_FAMILY
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 4 (2026-12-04) - A DUCT SIZE OR PIPE SIZE PARAMETER IS TRIED AS A
+# LENGTH, and back to DRAFT. FRAGMENT-ISSUES row 5b-2160, issue #1746: seen
+# 2026-12-03 on Revit 2020 in a scratch family, `Supply_Air_Width=200` - a
+# Duct Size parameter ADD_FAMILY_CONNECTOR had sized a duct connector by, and
+# whose answer sends the modeller here for the resize check - was refused
+# before any trial, "a length is millimetres, digits only". Version 4 reads
+# Duct Size and Pipe Size as lengths on every release, and a kind it does not
+# try is refused naming the kind. Version 3 was PROVEN (the proof block below,
+# kept as the record); its C# moved, so it is DRAFT until NEEDS-CHECKING Group
+# QP's QP9 (QP1's flex leg) and QP10 (its negative) are run (D-30).
 # VERSION 3 (2026-11-20) - EVERY NESTED FAMILY IS MEASURED, and back to
 # DRAFT. FRAGMENT-ISSUES row 5b-367: seen 2026-10-07 flexing a spring family
 # on Revit 2024, every trial reported "across 4 solid(s)" - the family's own
@@ -74,7 +84,8 @@ contract:
       type: Document
     # The trials. Within a trial, parameter=value pairs with SEMICOLONS
     # between; between trials, a PIPE - "Width=900; Depth=500 | Width=400;
-    # Depth=700". Lengths in millimetres, angles in degrees.
+    # Depth=700". Lengths in millimetres - a Duct Size or Pipe Size parameter
+    # too, since version 4 - angles in degrees.
     - name: trials
       type: string
       source: request
@@ -159,7 +170,11 @@ compatibility-note: >
   `Group.GetMemberIds`, present in every reference assembly 2020 through
   2027 (read 2026-10-08). Version 3 reads a nested `FamilyInstance` by the
   same `Element.get_BoundingBox(null)` (`tools/api-surface --members`,
-  2020 through 2027, 2026-11-20).
+  2020 through 2027, 2026-11-20). Version 4 names Duct Size and Pipe Size by
+  reflection as the other kinds: `ParameterType.HVACDuctSize` and `.PipeSize`
+  where a definition has no `GetDataType` (2020, 2021), `SpecTypeId.DuctSize`
+  and `.PipeSize` from 2022 (reference assemblies 2020 and 2022 to 2024 read
+  2026-12-04).
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
