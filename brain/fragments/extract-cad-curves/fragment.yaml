@@ -167,6 +167,11 @@ utterances:
   - extract curves from this cad link
   - convert cad linework to detail lines
   - trace this cad background
+  # ADDED 2026-12-04 (row 5b-2132): with the coordinates sentence moved off,
+  # held-out "turn the lines on the A-WALL layer of the dwg into detail
+  # lines" fell to DIMENSION_ELEMENT_FACES; this line, in the modeller's own
+  # words and not that sentence, keeps tracing a layer here.
+  - redraw the lines of one cad layer in revit
   # "list the coordinates of the lines on this cad layer" MOVED 2026-12-04 to
   # LIST_CAD_LAYER_NAMES version 2, which lists a named layer's line ends in a
   # read (row 5b-2132, issue #954, D-86). listOnly here is unchanged.
