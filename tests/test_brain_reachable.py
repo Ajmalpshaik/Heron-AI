@@ -957,6 +957,33 @@ def main():
                       "%r does not name the replace method - %s"
                       % (request, named))
 
+            # THROUGH THE LIVE LOOKUP, row 5b-2170 (issue #1784). The checks
+            # above hand methods_for a FROZEN 2026-10-17 shortlist, so they
+            # passed while the live search drifted and NEEDS-CHECKING GC2's
+            # first sentence stopped naming the method. Asked here as the
+            # lookup asks it, with several invented family names standing for
+            # the modeller's own - one name passing proved nothing on the
+            # night it was measured (2026-12-04). Before CHANGE_ELEMENT_TYPE
+            # declared "replace these with another family", each of these
+            # named hosted-family-creation instead.
+            for family in ("ABC", "XYZ", "Acme", "QPX", "Kestrel"):
+                said = ("replace these openings with the %s family at the "
+                        "same place" % family)
+                live = [m["id"] for m in BRAIN.lookup(said).get("methods") or []]
+                check(live[:1] == ["replace-in-place-family"],
+                      "live: \"%s\" names the replace method first - %s"
+                      % (said, live))
+            live = [m["id"] for m in BRAIN.lookup(
+                "swap this family for that one keeping their data").get("methods") or []]
+            check(live[:1] == ["replace-in-place-family"],
+                  "live: \"swap this family for that one keeping their data\" "
+                  "names the replace method first - %s" % live)
+            live = [m["id"] for m in BRAIN.lookup(
+                "copy this opening to the other level").get("methods") or []]
+            check("replace-in-place-family" not in live,
+                  "live: \"copy this opening to the other level\" does not "
+                  "name the replace method - %s" % live)
+
             # THE BUILDERS WORK LAYOUT, 2026-10-17 (row 5b-650). Before
             # CREATE_LINEAR_DIMENSION said "builders work", neither of the
             # owner's two sentences reached a capability any method needs -
