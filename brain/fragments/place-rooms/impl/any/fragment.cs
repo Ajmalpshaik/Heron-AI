@@ -1,7 +1,28 @@
 // NOT STANDALONE. Assumes `doc`, `levelId`, `placeKind`, `phaseId`,
 // `planViewId`, `points`, `areaPlanName`, `names` and `numbers` are in scope;
-// leaves `created`, `refused`, `unbounded`, `untagged`, `pointsRefused` and
-// `refusedPoints` behind.
+// leaves `created`, `refused`, `unbounded`, `untagged`, `pointsRefused`,
+// `refusedPoints` and `notKept` behind.
+//
+// VERSION 4 (2026-12-03) - rows 5b-1113 and 5b-1118, the owner's answer on
+// GitHub issue #923 ("accept every recommendation ... as written": repair
+// both together, so one Revit run proves both). ROOMS IN EVERY AREA OF A
+// LEVEL ONLY:
+//
+//   A LEVEL WITH NO PLAN VIEW IS REFUSED BY NAME (5b-1113). Revit's NewRooms2
+//   threw "level Parameter name: Level is not associated to a plan view" on a
+//   level CREATE_LEVEL made (measured 2026-10-18, Revit 2020), and the reply
+//   named an argument instead of the fix. Now the level's own plan is asked
+//   for first (Level.FindAssociatedPlanViewId, Revit's own answer) and, with
+//   none, nothing is placed and the reply says to make a floor plan of it.
+//
+//   A ROOM THIS CALL JUST MADE THAT COMES OUT UNBOUNDED IS NOT KEPT (5b-1118).
+//   On a level whose enclosed areas already had rooms, NewRooms2 made two more,
+//   both with no area (measured 2026-10-18, Revit 2020). They are deleted in
+//   the same transaction, `notKept` says how many, and with none left the
+//   reply says every enclosed area already has a room. ROOMS ALREADY IN THE
+//   MODEL ARE NEVER TOUCHED - only ids this call's NewRooms2 returned are
+//   deleted. Rooms or spaces AT POINTS keep version 2's rule: one with no area
+//   is kept and named in `unbounded`, because the point was chosen.
 //
 // VERSION 3 (2026-11-01) - PLACE_AREAS MERGED IN. A THIRD KIND, `area`:
 // Revit's Area tool for many at once. One area at each point, placed with
@@ -89,6 +110,9 @@ string untagged = null;
 int pointsRefused = 0;
 string refusedPoints = "";
 var refusedAt = new List<string>();
+// VERSION 4 (row 5b-1118). How many rooms this call made and did not keep.
+string notKept = "";
+var fillRooms = false;
 
 // THE POINTS, IF ANY WERE CHOSEN - three real numbers in millimetres inside
 // 100 km each, to feet. Only the plan position is used.
@@ -375,7 +399,21 @@ else
     }
     else
     {
-        placed = doc.Create.NewRooms2(level, phase);
+        // VERSION 4 (row 5b-1113). NewRooms2 needs the level to have a plan
+        // view and throws, naming an argument, when it has none - Revit's own
+        // answer to "which plan is this level's" is asked first.
+        if (level.FindAssociatedPlanViewId() == ElementId.InvalidElementId)
+        {
+            refused = "level '" + level.Name + "' has no plan view, and Revit places rooms in "
+                    + "every area of a level only through a plan of it. Make a floor plan of '"
+                    + level.Name + "' (View > Plan Views > Floor Plan), then ask again. "
+                    + "Nothing was placed";
+        }
+        else
+        {
+            placed = doc.Create.NewRooms2(level, phase);
+            fillRooms = true;
+        }
     }
 }
 
@@ -427,6 +465,27 @@ else if (placed != null)
         }
         var area = element.get_Parameter(BuiltInParameter.ROOM_AREA);
         if (area != null && area.AsDouble() <= 1e-9) unbounded.Add(id);
+    }
+
+    // VERSION 4 (row 5b-1118). Rooms in every area of a level: a room this call
+    // just made with no area is not kept. Only ids NewRooms2 returned above
+    // are in `unbounded` here, so no room already in the model is touched.
+    if (fillRooms && unbounded.Count > 0)
+    {
+        var dropped = unbounded.Count;
+        foreach (var id in unbounded)
+        {
+            created.Remove(id);
+            doc.Delete(id);
+        }
+        unbounded.Clear();
+
+        if (created.Count == 0)
+            refused = "every enclosed area on this level already has a room - nothing was placed. "
+                    + "Revit made " + dropped + " room(s) with no area, and they were not kept";
+        else
+            notKept = dropped + " room(s) Revit made came out with no area and were not kept - "
+                    + "the rooms in " + created.Count + " enclosed area(s) were";
     }
 }
 

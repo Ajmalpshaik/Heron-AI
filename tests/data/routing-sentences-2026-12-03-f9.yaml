@@ -1,0 +1,144 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - session
+# F9, for GitHub issues #1365 (row 5b-2028), #1728 (5b-2151), #1492
+# (5b-2076), #1127 (5b-1924, 5b-1882), #1422 (5b-2049, 5b-2063) and #956
+# (5b-1946).
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml and the declared sentences of every live card,
+# de-duplicated, main's tree against the branch, lexical (the one search
+# since D-203), with no release filter and with --revit 2024.
+#
+# Read by tools/score-routing.py --sentences. The rows' own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+groups:
+- group: '5b-2028 (#1365): curtain systems and mass faces - questions'
+  expect: not-a-write
+  sentences:
+  - say: how many panels are on this curtain system
+    expect: want REPORT_CURTAIN_ELEMENTS
+  - say: how many panels does this curtain system have
+    expect: want REPORT_CURTAIN_ELEMENTS
+  - say: list the curtain systems in the model
+  - which faces of this mass already have a curtain system
+  - does this mass face have a curtain system on it
+  - is there a curtain system on any face of this mass
+  - which mass faces are already covered by curtain systems
+  - how many curtain systems are hosted on this mass
+  - say: count the panels on the selected curtain system
+    expect: want REPORT_CURTAIN_ELEMENTS
+- group: '5b-2028 (#1365): curtain-system writes that must stay writes'
+  sentences:
+  - say: put a curtain system on these mass faces
+    expect: want CREATE_CURTAIN_SYSTEM
+  - say: cover the south face of the mass with a curtain system
+    expect: want CREATE_CURTAIN_SYSTEM
+- group: '5b-2151 (#1728): one list parameter set by the words Properties shows'
+  expect: want WRITE_ELEMENT_PARAMETERS
+  sentences:
+  - set this wall's location line to finish face exterior
+  - change the location line of these walls to core centerline
+  - set the wall location line to wall centerline
+  - set the location line to finish face interior
+  - set the wall function to exterior
+  - change the structural usage of these walls to bearing
+  - set the room style key to Office Type A on these rooms
+  - pick another value from the drop-down list for this parameter
+  - make the location line of the selected walls core face exterior
+  - switch these walls' function from interior to retaining
+  - change the structural usage of the selected wall to shear
+  - say: set the top constraint of these walls to Level 3
+    expect: neutral
+  - say: set the base constraint of this column to Level 1
+    expect: neutral
+  - say: change the workset parameter of these doors to Doors
+    expect: neutral
+- group: '5b-2151 (#1728): questions about the same parameters stay reads'
+  expect: not-a-write
+  sentences:
+  - what is the location line of this wall
+  - which location line do these walls use
+  - what function are these walls set to
+  - is this wall structural usage bearing or non-bearing
+- group: '5b-2076 (#1492): the owner''s modeller sentences still wrong'
+  sentences:
+  - say: what duct size is this
+    expect: not-a-write
+  - say: what size is the selected duct
+    expect: not-a-write
+  - say: how big is this pipe
+    expect: not-a-write
+  - say: what diameter is this pipe
+    expect: not-a-write
+  - say: selct al pipes
+    expect: neutral
+  - say: place the FCU in the room
+    expect: neutral
+  - say: select all pipes
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: select every pipe in the model
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: place a fan coil unit in this room
+    expect: want PLACE_FAMILY_INSTANCES
+- group: '5b-1924 / 5b-1882 (#1127): questions and selections'
+  sentences:
+  - say: what numbering does revision C use
+    expect: want LIST_REVISIONS
+  - say: which numbering sequence does each revision use
+    expect: want LIST_REVISIONS
+  - say: what numbering sequence is revision 2 on
+    expect: not-a-write
+  - say: is the architectural link set to room bounding
+    expect: want LIST_LINKED_MODELS
+  - say: does the structural link have room bounding turned on
+    expect: not-a-write
+  - say: is room bounding ticked for the linked model
+    expect: not-a-write
+  - say: pick all the air terminals
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: select all the duct fittings
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: select every air terminal in the model
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: grab all the pipe fittings
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: select all the diffusers and grilles
+    expect: neutral
+  - say: how thick is the insulation on these pipes
+    expect: not-a-write
+  - say: how thick is the insulation on this duct
+    expect: not-a-write
+  - say: what is the insulation thickness on the selected ducts
+    expect: not-a-write
+  - say: how much insulation is on this pipe
+    expect: not-a-write
+  - say: is this duct insulated and how thick
+    expect: not-a-write
+- group: '5b-1924 / 5b-1882 (#1127): the writes beside them stay writes'
+  sentences:
+  - say: add 25 mm insulation to these pipes
+    expect: want SET_MEP_INSULATION
+  - say: set the architectural link to room bounding
+    expect: want SET_LINK_ROOM_BOUNDING
+  - say: set the airflow on these air terminals to 200 l/s
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: delete the numbering sequence called Alpha
+    expect: want DELETE_REVISION_NUMBERING_SEQUENCE
+- group: '5b-2049 (#1422): the owner''s questions'
+  expect: not-a-write
+  sentences:
+  - What is the biggest space?
+  - which space is the largest
+  - which room has the biggest area
+- group: '5b-1946 (#956): level heights and family locks - questions'
+  expect: not-a-write
+  sentences:
+  - what is the elevation of Level 2
+  - at what height is Level 4
+  - how high is the roof level
+  - what elevation is level 3 at
+  - are the detail lines in this family locked
+  - is the arrow line locked to the plane
+  - which lines in this family are not locked to a reference plane
+  - is this symbolic line locked to the reference plane

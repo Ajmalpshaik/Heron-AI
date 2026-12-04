@@ -75,6 +75,9 @@ contract:
       # from the model's X axis, as Revit holds it.
       role: result
       type: IDictionary<string, double>
+      # Already in degrees (radians times DegreesPerRadian in the C#), as the C# keeps it; the reply labels it, unconverted
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: degrees
     - name: symbolIds
       # The span direction symbols on those floors, from every view.
       role: result

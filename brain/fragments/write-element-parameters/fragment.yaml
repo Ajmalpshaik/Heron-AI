@@ -481,3 +481,11 @@ utterances:
   # main's words, only the status changed - "change the Description parameter
   # of these grilles" moved to READ_ELEMENT_PARAMETERS, measured lexical.
   - set the Description parameter on these
+  - set the location line of these walls
+  - change the function of these walls
+  - set the structural usage of the selected walls
+  - set the key value on these rooms
+  - pick a different value for this parameter from its list
+  - change the wall function parameter
+  - set the location line parameter on these walls
+  - choose another value from the drop-down for this parameter

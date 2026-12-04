@@ -333,3 +333,4 @@ utterances:
   # SET_SHEET_REVISIONS, a write; this one holds it, measured against every
   # committed frozen set.
   - how are the revisions numbered
+  - which numbering sequence is each revision on

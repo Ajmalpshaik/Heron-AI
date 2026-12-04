@@ -497,3 +497,9 @@ utterances:
   # Description reached SET_MEP_JUSTIFICATION and SET_DUCT_LINING, writes.
   - check the description on these
   - what does the description parameter say
+  - how thick is the pipe insulation
+  - how thick is the duct insulation
+  - what size are the selected ducts
+  - how thick is the insulation
+  - what is the function parameter of these walls
+  - which location line is this wall drawn on
