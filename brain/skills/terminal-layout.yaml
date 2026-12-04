@@ -79,11 +79,13 @@ purpose: |
 
   STAGE 1 - READ THE ROOM
   1. The room's shape: its boundary, holes, area and height.
-     -> READ_ROOM_GEOMETRY (DRAFT) - a read, so revit_read runs it and says
+     -> READ_ROOM_GEOMETRY (PROVEN) - a read, so revit_read runs it and says
         DRAFT; `unbounded` or a wrong-looking area stops the job here, and
         the area is checked against the room's own Area in Revit.
   2. What is in it already - terminals placed before.
-     -> FILTER_ELEMENTS_IN_ROOM (PROVEN), with the room; and
+     -> FILTER_ELEMENTS_IN_ROOM (DRAFT, version 3), with the room - a
+        read, so revit_read runs it and says DRAFT; a terminal in the
+        ceiling void counts in the room below (D-234); and
         FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for Air Terminals when the
         whole level is asked. A room that already has terminals is said
         before more are placed.
@@ -103,7 +105,7 @@ purpose: |
 
   STAGE 3 - PLACE THE TERMINALS
   5. Place one terminal at each point, at the height given.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), with `symbol` the type, `points`
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), with `symbol` the type, `points`
         and `level`: one call, one undo entry. `readBack` is each one as
         Revit holds it; `failed` names any point Revit refused.
 

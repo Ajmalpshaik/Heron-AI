@@ -129,6 +129,12 @@ Updated Date
 > **As built (2026-10-18):** both additions were taken. Every skill file carries `utterances` and
 > `preconditions`, beside `needs`, the capabilities it uses. `python brain/heron_skill.py` validates the
 > skills and counts them.
+>
+> **A method's own sentences name the whole job (2026-12-03, [D-244](decisions/D-244.md)).** A sentence that is
+> one tool's single step stays that tool's, on its card; the method's sentence says the job around it
+> (*"reinforce these beams and check the bars against the spec"*, not *"reinforce these beams"*). A method
+> is never offered through a tool it does not use. A step that changes nothing - SUGGEST and below - may
+> sit in a READ or ANALYZE method.
 
 ---
 
@@ -328,10 +334,50 @@ Side doors
 **[NOTE]** Split has a real failure mode: over-decomposition. Ten fragments each three lines long, with nine layers of indirection, is worse than one clear fragment. Suggested guard: a fragment should only be split when the extracted part has **at least two distinct consumers, actual or clearly imminent**. Reuse justifies a split; tidiness does not.
 
 > **As built (2026-10-18):** all three propose and none applies.
-> `heron_split.py` proposes a split only where two real consumers exist,
+> ~~`heron_split.py` proposes a split only where two real consumers exist,~~
+> **Corrected 2026-12-04: `heron_split.py` is gone - [D-198](decisions/D-198.md) retired it on
+> 2026-11-24 and removed its code, as nothing in Heron called it; the two-consumer guard above is kept by
+> a person. What is left:**
 > [`heron_merge.py`](../brain/heron_merge.py) proposes merge, replace, keep separate or deprecate, and
 > [`heron_evolve.py`](../brain/heron_evolve.py) routes each verdict to the agent that owns it. Each
-> returns a proposal and writes nothing. All are `DRAFT`, and no MCP tool reaches them.
+> returns a proposal and writes nothing. ~~All are~~ **Both are** `DRAFT`, and no MCP tool reaches them.
+
+**[NOTE] Kept apart on purpose, and what an outside review of the library taught (2026-09-07, retired
+2026-12-04).** An outside review checked every card for duplicates and split candidates; its fixes are on
+the cards it named (each card's own version note says which). What it left that holds for any card:
+
+- **Look alike, kept apart:** duct sizing and pipe sizing (a pipe's bore is not its nominal size, so the
+  sums differ); connecting open ends, tapping air terminals and fitting open ends (three different
+  connection operations - `CONNECT_OPEN_ENDS`, `CONNECT_AIR_TERMINALS`, `FIT_MEP_JOINTS` today); a
+  single-item and a batch tool where their contracts really differ. The other way round, one card does
+  rooms and spaces (`PLACE_ROOMS`), and cable tray and conduit runs are one card on purpose (today
+  `CREATE_MEP_RUNS`). **Never merge on a similar name alone**, and never split a card for size alone.
+- **No splits or merges of PROVEN cards for tidiness** - [D-229](decisions/D-229.md) item 10 dropped the
+  review's five splits on the owner's word: each would make a proof stale for no gain to a modeller.
+- **A check is a gate before the first write, never a message after it.** The review found a card that
+  printed *UNIT CHECK ... STOP* and then wrote sizes anyway; a modeller reading STOP after the write is
+  not a check.
+
+**[NOTE] A repair Heron makes to its own library (surveyed 2026-09-21, retired 2026-12-04).** The owner
+asked for an engine that takes *"this is the error"* and fixes fragments, tools and agents by itself.
+[D-229](decisions/D-229.md) item 9 says **no debugging engine**: an error a modeller reports in the
+chat goes to [`heron-issue-recorder`](../.claude/agents/heron-issue-recorder.md), which writes a register
+row and a GitHub issue ([D-187](DECISIONS.md)). What the survey found, and the answers that still hold for
+any repair a session makes:
+
+- **Heron repaired situations, never code.** The survey found its repair agents each fixed a state of the
+  world - no model open, the Emergency Stop on, derived state, a file's place - and were built **not** to
+  invent a code repair; [D-198](decisions/D-198.md) has since retired them as nothing called them. A code
+  repair is a session's work, under the rules here.
+- **Adding asks nothing; changing asks** (owner, 2026-09-21): a new fragment, test or case is made and
+  reported in the same reply; changing or deleting what exists asks first.
+- **The scope is everything, the permission is not** (owner, 2026-09-21, inside Golden Rule 13): a `DRAFT`
+  fragment may be repaired; a `PROVEN` or `PRODUCTION` one, an agent, the add-in, the bridge or the
+  kernel is proposed every time - and the agent that writes a fix is not the one that judges it (Golden
+  Rule 12).
+- **"Stronger" is derived, not felt** - `grep -h '^heron-status:' brain/fragments/*/fragment.yaml | sort |
+  uniq -c` and `python tools/check-gaps.py`. Widening a fragment makes its proof stale, so a good week
+  can lower the PROVEN count.
 
 ---
 

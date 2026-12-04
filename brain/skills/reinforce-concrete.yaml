@@ -323,7 +323,7 @@ utterances:
   - read the bar sizes and covers from a given spec, then place, then check anchorage and bar length
   - reinforce these beams from this spec
   - put 4 T16 main bars and T8 links at 150 in these columns, 40 cover
-  - reinforce these beams
+  - reinforce these beams from this spec, then check anchorage and bar length
   - reinforce a column
   - reinforce a beam
   - reinforce a footing

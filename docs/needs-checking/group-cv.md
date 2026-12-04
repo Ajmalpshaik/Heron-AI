@@ -25,7 +25,7 @@ group by `CREATE_FAMILY_DOCUMENT` from *Metric Generic Model* and saved empty to
 `%TEMP%\heron-work\freeform\FreeformProof.rfa`. Kept in its open window, unsaved: the freeform spring, the
 freeform body (CV3) and the twelve swept blends of CV9 - so they can be LOOKED at (CV10).
 
-With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` and `< /dev/null` on every line.
+With `HERON_CLIENT_ID=heron-pc`, `--session <process id>` and `< /dev/null` on every line.
 
 | # | Run | Look for |
 |---|---|---|
@@ -36,12 +36,12 @@ With `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` and `< /dev/null` on e
 | ~~**CV5**~~ | sweeps that must be refused: circle 0,0 13 on CV1's helix (26 mm wire, 25 mm pitch); circle 0,0… — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | **RAN 2026-10-07, ROLLED BACK:** |
 | ~~**CV6**~~ | sweeps that must be built: a hollow tube circle 0,0 20 \| circle 0,0 15 on 0,0,0; 500,0,0; arc… — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | **RAN 2026-10-07, ROLLED BACK:** |
 | **CV7** | a void: CV1 with `solid=false`, then `COMBINE_FAMILY_FORMS` with that id and a solid's | **RAN 2026-10-07, ROLLED BACK:** built, reads back as a VOID (`IsSolid` false). The combine is measured on the probe only: a freeform void cylinder (r 100, 400 high) combined with a freeform 600 x 600 x 300 box by `Document.CombineElements` read 98.576 L from 108 - the cylinder's 9.42 L cut out. **OWED:** the same through `COMBINE_FAMILY_FORMS` with the two ids |
-| **CV8** | a material: `SET_FAMILY_FORM_MATERIAL` with CV1's kept id | the form shows the material in Shaded. **OWED.** The probe read a freeform form's Material field present and writable |
+| **CV8** | a material: `SET_FAMILY_FORM_MATERIAL` with CV1's kept id | the form shows the material in Shaded. **OWED.** The probe read a freeform form's Material field present and writable **Proof read 2026-12-03 (R2, a cloud session, no Revit) - RE-RUN ON THE MERGED CARD. set-family-form-material was merged into link-family-parameter on 2026-11-01 (DEPRECATED); if the form-in-Shaded look is still wanted it runs on link-family-parameter.** |
 | ~~**CV9**~~ | the second route: the same spring as twelve CREATE_FAMILY_SWEPT_BLEND half-turns (355,0; arc… — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | **RAN 2026-10-07, KEPT, read without a transaction:** |
 | **CV10** | LOOK at FreeformProof in 3D, Shaded and Fine: the spring beside the twelve swept blends, the body above | the freeform spring smooth all the way round, with no joins every half-turn; the body with no seam between sections. **OWED - the owner's eyes** |
 | **CV11** | a project in front: `validate --in "<a project>" create-family-freeform-solid` with `--write` and no `--apply` - not with NO `--write`, which the command line refuses for a MODIFY fragment since 2026-10-17 ([row 5b-350](../fragment-issues/section-5b-rows-326-350.md)) | `notAFamily` true, refused, nothing built, and the group rolled back. **OWED:** no project was open in that Revit on 2026-10-07 |
 | **CV12** | the weight: FreeformProof saved with the freeform spring alone, then with the twelve swept blends alone | the file sizes, side by side. **OWED:** saving is the Publish switch's |
-| **CV13** | the signature | `python brain/heron_validate.py accept create-family-freeform-solid --by "Ajmal PS"` on the CV1/CV2 record (`brain/proof-drafts/runs/create-family-freeform-solid.json`), on the owner's word only, after CV10 |
+| ~~**CV13**~~ | the signature | `python brain/heron_validate.py accept create-family-freeform-solid --by "Ajmal PS"` on the CV1/CV2 record (`brain/proof-drafts/runs/create-family-freeform-solid.json`), on the owner's word only, after CV10 **STRUCK 2026-12-03 (R2, a cloud session, no Revit) - create-family-freeform-solid is PROVEN at version 2, signed by Ajmal PS on 2026-11-26 (pt-ahu, Revit 2020, positive and negative on the card); the sign step is done, though on a later record than the CV1/CV2 one this row names; CV10 (the owner's eyes) stays owed** |
 | **CV14** | CV1 to CV6 on **Revit 2020** and **2027** | The same answers. Every API member it calls reads the same 2020 to 2027 (api-surface) and it compiles on all eight releases; what Revit DOES with them was measured on 2024 only |
 
 **What the probes measured first** (rolled back, `SpringProbe`, a scratch fragment kept outside the

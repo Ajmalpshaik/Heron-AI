@@ -487,7 +487,7 @@ Other ways to ask: *"reload the keynote file"* · *"change the keynote file to t
 
 ### Move annotation
 
-**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-12-03 (Revit 2024).
 
 **What it does:** put this tag exactly here, rather than wherever a rule decides.
 
@@ -501,7 +501,7 @@ Moves an annotation - a tag, a dimension, a text note - to a point the caller na
 | **You say** | **target** - a point - MILLIMETRES, "x,y,z"<br>**arrange** - text; optional |
 | **You get** | moved, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2024 |
 | **Capability** | `MOVE_ANNOTATION` |
 
 **How to use it**

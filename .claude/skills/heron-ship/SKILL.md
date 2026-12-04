@@ -131,7 +131,11 @@ that is not a ranking, so the rest stays a report. **Since 2026-11-01 so does a 
 point the row at its `superseded-by`, which the failure names. A retired card's own rows are its record
 and are not read. **Since 2026-11-20 so does a sentence two LIVE cards both declare** (an identity or
 an utterance): the identity table keeps neither, so it reaches neither card by its exact words - keep it
-on the card that does the job ([row 5b-473](../../../docs/FRAGMENT-ISSUES.md)). `python tools/check-routing.py --targets` gives that
+on the card that does the job ([row 5b-473](../../../docs/FRAGMENT-ISSUES.md)). **Since 2026-12-04 so does a
+message in the C# of a live card that is not PROVEN naming a retired capability** - a refusal or finding
+sending the modeller to a tool Heron never hands out; a PROVEN card's is listed as WAITING, repointed
+with that card's next change of C# on the owner's "wait" (rows 5b-1363 and 5b-1365). Change a PROVEN
+card's C# and its old names fail your run: repoint them in the same change. `python tools/check-routing.py --targets` gives that
 verdict alone, from the files: run it after editing any `fragment.yaml` comment or utterance, because it is not one
 of the four and CI would otherwise be first to say. A row knowingly left dangling sits on
 `KNOWN_DANGLING` in the tool with its reason - the list is empty today; **repairing one means taking it
@@ -206,22 +210,22 @@ Derive the number — `ls tests/test_*.py | wc -l`. Do not read a pass total her
 that the failures **do not share a reason**, because a lump total is how a real regression hides.
 
 **Some cannot run in full without an optional dependency, and they prove nothing either way.**
-**TWO INSTALLS COVER ALL BUT ONE OF THEM**, and that is the part worth remembering rather than the list:
+**TWO INSTALLS COVER ALL OF THEM**, and that is the part worth remembering rather than the list:
 
 | needs | |
 |---|---|
 | the **MCP SDK** | `pip install --user mcp` |
 | a **.NET SDK** | `apt-get update && apt-get install -y dotnet-sdk-10.0` - then `test_bridge_roundtrip.py` wants one build of its test host, and its own message prints the command |
 
-**The one is `test_routing_phrases.py`, and it waits on the owner, not on an install.** Since D-203
+**`test_routing_phrases.py` needs no install and waits on nobody since 2026-12-03.** Since D-203
 (2026-11-26) Heron has one search, built in, the same on every machine, so the suite runs everywhere and
-asks every guard. While each failure is one of the guards recorded open on that search
-(`OPEN_ON_THE_ONE_SEARCH`, [row 5b-2053](../../../docs/fragment-issues/row-5b-2053.md), issue #1440) it
-exits 3 - WAITING, not a pass - and CI keeps it on its not-runnable list. **A failure off that list exits
-1 and is a finding**, very likely a card's words you changed: run it on main's tree before reading it as
-the machine's - it answers the same on every machine now. An open guard that starts passing fails it too,
-until it comes off the list in the same change. (Until D-203 it asked only the trained embedding
-model2vec, and exited 3 wherever that was absent.)
+asks every guard. It exits 3 - WAITING on the owner, not a pass - only while each failure is a guard
+recorded open on that search (`OPEN_ON_THE_ONE_SEARCH`, [row 5b-2053](../../../docs/fragment-issues/row-5b-2053.md));
+the owner closed the last three as by design that day (`CLOSED_BY_DESIGN`, issue #1440), so the list is
+empty and the suite came off CI's not-runnable list. **A failure exits 1 and is a finding**, very likely
+a card's words you changed: run it on main's tree before reading it as the machine's - it answers the
+same on every machine now. (Until D-203 it asked only the trained embedding model2vec, and exited 3
+wherever that was absent.)
 
 **Derive which ones, rather than reading a list here** — the same rule as the suite total four lines
 up, and for the same reason it is written twice:
@@ -259,7 +263,7 @@ said the old name until 2026-09-21.)
 
 **Install them rather than excusing them.** On 2026-09-15 a session treated all three as unavoidable
 on Linux for weeks. They are not: the commands above take a few minutes on a fresh container and
-**every suite but `test_routing_phrases.py` then passes**. None of them ever needed Windows or Revit. If
+**every suite then passes**. None of them ever needed Windows or Revit. If
 a run reports suites waiting on those two installs, the honest next step is to install and re-run, not
 to write "the known three".
 
@@ -288,8 +292,8 @@ suite that starts needing it fails there rather than passing quietly; the suites
 again on the venv, where an exit 3 fails the job. "They drag in native dependencies that break" was
 measured that day rather than repeated: the lock installs on Linux from wheels alone, in seconds. The job
 still **fails the build if a suite on its not-runnable list runs there after all**, so a suite that
-starts running comes off that list in the same change - which today holds `test_routing_phrases.py`
-alone, waiting on the owner for its guards open on the one search (row 5b-2053).
+starts running comes off that list in the same change - which is empty since 2026-12-03, when
+`test_routing_phrases.py` came off it (row 5b-2053, issue #1440).
 
 **Nothing else should fail on any machine.** `test_graph.py` and `test_reachable.py` were on this list
 until 2026-09-12, when both were fixed rather than excused — each had a fixture describing a repository

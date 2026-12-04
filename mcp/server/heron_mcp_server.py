@@ -134,6 +134,7 @@ from heron_write import (BadDistance, describe_vertical,   # noqa: E402
                          parse_millimetres, reported_elsewhere, skipped_sentence,
                          undo_line, undo_sent_elsewhere)
 from heron_write import after_save                  # noqa: E402 - Q-69
+from heron_write import after_close                 # noqa: E402 - D-230
 from heron_failure import analyse, explain          # noqa: E402
 from heron_failure import RUNNING as RUNNING_OUTCOME   # noqa: E402
 from heron_failure import UNKNOWN as UNKNOWN_OUTCOME   # noqa: E402
@@ -201,7 +202,7 @@ def _from_chat():
     return getattr(_ctx, "origin", "chat") == "chat"
 
 
-def _through(tool, reply_out=None, origin="chat"):
+def _through(tool, reply_out=None, origin="chat", steps=None):
     """Call a tool's own body - not its registered wrapper, so the activity
     list is not given a second line for it - with the side channel set.
 
@@ -213,7 +214,14 @@ def _through(tool, reply_out=None, origin="chat"):
 
     AND THE BODY'S OUTCOME WORD, in reply_out["how"] (issue #1043): the
     Commands panel shows the body's text alone, which no wrapper gives an
-    outcome line, so heron_command_run adds the line from this word."""
+    outcome line, so heron_command_run adds the line from this word.
+
+    AND `steps` - D-195, the owner's answer on #934 (2026-12-03): the cards a
+    job of the server's OWN builds to run BEFORE the one called, in one
+    request, one group and one undo entry - each `(capability, values,
+    requires)`, gated by revit_change as if it were sent alone. Only code in
+    this file passes it; no tool argument reaches it, so a chat cannot build
+    a chain of writes nobody previewed as one."""
     body = getattr(tool, "__wrapped__", tool)
 
     def call(*a, **k):
@@ -225,6 +233,7 @@ def _through(tool, reply_out=None, origin="chat"):
         # the caller's own word, still standing from before the call.
         _ctx.reply_out, _ctx.origin, _ctx.outcome = reply_out, origin, None
         _ctx.how = None
+        _ctx.steps = steps
         try:
             # The page's Apply is a write from this same process, so old code
             # refuses it here exactly as _recorded refuses the chat's.
@@ -236,6 +245,7 @@ def _through(tool, reply_out=None, origin="chat"):
                 reply_out["how"] = getattr(_ctx, "how", None)
             _ctx.reply_out, _ctx.origin, _ctx.outcome = None, "chat", kept
             _ctx.how = kept_how
+            _ctx.steps = None
     return call
 
 
@@ -941,7 +951,8 @@ def revit_use_session(session: str) -> str:
 
 
 @server.tool()
-def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
+def revit_preview_move(category: str = "ducts", distance: str = "",
+                       whole_model: bool = False) -> str:
     """
     Show what moving elements up or down WOULD do, without changing anything.
 
@@ -949,6 +960,11 @@ def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
     It changes nothing: it reports how many would move, how many would be
     skipped, and in which model. What it describes is applied by
     revit_apply_move, and only once the user has said yes to it.
+
+    Which ones: the selected elements of that category when anything is
+    selected, else those in the active view. whole_model=true only when the
+    user said the whole model - "all ducts in the model". The reply's first
+    line says which it took.
 
     Category is the BIM word the user said - "ducts", "pipes", "air
     terminals". Heron resolves it to a Revit category; it is not a Revit
@@ -974,6 +990,9 @@ def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
         # As a string, matching what the add-in's JSON reader can read. The
         # number has already been validated here and is validated again there.
         "millimetres": repr(millimetres),
+        # D-228 (row 5b-666): the selection, else the active view - the whole
+        # model only when the user said so.
+        "wholeModel": "true" if whole_model else "false",
     })
     session.close()
     _ended_by_reply("revit_preview_move", reply)
@@ -1002,9 +1021,12 @@ def revit_preview_move(category: str = "ducts", distance: str = "") -> str:
         approval.clear()
         return _ended("refused", wrong_model)
 
-    summary = "%s %s in %s" % (
-        "{:,}".format(reply.get("willMove", 0)) + " " + str(reply.get("category")),
-        describe_vertical(millimetres), reply.get("document"))
+    # WHICH ONES, FIRST (D-228, row 5b-666): "3 selected ducts", "42 ducts in
+    # view Level 1 - Mech", "724 ducts in the whole model". An add-in from
+    # before it sends no scopeSays, and the old words stand.
+    which = reply.get("scopeSays") or (
+        "{:,}".format(reply.get("willMove", 0)) + " " + str(reply.get("category")))
+    summary = "%s %s in %s" % (which, describe_vertical(millimetres), reply.get("document"))
 
     # "approvalToken", not "token" - the add-in mints it under that name so it
     # cannot collide with the session token the bridge authenticates on.
@@ -1630,6 +1652,80 @@ def _matched_line(request, capability):
             "is PROVEN" % (request, capability))
 
 
+# The operations a change can go as, weakest first - D-195's "the highest risk
+# of any step decides which switch must be on".
+_OPERATION_RANK = {"run_fragment_write": 0, "run_fragment_publish": 1,
+                   "run_fragment_admin": 2}
+
+
+def _gate_steps(root, steps, dry_run):
+    """
+    D-195: every step of a server-built change gated as if it were sent alone,
+    by the same checks revit_change makes of its own card - known, below no
+    floor, a risk Heron can read, PROVEN with a proof no older than its code
+    (Article 11), code and a readable contract, and no value it does not
+    declare. Returns (the steps as the add-in reads them, the highest
+    operation among them, a refusal or None). Nothing is sent from here.
+    """
+    import json
+    specs, highest = [], "run_fragment_write"
+    for capability, values, requires in steps:
+        folder, _status = _fragment_for(capability)
+        if folder is None:
+            return None, None, ("Heron has nothing that does '%s', a step of this change, so "
+                                "nothing has been sent to Revit." % capability)
+        refusal = bridge.risk_refusal(root, folder, switched=True)
+        if refusal:
+            return None, None, refusal
+        card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+        risk = bridge.fragment_risk(card)
+        # A STEP THAT ONLY READS - the air terminals Finalize hands over - is
+        # gated as the door it would be sent through alone: revit_read, whose
+        # own ceiling decides. Inside the group it is an arrangement, as a
+        # proof's read setup step is, and writes nothing.
+        if tools.below_refusal("revit_change", risk, capability):
+            refusal = tools.door_refusal("revit_read", risk, capability)
+            if refusal:
+                return None, None, refusal
+        operation = bridge.write_operation(root, folder)
+        if operation is None:
+            return None, None, ("'%s', a step of this change, does not say what risk it "
+                                "carries in a form Heron can read, so nothing has been sent "
+                                "to Revit." % capability)
+        if dry_run:
+            untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability)
+            if untriable:
+                return None, None, untriable
+        unproven = bridge.unproven_refusal(capability, brain.proof_status(folder))
+        if unproven:
+            return None, None, unproven
+        source_path = os.path.join(root, "brain", "fragments", folder, "impl", "any",
+                                   "fragment.cs")
+        if not os.path.isfile(source_path):
+            return None, None, ("'%s', a step of this change, has no code behind it yet. "
+                                "Nothing has been sent to Revit." % capability)
+        with io.open(source_path, "r", encoding="utf-8") as fh:
+            source = fh.read()
+        needs = bridge.fragment_needs(card)
+        if needs is None:
+            return None, None, ("'%s', a step of this change, could not be read with "
+                                "certainty, so nothing has been sent to Revit." % capability)
+        given = _values_array(values)
+        undeclared, _takeable = bridge.undeclared_values(given, needs)
+        if undeclared:
+            return None, None, ("'%s', a step of this change, does not take %s, so nothing "
+                                "has been sent to Revit." % (capability, ", ".join(
+                                    "'%s'" % u for u in undeclared)))
+        spec = {"name": folder, "source": source, "needs": json.dumps(needs),
+                "values": json.dumps(given or [])}
+        if requires:
+            spec["requires"] = requires
+        specs.append(spec)
+        if _OPERATION_RANK.get(operation, 0) > _OPERATION_RANK.get(highest, 0):
+            highest = operation
+    return specs, highest, None
+
+
 @server.tool()
 def revit_change(capability: str = "", values: str = "",
                  expect_from: str = "", request: str = "",
@@ -1873,6 +1969,20 @@ def revit_change(capability: str = "", values: str = "",
     # drop, it was the silence.
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
 
+    # D-195: THE STEPS A SERVER JOB RUNS FIRST, each gated exactly as this
+    # card was above - as if it were sent alone - and the highest operation of
+    # any of them is the one sent, so the strictest switch decides. Read only
+    # for the server's own jobs: a chat's call never carries any (_through).
+    steps = None if _from_chat() else getattr(_ctx, "steps", None)
+    step_specs = None
+    if steps:
+        step_specs, step_operation, step_refusal = _gate_steps(root, steps, dry_run)
+        if step_refusal:
+            _outcome(NOT_RUN)
+            return _ended("refused", step_refusal)
+        if _OPERATION_RANK.get(step_operation, 0) > _OPERATION_RANK.get(operation, 0):
+            operation = step_operation
+
     # Q-89: NOTHING A RUN THAT WAS TAKEN BACK LEFT IS HANDED ON - refused here,
     # before a session is bound, when this chat's own runs say so. The add-in
     # refuses it too (chain_taken_back), for a run only Revit saw end.
@@ -1939,6 +2049,11 @@ def revit_change(capability: str = "", values: str = "",
     supplied = _values_array(values)
     if supplied:
         args["values"] = supplied
+
+    # D-195: the steps travel inside this one request, run by the add-in in
+    # this card's own group before it (RevitFragment.RunSetupSteps).
+    if step_specs:
+        args["setup"] = step_specs
 
     # THE CHAT'S OWN WORDS, quoted by Revit's delete box (D-142) when the change
     # would delete anything - "The chat asked: ...". Shown, never obeyed: the
@@ -2122,13 +2237,15 @@ def revit_change(capability: str = "", values: str = "",
         _BATCH.forget(capability)
         shown, same = reply.get("provides"), []
     else:
-        shown, same = runs.shown_values(reply, capability, _BATCH)
+        shown, same = runs.shown_values(reply, capability, _BATCH,
+                                        brain.refusal_names(folder))
     # AND WHAT THE CARD'S OWN SCRIPT SET ONCE FROM LITERALS IS NAMED, NOT
     # PRINTED (row 5b-2113): read from the script this door sent.
     fixed = _card_constants(source, os.path.join(root, "brain", "fragments", folder,
                                                  "fragment.yaml"))
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
-                                 fixed)
+                                 fixed, brain.result_units(folder))
                  or ([""] if same else []))
     lines.extend(runs.unchanged_line(same))
 
@@ -2169,13 +2286,16 @@ def revit_change(capability: str = "", values: str = "",
     # Q-69: AND WHAT THE SAVE DID, under the verdict - kept or not, in the
     # add-in's own words, a Discard's included.
     lines.extend(saved)
+    # D-230: what the close after the run did, in the add-in's words.
+    lines.extend(after_close(reply))
 
     # NO "NOT PROVEN" LINE HERE ANY MORE. It warned after the change was kept;
     # a fragment that is not PROVEN is now refused before it is sent (D-117).
     #
     # A PROOF TAKEN ON ANOTHER ADD-IN OR REVIT BUILD IS SAID, NOT REFUSED -
-    # `_build_line`, D-174. The fingerprint gate above is unchanged.
-    build = _build_line(capability, folder, session)
+    # `_build_line`, D-174. The fingerprint gate above is unchanged. So is a
+    # release or a path its proof never ran on (row 5b-1153).
+    build = _build_line(capability, folder, session, "write")
     if build:
         lines.append("")
         lines.append(build)
@@ -2528,6 +2648,23 @@ def _apply_change(capability, pairs, identity=None, still=None):
     return reply
 
 
+# The longest `rows=` Finalize's one request may carry, once encoded. The
+# table's Apply allows 700000 - the bridge reads at most one mebibyte a line
+# (BridgeServer.MaxRequestChars) and the card's source travels with it - and
+# Finalize's request also carries the schedule's, the filter's and the
+# diffusers' sources (about 75 KB, more once escaped), so it keeps a further
+# margin (D-195).
+_FINALIZE_LINE_MOST = 550000
+
+
+def _table_line(rows):
+    """SET_PARAMETER_VALUES_BY_ID's `rows` value: each row's fields
+    percent-encoded, joined by | and the rows by ;. One encoder, for the
+    table's Apply and for Finalize's Space step (D-195)."""
+    from urllib.parse import quote
+    return ";".join("|".join(quote(str(field), safe="") for field in row) for row in rows)
+
+
 def _apply_table(rows, identity=None):
     """
     The Companion's element-table Apply (docs/40 section 8.4): one run of
@@ -2538,8 +2675,7 @@ def _apply_table(rows, identity=None):
     resultJson parsed, or None).
     """
     import json
-    from urllib.parse import quote
-    line = ";".join("|".join(quote(str(field), safe="") for field in row) for row in rows)
+    line = _table_line(rows)
     out = {}
     started, clock = time.strftime("%H:%M:%S"), time.time()
     # THE BRIDGE READS AT MOST ONE MEBIBYTE A LINE (BridgeServer.MaxRequestChars)
@@ -2828,11 +2964,15 @@ def _loads_finalize(takeoff, result, identity):
        without this a load from an hours-old take-off could be written after
        walls or windows moved (the review of 2026-10-04, I9). The fresh read
        also gives the CURRENT values each row is checked against.
-    2. The three Space fields through ONE SET_PARAMETER_VALUES_BY_ID -
-       _apply_table, the table's own Apply, so the model guard, the stale
-       check and the one undo entry are the ones it has.
-    3. The diffusers' share of each Space's flow through SET_AIR_TERMINAL_FLOW,
-       in one write: every air terminal in the model is handed over by
+    2.-3. ONE REQUEST, ONE GROUP, ONE UNDO ENTRY - D-195, accepted by the
+       owner on #934 (2026-12-03): the three Space fields through ONE
+       SET_PARAMETER_VALUES_BY_ID, the Spaces schedule when it is not there,
+       and the air terminals handed over, as STEPS of the diffuser write -
+       each gated as if sent alone (_gate_steps), one Keep or Discard, one
+       Ctrl+Z. The Space step `requires` its `applied`: a stale row (Article
+       12c) rolls the whole request back, and no diffuser is written. Then
+       the diffusers' share of each Space's flow through SET_AIR_TERMINAL_FLOW:
+       every air terminal in the model is handed over by
        category, with NO level, and the file of ids picks which are written.
        Never by typed ids, which the add-in refuses (2026-10-05), and never by
        level: a diffuser placed with no level parameter was on none, and none
@@ -2842,10 +2982,10 @@ def _loads_finalize(takeoff, result, identity):
        Revit now holds.
     5. The Spaces schedule of what was written, made once: the model's
        schedules are looked at first, and one already there is said to be -
-       Revit refuses a second of the same name (5b-335).
-    The answer counts the undo entries actually made - the Space values, the
-    diffusers, the schedule - until one TransactionGroup spans them all
-    (FRAGMENT-ISSUES 5b-314).
+       Revit refuses a second of the same name (5b-335). Only when they
+       cannot be read is it tried on its own, after, as its own entry.
+    The answer counts the undo entries actually made: one, unless the
+    schedule had to be tried on its own (FRAGMENT-ISSUES 5b-314).
     """
     import heron_building_loads as LOADS
     import heron_hvac as HVAC
@@ -2887,15 +3027,8 @@ def _loads_finalize(takeoff, result, identity):
         return {"ok": False, "said": "Nothing was written: %s" % why}
     if not rows:
         return {"ok": False, "said": "No Space was calculated, so nothing was written."}
-    text, applied = _apply_table(rows, identity)
-    if not (applied and applied.get("applied")):
-        return {"ok": False, "said": text}
     held = dict((str(s.get("id")), s) for s in takeoff.spaces)
-    for sid, _uid, field, _was, new in rows:
-        if sid in held:
-            held[sid].setdefault("current", {})[field] = new
-    said = [text]
-    entries = 1
+    notes = []
     lines = []
     for s in result.get("spaces") or []:
         if s.get("status") != "ok" or not s.get("terminals"):
@@ -2903,7 +3036,7 @@ def _loads_finalize(takeoff, result, identity):
         split = HVAC.run("terminal_flows", {"flow_ls": s["supply_ls"],
                                             "terminal_ids": [str(t) for t in s["terminals"]]})
         if split["status"] != "ok" or not split.get("csv"):
-            said.append("Space %s %s: its diffusers' flows were not worked out - %s"
+            notes.append("Space %s %s: its diffusers' flows were not worked out - %s"
                         % (s.get("number") or "", s.get("name") or "",
                            "; ".join(split.get("refused") or [m["input"] for m in
                                                                split.get("missing") or []])))
@@ -2917,42 +3050,87 @@ def _loads_finalize(takeoff, result, identity):
     # over (FRAGMENT-ISSUES 5b-335) - and the Spaces for the read-back on their
     # own levels, which every Space has.
     nl = chr(10)
-    steps = ["the Space values"]
     calculated = set(str(s.get("id")) for s in result.get("spaces") or []
                      if s.get("status") == "ok")
     levels = sorted(set(str(s.get("level")) for s in takeoff.spaces
                         if str(s.get("id")) in calculated and s.get("level")))
+    line = _table_line(rows)
+    if len(line) > _FINALIZE_LINE_MOST:
+        return {"ok": False, "said": "Nothing was written: that is too many Space values to "
+                                     "send to Revit as one change (%d characters once "
+                                     "encoded)." % len(line)}
+    schedule_values = ("categoryId=Spaces" + nl + "fieldNames="
+                       + ", ".join(LOADS.SCHEDULE_FIELDS) + nl
+                       + "scheduleName=" + LOADS.SCHEDULE_NAME)
+    with _revit_lock:
+        moved = _moved_since(identity)
+        names = None if moved else _schedule_names()
+    if moved:
+        return {"ok": False, "said": "Nothing was written: %s" % moved}
+    there = names is not None and LOADS.schedule_made(names)
+    # THE SCHEDULE IS A STEP ONLY WHEN THE MODEL'S SCHEDULES WERE READ and it
+    # is not there. Tried blind, a second of that name makes Revit refuse - and
+    # as a step that refusal would take the Space values and the diffusers
+    # back with it - so then it is made on its own, after (5b-335).
+    schedule_step = names is not None and not there
+    # D-195: THE SPACE VALUES FIRST, and they must apply - a stale row leaves
+    # SET_PARAMETER_VALUES_BY_ID's `applied` false and writes nothing, and the
+    # add-in then rolls the whole request back.
+    steps = [("SET_PARAMETER_VALUES_BY_ID", "rows=" + line, "applied")]
+    if schedule_step:
+        steps.append(("CREATE_SCHEDULE", schedule_values, None))
+    named = ["the Space values"] + (["the schedule"] if schedule_step else [])
+    folder = None
     if lines:
-        import shutil
         import tempfile
         folder = tempfile.mkdtemp(prefix="heron-loads-")
         path = os.path.join(folder, "terminal-flows.csv")
         with io.open(path, "w", encoding="utf-8") as fh:
             fh.write("element_id,flow_ls" + nl + nl.join(lines) + nl)
-        out, wrote = {}, ""
-        try:
-            with _revit_lock:
-                moved = _moved_since(identity)
-                if not moved:
-                    # Every air terminal in the model; the file of ids picks which
-                    # are written - SET_AIR_TERMINAL_FLOW leaves every other alone.
-                    _through(revit_read, origin="companion")(
-                        "FILTER_ELEMENTS_BY_CATEGORY",
-                        "category=Air Terminals" + nl + "levelId=none")
-                    wrote = _through(revit_change, reply_out=out, origin="companion")(
-                        "SET_AIR_TERMINAL_FLOW", "csvPath=" + path,
-                        "filter-elements-by-category where category=Air Terminals")
-        finally:
+        # Every air terminal in the model; the file of ids picks which are
+        # written - SET_AIR_TERMINAL_FLOW leaves every other alone.
+        steps.append(("FILTER_ELEMENTS_BY_CATEGORY",
+                      "category=Air Terminals" + nl + "levelId=none", None))
+        card = ("SET_AIR_TERMINAL_FLOW", "csvPath=" + path)
+    else:
+        # NO DIFFUSER TO WRITE: the last step is the card - the schedule, or
+        # the Space values alone, which is then the table's own Apply.
+        last = steps.pop()
+        card = (last[0], last[1])
+    out, wrote = {}, ""
+    try:
+        with _revit_lock:
+            moved = _moved_since(identity)
+            if not moved:
+                wrote = _through(revit_change, reply_out=out, origin="companion",
+                                 steps=steps)(card[0], card[1])
+    finally:
+        if folder:
+            import shutil
             shutil.rmtree(folder, ignore_errors=True)
-        answer = out.get("reply") if isinstance(out.get("reply"), dict) else {}
-        if moved or not answer.get("ok"):
-            said.append("No diffuser was written: %s" % (moved or wrote))
-        else:
-            changed, told = LOADS.diffusers_said(answer.get("provides"), len(lines))
-            said.extend(told)
-            if changed:
-                entries += 1
-                steps.append("the diffusers")
+    answer = out.get("reply") if isinstance(out.get("reply"), dict) else {}
+    if moved or not answer.get("ok"):
+        return {"ok": False, "said": "Nothing was written - the Space values, the diffusers "
+                                     "and the schedule go to Revit as one change, and it was "
+                                     "not kept: %s" % (moved or wrote)}
+    if card[0] == "SET_PARAMETER_VALUES_BY_ID":
+        import json
+        try:
+            alone = json.loads((answer.get("provides") or {}).get("resultJson") or "{}")
+        except ValueError:
+            alone = {}
+        if not alone.get("applied"):
+            return {"ok": False, "said": wrote}
+    for sid, _uid, field, _was, new in rows:
+        if sid in held:
+            held[sid].setdefault("current", {})[field] = new
+    said = [wrote] + notes
+    entries = 1
+    if lines:
+        changed, told = LOADS.diffusers_said(answer.get("provides"), len(lines))
+        said.extend(told)
+        if changed:
+            named.append("the diffusers")
     else:
         said.append("No calculated Space has an air terminal in it, so no diffuser flow was "
                     "written.")
@@ -3002,22 +3180,24 @@ def _loads_finalize(takeoff, result, identity):
     # refuses a second schedule of the same name, so the model's schedules are
     # looked at first: on 2026-10-06 a second Finalize let CREATE_SCHEDULE throw
     # (FRAGMENT-ISSUES 5b-335). Only when they cannot be read is it tried blind.
-    with _revit_lock:
-        moved = _moved_since(identity)
-        names = None if moved else _schedule_names()
-        there = names is not None and LOADS.schedule_made(names)
-        out = {}
-        made = moved
-        if not moved and not there:
-            made = _through(revit_change, reply_out=out, origin="companion")(
-                "CREATE_SCHEDULE", "categoryId=Spaces" + nl + "fieldNames="
-                + ", ".join(LOADS.SCHEDULE_FIELDS) + nl + "scheduleName=" + LOADS.SCHEDULE_NAME)
-    if there:
+    out, made, moved = {}, "", None
+    if names is None:
+        # THE MODEL'S SCHEDULES COULD NOT BE READ, so the schedule was not a
+        # step: tried on its own now, and its own entry if Revit makes it.
+        with _revit_lock:
+            moved = _moved_since(identity)
+            made = moved
+            if not moved:
+                made = _through(revit_change, reply_out=out, origin="companion")(
+                    "CREATE_SCHEDULE", schedule_values)
+    if schedule_step:
+        said.append("Made the schedule '%s' - every value just written, Space by Space."
+                    % LOADS.SCHEDULE_NAME)
+    elif there:
         said.append("The schedule '%s' is already in the model - it shows the values just "
                     "written." % LOADS.SCHEDULE_NAME)
     elif not moved and isinstance(out.get("reply"), dict) and out["reply"].get("ok"):
         entries += 1
-        steps.append("the schedule")
         said.append("Made the schedule '%s' - every value just written, Space by Space."
                     % LOADS.SCHEDULE_NAME)
     elif not moved and re.search(r"already|unique|in use", str(made), re.I):
@@ -3026,8 +3206,10 @@ def _loads_finalize(takeoff, result, identity):
     else:
         said.append("The schedule '%s' was not made: %s" % (LOADS.SCHEDULE_NAME, made))
     finalized = [{"id": r[0], "parameter": r[2], "was": r[3], "written": r[4]} for r in rows]
-    said.append("%s in Revit's undo list: %s." % (
-        "One new entry" if entries == 1 else "%d new entries" % entries, ", then ".join(steps)))
+    held_in = (named[0] if len(named) == 1
+               else ", ".join(named[:-1]) + " and " + named[-1])
+    said.append("One new entry in Revit's undo list, holding %s%s." % (
+        held_in, "" if entries == 1 else "; the schedule, made on its own after, is a second"))
     return {"ok": True, "said": nl.join(str(x) for x in said),
             "finalized": {"rows": finalized, "read_back": back_rows,
                           "read_back_text": back_text, "undo_entries": entries}}
@@ -3155,7 +3337,7 @@ def _proof_line(capability, folder):
             % (capability, status, where, when))
 
 
-def _build_line(capability, folder, session):
+def _build_line(capability, folder, session, path=None):
     """
     One sentence when the proof was taken on another add-in or Revit build
     than the one that just ran it - or "" for anything else.
@@ -3168,7 +3350,11 @@ def _build_line(capability, folder, session):
     refuses on D-30's fingerprint, read from the card alone; a proof on another
     build is said under the answer and never stops a change being kept.
     """
-    return brain.proof_build_line(capability, folder, bridge.built_on_of(session))
+    built = bridge.built_on_of(session)
+    said = [one for one in (brain.proof_build_line(capability, folder, built),
+                            brain.proof_scope_line(capability, folder, built, path)
+                            if path else "") if one]
+    return "\n".join(said)
 
 
 def _shown_elsewhere(root, folder, capability):
@@ -3416,14 +3602,17 @@ def revit_read(capability: str = "", values: str = "",
 
     lines.extend(_ignored_lines(undeclared, takeable))
 
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
-                           _card_constants(source, card))
+                           units=brain.result_units(folder),
+                           constants=_card_constants(source, card))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
     lines.append("")
     lines.append(_proof_line(capability, folder))
-    # AND WHICH BUILD IT WAS PROVED ON, said only when that has moved.
-    build = _build_line(capability, folder, session)
+    # AND WHICH BUILD, RELEASE AND PATH IT WAS PROVED ON, said only when one
+    # has moved - never refused (D-174, row 5b-1153).
+    build = _build_line(capability, folder, session, "read")
     if build:
         lines.append(build)
     # SAID FROM THE ADD-IN'S COUNT, NOT FROM "NO TRANSACTION" ALONE - row
@@ -3655,14 +3844,17 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
 
     lines.extend(_ignored_lines(undeclared, takeable))
 
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
-                           _card_constants(source, card))
+                           units=brain.result_units(folder),
+                           constants=_card_constants(source, card))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
     lines.append("")
     lines.append(_proof_line(capability, folder))
-    # AND WHICH BUILD IT WAS PROVED ON, said only when that has moved.
-    build = _build_line(capability, folder, session)
+    # AND WHICH BUILD, RELEASE AND PATH IT WAS PROVED ON, said only when one
+    # has moved - never refused (D-174, row 5b-1153).
+    build = _build_line(capability, folder, session, "read")
     if build:
         lines.append(build)
     if isinstance(counted, int):
@@ -4521,7 +4713,8 @@ def revit_model_dashboard(parameters: str = "", board: str = "", view3d: bool = 
     overview" or "how is this model doing". `parameters`, comma separated,
     adds how many elements have each one filled, empty or missing - "Mark,
     Fire Rating". `board` adds one board's charts: rooms, doors, walls,
-    structure, mep, fire or phases. `view3d` adds a 3D view of the active 3D
+    structure, mep, fire, phases, or marks - Marks two elements of one
+    category share. `view3d` adds a 3D view of the active 3D
     view's elements. You are told one line; the charts and
     lists are on the page, and its Refresh reads the model again. It counts
     what the model holds and never calls a model compliant.
@@ -5194,8 +5387,8 @@ def heron_capabilities() -> str:
     except brain.BrainUnavailable as why:
         return str(why)
 
-    ready = [s for s in found["skills"] if s["ready"]]
-    waiting = [s for s in found["skills"] if not s["ready"]]
+    ready = [s for s in found["skills"] if s["parts_provided"]]
+    waiting = [s for s in found["skills"] if not s["parts_provided"]]
 
     lines = ["%d job(s) Heron knows by name. %d have every part they need, "
              "%d are waiting on something nobody has built."
@@ -6730,6 +6923,43 @@ def heron_earlier_answers(use: str = "") -> str:
     except brain.BrainUnavailable as why:
         return str(why)
     return said
+
+
+@server.tool()
+def heron_add_document(path: str = "", scope: str = "", ok: bool = False,
+                       licence: str = "") -> str:
+    """
+    Adds ONE document the modeller names - a standard, a specification, a
+    company guide (PDF, Word, text or Markdown) - to Heron's knowledge on this
+    PC, so later answers can quote it. Use when they ask to add, keep or
+    teach Heron a document: "add this PDF for the whole company".
+
+    Two calls. With ok false it adds nothing and writes nothing: it says, in
+    words to put to the modeller as they stand, where the document would go
+    and that the file is not moved, changed or uploaded. Only after the
+    modeller says OK to those words, the same values with ok=true add it.
+    WHETHER THEY SAID OK IS THEIRS TO SAY (D-33) - never set ok=true on their
+    behalf, and never on the first call.
+
+    `path` is the one file's full path, as the modeller gave it; a folder, a
+    wildcard or several files are refused - Heron never looks through their
+    folders. `scope` is where it goes, in the modeller's words turned into
+    one of: company (for the whole company), project (for this project only -
+    the open model's), user (just for them), global (every project on this
+    PC); none given is refused, never taken as global. `licence`, when they
+    say it: owned, per-seat, public or unknown.
+
+    It sends nothing anywhere and touches nothing in Revit; it writes only
+    Heron's own knowledge store on this PC. A Revit model or family is refused.
+    """
+    try:
+        got = brain.add_document(path, scope, ok=bool(ok),
+                                 project=pinned.project_key or None,
+                                 licence=(licence or "").strip().lower() or None,
+                                 project_name=pinned.title or None)
+    except brain.BrainUnavailable as why:
+        return str(why)
+    return got["text"]
 
 
 @server.tool()

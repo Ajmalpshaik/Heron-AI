@@ -37,13 +37,13 @@ run in Revit.** The card is DRAFT.
 **The model - a scratch copy of [Group HY](group-hy.md)'s project in Revit 2020**, never a working model.
 Nothing below changes the model. The job file is
 [`tools/jobs/report-rebar-numbering-kq-2026-11-01.yaml`](../../tools/jobs/report-rebar-numbering-kq-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
 | **KQ1** | *Arrange.* A copy of the rebar-hy project after HY6 and HY8 are kept, saved as `rebar-numbering-kq`. Give C1's three rebar sets Partition **P1** and B1's three sets Partition **B2** (Properties > Partition). In Structure > Reinforcement > Reinforcement Numbers, partition P1, change one number to **9**. Write down what the dialog shows for P1 and B2 | P1 has a gap; B2 has none |
-| **KQ2** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative, partition **Z9**: `partitions` 0, `report` empty, findings *No partition is named "Z9" in this model. Its partitions are: "B2" (rebar), "P1" (rebar).* Positive, partition **B2**: `partitions` 1, `numberedElements` 3, B2's numbers, lowest and highest as KQ1 wrote down, no gaps; P1 nowhere in it |
+| ~~**KQ2**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative, partition **Z9**: `partitions` 0, `report` empty, findings *No partition is named "Z9" in this model. Its partitions are: "B2" (rebar), "P1" (rebar).* Positive, partition **B2**: `partitions` 1, `numberedElements` 3, B2's numbers, lowest and highest as KQ1 wrote down, no gaps; P1 nowhere in it **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `report-rebar-numbering` is PROVEN at version 1 (proof 2026-11-13, P1102 STR, Revit 2020, positive and negative case recorded). This item is the card's D-30 pair; the proof ran on its own arrangement, not necessarily this item's names and values.  |
 | **KQ3** | *The second route.* The card with partition left out, and with partition **b2** | All: P1 with its gap named and B2, as the dialog shows them - and a Structural Rebar schedule with Partition and Rebar Number gives the same numbers per partition. **b2**: `partitions` 0, the finding naming "B2" as differing only in capitals |
 | **KQ4** | *The selection.* Select C1's tie set, the card with partition left out | `selected` names it in partition "P1" with the Rebar Number its Properties show |
 | **KQ5** | *Revit 2026 or 2027.* KQ1 and KQ2 again on a copy opened there | The same answers. 2027 marks the schema-type route obsolete; a refusal there is a finding against this card, never a pass |

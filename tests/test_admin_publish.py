@@ -572,7 +572,8 @@ def outside_verdict():
           "the group's own facts stand: verdictKind rolledBack, so a proof still reads a "
           "rolled-back run (D-55) and nothing it left is carried on")
     check('Json.Bool("outsideStands", !applied && held && outsideTheGroup != null' in joined,
-          "and outsideStands beside them says the rest, true only for that branch")
+          "and outsideStands beside them says the rest - for that branch, and since row "
+          "5b-1869 for a Discard and an empty keep of the same jobs")
     try:
         import heron_run_records as RUNS
     except Exception as why:                         # noqa: BLE001 - one clean failure
@@ -585,6 +586,84 @@ def outside_verdict():
           % RUNS._ended(dict(rolled, outsideStands=True)))
     check(RUNS._ended(rolled) == "rolled back, nothing kept",
           "and a plain rollback reads as it did")
+
+
+def discard_and_empty_keep():
+    """Row 5b-1869 (the owner's answer A on issue #1079, 2026-11-26): a Discard
+    of a Publish, Admin or no-transaction job, and D-160's empty keep of an
+    Admin or no-transaction job, both sent WITH apply, are not told "NOTHING
+    WAS KEPT" - what the job did outside the model still stands.
+
+    Read as TEXT: the add-in needs Revit to run. The Discard's own sentence is
+    built and RUN by tests/Heron.KeepQuestion.TestHost (test_keep_question.py).
+    The run record's words are run here on the real module. Its Revit run is
+    owed in NEEDS-CHECKING Group OP."""
+    print()
+    print("A Discard and an empty keep of a Publish, Admin or no-transaction job "
+          "say what still stands (row 5b-1869)")
+    raw = read(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitFragment.cs"))
+    joined = re.sub(r'"\s*\+\s*"', "", raw)          # a sentence's pieces, joined
+    verdict = raw[raw.find("private static string WithVerdict("):]
+    verdict = verdict[:verdict.find("private static ", 10)]
+
+    discard_out = verdict.find("else if (notKept != null && held && outsideTheGroup != null)")
+    discard = verdict.find("else if (notKept != null)\n")
+    check(0 <= discard_out < discard,
+          "a Discard whose rollback held, of a job with work outside the group, has its own "
+          "branch, before every other Discard")
+    branch = verdict[discard_out:discard] if 0 <= discard_out < discard else ""
+    branch = re.sub(r"//[^\n]*", "", branch)         # its code, not its comment
+    check("HeronKeepQuestion.DiscardedOutside(name, outsideTheGroup," in branch
+          and 'kind = "discarded";' in branch and "NOTHING WAS KEPT" not in branch,
+          "which says it with DiscardedOutside, under the Discard's own kind")
+
+    empty_out = verdict.find("else if (held && keptNothing && outsideTheGroup != null)")
+    empty = verdict.find("else if (held && keptNothing)\n")
+    check(0 <= empty_out < empty,
+          "an empty keep of a job with work outside the group has its own branch, before "
+          "D-160's plain one")
+    branch = verdict[empty_out:empty] if 0 <= empty_out < empty else ""
+    check("NothingChangedOutsideSentence(name, outsideTheGroup)" in branch
+          and 'kind = "unchanged";' in branch,
+          "which says it with NothingChangedOutsideSentence, under D-160's own kind")
+
+    start = joined.find("string NothingChangedOutsideSentence(")
+    sentence = joined[start:joined.find("private static string WithVerdict(", start)]
+    check(start >= 0 and "NOTHING WAS KEPT" not in sentence
+          and "A ROLLBACK CANNOT TAKE ALL OF THIS BACK" in sentence
+          and "STILL STANDS" in sentence and "no undo takes it back" in sentence,
+          "the empty keep's sentence never says NOTHING WAS KEPT, and says the outside "
+          "work still stands - row 5b-1594's words")
+    check("NO new entry in Revit's undo list" in sentence
+          and "Ctrl+Z would undo whatever was done before this" in sentence
+          and "send it again with apply" not in sentence.lower(),
+          "and keeps D-160's undo warning, and never says to send it again with apply")
+
+    # The field says the same: true for every rollback that held of such a job,
+    # the Discard and the empty keep included - and never for a kept run.
+    check('Json.Bool("outsideStands", !applied && held && outsideTheGroup != null)' in joined
+          and "&& notKept == null && !keptNothing)" not in joined,
+          "outsideStands is true for a Discard and an empty keep of the same jobs too")
+
+    # THE NEGATIVE CASE: an ordinary change - nothing outside the group - still
+    # says NOTHING WAS KEPT on a Discard and NOTHING CHANGED on an empty keep.
+    check("verdict = NothingChangedSentence(name);" in verdict
+          and "HeronKeepQuestion.Discarded(name, held, selectionRestored, notKept)" in verdict,
+          "and a job with nothing outside the group still gets the old sentences")
+
+    try:
+        import heron_run_records as RUNS
+    except Exception as why:                         # noqa: BLE001 - one clean failure
+        check(False, "heron_run_records imports: %s" % why)
+        return
+    unchanged = {"ok": True, "verdictKind": "unchanged", "applied": False, "rolledBack": True}
+    said = RUNS._ended(dict(unchanged, outsideStands=True))
+    check("still stands" in said and "nothing kept" not in said,
+          "the run record of an empty keep with outside work says what still stands - "
+          "found %r" % said)
+    check(RUNS._ended(dict(unchanged, outsideStands=False))
+          == "nothing changed, nothing kept - no undo entry",
+          "and a plain empty keep reads as it did")
 
 
 def main():
@@ -1034,6 +1113,7 @@ def main():
           "travels in the reply")
 
     outside_verdict()
+    discard_and_empty_keep()
 
     print()
     shutil.rmtree(_SCRATCH, ignore_errors=True)

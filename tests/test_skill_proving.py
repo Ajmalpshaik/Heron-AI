@@ -175,9 +175,17 @@ def main():
 
     # A RECORDING OUTLIVES THE SENTENCES IT COUNTED (register row 152). The
     # tool that WRITES the recordings must not read a stale one as agreement.
-    tidy = fake_skill("READ", ["COUNT_ELEMENTS"])
-    reaching = [("how many ducts are there", "COUNT_ELEMENTS", "READ",
+    #
+    # THE FIXTURE IS ANY ONE PROVEN READ - the case is about the recording,
+    # not the card. COUNT_ELEMENTS stood here until 2026-12-03, when D-217
+    # (Q-111) held it at DRAFT for its new `linked: read`; a DRAFT step is a
+    # plan blocker, which is a different verdict from the one asked here.
+    tidy = fake_skill("READ", ["DESCRIBE_ELEMENTS"])
+    reaching = [("describe these", "DESCRIBE_ELEMENTS", "READ",
                  "identity", "reach")]
+    check(by_capability.get("DESCRIBE_ELEMENTS", [None])[0] is not None
+          and by_capability["DESCRIBE_ELEMENTS"][0].status in PS.IN_FRONT_OF_A_MODEL,
+          "the fixture's one step is a card the library holds PROVEN")
     word, why = PS.verdict(PS.Plan(tidy, by_capability, chain, ladder),
                            reaching)
     check(word == PS.UNDERSTOOD,
@@ -263,6 +271,22 @@ def main():
               "a capability above the skill's own declared risk is named - "
               "the check docs/28 gives HERON-SKL-VAL-004 and heron_skill "
               "never made (row 140)")
+    # Row 140's allowed case (the owner's answer 2026-12-03, issue #959): a
+    # step that changes nothing - SUGGEST and below - is allowed in a READ or
+    # ANALYZE skill, and EXECUTE above it is still named.
+    for risk, allowed in (("SUGGEST", True), ("EXECUTE", False)):
+        caps = [c for c, rows in by_capability.items()
+                if (rows[0].data.get("risk") or "").upper() == risk]
+        check(bool(caps), "the library has a %s capability to test on" % risk)
+        if not caps:
+            continue
+        reading = fake_skill("READ", [sorted(caps)[0]])
+        named = any("outranks" in b for b in
+                    PS.Plan(reading, by_capability, chain, ladder).blockers())
+        check(named != allowed,
+              "a %s step in a READ skill is %s (row 140)"
+              % (risk, "allowed - it changes nothing" if allowed
+                 else "still named - it is above what changes nothing"))
     settled = fake_skill("MODIFY", sorted(writing)[:1])
     check(not any("outranks" in b for b in
                   PS.Plan(settled, by_capability, chain,

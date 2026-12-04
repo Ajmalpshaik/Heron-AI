@@ -1,0 +1,58 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, BEFORE ANY CARD WAS EDITED - row
+# 5b-2176 (issue #1822), session J3. Read by tools/score-routing.py
+# --sentences, main against the branch. Never reworded to buy back a rank: a
+# sentence here is the instrument. The row's two sentences held to the read
+# that prints the answer, their plain-words forms held off the write, the
+# writes that must keep their card, and the neighbours a new word could drift.
+groups:
+  - group: a family connector's loss method, asked as yes or no (row 5b-2176)
+    expect: want REPORT_FAMILY_CONNECTORS
+    sentences:
+      - is the connector loss method set to coefficient
+  - group: a placed element's connector pressure drop, asked (row 5b-2176)
+    expect: want REPORT_CONNECTOR_LOADS
+    sentences:
+      - what is the pressure drop on this connector
+  - group: the same questions in other words, never a write
+    expect: not-a-write
+    sentences:
+      - is this connector set to specific loss
+      - is the loss method on the connector coefficient
+      - what pressure drop is on the connector
+      - how much pressure drop does this connector have
+      - what is the loss coefficient on this connector
+      - does the duct connector use coefficient
+  - group: the write keeps its own (changes asked for)
+    expect: want SET_FAMILY_CONNECTOR_ROLES
+    sentences:
+      - set the loss method of the connector to coefficient
+      - change the pipe connector loss method to specific loss
+      - set the loss coefficient of the connector to 0.5
+      - set the pressure drop on the connector to 25 pa
+      - make the connector loss method coefficient
+      - set the primary connector of this family
+      - tick allow slope adjustment on the outlet connector
+      - set the flow direction of the connector to in
+  - group: the family connector read keeps its own
+    expect: want REPORT_FAMILY_CONNECTORS
+    sentences:
+      - what loss method does this pipe connector use
+      - list the connectors in this family
+      - which way does each connector in this family point
+      - does the outlet connector allow slope adjustments
+  - group: the loads read keeps its own
+    expect: want REPORT_CONNECTOR_LOADS
+    sentences:
+      - what flow does this connector carry
+      - check the K factor on the sprinklers
+  - group: placed elements' connector geometry keeps its own
+    expect: want REPORT_CONNECTORS
+    sentences:
+      - what connectors are on these ducts
+  - group: neighbours, either way
+    expect: neutral
+    sentences:
+      - put a connector on this face
+      - delete the connector on Air Outlet
+      - what is the pressure drop of this duct system
+      - what are the loads on these connectors

@@ -132,10 +132,10 @@ purpose: |
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
-  - is the ductwork still connected
-  - check the connections
-  - did anything come apart
-  - check the system is complete
+  - is the ductwork still connected - check the connections of the system
+  - "check the connections: is the ductwork still connected, is the system complete"
+  - did anything come apart - check the ductwork is still connected
+  - check the system is complete and the ductwork still connected
 
 # CAPABILITIES, never fragment ids. A fragment can be replaced, split or
 # retired without this file changing - that is what the registry is for.

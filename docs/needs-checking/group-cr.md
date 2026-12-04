@@ -23,7 +23,7 @@ reads every setting back on it; its header and this card's say why. Compiled for
 
 **THE ARRANGEMENT - made KEPT, once, in a new scratch family**, never one of the owner's saved families.
 `CREATE_FAMILY_DOCUMENT` from *Metric Generic Model* gives a family; with it in front, and
-`HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` and `< /dev/null` on every line:
+`HERON_CLIENT_ID=heron-pc`, `--session <process id>` and `< /dev/null` on every line:
 
 ```
 python mcp/client/heron_bridge_client.py fragment create-reference-planes --write --apply --set "planes=Conn A=-100; Conn B=100" --set axis=left-right
@@ -48,7 +48,7 @@ So a pipe connector lies on `Conn A` and a duct connector on `Conn B`. Every run
 | **CR6** | two pipe connectors linked by `SET_FAMILY_CONNECTOR_ROLES` (`links=Conn A > <id>`), then one deleted | a finding reads the partner back NOT linked; RECORD whether Revit cleared that end itself |
 | **CR7** | a project in front: `validate --in "<a project>" remove-family-connector --set connectors=all` with `--write` and no `--apply` - not with NO `--write`, which the command line refuses for a MODIFY fragment since 2026-10-17 ([row 5b-350](../fragment-issues/section-5b-rows-326-350.md)) | `notAFamily` true, refused, nothing deleted, and the group rolled back |
 | **CR8** | the family after CR1 to CR7 | `REPORT_FAMILY_CONNECTORS` lists both connectors, unchanged - every run rolled back. Look: rollback has failed on this PC before (BD1) |
-| **CR9** | the signature | `python brain/heron_validate.py accept remove-family-connector --by "Ajmal PS"` on the CR1/CR2 record, on the owner's word only |
+| ~~**CR9**~~ | the signature | `python brain/heron_validate.py accept remove-family-connector --by "Ajmal PS"` on the CR1/CR2 record, on the owner's word only **STRUCK 2026-12-03 (R2, a cloud session, no Revit) - the sign step is done: remove-family-connector is PROVEN at version 1, signed by Ajmal PS on 2026-10-18 (Family4, Revit 2020), positive and negative on the card - CR1 and CR2 (the two-connector family) were not matched to that proof and stay owed; nothing was run again** |
 | **CR10** | the second route: the same connector selected in the Family Editor and deleted by hand, on a copy | The family ends the same as after CR1 kept |
 | **CR11** | CR1 on **Revit 2020** and **2027** | The same answers. `Document.Delete(ElementId)` reads the same 2020 to 2027 (api-surface) and compiles on all eight releases; not run there |
 

@@ -117,8 +117,9 @@ def main():
     reached.add(on.get("refused"))
     check(on["refused"] == "NOT_MINE_TO_APPLY",
           "a handed-on verdict is not applied")
-    check(on["owner"] == EVO.OWNS["SPLIT"][0] == "HERON-FRG-SPL-003",
-          "and names the owner HERON-FRG-EVO-005 names")
+    check(on["owner"] == EVO.OWNS["SPLIT"][0] == "docs/09 s120",
+          "and names the owner HERON-FRG-EVO-005 names - the rule, as "
+          "D-198 retired HERON-FRG-SPL-003 (row 5b-2180)")
     check("refused as nonsense" in on["why"],
           "handed on rather than refused as nonsense - somebody chose it")
 
@@ -265,7 +266,10 @@ def main():
     contract = CON.load(os.path.join(ROOT, "brain", "agents",
                                      "HERON-FRG-UPD-008.yaml"))
     named = contract.get("failures") or []
-    check(len(named) == 8, "the contract declares 8 failures")
+    # 9 since 2026-12-04: STALE_APPROVAL, which the code always sent, was
+    # added to the contract (row 5b-2147, D-243 item 1). It is reached below
+    # like the other eight - a declared word nothing reaches still fails.
+    check(len(named) == 9, "the contract declares 9 failures")
     for failure in named:
         check(failure in logic, "the code names %s" % failure)
     unreached = sorted(set(named) - reached)

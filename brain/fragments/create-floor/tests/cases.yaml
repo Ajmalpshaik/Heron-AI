@@ -61,7 +61,32 @@ positive:
       the floor version 3 made, the same findings word for word - the
       foundation check passes an ordinary floor type through untouched
 
+  # VERSION 5, added 2026-12-03 (row 5b-1529, issue #919). NOT RUN - owed as
+  # NEEDS-CHECKING Group RV, RV1 and RV2. Each fails on version 4, which had
+  # no `structural` input and passed false for it.
+  - given: >
+      version 5 - the version 1 rectangle on Level 1, "Floor: Generic 150mm" or
+      the model's own, structural true, on Revit 2024 (the seven-argument
+      Floor.Create) and again on Revit 2020 (NewFloor's last argument)
+    expect: >
+      one floor whose Structural box in Properties is TICKED, and the finding
+      "It is STRUCTURAL - its Structural box reads ticked"; the floor flat, at
+      the level's height
+
+  - given: version 5 - the same rectangle with structural left out
+    expect: >
+      the floor version 4 made, its Structural box NOT ticked, and the same
+      findings word for word - no structural sentence
+
 negative:
+  # VERSION 5, added 2026-12-03 (row 5b-1529). NOT RUN (Group RV, RV2).
+  - given: >
+      version 5 - the same rectangle with a roof type ("Basic Roof: Generic -
+      400mm") and structural true
+    expect: >
+      created the invalid id; findings "... is a roof type, and structural is a
+      floor's setting ... Nothing was created"; no new roof. Version 4 had no
+      such input, so the flag could not be asked of it at all
   # VERSION 4, added 2026-11-20 (row 5b-1383). NOT RUN. Version 3 made this
   # as a plain floor.
   - given: >

@@ -21,17 +21,27 @@ positive:
       whose doors and rooms are in the architectural link
     expect: >
       the host counts unchanged, and a line per link
-      with its door count, the phase used, and any door whose Revit from/to
-      disagrees with the geometry
+      with its door count, the phase used, and any door whose swing and
+      From/To Room differ, both given
 
 negative:
-  - given: a door that has been flipped in the model
+  # VERSION 3 (row 5b-212, issue #923, 2026-12-03). Version 2 expected the
+  # geometry "named as the one to believe" here; the owner's answer is two
+  # facts, never "flipped". NOT RUN - NEEDS-CHECKING Group RW, RW1 and RW2.
+  - given: >
+      a door whose facing was flipped after it was placed, so it swings into
+      the office while its To Room still reads Corridor
     expect: >
-      listed in disagreements, with BOTH readings shown and the geometry named as
-      the one to believe - and NOTHING CORRECTED. THIS IS THE FIRST CASE TO RUN
-      AND THE REASON THE FRAGMENT EXISTS. FromRoom and ToRoom follow the door's
-      facing, so a flipped door reads backwards while the plan looks right, and a
-      version that trusts the properties reports it as correct
+      listed in disagreements as "swings from Office NN into ... ; its From
+      Room is ... and its To Room is Corridor" - BOTH facts, side by side,
+      NOTHING CORRECTED, and the word "flipped" nowhere in the answer. A version
+      that trusts the properties alone reports it as matching; a version that
+      calls it flipped decides for the modeller which setting was meant
+
+  - given: the same door after From/To Room was flipped to match its swing
+    expect: >
+      not in disagreements; its findings line reads the From and To Room with
+      no "swings from" note - the two settings now point the same way
 
   - given: a door in a corridor where the rooms have not been placed
     expect: >
@@ -78,9 +88,8 @@ negative:
 second_route:
   - >
     A door schedule in Revit with the From Room and To Room fields added. That is
-    what this reports - and where a flipped door shows up as a backwards row,
-    which is the case worth comparing against
+    the To Room half of what this reports - compare it row by row
 
   - >
-    Click the door in plan and read which room is which side. On a disagreement,
-    this is the tie-breaker and the geometry should match it
+    Click the door in plan and read which room it swings into. That is the swing
+    half, and "swings from ... into ..." should match it

@@ -441,7 +441,7 @@ Heron should distinguish *"what the user normally likes"* from *"what the user a
 
 > **As built (2026-10-18): nothing said in a chat becomes lasting memory by itself.** What Heron keeps
 > for a project is what the modeller answered when asked: its governing standards, asked once and kept
-> ([D-111](DECISIONS.md)), filed under the model's own id ([D-113](DECISIONS.md), still Proposed). An
+> ([D-111](DECISIONS.md)), filed under the model's own id ([D-113](DECISIONS.md), accepted 2026-12-03). An
 > answer kept for one model is used for another only when the modeller says so
 > (`heron_earlier_answers`). `temporary` is one of six scopes, each its own store (`SCOPES` in
 > [`heron_scope.py`](../brain/heron_scope.py)). `heron_memory.py`, which
@@ -620,6 +620,12 @@ This allows different models later without rebuilding Heron.
 > [row 5b-1839](fragment-issues/row-5b-1839.md)); still no tool the server serves reaches them
 > (`python tools/module-reach.py --list`).
 >
+> **2026-12-03: retired.** [D-198](decisions/D-198.md) item 2 (2026-11-24) removed `heron_router.py`,
+> `heron_provider.py` and `heron_availability.py`; none is in the tree, and the owner closed
+> [row 5b-1839](fragment-issues/row-5b-1839.md) on issue #913 that day as retired. The sentences above
+> about the modules are history. [37](37-the-provider-adapter.md) is marked retired and
+> NEEDS-CHECKING K3 is struck.
+>
 > **Corrected in place** ([D-139](DECISIONS.md#d-139--the-four-parts-of-the-specification-are-corrected-in-place-where-a-fact-is-wrong-or-an-accepted-decision-settled-it-and-the-original-words-stay-beside-the-correction)):
 > the line now has the host choosing and calling the model, with no Model Router in Heron, and the
 > original is folded under it - [D-65](DECISIONS.md) (task to model is the host's, *"Retired from Heron's
@@ -662,7 +668,7 @@ An automated evaluation framework. Every important agent has test cases.
 ```text
 Agent:     Duct Selection Agent
 Test:      Select all ducts
-Expected:  All visible ducts selected
+Expected:  ~~All visible ducts selected~~ All ducts in the model selected - visible in view only when asked
 Result:    PASS
 ```
 
@@ -689,6 +695,12 @@ The equivalent of an employee performance review.
 > back to him: *select all ducts* takes every duct in the model, as the code does and as Revit's own
 > *In Entire Project* does, unless the modeller says *in this view*. *Expected* keeps its words until a
 > decision records the answer (D-139 point 5).
+>
+> **Corrected 2026-12-03 ([D-227](DECISIONS.md), D-139 points 2, 3 and 5):** the owner confirmed Q-78 in issue
+> [#927](https://github.com/Ajmalpshaik/Heron-AI/issues/927), so *Expected* is corrected above, the original struck
+> through beside it. The evidence is the code that selects - `revit_select_by_category` in
+> [`RevitOperations.cs`](../revit/Heron.Revit.Addin/RevitOperations.cs) - and *"select all ducts"* now routes to it
+> alone, taken off the read `filter-elements-by-category` (row 5b-1161).
 
 ## 28. Golden Test Library
 

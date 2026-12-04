@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `room` and `elements` are in scope; leaves
-// `elements`, `outside`, `noPoint` and `doorsAndWindows` behind.
+// `elements`, `outside`, `noPoint`, `doorsAndWindows` and `inCeilingVoid`
+// behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -19,6 +20,22 @@
 // THE ROOM'S LEVEL IS NOT USED AS A FILTER. A room has a height, so services
 // above the ceiling are genuinely inside it, and filtering by level would drop
 // exactly the elements somebody is asking about.
+//
+// VERSION 3 (2026-12-03, rows 5b-175 and 5b-1857, issue #923): AN ELEMENT IN
+// THE CEILING VOID IS IN THE ROOM BELOW IT - the owner's rule, accepted on
+// issue #923 (Q3): plan position at the room's own height, on its own storey.
+// Version 2 asked Revit's volume test at the element's own point, so a
+// diffuser above a room whose Upper Limit stops at the ceiling was OUTSIDE it
+// (NEEDS-CHECKING AJ5, Revit 2024), and a space filter found 0 of 118 duct
+// accessories where COUNT_BY_SPATIAL_CONTAINER put 11 (row 5b-1857). Now an
+// element the volume test leaves out is still in the room when it is in plan
+// of it - asked at the mid-height of the room's own box, then at its location
+// point's height - and sits at or above the room's floor and below the top of
+// its storey: the larger of the next storey level up (Building Story ticked;
+// every level where none is) and the room's own top. A room with no storey
+// level above has no top there, as in COUNT_BY_SPATIAL_CONTAINER. Below the
+// floor is never in it. `inCeilingVoid` names what came in this way. Doors
+// and windows in a wall keep version 2's From Room and To Room.
 //
 // THE NARROWED SET REPLACES `elements`, which is the pipeline's currency.
 //
@@ -63,6 +80,50 @@ if (asRoom != null)
     }
     catch (Exception) { roomPhase = null; }
 }
+
+// VERSION 3: THE ROOM'S OWN BOX, FLOOR AND STOREY TOP, read once. The floor is
+// its location point's height; the top of its storey is the larger of the next
+// storey level up and the box's top, -1 when no storey level is above it.
+var inCeilingVoid = new List<ElementId>();
+var tolerance = 1.0 / 304.8;
+BoundingBoxXYZ roomBox = null;
+try { roomBox = room.get_BoundingBox(null); } catch (Exception) { roomBox = null; }
+double floorZ = roomBox != null ? roomBox.Min.Z : 0.0;
+var floorKnown = roomBox != null;
+try
+{
+    var roomAt = room.Location as LocationPoint;
+    if (roomAt != null && roomAt.Point != null) { floorZ = roomAt.Point.Z; floorKnown = true; }
+}
+catch (Exception) { }
+double storeyTop = -1.0;      // a height above floorZ; -1: no top
+try
+{
+    var ownLevel = room.Level;
+    if (ownLevel != null)
+    {
+        var every = new List<double>();
+        var storeys = new List<double>();
+        foreach (var level in new FilteredElementCollector(room.Document).OfClass(typeof(Level)).Cast<Level>())
+        {
+            every.Add(level.ProjectElevation);
+            Parameter flag = null;
+            try { flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY); } catch (Exception) { flag = null; }
+            if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(level.ProjectElevation);
+        }
+        var at = ownLevel.ProjectElevation;
+        var next = double.MaxValue;
+        foreach (var e in storeys.Count > 0 ? storeys : every)
+            if (e > at + tolerance && e < next) next = e;
+        if (next != double.MaxValue)
+        {
+            storeyTop = next - at;
+            if (roomBox != null) storeyTop = Math.Max(storeyTop, roomBox.Max.Z - floorZ);
+        }
+    }
+}
+catch (Exception) { storeyTop = -1.0; }
+
 var doorsCategory = new ElementId(BuiltInCategory.OST_Doors);
 var windowsCategory = new ElementId(BuiltInCategory.OST_Windows);
 
@@ -165,6 +226,36 @@ foreach (var element in elements)
     {
         noPoint.Add(element.Id);
         continue;
+    }
+
+    // VERSION 3: IN THE CEILING VOID OF THIS ROOM - in plan of it, at or above
+    // its floor and below the top of its storey.
+    if (!within && floorKnown)
+    {
+        var above = point.Z - floorZ;
+        if (above >= -tolerance && (storeyTop < 0 || above < storeyTop - tolerance))
+        {
+            var inPlan = false;
+            try
+            {
+                if (roomBox != null)
+                {
+                    var atMid = new XYZ(point.X, point.Y, (roomBox.Min.Z + roomBox.Max.Z) / 2.0);
+                    inPlan = asRoom != null ? asRoom.IsPointInRoom(atMid) : asSpace.IsPointInSpace(atMid);
+                }
+                if (!inPlan)
+                {
+                    var atFloor = new XYZ(point.X, point.Y, floorZ);
+                    inPlan = asRoom != null ? asRoom.IsPointInRoom(atFloor) : asSpace.IsPointInSpace(atFloor);
+                }
+            }
+            catch (Exception) { inPlan = false; }
+            if (inPlan)
+            {
+                within = true;
+                inCeilingVoid.Add(element.Id);
+            }
+        }
     }
 
     if (within) inside.Add(element);

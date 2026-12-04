@@ -163,7 +163,7 @@ purpose: |
      -> ACTIVATE_DOCUMENT (PROVEN) to the project and revit_use_this_model;
         then LOAD_FAMILY (PROVEN, version 4) with the .rfa's path.
   3. Place it.
-     -> PLACE_FAMILY_INSTANCES (PROVEN) on the ground level at the insertion
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) on the ground level at the insertion
         point; then revit_view_image with elements= the placed mass.
   4. A family changed after it was placed is loaded again with LOAD_FAMILY
      reload=true, on the modeller's yes, and every instance follows.
@@ -208,9 +208,9 @@ purpose: |
 
 utterances:
   - make a mass family for this block
-  - build a conceptual mass of a tower that tapers to the top
-  - model a twisting tower mass for the massing study
-  - make a podium mass with a cut-back corner
+  - build a conceptual mass family of a tower that tapers to the top
+  - model a twisting tower mass family for the massing study
+  - make a podium mass family with a cut-back corner
 
 needs:
   - REPORT_FAMILY_TEMPLATE
@@ -245,3 +245,12 @@ note: >
   capability and its status under every step. Every step is DRAFT until it
   has been run on a real family with a negative case (D-30) - NEEDS-CHECKING
   Group JO.
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family" or "mass".
+offered-when-said:
+  - family
+  - mass

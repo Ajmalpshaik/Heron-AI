@@ -123,7 +123,7 @@ purpose: |
 utterances:
   - select all the ducts
   - highlight them
-  - show me the ones you found
+  - show me the ones you found and select them
   - select the 300x300 dampers
 
 # CAPABILITIES, never fragment ids. A fragment can be replaced, split or

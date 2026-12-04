@@ -216,6 +216,9 @@ compatibility-note: >
 #   "list the view/sheet sets"           -> LIST_SHEET_SETS. A sheet set is
 #                                           WHAT gets exported; a setup is HOW
 #   "export the views to dwg"            -> EXPORT_VIEWS_TO_DWG. A PUBLISH
+#   "what paper sizes can i print"       -> LIST_PAPER_SIZES - what the
+#                                           PRINTER offers; here is each saved
+#                                           setting's paper (2026-12-03)
 
 utterances:
   - list the export setups

@@ -1,0 +1,50 @@
+# D-30: the negative case is what catches "read something and called it the answer".
+# The proof plan is tools/jobs/cad-layers-paper-sizes-2026-12-03.yaml. ON A
+# SCRATCH COPY, never a working model.
+
+positive:
+  - given: >
+      a scratch project with one DWG imported into Level 1 (Current view only)
+      and a second DWG linked into every view, each with layers you can count
+      in Visibility/Graphics > Imported Categories; cadName empty
+    expect: >
+      cadFiles 2; `layers` one line per file - the imported one "imported,
+      placed 1 time(s), current view only", the linked one "linked" - each
+      listing exactly the layer names Imported Categories shows under it;
+      layerCount their sum; skippedImports 0
+
+  - given: the same project, cadName the start of the linked file's name
+    expect: >
+      cadFiles 1, only the linked file's line, layerCount that file's layers
+
+  # Version 2 (row 5b-2132, issue #954).
+  - given: >
+      the same project, cadName the imported file's name, layerNames one of
+      its layers that holds straight lines - A-WALL, spelled as the layer list
+      gives it; Measure two of that layer's line ends in a plan view first
+    expect: >
+      segmentCount the straight segments on that layer (a polyline counted as
+      its pieces); `segments` one line per segment, "<file> | A-WALL: (x, y, z)
+      to (x, y, z)" in millimetres, the first 200, two of them matching the
+      ends measured; the layer names still listed as version 1; nothing drawn
+
+negative:
+  - given: the same project, cadName "ZZZ NO SUCH DRAWING"
+    expect: >
+      cadFiles 0, layers empty, layerCount 0, and a finding naming both files
+      that ARE placed - never the layers of a file not asked for
+
+  - given: >
+      the same project, layerNames "a-wall" (the right layer in the wrong
+      case) and "NO SUCH LAYER"
+    expect: >
+      segmentCount 0, segments empty, and a finding for EACH name saying no
+      line is on a layer called that - never A-WALL's lines for "a-wall"
+
+  - given: a scratch project with no CAD file linked or imported
+    expect: >
+      cadFiles 0, layerCount 0, the finding "This model holds no CAD file",
+      and nothing changed - Edit > Undo shows no entry from this run
+
+second_route:
+  - Visibility/Graphics > Imported Categories, each file expanded, read beside the answer

@@ -86,6 +86,9 @@ contract:
       # A SHAPE THAT WAS NEVER REALLY CLOSED DOES NOT PASS AS ONE THAT WAS.
       role: result
       type: double
+      # In Revit's internal feet (XYZ.DistanceTo between curve ends), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward

@@ -182,3 +182,6 @@ utterances:
   # SET_LINK_ROOM_BOUNDING, a write, on lexical and model. Declared here, where
   # the answer is, as D-86 says; the write's own words are left as they are.
   - which links are room bounding
+  - is the linked architectural model room bounding
+  - is room bounding turned on for this link
+  - does the link bound rooms

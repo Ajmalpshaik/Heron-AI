@@ -11,6 +11,8 @@
 
 **Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971)) - listed settled, not struck.** [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) listed B1, B4 as *already settled, not yet struck*, but this file holds no result for them (read 2026-12-03), and no other document in `docs/` records one. They are left open until a run is written back or the owner says they were seen.
+
 The panel was rebuilt: Heron and Bridge Status are now one split button, and a ribbon that throws
 during `OnStartup` costs the whole add-in. If Heron disappears entirely, this is why.
 

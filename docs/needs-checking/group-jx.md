@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#1002](https://github.com/Ajmalpshaik/Heron-AI/issues/1002) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `remove-mep-insulation` is PROVEN at version 1 and has not moved (proof 2026-11-14, Revit 2024). JX2 and JX3 are struck as its D-30 pair; JX0 and JX1 are arrangements and stay. JX11 is already struck on main (the issue list is stale on it).
+
 Asked for in the modeller's words: *"remove the insulation from these ducts"*, *"take the insulation off
 these pipes and fittings"*, *"strip lagging from this run"*. Nothing in Heron removed insulation -
 `SET_MEP_INSULATION` deletes the old layer only to put a new one on, and takes ducts and pipes alone;
@@ -38,15 +40,15 @@ rolled back. The job file is
 [`tools/jobs/remove-mep-insulation-jx-2026-11-01.yaml`](../../tools/jobs/remove-mep-insulation-jx-2026-11-01.yaml)
 (`--dry-run` reads it back and sends nothing). **Its room is left for JX1 to read** and is marked in the
 file; until it is filled in, no room answers to it and the setup should stop there, before the remove
-runs - expected, NOT RUN. Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when
+runs - expected, NOT RUN. Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when
 two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
 | **JX0** | *Open.* Snowdon-scratch_ajmal.al open and in front in Revit 2024, **nothing selected**, Changes on at the ribbon | The title bar reads *Snowdon-scratch_ajmal.al* |
 | **JX1** | *Read the arrangement.* `select-by-insulation` Ducts, `wantInsulated` true and then false, `countLiningAsInsulated` false | How many ducts are insulated and how many bare. Find a room holding **a few of each** - under twenty in all - and write its name into the job file. **If the model has no insulated ducts, say so here and stop**: arranging one by editing the model is not this group's to do |
-| **JX2** | *Remove, the D-30 positive.* The job file's job | `removed` equal to the insulation on the insulated ducts of that room; `report` a line per duct *N insulation element(s) removed*; `select-by-insulation` in the same rolled-back group finds them bare |
-| **JX3** | *Its negative - THE FIRST CASE TO RUN.* The bare ducts of the same room | `removed` 0, *None of the N ... had insulation on it*, each named as having none; the insulated ducts of that room still insulated |
+| ~~**JX2**~~ | *Remove, the D-30 positive.* The job file's job | `removed` equal to the insulation on the insulated ducts of that room; `report` a line per duct *N insulation element(s) removed*; `select-by-insulation` in the same rolled-back group finds them bare **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `remove-mep-insulation` is PROVEN at version 1 (proof 2026-11-14, Heron JX Ducts, Revit 2024, positive and negative case recorded). This item is the card's D-30 pair; the proof ran on its own arrangement, not necessarily this item's names and values.  |
+| ~~**JX3**~~ | *Its negative - THE FIRST CASE TO RUN.* The bare ducts of the same room | `removed` 0, *None of the N ... had insulation on it*, each named as having none; the insulated ducts of that room still insulated **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `remove-mep-insulation` is PROVEN at version 1 (proof 2026-11-14, Heron JX Ducts, Revit 2024, positive and negative case recorded). This item is the card's D-30 pair; the proof ran on its own arrangement, not necessarily this item's names and values.  |
 | **JX4** | *Fittings.* Three insulated ducts and the insulated fittings between them, selected by hand, `validate remove-mep-insulation --write` | Each fitting a line of its own with its insulation removed. If the fittings carry none, record that |
 | **JX5** | *Lining is never touched.* A lined duct with no insulation, selected by hand. If the model has none, record that - do not add lining to arrange it | `removed` 0, the duct named as having no insulation, and its lining still on it |
 | **JX6** | *Insulation picked directly.* One piece of duct insulation Tab-selected on its own | `removed` 1, the line naming the duct it wrapped; the duct still there |

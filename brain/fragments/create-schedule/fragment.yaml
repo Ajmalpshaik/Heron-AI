@@ -441,3 +441,7 @@ utterances:
   # equipment.
   - make a schedule of the diffusers and grilles
   - create an equipment schedule with these fields
+  # ADDED 2026-12-03, row 5b-2049 (#1422): a schedule of air terminals
+  # reached a family-settings write, a duct accessory one an MEP connect.
+  - make a schedule of the lighting fixtures
+  - create a schedule of all the air terminals

@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#979](https://github.com/Ajmalpshaik/Heron-AI/issues/979) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901))).** `LINK_FAMILY_PARAMETER` moved from version 4 (when rows 5b-1497 and 5b-1498 were written) to PROVEN version 7 (2026-11-24, *TRG_Mechanical Equipment_Air Handling Unit_DX_SKM MAH-0202S2*, Revit 2020: one run on the live model, **no Keep or Discard box and nobody looked** - the owner's Ask to Delete switch was off). `LABEL_FAMILY_DIMENSION` is unchanged at version 3 and `SET_FAMILY_TYPE_VALUES` is PROVEN version 8 (2026-12-02, *Heron Prove Unit*, Revit 2020). None of those proofs flexed a kept family or showed which plane turns, so NE7, NE9 and NE3's level negative are still owed - run NE7 on the cards' current versions.
+
 Found missing on 2026-11-11, when Ajmal PS asked for a family's whole 2D side to be covered while building a
 diffuser family's plan arrows: a symbolic line's, a detail line's, a filled or masking region's or model text's
 Visible could not be linked to a Yes/No family parameter, and no card labelled an ANGLE between two planes. Both
@@ -30,7 +32,7 @@ one file per fragment, so run them one at a time (or read each record before the
 **The model - a SAVED scratch family, never the owner's own families** (not the KDF diffuser, not
 `Diffuser Flow Arrow_DRAFT.rfa`). File, New, Family, the metric Generic Model template, saved as "Heron Link Angle
 Test" under `%TEMP%\heron-work\link-angle`, **Revit 2024** - a filled region in a 3D family needs Revit 2023 and
-a masking region 2024 (`DRAW_FAMILY_FILLED_REGION`'s card). Every call with `HERON_CLIENT_ID=ajmal-pc`,
+a masking region 2024 (`DRAW_FAMILY_FILLED_REGION`'s card). Every call with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 **The arrangement (NE0), made with Heron's own PROVEN tools and KEPT, except one plane drawn by hand:**
@@ -107,7 +109,7 @@ PROVEN** on Run 1's two drafts (the proof block in each card: "Heron Link Detail
 "Heron Link Angle Test", 1,546 elements; Revit 2020, session 33000). **Revit 2024, the same day:** each card
 carries a `proof.releases` entry signed by Ajmal PS - "R24 Generic", Revit 2024, session 13164, both halves
 rolled back; the link on a symbolic line, a masking region and model text, the angle at 150 degrees (the 2024
-section of the [work note](../work-notes/investigations/2026-11-11-family-2d-capabilities.md)). That is the other
+section of the work note *(retired 2026-12-04, row 5b-2146 - its findings on the cards it names and in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*). That is the other
 release NE8 asked for, on scratch files made for it and not on a copy of NE0, so NE8 is left as written. Still
 open: NE7 (the kept flex), NE9 (second routes), and NE3's own negative - a level refused by name. "Both are DRAFT again" and "Nothing here has run
 in Revit", above, were true on 2026-11-11.

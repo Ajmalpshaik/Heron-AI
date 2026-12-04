@@ -286,3 +286,15 @@ utterances:
   # connection's type, which this card changes; see the STEEL CONNECTIONS
   # block above.
   - change these connections to Clip angle
+  # ADDED 2026-12-04, row 5b-2170 (issue #1784). A type of ANOTHER family of
+  # the same category is a type change too - the type selector's swap, in
+  # place. On main the owner's "replace these openings with the <new> family
+  # at the same place" reached EDIT_TEXT_VALUES and no need of
+  # replace-in-place-family was in the first five, so that method was not
+  # named (NEEDS-CHECKING GC2). Measured main against this branch, lexical:
+  # tests/data/routing-sentences-2026-12-04-replace-family.yaml. The third
+  # is the owner's sentence with "new" for his family name: without it his
+  # own family name moved this card out of the first five again.
+  - replace these with another family at the same place
+  - replace these with the other family
+  - replace these openings with the new family at the same place

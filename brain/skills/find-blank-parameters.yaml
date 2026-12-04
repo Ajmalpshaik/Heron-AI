@@ -86,7 +86,7 @@ purpose: |
         read, the modeller says which is meant).
   5. Turn the blank and absent lists into sentences a modeller can act on,
      keeping the two apart.
-     -> DESCRIBE_BLANK_PARAMETERS (DRAFT), expect_from naming step 4's
+     -> DESCRIBE_BLANK_PARAMETERS (PROVEN), expect_from naming step 4's
         read: `findings`, `flagged`. A DRAFT
         read runs and says DRAFT - check its sentences against step 4's
         lists before they are read out.
@@ -137,10 +137,10 @@ purpose: |
 
 # The words Ajmal actually says, not the words the technique is named after.
 utterances:
-  - which ducts have no system name
+  - which ducts have no system name - find the blank parameters
   - find the blank parameters
-  - what is missing before I issue this
-  - check for empty values
+  - what is missing before I issue this - find the blank parameters
+  - check for empty values and find the blank parameters
 
 # CAPABILITIES, never fragment ids. A fragment can be replaced, split or
 # retired without this file changing - that is what the registry is for.

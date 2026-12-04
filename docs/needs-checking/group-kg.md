@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `create-mep-placeholder` and `convert-mep-placeholders` are PROVEN at version 1 (2026-11-13 and 2026-11-14, Revit 2020), unmoved; `create-duct`, `create-pipe`, `create-flex-pipe` and `create-electrical-run` were retired on 2026-11-01 (commit d0d7ca68, #777). KG8 is already struck on main (the issue list is stale on it).
+
 Asked for in the modeller's words: *"draw a duct placeholder from here to here"*, *"rough in the pipe
 route as placeholders"*, *"convert these placeholders to real ducts"*, *"turn the pipe placeholders into
 pipes"* - Revit's Systems > Duct Placeholder and Pipe Placeholder, and Modify > Convert Placeholder.
@@ -47,7 +49,7 @@ returned by what it is, and looks again at every placeholder it handed in.
 one the MEP batches of 2026-10-18 ran on: Supply Air, `Rectangular Duct: Default`, Domestic Cold Water and
 Level 1 are known there. **The pipe type's name is not known here.** Every run rolled back. The job file is
 [`tools/jobs/mep-placeholders-kg-2026-11-01.yaml`](../../tools/jobs/mep-placeholders-kg-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |

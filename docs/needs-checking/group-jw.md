@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `edit-mep-system` is PROVEN at version 2 (2026-11-14, Revit 2020); `report-mep-pressure-drop` went from version 2 to 3 (PROVEN 2026-11-26). The proof is a general case; no row of this group is recorded as run.
+
 Asked for in the modeller's words: *"add these diffusers to Supply Air 2"*, *"take this terminal out of
 the system"*, *"add these sprinklers to the FP system"*, *"remove this pipe run from Domestic Cold Water
 1"*. Nothing in Heron edited a system that exists - `CREATE_MEP_SYSTEM` makes a new one from elements on
@@ -36,7 +38,7 @@ happens to that duct's system (JW9).
 job file is [`tools/jobs/edit-mep-system-jw-2026-11-01.yaml`](../../tools/jobs/edit-mep-system-jw-2026-11-01.yaml)
 (`--dry-run` reads it back and sends nothing). **Its room is left for JW1 to read** and is marked in the
 file; until it is filled in, no room answers to it and the setup should stop there, before the edit
-runs - expected, NOT RUN. Every line below with `HERON_CLIENT_ID=ajmal-pc`, `--session <process id>` when two Revits are connected, and
+runs - expected, NOT RUN. Every line below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits are connected, and
 `< /dev/null`.
 
 | # | Run | Look for |

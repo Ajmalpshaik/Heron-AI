@@ -19,7 +19,19 @@ capability: PLACE_ACCESSORY_ON_RUN
 # is joined to the accessory end on that half's side; a vertical run is not
 # turned, and notTurned says so. Version 1's proof below is kept as the
 # record; its C# moved, so it is DRAFT until NEEDS-CHECKING Group OR runs.
-version: 2
+# VERSION 3 (2026-12-04) - row 5b-2164, issue #1765. On Revit 2020 ten joined
+# ducts in a callout were all rolled back: two carried a tap ("The Tap must be
+# attached to duct") and four halves came out "in the opposite direction".
+# Revit posts those as the job is kept, too late to catch (D-193), so a run
+# that would raise one is now found BEFORE it is changed and left alone: a run
+# with a tap (a joined connector that is not one of its ends) is not cut, and
+# a run whose half would turn round once joined - the accessory's end at or
+# past that half's far end - is cut and placed inside a SubTransaction of its
+# own that is rolled back before anything is joined. Both are named in
+# refused, with the reason in refusedWhy (new), and the other runs go on. The
+# cause on the owner's ducts was read from Revit's messages and the code, not
+# watched; NEEDS-CHECKING Group OR, OR30.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -94,6 +106,12 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refusedWhy
+      # Version 3 (row 5b-2164). One line for each run in `refused`, naming
+      # it and why it was left as it was - a tap on it, a half that would turn
+      # round, or Revit declining the cut. Accounting, never a find (D-52).
+      role: accounting
+      type: IList<string>
     - name: notTurned
       # Version 2. Runs whose accessory was left as placed - a vertical run,
       # or Revit refusing the turn - one line each, with the run's id (D-52).

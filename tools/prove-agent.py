@@ -173,7 +173,9 @@ def _code(path):
 def source_of(agent_id, operation=None):
     """The add-in file a NEW draft is fingerprinted on, or None.
 
-    One fingerprint covers one file. With one file claiming the agent it is
+    The file a draft names as `source:` - where its operation is. Since
+    2026-12-03 the FINGERPRINT is over every claiming file (fingerprint_all);
+    before then it covered only this one. With one file claiming the agent it is
     that file. With several, it is the one the OPERATION is in, found the way
     the add-in itself finds it and never by a name that happens to match:
 
@@ -229,8 +231,9 @@ def uncovered(agent_id, source):
     in RevitViews.cs - so that proof read STALE when the picture code changed
     and would have read current through any change to the listing itself.
     Saying which files a fingerprint does not see is the least a reader is
-    owed. That one fingerprint covers one file at all is row 5b-1552's open
-    half, and the owner's with row 5b-1340.
+    owed. Since 2026-12-03 a NEW draft fingerprints every claiming file
+    (`fingerprint_all`, row 5b-1552), so this is read only for a record
+    signed before then, which names one `source:` and is never rewritten.
     """
     here = os.path.abspath(source) if source else None
     return [os.path.relpath(path, ROOT).replace(os.sep, "/")
@@ -290,13 +293,153 @@ def fingerprint(path):
     return h.hexdigest()[:16]
 
 
+def fingerprint_all(agent_id):
+    """(hash, [repository paths]) over EVERY file that claims the agent.
+
+    ONE PROOF WATCHES EVERY FILE THAT CLAIMS THE AGENT - the owner's answer
+    on issue #913, 2026-12-03 (row 5b-1552). A change in any of them can
+    change what was proved, and STALE is the safe direction: a proof read
+    current through a change to the file its operation is in is the danger
+    the row found. Each file is hashed as `fingerprint` hashes one -
+    repository path, `/` separators, `\\n` endings - in path order, so the
+    number is a fact about the code and not about the machine. A draft
+    written from that day records the files as `sources:`; a record without
+    them is read the old way, against its one `source:` (signed proofs are
+    never rewritten).
+    """
+    files = claimants(agent_id)
+    if not files:
+        return None, []
+    rels = sorted(os.path.relpath(path, ROOT).replace(os.sep, "/")
+                  for path in files)
+    h = hashlib.sha256()
+    for rel in rels:
+        with io.open(os.path.join(ROOT, *rel.split("/")), "rb") as fh:
+            raw = fh.read()
+        text = raw.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+        h.update(rel.encode("utf-8"))
+        h.update(b"\0")
+        h.update(text.encode("utf-8"))
+        h.update(b"\0")
+    return h.hexdigest()[:16], rels
+
+
+def recorded_sources(body):
+    """The `sources:` a whole-agent record names, or None for an old one."""
+    value = (body or {}).get("sources")
+    if isinstance(value, list) and value:
+        return sorted(str(one).strip() for one in value)
+    return None
+
+
+def release_of(bridge):
+    """The Revit release a session reports, as `Revit 2024`, or None.
+
+    Row 5b-1546 (b): a signed agent proof named its models and no release,
+    while a fragment's proof carries `proof.releases` (D-131). The release is
+    the one the session itself reports, as batch-prove records it - never
+    typed, never guessed."""
+    value = str(getattr(bridge, "revit_version", "") or "").strip()
+    return ("Revit %s" % value) if value else None
+
+
+def judge(agent, body):
+    """(verdict, detail) for one recorded proof, read against the tree now.
+
+    verdict is CURRENT, STALE or NO FILE. `detail` is a dict: `why` (a
+    sentence for a STALE one), `orphaned` (old records whose signed file is
+    gone), and `rest` (files an OLD one-file record does not see).
+    """
+    detail = {"why": "", "orphaned": None, "rest": [], "read_as": None}
+    signed = recorded_sources(body)
+    if signed is not None:
+        now, files = fingerprint_all(agent)
+        if not files:
+            return "NO FILE", detail
+        if files != signed:
+            added = [f for f in files if f not in signed]
+            gone = [f for f in signed if f not in files]
+            detail["why"] = ("the files claiming it are not the ones it was "
+                             "signed on%s%s" % (
+                                 "; now also %s" % ", ".join(added) if added else "",
+                                 "; no longer %s" % ", ".join(gone) if gone else ""))
+            return "STALE", detail
+        if now != body.get("fingerprint"):
+            detail["why"] = ("a file claiming it changed after the proof was "
+                             "signed (%s)" % ", ".join(files))
+            return "STALE", detail
+        return "CURRENT", detail
+
+    # AN OLD ONE-FILE RECORD, read against the file it was SIGNED for
+    # (row 5b-1552's first half).
+    source = signed_source(agent, body)
+    if source is None:
+        return "NO FILE", detail
+    read_as = os.path.relpath(source, ROOT).replace(os.sep, "/")
+    detail["read_as"] = read_as
+    recorded = str(body.get("source") or "").strip()
+    if recorded and recorded != read_as:
+        # THE FILE IT WAS SIGNED ON IS NOT THERE TO READ - gone, or it
+        # stopped claiming the agent - so signed_source() fell back to a
+        # file this proof was never of. That is stale whatever a hash
+        # says, and every line about it names the file that WAS signed,
+        # never the one read in its place.
+        gone = not os.path.isfile(os.path.join(ROOT, *recorded.split("/")))
+        detail["orphaned"] = (recorded,
+                              "is gone" if gone else
+                              "no longer claims this agent",
+                              [read_as] + uncovered(agent, source))
+        return "STALE", detail
+    detail["rest"] = uncovered(agent, source)
+    if fingerprint(source) != body.get("fingerprint"):
+        detail["why"] = "its source changed after the proof was signed"
+        return "STALE", detail
+    return "CURRENT", detail
+
+
+def proof_state(agent_id):
+    """What an ADD-IN agent's status is: its signed proof, read now.
+
+    THE SIGNED PROOF IS THE STATUS - the owner's answer on issue #913,
+    2026-12-03 (row 5b-1340). Until then the status was the `Heron-Status:`
+    line in the agent's `.cs` header, and `fingerprint` hashes that file, so
+    editing the line to PROVEN made the very proof that justified it read
+    STALE: no add-in agent could ever be promoted. Now the header line does
+    not decide. An add-in agent reads PROVEN while a proof in
+    brain/agent-proofs/ is signed by a person (`by:` not empty) and is
+    CURRENT; anything else reads DRAFT, with the reason.
+
+    Returns {"state": "PROVEN" or "DRAFT", "why": str, "proof": path or None}.
+    """
+    path = proof_path(agent_id)
+    if not os.path.isfile(path):
+        return {"state": "DRAFT", "why": "no signed proof", "proof": None}
+    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+    body = read_yaml(path) or {}
+    if not str(body.get("by") or "").strip():
+        return {"state": "DRAFT", "why": "its proof is not signed",
+                "proof": rel}
+    verdict, detail = judge(agent_id, body)
+    if verdict == "CURRENT":
+        return {"state": "PROVEN",
+                "why": "a current proof signed by %s on %s"
+                       % (body.get("by"), body.get("date") or "?"),
+                "proof": rel}
+    if verdict == "NO FILE":
+        return {"state": "DRAFT", "why": "nothing in revit/ claims it",
+                "proof": rel}
+    why = detail.get("why") or "the file it was signed on moved"
+    return {"state": "DRAFT", "why": "its proof is STALE - %s" % why,
+            "proof": rel}
+
+
 # --------------------------------------------------------------------------
 # talking to Revit
 
 def bridges(client_id=None):
     """Every live Revit the bridge can see.
 
-    A TOOL may import the client; `brain` may not, and D-48 says so - which is
+    A TOOL may import the client; `brain` may not, and docs/02 section 7 says so - which is
     the whole reason this file is in tools/ rather than brain/, following
     tools/batch-prove.py rather than inventing a new arrangement.
 
@@ -666,9 +809,9 @@ def cmd_track(args):
         "be: this agent describes whatever model it is handed, so no input "
         "makes it correctly return nothing. D-53 tracking is the substitute "
         "and it is what the two runs above are")
-    one_file = uncovered_gap(args.agent, source)
-    if one_file:
-        gaps.append(one_file)
+    # EVERY FILE CLAIMING THE AGENT IS FINGERPRINTED (row 5b-1552), so no
+    # file goes unwatched and there is no ONE FILE gap to carry any more.
+    whole, every = fingerprint_all(args.agent)
 
     draft = {
         "agent": args.agent,
@@ -684,9 +827,15 @@ def cmd_track(args):
         "date": datetime.date.today().isoformat(),
         "by": "",
         "source": os.path.relpath(source, ROOT).replace(os.sep, "/"),
-        "fingerprint": fingerprint(source),
-        "first_model": "%s, session %s" % (where_a, args.first),
-        "second_model": "%s, session %s" % (where_b, args.second),
+        "sources": every,
+        "fingerprint": whole,
+        "first_model": "%s, %s, session %s" % (
+            where_a, release_of(first) or "release not reported", args.first),
+        "second_model": "%s, %s, session %s" % (
+            where_b, release_of(second) or "release not reported", args.second),
+        "releases": ", ".join(sorted({r for r in (release_of(first),
+                                                  release_of(second)) if r}))
+                    or NOT_ESTABLISHED,
         "moved": ", ".join("%s: %s -> %s" % (k, x, y) for k, x, y in moved[:12])
                  or NOT_ESTABLISHED,
         "held_same": ", ".join("%s: %s" % (k, v) for k, v in same[:8]) or "(none)",
@@ -944,9 +1093,9 @@ def cmd_vary(args):
             "met by D-53 tracking rather than by an empty case. If the model "
             "has a value of this argument it holds none of, adding it would "
             "be stronger")
-    one_file = uncovered_gap(args.agent, source)
-    if one_file:
-        gaps.append(one_file)
+    # EVERY FILE CLAIMING THE AGENT IS FINGERPRINTED (row 5b-1552), so no
+    # file goes unwatched and there is no ONE FILE gap to carry any more.
+    whole, every = fingerprint_all(args.agent)
 
     draft = {
         "agent": args.agent,
@@ -956,8 +1105,11 @@ def cmd_vary(args):
         "date": datetime.date.today().isoformat(),
         "by": "",
         "source": os.path.relpath(source, ROOT).replace(os.sep, "/"),
-        "fingerprint": fingerprint(source),
-        "first_model": "%s, session %s" % (where, args.session),
+        "sources": every,
+        "fingerprint": whole,
+        "first_model": "%s, %s, session %s" % (
+            where, release_of(bridge) or "release not reported", args.session),
+        "releases": release_of(bridge) or NOT_ESTABLISHED,
         "second_model": "(not used - the INPUT was varied, not the model)",
         "moved": "; ".join("%s -> %s" % (r["input"], r["value"]) for r in rows),
         "held_same": "(n/a - this is an input-varied tracking set)",
@@ -1018,7 +1170,9 @@ def cmd_accept(args):
 
     body["by"] = args.by.strip()
     body["date"] = datetime.date.today().isoformat()
-    body["heron-status"] = "DRAFT"          # promotion stays a separate act
+    # The RECORD file's own header, not the agent's status - the agent's
+    # status is read from this record by proof_state (row 5b-1340).
+    body["heron-status"] = "DRAFT"
 
     # REFUSE BEFORE ANYTHING MOVES. The draft below is deleted on the way
     # out, so a write that quietly mangles a field would take the evidence
@@ -1055,8 +1209,14 @@ def cmd_accept(args):
       % os.path.relpath(proof_path(args.agent), ROOT).replace(os.sep, "/"))
     w("  signed by %s\n" % body["by"])
     w("\nThe draft is gone - one fact, one home.\n")
-    w("`heron-status` in the agent's own file is UNCHANGED. Promoting it is a\n"
-      "separate, deliberate act, and it is yours.\n")
+    # THE SIGNED PROOF IS THE STATUS since 2026-12-03 (row 5b-1340): the
+    # agent's `.cs` header is not edited, by this tool or by hand, and the
+    # register reads PROVEN for as long as this proof stays current.
+    state = proof_state(args.agent)
+    w("The agent now reads %s in the register (%s). Its `.cs` header is not\n"
+      "edited: the signed proof is the status, and it lasts while the proof\n"
+      "stays current - `python tools/prove-agent.py check`.\n"
+      % (state["state"], state["why"]))
     return 0
 
 
@@ -1065,41 +1225,26 @@ def cmd_check(_args):
     if not os.path.isdir(PROOFS):
         w("No proofs recorded yet.\n")
         return 0
-    stale, fine, missing, partial, orphaned = [], [], [], [], {}
+    stale, fine, missing, partial, orphaned, why = [], [], [], [], {}, {}
     for name in sorted(os.listdir(PROOFS)):
         if not name.endswith(".yaml"):
             continue
         agent = name[:-5]
         body = read_yaml(proof_path(agent))
-        # THE FILE IT WAS SIGNED FOR, not whichever file claiming the agent
-        # sorts first today (row 5b-1552).
-        source = signed_source(agent, body)
-        if source is None:
+        verdict, detail = judge(agent, body)
+        if verdict == "NO FILE":
             missing.append(agent)
             continue
-        read_as = os.path.relpath(source, ROOT).replace(os.sep, "/")
-        recorded = str(body.get("source") or "").strip()
-        if recorded and recorded != read_as:
-            # THE FILE IT WAS SIGNED ON IS NOT THERE TO READ - gone, or it
-            # stopped claiming the agent - so signed_source() fell back to a
-            # file this proof was never of. That is stale whatever a hash
-            # says, and every line about it names the file that WAS signed,
-            # never the one read in its place.
-            gone = not os.path.isfile(os.path.join(ROOT, *recorded.split("/")))
-            orphaned[agent] = (recorded,
-                               "is gone" if gone else
-                               "no longer claims this agent",
-                               [read_as] + uncovered(agent, source))
+        if detail["orphaned"]:
+            orphaned[agent] = detail["orphaned"]
+        if verdict == "STALE":
             stale.append(agent)
-            continue
-        now = fingerprint(source)
-        if now != body.get("fingerprint"):
-            stale.append(agent)
+            why[agent] = detail["why"]
         else:
             fine.append(agent)
-        rest = uncovered(agent, source)
-        if rest:
-            partial.append((agent, read_as, body.get("operation"), rest))
+        if detail["rest"] and not detail["orphaned"]:
+            partial.append((agent, detail["read_as"], body.get("operation"),
+                            detail["rest"]))
     w("\n%d proof(s): %d current, %d STALE, %d whose source is gone\n"
       % (len(fine) + len(stale) + len(missing), len(fine), len(stale),
          len(missing)))
@@ -1112,8 +1257,9 @@ def cmd_check(_args):
                  "s" if len(now_claim) == 1 else "",
                  "it" if len(now_claim) == 1 else "them"))
             continue
-        w("  STALE    %s - its source changed after the proof was signed\n"
-          % agent)
+        w("  STALE    %s - %s\n"
+          % (agent, why.get(agent) or "its source changed after the proof "
+             "was signed"))
     for agent in missing:
         w("  NO FILE  %s - nothing in revit/ claims it any more\n" % agent)
     # NOT A VERDICT, AND IT MOVES NO EXIT CODE. A fingerprint is of one file;

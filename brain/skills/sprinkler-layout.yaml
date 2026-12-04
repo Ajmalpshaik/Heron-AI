@@ -102,14 +102,14 @@ purpose: |
   3. THE STEP WAY - when the modeller asks for it, or the panel cannot be
      used:
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the rooms or spaces, then
-        READ_ROOM_GEOMETRY (DRAFT) for each one's boundary, holes, area and
+        READ_ROOM_GEOMETRY (PROVEN) for each one's boundary, holes, area and
         height - a read that runs and says DRAFT; check the area against the
         room's own.
      -> no Heron tool yet: the head points - a grid inside the boundary at
         Stage 1's spacing and wall distances - are worked out by the chat in
         millimetres and shown as a count and a spacing; the modeller says yes
         to them.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), with `symbol` the sprinkler type,
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), with `symbol` the sprinkler type,
         `points` and `level`: one call, one undo entry.
 
   STAGE 3 - VERIFY
@@ -183,10 +183,12 @@ utterances:
   # from the skill's DECLARED risk, so a question sitting in a MODIFY skill is
   # invisible to it by construction. A declaration cannot make a question safe.
   - how many sprinklers do I need
-  - how many sprinklers for this room
   - check my sprinkler spacing
   - lay out the heads
-  - there is a beam in the room
+  # "how many sprinklers for this room" was here and is gone (2026-12-03, the
+  # owner's answer on issue #1542): a count is never a layout - it is
+  # count-elements' sentence.
+  - lay out the heads, there is a beam in the room
   - pendent or upright here
 
 # CAPABILITIES, never fragment ids. A fragment can be replaced, split or

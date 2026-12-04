@@ -1197,11 +1197,17 @@ def test_loads():
     server = tools.server_text()
     fin = server[server.index("def _loads_finalize("):]
     fin = fin[:fin.index(chr(10) + "def ", 10)]
-    check("_apply_table(rows, identity)" in fin
-          and fin.index("_apply_table(rows, identity)") < fin.index('"SET_AIR_TERMINAL_FLOW"')
-          and "moved = _moved_since(identity)" in fin,
-          "Finalize writes the Spaces through the table's own Apply first, then the "
-          "diffusers, each refused when the chat has moved to another model")
+    # D-195, accepted 2026-12-03 (row 5b-314): the Spaces are no longer a
+    # write of their own through the table's Apply. They are the FIRST STEP of
+    # the one request that writes the diffusers, and must apply - one undo
+    # entry. tests/test_loads_finalize.py runs it; this reads the order.
+    space_step = fin.find('("SET_PARAMETER_VALUES_BY_ID", "rows=" + line, "applied")')
+    check(space_step != -1 and space_step < fin.index('"SET_AIR_TERMINAL_FLOW"')
+          and "steps=steps)" in fin
+          and "moved = _moved_since(identity)" in fin
+          and fin.index("moved = _moved_since(identity)") < fin.index("steps=steps)"),
+          "Finalize writes the Spaces first, then the diffusers, as ONE request (D-195), "
+          "refused when the chat has moved to another model")
     check(tools.COMPANION_ACTIONS.get("companion_loads_finalize") == (tools.MODIFY,
                                                                       "run_fragment_write"),
           "Finalize is declared MODIFY through run_fragment_write")
@@ -1210,7 +1216,9 @@ def test_loads():
     # Review I9 and I10: Finalize reads the model again and refuses a changed
     # one; it counts the undo entries it actually made.
     reread = fin.find('"REPORT_SPACE_ENVELOPE"')
-    check(reread != -1 and reread < fin.index("_apply_table(rows, identity)")
+    # The write is the one request since D-195 (2026-12-03), no longer
+    # _apply_table: the model is read again before it.
+    check(reread != -1 and reread < fin.index("steps=steps)")
           and "LOADS.fingerprint(fresh) != LOADS.fingerprint(takeoff)" in fin,
           "Finalize reads the model again and refuses if its geometry changed")
     check("Two undo entries in Revit:" not in fin and "entries += 1" in fin,
@@ -1473,12 +1481,13 @@ def test_finalize_asks_for_nothing_by_typed_ids():
     check("elementIds=" not in fin and "FILTER_ELEMENTS_BY_ID" not in fin,
           "Finalize asks the add-in for no element by a typed id")
     at = fin.find('"SET_AIR_TERMINAL_FLOW"')
+    # D-195: the filter is a STEP of the diffusers' request now, so the
+    # card binds what it left inside the same run - no expect_from.
     check(at != -1 and '"FILTER_ELEMENTS_BY_CATEGORY"' in fin
-          and -1 < fin.find("category=Air Terminals") < at
-          and "filter-elements-by-category where category=Air Terminals" in fin,
+          and -1 < fin.find("category=Air Terminals") < at,
           "the diffusers are found by category on each calculated Space's level, and the "
           "file of ids picks which are written")
-    applied = fin.find("_apply_table(rows, identity)")
+    applied = fin.find("steps=steps)")
     check(applied != -1 and fin.find('"REPORT_SPACE_ENVELOPE"', applied) != -1
           and "LOADS.read_back(rows, " in fin,
           "the read-back reads the take-off again after the write and compares it value by value")

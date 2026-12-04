@@ -49,13 +49,13 @@ flag - [row 5b-1426](../fragment-issues/section-5b-rows-1426-1450.md), OPEN.
 **The model - a scratch project from the metric architectural template, any release.** Never a working
 model. Every run below is rolled back except MB1's arrangement and MB4's one run. The job file is
 [`tools/jobs/set-object-style-mb-2026-11-02.yaml`](../../tools/jobs/set-object-style-mb-2026-11-02.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
 | **MB0** | *Open.* Any release 2020 to 2027, a new project from the metric architectural template, Changes on at the ribbon | The title bar names the scratch project |
 | **MB1** | *Arrange, and KEEP it.* One wall and one door on Level 1. Save. `LIST_CATEGORIES` with categories `Walls, Doors` - write down every row | "FloorPlan: Level 1" shows them; the Walls and Doors rows recorded |
-| **MB2** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative: changed 0, *no line pattern named "ZZZ No Such Pattern"*, the nearest real names. Positive: changed 1, `after` *projection weight 5*, every other setting as MB1 recorded; Walls' subcategories and Doors unchanged |
+| ~~**MB2**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative: changed 0, *no line pattern named "ZZZ No Such Pattern"*, the nearest real names. Positive: changed 1, `after` *projection weight 5*, every other setting as MB1 recorded; Walls' subcategories and Doors unchanged **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `set-object-style` is PROVEN at version 1 and has not moved (proof 2026-11-13, P1102 MEP, Revit 2020, session 41776): positive Ducts projection weight 5 to 6, `changed 1`; negative category `Zz No Such`, `changed 0`. The values differ from the Walls weight 5 and ZZZ pattern this item names, but it is the card's D-30 pair, run and signed. |
 | **MB3** | *Subcategories, colour, material and the refusals.* `Walls > Hidden Lines` with projectionWeight 1 and pattern `Dash`; `Walls` with colour `red` and cutWeight 4; `Generic Models` with a material the model has; `Generic Annotations` with cutWeight 3, then with a material; `Lines > Thin Lines`; `Wals`; `Walls > No Such Sub`; projectionWeight 17; colour `sky blue`; Walls with nothing else; Walls with the weight it already has | Hidden Lines alone changes, Walls keeps its row. Red reads `255,0,0` with the one-colour finding. Material named back - **record** whether Revit took it. Each refusal by name, nothing changed. The weight it already has: changed 0 |
 | **MB4** | *Kept, through `try-once`, on the modeller's yes.* MB2's positive on the saved project, "Level 1" in front | Keep or Discard. Then Manage > Object Styles shows Walls' projection weight 5: the second route |

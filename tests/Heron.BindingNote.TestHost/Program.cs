@@ -159,6 +159,17 @@ namespace Heron.BindingNote.TestHost
                   "a narrower system type is not one of the two spellings, so still refused");
             Check(HeronBindingNote.AbsentValue("FamilyInstance", "true") == null,
                   "and neither is a family instance - its blank is the resolver's own");
+            // 2026-12-03 (WN-67): A CURTAIN WALL TYPE OR A CURTAIN SYSTEM TYPE
+            // MARKED OPTIONAL BINDS NULL - REPORT_CURTAIN_WALL_TYPE version 3
+            // reads one of the two. Only when marked, and only those two.
+            Check(HeronBindingNote.AbsentValue("WallType", "true") == "null",
+                  "an absent WallType marked optional binds null");
+            Check(HeronBindingNote.AbsentValue("CurtainSystemType", "true") == "null",
+                  "an absent CurtainSystemType marked optional binds null");
+            Check(HeronBindingNote.AbsentValue("WallType", null) == null,
+                  "a WallType NOT marked optional is still refused - CREATE_WALL's is the caller's to name");
+            Check(HeronBindingNote.AbsentValue("FloorType", "true") == null,
+                  "and a floor type is not one of the two spellings, so still refused");
 
             // FRAGMENT-ISSUES row 5b-1320, the other half: A VALUE LEFT EMPTY
             // IS A VALUE LEFT OUT, when the card says it may be. inViewOnly=
@@ -278,6 +289,8 @@ namespace Heron.BindingNote.TestHost
             TakenBack();
             StoppedPartWay();
             SetupFirst();
+            SetupMadeTypes();
+            LinkedRead();
 
             Console.WriteLine();
             if (Failures.Count > 0)
@@ -288,6 +301,89 @@ namespace Heron.BindingNote.TestHost
             Console.WriteLine("PASSED - " + _checks + " checks. A partial revival no longer");
             Console.WriteLine("reads like a deliberate narrowing.");
             return 0;
+        }
+
+        /// <summary>
+        /// OPEN-QUESTIONS Q-111, answered (a) on 2026-12-03: a reading tool
+        /// whose card says `linked: read` takes elements a step found in a
+        /// linked model; every other need keeps the row-75 refusal word for
+        /// word. By reflection, for Foreign's reason: against the code before
+        /// this, none of these rules exists and every check below fails.
+        /// </summary>
+        private static void LinkedRead()
+        {
+            Console.WriteLine();
+            Console.WriteLine("Only a reading tool that says so takes a linked model's elements (Q-111)");
+            const BindingFlags Rule = BindingFlags.NonPublic | BindingFlags.Static;
+            var takesRule = typeof(HeronBindingNote).GetMethod("TakesLinked", Rule);
+            var refuseRule = typeof(HeronBindingNote).GetMethod("LinkedRefusal", Rule);
+            var placementRule = typeof(HeronBindingNote).GetMethod("NoPlacement", Rule);
+            var oldRule = typeof(HeronBindingNote).GetMethod("CarriedFromElsewhere", Rule);
+            Check(takesRule != null && refuseRule != null && placementRule != null,
+                  "the binder has rules for a need that opts in to a linked model's elements");
+
+            Func<string, bool, bool, bool> takes = (word, reading, list) =>
+                takesRule != null && (bool)takesRule.Invoke(null, new object[] { word, reading, list });
+
+            // WHO MAY TAKE THEM: the word, on a read, on an element list.
+            Check(takes("read", true, true), "`linked: read` on a read of an element list opts in");
+            Check(takes(" read ", true, true), "spaces round the word do not matter");
+            Check(!takes(null, true, true), "a need that says nothing does not opt in");
+            Check(!takes("", true, true), "nor one that says it empty");
+            Check(!takes("Read", true, true), "the word is spelt one way only");
+            Check(!takes("placement", true, true), "`placement` is not `read`");
+            Check(!takes("read", false, true),
+                  "the WRITE path never opts in, whatever the card says");
+            Check(!takes("read", true, false),
+                  "an id list never opts in - its tool would look the ids up in this model");
+
+            const string Link = "Snowdon Towers Sample Structural";
+            const string Host = "Snowdon-scratch_ajmal.al";
+            var documents = new List<string> { Link };
+            Func<bool, string, string> refuse = (optsIn, unusable) =>
+                refuseRule == null ? null : (string)refuseRule.Invoke(null, new object[]
+                {
+                    "elements", "IList<Element>", "from select-from-link", documents, Host,
+                    optsIn, unusable,
+                });
+            var before = oldRule == null ? null : (string)oldRule.Invoke(null, new object[]
+            {
+                "elements", "IList<Element>", "from select-from-link", documents, Host,
+            });
+
+            // EVERY CARD THAT DID NOT OPT IN: the old refusal, word for word.
+            var kept = refuse(false, null);
+            Check(kept != null && before != null && kept == before,
+                  "a need that did not opt in is refused exactly as before");
+
+            // OPTED IN, AND THE LINK COULD BE OPENED: bound, not refused.
+            Check(refuseRule != null && refuse(true, null) == null,
+                  "a need that opted in, with its link open, is not refused");
+
+            // OPTED IN, AND THE LINK COULD NOT BE OPENED: refused in its own words.
+            var twice = refuse(true, "that file is linked here 2 times") ?? "";
+            Check(twice.IndexOf("NOTHING WAS BOUND", StringComparison.Ordinal) >= 0,
+                  "an opted-in need whose link cannot be opened is still refused - nothing bound");
+            Check(twice.IndexOf("linked here 2 times", StringComparison.Ordinal) >= 0
+                  && twice.IndexOf("'" + Link + "'", StringComparison.Ordinal) >= 0,
+                  "and says why, naming the linked model - got \"" + twice + "\"");
+            Check(twice != before, "in words of its own, not the old refusal's");
+
+            // WHICH PLACEMENT.
+            Func<int, int, string> placement = (placed, matching) =>
+                placementRule == null ? "no rule" : (string)placementRule.Invoke(null, new object[] { placed, matching });
+            Check(placement(1, -1) == null, "a file placed once names its placement");
+            Check(placement(2, 1) == null,
+                  "a file placed twice is named by the one placement the step's transform matches");
+            var two = placement(2, -1) ?? "";
+            Check(two.IndexOf("2 times", StringComparison.Ordinal) >= 0,
+                  "placed twice with no transform handed on is refused, counted - got \"" + two + "\"");
+            Check(!string.IsNullOrEmpty(placement(2, 2)),
+                  "and so is placed twice with both at the same place");
+            Check(!string.IsNullOrEmpty(placement(2, 0)),
+                  "and placed twice with neither matching");
+            Check(!string.IsNullOrEmpty(placement(0, -1)),
+                  "a model this one does not link directly (a nested link) names none");
         }
 
         /// <summary>
@@ -1043,6 +1139,52 @@ namespace Heron.BindingNote.TestHost
                   "a name with no record falls back to the chain's newest, as before");
             Check(by(null, "elements", null) == "the previous fragment",
                   "and with nothing recorded at all the words are the old ones");
+        }
+
+        /// <summary>
+        /// ROW 5b-2165, 2026-12-04: a setup step that LOADS a family leaves the
+        /// family as `created`, and since 5b-2025 that outranked the selection -
+        /// ten selected ducts lost to one loaded damper family, POSITIVE EMPTY.
+        /// The selection keeps its place when the setup made only families or
+        /// types, and the note says so. By reflection, as SetupFirst: on the
+        /// code before the row was fixed both rules are missing and these fail
+        /// as checks. That rule 2 asks them is test_setup_chain_reset.py's to read.
+        /// </summary>
+        private static void SetupMadeTypes()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A family or type a setup loaded does not outrank the selection (5b-2165)");
+
+            const BindingFlags Rule = BindingFlags.NonPublic | BindingFlags.Static;
+            var only = typeof(HeronBindingNote).GetMethod("SetupMadeOnlyTypes", Rule);
+            Check(only != null, "the binder has a rule for a setup that made only families or types");
+            Func<int, int, bool?> types = (made, typed) =>
+                only == null ? (bool?)null : (bool)only.Invoke(null, new object[] { made, typed });
+
+            Check(types(1, 1) == true,
+                  "one loaded family is only a type - the selection keeps its place (5b-2165)");
+            Check(types(3, 3) == true, "and so are three duplicated types");
+            Check(types(1, 0) == false,
+                  "one text note a setup placed still comes before the selection (5b-2025)");
+            Check(types(4, 1) == false,
+                  "a type beside placed elements does not hand the run to the selection");
+            Check(types(0, 0) == false,
+                  "and a `created` that names nothing here changes nothing - rule 3 refuses it as before");
+
+            var note = typeof(HeronBindingNote).GetMethod("SelectionOverTypes", Rule);
+            Check(note != null, "the binder has words for why the selection was kept");
+            var said = note == null ? "" :
+                (string)note.Invoke(null, new object[] { "elements", "load-family", 1 }) ?? "";
+            Check(said.StartsWith("elements - the selection was used", StringComparison.Ordinal)
+                  && said.IndexOf("load-family", StringComparison.Ordinal) >= 0
+                  && said.IndexOf("1 family or type", StringComparison.Ordinal) >= 0
+                  && said.IndexOf("5b-2165", StringComparison.Ordinal) >= 0,
+                  "the note names the need, the step that loaded it and how many - got \"" + said + "\"");
+            var many = note == null ? "" :
+                (string)note.Invoke(null, new object[] { "elements", null, 2 }) ?? "";
+            Check(many.IndexOf("'created' from the setup", StringComparison.Ordinal) >= 0
+                  && many.IndexOf("2 families or types", StringComparison.Ordinal) >= 0,
+                  "with no step recorded it says 'the setup', and counts in the plural - got \"" + many + "\"");
         }
     }
 }

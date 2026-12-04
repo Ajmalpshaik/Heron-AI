@@ -245,8 +245,11 @@ def linked_carry_is_refused(text):
     found.append((records, "Remember records which document each carried "
                            "element came from"))
 
-    kept = "chain.Keep(variable.Name, ids, elsewhere)" in text
-    found.append((kept, "and keeps that record beside the ids it carried"))
+    # Q-111 (2026-12-03): the keep also carries which link placement a list
+    # wholly of one linked model's elements was read through - still one call,
+    # so the record and the ids are written together.
+    kept = re.search(r"chain\.Keep\(variable\.Name, ids, elsewhere(, linked)?\)", text)
+    found.append((kept is not None, "and keeps that record beside the ids it carried"))
 
     # A write to Values that bypasses Keep leaves a record describing a value
     # that is no longer there - a host list refused as a link's, or a link's
@@ -276,6 +279,87 @@ def linked_carry_is_refused(text):
                           text) is not None)
     found.append((both, "under the key the chain was read by - the need's, or "
                         "'created'"))
+    return found
+
+
+def linked_read_is_opt_in(text):
+    """OPEN-QUESTIONS Q-111 (a), 2026-12-03: what the host cannot see of the
+    binder. A need that did NOT opt in still asks CarriedFromElsewhere; one
+    that did asks TakesLinked with the run's path and the need's shape, looks
+    the ids up in the LINK's model and never in the host; the link placement
+    is recorded only through Keep; and a `linked: placement` need is set
+    aside before the chain is read, so an earlier step's `linkTransform` -
+    perhaps another link's - never fills it by name. Every position is
+    checked for -1 first (heron-ship 2a)."""
+    found = []
+    takes = text.find("HeronBindingNote.TakesLinked(linkedWord, reading,")
+    old = text.find("HeronBindingNote.CarriedFromElsewhere(name, type, origin,")
+    shapes = text.find("var shaped = Shape(value, type, target);")
+    found.append((takes >= 0 and old >= 0 and shapes >= 0 and takes < shapes
+                  and old < shapes,
+                  "the binder asks TakesLinked (Q-111) and, for a need that did not "
+                  "opt in, CarriedFromElsewhere - both before Shape looks ids up in "
+                  "the host (at %d, %d, %d)" % (takes, old, shapes)))
+    in_link = text.find("var fromLink = Shape(value, type, linkDoc);")
+    found.append((in_link >= 0 and takes >= 0 and takes < in_link < shapes,
+                  "an opted-in need's ids are looked up in the LINK's model, never "
+                  "the host's (at %d)" % in_link))
+    opened = text.find("unusable = OpenLink(target, recorded, out placement, out linkDoc);")
+    found.append((opened >= 0 and takes < opened < in_link,
+                  "and only after OpenLink found the recorded placement and checked "
+                  "its model is the one they were read in"))
+    written = re.findall(r"\bLinked\[[^\]]*\]\s*=(?!=)", text)
+    found.append((len(written) == 1
+                  and "if (linked != null && elsewhere != null && elsewhere.Count > 0) "
+                      "Linked[name] = linked;" in text,
+                  "the placement is recorded in ONE place, inside Keep, and only "
+                  "beside a list recorded as another model's - found %d" % len(written)))
+    aside = text.find("placementNeeds.Add(name);")
+    chain_read = text.find("if (carried != null && carried.ContainsKey(wanted))")
+    found.append((aside >= 0 and chain_read >= 0 and aside < chain_read,
+                  "a `linked: placement` need is set aside before the chain is read, "
+                  "so it is never filled by name"))
+    found.append(("globals.__heron[placementNeed] = linkedPlacement ?? Transform.Identity;"
+                  in text,
+                  "and is filled with the link's placement, or none for this model's "
+                  "own elements"))
+    return found
+
+
+def linked_words_checked(HF):
+    """Q-111's Python half: heron_fragment.linked_problems refuses `linked:` on
+    a card that is not READ, on a need that is not a handed-on element list or
+    a Transform, twice on one card, or a placement with nothing to place."""
+    rule = getattr(HF, "linked_problems", None)
+    if rule is None:
+        return [(False, "heron_fragment has linked_problems at all (Q-111)")]
+
+    def card(risk, *needs):
+        return {"risk": risk, "contract": {"needs": list(needs)}}
+
+    read = {"name": "elements", "type": "IList<Element>", "linked": "read"}
+    place = {"name": "linkTransform", "type": "Transform", "linked": "placement"}
+    cases = [
+        (card("READ", read), True, "a READ card's element list may say `linked: read`"),
+        (card("READ", read, place), True, "and a Transform beside it `linked: placement`"),
+        (card("READ", {"name": "elements", "type": "IList<Element>"}), True,
+         "a card that says nothing is untouched"),
+        (card("MODIFY", read), False, "a MODIFY card may not say it"),
+        (card("EXECUTE", read), False, "nor an EXECUTE card"),
+        (card("READ", dict(read, type="IList<ElementId>")), False,
+         "nor an id list - its tool looks the ids up in this model"),
+        (card("READ", dict(read, source="request")), False,
+         "nor a value the caller types"),
+        (card("READ", dict(read, linked="yes")), False, "the word takes read or placement"),
+        (card("READ", read, dict(read, name="targets")), False, "one `read` need a card"),
+        (card("READ", place), False, "a placement with no `read` need"),
+        (card("READ", read, dict(place, type="XYZ")), False, "a placement that is not a Transform"),
+    ]
+    found = []
+    for data, fine, said in cases:
+        got = rule(data, "card")
+        found.append(((not got) == fine, "%s%s" % (said, "" if (not got) == fine
+                                                     else " - got %r" % (got,))))
     return found
 
 
@@ -732,6 +816,12 @@ def _suite(handed, block):
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     linked_ok = all(ok_here for ok_here, _ in linked)
 
+    # Q-111 (a): the binder's half of the opt-in, read as text.
+    opted = linked_read_is_opt_in(text)
+    for ok_here, said_here in opted:
+        print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
+    linked_ok = linked_ok and all(ok_here for ok_here, _ in opted)
+
     typed = (typed_ids_only_on_a_read(text) + one_id_is_a_list(text)
              + mixed_ids_are_recorded(text) + lists_split_by_one_rule(text))
     for ok_here, said_here in typed:
@@ -839,6 +929,15 @@ def _suite(handed, block):
           "optional": "true"}, None, True),
         ({"name": "point", "type": "XYZ", "source": "request",
           "optional": "true"}, None, False),
+        # 2026-12-03 (WN-67): a curtain wall type or a curtain system type
+        # marked optional binds null, as the host's AbsentValue does.
+        ({"name": "curtainWallType", "type": "WallType", "source": "request",
+          "optional": "true"}, None, True),
+        ({"name": "curtainSystemType", "type": "CurtainSystemType", "source": "request",
+          "optional": "true"}, None, True),
+        ({"name": "wallType", "type": "WallType", "source": "request"}, None, False),
+        ({"name": "floorType", "type": "FloorType", "source": "request",
+          "optional": "true"}, None, False),
     ]
     mirrored = absent_text is not None and all(
         absent_text(need) == text and HF.need_may_be_absent(need) == may
@@ -860,6 +959,12 @@ def _suite(handed, block):
     for ok_here, said_here in styles:
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     mirrored = mirrored and all(ok_here for ok_here, _ in styles)
+
+    # Q-111 (a): the card's half - who may say `linked:` at all.
+    words = linked_words_checked(HF)
+    for ok_here, said_here in words:
+        print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
+    mirrored = mirrored and all(ok_here for ok_here, _ in words)
 
     # Rows 5b-1120 and 5b-1549: what the host cannot see of the fragment.
     parts = routing_part(block)

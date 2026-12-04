@@ -216,7 +216,7 @@ what open source means — but nobody has to.
 
 | | **BIM user** | **Developer** |
 |---|---|---|
-| Gets Heron by | the release download, `heron-project.zip`, prebuilt and unsigned — [WHAT-TO-INSTALL](WHAT-TO-INSTALL.md) | `git clone`, build from source |
+| Gets Heron by | the Setup, `HeronSetup-<version>-unsigned.exe`, from the release page ([D-167](decisions/D-167.md), [D-190](decisions/D-190.md)) — [WHAT-TO-INSTALL](WHAT-TO-INSTALL.md); its *Add Heron to Claude Code* step is still unchecked on a PC that is not a developer's ([Group OA](needs-checking/group-oa.md), OA13). `heron-project.zip`, prebuilt and unsigned, is the older way | `git clone`, build from source |
 | Needs | Claude Code, Revit, **Python** *([Q-39](OPEN-QUESTIONS.md))* | Claude Code, Revit, **Python**, .NET SDK |
 | Add-in deployed by | **`HeronInstaller.exe`, and nothing else** — [D-96](DECISIONS.md) — run from outside the Claude app ([Q-63](OPEN-QUESTIONS.md)) | `tools/setup.ps1`, or `tools/deploy-addin.ps1` for one release |
 | Sees | *"Selected 126 ducts in Tower-A"* | agent chains, logs, the build pipeline |
@@ -676,5 +676,5 @@ none of them was attempted here:
   from a local build: the only published release ~~is~~ **was then** v0.1.0, which carries no Python half.
 
 So the download half of the BIM user's path has run. An update to a newer version - ~~there is none yet~~
-**v0.2.0 was published on 2026-11-16; its release notes record a fresh install and Uninstall on the owner's PC that day, and no update to it from v0.1.0 is recorded as run** ([row 5b-1894](fragment-issues/row-5b-1894.md); **2026-11-22:** v0.3.0 followed, and an update to it from v0.2.0 is not recorded as run either - the steps a modeller follows are [the install guide](guide/install.md); **2026-12-01:** v0.4.0 followed, and no update to it from v0.3.0 is recorded as run; it is also the first release whose publishing fills the Claude Code plugin's `plugin-release` branch, so the plugin's own update path, [Group RG](needs-checking/group-rg.md)'s RG4, can only be tried from the release after it) -
+**v0.2.0 was published on 2026-11-16; its release notes record a fresh install and Uninstall on the owner's PC that day, and no update to it from v0.1.0 is recorded as run** ([row 5b-1894](fragment-issues/row-5b-1894.md); **2026-11-22:** v0.3.0 followed, and an update to it from v0.2.0 is not recorded as run either - the steps a modeller follows are [the install guide](guide/install.md); **2026-12-01:** v0.4.0 followed, and no update to it from v0.3.0 is recorded as run; it is also the first release whose publishing fills the Claude Code plugin's `plugin-release` branch, so the plugin's own update path, [Group RG](needs-checking/group-rg.md)'s RG4, can only be tried from the release after it; **2026-12-04:** v0.5.0 followed, and no update to it from v0.4.0 is recorded as run; it is the second release to fill `plugin-release`, so RG4's plugin update from 0.4.0 can be tried from it) -
 with its consent, a migration and version pinning have not.

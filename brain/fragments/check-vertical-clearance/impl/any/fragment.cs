@@ -1,7 +1,12 @@
 // NOT STANDALONE. Assumes `doc`, `services` and `requiredGap` are in scope;
 // leaves `findings`, `tooClose`, `clashing` and `slopedOrVertical` behind.
 //
-// READ ONLY. Opens no transaction and needs none. Distances are internal FEET.
+// READ ONLY. Opens no transaction and needs none. `requiredGap` arrives in
+// MILLIMETRES (D-71) and is divided into internal feet below; the bounding
+// boxes it is compared with are internal feet. Corrected 2026-12-04
+// (FRAGMENT-ISSUES row 5b-204): this line said "Distances are internal FEET".
+// The card is DEPRECATED, merged into CHECK_MINIMUM_CLEARANCE on 2026-11-26:
+// its fingerprint moved, and no live proof rests on it.
 //
 // THIS IS NOT A STRAIGHT-LINE GAP WITH A SMALLER NUMBER. Two services 200 mm
 // apart diagonally have 200 mm of straight-line clearance and may have 40 mm of

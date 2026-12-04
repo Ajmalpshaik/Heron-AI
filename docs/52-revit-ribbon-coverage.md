@@ -114,10 +114,19 @@ Most used by a modeller first, across all tabs.
 - **Switch Systems**, zone creation on Revit 2027
 - **Steel plates, bolts, welds and cuts** - not the Revit API; the Advance Steel API through the Steel Connections add-in
 - Radial and arc-length dimensions only from Revit 2025
+- **In a family** (read 2026-11-11 from the reference assemblies 2020-2027, and on Revit 2020 and 2024):
+  no visibility settings for a filled region, a detail line or a nested family, and no kinds of view on a
+  symbolic line - `SET_FAMILY_FORM_VISIBILITY` refuses each by name; a nested Detail Items family is
+  refused in a family's view on Revit 2020, so `PLACE_DETAIL_COMPONENTS` names the route that works
+  (`PLACE_FAMILY_INSTANCES` on the level, then `LOCK_NESTED_FAMILY_TO_PLANES`)
+- **Not inside a fragment's open change** (Heron's own limit, not the API's - every fragment runs inside one):
+  Save As and Compact, which Revit refuses while a change is open; editing a floor's boundary in place,
+  which needs sketch mode; Revit's graded region, which the API does not offer (a pad's excavation is the
+  nearest). From the gap fill of 2026-10-12, retired 2026-12-04
 
 ## Still UNSURE - research before building
 
-*Tracked as GitHub issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) since 2026-11-16 (WN-68) - work it there.*
+*Done 2026-12-03 (WN-68, issue [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012)): NO RESEARCH NOW, on the owner's word - a precast, steel or P&ID tool is built only when a real job asks for it.*
 
 Precast split, CAM export and configurations · steel numbering, Connection Automation, steel cut
 types · Generate Layout, Parallel Pipes / Conduits, fabrication multi-point routing, P&ID · Decal,

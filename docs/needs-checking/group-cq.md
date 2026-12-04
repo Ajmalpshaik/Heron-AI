@@ -26,7 +26,7 @@ Compiled for Revit 2020 to 2027 on 2026-10-06. **CQ1 to CQ5 RAN 2026-10-06 on Re
 
 **THE ARRANGEMENT - made KEPT, once, in a new unsaved scratch family**, never one of the owner's saved
 families. `CREATE_FAMILY_DOCUMENT` from *Metric Generic Model.rft* gives `FamilyN`; with it in front, and
-`HERON_CLIENT_ID=ajmal-pc`, `--session 51820` and `< /dev/null` on every line:
+`HERON_CLIENT_ID=heron-pc`, `--session 51820` and `< /dev/null` on every line:
 
 ```
 python mcp/client/heron_bridge_client.py fragment create-reference-planes --write --apply --set "planes=Unl Left=-150; Unl Right=150" --set axis=left-right

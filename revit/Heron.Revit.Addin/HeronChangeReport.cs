@@ -345,6 +345,29 @@ namespace Heron.Revit.Addin
             internal bool Witnessed { get { return Events > 0 && Unreadable == 0; } }
 
             /// <summary>
+            /// Whether a keep of a job that runs with NO TRANSACTION OPEN
+            /// (`noTransactionOpen`) changed nothing in the model - FRAGMENT-ISSUES
+            /// row 5b-2152, found on Revit 2020 with OPEN_VIEW.
+            ///
+            /// Witnessed's silence rule cannot reach such a job: it commits no
+            /// transaction, so Revit raises no DocumentChanged and nothing is
+            /// witnessed - and D-160's empty keep, with row 5b-1869's sentence for
+            /// work done outside the model, was never said for the job it was
+            /// written for. Here the silence IS the answer, and not a guess: the
+            /// source scan refuses such a fragment if it opens a transaction of
+            /// its own, Revit refuses a model change with none open, and the job
+            /// had no setup step (each of those commits one of its own). So no
+            /// event, and none unreadable, means nothing in the model changed.
+            /// Never for a publish: D-160 keeps one whatever Revit counted.
+            /// </summary>
+            internal bool NothingCommittedOutside(bool keeping, bool sendsOut,
+                                                  bool noTransactionOpen, bool setupRan)
+            {
+                return keeping && !sendsOut && noTransactionOpen && !setupRan
+                    && Events == 0 && Unreadable == 0;
+            }
+
+            /// <summary>
             /// The reply's fields, already written: the short `changes` object
             /// and the three whole-job numbers beside it, which the dispatcher
             /// reads with Json.ReadLong for the audit line - it reads only the

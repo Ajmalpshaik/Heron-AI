@@ -20,7 +20,7 @@ building-shell step 5 now draws a typical storey once and copies it.
 2026-10-14: kept onto Levels 5 to 7 with a 2.8125 degree turn and read back through Heron's own reads, a kept
 refusal for an unknown level, and a rolled-back `validate` positive and negative. The live MCP server read
 `main`'s version 1, so version 2 ran through the bridge client from the branch -
-`HERON_CLIENT_ID=ajmal-pc python mcp/client/heron_bridge_client.py fragment --in "Project2" copy-elements
+`HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --in "Project2" copy-elements
 --expect-from select-by-level --write --apply ...` - which is the same add-in path `revit_change` takes. Walls,
 a curtain wall and a slab were copied; nothing else.
 
@@ -35,6 +35,6 @@ whose fingerprint is not the card's.
 |---|---|---|
 | ~~**DX1**~~ | DONE 2026-10-14 — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | positive: Level 8..Level 10, each "5 of 5 belong to Level N, 5 at their original's… |
 | **DX2** | In Revit, Project2 (or any scratch copy of it): look at Levels 5, 6 and 7 in 3D, then a floor plan of each | each storey the Level 1 box turned one more 2.8125 degree step about (5000, 4000) mm, the glazing on the north side of each, nothing left at ground level - the eye check the read-backs cannot give |
-| **DX3** | On a scratch model with a duct, a pipe, a ceiling, a roof and a level-based family on one level: `COPY_ELEMENTS` with `toLevels` naming two levels above | each kind's copy reads the level it was given at its original's offset - none of these kinds has been copied onto a level yet |
+| **DX3** | On a scratch model with a duct, a pipe, a ceiling, a roof and a level-based family on one level: `COPY_ELEMENTS` with `toLevels` naming two levels above | each kind's copy reads the level it was given at its original's offset - none of these kinds has been copied onto a level yet **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 6.** `COPY_ELEMENTS` moved on since this check was written. It went from version 2 to version 6 and is PROVEN there (2026-11-26, Revit 2020, a general case); the twist per level and the kinds of element named here were not run. |
 | ~~**DX4**~~ | Revit 2024 or later: the DX1 run — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | the same answer on a release where `ElementId` is 64-bit and the plan-to-plan copy has… |
-| **DX5** | The first use, on the owner's word: a new twisting tower - one storey drawn on Level 1, then `COPY_ELEMENTS` with `toLevels=Level 2..Roof`, `turnDegrees=2.8125`, `turnCentreMm=26000, 20000` | one call where the tower of 2026-10-13 took 69; every level's line says all its copies belong to it |
+| **DX5** | The first use, on the owner's word: a new twisting tower - one storey drawn on Level 1, then `COPY_ELEMENTS` with `toLevels=Level 2..Roof`, `turnDegrees=2.8125`, `turnCentreMm=26000, 20000` | one call where the tower of 2026-10-13 took 69; every level's line says all its copies belong to it **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 6.** `COPY_ELEMENTS` moved on since this check was written. It went from version 2 to version 6 and is PROVEN there (2026-11-26, Revit 2020, a general case); the twist per level and the kinds of element named here were not run. |

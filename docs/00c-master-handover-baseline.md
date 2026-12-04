@@ -704,7 +704,8 @@ Determines: `KEEP` · `UPDATE` · `EXTEND` · `SPLIT` · `MERGE` · `BRANCH` · 
 This is the main self-growing knowledge mechanism.
 
 > **As built (2026-10-18), §28 to §30:** each has a module that **proposes and never acts** —
-> `brain/heron_split.py` (reuse justifies a split, tidiness does not), `heron_merge.py` (by contract
+> `brain/heron_split.py` (reuse justifies a split, tidiness does not; **retired and its code removed by
+> [D-198](decisions/D-198.md) on 2026-11-24, so split has no module now**), `heron_merge.py` (by contract
 > signature) and `heron_evolve.py`, which lists the same eight verdicts and says who owns each;
 > `heron_apply.py` would carry one out and leaves the changed fragment at `DRAFT`. All are `DRAFT`, and no
 > conversation reaches them (`python tools/module-reach.py --list`). The library grows today by a person,
@@ -1050,6 +1051,8 @@ User Knowledge -> Candidate -> Validation -> Security
 > reaches it. A shared fragment may carry code, and one without an approval record is refused
 > ([D-35](DECISIONS.md)). The rule in bold holds: nothing leaves the PC on its own
 > ([Golden Rule 12](14-golden-rules.md), [Article 10](../HERON_CONSTITUTION.md)).
+> **2026-12-04:** `heron_contribution.py` and `heron_pullrequest.py` were retired and their code removed
+> by [D-198](decisions/D-198.md) on 2026-11-24 ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 48. GitHub System
 
@@ -1063,6 +1066,10 @@ Manages repositories · branches · commits · issues · pull requests · tags �
 > `.github/workflows/release.yml` when a `v*` tag is pushed ([Group AC](needs-checking/group-ac.md)). That
 > a push, a pull request or a release needs a person is policy, not code
 > ([14, rule 12](14-golden-rules.md)).
+> **2026-12-04:** none of the ten modules is built now. [D-198](decisions/D-198.md) retired and removed `heron_github.py`,
+> `heron_repository.py`, `heron_branch.py`, `heron_issue.py`, `heron_pullrequest.py`, `heron_upstream.py`
+> and `heron_contribution.py` on 2026-11-24, and [D-199](decisions/D-199.md) `heron_commit.py`, `heron_tag.py` and
+> `heron_versioning.py` ([row 5b-2180](fragment-issues/row-5b-2180.md)).
 
 ## 49. Update System
 

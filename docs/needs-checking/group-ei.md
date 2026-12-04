@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)) - re-run on the new version.** EI1, EI2, EI5, EI6 and EI7 were written for `REPORT_OPEN_DOCUMENTS` version 2; the card is DRAFT version 3 on `main` (version 3, 2026-10-19, added `fileTimes` and `staleFileCount` - [Group HN](group-hn.md), the subject of version 3). Run them on version 3, not 2. EI3 and EI4 (the add-in filling in `which` when it is left out) are not covered by the `REPORT_FAMILY_FORMS` proof: that card is PROVEN version 7 (2026-11-23, *fp-scratch*, Revit 2020), but its proof ran with `which` given. Every item here is still owed.
+
 Found on 2026-10-14 building two fixed monitor families on Revit 2020. `REPORT_OPEN_DOCUMENTS` answered
 *"count 0 ... 2 family document(s) are open and are NOT listed above"* while Family1 and Family2 were open
 in the Family Editor, so the chat could not tell the owner whether the 60 inch family had been saved - and

@@ -111,8 +111,20 @@ def main():
         check(len(found["skills"]) >= 10,
               "the catalogue names %d skill(s) - before this seam, no tool "
               "could see one" % len(found["skills"]))
-        check(any(s["ready"] for s in found["skills"]),
+        check(any(s.get("parts_provided") for s in found["skills"]),
               "at least one skill has every capability it needs")
+        # Row 132: the key said "ready" and the health line printed "N ready"
+        # - a statement about the skill, when all it holds is that a card on
+        # disk claims each part. Neither may come back.
+        check(all("ready" not in s for s in found["skills"]),
+              "no skill row carries a 'ready' key - it is 'parts_provided' "
+              "(row 132)")
+        with io.open(os.path.join(ROOT, "mcp", "server", "heron_diagnose.py"),
+                     encoding="utf-8") as fh:
+            diagnose = fh.read()
+        check(not re.search(r"known, %d ready", diagnose),
+              "the health line never says a job is 'ready' - it says 'with "
+              "every part provided' (row 132)")
         check(not found["problems"],
               "no provider disagrees with another about risk or shape")
 
@@ -945,6 +957,33 @@ def main():
                       "%r does not name the replace method - %s"
                       % (request, named))
 
+            # THROUGH THE LIVE LOOKUP, row 5b-2170 (issue #1784). The checks
+            # above hand methods_for a FROZEN 2026-10-17 shortlist, so they
+            # passed while the live search drifted and NEEDS-CHECKING GC2's
+            # first sentence stopped naming the method. Asked here as the
+            # lookup asks it, with several invented family names standing for
+            # the modeller's own - one name passing proved nothing on the
+            # night it was measured (2026-12-04). Before CHANGE_ELEMENT_TYPE
+            # declared "replace these with another family", each of these
+            # named hosted-family-creation instead.
+            for family in ("ABC", "XYZ", "Acme", "QPX", "Kestrel"):
+                said = ("replace these openings with the %s family at the "
+                        "same place" % family)
+                live = [m["id"] for m in BRAIN.lookup(said).get("methods") or []]
+                check(live[:1] == ["replace-in-place-family"],
+                      "live: \"%s\" names the replace method first - %s"
+                      % (said, live))
+            live = [m["id"] for m in BRAIN.lookup(
+                "swap this family for that one keeping their data").get("methods") or []]
+            check(live[:1] == ["replace-in-place-family"],
+                  "live: \"swap this family for that one keeping their data\" "
+                  "names the replace method first - %s" % live)
+            live = [m["id"] for m in BRAIN.lookup(
+                "copy this opening to the other level").get("methods") or []]
+            check("replace-in-place-family" not in live,
+                  "live: \"copy this opening to the other level\" does not "
+                  "name the replace method - %s" % live)
+
             # THE BUILDERS WORK LAYOUT, 2026-10-17 (row 5b-650). Before
             # CREATE_LINEAR_DIMENSION said "builders work", neither of the
             # owner's two sentences reached a capability any method needs -
@@ -999,6 +1038,20 @@ def main():
                   and "replace-in-place-family (heron_method)" in steps
                   and BRAIN.method("replace-in-place-family") is not None,
                   "and its step 4 names the replace method, which is served")
+            # AND STEP 4 NEVER SENDS IT THERE WITH A GAP THE REPLACE METHOD
+            # CLOSED (row 5b-650, after row 5b-1981). Step 4 said the replace
+            # method "carries one gap of its own - a GUID write" while that
+            # method writes by GUID through SET_PARAMETER_VALUES_BY_ID's
+            # "Name {GUID}" and names no GAP since 2026-11-21.
+            replace = BRAIN.method("replace-in-place-family")
+            replace_steps = " ".join((replace or {}).get("purpose", "").split())
+            check(layout is not None and replace is not None
+                  and "a GUID write" not in steps
+                  and "GAP" not in replace_steps
+                  and "SET_PARAMETER_VALUES_BY_ID" in
+                  [u["capability"] for u in replace["uses"]],
+                  "and step 4 names no GUID gap in the replace method, "
+                  "which writes by GUID and names no gap")
             check(layout is not None and "SYNC_WITH_CENTRAL" not in
                   [u["capability"] for u in layout["uses"]],
                   "and never syncs - it asks the modeller to")
@@ -1070,6 +1123,30 @@ def main():
                         if c.status not in _retired_states)
             _shaped = _re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
             _jobs = [j["id"] for j in (BRAIN.method("") or {}).get("jobs", [])]
+            _proven = set(c.data.get("capability") for c in _cards
+                          if c.status == "PROVEN")
+            _arrow = _re.compile(r"->\s+(?:Then\s+)?"
+                                 r"([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b"
+                                 r"(?!\s*\(\s*(?:PROVEN|DRAFT)\b)")
+            _typed = _re.compile(r"\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)"
+                                 r"\s*\(\s*PROVEN\b")
+
+            def _untyped_and_wrong(text):
+                return (sorted(set(n for n in _arrow.findall(text)
+                                   if n in _live)),
+                        sorted(set(n for n in _typed.findall(text)
+                                   if n not in _proven)))
+            # AND IT CAN FAIL: a step with no status, and a DRAFT card typed
+            # PROVEN, are both caught.
+            _draft = sorted(set(c.data.get("capability") for c in _cards
+                                if c.status == "DRAFT") - _proven - {None})
+            _plant = ("-> %s with view. -> %s (PROVEN) with view."
+                      % (sorted(_proven)[0], _draft[0] if _draft else ""))
+            check(_draft and _untyped_and_wrong(_plant)
+                  == ([sorted(_proven)[0]], [_draft[0]]),
+                  "a step with no typed status, and a DRAFT card typed "
+                  "PROVEN, are caught (%s planted)"
+                  % (_draft[0] if _draft else "no DRAFT card to plant"))
             for job, steps_name in (
                     ("annotate-a-view",
                      ("FIND_UNTAGGED_ELEMENTS", "TAG_ELEMENTS_IN_VIEW",
@@ -1110,9 +1187,27 @@ def main():
                 check(first >= 0 and min(at) >= 0 and at == sorted(at),
                       "%s: its steps come in the order the job needs - %s %s"
                       % (job, ", ".join(steps_name), at))
-                check(not _re.search(r"\((?:PROVEN|DRAFT)\b", words),
-                      "%s: no step types a card's status in brackets - the "
-                      "list served after the method carries it" % job)
+                # Q-103, ANSWERED 2026-12-03 (D-237): every method types each
+                # step's status, these three too - until then this check
+                # FORBADE a typed status here. The owner's rule, not a test
+                # bent to pass: it now holds a typed status to its card the
+                # way tests/test_skills.py section 9 holds the other methods -
+                # a typed (PROVEN) is a card that is - and asks that every
+                # capability after a "->", and every step named above, has one.
+                untyped, wrong = _untyped_and_wrong(words)
+                check(not untyped and not wrong,
+                      "%s: every step's capability types its status, and "
+                      "every (PROVEN) is a PROVEN card%s"
+                      % (job, "" if not untyped and not wrong else
+                         " - UNTYPED: %s; NOT PROVEN: %s"
+                         % (", ".join(untyped) or "none",
+                            ", ".join(wrong) or "none")))
+                bare = [s for s in steps_name if not _re.search(
+                    _re.escape(s) + r"\s*\(\s*(?:PROVEN|DRAFT)\b", words)]
+                check(not bare,
+                      "%s: each of its steps' cards is named with its status"
+                      "%s" % (job, "" if not bare else
+                              " - NOT: " + ", ".join(bare)))
                 # revit_health reports Ask to Keep for each Revit since
                 # Group NP; the first wording told a chat no tool could.
                 # A precondition with a colon and a space in it parses as

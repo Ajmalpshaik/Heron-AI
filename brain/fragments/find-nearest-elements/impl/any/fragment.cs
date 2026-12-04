@@ -1,6 +1,26 @@
 // NOT STANDALONE. Assumes `elements` (the sources), `targets` (what to search),
-// `metric` and `withinMm` are in scope, and leaves `nearest`, `distancesMm`,
-// `tied`, `withinRadius` and `unmeasurable` behind.
+// `against`, `metric`, `withinMm` and `doc` are in scope, and leaves `nearest`,
+// `distancesMm`, `tied`, `withinRadius`, `unmeasurable` and `measuredAgainst`
+// behind.
+//
+// VERSION 3 (2026-12-03) - A SECOND SET BY IDS, `against` (row 135, issue
+// #917; the owner accepted the recommendation there: "Add an optional second
+// set by ids, the same way Find Clashes takes 'against' ... One set stays the
+// default."). `targets` binds `elements`, so until now what was searched was
+// always the set handed in, and "which FCU is nearest each diffuser" could only
+// be asked of a set holding both. `against` is taken exactly as FIND_CLASHES
+// takes it - element ids from the request, the selection; left out it reads
+// "none", one no-element id, which is dropped, so it is an empty set.
+//
+//   GIVEN, its elements are what is searched, and `targets` is not read:
+//   each element's nearest is one of them, never another element handed in.
+//   AN ID NOT IN THIS MODEL is counted in `measuredAgainst`, never dropped in
+//   silence - and never a reason to search `targets` instead. Given and none
+//   found, every element is `unmeasurable`: nothing to compare against is not
+//   "nothing is near".
+//
+//   LEFT OUT, version 2's answer exactly, and `measuredAgainst` says the
+//   search was `targets`.
 //
 // EVERYTHING WITHIN A DISTANCE TOO (version 2, 2026-10-13, the gap fill):
 // `withinMm` above 0 also lists, for each element, every target no farther
@@ -79,9 +99,32 @@ Func<double, double, double, double, double> axisGap = (aMin, aMax, bMin, bMax) 
     return 0.0;
 };
 
+// VERSION 3: what is searched - `against`'s elements when it names any, else
+// `targets` (see the header). "none" and any other no-element id are dropped.
+var againstIds = (against ?? new List<ElementId>())
+    .Where(id => id != null && id != ElementId.InvalidElementId).Distinct().ToList();
+var againstGiven = againstIds.Count > 0;
+var againstMissing = new List<ElementId>();
+var againstElements = new List<Element>();
+foreach (var id in againstIds)
+{
+    Element found = null;
+    try { found = doc.GetElement(id); } catch { found = null; }
+    if (found == null) againstMissing.Add(id);
+    else againstElements.Add(found);
+}
+IList<Element> searched = againstGiven ? againstElements : targets;
+var measuredAgainst = againstGiven
+    ? string.Format("Second set: the {0} element(s) given in `against`{1}", againstElements.Count,
+        againstMissing.Count == 0 ? ""
+            : string.Format("; {0} id(s) in `against` are not in this model and were NOT searched: {1}",
+                againstMissing.Count, string.Join(", ", againstMissing.Take(20).Select(id => id.ToString()))))
+    : "Second set: `targets` - `against` was left out. Filled from the same set as the elements "
+        + "(the default), each element's nearest is another of them";
+
 // Boxes once per target, not once per source pair.
 var targetBoxes = new List<KeyValuePair<ElementId, BoundingBoxXYZ>>();
-foreach (var target in targets)
+foreach (var target in searched)
 {
     if (target == null) continue;
     var box = boxOf(target);

@@ -959,7 +959,9 @@ def main():
         "revit_read": ('_provides_lines(reply.get("provides"), '
                        'reply.get("providesEntries"), reply.get("providesItems"),',
                        "_card_constants(source, card))"),
-        "revit_change": ("runs.shown_values(reply, capability, _BATCH)",
+        # The card's declared refusals joined this call on 2026-12-03 (row
+        # 5b-1505), so it is matched up to the batch it is placed in.
+        "revit_change": ("runs.shown_values(reply, capability, _BATCH",
                          '_provides_lines(shown, reply.get("providesEntries"), '
                          'reply.get("providesItems"),',
                          "_card_constants(source, os.path.join(root"),

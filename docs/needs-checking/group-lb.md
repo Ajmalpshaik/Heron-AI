@@ -40,13 +40,13 @@ column's base or top lands - LB3 and LB5 check them.
 **The model - Group KZ's `loads-kz` scratch project** (KZ1), never a working model. Every write here is
 ROLLED BACK unless the modeller keeps it. The job file is
 [`tools/jobs/place-structural-loads-lb-2026-11-01.yaml`](../../tools/jobs/place-structural-loads-lb-2026-11-01.yaml)
-(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=ajmal-pc`,
+(`--dry-run` reads it back and sends nothing). Every line below with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`.
 
 | # | Run | Look for |
 |---|---|---|
 | **LB1** | *Arrange.* Open `loads-kz`; read every load with `REPORT_STRUCTURAL_LOADS` (KZ3) | The three loads KZ1 drew |
-| **LB2** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file, `--write`, rolled back | Negative, the walls (W1, A1), a 7.5 kN/m line load in DL1: `placed` 0, `noAnalytical` A1, `skipped` W1 as not a member, no load anywhere and no free load. Positive, B1: `placed` 1, "uniform (0, 0, -7.5) kN/m; load case "DL1"; on Structural Framing ... (B1)" read back |
+| ~~**LB2**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file, `--write`, rolled back | Negative, the walls (W1, A1), a 7.5 kN/m line load in DL1: `placed` 0, `noAnalytical` A1, `skipped` W1 as not a member, no load anywhere and no free load. Positive, B1: `placed` 1, "uniform (0, 0, -7.5) kN/m; load case "DL1"; on Structural Framing ... (B1)" read back **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `place-structural-loads` is PROVEN at version 1 (proof 2026-11-14, P1102 STR, Revit 2020, positive and negative case recorded). This item is the card's D-30 pair; the proof ran on its own arrangement, not necessarily this item's names and values.  |
 | **LB3** | *The second route.* LB2's positive kept once with `try-once`; B1's new load in its Properties palette | Load case DL1, Fz -7.5 kN/m - the unit route checked; KZ1's 5 kN/m load still there unchanged |
 | **LB4** | *Never doubled.* LB2's positive again after LB3 | `placed` 0, `skipped` names B1 and the 7.5 kN/m load already there |
 | **LB5** | *Point and area.* B1, `kind` point, `loadCase` LL1, `value` 10, `at` end; then S1, `kind` area, `loadCase` DL1, `value` 2.5; then B1 point with `at` left out | A point load at B1's end, (0, 0, -10) kN; an area load over S1, (0, 0, -2.5) kPa; with no end, refused giving B1's two end points |

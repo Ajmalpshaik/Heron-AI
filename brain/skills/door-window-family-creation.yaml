@@ -136,8 +136,14 @@ purpose: |
      a form: a plane each side of the frame, the leaf's thickness plane, a
      window's head and sill.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
-        the owner's gray rule for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        Heron's default gray for every plane the build adds;
+        LABEL_FAMILY_DIMENSION (DRAFT).
+     * Width or Height wanted as INSTANCE parameters: they are built in to
+       the category and cannot be switched, so an instance length holding the
+       same value takes over the template's dimension -
+       LABEL_FAMILY_DIMENSION relabelExisting=true (version 4, row 5b-1482).
+       A frame width on both sides carries one parameter on each pair of
+       planes that shares no plane - no formula copy.
   2. A swing ANGLE that rotates the leaf.
      -> no Heron tool yet: a reference line's planes have no documented call
         (docs/43 §9); the leaf is drawn at one position.
@@ -192,7 +198,7 @@ purpose: |
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A door adds:
   1. A LEAF THAT SWAPS - glazed, solid, louvred.
-     -> PLACE_FAMILY_INSTANCES (PROVEN), the leaf nested in the door family;
+     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), the leaf nested in the door family;
         LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); LINK_FAMILY_PARAMETER (PROVEN)
         for its sizes.
      -> ADD_FAMILY_TYPE_PARAMETER (DRAFT), so each type chooses its leaf:
@@ -368,3 +374,11 @@ note: >
   under every step, and every earlier rule under the stage it belongs to.
   Every step is DRAFT until it has been run on a real family with a negative
   case (D-30).
+
+# The words a request must say, one at least, for this method to be offered
+# (heron_skill.methods_for; Q-110, row 5b-2094, 2026-12-03). With only
+# family-creation holding to "family", a family method like this one took
+# its freed place beside requests that are not about building a family.
+# These are its own words: every one of its own sentences says "family".
+offered-when-said:
+  - family

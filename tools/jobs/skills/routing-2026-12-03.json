@@ -1,0 +1,395 @@
+{
+  "index": {
+    "built_from": "/home/user/Heron-AI/brain/fragments",
+    "counts": {
+      "fragments": 760,
+      "identities": 5202,
+      "utterances": 0,
+      "vectors": 760
+    },
+    "md5": "36da76eb1ff5bd005e1af54a16f86454",
+    "other_tree": false,
+    "path": "/tmp/claude-0/-home-user-Heron-AI/3e1c68c4-037b-51b0-8b52-335a398ee434/scratchpad/kb-br/global.db",
+    "running_in": "/home/user/Heron-AI/brain/fragments"
+  },
+  "revit": "2020",
+  "skills": {
+    "check-connectivity": [
+      [
+        "is the ductwork still connected - check the connections of the system",
+        "TRACE_CONNECTIVITY",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "check the connections: is the ductwork still connected, is the system complete",
+        "TRACE_CONNECTIVITY",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "did anything come apart - check the ductwork is still connected",
+        "TRACE_CONNECTIVITY",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "check the system is complete and the ductwork still connected",
+        "TRACE_CONNECTIVITY",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ]
+    ],
+    "count-elements": [
+      [
+        "how many ducts are there, give me the number",
+        "COUNT_ELEMENTS",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "count the air terminals",
+        "COUNT_ELEMENTS",
+        "READ",
+        "identity",
+        "reach",
+        []
+      ],
+      [
+        "how many sprinklers on level 2",
+        "COUNT_ELEMENTS",
+        "READ",
+        "identity",
+        "reach",
+        []
+      ],
+      [
+        "give me the number of fire dampers",
+        "COUNT_ELEMENTS",
+        "READ",
+        "identity",
+        "reach",
+        []
+      ]
+    ],
+    "find-blank-parameters": [
+      [
+        "which ducts have no system name - find the blank parameters",
+        "READ_MEP_SYSTEM",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "find the blank parameters",
+        "DESCRIBE_BLANK_PARAMETERS",
+        "ANALYZE",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "what is missing before I issue this - find the blank parameters",
+        "DESCRIBE_BLANK_PARAMETERS",
+        "ANALYZE",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "check for empty values and find the blank parameters",
+        "DESCRIBE_BLANK_PARAMETERS",
+        "ANALYZE",
+        "hybrid",
+        "reach",
+        []
+      ]
+    ],
+    "mep-grayout": [
+      [
+        "do the grayout: grey out the background and make the services strong",
+        "OVERRIDE_GRAPHICS_IN_VIEW",
+        "MODIFY",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "do the grayout for MEP",
+        "SPLIT_MEP_RUN",
+        "MODIFY",
+        "hybrid",
+        "miss",
+        []
+      ],
+      [
+        "grey out the background",
+        "OVERRIDE_GRAPHICS_IN_VIEW",
+        "MODIFY",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "make the architecture light and the services strong",
+        "CHECK_EQUIPMENT_CLEARANCE",
+        "READ",
+        "hybrid",
+        "miss",
+        []
+      ],
+      [
+        "grey the background and turn the rebar off",
+        "SET_CATEGORY_VISIBILITY",
+        "MODIFY",
+        "hybrid",
+        "reach",
+        []
+      ]
+    ],
+    "select-elements": [
+      [
+        "select all the ducts",
+        "FILTER_ELEMENTS_BY_CATEGORY",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "highlight them",
+        "HIGHLIGHT_VS_REST",
+        "MODIFY",
+        "hybrid",
+        "escalation",
+        []
+      ],
+      [
+        "show me the ones you found and select them",
+        "SET_SELECTION",
+        "EXECUTE",
+        "hybrid",
+        "reach",
+        [
+          "the words route ranked the library rather than selecting from it"
+        ]
+      ],
+      [
+        "select the 300x300 dampers",
+        "SELECT_BY_PARAMETER_VALUE",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ]
+    ],
+    "size-breakdown": [
+      [
+        "what sizes are the ducts - give me a breakdown",
+        "GROUP_AND_COUNT",
+        "READ",
+        "hybrid",
+        "reach",
+        [
+          "the words route ranked the library rather than selecting from it"
+        ]
+      ],
+      [
+        "give me a breakdown of the pipe sizes, how many of each",
+        "GROUP_AND_COUNT",
+        "READ",
+        "hybrid",
+        "reach",
+        [
+          "the words route ranked the library rather than selecting from it"
+        ]
+      ],
+      [
+        "duct schedule by size, how many of each size",
+        "GROUP_AND_COUNT",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "how many of each size",
+        "GROUP_AND_COUNT",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ]
+    ],
+    "space-airflow": [
+      [
+        "work out the airflow for this room",
+        "DIMENSION_ROOMS",
+        "MODIFY",
+        "hybrid",
+        "miss",
+        [
+          "a coin toss - no route preferred the winner"
+        ]
+      ],
+      [
+        "calculate the air for these spaces",
+        "READ_SPACE_LOADS",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "set the supply air flow",
+        "SET_AIR_TERMINAL_FLOW",
+        "MODIFY",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "how much air does this room need",
+        "FILTER_ELEMENTS_IN_ROOM",
+        "READ",
+        "hybrid",
+        "miss",
+        []
+      ]
+    ],
+    "sprinkler-layout": [
+      [
+        "how many sprinklers do I need",
+        "COUNT_ELEMENTS",
+        "READ",
+        "hybrid",
+        "miss",
+        []
+      ],
+      [
+        "check my sprinkler spacing",
+        "REPORT_SPRINKLER_NETWORK",
+        "READ",
+        "hybrid",
+        "miss",
+        [
+          "a coin toss - no route preferred the winner"
+        ]
+      ],
+      [
+        "lay out the heads",
+        "ADD_DATUM_LEADERS",
+        "MODIFY",
+        "hybrid",
+        "miss",
+        []
+      ],
+      [
+        "lay out the heads, there is a beam in the room",
+        "READ_ROOM_GEOMETRY",
+        "READ",
+        "hybrid",
+        "reach",
+        [
+          "the words route ranked the library rather than selecting from it"
+        ]
+      ],
+      [
+        "pendent or upright here",
+        "REMAP_LINE_STYLES",
+        "MODIFY",
+        "hybrid",
+        "miss",
+        []
+      ]
+    ],
+    "terminal-layout": [
+      [
+        "how many diffusers for this room",
+        "COUNT_BY_SPATIAL_CONTAINER",
+        "READ",
+        "hybrid",
+        "miss",
+        [
+          "a coin toss - no route preferred the winner"
+        ]
+      ],
+      [
+        "lay out the air terminals",
+        "SET_AIR_TERMINAL_FLOW",
+        "MODIFY",
+        "hybrid",
+        "miss",
+        []
+      ],
+      [
+        "place the grilles",
+        "PLACE_FAMILY_INSTANCES",
+        "MODIFY",
+        "hybrid",
+        "reach",
+        []
+      ],
+      [
+        "how many at 3 m coverage and where",
+        "REPORT_COVERAGE",
+        "READ",
+        "hybrid",
+        "reach",
+        []
+      ]
+    ],
+    "trace-system": [
+      [
+        "what is this connected to",
+        "SELECT_BY_CONNECTION_STATUS",
+        "READ",
+        "hybrid",
+        "miss",
+        [
+          "a coin toss - no route preferred the winner"
+        ]
+      ],
+      [
+        "trace the system from here",
+        "READ_MEP_SYSTEM",
+        "READ",
+        "hybrid",
+        "miss",
+        []
+      ],
+      [
+        "which unit feeds this - trace the system from here",
+        "READ_MEP_SYSTEM",
+        "READ",
+        "hybrid",
+        "miss",
+        [
+          "a coin toss - no route preferred the winner"
+        ]
+      ],
+      [
+        "follow the pipe and tell me where it goes, what is it connected to",
+        "TRACE_CONNECTIVITY",
+        "READ",
+        "hybrid",
+        "reach",
+        [
+          "the words route ranked the library rather than selecting from it"
+        ]
+      ]
+    ]
+  },
+  "taken": "2026-12-03T15:01:53Z"
+}

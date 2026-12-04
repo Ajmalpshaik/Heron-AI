@@ -81,9 +81,15 @@ contract:
     - name: lengths
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (CURVE_ELEM_LENGTH AsDouble or Curve.Length), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: areas
       role: result
       type: IDictionary<ElementId, double>
+      # In Revit's internal square feet (RBS_CURVE_SURFACE_AREA AsDouble), as the C# keeps it; the reply shows it in m2
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: square feet
     - name: areaUnknown
       # Elements Revit carries no surface area for. Given and unmeasurable,
       # never a quantity it read (D-52).

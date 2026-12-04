@@ -36,34 +36,46 @@ version: 2
 source: OFFICIAL
 risk: READ
 
+# THE LONG PURPOSE, KEPT WORD FOR WORD - moved out of `purpose` on
+# 2026-12-03 (owner's answer to Q-108, issue #1625): the search reads
+# `purpose`, and a long one spread this card so thin that short questions
+# it answers reached a write. What the card does and its limits are in
+# the short purpose below; the detail is here, for whoever reads the card.
+#
+# Lists the project's revisions in sequence, and for each one the sheets that
+# show it.
+#
+# **The sheet list is the answer, not the revision list.** *"Which sheets go out
+# with this issue"* is the question somebody is actually asking, and it decides
+# what gets printed. A revision with no sheets against it is either not yet
+# clouded or was clouded on a view that is on no sheet - both are worth finding
+# before an issue rather than after.
+#
+# **A sheet shows a revision two different ways.** A cloud on it puts the
+# revision there; so does ticking the revision on the sheet by hand, with no
+# cloud anywhere. Revit reports both together and so does this - because both
+# print, and a sheet that shows a revision is issued whichever way it got there.
+#
+# **And sheet by sheet (version 2).** Every sheet in register order with its
+# revisions in sequence, the letter or number each PRINTS, whether each is
+# ticked on the sheet, held by a cloud, or both, and its CURRENT revision - the
+# last one. With `expectedLast` ("Seq. 21") the sheets that do not end on it
+# come back in `lastDiffers`. `cloudOnly` names every revision that only a
+# cloud keeps on a sheet - **which is why it cannot be unticked**; the clouds
+# themselves are LIST_REVISION_CLOUDS'.
+#
+# **It also reads the Sheet Issues/Revisions dialog row by row**: each
+# revision's numbering, date, description, issued tick, issued to, issued by
+# and show setting, the number it actually prints on each sheet, the Per
+# Project / Per Sheet setting, every numbering sequence with its settings, and
+# the revision cloud arc length.
 purpose: >
-  Lists the project's revisions in sequence, and for each one the sheets that
-  show it.
-
-  **The sheet list is the answer, not the revision list.** *"Which sheets go out
-  with this issue"* is the question somebody is actually asking, and it decides
-  what gets printed. A revision with no sheets against it is either not yet
-  clouded or was clouded on a view that is on no sheet - both are worth finding
-  before an issue rather than after.
-
-  **A sheet shows a revision two different ways.** A cloud on it puts the
-  revision there; so does ticking the revision on the sheet by hand, with no
-  cloud anywhere. Revit reports both together and so does this - because both
-  print, and a sheet that shows a revision is issued whichever way it got there.
-
-  **And sheet by sheet (version 2).** Every sheet in register order with its
-  revisions in sequence, the letter or number each PRINTS, whether each is
-  ticked on the sheet, held by a cloud, or both, and its CURRENT revision - the
-  last one. With `expectedLast` ("Seq. 21") the sheets that do not end on it
-  come back in `lastDiffers`. `cloudOnly` names every revision that only a
-  cloud keeps on a sheet - **which is why it cannot be unticked**; the clouds
-  themselves are LIST_REVISION_CLOUDS'.
-
-  **It also reads the Sheet Issues/Revisions dialog row by row**: each
-  revision's numbering, date, description, issued tick, issued to, issued by
-  and show setting, the number it actually prints on each sheet, the Per
-  Project / Per Sheet setting, every numbering sequence with its settings, and
-  the revision cloud arc length.
+  Answers which revisions are on this sheet or any sheet, and which sheets
+  show each revision, by a cloud or ticked by hand: every revision in sequence
+  with its numbering, date, description, issued settings and the number it
+  prints; each sheet's current revision, and those only a cloud keeps (they
+  cannot be unticked); Per Project or Per Sheet, every numbering sequence and
+  the cloud arc length. It only reads.
 
 contract:
   needs:
@@ -304,3 +316,21 @@ utterances:
   - what letters does the alphanumeric revision numbering use
   - list the revision numbering sequences
   - which numbering sequences are there
+  # ADDED 2026-12-03, rows 116 and 144 (issue #930), on the owner's answer
+  # that day: which sheets carry no issued revision is read off sheetTable and
+  # each revision's issued flag. It reached EDIT_REVISION, a write, on lexical
+  # (check-risk-crossings).
+  - which sheets have not been issued
+  # ...and, in the same change, one numbering question: with the line above
+  # alone, "which numbering scheme does revision 3 follow" (session S30's
+  # frozen set) slipped from here to DELETE_REVISION_NUMBERING_SEQUENCE, a
+  # write - one more line in this card's word-bag tipped a near tie. With this
+  # one it stays here, and "what numbering does revision C use" (S44's set),
+  # which reached that write on main, comes here too.
+  - which numbering sequence does this revision use
+  # ...and, once main had S43's and B17's changes, that line tipped "is
+  # revision B numbered by sheet or by project" (S44's set) to
+  # SET_SHEET_REVISIONS, a write; this one holds it, measured against every
+  # committed frozen set.
+  - how are the revisions numbered
+  - which numbering sequence is each revision on

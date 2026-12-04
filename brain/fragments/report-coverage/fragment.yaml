@@ -56,17 +56,26 @@ contract:
       # not a fact about the model.
       role: accounting
       type: double
+      # In Revit's internal square feet (pi r squared, r converted from mm to feet first), as the C# keeps it; the reply shows it in m2
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: square feet
     - name: areaTotal
       # The same multiplied by how many there are. Also arithmetic on the
       # input.
       role: accounting
       type: double
+      # In Revit's internal square feet (areaEach times the count), as the C# keeps it; the reply shows it in m2
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: square feet
     - name: nearestNeighbour
       # The distance from each element to its closest neighbour. Measured
       # for every one regardless of the radius, so it is what the answer is
       # computed FROM, never the answer (D-52).
       role: accounting
       type: IDictionary<ElementId, double>
+      # In Revit's internal feet (the plan distance between two placement points), as the C# keeps it; the reply shows it in mm
+      # (row 5b-1158, read off the code 2026-12-03).
+      unit: feet
     - name: gapSuspects
       role: result
       type: IList<ElementId>

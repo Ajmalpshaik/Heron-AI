@@ -151,6 +151,13 @@ _KNOWN = {
     "bad_distance":      (REFUSED, FIX_FIRST, "the distance could not be read"),
     "zero_distance":     (REFUSED, FIX_FIRST, "moving by zero would change nothing"),
     "nothing_to_move":   (REFUSED, STOP, "there is nothing there to move"),
+    # D-228 (row 5b-666): a move takes the selection, else the active view.
+    # Both refuse before anything is counted - the modeller changes the
+    # selection or the view, then asks again.
+    "nothing_selected_to_move": (REFUSED, FIX_FIRST,
+                                 "nothing selected is of the category asked to move"),
+    "no_view_to_move_in": (REFUSED, FIX_FIRST,
+                           "nothing is selected and the active view cannot list elements"),
     "write_disabled":    (REFUSED, FIX_FIRST,
                           "Heron's ability to change the model is switched off"),
     # THE TWO SWITCHES ABOVE CHANGES (D-106). Refused by the add-in's gate
@@ -192,6 +199,13 @@ _KNOWN = {
                           "another model is in front; the approved one is still open"),
     "document_closed":   (REFUSED, STOP,
                           "the approved model was closed - Heron will not move to another one"),
+    # 5b ROW 1060, the owner's answer on #1103 (2026-12-03): the model in
+    # front has the approved model's key but another FILE - a second copy of
+    # it, or the same model saved under a new name. Refused before anything
+    # opened; START_OVER, because asking again previews the file in front.
+    "document_other_file": (REFUSED, START_OVER,
+                          "the file in front is another copy of the approved model, or it was "
+                          "saved under a new name - nothing was changed; ask again"),
     # The add-in's own Golden Rule 20 guard, and it is REFUSED rather than
     # UNKNOWN on purpose: it returns before the transaction group is opened,
     # so nothing was written. Without this row the fail-closed rule below
@@ -282,6 +296,12 @@ _KNOWN = {
                           "Revit is still showing the modeller the box asking whether to "
                           "delete these, and Heron stopped waiting - nothing is deleted now, "
                           "whatever they press"),
+    # D-230: the close box is still open, and it decides nothing any more -
+    # a Close pressed after Heron stopped waiting closes nothing.
+    "awaiting_close_answer": (RUNNING, WAIT,
+                          "Revit is still showing the modeller the box asking whether to "
+                          "close that test model without saving, and Heron stopped waiting - "
+                          "nothing is closed now, whatever they press"),
     # Q-86: a card that waits for the modeller's click, and Revit is still in
     # its pick after the longer wait it was given. The pick goes on; a click
     # made now reaches no chat. Asking again while it waits queues a second.
@@ -385,6 +405,19 @@ _KNOWN = {
     "delete_not_shown":  (UNKNOWN, LOOK_AT_THE_MODEL,
                           "the run that counted what it deletes could not be confirmed rolled "
                           "back, so the model may still be without those elements"),
+    # ROW 5b-1904, the owner's answer on #1103 (2026-12-03): a Revit link is
+    # not deleted from a chat until NEEDS-CHECKING OS13 shows a rollback
+    # brings one back. Refused BEFORE the delete ran - the card was handed a
+    # link - so nothing was deleted; the modeller removes it in Manage Links.
+    "link_delete_refused": (REFUSED, FIX_FIRST,
+                          "Heron does not delete a Revit link from a chat yet - nothing was "
+                          "deleted; remove it yourself in Manage Links"),
+    # The same, found by Revit's count AFTER a run: it was rolled back, but
+    # whether a rolled-back link delete loads the link again is the very thing
+    # OS13 has not measured - so the modeller looks, never "as it was".
+    "link_delete_rolled_back": (UNKNOWN, LOOK_AT_THE_MODEL,
+                          "the change would have deleted a Revit link and was rolled back, but "
+                          "whether the link was loaded again is not known - check Manage Links"),
 
     # --- the chain: what an earlier fragment left, or did not ---------------
     "chain_empty":       (REFUSED, FIX_FIRST,
@@ -433,14 +466,21 @@ _KNOWN = {
                           "or a link (or, in 3D, annotation)"),
     # A REGION OF A PLAN - revit_view_image's `around`, row 5b-1710.
     "not_a_plan":        (REFUSED, FIX_FIRST,
-                          "a region is pictured from a floor, ceiling, engineering or area "
-                          "plan, and that view is not one; nothing was pictured"),
+                          "a region is pictured from a plan, an elevation or a section, and "
+                          "that view is none of them; nothing was pictured"),
     "bad_region":        (REFUSED, FIX_FIRST,
                           "the region could not be read - two corners in mm as x1,y1;x2,y2, "
                           "or element ids; nothing was pictured"),
     "cannot_copy_plan":  (REFUSED, FIX_FIRST,
                           "Revit will not copy that plan, and a region is pictured from a "
                           "copy so the plan is never changed; picture the view whole"),
+    # THE SIDE OF THE TEMPORARY 3D VIEW - revit_view_image's `side`, row 5b-2099.
+    "side_without_elements": (REFUSED, FIX_FIRST,
+                          "a side was given with no element ids - only the elements way makes "
+                          "a 3D view to turn; nothing was pictured"),
+    "bad_side":          (REFUSED, FIX_FIRST,
+                          "that is not a side - front, back, left, right or a corner such as "
+                          "front-left; nothing was pictured"),
     "no_isometric_type": (REFUSED, STOP,
                           "the model has no 3D view type to make a temporary view from"),
     # THESE TWO RAN: the picture was taken, or Revit failed part way, and the
@@ -468,6 +508,13 @@ _KNOWN = {
     "setup_failed":      (ROLLED_BACK, FIX_FIRST,
                           "an arrangement step could not be given what it needs, so nothing "
                           "was run and the model is as it was"),
+    # D-195: a step of a server-built change (Finalize's Space values) did not
+    # do its work - a stale row left `applied` false - so the add-in rolled the
+    # WHOLE request back before the step committed; nothing after it ran.
+    # START_OVER: the values the request carried no longer match the model.
+    "setup_refused":     (ROLLED_BACK, START_OVER,
+                          "a step of this change did not do its work, so the whole change was "
+                          "rolled back and nothing after it ran"),
     # THE RUN CLOCK'S TWO (D-129). The add-in stopped a fragment part way and
     # rolled the whole job back before answering - so ROLLED_BACK, never the
     # fail-closed unknown, which would tell the owner to go and check a model

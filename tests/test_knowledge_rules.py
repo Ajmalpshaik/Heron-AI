@@ -25,6 +25,10 @@ held by nothing until 2026-11-20:
   6. R-85  the licence and the kind survive the store being deleted and
            restored (Golden Rule 11) - or the warning would quietly go
   7. R-87  nothing shaped like a store is tracked by git
+  8. R-90  one named document is added from the chat in two steps - the first
+           says where it goes and writes nothing, the second (after the OK)
+           adds it to Heron's own store; a folder, a wildcard, a Revit model or
+           no place named is refused before any store is opened (Q-96, D-239)
 
 Every store here is a folder this suite makes and removes. No real document is
 read and nothing is sent anywhere.
@@ -299,6 +303,95 @@ def main():
             check(pattern in ignore.splitlines(),
                   ".gitignore refuses %s, the second layer under the layout"
                   % pattern)
+        print()
+
+        print("8. R-90 (Q-96, D-239) - one named document added from the chat, in two steps")
+        add = getattr(I, "add_from_chat", None)
+        check(callable(add), "heron_ingest.add_from_chat() exists - the chat's one-step add")
+        if not callable(add):
+            add = lambda *a, **k: {"outcome": "MISSING", "text": ""}   # noqa: E731
+        opened = []
+
+        def opener(scope, project=None):
+            opened.append(scope)
+            return SCOPE.open_scope(scope, project)
+
+        GUIDE = (u"Acme Drawing Guide 2026\n\n4.1 Sheets\n\nEvery sheet number "
+                 u"shall carry the discipline code.\n")
+        guide = write(papers, "company-guide.md", GUIDE)
+
+        def kept_files():
+            return sorted((name, os.path.getsize(os.path.join(home, name)),
+                           os.path.getmtime(os.path.join(home, name)))
+                          for name in os.listdir(home))
+        before = kept_files()
+        asked = add(guide, "company", ok=False, opener=opener)
+        check(asked.get("outcome") == "ASK", "the first call ASKS - it adds nothing")
+        check(not opened, "and opens no knowledge store at all, so nothing can be "
+                          "written before the OK")
+        said = asked.get("text", "")
+        check(said.startswith("outcome: ASK"), "its answer opens with how it ended")
+        check("for the whole company - on this PC" in said,
+              "it says where the document goes, in the modeller's words, before it goes")
+        check(all(line in said for line in I.FOUR_SENTENCES) if hasattr(I, "FOUR_SENTENCES")
+              else False, "it says R-91's four sentences, the same as the typed command")
+        check("Nothing is sent anywhere, and nothing in Revit is touched" in said,
+              "and that nothing leaves the PC and nothing in Revit is touched")
+        check(guide in said, "it names the one file it would read")
+        check(kept_files() == before, "and not one file in Heron's knowledge folder "
+                                      "was made or changed by it")
+
+        added = add(guide, "company", ok=True, opener=opener)
+        check(added.get("outcome") == "ADDED", "the second call, after the OK, adds it")
+        check(opened == ["company"], "into the ONE scope named, opened once")
+        check("Added: Acme Drawing Guide 2026" in added.get("text", ""),
+              "and says what it added")
+        check("nothing in Revit was touched" in added.get("text", ""),
+              "and again that nothing left the PC or touched Revit")
+        store = SCOPE.open_scope(SCOPE.COMPANY)
+        try:
+            row = one(store, "SELECT title, path FROM documents WHERE title = ?",
+                      ("Acme Drawing Guide 2026",))
+            check(row is not None and os.path.abspath(row["path"]) == guide,
+                  "the company store now holds it, pointing at the file where it is")
+        finally:
+            store.close()
+        with io.open(guide, encoding="utf-8") as handle:
+            check(handle.read() == GUIDE, "the file itself is unchanged")
+        again = add(guide, "company", ok=True, opener=opener)
+        check(again.get("outcome") == "ADDED" and "Already there" in again.get("text", ""),
+              "added twice, the second reuses what is kept")
+
+        # REFUSED, AND NOTHING OPENED: each of these must be turned down
+        # before any store is touched.
+        opened[:] = []
+        refusals = (
+            ((guide, ""), "no place named is refused - never taken as global"),
+            ((guide, "everywhere"), "a place that is not one is refused"),
+            ((guide, "project"), "this project only, with no project open, is refused"),
+            ((papers, "company"), "a folder is refused - Heron never looks through one"),
+            ((os.path.join(papers, "*.md"), "company"), "a wildcard is refused"),
+            (("", "company"), "no file named is refused"),
+            ((os.path.join(papers, "missing.pdf"), "company"), "a file that is not there is refused"),
+            ((write(papers, "tower.rvt", u"not a model"), "company"),
+             "a Revit model is refused (D-26)"),
+            ((write(papers, "sheet.xlsx", u"x"), "company"), "a kind it cannot read is refused"),
+        )
+        for (named, scope), what in refusals:
+            got = add(named, scope, ok=True, opener=opener)
+            check(got.get("outcome") == "REFUSED"
+                  and got.get("text", "").startswith("outcome: REFUSED"), what)
+        check(not opened, "and not one of those opened a store")
+        got = add(guide, "company", ok=True, licence="free", opener=opener)
+        check(got.get("outcome") == "REFUSED", "a licence word that is not one is refused")
+        project = add(write(papers, "brief.md", NOTE), "project", ok=False,
+                      project="c95db604-0abd-4bc5-9ebd-3ece37b3ce52",
+                      project_name="Tower A", opener=opener)
+        check(project.get("outcome") == "ASK" and "for this project only (Tower A)"
+              in project.get("text", ""), "with a project open, it names that project "
+                                          "by its title")
+        check("c95db604" not in project.get("text", ""),
+              "and never shows the store's key as if it were the project's name")
     finally:
         shutil.rmtree(home, ignore_errors=True)
         shutil.rmtree(papers, ignore_errors=True)

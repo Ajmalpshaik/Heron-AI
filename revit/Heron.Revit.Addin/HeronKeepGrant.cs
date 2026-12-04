@@ -31,7 +31,7 @@ namespace Heron.Revit.Addin
     ///
     /// THE CONVERSATION, NOT THE BRIDGE'S `client` - D-141. Until then the
     /// grant was held by `client`, which every chat on the owner's PC sends
-    /// alike ("ajmal-pc", for the D-22 lease). So "another chat asks" below
+    /// alike ("heron-pc" since D-224, "ajmal-pc" before; for the D-22 lease). So "another chat asks" below
     /// could never happen, a grant one chat was given kept another chat's
     /// changes, and the reply said "the same chat". HeronConversation.
     ///

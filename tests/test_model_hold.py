@@ -17,7 +17,8 @@ WHY THIS EXISTS
 The owner, 2026-10-18: "One chat can access multiple models. The same model
 cannot be accessed by multiple chats at the same time. After one finishes, then
 the next goes; then the first can come back." Until then every chat on his PC
-sent the same `client` id ("ajmal-pc", set in .mcp.json for the D-22 lease), so
+sent the same `client` id ("ajmal-pc" then, "heron-pc" since D-224 - set in
+.mcp.json for the D-22 lease), so
 Revit could not tell his chats apart: two of them on one model shared the
 carried chain and the D-138 Keep grant, and nothing stopped them working one
 model at once.
@@ -191,10 +192,10 @@ def envelope():
                             encoding="utf-8").stdout.strip()
     check(first and second and first != second and first != conversation,
           "two processes make two conversations - two chats are two chats")
-    env["HERON_CLIENT_ID"] = "ajmal-pc"
+    env["HERON_CLIENT_ID"] = "heron-pc"
     shared = subprocess.run(ask, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             encoding="utf-8").stdout.strip()
-    check(shared not in ("", "ajmal-pc") and shared != first,
+    check(shared not in ("", "heron-pc") and shared != first,
           "even with .mcp.json's one HERON_CLIENT_ID for every chat")
     env["HERON_CONVERSATION_ID"] = "batch-of-fourteen"
     pinned = subprocess.run(ask, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -566,8 +567,16 @@ def wiring():
     lease = code(LEASE)
     check("conversation" not in lease.lower() and "HeronModelHold" not in lease,
           "HeronLease knows nothing of conversations - it is still per Revit and per person")
-    check(re.search(r'HERON_CLIENT_ID"\s*:\s*"ajmal-pc"', read(os.path.join(ROOT, ".mcp.json")))
+    check(re.search(r'HERON_CLIENT_ID"\s*:\s*"heron-pc"', read(os.path.join(ROOT, ".mcp.json")))
           is not None, ".mcp.json still sends the one client id the lease is held by")
+    # D-224 (Q-100, 2026-12-03): the id is NEUTRAL - the same for everybody,
+    # never the owner's PC name - in every file an install copies it from.
+    for where in (".mcp.json", os.path.join("platform", "Heron.Plugin", ".mcp.json"),
+                  os.path.join(".codex", "config.toml")):
+        text = read(os.path.join(ROOT, where))
+        check('"heron-pc"' in text and "ajmal-pc" not in text,
+              "%s sends the neutral client id heron-pc, never a person's PC name (D-224)"
+              % where.replace(os.sep, "/"))
 
     print("\n11. three minutes, on both sides of the pipe")
     check(CFG.DEFAULTS.get("bridge.modelHoldMinutes") == "3",

@@ -92,7 +92,7 @@ purpose: |
      -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
         DRAFT - the projects open, each with its file, or NEVER SAVED.
   2. Check the shell is not already there.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN):
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read):
         walls, floors and rooms already on each level. A second run lays a
         second set of walls over the first and Revit only warns about it.
   3. Collect every size, type and name for THIS request, in one list asked
@@ -204,7 +204,7 @@ purpose: |
        unconnectedTop too.
   4. Verify: the walls on each level counted, and their length.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) levelId= that level,
-        categories=Walls, then COUNT_ELEMENTS (PROVEN); MEASURE_RUN_QUANTITIES
+        categories=Walls, then COUNT_ELEMENTS (DRAFT, a read); MEASURE_RUN_QUANTITIES
         (PROVEN) for the total length against the plan's.
   Report: walls made per level, the length against the plan, any tied top
   that moved.
@@ -213,7 +213,10 @@ purpose: |
   1. One slab per floor, drawn to the OUTSIDE faces of the outside walls -
      not to their centrelines, which leaves the slab half a wall short all
      the way round.
-     -> CREATE_FLOOR (PROVEN, version 4).
+     -> CREATE_FLOOR (DRAFT, version 5 - a structural input added, row
+        5b-1529): revit_change refuses it until NEEDS-CHECKING Group RV is
+        run; say so. Meanwhile the modeller draws it with Revit's own Floor
+        tool.
      * A curved edge is written the same way, `arc MX,MY X,Y`; the outside
        face of a curved wall is an arc on the same centre, half the wall's
        thickness further out. An arc ran first through the pre-2022 call
@@ -246,7 +249,8 @@ purpose: |
   3. FLOORS THAT CHANGE - a tower that turns AND tapers, swells or bulges:
      COPY_ELEMENTS turns a copy but never scales it, so every storey is drawn
      on its own.
-     -> CREATE_WALL (PROVEN) and CREATE_FLOOR (PROVEN), one of each per level.
+     -> CREATE_WALL (PROVEN) and CREATE_FLOOR (DRAFT - Stage 3, step 1), one of
+        each per level.
      * Work out each storey's CREATE_WALL points and CREATE_FLOOR boundary
        with a small script in the session's scratch folder - %TEMP%\heron-work
        when the session names none, never inside or beside the Heron folder.
@@ -258,15 +262,17 @@ purpose: |
      * On 2026-10-19 the calls went in batches of 6 at once and none was lost.
   4. Verify: slabs counted per level; every copy's line read.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) categories=Floors, then
-        COUNT_ELEMENTS (PROVEN).
+        COUNT_ELEMENTS (DRAFT, a read).
   5. Save - the first milestone (Stage 0 item 4's check).
   Report: slabs per level, the storeys copied and to which levels, the save.
 
   STAGE 4 - ROOMS
   1. A room in every space, all of one level in one call.
-     -> PLACE_ROOMS (PROVEN, version 3) with `points`, a point inside every
-        space, placeKind room and the phase named - both are asked for,
-        never taken from the document.
+     -> PLACE_ROOMS (DRAFT, version 4 - only its every-area path changed,
+        rows 5b-1113 and 5b-1118; the `points` path used here is version
+        3's, proved, and Group RW owes the re-proof) with `points`, a point
+        inside every space, placeKind room and the phase named - both are
+        asked for, never taken from the document.
   2. Check every room is enclosed: a room that is not enclosed has no area,
      and it almost always means two walls do not meet.
      -> SELECT_UNENCLOSED_ROOMS (PROVEN) must return none.
@@ -340,7 +346,7 @@ purpose: |
        nothing unpinned, and the door took the whole panel's size - so the
        grid lines decide the door's width and height.
   3. Verify: doors and windows counted per level.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN).
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
      * A door counted is not a door in its wall: the wall it went into is
        smaller by the opening, and that is the check that it is hosted.
        -> no Heron tool yet reads the opening off the wall: look at the plan
@@ -355,7 +361,7 @@ purpose: |
      with rooms= the numbers or names at that height.
      -> CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3) with a ceiling type:
         revit_change refuses it while it is DRAFT. Meanwhile, on Revit 2022
-        and later, CREATE_FLOOR (PROVEN) with a CEILING type draws one
+        and later, CREATE_FLOOR (DRAFT - Stage 3) with a CEILING type draws one
         ceiling from an outline the modeller gives, at a height above the
         level - its holes are not cut; on Revit 2020 and 2021 no tool makes
         a ceiling from code, so the modeller places them with Revit's own
@@ -377,14 +383,15 @@ purpose: |
      * A second run lays a second finish over the first: count the finish
        type's walls before running it again.
   3. Verify: ceilings counted per level; finishes counted per room.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN).
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
   Report: ceilings per level and height, finishes per room, or what the
   modeller did by hand while the tool is DRAFT.
 
   STAGE 8 - ROOF
   1. A flat roof on the top level, from the outline of the outside walls.
-     -> CREATE_FLOOR (PROVEN) with a ROOF type: it takes its level as an
-        input, so which view is open does not decide where it goes.
+     -> CREATE_FLOOR (DRAFT - Stage 3, step 1) with a ROOF type: it takes
+        its level as an input, so which view is open does not decide where
+        it goes.
   2. Only when the roof is pitched: a gable slopes the two long eaves and
      leaves the two ends upright, a hip slopes every edge. The pitch is the
      modeller's and is never assumed.
@@ -433,10 +440,10 @@ purpose: |
         says.
   5. Load the .rfa and place it at 0,0,0 on the base level. A point's Z is
      its height in the model, so the family's origin lands on the project's.
-     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (PROVEN).
+     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119).
   6. Verify: the family counted once in the project; a picture of where it
      sits against the walls.
-     -> COUNT_ELEMENTS (PROVEN); revit_view_image.
+     -> COUNT_ELEMENTS (DRAFT, a read); revit_view_image.
   Report: each part made, its material, the family placed.
 
   STAGE 10 - BEAMS BETWEEN TWO POINTS
@@ -454,7 +461,7 @@ purpose: |
        leaves with no geometry undoes the whole layout (FRAGMENT-ISSUES
        5b-1201).
   2. Verify: the beams counted against the plan.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (PROVEN).
+     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
   Report: beams placed per level.
 
   STAGE 11 - COLOURS
@@ -516,7 +523,7 @@ purpose: |
      rooms, stairs, doors, windows and ceilings - and the families and beams
      Stages 9 and 10 placed.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN, version 7) then COUNT_ELEMENTS
-        (PROVEN); the railings with the filter as in Stage 5 item 2.
+        (DRAFT, a read); the railings with the filter as in Stage 5 item 2.
   2. The total length of wall against the plan's.
      -> MEASURE_RUN_QUANTITIES (PROVEN, version 2), a read, so nothing is
         kept: its totalMm, with lengthUnknown naming anything it could not
@@ -611,7 +618,7 @@ stages:
 
 # The words the modeller says when he wants a building put up.
 utterances:
-  - build the building from this plan
+  - "build the building from this plan: draw the walls, the floor slab and the roof"
   - draw the walls of the building on this level
   - put a room in every space and a ceiling in every room
   - make the levels, the walls and the floor slab

@@ -109,4 +109,8 @@ utterances:
   - isolate only these, not the whole category
   - isolate the one with the largest size
   - temporary isolate these in the active view
+  # KEPT HERE on the owner's word, 2026-12-03 (row 158, issue #954, choice
+  # (c) of Q11): a how-to whose answer IS the isolate - Temporary Isolate,
+  # cleared by Reset Temporary Hide/Isolate - may stay on the change that does
+  # it (D-86). Asked as a question, the host's flag (D-128) keeps changes out.
   - how do I see only these in the view

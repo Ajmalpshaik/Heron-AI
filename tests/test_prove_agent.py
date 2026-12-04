@@ -430,6 +430,12 @@ def main():
     section_13(tool)
 
     print()
+    print("14. ONE PROOF WATCHES EVERY FILE, AND THE SIGNED PROOF IS THE STATUS")
+    print("    The owner's answers on issue #913, 2026-12-03: rows 5b-1552 and")
+    print("    5b-1340, and the release a proof was run on (5b-1546 b).")
+    section_14(tool)
+
+    print()
     if FAILURES:
         print("FAILED - %d check(s):" % len(FAILURES))
         for line in FAILURES:
@@ -564,12 +570,18 @@ def section_12(tool):
             check(found == ["AAA-Earlier.cs", "%s.cs" % AGENT],
                   "and it lists both, in name order - %r" % (found,))
 
-        # A draft says so as a gap, which is what a person reads first.
+        # SINCE 2026-12-03 (row 5b-1552, the owner's answer on #913) a NEW
+        # draft fingerprints EVERY file claiming the agent, so it names them
+        # all as `sources:` and has no file to leave out. Until then it
+        # carried a ONE FILE gap naming the file it did not watch - the rule
+        # this check held is replaced, not loosened: what it guarded (a file
+        # nobody watches) is now impossible, and section 14 holds that.
         replies = {"Ducts": {"x": 1}, "Pipes": {"x": 2}, "Flex Pipes": {"x": 3}}
         text = vary_gap(tool, "list_somethings", replies)
-        check("ONE FILE" in text and "%s.cs" % AGENT in text,
-              "a draft for an agent two files claim records, as a gap, which "
-              "file its fingerprint leaves out")
+        check("ONE FILE" not in text and "AAA-Earlier.cs" in text
+              and "%s.cs" % AGENT in text and "sources:" in text,
+              "a draft for an agent two files claim names both as its sources, "
+              "and leaves neither out")
         os.remove(earlier)
         text = vary_gap(tool, "list_somethings", replies)
         check(text != "" and "ONE FILE" not in text,
@@ -622,8 +634,80 @@ def section_12(tool):
         check("source: 'revit/Heron.Revit.Addin/Listing.cs'" in text
               or "source: revit/Heron.Revit.Addin/Listing.cs" in text,
               "a draft for list_things is fingerprinted on Listing.cs")
-        check("ONE FILE" in text and "AAA-Picture.cs" in text,
-              "and names the picture file as the one it leaves out")
+        check("ONE FILE" not in text and "AAA-Picture.cs" in text,
+              "and its fingerprint watches the picture file too, which "
+              "it names among its sources (row 5b-1552)")
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
+def section_14(tool):
+    home = tree(tool)
+    try:
+        addin = os.path.join(home, "revit", "Heron.Revit.Addin")
+        mine = os.path.join(addin, "%s.cs" % AGENT)
+        other = os.path.join(addin, "AAA-Other.cs")
+        io.open(other, "w", encoding="utf-8", newline="\n").write(
+            "// Heron-Agent:  %s\nclass O {}\n" % AGENT)
+        whole = getattr(tool, "fingerprint_all", None)
+        check(callable(whole), "the tool fingerprints every claiming file")
+        state = getattr(tool, "proof_state", None)
+        check(callable(state), "and reads an agent's status off its proof")
+        if not (callable(whole) and callable(state)):
+            return
+        check(state(AGENT)["state"] == "DRAFT",
+              "an agent with no proof reads DRAFT (%s)" % state(AGENT)["why"])
+
+        replies = {"Ducts": {"x": 1}, "Pipes": {"x": 2}, "Flex Pipes": {"x": 3}}
+        was = tool.bridges
+        stub = _Stub(replies)
+        stub.revit_version = "2024"
+        tool.bridges = lambda client_id=None: [stub]
+        try:
+            quiet(tool.cmd_vary, types.SimpleNamespace(
+                agent=AGENT, operation="list_somethings", session="1",
+                arg_name="category", arg_values="Ducts,Pipes,Flex Pipes", client_id=None))
+        finally:
+            tool.bridges = was
+        draft = tool.read_yaml(tool.draft_path(AGENT)) or {}
+        check(draft.get("releases") == "Revit 2024",
+              "the draft records the release the session reported (row "
+              "5b-1546 b): %r" % draft.get("releases"))
+        check("Revit 2024" in str(draft.get("first_model")),
+              "and names it beside the model")
+        check(sorted(draft.get("sources") or []) == [
+            "revit/Heron.Revit.Addin/AAA-Other.cs",
+            "revit/Heron.Revit.Addin/%s.cs" % AGENT],
+              "and lists both claiming files as its sources")
+        check(state(AGENT)["state"] == "DRAFT",
+              "an unsigned draft is not a status")
+
+        quiet(tool.cmd_accept, types.SimpleNamespace(agent=AGENT, by="A Person"))
+        now = state(AGENT)
+        check(now["state"] == "PROVEN",
+              "signed and current, the agent reads PROVEN - the header line "
+              "does not decide (row 5b-1340): %s" % now["why"])
+
+        # Editing the header the old way would stale its own proof; under
+        # the new rule nobody needs to - but ANY claiming file changing,
+        # including the one the operation is not in, stales it.
+        io.open(other, "a", encoding="utf-8", newline="\n").write("// x\n")
+        code, said = quiet(tool.cmd_check, None)
+        check(code == 1 and "1 STALE" in said and "ONE FILE" not in said,
+              "a change to the OTHER claiming file reads STALE (row 5b-1552)")
+        check(state(AGENT)["state"] == "DRAFT" and "STALE" in state(AGENT)["why"],
+              "and the agent falls back to DRAFT, saying why")
+
+        # A new file claiming the agent is a change to what was proved.
+        io.open(other, "w", encoding="utf-8", newline="\n").write(
+            "// Heron-Agent:  %s\nclass O {}\n" % AGENT)
+        check(state(AGENT)["state"] == "PROVEN", "restored, it reads PROVEN again")
+        third = os.path.join(addin, "ZZZ-Third.cs")
+        io.open(third, "w", encoding="utf-8", newline="\n").write(
+            "// Heron-Agent:  %s\nclass Z {}\n" % AGENT)
+        code, said = quiet(tool.cmd_check, None)
+        check(code == 1 and "ZZZ-Third.cs" in said,
+              "a third file claiming the agent stales it, and is named")
     finally:
         shutil.rmtree(home, ignore_errors=True)
 

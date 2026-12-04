@@ -193,6 +193,21 @@ def main():
     check(report.ok, "while a chunk id cites it just as well as a locator")
     print()
 
+    print("5a. row 5b-113 - the owner's answer (issue #922, 2026-12-03): the safety stays")
+    # A value in brackets stays a checked value, so a bare sub-clause [7a] keeps
+    # the "uncited" wording, and a sub-clause is written [clause 7a], which reads
+    # as a citation - here one this packet does not carry, so "unresolved".
+    report = G.check("Ducts shall be insulated to 25mm [clause 7a].", packet)
+    check(len(report.unresolved) == 1 and len(report.uncited) == 0,
+          "'[clause 7a]' is a citation the packet does not carry - unresolved, not uncited")
+    report = G.check("Ducts shall be insulated to 25mm [7a].", packet)
+    check(len(report.uncited) == 1,
+          "while a bare '[7a]' is still read as a value, not a citation - the kept safety")
+    report = G.check("Ducts shall be insulated to 25mm [50mm].", packet)
+    check(len(report.uncited) == 1,
+          "and '[50mm]' stays a claim to check, never a citation")
+    print()
+
     print("5b. cited_ids - the one lookup whose answer cannot depend on a score")
     # NEVER EXECUTED BY ANY SUITE UNTIL NOW. Traced across all four that
     # import this module: 33 of its functions run in test_review_findings

@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)).** Struck: NW2, NW3, NW7, NW8, NW9 (the 2026-11-14 night run record below, Revit 2024). Still owed: NW1 (FAIL as written, row 5b-1657), NW4 to NW6 (need a Revit restart), NW10 (no second PC), NW11 to NW21 (the owner's hands).
+
 Items 8 to 11 of the plan written after the comparison D-155 came from. **Each compiles for 2020 to 2027
 and its Revit-free half runs here; none of it has run in Revit.**
 
@@ -19,8 +21,8 @@ and its Revit-free half runs here; none of it has run in Revit.**
 | ID | Do this | Pass looks like |
 |---|---|---|
 | **NW1** | Ask the chat to rename views with a find text that matches no view | The reply says *NOTHING CHANGED, SO NOTHING WAS KEPT* and *no new entry in Revit's undo list*. Revit's undo list has **no** new `Heron:` entry on top |
-| **NW2** | *The negative:* the same rename with a find text that matches two views | Kept as before: one `Heron:` entry, the two views renamed |
-| **NW3** | Look at the log for NW1 | The change report says it was witnessed with 0 changed. If it says *not counted - no change event*, Revit raises no event for an empty transaction and the empty keep was kept as before: note it here |
+| ~~**NW2**~~ | *The negative:* the same rename with a find text that matches two views | Kept as before: one `Heron:` entry, the two views renamed **PASSED - struck 2026-12-03 (R1, a cloud session, no Revit; issue #968) on the 2026-11-14 night run record, Revit 2024 (session 3592, add-in 0.2.0.0 from `main`), *Heron Reads Test*:** the rename matching two views kept as one `Heron: edit-text-values` entry, the two views renamed. Nothing was run again. |
+| ~~**NW3**~~ | Look at the log for NW1 | The change report says it was witnessed with 0 changed. If it says *not counted - no change event*, Revit raises no event for an empty transaction and the empty keep was kept as before: note it here **NOTED, as the row asks - struck 2026-12-03 (R1, a cloud session, no Revit; issue #968) on the 2026-11-14 night run record, Revit 2024 (session 3592, add-in 0.2.0.0 from `main`), *Heron Reads Test*:** the log said *"Undo guard: kept, 0 element(s) counted ... onTop -> nothing"* while the reply said *not counted* - Revit 2024 raises no change event for a rename that matches nothing, and the empty keep was kept as before. NW1's FAIL stays open ([row 5b-1657](../fragment-issues/row-5b-1657.md)). |
 
 ### D-161 - a lost answer read late
 
@@ -34,9 +36,9 @@ and its Revit-free half runs here; none of it has run in Revit.**
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **NW7** | Connect Heron, ask anything from the chat | Works as before - the server's pid matches, nothing is refused |
-| **NW8** | In PowerShell: `Get-Acl \\.\pipe\<Heron's pipe name> \| Format-List` (the name is in `%LOCALAPPDATA%\Heron\bridges\*.json`) | A **Deny** rule for `NT AUTHORITY\NETWORK`, and the Allow for this user |
-| **NW9** | `Get-Acl` on the bridge's `.json` file in that folder | One Allow rule, this user, full control; *AreAccessRulesProtected* True |
+| ~~**NW7**~~ | Connect Heron, ask anything from the chat | Works as before - the server's pid matches, nothing is refused **PASSED - struck 2026-12-03 (R1, a cloud session, no Revit; issue #968) on the 2026-11-14 night run record, Revit 2024 (session 3592, add-in 0.2.0.0 from `main`), *Heron Reads Test*:** every chat call of the night answered and the log holds no refusal of the server's process. Nothing was run again. |
+| ~~**NW8**~~ | In PowerShell: `Get-Acl \\.\pipe\<Heron's pipe name> \| Format-List` (the name is in `%LOCALAPPDATA%\Heron\bridges\*.json`) | A **Deny** rule for `NT AUTHORITY\NETWORK`, and the Allow for this user **PASSED by another route - struck 2026-12-03 (R1, a cloud session, no Revit; issue #968) on the 2026-11-14 night run record, Revit 2024 (session 3592, add-in 0.2.0.0 from `main`), *Heron Reads Test*:** `Get-Acl` fails on the pipe in Windows PowerShell 5.1, so the ACL was read through `NamedPipeClientStream`: *NT AUTHORITY\NETWORK Deny FullControl* and an Allow for this user, owner this user. |
+| ~~**NW9**~~ | `Get-Acl` on the bridge's `.json` file in that folder | One Allow rule, this user, full control; *AreAccessRulesProtected* True **PASSED - struck 2026-12-03 (R1, a cloud session, no Revit; issue #968) on the 2026-11-14 night run record, Revit 2024 (session 3592, add-in 0.2.0.0 from `main`), *Heron Reads Test*:** one Allow rule, this user, FullControl, `AreAccessRulesProtected` True. Nothing was run again. |
 | **NW10** | *The negative, from a second PC on the same domain as the same user:* open `\\<this PC>\pipe\<the name>` | Access denied |
 
 ### D-163 - the Activity pane

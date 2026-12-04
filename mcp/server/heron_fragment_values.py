@@ -9,10 +9,15 @@
 """
 The values a fragment door sends, and the lines it prints of what came back:
 
+    _in_units          every number a card declares a unit for, in mm, m2 or
+                       m3 and labelled - the one place a reply converts one
+                       (row 5b-1158)
     _values_array      "name=value" lines into the {name, value} objects the
                        add-in reads (D-54: values cross as text)
     _ignored_lines     the values a capability did not take, said as IGNORED
-    _provides_lines    what a fragment left in its reply, as lines a person reads
+    _provides_lines    what a fragment left in its reply, as lines a person reads;
+                       with `unprinted=True`, only the names it does not print -
+                       the command line's `fragment` asks that (5b-2153)
     _script_constants  which of what it left its own script set once from
                        literals and never changed - named, not printed (5b-2113);
                        `_card_constants` asks it for one card on disk
@@ -31,6 +36,58 @@ which runs as `__main__` and would run a second time.
 The entry file imports each of them by name, so `heron_mcp_server._values_array`
 is still there for a suite that reads it off that module.
 """
+
+
+def _in_units(provides, entries, units):
+    """
+    (provides, entries) with every number the card declares a unit for shown
+    in mm, m2 or m3 and labelled - THE ONE PLACE A REPLY CONVERTS A UNIT.
+
+    Row 5b-1158, the owner's answer on issue #912, 2026-12-03: "each card says
+    what unit each result is in; the reply converts to mm and m2 and labels
+    them, in one place". `units` is heron_brain.result_units(folder) -
+    {name: (unit, label, factor)}; a factor of None is a unit already metric,
+    labelled and never converted. A value that is not a plain number - a
+    count line, a sentence, "(null)" - is left exactly as it came, and so is
+    every output the card gives no unit: never guessed. Revit's own figure is
+    kept beside a converted one, so the conversion can be checked.
+
+    A dictionary's entries (`providesEntries`) are converted entry by entry.
+    """
+    if not units:
+        return provides, entries
+
+    def number(text):
+        try:
+            value = float(str(text).strip())
+        except (TypeError, ValueError):
+            return None
+        return value if value == value and abs(value) != float("inf") else None
+
+    def shown(text, unit, label, factor):
+        value = number(text)
+        if value is None:
+            return text
+        if factor is None:
+            return "%s %s" % (str(text).strip(), label)
+        places = {"mm": 1}.get(label, 3 if label.endswith("\u00b3") else 2)
+        converted = ("%.*f" % (places, value * factor)).rstrip("0").rstrip(".")
+        return "%s %s (Revit's %s, in %s)" % (converted, label,
+                                              str(text).strip(), unit)
+
+    out = dict(provides) if isinstance(provides, dict) else provides
+    if isinstance(out, dict):
+        for name, (unit, label, factor) in units.items():
+            if name in out:
+                out[name] = shown(out[name], unit, label, factor)
+    sent = dict(entries) if isinstance(entries, dict) else entries
+    if isinstance(sent, dict):
+        for name, (unit, label, factor) in units.items():
+            table = sent.get(name)
+            if isinstance(table, dict):
+                sent[name] = dict((key, shown(value, unit, label, factor))
+                                  for key, value in table.items())
+    return out, sent
 
 
 def _values_array(values):
@@ -120,7 +177,8 @@ def _ignored_lines(undeclared, takeable):
     ]
 
 
-def _provides_lines(provides, entries=None, items=None, constants=None):
+def _provides_lines(provides, entries=None, items=None, constants=None, units=None,
+                    unprinted=False):
     """
     What a fragment left behind, one aligned line each - both doors, one copy.
 
@@ -200,12 +258,28 @@ def _provides_lines(provides, entries=None, items=None, constants=None):
       - a list item that is word for word another value printed in full here
         says so instead of printing it again; and one whose "; "-separated
         parts are, two or more, word for word parts of such a value names
-        those parts - `[parts 1-4 of connectorReport, word for word]` - and
-        prints only the parts that differ. "Before: ..." beside the read-back
+        those parts - `[parts 2-4 of connectorReport, word for word]` - and
+        prints only the parts that differ. A part that is only the END of X's
+        part, after its "label: " head, says that - `[the end of part 1 of
+        connectorReport, after its label, word for word]` - never "part 1". "Before: ..." beside the read-back
         keeps every connector that changed, whole.
+
+    THE COMMAND LINE ASKS THE SAME RULE, SINCE 2026-12-03 (row 5b-2153).
+    `unprinted=True` returns only the two lists the NOT PRINTED lines name -
+    `(code, fixed)`, each sorted - and no lines. `heron_bridge_client.py
+    fragment` asks it, so it hides exactly the names the chat hides. The rule
+    stays inside this function because it is lifted and run alone by
+    tests/test_read_door.py and tests/test_change_reporting.py.
     """
     if not isinstance(provides, dict) or not provides:
-        return []
+        return ([], []) if unprinted else []
+    # EVERY NUMBER THE CARD GIVES A UNIT FOR, in mm, m2 or m3 and labelled
+    # (row 5b-1158) - `units` is heron_brain.result_units(folder), converted
+    # by `_in_units` before anything below reads a value.
+    # Asked only when there are units, so the function still runs on its own
+    # where a suite lifts it out of this file.
+    if units:
+        provides, entries = _in_units(provides, entries, units)
 
     def is_code(value):
         text = str(value).strip()
@@ -251,6 +325,9 @@ def _provides_lines(provides, entries=None, items=None, constants=None):
     fixed_names = set(str(name) for name in (constants or ()))
     fixed = sorted(str(name) for name in provides
                    if str(name) in fixed_names and str(name) not in code)
+    if unprinted:
+        # ONLY THE NAMES, for the command line's `fragment` (row 5b-2153).
+        return code, fixed
     data = dict((name, provides[name]) for name in provides
                 if str(name) not in code and str(name) not in fixed)
 
@@ -370,33 +447,45 @@ def _provides_lines(provides, entries=None, items=None, constants=None):
             ref_parts = (ref[:-1] if ref.endswith(".") else ref).split("; ")
 
             def match(part):
+                """(index of X's part this is, True when it is that part's end
+                after its "label: " head - not the part word for word)."""
                 for j, whole_part in enumerate(ref_parts):
-                    if whole_part == part or (whole_part.endswith(part)
-                                              and whole_part[:-len(part)].endswith(": ")):
-                        return j
-                return None
+                    if whole_part == part:
+                        return j, False
+                for j, whole_part in enumerate(ref_parts):
+                    if whole_part.endswith(part) and whole_part[:-len(part)].endswith(": "):
+                        return j, True
+                return None, False
 
             marks = []
             for k, part in enumerate(parts):
-                head, j = "", match(part)
+                head, (j, ended) = "", match(part)
                 if j is None and k == 0 and ": " in part[:40]:
                     head, rest = part.split(": ", 1)
                     head += ": "
-                    j = match(rest) if len(rest) >= 40 else None
-                marks.append((j, head))
-            same = set(k for k, (j, _head) in enumerate(marks)
+                    j, ended = match(rest) if len(rest) >= 40 else (None, False)
+                marks.append((j, head, ended))
+            same = set(k for k, (j, _head, _ended) in enumerate(marks)
                        if j is not None and len(parts[k]) - len(marks[k][1]) >= 40)
             if len(same) < 2:
                 continue
             out, k = [], 0
             while k < len(parts):
-                j, head = marks[k]
+                j, head, ended = marks[k]
                 if k not in same:
                     out.append(parts[k])
                     k += 1
                     continue
+                if ended:
+                    # Not X's part word for word: say what it is - the end of
+                    # that part, after its label - and never fold it into a run.
+                    out.append("%s[the end of part %d of %s, after its label, word for word]"
+                               % (head, j + 1, other))
+                    k += 1
+                    continue
                 last = k
                 while last + 1 in same and not marks[last + 1][1] \
+                        and not marks[last + 1][2] \
                         and marks[last + 1][0] == marks[last][0] + 1:
                     last += 1
                 first_no, last_no = j + 1, marks[last][0] + 1
@@ -445,7 +534,9 @@ def _provides_lines(provides, entries=None, items=None, constants=None):
                              % (size - len(sent), len(sent), size))
     if parted:
         lines.append("  A [part N of X] in %s is the Nth \"; \"-separated part of X, printed "
-                     "in this reply - word for word." % " and ".join(sorted(set(parted))))
+                     "in this reply - word for word. A [the end of part N of X, after its "
+                     "label] is what follows the label (the words up to the first \": \") "
+                     "of X's Nth part - not the whole part." % " and ".join(sorted(set(parted))))
     if code:
         lines.append("  NOT PRINTED, holding code rather than data: %s."
                      % ", ".join(code))

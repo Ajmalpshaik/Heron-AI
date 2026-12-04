@@ -12,7 +12,19 @@ capability: MOVE_ANNOTATION
 # A TEXT NOTE IS MOVED BY ITS TEXT POSITION (version 3). It has no tag head
 # and no location point, and version 2 answered every one notMovable (row
 # 5b-1115).
-version: 3
+#
+# VERSION 4 (2026-12-03) - A MODEL ELEMENT IS REFUSED, NAMING MOVE_ELEMENTS,
+# and back to DRAFT. FRAGMENT-ISSUES row 5b-2026, the owner's answer on issue
+# #917 (Ajmal PS, 2026-12-03, accepting the "Q2" recommendation: "Refuse model
+# elements and name Move Elements. The tool's name and purpose say
+# annotation."). On Revit 2024, 2026-11-24, sixty-one pieces of furniture
+# with a target answered "moved 61". Any element in a model category that is
+# not drawn in one view now refuses the whole call before anything moves,
+# named in `modelElements`; a detail item is still moved. Version 3 was PROVEN
+# on 2026-11-26 (the proof block below, kept as the record of what it
+# proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group RX is run
+# with furniture as the negative case (D-30).
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -71,39 +83,48 @@ contract:
       # can say where it should go. Given and unusable (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: modelElements
+      # VERSION 4 (row 5b-2026). What was handed in that is a model element -
+      # a model category, not drawn in one view: furniture, equipment, a wall.
+      # Any one refuses the whole call before anything moves; MOVE_ELEMENTS
+      # moves those. Evidence of a wrong selection, never a thing it moved (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       type: IList<string>
 
 proof:
-  date: '2026-11-26'
+  date: '2026-12-03'
   by: Ajmal PS
-  model: Night Rig 1126 (21,448 elements), Revit 2020, session 50628
+  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
   positive_case: run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-category, set-selection with this phase's own values - run inside a
-    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    arranging false, byHead 6, byLocation 0, findings 1 item(s) [6 moved - 6 by its tag head,
-    0 by its location point or text...], how , known 9 item(s) [align left, align right, align
-    top, ...], moved 6 item(s) [606926, 606927, 607117, ...], notMovable 0 item(s), placeOf
-    Func`2, putAt Action`2. inputs came elements from the selection (6); target as given;
-    arrange as given. on Night Rig 1126
-  negative_case: run with arrange=, category=Ducts, inViewOnly=Level 2 HVAC Duct Plan, target=1000,0,0
+    filter-elements-by-id, set-selection with this phase's own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned arranging false,
+    byHead 0, byLocation 1, findings 1 item(s) [1 moved - 0 by its tag head, 1 by its location
+    point or text...], how , known 9 item(s) [align left, align right, align top, ...], modelElements
+    0 item(s), moved 1 item(s) [1357944], notMovable 0 item(s), placeOf Func`2, putAt Action`2.
+    inputs came elements from the selection (1); target as given; arrange given empty - "",
+    the card's own default (optional). on Snowdon Towers Sample Architectural
+  negative_case: run with arrange=align left, target=1000,0,0 arranged with elementIds=1357944
     instead - chosen because it should not contain what this fragment reports - the arrangement
-    was re-made first by running filter-elements-by-category, set-selection with this phase's
-    own values - run inside a transaction, and Revit reported the transaction group ROLLED
-    BACK afterwards. returned arranging false, byHead 0, byLocation 0, findings 1 item(s)
-    [0 moved - 0 by its tag head, 0 by its location point or text...], how , known 9 item(s)
-    [align left, align right, align top, ...], moved 0 item(s), notMovable 249 item(s) [419031,
-    419032, 419035, ...], placeOf Func`2, putAt Action`2. inputs came elements from the selection
-    (249); target as given; arrange as given. on Night Rig 1126
+    was re-made first by running filter-elements-by-id, set-selection with this phase's own
+    values - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned arranging true, byHead 0, byLocation 0, findings 1 item(s) [Lining
+    up or spreading out needs two annotations or more wit...], how align left, known 9 item(s)
+    [align left, align right, align top, ...], modelElements 0 item(s), moved 0 item(s), notMovable
+    0 item(s), placeOf Func`2, putAt Action`2. inputs came elements from the selection (1);
+    target as given; arrange as given. on Snowdon Towers Sample Architectural
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2020'
-    revit_build: 20191106_1200(x64)
-    addin_version: 0.3.0.0
-    addin_hash: df0d401c52ca05f4
-  fingerprint: 1b144fa9ac40a896
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: write
+  covers: implementation and contract
+  fingerprint: 90341af39efd02ba
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

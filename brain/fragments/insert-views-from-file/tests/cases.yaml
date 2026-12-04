@@ -34,6 +34,22 @@ positive:
   - given: Heron MO Insert, the same file opened in Revit first, viewNames "MO Detail"
     expect: copied as above; the finding "... is already open in this Revit - used as it is and left open"; it is still open afterwards
 
+  # VERSION 2, D-228 (issue #910, rows 5b-1429 and 5b-2075). Version 1 stopped
+  # on Revit's Duplicate Types box (Dialog_Revit_PasteSimilarSymbolsPaste) on
+  # Revit 2020 for one empty drafting view between two projects from Revit's
+  # templates. Arrange first: in "Heron MO Insert" change the text type both
+  # files have by name (the one MO Detail's note uses) to a size of 5 mm, so
+  # a type taken from the file would show.
+  - given: Heron MO Insert, the same file, viewNames "MO Detail" - row 5b-2075's case, on Revit 2020 first
+    expect: >
+      NO dialog_refused; the view arrives as above; report ends "Revit's
+      Duplicate Types question was answered for you: this project's types
+      were kept (asked: kept this project's N type(s): ...), so nothing here
+      was overwritten."; the text type here is STILL 5 mm - this project's
+      type was kept, not the file's. RECORD which names the report gave and
+      whether they are the types in this model (D-228: not yet seen which
+      document Revit's ids belong to)
+
 negative:
   - given: Heron MO Insert, the same file, viewNames "Level 1" (a floor plan in it) - the job's negative
     expect: >

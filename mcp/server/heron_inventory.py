@@ -633,8 +633,22 @@ def _picture_to_model(reply, picture):
 
 #: `around` with `elements` - refused before Revit is asked (row 5b-1710).
 REGION_WITH_ELEMENTS = (
-    "Give `around` OR `elements`, not both: `around` pictures a region of a plan, "
-    "`elements` pictures elements in a temporary 3D view. Nothing has been sent to Revit.")
+    "Give `around` OR `elements`, not both: `around` pictures a region of a plan, an "
+    "elevation or a section, `elements` pictures elements in a temporary 3D view. Nothing "
+    "has been sent to Revit.")
+
+#: `side` turns the temporary 3D view of `elements`, and nothing else makes one
+#: (row 5b-2099) - refused before Revit is asked, never quietly ignored.
+SIDE_WITHOUT_ELEMENTS = (
+    "`side` turns the temporary 3D view of `elements`, and no `elements` were given. Give "
+    "the ids too, or leave `side` out. Nothing has been sent to Revit.")
+
+#: The add-in answered a `side` request without saying which side it looked
+#: from - it is older than this server and read no `side` (row 5b-2099).
+SIDE_NOT_READ = (
+    "! NOT FROM THE SIDE ASKED: the add-in in Revit is older than this server and read no "
+    "`side`, so this looks from Revit's own isometric corner. Restart Revit once Heron is "
+    "updated, then ask again.")
 
 #: The add-in answered a region request with the whole view - it is older than
 #: this server and reads no `around` (row 5b-1710).
@@ -685,49 +699,55 @@ def view_named(name, kind, view_id=None, sheet_number=None):
     return "%s (%s)" % (said, ", ".join(str(d) for d in detail)) if detail else said
 
 
+def region_kind(reply):
+    """"plan", or "view" for a region of an elevation or a section (row
+    5b-2099) - read off the copy's view type. An add-in that sends none is
+    older than elevations, so its region was a plan's."""
+    kind = reply.get("viewType") or ""
+    return "plan" if not kind or "Plan" in kind else "view"
+
+
 def region_line(reply, where):
     """The first line of a region picture (row 5b-1710): which plan, what
     region, how wide, and whether the plan's tags and dimensions came with it.
-    `view` is the temporary copy's own name, so the plan is `regionOf`."""
+    `view` is the temporary copy's own name, so the plan is `regionOf`. An
+    elevation or a section (row 5b-2099) is said as a view."""
+    kind = region_kind(reply)
     said = ("A picture of a region of %r (%s) in %s - %s - %s, from a temporary "
-            "copy of the plan cropped to it."
+            "copy of the %s cropped to it."
             % (reply.get("regionOf") or reply.get("view"), reply.get("viewType"), where,
-               reply.get("region") or "the region asked for", across(reply)))
+               reply.get("region") or "the region asked for", across(reply), kind))
     if reply.get("detailingCopied") is False:
-        said += (" Revit would not copy the plan with its detailing, so its tags, "
-                 "dimensions and text are NOT in this picture.")
+        said += (" Revit would not copy the %s with its detailing, so its tags, "
+                 "dimensions and text are NOT in this picture." % kind)
     return said
 
 
 @server.tool()
 def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
-                     around: str = "") -> list:
+                     around: str = "", side: str = "") -> list:
     """
     Take a picture of a Revit view and LOOK at it - to check what you just
     did, instead of trusting a count. Give ONE of:
 
     - `view`: a view or sheet name, a sheet NUMBER, or a view's element id;
-      empty is the view in front, its id given. Pictured as it stands, not
-      changed. Two of one name are listed "ViewType: Name", sheets "Sheet
-      A101 - Name". A cropped plan, no annotation crop, maps to model mm.
-    - `elements`: element ids, comma separated, as Heron prints them -
-      Revit's number, or a form's long id from CREATE_FAMILY_FORMS or
-      REPORT_FAMILY_FORMS. Framed in a temporary isometric 3D view, a section
-      box round them with a margin; levels, grids and links left out, floors,
-      ceilings and roofs over them hidden and named; in a family, connectors
-      and whatever reaches out of the box hidden unless asked for, and named.
-      An id not in the model refuses the picture.
-    - `around`, with a PLAN as `view` (or in front): a region of it - element
-      ids, or a box "x1,y1;x2,y2" in mm from Revit's internal origin (the
-      model-position line's numbers) - pictured from a temporary copy of the
-      plan cropped to it, tags and dimensions kept. Not with `elements`.
+      empty is the view in front. Pictured as it stands. Two of one name are
+      listed "ViewType: Name". A cropped plan maps to model mm.
+    - `elements`: element ids as Heron prints them (a form's long id too),
+      framed in a temporary isometric 3D view with a section box; datums and
+      links left out, what lies over or (in a family) reaches out of the box
+      hidden and named. `side`: front, back, left, right or a corner
+      (front-left...), the family's faces, Front from -Y; empty is Revit's.
+    - `around`, with a plan, elevation or section as `view`: element ids, or
+      (plan only) a box "x1,y1;x2,y2" in mm from the internal origin -
+      pictured from a temporary copy cropped to it. A family's Front framed
+      on its forms: view "Front", around their ids. Not with `elements`.
 
-    `width`: 320 to 2400 px (default 1280) - the picture's longest side: one
-    taller than it is wide is fitted on its height.
+    In a family a temporary view gets a scale fitted to its frame, so edges
+    stay thin. `width`: 320 to 2400 px (default 1280), the longest side.
 
-    IT CHANGES NOTHING. A temporary view or copy is made in a group Revit
-    always rolls back, and the picture is written to Heron's own folder, read
-    back and deleted. revit_views gives a view's name.
+    IT CHANGES NOTHING: temporary views are rolled back, the picture file
+    deleted. revit_views gives a view's name.
     """
     if _Image is None:
         return _ended("refused",
@@ -741,6 +761,10 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
     region = (around or "").strip()
     if region and (elements or "").strip():
         return _ended("refused", REGION_WITH_ELEMENTS)
+    # A SIDE TURNS THE ELEMENTS' 3D VIEW, and nothing else (row 5b-2099).
+    turn = (side or "").strip()
+    if turn and not (elements or "").strip():
+        return _ended("refused", SIDE_WITHOUT_ELEMENTS)
 
     # NOT RUN until a reply says otherwise (row 5b-1563): no Revit to ask.
     _outcome(NOT_RUN)
@@ -757,6 +781,7 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
                                      "elementIds": (elements or "").strip(),
                                      "pixelWidth": width,
                                      "around": region,
+                                     "side": turn,
                                      "expectProject": pinned.project_information_id or ""})
     session.close()
     _ended_by_reply("revit_view_image", reply)
@@ -794,8 +819,14 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
         if reply.get("leftOut"):
             lines.append("Left out of the region: %s." % reply.get("leftOut"))
     elif reply.get("mode") == "elements":
-        lines = ["A picture of %d element(s) in %s, in a temporary 3D view, %s."
-                 % (reply.get("shown", 0), where, across(reply))]
+        # WHICH SIDE IT LOOKS FROM (row 5b-2099) - and, when a side was asked
+        # and the add-in said none, that it is older and looked from its own.
+        looked = reply.get("side")
+        lines = [SIDE_NOT_READ] if turn and not looked else []
+        lines.append("A picture of %d element(s) in %s, in a temporary 3D view%s, %s."
+                     % (reply.get("shown", 0), where,
+                        (" looking from the %s" % looked) if looked and looked != "default"
+                        else "", across(reply)))
         if reply.get("leftOut"):
             lines.append("Left out of the frame: %s." % reply.get("leftOut"))
         # IN THE FRAME, HIDDEN FROM THE PICTURE (row 5b-1328): what lies over
@@ -816,6 +847,10 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
     if reply.get("widthClamped"):
         lines.append("The width asked for was outside 320 to 2400 px, so %s was used."
                      % reply.get("pixelWidth"))
+    # A FAMILY'S TEMPORARY VIEW DRAWN AT A FITTED SCALE (row 5b-2099).
+    if reply.get("fitScale"):
+        lines.append("Drawn at 1:%s, a scale fitted to the frame, so the family's edges stay "
+                     "thin in the temporary view." % reply.get("fitScale"))
     # ITS SHAPE (row 5b-1890): a tall picture fitted on its height, or why not.
     fitted = fit_line(reply)
     if fitted:
@@ -838,8 +873,9 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
     elif reply.get("mode") == "elements":
         lines.append("The temporary view is gone - Revit rolled it back. Nothing was changed.")
     elif reply.get("mode") == "region":
-        lines.append("The temporary copy of the plan is gone - Revit rolled it back. The plan "
-                     "itself was not changed.")
+        kind = region_kind(reply)
+        lines.append("The temporary copy of the %s is gone - Revit rolled it back. The %s "
+                     "itself was not changed." % (kind, kind))
     else:
         lines.append("Nothing was changed.")
     if note and not (reply.get("keptLost") and reply.get("rolledBack") is not False):
@@ -1477,6 +1513,28 @@ def revit_imports() -> str:
     return "\n".join(lines)
 
 
+def _annotation_tags(reply):
+    """The tag count of one `list_annotation` reply, saying which tags it holds.
+
+    Room, space and area tags are not IndependentTags, and until row 5b-2141
+    the add-in counted none of them: a plan whose only tags were room tags
+    answered "0 tag(s)". The add-in now sends them apart (`roomTags`,
+    `spaceTags`, `areaTags`) beside `tags`, which stays the element and
+    category tags. An add-in older than that sends none of the three, and its
+    count is named for what it is rather than believed as every tag.
+    """
+    if "tagsAll" not in reply:
+        return ("%s element tag(s) (room, space and area tags not counted - "
+                "this add-in is older than that; restart Revit after updating "
+                "Heron)" % "{:,}".format(reply.get("tags", 0)))
+    return ("%s tag(s) - %s element, %s room, %s space, %s area"
+            % ("{:,}".format(reply.get("tagsAll", 0)),
+               "{:,}".format(reply.get("tags", 0)),
+               "{:,}".format(reply.get("roomTags", 0)),
+               "{:,}".format(reply.get("spaceTags", 0)),
+               "{:,}".format(reply.get("areaTags", 0))))
+
+
 @server.tool()
 def revit_annotation() -> str:
     """
@@ -1521,10 +1579,10 @@ def revit_annotation() -> str:
 
     where = "%s (Revit %s, session %s)" % (reply.get("document"),
                                            session.revit_version, session.pid)
-    lines = ["%s: %s dimension(s), %s tag(s), %s text note(s), %s keynote(s)."
+    lines = ["%s: %s dimension(s), %s, %s text note(s), %s keynote(s)."
              % (where,
                 "{:,}".format(reply.get("dimensions", 0)),
-                "{:,}".format(reply.get("tags", 0)),
+                _annotation_tags(reply),
                 "{:,}".format(reply.get("textNotes", 0)),
                 "{:,}".format(reply.get("keynotes", 0))), ""]
 

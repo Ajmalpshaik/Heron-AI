@@ -143,6 +143,14 @@ namespace Heron.Revit.Addin
             if (wanted == "IList<View>") return "new List<View>()";
             if (wanted == "Element") return "null";
             if (wanted == "MEPSystemType") return "null";
+            // 2026-12-03: A CURTAIN WALL TYPE OR A CURTAIN SYSTEM TYPE MARKED
+            // OPTIONAL BINDS NULL - REPORT_CURTAIN_WALL_TYPE version 3 reads
+            // one of the two, and the other is left out (WN-67). A resolved
+            // type's one value for "none named" is null, and the card that
+            // marks it optional is the one that says what null does. Only
+            // these two spellings, and only when the card marks them.
+            if (wanted == "WallType") return "null";
+            if (wanted == "CurtainSystemType") return "null";
             // 2026-11-01: CREATE_OPENING's family half (see above).
             if (wanted == "IList<XYZ>") return "new List<XYZ>()";
             return null;
@@ -445,6 +453,94 @@ namespace Heron.Revit.Addin
             foreach (var one in mixed)
                 said += " Beside them it carried " + one + ".";
             return said;
+        }
+
+        /// <summary>The contract word a need carries to take a linked model's elements (Q-111).</summary>
+        internal const string LinkedWord = "linked";
+
+        /// <summary>The value of LinkedWord on the element-list need that reads them.</summary>
+        internal const string LinkedRead = "read";
+
+        /// <summary>The value of LinkedWord on a Transform need the link's placement fills.</summary>
+        internal const string LinkedPlacement = "placement";
+
+        /// <summary>
+        /// Whether a need may be filled with elements the chain recorded as a
+        /// LINKED model's - OPEN-QUESTIONS Q-111, answered (a) by the owner
+        /// 2026-12-03: only a reading tool whose card says so.
+        ///
+        /// ALL THREE, OR THE OLD REFUSAL. The need says `linked: read`; the run
+        /// is on the read path, so nothing it is handed can be changed; and the
+        /// need is a list of elements, which is the one shape the binder looks
+        /// up in the link's own model. A card that says nothing - every card
+        /// but the ones that opted in - keeps CarriedFromElsewhere's refusal
+        /// word for word. heron_fragment.linked_problems refuses the word on
+        /// a card that is not READ, so the run's path is a second lock, not the
+        /// only one.
+        /// </summary>
+        internal static bool TakesLinked(string word, bool reading, bool elementList)
+        {
+            return reading && elementList && word != null
+                && string.Equals(word.Trim(), LinkedRead, System.StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// The refusal for a carried need recorded as another model's, or null
+        /// when it may be read in that model (Q-111).
+        ///
+        /// A NEED THAT DID NOT OPT IN IS REFUSED EXACTLY AS BEFORE -
+        /// CarriedFromElsewhere, unchanged. One that did is refused in words of
+        /// its own when the link could not be opened (`unusable` says why: the
+        /// model was placed twice and nothing said which, the link is not
+        /// loaded now, it holds another model now). Null - bind from the link -
+        /// only when it opted in and nothing stood in the way.
+        /// </summary>
+        internal static string LinkedRefusal(string need, string type, string origin,
+                                             ICollection<string> documents, string target,
+                                             bool optsIn, string unusable)
+        {
+            if (!optsIn) return CarriedFromElsewhere(need, type, origin, documents, target);
+            if (string.IsNullOrEmpty(unusable)) return null;
+
+            var names = new List<string>();
+            if (documents != null)
+                foreach (var document in documents)
+                {
+                    var name = string.IsNullOrEmpty(document) ? UnnamedDocument : document;
+                    if (!names.Contains(name)) names.Add(name);
+                }
+            names.Sort(System.StringComparer.Ordinal);
+
+            return "Cannot run: '" + need + "' (" + type + ") would be filled "
+                 + (string.IsNullOrEmpty(origin) ? "from the chain" : origin)
+                 + " with elements of '" + string.Join("', '", names.ToArray()) + "'. This "
+                 + "fragment can read a linked model's elements, but " + unusable + ". "
+                 + "NOTHING WAS BOUND and no fragment ran.";
+        }
+
+        /// <summary>
+        /// Why a list of one linked model's elements has no placement to be
+        /// read through, or null when exactly one placement was found.
+        ///
+        /// ONE FILE PLACED TWICE IS ONE MODEL AND TWO PLACEMENTS, and an
+        /// element of it does not say which (Q-111). A placement whose total
+        /// transform matches the one the producing step handed on
+        /// (`linkTransform` from select-from-link) names it; anything else is
+        /// refused rather than guessed. `matching` is how many of the
+        /// `placed` placements matched that transform, or -1 when the step
+        /// handed on none, or more than one.
+        /// </summary>
+        internal static string NoPlacement(int placed, int matching)
+        {
+            if (placed == 1) return null;
+            if (placed <= 0)
+                return "this model holds no loaded link of that file - it may be a link "
+                     + "nested inside another link, which is not read this way";
+            if (matching == 1) return null;
+            return "that file is linked here " + placed + " times and the step that found "
+                 + "them did not say which placement" + (matching > 1
+                     ? " (more than one sits at the same place)" : "")
+                 + " - read them in the step that found them, or name one placement there";
         }
 
         /// <summary>
@@ -812,6 +908,38 @@ namespace Heron.Revit.Addin
         internal static bool CreatedBeforeSelection(bool openGroup, bool createdBySetup)
         {
             return openGroup && createdBySetup;
+        }
+
+        /// <summary>
+        /// Whether what a setup step made is only families or types - row
+        /// 5b-2165. MADE is how many elements its `created` names in the model,
+        /// TYPESORFAMILIES how many of them are a family or a type.
+        ///
+        /// A setup that LOADS a family leaves the family as `created`, and
+        /// since row 5b-2025 that came before the Revit selection - so a proof
+        /// that selected ten ducts and loaded a damper handed the card the
+        /// damper's family, and read POSITIVE EMPTY. A family or a type is not
+        /// what a run is made on; when that is all the setup made, the
+        /// selection keeps its place. Nothing made, or anything placed among
+        /// it, and the rule of row 5b-2025 stands as it was.
+        /// </summary>
+        internal static bool SetupMadeOnlyTypes(int made, int typesOrFamilies)
+        {
+            return made > 0 && typesOrFamilies >= made;
+        }
+
+        /// <summary>
+        /// The binding note's line when the selection was kept over a setup
+        /// step's `created` because that held only families or types - row
+        /// 5b-2165. Said beside "elements from the selection (N)", so a proof
+        /// judged on the note sees why the setup's output was passed over.
+        /// </summary>
+        internal static string SelectionOverTypes(string need, string madeBy, int types)
+        {
+            return need + " - the selection was used, not 'created' from "
+                 + (string.IsNullOrEmpty(madeBy) ? "the setup" : madeBy)
+                 + ": it holds " + types + (types == 1 ? " family or type" : " families or types")
+                 + ", not elements to run on (row 5b-2165)";
         }
 
         /// <summary>
