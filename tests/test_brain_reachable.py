@@ -111,8 +111,20 @@ def main():
         check(len(found["skills"]) >= 10,
               "the catalogue names %d skill(s) - before this seam, no tool "
               "could see one" % len(found["skills"]))
-        check(any(s["ready"] for s in found["skills"]),
+        check(any(s.get("parts_provided") for s in found["skills"]),
               "at least one skill has every capability it needs")
+        # Row 132: the key said "ready" and the health line printed "N ready"
+        # - a statement about the skill, when all it holds is that a card on
+        # disk claims each part. Neither may come back.
+        check(all("ready" not in s for s in found["skills"]),
+              "no skill row carries a 'ready' key - it is 'parts_provided' "
+              "(row 132)")
+        with io.open(os.path.join(ROOT, "mcp", "server", "heron_diagnose.py"),
+                     encoding="utf-8") as fh:
+            diagnose = fh.read()
+        check(not re.search(r"known, %d ready", diagnose),
+              "the health line never says a job is 'ready' - it says 'with "
+              "every part provided' (row 132)")
         check(not found["problems"],
               "no provider disagrees with another about risk or shape")
 

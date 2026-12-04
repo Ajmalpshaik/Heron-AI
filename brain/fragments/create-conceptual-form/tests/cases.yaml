@@ -53,10 +53,13 @@ negative:
   - given: one closed profile, depthMm "", solid false
     expect: refused - a void needs a volume - nothing made
 
+  # VERSION 3 - rows 5b-1363 and 5b-1365: the refusal names the live tool.
   - given: a plain Generic Model family with four model lines
     expect: >
       refused - not an adaptive, pattern-based or mass family, naming
-      CREATE_FAMILY_EXTRUSION - nothing made
+      CREATE_FAMILY_FORMS for a classic family's forms - nothing made. Never
+      CREATE_FAMILY_EXTRUSION or CREATE_FAMILY_SWEEP, retired cards version 2
+      named
 
   - given: two profiles and a path of three curves
     expect: refused - a swept blend needs a path of one curve - nothing made

@@ -10,7 +10,7 @@
 
 **Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-The fourth batch of the gap fill ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)).
+The fourth batch of the gap fill (`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*).
 
 **What was built - ten new capabilities.** `SET_VIEW_CAMERA` (FRG-VIEW-128) - `CREATE_3D_VIEW` is PROVEN and
 makes an isometric default, so it was not widened. `REPORT_VIEW_CUT_PLANES` and `MOVE_VIEW_CUT_PLANE`

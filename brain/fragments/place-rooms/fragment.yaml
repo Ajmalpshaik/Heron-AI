@@ -9,10 +9,17 @@ semantic-identity: "fill every enclosed area on this level with rooms, or with s
 kind: action
 domain: revit.rooms
 capability: PLACE_ROOMS
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 5 (2026-12-04) - TWO MESSAGES NAME THE LIVE TAG TOOL. Rows 5b-1363
+# and 5b-1365 (GitHub #950): the two findings that say spaces were placed
+# without tags sent the modeller to TAG_ROOMS, retired into
+# TAG_ELEMENTS_IN_VIEW on 2026-11-01 and never handed out since. Two
+# messages' words; nothing else moved. NEEDS-CHECKING Group RW's RW10 owes
+# its run beside RW3 to RW5, which now ask version 5.
+#
 # VERSION 4, BACK TO DRAFT ON 2026-12-03 - rows 5b-1113 and 5b-1118, repaired
 # together on the owner's answer on GitHub issue #923 ("accept every
 # recommendation ... as written"), so one Revit run proves both. ROOMS IN

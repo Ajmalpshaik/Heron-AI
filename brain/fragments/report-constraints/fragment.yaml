@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -100,26 +100,33 @@ contract:
       type: int
 
 proof:
-  date: '2026-09-09'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 17356
-  positive_case: run as it would normally be run. returned constrainedBy 17 entry(ies), constraintsScanned
-    4, lockedTo 17 entry(ies), unconstrained 17 item(s) [1410865, 1410870, 1410963, ...],
-    wanted HashSet`1. inputs came elements from the selection (17). on Snowdon-scratch_ajmal.al
-  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). report-constraints\
-    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
-    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
-    \ about a set it was not given - is caught here by the answer following the input exactly\
-    \ across 5 different inputs:\n\n      22 ducts in M1 -> constrainedBy 22 entry(ies)\n\
-    \      air terminals in M1 -> constrainedBy 10 entry(ies)\n      mechanical equipment\
-    \ in L3 -> constrainedBy 10 entry(ies)\n      duct tags in M1 -> constrainedBy 9 entry(ies)\n\
-    \      spaces in L3 -> constrainedBy 17 entry(ies)\n\n    Different inputs, exact matches\
-    \ every time. A fragment falling back to the active view, the whole model, or a previous\
-    \ run could not do that."
+  model: Heron Prove Unit, Revit 2020, session 17256 - the count is NOT recorded because 1,446
+    elements was measured on Night Tag 1203, the document in front, and this ran against another
+    one (row 15)
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values. returned constrainedBy
+    1 entry(ies), constraintsScanned 1, heldBy 1 entry(ies), heldTo 1 entry(ies), lockedTo
+    1 entry(ies), unconstrained 0 item(s), unresolvedConstraints 0, wanted HashSet`1. inputs
+    came elements from the selection (1). on Heron Prove Unit
+  negative_case: run against 'Heron Prove Unit' arranged with elementIds=46, 48 instead -
+    chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-id, set-selection with this phase's own values.
+    returned constrainedBy 0 entry(ies), constraintsScanned 1, heldBy 2 entry(ies), heldTo
+    2 entry(ies), lockedTo 0 entry(ies), unconstrained 2 item(s) [46, 48], unresolvedConstraints
+    0, wanted HashSet`1. inputs came elements from the selection (2). on Heron Prove Unit
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: a269b9ef8963e3cb
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: 7e124903dc4d89b1
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

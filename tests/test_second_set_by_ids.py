@@ -139,9 +139,11 @@ def the_cards(library):
         version = int(card.data.get("version") or 0)
         check(version > proved,
               "%s: version %d, above the %d its proof measured" % (slug, version, proved))
-        check(card.status == "DRAFT",
-              "%s is DRAFT until one Revit run proves the new C# (D-30), not %s"
-              % (slug, card.status))
+        # Or PROVEN again: re-run and signed on 2026-12-03 or later, on the code as it now is.
+        signed = str((card.data.get("proof") or {}).get("date") or "")
+        check(card.status == "DRAFT" or (card.status == "PROVEN" and signed >= "2026-12-03"),
+              "%s is DRAFT until one Revit run proves the new C# (D-30), or PROVEN by that run - "
+              "not %s" % (slug, card.status))
         check(bool(card.data.get("proof")), "%s: the old proof is kept as the record" % slug)
 
 

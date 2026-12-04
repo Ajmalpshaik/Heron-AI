@@ -274,3 +274,13 @@ utterances:
   # (row 135) stays the answer for "the nearest selected FCU", where nothing
   # is connected yet. Declaring, not demoting (D-86).
   - which FCU serves this diffuser
+  # ADDED 2026-12-04, row 5b-2172 (GitHub issue #1797). A neighbour of
+  # "which FCU serves this diffuser" above: asked as a question, it reached
+  # CREATE_MEP_SYSTEM, a write, whose identity names "the equipment and what
+  # it serves". The unit that serves a terminal is the one its network
+  # reaches - walked from it with `start`, as "which unit feeds this" above.
+  # Declaring, not demoting (D-86). Its sibling "which pump serves this
+  # riser" is NOT declared: measured that day, it also pulled "make a system
+  # from this pump and the riser" off CREATE_MEP_SYSTEM onto this read - a
+  # bad move - so it waits on the owner, Q-118.
+  - which unit serves these grilles
