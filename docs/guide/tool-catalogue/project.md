@@ -9,7 +9,7 @@
 | Tool | Status | Kind |
 |---|---|---|
 | [Acquire coordinates](#acquire-coordinates) | usable | ADMIN |
-| [Activate document](#activate-document) | draft, runs | EXECUTE |
+| [Activate document](#activate-document) | usable | EXECUTE |
 | [Close test model](#close-test-model) | refused until proved | ADMIN |
 | [Create family document](#create-family-document) | usable | ADMIN |
 | [Create workset](#create-workset) | usable | ADMIN |
@@ -89,7 +89,7 @@ Other ways to ask: *"take the survey system from the linked model"* · *"get our
 
 ### Activate document
 
-**DRAFT - runs in a chat, and its answer says so.** It changes nothing in the model, so it is not refused, but it has not been proved on a real model yet.
+**Usable in a chat.** Proved on a real model on 2026-12-04 (Revit 2020, 2024).
 
 **What it does:** make a document on disk the window in front, opening its file if it is not open, project or family alike.
 
@@ -102,7 +102,7 @@ Makes the document at a given path the window in front in Revit - a project or a
 | **You say** | **document path** - text<br>**detach** - yes or no - true or false; optional<br>**audit** - yes or no - true or false; optional |
 | **You get** | activated, active after, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | none |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `ACTIVATE_DOCUMENT` |
 
 **How to use it**

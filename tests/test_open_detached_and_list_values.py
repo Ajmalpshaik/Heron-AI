@@ -124,8 +124,11 @@ card = read("activate-document", "fragment.yaml")
 cs = code_only(read("activate-document", "impl", "any", "fragment.cs"))
 
 status, version = status_and_version(card)
-check(status == "DRAFT" and version >= 4,
-      "1. the card is DRAFT at version 4 or later - its C# moved (was PROVEN v3)")
+proved = re.search(r"^proof:\s*\n\s+date:\s*'?(\d{4}-\d{2}-\d{2})", card, re.M)
+check(version >= 4 and (status == "DRAFT"
+      or (status == "PROVEN" and proved is not None and proved.group(1) >= "2026-12-04")),
+      "1. the card is DRAFT at version 4 or later - its C# moved (was PROVEN v3) - or PROVEN "
+      "on a proof of version 4")
 for name in ("detach", "audit"):
     entry = need(card, name)
     check(entry is not None and "type: bool" in entry and "source: request" in entry
