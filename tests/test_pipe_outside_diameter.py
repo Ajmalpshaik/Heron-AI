@@ -97,8 +97,13 @@ def main():
     version = re.search(r"^version:\s*(\d+)", card, re.M)
     check(version is not None and int(version.group(1)) >= 4,
           "5. the proposal's card is version 4 or later")
-    check(re.search(r"^heron-status:\s*DRAFT", card, re.M) is not None,
-          "5. ... DRAFT, its C# having moved since its proof")
+    status = re.search(r"^heron-status:\s*(\w+)", card, re.M)
+    proved = re.search(r"^proof:\s*\n\s+date:\s*'?(\d{4}-\d{2}-\d{2})", card, re.M)
+    check(status is not None and (status.group(1) == "DRAFT"
+          or (status.group(1) == "PROVEN" and proved is not None
+              and proved.group(1) >= "2026-12-04")),
+          "5. ... DRAFT, its C# having moved since its proof - or PROVEN on a proof "
+          "of version 5 (2026-12-04 or later)")
     check("5b-2055" in card, "5. ... and cites row 5b-2055")
 
     body = helper.group(1) if helper is not None else ""
