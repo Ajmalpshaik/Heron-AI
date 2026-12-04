@@ -165,8 +165,9 @@ compatibility-note: >
   `Dimension.FamilyLabel / Value`, `Element.get_BoundingBox(null)` and
   `GenericForm.IsSolid` read the same 2020 through 2027 (api-surface, read
   2026-09-24). A parameter's kind moved at 2022 and is read by reflection, as
-  SET_FAMILY_TYPE_VALUES reads it - though since version 4 this card also
-  tries Duct Size and Pipe Size, which that card does not. Version 2 also reads
+  SET_FAMILY_TYPE_VALUES reads it - though this card names Duct Size and
+  Pipe Size in its lists (version 4), where that card writes them as any
+  other measured kind, in the family's own units. Version 2 also reads
   `BaseArray.GetOriginalMemberIds / GetCopiedMemberIds` and
   `Group.GetMemberIds`, present in every reference assembly 2020 through
   2027 (read 2026-10-08). Version 3 reads a nested `FamilyInstance` by the
