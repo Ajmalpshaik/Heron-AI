@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-IMP-019
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -44,6 +44,19 @@ risk: READ
 # trace job may want the ends beside the lines it draws).
 #
 # READ ONLY - opens no transaction.
+#
+# DRAFT AGAIN 2026-12-04 - ROW 5b-2181 (session M1). The proof below was
+# taken on VERSION 1, on the owner's laptop (Revit 2024, Project1, add-in
+# built from main 0e055742), BEFORE #1821 changed impl/any/fragment.cs and
+# made this version 2. The owner's night-run PR #1764 merged after #1821 and
+# set PROVEN on a card whose C# had already moved, so the proof below is
+# version 1's record and no longer describes the code: its fingerprint
+# 963fb12fc7f8be6f is version 1's bytes; version 2's read 61656fc42d0a8da9.
+# It is kept, unedited, as the record of what was run (D-30). Owed for
+# version 2: NEEDS-CHECKING RS8 - the same arrangement again (Project1 on
+# Revit 2024, cadName empty, 11 layers; negative cadName ZZZ NO SUCH DRAWING)
+# plus what version 2 added, layerNames (RS6 positive, RS7 negative).
+# Issue #1834.
 purpose: >
   Gives the layer names of every CAD file - DWG, DXF or DGN - placed in this
   model, file by file, and whether each was linked or imported. Given layer
