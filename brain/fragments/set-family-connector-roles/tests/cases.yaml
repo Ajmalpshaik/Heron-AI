@@ -302,6 +302,52 @@ negative:
     expect: >
       no OTHER connector of the family gains a "not asked" line - only
       that connector's own settings were touched
+
+  # VERSION 9, ROW 5b-2157 (2026-12-04): a PIPE connector's Loss Coefficient.
+  # Version 8 refused the first two "has no Loss Coefficient in this Revit"
+  # (Group IR, IR11, Revit 2020, 2026-12-03), so they fail on the old C#;
+  # tests/test_connector_loss_coefficient.py reads the lookup without Revit.
+  # Group IR, IR19.
+  - given: >
+      VERSION 9. A scratch family with a Domestic Cold Water pipe connector,
+      Loss Method Not Defined; that connector, settings
+      "lossMethod=Coefficient; lossCoefficient=0.5" in ONE call
+    expect: >
+      runs; changed names Loss Method Not Defined -> Coefficient, then Loss
+      Coefficient 0.5 - in that order, the coefficient looked up after the
+      loss method is written; the connector's Properties read Loss Method
+      Coefficient and 0.5; a finding names the Revit parameter written -
+      RECORD it. Before the fix: refused, nothing changed
+
+  - given: >
+      the same connector at Loss Method Coefficient (kept from the case
+      above, or set by hand); settings "lossCoefficient=0.8" alone
+    expect: >
+      runs; the coefficient reads 0.8 in the read-back and in the
+      connector's Properties; the loss method unchanged
+
+  - given: >
+      a duct connector on the same family; settings "lossMethod=Coefficient;
+      lossCoefficient=0.5"
+    expect: >
+      runs as version 8 did - set and read back 0.5; the finding names
+      RBS_LOSS_COEFFICIENT
+
+  - given: >
+      a pipe connector at Loss Method Not Defined; settings
+      "lossCoefficient=0.5" alone
+    expect: >
+      either refused before anything changes - "has no Loss Coefficient in
+      this Revit while its Loss Method reads Not Defined - give
+      lossMethod=Coefficient in the same call", with the connector's number
+      values - or failed and rolled back as read-only while its Loss Method
+      reads Not Defined; nothing changed either way - RECORD which
+
+  - given: >
+      the negative: the ELECTRICAL connector; settings "lossCoefficient=0.5"
+    expect: >
+      refused before anything changes - "is an electrical connector - Loss
+      Coefficient is a duct or pipe connector's" - nothing changed
   - given: >
       VERSION 7. A duct connector on the same family; settings
       "flowConfiguration=Fixture Units"
@@ -457,6 +503,21 @@ negative:
 
   - given: a project in front
     expect: notAFamily true and nothing changed
+
+  # VERSION 10 - rows 5b-1363 and 5b-1365: the refusal names the live card.
+  - given: >
+      VERSION 10. A connector value driven by a family parameter NAME that is
+      not in the family, of a kind this Revit cannot add there
+    expect: >
+      refused for that connector, saying the name is not a parameter of this
+      family and that ADD_FAMILY_PARAMETERS adds one from the shared parameter
+      file - never ADD_FAMILY_SHARED_PARAMETERS, the retired card version 9
+      named. RECORD the kind. If Revit adds the parameter instead, the message
+      is not reached: record that
+  - given: >
+      NEGATIVE. The same, naming a family parameter the family already has,
+      of the right kind
+    expect: the value is driven by it; no such refusal
 
 second_route:
   - >

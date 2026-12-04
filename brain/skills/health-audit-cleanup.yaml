@@ -168,7 +168,7 @@ purpose: |
           adds a count of elements whose option would not read,
           NEEDS-CHECKING Group QH): whether the model has design options at
           all, and how many elements sit in each.
-       -> REPORT_ELEMENT_DEPENDENCIES (DRAFT): what each extra would take
+       -> REPORT_ELEMENT_DEPENDENCIES (PROVEN): what each extra would take
           with it - tags, hosted elements, dimensions - by name. Its
           `goesTotal` is what Revit lists one element at a time, not the
           count to ask on: Revit's delete can take more (row 5b-2061).
@@ -194,7 +194,7 @@ purpose: |
         revit_change with expect_from="find-duplicate-elements". The dry
         run above, on all the extras, gave the count.
      -> Only some: FILTER_ELEMENTS_BY_ID (PROVEN) with elementIds the ones
-        agreed, then REPORT_ELEMENT_DEPENDENCIES (DRAFT) with
+        agreed, then REPORT_ELEMENT_DEPENDENCIES (PROVEN) with
         expect_from="filter-elements-by-id" for what THOSE take with them;
         FILTER_ELEMENTS_BY_ID again and DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) with
         dry_run=true and expect_from="filter-elements-by-id" for THEIR

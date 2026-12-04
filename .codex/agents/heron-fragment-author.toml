@@ -62,7 +62,11 @@ approves itself ([Article 20](../../HERON_CONSTITUTION.md)).
 - **Something nearly does it** - widen that fragment rather than writing a second. If it is PROVEN, say
   first that **any change under its `impl/` makes its proof stale** and it goes back to DRAFT until it
   is proved again, and wait for the owner's yes before touching it.
-- **Nothing does** - go on.
+- **Nothing does** - go on, and write it the way the owner set for the gap fill of 2026-10-12: **general,
+  not one job** (not "move a duct" but "move elements", the case in hand going in as a value); **one card
+  may cover several jobs** (every off-axis warning - walls, grids, lines, planes - is one card that
+  straightens lines slightly off an axis); and **no one-time tools** - a job done once a project, or one
+  a skill or a method already handles, is not made a card.
 - **Two or more already do parts of it** - the job is split across cards. Writing a third makes it
   worse: hand the cards to `heron-duplicate-checker` for the a/b/c/d list, and once the owner says yes,
   to `heron-fragment-merger`, which combines them into one. Ask the checker before writing, not after -

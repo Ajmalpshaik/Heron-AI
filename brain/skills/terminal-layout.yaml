@@ -79,7 +79,7 @@ purpose: |
 
   STAGE 1 - READ THE ROOM
   1. The room's shape: its boundary, holes, area and height.
-     -> READ_ROOM_GEOMETRY (DRAFT) - a read, so revit_read runs it and says
+     -> READ_ROOM_GEOMETRY (PROVEN) - a read, so revit_read runs it and says
         DRAFT; `unbounded` or a wrong-looking area stops the job here, and
         the area is checked against the room's own Area in Revit.
   2. What is in it already - terminals placed before.
