@@ -609,7 +609,12 @@ def catalogue():
                 "utterances": skill.utterances(),
                 "needs": needs,
                 "missing": missing,
-                "ready": not missing,
+                # Every capability it needs has a card on disk - not that the
+                # job can run, nor that it was ever proved. Named for what it
+                # holds since row 132: the key was "ready", which read as a
+                # statement about the skill (row 150 fixed the words; this the
+                # key, and the health line that printed it as "N ready").
+                "parts_provided": not missing,
             })
 
         capabilities = []

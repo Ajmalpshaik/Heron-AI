@@ -5816,6 +5816,7 @@ namespace Heron.Revit.Addin
                 // row 5b-2025. `chain` is never null while `carried` is not.
                 var createdFits = name == "elements" && wanted == name && IsElementList(type)
                                   && carried != null && carried.ContainsKey("created");
+                var typesMade = 0;          // row 5b-2165: set only when rule 2 asks
 
                 // 1. THE CHAIN. What the previous fragment THIS CHAT ran
                 //    left behind, under that name, in THIS document.
@@ -5838,12 +5839,24 @@ namespace Heron.Revit.Addin
                 //    5b-2025): that is the case the run was arranged for, and a
                 //    selection an earlier job left in Revit is not. Asked as
                 //    rule 3's own conditions, so nothing else moves.
+                //
+                //    ROW 5b-2165: ...BUT ONLY WHEN THE SETUP MADE ELEMENTS. A
+                //    setup step that LOADS a family leaves the family (or a
+                //    type) as `created`, and that outranked ten selected ducts:
+                //    the card was handed the family and read POSITIVE EMPTY.
+                //    A family or a type is not what a run is made on, so when
+                //    every element `created` names is one, the selection wins
+                //    as it did before 5b-2025, and the note says why.
                 else if (selected != null && IsElementList(type) && selectable == 1
                          && !(createdFits && HeronBindingNote.CreatedBeforeSelection(
-                                 chain.OpenGroup, chain.FromSetup.Contains("created"))))
+                                 chain.OpenGroup, chain.FromSetup.Contains("created"))
+                              && !MadeOnlyTypes(carried["created"], target, out typesMade)))
                 {
                     value = selected;
                     origin = "from the selection";
+                    if (typesMade > 0)
+                        how.Add(HeronBindingNote.SelectionOverTypes(name,
+                            HeronBindingNote.LeftBy(chain.MadeBy, "created", chain.By), typesMade));
                 }
 
                 // 3. WHAT A CREATOR JUST MADE.
@@ -9311,6 +9324,34 @@ namespace Heron.Revit.Addin
         /// mean null. The distinction Codex asked for in the dispatch on
         /// PR #138, one layer over.
         /// </summary>
+        /// <summary>
+        /// Whether every element a carried `created` names, in this model, is
+        /// a family or a type - row 5b-2165. TYPES is how many are, and stays 0
+        /// unless all are, so the binder writes its note only when the
+        /// selection was kept for that reason. Ids that name nothing here are
+        /// not counted; a `created` that names nothing at all is not "only
+        /// types", and rule 3 refuses it as before.
+        /// </summary>
+        private static bool MadeOnlyTypes(object created, Document doc, out int types)
+        {
+            types = 0;
+            var live = Shape(created, "IList<Element>", doc) as IList<Element>;
+            var made = 0;
+            var typesOrFamilies = 0;
+            if (live != null)
+            {
+                foreach (var element in live)
+                {
+                    if (element == null) continue;
+                    made++;
+                    if (element is ElementType || element is Family) typesOrFamilies++;
+                }
+            }
+            if (!HeronBindingNote.SetupMadeOnlyTypes(made, typesOrFamilies)) return false;
+            types = typesOrFamilies;
+            return true;
+        }
+
         private static object Shape(object value, string type, Document doc)
         {
             var ids = value as IList<ElementId>;
