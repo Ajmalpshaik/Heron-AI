@@ -1,0 +1,50 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, BEFORE ANY CARD WAS EDITED - row
+# 5b-2173 (issue #1800), session J2. Read by tools/score-routing.py
+# --sentences, main against the branch. Never reworded to buy back a rank: a
+# sentence here is the instrument. The row's own sentence, its plain-words
+# forms, the writes that must keep their card, and the neighbours a new word
+# could drift, each held to its owner, not-a-write or neutral.
+groups:
+  - group: a family connector's loss method, asked (row 5b-2173)
+    expect: want REPORT_FAMILY_CONNECTORS
+    sentences:
+      - what loss method does this pipe connector use
+      - what loss method does the connector in this family use
+      - which loss method is set on the family's connectors
+      - what is the loss method of the duct connector
+      - show the loss method of each connector in this family
+  - group: other connector questions, never a write
+    expect: not-a-write
+    sentences:
+      - is the connector loss method set to coefficient
+      - does this pipe connector use specific loss
+      - what is the loss coefficient of this connector
+      - what is the pressure drop on this connector
+      - what flow direction does this connector have
+  - group: the write keeps its own (changes asked for)
+    expect: want SET_FAMILY_CONNECTOR_ROLES
+    sentences:
+      - set the loss method of the connector to coefficient
+      - change the pipe connector loss method to specific loss
+      - set the loss coefficient of the connector to 0.5
+      - set the primary connector of this family
+      - tick allow slope adjustment on the outlet connector
+      - make the connector 3 phase 400 V
+      - set the flow direction of the connector to in
+  - group: the family connector read keeps its own
+    expect: want REPORT_FAMILY_CONNECTORS
+    sentences:
+      - list the connectors in this family
+      - which way does each connector in this family point
+      - does the outlet connector allow slope adjustments
+      - what system is each connector of this family
+  - group: placed elements keep theirs
+    expect: want REPORT_CONNECTORS
+    sentences:
+      - what connectors are on these ducts
+  - group: neighbours, either way
+    expect: neutral
+    sentences:
+      - put a connector on this face
+      - delete the connector on Air Outlet
+      - what are the loads on these connectors

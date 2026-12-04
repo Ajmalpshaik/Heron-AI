@@ -1016,7 +1016,7 @@ Lists every connector of the family open in the Family Editor, with nothing sele
 2. In a Claude chat, ask in your own words, for example *"does the outlet connector allow slope adjustments"*.
 3. Heron answers in the chat. Nothing in the model changes.
 
-Other ways to ask: *"which connectors allow slope adjustments"* · *"is the connector a utility connector"*
+Other ways to ask: *"what loss method does this pipe connector use"* · *"which connectors allow slope adjustments"*
 
 <a id="report-family-forms"></a>
 
