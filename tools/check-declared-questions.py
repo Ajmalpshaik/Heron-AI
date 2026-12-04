@@ -119,9 +119,18 @@ GJ = _sibling("generate-jobs.py")
 # here opens a sentence a modeller ends without doing anything. `do` and `did`
 # are deliberately NOT in it: "do the grayout" is an imperative, and including
 # them cost two false findings the first time this was run by hand.
+#
+# `list` IS A REQUEST TO READ, though not a question by its shape (row
+# 5b-2132, issue #954, 2026-12-04): "list the coordinates of the lines on
+# this cad layer" was declared on EXTRACT_CAD_CURVES, a MODIFY, and this
+# sweep passed over it. `show` and `give` are NOT in it, measured the same
+# day over every live card: each write declaring one - "give me a cross
+# section", "show me just these", "give me a navisworks file" - asks for a
+# thing to be MADE or shown, which is the write's own job.
 ASKS = re.compile(
     r"^(what|which|whose|when|where|who|why|how)\b"
-    r"|^(is|are|was|were|does|can|could|has|have|had|should|will|would)\b",
+    r"|^(is|are|was|were|does|can|could|has|have|had|should|will|would)\b"
+    r"|^list\b",
     re.I)
 
 # AND AN INSTRUCTION WEARING A QUESTION'S FIRST WORD IS NOT A QUESTION.

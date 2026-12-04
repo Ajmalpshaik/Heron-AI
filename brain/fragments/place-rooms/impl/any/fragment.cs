@@ -3,6 +3,10 @@
 // leaves `created`, `refused`, `unbounded`, `untagged`, `pointsRefused`,
 // `refusedPoints` and `notKept` behind.
 //
+// VERSION 5 (2026-12-04) - rows 5b-1363 and 5b-1365: the two findings on
+// spaces placed without tags name TAG_ELEMENTS_IN_VIEW, the live tag tool;
+// they named TAG_ROOMS, retired into it on 2026-11-01. Words only.
+//
 // VERSION 4 (2026-12-03) - rows 5b-1113 and 5b-1118, the owner's answer on
 // GitHub issue #923 ("accept every recommendation ... as written": repair
 // both together, so one Revit run proves both). ROOMS IN EVERY AREA OF A
@@ -337,7 +341,7 @@ else
                 string.Join("; ", wrongPhase)));
         placed = one;
         if (wantSpaces && one.Count > 0)
-            untagged = "spaces placed at points are placed without tags - TAG_ROOMS tags them";
+            untagged = "spaces placed at points are placed without tags - TAG_ELEMENTS_IN_VIEW tags them";
     }
     else if (wantSpaces)
     {
@@ -393,7 +397,7 @@ else
                 if (one.Count > 0)
                     untagged = "no Space Tags family is loaded in this project, so the spaces "
                              + "were placed without tags. Load one (Insert > Load Family > "
-                             + "Annotations) and TAG_ROOMS tags them";
+                             + "Annotations) and TAG_ELEMENTS_IN_VIEW tags them";
             }
         }
     }

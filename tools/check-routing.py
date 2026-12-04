@@ -96,6 +96,13 @@ A SENTENCE TWO LIVE CARDS BOTH DECLARE FAILS THE SAME WAY (row 5b-473,
 2026-11-20). The identity table keeps neither card for it, so it reaches
 neither by its exact words; `shared_declarations()` reads it off the files, as
 the rows above are read, and names both cards. None is shared on that day.
+
+A MESSAGE IN A CARD'S C# THAT NAMES A RETIRED CAPABILITY (rows 5b-1363 and
+5b-1365, 2026-12-04) fails the same way when the card is not PROVEN, and is
+listed as WAITING when it is: the owner's "wait" of 2026-11-20 repoints a
+PROVEN card's words with its next change of C#, and that change sends it to
+DRAFT, where this catches it. `retired_names_in_messages()` reads the string
+literals only - no modeller reads a comment.
 """
 
 import os
@@ -580,6 +587,131 @@ def retired_targets(folder=None):
     return found
 
 
+def csharp_strings(source):
+    """[(line, text)] for every string literal in C# `source`, by the line it
+    opens on - regular, interpolated (`$"..."`) and verbatim (`@"..."`, which
+    may run over lines and doubles a quote) - with nothing taken from a `//`
+    or `/* */` comment, nor from a character literal. The text is the literal
+    as written, quotes and escapes included: enough to find a NAME in it."""
+    found = []
+    i, line, n = 0, 1, len(source)
+    while i < n:
+        ch = source[i]
+        if ch == "\n":
+            line += 1
+            i += 1
+        elif source.startswith("//", i):
+            end = source.find("\n", i)
+            i = n if end < 0 else end
+        elif source.startswith("/*", i):
+            end = source.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            line += source.count("\n", i, end)
+            i = end
+        elif ch == "'":
+            j = i + 1
+            while j < n and source[j] not in "'\n":
+                j += 2 if source[j] == "\\" else 1
+            i = j + 1
+        elif ch == '"' or (ch in "@$" and source.startswith('"', i + 1)) \
+                or source.startswith('$@"', i) or source.startswith('@$"', i):
+            start = i
+            prefix = ""
+            while source[i] != '"':
+                prefix += source[i]
+                i += 1
+            verbatim = "@" in prefix
+            j = i + 1
+            while j < n:
+                if verbatim and source[j] == '"':
+                    if source.startswith('""', j):
+                        j += 2
+                        continue
+                    break
+                if not verbatim and source[j] == "\\":
+                    j += 2
+                    continue
+                if source[j] == '"' or (not verbatim and source[j] == "\n"):
+                    break
+                j += 1
+            found.append((line, source[start:j + 1]))
+            line += source.count("\n", start, j + 1)
+            i = j + 1
+        else:
+            i += 1
+    return found
+
+
+def retired_names_in_messages(folder=None):
+    """[(fragment folder, status, file under the card, line, NAME, successor)]
+    for every string literal in a LIVE card's `impl/` C# that names a
+    capability only a RETIRED card declares - the words a modeller reads in a
+    refusal or a finding, sending him to a tool Heron never hands out.
+
+    WHY (rows 5b-1363 and 5b-1365, issue #950). The merges of 2026-11-01
+    retired 121 cards, and about thirty live cards' messages still named one
+    of them. The owner's answer of 2026-11-20 was "wait": a PROVEN card's text
+    is repointed the next time its C# changes, not before, because changing it
+    sends a proven tool back to DRAFT for a word. Nothing remembered that
+    "next time" but the rows themselves. So targets_verdict() FAILS the run on
+    a card that is not PROVEN - its C# is being changed now, or it is unproved,
+    and the repoint costs it nothing - and lists a PROVEN card's as waiting,
+    which is the owner's "wait" kept by the gate rather than by a row. A PROVEN
+    card whose C# changes goes to DRAFT (heron_apply lands it there), so its
+    stale name fails on the change that owes the repoint.
+
+    Comments are not read: no modeller sees them, and a reader of the code
+    finds the retired card's `superseded-by` beside the name.
+    """
+    import heron_search as SEARCH
+    folder = folder or FRAGMENTS
+    texts = {}
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name, "fragment.yaml")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                texts[name] = fh.read()
+
+    def status_of(text):
+        said = STATUS.search(text)
+        return said.group(1).upper() if said else ""
+
+    live, retired_caps = set(), {}
+    for text in texts.values():
+        gone = status_of(text) in SEARCH.RETIRED_FRAGMENTS
+        heir = SUPERSEDED_BY.search(text) if gone else None
+        for capability in DECLARED.findall(text):
+            if gone:
+                retired_caps[capability] = heir.group(1) if heir else None
+            else:
+                live.add(capability)
+    names = sorted(set(retired_caps) - live)
+    if not names:
+        return []
+    pattern = re.compile(r"(?<![A-Z0-9_])(%s)(?![A-Z0-9_])"
+                         % "|".join(re.escape(n) for n in names))
+    found = []
+    for name, text in sorted(texts.items()):
+        status = status_of(text)
+        if status in SEARCH.RETIRED_FRAGMENTS:
+            continue
+        impl = os.path.join(folder, name, "impl")
+        for here, _dirs, files in sorted(os.walk(impl)):
+            for leaf in sorted(files):
+                if not leaf.endswith(".cs"):
+                    continue
+                path = os.path.join(here, leaf)
+                with open(path, encoding="utf-8-sig") as fh:
+                    source = fh.read()
+                rel = os.path.relpath(path, os.path.join(folder, name))
+                for line, literal in csharp_strings(source):
+                    for hit in sorted(set(pattern.findall(literal))):
+                        found.append((name, status, rel.replace(os.sep, "/"),
+                                      line, hit,
+                                      successor_of(hit, retired_caps, live)))
+    return found
+
+
 def shared_declarations(folder=None):
     """[(phrase, [fragment folders])] for every sentence two or more LIVE
     cards declare - a `semantic-identity` or an `utterances` line - keyed the
@@ -626,11 +758,14 @@ def shared_declarations(folder=None):
                   if len(names) > 1)
 
 
-def targets_verdict(found, known, read=None, retired=None, shared=None):
+def targets_verdict(found, known, read=None, retired=None, shared=None,
+                    spoken=None):
     """Print the rows that name no capability, the live rows that name a
-    retired one, and the sentences two live cards declare; 1 if any is new, a
-    listed one was repaired, any row names a retired capability, or any
-    sentence is declared twice, else 0."""
+    retired one, the sentences two live cards declare, and the messages in a
+    live card's C# that name a retired capability; 1 if any is new, a listed
+    one was repaired, any row names a retired capability, any sentence is
+    declared twice, or a card that is not PROVEN names a retired capability
+    in a message (retired_names_in_messages()), else 0."""
     shared = list(shared or [])
     retired = list(retired or [])
     listed = set(known)
@@ -714,7 +849,38 @@ def targets_verdict(found, known, read=None, retired=None, shared=None):
         print("  card that does the job and take it off the other.")
     else:
         print("AND NO SENTENCE IS DECLARED BY TWO LIVE CARDS.")
-    return 1 if new or repaired or retired or shared else 0
+    spoken = list(spoken or [])
+    owed = [s for s in spoken if s[1] != "PROVEN"]
+    held = [s for s in spoken if s[1] == "PROVEN"]
+
+    def said_at(item):
+        return "brain/fragments/%s/%s:%d" % (item[0], item[2], item[3])
+
+    if owed:
+        print()
+        print("A CARD THAT IS NOT PROVEN TELLS THE MODELLER TO USE A RETIRED")
+        print("CAPABILITY (%d) - THIS FAILS THE RUN:" % len(owed))
+        print()
+        for item in owed:
+            print("  %-64s %s, now %s" % (
+                said_at(item), item[4],
+                item[5] or "NO LIVE SUCCESSOR - its superseded-by names no live card"))
+        print()
+        print("  A message in the card's C# names a tool Heron never hands out.")
+        print("  Its C# is unproved or being changed, so repointing the name")
+        print("  costs it nothing: name the card after `now` (rows 5b-1363 and")
+        print("  5b-1365).")
+    if held:
+        print()
+        print("WAITING (%d) - a PROVEN card's message names a retired capability;"
+              % len(held))
+        print("repointed with that card's next change of C#, on the owner's")
+        print("\"wait\" of 2026-11-20 (rows 5b-1363 and 5b-1365). Not failing:")
+        print()
+        for item in held:
+            print("  %-64s %s, now %s" % (said_at(item), item[4],
+                                          item[5] or "no live successor"))
+    return 1 if new or repaired or retired or shared or owed else 0
 
 
 def main(argv):
@@ -739,10 +905,12 @@ def main(argv):
     read, found = dangling_targets()
     gone = retired_targets()
     twice = shared_declarations()
+    spoken = retired_names_in_messages()
     if "--targets" in argv:
-        return targets_verdict(found, KNOWN_DANGLING, read, gone, twice)
+        return targets_verdict(found, KNOWN_DANGLING, read, gone, twice, spoken)
     code = report(revit)
-    return targets_verdict(found, KNOWN_DANGLING, read, gone, twice) or code
+    return targets_verdict(found, KNOWN_DANGLING, read, gone, twice,
+                           spoken) or code
 
 
 def report(revit):

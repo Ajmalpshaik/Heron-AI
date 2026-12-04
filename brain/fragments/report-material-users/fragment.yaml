@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -61,6 +61,35 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-04'
+  by: Ajmal PS
+  model: P1102 MEP, Revit 2020, session 17256 - the count is NOT recorded because 1,446 elements
+    was measured on Night Tag 1203, the document in front, and this ran against another one
+    (row 15)
+  positive_case: 'run as it would normally be run. returned findings 1 item(s) [4 holder(s)
+    keep ''Default Roof'' from purging. Each one has t...], holderCount 4, lines 1 item(s)
+    [Object Styles: 4 - Roofs, Roofs > Roof Soffits, Roofs > Fasc...], material Material,
+    near 0 item(s), unreadable 0, usedBy Object Styles: 4 - Roofs, Roofs > Roof Soffits, Roofs
+    > Fascias, Roofs > Gutters, wanted Default Roof. inputs came materialName as given. on
+    P1102 MEP'
+  negative_case: run against 'P1102 MEP' with materialName=Wood - Veneers instead - chosen
+    because it should not contain what this fragment reports. returned findings 1 item(s)
+    [Nothing read here holds 'Wood - Veneers' - no element, type,...], holderCount 0, lines
+    0 item(s), material Material, near 0 item(s), unreadable 0, usedBy , wanted Wood - Veneers.
+    inputs came materialName as given. on P1102 MEP
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: c33f81d4738a3c78
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

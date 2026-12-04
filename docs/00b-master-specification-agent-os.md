@@ -859,7 +859,7 @@ The main mechanism for keeping the knowledge base clean.
 
 > **As built (2026-10-18):** [`heron_evolve.py`](../brain/heron_evolve.py) (`HERON-FRG-EVO-005`, risk
 > SUGGEST, DRAFT) decides none of the eight. It says which are open for a fragment, who owns each - split
-> (`heron_split.py`), merge ([`heron_merge.py`](../brain/heron_merge.py)),
+> (`heron_split.py`, **retired and its code removed by [D-198](decisions/D-198.md) on 2026-11-24**), merge ([`heron_merge.py`](../brain/heron_merge.py)),
 > branch (`heron_branch.py`) - and in what order Golden Rule 4 prefers them;
 > every verdict is a proposal, and no MCP tool reaches it. In practice the library is kept clean by the
 > fragment author's rule - one job, one fragment, widened rather than duplicated

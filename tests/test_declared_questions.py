@@ -124,7 +124,9 @@ def main():
             "what paper sizes can i print", "is this grid 2d or 3d here",
             "which room is each device in", "what layers are in this dwg",
             "how far apart are these on the drawing",
-            "why will this material not purge"]
+            "why will this material not purge",
+            # Row 5b-2132: a request to READ that opens with "list".
+            "list the coordinates of the lines on this cad layer"]
     asked, told, unranked = TOOL.questions_on_writes(
         [Card("SET_SOMETHING", "MODIFY", real)], write, ladder)
     check(len(asked) == len(real),
@@ -139,9 +141,13 @@ def main():
         [Card("HIGHLIGHT_VS_REST", "MODIFY",
               ["do the grayout", "grey out the background",
                "set the scale of this view", "change these to 1 to 50",
-               "dimension between the terminals"])], write, ladder)
+               "dimension between the terminals",
+               # Real write utterances opening "give me" / "show me": a
+               # request to MAKE or show, kept off the pattern (5b-2132).
+               "give me a cross section", "show me just these"])],
+        write, ladder)
     check(not asked and not told,
-          "five instructions, and not one is reported")
+          "seven instructions, and not one is reported")
     # AND ONE THAT ASKS AND THEN SAYS WHAT TO DO is separated rather than
     # counted - the same separation check-risk-crossings.py makes.
     asked, told, _ = TOOL.questions_on_writes(
