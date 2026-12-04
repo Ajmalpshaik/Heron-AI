@@ -10,7 +10,7 @@
 **Tracked as GitHub issue [#1015](https://github.com/Ajmalpshaik/Heron-AI/issues/1015) from 2026-11-16 - done 2026-11-19:** #871 struck NQ2, and NQ1, NQ3, NQ4, NQ5 and NQ6 are struck on the results of 2026-11-12 in their own rows. Every id in this group's table is struck. Every result stays in this file.
 
 Built 2026-11-12 on the owner's word ("make the arc centre lock tool") - the gap table's row 3e
-([2026-11-11-family-2d-capabilities](../work-notes/investigations/2026-11-11-family-2d-capabilities.md)). Widened, not
+(2026-11-11-family-2d-capabilities *(retired 2026-12-04, row 5b-2146 - its findings on the cards it names and in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*). Widened, not
 made new: locking a 2D line to planes is this card's job, and `LOCK_FORM_SKETCH_TO_PLANES` (PROVEN) locks a FORM's
 circle centre the same way. Why, and what is not known, is
 [FRAGMENT-ISSUES row 5b-1576](../fragment-issues/row-5b-1576.md).

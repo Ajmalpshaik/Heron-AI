@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -179,26 +179,40 @@ contract:
       type: IList<ElementId>
 
 proof:
-  date: '2026-09-09'
+  date: '2026-12-03'
   by: Ajmal PS
-  model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 17356
-  positive_case: run as it would normally be run. returned dependents 17 entry(ies), joined
-    0 entry(ies), standalone 0 item(s), undeletable 0 item(s). inputs came elements from the
-    selection (17). on Snowdon-scratch_ajmal.al
-  negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). report-element-dependencies\
-    \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
-    \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
-    \ about a set it was not given - is caught here by the answer following the input exactly\
-    \ across 5 different inputs:\n\n      22 ducts in M1 -> dependents 22 entry(ies)\n   \
-    \   air terminals in M1 -> dependents 10 entry(ies)\n      mechanical equipment in L3\
-    \ -> dependents 10 entry(ies)\n      duct tags in M1 -> dependents 9 entry(ies)\n    \
-    \  spaces in L3 -> dependents 17 entry(ies)\n\n    Different inputs, exact matches every\
-    \ time. A fragment falling back to the active view, the whole model, or a previous run\
-    \ could not do that."
+  model: Night Rig 1126, Revit 2020, session 17256 - the count is NOT recorded because 7,750
+    elements was measured on pt-ahu, the document in front, and this ran against another one
+    (row 15)
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values. returned allDimensions
+    1180 item(s) [Alignment, Alignment, Alignment, ...], dependents 3 entry(ies), dependentsUnread
+    0 item(s), dimensionLines 14 item(s) [(no view) | Automatic Sketch Dimensions (Linear)
+    584949 | DE..., (no view) | Automatic Sketch Dimensions (Linear) 584950 | DE..., (no view)
+    | Automatic Sketch Dimensions (Linear) 584951 | DE..., ...], dimensionsCut 0 item(s),
+    dimensionsDeleted 0 item(s), dimensionsRead 1180, dimensionsUnread 30 item(s) [582164,
+    582283, 582284, ...], goes HashSet`1, goesTotal 20, joined 2 entry(ies), standalone 0
+    item(s), undeletable 0 item(s). inputs came elements from the selection (3). on Night
+    Rig 1126
+  negative_case: run arranged with elementIds=573780, 573782, 576037 instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running filter-elements-by-id, set-selection with this phase's own values. returned allDimensions
+    1180 item(s) [Alignment, Alignment, Alignment, ...], dependents 0 entry(ies), dependentsUnread
+    0 item(s), dimensionLines 0 item(s), dimensionsCut 0 item(s), dimensionsDeleted 0 item(s),
+    dimensionsRead 1180, dimensionsUnread 30 item(s) [582164, 582283, 582284, ...], goes HashSet`1,
+    goesTotal 3, joined 0 entry(ies), standalone 3 item(s) [573780, 573782, 576037], undeletable
+    0 item(s). inputs came elements from the selection (3). on Night Rig 1126
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 1564630cef5240c8
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: 38af0d1b3b9d5df4
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

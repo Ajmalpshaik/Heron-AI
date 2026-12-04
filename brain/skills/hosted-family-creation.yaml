@@ -200,7 +200,7 @@ purpose: |
         unattached void cuts nothing on placement, so the modeller cuts with
         Cut Geometry in the project (Stage 12).
   5. Read every cut back.
-     -> REPORT_FAMILY_FORMS (DRAFT): each void, its plane and extent, and
+     -> REPORT_FAMILY_FORMS (PROVEN): each void, its plane and extent, and
         the combination it is in; after the modeller's hand cut, the picture
         of Stage 10 shows the host cut.
 
@@ -209,7 +209,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A host adds:
   1. Put each connector on the face the service leaves by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN); SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 8)
+     -> ADD_FAMILY_CONNECTOR (PROVEN); SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9)
         for its flow, system and links. An electrical connector's
         sizeParameters is given EMPTY. While SET_FAMILY_CONNECTOR_ROLES is
         DRAFT, revit_change refuses it - do what family-creation Stage 7
@@ -240,7 +240,7 @@ purpose: |
   family-creation Stage 10 holds, all of it, before anything is called done.
   A host adds:
   1. Read every form back.
-     -> REPORT_FAMILY_FORMS (DRAFT): every solid on the host's side, nothing
+     -> REPORT_FAMILY_FORMS (PROVEN): every solid on the host's side, nothing
         inside the template's host but the voids.
   2. Look at it.
      -> revit_view_image, a read: the body on the side of the host it belongs

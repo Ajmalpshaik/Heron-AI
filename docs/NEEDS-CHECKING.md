@@ -1922,3 +1922,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SN - issue #949's four open rows: which round or hooked tie Revit takes, and which material read throws - NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sn.md`](needs-checking/group-sn.md)
+
+## Group SO - a chat asking to sync with central, with Changes on and Publish off - NOT RUN IN REVIT (2026-12-04)
+
+**Its own file:** [`needs-checking/group-so.md`](needs-checking/group-so.md)
