@@ -79,7 +79,7 @@ def main():
     check(re.search(r'"length",\s*specNamed\("SpecTypeId",\s*"PipeSize"\)', new) is not None,
           "2. ... and SpecTypeId.PipeSize as a length")
 
-    check("a kind this card does not try" in code,
+    check("is not a kind of parameter this card tries" in code,
           "3. a kind not tried is refused naming it")
     check("length is millimetres, digits only" in code,
           "3. ... and the words about digits stay for a kind it does try")

@@ -8,8 +8,10 @@
 // refused both kinds before any trial. Each holds a length in Revit's feet, so
 // millimetres convert as a length's do: `HVACDuctSize` and `PipeSize` on 2020
 // and 2021, `SpecTypeId.DuctSize` and `.PipeSize` from 2022. A parameter of a
-// kind this card does not try is now refused NAMING that kind, not with the
-// words about digits, which answered a value that was digits in millimetres.
+// kind this card does not try is now refused NAMING that kind - "\"Model\"
+// (string) is not a kind of parameter this card tries" - not with the words
+// about digits, which answered a value that was digits in millimetres. Which
+// kinds are tried is read from `kindsOld`, one list rather than a second copy.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -131,7 +133,7 @@ Func<FamilyParameter, string> kindOf = p =>
             // A ForgeTypeId prints as its CLASS name, so the id string is shown.
             var typeId = spec.GetType().GetProperty("TypeId");
             var id = typeId == null ? null : typeId.GetValue(spec) as string;
-            return string.IsNullOrEmpty(id) ? "an unnamed kind" : id;
+            return string.IsNullOrEmpty(id) ? "unnamed" : id;
         }
         var property = definition.GetType().GetProperty("ParameterType");
         var old = property == null ? null : property.GetValue(definition);
@@ -217,12 +219,20 @@ else
 
             if (value == null)
             {
-                var tried = kindWord == "length" || kindWord == "angle" || kindWord == "number"
-                    || kindWord == "integer" || kindWord == "yesno";
+                // A kind it tries is one kindsOld maps a name to - one list, not a second copy.
+                var tried = kindsOld.ContainsValue(kindWord);
+                // From Revit 2022 an untried kind comes back as its spec id
+                // ("autodesk.spec:spec.string-2.0.0"): show only its own word ("string").
+                var shown = kindWord;
+                var colon = shown.LastIndexOf(':');
+                if (colon >= 0) shown = shown.Substring(colon + 1);
+                if (shown.StartsWith("spec.")) shown = shown.Substring(5);
+                var dash = shown.IndexOf('-');
+                if (dash > 0) shown = shown.Substring(0, dash);
                 problems.Add(tried
                     ? "\"" + text + "\" cannot be tried for \"" + name + "\" (" + kindWord + ") - a "
                         + "length is millimetres, digits only; an angle degrees; a yes/no true or false."
-                    : "\"" + name + "\" is a " + kindWord + " parameter, a kind this card does not try - "
+                    : "\"" + name + "\" (" + shown + ") is not a kind of parameter this card tries - "
                         + "it tries lengths (with Duct Size and Pipe Size), angles, numbers, integers "
                         + "and yes/no. Flex it by hand in Family Types.");
                 continue;

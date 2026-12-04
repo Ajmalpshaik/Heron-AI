@@ -46,11 +46,13 @@ positive:
   - given: >
       a family whose duct connector is sized by Supply_Air_Width and
       Supply_Air_Height, Duct Size parameters (ADD_FAMILY_CONNECTOR's sizing);
-      trials "Supply_Air_Width=200 | Supply_Air_Width=300"
+      trials "Supply_Air_Width=200 | Supply_Air_Width=300 |
+      Condensate_Drain_Diameter=40" - the last a Pipe Size parameter sizing
+      the drain's pipe connector
     expect: >
-      both trials run, each reading the connector width equal to the parameter
-      (200, then 300), and the family back as it was. A Pipe Size parameter
-      sizing a pipe connector is tried the same way
+      all three trials run, none refused, each trial line saying every driven
+      size reads its parameter ("N of N driven sizes read their parameters")
+      with no NOT HELD, and the family back as it was
 
 negative:
   # VERSION 4, added 2026-12-04 - row 5b-2160. NOT RUN - Group QP, QP10.
@@ -59,7 +61,8 @@ negative:
       "Model=X"
     expect: >
       both refused, nothing tried: the first as a length with the words about
-      digits; the second NAMING its kind as one this card does not try - never
+      digits; the second NAMING its kind - "\"Model\" (Text) is not a kind of
+      parameter this card tries" on Revit 2020, "(string)" from 2022 - never
       the words about digits, which version 3 gave for every kind it skipped
 
   - given: >

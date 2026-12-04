@@ -164,8 +164,9 @@ compatibility-note: >
   `FamilyManager.Set / CurrentType / GetAssociatedFamilyParameter`,
   `Dimension.FamilyLabel / Value`, `Element.get_BoundingBox(null)` and
   `GenericForm.IsSolid` read the same 2020 through 2027 (api-surface, read
-  2026-09-24). A parameter's kind moved at 2022 and is read by reflection, the
-  same way SET_FAMILY_TYPE_VALUES reads it. Version 2 also reads
+  2026-09-24). A parameter's kind moved at 2022 and is read by reflection, as
+  SET_FAMILY_TYPE_VALUES reads it - though since version 4 this card also
+  tries Duct Size and Pipe Size, which that card does not. Version 2 also reads
   `BaseArray.GetOriginalMemberIds / GetCopiedMemberIds` and
   `Group.GetMemberIds`, present in every reference assembly 2020 through
   2027 (read 2026-10-08). Version 3 reads a nested `FamilyInstance` by the
@@ -173,8 +174,13 @@ compatibility-note: >
   2020 through 2027, 2026-11-20). Version 4 names Duct Size and Pipe Size by
   reflection as the other kinds: `ParameterType.HVACDuctSize` and `.PipeSize`
   where a definition has no `GetDataType` (2020, 2021), `SpecTypeId.DuctSize`
-  and `.PipeSize` from 2022 (reference assemblies 2020 and 2022 to 2024 read
-  2026-12-04).
+  and `.PipeSize` from 2022 (reference assemblies 2020, 2021 and 2022 to 2024
+  read 2026-12-04). A name looked up by reflection fails silently, so the
+  compile does not check it; for 2025 to 2027, `tools/api-surface/changes.json`
+  removes `ParameterType.HVACDuctSize` and `.PipeSize` only at 2022 to 2023 and
+  never `SpecTypeId.DuctSize` or `.PipeSize`, and ADD_FAMILY_CONNECTOR names
+  all four directly, compiled 2020 to 2027. The 2022-on path is run only by
+  QP9 on Revit 2024.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

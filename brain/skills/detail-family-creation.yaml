@@ -158,7 +158,7 @@ purpose: |
      view is not on any card; where it is refused, the modeller looks.
   3. FLEX it at two really different sizes - for a line-based detail, two
      lengths.
-     -> FLEX_FAMILY (PROVEN): it measures every labelled dimension against
+     -> FLEX_FAMILY (DRAFT): it measures every labelled dimension against
         its parameter, and solids, which a 2D family has none of - so it does
         NOT show that the lines followed. For that: SET_FAMILY_TYPE_VALUES
         (DRAFT) to the second size, REPORT_FAMILY_FORMS which=2d again - the
