@@ -34,6 +34,17 @@ positive:
       the accessory a quarter of the way along, and the two halves in that
       proportion
 
+  - given: >
+      version 3, Revit 2020 - P1102 MEP's ten ducts in "Callout of Level 1 HVAC
+      WSHP TYP" (row 5b-2164), M_Fire Damper - Rectangular - Simple, positionAlong 0.5
+    expect: >
+      NOT the whole job refused. The ducts that carry a tap (Revit named taps
+      411791 and 478951 in version 2's run) are in `refused`, each with a line
+      in `refusedWhy` naming the tap, and left whole; a duct whose half would
+      turn round is in `refused` with that reason and left whole; every other
+      duct has its damper, joined at both ends. No "The Tap must be attached"
+      and no "opposite direction" from Revit
+
 # WHICH CASE IS THE D-30 LEG THAT READS EMPTY (row 5b-1968, #1242): `placed`
 # is this card's real answer, and it lists the accessory whether or not both
 # ends joined (a placed accessory that joined nothing is ALSO in
@@ -73,6 +84,22 @@ negative:
     expect: >
       it in `placed` AND the run in `leftSevered`. Placed is not connected, and
       reporting only the placement would read as done
+
+  - given: >
+      version 3 - a duct with a tap on it (a branch taken off its side) and a
+      damper
+    expect: >
+      the duct in `refused`, a `refusedWhy` line naming the tap, `placed` and
+      `leftSevered` empty, the duct NOT cut - the same element count before
+      and after
+
+  - given: >
+      version 3 - a duct shorter than the damper (a short stub between two
+      fittings), positionAlong 0.5
+    expect: >
+      the duct in `refused`, a `refusedWhy` line saying a half would turn
+      round, no damper left in the model and the duct whole again under its
+      own id - the SubTransaction taken back before anything was joined
 
   - given: a symbol never used this session
     expect: >
