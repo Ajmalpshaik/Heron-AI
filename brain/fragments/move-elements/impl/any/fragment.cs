@@ -1,7 +1,18 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `offset`, `toPoint` and
 // `stackOnOnePoint` are in scope, and leaves `moved`, `partly`, `blocked`,
 // `unverified`, `movedIds`, `notAtPoint`, `noLocationPoint`,
-// `notModelElements`, `tagsNotMoved` and `findings` behind.
+// `notModelElements`, `tagsNotMoved`, `pinned` and `findings` behind.
+//
+// VERSION 9 (2026-12-04) - ROW 5b-2166 (issue #1766), Revit 2020. ONE PINNED
+// ELEMENT TOOK THE WHOLE MOVE DOWN. A pinned Revit link handed in with an
+// offset was moved by MoveElement without a throw, and Revit refused it only
+// when the job was committed - "Can't move pinned element." - so Heron
+// rolled every element back. Each element is now asked whether it is pinned
+// BEFORE it is moved: a pinned one is not moved, it is in `blocked` and in
+// `pinned`, and named in one sentence with the way to unpin it; the rest
+// still move. By an offset; and to a point for an element that has a
+// location point - a link has none, so at a point it is in `noLocationPoint`
+// as before and never tried.
 //
 // VERSION 8 (2026-12-03) - ROW 5b-2150 (issue #1727), Revit 2020. In a
 // family, two extrusions inside a model group did not move 100 mm sideways,
@@ -225,6 +236,16 @@ var notModelElements = new List<ElementId>();
 // location point - it is put at a point by its head, which MOVE_ANNOTATION
 // does - so it is named here, never moved, and never called a curve.
 var tagsNotMoved = new List<ElementId>();
+// VERSION 9 (row 5b-2166): pinned elements, never moved. Asked before the
+// move, because Revit refuses a pinned element only at commit, after this
+// script has finished, and that refusal rolls back every other element too.
+var pinned = new List<ElementId>();
+Func<Element, bool> isPinned = element =>
+{
+    if (element == null) return false;
+    try { return element.Pinned; }
+    catch (Exception) { return false; }   // an element that cannot say is tried as before
+};
 // VERSION 4 (row 5b-2046): IN A FAMILY DOCUMENT A FORM OR A LINE IS AN
 // ELEMENT TO MOVE, EVEN WITH NO CATEGORY. In the Family Editor an extrusion,
 // blend, sweep, revolution or swept blend (a GenericForm) can read Category
@@ -331,6 +352,8 @@ else if (stop != null || toAPoint)
             var from = ((LocationPoint)element.Location).Point;
             var shift = target - from;
             if (shift.GetLength() < tolerance) continue;   // already there - read back below
+            // VERSION 9 (row 5b-2166): a pinned element is not moved.
+            if (isPinned(element)) { pinned.Add(element.Id); blocked.Add(element.Id); continue; }
             try
             {
                 ElementTransformUtils.MoveElement(doc, element.Id, shift);
@@ -385,6 +408,8 @@ foreach (var element in elements)
 var attempted = new List<Element>();
 foreach (var element in elements)
 {
+    // VERSION 9 (row 5b-2166): a pinned element is not moved.
+    if (isPinned(element)) { pinned.Add(element.Id); blocked.Add(element.Id); continue; }
     try
     {
         ElementTransformUtils.MoveElement(doc, element.Id, offset);
@@ -461,6 +486,7 @@ if (doc.IsFamilyDocument && blocked.Count > 0)
     var grouped = new HashSet<ElementId>();
     foreach (var id in blocked)
     {
+        if (pinned.Contains(id)) continue;   // VERSION 9: said as pinned below
         var member = doc.GetElement(id);
         if (member == null || member.GroupId == null || member.GroupId.Equals(ElementId.InvalidElementId)) continue;
         List<ElementId> members;
@@ -478,6 +504,7 @@ if (doc.IsFamilyDocument && blocked.Count > 0)
         if (grouped.Contains(id)) continue;
         var form = doc.GetElement(id) as GenericForm;
         if (form == null) continue;
+        if (pinned.Contains(id)) continue;   // VERSION 9: said as pinned below
         XYZ normal = null;
         try
         {
@@ -537,4 +564,15 @@ if (doc.IsFamilyDocument && blocked.Count > 0)
             groupId));
     }
 }
+}
+
+// VERSION 9 (row 5b-2166): the pinned elements, by id, with the way to unpin
+// them - in a project and in a family, by an offset and to a point.
+if (pinned.Count > 0)
+{
+    var shownPinned = pinned.Take(10).Select(id => id.ToString()).ToArray();
+    findings.Add(string.Format("{0} element(s) are PINNED and were not moved (id {1}{2}) - Revit will not move "
+        + "a pinned element, and one tried would have stopped the whole move. The others were moved as "
+        + "reported. Unpin them (Modify > Unpin, or SET_PIN_STATE) and move them again, if they are meant to "
+        + "move", pinned.Count, string.Join(", ", shownPinned), pinned.Count > shownPinned.Length ? ", ..." : ""));
 }
