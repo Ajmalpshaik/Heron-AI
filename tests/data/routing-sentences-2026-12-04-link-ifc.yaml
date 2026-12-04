@@ -1,0 +1,34 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, for row 5b-2161 (issue #1753): "I want
+# to link the ifc the engineer sent" reached EXPORT_MODEL_TO_IFC (PUBLISH),
+# which writes an IFC out - the opposite job - and not LINK_FILES.
+#
+# Read by tools/score-routing.py --sentences, origin/main against the branch.
+# Written before the measurement, never reworded to buy back a rank. The
+# first group is the row's sentence and this session's held-out paraphrases,
+# declared on no card when written; the second is the export's own job,
+# which must keep its answers.
+groups:
+- group: 'an IFC someone sent, to be linked'
+  sentences:
+  - say: I want to link the ifc the engineer sent
+    expect: want LINK_FILES
+  - say: the MEP consultant sent an IFC, link it in
+    expect: want LINK_FILES
+  - say: link the IFC file I received from the structural engineer
+    expect: want LINK_FILES
+  - say: can you link the architect's ifc they emailed
+    expect: want LINK_FILES
+  - say: we got an IFC from the client, link it to this model
+    expect: want LINK_FILES
+- group: 'an IFC written out, which stays the export'
+  sentences:
+  - say: export this model to IFC
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: save the model out as an IFC file
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: I need an ifc to send to the engineer
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: make an IFC for the consultant
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: export ifc for the coordination
+    expect: want EXPORT_MODEL_TO_IFC

@@ -70,12 +70,15 @@ def main():
         note = roles.get("note") or {}
         check(note.get("type") == "string" and HF.provide_role(note) != "result",
               "the card declares note, a string that is never a finding")
-        # Or PROVEN again: re-run and signed on 2026-12-03 or later, on the code as it now is.
-        signed = str((card.data.get("proof") or {}).get("date") or "")
-        check(str(card.data.get("version")) == "2"
-              and (card.status == "DRAFT" or (card.status == "PROVEN" and signed >= "2026-12-03")),
-              "and is DRAFT at version 2, its C# having moved under a proof, or PROVEN again on it "
-              "(%s v%s)"
+        # At least 2: a later version (create-room-elevations v3, row 5b-2169)
+        # keeps the note. Either DRAFT, or PROVEN again on a proof signed on
+        # 2026-12-03 or later - the night re-proofs, or the version-3 proof of 2026-12-04.
+        proved = str((card.data.get("proof") or {}).get("date") or "")
+        check(int(card.data.get("version") or 0) >= 2
+              and (card.status == "DRAFT"
+                   or (card.status == "PROVEN" and proved >= "2026-12-03")),
+              "and is DRAFT at version 2 or later, its C# having moved under a proof, or PROVEN "
+              "again on the code as it now is (%s v%s)"
               % (card.status, card.data.get("version")))
         check(HF.provide_role(roles.get("refused") or {}) == "refusal",
               "its refused is a declared refusal")

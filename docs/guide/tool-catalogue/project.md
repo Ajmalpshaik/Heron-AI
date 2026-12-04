@@ -303,7 +303,7 @@ Other ways to ask: *"place the site plan image C:\Drawings\site.png on Level 1"*
 
 **What it does:** link this Revit model, these CAD drawings or this point cloud, or every model and drawing in this folder.
 
-Links a Revit model or CAD drawings into the model - one file, several, or every linkable file in a folder - origin to origin or by shared coordinates, and a point cloud (.rcp or .rcs) origin to origin.
+Links a Revit model or CAD drawings into the model - one file, several, or every linkable file in a folder - origin to origin or by shared coordinates, and a point cloud (.rcp or .rcs) origin to origin. An IFC file an engineer or client sent is named and not linked: the answer says to link it with Revit's Insert > Link IFC.
 
 | | |
 |---|---|

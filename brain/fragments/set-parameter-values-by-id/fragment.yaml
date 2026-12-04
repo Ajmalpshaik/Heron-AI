@@ -658,3 +658,11 @@ utterances:
   # words. At the END, so the eight the
   # re-ranker reads (D-134) are unchanged.
   - bring my csv edits into the model
+  # ADDED 2026-12-04, row 5b-2143 (issue #1692): room names given one by
+  # one (row 5b-214's split). On main it reached another card. At the END,
+  # so the re-ranker's eight (D-134) are unchanged. Measured with
+  # tests/data/routing-sentences-2026-12-04-room-names-tags.yaml. The row's
+  # other sentence, "name room 101 Kitchen and room 102 Store", is NOT
+  # declared: declared, it moved "select the room named Kitchen" (frozen set
+  # 2026-11-21-b) from READ_SELECTION to this card, a write.
+  - give these rooms the names on my list

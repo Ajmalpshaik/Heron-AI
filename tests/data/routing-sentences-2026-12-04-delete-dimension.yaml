@@ -1,0 +1,46 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, for row 5b-2163 (issue #1759): "delete
+# the dimension in this family" reached DELETE_FAMILY_PARAMETERS, not
+# DELETE_ELEMENTS. A dimension is an element; a family parameter is not.
+#
+# Read by tools/score-routing.py --sentences, origin/main against the branch.
+# Written before the measurement, and never reworded to buy back a rank. The
+# first group is the row's sentence and this session's paraphrases of it,
+# declared on no card when written; the second is DELETE_FAMILY_PARAMETERS'
+# own job, which must keep its answers; the third is neighbours.
+groups:
+- group: 'deleting a dimension, an element'
+  sentences:
+  - say: delete the dimension in this family
+    expect: want DELETE_ELEMENTS
+  - say: remove this dimension
+    expect: want DELETE_ELEMENTS
+  - say: delete the Height dimension
+    expect: want DELETE_ELEMENTS
+  - say: get rid of these dimensions
+    expect: want DELETE_ELEMENTS
+  - say: delete the dimension string between the reference planes
+    expect: want DELETE_ELEMENTS
+- group: 'deleting a family parameter, which stays its own job'
+  sentences:
+  - say: delete these family parameters
+    expect: want DELETE_FAMILY_PARAMETERS
+  - say: delete a leftover family parameter
+    expect: want DELETE_FAMILY_PARAMETERS
+  - say: delete this parameter even though it labels a dimension
+    expect: want DELETE_FAMILY_PARAMETERS
+  - say: unlabel the dimension and delete the Frame Thickness 2 parameter
+    expect: want DELETE_FAMILY_PARAMETERS
+  - say: remove the Width parameter from this family
+    expect: want DELETE_FAMILY_PARAMETERS
+  - say: delete the unused parameters in the family
+    expect: want DELETE_FAMILY_PARAMETERS
+- group: 'neighbours'
+  sentences:
+  - say: label this dimension with Height
+    expect: neutral
+  - say: add a dimension between these two planes
+    expect: neutral
+  - say: delete these two walls
+    expect: want DELETE_ELEMENTS
+  - say: delete this roof
+    expect: want DELETE_ELEMENTS
