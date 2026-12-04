@@ -10,7 +10,7 @@
 
 **Tracked as GitHub issue [#993](https://github.com/Ajmalpshaik/Heron-AI/issues/993) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-The sixth batch of the gap fill ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)).
+The sixth batch of the gap fill (`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*).
 
 **What was built - seven new capabilities.** `ATTACH_WALLS` (FRG-ELE-081, Revit 2025 on - the release that
 opened wall attachment to code). `PAINT_FACES` (082): all, vertical, top, bottom, a wall's sides, or its

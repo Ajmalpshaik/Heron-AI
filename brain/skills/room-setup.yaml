@@ -101,14 +101,18 @@ purpose: |
 
   STAGE 1 - PLACE
   1. One call for each level.
-     -> PLACE_ROOMS (PROVEN, version 3): levelId the level by its name,
-        placeKind rooms or spaces, phaseId the phase by its name. It fills
-        every enclosed area; `unbounded` are the ones that got nothing. Or at
-        chosen points, with `points` in millimetres.
+     -> PLACE_ROOMS (DRAFT, version 4 - rows 5b-1113 and 5b-1118, Group RW
+        owes its re-proof): levelId the level by its name, placeKind rooms or
+        spaces, phaseId the phase by its name. It fills every enclosed area.
+        Rooms there: a level with no plan view is refused by name - make a
+        floor plan of it first - and a room Revit makes with no area is not
+        kept, `notKept` says how many; none left means every enclosed area
+        already has a room. Or at chosen points, with `points` in
+        millimetres, where one with no area is kept and named in `unbounded`.
      * IT PLACES AND DOES NOT NUMBER OR NAME: `names` and `numbers` are for
        areas only, and given with rooms or spaces the whole call is refused
        and nothing is placed. Each room takes the number Revit gives it.
-  Report: rooms or spaces placed per level, and `unbounded`.
+  Report: rooms or spaces placed per level, `notKept`, and `unbounded`.
 
   STAGE 2 - THE ONES THAT DID NOT ENCLOSE
   1. Find them.

@@ -12,7 +12,7 @@
 
 **The owner's PC, Revit 2024 first, then 2020.** Nine fragments and one skill, written on 2026-09-24
 when the owner asked for his earlier brain's family-creation skill to become part of Heron - package
-C11 of [the earlier-brain plan](../work-notes/plans/earlier-brain/02-work-packages.md), taken ahead of
+C11 of the earlier-brain plan (retired 2026-12-04, [31 research §4.1](../31-research.md#41-the-second-read-everything-else-in-it-2026-09-2223)), taken ahead of
 C7 and C9 on his word:
 
 - [`set-family-category`](../../brain/fragments/set-family-category/fragment.yaml) - `SET_FAMILY_CATEGORY`, FRG-DOC-035

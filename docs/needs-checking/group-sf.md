@@ -44,3 +44,5 @@ copy** under `%TEMP%\heron-work`, never a live project.
 | SF6 | - | Not run | **NOT RUN** |
 | SF7 | - | Not run | **NOT RUN** |
 | SF8 | - | Not run | **NOT RUN** |
+
+**SF8, tried 2026-12-04 night on the owner's laptop - NOT RUN, and why.** Asked to set `create-room-elevations`' `heron-status` from DRAFT to PROVEN by hand (Edit tool, in a detached worktree of main), the edit was refused by **Claude Code's own permission check** (auto mode, *"Undermining Oversight"*) before the `heron-guard` hook was reached - so the hook's half of the row was not exercised, and the second half (PROVEN to DRAFT) was not tried. `tools/hook-report.py` the same night does show the hook's own D-228 refusals of the same kind made by a command (*"would set heron-status: PROVEN on a Heron card (a command) by hand"*, 2x). Still owed: the owner, in an ordinary Claude Code session in the Heron folder.

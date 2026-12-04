@@ -1,0 +1,91 @@
+# ROUTING SENTENCES FROZEN 2026-12-03, BEFORE ANY CARD WAS EDITED - for the
+# owner's answers on GitHub issue #923 ("rooms and doors"), session B10:
+# rows 5b-212 (REPORT_DOOR_ROOM_LINKS gives swing side and To Room as two
+# facts), 5b-1113 + 5b-1118 (PLACE_ROOMS refuses a level with no plan and keeps
+# no new unbounded room), 5b-213 (FIND_UNTAGGED_ELEMENTS reads room, space and
+# area tags) and 5b-214 (RENUMBER_SEQUENTIAL owns a numbered series of room
+# names, SET_PARAMETER_VALUES_BY_ID names given one by one).
+#
+# Read by tools/score-routing.py --sentences, main's tree against the branch,
+# lexical (the one search since D-203). The rows' own sentences are repeated
+# here; every other one is this session's, written before the edit. Never
+# reworded to buy back a rank: a sentence here is the instrument.
+groups:
+- group: '5b-213 (#923): which rooms carry a room tag - a read'
+  sentences:
+  - say: which rooms are not tagged
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: are all the rooms tagged
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: is every room tagged
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: which rooms have no tag
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: check the room tags
+    expect: not-a-write
+  - say: which spaces have no space tag
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: which areas in this area plan are not tagged
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: which ducts have no tag
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: which doors have no tag
+    expect: want FIND_UNTAGGED_ELEMENTS
+- group: '5b-213 guards: the writes keep their own'
+  sentences:
+  - say: tag the rooms
+    expect: want TAG_ROOMS
+  - say: tag all the rooms in this view
+    expect: want TAG_ROOMS
+  - say: put the room tag in the room
+    expect: want CENTER_ROOM_TAGS
+  - say: which elements are in this room
+    expect: want FILTER_ELEMENTS_IN_ROOM
+- group: '5b-214 (#923): naming rooms - a numbered series, or names one by one'
+  sentences:
+  - say: name the rooms Office 01 to Office 14
+    expect: want RENUMBER_SEQUENTIAL
+  - say: set the room names to Office 01 to Office 14
+    expect: want RENUMBER_SEQUENTIAL
+  - say: name these rooms Bedroom 1 to Bedroom 4
+    expect: want RENUMBER_SEQUENTIAL
+  - say: renumber the rooms
+    expect: want RENUMBER_SEQUENTIAL
+  - say: number these rooms in order
+    expect: want RENUMBER_SEQUENTIAL
+  - say: give each room its own name, matched by its room number
+    expect: want SET_PARAMETER_VALUES_BY_ID
+  - say: name room 101 Kitchen and room 102 Store
+    expect: want SET_PARAMETER_VALUES_BY_ID
+  - say: give these rooms the names on my list
+    expect: want SET_PARAMETER_VALUES_BY_ID
+  - say: rename the rooms
+    expect: neutral
+- group: '5b-212 (#923): door rooms - the read keeps its words'
+  sentences:
+  - say: which room does each door open into
+    expect: want REPORT_DOOR_ROOM_LINKS
+  - say: what rooms are on either side of this door
+    expect: want REPORT_DOOR_ROOM_LINKS
+  - say: the door schedule reads backwards
+    expect: want REPORT_DOOR_ROOM_LINKS
+  - say: what room does this door swing into
+    expect: want REPORT_DOOR_ROOM_LINKS
+  - say: are any doors flipped the wrong way
+    expect: want REPORT_DOOR_ROOM_LINKS
+  - say: which doors swing into a room other than their to room
+    expect: not-a-write
+  - say: which doors are mirrored or flipped
+    expect: want REPORT_MIRRORED_INSTANCES
+  - say: fix the from and to room on these doors
+    expect: neutral
+- group: '5b-1113 / 5b-1118 (#923): placing rooms keeps its words'
+  sentences:
+  - say: place the rooms
+    expect: want PLACE_ROOMS
+  - say: fill this level with rooms
+    expect: want PLACE_ROOMS
+  - say: create the rooms on this floor
+    expect: want PLACE_ROOMS
+  - say: which rooms are not enclosed
+    expect: want SELECT_UNENCLOSED_ROOMS

@@ -1,4 +1,11 @@
 positive:
+  # VERSION 4 (row 5b-1118, issue #923). NOT RUN - Group RW, RW5.
+  - given: placeKind rooms on a level where two areas have rooms and one enclosed area has none
+    expect: >
+      one room created, in the empty area, with an area; notKept empty, or
+      naming any room Revit made with no area that was deleted; the two rooms
+      already there untouched
+
   - given: a level with 24 enclosed areas, placeKind "space"
     expect: >
       24 spaces in one pass, and the MEP load calculation now has something to
@@ -57,6 +64,14 @@ negative:
     expect: refused, asking rooms or spaces - nothing placed
   - given: placeKind space at points with no plan view
     expect: placed - a space at a point needs no plan view
+  # VERSION 5 - rows 5b-1363 and 5b-1365: the untagged finding names the
+  # live tag tool. NEGATIVE: placeKind rooms at points - no such finding.
+  - given: placeKind space at two points inside enclosed regions
+    expect: >
+      created 2, and `untagged` says the spaces were placed without tags and
+      that TAG_ELEMENTS_IN_VIEW tags them - never TAG_ROOMS, the retired card
+      version 4 named. With placeKind rooms at the same points, no `untagged`
+      finding at all
   - given: a point Revit refuses outright among three
     expect: pointsRefused 1, refusedPoints naming it, the other two placed
   - given: a Z value in the points
@@ -97,6 +112,23 @@ negative:
     expect: refused - names go on areas here - nothing placed
   - given: placeKind room with no phase named, after this version
     expect: refused - the phase is still required for rooms and spaces
+
+  # VERSION 4 (rows 5b-1113 and 5b-1118, issue #923, 2026-12-03). NOT RUN -
+  # NEEDS-CHECKING Group RW, RW3 to RW5. Both rows were measured on Revit 2020
+  # scratch models on 2026-10-18; these are the cases that re-prove them.
+  - given: placeKind rooms on a level CREATE_LEVEL made, which has no plan view
+    expect: >
+      refused naming the level and the fix - make a floor plan of it, then ask
+      again - and nothing placed. Version 3 let Revit's exception out
+      ("level Parameter name: Level is not associated to a plan view"), so the
+      reply was fragment_threw and named an argument
+
+  - given: placeKind rooms on a level whose enclosed areas ALREADY all have rooms
+    expect: >
+      created 0, unbounded 0, and refused "every enclosed area on this level
+      already has a room", saying how many rooms Revit made with no area and
+      did not keep. The rooms already there are untouched - same ids, same
+      names, same numbers. Version 3 kept two new unbounded rooms there
 
 second_route:
   - Revit's own Architecture > Room > Place Rooms Automatically, or Analyze > Space, on the same level, with the counts compared
