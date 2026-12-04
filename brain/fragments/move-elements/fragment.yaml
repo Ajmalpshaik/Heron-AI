@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,19 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 8
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 9 (2026-12-04) - ONE PINNED ELEMENT TOOK THE WHOLE MOVE DOWN, still
+# DRAFT. FRAGMENT-ISSUES row 5b-2166, issue #1766: on Revit 2020 (NEEDS-CHECKING
+# Group QS, QS12) a pinned Revit link moved by an offset made Revit refuse the
+# job at commit - "Can't move pinned element." - and every element went back.
+# Each element is now asked `Pinned` before it is moved; a pinned one is not
+# moved, lands in `blocked` and in the new `pinned`, and is named with the way
+# to unpin it, while the rest still move. impl/ changed, so DRAFT until QS12's
+# pinned leg is run again (D-30).
+#
 # VERSION 8 (2026-12-03) - A GROUP MEMBER IN A FAMILY WAS BLAMED ON A LOCK,
 # still DRAFT. FRAGMENT-ISSUES row 5b-2150, issue #1727: on Revit 2020
 # (NEEDS-CHECKING Group QS, QS11) two extrusions inside a model group did not
@@ -228,6 +237,13 @@ contract:
       # the reply prints it every time, never as "unchanged from the last reply".
       role: refusal
       type: IList<ElementId>
+    - name: pinned
+      # VERSION 9 (row 5b-2166). Elements handed in that are pinned, so not
+      # moved - asked before the move, because Revit refuses a pinned one only
+      # at commit and that refusal rolls back every other element. Each is in
+      # `blocked` too. Printed every time, like `blocked`.
+      role: refusal
+      type: IList<ElementId>
     - name: unverified
       # Elements whose new position could not be read back to confirm. The
       # evidence it could not check, never a confirmed move (D-52).
@@ -272,36 +288,44 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-16'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: Heron OC Tags (3,232 elements), Revit 2024, session 18772
+  model: Night Rig 1126 (21,488 elements), Revit 2020, session 46780
   positive_case: run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-id with this phase's own values - run inside a transaction, and Revit
-    reported the transaction group ROLLED BACK afterwards. returned blocked 0 item(s), findings
-    1 item(s) [4 moved the whole offset, 0 part of it, 0 did not move, 0 co...], moved 4,
-    movedIds 4 item(s) [352527, 352528, 352530, ...], noLocationPoint 0 item(s), notAtPoint
-    0 item(s), notModelElements 0 item(s), partly 0, pointWord none, probe Func`2, stackOnOnePoint
-    false, stop (null), target (null), toAPoint false, tolerance 0.00328083989501312, unverified
-    0 item(s). inputs came elements from filter-elements-by-id (4); offset as given; toPoint
-    not given - "none", the card's own default (optional); stackOnOnePoint not given - false
-    (optional). on Heron OC Tags
-  negative_case: run with offset=1000,0,0 arranged with elementIds=352519, 398 instead - chosen
+    filter-elements-by-category, set-selection, set-pin-state with this phase's own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned blocked 0 item(s), findings 1 item(s) [1 moved the whole offset, 0 part of it,
+    0 did not move, 0 co...], inFamily false, isPinned Func`2, markerAt Func`2, markerViews
+    0 entry(ies), moved 1, movedIds 1 item(s) [1020326], noLocationPoint 0 item(s), notAtPoint
+    0 item(s), notModelElements 0 item(s), partly 0, pinned 0 item(s), pointWord none, probe
+    Func`2, stackOnOnePoint false, stop (null), tagsNotMoved 0 item(s), target (null), toAPoint
+    false, tolerance 0.00328083989501312, unverified 0 item(s). inputs came elements from
+    the selection (1); offset as given; toPoint not given - "none", the card's own default
+    (optional); stackOnOnePoint not given - false (optional). on Night Rig 1126
+  negative_case: run with categories=RVT Links, offset=5000,0,0, pinned=true instead - chosen
     because it should not contain what this fragment reports - the arrangement was re-made
-    first by running filter-elements-by-id with this phase's own values - run inside a transaction,
-    and Revit reported the transaction group ROLLED BACK afterwards. returned blocked 0 item(s),
-    findings 1 item(s) [1 of the 2 element(s) handed in are not elements of the mode...],
-    moved 0, movedIds 0 item(s), noLocationPoint 0 item(s), notAtPoint 0 item(s), notModelElements
-    1 item(s) [398], partly 0, pointWord none, probe Func`2, stackOnOnePoint false, stop 1
-    of the 2 element(s) handed in are not elements of the model - a type, a family or something
-    with no category (id 398) - so an id is probably mistyped. Nothing was moved. Check the
-    ids, or select the elements in Revit and ask again, target (null), toAPoint false, tolerance
-    0.00328083989501312, unverified 0 item(s). inputs came elements from filter-elements-by-id
-    (2); offset as given; toPoint not given - "none", the card's own default (optional); stackOnOnePoint
-    not given - false (optional). on Heron OC Tags
+    first by running filter-elements-by-category, set-selection, set-pin-state with this phase's
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned blocked 1 item(s) [1020326], findings 2 item(s) [0 moved the
+    whole offset, 0 part of it, 1 did not move, 0 co..., 1 element(s) are PINNED and were
+    not moved (id 1020326) - Re...], inFamily false, isPinned Func`2, markerAt Func`2, markerViews
+    0 entry(ies), moved 0, movedIds 0 item(s), noLocationPoint 0 item(s), notAtPoint 0 item(s),
+    notModelElements 0 item(s), partly 0, pinned 1 item(s) [1020326], pointWord none, probe
+    Func`2, stackOnOnePoint false, stop (null), tagsNotMoved 0 item(s), target (null), toAPoint
+    false, tolerance 0.00328083989501312, unverified 0 item(s). inputs came elements from
+    the selection (1); offset as given; toPoint not given - "none", the card's own default
+    (optional); stackOnOnePoint not given - false (optional). on Night Rig 1126
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: be1aa05074206a2f
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: write
+  covers: implementation and contract
+  fingerprint: e18e022bde80d7a3
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

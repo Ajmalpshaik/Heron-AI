@@ -158,3 +158,7 @@ utterances:
   - is every room tagged
   - which rooms have no tag
   - which spaces have no space tag
+  # ADDED 2026-12-04, row 5b-2143 (issue #1692): on main this reached
+  # TAG_AREAS, a write, with this card second. Measured main against this
+  # branch, lexical: tests/data/routing-sentences-2026-12-04-room-names-tags.yaml.
+  - which areas in this area plan are not tagged
