@@ -1,0 +1,71 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, BEFORE ANY CARD WAS EDITED - row
+# 5b-2178 (issue #1826), session L2. Read by tools/score-routing.py
+# --sentences, main against the branch. Never reworded to buy back a rank: a
+# sentence here is the instrument. A family connector's Pressure Drop and Loss
+# Coefficient, asked in the Family Editor, held to the read that prints them
+# (REPORT_FAMILY_CONNECTORS, version 3); the placed element's question held to
+# REPORT_CONNECTOR_LOADS; and every group of row 5b-2176's set (j3), so a new
+# word that undoes that row shows here.
+groups:
+  - group: a family connector's pressure drop or loss coefficient, asked in the Family Editor (row 5b-2178)
+    expect: want REPORT_FAMILY_CONNECTORS
+    sentences:
+      - what pressure drop is set on the connectors in this family
+      - what loss coefficient do the connectors in this family have
+  - group: the same family questions in other words, never a write
+    expect: not-a-write
+    sentences:
+      - show the pressure drop of each connector in this family
+      - which family connectors have a loss coefficient
+      - read the connector pressure drop in this family
+  - group: a family connector's loss method, asked as yes or no (row 5b-2176)
+    expect: want REPORT_FAMILY_CONNECTORS
+    sentences:
+      - is the connector loss method set to coefficient
+  - group: a placed element's connector pressure drop, asked (row 5b-2176)
+    expect: want REPORT_CONNECTOR_LOADS
+    sentences:
+      - what is the pressure drop on this connector
+  - group: the same questions in other words, never a write
+    expect: not-a-write
+    sentences:
+      - is this connector set to specific loss
+      - is the loss method on the connector coefficient
+      - what pressure drop is on the connector
+      - how much pressure drop does this connector have
+      - what is the loss coefficient on this connector
+      - does the duct connector use coefficient
+  - group: the write keeps its own (changes asked for)
+    expect: want SET_FAMILY_CONNECTOR_ROLES
+    sentences:
+      - set the loss method of the connector to coefficient
+      - change the pipe connector loss method to specific loss
+      - set the loss coefficient of the connector to 0.5
+      - set the pressure drop on the connector to 25 pa
+      - make the connector loss method coefficient
+      - set the primary connector of this family
+      - tick allow slope adjustment on the outlet connector
+      - set the flow direction of the connector to in
+  - group: the family connector read keeps its own
+    expect: want REPORT_FAMILY_CONNECTORS
+    sentences:
+      - what loss method does this pipe connector use
+      - list the connectors in this family
+      - which way does each connector in this family point
+      - does the outlet connector allow slope adjustments
+  - group: the loads read keeps its own
+    expect: want REPORT_CONNECTOR_LOADS
+    sentences:
+      - what flow does this connector carry
+      - check the K factor on the sprinklers
+  - group: placed elements' connector geometry keeps its own
+    expect: want REPORT_CONNECTORS
+    sentences:
+      - what connectors are on these ducts
+  - group: neighbours, either way
+    expect: neutral
+    sentences:
+      - put a connector on this face
+      - delete the connector on Air Outlet
+      - what is the pressure drop of this duct system
+      - what are the loads on these connectors
