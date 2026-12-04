@@ -5,7 +5,8 @@
 //
 // EVERY CONNECTOR OF THE FAMILY OPEN IN THE FAMILY EDITOR, with no selection:
 // its domain, System Classification, size and the family parameters driving
-// it, Flow Direction, Flow Configuration, Loss Method, Description, which way
+// it, Flow Direction, Flow Configuration, Loss Method with its Loss Coefficient
+// and Pressure Drop (version 3), Description, which way
 // it points, where it sits, primary or secondary, what it is linked to - and
 // the planes its face lies on, which is the name ADD_FAMILY_CONNECTOR and
 // SET_FAMILY_CONNECTOR_ROLES take for it. REPORT_CONNECTORS reads placed
@@ -24,6 +25,18 @@
 //
 // ONE LINE, as REPORT_FAMILY_FORMS answers: a list is cut to three entries
 // before anyone reads it.
+//
+// VERSION 3 (2026-12-04, row 5b-2178): A DUCT OR PIPE CONNECTOR'S PRESSURE
+// DROP AND LOSS COEFFICIENT are read here too, after its Loss Method - "loss
+// coefficient 0.5", "pressure drop 25000 Pa", each with the family parameter
+// driving it. Until version 2 no read printed either in the Family Editor:
+// REPORT_CONNECTOR_LOADS reads them only off a placed element's connectors.
+// Each is looked up by domain the way SET_FAMILY_CONNECTOR_ROLES (version 9)
+// looks it up and reads it back - pressureOf and coefficientOf below are its
+// own, word for word - so the two never read one connector two ways. A
+// connector that carries neither as a number says nothing of them. Printed
+// whatever the Loss Method is, because the connector holds it either way, as
+// the write's read-back of its settings does.
 
 var findings = new List<string>();
 var connectorCount = 0;
@@ -37,6 +50,9 @@ var halfMillimetre = 0.5 / 304.8;
 var perVolt = 1.0 / (0.3048 * 0.3048);
 var perDegree = Math.PI / 180.0;
 var perLitrePerSecond = 0.001 / (0.3048 * 0.3048 * 0.3048);
+// Revit keeps a pressure in kg/(ft*s2): one pascal, kg/(m*s2), is 0.3048 of it
+// - SET_FAMILY_CONNECTOR_ROLES' factor.
+var pascal = 0.3048;
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 Func<double, string> mm = feet => Math.Round(feet * 304.8, 1).ToString(invariant);
 Func<string, string> squash = text =>
@@ -105,6 +121,57 @@ Func<ConnectorElement, Tuple<BuiltInParameter, Type>> lossMethodOf = c =>
     : c.Domain == Domain.DomainPiping ? Tuple.Create(BuiltInParameter.RBS_PIPE_FITTING_LOSS_METHOD_PARAM, typeof(PipeLossMethodType))
     : null;
 
+// VERSION 3: A CONNECTOR'S PRESSURE DROP AND LOSS COEFFICIENT, by domain -
+// SET_FAMILY_CONNECTOR_ROLES' pressureOf (its version 6, row 5b-2111) and
+// coefficientOf (its version 9, row 5b-2157), word for word. A pipe connector
+// is asked for the pipe field first, a duct connector for the duct one, never
+// another domain's; last, the connector's own built-in number parameter whose
+// name in Properties is "Pressure Drop", or "Loss Coefficient" / "K
+// Coefficient" (English Revit only). An electrical connector has neither.
+Func<ConnectorElement, Parameter> pressureOf = c =>
+{
+    BuiltInParameter[] order;
+    if (c.Domain == Domain.DomainPiping)
+        order = new[] { BuiltInParameter.RBS_PIPE_PRESSUREDROP_PARAM, BuiltInParameter.RBS_PRESSURE_DROP };
+    else if (c.Domain == Domain.DomainHvac)
+        order = new[] { BuiltInParameter.RBS_PRESSURE_DROP, BuiltInParameter.RBS_DUCT_PRESSURE_DROP };
+    else return null;
+    foreach (var bip in order)
+    {
+        var p = c.get_Parameter(bip);
+        if (p != null && p.StorageType == StorageType.Double) return p;
+    }
+    foreach (Parameter p in c.Parameters)
+    {
+        var own = p.Definition as InternalDefinition;
+        if (own == null || own.BuiltInParameter == BuiltInParameter.INVALID || p.StorageType != StorageType.Double) continue;
+        if (string.Equals(own.Name, "Pressure Drop", StringComparison.OrdinalIgnoreCase)) return p;
+    }
+    return null;
+};
+Func<ConnectorElement, Parameter> coefficientOf = c =>
+{
+    BuiltInParameter[] order;
+    if (c.Domain == Domain.DomainPiping)
+        order = new[] { BuiltInParameter.RBS_PIPE_FITTING_LOSS_KFACTOR_PARAM, BuiltInParameter.RBS_LOSS_COEFFICIENT };
+    else if (c.Domain == Domain.DomainHvac)
+        order = new[] { BuiltInParameter.RBS_LOSS_COEFFICIENT };
+    else return null;
+    foreach (var bip in order)
+    {
+        var p = c.get_Parameter(bip);
+        if (p != null && p.StorageType == StorageType.Double) return p;
+    }
+    foreach (Parameter p in c.Parameters)
+    {
+        var own = p.Definition as InternalDefinition;
+        if (own == null || own.BuiltInParameter == BuiltInParameter.INVALID || p.StorageType != StorageType.Double) continue;
+        if (string.Equals(own.Name, "Loss Coefficient", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(own.Name, "K Coefficient", StringComparison.OrdinalIgnoreCase)) return p;
+    }
+    return null;
+};
+
 // A fitting's connectors carry an Angle - duct, pipe, cable tray, conduit; the
 // preset Flow is one parameter on a duct connector and another on a pipe one.
 Func<ConnectorElement, BuiltInParameter?> angleOf = c =>
@@ -149,6 +216,42 @@ Func<ConnectorElement, BuiltInParameter, string> drivenBy = (c, bip) =>
         return driver == null ? null : driver.Definition.Name;
     }
     catch (Exception) { return null; }
+};
+
+// VERSION 3: the family parameter driving a value found as a Parameter -
+// pressureOf and coefficientOf may find it by name, not by one built-in.
+Func<Parameter, string> drivenByParameter = own =>
+{
+    if (own == null || fm == null) return null;
+    try
+    {
+        var driver = fm.GetAssociatedFamilyParameter(own);
+        return driver == null ? null : driver.Definition.Name;
+    }
+    catch (Exception) { return null; }
+};
+
+// VERSION 3: ", loss coefficient 0.5 (<- K), pressure drop 25000 Pa" - the
+// values as SET_FAMILY_CONNECTOR_ROLES reads them back, or "" where the
+// connector carries neither.
+Func<ConnectorElement, string> lossWords = c =>
+{
+    var text = "";
+    var coefficient = coefficientOf(c);
+    if (coefficient != null)
+    {
+        var by = drivenByParameter(coefficient);
+        text += ", loss coefficient " + Math.Round(coefficient.AsDouble(), 6).ToString(invariant)
+            + (by == null ? "" : " (<- " + by + ")");
+    }
+    var pressure = pressureOf(c);
+    if (pressure != null)
+    {
+        var by = drivenByParameter(pressure);
+        text += ", pressure drop " + Math.Round(pressure.AsDouble() / pascal, 3).ToString(invariant) + " Pa"
+            + (by == null ? "" : " (<- " + by + ")");
+    }
+    return text;
 };
 
 Func<ConnectorElement, string> sizeWords = c =>
@@ -257,6 +360,7 @@ Func<ConnectorElement, string> row = c =>
     if (configuration != null) text += ", flow configuration " + spaced(configuration);
     var loss = enumRead(c, lossMethodOf(c));
     if (loss != null && loss != "NotDefined") text += ", loss method " + spaced(loss);
+    text += lossWords(c);
     var description = c.get_Parameter(BuiltInParameter.RBS_CONNECTOR_DESCRIPTION);
     if (description != null && !string.IsNullOrEmpty(description.AsString())) text += ", described \"" + description.AsString() + "\"";
     text += moreWords(c);

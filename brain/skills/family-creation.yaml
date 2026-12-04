@@ -845,7 +845,7 @@ purpose: |
      -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), primary=.
   12. Check connector orientation.
   13. Check connector elevation and alignment.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN): where each sits and points;
+     -> REPORT_FAMILY_CONNECTORS (DRAFT): where each sits and points;
         SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9) flip=true turns one round.
   14. Associate connector dimensions with family parameters where
       appropriate.
@@ -860,7 +860,7 @@ purpose: |
   Verify each connector individually: correct location, direction,
   orientation, shape, size, classification, flow settings and connectivity
   behaviour.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN) for each in the family;
+     -> REPORT_FAMILY_CONNECTORS (DRAFT) for each in the family;
         connectivity behaviour in a project, Stage 12. A wrong one:
         REMOVE_FAMILY_CONNECTOR (PROVEN), and make it again.
   Never report connectors as correct merely because they exist.
@@ -1057,7 +1057,7 @@ purpose: |
         3); dimensions, constraints and locks are shown by Stage 11.
   D. Connector verification
   Verify every connector individually.
-     -> REPORT_FAMILY_CONNECTORS (PROVEN), against Stage 7's list.
+     -> REPORT_FAMILY_CONNECTORS (DRAFT), against Stage 7's list.
   E. Visual verification
   1. Generate or inspect a 3D view image.
   2. Inspect the complete family.
