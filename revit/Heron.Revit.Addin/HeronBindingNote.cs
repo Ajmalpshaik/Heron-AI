@@ -911,6 +911,38 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Whether what a setup step made is only families or types - row
+        /// 5b-2165. MADE is how many elements its `created` names in the model,
+        /// TYPESORFAMILIES how many of them are a family or a type.
+        ///
+        /// A setup that LOADS a family leaves the family as `created`, and
+        /// since row 5b-2025 that came before the Revit selection - so a proof
+        /// that selected ten ducts and loaded a damper handed the card the
+        /// damper's family, and read POSITIVE EMPTY. A family or a type is not
+        /// what a run is made on; when that is all the setup made, the
+        /// selection keeps its place. Nothing made, or anything placed among
+        /// it, and the rule of row 5b-2025 stands as it was.
+        /// </summary>
+        internal static bool SetupMadeOnlyTypes(int made, int typesOrFamilies)
+        {
+            return made > 0 && typesOrFamilies >= made;
+        }
+
+        /// <summary>
+        /// The binding note's line when the selection was kept over a setup
+        /// step's `created` because that held only families or types - row
+        /// 5b-2165. Said beside "elements from the selection (N)", so a proof
+        /// judged on the note sees why the setup's output was passed over.
+        /// </summary>
+        internal static string SelectionOverTypes(string need, string madeBy, int types)
+        {
+            return need + " - the selection was used, not 'created' from "
+                 + (string.IsNullOrEmpty(madeBy) ? "the setup" : madeBy)
+                 + ": it holds " + types + (types == 1 ? " family or type" : " families or types")
+                 + ", not elements to run on (row 5b-2165)";
+        }
+
+        /// <summary>
         /// A comma list split into its items, in the order typed - or null,
         /// with the reason in PROBLEM. RevitFragment.Parts asks this for every
         /// list the binder takes.
