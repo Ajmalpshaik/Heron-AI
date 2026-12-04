@@ -75,7 +75,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Rooms, spaces and areas](tool-catalogue/rooms.md) | 10 | 8 | 0 | 2 |
 | [Schedules](tool-catalogue/schedules.md) | 12 | 12 | 0 | 0 |
 | [Sheets and title blocks](tool-catalogue/sheets.md) | 29 | 28 | 1 | 0 |
-| [The project and its settings](tool-catalogue/project.md) | 45 | 27 | 7 | 11 |
+| [The project and its settings](tool-catalogue/project.md) | 45 | 28 | 6 | 11 |
 | [Views and visibility](tool-catalogue/views.md) | 89 | 81 | 2 | 6 |
 
 ## Keeping this page true
