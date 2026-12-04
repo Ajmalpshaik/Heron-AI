@@ -167,7 +167,7 @@ purpose: |
   STAGE 4 - BOX, LINES AND FILLS
   1. The box and lines around the labels - a box, a divider between two
      lines.
-     -> DRAW_FAMILY_DETAIL_LINES (DRAFT), a subcategory for each line weight;
+     -> DRAW_FAMILY_DETAIL_LINES (PROVEN), a subcategory for each line weight;
         its colour, weight and pattern CREATE_LINE_STYLE (PROVEN),
         familyCategory true (family-creation Stage 4).
   2. A filled or masked background.

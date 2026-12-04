@@ -12,7 +12,7 @@
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** DQ3a and DQ3b are struck and DQ3c is not: this file records DQ3a to DQ3c as run on 2026-11-13, Revit 2024, and `divide-parts` signed that day; the DQ3c measurement found a defect (row 5b-1515) instead of the refusal it expected. `divide-parts` went from version 2 to version 3 on 2026-11-20 and is DRAFT.
 
-The seventh batch of the gap fill ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)).
+The seventh batch of the gap fill (`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*).
 
 **What was built - nineteen new capabilities and one widening.** Structural: `COPE_FRAMING`, `CREATE_BEAM_SYSTEM`,
 `REPORT_ANALYTICAL_MODEL` (Revit 2023 on) (FRG-ELE-087 to 089), `CHECK_STRUCTURAL_SUPPORTS` (FRG-QA-036) - a

@@ -171,8 +171,12 @@ raw = read("write-element-parameters", "impl", "any", "fragment.cs")
 cs = code_only(raw)
 
 status, version = status_and_version(card)
-check(status == "DRAFT" and version >= 8,
-      "6. the card is DRAFT at version 8 or later - its C# moved (was PROVEN v7)")
+# Or PROVEN again: re-run and signed on 2026-12-03 or later, on the code as it now is.
+proved = re.search(r"^proof:\s*\n\s+date:\s*'?(\d{4}-\d{2}-\d{2})", card, re.M)
+check(version >= 8 and (status == "DRAFT"
+      or (status == "PROVEN" and proved is not None and proved.group(1) >= "2026-12-03")),
+      "6. the card is DRAFT at version 8 or later - its C# moved (was PROVEN v7) - or PROVEN "
+      "again on it")
 
 # 7. Every refused.Add has a reason next to it.
 lines = cs.splitlines()

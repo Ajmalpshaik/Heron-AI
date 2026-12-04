@@ -105,7 +105,7 @@ purpose: |
 
   STAGE 3 - LINES AND FILLS
   1. The lines.
-     -> DRAW_FAMILY_DETAIL_LINES (DRAFT) with lockToPlanes true, so the lines
+     -> DRAW_FAMILY_DETAIL_LINES (PROVEN) with lockToPlanes true, so the lines
         move with the planes; a subcategory for each line weight the drawing
         needs.
   2. Each subcategory's colour, weight and pattern - Object Styles.

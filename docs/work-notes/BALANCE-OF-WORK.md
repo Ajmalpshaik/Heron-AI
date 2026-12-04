@@ -7,7 +7,7 @@
 
 # The balance of work
 
-> **GENERATED 2026-12-03 16:05 by `python tools/balance-of-work.py --write`.**
+> **GENERATED 2026-12-04 11:11 by `python tools/balance-of-work.py --write`.**
 > **If that stamp is not today, this page is history and not a work list.** Every figure
 > below was read back out of the tool that owns it, and each row names the command that
 > derives it. Nothing here is typed by hand, so where this page and a register disagree,
@@ -23,20 +23,20 @@ business here. When every row does, delete the file and the tool with it.
 
 | # | What is left | Count | Derive it with |
 |---|---|---|---|
-| 1 | **Fragments that have never met a model** — the largest single body of work left | **89** of **760** | `grep -h '^heron-status:' brain/fragments/*/fragment.yaml \| sort \| uniq -c` |
-| 1a | — of those, never run **in this checkout** — see the warning below | **89** | `python tools/generate-jobs.py` |
-| 1b | — of those, **ready to prove right now**, needing only a Revit session | **79** | `python tools/generate-jobs.py` |
-| 1c | — of those, **structurally blocked**, each with a reason printed | **10** | `python tools/generate-jobs.py` |
+| 1 | **Fragments that have never met a model** — the largest single body of work left | **111** of **763** | `grep -h '^heron-status:' brain/fragments/*/fragment.yaml \| sort \| uniq -c` |
+| 1a | — of those, never run **in this checkout** — see the warning below | **111** | `python tools/generate-jobs.py` |
+| 1b | — of those, **ready to prove right now**, needing only a Revit session | **99** | `python tools/generate-jobs.py` |
+| 1c | — of those, **structurally blocked**, each with a reason printed | **12** | `python tools/generate-jobs.py` |
 | 2 | **Skills never proved** | **51** of **51** | `grep -h '^heron-status:' brain/skills/*.yaml \| sort \| uniq -c` |
 | 3 | **Agents left to build** | **0** of **252** | `python tools/agent-count.py` |
 | 3b | — and **deferred by a decision**, which is neither left nor done | **2** | `python tools/agent-count.py` |
 | 4 | **Agent proofs drafted but unsigned** | **0** | `ls brain/agent-proof-drafts/*.yaml` |
-| 5 | **Proving-register rows still open** | **2799** of **3735** | `python tools/owner-queue.py` |
-| 6 | **Heron's own defects still open** | **1** of **1579** | `python tools/open-defects.py` |
-| 7 | **Questions unanswered** | **9** | `python tools/check-docs.py` |
+| 5 | **Proving-register rows still open** | **2891** of **3858** | `python tools/owner-queue.py` |
+| 6 | **Heron's own defects still open** | **1** of **1606** | `python tools/open-defects.py` |
+| 7 | **Questions unanswered** | **6** | `python tools/check-docs.py` |
 | 8 | **Proposals awaiting the owner** | **11** of **37** | `python tools/owner-queue.py` |
-| 9 | **Signatures gone stale — proved, then the code moved under them** | **27** | `python tools/check-signatures.py` |
-| 10 | **Everything waiting on the owner personally**, across three registers | **2819** | `python tools/owner-queue.py` |
+| 9 | **Signatures gone stale — proved, then the code moved under them** | **46** | `python tools/check-signatures.py` |
+| 10 | **Everything waiting on the owner personally**, across three registers | **2927** | `python tools/owner-queue.py` |
 
 > **ROWS 1a TO 1c ARE ABOUT THIS CHECKOUT, NOT ABOUT THE PROJECT.** They count what has never
 > been run *here*, and `brain/proof-drafts/runs/` is gitignored, so every worktree starts almost
@@ -53,7 +53,7 @@ leave the other untouched.
 
 Every drift this repository has caught was visible in a list and invisible in a total.
 
-**Questions still open:** Q-95, Q-96, Q-99, Q-100, Q-102, Q-103, Q-104, Q-106, Q-108
+**Questions still open:** Q-108, Q-112, Q-113, Q-114, Q-115, Q-118
 
 **Defects still open** (`docs/FRAGMENT-ISSUES.md` section 5): 5b-1999
 
@@ -70,32 +70,22 @@ and the reason is the second column — read it before deleting one.
 
 | Note | Why it is still here |
 |---|---|
-| `plans/FRAGMENT-REVIEW-PLAN-CHATGPT-2026-09-07.md` | Active - only the owner's part is left |
 | `plans/rag/00-structure.md` | Active — the shape is decided, and parts are built |
 | `plans/rag/01-requirements.md` | Active, partly built |
 | `plans/rag/02-implementation.md` | Active, and some stages are built |
-| `investigations/rag-engineering-practices-2026-09-10.md` | All four take-rows taken; three owner's calls open |
 | `investigations/2026-09-17-risk-crossings-not-deterministic.md` | Active, and pinned open by a register |
 | `investigations/2026-11-01-export-setups.md` | Looked finished on 2026-11-11, and one card has gone back to DRAFT since; retiring it is the owner's call |
 | `investigations/2026-11-01-schedule-settings.md` | Nearly finished - all but one of its cards say PROVEN (read 2026-11-11) |
-| `plans/earlier-brain/README.md` | Nearly spent — every package merged, done or dropped, C8 too since it was read again on 2026-11-21; the status is in [02 §0](plans/earlier-brain/02-work-packages.md) |
-| `plans/earlier-brain/01-findings.md` | Complete as a record |
-| `plans/earlier-brain/02-work-packages.md` | Active — the only copy of the packages' status |
-| `plans/earlier-brain/03-owner-data.md` | Active, and not product content |
-| `plans/earlier-brain/04-cloud-prompts.md` | Used, except C8's prompt |
-| `plans/earlier-brain/05-pc-proving.md` | Waiting on the PC, not on the cloud |
 | `plans/family-modelling-2026-10-01.md` | Active - eight stacked pull requests built 2026-10-01, and a ninth 2026-10-02 |
 | `plans/plugin-extension/README.md` | Active, and a folder of its own |
 | `plans/building-loads-2026-10-04.md` | A plan whose code exists - not proven |
 | `plans/sprinkler-panel-2026-10-04.md` | FINAL plan (its own banner), and its code exists - the panel is not proven |
 | `plans/fire-water-and-spacing-2026-10-05.md` | FINAL plan (its own banner), and its code exists - not proven |
 | `plans/sprinkler-layout-2026-10-06.md` | FINAL plan (its own banner), and its code exists - the panel is not proven |
-| `plans/gap-fill-2026-10-12.md` | Active - being built batch by batch |
 | `plans/companion-model-dashboard-2026-11-01.md` | Active - built well past phase 1; its own table holds each row's state |
 | `plans/revit-sitting-2026-11-14.md` | Active |
 | `plans/windows-setup-2026-11-16.md` | Active - design only, nothing built |
 | `plans/claude-code-plugin-2026-11-27.md` | Yes on 2026-11-28 ([D-210](../decisions/D-210.md)); part 1 built - `tools/build-plugin.py` and its folder, nothing published |
-| `investigations/2026-11-11-family-2d-capabilities.md` | Active, and close - what keeps it is the owner's |
 
 ---
 

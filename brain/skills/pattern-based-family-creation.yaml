@@ -134,7 +134,7 @@ purpose: |
   STAGE 4 - FAMILY VERIFICATION
   This stage is mandatory.
   1. Read back the form.
-     -> REPORT_FAMILY_FORMS (DRAFT): its extent, and its area or volume.
+     -> REPORT_FAMILY_FORMS (PROVEN): its extent, and its area or volume.
   2. LOOK AT IT.
      -> revit_view_image with elements= the form's id, a read (D-123) -
         family-creation Stage 10 E.

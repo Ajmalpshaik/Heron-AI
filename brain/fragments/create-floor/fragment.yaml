@@ -203,45 +203,51 @@ proof-held: >
   decision.
 
 proof:
-  date: '2026-11-27'
+  date: '2026-12-04'
   by: Ajmal PS
-  model: Night OU21 (2,927 elements), Revit 2020, session 50628
+  model: Project1, Revit 2024, session 14440 - the count is NOT recorded because 34,509 elements
+    was measured on Snowdon Towers Sample Architectural, the document in front, and this ran
+    against another one (row 15)
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
     the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, arcs
     0, asCeiling false, asFloor FloorType, asRoof (null), ceilingCategory Category, ceilingClass
-    RuntimeType, ceilingCreate (null), corners 4 item(s) [(0.000000000, 0.000000000, 0.000000000),
-    (32.808398950, 0.000000000, 0.000000000), (32.808398950, 19.685039370, 0.000000000), ...],
-    created 1 item(s) [id 345438], creation Document, edges 0, findings 1 item(s) [Floor created
-    on ''Level 1'' using the pre-2022 call. It is a ...], heightAboveLevel NaN, heightAsked
-    false, heightFeet 0, invariant CultureInfo, isFoundationSlab false, kindWord floor, measuredMm
-    , mm Func`2, newStyle (null), numbers Func`2, oldStyle RuntimeMethodInfo, pointOf Func`3,
-    problem (null), shortest 0.00256026455729167, through 4 item(s) [(null), (null), (null),
-    ...], typeShown Floor: Generic 150mm. inputs came level as given; floorType as given;
-    boundary as given; heightAboveLevel not given - "NaN", the card''s own default (optional).
-    on Night OU21'
-  negative_case: 'run with boundary=0,0,0; 10000,0,0; 10000,6000,0; 0,6000,0, floorType=Foundation
-    Slab: 150mm Foundation Slab, level=Level 1 instead - chosen because it should not contain
-    what this fragment reports - run inside a transaction, and Revit reported the transaction
-    group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, arcs 0, asCeiling false,
-    asFloor FloorType, asRoof (null), ceilingCategory Category, ceilingClass RuntimeType,
-    ceilingCreate (null), corners 4 item(s) [(0.000000000, 0.000000000, 0.000000000), (32.808398950,
-    0.000000000, 0.000000000), (32.808398950, 19.685039370, 0.000000000), ...], created (null),
-    creation Document, edges 0, findings 1 item(s) [''Foundation Slab: 150mm Foundation Slab''
-    is a Foundation Sla...], heightAboveLevel NaN, heightAsked false, heightFeet 0, invariant
-    CultureInfo, isFoundationSlab true, kindWord floor, measuredMm , mm Func`2, newStyle (null),
-    numbers Func`2, oldStyle RuntimeMethodInfo, pointOf Func`3, problem (null), shortest 0.00256026455729167,
-    through 4 item(s) [(null), (null), (null), ...], typeShown Foundation Slab: 150mm Foundation
-    Slab. inputs came level as given; floorType as given; boundary as given; heightAboveLevel
-    not given - "NaN", the card''s own default (optional). on Night OU21'
+    RuntimeType, ceilingCreate RuntimeMethodInfo, corners 4 item(s) [(0.000000000, 0.000000000,
+    0.000000000), (32.808398950, 0.000000000, 0.000000000), (32.808398950, 19.685039370, 0.000000000),
+    ...], created 1 item(s) [id 1594228], creation Document, edges 0, findings 2 item(s) [Floor
+    created on ''L1'' using the Revit 2022 and later call. I..., It is STRUCTURAL - its Structural
+    box reads ticked], heightAboveLevel NaN, heightAsked false, heightFeet 0, invariant CultureInfo,
+    isFoundationSlab false, kindWord floor, measuredMm , mm Func`2, newStructural RuntimeMethodInfo,
+    newStyle RuntimeMethodInfo, numbers Func`2, oldStyle (null), pointOf Func`3, problem (null),
+    shortest 0.00256026455729167, structural true, through 4 item(s) [(null), (null), (null),
+    ...], typeShown Floor: Concrete 150mm. inputs came level as given; floorType as given;
+    boundary as given; heightAboveLevel not given - "NaN", the card''s own default (optional);
+    structural as given. on Project1'
+  negative_case: 'run against ''Project1'' with level=L1, floorType=Generic - 225mm, boundary=0,0,0;
+    10000,0,0; 10000,6000,0; 0,6000,0, structural=true instead - chosen because it should
+    not contain what this fragment reports - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, arcs
+    0, asCeiling false, asFloor (null), asRoof RoofType, ceilingCategory Category, ceilingClass
+    RuntimeType, ceilingCreate RuntimeMethodInfo, corners 4 item(s) [(0.000000000, 0.000000000,
+    0.000000000), (32.808398950, 0.000000000, 0.000000000), (32.808398950, 19.685039370, 0.000000000),
+    ...], created (null), creation Document, edges 0, findings 1 item(s) [''Basic Roof: Generic
+    - 225mm'' is a roof type, and structural...], heightAboveLevel NaN, heightAsked false,
+    heightFeet 0, invariant CultureInfo, isFoundationSlab false, kindWord roof, measuredMm
+    , mm Func`2, newStructural RuntimeMethodInfo, newStyle RuntimeMethodInfo, numbers Func`2,
+    oldStyle (null), pointOf Func`3, problem (null), shortest 0.00256026455729167, structural
+    true, through 4 item(s) [(null), (null), (null), ...], typeShown Basic Roof: Generic -
+    225mm. inputs came level as given; floorType as given; boundary as given; heightAboveLevel
+    not given - "NaN", the card''s own default (optional); structural as given. on Project1'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2020'
-    revit_build: 20191106_1200(x64)
-    addin_version: 0.3.0.0
-    addin_hash: df0d401c52ca05f4
-  fingerprint: 56b341c7fef6ce01
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.4.0.0
+    addin_hash: 2dfd263549b9bb30
+  path: write
+  covers: implementation and contract
+  fingerprint: 1518c2340df2ad09
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -86,6 +86,42 @@ contract:
       type: IList<ElementId>
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-03'
+  by: Ajmal PS
+  model: P1102 MEP, Revit 2020, session 17256 - the count is NOT recorded because 1,446 elements
+    was measured on Night Tag 1203, the document in front, and this ran against another one
+    (row 15)
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase''s own values. returned defaultSpaces
+    -1, findings 3 item(s) [2 HVAC zone(s) read. Nothing was changed, Zone ''1'' (id 379574),
+    level ''Level 1'': 7 space(s) - 28 Techn..., Zone ''2'' (id 379596), level ''Level 1'':
+    1 space(s) - 20 MZR 2...], ignoredOutdoorAir 0 item(s), lines 2 item(s) [Zone ''1'' (id
+    379574), level ''Level 1'': 7 space(s) - 28 Techn..., Zone ''2'' (id 379596), level ''Level
+    1'': 1 space(s) - 20 MZR 2...], notZones 0 item(s), outdoorAir 2 entry(ies), settings
+    2 entry(ies), spaceCounts 2 entry(ies), toRead 2 item(s) [1, 2], zones 2 item(s) [379574,
+    379596], zonesCategory 1 item(s) [id -2008107]. inputs came elements from the selection
+    (2). on P1102 MEP'
+  negative_case: run against 'P1102 MEP' arranged with elementIds=379575, 379597, 392168 instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-id, set-selection with this phase's own values.
+    returned defaultSpaces -1, findings 1 item(s) [0 HVAC zone(s) read; 3 element(s) given
+    are not HVAC zones a...], ignoredOutdoorAir 0 item(s), lines 0 item(s), notZones 3 item(s)
+    [379575, 379597, 392168], outdoorAir 0 entry(ies), settings 0 entry(ies), spaceCounts
+    0 entry(ies), toRead 0 item(s), zones 0 item(s), zonesCategory 1 item(s) [id -2008107].
+    inputs came elements from the selection (3). on P1102 MEP
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2020'
+    revit_build: 20191106_1200(x64)
+    addin_version: 0.4.0.0
+    addin_hash: f6b6b6a43ee89cbb
+  path: read
+  covers: implementation and contract
+  fingerprint: 3853f11e3adcbf5d
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
