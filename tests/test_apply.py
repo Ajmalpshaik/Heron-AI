@@ -117,8 +117,9 @@ def main():
     reached.add(on.get("refused"))
     check(on["refused"] == "NOT_MINE_TO_APPLY",
           "a handed-on verdict is not applied")
-    check(on["owner"] == EVO.OWNS["SPLIT"][0] == "HERON-FRG-SPL-003",
-          "and names the owner HERON-FRG-EVO-005 names")
+    check(on["owner"] == EVO.OWNS["SPLIT"][0] == "docs/09 s120",
+          "and names the owner HERON-FRG-EVO-005 names - the rule, as "
+          "D-198 retired HERON-FRG-SPL-003 (row 5b-2180)")
     check("refused as nonsense" in on["why"],
           "handed on rather than refused as nonsense - somebody chose it")
 

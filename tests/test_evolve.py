@@ -13,7 +13,8 @@ Evolution - it routes, and the order is Golden Rule 4's.
 
 WHAT IT PROVES
   1. THE EIGHT VERDICTS ARE docs/28's, and every one names an owner that
-     is a real agent in this repository or a document section.
+     is a real agent in this repository or a document section - and
+     never an agent docs/28 marks RETIRED (D-198, row 5b-2180).
 
   2. FOUR ARE ON GOLDEN RULE 4's LADDER IN ITS ORDER, read out of
      docs/14, and four are reported beside it.
@@ -83,11 +84,17 @@ def main():
             check("`%s`" % owner in register,
                   "%s is owned by %s, which docs/28 lists"
                   % (verdict, owner))
+            row = [line for line in register.splitlines()
+                   if line.startswith("| `%s` |" % owner)]
+            check(row and "RETIRED" not in row[0],
+                  "and %s's docs/28 row is not RETIRED - a verdict routed "
+                  "to a retired agent is routed nowhere" % owner)
             if not os.path.exists(os.path.join(ROOT, "brain", "agents",
                                                "%s.yaml" % owner)):
                 unbuilt.append(owner)
         else:
-            check(owner in ("docs/09 s98", "this fragment's owner"),
+            check(owner in ("docs/09 s98", "docs/09 s120", "docs/14 rule 4",
+                            "this fragment's owner"),
                   "%s is owned by %s" % (verdict, owner))
     print("       owners not yet built: %s"
           % (", ".join(sorted(set(unbuilt))) or "none"))
@@ -122,9 +129,9 @@ def main():
     out = dict((one["verdict"], one) for one in bare["ruled_out"])
     check("SPLIT" in out and "MERGE" in out,
           "with no findings, both are ruled out")
-    check(out["SPLIT"]["owner"] == "HERON-FRG-SPL-003"
+    check(out["SPLIT"]["owner"] == "docs/09 s120"
           and out["MERGE"]["owner"] == "HERON-FRG-MRG-004",
-          "each naming the agent that did not propose one")
+          "each naming the rule or agent nobody proposed one under")
     check("menu rather than a proposal" in out["SPLIT"]["why"],
           "with the reason: offering it anyway would be a menu")
     check("SPLIT" not in [one["verdict"] for one in bare["available"]],
