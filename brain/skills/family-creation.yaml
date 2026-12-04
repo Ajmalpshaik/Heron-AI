@@ -667,7 +667,7 @@ purpose: |
      * No Heron read lists a 3D form's locks; Stage 11 shows whether they
        hold.
   10. Verify that changing parameters produces the intended result.
-     -> FLEX_FAMILY (DRAFT), Stage 11.
+     -> FLEX_FAMILY (PROVEN), Stage 11.
   Fixed-size families do not need unnecessary parametric controls.
 
   STAGE 6 - VOIDS AND ARRAYS
@@ -693,7 +693,7 @@ purpose: |
   4. Verify that every cut is successful.
   5. Check void behaviour and constraints.
      -> REPORT_FAMILY_FORMS (DRAFT): the cut or join each form is in, and
-        each solid's volume; FLEX_FAMILY (DRAFT) at other sizes.
+        each solid's volume; FLEX_FAMILY (PROVEN) at other sizes.
   6. Create required arrays.
   7. Set array counts and spacing.
   8. Associate array controls with parameters where required.
@@ -724,7 +724,7 @@ purpose: |
      * A form already in an array is refused, naming the array that holds it:
        change that array's count instead.
   9. Verify minimum and maximum supported values.
-     -> FLEX_FAMILY (DRAFT), at the smallest and largest sizes (Stage 11).
+     -> FLEX_FAMILY (PROVEN), at the smallest and largest sizes (Stage 11).
   10. Check for overlapping or broken geometry.
      -> REPORT_FAMILY_FORMS (DRAFT) and a picture (Stage 10).
   Avoid excessive voids and arrays.
@@ -936,7 +936,7 @@ purpose: |
   10. Verify nested family geometry and placement.
      -> REPORT_FAMILY_FORMS (DRAFT), which=nested: each nested family's
         type, point, rotation, mirror and linked parameters; FLEX_FAMILY
-        (DRAFT) reads every nested family's extent too.
+        (PROVEN) reads every nested family's extent too.
   Avoid unnecessary nesting and excessive parameter associations.
 
   STAGE 9 - MATERIALS AND GRAPHICS
@@ -1133,7 +1133,7 @@ purpose: |
   10. Check connectors.
   11. Check voids and arrays.
   12. Check that geometry remains valid.
-     -> FLEX_FAMILY (DRAFT): tries the family at each set of sizes, reads
+     -> FLEX_FAMILY (PROVEN): tries the family at each set of sizes, reads
         the geometry back - every solid and every nested family - and puts
         everything back. The connectors at another size:
         SET_FAMILY_TYPE_VALUES (DRAFT) to that size, REPORT_FAMILY_CONNECTORS

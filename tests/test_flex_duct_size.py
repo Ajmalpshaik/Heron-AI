@@ -27,12 +27,13 @@ does not count)
      named by reflection as the other kinds are.
   3. A refusal for a kind not tried names that kind and says the card does not
      try it; the words about digits are kept for a kind it does try.
-  4. The card is version 4 or later, DRAFT, and cites row 5b-2160.
+  4. The card is version 4 or later, DRAFT or PROVEN on a proof of version 4
+     (dated 2026-12-04 or later), and cites row 5b-2160.
 
 WHAT IT CANNOT DO
 Run the fragment. Whether a duct connector follows its Duct Size parameter
-through a flex needs Revit - NEEDS-CHECKING Group QP, QP9 and QP10. A green
-run here means the rule is written.
+through a flex needs Revit - NEEDS-CHECKING Group QP, QP9 and QP10, run
+2026-12-04 on Revit 2020 and 2024. A green run here means the rule is written.
 """
 
 import os
@@ -89,8 +90,14 @@ def main():
     version = re.search(r"^version:\s*(\d+)", card, re.M)
     check(version is not None and int(version.group(1)) >= 4,
           "4. the card is version 4 or later")
-    check(re.search(r"^heron-status:\s*DRAFT", card, re.M) is not None,
-          "4. ... DRAFT, its C# having moved since its proof")
+    # DRAFT until QP9 and QP10 were run; PROVEN since, on a proof dated the
+    # day of that run or later - never on version 3's.
+    status = re.search(r"^heron-status:\s*(\w+)", card, re.M)
+    proved = re.search(r"^proof:\s*\n\s+date:\s*'?(\d{4}-\d{2}-\d{2})", card, re.M)
+    check(status is not None and (status.group(1) == "DRAFT"
+          or (status.group(1) == "PROVEN" and proved is not None
+              and proved.group(1) >= "2026-12-04")),
+          "4. ... DRAFT, or PROVEN on a proof of version 4 (2026-12-04 or later)")
     check("5b-2160" in card, "4. ... and cites row 5b-2160")
 
     if failures:

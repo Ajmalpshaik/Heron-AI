@@ -231,7 +231,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> SET_FAMILY_TYPE_VALUES (DRAFT) for the types; FLEX_FAMILY (DRAFT) at
+     -> SET_FAMILY_TYPE_VALUES (DRAFT) for the types; FLEX_FAMILY (PROVEN) at
         the smallest and largest sizes - the frame, leaf, glass and the
         template's opening must all follow.
 
