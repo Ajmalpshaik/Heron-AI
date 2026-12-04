@@ -27,6 +27,11 @@
 // that the axis it faces most is positive - up for a profile lying flat, +Y or
 // +X for an upright one. A negative depth goes the other way.
 //
+// VERSION 3 (2026-12-04) - rows 5b-1363 and 5b-1365: the refusal in a classic
+// family names CREATE_FAMILY_FORMS, the live tool for its forms; it named
+// CREATE_FAMILY_EXTRUSION and CREATE_FAMILY_SWEEP, retired into it on
+// 2026-11-01. Words only.
+//
 // READ BACK, ALL OR NOTHING: the form, its profile count and what it encloses
 // - a solid's volume or a surface's area - are read again; a form that holds no
 // geometry fails the call, and the host rolls the whole call back.
@@ -137,8 +142,8 @@ else
     catch (Exception) { }
     if (!conceptual && !adaptive && !panel)
         problems.Add("This family is not an adaptive component, a pattern-based panel or a mass, which are the families "
-            + "that make forms on lines. A classic family's forms are CREATE_FAMILY_EXTRUSION, CREATE_FAMILY_SWEEP and "
-            + "their siblings (REPORT_FAMILY_TEMPLATE says which this is).");
+            + "that make forms on lines. A classic family's forms - extrusion, blend, revolve, sweep - are "
+            + "CREATE_FAMILY_FORMS' (REPORT_FAMILY_TEMPLATE says which this is).");
 
     var said = (depthMm ?? "").Trim();
     if (said.Length > 0)

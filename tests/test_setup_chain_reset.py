@@ -227,6 +227,16 @@ def main():
     check("HeronBindingNote.CreatedBeforeSelection(" in rule2
           and "chain.FromSetup.Contains(\"created\")" in rule2 and "createdFits" in rule2,
           "rule 2 gives way to `created` a setup step of this run made (row 5b-2025)")
+    check("MadeOnlyTypes(carried[\"created\"], target, out typesMade)" in rule2
+          and rule2.find("CreatedBeforeSelection(") < rule2.find("MadeOnlyTypes("),
+          "rule 2 keeps the selection when this run's setup made only families or types (row 5b-2165)")
+    made = between(text, "private static bool MadeOnlyTypes(", "private static object Shape(")
+    check("element is ElementType || element is Family" in made
+          and "HeronBindingNote.SetupMadeOnlyTypes(made, typesOrFamilies)" in made,
+          "and asks of each element `created` names whether it is a family or a type")
+    selection = between(text, "// 2. THE SELECTION", "// 3. WHAT A CREATOR JUST MADE.")
+    check("HeronBindingNote.SelectionOverTypes(name," in selection,
+          "and the binding note says why the setup's `created` was passed over")
     check("HeronBindingNote.LeftBy(chain.MadeBy, \"created\", chain.By)" in rule3,
           "rule 3's note names the fragment that left `created`")
     fits = between(text, "var createdFits =", ";")
