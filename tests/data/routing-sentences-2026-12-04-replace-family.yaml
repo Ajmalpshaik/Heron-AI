@@ -1,0 +1,45 @@
+# ROUTING SENTENCES FROZEN 2026-12-04, for row 5b-2170 (issue #1784): the
+# owner's "replace these openings with the <new> family at the same place"
+# (NEEDS-CHECKING GC2) no longer names the replace-in-place-family method,
+# because none of the method's needs is in the lookup's first five. The fix
+# teaches CHANGE_ELEMENT_TYPE - Revit's type selector, which swaps placed
+# instances for another family's type where they stand - the words "replace
+# these with another family". The owner's family name is held as ABC, as
+# tests/test_brain_reachable.py holds it.
+#
+# The method itself is not scored here (score-routing scores capabilities):
+# whether it is named was read through the live lookup, main against the
+# branch, and is written on the row. Every sentence below was written before
+# the measurement and none is declared on any card. Never reworded to buy
+# back a rank.
+groups:
+- group: 'GC2, the owner''s three'
+  sentences:
+  - say: replace these openings with the ABC family at the same place
+    expect: neutral
+  - say: swap this family for that one keeping their data
+    expect: neutral
+  - say: copy this opening to the other level
+    expect: want COPY_ELEMENTS
+- group: 'another family for placed elements - the type selector''s job'
+  sentences:
+  - say: replace these doors with the other family at the same place
+    expect: want CHANGE_ELEMENT_TYPE
+  - say: replace these windows with the other window family
+    expect: want CHANGE_ELEMENT_TYPE
+  - say: put the new light fitting family in place of these ones
+    expect: want CHANGE_ELEMENT_TYPE
+- group: 'neighbours that replace something else'
+  sentences:
+  - say: replace the text in these notes
+    expect: neutral
+  - say: replace this material with concrete
+    expect: want REPLACE_MATERIAL
+  - say: replace the title block on these sheets
+    expect: want SET_SHEET_TITLE_BLOCK
+  - say: which family is this
+    expect: not-a-write
+  - say: who owns this element
+    expect: not-a-write
+  - say: move these openings up 200
+    expect: neutral
