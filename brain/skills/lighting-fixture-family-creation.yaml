@@ -141,7 +141,7 @@ purpose: |
         Revit names it), its sizeParameters given EMPTY.
   2. Its Voltage, Load Classification and Apparent Load, so the types carry
      them.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 8): Voltage and Apparent Load each a
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9): Voltage and Apparent Load each a
         value the modeller gave and/or a family parameter in square brackets -
         "voltage=230 V [Voltage]" - a shared one where a project must
         schedule it; Load Classification is a classification's name in the

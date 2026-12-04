@@ -1,11 +1,21 @@
 # NEEDS-CHECKING Group IJ - REPORT_FAMILY_LABELS, SET_FAMILY_LABEL_LAYOUT and
-# COPY_LABELS_FROM_FAMILY, written 2026-10-21 at DRAFT.
+# COPY_LABELS_FROM_FAMILY (now COPY_ELEMENTS_BETWEEN_DOCUMENTS with `labels`
+# true), written 2026-10-21 at DRAFT.
 #
 #     python tools/batch-prove.py tools/jobs/family-labels-ij-2026-10-21.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/family-labels-ij-2026-10-21.yaml
 #
 # NOT RUN. Written 2026-10-21 in a cloud session with no Revit: the three
 # cards are compiled for 2020 to 2027 and nothing more.
+#
+# EVERY LINE NOW READS ALREADY (row 5b-2137, 2026-12-04). report-family-labels
+# and set-family-label-layout were proved on 2026-10-22, and
+# copy-labels-from-family was merged on 2026-11-01 into
+# copy-elements-between-documents (PROVEN version 4), so its line names that
+# card with `labels` true. batch-prove never re-proves a PROVEN card (it has no
+# flag for it, by design), and that card's signed run never used label mode:
+# IJ8 to IJ12 are run BY NAME on copy-elements-between-documents, with the
+# values below. Check with the --dry-run line above.
 #
 # THE ARRANGEMENT is the one docs/needs-checking/group-ij.md describes, on
 # Revit 2020, in %TEMP%\heron-work\labels-ij - SCRATCH families only, never
@@ -64,16 +74,18 @@ jobs:
       The negative is the target, which has no labels: changed 0, "This
       family has no labels. NOTHING WAS CHANGED."
 
-  - fragment: copy-labels-from-family
+  - fragment: copy-elements-between-documents   # was copy-labels-from-family
     in: "Heron Label Target"
     write: true
     set:
       sourceDocumentTitle: "Heron Label Seed"
+      labels: true
       labelContains: "all"
       placeAtMm: "0,5"
     negative-in: "Heron Label Target"
     negative-set:
       sourceDocumentTitle: "Heron Duct Seed"
+      labels: true
       labelContains: "all"
       placeAtMm: "0,5"
     expect: [copied, kept]

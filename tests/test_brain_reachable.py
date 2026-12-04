@@ -111,8 +111,20 @@ def main():
         check(len(found["skills"]) >= 10,
               "the catalogue names %d skill(s) - before this seam, no tool "
               "could see one" % len(found["skills"]))
-        check(any(s["ready"] for s in found["skills"]),
+        check(any(s.get("parts_provided") for s in found["skills"]),
               "at least one skill has every capability it needs")
+        # Row 132: the key said "ready" and the health line printed "N ready"
+        # - a statement about the skill, when all it holds is that a card on
+        # disk claims each part. Neither may come back.
+        check(all("ready" not in s for s in found["skills"]),
+              "no skill row carries a 'ready' key - it is 'parts_provided' "
+              "(row 132)")
+        with io.open(os.path.join(ROOT, "mcp", "server", "heron_diagnose.py"),
+                     encoding="utf-8") as fh:
+            diagnose = fh.read()
+        check(not re.search(r"known, %d ready", diagnose),
+              "the health line never says a job is 'ready' - it says 'with "
+              "every part provided' (row 132)")
         check(not found["problems"],
               "no provider disagrees with another about risk or shape")
 
@@ -999,6 +1011,20 @@ def main():
                   and "replace-in-place-family (heron_method)" in steps
                   and BRAIN.method("replace-in-place-family") is not None,
                   "and its step 4 names the replace method, which is served")
+            # AND STEP 4 NEVER SENDS IT THERE WITH A GAP THE REPLACE METHOD
+            # CLOSED (row 5b-650, after row 5b-1981). Step 4 said the replace
+            # method "carries one gap of its own - a GUID write" while that
+            # method writes by GUID through SET_PARAMETER_VALUES_BY_ID's
+            # "Name {GUID}" and names no GAP since 2026-11-21.
+            replace = BRAIN.method("replace-in-place-family")
+            replace_steps = " ".join((replace or {}).get("purpose", "").split())
+            check(layout is not None and replace is not None
+                  and "a GUID write" not in steps
+                  and "GAP" not in replace_steps
+                  and "SET_PARAMETER_VALUES_BY_ID" in
+                  [u["capability"] for u in replace["uses"]],
+                  "and step 4 names no GUID gap in the replace method, "
+                  "which writes by GUID and names no gap")
             check(layout is not None and "SYNC_WITH_CENTRAL" not in
                   [u["capability"] for u in layout["uses"]],
                   "and never syncs - it asks the modeller to")
