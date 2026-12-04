@@ -289,6 +289,7 @@ namespace Heron.BindingNote.TestHost
             TakenBack();
             StoppedPartWay();
             SetupFirst();
+            SetupMadeTypes();
             LinkedRead();
 
             Console.WriteLine();
@@ -1138,6 +1139,52 @@ namespace Heron.BindingNote.TestHost
                   "a name with no record falls back to the chain's newest, as before");
             Check(by(null, "elements", null) == "the previous fragment",
                   "and with nothing recorded at all the words are the old ones");
+        }
+
+        /// <summary>
+        /// ROW 5b-2165, 2026-12-04: a setup step that LOADS a family leaves the
+        /// family as `created`, and since 5b-2025 that outranked the selection -
+        /// ten selected ducts lost to one loaded damper family, POSITIVE EMPTY.
+        /// The selection keeps its place when the setup made only families or
+        /// types, and the note says so. By reflection, as SetupFirst: on the
+        /// code before the row was fixed both rules are missing and these fail
+        /// as checks. That rule 2 asks them is test_setup_chain_reset.py's to read.
+        /// </summary>
+        private static void SetupMadeTypes()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A family or type a setup loaded does not outrank the selection (5b-2165)");
+
+            const BindingFlags Rule = BindingFlags.NonPublic | BindingFlags.Static;
+            var only = typeof(HeronBindingNote).GetMethod("SetupMadeOnlyTypes", Rule);
+            Check(only != null, "the binder has a rule for a setup that made only families or types");
+            Func<int, int, bool?> types = (made, typed) =>
+                only == null ? (bool?)null : (bool)only.Invoke(null, new object[] { made, typed });
+
+            Check(types(1, 1) == true,
+                  "one loaded family is only a type - the selection keeps its place (5b-2165)");
+            Check(types(3, 3) == true, "and so are three duplicated types");
+            Check(types(1, 0) == false,
+                  "one text note a setup placed still comes before the selection (5b-2025)");
+            Check(types(4, 1) == false,
+                  "a type beside placed elements does not hand the run to the selection");
+            Check(types(0, 0) == false,
+                  "and a `created` that names nothing here changes nothing - rule 3 refuses it as before");
+
+            var note = typeof(HeronBindingNote).GetMethod("SelectionOverTypes", Rule);
+            Check(note != null, "the binder has words for why the selection was kept");
+            var said = note == null ? "" :
+                (string)note.Invoke(null, new object[] { "elements", "load-family", 1 }) ?? "";
+            Check(said.StartsWith("elements - the selection was used", StringComparison.Ordinal)
+                  && said.IndexOf("load-family", StringComparison.Ordinal) >= 0
+                  && said.IndexOf("1 family or type", StringComparison.Ordinal) >= 0
+                  && said.IndexOf("5b-2165", StringComparison.Ordinal) >= 0,
+                  "the note names the need, the step that loaded it and how many - got \"" + said + "\"");
+            var many = note == null ? "" :
+                (string)note.Invoke(null, new object[] { "elements", null, 2 }) ?? "";
+            Check(many.IndexOf("'created' from the setup", StringComparison.Ordinal) >= 0
+                  && many.IndexOf("2 families or types", StringComparison.Ordinal) >= 0,
+                  "with no step recorded it says 'the setup', and counts in the plural - got \"" + many + "\"");
         }
     }
 }

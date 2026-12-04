@@ -5387,8 +5387,8 @@ def heron_capabilities() -> str:
     except brain.BrainUnavailable as why:
         return str(why)
 
-    ready = [s for s in found["skills"] if s["ready"]]
-    waiting = [s for s in found["skills"] if not s["ready"]]
+    ready = [s for s in found["skills"] if s["parts_provided"]]
+    waiting = [s for s in found["skills"] if not s["parts_provided"]]
 
     lines = ["%d job(s) Heron knows by name. %d have every part they need, "
              "%d are waiting on something nobody has built."

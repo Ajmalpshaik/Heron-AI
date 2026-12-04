@@ -1842,3 +1842,18 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (a)** - it stops four questions reaching a change today, which matters more than keeping them as test sentences.
 
 **Nothing is changed until this is answered.** **Not checked:** any of it in Revit.
+
+### 🟡 Q-118 — "Which pump serves this riser" reaches the tool that MAKES a system, and the one line that sends it to the connection trace also pulls "make a system from this pump and the riser" onto that read. Accept that trade, or leave it? *(asked 2026-12-04, from row 5b-2172)*
+
+**Tracked as GitHub issue [#1819](https://github.com/Ajmalpshaik/Heron-AI/issues/1819) since 2026-12-04** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2172](../fragment-issues/row-5b-2172.md), issue [#1797](https://github.com/Ajmalpshaik/Heron-AI/issues/1797). On the one search every PC uses ([D-203](../decisions/D-203.md)), *"which unit serves these grilles"* and *"which pump serves this riser"* reached [`CREATE_MEP_SYSTEM`](../../brain/fragments/create-mep-system/fragment.yaml), a change, whose identity names "the equipment and what it serves". Session J1 (2026-12-04, a cloud container, no Revit, branch `claude/j1-1797`, lexical) declared both on [`TRACE_CONNECTIVITY`](../../brain/fragments/trace-connectivity/fragment.yaml) and measured with `tools/score-routing.py --sentences` on 5,564 sentences (every committed set, [`routing-sentences-2026-12-04-j1.yaml`](../../tests/data/routing-sentences-2026-12-04-j1.yaml) first, and every live card's own sentences) against main at `4100fa0`, `--revit 2024`. Both lines: questions reaching a change 86 -> 81, **but one answer went the wrong way** - *"make a system from this pump and the riser"*, a request to make a system, went from `CREATE_MEP_SYSTEM` to the trace. The grilles line alone moved 1 question off the change with 0 wrong; the pump line is what costs the create request. The grilles line was kept; the pump line was taken back.
+
+**The question, in a modeller's words: when a modeller asks which pump serves a riser, Heron offers the tool that makes a system instead of the trace. The line that fixes it also makes "make a system from this pump and the riser" land on the trace. Which do you want?**
+
+- **(a) Accept the trade.** Declare *"which pump serves this riser"* on the trace. Four pump-and-riser questions measured reach the trace instead of a change. **Cost:** that one create request is answered by the trace, which reports and changes nothing; the modeller asks again for the system - against the rule of 0 wrong moves.
+- **(b) Leave it.** **Cost:** *"which pump serves this riser"* - a question - keeps reaching `CREATE_MEP_SYSTEM`, a change; it still stops behind the write padlock and Revit's Keep or Discard box.
+
+**Recommended: (a)** - a request answered by a read changes nothing and is asked again; a question answered by a change is the failure D-86 exists to stop.
+
+**Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).

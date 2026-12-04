@@ -12,7 +12,7 @@
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** DR6a to DR6c and DR10a to DR10c are struck: this file records them as run on 2026-11-13, Revit 2024, with the results and PASS words. DR12 is not struck although the issue lists it as settled: `report-divided-surfaces` went from version 1 (PROVEN 2026-11-02, version 2) to version 4 and is DRAFT, so its signature is owed again. DR5 and DR5a ask a card that moved on. **Deep pass 2026-12-03 (D5):** DR9 was read too - `edit-toposolid` is PROVEN at version 3, but its proof is a simplify on Revit 2024 and covers none of DR9's case; still owed, nothing struck.
 
-The eighth batch of the gap fill ([`work-notes/plans/gap-fill-2026-10-12.md`](../work-notes/plans/gap-fill-2026-10-12.md)),
+The eighth batch of the gap fill (`work-notes/plans/gap-fill-2026-10-12.md` *(retired 2026-12-04, row 5b-2146 - its rules in the `heron-fragment-author` agent, its limits in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))*),
 the last of its missing jobs.
 
 **What was built - nine new capabilities and two widenings.** `DIMENSION_ELEMENT_FACES` (FRG-VIEW-135): one

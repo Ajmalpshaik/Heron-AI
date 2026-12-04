@@ -225,6 +225,12 @@ pattern's number in the former note 34, kept so older references can be followed
 | 2.21 | **A superseded record says so where a citation of it lands** | BUILT | [`tools/check-supersessions.py`](../tools/check-supersessions.py), run by `check-docs.py` ([D-144](decisions/D-144.md)) |
 | 2.22 | **A fabrication check that calls no model** | BUILT | §7.1 |
 | 2.23 | **A chunk carries its heading path; a rule is never cut from its exception** | BUILT | §7.2 |
+| - | **The citation points at the item, not the document** (read 2026-09-10 with 2.22 in two production RAG systems; that note retired 2026-12-04) | BUILT | R-63 to R-65 of the RAG plan's requirements: `Part.citation` names the chunk and its locator, the marker survives into the draft, and a claim with no pointer is uncited |
+| - | **Refuse the out-of-domain question before retrieving; grade what came back before using it** | NOT BUILT, measured | [D-222](decisions/D-222.md): measured once on the one search, no figure separates a question with no BIM content from the owner's own, so there is no "nothing here covers that" cut-off. The empty store and the release-blocked refusals are built |
+| - | **Rewrite the query and retrieve again, at most twice** | DECISION [D-229](decisions/D-229.md) item 12 | no loop inside Heron: the host asks again in other words ([D-01](decisions/D-01.md)) |
+| - | **Chunks that overlap** | DECISION D-229 item 13 | no overlap: each chunk is one whole clause, so each citation names one clause |
+| - | **A timing span for every retrieval stage** | DECISION D-229 item 14 | the whole call is timed; since [D-203](decisions/D-203.md) the search is one step |
+| - | **The stack those systems run on** - a workflow scheduler, search servers, a database server, a cache, containers, a remote embedding API | REJECTED | each needs a service or an administrator; [D-23](decisions/D-23.md) chose SQLite and [D-24](decisions/D-24.md) local embeddings on the same argument |
 | - | **A trust table of who is speaking** (modeller, host, pipe, linked document, imported package, indexed standard...) | BUILT | [24 §7](24-trust-model.md) - every row derived from an existing rule |
 | - | **A benchmark is positive and negative samples** | NOT BUILT | the shape is D-30's; the cases must be real Revit tasks only the owner can write |
 | - | **A prefix cache wants volatile parts last; Heron's packet puts the request first** | RECORDED, no change | Heron makes no model call and cannot see the host's cache ([D-58](decisions/D-58.md)); a reader gets the request first, on purpose |
