@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -115,6 +115,74 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,339 elements), Revit 2024, session 9636
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
+    304.8, all 1 item(s) [Connection 1 (Structural Columns "254x254x73UC" (1598102), S...],
+    allTypes 7 item(s) [Embed beam seat, Embed plate clip angle, Generic Connection, ...],
+    allowed 5 item(s) [-2001330, -2001320, -2001300, ...], alreadyConnected 0, created 1 item(s)
+    [1598115], describe Func`2, each false, findings 2 item(s) [1 connection(s) placed, 0
+    skipped (0 already connected), 0 R..., The first member each connection joins is its primary
+    one - ...], groups 1 item(s) [System.Collections.Generic.List`1[Autodesk.Revit.DB.Element]],
+    how together, lines 1 item(s) [Connection 1 (Structural Columns "254x254x73UC" (1598102),
+    S...], listOnly false, members 2 item(s) [254x254x73UC, W410X46.1], problem (null), problems
+    0 item(s), refused (null), report Connection 1 (Structural Columns "254x254x73UC" (1598102),
+    Structural Framing "W410X46.1" (1598105)): placed (1598115), type "Shear plate: Shear
+    plate" (detailed), joins 2: Structural Columns "254x254x73UC" (1598102) (primary), Structural
+    Framing "W410X46.1" (1598105), said Shear plate, seen HashSet`1, skipped 0 item(s), standing
+    0 item(s), standingIds 0 entry(ies), touchTolerance 0.164041994750656, typeChoices the
+    model''s connection types are "Embed beam seat: Embed beam seat", "Embed plate clip angle:
+    Embed plate clip angle", "Generic Connection: Generic Connection", "Seated beam connection:
+    Seated beam connection", "Shear plate: Shear plate", "Shear splice plate: Shear splice
+    plate", "Stiffened seated beam connection: Stiffened seated beam connection", typeLabel
+    Func`2, useType StructuralConnectionHandlerType. inputs came elements from the selection
+    (2); connectionType as given; layout not given - "together", the card''s own default (optional).
+    on S1205 Blank'
+  negative_case: 'run with elementIds=1594085, 1595658, connectionType=Shear plate instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running filter-elements-by-id, set-selection with this phase''s own values
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned MillimetresPerFoot 304.8, all 2 item(s) [Doors "900 x 2100mm" (1594085): not
+    a structural framing, co..., Mass "S1205N Mass" (1595658): not a structural framing, colu...],
+    allTypes 7 item(s) [Embed beam seat, Embed plate clip angle, Generic Connection, ...],
+    allowed 5 item(s) [-2001330, -2001320, -2001300, ...], alreadyConnected 0, created 0 item(s),
+    describe Func`2, each false, findings 3 item(s) [Doors "900 x 2100mm" (1594085): not a
+    structural framing, co..., Mass "S1205N Mass" (1595658): not a structural framing, colu...,
+    Nothing handed in is a structural framing, column, wall, flo...], groups 0 item(s), how
+    together, lines 0 item(s), listOnly false, members 0 item(s), problem Nothing handed in
+    is a structural framing, column, wall, floor or foundation, so there is nothing to connect,
+    problems 0 item(s), refused Nothing handed in is a structural framing, column, wall, floor
+    or foundation, so there is nothing to connect. Nothing was created., report Doors "900
+    x 2100mm" (1594085): not a structural framing, column, wall, floor or foundation - Revit
+    connects only those, so it was not handed to Revit
+
+    Mass "S1205N Mass" (1595658): not a structural framing, column, wall, floor or foundation
+    - Revit connects only those, so it was not handed to Revit, said Shear plate, seen HashSet`1,
+    skipped 2 item(s) [Doors "900 x 2100mm" (1594085): not a structural framing, co..., Mass
+    "S1205N Mass" (1595658): not a structural framing, colu...], standing 0 item(s), standingIds
+    0 entry(ies), touchTolerance 0.164041994750656, typeChoices the model''s connection types
+    are "Embed beam seat: Embed beam seat", "Embed plate clip angle: Embed plate clip angle",
+    "Generic Connection: Generic Connection", "Seated beam connection: Seated beam connection",
+    "Shear plate: Shear plate", "Shear splice plate: Shear splice plate", "Stiffened seated
+    beam connection: Stiffened seated beam connection", typeLabel Func`2, useType StructuralConnectionHandlerType.
+    inputs came elements from the selection (2); connectionType as given; layout not given
+    - "together", the card''s own default (optional). on S1205 Blank'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: c6ae26f96f0e29e0
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
