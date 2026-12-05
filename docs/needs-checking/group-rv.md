@@ -38,3 +38,5 @@ owner chooses Keep. Write down the release, the model and the route (chat or com
 **Not asked here:** Revit 2021 to 2023 and 2025 to 2027 (each compiles; none has run); a sloped structural floor
 (the slope arrow is passed null - flat only); whether a structural floor changes how `SET_FLOOR_SPAN_DIRECTION` or
 the reinforcement placers behave.
+
+**Run 2026-12-05, Revit 2024, session 14992.** RV7 in part: `create-floor` promoted to PROVEN on the owner's word (*"make proven"*) on the RV1/RV2 run of 2026-12-04, its `proof-held:` taken off. **RV4(a) NOT RUN:** every 2024 project template tried (Multi-Discipline, Mechanical) has a Structural Plan view type, so the "no such type, refused" case cannot be arranged there - `create-plan-view` stays held. RV5 and RV6 not run (the sample HVAC model has no pipes or pipe accessories) - `set-mep-insulation` stays held.
