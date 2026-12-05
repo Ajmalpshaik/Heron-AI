@@ -47,6 +47,20 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def proven_on_current_proof(slug):
+    """PROVEN on a proof that still matches the card - read by Heron's own
+    `proof_is_stale()`, which knows a proof signed from 2026-12-03 covers the
+    contract as well as impl/ (row 5b-1153). A plain `fingerprint()` hashes
+    impl/ alone and read every such proof stale."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "brain"))
+        import heron_fragment as _hf
+        frag = _hf.load(os.path.join(ROOT, "brain", "fragments", slug))
+        return frag.status == "PROVEN" and not frag.proof_is_stale()
+    except Exception:                                   # noqa: BLE001 - reads as not proven
+        return False
+
 CARD = os.path.join(ROOT, "brain", "fragments", "delete-elements")
 
 failures = []
@@ -96,8 +110,8 @@ status = re.search(r"^heron-status:\s*(\S+)", card, re.M)
 version = re.search(r"^version:\s*(\d+)", card, re.M)
 status = status.group(1) if status else None
 version = int(version.group(1)) if version else None
-check(status == "DRAFT" and version == 6,
-      "delete-elements is DRAFT at version 6 - its C# moved (read %s %s)" % (status, version))
+check(version == 6 and (status == "DRAFT" or proven_on_current_proof("delete-elements")),
+      "delete-elements is DRAFT at version 6 - its C# moved - or PROVEN again on a proof of this code (read %s %s)" % (status, version))
 block = re.search(r"- name: refusedWhy\n(.*?)(?=\n    - name: )", card, re.S)
 words = re.sub(r"\s+", " ", block.group(1)) if block else ""
 check("Version 6" in words and "each id" in words,

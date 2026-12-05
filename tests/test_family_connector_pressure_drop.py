@@ -38,6 +38,20 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def proven_on_current_proof(slug):
+    """PROVEN on a proof that still matches the card - read by Heron's own
+    `proof_is_stale()`, which knows a proof signed from 2026-12-03 covers the
+    contract as well as impl/ (row 5b-1153). A plain `fingerprint()` hashes
+    impl/ alone and read every such proof stale."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "brain"))
+        import heron_fragment as _hf
+        frag = _hf.load(os.path.join(ROOT, "brain", "fragments", slug))
+        return frag.status == "PROVEN" and not frag.proof_is_stale()
+    except Exception:                                   # noqa: BLE001 - reads as not proven
+        return False
+
 FRAGMENTS = os.path.join(ROOT, "brain", "fragments")
 
 FAILURES = []
@@ -128,7 +142,8 @@ def main():
     card = read("report-family-connectors", "fragment.yaml")
     status = re.search(r"^heron-status:\s*(\S+)", card, re.M)
     version = re.search(r"^version:\s*(\d+)", card, re.M)
-    check(status is not None and status.group(1) == "DRAFT", "the card is DRAFT, its C# having moved past its proof")
+    check(status is not None and (status.group(1) == "DRAFT" or proven_on_current_proof("report-family-connectors")),
+          "the card is DRAFT, its C# having moved past its proof - or PROVEN again on a proof of this code")
     check(version is not None and int(version.group(1)) >= 3, "the card is version 3 or later")
     check(re.search(r"^  - what pressure drop is set on the connectors in this family$", card, re.M) is not None,
           "the card declares the family question")

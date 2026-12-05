@@ -54,6 +54,20 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def proven_on_current_proof(slug):
+    """PROVEN on a proof that still matches the card - read by Heron's own
+    `proof_is_stale()`, which knows a proof signed from 2026-12-03 covers the
+    contract as well as impl/ (row 5b-1153). A plain `fingerprint()` hashes
+    impl/ alone and read every such proof stale."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "brain"))
+        import heron_fragment as _hf
+        frag = _hf.load(os.path.join(ROOT, "brain", "fragments", slug))
+        return frag.status == "PROVEN" and not frag.proof_is_stale()
+    except Exception:                                   # noqa: BLE001 - reads as not proven
+        return False
+
 FRAGMENTS = os.path.join(ROOT, "brain", "fragments")
 
 failures = []
@@ -117,7 +131,8 @@ def need_names(yaml_text, section):
 
 print("1. The cards: DRAFT at the new version, declaring what they added")
 status, version, lfd_yaml = card_head("label-family-dimension")
-check(status == "DRAFT" and version == 4, "label-family-dimension is DRAFT at version 4 (read %s %s)" % (status, version))
+check(version == 4 and (status == "DRAFT" or proven_on_current_proof("label-family-dimension")),
+      "label-family-dimension is DRAFT at version 4, or PROVEN again on a proof of this code (read %s %s)" % (status, version))
 check("relabelExisting" in need_names(lfd_yaml, "needs"), "label-family-dimension needs relabelExisting")
 check("replacedLabel" in need_names(lfd_yaml, "provides"), "label-family-dimension provides replacedLabel")
 
