@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -87,6 +87,36 @@ contract:
       type: double
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,244 elements), Revit 2024, session 9636
+  positive_case: run as it would normally be run. returned MillimetresPerFoot 304.8, downstream
+    FamilyInstance, elements 0 item(s), fallMm 3000, findings 3 item(s) [3000 mm of fall over
+    18668 mm of horizontal run, which is 1 ..., That is what is AVAILABLE. Whether it is enough
+    depends on t..., Measured from the LOWEST point of each element, which is wha...], gradientOneIn
+    6.22271823780821, handedIn 0 item(s), idsTyped true, notTwo (null), runMm 18668.1547134246,
+    sameWord Func`3, typedText 1597863, 1595658, upstream AnalyticalMember. inputs came elements
+    not given - none (optional); elementIds as given. on S1205 Blank
+  negative_case: run with elementIds=1597863, 999999999 instead - chosen because it should
+    not contain what this fragment reports. returned MillimetresPerFoot 304.8, downstream
+    (null), elements 0 item(s), fallMm 0, findings 1 item(s) [No element in 'S1205 Blank'
+    has the id 999999999. An id belo...], gradientOneIn 0, handedIn 0 item(s), idsTyped true,
+    notTwo No element in 'S1205 Blank' has the id 999999999. An id belongs to one model. Nothing
+    was measured, runMm 0, sameWord Func`3, typedText 1597863, 999999999, upstream (null).
+    inputs came elements not given - none (optional); elementIds as given. on S1205 Blank
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: read
+  covers: implementation and contract
+  fingerprint: 091072834f4ab38f
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
