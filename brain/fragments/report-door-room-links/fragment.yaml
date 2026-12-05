@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -11,11 +11,12 @@ domain: revit.geometry
 capability: REPORT_DOOR_ROOM_LINKS
 # VERSION 3, BACK TO DRAFT ON 2026-12-03 (row 5b-212, the owner's answer on
 # GitHub issue #923: "accept every recommendation ... as written" - the door
-# report gives two facts, swing side and To Room, never "flipped"). The proof
-# block below is version 2's, KEPT ON PURPOSE as the record and the arrangement
-# to re-prove from; its fingerprint no longer matches. Only the wording of
-# what is reported changed: which doors are listed, every count and the
-# contract are version 2's. NEEDS-CHECKING Group RW owes the run.
+# report gives two facts, swing side and To Room, never "flipped"). Only the
+# wording of what is reported changed: which doors are listed, every count and
+# the contract are version 2's. VERSION 3 PROVEN 2026-12-05 on Revit 2024
+# (NEEDS-CHECKING Group RW's RW1, one door): a door flipped while no room
+# existed, rooms placed after, reads "swings from Room 102 into (outside); its
+# From Room is (outside) and its To Room is Room 102" - signed by Ajmal PS.
 version: 3
 source: OFFICIAL
 risk: READ
@@ -128,43 +129,42 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-10-21'
+  date: '2026-12-05'
   by: Ajmal PS
-  model: MEP Night Test, Revit 2020, session 68704 - the count is NOT recorded because 5,262
-    elements was measured on Cinematic ID Test, the document in front, and this ran against
-    another one (row 15)
+  model: S1205 Blank (6,085 elements), Revit 2024, session 14992
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    select-by-category-name, set-selection with this phase''s own values. returned disagreements
-    37 item(s) [Door 573692 (''88.5 x 2.26'') - Revit says (outside) -> Admin ..., Door 573693
-    (''88.5 x 2.26'') - Revit says Admin 47 -> Admin 4..., Door 573694 (''88.5 x 2.26'') -
-    Revit says (outside) -> Stock ..., ...], doorsChecked 47, findings 48 item(s) [47 door(s)
-    checked on phase ''New Construction''. 37 disagree ..., Door 573692 (''88.5 x 2.26''):
-    (outside) -> Admin 47   <-- DIS..., Door 573693 (''88.5 x 2.26''): Admin 47 -> Admin 47   <--
-    DISA..., ...], includeLinks false, linkBlocked , linkDocs 0 item(s), linkPhaseWanted New
-    Construction, linkPlacements 0 item(s), linkProbeFt 0.984251968503937, linkTypes 0 item(s),
-    linkedMatches 1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched
-    0, nestedLinks 0, noRoomEitherSide 6 item(s) [Door 575897 (''Türelement 2-flg - Drehflügel
-    - Glas'') - no ro..., Door 576742 (''Türelement 1-flg - Drehflügel - Glas'') - no ro...,
-    Door 576790 (''Türelement 1-flg - Drehflügel - Glas'') - no ro..., ...], phase Phase,
-    phaseUsed New Construction, probeDistanceMm 300. inputs came elements from the selection
-    (47); phaseName as given; probeDistanceMm as given; includeLinks not given - false (optional).
-    on MEP Night Test'
-  negative_case: 'run with categoryName=Walls, inViewOnly=FloorPlan: Level 2, phaseName=New
+    filter-elements-by-category, set-selection with this phase''s own values. returned disagreements
+    1 item(s) [Door 1594085 (''900 x 2100mm'') - swings from Room 102 into (o...], doorsChecked
+    1, findings 2 item(s) [1 door(s) checked on phase ''New Construction''. 1 swing betwe...,
+    Door 1594085 (''900 x 2100mm''): (outside) -> Room 102   <-- s...], includeLinks false,
+    linkBlocked , linkDocs 0 item(s), linkPhaseWanted New Construction, linkPlacements 0 item(s),
+    linkProbeFt 0.984251968503937, linkTypes 0 item(s), linkedMatches 1 item(s) [Host model
+    only - links not read], linkedTotal 0, linksSearched 0, nestedLinks 0, noRoomEitherSide
+    0 item(s), phase Phase, phaseUsed New Construction, probeDistanceMm 300. inputs came elements
+    from the selection (1); phaseName as given; probeDistanceMm as given; includeLinks not
+    given - false (optional). on S1205 Blank'
+  negative_case: 'run with category=Walls, inViewOnly=FloorPlan: L1 - Architectural, phaseName=New
     Construction, probeDistanceMm=300 instead - chosen because it should not contain what
-    this fragment reports - the arrangement was re-made first by running select-by-category-name,
+    this fragment reports - the arrangement was re-made first by running filter-elements-by-category,
     set-selection with this phase''s own values. returned disagreements 0 item(s), doorsChecked
-    0, findings 1 item(s) [0 door(s) checked on phase ''New Construction''. 0 disagree wi...],
+    0, findings 1 item(s) [0 door(s) checked on phase ''New Construction''. 0 swing betwe...],
     includeLinks false, linkBlocked , linkDocs 0 item(s), linkPhaseWanted New Construction,
     linkPlacements 0 item(s), linkProbeFt 0.984251968503937, linkTypes 0 item(s), linkedMatches
     1 item(s) [Host model only - links not read], linkedTotal 0, linksSearched 0, nestedLinks
     0, noRoomEitherSide 0 item(s), phase Phase, phaseUsed New Construction, probeDistanceMm
-    300. inputs came elements from the selection (86); phaseName as given; probeDistanceMm
-    as given; includeLinks not given - false (optional). on MEP Night Test'
+    300. inputs came elements from the selection (6); phaseName as given; probeDistanceMm
+    as given; includeLinks not given - false (optional). on S1205 Blank'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 39f9933d840b60f2
-
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: read
+  covers: implementation and contract
+  fingerprint: 0ff514682698d4cc
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

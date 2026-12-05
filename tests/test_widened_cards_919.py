@@ -128,8 +128,9 @@ def not_proven_on_an_old_proof(slug):
     data = card(slug)
     if (data.get("heron-status") or "") != "PROVEN":
         return bool((data.get("proof-held") or "").strip())
-    allowed, _why = HF.can_promote(frag, "PROVEN")
-    return allowed
+    # Already PROVEN: can_promote() answers "PROVEN is not ahead of PROVEN",
+    # so ask the question itself - does the proof still match the card?
+    return not frag.proof_is_stale()
 
 
 # --- 1. CREATE_FLOOR, row 5b-1529 ----------------------------------------------

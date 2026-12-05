@@ -134,7 +134,7 @@ def main():
         import yaml
         card = yaml.safe_load(read(os.path.join(CARD, "fragment.yaml"))) or {}
         import heron_fragment as hf
-        current = (card.get("proof") or {}).get("fingerprint") == hf.load(CARD).fingerprint()
+        current = not hf.load(CARD).proof_is_stale()   # with the contract when the proof covers it (row 5b-1153)
     except Exception:                                   # noqa: BLE001 - reported as a failure
         card, current = {}, False
     check(card.get("version", 0) >= 9, "the card is version 9 or later")

@@ -99,7 +99,9 @@ def held_back(folder, at_least):
     """DRAFT at `at_least` or later, or PROVEN on a proof of THIS code."""
     frag = HF.load(os.path.join(FRAGMENTS, folder))
     version = int(frag.data.get("version") or 0)
-    proved_now = (frag.proof or {}).get("fingerprint") == frag.fingerprint()
+    # proof_is_stale() reads a proof that covers the contract (row 5b-1153)
+    # with the contract; a plain fingerprint() is impl/ alone.
+    proved_now = not frag.proof_is_stale()
     check(version >= at_least
           and (frag.status == "DRAFT" or (frag.status == "PROVEN" and proved_now)),
           "%s: version %d or later, DRAFT or PROVEN on a proof of this code - "

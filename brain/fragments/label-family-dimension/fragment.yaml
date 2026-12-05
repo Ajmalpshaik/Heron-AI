@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -265,49 +265,57 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-12'
+  date: '2026-12-05'
   by: Ajmal PS
-  model: Heron Link Angle Test (1,546 elements), Revit 2020, session 33000
+  model: rac_basic_sample_family (1,801 elements), Revit 2024, session 14992
   positive_case: run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned a (null), along Func`3, angleDegrees
-    30, angleFrom ReferencePlane, angleTarget 0.523598775598299, angleTo ReferencePlane, angleTolerance
-    0.000174532925199433, angular true, axisOf Func`2, axisWords 3 item(s) [left-right, front-back,
-    height], b (null), centre (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    the transaction group ROLLED BACK afterwards. returned a Tuple`5, along Func`3, angleDegrees
+    0, angleFrom (null), angleTarget 0, angleTo (null), angleTolerance 0.000174532925199433,
+    angular false, axisOf Func`2, axisWords 3 item(s) [left-right, front-back, height], b
+    Tuple`5, centre (null), clearing false, datums 8 item(s) [(Autodesk.Revit.DB.ReferencePlane,
     Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
     (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB,
-    deg Func`2, distanceMm 0, equalised false, findings 3 item(s) ["Center (Front/Back)" is
-    pinned and defines the origin, so a..., Arrow Angle drives the angle between "Center (Front/Back)"
-    a..., The planes now follow "Arrow Angle". Geometry follows only i...], flags BindingFlags,
+    deg Func`2, distanceMm 762, equalised false, findings 3 item(s) ["Width" already labels
+    "Back" to "Front", which share no pla..., Width drives "Left" to "Right" in place of "Length",
+    reading..., The planes now follow "Width", not "Length"; "Length" is kep...], flags BindingFlags,
     freeEnd , halfMillimetre 0.00164041994750656, invariant CultureInfo, isAngle Func`2, isLength
-    Func`2, labelled Arrow Angle drives the angle between "Center (Front/Back)" and "Arrow
-    Slope", reading 30 degrees, mm Func`2, named Func`2, notAFamily false, ownName Func`2,
-    parameter FamilyParameter, pinFreeEnd false, pinnedEnd , refused (null), revitAssembly
-    RuntimeAssembly, sameKind Func`3, view ViewPlan. inputs came fromPlane as given; toPlane
-    as given; parameterName as given; centrePlane as given; pinFreeEnd not given - false (optional).
-    on Heron Link Angle Test
-  negative_case: run with fromPlane=Center (Front/Back), toPlane=Arrow Slope, parameterName=Wrong
-    Angle, centrePlane= instead - chosen because it should not contain what this fragment
-    reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
-    afterwards. returned a (null), along Func`3, angleDegrees 0, angleFrom ReferencePlane,
-    angleTarget 0, angleTo ReferencePlane, angleTolerance 0.000174532925199433, angular true,
-    axisOf Func`2, axisWords 3 item(s) [left-right, front-back, height], b (null), centre
-    (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
-    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
-    Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB, deg Func`2, distanceMm
-    0, equalised false, findings 1 item(s) [Nothing was made. "Center (Front/Back)" and "Arrow
-    Slope" me...], flags BindingFlags, freeEnd , halfMillimetre 0.00164041994750656, invariant
-    CultureInfo, isAngle Func`2, isLength Func`2, labelled , mm Func`2, named Func`2, notAFamily
-    false, ownName Func`2, parameter FamilyParameter, pinFreeEnd false, pinnedEnd , refused
-    Nothing was made. "Center (Front/Back)" and "Arrow Slope" meet at 30 degrees (150 on the
-    other side) and "Wrong Angle" holds 45 degrees in type "Test". Labelling now would TURN
-    a plane to that value. Set it to 30 or 150 first with SET_FAMILY_TYPE_VALUES, or name
-    the planes that make that angle., revitAssembly RuntimeAssembly, sameKind Func`3, view
-    ViewPlan. inputs came fromPlane as given; toPlane as given; parameterName as given; centrePlane
-    as given; pinFreeEnd not given - false (optional). on Heron Link Angle Test
+    Func`2, labelled Width drives "Left" to "Right" in place of "Length", reading 762 mm,
+    mm Func`2, named Func`2, notAFamily false, ownName Func`2, parameter FamilyParameter,
+    pinFreeEnd false, pinnedEnd , refused (null), relabelExisting true, relabelTarget Dimension,
+    replacedLabel Length, revitAssembly RuntimeAssembly, sameKind Func`3, view (null). inputs
+    came fromPlane as given; toPlane as given; parameterName as given; centrePlane not given
+    - "", the card's own default (optional); pinFreeEnd not given - false (optional); relabelExisting
+    as given. on rac_basic_sample_family
+  negative_case: run with fromPlane=Left, toPlane=Right, parameterName=Width, relabelExisting=false
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    a Tuple`5, along Func`3, angleDegrees 0, angleFrom (null), angleTarget 0, angleTo (null),
+    angleTolerance 0.000174532925199433, angular false, axisOf Func`2, axisWords 3 item(s)
+    [left-right, front-back, height], b Tuple`5, centre (null), clearing false, datums 8 item(s)
+    [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    ...], dbNamespace Autodesk.Revit.DB, deg Func`2, distanceMm 0, equalised false, findings
+    1 item(s) [Nothing was made. A dimension labelled "Length" already meas...], flags BindingFlags,
+    freeEnd , halfMillimetre 0.00164041994750656, invariant CultureInfo, isAngle Func`2, isLength
+    Func`2, labelled , mm Func`2, named Func`2, notAFamily false, ownName Func`2, parameter
+    FamilyParameter, pinFreeEnd false, pinnedEnd , refused Nothing was made. A dimension labelled
+    "Length" already measures "Left" to "Right". A second label on the same two planes would
+    fight it as soon as either parameter changes. relabelExisting=true changes that dimension's
+    label instead., relabelExisting false, relabelTarget (null), replacedLabel , revitAssembly
+    RuntimeAssembly, sameKind Func`3, view (null). inputs came fromPlane as given; toPlane
+    as given; parameterName as given; centrePlane not given - "", the card's own default (optional);
+    pinFreeEnd not given - false (optional); relabelExisting as given. on rac_basic_sample_family
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: a07fd2d67c53ba41
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 200030e000134af3
   releases:
   - release: '2024'
     date: '2026-11-12'
@@ -317,40 +325,40 @@ proof:
       one (row 15)
     positive_case: run as it would normally be run - run inside a transaction, and Revit reported
       the transaction group ROLLED BACK afterwards. returned a (null), along Func`3, angleDegrees
-      150, angleFrom ReferencePlane, angleTarget 2.61799387799149, angleTo ReferencePlane, angleTolerance
-      0.000174532925199433, angular true, axisOf Func`2, axisWords 3 item(s) [left-right, front-back,
-      height], b (null), centre (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+      150, angleFrom ReferencePlane, angleTarget 2.61799387799149, angleTo ReferencePlane,
+      angleTolerance 0.000174532925199433, angular true, axisOf Func`2, axisWords 3 item(s)
+      [left-right, front-back, height], b (null), centre (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane,
       Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
       (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB,
-      deg Func`2, distanceMm 0, equalised false, findings 3 item(s) ["Center (Front/Back)" is
-      pinned and defines the origin, so a..., Arrow Back Angle drives the angle between "Center
-      (Front/Bac..., The planes now follow "Arrow Back Angle". Geometry follows o...], flags
-      BindingFlags, freeEnd , halfMillimetre 0.00164041994750656, invariant CultureInfo, isAngle
-      Func`2, isLength Func`2, labelled Arrow Back Angle drives the angle between "Center (Front/Back)"
-      and "Arrow Slope", reading 150 degrees, mm Func`2, named Func`2, notAFamily false, ownName
-      Func`2, parameter FamilyParameter, pinFreeEnd false, pinnedEnd , refused (null), revitAssembly
-      RuntimeAssembly, sameKind Func`3, view ViewPlan. inputs came fromPlane as given; toPlane
-      as given; parameterName as given; centrePlane as given; pinFreeEnd not given - false (optional).
-      on R24 Generic
+      deg Func`2, distanceMm 0, equalised false, findings 3 item(s) ["Center (Front/Back)"
+      is pinned and defines the origin, so a..., Arrow Back Angle drives the angle between
+      "Center (Front/Bac..., The planes now follow "Arrow Back Angle". Geometry follows o...],
+      flags BindingFlags, freeEnd , halfMillimetre 0.00164041994750656, invariant CultureInfo,
+      isAngle Func`2, isLength Func`2, labelled Arrow Back Angle drives the angle between
+      "Center (Front/Back)" and "Arrow Slope", reading 150 degrees, mm Func`2, named Func`2,
+      notAFamily false, ownName Func`2, parameter FamilyParameter, pinFreeEnd false, pinnedEnd
+      , refused (null), revitAssembly RuntimeAssembly, sameKind Func`3, view ViewPlan. inputs
+      came fromPlane as given; toPlane as given; parameterName as given; centrePlane as given;
+      pinFreeEnd not given - false (optional). on R24 Generic
     negative_case: run with fromPlane=Center (Front/Back), toPlane=Arrow Slope, parameterName=Wrong
       Angle, centrePlane= instead - chosen because it should not contain what this fragment
-      reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
-      afterwards. returned a (null), along Func`3, angleDegrees 0, angleFrom ReferencePlane,
-      angleTarget 0, angleTo ReferencePlane, angleTolerance 0.000174532925199433, angular true,
-      axisOf Func`2, axisWords 3 item(s) [left-right, front-back, height], b (null), centre
-      (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+      reports - run inside a transaction, and Revit reported the transaction group ROLLED
+      BACK afterwards. returned a (null), along Func`3, angleDegrees 0, angleFrom ReferencePlane,
+      angleTarget 0, angleTo ReferencePlane, angleTolerance 0.000174532925199433, angular
+      true, axisOf Func`2, axisWords 3 item(s) [left-right, front-back, height], b (null),
+      centre (null), datums 11 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
       (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
       Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB, deg Func`2, distanceMm
-      0, equalised false, findings 1 item(s) [Nothing was made. "Center (Front/Back)" and "Arrow
-      Slope" me...], flags BindingFlags, freeEnd , halfMillimetre 0.00164041994750656, invariant
-      CultureInfo, isAngle Func`2, isLength Func`2, labelled , mm Func`2, named Func`2, notAFamily
-      false, ownName Func`2, parameter FamilyParameter, pinFreeEnd false, pinnedEnd , refused
-      Nothing was made. "Center (Front/Back)" and "Arrow Slope" meet at 30 degrees (150 on the
-      other side) and "Wrong Angle" holds 45 degrees in type "Test". Labelling now would TURN
-      a plane to that value. Set it to 30 or 150 first with SET_FAMILY_TYPE_VALUES, or name
-      the planes that make that angle., revitAssembly RuntimeAssembly, sameKind Func`3, view
-      ViewPlan. inputs came fromPlane as given; toPlane as given; parameterName as given; centrePlane
-      as given; pinFreeEnd not given - false (optional). on R24 Generic
+      0, equalised false, findings 1 item(s) [Nothing was made. "Center (Front/Back)" and
+      "Arrow Slope" me...], flags BindingFlags, freeEnd , halfMillimetre 0.00164041994750656,
+      invariant CultureInfo, isAngle Func`2, isLength Func`2, labelled , mm Func`2, named
+      Func`2, notAFamily false, ownName Func`2, parameter FamilyParameter, pinFreeEnd false,
+      pinnedEnd , refused Nothing was made. "Center (Front/Back)" and "Arrow Slope" meet at
+      30 degrees (150 on the other side) and "Wrong Angle" holds 45 degrees in type "Test".
+      Labelling now would TURN a plane to that value. Set it to 30 or 150 first with SET_FAMILY_TYPE_VALUES,
+      or name the planes that make that angle., revitAssembly RuntimeAssembly, sameKind Func`3,
+      view ViewPlan. inputs came fromPlane as given; toPlane as given; parameterName as given;
+      centrePlane as given; pinFreeEnd not given - false (optional). on R24 Generic
     fingerprint: a07fd2d67c53ba41
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

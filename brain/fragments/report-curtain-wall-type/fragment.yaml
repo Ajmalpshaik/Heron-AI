@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -179,58 +179,63 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-24'
+  date: '2026-12-05'
   by: Ajmal PS
-  model: Night Rig 1124, Revit 2024, session 26904 - the count is NOT recorded because 2,021
-    elements was measured on M_Desk, the document in front, and this ran against another one
-    (row 15)
+  model: S1205 Blank (6,104 elements), Revit 2024, session 14992
   positive_case: 'run as it would normally be run. returned MillimetresPerFoot 304.8, adjustIds
-    2 item(s) [CURTAINGRID_ADJUST_BORDER_VERT, CURTAINGRID_ADJUST_BORDER_HORIZ], automaticallyEmbed
-    yes, directions 2 item(s) [vertical, horizontal], findings 3 item(s) [''Curtain Wall:
-    Storefront'' is used by 0 walls in this model ..., 2 of 2 directions laid out with grid
-    lines, 6 of 6 mullion p..., Automatically Embed (Type Properties > Construction): ticked...],
-    fullName Func`2, gridsLaidOut 2, joinCondition ''Vertical Grid Continuous'' (Revit''s
-    value 1, read by AUTO_JOIN_CONDITION_WALL), label Curtain Wall: Storefront, layoutIds
-    2 item(s) [SPACING_LAYOUT_VERT, SPACING_LAYOUT_HORIZ], layoutShown 5 item(s) [None, Fixed
-    Distance, Fixed Number, ...], layoutValues 5 item(s) [0, 1, 2, ...], layoutWords 5 item(s)
-    [none, fixed distance, fixed number, ...], layoutsDisagreeing 0 item(s), mullionIds 6
-    item(s) [AUTO_MULLION_INTERIOR_VERT, AUTO_MULLION_BORDER1_VERT, AUTO_MULLION_BORDER2_VERT,
-    ...], mullionPositions 3 item(s) [interior, border 1, border 2], mullionPositionsFilled
-    6, plain Func`2, refused , settings vertical grid: layout Maximum Spacing (Revit''s value
-    3, shown as ''Maximum Spacing''); spacing 1524.0 mm; adjust for mullion size no. vertical
-    mullions: interior ''Rectangular Mullion: 50 x 150mm'', border 1 ''Rectangular Mullion:
-    50 x 150mm'', border 2 ''Rectangular Mullion: 50 x 150mm'' | horizontal grid: layout Fixed
-    Distance (Revit''s value 1, shown as ''Fixed Distance''); spacing 2400.0 mm; adjust for
-    mullion size no. horizontal mullions: interior ''Rectangular Mullion: 50 x 150mm'', border
-    1 ''Rectangular Mullion: 50 x 150mm'', border 2 ''Rectangular Mullion: 50 x 150mm'' |
-    construction: automatically embed yes; join condition ''Vertical Grid Continuous'' (Revit''s
-    value 1, read by AUTO_JOIN_CONDITION_WALL), spacingIds 2 item(s) [SPACING_LENGTH_VERT,
-    SPACING_LENGTH_HORIZ], wallsOfType 0. inputs came curtainWallType as given. on Night Rig
-    1124'
-  negative_case: 'run with curtainWallType=Generic - 200mm instead - chosen because it should
-    not contain what this fragment reports. returned MillimetresPerFoot 304.8, adjustIds 2
-    item(s) [CURTAINGRID_ADJUST_BORDER_VERT, CURTAINGRID_ADJUST_BORDER_HORIZ], automaticallyEmbed
-    , directions 2 item(s) [vertical, horizontal], findings 1 item(s) [''Basic Wall: Generic
-    - 200mm'' is a basic wall type, not a cu...], fullName Func`2, gridsLaidOut 0, joinCondition
-    , label Basic Wall: Generic - 200mm, layoutIds 2 item(s) [SPACING_LAYOUT_VERT, SPACING_LAYOUT_HORIZ],
+    2 item(s) [Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[]],
+    answeredBy 0 item(s), automaticallyEmbed yes, curtainSystemType (null), directions 2 item(s)
+    [vertical, horizontal], findings 3 item(s) [''Curtain Wall: M_Storefront'' is used by
+    2 walls in this mode..., 2 of 2 directions laid out with grid lines, 6 of 6 mullion p...,
+    Automatically Embed (Type Properties > Construction): ticked...], firstOn Func`2, fullName
+    Func`2, gridsLaidOut 2, isSystem false, joinCondition ''Vertical Grid Continuous'' (Revit''s
+    value 1, read by AUTO_JOIN_CONDITION_WALL), label Curtain Wall: M_Storefront, layoutIds
+    2 item(s) [Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[]],
     layoutShown 5 item(s) [None, Fixed Distance, Fixed Number, ...], layoutValues 5 item(s)
     [0, 1, 2, ...], layoutWords 5 item(s) [none, fixed distance, fixed number, ...], layoutsDisagreeing
     0 item(s), mullionIds 6 item(s) [AUTO_MULLION_INTERIOR_VERT, AUTO_MULLION_BORDER1_VERT,
     AUTO_MULLION_BORDER2_VERT, ...], mullionPositions 3 item(s) [interior, border 1, border
-    2], mullionPositionsFilled 0, plain Func`2, refused ''Basic Wall: Generic - 200mm'' is
-    a basic wall type, not a curtain wall type - it has no curtain grid or mullions to read.
-    REPORT_COMPOUND_STRUCTURE reads a layered wall''s build-up, settings , spacingIds 2 item(s)
-    [SPACING_LENGTH_VERT, SPACING_LENGTH_HORIZ], wallsOfType 0. inputs came curtainWallType
-    as given. on Night Rig 1124'
+    2], mullionPositionsFilled 6, placedWord wall, plain Func`2, refused , settings vertical
+    grid: layout Maximum Spacing (Revit''s value 3, shown as ''Maximum Spacing''); spacing
+    1500.0 mm; adjust for mullion size no. vertical mullions: interior ''Rectangular Mullion:
+    65 x 125mm rectangular'', border 1 ''Rectangular Mullion: 65 x 125mm rectangular'', border
+    2 ''Rectangular Mullion: 65 x 125mm rectangular'' | horizontal grid: layout Fixed Distance
+    (Revit''s value 1, shown as ''Fixed Distance''); spacing 2400.0 mm; adjust for mullion
+    size no. horizontal mullions: interior ''Rectangular Mullion: 65 x 125mm rectangular'',
+    border 1 ''Rectangular Mullion: 65 x 125mm rectangular'', border 2 ''Rectangular Mullion:
+    65 x 125mm rectangular'' | construction: automatically embed yes; join condition ''Vertical
+    Grid Continuous'' (Revit''s value 1, read by AUTO_JOIN_CONDITION_WALL), spacingIds 2 item(s)
+    [Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[]], target WallType,
+    wallsOfType 2. inputs came curtainWallType as given; curtainSystemType not given - null
+    (optional). on S1205 Blank'
+  negative_case: 'run with curtainWallType=Generic - 200mm instead - chosen because it should
+    not contain what this fragment reports. returned MillimetresPerFoot 304.8, adjustIds 2
+    item(s) [Autodesk.Revit.DB.BuiltInParameter[], Autodesk.Revit.DB.BuiltInParameter[]],
+    answeredBy 0 item(s), automaticallyEmbed , curtainSystemType (null), directions 2 item(s)
+    [vertical, horizontal], findings 1 item(s) [''Basic Wall: Generic - 200mm'' is a basic
+    wall type, not a cu...], firstOn Func`2, fullName Func`2, gridsLaidOut 0, isSystem false,
+    joinCondition , label Basic Wall: Generic - 200mm, layoutIds 2 item(s) [Autodesk.Revit.DB.BuiltInParameter[],
+    Autodesk.Revit.DB.BuiltInParameter[]], layoutShown 5 item(s) [None, Fixed Distance, Fixed
+    Number, ...], layoutValues 5 item(s) [0, 1, 2, ...], layoutWords 5 item(s) [none, fixed
+    distance, fixed number, ...], layoutsDisagreeing 0 item(s), mullionIds 6 item(s) [AUTO_MULLION_INTERIOR_VERT,
+    AUTO_MULLION_BORDER1_VERT, AUTO_MULLION_BORDER2_VERT, ...], mullionPositions 3 item(s)
+    [interior, border 1, border 2], mullionPositionsFilled 0, placedWord wall, plain Func`2,
+    refused ''Basic Wall: Generic - 200mm'' is a basic wall type, not a curtain wall type
+    - it has no curtain grid or mullions to read. REPORT_COMPOUND_STRUCTURE reads a layered
+    wall''s build-up, settings , spacingIds 2 item(s) [Autodesk.Revit.DB.BuiltInParameter[],
+    Autodesk.Revit.DB.BuiltInParameter[]], target WallType, wallsOfType 0. inputs came curtainWallType
+    as given; curtainSystemType not given - null (optional). on S1205 Blank'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
     revit_release: '2024'
     revit_build: 24.3.60.12
-    addin_version: 0.3.0.0
-    addin_hash: b5c1b9426090689f
-  fingerprint: 67f030e83d38f3b9
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: read
+  covers: implementation and contract
+  fingerprint: b81191a95cad42b4
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
