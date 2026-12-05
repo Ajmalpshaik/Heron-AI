@@ -38,3 +38,5 @@ import id 1021762 - never a live project. Changes ON.
 **After the runs:** write each result into this file - Revit release, model, date, what came back - and
 strike an id at both ends (`~~**RN1**~~`) when it held. A failure stays, says what failed, and a wrong piece
 of code becomes a row in the register.
+
+**Signed 2026-12-05 night (Revit 2024, session 9636, "S1205 Blank").** RN4's run repeated for a proof: the ACIS DWG imported by `import-cad` (import 1597996), `validate --write` rolled back - `created` 28, 22 pieces skipped (17 no volume, 5 inside out), the same counts as RN3 and RN4; negative `category=Text Notes` refused, `created` 0. Signed by Ajmal PS on his standing word; `convert-cad-to-directshape` PROVEN at version 2. A line-only DWG (*Linked Room WSHP*) makes nothing - 91 pieces with no faces - and says to ask for 3D solids.
