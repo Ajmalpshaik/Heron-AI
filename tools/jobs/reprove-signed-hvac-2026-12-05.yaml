@@ -1,0 +1,75 @@
+# RE-PROVE THE SIGNED CARDS, part 1 - Revit 2024, Snowdon Towers Sample HVAC (2026-12-05).
+#
+# Cards `python tools/check-signatures.py` listed STALE (signed, then impl/ changed) on 2026-12-05,
+# arranged on Revit's own sample "Snowdon Towers Sample HVAC" (opened from
+# C:\Program Files\Autodesk\Revit 2024\Samples, never saved; six links loaded, NOT workshared) and
+# "S1205 Blank" (a new project from Default-Multi-Discipline_Metric.rte, saved under
+# %TEMP%\heron-work\session-1205, no links). Every run is rolled back.
+#
+#     python tools/batch-prove.py tools/jobs/reprove-signed-hvac-2026-12-05.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/reprove-signed-hvac-2026-12-05.yaml --unattended --session <2024 pid> --report <json>
+
+model: "Snowdon Towers Sample HVAC (Revit 2024 sample, 9,628 elements, six links) and S1205 Blank (new metric project)"
+
+defaults:
+  setup: []
+
+jobs:
+  - fragment: check-link-coordinates
+    in: "Snowdon Towers Sample HVAC"
+    expect: coordinates
+    set: {toleranceMm: 0}
+    negative-in: "S1205 Blank"
+    negative-set: {toleranceMm: 0}
+    note: >
+      Version 2. Positive: the six links' placements, each with its coordinates. Negative: a new
+      project with nothing linked - `coordinates` empty.
+
+  - fragment: reload-links
+    in: "Snowdon Towers Sample HVAC"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: done
+    set: {category: "RVT Links", unload: false}
+    negative-set: {category: "Ducts", inViewOnly: "FloorPlan: M1", unload: false}
+    note: >
+      Version 3, as stale-reprove-2026-12-03's B3 on the sample itself. Positive: the six links
+      reloaded, `done` 6. Negative, the 22 ducts in M1: done 0, the ducts in `notLinks`.
+
+  - fragment: count-by-spatial-container
+    in: "Snowdon Towers Sample HVAC"
+    setup: [filter-elements-by-category, set-selection]
+    expect: elementContainers
+    set: {categories: "Mechanical Equipment", inViewOnly: "FloorPlan: L3", containerKind: space, includeLinks: false}
+    negative-set: {categories: "Mechanical Equipment", inViewOnly: "FloorPlan: L3", containerKind: "ZZZNOTHINGHERE", includeLinks: false}
+    note: >
+      Version 5. Positive: the 10 mechanical equipment items in L3 counted by the space each sits
+      in - all 10 land in one (two above their space's volume, counted in the space below). The
+      10 air terminals in M1 were tried first and landed in NO space (M1's terminals sit outside
+      every space), which is no positive. Negative: the same equipment, a container kind it does
+      not know - nothing counted, nothing listed.
+
+  - fragment: delete-elements
+    in: "Snowdon Towers Sample HVAC"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: deleted
+    set: {category: "Air Terminals", inViewOnly: "FloorPlan: M1", expectedCount: 13}
+    negative-set: {category: "Air Terminals", inViewOnly: "FloorPlan: M1", expectedCount: 3}
+    note: >
+      Version 6. Positive: the 10 terminals in M1. Revit's own delete of them takes 13 (the first
+      run, with 10, stopped before the delete and named the 3 more), so the yes names 13 - deleted
+      13, rolled back. Negative: the same 10 with a yes that named 3 - Revit's count differs, so
+      NOTHING is deleted and the refusal says why.
+
+  - fragment: sync-spaces-with-linked-rooms
+    in: "Snowdon Towers Sample HVAC"
+    write: true
+    expect: renamed
+    set: {linkName: "Snowdon Towers Sample Architectural.rvt", phaseName: "New Construction", updateNames: true}
+    negative-set: {linkName: "No Such Link.rvt", phaseName: "New Construction", updateNames: true}
+    note: >
+      Version 3. Positive: the spaces whose number or name DIFFERS from the linked room under them
+      renamed (updateNames true). The first run, updateNames false, made 10 spaces with NO AREA
+      and counted none as made, so `created` is not the result asked for here. Negative:
+      a link the model has not got - refused, created 0.

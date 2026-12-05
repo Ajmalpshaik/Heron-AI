@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -170,52 +170,59 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-12-03'
+  date: '2026-12-05'
   by: Ajmal PS
-  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
+  model: Snowdon Towers Sample HVAC, Revit 2024, session 14992 - the count is NOT recorded
+    because 3,410 elements was measured on S1205 Mech, the document in front, and this ran
+    against another one (row 15)
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
     filter-elements-by-category, set-selection with this phase''s own values. returned aboveItsVolume
-    0, boxCache 1 entry(ies), boxOf Func`2, chooseAmong Func`4, findings 5 item(s) [61 element(s)
-    counted by room: 60 landed in one, 1 did not. ...,   Mezzanine Dining 200                           58,   Studio
-    Unit 203                                2, ...], groupCounts 3 item(s) [2, 58, 1], groupFor
-    Func`2, groupNames 3 item(s) [Studio Unit 203, Mezzanine Dining 200, (in no room)], includeLinks
-    false, kind room, labelOf Func`2, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s),
-    linkTypes 0 item(s), linkedLanded 0, linkedMatches 1 item(s) [Host model only - links
-    not read], linkedRooms 0 item(s), linkedRoomsFrom 0 item(s), linkedRoomsTo 0 item(s),
-    linkedSkipped 0, linkedSpaces 0 item(s), linkedSpacesFrom 0 item(s), linkedSpacesTo 0
-    item(s), linkedTotal 0, linksSearched 0, nestedLinks 0, notLoaded 0 item(s), otherStoreyOnly
-    1, placed 60, pointOf Func`2, rooms 54 item(s) [Stair S1, Stair S3, Stair S2, ...], skippedContainers
-    0, spaces 0 item(s), storeyCache 1 entry(ies), storeyElevationsIn Func`2, storeyOf Func`2,
-    tiesTakenFirst 0, tolerance 0.00328083989501312, unplaced 1. inputs came elements from
-    the selection (61); containerKind as given; includeLinks not given - false (optional).
-    on Snowdon Towers Sample Architectural'
-  negative_case: 'run with categories=Furniture, containerKind=ZZZNOTHINGHERE, inViewOnly=FloorPlan:
-    L2 instead - chosen because it should not contain what this fragment reports - the arrangement
-    was re-made first by running filter-elements-by-category, set-selection with this phase''s
-    own values. returned aboveItsVolume 0, boxCache 0 entry(ies), boxOf Func`2, chooseAmong
-    Func`4, findings 2 item(s) [0 element(s) counted by (nothing): 0 landed in one, 0 did
-    no..., ''ZZZNOTHINGHERE'' is not a container this fragment knows. It ...], groupCounts
-    0 item(s), groupFor Func`2, groupNames 0 item(s), includeLinks false, kind zzznothinghere,
-    labelOf Func`2, linkBlocked , linkDocs 0 item(s), linkPlacements 0 item(s), linkTypes
-    0 item(s), linkedLanded 0, linkedMatches 1 item(s) [Host model only - links not read],
-    linkedRooms 0 item(s), linkedRoomsFrom 0 item(s), linkedRoomsTo 0 item(s), linkedSkipped
-    0, linkedSpaces 0 item(s), linkedSpacesFrom 0 item(s), linkedSpacesTo 0 item(s), linkedTotal
-    0, linksSearched 0, nestedLinks 0, notLoaded 0 item(s), otherStoreyOnly 0, placed 0, pointOf
-    Func`2, rooms 0 item(s), skippedContainers 0, spaces 0 item(s), storeyCache 0 entry(ies),
-    storeyElevationsIn Func`2, storeyOf Func`2, tiesTakenFirst 0, tolerance 0.00328083989501312,
-    unplaced 0. inputs came elements from the selection (61); containerKind as given; includeLinks
-    not given - false (optional). on Snowdon Towers Sample Architectural'
+    2, boxCache 1 entry(ies), boxOf Func`2, chooseAmong Func`4, elementContainers 10 item(s)
+    [Mechanical Equipment - Heat Recovery Unit (HRU) (id 1366299)..., Mechanical Equipment
+    - Heat Recovery Unit (HRU) (id 1367115)..., Mechanical Equipment - Heat Recovery Unit
+    (HRU) (id 1367128)..., ...], findings 11 item(s) [10 element(s) counted by space: 10 landed
+    in one, 0 did not....,   Office Unit 301                                2,   Two Story
+    Studio Unit 204                      1, ...], groupCounts 9 item(s) [1, 1, 1, ...], groupFor
+    Func`2, groupNames 9 item(s) [Two Story Studio Unit 204, Live/Work Unit 303, Residential
+    Lobby 106, ...], includeLinks false, kind space, labelOf Func`2, linkBlocked , linkDocs
+    0 item(s), linkPlacements 0 item(s), linkTypes 0 item(s), linkedLanded 0, linkedMatches
+    1 item(s) [Host model only - links not read], linkedRooms 0 item(s), linkedRoomsFrom 0
+    item(s), linkedRoomsTo 0 item(s), linkedSkipped 0, linkedSpaces 0 item(s), linkedSpacesFrom
+    0 item(s), linkedSpacesTo 0 item(s), linkedTotal 0, linksSearched 0, listedLimit 500,
+    nestedLinks 0, notListed 0, notLoaded 0 item(s), otherStoreyOnly 0, placed 10, pointOf
+    Func`2, rooms 0 item(s), skippedContainers 0, spaces 67 item(s) [Electrical 201, Corridor
+    200, Live/Work Unit 202, ...], storeyCache 1 entry(ies), storeyElevationsIn Func`2, storeyOf
+    Func`2, tiesTakenFirst 0, tolerance 0.00328083989501312, unplaced 0. inputs came elements
+    from the selection (10); containerKind as given; includeLinks as given. on Snowdon Towers
+    Sample HVAC'
+  negative_case: 'run with categories=Mechanical Equipment, containerKind=ZZZNOTHINGHERE,
+    inViewOnly=FloorPlan: L3, includeLinks=False instead - chosen because it should not contain
+    what this fragment reports - the arrangement was re-made first by running filter-elements-by-category,
+    set-selection with this phase''s own values. returned aboveItsVolume 0, boxCache 0 entry(ies),
+    boxOf Func`2, chooseAmong Func`4, elementContainers 0 item(s), findings 2 item(s) [0 element(s)
+    counted by (nothing): 0 landed in one, 0 did no..., ''ZZZNOTHINGHERE'' is not a container
+    this fragment knows. It ...], groupCounts 0 item(s), groupFor Func`2, groupNames 0 item(s),
+    includeLinks false, kind zzznothinghere, labelOf Func`2, linkBlocked , linkDocs 0 item(s),
+    linkPlacements 0 item(s), linkTypes 0 item(s), linkedLanded 0, linkedMatches 1 item(s)
+    [Host model only - links not read], linkedRooms 0 item(s), linkedRoomsFrom 0 item(s),
+    linkedRoomsTo 0 item(s), linkedSkipped 0, linkedSpaces 0 item(s), linkedSpacesFrom 0 item(s),
+    linkedSpacesTo 0 item(s), linkedTotal 0, linksSearched 0, listedLimit 500, nestedLinks
+    0, notListed 0, notLoaded 0 item(s), otherStoreyOnly 0, placed 0, pointOf Func`2, rooms
+    0 item(s), skippedContainers 0, spaces 0 item(s), storeyCache 0 entry(ies), storeyElevationsIn
+    Func`2, storeyOf Func`2, tiesTakenFirst 0, tolerance 0.00328083989501312, unplaced 0.
+    inputs came elements from the selection (10); containerKind as given; includeLinks as
+    given. on Snowdon Towers Sample HVAC'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
     revit_release: '2024'
     revit_build: 24.3.60.12
-    addin_version: 0.4.0.0
-    addin_hash: 2dfd263549b9bb30
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
   path: read
   covers: implementation and contract
-  fingerprint: 767de10f9afa06fc
+  fingerprint: 728ea0d1ec1839f8
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

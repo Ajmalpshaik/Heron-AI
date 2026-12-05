@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -236,47 +236,50 @@ contract:
       type: string
 
 proof:
-  date: '2026-11-26'
+  date: '2026-12-05'
   by: Ajmal PS
-  model: on-mep, Revit 2020, session 27788 - the count is NOT recorded because 1,560 elements
-    was measured on qs-scratch, the document in front, and this ran against another one (row
-    15)
+  model: Snowdon Towers Sample HVAC, Revit 2024, session 14992 - the count is NOT recorded
+    because 6,007 elements was measured on S1205 Blank, the document in front, and this ran
+    against another one (row 15)
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
     filter-elements-by-category, set-selection with this phase''s own values - run inside
     a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    alsoWent 3, askedFor 78, askedForms HashSet`1, askedIds 78 item(s) [573789, 573790, 573791,
-    ...], attachedBefore , candidates 0 item(s), countChecked Revit''s own trial of this delete
-    takes 81 element(s) - the count the yes named - checked before anything was deleted.,
-    deleteNow 78 item(s) [573789, 573790, 573791, ...], deleted 81 item(s) [573789, 573790,
-    573791, ...], deletedByCategory 81 deleted. Asked for 78: Rooms 78. Also went 3: (no category)
-    Element 3. Each was read before the delete, from Revit''s own trial of it; every id is
-    in deletedWhat., deletedWhat 81 entry(ies), detachedWalls 0 item(s), expectedCount 81,
-    hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete 81 item(s) [System.String[],
-    System.String[], System.String[], ...], refused 0 item(s), refusedWhy , wallsNote . inputs
-    came elements from the selection (78); expectedCount as given. on on-mep'
-  negative_case: 'run against ''on-mep'' with category=Rooms, expectedCount=80 instead - chosen
-    because it should not contain what this fragment reports - the arrangement was re-made
-    first by running filter-elements-by-category, set-selection with this phase''s own values
-    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
-    returned alsoWent 0, askedFor 78, askedForms HashSet`1, askedIds 78 item(s) [573789, 573790,
-    573791, ...], attachedBefore , candidates 0 item(s), countChecked , deleteNow 0 item(s),
-    deleted 0 item(s), deletedByCategory , deletedWhat 0 entry(ies), detachedWalls 0 item(s),
-    expectedCount 80, hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete 0 item(s),
-    refused 78 item(s) [573789, 573790, 573791, ...], refusedWhy STOPPED BEFORE THE DELETE
-    - NOTHING HAS BEEN DELETED. The yes named 80 element(s); Revit''s own delete of the 78
-    asked for takes 81 - by category: Rooms 78, (no category) Element 3. 3 more than the 78
-    asked for would go: 580983, 580984, 580982. Name what really goes to the modeller and
-    ask again, with expectedCount=81, wallsNote . inputs came elements from the selection
-    (78); expectedCount as given. on on-mep'
+    alsoWent 0, askedFor 10, askedForms HashSet`1, askedIds 10 item(s) [1449300, 1449341,
+    1449397, ...], attachedBefore , candidates 0 item(s), countChecked Revit''s own trial
+    of this delete takes 13 element(s) - the count the yes named - checked before anything
+    was deleted., deleteNow 10 item(s) [1449300, 1449341, 1449397, ...], deleted 10 item(s)
+    [1449300, 1449341, 1449397, ...], deletedByCategory 10 deleted. Asked for 10: Air Terminals
+    10. Nothing else went. Each was read before the delete, from Revit''s own trial of it;
+    every id is in deletedWhat., deletedWhat 10 entry(ies), detachedWalls 0 item(s), expectedCount
+    13, hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete 10 item(s) [System.String[],
+    System.String[], System.String[], ...], refused 0 item(s), refusedReasons 0 item(s), refusedWhy
+    , wallsNote . inputs came elements from the selection (10); expectedCount as given. on
+    Snowdon Towers Sample HVAC'
+  negative_case: 'run with category=Air Terminals, expectedCount=3, inViewOnly=FloorPlan:
+    M1 instead - chosen because it should not contain what this fragment reports - the arrangement
+    was re-made first by running filter-elements-by-category, set-selection with this phase''s
+    own values - run inside a transaction, and Revit reported the transaction group ROLLED
+    BACK afterwards. returned alsoWent 0, askedFor 10, askedForms HashSet`1, askedIds 10 item(s)
+    [1449300, 1449341, 1449397, ...], attachedBefore , candidates 0 item(s), countChecked
+    , deleteNow 0 item(s), deleted 0 item(s), deletedByCategory , deletedWhat 0 entry(ies),
+    detachedWalls 0 item(s), expectedCount 3, hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete
+    0 item(s), refused 10 item(s) [1449300, 1449341, 1449397, ...], refusedReasons 0 item(s),
+    refusedWhy STOPPED BEFORE THE DELETE - NOTHING HAS BEEN DELETED. The yes named 3 element(s);
+    Revit''s own delete of the 10 asked for takes 13 - by category: Air Terminals 10, NOT
+    READ 3. 3 more than the 10 asked for would go: 1542955, 1542956, 1542957. Name what really
+    goes to the modeller and ask again, with expectedCount=13, wallsNote . inputs came elements
+    from the selection (10); expectedCount as given. on Snowdon Towers Sample HVAC'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2020'
-    revit_build: 20191106_1200(x64)
-    addin_version: 0.3.0.0
-    addin_hash: df0d401c52ca05f4
-  fingerprint: bb67a9baa0830c77
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 0f1f5c848680af68
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
