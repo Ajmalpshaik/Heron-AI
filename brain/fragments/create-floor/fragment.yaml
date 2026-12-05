@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -189,18 +189,12 @@ contract:
     - name: findings
       type: IList<string>
 
-proof-held: >
-  VERSION 5 (2026-12-03, row 5b-1529, issue #919): impl/ changed - the
-  structural input - so the proof below is version 4's record and no longer
-  describes the code. DRAFT until NEEDS-CHECKING Group RV's RV1 (a structural
-  floor, read back) and RV2 (the negative: a roof type asked for structural,
-  refused; and a plain floor word for word as version 4) are run and signed.
-  Earlier history (row 5b-2095, issue #1545): back to DRAFT on 2026-11-26 on
-  the owner's answer to row 5b-1967 ("Re-run, then sign"), then PROVEN again
-  at version 4 by the proof below, 2026-11-27 (Night OU21, Revit 2020) - a
-  plain floor for its positive, a Foundation Slab refused for its negative.
-  Whether the owner counts that proof as OU21's run is row 5b-2096, his
-  decision.
+# VERSION 5 PROVEN 2026-12-05: NEEDS-CHECKING Group RV's RV1 (a structural floor,
+# Structural read back ticked) and RV2 (a roof type asked for structural, refused)
+# ran 2026-12-04 night and PASSED on Revit 2020 and 2024; the proof below is that
+# version 5 run, signed by Ajmal PS. The hold that waited on them is lifted on his
+# word, 2026-12-05 ("make proven"). Earlier history: row 5b-2095 (issue #1545),
+# row 5b-2096 (his decision on OU21).
 
 proof:
   date: '2026-12-04'
