@@ -128,8 +128,11 @@ def not_proven_on_an_old_proof(slug):
     data = card(slug)
     if (data.get("heron-status") or "") != "PROVEN":
         return bool((data.get("proof-held") or "").strip())
-    allowed, _why = HF.can_promote(frag, "PROVEN")
-    return allowed
+    # Already PROVEN: the proof must be one whose fingerprint matches today's
+    # impl/. can_promote(frag, "PROVEN") cannot say so - it answers "PROVEN is
+    # not ahead of PROVEN" for every PROVEN card, so this check failed the first
+    # card promoted onto its version 5 proof (create-floor, 2026-12-05).
+    return bool(frag.proof) and not frag.proof_is_stale()
 
 
 # --- 1. CREATE_FLOOR, row 5b-1529 ----------------------------------------------
