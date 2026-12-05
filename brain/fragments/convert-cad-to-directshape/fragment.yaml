@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -111,6 +111,45 @@ contract:
       # What happened in the modeller's words: each skip reason with what to
       # do about it, and the first skipped pieces read back (version 2).
       type: IList<string>
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,314 elements), Revit 2024, session 9636
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned category BuiltInCategory,
+    categoryId 1 item(s) [id -2000151], categoryTakesIt true, created 28 item(s) [1597997,
+    1597998, 1597999, ...], cubicMetres Func`2, cubicMetresPerCubicFoot 0.028316846592, findings
+    4 item(s) [1 import(s) read: 28 element(s) made, 22 piece(s) skipped., 17 piece(s) had
+    no faces or no volume - surfaces, not solids..., 5 piece(s) read with a volume below 0
+    - a solid turned insid..., ...], firstRefusal , insideOut 5, leftEmpty 0 item(s), noVolume
+    17, notAnImport 0 item(s), piecesReadBack 5, readBack 5 item(s) [import 1597996: faces
+    1, volume 0 m3, import 1597996: faces 0, volume 0 m3, import 1597996: faces 0, volume
+    0 m3, ...], refused , refusedByRevit 0, skippedSolids 22, unreadable 0. inputs came elements
+    from the selection (1); category as given. on S1205 Blank'
+  negative_case: run with elementIds=1597996, category=Text Notes instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running filter-elements-by-id, set-selection with this phase's own values - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    category BuiltInCategory, categoryId 1 item(s) [id -2000300], categoryTakesIt false, created
+    0 item(s), cubicMetres Func`2, cubicMetresPerCubicFoot 0.028316846592, findings 1 item(s)
+    [Category OST_TextNotes will not hold a direct shape. Every s...], firstRefusal , insideOut
+    0, leftEmpty 0 item(s), noVolume 0, notAnImport 0 item(s), piecesReadBack 5, readBack
+    0 item(s), refused Category OST_TextNotes will not hold a direct shape. Every solid would
+    fail the same way, so nothing was attempted., refusedByRevit 0, skippedSolids 0, unreadable
+    0. inputs came elements from the selection (1); category as given. on S1205 Blank
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 40a0d3b49843f636
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
