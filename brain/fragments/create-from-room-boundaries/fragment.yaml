@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -42,11 +42,14 @@ risk: MODIFY
 # does. The proof block is kept as the record: its fingerprint still matches
 # impl/, and `proof-held:` says why it is not used, so check-signatures reads
 # it as held rather than as a forgotten promotion.
-proof-held: >
-  Back to DRAFT on 2026-11-16, on the owner's answer to row 5b-1643: the
-  2026-10-21 proof ran a floor and made no wall finish, the one thing version 2
-  added. NEEDS-CHECKING Group HX's HX1 to HX3, then a new proof whose positive
-  case makes wall finishes, before it is PROVEN again.
+# PROVEN AGAIN 2026-12-05 on Revit 2024 (session 14992, the scratch rig
+# "S1205 Blank" built as HX0): HX1 and HX2 rolled back gave 9 finish walls in
+# room A and 0 in room B (4 edges skipped: 2 curtain walls, 2 room separation
+# lines); HX3 was kept once through try-once - 9 finish walls, Room Bounding
+# No on all nine, 7 at Base Offset 0 and the strips over the door (2200) and
+# the window (1860), room A still 22 m2. The proof below is that kept run with
+# HX2 as its negative, signed by Ajmal PS on his standing word. The hold of
+# 2026-11-16 (row 5b-1643) is lifted by it.
 
 # VERSION 2 (2026-10-19, row 5b-1255). A WALL TYPE LINES THE ROOM'S WALLS.
 # Floors and ceilings by room were here and proven; wall finishes by room - a
@@ -255,50 +258,54 @@ contract:
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.
-# THE BLOCK BELOW IS HELD, NOT USED, SINCE 2026-11-16 (`proof-held:` above):
-# it is a floor case, and the card is DRAFT until Group HX proves version 2.
-# VERSION 1's PROOF, kept as the record. It describes floors and ceilings only,
-# before wall finishes (row 5b-1255), and is STALE by D-30's fingerprint, so
-# version 2 was DRAFT at the time and a change kept from it was refused (D-117)
-# - floors and ceilings by room included - until NEEDS-CHECKING Group HX is run
-# and signed.
+# THE BLOCK BELOW is the wall-finish proof of 2026-12-05 (Group HX's HX1 to
+# HX3). It replaced the floor-case proof of 2026-10-21, which made no wall
+# finish and was held from 2026-11-16 for that reason.
 proof:
-  date: '2026-10-21'
+  date: '2026-12-05'
   by: Ajmal PS
-  model: Cinematic ID Test (5,262 elements), Revit 2020, session 68704
-  positive_case: run as it would normally be run - the arrangement was re-made first by running
-    select-in-region with this phase's own values - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot 304.8, baseOffset
-    0, ceilingCreate (null), created 1 entry(ies), filteredOut 0, finishSummary , finishType
-    (null), finishWalls 0 item(s), floorNewStyle (null), floorOldStyle RuntimeMethodInfo,
-    heightAboveLevel 0, invariant CultureInfo, isWanted Func`2, joinToHost false, labelOf
-    Func`2, nameOf Func`2, notJoined 0, numberOf Func`2, refused 0 item(s), roomWords 0 item(s),
-    roomsText all, skippedEdges 0, skippedSummary , unenclosed 0 item(s), wantCeiling false,
-    wantFinish false, wantFloor true, withHoles 0 item(s), wordsMatched HashSet`1. inputs
-    came elements from select-in-region (1); hostType as given; heightAboveLevel as given;
-    baseOffset not given - "0", the card's own default (optional); rooms not given - "all",
-    the card's own default (optional); joinToHost not given - false (optional). on Cinematic
-    ID Test
-  negative_case: 'run with heightAboveLevel=0, hostType=Floor: Generic 150mm arranged with
-    categories=Furniture, exact=false, maxMm=-1500,2200,750, minMm=-3600,-2600,0 instead -
-    chosen because it should not contain what this fragment reports - the arrangement was
-    re-made first by running select-in-region with this phase''s own values - run inside a
-    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    MillimetresPerFoot 304.8, baseOffset 0, ceilingCreate (null), created 0 entry(ies), filteredOut
-    0, finishSummary , finishType (null), finishWalls 0 item(s), floorNewStyle (null), floorOldStyle
-    RuntimeMethodInfo, heightAboveLevel 0, invariant CultureInfo, isWanted Func`2, joinToHost
-    false, labelOf Func`2, nameOf Func`2, notJoined 0, numberOf Func`2, refused 10 item(s)
-    [Not a room or space: 989344, Not a room or space: 989521, Not a room or space: 990317,
-    ...], roomWords 0 item(s), roomsText all, skippedEdges 0, skippedSummary , unenclosed
-    0 item(s), wantCeiling false, wantFinish false, wantFloor true, withHoles 0 item(s), wordsMatched
-    HashSet`1. inputs came elements from select-in-region (10); hostType as given; heightAboveLevel
+  model: S1205 Blank (6,104 elements), Revit 2024, session 14992
+  positive_case: 'run ONCE on the live model on 2026-12-05 with NO Keep or Discard box - the
+    owner''s Ask to Delete switch was off in Revit (D-197) - so NOBODY LOOKED at the result
+    in Revit; Revit kept it as one undo step. returned MillimetresPerFoot 304.8, baseOffset
+    0, ceilingCreate RuntimeMethodInfo, created 0 entry(ies), filteredOut 0, finishSummary
+    102 Room: 9 finish walls, a gap at 1 door or opening to the floor, built round 1 window
+    or opening, finishType WallType, finishWalls 9 item(s) [1594222, 1594223, 1594224, ...],
+    floorNewStyle RuntimeMethodInfo, floorOldStyle (null), heightAboveLevel 7.8740157480315,
+    invariant CultureInfo, isWanted Func`2, joinToHost false, labelOf Func`2, nameOf Func`2,
+    notJoined 0, numberOf Func`2, refused 0 item(s), roomWords 0 item(s), roomsText all, skippedEdges
+    0, skippedSummary , unenclosed 0 item(s), wantCeiling false, wantFinish true, wantFloor
+    false, withHoles 0 item(s), wordsMatched HashSet`1. inputs came elements from the selection
+    (1); hostType as given; heightAboveLevel as given; baseOffset not given - "0", the card''s
+    own default (optional); rooms not given - "all", the card''s own default (optional); joinToHost
+    not given - false (optional). on S1205 Blank'
+  negative_case: 'run with minMm=9000,-1000,-1000, maxMm=17000,5000,4000, exact=false, categories=Rooms,
+    hostType=Basic Wall: Finish - Plaster 15mm, heightAboveLevel=2400 instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running select-in-region, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
+    304.8, baseOffset 0, ceilingCreate RuntimeMethodInfo, created 0 entry(ies), filteredOut
+    0, finishSummary 103 Room: 0 finish walls, 4 edges not lined, finishType WallType, finishWalls
+    0 item(s), floorNewStyle RuntimeMethodInfo, floorOldStyle (null), heightAboveLevel 7.8740157480315,
+    invariant CultureInfo, isWanted Func`2, joinToHost false, labelOf Func`2, nameOf Func`2,
+    notJoined 0, numberOf Func`2, refused 0 item(s), roomWords 0 item(s), roomsText all, skippedEdges
+    4, skippedSummary a curtain wall: 2; a room separation line: 2, unenclosed 0 item(s),
+    wantCeiling false, wantFinish true, wantFloor false, withHoles 0 item(s), wordsMatched
+    HashSet`1. inputs came elements from the selection (1); hostType as given; heightAboveLevel
     as given; baseOffset not given - "0", the card''s own default (optional); rooms not given
     - "all", the card''s own default (optional); joinToHost not given - false (optional).
-    on Cinematic ID Test'
+    on S1205 Blank'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 6fc4aa3670f34e0d
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 84463255951e41ff
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
