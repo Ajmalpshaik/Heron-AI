@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -27,6 +27,14 @@ risk: MODIFY
 # ceiling or roof type with structural true is refused by name. Version 4 was
 # PROVEN (the proof below, kept as the record); its C# moved, so this card is
 # DRAFT until NEEDS-CHECKING Group RV (RV1, RV2) is run (D-30).
+# PROVEN AGAIN 2026-12-05 (Group RV, RV7): RV1 and RV2 ran on the 2026-12-04
+# night (Revit 2024 and 2020, rolled back) and the proof below is version 5's,
+# signed as Ajmal PS on his standing word. `proof-held:` (which still described
+# version 4's proof) taken off and the card promoted on his word of 2026-12-05,
+# "Yes, prove it". The same day a plain floor was KEPT once on his own model
+# (try-once, Revit 2024, add-in 0.5.0.0) - its run record runs/create-floor.once.json
+# is on his PC only (proof-drafts/README: run records are not committed).
+# The proof's history before version 5: row 5b-2095 (issue #1545), row 5b-2096.
 #
 # VERSION 4 (2026-11-20, FRAGMENT-ISSUES row 5b-1383) - A FOUNDATION SLAB TYPE
 # IS REFUSED, NAMING CREATE_FOUNDATION_SLAB, and back to DRAFT. A floor type
@@ -188,19 +196,6 @@ contract:
       type: string
     - name: findings
       type: IList<string>
-
-proof-held: >
-  VERSION 5 (2026-12-03, row 5b-1529, issue #919): impl/ changed - the
-  structural input - so the proof below is version 4's record and no longer
-  describes the code. DRAFT until NEEDS-CHECKING Group RV's RV1 (a structural
-  floor, read back) and RV2 (the negative: a roof type asked for structural,
-  refused; and a plain floor word for word as version 4) are run and signed.
-  Earlier history (row 5b-2095, issue #1545): back to DRAFT on 2026-11-26 on
-  the owner's answer to row 5b-1967 ("Re-run, then sign"), then PROVEN again
-  at version 4 by the proof below, 2026-11-27 (Night OU21, Revit 2020) - a
-  plain floor for its positive, a Foundation Slab refused for its negative.
-  Whether the owner counts that proof as OU21's run is row 5b-2096, his
-  decision.
 
 proof:
   date: '2026-12-04'
