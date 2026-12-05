@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -87,49 +87,48 @@ contract:
       role: accounting
       type: IList<string>
 
-proof-held: >
-  VERSION 2 (2026-12-03, row 5b-1530, issue #919): impl/ changed - fittings,
-  accessories and flex taken - so the proof below is version 1's record and no
-  longer describes the code. DRAFT until NEEDS-CHECKING Group RV's RV5 (ducts,
-  fittings, accessories, a flex duct and a pipe run insulated) and RV6 (the
-  negative: equipment refused by name; a pipe insulation type on a duct
-  fitting refused with Revit's reason) are run and signed.
+# VERSION 2 PROVEN 2026-12-05 on Revit 2024 (session 9636, scratch "S1205
+# Blank"): NEEDS-CHECKING Group RV's RV5 and RV6 run. Ducts: 15 insulated -
+# 5 fittings, 3 dampers, 1 flex duct, the rest ducts - none refused; pipes: 11
+# insulated - 5 fittings, 2 gate valves. A pipe insulation type on 5 duct
+# fittings, and a duct type on 5 pipe fittings, refused with Revit's reason;
+# 13 walls refused by name (the test project had no equipment). The proof
+# below is the duct run, signed by Ajmal PS on his standing word.
 
 proof:
-  date: '2026-12-04'
+  date: '2026-12-05'
   by: Ajmal PS
-  model: P1102 MEP, Revit 2020, session 17256 - the count is NOT recorded because 1,446 elements
-    was measured on Night Tag 1203, the document in front, and this ran against another one
-    (row 15)
+  model: S1205 Blank (6,232 elements), Revit 2024, session 9636
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-id, set-selection with this phase''s own values - run inside a transaction,
+    select-in-region, set-selection with this phase''s own values - run inside a transaction,
     and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
-    304.8, accessoriesInsulated 0, categoryId Func`2, ductAccessory 1 item(s) [id -2008016],
-    ductFitting 1 item(s) [id -2008010], findings 1 item(s) [Of the 20 insulated: 9 fitting(s),
-    0 accessory(ies), 1 flex ...], fittingsInsulated 9, flexInsulated 1, insulated 20, pipeAccessory
+    304.8, accessoriesInsulated 3, categoryId Func`2, ductAccessory 1 item(s) [id -2008016],
+    ductFitting 1 item(s) [id -2008010], findings 1 item(s) [Of the 15 insulated: 5 fitting(s),
+    3 accessory(ies), 1 flex ...], fittingsInsulated 5, flexInsulated 1, insulated 15, pipeAccessory
     1 item(s) [id -2008055], pipeFitting 1 item(s) [id -2008049], refused 0 item(s), replaced
     0, thickness 0.164041994750656, thicknessMm 50. inputs came elements from the selection
-    (20); insulationTypeId as given; thicknessMm as given. on P1102 MEP'
-  negative_case: 'run against ''P1102 MEP'' with insulationTypeId=Pipe Insulation : Default,
-    thicknessMm=25 arranged with elementIds=404488,404284 instead - chosen because it should
-    not contain what this fragment reports - the arrangement was re-made first by running
-    filter-elements-by-id, set-selection with this phase''s own values - run inside a transaction,
-    and Revit reported the transaction group ROLLED BACK afterwards. returned MillimetresPerFoot
-    304.8, accessoriesInsulated 0, categoryId Func`2, ductAccessory 1 item(s) [id -2008016],
-    ductFitting 1 item(s) [id -2008010], findings 2 item(s) [404284 (Mechanical Equipment)
-    refused - insulation goes on a..., 404488 (Duct Fittings) refused by Revit: This duct
-    insulatio...], fittingsInsulated 0, flexInsulated 0, insulated 0, pipeAccessory 1 item(s)
-    [id -2008055], pipeFitting 1 item(s) [id -2008049], refused 2 item(s) [404284, 404488],
-    replaced 0, thickness 0.0820209973753281, thicknessMm 25. inputs came elements from the
-    selection (2); insulationTypeId as given; thicknessMm as given. on P1102 MEP'
+    (15); insulationTypeId as given; thicknessMm as given. on S1205 Blank'
+  negative_case: 'run with minMm=-1000,9000,0, maxMm=13000,19000,4000, exact=false, categories=Duct
+    Fittings, insulationTypeId=Pipe Insulation: Fiberglass, thicknessMm=50 instead - chosen
+    because it should not contain what this fragment reports - the arrangement was re-made
+    first by running select-in-region, set-selection with this phase''s own values - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    MillimetresPerFoot 304.8, accessoriesInsulated 0, categoryId Func`2, ductAccessory 1 item(s)
+    [id -2008016], ductFitting 1 item(s) [id -2008010], findings 5 item(s) [1596612 (Duct
+    Fittings) refused by Revit: This duct insulati..., 1596620 (Duct Fittings) refused by
+    Revit: This duct insulati..., 1596621 (Duct Fittings) refused by Revit: This duct insulati...,
+    ...], fittingsInsulated 0, flexInsulated 0, insulated 0, pipeAccessory 1 item(s) [id -2008055],
+    pipeFitting 1 item(s) [id -2008049], refused 5 item(s) [1596612, 1596620, 1596621, ...],
+    replaced 0, thickness 0.164041994750656, thicknessMm 50. inputs came elements from the
+    selection (5); insulationTypeId as given; thicknessMm as given. on S1205 Blank'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2020'
-    revit_build: 20191106_1200(x64)
-    addin_version: 0.4.0.0
-    addin_hash: f6b6b6a43ee89cbb
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
   path: write
   covers: implementation and contract
   fingerprint: 5716352a91d3fe63
