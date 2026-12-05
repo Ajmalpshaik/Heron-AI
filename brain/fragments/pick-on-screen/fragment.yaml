@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SEL-008
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -125,6 +125,33 @@ contract:
     - name: findings
       role: accounting
       type: IList<string>
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,340 elements), Revit 2024, session 9636
+  positive_case: run as it would normally be run. returned cancelled false, clicked 1, findings
+    2 item(s) [One point clicked in "L1 - Architectural" (FloorPlan), in mi..., The point
+    lies on this view's work plane ("L1"), not on what...], pointMm 5885, 3900, 0, refused
+    , viewName L1 - Architectural, waitedSeconds 12.6, waitsForModeller true. inputs came
+    waitsForModeller - Revit waits for the modeller, and Heron holds its timers for them (Q-86).
+    on S1205 Blank
+  negative_case: run against 'S1205 Blank' instead - chosen because it should not contain
+    what this fragment reports. returned cancelled true, clicked 0, findings 1 item(s) [The
+    modeller cancelled the pick in "L1 - Architectural" afte...], pointMm , refused , viewName
+    L1 - Architectural, waitedSeconds 1.9, waitsForModeller true. inputs came waitsForModeller
+    - Revit waits for the modeller, and Heron holds its timers for them (Q-86). on S1205 Blank
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: read
+  covers: implementation and contract
+  fingerprint: 37aff76f3cd55d57
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

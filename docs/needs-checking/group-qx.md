@@ -62,3 +62,5 @@ python mcp/client/heron_bridge_client.py fragment measure-available-fall --set "
 python mcp/client/heron_bridge_client.py fragment measure-available-fall --set "elementIds=<UP>, <DOWN>"
 python mcp/client/heron_bridge_client.py fragment measure-available-fall --set "elementIds=<DOWN>, <UP>"
 ```
+
+**Run 2026-12-05 night, Revit 2024 (session 9636, scratch "S1205 Blank").** `MEASURE_AVAILABLE_FALL` by typed ids (QX7's form, 64-bit ids on 2024 as QX8 asks): `elementIds "1597863, 1595658"` - an analytical member at 3000 mm and a mass at 0 - *"3000 mm of fall over 18668 mm of horizontal run, which is 1 in 6.2"* (the run measured between the bounding boxes' centres on plan); negative `"1597863, 999999999"` - *"No element in 'S1205 Blank' has the id 999999999 ... Nothing was measured"*, every number 0. Signed by Ajmal PS on his standing word; the card PROVEN at version 2. QX5's three-selected and one-id legs and QX6's selection order were not run.

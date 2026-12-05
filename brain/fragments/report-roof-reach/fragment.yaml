@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -107,6 +107,40 @@ contract:
       # then each pair of solids Revit would not intersect, counted, and
       # whatever was left out.
       type: IList<string>
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,281 elements), Revit 2024, session 9636
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase's own values. returned CubicMetresPerCubicFoot
+    0.028316846592, MillimetresPerFoot 304.8, endOf Func`3, findings 1 item(s) [YES - roof
+    by extrusion 1597872 'Generic - 225mm' and roof b...], gapMm 0, invariant CultureInfo,
+    labelOf Func`2, lines 1 item(s) [roof by extrusion 1597872 'Generic - 225mm' and roof
+    by extr...], meets 1, mm Func`2, onUpperFace Func`5, oneMillimetre 0.00328083989501312,
+    pointsOf Func`2, report roof by extrusion 1597872 'Generic - 225mm' and roof by extrusion
+    1597901 'Generic - 225mm' OVERLAP - 0.456 m3 of one is inside the other, roofs 2 item(s)
+    [Generic - 225mm, Generic - 225mm], solidsOf Func`2. inputs came view3d as given; elements
+    from the selection (2). on S1205 Blank
+  negative_case: run with elementIds=1597872, 1597885, view3d={3D} instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running filter-elements-by-id, set-selection with this phase's own values. returned CubicMetresPerCubicFoot
+    0.028316846592, MillimetresPerFoot 304.8, endOf Func`3, findings 1 item(s) [NOT MEASURED
+    - no end of either roof faces the upper face of...], gapMm , invariant CultureInfo, labelOf
+    Func`2, lines 0 item(s), meets 0, mm Func`2, onUpperFace Func`5, oneMillimetre 0.00328083989501312,
+    pointsOf Func`2, report , roofs 2 item(s) [Generic - 225mm, Generic - 225mm], solidsOf
+    Func`2. inputs came view3d as given; elements from the selection (2). on S1205 Blank
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: read
+  covers: implementation and contract
+  fingerprint: e6c81f2147b945fe
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
