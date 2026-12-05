@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 16
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -71,6 +71,36 @@ contract:
       # never a measure of it (D-52).
       role: accounting
       type: bool
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,237 elements), Revit 2024, session 9636
+  positive_case: run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned created C:/Users/ajmal/AppData/Local/Temp/heron-work/session-1205n/ifc\S1205
+    Blank.ifc, overwrote false, refused (null), stem S1205 Blank, target C:/Users/ajmal/AppData/Local/Temp/heron-work/session-1205n/ifc,
+    withQuantities false. inputs came folder as given; fileName as given; schema as given;
+    scopeViewId as given; withQuantities as given. on S1205 Blank
+  negative_case: 'run with folder=C:/Users/ajmal/AppData/Local/Temp/heron-work/session-1205n/ifc,
+    fileName=S1205 Blank neg, schema=IFC99, scopeViewId=ThreeD: {3D}, withQuantities=false
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    created (null), overwrote false, refused "IFC99" is not an IFC schema this Revit has.
+    It offers: IFCBCA, IFC2x2, IFC2x3, IFCCOBIE, IFC2x3CV2, IFC4, IFC2x3FM, IFC4RV, IFC4DTV,
+    IFC2x3BFM, IFC4x3, IFCSG, stem S1205 Blank neg, target C:/Users/ajmal/AppData/Local/Temp/heron-work/session-1205n/ifc,
+    withQuantities false. inputs came folder as given; fileName as given; schema as given;
+    scopeViewId as given; withQuantities as given. on S1205 Blank'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: e0ec910ec364dd77
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
