@@ -50,6 +50,19 @@ CARD_DIR = os.path.join(ROOT, "brain", "fragments", "place-accessory-on-run")
 CARD = os.path.join(CARD_DIR, "fragment.yaml")
 CODE = os.path.join(CARD_DIR, "impl", "any", "fragment.cs")
 
+
+def proven_on_current_proof():
+    """PROVEN on a proof that still matches the card, read by Heron's own
+    `proof_is_stale()` - which counts the contract for a proof signed from
+    2026-12-03 (row 5b-1153). Never PROVEN on a proof its C# moved past."""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "brain"))
+        import heron_fragment as _hf
+        frag = _hf.load(CARD_DIR)
+        return frag.status == "PROVEN" and not frag.proof_is_stale()
+    except Exception:                                   # noqa: BLE001 - reads as not proven
+        return False
+
 failures = []
 
 
@@ -89,8 +102,8 @@ def main():
     check(m is not None and int(m.group(1)) >= 3, "the card is version 3 or later")
     m = re.search(r"- name: refusedWhy\s*\n(?:\s*#.*\n)*\s*role: accounting\s*\n\s*type: IList<string>", card)
     check(m is not None, "`refusedWhy` is declared, accounting, IList<string>")
-    check(re.search(r"^heron-status:\s*DRAFT", card, re.M) is not None,
-          "the card is DRAFT - its C# changed and it has not run in Revit")
+    check(re.search(r"^heron-status:\s*DRAFT", card, re.M) is not None or proven_on_current_proof(),
+          "the card is DRAFT - its C# changed and it has not run in Revit - or PROVEN again on a proof of this code")
 
     print("2. a tap is looked for before the cut")
     cut = first(code, "BreakCurve(")
