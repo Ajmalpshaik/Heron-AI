@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -119,6 +119,51 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,340 elements), Revit 2024, session 9636
+  positive_case: "run as it would normally be run - the arrangement was re-made first by running\
+    \ filter-elements-by-id with this phase's own values. returned asked connections, at Func`2,\
+    \ connectionCount 1, connections 1 item(s) [Shear plate], describe Func`2, every false,\
+    \ findings 2 item(s) [Each connection is the Revit connection element and its type...,\
+    \ Read only - nothing in the model changed.], invariant CultureInfo, joined 1 entry(ies),\
+    \ lines 2 item(s) [Connections (1) for the 1 element(s) handed in:,   1598116  type \"\
+    Shear plate: Shear plate\" (detailed) - join...], members 1, mm Func`2, names 7 item(s)\
+    \ [\"Embed beam seat\", \"Embed plate clip angle\", \"Generic Connection\", ...], narrowed\
+    \ true, notConnected 0 item(s), report Connections (1) for the 1 element(s) handed in:\n\
+    \  1598116  type \"Shear plate: Shear plate\" (detailed) - joins 2: Structural Columns\
+    \ \"254x254x73UC\" (1598102) (primary), Structural Framing \"W410X46.1\" (1598105); origin\
+    \ (60000, 0, 3398) mm; approval none; code checking not calculated, selected 1 item(s)\
+    \ [W410X46.1], typeCount 7, typeLabel Func`2, types 7 item(s) [Embed beam seat, Embed\
+    \ plate clip angle, Generic Connection, ...], unknownWords 0 item(s), unresolvedConnections\
+    \ 0, wantConnections true, wantTypes false, wanted HashSet`1. inputs came elements from\
+    \ filter-elements-by-id (1); show as given. on S1205 Blank"
+  negative_case: 'run with elementIds=1593973, show=connections instead - chosen because it
+    should not contain what this fragment reports - the arrangement was re-made first by running
+    filter-elements-by-id with this phase''s own values. returned asked connections, at Func`2,
+    connectionCount 0, connections 1 item(s) [Shear plate], describe Func`2, every false,
+    findings 2 item(s) [1 of the 1 member(s) handed in is joined by no connection: W..., Read
+    only - nothing in the model changed.], invariant CultureInfo, joined 1 entry(ies), lines
+    1 item(s) [Connections (0) for the 1 element(s) handed in: none], members 1, mm Func`2,
+    names 7 item(s) ["Embed beam seat", "Embed plate clip angle", "Generic Connection", ...],
+    narrowed true, notConnected 1 item(s) [1593973], report Connections (0) for the 1 element(s)
+    handed in: none, selected 1 item(s) [Generic - 200mm], typeCount 7, typeLabel Func`2,
+    types 7 item(s) [Embed beam seat, Embed plate clip angle, Generic Connection, ...], unknownWords
+    0 item(s), unresolvedConnections 0, wantConnections true, wantTypes false, wanted HashSet`1.
+    inputs came elements from filter-elements-by-id (1); show as given. on S1205 Blank'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: read
+  covers: implementation and contract
+  fingerprint: c152d4a3f24ae54f
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
