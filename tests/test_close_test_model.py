@@ -197,7 +197,15 @@ def card():
     print("\n5. the card")
     import yaml
     data = yaml.safe_load(read(os.path.join(CARD, "fragment.yaml")) or "{}") or {}
-    check(data.get("heron-status") == "DRAFT", "it is DRAFT - nothing here has met a Revit")
+    current = False
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "brain"))
+        import heron_fragment as _hf
+        current = not _hf.load(CARD).proof_is_stale()   # with the contract when the proof covers it (row 5b-1153)
+    except Exception:                                   # noqa: BLE001 - reads as not proven
+        current = False
+    check(data.get("heron-status") == "DRAFT" or (data.get("heron-status") == "PROVEN" and current),
+          "it is DRAFT - nothing here has met a Revit - or PROVEN on a proof of this code")
     check(data.get("risk") == "ADMIN", "it is an Admin job, as the tool that made the model is")
     needs = {n.get("name"): n for n in (data.get("contract") or {}).get("needs") or []}
     check("noGroupOpen" in needs and needs.get("closeWithoutSaving", {}).get("source") == "ambient",
