@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -355,6 +355,136 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,314 elements), Revit 2024, session 9636
+  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-id, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned alive 13 item(s)
+    [True, True, True, ...], allOrNothing false, arcs 0, arcsByLayer 0 entry(ies), at Func`3,
+    blocks 0, boxAround Func`6, bridge 3.28083989501312, bridgeMm 1000, brokenCrossings 2
+    item(s) [(32539, -10890) mm, (32539, -7390) mm], cadList Func`1, cads 1 item(s) [location
+    <Not Shared>], cellOf Func`3, created 12 item(s) [1598026, 1598028, 1598030, ...], crossesFound
+    0, defaultParsed 2 item(s) [400, 300], doubleMode false, elbowsFound 2, endNode 4 entry(ies),
+    endPoint Func`2, failedJoins 1 item(s) [(31387, -3353) mm: the elbow - no room - run 2
+    is 633 mm lon...], fileOf Func`2, findings 3 item(s) [2 crossing(s) drawn with a break
+    - a run stopping either sid..., 12 run(s) found, with 2 elbow(s), 0 tee(s), 0 cross(es),
+    0 t..., 12 duct(s) drawn at 2700 mm above L1 as Radius Elbows / Taps...], fittings 1 item(s)
+    [1598050], gridNear Func`4, gridOf Func`3, hintReachMm 1500, hintSize 0 item(s), hintText
+    0 item(s), hintUsed 0 item(s), hintX 0 item(s), hintY 0 item(s), inLine Func`2, inLineFound
+    0, inLineWith Func`3, invariant CultureInfo, isNone Func`2, isRound false, kind duct,
+    layerCounts 3 entry(ies), layersRead 1 item(s) [''M-HVAC-DUCT-CNTR'': 13 straight piece(s)
+    read, taken as sing...], leaving Func`2, lineA 13 item(s) [(115.655793354, -11.574032116,
+    0.000000000), (102.976476554, -8.922142881, 0.000000000), (103.386581541, -10.999885134,
+    0.000000000), ...], lineB 13 item(s) [(115.655793354, -15.002521594, 0.000000000), (102.976476554,
+    -10.589780148, 0.000000000), (104.283563168, -10.999885134, 0.000000000), ...], lineLayer
+    13 item(s) [M-HVAC-DUCT-CNTR, M-HVAC-DUCT-CNTR, M-HVAC-DUCT-CNTR, ...], linkHolding Func`2,
+    live 12 item(s) [0, 1, 2, ...], maxRuns 500, maxW 8.20209973753281, maxWidthMm 2500, middleElevationMm
+    2700, minLen 0.328083989501312, minLengthMm 100, minW 0.328083989501312, minWidthMm 100,
+    mm Func`2, mmPerFoot 304.8, modeWord single, nameMatches Func`3, nodeEnds 2 item(s) [System.Collections.Generic.List`1[System.Int32],
+    System.Collections.Generic.List`1[System.Int32]], nodeHasSeg Func`3, nodeNear Func`4,
+    nodeTapMain 0 entry(ies), nodeX 2 item(s) [102.976476554021, 115.655793353617], nodeY
+    2 item(s) [-10.9998851344784, -10.8358431397279], notFlat 1, num Func`2, onAnotherRun
+    Func`5, openEnds 20, outward Func`2, overflow 0, pieceLimit 20000, previewOnly false,
+    reachHint 4.92125984251969, readByLayer 1 entry(ies), readSize Func`2, rebuildSegGrid
+    Action, refused , runCarried 12 item(s) [False, False, False, ...], runDoubtful 12 item(s)
+    [False, False, False, ...], runFrom 12 item(s) [default, default, default, ...], runHint
+    12 item(s) [-1, -1, -1, ...], runN0 12 item(s) [1, -1, 0, ...], runN1 12 item(s) [-1,
+    0, -1, ...], runSeg 12 item(s) [0, 1, 2, ...], runSize 12 item(s) [System.Double[], System.Double[],
+    System.Double[], ...], runW 12 item(s) [0, 0, 0, ...], runX0 12 item(s) [115.655793353617,
+    102.976476554021, 102.976476554021, ...], runX1 12 item(s) [115.655793353617, 102.976476554021,
+    104.283563168194, ...], runY0 12 item(s) [-10.8358431397279, -8.92214288074538, -10.9998851344784,
+    ...], runY1 12 item(s) [-15.0025215941784, -10.9998851344784, -10.9998851344783, ...],
+    runsAt 2 entry(ies), runsFound linework on the layers named spans (27146, -11279) mm to
+    (37883, -2619) mm (internal coordinates) | run 1: (35252, -3303) mm to (35252, -4573)
+    mm, 1270 mm, 400x300 (default) | run 2: (31387, -2719) mm to (31387, -3353) mm, 633 mm,
+    400x300 (default) | run 3: (31387, -3353) mm to (31786, -3353) mm, 398 mm, 400x300 (default)
+    | run 4: (37883, -2619) mm to (27146, -2619) mm, 10737 mm, 400x300 (default) | run 5:
+    (34352, -3654) mm to (34352, -4573) mm, 918 mm, 400x300 (default) | run 6: (32912, -3303)
+    mm to (35252, -3303) mm, 2340 mm, 400x300 (default) | run 7: (32337, -3753) mm to (32337,
+    -2953) mm, 800 mm, 400x300 (default) | run 8: (32977, -7390) mm to (33291, -7390) mm,
+    314 mm, 400x300 (default) | run 9: (32539, -11279) mm to (32539, -4690) mm, 6589 mm, 400x300
+    (default) | run 10: (33291, -10890) mm to (32777, -10890) mm, 514 mm, 400x300 (default)
+    | run 11: (31769, -7390) mm to (32102, -7390) mm, 333 mm, 400x300 (default) | run 12:
+    (32302, -10890) mm to (31769, -10890) mm, 533 mm, 400x300 (default), runsTooShort 0, runsWithoutSize
+    12 item(s) [run 1 (35252, -3303) mm to (35252, -4573) mm: the default 40..., run 2 (31387,
+    -2719) mm to (31387, -3353) mm: the default 40..., run 3 (31387, -3353) mm to (31786,
+    -3353) mm: the default 40..., ...], sameWidth 0.0820209973753281, seg 13 item(s) [System.Double[],
+    System.Double[], System.Double[], ...], segCell 8.36614173228346, segDoubtful 13 item(s)
+    [False, False, False, ...], segGrid 10 entry(ies), segLen Func`2, sinParallel 0.0174524064372835,
+    sizeConflicts 0 item(s), sizeStepMm 50, sizeText Func`2, skipped 1, skippedWhy 1 item(s)
+    [1 line(s) whose two ends are at different heights], splines 0, splitNode 0 item(s), splitSeg
+    0 item(s), step 50, tapsFound 0, tapsWanted true, teesFound 0, tol 0.0820209973753281,
+    toleranceMm 25, tooShort 0, viewOnlyIn , wantedLayers 1 item(s) [M-HVAC-DUCT-CNTR]. inputs
+    came imports from the selection (1); cadName not given - "none", the card''s own default
+    (optional); layerNames as given (1); drawAs as given; systemType as given; runType as
+    given; level as given; middleElevationMm as given; defaultSize as given; sizes not given
+    - "none", the card''s own default (optional); mode as given; sizeStepMm not given - "50",
+    the card''s own default (optional); minWidthMm not given - "100", the card''s own default
+    (optional); maxWidthMm not given - "2500", the card''s own default (optional); toleranceMm
+    not given - "25", the card''s own default (optional); bridgeMm not given - "1000", the
+    card''s own default (optional); hintReachMm not given - "1500", the card''s own default
+    (optional); minLengthMm not given - "100", the card''s own default (optional); maxRuns
+    not given - "500", the card''s own default (optional); previewOnly not given - false (optional);
+    allOrNothing not given - false (optional). on S1205 Blank'
+  negative_case: 'run with elementIds=1594320, layerNames=ZZZ-NO-SUCH-LAYER, drawAs=duct,
+    systemType=Supply Air, runType=Rectangular Duct: Radius Elbows / Taps, level=L1, middleElevationMm=2700,
+    defaultSize=400x300, mode=single instead - chosen because it should not contain what this
+    fragment reports - the arrangement was re-made first by running filter-elements-by-id,
+    set-selection with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alive 0 item(s), allOrNothing false,
+    arcs 0, arcsByLayer 0 entry(ies), at Func`3, blocks 0, boxAround Func`6, bridge 3.28083989501312,
+    bridgeMm 1000, brokenCrossings 0 item(s), cadList Func`1, cads 1 item(s) [location <Not
+    Shared>], cellOf Func`3, created 0 item(s), crossesFound 0, defaultParsed 2 item(s) [400,
+    300], doubleMode false, elbowsFound 0, endNode 0 entry(ies), endPoint Func`2, failedJoins
+    0 item(s), fileOf Func`2, findings 0 item(s), fittings 0 item(s), gridNear Func`4, gridOf
+    Func`3, hintReachMm 1500, hintSize 0 item(s), hintText 0 item(s), hintUsed 0 item(s),
+    hintX 0 item(s), hintY 0 item(s), inLine Func`2, inLineFound 0, inLineWith Func`3, invariant
+    CultureInfo, isNone Func`2, isRound false, kind duct, layerCounts 3 entry(ies), layersRead
+    1 item(s) [''ZZZ-NO-SUCH-LAYER'': 0 straight piece(s) read, taken as sing...], leaving
+    Func`2, lineA 0 item(s), lineB 0 item(s), lineLayer 0 item(s), linkHolding Func`2, live
+    0 item(s), maxRuns 500, maxW 8.20209973753281, maxWidthMm 2500, middleElevationMm 2700,
+    minLen 0.328083989501312, minLengthMm 100, minW 0.328083989501312, minWidthMm 100, mm
+    Func`2, mmPerFoot 304.8, modeWord single, nameMatches Func`3, nodeEnds 0 item(s), nodeHasSeg
+    Func`3, nodeNear Func`4, nodeTapMain 0 entry(ies), nodeX 0 item(s), nodeY 0 item(s), notFlat
+    0, num Func`2, onAnotherRun Func`5, openEnds 0, outward Func`2, overflow 0, pieceLimit
+    20000, previewOnly false, reachHint 4.92125984251969, readByLayer 0 entry(ies), readSize
+    Func`2, rebuildSegGrid Action, refused no layer called ''ZZZ-NO-SUCH-LAYER'' is in the
+    CAD drawing - layer names are matched exactly, including case. The layers are: ''(no layer)''
+    (188), ''M-HVAC-DUCT-CNTR'' (14), ''P-PIPE-CNTR'' (15). Nothing was drawn, runCarried
+    0 item(s), runDoubtful 0 item(s), runFrom 0 item(s), runHint 0 item(s), runN0 0 item(s),
+    runN1 0 item(s), runSeg 0 item(s), runSize 0 item(s), runW 0 item(s), runX0 0 item(s),
+    runX1 0 item(s), runY0 0 item(s), runY1 0 item(s), runsAt 0 entry(ies), runsFound , runsTooShort
+    0, runsWithoutSize 0 item(s), sameWidth 0.0820209973753281, seg 0 item(s), segCell 8.36614173228346,
+    segDoubtful 0 item(s), segGrid 0 entry(ies), segLen Func`2, sinParallel 0.0174524064372835,
+    sizeConflicts 0 item(s), sizeStepMm 50, sizeText Func`2, skipped 0, skippedWhy 0 item(s),
+    splines 0, splitNode 0 item(s), splitSeg 0 item(s), step 50, tapsFound 0, tapsWanted false,
+    teesFound 0, tol 0.0820209973753281, toleranceMm 25, tooShort 0, viewOnlyIn , wantedLayers
+    1 item(s) [ZZZ-NO-SUCH-LAYER]. inputs came imports from the selection (1); cadName not
+    given - "none", the card''s own default (optional); layerNames as given (1); drawAs as
+    given; systemType as given; runType as given; level as given; middleElevationMm as given;
+    defaultSize as given; sizes not given - "none", the card''s own default (optional); mode
+    as given; sizeStepMm not given - "50", the card''s own default (optional); minWidthMm
+    not given - "100", the card''s own default (optional); maxWidthMm not given - "2500",
+    the card''s own default (optional); toleranceMm not given - "25", the card''s own default
+    (optional); bridgeMm not given - "1000", the card''s own default (optional); hintReachMm
+    not given - "1500", the card''s own default (optional); minLengthMm not given - "100",
+    the card''s own default (optional); maxRuns not given - "500", the card''s own default
+    (optional); previewOnly not given - false (optional); allOrNothing not given - false (optional).
+    on S1205 Blank'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 74ed33b922eca088
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
