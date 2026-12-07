@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -114,6 +114,53 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,239 elements), Revit 2024, session 9636
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alsoAffected 0 item(s), bound 15
+    item(s) [(Autodesk.Revit.DB.InternalDefinition, Autodesk.Revit.DB.Ins..., (Autodesk.Revit.DB.InternalDefinition,
+    Autodesk.Revit.DB.Ins..., (Autodesk.Revit.DB.InternalDefinition, Autodesk.Revit.DB.Ins...,
+    ...], describe Func`2, findings 1 item(s) [Removed "Heron Proof Note" (shared, GUID ce3979cb-329c-463f-...],
+    matches 1 item(s) [(Autodesk.Revit.DB.InternalDefinition, Autodesk.Revit.DB.Ins...], name
+    Heron Proof Note, refused , removed true, report Removed "Heron Proof Note" (shared, GUID
+    ce3979cb-329c-463f-9359-603a9f05c158, an instance parameter, on Walls): 0 element(s) hold
+    a value in it; no schedule or view filter uses it - its binding removed; the shared parameter''s
+    definition stays in the project, because a loaded family may carry it. Read back: no longer
+    a project parameter. 0 value(s) went with it; Undo puts them back., some Func`2, valuesLost
+    0, yes Heron Proof Note. inputs came parameterName as given; confirm as given. on S1205
+    Blank'
+  negative_case: 'run with parameterName=Heron Proof Note, confirm=yes instead - chosen because
+    it should not contain what this fragment reports - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned alsoAffected 0 item(s),
+    bound 15 item(s) [(Autodesk.Revit.DB.InternalDefinition, Autodesk.Revit.DB.Ins..., (Autodesk.Revit.DB.InternalDefinition,
+    Autodesk.Revit.DB.Ins..., (Autodesk.Revit.DB.InternalDefinition, Autodesk.Revit.DB.Ins...,
+    ...], describe Func`2, findings 1 item(s) [Removing "Heron Proof Note" (shared, GUID ce3979cb-329c-463f...],
+    matches 1 item(s) [(Autodesk.Revit.DB.InternalDefinition, Autodesk.Revit.DB.Ins...], name
+    Heron Proof Note, refused Removing "Heron Proof Note" (shared, GUID ce3979cb-329c-463f-9359-603a9f05c158,
+    an instance parameter, on Walls): 0 element(s) hold a value in it; no schedule or view
+    filter uses it - and every one of those values would be lost. It is removed only with
+    confirm repeating its name exactly, "Heron Proof Note", after the owner has said yes for
+    it (confirm was "yes"). NOTHING WAS REMOVED., removed false, report Removing "Heron Proof
+    Note" (shared, GUID ce3979cb-329c-463f-9359-603a9f05c158, an instance parameter, on Walls):
+    0 element(s) hold a value in it; no schedule or view filter uses it - and every one of
+    those values would be lost. It is removed only with confirm repeating its name exactly,
+    "Heron Proof Note", after the owner has said yes for it (confirm was "yes"). NOTHING WAS
+    REMOVED., some Func`2, valuesLost 0, yes yes. inputs came parameterName as given; confirm
+    as given. on S1205 Blank'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 18888b9ad23816f0
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

@@ -68,3 +68,5 @@ view "{3D}" opened once and left with no work plane set; Manage, Snaps, Endpoint
 **What would make the card PROVEN** ([D-30](../decisions/D-30.md)): NH1 with both legs holding, drafted and
 signed by a person. NH2 to NH7 are the cases a batch cannot judge and are read by eye. NH9 and NH12 to NH14
 measure the wait Q-86 is about and do not hold the proof up.
+
+**Run 2026-12-05 evening, Revit 2024 (session 9636, scratch "S1205 Blank", "L1 - Architectural" in front), the owner at Revit.** NH1 positive and NH2 (Esc) as one `validate`: the click came back `clicked 1`, `pointMm` *"5885, 3900, 0"*, waited 12.6 s; the Esc `cancelled true`, `clicked 0`, `pointMm` empty, *"The modeller cancelled the pick ..."*. **NH3:** across the runs every answer followed its click - *"5885, 3885, 0"*, *"115, 3885, 0"*, *"100, 115, 0"*, *"5885, 3900, 0"*, never a point handed back twice. **NH12 in part:** the first click came 93.5 s after its prompt, past the 60 s operation timeout, and the point came back (`waitedSeconds` 93.5). Signed by Ajmal PS on his standing word; `pick-on-screen` PROVEN. NH5, NH5b, NH6, NH7, NH9 to NH11, NH13, NH14 not run.

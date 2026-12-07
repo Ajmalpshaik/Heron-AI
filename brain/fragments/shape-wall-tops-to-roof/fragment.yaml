@@ -220,6 +220,12 @@ utterances:
   # sentence itself: an exact match on this PROVEN write may run unasked and
   # names no method, where the owner wants Heron to ask first.
   - the roofs will not join, so make the walls meet the roof instead
+  # ADDED 2026-12-06: REPORT_ROOF_REACH was signed PROVEN that night and then
+  # outranked this card for "join this roof to that roof" on a fresh index
+  # (test_brain_reachable, row 5b-1671's check). Same rule as the line above:
+  # this roof's words, never the roof-join sentence itself.
+  - this roof will not join that roof, so shape the walls to it instead
+  - join the walls under this roof to that roof instead
   # ADDED 2026-11-21, row 5b-1832 (issue #956), on the owner's word that day
   # ("fix the remaining open rows in 956"). On Revit 2024, where ATTACH_WALLS is not
   # offered, the attach requests reached ATTACH_COLUMNS. At the END - and the card has

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DOC-004
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -82,6 +82,47 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-05'
+  by: Ajmal PS
+  model: S1205 Blank (6,340 elements), Revit 2024, session 9636
+  positive_case: 'run as it would normally be run - run with NO transaction group open in
+    the model it was aimed at (noGroupOpen, D-192); Heron counted that model before and after
+    it and found it unchanged, and what it did outside the model stands - and the close asked
+    for with it: CLOSED  The modeller was asked in Revit whether to close ''S1205N CloseTest''
+    without saving, and pressed CLOSE WITHOUT SAVING. ''S1205N CloseTest'' IS CLOSED, and
+    its unsaved changes are gone. Its file at C:\Users\ajmal\AppData\Local\Temp\heron-work\session-1205n\S1205N
+    CloseTest.rfa is as it was last saved.. returned canonical Func`2, closeAsked true, closeAskedFor
+    S1205N CloseTest, findings 1 item(s) [''S1205N CloseTest'' is open - Heron now checks
+    it is a test m...], noGroupOpen true, refused (null), wanted S1205N CloseTest. inputs
+    came noGroupOpen - run with no transaction group open in the model it is aimed at, which
+    it changes nothing in (D-192); modelName as given; closeWithoutSaving - Heron closes that
+    model without saving only if this chat made it, never the window in front, and only after
+    you press Close without saving in Revit''s own box (D-230). on S1205 Blank'
+  negative_case: run with modelName=S1205 Blank, closeWithoutSaving=true instead - chosen
+    because it should not contain what this fragment reports - run with NO transaction group
+    open in the model it was aimed at (noGroupOpen, D-192); Heron counted that model before
+    and after it and found it unchanged, and what it did outside the model stands. returned
+    canonical Func`2, closeAsked false, closeAskedFor (null), findings 1 item(s) ['S1205 Blank'
+    is the model this request is aimed at, and Her...], noGroupOpen true, refused 'S1205 Blank'
+    is the model this request is aimed at, and Heron never closes the model it works in. Aim
+    the request at the model in front and ask again, wanted S1205 Blank. inputs came noGroupOpen
+    - run with no transaction group open in the model it is aimed at, which it changes nothing
+    in (D-192); modelName as given; closeWithoutSaving - Heron closes that model without saving
+    only if this chat made it, never the window in front, and only after you press Close without
+    saving in Revit's own box (D-230). on S1205 Blank
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 1153039dd1edc538
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
