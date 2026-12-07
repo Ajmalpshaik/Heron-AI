@@ -233,3 +233,28 @@ negative_by_name:
       <By Category>
   - given: a name that is both a material's and a level's, on a parameter holding <By Category> whose kind Revit does not say
     expect: refused, the finding saying two elements are called that - never a guess
+
+# Version 9 (5b-2186): a TEXT write is read back after the one regeneration,
+# from the element fetched again by its id - version 8 read it on the old
+# handle straight after the set, and reported 5 good writes as `snapped`.
+positive_text_after_regeneration:
+  - given: >
+      5 title block instances on sheets, a text parameter of the title block
+      (the job's was 'UNIT'), value "60", handed in with expect_from
+      filter-elements-by-id - Revit 2020, where version 8 answered written 0
+      and snapped 5 (run wf-20261207-082205-0053-4ce3)
+    expect: >
+      written 5, snapped and unverified empty, and no "Revit holds" line in
+      findings; READ_ELEMENT_TABLE afterwards shows all 5 at 60. The title
+      blocks still carry their revision schedules
+  - given: 4 ducts, Comments, a text value (positive case 1 again)
+    expect: written 4, as before - text still counts only once read back
+
+negative_text_after_regeneration:
+  - given: >
+      the same 5 title blocks, value "60", parameterName a name none of them
+      carries (for example 'UNIT NOT HERE')
+    expect: >
+      written 0, all 5 in absent with its line in findings, and nothing in
+      snapped or unverified - a write never made is never counted as written
+      or as snapped, and no regeneration is run for it

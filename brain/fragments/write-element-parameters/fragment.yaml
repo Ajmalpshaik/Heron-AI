@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "write one parameter value onto these elements"
 kind: action
 domain: revit.parameters
 capability: WRITE_ELEMENT_PARAMETERS
-version: 8
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
@@ -115,6 +115,22 @@ purpose: >
 # was PROVEN on 2026-11-16 (the proof block below, kept as the record of what
 # it proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group SA is run
 # (D-30). A bulk write still asks first (Article 7).
+#
+# VERSION 9 (2026-12-07, FRAGMENT-ISSUES 5b-2186) - A TEXT WRITE IS READ BACK
+# AFTER THE REGENERATION, and back to DRAFT. Measured 2026-12-07 on Revit 2020,
+# a real job model, run wf-20261207-082205-0053-4ce3: 'UNIT' written "60" on 5
+# title blocks came back `written 0` with all 5 in `snapped`, while
+# READ_ELEMENT_TABLE read afterwards showed all 5 holding 60. Version 8 read
+# text back straight after the set, on the same Parameter handle, and that one
+# early read was the only witness that disagreed with the model - what it
+# returned was not printed, so why is not known. Now text waits for the one
+# regeneration like a number or a reference, every read-back fetches the
+# element again by its id, and every element in `snapped` or `unverified` has
+# a line in `findings` - for `snapped`, what Revit holds instead. Version 8 was
+# PROVEN on 2026-12-04 (the proof block below, kept as the record of what it
+# proved); its C# moved, so it is DRAFT until the owner proves version 9 on
+# Revit (D-30) - a text write on title blocks as the positive case. A bulk
+# write still asks first (Article 7).
 contract:
   needs:
     # Needed for the ONE regeneration that makes the snap visible. Without it
@@ -140,7 +156,8 @@ contract:
       source: request
       optional: true
   provides:
-    # Written AND read back as the value asked for. Nothing else counts here.
+    # Written AND read back as the value asked for, after the one
+    # regeneration - text as well since version 9. Nothing else counts here.
     - name: written
       role: result
       type: int
@@ -150,7 +167,8 @@ contract:
     - name: snapped
       # Elements where Revit stored a DIFFERENT value from the one asked for -
       # a size snapped to the type's table. Named and carrying ids, because
-      # the set returns true and nothing is thrown.
+      # the set returns true and nothing is thrown. Since version 9 each has
+      # a line in `findings` saying what Revit holds instead.
       role: result
       type: IList<ElementId>
     # The read-back could not be run. Not written, and never assumed away.
@@ -195,7 +213,8 @@ contract:
       # or names two, with the reason. Since version 8 EVERY element in
       # `refused`, `absent` or `readOnly` has its reason here, one line per
       # reason with how many - a list choice Revit does not show names the
-      # choices it does.
+      # choices it does. Since version 9 `snapped` says what Revit holds
+      # instead, and `unverified` says it could not be read back.
       # A sentence about a refusal, never a thing found (D-52).
       role: accounting
       type: IList<string>

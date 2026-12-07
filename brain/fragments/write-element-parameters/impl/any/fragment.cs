@@ -626,6 +626,21 @@ var asked = new List<double>();
 var pendingReference = new List<Element>();
 var askedReference = new List<ElementId>();
 
+// VERSION 9 (row 5b-2186): TEXT IS BELIEVED AFTER THE REGENERATION TOO.
+// Version 8 read text back straight after the set, on the same Parameter
+// handle, on the reasoning that nothing in a regeneration changes text.
+// Measured 2026-12-07 on Revit 2020 (run wf-20261207-082205-0053-4ce3): the
+// text "60" written to 'UNIT' on 5 title blocks came back `written 0` with all
+// 5 in `snapped` - and READ_ELEMENT_TABLE, read afterwards, showed all 5
+// holding 60. The write was right and the reply was wrong. What that early
+// read returned was not printed, so WHY it differed is not known from here;
+// what is known is that the early read on the old handle was the one witness
+// that disagreed with the model. So text now waits for the one regeneration
+// like every other value, is looked up again from the element fetched by its
+// id, and a value that still differs is named in `findings` with what Revit
+// holds - so a `snapped` line can be read, not only counted.
+var pendingText = new List<ElementId>();
+
 foreach (var element in elements)
 {
     // Version 6, REMOVE_PARAMETER_VALUE's rule: an element deleted since it was
@@ -825,10 +840,9 @@ foreach (var element in elements)
 
     if (!numeric)
     {
-        // Text does not go through the size table, so there is nothing for a
-        // regeneration to change. Checked here rather than deferred.
-        if (parameter.AsString() == value) written++;
-        else snapped.Add(element.Id);
+        // Version 9: believed after the one regeneration, not on this handle
+        // now (row 5b-2186 - see `pendingText`).
+        pendingText.Add(element.Id);
         continue;
     }
 
@@ -838,22 +852,54 @@ foreach (var element in elements)
     asked.Add(numericValue(parameter));
 }
 
-if (pending.Count > 0 || pendingReference.Count > 0)
+// What Revit holds after the regeneration, for a `snapped` line: by element
+// id, the text Properties shows. Read once per element, never throws.
+var heldInstead = new List<string>();
+Action<Parameter> noteHeld = p =>
+{
+    string shown = null;
+    try { shown = p.StorageType == StorageType.String ? p.AsString() : p.AsValueString(); }
+    catch (Exception) { shown = null; }
+    heldInstead.Add(shown ?? "(empty)");
+};
+
+// Version 9: the element fetched again by its id after the regeneration, so a
+// managed handle Revit left stale is never the one asked (row 5b-2186).
+Func<ElementId, Parameter> readBack = id =>
+{
+    Element again = null;
+    try { again = doc.GetElement(id); } catch (Exception) { again = null; }
+    if (again == null || !again.IsValidObject) return null;
+    try { return parameterOn(again); } catch (Exception) { return null; }
+};
+
+if (pending.Count > 0 || pendingReference.Count > 0 || pendingText.Count > 0)
 {
     doc.Regenerate();
+
+    // Version 9: text, read back from the element fetched again by its id.
+    foreach (var id in pendingText)
+    {
+        var parameter = readBack(id);
+        if (parameter == null) { unverified.Add(id); continue; }
+        string holds = null;
+        try { holds = parameter.AsString(); } catch (Exception) { holds = null; }
+        if (holds == value) written++;
+        else { snapped.Add(id); noteHeld(parameter); }
+    }
 
     // Version 5: the id Revit holds now must be the one the name resolved to.
     for (var i = 0; i < pendingReference.Count; i++)
     {
-        var parameter = parameterOn(pendingReference[i]);
+        var parameter = readBack(pendingReference[i].Id);
         if (parameter == null) unverified.Add(pendingReference[i].Id);
         else if (askedReference[i].Equals(parameter.AsElementId())) written++;
-        else snapped.Add(pendingReference[i].Id);
+        else { snapped.Add(pendingReference[i].Id); noteHeld(parameter); }
     }
 
     for (var i = 0; i < pending.Count; i++)
     {
-        var parameter = parameterOn(pending[i]);
+        var parameter = readBack(pending[i].Id);
 
         if (parameter == null)
         {
@@ -868,8 +914,23 @@ if (pending.Count > 0 || pendingReference.Count > 0)
         // only tolerance needed is for floating point itself - not for anything
         // Revit might reasonably have done to the number.
         if (Math.Abs(stored - want) <= Math.Abs(want) * 1e-9 + 1e-12) written++;
-        else snapped.Add(pending[i].Id);
+        else { snapped.Add(pending[i].Id); noteHeld(parameter); }
     }
+}
+
+// VERSION 9 (row 5b-2186): a `snapped` element says what Revit holds instead,
+// one line per value with how many - the set took, the read-back after the
+// regeneration found something else.
+foreach (var held in heldInstead.GroupBy(h => h).Take(10))
+{
+    findings.Add(string.Format("written, but Revit holds '{0}' for '{1}' on {2} element(s), not '{3}' - "
+        + "they are in `snapped`", held.Key, parameterName, held.Count(), value));
+}
+if (unverified.Count > 0 && !clear)
+{
+    findings.Add(string.Format("{0} element(s) took the write but could not be read back after Revit "
+        + "regenerated, so they are NOT counted as written - read '{1}' on them to see what they hold",
+        unverified.Count, parameterName));
 }
 
 // VERSION 8 (row 5b-1827): EVERY REFUSAL SAYS WHY - one line per reason.

@@ -644,6 +644,16 @@ namespace Heron.Revit.Addin
         /// box because Ask to Delete is off. `deleteAsked` false, the count,
         /// and the sentence the chat prints first - the same place D-142's
         /// `deleteAsking` goes - so the modeller hears what went.
+        ///
+        /// ROW 5b-2186: THE COUNT IS REVIT'S, NOT THE CHAT'S. It is every id
+        /// DocumentChanged reported deleted, and that includes elements Revit
+        /// removes and rebuilds by itself as it regenerates - seen 2026-12-07
+        /// on Revit 2020, a text value written on 5 title blocks: 45 deleted
+        /// and 42 added, the revision schedules inside the title blocks
+        /// regenerated, nothing lost. The sentence said "deleted on the chat's
+        /// word", which blamed the chat for Revit's own work. It now says whose
+        /// count it is and that the card's own reply says what it deleted.
+        /// Counting only real deletions is row 5b-2158's fix, still owed.
         /// </summary>
         private static string WithDeleteUnasked(string answer, int deleted)
         {
@@ -651,8 +661,11 @@ namespace Heron.Revit.Addin
                 return answer;
 
             var said = "Revit did not ask before deleting: Ask to Delete is off in Heron's Settings. "
-                     + deleted + " element" + (deleted == 1 ? " was" : "s were")
-                     + " deleted on the chat's word; Ctrl+Z brings back the whole change as one step.";
+                     + "Revit counted " + deleted + " element" + (deleted == 1 ? "" : "s")
+                     + " deleted while it made this change. That is Revit's own count, not a list of what"
+                     + " the chat asked to delete: Revit can also remove and rebuild elements by itself as it"
+                     + " regenerates - a schedule on a sheet, sketch dimensions - and those are counted too."
+                     + " The tool's own reply says what it changed. Ctrl+Z brings back the whole change as one step.";
 
             return answer.Substring(0, answer.Length - 1)
                  + "," + Json.Bool("deleteAsked", false)
