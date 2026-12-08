@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 16
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -70,13 +70,15 @@ contract:
       role: accounting
       type: string
 
-proof-held: >
-  VERSION 2 (2026-12-03, row 5b-1532, issue #919): impl/ changed - the
-  structural plan kind - so the proof below is version 1's record and no
-  longer describes the code. DRAFT until NEEDS-CHECKING Group RV's RV3 (a
-  structural plan made) and RV4 (the negative: a template with no
-  Structural Plan view type refused by name; an unknown kind refused) are run
-  and signed.
+# VERSION 2 PROVEN 2026-12-08: NEEDS-CHECKING Group RV's RV3 (a structural
+# plan made) and RV4(b) (an unknown kind refused) ran 2026-12-04 night and
+# PASSED; the proof below is that version 2 run, signed by Ajmal PS. RV4(a) -
+# a template with no Structural Plan view type - could not be arranged: every
+# Revit 2024 template tried has one, the LT template included (2026-12-08),
+# and no card can select a view type to delete it in a rolled-back run. The
+# hold is lifted on his word, 2026-12-08, answered in the proving session:
+# "Yes, make it PROVEN" on RV3 and RV4(b), RV4(a) written down as not
+# arrangeable.
 
 proof:
   date: '2026-12-04'
