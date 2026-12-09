@@ -1,0 +1,48 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - session R8,
+# for row 5b-2161 (issue #1753). Pull request #1792 fixed it in part; on main
+# 1adf63b, lexical, these three still reached EXPORT_MODEL_TO_IFC (PUBLISH),
+# which writes an IFC out - the opposite job - and not LINK_FILES:
+#   "I want to link the ifc the engineer sent"
+#   "the MEP consultant sent an IFC, link it in"
+#   "we got an IFC from the client, link it to this model"
+#
+# Read by tools/score-routing.py --sentences, origin/main against the branch.
+# Written before the measurement, never reworded to buy back a rank. The
+# first group is the row's three and this session's held-out paraphrases,
+# declared on no card when written; the second is the export's own job,
+# which must keep its answers; the third is the rest of LINK_FILES' job.
+groups:
+- group: 'an IFC someone sent, to be linked'
+  sentences:
+  - say: I want to link the ifc the engineer sent
+    expect: want LINK_FILES
+  - say: the MEP consultant sent an IFC, link it in
+    expect: want LINK_FILES
+  - say: we got an IFC from the client, link it to this model
+    expect: want LINK_FILES
+  - say: the structural consultant sent their ifc, please link it
+    expect: want LINK_FILES
+  - say: link the ifc model the contractor shared with us
+    expect: want LINK_FILES
+  - say: the engineer sent me an IFC file, I want it linked in
+    expect: want LINK_FILES
+- group: 'an IFC written out, which stays the export'
+  sentences:
+  - say: export this model to IFC
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: I need an ifc to send to the engineer
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: make an IFC for the consultant
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: send the client an IFC of this model
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: export ifc 2x3 for the structural engineer
+    expect: want EXPORT_MODEL_TO_IFC
+- group: 'the rest of linking files'
+  sentences:
+  - say: link the structural model the engineer sent
+    expect: want LINK_FILES
+  - say: link the consultant's dwg into this model
+    expect: want LINK_FILES
+  - say: link the architect's revit model by shared coordinates
+    expect: want LINK_FILES
