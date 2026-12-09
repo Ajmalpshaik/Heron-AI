@@ -1,0 +1,68 @@
+# NEEDS-CHECKING Group QJ, QJ1 and QJ3 (a) - REPORT_ROOF_REACH version 2 (issue #1363).
+# Written 2026-12-09 in a cloud session with no Revit (J31). NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/qj-roof-reach-roofjoin-oy-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/qj-roof-reach-roofjoin-oy-revit2020-2026-12-09.yaml --release 2020 --session <2020 pid> --report <json>
+#
+# WHY --release 2020. Version 2 is PROVEN on Revit 2024 (2026-12-05, S1205 Blank), and
+# that proof is QJ2 alone - no gap case (QJ1) and no one-roof refusal (QJ3). A run
+# without --release is ALREADY and sends nothing; --release 2020 runs it on the release
+# the proof does not name (D-131). It is a read: nothing in the model changes.
+#
+# THE MODEL is roofjoin-oy built AGAIN on Revit 2020, never a working model. The one
+# recorded was saved by Revit 2024 and is gone from the PC (group-qj.md, QJ1, 2026-12-03).
+# tools/jobs/oy-roofjoin-oy-revit2020-2026-11-21.yaml's header is the recipe (Group OY,
+# OY1): Level 2 at 3000 mm; the main roof by footprint 0,0 to 12000,8000 mm on Level 2,
+# south and north edges Defining Slope at 30 degrees; the wing roof by extrusion on a
+# plane from 4000,-6000 to 8000,-6000 mm, profile 0,500; 2000,1655; 4000,500,
+# Extrusion Start 0 and End 3000 mm, running north. Save it under %TEMP%\heron-work.
+# Check {3D} shows both roofs, nothing hidden, no section box. Rebuilding it is the
+# owner's call (group-qj.md QJ1). `in:` is left out, so the job runs on the model in
+# front of the Revit given to --session.
+#
+# OWNER: write the wing's Extrusion Start and End, as Properties shows them, into the
+#        result line in group-qj.md before the first run (the card's tests/cases.yaml).
+#
+# THE ARRANGEMENT - two DIFFERENT selections, each a box for select-in-region, Roofs only:
+#   - positive (QJ1): the wing and the main roof - the box OY's Revit 2020 file uses;
+#   - negative (QJ3 a): the wing roof ALONE - a box around the wing only, worked out
+#     from the recipe (x 4000-8000, y -6000 to -3000), clear of the main roof at y 0.
+# READ THE BINDING NOTE on each answer: `elements from the selection (2)` on the
+# positive and `(1)` on the negative (fragment-proving, rule 5). Any other count and
+# the box is wrong for the model as built - stop and say so.
+#
+# expect: gapMm, not meets. QJ1's right answer is meets 0 with a gap of millimetres;
+# gapMm is text, empty when nothing was measured (version 2, row 5b-2074), so the
+# positive is gapMm filled and the negative gapMm empty.
+#
+# NOT IN THIS FILE (the chat blocks in docs/needs-checking/group-qj.md, "Ready to run"):
+# MEASURE_DISTANCE on the QJ1 pair; QJ3 (b), the main roof hidden; QJ4, the overlap
+# after a KEPT extend in the copy roofjoin-qj-met.
+
+model: "roofjoin-oy built again on Revit 2020 by Group OY's OY1 recipe - its document name to be written in by the owner"
+
+defaults:
+  setup: [select-in-region, set-selection]
+
+jobs:
+  - fragment: report-roof-reach
+    expect: gapMm
+    setup-set:
+      minMm: "-500,-6500,2500"
+      maxMm: "12500,8500,9000"
+      exact: "false"
+      categories: Roofs
+      view3d: "{3D}"
+    negative-setup-set:
+      minMm: "3500,-6500,2500"
+      maxMm: "8500,-2500,9000"
+      exact: "false"
+      categories: Roofs
+      view3d: "{3D}"
+    set: {view3d: "{3D}"}
+    negative-set: {view3d: "{3D}"}
+    note: >
+      QJ1 positive: meets 0; gapMm more than 3000 and less than 7000; first finding
+      "NO - the end of roof by extrusion <wing id> ... stops short of roof by footprint
+      <main id> ...". NOT 0 and NOT touching. QJ3 (a) negative: meets 0, gapMm empty,
+      "Nothing was measured: ... it takes exactly TWO roofs, and 1 were selected".

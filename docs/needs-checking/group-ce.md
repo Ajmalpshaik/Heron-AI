@@ -42,3 +42,24 @@ has run in Revit, that was true when it was written and is out of date as a stat
 CE10 were what that proof ran is NOT sorted here: for the owner.
 **Since 2026-11-21 the card is DRAFT again, at version 2** (row [5b-1910](../fragment-issues/row-5b-1910.md)): the run it owes is
 [Group PA](group-pa.md).
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
+
+Only CE8, which issue #906 owes for row 5b-338 (a head above its Space's top). `report-sprinkler-network` is
+PROVEN v3 on **Revit 2020** (P1102 MEP), so no job file runs this; it is a read in the chat and a look. Model: a
+saved scratch copy of **P1102 MEP, Revit 2020** - on the v3 proof its *Fire Protection Wet 1* heads sit at
+6.25 m in Space *53 EDP II 53* (id 380510) on Level 2.
+
+- **CE8 - arrange.** In the copy, select Space *53 EDP II 53* and lower its Limit Offset until the Space's top is
+  **below 6.25 m** (the heads' height), so the heads are above the Space. Note the old value. Find one head of the
+  system above a corridor with **no Space** under it - write its id (if none, write NOT COVERED for the negative).
+- **CE8 - read.** Type in the chat: *"Which space is each sprinkler in on the Fire Protection Wet 1 system?"*
+  The reply must name `REPORT_SPRINKLER_NETWORK`. Look at `spaces` and each head's `space_id`.
+- **Pass:** the heads above the lowered Space still carry `space_id` 380510 and are listed once under it (the
+  fix of row 5b-338); one Space's `outline` matches its boundary in the plan and `area_m2` its schedule Area; the
+  corridor head has `space_id` null and is in no Space's list.
+- **Fail:** the heads above the Space read `space_id` null or "in no space" - row 5b-338 is back; or the corridor
+  head is put in a Space.
+- Put the Limit Offset back with Ctrl+Z (or close the copy without saving).

@@ -52,3 +52,17 @@ Run on `RenameProof-rme` - a copy of `rme_advanced_sample_project.rvt` in Revit 
 ## 2026-11-08 - `FIND_VIEWS` v3 PROVEN, by MR2's shape on a sample
 
 Run on `RenameProof-rme` (a copy of `rme_advanced_sample_project.rvt`, Revit 2020) with `tools/batch-prove.py`. Positive: viewType "Section", nameContains "Section 18" - `elements` 1, on a sheet (`onSheets` 1). Negative: the same name asked as viewType "Floor Plan" - `elements` 0, the section named as passed over. Signed by Ajmal PS and PROVEN the same day, so the owner's seven section renames on `4355-BHVD-3D-22S10-BL001A` could run on proven tools only. **Still open:** MR2's dependent-copy case (row 5b-1474's own) and MR3's spellings.
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-215.
+
+- **MR8 - `RENUMBER_SEQUENTIAL` v3, `width`, through Keep or Discard.** Revit 2020, a saved scratch copy
+  (never the job model) with at least fourteen placed rooms on one plan. OWNER: name the copy and the plan.
+  *Ask to Keep* ON. Select exactly fourteen rooms, then type:
+  *"Renumber the selected rooms: parameter Name, prefix "Office " with the space, start at 1, width 2."*
+  Press **Keep**, open a room schedule or tag the rooms, and look. Then Undo once.
+  Then the negative: the same selection, *"... width 12"*.
+  Pass: positive `renumbered` 14, names Office 01 ... Office 09, Office 10 ... Office 14 in ONE call, the
+  space after *Office* kept; one Undo takes all 14 back. Negative: `renumbered` 0, nothing written,
+  `widthRefused` naming 12. Fail: `Office1`, `Office 1`, a lost space, or anything written by width 12.

@@ -1,0 +1,40 @@
+# A SKILL PLAN JOB for tools/run-skill.py - NEEDS-CHECKING PH4 (issue #1196):
+# does the step after a rolled-back change see the change?
+# Written 2026-12-09 in a cloud session with no Revit (session J22). NOT RUN.
+#
+#     python tools/run-skill.py tools/jobs/skills/ph4-change-mid-plan.yaml --dry-run
+#     python tools/run-skill.py tools/jobs/skills/ph4-change-mid-plan.yaml --session <pid>
+#
+# The group's second shape: a MODIFY step, then a read of what it changed,
+# `setup` on neither. building-shell declares both CREATE_GRIDS and
+# LIST_GRIDS, so both steps are the skill's own. Step 1 draws one grid named
+# "PH4 Probe" between two points (rolled back, as every plan change is); step
+# 2 lists the project's grids.
+#
+# THE MODEL: any SAVED scratch copy with no grid named "PH4 Probe" - PH1's
+# copy will do. Count the grids in the Project Browser or a plan view first.
+#
+# RECORD in docs/needs-checking/group-ph.md, PH4:
+#   - step 1's `created` (1) and `namedAs` [PH4 Probe];
+#   - whether step 2's list holds "PH4 Probe" (it SAW the change) or not (it
+#     read the model as it was - what the group expects);
+#   - after the run: the grid count as before, and Ctrl+Z in Revit has nothing
+#     of Heron's to take back.
+#
+# THE NEGATIVE LEG is a line 500 mm out of level, which create-grids refuses
+# before anything is made (Group PI's PI4). The plan stops at a failed step,
+# so the judge may say NEGATIVE DID NOT RUN - expected, and the reason the
+# draft is NOT signed: this run records PH4, it is not a proof of
+# building-shell.
+
+skill: building-shell
+model: "a saved scratch copy with no grid named PH4 Probe - OWNER: write its title here (recorded, never enforced)"
+
+steps:
+  - name: create-grids
+    values:
+      gridLines: "4000,-6000,0; 8000,-6000,0"
+      gridNames: "PH4 Probe"
+    negative_values:
+      gridLines: "0,0,0; 30000,0,500"
+  - name: list-grids
