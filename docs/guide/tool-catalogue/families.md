@@ -1376,7 +1376,7 @@ Other ways to ask: *"hide the body in plan views in the family"* · *"set the fa
 
 ### Set family formula
 
-**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020, 2024).
 
 **What it does:** drive this family parameter by a formula, or clear its formula.
 
@@ -1389,7 +1389,7 @@ Gives one parameter of the family open in the Family Editor a FORMULA - "Neck To
 | **You say** | **parameter name** - text<br>**formula** - text |
 | **You get** | formula now, value now, formula set, cleared, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `SET_FAMILY_FORMULA` |
 
 **How to use it**
