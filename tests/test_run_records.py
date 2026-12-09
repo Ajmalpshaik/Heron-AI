@@ -54,6 +54,10 @@ WHAT IT PROVES
      Revit counted nothing in. An answer the add-in refused moves nothing; a
      kept call lost after a dry run stays refused and says why.
 
+ 16. A RUN THE CHAT STOPPED WAITING FOR SAYS HOW IT ENDED (5b-2168): the
+     refusal in Revit's words and every dialog Revit showed, with Heron's answer;
+     and the add-in writes the record for a job whose caller had gone.
+
 MEASURED AGAINST THE CODE AS IT STOOD: with no heron_run_records.py and no
 heron_run_record, section 1 fails cleanly and every later section says it
 could not be reached - exit 1, not a traceback.
@@ -899,6 +903,40 @@ def refusal_role(runs):
               "MOVE_ELEMENTS declares blocked a refusal: %r" % roles.get("blocked"))
 
 
+def outlasted_wait(runs):
+    print()
+    print("16. A run the chat stopped waiting for says how it ended (row 5b-2168)")
+    # Seen to FAIL before the fix: the page said only "refused", with no word
+    # of the dialog Revit showed or of the refusal's reason, and the add-in
+    # wrote no record at all for a job with no element list.
+    reply = {"ok": False, "error": "dialog_refused",
+             "message": "Revit showed a dialog while this ran,\nand Heron would not answer it.",
+             "ran": "activate-document", "dialogsAnswered": 1,
+             "dialogs": [{"id": "Dialog_Revit_DocWarnDialog", "kind": "dialog",
+                          "message": "", "answer": "Cancel", "stoppedTheJob": True}]}
+    record = {"workflow": "wf-1", "fragment": "activate-document", "document": "Snowdon",
+              "op": "run_fragment_execute", "elements": [], "reply": reply}
+    page = runs.page(record, "wf-1", 0, 5)
+    check("Refused (dialog_refused): Revit showed a dialog while this ran, and Heron would "
+          "not answer it." in page,
+          "a refused record gives the refusal's code and Revit's words, on one line")
+    check("'Dialog_Revit_DocWarnDialog' (Revit gave no words for it) - answered Cancel, "
+          "and the job stopped there" in page,
+          "and names each dialog Revit showed, Heron's answer, and that it stopped the job")
+    kept = runs.page({"fragment": "rename-views", "reply": reply_with()}, "wf-1", 0, 5)
+    check("Refused" not in kept and "dialog(s)" not in kept,
+          "a kept record with no dialogs gets neither line")
+    odd = runs.page({"reply": dict(reply, dialogs="not a list")}, "wf-1", 0, 5)
+    check("dialog(s)" not in odd, "a `dialogs` that is not a list is not read")
+    cs = io.open(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitDispatcher.cs"),
+                 encoding="utf-8").read()
+    body = cs[cs.find("private static string RunRecord("):]
+    body = body[:body.find("HeronRuns.Write(")]
+    check("job.HasCallerGone" in body,
+          "the add-in writes a record for a job that ended after its caller stopped "
+          "waiting, element list or not")
+
+
 def main():
     runs = load()
     if runs is None:
@@ -921,6 +959,7 @@ def main():
         judged_words(runs, folder)
         undone_later(runs)
         refusal_role(runs)
+        outlasted_wait(runs)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 

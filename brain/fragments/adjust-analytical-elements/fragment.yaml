@@ -39,10 +39,16 @@ semantic-identity: "move or redraw the analytical line of these beams, columns o
 # 2023 TO 2027 ONLY - see compatibility-note.
 #
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+#
+# VERSION 2 (2026-12-09, row 5b-2185): on Revit 2024 SetCurve threw for every
+# member with only Revit's wrapper words, "A managed exception was thrown by
+# Revit". A refusal now names the kind of error and Revit's inner message, and
+# when every one is refused a finding says so in plain words. WHY Revit 2024
+# refuses is not known yet - NEEDS-CHECKING Group MG, MG7. Still DRAFT.
 kind: action
 domain: revit.elements
 capability: ADJUST_ANALYTICAL_ELEMENTS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -96,7 +102,8 @@ contract:
       type: IList<ElementId>
     - name: skipped
       # Analytical elements not changed, each with why: a link, Revit's
-      # refusal, a read-back not where it was asked to go (D-52).
+      # refusal - with the kind of error and Revit's own words, not its
+      # wrapper - a read-back not where it was asked to go (D-52).
       role: accounting
       type: IList<string>
     - name: refused
