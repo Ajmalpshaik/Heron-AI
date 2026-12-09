@@ -96,3 +96,24 @@ model and four on a decision. Saying 23 without the split would send somebody to
 fragments that cannot pass and to blame them when they do not.
 
 ---
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #908 (row 143).
+
+**I1, I2, I3 - re-check the sort on the proving PC.** No Revit is needed; only the PC that holds
+`brain/proof-drafts/runs/` (gitignored, so no clone has it). In the Heron folder on that PC:
+
+1. `python tools/check-signatures.py` and `grep -h '^heron-status:' brain/fragments/*/fragment.yaml | sort | uniq -c`
+2. For each card named in I1, I2 and I3: `grep -h '^heron-status:' brain/fragments/<card>/fragment.yaml`, and
+   `ls brain/proof-drafts/runs/<card>*` for its run record.
+3. `python tools/generate-jobs.py` - its emitted / unarrangeable counts.
+
+Read on main at `fae671a` in the cloud (no run records there): of the 23 cards, **20 are no longer DRAFT** -
+PROVEN, or DEPRECATED (`set-wall-constraints`, `switch-active-project`, `place-structural-family`). Still DRAFT:
+`set-design-option` and `create-workset-3d-views` (I1) and `place-flow-arrows` (I2).
+
+Pass: step 2 agrees - every card but those three is PROVEN or DEPRECATED on the PC too, and each of the three still
+has a run record with the reason this file gives. Then I1/I2/I3 can be marked as dated records, the three cards
+carried on as their own checks. Fail: a card reads otherwise on the PC, or a run record names another reason - write
+the card, its status and the record's reason on this row.

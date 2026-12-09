@@ -101,3 +101,29 @@ Prepared in a cloud session with no Revit (session J3); nothing below has been r
 - **Pass:** `store_drift` is empty (null) on `main` in the main folder - the store and the cards match.
 - **Fail:** it names cards missing or extra while the folder is clean on `main`; or the answer offers a tool `revit_change` then refuses as unknown.
 - Optional negative, only in a separate worktree, never the main folder (D-189): on a branch that adds one card, the same ask should give a `store_drift` sentence naming that one card and telling you to set `HERON_KNOWLEDGE` to a scratch folder - the shared store must be left alone.
+
+**Row 5b-1518 - the five job methods, from the chat (all DRAFT; issue [#908](https://github.com/Ajmalpshaik/Heron-AI/issues/908)).** No group holds them, and this group is the skills' own. A saved scratch copy, Revit 2024, Ask to Keep ON so every change shows Keep or Discard. One sentence each, in a new Heron chat:
+- *"make the plans for every level"* (views-per-level, MODIFY)
+- *"set up the rooms"* (room-setup, MODIFY)
+- *"run a health audit and clean up"* (health-audit-cleanup, MODIFY)
+- *"set up a new project"* (project-setup, ADMIN - the Admin switch on in Settings for this one only)
+- *"issue a drawing package"* (issue-drawing-package, PUBLISH - the Publish switch on, output to a scratch folder)
+- Look at: the chat finds the method through `heron_method`, asks its questions before any change, runs its steps in order, and reads back at the end.
+- **Pass:** each step runs or is refused with its reason named; Discard leaves the model as it was; the closing report matches what Revit shows.
+- **Fail:** a step skipped without a word, a change with no Keep box, or a report that disagrees with the model - write down the method, the step and the words.
+
+**Row 5b-1561 - a reply flagged as an MCP error (issue [#908](https://github.com/Ajmalpshaik/Heron-AI/issues/908)). BLOCKED, not ready.** No Heron tool sets `isError` on purpose (`mcp/server/heron_server_core.py`: *"NEVER isError"*). The only flagged reply is the SDK's own, for a tool that raises before its request leaves, and nothing on the PC triggers that on demand. Before it can run, the owner decides whether a small throw-away test server in `%TEMP%\heron-work` that answers text with `isError` set may be built. Then, in a real chat: does the model see the text, and does the host call again?
+
+**Row 5b-289 - the archway split (issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907)).** No group holds it; the hand check was in the note of `tools/jobs/create-room-separation-lines-project2-2026-10-09.yaml`. Revit 2024, a saved test copy of *Project2*, never the owner's file. `CREATE_ROOM_SEPARATION_LINES` is PROVEN v2, so its job file says ALREADY; this is a chat check with Ask to Keep ON. OWNER: read the two jamb points of the 900 mm kitchen-living opening off the plan, in mm.
+1. Type: *"Draw a room separation line in FloorPlan: Level 1 from <x1,y1,0> to <x2,y2,0>."* Press **Keep**.
+2. Type: *"Place a room at <a point in the half that has no room>"*. Press **Keep**.
+3. Type the first sentence again with *"as a space separation line"*, and check the room schedule.
+- **Pass:** the kitchen and living room are two rooms, each with its own area; the space line leaves the room schedule unchanged. Undo after each.
+- **Fail:** one room still covers both, or a room changes because of the space line.
+
+**Row 36 - may a schedule take a plan's name? (issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907)).** No group holds it. Revit 2024 (or 2020), a saved scratch copy; note the exact name of one floor plan (for example *1 - Mech*). `CREATE_SCHEDULE` v4 is PROVEN; one applied run, Ask to Keep ON.
+1. Type: *"Make a sheet list called '<the floor plan's exact name>'."* Press **Keep**.
+2. Look in the Project Browser and at the reply's findings.
+- **Answer A:** two views now carry that name and no finding says *"already the name of another view"* - the catch at `brain/fragments/create-schedule/impl/any/fragment.cs:350` cannot fire for a plan's name; record that on row 36.
+- **Answer B:** the schedule kept Revit's own name and the finding says so - the catch works.
+- Either way, one Undo removes the schedule. Fail: more than one Undo is needed, or the reply's name differs from the Project Browser.

@@ -73,3 +73,33 @@ model. Every run below is rolled back except MT1's arrangement and MT5's one run
 | **MT8** | *Several dependent views (fix 3).* Two dependent views of one plan with crops that overlap and ducts in both, no duct tags - **record their names**; views `<dependent 1>, <dependent 2>`, rules `Ducts`, rolled back; then `<the plan>, <dependent 1>, <dependent 2>` | First: both perView lines; the second dependent tags only ducts outside the first's crop and counts the rest as already tagged. Second: the plan tags all; both dependents tag 0. In both, select any duct in the overlap: **one** duct tag. **Record** each new tag's owner view (Properties or `READ_ELEMENT_PARAMETERS`) **Proof read 2026-12-03 (D1, a cloud session, no Revit) - still owed.** Only one view was named (`views` Level 1); no dependent views ran. |
 | **MT9** | *A duct crossing the crop (fix 4).* A dependent view whose crop cuts a long duct so its middle is OUTSIDE - **record which**; rules `Ducts`, rolled back | That duct's tag inside the crop, on the part of the duct the view shows; a duct whose box touches the crop but whose line does not, in outsideCrop **Proof read 2026-12-03 (D1, a cloud session, no Revit) - still owed.** No crop-cut duct ran (`outsideCrop` empty on one beam). |
 | **MT10** | *Another phase (fix 5).* Only if the sample holds rooms or spaces of two phases on one level - **record whether it does**; rules `Spaces` in a plan of one of them, rolled back | Only the view's phase tagged; perView counting the others "of another phase than the view's ..."; none in notTagged. **If the sample has no such level: NOT COVERED - say so on the row; nothing here proves the phase rule** **Proof read 2026-12-03 (D1, a cloud session, no Revit) - still owed.** No space and no second phase ran in the signed run. The sample's phases are still not checked. |
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1477.
+`TAG_VIEWS_BY_RULES` is PROVEN v1 on Revit 2024, and this group is on Revit 2024 too, so a batch says ALREADY
+(`tag-views-by-rules-mt-2026-11-08.yaml`). Run MT3 by hand and the rest in a chat. Revit 2024, a SAVED scratch
+copy of *Snowdon Towers Sample HVAC* arranged as MT1 says (M1 with its ducts and no duct tags; record the second
+plan's name). Changes on. `$env:HERON_CLIENT_ID="heron-pc"`.
+
+- **MT3 - the D-30 pair, rolled back.**
+  `python mcp/client/heron_bridge_client.py validate --out "%TEMP%\heron-work\j3\mt3.json" --write --set "views=FloorPlan: M1" --set rules=Ducts --negative-set "views=FloorPlan: M1" --negative-set "rules=Ducts | | none | 100000" tag-views-by-rules`
+  Pass: as MT3's *Look for* (negative `tagged` 0, every duct in `tooShort` or `verticalSkipped`; positive
+  `tagged` = M1's ducts less risers, the default Duct Tags in `tagTypesUsed`). Fail: a tag on the negative.
+- **MT2 - refusals, in a chat, *Ask to Keep* ON, press Discard every time.** Type, one at a time:
+  *"Tag the views FloorPlan: M1 by rules: Ductz"*; *"... rules: Ducts | <a pipe tag type the model has>"*;
+  *"... rules: Ducts; Doors | ZZZ No Such Tag"*; *"... rules: Ducts | | L"*; then the rules on two lines.
+  Pass: each refused in its own words, nothing placed; the two-line one reads 1 rule. Fail: any tag placed.
+- **MT4 - placement, by eye.** In the chat: *"Tag the ducts in <the close-together plan> by rules: Ducts | |
+  straight, minimum gap 4 mm"*. Press **Keep**, LOOK: no two heads overlap unless `crowded` names them; no head
+  moved without a leader sits over a neighbouring duct. Undo. Then *"Tag FloorPlan: M1 and <MT1's second plan>
+  by rules: Ducts; Air Terminals"*, Keep, one entry in the undo list, Undo.
+- **MT5 - kept, then again.** MT3's positive in the chat on M1, press **Keep**; ask the same again (Discard).
+  Pass: the second run `tagged` 0, every duct in `alreadyTagged`. Keep the copy saved for MT7.
+- **MT6 - spaces.** *"Tag the spaces in <a plan with placed spaces and no space tags> by rules: Spaces"*, Discard;
+  then on a copy where it was kept, again. Pass: one tag per space; the rerun `tagged` 0.
+- **MT7 - hidden tags.** After MT5, hide Duct Tags in M1's Visibility/Graphics; *"Tag FloorPlan: M1 by rules:
+  Ducts"*, Discard. Pass: `tagged` 0, nothing new.
+- **MT8, MT9, MT10** - two overlapping dependent views, a crop that cuts a long duct, and a second phase: arrange
+  them as the rows say and record the names; the same sentence with those views. MT10: if the sample has no
+  level with two phases, write NOT COVERED.
