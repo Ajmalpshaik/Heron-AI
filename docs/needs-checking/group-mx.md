@@ -116,6 +116,56 @@ on), with ONE test DWG linked. Never a working model. Every run below is rolled 
 
 ### Ready to run (2026-12-09)
 
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
+
+`draw-mep-from-cad` is PROVEN v1 on **Revit 2024** (S1205 Blank, MX2 in part). This group's model is a saved
+scratch copy of Project1 in **Revit 2020**, so MX2 there is a proof on a further release (D-131) and the job file
+below runs it. Every other item is a check on the proven card: a hand command (rolled back, nothing kept) or a
+sentence in the chat (Keep or Discard). **`try-once` no longer applies** - it takes a DRAFT only - so MX9's and
+MX14's kept run is made in the chat. Every command: in the Heron folder, after `set HERON_CLIENT_ID=heron-pc`,
+with `--session <pid>` added when two Revits are open. Changes on at the ribbon.
+
+- **MX0, MX1 - open and arrange.** Revit 2020, a saved scratch copy of Project1. Make the test DWG as MX1 says
+  and link it on Level 1, origin to origin. If its file or layer names differ from `MX-TEST.dwg`, `M-DUCT-SA`,
+  `M-PIPE-CHWS`, change them in the job file (not the card). Save. Pass: the DWG shows in the Level 1 plan.
+- **MX2 - the proof on Revit 2020, negative first.**
+  `python tools/batch-prove.py tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml --release 2020 --dry-run`, then the
+  same without `--dry-run`. Pass: negative refused naming `ZZZ-NO-SUCH-LAYER` and listing the layers, nothing
+  drawn; positive `created` one duct per run, 2 elbows and 1 tee, `failedJoins` empty. Fail: anything drawn on the
+  negative, or a fitting missing with no `failedJoins` line.
+- **MX3 - preview.** `python mcp/client/heron_bridge_client.py fragment draw-mep-from-cad --write --set
+  cadName=MX-TEST.dwg --set layerNames=M-DUCT-SA --set drawAs=duct --set "systemType=Supply Air" --set
+  "runType=Mitered Elbows / Tees" --set "level=Level 1" --set middleElevationMm=2700 --set defaultSize=400x300
+  --set previewOnly=true`. Pass: nothing new in the model; `runsFound` lists the main split at the branch, the
+  branch, and the legs after the corner and the arc; findings say PREVIEW. Write the run count beside what the
+  plan shows. Fail: any element made, or a run count that does not match the plan.
+- **MX4 - tags off the picture (chat).** Type: *"Show me the Level 1 plan, read every duct size tag off the CAD,
+  and give me each one as size@x,y for the draw-mep-from-cad preview."* Then add `--set "sizes=<the line it
+  gives>"` to MX3's command. Pass: findings say "N of N size hint(s) used"; each run takes its tag's size.
+  Fail: a tag misread, or a hint not used with no reason given.
+- **MX5, MX6, MX7, MX8, MX10, MX11, MX12, MX15 to MX18 - each by hand, rolled back.** MX3's command with the
+  values the row above names (MX6 `allOrNothing=true`; MX7 the pipe values; MX10 each bad value alone; MX11
+  `mode=single` / `mode=double`; MX15 a Taps `runType`). Read the reply against the row's Look for column. Pass:
+  the row's words met. Fail: anything drawn on a refusal, or a reply the row does not describe. Write each
+  result under its row.
+- **MX9 - kept, in the chat.** On the saved copy, Level 1 plan in front, type: *"Draw the ducts from the
+  M-DUCT-SA layer of MX-TEST.dwg as Supply Air, Mitered Elbows / Tees, on Level 1 at 2700 mm, with the sizes
+  <MX4's line>."* Look before choosing: every duct over its CAD lines, fittings at the corners and the tee,
+  sizes as tagged. Press **Keep**, then one **Ctrl+Z**. Pass: one Ctrl+Z takes everything away. Fail: a duct
+  where the drawing has none, or Undo needing more than one step.
+- **MX13 - Revit 2025 or later.** Only if a Revit 2025+ is on the PC: the job file with `--release 2025` (or
+  2026, 2027), then MX9 in that Revit. Otherwise write NOT COVERED - no Revit 2025+ on the PC.
+- **MX14 - the whole method (chat).** Type: *"Understand from the CAD and draw the ducts."* Pass: the chat
+  calls `heron_method` for cad-to-mep, lists the CAD, surveys the layers, takes the picture and **asks which
+  layer is which before drawing**; it then draws through the change tool, Keep or Discard. Fail: it draws
+  before asking, or picks a layer itself. (The row's "while the card is DRAFT" sentence no longer applies.)
+- **MX19 - the picture against the model.** As the row says; the two points' x and y by hand and by the chat.
+  Pass: within the row's tolerance at both widths. Fail: either point off - record by how much.
+- **Owner's two questions (row 5b-1481):** the `allOrNothing` default, and whether *"what size are the ducts on
+  this cad drawing"* may stay on this card. Answer in a word each on issue #906.
+
+#### The same checks, written separately by J14 (issue #1001)
+
 Written by J14 in a cloud session with no Revit - nothing below has run. Every line with
 `HERON_CLIENT_ID=heron-pc` and `--session <pid>`; Ask to Keep OFF unless a line says Keep. `draw-mep-from-cad` is
 PROVEN v1 on Revit 2024 (S1205 Blank, 2026-12-05), so the Revit 2020 runs go through `--release 2020` and the 2025+
