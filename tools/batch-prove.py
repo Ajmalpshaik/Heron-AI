@@ -1427,6 +1427,26 @@ ATTEMPTS = 25
 # other window ever is - a Keep or Discard box is a person's question, and so
 # is anything this list does not name.
 MEMORY_WARNING = "Virtual Memory - High Usage"
+
+
+# A LONG RUN FILLS REVIT'S MEMORY - row 5b-1110. About 110 jobs on one Revit
+# 2020 held 28 GB committed; the last five failed "Insufficient memory" and the
+# chat driving them crashed. Only closing Revit freed it, and what holds it is
+# not yet found (RevitFragment.MemoryNote logs it per job). Closing the memory
+# warning above lets a run go on, so the run is told before it starts. The
+# number is the row's own advice - restart every 50 to 60 jobs - not measured
+# here.
+LONG_RUN_JOBS = 50
+
+
+def long_run_advice(count):
+    """One line for a run longer than LONG_RUN_JOBS, else None."""
+    if count <= LONG_RUN_JOBS:
+        return None
+    return ("memory:    %d jobs on one Revit. A long run has filled Revit's memory "
+            "until jobs failed (row 5b-1110): restart Revit - a scratch model needs "
+            "no save - after every %d jobs, or split this job file."
+            % (count, LONG_RUN_JOBS))
 ON_WINDOWS = sys.platform == "win32"
 WM_CLOSE = 0x0010
 GW_OWNER = 4
@@ -1805,6 +1825,9 @@ def main(argv=None):
 
     print("job file:  %s" % args.jobs)
     print("jobs:      %d" % len(jobs))
+    advice = long_run_advice(len(jobs))
+    if advice:
+        print(advice)
     print("client id: %s" % env["HERON_CLIENT_ID"])
     print("session:   %s" % (args.session if args.session else
                              "NOT PINNED - whichever Revit sorts first"))
