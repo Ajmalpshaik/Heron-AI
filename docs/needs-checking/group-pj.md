@@ -46,6 +46,28 @@ ROLLED BACK unless its row says KEPT. While the card is DRAFT, `revit_change` re
 | ~~**PJ4**~~ | *Negative - a value given still does what it did.* The roof, `offset=0,0,0`, `toLevels=Level 99` | Refused naming *"Level 99"* and the model's levels, lowest first, *"Nothing was copied."* - the proof's own negative, unchanged |
 | **PJ5** | *Added 2026-12-03 (R1, a cloud session, no Revit; issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904), row 5b-1376) - the circular copy cases version 6 carries and no proof has run.* The same roof (or any element) on `pj-rac-basic`, Revit 2020, rolled back. (a) `count=8`, `sweepDegrees=360`, `turnCentreMm` a point beside it; (b) `count=4`, `sweepDegrees=90`, the same centre; (c) `count=8`, `sweepDegrees=720`; (d) `sweepDegrees=360` with `turnCentreMm` blank; (e) (a) again with `try-once` and Keep on a saved copy, then one Ctrl+Z | (a) 8 positions in all, the original the first, 45 degrees apart (360 divides by the count), `stepDegrees` 45, `copiedTo` naming the full-circle rule. (b) 4 positions, 30 degrees apart (a part sweep divides by the count less one). (c) **refused** before anything is made - more than 360 - nothing copied. (d) refused for want of a centre. (e) **record** what one Ctrl+Z takes - every copy, the original, and whether any copy is left pinned (row 5b-1376 asked about pinned copies and undo); the pass is every copy gone and the original still there. **Why this row exists:** `ARRAY_ELEMENTS_RADIAL` was merged into `COPY_ELEMENTS` on 2026-11-01; the version 5 proof (2026-11-02) and the version 6 proof (2026-11-26, *pj-rac-basic*) both ran with `sweepDegrees` not given, so no circular copy has ever run on this card (row 5b-1376 had no item in the register). |
 
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 by session J22 in a cloud session with **no Revit** - nothing here has run. Only **PJ1's Revit 2024
+half** is owed here (PJ5 is issue #904). `copy-elements` is version 6 and PROVEN, so the kept run is a chat run with
+Revit's Keep box - **not** `try-once`. The model: a new project from Revit 2024's default template with **one** basic
+roof by footprint on Level 1, about 8 m deep, saved under `%TEMP%\heron-work\pj`.
+
+1. **The rolled-back run, with the inputs line.** Fill `in:` (marked `OWNER:`) in
+   [`tools/jobs/pj-scratch-roof-revit2024-2026-11-21.yaml`](../../tools/jobs/pj-scratch-roof-revit2024-2026-11-21.yaml), then
+   `python tools/batch-prove.py tools/jobs/pj-scratch-roof-revit2024-2026-11-21.yaml --release 2024 --dry-run` and the same with
+   `--session <pid>`. *Pass:* PJ1 not refused - `copies` 1, `notCopied` 0, `copiedTo` empty, `elements from the selection (1)`;
+   the record's inputs line reads *toLevels not given - "", the card's own default (optional)*, and the same for `turnDegrees`
+   and `turnCentreMm`. *Fail:* `needs_request_values` naming the three.
+2. **The kept run - in the chat, Ask to Keep ON** (Heron's Settings) so Revit shows Keep or Discard. Select the one roof in
+   Revit, then type: **"Copy the selected roof 30000 mm along Y - offset 0,30000,0, and nothing else."**
+   *Look at:* Revit's box, then the reply. *Pass:* the box shows one copy; the reply not refused, one copy, `copiedTo` empty.
+   Press **Keep**. *Fail:* refused for `toLevels`, `turnDegrees` or `turnCentreMm`.
+3. Select the original and the copy, then type: **"What is the bounding box of these two roofs, in mm?"** (REPORT_BOUNDING_BOX).
+   *Pass:* the copy's box 30000 mm further along Y than the original's, the same in X and Z. *Fail:* any other offset, or
+   a second copy.
+4. Write release, model, date and both results into the PJ1 row's results; the owner ticks PJ1 in issue #1201.
+
 **Releasing the hold, once PJ1 to PJ4 pass:** the owner removes `proof-held` and sets `heron-status` back
 to PROVEN in the same change, or has `tools/batch-prove.py` write a new proof - never a session, and never
 on a working model.

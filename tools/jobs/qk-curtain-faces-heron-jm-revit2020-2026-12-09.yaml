@@ -1,0 +1,48 @@
+# NEEDS-CHECKING Group QK, QK1 and QK7 (a) - CREATE_CURTAIN_SYSTEM version 2, the
+# sloped face of a bare mass (issue #1366). Written 2026-12-09 in a cloud session with
+# no Revit (J31). NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/qk-curtain-faces-heron-jm-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/qk-curtain-faces-heron-jm-revit2020-2026-12-09.yaml --release 2020 --session <2020 pid> --report <json>
+#
+# WHY --release 2020. Version 2 is PROVEN on Revit 2024 (2026-12-05, S1205 Blank) on
+# faces=vertical only. Group QK asks Revit 2020 first; --release 2020 runs it there
+# (D-131). Every run is ROLLED BACK.
+#
+# THE MODEL is Group QK's rig, never a working model: "Heron JM Curtain.rvt" in
+# %TEMP%\heron-work\group-jm (Group JM's JM0) with the mass "Heron QK Fold" added as
+# group-qk.md's table says. RUN THIS FILE BEFORE QK4 - the Fold must carry NO curtain
+# system yet. `in:` is left out; the job runs on the model in front.
+#
+# Positive (QK1): faces=sloped. Negative (QK7, the first refusal): faces=sideways, a word
+# the card does not know - refused before anything is made, created empty.
+#
+# THE RUN RECORD IS KEPT PER CARD: this writes
+# brain/proof-drafts/runs/create-curtain-system@2020.json, as does
+# tools/jobs/create-curtain-system.yaml run with --release 2020 (QK8, then QK5 and QK6,
+# after QK4). Run this one FIRST, keep its --report, then the other with --replace.
+# Which leg is signed is the owner's call (Q-97).
+
+model: "Heron JM Curtain (scratch copy of Project1) with the mass Heron QK Fold, NO curtain system on it yet, Revit 2020"
+
+defaults:
+  write: true
+  setup: []
+
+jobs:
+  - fragment: create-curtain-system
+    expect: created
+    set:
+      host: "Heron QK Fold"
+      curtainSystemType: "Heron JM 1500"
+      faces: "sloped"
+    negative-set:
+      host: "Heron QK Fold"
+      curtainSystemType: "Heron JM 1500"
+      faces: "sideways"
+    note: >
+      QK1 positive: created 1, facesAsked 1, facesTaken 1, alreadyGlazed 0; the findings
+      list 7 faces numbered - 4 vertical, 1 top, 1 underside, one "sloped or curved, looks
+      east, 45 deg up from level, 101.8 m2 - ASKED". WRITE DOWN every face's number: QK3
+      needs the sloped face's and the x = 72000 face's. QK7 (a) negative: refused naming
+      "sideways" and the words it knows, created empty, nothing made.

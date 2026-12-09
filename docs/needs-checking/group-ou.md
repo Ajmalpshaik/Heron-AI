@@ -145,3 +145,40 @@ Written by session J19 in a cloud container with **no Revit - nothing below has 
 **OU5 on Revit 2024, 2026-12-05 (session 14992, "S1205 Blank", rolled back).** The same answer as the 2020 night of row 5b-2066: `link-files` linking *Snowdon Towers Sample Architectural.rvt* (and a copy of the rig) gave Revit's load result `LinkLoaded` but `linked 0` and `notAttached` 1 - `GetLinkDocument()` reads null inside the run on 2024 too. Linking *S1205 Mech.rvt* stopped on Revit's box *"Some annotations, schedules, view templates, filters, and views related to analytical elements might..."*, which Heron did not answer; the run was rolled back. The card stays DRAFT until it changes (row 5b-2066).
 
 **OU5 after Keep, 2026-12-05 night (Revit 2024, session 9636, "S1205 Blank").** `link-files` kept once by try-once (Ask to Delete off, no box) on *Snowdon Towers Sample Structural.rvt*: `linked 0`, `notAttached` 1, Revit's load result `LinkLoaded`. Read straight after, with PROVEN readers: `check-link-coordinates` - *"Snowdon Towers Sample Structural.rvt : 1 : location <Not Shared>: not loaded - NOT CHECKED"*; `select-from-link` - *"present but NOT LOADED, so it has no document to read"*. **So the link does NOT attach after Keep either: row 5b-1124's defect is still there on Revit 2024**, not only the read inside the run. The link is left in the scratch rig.
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1221.
+
+**OU1 to OU3 - `EDIT_TEXT_VALUES` v10 (PROVEN on Revit 2024) on Revit 2020.** Revit 2020, *House Scratch 2* - a
+saved scratch copy of Revit 2020's `rac_basic_sample_project.rvt` (Level 1 id 311, floor plan *Level 1* id 312).
+Changes on, *Ask to Keep* off. Every run is rolled back. In PowerShell in the Heron folder:
+
+```bash
+python tools/batch-prove.py tools/jobs/ou-house-scratch-2-revit2020-2026-11-21.yaml --release 2020 --dry-run
+python tools/batch-prove.py tools/jobs/ou-house-scratch-2-revit2020-2026-11-21.yaml --release 2020 --session <pid>
+```
+
+That job file (written 2026-11-21 for version 10, which the card still is) runs OU1 as the positive and OU3 (a)
+as the negative. Its dry run here, 2026-12-09, `--release 2020`: *"1 job(s): 1 WOULD RUN"*. Without `--release`
+it says ALREADY. Then by hand, `$env:HERON_CLIENT_ID="heron-pc"` first:
+
+- **OU2 - `renameViews=no`.**
+  `python mcp/client/heron_bridge_client.py validate --in "House Scratch 2" --out "%TEMP%\heron-work\j3\ou2.json" --write --setup filter-elements-by-id --keep-chain --setup-set elementIds=311 --negative-setup-set elementIds=311 --set field=Name --set mode=replace --set "text=Level 1" --set "replacement=Ground Floor" --set renameViews=no --negative-set field=Name --negative-set mode=replace --negative-set "text=ZZZNOTHINGHERE" --negative-set "replacement=Ground Floor" --negative-set renameViews=no edit-text-values`
+  Pass: `changed` 1, the dialog answered **No**, `levelNote` *"1 view(s) still carry the old name - Level 1 (id 312)"*.
+  The run is rolled back, so the Project Browser shows nothing new; the read-back must keep view 312 as
+  *Level 1*. Fail: the view renamed, or a refusal.
+- **OU3 (b) - not a level.**
+  `python mcp/client/heron_bridge_client.py validate --in "House Scratch 2" --out "%TEMP%\heron-work\j3\ou3b.json" --write --setup filter-elements-by-id --keep-chain --setup-set elementIds=<id> --negative-setup-set elementIds=<id> --set field=Name --set mode=replace --set "text=Level 2" --set "replacement=First Floor" --negative-set field=Name --negative-set mode=replace --negative-set "text=ZZZNOTHINGHERE" --negative-set "replacement=First Floor" edit-text-values`
+  OWNER: `<id>` is floor plan *Level 2*'s id - select it in the Project Browser, Manage > IDs of Selection.
+  Pass: renamed, no refusal, `levelNote` null. Fail: a refusal about levels.
+
+**OU18 - `report-element-ownership` v3 (DRAFT), Revit 2024 (issue [#908](https://github.com/Ajmalpshaik/Heron-AI/issues/908), row 5b-1362).** Prepared in a cloud session with no Revit (session J3); not run. Job file: `tools/jobs/ou2-workshared-scratch-revit2024-2026-11-21.yaml` (dry run 2026-12-09: 1 WOULD RUN).
+Arrange by hand first: a scratch workshared central under `%TEMP%\heron-work` with exactly two walls; two local files under two user names (Options > General > Username). In local B move one wall and Synchronize with Central. In local A, with NO Reload Latest, draw a third wall and do not synchronise. Leave local A in front; open *Heron Reads Test* (NK0, not workshared) in the same Revit.
+
+    python tools/batch-prove.py tools/jobs/ou2-workshared-scratch-revit2024-2026-11-21.yaml --dry-run
+    python tools/batch-prove.py tools/jobs/ou2-workshared-scratch-revit2024-2026-11-21.yaml --session <pid>
+
+Then by hand: Reload Latest in local A and run the same command again with `--replace`; and open Worksharing Display > Model Updates in A.
+- **Pass:** binding note *"elements from the selection (3)"*; the moved wall UpdatedInCentral and in `changedInCentral`; the untouched wall CurrentWithCentral; the new wall NotYetInCentral - all matching Model Updates. After Reload Latest the moved wall reads CurrentWithCentral. Negative (*Heron Reads Test*): `notWorkshared` true, `changedInCentral` and `centralStatus` empty.
+- **Fail:** any status that disagrees with Model Updates, or any word in `centralStatus` on the negative.
