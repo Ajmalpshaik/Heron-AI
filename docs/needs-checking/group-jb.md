@@ -53,3 +53,21 @@ written: `FLIP_ELEMENTS` reads PROVEN on its card, at version 3 - its `proof` bl
 on P1102 MEP (21,446 elements), Revit 2020, session 59096. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 JB0 to JB4 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+**Written in a cloud session, no Revit - nothing here has run.** `FLIP_ELEMENTS` is PROVEN v4 on Revit 2020
+(Night Rig 1126), so `batch-prove` answers ALREADY and no job file is written; its proof ran
+`flipWorkPlane` false, so these rows are still the first look at the work-plane flip. Make **Heron JB Flip.rfa**
+as above on Revit 2020 - **with `always vertical=no` on Heron JB Part before it is saved** (row 5b-1883).
+Before each row: *"Report the bounding box of the nested Heron JB Part."*
+
+- **JB1:** select the nested part. *"Flip the work plane of the selected part - do not flip hand or facing."*
+  Press **Discard** first and check nothing moved; then again and **Keep**. **Pass:** flipped 1, one
+  `workPlaneFlips` line *"not flipped -> flipped"*, the box now Y about -344 to -300, Z 0 to 150, the part the
+  right way up in 3D. **Fail:** the box where it was, or `cannotFlipWorkPlane` naming the part.
+- **JB2:** with JB1 kept, the same sentence again, **Keep**. **Pass:** *"flipped -> not flipped"*, the box
+  back to its first numbers.
+- **JB3:** a scratch project with a door hosted in a wall (a sample's copy), the door selected, the same
+  sentence. **Pass:** named in `cannotFlipWorkPlane`, flipped 0, nothing moved, no error. If the door CAN flip,
+  write that here - JB3 then needs another instance; nothing in the row changes to make it pass.
