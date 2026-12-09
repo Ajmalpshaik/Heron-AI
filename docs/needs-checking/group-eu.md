@@ -43,3 +43,14 @@ code in it. EU2 needs `write.enabled = true` and Changes ON.
 | **EU2** | The same chat: *"move the ducts up 200 mm"*, then say yes | The preview shows, with the line after it. The yes is **refused**, saying nothing was sent to Revit, and Revit's undo list has no Heron entry |
 | **EU3** | Put the file back - `git checkout -- mcp/server/heron_write.py` - and ask *"what levels are there"* in the same chat | **The D-30 negative.** No line: the bytes are the ones the chat loaded. Then close and reopen the chat, and EU2's move previews and applies as [Group D](group-d.md) describes |
 | **EU4** | A fresh chat after `git pull` and nothing else changed by hand | No line on any answer - the watch starts from what the new chat loaded, and Windows' file times and path spellings do not make it cry wolf |
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+
+A scratch model with ducts, Changes ON in Settings. EU1 and EU3 change a file in the Heron folder for a minute - do it only in a folder no other chat is working from, and put it back in EU3.
+
+- **EU1** - Type: *"what levels are there"*. Add a blank line at the end of `mcp/server/heron_write.py`, save, ask again. PASS: the second answer lists the levels then ONE line saying the code changed; the first has none.
+- **EU2** - Same chat: *"move the ducts up 200 mm"*, then *"yes"*. PASS: preview with the line after it; the yes refused, nothing sent, no Heron Undo entry.
+- **EU3** - `git checkout -- mcp/server/heron_write.py`; ask *"what levels are there"*. PASS: no line. Close and reopen the chat: EU2's move now runs.
+- **EU4** - After a plain `git pull`, a fresh chat, two or three questions. PASS: no code-changed line on any answer.

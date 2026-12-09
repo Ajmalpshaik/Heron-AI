@@ -1,0 +1,34 @@
+# NEEDS-CHECKING Group CF, row CF8 (first half: Revit 2020) - REPORT_AREA_VOLUME_COMPUTATIONS
+# version 2 on ANOTHER RELEASE (D-131). Written 2026-12-09 by session J12 in a cloud session with
+# no Revit. NOT RUN IN REVIT. Nothing here is signed or promoted.
+#
+# The card is PROVEN at version 2 on Revit 2024 (2026-11-24, Night Rig 1124 + M_Desk). CF8 asks for
+# the same answers on Revit 2020 and 2027. This file is the 2020 half; 2027 is not on the owner's PC
+# as it stands (tools/jobs/README.md, draft-night-e), so that half waits.
+#
+# THE MODEL: Night Rig 1126 - the Revit 2020 scratch rig of tools/jobs/draft-night-a-reads-nightrig-
+#   revit2020-2026-12-03.yaml, in %TEMP%\heron-work\night-1126, SAVED - with Night Family open beside
+#   it as the negative (that file's negative-in). Any scratch Revit 2020 project and any family do;
+#   never a working model.
+#
+# A READ: nothing in the model changes. Ask to Keep and Publish do not matter.
+#
+#     python tools/batch-prove.py tools/jobs/report-area-volume-computations-cf-j12-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/report-area-volume-computations-cf-j12-2026-12-09.yaml --release 2020 --session <pid>
+#     python brain/heron_validate.py review report-area-volume-computations@2020
+#     python brain/heron_validate.py accept report-area-volume-computations --release 2020 --by "Ajmal PS"   # the owner's own
+model: "Night Rig 1126 + Night Family (scratch copies, night-1126), Revit 2020"
+
+jobs:
+  - fragment: report-area-volume-computations
+    expect: volumeComputation
+    in: "Night Rig 1126"
+    negative-in: "Night Family"
+    note: >
+      CF8 (Revit 2020 half), the same pair as CF1. Positive - the project:
+      Volume Computations and Room Area Computation in the dialog's words,
+      every area scheme with its description, Gross Building marked, and the
+      counts of placed rooms and spaces with a volume - compare with
+      Manage > Area and Volume Computations (the second route). Negative -
+      the family: notAProject true and nothing else. A difference from the
+      2024 proof is a finding for Group CF, not a pass.

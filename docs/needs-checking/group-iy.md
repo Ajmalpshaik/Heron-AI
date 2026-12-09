@@ -51,3 +51,20 @@ written: `EDIT_TOPOSOLID` reads PROVEN on its card, at version 3 - its `proof` b
 2026-11-02, on Snowdon Towers Sample Site (5,394 elements), Revit 2024, session 59960. So where this page calls a card
 named here DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date as a
 statement about the card. Whether IY1 to IY6 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**IY6 - BLOCKED on the owner's PC as it stands** (Revit 2020 and 2024 on 2026-12-03). Ready for the day
+Revit 2025 or 2027 is installed: the scratch copy "IY Snowdon Site 2024" opened, and so upgraded, in it.
+
+    python tools/batch-prove.py tools/jobs/edit-toposolid-iy-j12-2026-12-09.yaml --release 2025
+    python tools/batch-prove.py tools/jobs/edit-toposolid-iy-j12-2026-12-09.yaml --release 2027
+
+Dry run 2026-12-09: `1 job(s): 1 WOULD RUN` for each release. PASS: the same answers as on 2024 - resultIds 1
+(toposolid 1264746), the nine others *nothing to simplify*; the walls each *not a toposolid*. The older
+`edit-toposolid-iy-2026-10-23.yaml` is REFUSED now: its setup step `select-by-categories` is retired.
+
+**DR9** (Group DR) is the same release's chat work - excavate, unexcavate, split, smooth on Revit 2025 - and
+waits with it.

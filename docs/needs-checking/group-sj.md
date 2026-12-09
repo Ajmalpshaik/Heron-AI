@@ -42,3 +42,27 @@ nearest `T-3`. Write each element's id here before the run.
 | **SJ3** | **Negative.** The same with `defaultClearance` 50 | `tooClose` empty, `pairsChecked` 2 - checked, and clear. Never *"fewer than two measurable elements"* |
 | ~~**SJ4**~~ | **Negative.** `FIND_NEAREST_ELEMENTS` on the three terminals, metric `centre`, `against` left out | Version 2's answer - each terminal's nearest is another terminal; `measuredAgainst` names `targets` **Run 2026-12-04 night (Revit 2020 build 20191106_1200, Heron session 17256, add-in 0.4.0.0 built from main 0e055742, the owner's laptop; scratch copy *P1102 MEP*, not `sj-scratch`; rolled back) - PASSED ON VERSION 3, SIGNED - on the sample's terminals, not the three this group arranges.** `filter-elements-by-category` Air Terminals in `FloorPlan: Level 1 HVAC Plan` (105), `--keep-chain`, metric `centre`, `withinMm` 3000, `against` left out: bound *"targets from filter-elements-by-category as 'elements' (105); against not given - \"none\""*; `nearest` 105 entries, `tied` 4, `measuredAgainst` *"Second set: `targets` - `against` was left out ..."*. Negative, the 4 levels in `Elevation: North - Mech`: `nearest` 0, `unmeasurable` 4. Signed as Ajmal PS on his standing word *"If it is proven, you can sign it"* (2026-12-03); the card stays DRAFT until the owner promotes it. Run record `brain/proof-drafts/runs/find-nearest-elements.json`. **SJ5 not run:** `against` typed as ids on the command line is refused, *"'against' is an id, and Heron resolves one by NAMING the thing it belongs to ..."* - the card takes it from the selection, so SJ5 wants a chat. |
 | **SJ5** | Select `F-1` and `F-2`. `FIND_NEAREST_ELEMENTS` on the three terminals, metric `centre`, `against` selected | `T-1` and `T-2` paired with `F-1`, `T-3` with `F-2` - never a terminal; `measuredAgainst` *"the 2 element(s) given in `against`"*. Check two by eye on the plan |
+
+### Ready to run (2026-12-09)
+
+**No job file:** both cards are PROVEN at these versions, so `tools/batch-prove.py` answers `ALREADY` and sends nothing - it has no switch for a PROVEN card, on purpose. And SJ2 and SJ5 take `against` from the selection, which only a chat gives (the SJ4 run above). So all four are done in the chat, on `sj-scratch` built as above - every one is a read, no Keep box.
+
+**Before:** `python tools/heron-ready.py`, restart Revit, open `sj-scratch`. Write the ids of `D-1`, `D-2`, `B-1`, `T-1` to `T-3`, `F-1`, `F-2` in this file. Section through `D-1` and `B-1` ready.
+
+**SJ1 (negative, first).** Select nothing. Type: *"Check minimum clearance on all ducts, 100 mm."*
+- **Pass:** the `D-1` - `D-2` pair at about 50 mm; the findings say *"Second set: `targets`"*.
+- **Fail:** any mention of `against`, or a different answer from version 5.
+
+**SJ2.** Select `B-1` only. Type: *"Check minimum clearance of all ducts against the selected beam, 100 mm."*
+- **Pass:** ONE pair, `D-1` to `B-1`, about 80 mm against 100; `D-1` - `D-2` NOT reported; *"Second set: the 1 element(s) given in `against`"*. Measure the 80 mm in the section.
+- **Fail:** the duct pair reported, or the ducts measured against each other.
+
+**SJ3 (negative).** `B-1` still selected. Type: *"Same check, 50 mm."*
+- **Pass:** nothing too close, `pairsChecked` 2.
+- **Fail:** *"fewer than two measurable elements"*, or any pair reported.
+
+**SJ5.** Select `F-1` and `F-2`. Type: *"For the three air terminals, find the nearest of the selected FCUs, centre to centre."*
+- **Pass:** `T-1` and `T-2` with `F-1`, `T-3` with `F-2` - never a terminal; `measuredAgainst` says *"the 2 element(s) given in `against`"*. Check two by eye on the plan.
+- **Fail:** a terminal named as nearest, or the selection ignored.
+
+Read the binding note on each answer: it must say `against` came from the selection for SJ2, SJ3 and SJ5, and *not given* for SJ1. Write each result in its row above: release, model, date, ids.

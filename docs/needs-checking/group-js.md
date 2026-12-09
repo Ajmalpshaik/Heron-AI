@@ -69,3 +69,40 @@ card, at version 1 - its `proof` block is signed by Ajmal PS, 2026-11-02, on P11
 session 33624. So where this page calls a card named here DRAFT, or says nothing has run in Revit, that was true when
 it was written and is out of date as a statement about the card. Whether JS0 to JS10 were what that proof ran is NOT
 sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+Both cards are PROVEN at version 1 on Revit 2020 (P1102 MEP, 2026-11-02), so
+[`phase-filters-js-2026-10-31.yaml`](../../tools/jobs/phase-filters-js-2026-10-31.yaml) is `ALREADY` on 2020
+(dry run here: `2 job(s): 2 ALREADY`). Whether that proof ran JS0 to JS10 is the owner's to say; the lines
+below run them on `JS Phase Filters` by hand, each rolled back unless the row says kept. `HERON_CLIENT_ID=heron-pc`,
+`< /dev/null`, `--session <pid>` with two Revits open. Write the Manage > Phasing > Phase Filters tab down
+first (JS1): it is what JS3 is judged against.
+
+1. **JS0, JS1.** Open `%TEMP%\heron-work\group-js\JS Phase Filters.rvt` in Revit 2020 (new from the Metric
+   architectural template if missing). Level 1 plan Phase Filter *Show Complete*; one view template *Show All*;
+   no *As-Built*. Save. **PASS:** title bar *JS Phase Filters*, the tab written down.
+2. **JS2.** `python mcp/client/heron_bridge_client.py fragment --in "JS Phase Filters" create-phase-filter --write --set filterName=Probe < /dev/null`
+   (no `--apply`: rolled back). **RECORD** the four values `statusReport` names *(not asked - as Revit made it)*.
+3. **JS3, JS4.** `python mcp/client/heron_bridge_client.py validate --in "JS Phase Filters" --negative-set filterName=As-Built report-phase-filters < /dev/null`.
+   **PASS:** negative `filterCount` 0 with the filters named; positive `filterCount` the rows JS1 wrote, the
+   four statuses as written, Show Complete used by Level 1, Show All by the template. **RECORD** which say
+   *Revit's own*. **FAIL:** another filter's settings in the negative.
+4. **JS5, JS6.** `python mcp/client/heron_bridge_client.py validate --in "JS Phase Filters" --write --set filterName=As-Built --set "newDisplay=By Category" --set "existingDisplay=By Category" --set "demolishedDisplay=Not Displayed" --set "temporaryDisplay=Not Displayed" --negative-set "filterName=Show Complete" --negative-set "newDisplay=Not Displayed" create-phase-filter < /dev/null`.
+   **PASS:** positive `created` 1, `statusReport` the four as asked; negative `created` 0, *NOTHING WAS MADE*,
+   Show Complete named, and afterwards its New still *By Category* in the tab. **FAIL:** Show Complete edited.
+5. **JS7.** As JS2 with `--set filterName=As-Built --set demolishedDisplay=Halftone`. **PASS:** *NOTHING WAS
+   MADE*, *Halftone* named, the Graphic Overrides tab named as by hand; no *As-Built* row.
+6. **JS8.** As JS2 with `--set "filterName=show complete"`. **PASS:** `created` 0, Show Complete named.
+7. **JS9 (kept, on the owner's yes).** In the chat: *"make a phase filter As-Built showing New and Existing by
+   category and Demolished and Temporary not displayed"*, **Ask to Keep ON**, press **Keep**. Then *"list the
+   phase filters"*. **PASS:** the tab shows *As-Built* with the four as asked, and the read names it.
+8. **JS10 (rolled back).** On the live card `set-view-properties` (`SET_VIEW_PHASE` is retired into it): *"set
+   the phase filter of the Level 1 floor plan to As-Built"*, **Discard**. **PASS:** it reaches
+   `SET_VIEW_PROPERTIES` and reads back As-Built on Level 1's plan. **FAIL:** another card, or the filter
+   not found by name.
+
+A run on Revit 2024 is the D-131 entry instead: the same file with `--release 2024` (dry run here:
+`2 job(s): 2 WOULD RUN`).

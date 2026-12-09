@@ -698,3 +698,5 @@ utterances:
   - select all the air terminals on level 1
   - select all duct and pipe fittings
   - select all air terminals
+  - pick all the diffusers and grilles in the model
+  - highlight every duct fitting

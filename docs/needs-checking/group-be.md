@@ -58,3 +58,50 @@ written: `REPORT_DOOR_ROOM_LINKS` reads PROVEN on its card, at version 2 - its `
 2026-10-21, on MEP Night Test, Revit 2020, session 68704. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 BE1 to BE13 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written 2026-12-09 (J10, a cloud session, no Revit; nothing was run).* Every card in this group is PROVEN host-only, so
+`batch-prove` answers `ALREADY` and no job file can carry these rows: the linked half is read **in a chat**, by eye.
+Nothing here changes the model. **Set up once:** Revit 2024, `Snowdon-scratch_ajmal.al` in front (six links - Manage
+Links shows them all *Loaded*), Heron connected. **Negative model:** a Revit 2024 project with no links - `S1205 Blank`,
+the link-free model `check-link-coordinates`' proof used on 2026-12-05 (check Manage Links is empty first). In every
+answer read the binding note first: it must say `includeLinks` given and `true`, and `linksSearched` must be the number
+of link FILES, not placements. **Fail, every row:** a host count that moves when links are added; anything from a link
+selected in Revit; a link line on the link-free model that does not read *"Links asked for, NONE loaded"*.
+
+- **BE1** (binder, needs nothing linked) - type: *"Select all ducts in this model."* Pass: it runs - no question back about
+  `includeLinks` - the binding note says `includeLinks` not given, bound false, `linksSearched 0`, and the linked line
+  starts *"Host model only - links not read"*. Fail: Heron asks for `includeLinks`, or refuses.
+- **BE2** - type: *"Select all doors, and look inside the linked models too."* Then: *"Do the same, only in the plan
+  view <a plan that shows the architectural link>."* Look at: the architectural link's line - its door count against a
+  Door Schedule opened in that link. Pass: host `elements` the same as without the links; with the view, a smaller linked
+  count. Negative: the same sentence on the link-free model reads *"Links asked for, NONE loaded - host only"*.
+- **BE3** - type: *"Select all doors and walls, including the links."* Pass: host counts unchanged; the architectural link's
+  line shows its own Doors N and Walls M - walls about 1128 (row 75). Negative: as BE2.
+- **BE4** - type: *"Select walls whose Unconnected Height is greater than 0, including the links."* Pass: the link line
+  reads *N of M match*, M its wall count. Negative: *"Select walls whose Heron No Such Param is greater than 0, including
+  the links"* - every link line says all M lack it.
+- **BE5** - type: *"Select doors whose Family contains Door, including the links."* Pass: linked doors matched by family
+  name at all - that is the evidence. Fail: the link line reads 0 while the link has doors.
+- **BE6** - type: *"Select the doors on Level 1, including the links."* (a host level whose name the link also has).
+  Pass: the link line reads *N on a level named 'Level 1'*, N matching the link's Door Schedule filtered to that level.
+  Negative: a host level name the link lacks - the link count is 0 and names the level it looked for.
+- **BE7** - type: *"List the levels, including the linked models."* Pass: host levels as before, then each link's levels
+  in height order; a moved link gives a host-origin figure - check one in a section. (`report-level-elevations`; BH6's
+  positive held 2026-11-20 on Revit 2020.)
+- **BE8** - type: *"Select the ducts that are connected at both ends, including the links."* Pass: host unchanged; each
+  link with ducts gives *joined of scanned*; a link with no ducts reads *0 of 0*.
+- **BE9** - first, in the architectural link (open it, or Edit its room schedule), leave one room unplaced. Then type:
+  *"Find rooms that are not placed or not enclosed, including the links."* Pass: that linked room named, with its number
+  and NOT PLACED.
+- **BE10** - select the host ducts in one plan, then type: *"Count these ducts by room, including the linked rooms."*
+  Pass: they land under *<link> :: <room>*, not *(in no room)*; placed + unplaced = ducts handed in. Pick three and check
+  the room in plan.
+- **BE11** - in the link, flip one door first and note its mark. Select a host door, type: *"Check the doors' From and To
+  rooms, including the links."* Pass: a line per link with its door count, the phase, and the flipped door reported.
+- **BE12** - type: *"Select everything in a box around Level 2 of the architectural link, including the links"* - once
+  loose, once with *"exact"*. Pass: the loose linked count is at least the exact one.
+- **BE13** - needs a host whose link holds a link of its own (attached) - no such model is named yet: OWNER - name one.
+  Then BE2's sentence. Pass: the last lines say *"N link placement(s) nested inside those links were NOT read"* with N
+  matching Manage Links' nested rows.

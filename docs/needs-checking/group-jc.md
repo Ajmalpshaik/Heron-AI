@@ -59,3 +59,19 @@ runs JC1's rolled-back half and JC3.
 A row that fails stays open; nothing in a row changes to make it pass.
 
 **JC7, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed.** *"turn on cast shadows in Level 1"* reaches `COPY_GRAPHIC_DISPLAY_OPTIONS` (this card) first, as on the container; `SET_GRAPHIC_DISPLAY_OPTIONS` is not in the first five. **Which of the two it should reach is still the owner's question** - the run only says where it lands.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `copy-graphic-display-options` is PROVEN at version 1 (JC8), so a chat change is a normal Keep or Discard; `batch-prove` answers ALREADY. Model: *Heron JC Shadows.rvt* (`%TEMP%\heron-work\group-jc`, scratch, saved), **Revit 2020**. Ask to Keep **ON**.
+
+| Row | Do / type | Pass | Fail |
+|---|---|---|---|
+| JC0 | By hand: *Level 1* Cast Shadows ticked, shadow 25, sun Still 21 June 10:00; *Level 1 - Colour 2* shadows off, no template; *Level 2* under template *Heron JC Held* that includes Graphic Display Options. Save | The three views as described, nothing selected | |
+| JC2 | First. *"Copy the graphic display options from Level 1 - Colour 2 to Level 1"* - look, then Discard | `Level 1` shows **no** shadow while the box is up - OFF is carried | Shadows still on |
+| JC1 | *"Copy the graphic display options from Level 1 to Level 1 - Colour 2"* - **Keep** | `viewsCopied` 1, `sunCopied` 1; the plan shows shadows; its Sun Settings Still, 21 June 10:00; Graphic Display Options has Cast Shadows ticked; View Templates lists no new template; one Ctrl+Z takes it back | No shadows, or a template left behind |
+| JC3 | *"Copy the graphic display options from Level 1 to Level 2"* | `viewsCopied` 0, refused *"... held by its own view template ..."*, naming *Level 2* and *Heron JC Held*, NOTHING WAS CHANGED | Level 2 changed |
+| JC4 | *"Copy the graphic display options from Level 1 to {3D} and to `<an elevation>`"* - Discard | **Write down** which: copied, or *"Revit would not copy onto ..."* naming each | |
+| JC5 | *"Copy the graphic display options from the template Heron JC Held to Level 1 - Colour 2"* - Discard | Copied; *Heron JC Held*'s Include ticks the same afterwards | The template's ticks moved |
+| JC5a | JC1's sentence with *"keep the sun settings"*; once more onto a view whose sun was never touched - Discard | `sunCopied` 0, the target's Sun Settings unchanged; **write down** whether two views share one sun | Sun changed |
+| JC6 | By eye: View > View Templates > Manage, each DefaultMetric template's Graphic Display Options | **Write down** any template with Cast Shadows on | |
+| JC7 | Nothing to run - the routing was measured on the PC on 2026-12-04 (above). **The owner's answer only:** should *"turn on cast shadows in Level 1"* reach this card or `SET_GRAPHIC_DISPLAY_OPTIONS`? | | |

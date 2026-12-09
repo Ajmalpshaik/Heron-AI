@@ -71,6 +71,20 @@ Revits are connected, and `< /dev/null` on every line.
 | **IR13** | IR2, IR6 and IR12 on **Revit 2024** and **2027** - the ForgeTypeId side of every reflected unit and group | the same answers. Compiled on all eight releases; what Revit does was measured on none |
 | ~~**IR14**~~ | The signatures, on the owner's word only, after IR2, IR3, IR6 and IR12 — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | `python brain/heron_validate.py accept set-family-connector-roles --by "Ajmal PS"` and… |
 
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run. Revit 2020 unless a row says otherwise; IR1's family *Heron Connector Ticks Test* (and DD1's *Heron Connector Load Test*). Press **Discard** unless a row says Keep. IR11 already has a result written in its row (2026-12-03) - nothing to run for it.
+
+| # | Type in the chat, or run | Look at - pass | Fail |
+|---|---|---|---|
+| IR3 | The untick half: *"Untick Allow Slope Adjustments on the Outlet Face connector."* Press **Keep** | `changed` "yes -> no"; Properties unticked; report "no slope adjustments" on it, "slope adjustments allowed" on the inlet | box still ticked |
+| IR4 | *"Tick Allow Slope Adjustments on Outlet Face."* Then the same on Box Top in Heron Connector Load Test | first "was already ticked" or set; second refused "is an electrical connector" | the electrical one changed |
+| IR5 | *"Tick Utility on all connectors."* Then on Box Top. Then *"untick Utility on all connectors"* | each that carries it reads "utility", Properties ticked; one with none refused, whole call changes nothing. Write which domains carry it | a part-done call |
+| IR7 | Build a Metric Pipe Fitting elbow (Part Type Elbow, two Fitting connectors on Inlet and Outlet, a type Angle). *"Set angle 90 driven by Angle on all connectors."* then *"Flex Angle to 45."* then *"set angle 45 on Inlet"* | both rows "angle 90 degrees (<- Angle)"; flex moves the outlet; the last refused naming Angle and LINK_FAMILY_PARAMETER | angle not driven |
+| IR8 | *"Set angle 90 on the Outlet Face connector."* | set, or refused "has no Angle in this Revit" - write which | - |
+| IR9 | The three not run on 2026-10-24: *"set two preset flows 12 L/s and 13 L/s on Outlet Face"*, *"set angle 90 on Box Top"* (DD1's family), and any setting with a project in front | each refused with its sentence, `changed` empty; project `notAFamily` true | anything written |
+| IR10 | On Box Top: *"Set power factor state Leading."* then *"Lagging."* | row reads Leading, then Lagging; Properties agree | - |
+| IR12 | *"Report the connectors"* on Heron Connector Load Test | the electrical row reads voltage, poles, load, power factor, its state and load classification | a value missing |
+| IR13 | Revit 2027: `python tools/batch-prove.py tools/jobs/j7-ir-revit2027-2026-12-09.yaml --release 2027 --session <pid> < /dev/null` (fill `# OWNER:`), then IR6 in the chat: *"On Outlet Face set flow configuration Preset, preset flow 12 L/s"*, then 100 m3/h and 250 cfm. Revit 2024: both cards were proved there, so batch-prove says ALREADY - run IR2, IR6 and IR12 in the chat | 12 L/s, 27.778 L/s, 117.987 L/s; IR2 and IR12 as on 2020 | any difference |
+
 **Then** row 5b-1317 can close, and the family method's step 11 line about a drain's connectors loses
 its "DRAFT until Group IR passes".
 

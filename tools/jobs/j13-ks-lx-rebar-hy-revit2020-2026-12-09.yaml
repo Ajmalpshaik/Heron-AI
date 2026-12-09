@@ -1,0 +1,70 @@
+# J13 - GROUPS KS AND LX (issue #1000) on Revit 2020. Written 2026-12-09 in a cloud session with no Revit.
+# NOT RUN. EVERY WRITE IS ROLLED BACK.
+#
+# Both cards are PROVEN on Revit 2024 only (proof built_on revit_release 2024, struct-scratch, 2026-11-17),
+# with no proof.releases entry. KS2 and LX2 are their D-30 pairs on Revit 2020, so this file is run with
+# --release 2020 (D-131): its run records are <card>@2020 and the proof itself is never replaced.
+# The old files place-multi-rebar-annotation-ks-2026-11-01.yaml and place-rebar-lx-2026-11-02.yaml carry
+# values in CAPITALS that no dry run catches (row 5b-2155); this file writes FILL IN instead, so it is
+# REFUSED until each is typed.
+#
+# MORNING-RUN NOTE
+#   Scratch model : Group HY's scratch project (docs/needs-checking/group-hy.md) - a new project from
+#                   Revit's metric STRUCTURAL template, saved under %TEMP%\heron-work\rebar-hy, AFTER HY6
+#                   IS KEPT (column C1 with two main bar sets and one tie set), holding wall W1, floor S1
+#                   and the steel column N1. Never a working model. One model open (rule 8).
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   First         : KS1 and LX1 (group-ks.md, group-lx.md "Ready to run (2026-12-09)") fill every FILL IN.
+#   Command       : python tools/batch-prove.py tools/jobs/j13-ks-lx-rebar-hy-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-ks-lx-rebar-hy-revit2020-2026-12-09.yaml --release 2020 --session <pid> [--only place-multi-rebar-annotation | --only place-rebar]
+#   Then          : python brain/heron_validate.py review <card>@2020 ; accept <card> --release 2020 --by "<owner>"
+model: "rebar-hy scratch project (metric structural template) after HY6 kept, Revit 2020"
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: place-multi-rebar-annotation
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categoryName: "Structural Rebar", inViewOnly: "FloorPlan: Level 1"}
+    negative-setup-set: {categoryName: "Structural Columns", inViewOnly: "FloorPlan: Level 1"}
+    expect: placed
+    set:
+      view: "Level 1"
+      annotationType: "FILL IN"  # OWNER: the multi-rebar annotation type KS1 lists in this model (Revit 2024's struct-scratch had "Multi-Rebar Annotations: Structural Rebar" - not this model, not to be copied)
+    negative-set:
+      view: "Level 1"
+      annotationType: "FILL IN"  # OWNER: the same type as the positive
+    note: >
+      KS2 on Revit 2020. Negative FIRST - the columns instead of their bars: placed 0, every column in
+      notRebar, "Nothing was placed." Positive - C1's bars: placed 1, annotationId, dimensionId and tagId
+      real, both main bar sets in dimensioned; record where the tie set went and Revit's words for it.
+
+  - fragment: place-rebar
+    keep-chain: true
+    setup: [filter-elements-by-id]
+    setup-set:
+      elementIds: "FILL IN"  # OWNER: W1's element id (Manage > IDs of Selection) - LX1
+    negative-setup-set:
+      elementIds: "FILL IN"  # OWNER: N1's element id, the steel column - LX1
+    expect: placed
+    set:
+      barType: "FILL IN"  # OWNER: a loaded bar type's exact name from LIST_REBAR_TYPES - LX1
+      shape: "FILL IN"  # OWNER: the straight Rebar Shape's exact name in this model - LX1
+      box: "FILL IN"  # OWNER: two points in mm, 1000 mm apart on W1's location line, 1000 mm above its base, "x,y,z; x,y,z" - LX1
+      spreadToward: "FILL IN"  # OWNER: W1's direction as "x,y,z" - LX1
+      spacing: "200"
+      setLength: "2000"
+    negative-set:
+      barType: "FILL IN"  # OWNER: as the positive
+      shape: "FILL IN"  # OWNER: as the positive
+      box: "FILL IN"  # OWNER: as the positive
+      spreadToward: "FILL IN"  # OWNER: as the positive
+      spacing: "200"
+      setLength: "2000"
+    note: >
+      LX2 on Revit 2020. Negative FIRST - N1, the steel column: placed 0, "Revit says ... cannot hold
+      rebar ... Nothing was placed", Structural Rebar count unchanged. Positive - W1: placed 1, "11 bar(s),
+      maximum spacing, spacing 200 mm", W1's cover named and "not changed", readBackWrong empty. Record
+      whether the bars sit where the box says or were moved to the cover.

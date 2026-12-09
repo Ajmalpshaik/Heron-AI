@@ -25,3 +25,11 @@ Not blocking. Listed so they are not mistaken for tested.
 | **G6** | `python tests\test_walk.py` from an account that is **not** an administrator, on a folder holding a subfolder you have no permission to open | Section 9 stops saying *UNTESTED* and names the folder in `unreadable`. `os.walk` throws such a folder away in silence by default; `HERON-IMP-FIL-002` supplies `onerror` so it does not, and that branch has never actually run — a mode-0 folder does not stop root here, and does not stop an administrator on Windows either |
 
 ---
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above.
+
+- **G2** - The literal case. Scratch copy, Changes ON. Type *"move the ducts up 200 mm"*, approve, and while Revit is running it close Revit (or stop the bridge) before the answer comes back. PASS: the chat says it **cannot tell** whether it ran and will not retry on its own; nothing is sent again. Then reopen and re-read the ducts and write down whether it ran. FAIL: a retry, or a claim that it ran or did not.
+- **G5** - After any re-proof on the PC: `python tests/test_golden.py`. PASS: the re-proved case no longer reads STALE. FAIL: it still reads STALE.
+- **G6** - From a Windows account that is NOT an administrator (OWNER: such an account), on a folder holding a subfolder that account cannot open: `python tests\test_walk.py`. PASS: section 9 no longer says UNTESTED and names the folder in `unreadable`. FAIL: still UNTESTED, or the folder silently missing.

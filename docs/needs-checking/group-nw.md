@@ -76,3 +76,26 @@ read by UI Automation - the drop-down opened, its items read, closed again; no i
 | NW11-NW16 | **NEEDS THE OWNER'S HANDS** | The Activity pane's buttons - for the morning |
 
 *Heron Reads Test* now holds, unsaved: the floor plans *Floor 1* and *Floor 2* (were Level 1 and Level 2).
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+
+| Check | Type or run | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| NW1 | *rename views - replace ZZQ with X in the view names* (no view matches) | the reply; Revit's Undo list | *NOTHING CHANGED, SO NOTHING WAS KEPT* and *no new entry in Revit's undo list*; no new `Heron:` entry | *"outcome: KEPT"* - as the 2026-11-14 run (row 5b-1657) |
+| NW4 | Set `revit.operationTimeoutSeconds` to 10, restart Revit; on a large scratch model ask for a PROVEN change that takes longer (OWNER: which change) | the reply | the answer was lost, naming `heron_run_record request=<id>` | no request id |
+| NW5 | When Revit has finished: *heron_run_record request=<that id>* | the record | that run's record - what it changed, its verdict | another run's record |
+| NW6 | *heron_run_record request=* an id nobody sent | the reply | *No record answers request ... yet*, nothing else | any record shown |
+| NW10 | From a second PC on the same domain as the same user, open `\\<this PC>\pipe\<the name>` (OWNER: a second PC) | the error | Access denied | it opens |
+| NW11 | Heron menu > Activity | the pane | docks right, titled Heron activity, dark brand colours; the list or *No change from Heron is recorded* | no pane, or wrong place |
+| NW12 | Keep a change from the chat; wait 5 s | the pane's top row | name, model, time, *Kept*, counts, Select, Zoom, Undo | missing row or buttons |
+| NW13 | Within three minutes: Select, then Zoom. Then the row's `python -c ... show_elements` line with the chat's own client id and a conversation id of its own | the selection, the view, the status line; the pipe answer | selected and zoomed, count and model named, never *in use by another chat*; the pipe line refused `model_in_use`; the chat's next request runs at once | *in use by another chat*, or the pipe line let through |
+| NW14 | Changes ON; keep a change; press Undo on its row at once; press Undo again | Undo list, status line | the `Heron:` entry gone; *Revit's own Undo was sent for '...'*; second press refused *already sent* or *already undone* | more undone, or an operation name shown |
+| NW15 | Switch to another model, press Select on the change | the selection | refused, nothing selected | anything selected |
+| NW16 | Press Select while a Revit command is running | the pane | does not freeze, status says Revit is busy | the pane freezes |
+| NW17 | Keep a change from a SECOND chat, press Undo on its row; keep another from that chat and ask the FIRST chat *undo that* | Undo list; the first chat's reply | undone as NW14; the first chat refused *made in another chat* | the first chat undoes it |
+| NW18 | Keep a change, move a wall by hand, press Undo on the change | the reply, the Undo list | refused *'...' was done after it ... Nothing was undone*; wall stays moved | anything undone |
+| NW19 | After NW14: Ctrl+Y, wait 5 s, press Undo again | Undo list | Heron's entry back on top, then taken again. If refused, note the log's *Undo guard: redo* line | - (a refusal with that line is a recorded answer) |
+| NW20 | Keep a change, switch to another open model, press Undo | the status line | refused *This change was made in "...", and the model on screen in Revit is "..." ... Nothing was sent to Revit and nothing was undone* | anything undone |
+| NW21 | Changes OFF, press Undo on a kept change; Changes on, press again | the status line | refused in the Changes switch's words, nothing undone; then undone as NW14 | undone while off |
