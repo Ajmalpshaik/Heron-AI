@@ -1930,3 +1930,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SP - REPORT_FAMILY_CONNECTORS version 3 prints a family connector's Pressure Drop and Loss Coefficient - BUILT, NOT RUN IN REVIT (2026-12-04)
 
 **Its own file:** [`needs-checking/group-sp.md`](needs-checking/group-sp.md)
+
+## Group SR - CREATE_WORKSET_3D_VIEWS version 2 takes out a view Revit will not name and reports its workset once - BUILT, NOT RUN IN REVIT (2026-12-09)
+
+**Its own file:** [`needs-checking/group-sr.md`](needs-checking/group-sr.md)

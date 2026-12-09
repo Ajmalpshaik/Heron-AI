@@ -35,6 +35,13 @@ negative:
     expect: >
       no views for them. Thirty views nobody wants bury the six that matter
 
+  - given: a namePrefix Revit refuses in a view name (row 5b-2187)
+    expect: >
+      every workset in `notMade` with Revit's reason, `created` and
+      `alreadyExisted` empty, and no new 3D view left in the model - not one
+      under Revit's default name. A workset is never listed as both already
+      there and made
+
 second_route:
   - >
     open one view and turn the other worksets back on by hand - what appears is

@@ -9,7 +9,7 @@ semantic-identity: "give me a 3d view for each workset so i can see what is on i
 kind: action
 domain: revit.views
 capability: CREATE_WORKSET_3D_VIEWS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -52,6 +52,13 @@ contract:
       # Elements that were ALREADY in the state asked for, so there was
       # nothing to do. The evidence it looked, never a change it made
       # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: notMade
+      # A workset that got no view, each with Revit's reason: a name Revit
+      # refused (the view it had just made is taken out again in the same
+      # change), or a 3D view Revit would not make. Never also in `created`
+      # or `alreadyExisted` - a workset is reported once (row 5b-2187, D-52).
       role: accounting
       type: IList<string>
     - name: refused
