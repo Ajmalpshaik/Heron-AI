@@ -10,6 +10,8 @@
 
 **Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** AN1 names `set-family-category` (now `SET_FAMILY_SETTINGS`) and AN14 `create-family-extrusion` (now `CREATE_FAMILY_FORMS`) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
+
 **The owner's PC, Revit 2024 first, then 2020.** Nine fragments and one skill, written on 2026-09-24
 when the owner asked for his earlier brain's family-creation skill to become part of Heron - package
 C11 of the earlier-brain plan (retired 2026-12-04, [31 research §4.1](../31-research.md#41-the-second-read-everything-else-in-it-2026-09-2223)), taken ahead of

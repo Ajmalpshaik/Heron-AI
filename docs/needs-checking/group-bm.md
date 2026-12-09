@@ -11,6 +11,8 @@
 
 **Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** BM6 names `create-family-extrusion` (now `CREATE_FAMILY_FORMS`) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
+
 **The owner's PC, Revit 2024 first, then 2020.** Six new tools, the second of the three changes the owner asked
 for on 2026-10-01 - [Group BL](group-bl.md) built the forms, and these make them behave:
 
