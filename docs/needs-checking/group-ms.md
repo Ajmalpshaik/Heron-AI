@@ -7,7 +7,7 @@
 
 ## Group MS - saved commands and the Heron panel: a kept job saved from the chat and run again from a panel docked in Revit (2026-11-08)
 
-**Tracked as GitHub issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **What was built** ([D-151](../decisions/D-151.md), proposed; [docs/49](../49-saved-commands-and-the-heron-panel.md)):
 the chat's `heron_commands` saves a job as a named command; **Commands** in the Heron button's menu opens a
@@ -27,7 +27,7 @@ new tool and writes the runner note. Changes ON in Settings for MS3.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
 
 Revit 2024 first, a scratch model, Heron connected.
 

@@ -8,7 +8,7 @@
 
 ## Group JU - the model's 3D geometry as triangles for the Companion's 3D model view: `REPORT_MODEL_GEOMETRY` (2026-11-01)
 
-**Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for by the owner on 2026-11-01: a 3D view of the model in the Heron Companion's Model Dashboard
 ([docs/40](../40-heron-companion.md) section 21.10 to 21.12; the plan's phase 6), drawn by Heron's own
@@ -130,7 +130,7 @@ JU15 run again on the new code.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check above is still owed; write each result in its row above.*
+*Written by session J4 (a cloud session, no Revit) for issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899). Nothing here was run. Every check above is still owed; write each result in its row above.*
 
 **No batch job.** `REPORT_MODEL_GEOMETRY` is PROVEN version 3, so `python tools/batch-prove.py tools/jobs/report-model-geometry-2026-11-01.yaml --dry-run` reports `1 ALREADY`. Its `proof:` block (2026-11-14, Ajmal PS, *P1102 STR*, Revit 2020) holds one whole-model positive with `maxTriangles` 2000 and one negative with `categories=OST_Furniture`, both with `rooms` false. It does not show the section-box negative (JU2), an active `{3D}` (JU3, JU5, JU6, JU8, JU10, JU12), the clock (JU15-JU17) or rooms and materials (JU18-JU22), so every row stays owed. Run each row by hand.
 

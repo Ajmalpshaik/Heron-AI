@@ -7,7 +7,7 @@
 
 ## Group PC - an Admin or Publish job stopped part way says its outside work stands, a read that commits a transaction is refused, every fragment job notes Revit's memory, and the log names who takes the pipe - BUILT, NOT RUN IN REVIT (2026-11-21)
 
-**Tracked as GitHub issue [#1167](https://github.com/Ajmalpshaik/Heron-AI/issues/1167) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** issues [#1151](https://github.com/Ajmalpshaik/Heron-AI/issues/1151) (row 5b-1933) and
 [#932](https://github.com/Ajmalpshaik/Heron-AI/issues/932) (rows 5b-977, 5b-1110 and 5b-361). Built in a cloud
@@ -31,7 +31,7 @@ folder, and sent with `python mcp/client/heron_bridge_client.py fragment ... --w
 --allow-publish`) from a terminal, so the reply is read whole - an Admin or Publish card goes as its own
 operation by its declared risk. Publish on for PC1, Admin on for PC2. Read the document name on every reply.
 
-**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1167).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. None of these items has a card; no run of any is on record. All stay owed.
+**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #898).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. None of these items has a card; no run of any is on record. All stay owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
