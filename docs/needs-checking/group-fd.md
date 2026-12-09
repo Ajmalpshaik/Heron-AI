@@ -65,3 +65,34 @@ Save. Changes must be ON for FD1 and FD2.
 | **FD8** | FD1 and FD2 once on Revit 2024 and once on 2027, same scratch project saved up | The same answers - one implementation for every release **Proof read 2026-12-03 (D2, a cloud session, no Revit; issue [#985](https://github.com/Ajmalpshaik/Heron-AI/issues/985)) - STILL OWED.** FD1 and FD2 ran on Revit 2020 only, at version 5 (struck above). No text-note format run exists on Revit 2024 or 2027: version 10's proof (2026-11-24, Revit 2024, Night Rig 1124) is a level rename, not a note. Run on version 10. |
 | ~~**FD9**~~ | A wording edit keeps 1-2-3. On an 8-paragraph note numbered 1-8 (paragraph 3 holding two… — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | The numbered note `changed` and read back "1-8 ArabicNumbers from 1" both times; the… |
 | ~~**FD10**~~ | DONE 2026-10-18 — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | Each card's `proof:` becomes the 2026-10-17 run on Heron Note Format Test, Revit 2020… |
+
+### Ready to run (2026-12-09)
+
+*Written by J8 in a cloud session with no Revit - nothing here has been run.* Model for both rows: **Heron Note Format Test**, a new scratch project from the default metric template, saved, with Note A and Note B **typed by hand** in Level 1 as the arrangement above says. Ask to Keep OFF for FD8; Changes ON. `tools/jobs/note-format-2026-10-17.yaml` is NOT used: its setup step `select-by-categories` is retired and batch-prove refuses it.
+
+**FD8 on Revit 2027 - a batch.**
+
+```bash
+python tools/batch-prove.py tools/jobs/j8-fd8-note-format-v10-2026-12-09.yaml --release 2027 --dry-run
+python tools/batch-prove.py tools/jobs/j8-fd8-note-format-v10-2026-12-09.yaml --release 2027 --session <pid>
+```
+
+**FD8 on Revit 2024 - by hand** (the card's proof is on 2024, so a batch says ALREADY). Same values, rolled back:
+
+```bash
+python mcp/client/heron_bridge_client.py validate --session <pid> --in "Heron Note Format Test" --write --keep-chain --setup filter-elements-by-category --setup set-selection --setup-set "categoryName=Text Notes" --setup-set "inViewOnly=FloorPlan: Level 1" --negative-setup-set "categoryName=Text Notes" --negative-setup-set "inViewOnly=FloorPlan: Level 1" --set field=Text --set mode=format --set "text=numbers 2-4; bold 1" --set replacement= --negative-set field=Text --negative-set mode=format --negative-set "text=numbers 2-5" --negative-set replacement= --out "%TEMP%/heron-work/j8/fd8-2024.json" edit-text-values < /dev/null
+```
+
+- **Pass (each release):** binding note `elements ... (2)`; positive `changed` = Note A, `noteFormatting` *1 no list, 2-4 ArabicNumbers from 1; bold 1*; Note B not edited, paragraph 4 in `absent`. Negative: `changed` empty, refused, *NOTHING WAS CHANGED*. Both notes read exactly as typed afterwards.
+- **Fail:** any count but 2 on the binding note; Note B changed; anything left changed on the plan after the run.
+
+**FD4 - the kept run, only if the owner chooses.** Ask to Keep ON. Select Note A in Level 1, then type in the chat:
+
+> number paragraphs 2 to 4 of this note and make the first line bold
+
+Revit shows Keep or Discard - look at the note, press **Keep**. Then type:
+
+> is this note numbered
+
+- **Pass:** on the plan, `GENERAL NOTES` bold, then `1. ALL DIMENSIONS…`, `2. DO NOT SCALE…`, `3. SEE DETAIL A`; one undo entry; the read answers *2-4 ArabicNumbers from 1 || bold 1*. Write down whether the numbers 1. 2. 3. look bold too.
+- **Fail:** a paragraph numbered that was not asked, Note B touched, two undo entries, or the read disagreeing with what the plan shows.

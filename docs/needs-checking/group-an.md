@@ -121,3 +121,30 @@ written: `ADD_FAMILY_CONNECTOR` reads PROVEN on its card, at version 5 - its `pr
 2026-10-24, on TRG_Duct Accessory_Volume Control Damper (2,004 elements), Revit 2020, session 94928. So where this
 page calls a card named here DRAFT, or says nothing has run in Revit, that was true when it was written and is out of
 date as a statement about the card. Whether AN1 to AN18 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing below has been run. Kept, ticked or struck: nothing.
+
+**Before you start.** Revit 2024. File, New, Family, Metric Generic Model - a new family nobody needs, not saved until AN9 passes. Claude Code open in the Heron folder. Every change shows Revit's Keep or Discard box: press **Keep** for AN1 to AN9 (each row builds on the last), **Discard** for each negative. AN1 and AN6 run through the merged cards: `SET_FAMILY_SETTINGS` (Category=) and `CREATE_FAMILY_FORMS` / `EXTRUDE_BETWEEN_PLANES`.
+
+Type these, one at a time:
+
+- AN1: *"Set this family's category to Air Terminals"* - Keep. Then *"Set the category to Air Terminal"* - Discard. Pass: Family Category and Parameters reads Air Terminals; the second is refused offering Air Terminals. Fail: anything set from the misspelt name.
+- AN2: *"Add type length parameters Width, Depth, Height, Neck Width, Neck Depth, Neck Height"* - Keep. Then the same sentence again, and *"add a type parameter Width of kind Lenght"*. Pass: six lengths under Dimensions at 0; the repeat adds nothing; Lenght refused.
+- AN3: *"Make a type 600 x 600 with Width 600, Depth 600, Height 250, Neck Width 400, Neck Depth 300, Neck Height 100"* - Keep. Then *"set Width to 600mm"*. Pass: values in Family Types; `600mm` refused, nothing written.
+- AN4: *"Add reference planes Box Left at -300 and Box Right at 300 left-right, Box Front -300 and Box Back 300 front-back, Box Top at 250 and Neck Top at 350 in height, Neck Left -200, Neck Right 200, Neck Front -150, Neck Back 150"* - Keep. Then *"add Box Left at -400"*. Pass: measure each plane in plan or elevation; the repeat refused and Box Left not moved.
+- AN5: *"Label Width across Box Left and Box Right centred on Center (Left/Right), Depth across Box Front and Box Back centred on Center (Front/Back), the neck's two the same way, Height from Ref. Level to Box Top, Neck Height from Box Top to Neck Top"* - Keep. Then type Width 800 in Family Types. Pass: both box planes move 100 mm, centred. Negative: ask a label while its parameter reads 0 - refused with both numbers, planes not collapsed.
+- AN6: *"Extrude the body between the Box planes from Ref. Level to Box Top, then the neck between the Neck planes from Box Top to Neck Top"* - Keep. Look: 600 x 600 x 250 and 400 x 300 x 100; five closed padlocks on each box.
+- AN7: *"Put a Supply Air duct connector on Neck Top sized by Neck Width and Neck Depth"* - Keep. Select it, read Properties. Pass: 400 along the neck's 400 side, 300 along the other, pointing up. Negatives (Discard): sizes empty; face Box Top; sizes holding 600 and 600. Write down whether Revit's associate list for the connector's width offers a Length parameter at all.
+- AN8: *"Set Neck Width's formula to Width - 200"* - Keep; then with `"Width"` in quotes (refused before Revit is asked); then *"clear Neck Width's formula"*. Pass: 400 and greyed, then 400 editable.
+- AN9: *"Flex this family: Width=900; Depth=500 | Width=400; Depth=700; Neck Width=250"*, then *"flex Neck Width=250 only"*. Pass: all held, restored; body 900 x 500 then 400 x 700, centred, base at 0; neck and connector follow Neck Width; the third trial moves only the neck. Negative: the same flex on a copy whose body was drawn by hand without locks - NOT HELD, naming the planes that moved.
+- AN10: AN1 to AN9 again on **Revit 2020**. Pass: the same answers.
+- AN11: on a fresh template, one sentence: *"make an air terminal family 600 by 600 with a 300 neck and a supply air connector"*. Pass: Heron asks for every size not given, then builds in the skill's order. Write down every place it strays.
+
+**AN12, AN13, AN18 - the job file.** Build the scratch family in this file's "THE ARRANGEMENT" (extrusions through `CREATE_FAMILY_FORMS`), type its title into the file, then:
+`python tools/batch-prove.py tools/jobs/add-family-connector-an-2026-12-09.yaml --session <2020 pid>` - then, once signed, the same with `--release 2024`.
+
+- AN14 (by hand, after AN12/AN13): *"Make a solid ring on Center (Left/Right), circle 0,50 35 and circle 0,50 20, X 149 to 150"* - Keep; then *"put a Domestic Cold Water pipe connector on Port Right sized by Port Dia"* - Discard. Pass: on the ring's face at X 150 pointing right, and the answer ends "1 face(s) of joined or cut forms lie on the same plane too".
+- AN15: add type lengths Port W and Port H holding 100 (Keep), then *"put a Supply Air duct connector on Port Left sized by Port W and Port H"* - Discard. Write down which: it fits at 100 x 100, or it refuses naming both sizes.
+- AN16: *"list this family's connectors"* and *"list this family's forms"*. Pass: no connector; one combination; AN14's ring joined to nothing.

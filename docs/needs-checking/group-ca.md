@@ -34,3 +34,21 @@ to type afterwards and read again. Compiles on all eight releases (2026-10-04).
 | **CA6** | The gate valve itself, in the session that owns it, `all` to instance | Either switched with the connectors and the nested handwheel's link kept, or refused naming exactly what blocks it - **never touched from this group's runs** |
 | **CA7** | A family holding a parameter really called `All`, switched with parameterNames all | Refused as ambiguous, nothing switched (added after review, 2026-10-04; compiled, not yet run) |
 | **CA8** | An Image parameter switched to instance | Refused by name before anything changes - Revit's MakeInstance throws on one (added after review; compiled, not yet run) |
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has been run. UNSAVED scratch families only; CA6 is the one exception and runs only in the session that owns the gate valve, on the owner's word.
+
+**Job file (Revit 2024):** `python tools/batch-prove.py tools/jobs/switch-family-parameters-ca-revit2024-2026-12-09.yaml --release 2024 --dry-run` - ADMIN, so it prints the `heron_bridge_client.py validate --allow-publish ...` command to type with **Admin** and **Changes** on. It shares the `add-family-parameters@2024` record with Group BS's file: whichever is signed first, the other says ALREADY, and this group's switch case is then by chat below.
+
+**CA1** is the owner's signature on what that run records - nothing to type in chat.
+
+**By chat, Ask to Keep ON, Admin on; Undo after each:**
+
+1. **CA2.** On a COPY of a family whose nested family has a type parameter linked to a host parameter: *"Switch <host parameter> to instance."* **Pass:** refused naming the nested family and its parameter; nothing switched.
+2. **CA3.** On a COPY of a saved family with a type catalog (.txt) beside it: *"Switch <a catalog column> to instance."* **Pass:** refused naming the column.
+3. **CA4 (record).** *"Switch <a reporting parameter> to type."* **Write down Revit's exact words**; the whole call must roll back.
+4. **CA5 (Revit 2020).** The Family17 arrangement: *"Switch all family parameters to instance."* **Pass:** C, B, A switched in that order, read back, the connector on A and the label on B kept - as on 2024.
+5. **CA6.** Only in the session that owns *TRG_PLMB_VLV_PPR Gate Valve_GV_R0*, on the owner's word: *"Switch all family parameters to instance."* **Pass:** switched with connectors and the handwheel link kept, or refused naming exactly what blocks it. Press **Discard** unless the owner says Keep.
+6. **CA7.** In a scratch family holding a parameter really called *All*: *"Switch parameters all to instance."* **Pass:** refused as ambiguous, nothing switched.
+7. **CA8.** In a scratch family with an Image parameter: *"Switch <image parameter> to instance."* **Pass:** refused by name before anything changes.

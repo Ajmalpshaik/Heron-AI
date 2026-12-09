@@ -46,3 +46,19 @@ owner's own family `TRG_Duct Accessory_Electric Duct Heater` (2,032 elements), b
 a clearance box's Visible linked to the instance Yes/No `Show Clearance Zones` (`changed` 1), and the
 same box given `Heater Width L`, a length, refused naming both kinds (`changed` 0). Signed Ajmal PS,
 PROVEN. **Still not run in Revit:** version 2's nested-part link, BP2 and BP3; this run is BP1 of BP6 (Revit 2020).
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing below has been run. Kept, ticked or struck: nothing. `link-family-form-parameter` (BP1 to BP3) is DEPRECATED since 2026-11-01 - its job is `LINK_FAMILY_PARAMETER` with `forms=`; `create-family-revolution` is `CREATE_FAMILY_FORMS` kind=revolve. Group BM's arrangement (its Ready block) in front.
+
+**Revit 2024 - the job file for BP4's call** (`set-family-plane-reference` is proven on 2020 only):
+`python tools/batch-prove.py tools/jobs/family-form-links-2026-10-01.yaml --release 2024 --session <2024 pid>` - its `link-family-form-parameter` job is REFUSED (deprecated); that is expected.
+
+Looks, in a chat on Revit 2024:
+
+- BP1: add a Yes/No type parameter `Show_Handle`; *"link the second solid's Visible to Show_Handle"* - **Keep**. Look: its Visible row greyed with the associate button; the cylinder untouched. Load into a test project; a type with Show_Handle cleared shows no second solid. Negative: *"link its Visible to Neck Diameter"* - refused naming both kinds.
+- BP2: a Length type parameter `Depth`; *"link the extrusion's Extrusion End to Depth"* - **Keep**; *"flex Depth=<another value>"*. Pass: the top follows Depth, read with *"list this family's forms"*. Then the same on a form whose top face is locked to a plane - write down what Revit does when a face is held twice.
+- BP3: *"make a solid revolve"* (any half-section), an Angle type parameter `Bend_Angle`; *"link the revolve's End Angle to Bend_Angle"* - **Keep**; flex it. Pass: the sweep ends at Bend_Angle both times. Negative: the same on an extrusion's id - refused, listing what can be linked on it.
+- BP4: after the job file, in a chat: *"set Body Top to Top"*, then *"to Strong Reference"* - **Keep** each. Look in Properties; every other plane as it was. **Write down the numbers each answer reports.** Negative: *"set Body Top to Left"* - refused.
+- BP5: *"add a reference plane Box Left at -300 left-right"* - Keep; *"make Box Left a Strong Reference and define the origin"* - **Keep**. Pass: Box Left Strong, Defines Origin Yes; Center (Left/Right) reads No. Load into a project: placed by Box Left. Negative: *"make Box Left Center (Left/Right)"* - refused naming that plane.
+- BP6: BP1 to BP5 on **Revit 2020**, by chat. BP1 on 2020 ran 2026-10-20 (this file); the rest are owed.

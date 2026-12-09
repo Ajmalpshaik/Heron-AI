@@ -70,3 +70,28 @@ written: `SET_PROJECT_INFORMATION` reads PROVEN on its card, at version 2 - its 
 2026-11-07, on Test for Issue (6,120 elements), Revit 2024, session 16836. So where this page calls a card named here
 DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the
 card. Whether LV1 to LV6 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J8, issue #983). Nothing here has run.* `SET_PROJECT_INFORMATION` is
+PROVEN at version 2 on Revit 2024 (proof 2026-11-07, Test for Issue) - so the job file of this group is `ALREADY`
+on 2024 and is run as a release proof on **Revit 2020**. Ask to Keep OFF for the job; ON for LV3's keep. The LV1
+scratch project, never a working model.
+
+- **LV1 (arrange, by hand)** - as the row. Look: Manage > Project Information shows Project Code empty under its
+  group. PASS: arranged and the values written down. FAIL: Project Code missing - bind it again.
+- **LV2 (job, Revit 2020)** - `python tools/batch-prove.py tools/jobs/set-project-information-lv-2026-11-02.yaml --release 2020 --dry-run`
+  (closing line 2026-12-09: `1 job(s): 1 WOULD RUN`), then the same with `--session <pid>` instead of `--dry-run`.
+  PASS: the verdict PASS - negative refused with `written 0` and Project Number still 0001; positive `written 1`.
+  FAIL: a good half written while the other half was refused.
+- **LV3** - type: *"Set the project address to 12 Corniche Road, Doha, the building name to Tower B and Project Code
+  to PRJ-77"*, press **Keep**. Look: Manage > Project Information, and Revit's Undo list. PASS: `written 3`, each
+  before/after in `changes`, ONE Undo entry. FAIL: two entries, or a value not written. Undo after.
+- **LV4** - on a second copy with Project Code as a Number: *"Set Project Code on project information to PRJ-77"*,
+  then *"… to 12.5"* - press **Discard** each time. PASS: the first refused naming Project Code and PRJ-77; the
+  second `written 1`. FAIL: text accepted into a number.
+- **LV5** - *"Set the client name to Owner"* on LV1's project (PASS: `alreadyThat` Client Name, `written 0`); then
+  with a family in front, *"Set the project number to 1"* (PASS: `notAProject` true, nothing written). FAIL: a write.
+- **LV6 (second route, by hand)** - type the same values in Manage > Project Information, put a title block on a
+  sheet, then ask *"What is the project information?"*. PASS: the same labels; the title block and the read show the
+  new values. FAIL: a label differs between Heron and the dialog.

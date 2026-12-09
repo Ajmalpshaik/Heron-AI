@@ -1,0 +1,60 @@
+# NEEDS-CHECKING Group KK (GitHub issue #986) - row KK36's Revit 2020 leg ("on each release run").
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   add-key-schedule-rows   ADD_KEY_SCHEDULE_ROWS   FRG-VIEW-158   version 1, PROVEN
+#
+# WHY --release 2020. The card is PROVEN on Revit 2024 only (signed 2026-11-16, rig, session 8292, rolled
+# back). batch-prove says ALREADY for it on 2024; on Revit 2020 it is a NEW RELEASE (D-131): `--release 2020`
+# writes add-key-schedule-rows@2020 - never the proof's own record. The 2026-11-01 kinds file
+# (tools/jobs/schedule-settings-kinds-scratch-2026-11-01.yaml) holds this job too, but its setup step
+# find-schedules is retired and batch-prove REFUSES it; this is the same job with find-views, as
+# tools/jobs/night-rig-oi-2026-11-16.yaml ran it on Revit 2024. That kinds file's OTHER job, create-schedule
+# (KK31 on Revit 2020), still reads WOULD RUN and is reused as it is - the second command below.
+#
+# MORNING-RUN NOTE
+#   Model         : "Heron Schedules KF Kinds" - the kinds rig of the 2026-11-01 file, made by hand in Revit
+#                   2020 from the default metric template: four walls (Basic Wall, Generic - 200mm) and two
+#                   ducts; "HERON KF Duct Schedule" (Ducts: Family and Type, Length); "HERON KF Room Key"
+#                   (Rooms, Schedule keys ticked, NO rows). Saved. Never a working model, never 4355-*.
+#   Revit release : 2020 (pin its process id with --session)
+#   Ask to Keep   : OFF or ON - every leg is rolled back.   Publish : OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-kk-key-rows-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-kk-key-rows-revit2020-2026-12-09.yaml --release 2020 --session <the Revit 2020 pid>
+#                   python tools/batch-prove.py tools/jobs/schedule-settings-kinds-scratch-2026-11-01.yaml --release 2020 --only create-schedule --session <the Revit 2020 pid>
+#                   python brain/heron_validate.py review add-key-schedule-rows@2020
+#                   python brain/heron_validate.py review create-schedule@2020
+#                   (signing - `accept <card> --release 2020 --by ...` - is the owner's, by hand)
+#
+# THE NEGATIVE IS A DIFFERENT SCHEDULE: the duct schedule, a schedule of elements, not a key schedule.
+#
+# WHAT BATCH-PROVE CANNOT JUDGE - READ THE RUN RECORD:
+#   positive: added 2, addedKeys naming HERON KF Finish A and HERON KF Finish B with their rows. THIS SETTLES
+#     WHETHER InsertRow ON A KEY SCHEDULE MAKES A KEY ON REVIT 2020: a refusal "Revit added no key ... rolled
+#     back" is a FINDING for row 5b-1367, not a failed arrangement.
+#   negative: refused "'HERON KF Duct Schedule' is a schedule of elements, not a key schedule"; added 0.
+#   KK36's other halves (Finish A with Finish C, a kept run and a room's key drop-down, a key schedule made by
+#   CREATE_SCHEDULE) are by hand, in group-kk.md's block.
+
+model: "Heron Schedules KF Kinds (the kinds scratch rig of 2026-11-01), Revit 2020"
+
+defaults:
+  in: "Heron Schedules KF Kinds"
+  write: true
+
+jobs:
+  - fragment: add-key-schedule-rows
+    keep-chain: true
+    expect: added
+    setup: [find-views]
+    set:
+      viewType: Schedule
+      nameContains: "HERON KF Room Key"
+      keyNames: "HERON KF Finish A, HERON KF Finish B"
+    negative-set:
+      viewType: Schedule
+      nameContains: "HERON KF Duct Schedule"
+      keyNames: "HERON KF Finish A, HERON KF Finish B"
+    note: >
+      KK36 on Revit 2020. find-views replaces find-schedules (DEPRECATED, merged into it); viewType Schedule
+      is the only way it returns a schedule. Positive: added 2, addedKeys naming both. Negative: the duct
+      schedule refused as not a key schedule, added 0. Rolled back: HERON KF Room Key still has no rows.

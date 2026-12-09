@@ -57,3 +57,14 @@ working model. Nothing below changes the model. The job file is
 | **KU3** | *The second route.* The card with `show` and `nameContains` left out | Every list as KU1 wrote it down - each distribution system's phase, wires and voltages, each load classification's demand factor, each demand factor's rule and percentages **as percentages** (80%, not 0.8%) and kVA (not 10,000 kVA) **Proof read 2026-12-03 (R4, a cloud session, no Revit; issue #1003) - still owed.** The proof's positive did not leave `show` out, and no percentage or kVA read is recorded. |
 | **KU4** | *A list word that is not one.* `show` "panels" | findings name "panels" as not one of the lists; every count 0 **Proof read 2026-12-03 (R4, a cloud session, no Revit; issue #1003) - still owed.** No recorded run with `show` *panels*. |
 | **KU5** | *Revit 2026 or 2027.* KU1 to KU3 again on a project from that release's template | The same answers; the wire types' material, insulation and temperature rating names read through the 2026 `ElementId` branch, not "none" **Proof read 2026-12-03 (R4, a cloud session, no Revit; issue #1003) - still owed.** Needs a Revit 2026 or 2027 project. Nothing recorded. |
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. `report-electrical-settings` is PROVEN on Revit 2020, so the 2020 job file says ALREADY; the 2020 checks are single commands. Every command with `HERON_CLIENT_ID=heron-pc` set, `--session <pid>` when two Revits are open. Model: `electrical-settings-ku`, Revit 2020.
+
+| # | Do | Pass | Fail |
+|---|---|---|---|
+| KU1 | By hand: new project from the metric Electrical template, save as `electrical-settings-ku` under `%TEMP%\heron-work`. Manage > MEP Settings > Electrical Settings, Load Classifications, Demand Factors: write every name and value down | A written list to compare against | - |
+| KU3 | `python mcp/client/heron_bridge_client.py fragment report-electrical-settings` (nothing set). Then open Demand Factors and compare | Every list as KU1 wrote it; percentages read 80%, not 0.8%; kVA read 10 kVA, not 10,000 | A list missing, or a percent/kVA off by 100 or 1000 - record it, new row |
+| KU4 | `python mcp/client/heron_bridge_client.py fragment report-electrical-settings --set show=panels` | Findings name "panels" as not one of the lists; every count 0 | Any list read, or a guess at what "panels" meant |
+| KU5 | Revit 2026 or 2027 only: `python tools/batch-prove.py tools/jobs/j14-ku-kv-kw-lh-li-electrical-settings-release2026-2026-12-09.yaml --release 2026 --session <pid>` (dry-run first) | Job `report-electrical-settings` PASS; wire type material, insulation and rating names read, not "none" | NEG NOT EMPTY, or the wire type names read "none" |

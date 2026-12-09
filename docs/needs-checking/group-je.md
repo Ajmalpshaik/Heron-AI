@@ -93,3 +93,26 @@ first ([D-142](../decisions/D-142.md)) - Revit counts what goes with each old ti
 project five sheets made it count 40 through `CHANGE_ELEMENT_TYPE`; which 40, and whether this card's replace
 counts the same, is not read here. And the new title block is placed at the sheet's origin, as version 1
 placed it - a sheet whose old one was moved off the origin is not arranged here.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** `set-sheet-title-block` is PROVEN at version
+2 on **Revit 2020** only (Project2) with no `--release` entry, so the job file
+[`set-sheet-title-block-je-2026-10-28.yaml`](../../tools/jobs/set-sheet-title-block-je-2026-10-28.yaml) reads
+`1 WOULD RUN` with `--release 2024` and with `--release 2027` (dry run, 2026-12-09). **Since this group was written,
+`CREATE_SHEETS` is PROVEN again (version 6)**, so JE1's `create-sheets --write --apply` line above should no longer be
+refused; if it is, make the three sheets by hand as the note above JE6 says. Set `$env:HERON_CLIENT_ID = "heron-pc"`
+in PowerShell, in the Heron folder.
+
+- **JE6 - Revit 2024 (J).** (1) JE0: the 2024 copy of `Snowdon Towers Sample HVAC.rvt` saved as
+  `%TEMP%\heron-work\group-je\2024\JE Title Blocks.rvt`, in front. (2) JE1 and JE2 as the rows say, with
+  `--session <2024 pid>` - **PASS:** three sheets JE-01 to JE-03, `typesInUse` only *C 17 x 22 Horizontal : C 17 x 22
+  Horizontal*. (3) `python tools/batch-prove.py tools/jobs/set-sheet-title-block-je-2026-10-28.yaml --release 2024
+  --session <2024 pid>`. **PASS:** verdict `PASS`; positive `replaced` 3 naming all three sheets, `refused` empty,
+  `swappedInPlace` 0, no throw; negative `alreadyCarried` 3, `replaced` 0. (4) JE2 again (JE5) - **PASS:** all three
+  still on C 17 x 22. Then `python brain/heron_validate.py review set-sheet-title-block@2024`; `accept
+  set-sheet-title-block --release 2024 --by "Ajmal PS"` only on your word. **FAIL:** any other verdict, a throw (*"The
+  referenced object is not valid"* reopens row 5b-1343), or a sheet left on D 22 x 34.
+- **JE7 - Revit 2027 (J).** The same four steps with the 2027 copy (`group-je\2027`), `--release 2027` and the 2027
+  pid. Same PASS and FAIL. **X if Revit 2027 is not on the PC** (on 2026-12-03 it ran 2020 and 2024 only, per
+  [`draft-night-e-revit2025plus-2026-12-03.yaml`](../../tools/jobs/draft-night-e-revit2025plus-2026-12-03.yaml)).

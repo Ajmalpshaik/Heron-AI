@@ -1,0 +1,45 @@
+# J8, 2026-12-09 - NEEDS-CHECKING Group HZ, rows HZ4 and HZ6 (issue #983).
+# Written in a cloud session with NO Revit. NOT RUN.
+#
+# Card: set-parameter-values-by-id, PROVEN version 11 - signed on Revit 2024
+# (Night Rig 1124, 2026-11-24). Group HZ asks for Revit 2020, so this is a
+# RELEASE run (D-131): it writes set-parameter-values-by-id@2020, never the proof.
+#
+# MORNING-RUN NOTE
+#   Model   : the SAME scratch copy as j8-hz-write-element-parameters-revit2020-2026-12-09.yaml
+#             (group-hz.md: M_Round Column : 305mm Diameter placed twice, Material <By Category>).
+#   Revit   : 2020
+#   Ask to Keep : OFF.  Publish : OFF.
+#   Commands:
+#     python tools/batch-prove.py tools/jobs/j8-hz-set-parameter-values-by-id-release2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-hz-set-parameter-values-by-id-release2020-2026-12-09.yaml --release 2020 --session <2020 pid> --report hz-spvbi.json
+#
+# ONE @2020 RECORD PER CARD. tools/jobs/set-parameter-values-by-id-jf-2026-10-28.yaml
+# (Group JF, another model) also makes set-parameter-values-by-id@2020. A real
+# run stops and names the record already there; --replace overwrites it. Which
+# leg is signed is the owner's (Q-97) - run the one he wants signed LAST.
+#
+# What it answers: HZ4 (a type by key, types=yes) with HZ6's negative (the
+# same row naming No Such Material). HZ5 (no types=yes; types=maybe) is a
+# second negative of the same card - by hand, group-hz.md "Ready to run".
+# Both legs are rolled back.
+#
+# The dry run REFUSES this file until the FILL IN below is typed (row 5b-2155).
+
+model: "OWNER - the scratch copy's own name, as Revit's title bar shows it"
+
+jobs:
+  - fragment: set-parameter-values-by-id
+    write: true                        # rolled back
+    expect: written
+    set:
+      # OWNER: replace FILL IN with the material's exact name (the same one as the HZ1 file).
+      # If Revit files this family under Structural Columns, change in=Columns and SAY so on HZ4's row.
+      rows: "key=Type Name|in=Columns|types=yes;305mm Diameter|Material=FILL IN"
+    negative-set:
+      rows: "key=Type Name|in=Columns|types=yes;305mm Diameter|Material=No Such Material"
+    note: >
+      HZ4: written 1, resultJson format 2 with "types": true, refused [],
+      readBack the material's name and raw its id; both columns show it in
+      Revit. HZ6: written 0, refused says "no material in this model is
+      called 'No Such Material'"; the type keeps its Material.
