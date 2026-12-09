@@ -5,6 +5,14 @@ the five rules, are in [`.claude/skills/fragment-proving/SKILL.md`](../../.claud
 the runner is [`tools/batch-prove.py`](../batch-prove.py) and the skeleton writer
 [`tools/generate-jobs.py`](../generate-jobs.py) ([`tools/README.md`](../README.md) has both).
 
+## The file of 2026-12-09 - issue #905's two DRAFT cards, ready to run
+
+[`j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml`](j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml) -
+`import-gbxml` (MM7) and `insert-views-from-file` (MO3), Revit 2024, on Groups MM's and MO's scratch projects.
+Written in a cloud session with **no Revit; NOT RUN**. It replaces, for these two cards, earlier jobs whose path
+cannot run as typed (`you`, `<you>`, FILL IN). Three `# OWNER:` lines name the files to confirm first. Its
+insert-views job replaces Group SF's SF6 run record - read that one first. `--dry-run` on 2026-12-09: 2 WOULD RUN.
+
 ## The draft night of 2026-12-03 - every DRAFT card that can be arranged, by model
 
 Written in a cloud session with **no Revit** from each card's `tests/cases.yaml`, its NEEDS-CHECKING group and

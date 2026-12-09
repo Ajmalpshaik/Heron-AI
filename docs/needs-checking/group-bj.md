@@ -33,3 +33,13 @@ link only where that view shows it** - check the link is visible there before re
 
 **What cannot be answered here.** Every row needs a Revit. What was checked without one: the four compile on
 2020 to 2027, and every suite passes.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+`Snowdon-scratch_ajmal.al` (a scratch copy), Revit 2024, BE1 passed first. Every card here is PROVEN on its host-only run, so `batch-prove` says ALREADY: run each row in the chat with `revit_read` - a read, nothing to Keep. Check in Manage Links that the link is Loaded, and in the 3D view used that it is visible.
+
+- **Each row, twice:** the row's sentence *with* "**including linked models**" (e.g. *"check the clearance round these ducts, walls 100 mm, including linked models"*), then the same without it. **Pass:** the host answer (`elements` and its counts) **the same both times**, and with links a `linkedMatches` line per link as the row says. **Fail:** a linked element selected or carried, or the host answer changed.
+- **The negative:** the same sentence in a model with no links (checked in Manage Links). **Pass:** no `linkedMatches` line, `linksSearched` 0.
+- **Record** each link's line word for word in the row, beside what the link itself shows (its schedule, tab-picked element or plan dimension).

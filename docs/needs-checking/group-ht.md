@@ -38,3 +38,14 @@ Room in Properties before each run.
 
 **Then sign** `flip-elements` on HT1 and HT2. HT3 is the owner's real job and HT4 the case
 `tests/cases.yaml` names beside them.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Revit 2020, a **scratch copy** of the *Kerala house design* (HT3's doors are its ids) with rooms placed and enclosed, the last phase active. Before each run note each door's From Room and To Room in Properties. `FLIP_ELEMENTS` is PROVEN v4 - run in the chat.
+
+1. **HT2 (negative first)** - select a door in a wall with no rooms either side, *"flip this door's facing"*. **Pass:** flipped 1, `roomsSwapped` empty, `roomsLeft` *"no room on either side"*. **Discard**.
+2. **HT1** - a door with a room both sides, *"flip this door's facing"*. **Look at:** the plan swing and To Room in Properties. **Pass:** `roomsSwapped` one line From -> To, To Room is the room it now swings into; *"check these doors' room links"* finds no disagreement. **Discard**.
+3. **HT3** - select doors 345958, 345961, 345964, 345968, 345970, *"fix these doors' From and To Room only, do not flip them"*. **Pass:** flipped 0, no door moves, five lines in `roomsSwapped`; the room-link check then 0 disagreements. **Discard** first time; Keep only after it reads right.
+4. **HT4** - a door already right, the HT3 sentence. **Pass:** `roomsSwapped` empty, `roomsLeft` *"already right"*.

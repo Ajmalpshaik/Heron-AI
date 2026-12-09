@@ -86,3 +86,16 @@ below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits 
 | MM4 | **PASS, one reading owed** | Positive `settingsRead 19`: *"Energy Settings - building type office; ground plane "Level 1"; project phase "New Construction"; analysis mode conceptual masses and building elements; ... sliver space tolerance 304.8 mm; analytical grid cell size 914.4 mm; core offset 4572 mm; divide perimeter zones yes; target percentage glazing 0 %; energy model no ..."* and *"This model holds no energy analytical model"*. Negative, the family: `settingsRead 0`, *"The document in front is a family. Energy Settings are a project's, so nothing was read."* **The glazing figure:** the card reads `PercentageGlazing` as a fraction (`CheckRangeOfPercentageGlazing(50.0)` false; Revit's note: *"not between 0.00 and 0.95"*) and prints it times 100 - so *0 %* is what this template holds. Whether Analyze > Energy Settings shows 0 % here is the owner's eye (row 5b-1450) |
 
 **Signed 2026-11-15, as Ajmal PS, on the owner's word** (*"Yes, sign all ten"*), commit 6c3c49d3 - `report-energy-settings` PROVEN (MM4). The glazing figure is still for his eye.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+**MM7 runs from a job file** - the earlier two cannot (`C:\Users\you\...`, and FILL IN). Revit 2024, *Heron MM gbXML* open, heron-mm.xml and not-gbxml.xml made as MM1 says; check the three `# OWNER:` lines in the file first.
+
+```bash
+python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml --only import-gbxml --dry-run
+python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml --only import-gbxml --session <pid>
+```
+
+**Look at:** the negative's refusal, then the positive's `imported` and the counts by category. **The answer first:** did Revit run the import inside Heron's transaction at all? A refusal saying it cannot is the result row 5b-1452 waits on (the card is then retired) - write it in MM7, not as a failed job.

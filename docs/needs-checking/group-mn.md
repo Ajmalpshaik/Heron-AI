@@ -69,3 +69,21 @@ except MN1's arrangement. The job file is
 | **MN5** | *The views.* PR1 by hand, rolled back, with `view` a structural plan of Level 1, a section through F1 and `{3D}` | `{3D}` refused by name. **RECORD** what Revit says in the structural plan and the section (row 5b-1455) |
 | **MN6** | *CREATE_SHAPED_STAIRS version 2 - D-30 pair, NEGATIVE FIRST.* The job file's third job; then the first job of `tools/jobs/shaped-stairs-ls-2026-11-02.yaml` once more | Negative (three riser lines for a 3000 mm climb): refused before the model is touched, nothing made. Positive: one stair, ONE run, no landing, between x 20000 and 21000. **RECORD** the risers Revit made against the riser lines drawn (row 5b-1456). The L: made exactly as LS2 recorded |
 | **MN7** | *The second route.* Annotate > Symbol > Path Reinforcement Symbol on PR1 by hand in a saved copy, then the card on PR1; Architecture > Stair > Create Sketch by hand along the same boundaries | PR1 in alreadyHere; the hand sketch's riser count beside the card's; one Ctrl+Z takes each Heron run back as one entry |
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+**The two DRAFT cards run from job files already on main** (dry run 2026-12-09: WOULD RUN):
+
+```bash
+python tools/batch-prove.py tools/jobs/draft-night-c-rigs-revit2020-2026-12-03.yaml --only create-rebar-shape --session <pid>          # MN2, Revit 2020, rebar-hy
+python tools/batch-prove.py tools/jobs/draft-night-d-rigs-revit2024-2026-12-03.yaml --only place-reinforcement-symbols --session <pid> # MN4, Revit 2024, Heron MN Rebar
+```
+
+Then in the chat, Revit 2024, *Heron MN Rebar* as MN1 arranged it:
+
+1. **MN2 (the 45)** - *"make a rebar shape HN L 45: segments 500, 500, bend 45 right, standard, end hook 90 left"*. **Record** whether a finding says the bend categories swapped, and what the Rebar Shape Browser draws. **Discard**.
+2. **MN3** - in a saved copy, MN2's positive again and **Keep**. Structure > Rebar Shape Browser. **Record** the lengths Type Properties shows for A, B, C and whether they are outside dimensions (row 5b-1454).
+3. **MN5** - select PR1, *"place a path reinforcement symbol on this in <structural plan of Level 1>"*, then in a section through F1, then in `{3D}`. **Pass:** `{3D}` refused by name. **Record** what Revit says in the plan and the section (row 5b-1455). **Discard** each.
+4. **MN6** - in *Heron Shaped Stair Test*: *"sketch a stair from these boundaries with three riser lines"* for a 3000 mm climb - **Pass:** refused, nothing made. Then the positive (one run, x 20000 to 21000). **Record** the risers Revit made against the riser lines drawn (row 5b-1456). **Discard**.

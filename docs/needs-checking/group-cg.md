@@ -40,3 +40,12 @@ written: `REPORT_SPRINKLER_LAYOUT_SPACES` reads PROVEN on its card, at version 1
 Ajmal PS, 2026-10-21, on MEP Night Test, Revit 2020, session 68704. So where this page calls a card named here DRAFT,
 or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the card.
 Whether CG1 to CG7 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+The owner's L-shaped office test copy this group describes, on a level **not at zero** (and not equal to its project elevation - check Level's Elevation against the level head with the project base point moved), Revit 2024. Row 5b-340 waits on CG3; row 5b-180 asks the same two elevations of a survey-based model (issue #904's own block).
+
+1. **CG3** - select the office and the store spaces, *"read the sprinkler layout of these spaces"*. **Write down** `level_elevation_m`, `level_project_elevation_m`, the store head's `z` and `offset_m`. **The answer:** which of the two elevations plus `offset_m` equals `z`. **Fail to arrange:** both elevations equal - the run cannot answer; move the base point and run again.
+2. **CG6** - *"place sprinklers in these rooms"*, fill the panel, Apply with Changes on. **Look at:** one head's Elevation in Properties against level + ceiling - deflector. **Pass:** one undo entry and every head at the asked height. **Fail:** every head one level's elevation too high or low - the read-back says CHECK; Ctrl+Z and record it (the z question then answers the other way).
