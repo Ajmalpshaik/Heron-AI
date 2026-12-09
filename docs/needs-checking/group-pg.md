@@ -32,3 +32,25 @@ A read: nothing is changed, and the undo list gains no entry. Any release; the o
 | **PG3** | *Positives.* (a) The wing roof (by extrusion). (b) The flat roof. (c) A wall and the main roof | (a) its two profile lines each *"at 30.01 degrees"* (1155 over 2000 mm). (b) *"0 of its 4 footprint lines define slope - no line sets a slope ..."*, never *"flat"*. (c) `roofsRead` 1 and *"Walls <id> is not a roof, so it was left out"* **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** (a) is answered in kind only: version 2's proof read a roof by extrusion at 15.8 degrees (rise 0.283), which agrees with itself, but it is another roof from the wing roof (30.01 degrees over 2000 mm), so it is not struck. (b) the flat roof and (c) a wall with the main roof have not run. |
 | **PG4** | *Negative - a slope arrow.* A roof by footprint with no line Defining Slope and a slope arrow (Level at Tail 0, Height Offset at Head 1000 mm) | *"0 of its 4 footprint lines define slope - no line sets a slope; a slope arrow ... is not read here"* - not *"flat"*, no pitch made up. Write down whether the arrow's line was listed among the footprint lines **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** No run is recorded: the slope-arrow roof was not asked in version 2's proof. |
 | **PG5** | *Nothing selected* | Every roof by footprint and by extrusion in the model read, any roof modelled in place named as not read, and the finding says *"every roof in the model, as none was selected"*; Edit > Undo shows no entry from the run **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** No run is recorded: version 2's proof selected elements both times, so *nothing selected* has not run. |
+
+### Ready to run (2026-12-09)
+
+Written by session J23 in a cloud session with **no Revit - nothing here has run**. The model is `roofjoin-oy`,
+Revit 2024 (the card is PROVEN on Revit 2020, so these runs are its Revit 2024 entry). Draw ONE wall away from the
+roofs and save first (row 5b-1973). Each is a read: Edit > Undo gains nothing.
+
+- **PG2 (batch).** Before the run: select the main roof, Edit Footprint, write down each line's Defines Slope and
+  Slope, then Cancel. Then `python tools/batch-prove.py tools/jobs/pk-pg-oy-roofjoin-oy-revit2024-2026-11-21.yaml
+  --release 2024 --only report-roof-slopes` (passed `--dry-run`, WOULD RUN, 2026-12-09). **Pass:** the job's note
+  and PG2's row - the long sides *"slopes at 30 degrees (rise 0.577 per 1 of run)"*. **Fail:** 0.577 called an
+  angle, or a line that does not match what you wrote down.
+- **PG3 (chat).** Select only the wing roof and type *"What pitch is this roof?"* - then the flat roof alone, then a
+  wall and the main roof together. **Pass:** each as PG3's row says; the flat roof *"0 of its 4 footprint lines
+  define slope"*, never *"flat"*. **Also write down** which tool the chat chose: it should be `REPORT_ROOF_SLOPES`,
+  a read - `SLOPE_ROOF_EDGES` (a write) is the row 5b-1940 fault coming back.
+- **PG4 (chat).** Make the slope-arrow roof by hand as PG4 says (no line Defining Slope; arrow Level at Tail 0,
+  Height Offset at Head 1000 mm), save, select it, type *"What pitch is this roof?"* **Pass:** PG4's row, no pitch
+  made up. **Write down** whether the arrow's line was listed.
+- **PG5 (chat).** Esc twice so nothing is selected, type *"What pitch are the roofs in this model?"* **Pass:** every
+  roof by footprint and by extrusion read, the finding *"every roof in the model, as none was selected"*, and
+  Edit > Undo shows nothing from the run.

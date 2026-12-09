@@ -97,3 +97,28 @@ two Revits are connected. Revit 2024; Ask to Keep off; Changes on; Admin on for 
 | MO6 | Admin and Changes on. OWNER: open Project Browser > Revit Links in "Heron MO Host", copy the link instance's name exactly, and write it into the job file in place of `THE LINK INSTANCE'S NAME` (both places). Then `python tools/batch-prove.py tools/jobs/mo-heron-mo-host-revit2024-2026-11-21.yaml --dry-run` and run the `validate --allow-publish ...` line it prints (negative first is built in) | `published`, `refused`, `after` against `expected`, Heron MO Link.rvt's file time | as the job note says: negative *NOTHING WAS PUBLISHED*; positive `published` true, `waitingToSave` true, *THE LINKED FILE IS NOT SAVED YET*, link file time unchanged | published on the wrong confirm; the link file saved. After the run close the host WITHOUT saving |
 | MO7 | Only after MO6 is signed: in saved copies of the host and its link, chat *"publish coordinates into Heron MO Link.rvt, confirm Heron MO Link.rvt"*, press **Keep**; then Ctrl+S | Revit's Location Position Changed question | RECORD its words and choices; choose Save; Manage > Coordinates > Report Shared Coordinates on the link and *"check the link coordinates"* in the chat give the same values as `expected`. Then once more in a fresh copy with *"save this model"* instead of Ctrl+S: RECORD what Revit does (row 5b-1461) | values differ from `expected` |
 | MO8 | By hand: Modify > Offset on C1 (Numerical 500, Copy, Tab for the chain, cursor inside); Insert > Insert from File > Insert Views from File on MO Detail. Ctrl+Z once after each Heron kept run | copies, elements, the Undo list | Revit's copies where MO2's were; the same view and four elements as MO3; one Ctrl+Z per Heron run | positions differ; more than one undo step |
+
+**Also for MO4 and MO5 (session J3, issue #906)** - a second route on Night Rig 1126, Revit 2020; either route may be run:
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
+
+Only MO4's missing part and MO5, which issue #906 owes for row 5b-1460. `run-systems-analysis` is PROVEN v1 on
+**Revit 2020** (Night Rig 1126), whose run read *Calculating* - the analysis had not finished. Model: the saved
+scratch copy **Night Rig 1126, Revit 2020** (2020.1 update or later; Energy Settings' analysis mode already
+building elements). Changes on. Every command: in the Heron folder, after `set HERON_CLIENT_ID=heron-pc`, with
+`--session <pid>` when two Revits are open.
+
+- **MO4 - the rolled-back run, and the folder after it.**
+  `python mcp/client/heron_bridge_client.py validate --in "Night Rig 1126" --write --setup create-energy-model --set "reportName=J3 Systems Report" --set weatherFile= --set workflowFile= --negative-set "reportName=Level 1 HVAC Plan" --negative-set weatherFile= --negative-set workflowFile= run-systems-analysis`
+  Write down `analysisCompleted`, `reportContent` and `outputFolder`. Wait two minutes, then open that folder in
+  File Explorer. **Record** whether new files appear there **after** the rollback, and their times. Pass: both
+  recorded. Fail: Revit errors, or the negative makes a view.
+- **MO4 on Revit 2024 (optional, a further release, D-131).** In Revit 2024 with a saved 2024 copy of Night Rig
+  1126 open under the same title: `python tools/batch-prove.py tools/jobs/night-1126-m7-energy-revit2020-2026-11-26.yaml --release 2024 --dry-run`,
+  then without `--dry-run`. Then the same look in `outputFolder`.
+- **MO5 - kept, in the chat.** Save the copy as "Night Rig 1126 MO5" and keep it in front. Type: *"Run a systems
+  analysis into a report view called MO Systems 1."* The reply must name `RUN_SYSTEMS_ANALYSIS`. Press **Keep**
+  and note the time. **Record** how long Revit takes to finish (the report view filling in), and what the
+  finished report shows. Then Analyze > Systems Analysis by hand in the same copy. Pass: a finished report, the
+  time recorded, and the hand run giving a report of the same kind. Fail: no report after 30 minutes, or an
+  error - write Revit's words.
