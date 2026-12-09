@@ -1,0 +1,61 @@
+# NEEDS-CHECKING Group LW (issue #996) - CUT_GEOMETRY and REPORT_GEOMETRY_CUTS on THIS GROUP'S
+# arrangement, LW2 and LW4. Written 2026-12-09 by session J12 in a cloud session with NO Revit. NOT RUN.
+#
+# WHY A NEW FILE. Both cards are PROVEN at version 1 (2026-11-17, "rig", Revit 2024, session 34788),
+# so the older file (cut-geometry-lw-2026-11-02.yaml) answers ALREADY on 2024 - and with --release 2020
+# it says WOULD RUN while its element ids are the placeholders "0000001", "0000002" and "0000003",
+# which `batch-prove` does not catch (it catches only FILL IN). This file is the same case with each id
+# written FILL IN, so it is refused until the owner types them.
+#
+# RUN IT ON REVIT 2020 (D-131 - a PROVEN card proved again on a release it has no record for):
+#
+#     python tools/batch-prove.py tools/jobs/cut-geometry-lw-j12-2026-12-09.yaml --dry-run --release 2020
+#     python tools/batch-prove.py tools/jobs/cut-geometry-lw-j12-2026-12-09.yaml --release 2020 --session <pid> --only cut-geometry
+#     (keep the cut by hand - LW4's arrangement - then)
+#     python tools/batch-prove.py tools/jobs/cut-geometry-lw-j12-2026-12-09.yaml --release 2020 --session <pid> --only report-geometry-cuts
+#
+# THE MODEL (group-lw.md, LW1): a new project from Revit 2020's default structural template, saved
+# under %TEMP%\heron-work. On Level 1: a floor; ONE beam through the floor's thickness; a wall standing
+# on the floor, clear of the beam, JOINED to the floor with Modify > Join Geometry. A floor plan
+# "LW Cutter" showing Structural Framing only. Ids by Manage > IDs of Selection. Never a working model.
+model: "LW scratch project (default structural template): one floor, one beam through it, one wall joined to the floor; plan LW Cutter shows Structural Framing only, Revit 2020"
+
+jobs:
+  - fragment: cut-geometry
+    write: true
+    keep-chain: true
+    expect: changed
+    setup: [filter-elements-by-category, set-selection, filter-elements-by-id]
+    setup-set:
+      categories: Structural Framing
+      inViewOnly: "FloorPlan: LW Cutter"
+      elementIds: "FILL IN - the floor's id"  # OWNER: the floor's id, Manage > IDs of Selection
+    negative-setup-set:
+      categories: Structural Framing
+      inViewOnly: "FloorPlan: LW Cutter"
+      elementIds: "FILL IN - the wall's id"  # OWNER: the wall's id (the one joined to the floor)
+    set:
+      cutter: selected
+      cut: "true"
+    negative-set:
+      cutter: selected
+      cut: "true"
+    note: >
+      LW2. Negative - THE FIRST CASE TO RUN: the wall named in wouldNot with Revit's reason in words,
+      changed 0; the binding note "elements from filter-elements-by-id (1)" and the cutter the beam.
+      Positive: changed 1, pairs "<floor>: cut by <beam> (solid cut) - read back: cut", QUANTITIES HAVE
+      MOVED. If Revit answers CutNotAppropriateForElements for the beam and floor, that is Revit's rule,
+      not a pass - record it (group-lw.md, LW2).
+
+  - fragment: report-geometry-cuts
+    keep-chain: true
+    expect: cuts
+    setup: [filter-elements-by-id]
+    set:
+      elementIds: "FILL IN - the floor's id"  # OWNER: the same floor, after the cut was KEPT by hand
+    negative-set:
+      elementIds: "FILL IN - the wall's id"  # OWNER: the same joined wall
+    note: >
+      LW4, after a cut has been KEPT by hand (Modify > Cut Geometry, the floor then the beam). Positive:
+      "<floor> is CUT BY <beam> - solid from solid". Negative: the wall, JOINED by hand, never cut - no
+      rows, withoutCuts 1. A row there would mean this reads joins.

@@ -97,3 +97,47 @@ top at or below the room's own floor, takes rooms and MEP spaces alike, and read
 | # | Check | Expected |
 |---|---|---|
 | ~~**AO11**~~ | The proof ([D-30](../DECISIONS.md)), on a test copy of Project1: a job file in the shape of `tools/jobs/tag-rooms-project1-2026-09-24.yaml` - `write: true`, `expect: changed`, `keep-chain: true`, `setup: filter-elements-by-category` with `setup-set` `category=Rooms` and `levelId=Level 1`, `set` `upperLevel=Level 2` and `limitOffset=-300`, and for the negative `negative-setup-set` `category=Walls` with the same `set`. With `HERON_CLIENT_ID=heron-pc` set, `--dry-run`, then the run. Then read the draft, sign it with `python brain/heron_validate.py accept set-room-limits --by "Ajmal PS"`, and set `heron-status: PROVEN` | `PASS`. The positive: `changed` equal to the Level 1 rooms not already at Level 2 and -300, and the rest in `alreadyRight`. Check the values with SELECT_BY_PARAMETER_VALUE on Upper Limit and SELECT_BY_NUMERIC_PARAMETER on Limit Offset, never by the fragment's own count, and one room in Properties - the second route. The negative: the Level 1 walls - `changed` 0 and every wall in `notSpatial`. `NEG NOT EMPTY` means it wrote to something that is not a room. Worth running in the same sitting, from [`tests/cases.yaml`](../../brain/fragments/set-room-limits/tests/cases.yaml): Level 1 and -300, where every room lands in `topBelowFloor` and nothing is written; and MEP spaces, which nothing has tried **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `set-room-limits` is PROVEN at version 1 and has not moved (proof 2026-10-18, Project2, Revit 2020, positive and negative). |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+No job file is the route for any row still owed: `tag-rooms` is retired into `tag-elements-in-view`
+(PROVEN v7), and `place-hosted-family` (PROVEN v5) and `center-room-tags` (PROVEN v1) are PROVEN, so
+`batch-prove` refuses them. Each row is a chat run on a **test copy of Project1, Revit 2024** (AO2 to AO5,
+plan `1 - Mech`) or a test model with straight walls between placed, enclosed rooms (AO7 to AO10).
+**Ask to Keep ON**; one Ctrl+Z takes back a kept call. AO2 to AO4 are asked of the live card, whose answer
+names `tagged`, `alreadyTagged` and `notTagged`/`notTaggedWhy` where the table says `alreadyTaggedHere`
+and `refused`.
+
+1. **AO2.** Type: *"tag all the rooms on Level 1 in 1 - Mech with Room Tag With Area"*. Press **Keep**.
+   Select one tag: Properties names M_Room Tag, Room Tag With Area. Right-click > Select All Instances >
+   Visible in View: Revit's count equals `tagged`. Type the same sentence again.
+   **PASS:** one tag per room, at its room point; the second call `tagged` 0, all in `alreadyTagged`.
+   **FAIL:** a second tag on any room.
+2. **AO3.** Three sentences, each **Discard** if a box opens: *"tag the rooms in 1 - Mech with"* a duct tag
+   type (`OWNER:` name one the copy has loaded); *"tag the rooms in 1 - Mech"* with no tag type when none is
+   loaded for rooms; *"tag the rooms in {3D}"*. **PASS:** each refused in one sentence, nothing placed,
+   nothing in the undo list. **FAIL:** any tag placed.
+3. **AO4.** On a dependent view of a plan whose primary already has room tags, the AO2 sentence; then on a
+   plan whose view template turns Room Tags off. **PASS:** dependent - every room in `alreadyTagged`;
+   hidden - tags placed and counted, a finding saying they are not shown there. Discard both.
+4. **AO5.** On the other Project1's test copy with the five tags of 2026-09-23 (`OWNER:` that copy's name):
+   select one and read Category and Type in Properties; then *"select the room tags in 1 - Mech"*; then
+   *"centre the room tags on the five selected tags"*. **PASS:** if they are not room tags, `centred` 0 and
+   all five in `notRoomTags`. **FAIL:** they move - row 5b-216's reading is wrong; record it.
+5. **AO7.** A window type at points on an exterior wall, *"place M_Fixed windows in the wall at these
+   points, facing these rooms"* with points, `toRoomAt` and `hingeAt` (`OWNER:` the test model's points in
+   mm). Read the wall's Volume before and after. **PASS:** Volume down by width x height x thickness per
+   window, To Room as named, the frame and sill on the outside face. **FAIL:** a window's outside indoors -
+   record it as a defect; windows by hand until then.
+6. **AO8.** A double door, a door with its swing built on the other side, a sliding door - each with
+   `toRoomAt` and `hingeAt`. **PASS:** each swing arc in the room named, `wrongRoom` empty. **FAIL:** a swing on
+   the far side while `wrongRoom` is empty - the failure worth finding.
+7. **AO9.** A door point on a curved wall's location line. **PASS:** that point in `noWall`, nothing placed.
+   **FAIL:** a door placed.
+8. **AO10.** `hingeAt` given for a double-leaf type, a door with no plan arc, and a single door on a level
+   with no floor plan. **PASS:** each in `wrongHinge` with the table's words, still placed with swing and To
+   Room set. **FAIL:** a single door hinged at the jamb NOT named while `wrongHinge` is empty.
+
+Discard AO7 to AO10 unless you mean to keep them; read each hinge in plan.

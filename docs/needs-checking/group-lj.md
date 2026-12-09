@@ -45,3 +45,28 @@ and whether the length summed from `GetCurves` matches the Length Revit shows - 
 | **LJ1** | *Arrange.* On "Level 1" a 20000 x 10000 mm box of Generic - 200mm walls, an interior wall across it at x = 10000 with a 1000 mm gap at its north end, rooms "201 Office" (west) and "202 Store" (east), a door Mark "D-EXIT" in the east wall; with Revit's own Analyze > Path of Travel, one path from each room's middle to the door. "Level 2" with none. Save | Two paths in "Level 1", none in "Level 2" |
 | **LJ2** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative, "Level 2": `pathCount` 0, *"Level 2" has no path of travel lines*, no row of Level 1. Positive, "Level 1": `pathCount` 2, each row's metres, start and end in mm, room 201 or 202 at its start, door "D-EXIT" at its end; the 201 path longer than 10 m |
 | **LJ3** | *Narrowing, refusals, the second route.* `room` "201", then "Office", then "999"; then `{3D}`, a ceiling plan and a sheet; then each path's Length in the Properties palette | One path for 201 and for Office; none for 999, said in words; each other view refused by name; every row's metres equal to the palette's Length |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`report-paths-of-travel` is PROVEN at version 1 (night-scratch, Revit 2024), so the job file
+[`report-paths-of-travel-lj-2026-11-02.yaml`](../../tools/jobs/report-paths-of-travel-lj-2026-11-02.yaml) is
+`ALREADY` on 2024 (dry run here: `1 job(s): 1 ALREADY`). LJ2 is the same pair on `travel-ip`, run by hand. A
+READ: nothing changes. `HERON_CLIENT_ID=heron-pc`, `< /dev/null`.
+
+1. **LJ1 (arrange, by hand).** Build `travel-ip` in Revit 2024 exactly as LJ1's row says, with two paths drawn
+   by Analyze > Path of Travel, Level 2 with none. Save. **PASS:** two paths on Level 1.
+2. **LJ2.** `python mcp/client/heron_bridge_client.py validate --in "travel-ip" --set "view=FloorPlan: Level 1" --negative-set "view=FloorPlan: Level 2" report-paths-of-travel < /dev/null`.
+   **PASS:** negative `pathCount` 0, *"Level 2" has no path of travel lines*; positive `pathCount` 2, room 201
+   or 202 at each start, "D-EXIT" at each end, the 201 path longer than 10 m. **FAIL:** any Level 1 row in the
+   negative.
+3. **LJ3 (chat).** *"list the paths of travel in Level 1 from room 201"*, then *"... from Office"*, then
+   *"... from room 999"*; then *"list the paths of travel in {3D}"*, in a ceiling plan, and on a sheet; then
+   select each path and read Length in Properties. **PASS:** one path for 201 and for Office, none for 999 said
+   in words, each other view refused by name, every row's metres equal to the palette's Length. **FAIL:** a
+   length that differs.
+
+Optional, the 2020 entry (D-131): the same model built in Revit 2020, then
+`python tools/batch-prove.py tools/jobs/report-paths-of-travel-lj-2026-11-02.yaml --release 2020 --dry-run`
+(dry run here: `1 job(s): 1 WOULD RUN`) and the same with `--session <pid>`.

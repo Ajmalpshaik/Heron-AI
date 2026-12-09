@@ -54,3 +54,22 @@ model. The job file is
 | **KO3** | *The second route.* Read the status bar's Active Workset box and Collaborate > Worksets after KO2 | The box still says Mechanical - nothing changed - and every user workset's open and Editable state matches `userWorksets` |
 | **KO4** | *Tracking.* Choose **Workset1** in the Active Workset box by hand, run the job file again | Positive: `activeWorkset` *Workset1* and the ACTIVE mark moved - the answer follows the model; the negative as in KO2 |
 | **KO5** | *Revit 2020.* KO1 and KO2 again | The same answers. Nothing the card calls changed between releases |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`report-active-workset` is DRAFT at version 1 - unchanged since this group's file was written. Its job is in the 2026-12-03 night file D with both models named (`in` / `negative-in`), the same as [`report-active-workset-ko-2026-11-01.yaml`](../../tools/jobs/report-active-workset-ko-2026-11-01.yaml):
+
+```
+python tools/batch-prove.py tools/jobs/draft-night-d-rigs-revit2024-2026-12-03.yaml --dry-run --only report-active-workset
+python tools/batch-prove.py tools/jobs/draft-night-d-rigs-revit2024-2026-12-03.yaml --session <pid> --only report-active-workset
+```
+
+Dry run 2026-12-09 (J12, no Revit): `2 job(s): 2 WOULD RUN` together with Group KN's job. No input values - nothing to fill. **Run Group KN's KN3 first** (it needs Workset1 active), then:
+
+- **KO1** - by hand: Group KN's two models open in one Revit 2024; choose **Mechanical** in the local's Active Workset box.
+- **KO2** - the job command above. PASS: negative (plain project) `activeWorkset` empty, `workshared` false, *This model is not workshared, so it has no worksets and no active workset*; positive `activeWorkset` Mechanical, `userWorksets` with Mechanical marked ACTIVE. FAIL: a bare empty answer, or the wrong workset.
+- **KO3** - by eye after KO2: the status bar still says Mechanical, and Collaborate > Worksets' Open and Editable columns match `userWorksets`.
+- **KO4** - choose **Workset1** in the status bar by hand, run the same command again (or in the chat *"which workset is active"*). PASS: `activeWorkset` Workset1, the ACTIVE mark moved.
+- **KO5** - Revit 2020: KN1's models made again there, KO1, then the same command on that Revit. PASS: the same answers.
