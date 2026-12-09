@@ -85,3 +85,27 @@ Revit 2024 (ML5's start number also on 2027), the saved scratch projects `framin
 1. **ML2** - select column C1, *"set this beam's z justification to bottom"*. **Pass:** changed 0, *"not structural framing"*. Then B1, the same sentence. **Look at:** Properties > z Justification. **Pass:** changed 1, *"Top -> Bottom, read back"*. **Record the word Revit shows.** **Discard**.
 2. **ML3** - on B1, one at a time, **Discard** after each: *"set yz justification independent, start end, z offset -100"*; *"set start and end level offset 300"*; *"set z justification bottom at the start end"* (**Pass:** refused, naming yz independent). On B2 *"set y justification origin / left / center / right at the end"* - **Record the four y words Revit shows** in Properties. Then *"report the justification of these beams"* on B1 and B2 - **Pass:** the lines match Properties word for word.
 3. **ML5** - in `stairs-ml`: S2 *"number this stair's risers, reference left, odd only"*; S1's run *"place tread numbers starting at 5"* on 2024 **and** on 2027 (**Record** which start 2027 used and whether the stair's own value changed); S1's run in a section through it (**Record** placed or Revit's refusal); in `{3D}` (**Pass:** refused by name); a multistorey copy (Connect Levels to Level 3) in Level 1 and Level 2. **Discard** after each. **Fail:** numbers on the wrong side, or a 3D view accepted.
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1447.
+`REMOVE_PROJECT_PARAMETER` is PROVEN at version 1 (2026-12-05, *S1205 Blank*, Revit 2024) on other cases, and it
+is ADMIN, so no batch sends it. Revit 2024, *params-ml* - the saved scratch project of "The models" above
+(`HERON_ML_TEMP` shared, `HERON_ML_KEEP` not shared, schedule *ML Walls* with a `HERON_ML_KEEP` column).
+Changes ON, and Admin ON in Heron's Settings for ML6 only - the owner turns it on. `$env:HERON_CLIENT_ID="heron-pc"`.
+
+- **ML6 - the D-30 pair, negative first.** In PowerShell in the Heron folder:
+  `python mcp/client/heron_bridge_client.py validate --in "params-ml" --out "%TEMP%\heron-work\j3\ml6.json" --allow-publish --write --set "parameterName=HERON_ML_KEEP" --set "confirm=HERON_ML_KEEP" --negative-set "parameterName=HERON_ML_KEEP" --negative-set "confirm=HERON_ML_TEMP" remove-project-parameter`
+  The fragment name goes LAST: the ML6 row's own line, with the name first, is refused by the client before
+  Revit is asked (*"Which fragment?"*, tried here 2026-12-09). Rolled back.
+  Pass: negative `removed` false, `valuesLost` 3, `alsoAffected` names *ML Walls*, *"... NOTHING WAS REMOVED."*;
+  positive `removed` true, `valuesLost` 3, *"... Read back: no longer a project parameter."*
+  Fail: anything removed on the negative, or a different count.
+- **ML6 - the schedule column, by eye (row 5b-1447's question).** A rolled-back run shows nothing, so in a chat:
+  *"Remove the project parameter HERON_ML_KEEP from this project."* Answer the confirm with the exact name,
+  press **Keep**, open *ML Walls* and look at its columns. Write down, word for word, what Revit showed: the
+  column gone, or still there and empty. Then Undo once, and check the parameter and its three values are back.
+  Then, rolled back, the shared one (`HERON_ML_TEMP`), `heron_ml_keep` and `No Such Parameter`.
+  Pass: what Revit did is written on the row; one Undo brings everything back. Fail: Undo does not bring it back.
+- **ML7 - the second route.** On a copy of *params-ml*: Manage > Project Parameters, pick `HERON_ML_KEEP`,
+  **Remove**. Read Revit's own warning word for word, press OK, open *ML Walls*. Then Ctrl+Z.
+  Pass: the same list and the same schedule as ML6's kept run; one Ctrl+Z takes it back.
+  Fail: Revit's Remove leaves something ML6 did not (or the other way round) - write both down.

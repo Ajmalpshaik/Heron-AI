@@ -85,3 +85,26 @@ Revit 2024, the MO0/MO1 scratch projects.
 2. **MO3** - the job file first: `python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml --only insert-views-from-file --session <pid>` (it **replaces** the insert-views run record of Group SF's SF6 job - read and record that one first, or add `--replace`). Then in the chat, *Heron MO Insert*: *"insert the drafting view MO Detail from Heron MO Source into MO Target"* - **Discard**; then open Heron MO Source first and ask again. **Record** whether a legend's components arrived (positive of the job), and that Heron MO Source is not left open and its file time is unchanged.
 3. **MO6** (`PUBLISH_COORDINATES`, DRAFT, **ADMIN** - never through batch-prove). Admin and Changes on. Read the link instance's name in Manage Links first. The command in the row above, **negative first** (`confirm=Heron MO Other.rvt`). **Pass:** negative published false, *"NOTHING WAS PUBLISHED"*; positive published true, waitingToSave true, *"THE LINKED FILE IS NOT SAVED YET"*; Heron MO Link.rvt's file time unchanged.
 4. **MO7** - saved copies of Heron MO Host and its link: the positive with `--apply`, **Keep**, then **Ctrl+S**. **Record** Revit's question and its choices; choose Save; Manage > Coordinates > Report Shared Coordinates on the link - the same values as `expected`. Then a fresh copy with *"save this model"* instead of Ctrl+S - **Record** what Revit does with the waiting position. Admin off after.
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
+
+Only MO4's missing part and MO5, which issue #906 owes for row 5b-1460. `run-systems-analysis` is PROVEN v1 on
+**Revit 2020** (Night Rig 1126), whose run read *Calculating* - the analysis had not finished. Model: the saved
+scratch copy **Night Rig 1126, Revit 2020** (2020.1 update or later; Energy Settings' analysis mode already
+building elements). Changes on. Every command: in the Heron folder, after `set HERON_CLIENT_ID=heron-pc`, with
+`--session <pid>` when two Revits are open.
+
+- **MO4 - the rolled-back run, and the folder after it.**
+  `python mcp/client/heron_bridge_client.py validate --in "Night Rig 1126" --write --setup create-energy-model --set "reportName=J3 Systems Report" --set weatherFile= --set workflowFile= --negative-set "reportName=Level 1 HVAC Plan" --negative-set weatherFile= --negative-set workflowFile= run-systems-analysis`
+  Write down `analysisCompleted`, `reportContent` and `outputFolder`. Wait two minutes, then open that folder in
+  File Explorer. **Record** whether new files appear there **after** the rollback, and their times. Pass: both
+  recorded. Fail: Revit errors, or the negative makes a view.
+- **MO4 on Revit 2024 (optional, a further release, D-131).** In Revit 2024 with a saved 2024 copy of Night Rig
+  1126 open under the same title: `python tools/batch-prove.py tools/jobs/night-1126-m7-energy-revit2020-2026-11-26.yaml --release 2024 --dry-run`,
+  then without `--dry-run`. Then the same look in `outputFolder`.
+- **MO5 - kept, in the chat.** Save the copy as "Night Rig 1126 MO5" and keep it in front. Type: *"Run a systems
+  analysis into a report view called MO Systems 1."* The reply must name `RUN_SYSTEMS_ANALYSIS`. Press **Keep**
+  and note the time. **Record** how long Revit takes to finish (the report view filling in), and what the
+  finished report shows. Then Analyze > Systems Analysis by hand in the same copy. Pass: a finished report, the
+  time recorded, and the hand run giving a report of the same kind. Fail: no report after 30 minutes, or an
+  error - write Revit's words.

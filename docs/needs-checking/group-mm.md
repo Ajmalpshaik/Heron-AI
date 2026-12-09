@@ -99,3 +99,44 @@ python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-202
 ```
 
 **Look at:** the negative's refusal, then the positive's `imported` and the counts by category. **The answer first:** did Revit run the import inside Heron's transaction at all? A refusal saying it cannot is the result row 5b-1452 waits on (the card is then retired) - write it in MM7, not as a failed job.
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
+
+Only the items issue #906 owes: MM3 (row 5b-1449), MM4's glazing look and MM5 (row 5b-1450), MM6 (row 5b-1451).
+All four cards are PROVEN, so no job file runs these; each is a hand command (rolled back) or a sentence in the
+chat (Keep or Discard). Models: MM0's saved scratch projects "Heron MM Mechanical" and "Heron MM Energy", any
+release 2020 to 2027 - write which. Changes **and Admin** on at the ribbon for the two settings writes. Every
+command: in the Heron folder, after `set HERON_CLIENT_ID=heron-pc`, with `--session <pid>` when two Revits are
+open. **`--in` goes before the fragment's name** - the commands in MM3 and MM5's rows above put it after, and the
+client prints its usage and sends nothing.
+
+- **MM3 - the negative and the positive, rolled back.**
+  `python mcp/client/heron_bridge_client.py validate --in "Heron MM Mechanical" set-mechanical-settings --allow-publish --write --set "settings=duct connector separator=#" --negative-set "settings=connector separator=#"`.
+  Pass: negative `changed 0`, refused naming both Duct and Pipe Settings; positive `changed 1`, `after` duct
+  connector separator "#". Fail: the negative changes anything.
+- **MM3 - 5 mm in the dialog (the look, row 5b-1449).** "Heron MM Mechanical" in front, type in the chat:
+  *"Change Mechanical Settings with SET_MECHANICAL_SETTINGS: duct fitting annotation size=5"*. If the chat offers
+  the read REPORT_MECHANICAL_SETTINGS instead, say *"no, the change, SET_MECHANICAL_SETTINGS"* (row 5b-1453).
+  Press **Keep**. Open Manage > MEP Settings > Mechanical Settings > Duct Settings. Pass: Duct Fitting
+  Annotation Size reads **5 mm**. Fail: any other number (1524 mm or 0.4 mm means a feet mistake) - write what it
+  shows. Then Ctrl+Z once and check it is back to MM1's value.
+- **MM4 - the glazing figure (owner's eye, row 5b-1450).** "Heron MG Analytical", Revit 2024 (the model MM4 ran
+  on). Type: *"What are the energy settings?"* and note `target percentage glazing`. Open Analyze > Energy
+  Settings. Pass: the dialog's Target Percentage Glazing is the same figure (0 % on that run).
+  Fail: a different figure - write both.
+- **MM5 - the bad choice, rolled back.**
+  `python mcp/client/heron_bridge_client.py validate --in "Heron MM Energy" set-energy-settings --allow-publish --write --set "settings=building type=office" --negative-set "settings=building type=spaceship"`
+  (if the template already says office, use another type). Pass: negative `changed 0`, "not one of Revit's
+  choices" with Revit's list; positive `changed 1`. Fail: the negative writes anything.
+- **MM5 - the energy model switch (row 5b-1450).** "Heron MM Energy" in front. Type *"What are the energy
+  settings?"* and note `energy model` and whether an energy analytical model exists. Then: *"Change Energy
+  Settings with SET_ENERGY_SETTINGS: energy model=<the opposite>"*, **Keep**, and *"What are the energy
+  settings?"* again. Record: did an energy analytical model appear or go by itself? Pass: recorded either way, in
+  Revit's counts. Then *"Change Energy Settings with SET_ENERGY_SETTINGS: target percentage glazing=40"*, Keep;
+  Pass: Energy Settings shows 40 %. Fail: 0.4 % or 4000 %. Ctrl+Z after each.
+- **MM6 - a second run (row 5b-1451).** A saved copy of "Heron MM Energy" (or of Night Rig 1126, Revit 2020,
+  where the proof ran - its analysis mode is building elements). Type: *"Create the energy model from the energy
+  settings."* **Keep.** Then *"What are the energy settings?"* - note the energy model's id and counts. Type the
+  same create sentence again, **Keep**, and read again. Record one of three: **rebuilt in place** (same id),
+  **replaced** (new id, one model), or **a second model beside the first**. Pass: one of the three recorded with
+  the ids. Fail: Revit's error, or the reply's count disagreeing with the read.

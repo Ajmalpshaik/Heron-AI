@@ -37,3 +37,18 @@ Run on any model - nothing in the model changes; restart Revit first so all thre
 | **QN4** | Press OFF beside Admin, choose **Leave off**. | Amber line *"Admin is still OFF - nothing changed. ..."*; `revit_health` still says *Admin off*. **Proof read 2026-12-03 (R8, a cloud session, no Revit) - still owed.** This is add-in code, not a card: no proof exists to match, and no run record of it exists outside this file. |
 | **QN5** | Ask a chat to change something with Changes off. | The refusal says *"Changes at the top, then Admin, then Publish ... reads OFF: press it"*. **Proof read 2026-12-03 (R8, a cloud session, no Revit) - still owed.** This is add-in code, not a card: no proof exists to match, and no run record of it exists outside this file. |
 | **QN6** | *Admin and Publish stay off* - row 5b-2019's finding. Restart Revit; in Settings press OFF beside Changes, then press **Esc** at the question. Then `revit_health`. | Changes, Admin and Publish all read OFF in Settings and in `revit_health`. The code turns Admin or Publish on only from its own row's question; ON here would be a defect - record it as a new row. **Proof read 2026-12-03 (R8, a cloud session, no Revit) - still owed.** This is add-in code, not a card: no proof exists to match, and no run record of it exists outside this file. |
+
+### Ready to run (2026-12-09)
+
+Prepared 2026-12-09 in a cloud session with no Revit (J31) - **NOT RUN, nothing here is a result.** No job file
+can settle these: they are the add-in's windows, so they are the owner's eyes. Any model, any release - **restart
+Revit first** so Changes, Admin and Publish are all OFF. Write the release and the date into each row above.
+
+| Check | Do | Pass | Fail |
+|---|---|---|---|
+| QN1 | Heron > AI Bridge > Settings; press OFF beside Changes. Click on Revit behind, then on Settings | *Turn Changes on?* opens on top of Settings, centred on it, and stays in front of Settings | It opens behind Settings, off-centre, or drops behind |
+| QN2 | With that question open, press **Esc** | The question closes; amber line *"Changes is still OFF - nothing changed. ..."*; the row reads OFF | No amber line, or the row reads ON |
+| QN3 | Press OFF beside Changes again; choose **Turn on**. Then in the chat: *"Heron health"* | Row reads ON (red), no amber line; `revit_health` says *Changes ON, Admin off, Publish off* | Row still OFF, or Admin/Publish on |
+| QN4 | Press OFF beside Admin; choose **Leave off**. Then *"Heron health"* | Amber line *"Admin is still OFF - nothing changed. ..."*; health still *Admin off* | No amber line, or Admin on |
+| QN5 | Restart Revit (all OFF). In the chat, select any wall: *"Set this wall's Comments to QN5."* | Refused, saying *"Changes at the top, then Admin, then Publish ... reads OFF: press it"*; nothing changed | Written, or a refusal without where the switch is |
+| QN6 | Restart Revit. Settings > press OFF beside Changes > **Esc** at the question. Then *"Heron health"* | Changes, Admin and Publish all OFF in Settings and in `revit_health` | Admin or Publish ON - a defect: record it as a new row (D-187) |
