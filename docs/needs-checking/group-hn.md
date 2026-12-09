@@ -46,3 +46,22 @@ both.
 | **HN6** | HN1 and HN2 once on Revit 2024 and once on 2027 | The same answers - nothing in version 3 is a Revit call, so a difference is the save itself |
 | **HN7** | Second route: Windows Explorer's Date modified on *Heron Save Time.rvt* and *.rfa*, beside each read | The same time as `fileTimes`, to the minute, every time |
 | **HN8** | *Watching, not a proof.* A chat builds a small shell from `building-shell` in a saved scratch project | At step 0 and at each milestone it asks the modeller to click inside Revit and press Ctrl+S, then reads `REPORT_OPEN_DOCUMENTS` and says whether the file's time moved - never takes the save on trust |
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+
+Revit 2020 first; *Heron Save Time.rvt* and *Heron Save Time.rfa* made, saved, closed and left over 15 minutes, then both opened, as above. `REPORT_OPEN_DOCUMENTS` is DRAFT v3 and takes nothing but the model, so it has **no batch job** (tools/jobs/README.md, *Cards with no batch job*); HN1 and HN2 are one `validate` run with its own pause between the legs:
+
+```
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron Save Time" --out brain/proof-drafts/runs/report-open-documents-hn.json report-open-documents
+```
+
+- **HN1** - Before the command: draw one wall in *Heron Save Time*, do not save. The positive leg runs. PASS: `fileTimes` shows *Heron Save Time* with the old time and `[unsaved changes]`, the family with no `[unsaved changes]`, `staleFileCount` 1, the *"the file on disk is from HH:mm ... not saved"* finding telling you to click in Revit before Ctrl+S.
+- **HN2** - At the **NEGATIVE CASE** prompt: click inside the Revit window, Ctrl+S, then Enter. PASS: `under a minute ago`, no `[unsaved changes]`, `staleFileCount` 0, no "not saved" finding. FAIL: a save that reached the disk still called stale.
+- **HN3** - In the chat, *Heron Save Time.rfa* in front: add a reference plane; type *"which open documents are unsaved?"* (`REPORT_OPEN_DOCUMENTS`); Ctrl+S in that window; ask again. PASS: the family named with its .rfa time, then `under a minute ago` and gone from the finding.
+- **HN4** - After HN2, draw one more wall; ask at once. PASS: `[unsaved changes]` beside a time under a minute old, `staleFileCount` 0, no finding.
+- **HN5** - Make a change, wait 15 minutes, click in the CHAT window and press Ctrl+S there, then ask. PASS: still in the finding with the old time.
+- **HN6** - The validate run (HN1, HN2) again on Revit 2024 and on 2027. PASS: the same answers.
+- **HN7** - Beside each read, Windows Explorer's Date modified on both files. PASS: the same time as `fileTimes`, to the minute.
+- **HN8** - Watching. In a saved scratch project type: *"build a small shell - two levels and four walls"*. PASS: at step 0 and each milestone it asks you to click in Revit and Ctrl+S, then reads the file's time - never takes the save on trust.

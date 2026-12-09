@@ -1,0 +1,53 @@
+# J13 - GROUP MZ (issue #1000) on Revit 2020. Written 2026-12-09 in a cloud session with no Revit.
+# NOT RUN. READ ONLY - nothing in the model is changed.
+#
+# check-rebar-against-spec is PROVEN on Revit 2024 only (proof built_on revit_release 2024, struct-scratch,
+# 2026-11-17), with no proof.releases entry. MZ3 is its D-30 pair on Revit 2020 on beam B1, so this file is
+# run with --release 2020 (D-131). The old check-rebar-against-spec-mz-2026-11-09.yaml selects "0000001",
+# a stand-in id no dry run catches; this file writes FILL IN instead, so it is REFUSED until MZ1 fills it.
+#
+# MORNING-RUN NOTE
+#   Scratch model : the SAVED scratch copy of the rebar-hy project (Group HY's, metric structural template,
+#                   %TEMP%\heron-work\rebar-hy) AFTER MZ1 is kept: B1, the Level 2 beam, with cover type
+#                   "MZ cover 30" on top, bottom and other, and PLACE_BEAM_REBAR's 3 x 16mm bottom, 2 x 12mm
+#                   top, 8mm @ 200 stirrups with the 135 degree hook. Never a working model.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-mz-rebar-hy-mz-copy-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-mz-rebar-hy-mz-copy-revit2020-2026-12-09.yaml --release 2020 --session <pid>
+#   Then          : python brain/heron_validate.py review check-rebar-against-spec@2020 ; accept check-rebar-against-spec --release 2020 --by "<owner>"
+model: "saved scratch copy of the rebar-hy project with MZ1's beam rebar kept, Revit 2020"
+
+defaults:
+  write: false
+  setup: [filter-elements-by-id]
+  set:
+    elementIds: "FILL IN"  # OWNER: B1's element id, recorded in MZ1 (Manage > IDs of Selection)
+  negative-set:
+    elementIds: "FILL IN"  # OWNER: the same id - B1 alone, never "the framing in Level 2"
+
+jobs:
+  - fragment: check-rebar-against-spec
+    expect: meets
+    set:
+      bottomBars: "3 x 16mm"
+      topBars: "2 x 12mm"
+      links: "8mm @ 200"
+      linkHook: "135"
+      cover: "30"
+      maxBarLength: "12 m"
+      lap: "50d"
+      anchorage: "40d"
+    negative-set:
+      bottomBars: "4 x 16mm"
+      topBars: "2 x 16mm"
+      links: "10mm @ 150"
+      linkHook: "90"
+      cover: "40"
+      maxBarLength: "2 m"
+    note: >
+      MZ3 on Revit 2020, B1 alone. Negative FIRST - a spec B1 does not hold: meets 0, doesNotMeet 8 or
+      more, each finding with both values. Positive: meets 9 (three "host cover setting" lines saying the
+      bars' distance to the face is not measured), doesNotMeet 0, notChecked 2 (laps "no lap found";
+      anchorage never passed, 40d = 640 mm). Record whether the longest bar came from Maximum Bar Length or
+      Bar Length. If B1 holds no bar longer than 2 m, set the negative's maxBarLength below its longest bar.

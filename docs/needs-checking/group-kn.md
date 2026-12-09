@@ -65,3 +65,24 @@ except KN1's arrangement and KN6's one run. The job file is
 | **KN5** | *The refusals.* `validate set-active-workset --write` on the local: `worksetName` *Plumbing*; then close **Architecture** (Collaborate > Worksets, Close) and ask for *Architecture*; then an empty name; then on the never-workshared project, *Mechanical* | Plumbing refused, the four listed, no *did you mean*; Architecture refused *is closed in this session ... Open it first*, and still closed after; empty refused *No workset was named*; the plain project refused *This model is not workshared*, and still not workshared after. The status bar unchanged after every one |
 | **KN6** | *Kept, through `try-once`, on the modeller's yes.* KN3's positive on the saved local, Workset1 active | Keep or Discard. Kept: the status bar reads Mechanical - the second route - and the same run again returns `alreadyActive` true. **Discarded: record what the status bar reads** - that is KN4's question again, through the Keep or Discard box |
 | **KN7** | *Revit 2020.* KN1 and KN3 again | The same answers. Nothing the card calls changed between releases |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`set-active-workset` is DRAFT at version 1 - unchanged since this group's file was written. The same KN3 job is in the 2026-12-03 night file D with the model named (`in: "active-workset-kn"`), so that file is the one to run; [`set-active-workset-kn-2026-11-01.yaml`](../../tools/jobs/set-active-workset-kn-2026-11-01.yaml) is the same job without `in:` and runs on whatever model is in front.
+
+```
+python tools/batch-prove.py tools/jobs/draft-night-d-rigs-revit2024-2026-12-03.yaml --dry-run --only set-active-workset --only report-active-workset
+python tools/batch-prove.py tools/jobs/draft-night-d-rigs-revit2024-2026-12-03.yaml --session <pid> --only set-active-workset
+```
+
+Dry run 2026-12-09 (J12, no Revit): `2 job(s): 2 WOULD RUN` (with Group KO's job). Values `Mechanical` / `mechanical`, written out in the file - no placeholder.
+
+- **KN0, KN1** - by hand, Revit 2024, Changes on: the workshared central `active-workset-kn` in `%TEMP%\heron-work\active-workset-kn` with user worksets Mechanical and Architecture, closed and opened as a LOCAL; **Workset1** chosen in the status bar. Beside it `active-workset-kn-plain`, never workshared, saved. PASS: Collaborate > Worksets lists Shared Levels and Grids, Workset1, Mechanical, Architecture.
+- **KN2** - in the chat: *"list the worksets"*. PASS: the four, all open; the status bar still Workset1.
+- **KN3** - the job file above. PASS: negative `changed` false, *did you mean "Mechanical"?*, `activeAfter` Workset1; positive `changed` true, `activeBefore` Workset1, `activeAfter` Mechanical.
+- **KN4** - straight after KN3, look at the status bar's Active Workset box. **Record** whether it reads Workset1 (the rollback put it back) or Mechanical (it did not - choose Workset1 again by hand).
+- **KN5** - in the chat, Ask to Keep on, **Discard** each: *"make Plumbing the active workset"*; close Architecture (Collaborate > Worksets) then *"make Architecture the active workset"*; then in `active-workset-kn-plain` (*"use this model"*) *"make Mechanical the active workset"*. PASS: Plumbing refused with the four listed and no *did you mean*; Architecture *is closed in this session ... Open it first*, still closed; the plain project *This model is not workshared*, still not workshared; the status bar unchanged after each. (The empty-name refusal is a CLI-only case: `python mcp/client/heron_bridge_client.py fragment set-active-workset --in "active-workset-kn" --write --set "worksetName=" < /dev/null` - PASS *No workset was named*.)
+- **KN6** - Workset1 active, *"make Mechanical the active workset"* - **Keep**. PASS: the status bar reads Mechanical; the same sentence again says it is already active. If you press Discard instead, **record** what the status bar reads.
+- **KN7** - Revit 2020: KN1 made again in Revit 2020, then the same job command on that Revit. PASS: the same answers as 2024.

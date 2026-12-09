@@ -71,3 +71,62 @@ connected, and `< /dev/null` on every line.
 **Signed 2026-11-13, as Ajmal PS, on the owner's word** (*"You can sign"*): `divide-parts` - `accept` on the DQ3a/DQ3b draft, the status flipped to PROVEN. DQ3d (one division kept) still waits for the owner's yes.
 
 **Run 2026-12-05, Revit 2024, session 14992, on "S1205 Blank".** `divide-parts` version 3 re-proved: 4 parts made from the rig's walls by `CREATE_PARTS` (kept); cut at a level made at 1500 mm, *"4 of 4 part(s) divided"*, parts 4 to 9; negative an unknown level name, refused. DQ3c's case was run too - L2 at 3600, above every 3000-high wall: *"Revit made the division but no part was cut ... The division and its work plane were taken back. NOTHING WAS DIVIDED."* That is version 3's fix holding, but it cannot be the proof's negative: `partCountAfter` is declared `role: result` and reads 4, so `accept` calls the leg a finding. Signed by Ajmal PS on his standing word.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**Where each card stands on 2026-12-09.** PROVEN: `cope-framing`, `create-beam-system`, `create-railing`,
+`create-parts`, `import-cad`, `find-library-families`, `set-family-preview-view`, `merge-parts`,
+`set-parts-excluded`, `offset-part-faces` (Revit 2020 proofs); `check-structural-supports`,
+`report-analytical-model`, `create-toposolid` (Revit 2024); `create-opening` v4, `read-room-geometry` v3.
+DRAFT: `divide-parts` v4. DEPRECATED, so nothing to prove: `place-areas` (now `PLACE_ROOMS`),
+`create-area-boundary-lines` (`CREATE_ROOM_SEPARATION_LINES`), `add-toposolid-subdivision`
+(`EDIT_TOPOSOLID`), `report-element-geometry` (`MEASURE_ELEMENT_VOLUME`), `report-embodied-carbon`
+(`REPORT_MATERIAL_TAKEOFF`). `gap-fill-batch-7-2026-10-12.yaml` dry-runs `14 job(s): 9 ALREADY, 5 REFUSED`
+and carries the placeholder PROJECT-TITLE - do not run it.
+
+**DQ1 and DQ2 - Revit 2024, a job file.** Build "Heron Gap Fill Batch 7 Test" as that old file's header
+says; fill the seven `# OWNER:` lines (its title, a beam type, a railing type, the .dwg path), then:
+
+    python tools/batch-prove.py tools/jobs/gap-fill-release-dq-j12-2026-12-09.yaml --release 2024
+
+Dry run 2026-12-09: `7 job(s): 7 REFUSED` - the FILL IN values, as meant; with them typed it reads 6 WOULD
+RUN, 1 ALREADY. Look at the model afterwards: nothing left (BD1).
+
+**DQ10, the Revit 2020 half.** The same file, the same arrangement from Revit 2020's Structural template:
+`--release 2020` (with the values typed: 1 WOULD RUN, `check-structural-supports`; 6 ALREADY). The 2027 half
+is **BLOCKED** - no Revit 2027 on the PC on 2026-12-03.
+
+**DQ3c - with DQ3e (#1844), Revit 2024, a job file.** A scratch copy of *S1205 Blank* arranged as DQ3e
+says; type the 1500 mm level's name on its `# OWNER:` line, then:
+
+    python tools/batch-prove.py tools/jobs/divide-parts-dq-j12-2026-12-09.yaml
+
+Dry run 2026-12-09: `1 job(s): 1 REFUSED` (the FILL IN); typed, it reads WOULD RUN. PASS at L2: *NOTHING WAS
+DIVIDED.*, `divided` 0, counts before and after equal, nothing about a work plane left behind.
+
+**DQ7 - BLOCKED.** `report-analytical-model` on Revit 2023 and 2027; neither on the PC.
+
+**The chat (DQ3, DQ4, DQ5, DQ6, DQ8, DQ9).** Scratch copies only; Heron Settings **Ask to Keep on**.
+
+1. **DQ3** (after DQ3c passes). In the batch-7 project, the three-layer wall selected: *"make parts from
+   this wall"* - **Keep**. Then *"divide these parts at <a grid>"*, *"merge these two parts"*, *"exclude
+   this part"*, *"move the top face of this part up 20 mm"*, each **Keep**. PASS: each read back in a
+   section with Show Parts. Undo all.
+2. **DQ4.** A beam selected, a section through it: *"cut a 300 x 200 mm rectangular opening through the web
+   of this beam"*. PASS: the opening through the web. Then *"... through the top flange"*: through the
+   flange. Discard both.
+3. **DQ5.** A family open in the Family Editor: *"import <a plan .dwg> into Ref. Level, this view only"*, then
+   *"set the family's preview to View 1"* and save. PASS: the drawing in that view only; the family
+   browser shows View 1.
+4. **DQ6.** Revit 2024: *"make a toposolid with corners 40000,0,0; 70000,0,0; 70000,20000,1500;
+   40000,20000,1500 and a point 55000,10000,2500"* - **Keep**; then *"add a subdivision 5000,5000;
+   15000,5000; 15000,10000; 5000,10000 to this toposolid"*. PASS: a sloping terrain with a hump, then a
+   subdivision following it.
+5. **DQ8.** The floor of Concrete selected: *"material takeoff of this floor grouped by type, with the carbon factor
+   from Carbon Factor"*. PASS: kg equal to 300 x the concrete volume a Material Takeoff schedule shows.
+6. **DQ9.** An area plan in front, one area selected: *"what is the boundary and area of this area"*.
+   PASS: its boundary and the area Properties shows.
+
+**DQ11** is the owner's signature after the rows above - nothing to prepare.

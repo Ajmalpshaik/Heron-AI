@@ -45,7 +45,7 @@ jobs:
     expect: created
     set:
       view: "FloorPlan: Level 1"
-      arc: "line L1'S ID"
+      arc: "line L1'S ID"  # OWNER: L1's element id (Manage > IDs of Selection)
       isDiameter: "false"
     negative-set:
       view: "FloorPlan: Level 1"

@@ -1,0 +1,59 @@
+# J13 - GROUPS KS AND LX (issue #1000), KS7 and LX6 - Revit 2026 (or 2027). Written 2026-12-09 in a cloud
+# session with no Revit. NOT RUN. EVERY WRITE IS ROLLED BACK.
+#
+# place-multi-rebar-annotation and place-rebar are PROVEN on Revit 2024 only (proof built_on revit_release
+# 2024), with no proof.releases entry. KS7 is KS2 again on 2026 or 2027; LX6 is LX5 - the SKETCHED bar, the
+# BarTerminationsData route that exists only from 2026 - again on 2026 or 2027. Run with --release 2026; on
+# 2027 use --release 2027 instead (D-131). Element ids may change when the project is upgraded, so they are
+# FILL IN here even where the 2020 file has them.
+#
+# MORNING-RUN NOTE
+#   Scratch model : a COPY of Group HY's rebar-hy scratch project (after HY6 kept), opened in Revit 2026 and
+#                   saved as its own copy under %TEMP%\heron-work\rebar-hy - C1's bars, W1, S1 and the steel
+#                   column N1. Never a working model. One model open (rule 8).
+#   Revit release : 2026 (or 2027 with --release 2027)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-ks-lx-rebar-hy-revit2026-2026-12-09.yaml --release 2026 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-ks-lx-rebar-hy-revit2026-2026-12-09.yaml --release 2026 --session <pid> [--only place-multi-rebar-annotation | --only place-rebar]
+#   Then          : python brain/heron_validate.py review <card>@2026 ; accept <card> --release 2026 --by "<owner>"
+model: "copy of the rebar-hy scratch project after HY6 kept, upgraded, Revit 2026"
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: place-multi-rebar-annotation
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categoryName: "Structural Rebar", inViewOnly: "FloorPlan: Level 1"}
+    negative-setup-set: {categoryName: "Structural Columns", inViewOnly: "FloorPlan: Level 1"}
+    expect: placed
+    set:
+      view: "Level 1"
+      annotationType: "FILL IN"  # OWNER: the multi-rebar annotation type KS1 read on 2020 (check it survived the upgrade)
+    negative-set:
+      view: "Level 1"
+      annotationType: "FILL IN"  # OWNER: the same type as the positive
+    note: >
+      KS7 (KS2 again) on Revit 2026. Negative FIRST - the columns: placed 0, every column in notRebar.
+      Positive: placed 1, annotationId, dimensionId and tagId real, both main bar sets in dimensioned - the
+      same read-back as on 2020; a difference is a finding against the card, never a pass.
+
+  - fragment: place-rebar
+    keep-chain: true
+    setup: [filter-elements-by-id]
+    setup-set:
+      elementIds: "FILL IN"  # OWNER: S1's element id in the upgraded copy (Manage > IDs of Selection)
+    negative-setup-set:
+      elementIds: "FILL IN"  # OWNER: N1's element id in the upgraded copy - the steel column
+    expect: placed
+    set:
+      barType: "FILL IN"  # OWNER: the bar type LX1 read (LIST_REBAR_TYPES)
+      through: "FILL IN"  # OWNER: three points in mm in S1's mid-depth plane making an L with 1500 and 800 mm legs, "x,y,z; x,y,z; x,y,z" - as LX5 used on 2020
+    negative-set:
+      barType: "FILL IN"  # OWNER: as the positive
+      through: "FILL IN"  # OWNER: as the positive
+    note: >
+      LX6 (LX5 again) on Revit 2026 - the sketched route. Negative FIRST - N1, the steel column: placed 0,
+      "Revit says ... cannot hold rebar ... Nothing was placed". Positive - S1: placed 1, "sketched through
+      3 points", the shape Revit matched or made named, S1's top and bottom cover named - the same answer
+      as LX5 on 2020.

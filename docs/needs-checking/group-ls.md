@@ -68,3 +68,37 @@ file is [`tools/jobs/shaped-stairs-ls-2026-11-02.yaml`](../../tools/jobs/shaped-
 | **LS6** | *The landing - positive.* The job file's second job, `--write`, rolled back | `landings` 1 id between the first stair's two runs; its depth, thickness and height above the stair's base in mm; risers before and after |
 | **LS7** | *The landing - negative, RUN BEFORE LS6.* The same job's negative: the second stair's two runs, which already share a landing | Refused - Revit answers it cannot join them - NOTHING WAS CHANGED. **A second landing made on that stair is the defect this case is here to catch** |
 | **LS8** | *The second route.* Each stair after a Keep through `try-once`, selected in Revit; and Revit's own Stair by Component drawn by hand along the same path, with the same levels, type and width | Properties shows the type, Desired Number of Risers and Actual Riser Height the answer gave; the hand-drawn stair's riser count matches; Undo takes each job back as one entry |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`create-shaped-stairs` is PROVEN at version 2 (2026-11-16, *night-scratch*, Revit 2024) - LS2's D-30 pair is
+that proof; striking it is the owner's call. `add-stairs-landing` is DRAFT at version 1.
+
+**Set up (LS1).** Revit 2024, "Heron Shaped Stair Test" built as LS1 says, saved under `%TEMP%\heron-work`.
+Read the four run ids with Manage > IDs of Selection.
+
+**LS6 and LS7 - a job file.** Type the four ids into its two `# OWNER:` lines, then:
+
+    python tools/batch-prove.py tools/jobs/add-stairs-landing-ls-j12-2026-12-09.yaml --dry-run
+    python tools/batch-prove.py tools/jobs/add-stairs-landing-ls-j12-2026-12-09.yaml
+
+Dry run 2026-12-09: `1 job(s): 1 REFUSED` - the two run-id values still read FILL IN, as meant; it reads
+WOULD RUN once they are typed. The negative runs first (LS7). Do not run the second job of
+`shaped-stairs-ls-2026-11-02.yaml`: its RUN_A_ID words would be sent as they are.
+
+**The chat (LS3, LS4, LS5, LS8).** Heron Settings **Ask to Keep on**.
+
+1. **LS3.** Type: *"make an L stair from Level 1 to Level 2 starting at 0,0,0, going north, turning left,
+   1000 wide"*. **Keep**. PASS: risers the fewest at or under the type's Maximum Riser Height, run 1 north
+   from 0,0, run 2 leaving the landing to the **west**, the railings named.
+2. **LS4.** *"make a U stair ... starting at 0,0,0, going east, turning left, 1100 wide, landing 1200
+   deep"*, Discard. PASS: landing 1200, run 2 north of run 1 coming back west. Refused by Revit is a
+   finding, not a pass.
+3. **LS5.** *"make a spiral stair from Level 1 to Level 2 at 10000,0,0, going east, turning right, 1000
+   wide, radius 1500"*, Discard. PASS: one run, no landing, clockwise from above. Then without a radius -
+   PASS refused, none guessed - and radius 400 - PASS refused, the inside edge crosses the centre.
+4. **LS8.** Select each kept stair: Properties shows the type, Desired Number of Risers and Actual Riser
+   Height the answer gave; draw the same stair by hand with Stair by Component - the same riser count. One
+   **Undo** takes each job back.
