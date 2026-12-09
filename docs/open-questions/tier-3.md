@@ -1862,6 +1862,8 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
 
+**Overtaken 2026-12-09 (session R3, row 5b-2172) - not an answer; the owner closes it.** The trade is no longer needed: with "which AHU serves these grilles" and "which equipment serves these terminals" declared on the trace, *"which pump serves this riser"* reaches the trace on rank, undeclared, and *"make a system from this pump and the riser"* keeps `CREATE_MEP_SYSTEM` - measured lexical against main `1adf63b`, 0 bad moves (the row has the numbers). The pump line itself was never declared, so (a) was not taken.
+
 ### 🟡 Q-119 — "Is the connector loss method set to coefficient" reaches the tool that CHANGES a family connector, and the one line that sends it to the family connector read also pulls two change requests onto that read. Close it on the question flag, or accept that trade? *(asked 2026-12-04, from row 5b-2176)*
 
 **Tracked as GitHub issue [#1827](https://github.com/Ajmalpshaik/Heron-AI/issues/1827) since 2026-12-04** - the owner answers there.
