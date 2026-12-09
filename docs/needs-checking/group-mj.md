@@ -66,9 +66,8 @@ Prepared by session J12 in a cloud session with no Revit - nothing here has run,
 declares 2020 to 2023 and MJ2's D-30 pair is that proof. The group names Revit 2023, which the owner's PC
 did not have on 2026-12-03; the card runs on **Revit 2020**, so the steps below use a scratch project from
 Revit 2020's metric architectural template - "site-mj-2020" - built as MJ1 says, saved under
-`%TEMP%\heron-work`. Heron Settings **Ask to Keep on**; press Discard after reading each answer. Do not run
-the first job of `toposurface-property-line-mj-2026-11-02.yaml`: its host ids `0000001` and `0000002` are
-placeholders that would be sent.
+`%TEMP%\heron-work`. Heron Settings **Ask to Keep on**; press Discard after reading each answer. The
+first job of `toposurface-property-line-mj-2026-11-02.yaml` now reads FILL IN for its host ids, so it is REFUSED until they are typed.
 
 1. **MJ2.** Type: *"make a subregion on element <wall W's id> with corners 35000,5000; 55000,5000;
    55000,20000; 35000,20000"*. PASS: nothing made, the toposurfaces listed. Then the same with toposurface

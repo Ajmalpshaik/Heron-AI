@@ -107,8 +107,8 @@ striking KB2 against it is the owner's call.
 
 Dry run 2026-12-09 (`--release 2024 --dry-run`): `1 job(s): 1 WOULD RUN`. RECORD which comes back - made
 *in Structural Foundations*, or refused *Revit made the slab in "<category>" ... taken back*. FAIL: a slab
-kept in another category. The older file `create-foundation-slab-kb-2026-11-01.yaml` carries placeholder
-words - do not run it.
+kept in another category. The older file `create-foundation-slab-kb-2026-11-01.yaml` now reads FILL IN for its level and
+types, so its dry run says REFUSED until they are typed.
 
 **KB4 to KB8 - the chat**, Revit 2020, a **scratch copy** of *P1102 STR*, Heron Settings **Ask to Keep on**.
 First look in plan that the patch 200000,0 to 220000,12000 mm is clear (KB1).

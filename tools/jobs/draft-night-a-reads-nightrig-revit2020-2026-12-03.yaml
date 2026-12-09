@@ -58,6 +58,40 @@ jobs:
       placed 1 time(s)", the layers Imported Categories shows. Negative: cadFiles 0, layerCount 0. The
       linked half (RS1 whole, RS3) still needs Insert > Link CAD - link-files is blocked by #946.
 
-  # report-linked-view-usage (PK1) was the last job here. Its card lists Revit 2024-2027 only, so on Revit 2020 it was
-  # refused and the batch exited 1 (rows 5b-2208, 2026-12-09). It runs on 2024 from
-  # pk-snowdon-scratch-revit2024-2026-11-21.yaml (group PK).
+  # report-linked-view-usage (PK1) was here and is removed: its card runs on Revit 2024+ only, so on
+  # Revit 2020 batch-prove refuses it (row 5b-2191). PK1 is arranged on Snowdon in
+  # pk-snowdon-scratch-revit2024-2026-11-21.yaml.
+
+  - fragment: report-roof-reach
+    in: "Night OU21"
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "345483, 345451"}
+    negative-setup-set: {elementIds: "345475, 345451"}
+    expect: meets
+    set: {view3d: "OU21 3D"}
+    negative-set: {view3d: "OU21 3D"}
+    note: As night-1126-roof-reach (Group QJ). Ids are Night OU21's.
+
+  # ---- 2. Reads behind PROVEN selection cards -----------------------------------------------------
+  - fragment: report-constraints
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "573604, 573606, 573609"}
+    negative-setup-set: {elementIds: "573780, 573782, 576037"}
+    expect: constrainedBy
+    note: As night-1126 r4 (Groups RD, QO). Binding note must say elements from the selection (3).
+
+  - fragment: report-element-dependencies
+    setup: [filter-elements-by-id, set-selection]
+    setup-set: {elementIds: "573604, 573606, 573609"}
+    negative-setup-set: {elementIds: "573780, 573782, 576037"}
+    note: "As night-1126 r2 (Groups RD, QV, QT). The binding note must say elements from the selection (3)."
+
+  - fragment: describe-blank-parameters
+    setup: [filter-elements-by-category, read-element-parameters]
+    keep-chain: true
+    expect: findings
+    set: {category: "Ducts", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", parameterName: "Comments"}
+    negative-set: {category: "Ducts", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", parameterName: "Length"}
+    note: >
+      As night-1126 r2. Positive: the ducts' blank Comments described. Negative: Length, which every
+      duct fills - nothing blank. --keep-chain is needed: the values come only from the chain.
