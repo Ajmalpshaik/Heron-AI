@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -68,8 +68,16 @@ capability: SET_VIEW_PROPERTIES
 # written. Read first (`wasDiscipline`), already so not written
 # (`alreadyThatDiscipline`), read back (`disciplineSet`); `followers` says,
 # for each template set, how many views follow it and how many read the new
-# discipline after a regeneration. The version 4 proof below is kept as the
-# record; the card is DRAFT until version 5 is proved.
+# discipline after a regeneration. VERSION 5 PROVEN 2026-12-09 on Revit 2024
+# (QY Rig 1209, a scratch project from the MEP template; the template
+# Mechanical Plan holding Discipline, followed by 3 plans), rolled back:
+# positive - Mechanical Plan set to Coordination, disciplineSet 1, "3 view(s)
+# follow it; 3 of them read Coordination now"; negative - 1 - Mech refused,
+# disciplineHeld, naming Mechanical Plan. Also run: the same discipline again
+# (alreadyThatDiscipline 1, nothing written) and "HVAC" with scale 50
+# (refused naming the six words, nothing written). Signed by Ajmal PS on his
+# typed word in the local proving session: "yes, sign it and merge 1961".
+# Not run: the lower-case 3D/no-template case and the Include-OFF case.
 version: 5
 source: OFFICIAL
 risk: MODIFY
@@ -351,42 +359,57 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-02'
+  date: '2026-12-09'
   by: Ajmal PS
-  model: P1102 MEP (21,446 elements), Revit 2020, session 33624
+  model: QY Rig 1209, Revit 2024, session 72052 - the count is NOT recorded because 1,782
+    elements was measured on ST Connector 1209, the document in front, and this ran against
+    another one (row 15)
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
     the transaction group ROLLED BACK afterwards. returned alreadySet 0 item(s), alreadyThatDetailLevel
-    0, alreadyThatScale 0, alreadyThatViewRange 0, alreadyThatVisualStyle 0, changed 1, findings
-    1 item(s) [1 of 1 view(s) changed in some way: scale set on 0, detail l...], phaseFilterSet
-    0 item(s), phaseSet 0 item(s), refused 0 item(s), scale 0, templateControlled 0 item(s),
-    unsupported 0 item(s), viewRangeSet 0, visualStyleNote , wasBottomMm 0, wasCutMm 0, wasScale
-    0 entry(ies), wasTopMm 0, wasViewRange . inputs came views as given (1); scale not given
-    - "0", the card''s own default (optional); detailLevel as given; visualStyle not given
-    - "keep", the card''s own default (optional); phaseId not given - "none", the card''s
-    own default (optional); phaseFilterId not given - "none", the card''s own default (optional);
-    topMm not given - "keep", the card''s own default (optional); cutMm not given - "keep",
-    the card''s own default (optional); bottomMm not given - "keep", the card''s own default
-    (optional). on P1102 MEP'
-  negative_case: 'run with detailLevel=Finest, views=Level 1 HVAC Plan instead - chosen because
+    0, alreadyThatDiscipline 0, alreadyThatScale 0, alreadyThatViewRange 0, alreadyThatVisualStyle
+    0, changed 1, disciplineHeld 0 item(s), disciplineSet 1, findings 3 item(s) [1 of 1 view(s)
+    changed in some way: scale set on 0, detail l..., Discipline set to Coordination on 1
+    view(s) or template(s), ..., ''Mechanical Plan'': 3 view(s) follow it; 3 of them read
+    Coord...], followers 1 item(s) [''Mechanical Plan'': 3 view(s) follow it; 3 of them read
+    Coord...], phaseFilterSet 0 item(s), phaseSet 0 item(s), refused 0 item(s), scale 0, templateControlled
+    0 item(s), unsupported 0 item(s), viewRangeSet 0, visualStyleNote , wasBottomMm 0, wasCutMm
+    0, wasDiscipline 1 item(s) [''Mechanical Plan'': Mechanical], wasScale 0 entry(ies), wasTopMm
+    0, wasViewRange . inputs came views as given (1); scale not given - "0", the card''s own
+    default (optional); detailLevel not given - "keep", the card''s own default (optional);
+    visualStyle not given - "keep", the card''s own default (optional); phaseId not given
+    - "none", the card''s own default (optional); phaseFilterId not given - "none", the card''s
+    own default (optional); topMm not given - "keep", the card''s own default (optional);
+    cutMm not given - "keep", the card''s own default (optional); bottomMm not given - "keep",
+    the card''s own default (optional); discipline as given. on QY Rig 1209'
+  negative_case: 'run with views=1 - Mech, discipline=Coordination instead - chosen because
     it should not contain what this fragment reports - run inside a transaction, and Revit
     reported the transaction group ROLLED BACK afterwards. returned alreadySet 0 item(s),
-    alreadyThatDetailLevel 0, alreadyThatScale 0, alreadyThatViewRange 0, alreadyThatVisualStyle
-    0, changed 0, findings 3 item(s) [0 of 1 view(s) changed in some way: scale set on 0,
-    detail l..., Refused: ''Level 1 HVAC Plan'': detail level must be Coarse, M..., A view
-    controlled by a VIEW TEMPLATE refuses the properties ...], phaseFilterSet 0 item(s), phaseSet
-    0 item(s), refused 1 item(s) [378466], scale 0, templateControlled 0 item(s), unsupported
-    0 item(s), viewRangeSet 0, visualStyleNote , wasBottomMm 0, wasCutMm 0, wasScale 0 entry(ies),
-    wasTopMm 0, wasViewRange . inputs came views as given (1); scale not given - "0", the
-    card''s own default (optional); detailLevel as given; visualStyle not given - "keep",
-    the card''s own default (optional); phaseId not given - "none", the card''s own default
-    (optional); phaseFilterId not given - "none", the card''s own default (optional); topMm
-    not given - "keep", the card''s own default (optional); cutMm not given - "keep", the
-    card''s own default (optional); bottomMm not given - "keep", the card''s own default (optional).
-    on P1102 MEP'
+    alreadyThatDetailLevel 0, alreadyThatDiscipline 0, alreadyThatScale 0, alreadyThatViewRange
+    0, alreadyThatVisualStyle 0, changed 0, disciplineHeld 1 item(s) [312], disciplineSet
+    0, findings 4 item(s) [0 of 1 view(s) changed in some way: scale set on 0, detail l...,
+    Discipline set to Coordination on 0 view(s) or template(s), ..., Refused: ''1 - Mech''
+    follows the view template ''Mechanical Pl..., ...], followers 0 item(s), phaseFilterSet
+    0 item(s), phaseSet 0 item(s), refused 1 item(s) [312], scale 0, templateControlled 0
+    item(s), unsupported 0 item(s), viewRangeSet 0, visualStyleNote , wasBottomMm 0, wasCutMm
+    0, wasDiscipline 1 item(s) [''1 - Mech'': Mechanical], wasScale 0 entry(ies), wasTopMm
+    0, wasViewRange . inputs came views as given (1); scale not given - "0", the card''s own
+    default (optional); detailLevel not given - "keep", the card''s own default (optional);
+    visualStyle not given - "keep", the card''s own default (optional); phaseId not given
+    - "none", the card''s own default (optional); phaseFilterId not given - "none", the card''s
+    own default (optional); topMm not given - "keep", the card''s own default (optional);
+    cutMm not given - "keep", the card''s own default (optional); bottomMm not given - "keep",
+    the card''s own default (optional); discipline as given. on QY Rig 1209'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: f57741d1627feeba
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 434f782ace9d6b51
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

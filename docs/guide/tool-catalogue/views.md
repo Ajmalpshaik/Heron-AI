@@ -2332,20 +2332,20 @@ Other ways to ask: *"change the categories of these view filters"* · *"add duct
 
 ### Set view properties
 
-**Usable in a chat.** Proved on a real model on 2026-11-02 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-12-09 (Revit 2024).
 
-**What it does:** set or change the scale, detail, visual style, phase or view range on these views.
+**What it does:** set or change the scale, detail, visual style, phase, view range or discipline on these views.
 
-Sets or changes the scale, detail level, visual style, phase, phase filter and a plan's view range across many views at once - the light version of what a view template does, for the case where a template is not wanted or does not exist yet. Each property is set on its own and read back; anything not given is not touched; a view under a template that holds a property is refused for it, with the reason. A view already as asked is not counted as changed, and each view's old scale and view range come back so they can be put back. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+Sets or changes the scale, detail level, visual style, phase, phase filter, discipline and a plan's view range across many views at once - the light version of what a view template does, for the case where a template is not wanted or does not exist yet. Each property is set on its own and read back; anything not given is not touched; a view under a template that holds a property is refused for it, with the reason. A view already as asked is not counted as changed, and each view's old scale and view range come back so they can be put back. The discipline is also set on a view template, so every view that follows it changes; a template is refused for anything else. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 | | |
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**scale** - a whole number - digits only - 250, not 250mm; optional, left out means *0*<br>**detail level** - text; optional, left out means *keep*<br>**visual style** - text; optional, left out means *keep*<br>**phase id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**phase filter id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**top mm** - text; optional, left out means *keep*<br>**cut mm** - text; optional, left out means *keep*<br>**bottom mm** - text; optional, left out means *keep* |
-| **You get** | changed, findings, phase set, phase filter set, view range set |
+| **You say** | **views** - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**scale** - a whole number - digits only - 250, not 250mm; optional, left out means *0*<br>**detail level** - text; optional, left out means *keep*<br>**visual style** - text; optional, left out means *keep*<br>**phase id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**phase filter id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none*<br>**top mm** - text; optional, left out means *keep*<br>**cut mm** - text; optional, left out means *keep*<br>**bottom mm** - text; optional, left out means *keep*<br>**discipline** - text; optional, left out means *keep* |
+| **You get** | changed, findings, phase set, phase filter set, view range set, discipline set |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2024 |
 | **Capability** | `SET_VIEW_PROPERTIES` |
 
 **How to use it**
