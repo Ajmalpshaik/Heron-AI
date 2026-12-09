@@ -1,0 +1,54 @@
+# NEEDS-CHECKING Group QJ, QJ5 and QJ7 - WRITE_ELEMENT_PARAMETERS on a duct's offset
+# (row 5b-1944, issue #1363). Written 2026-12-09 in a cloud session with no Revit (J31).
+# NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/qj-duct-offset-write-revit2020-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/qj-duct-offset-write-revit2020-2026-12-09.yaml --session <2020 pid> --report <json>
+#
+# The card is DRAFT at version 9, so no --release: this is its proof run. Every write
+# is ROLLED BACK. The kept look - Properties, both ends, one undo entry - and QJ6 (the
+# pipe, by its built-in name, then READ_ELEMENT_LEVEL) are the chat block in
+# docs/needs-checking/group-qj.md, "Ready to run".
+#
+# THE MODEL is group-qj.md's QJ5-QJ7 rig, a scratch project, never a working model:
+# ONE straight duct and ONE straight pipe on Level 1, NOTHING connected to either -
+# no fittings, no taps, no equipment. The 2026-12-04 run on P1102 MEP used a connected
+# duct and Revit refused the move (group-qj.md QJ5); that is the case to avoid.
+# `in:` is left out, so the job runs on the model in front of the Revit given to
+# --session. The selection is every duct in the model, which on this rig is one.
+#
+# OWNER: if the rig holds more than one duct, stop - the selection must be one duct.
+#
+# THE NAME. On Revit 2020 (build 20191106_1200) read-element-parameters read the duct's
+# offset as "Middle Elevation" and found no "Offset" (group-qj.md QJ5, 2026-12-04). So
+# the positive (QJ5) writes "Middle Elevation" 2700, and the negative (QJ7) asks the
+# same duct for "Offset" 3100 - the name the other releases use.
+# OWNER: on a release other than 2020, open the duct's Properties first; if it says
+#        "Offset", swap the two names below (positive "Offset", negative
+#        "Middle Elevation") and write the release and the name into group-qj.md.
+#
+# Positive: written 1. Negative: written 0 and the duct in `absent`. If the negative
+# writes anything, write down which parameter moved - that is a finding for row
+# 5b-1944, not a pass (QJ7).
+
+model: "QJ5-QJ7 rig - a scratch project on Revit 2020 with one straight duct and one straight pipe on Level 1, nothing connected; its document name to be written in by the owner"
+
+defaults:
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+  setup-set: {categoryName: Ducts}
+  negative-setup-set: {categoryName: Ducts}
+
+jobs:
+  - fragment: write-element-parameters
+    expect: written
+    set:
+      parameterName: "Middle Elevation"
+      value: "2700"
+    negative-set:
+      parameterName: "Offset"
+      value: "3100"
+    note: >
+      QJ5 positive: written 1, snapped empty, findings name the duct; read the binding
+      note - `elements from the selection (1)`. QJ7 negative: written 0, the duct in
+      absent, "1 element(s) have no parameter called 'Offset' ...".
