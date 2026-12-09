@@ -100,3 +100,8 @@ utterances:
   - are these on a section sheet
   - which sheet is this element on
   - is this shown on any plan
+  # ADDED 2026-12-09 (session K12, row 5b-2174, issue #1422): the owner's #31
+  # (duct accessories on a section sheet) fell out of the top five; this puts
+  # it 4th, and "are these duct accessories shown on a section sheet" here
+  # instead of SET_MEP_JUSTIFICATION. Card words only, 0 bad on 5,815 sentences.
+  - which views and sheets show these duct accessories

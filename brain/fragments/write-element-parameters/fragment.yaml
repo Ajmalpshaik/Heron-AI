@@ -552,3 +552,8 @@ utterances:
   - change the room key of these rooms to another key value
   - set the key schedule value of the rooms
   - change the wall location line from wall centerline to finish face exterior
+  # ADDED 2026-12-09 (session K12, row 5b-2188, issue #1877): a wall's Function
+  # set to Foundation reached CREATE_WALL_FOUNDATION. Card words only, 0 bad on
+  # 5,815 sentences. Location-line lines were tried again and dropped: each
+  # moved "what is the location line of the selected walls" to this write.
+  - set the wall function of these walls to foundation
