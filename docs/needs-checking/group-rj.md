@@ -9,7 +9,7 @@
 
 ## Group RJ - CREATE_MEP_RUNS version 4 joins a run's ends to the connector it is drawn onto, and CONNECT_OPEN_ENDS by id with no selection step - DRAFT until proved (2026-12-01)
 
-**Tracked as GitHub issue [#1583](https://github.com/Ajmalpshaik/Heron-AI/issues/1583) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1381](https://github.com/Ajmalpshaik/Heron-AI/issues/1381) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** on 2026-12-01 the owner had Heron build a ducted fan coil unit family on Revit 2020 and test its
 connectors in a scratch project. Each connector test took 4-5 Heron calls where 1-2 would do: a run drawn from

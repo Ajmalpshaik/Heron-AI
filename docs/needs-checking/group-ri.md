@@ -9,7 +9,7 @@
 
 ## Group RI - ADD_FAMILY_CONNECTOR version 10: the connector on the form's own face, no reference plane made for it - DRAFT until proved (2026-11-29)
 
-**Tracked as GitHub issue [#1555](https://github.com/Ajmalpshaik/Heron-AI/issues/1555) since 2026-11-29** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1381](https://github.com/Ajmalpshaik/Heron-AI/issues/1381) since 2026-11-29** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Not yet tracked as a GitHub issue** - open it with `python tools/open-issue.py RI --create` in the change that
 adds this file. Every result stays in this file.

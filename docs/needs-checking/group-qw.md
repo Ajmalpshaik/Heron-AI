@@ -7,7 +7,7 @@
 
 ## Group QW - the Delete box announced: a preview that deletes says the box is coming and what goes by category, and a box that closed by itself says TIMED OUT with the time it had - NOT RUN (2026-11-26)
 
-**Tracked as GitHub issue [#1435](https://github.com/Ajmalpshaik/Heron-AI/issues/1435) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1432](https://github.com/Ajmalpshaik/Heron-AI/issues/1432) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** seen 2026-11-22 on Revit 2024.3, model `Tower 171.rvt`: making a curtain system on 14 faces of a mass
 would also delete 49 elements, so Heron's Delete box ([`HeronDeleteQuestion`](../../revit/Heron.Revit.Addin/HeronDeleteQuestion.cs),
@@ -34,7 +34,7 @@ enough for a change this size.
 **The model: scratch** - Revit 2024 (the release it was seen on), a copy of a sample model or a new project with
 one mass. Every run is a dry run or answered as the row says.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1435).** Group QW is the add-in's Delete box, so no card proof can answer it, and no run of it is recorded. All five items are still owed; nothing is struck.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1432).** Group QW is the add-in's Delete box, so no card proof can answer it, and no run of it is recorded. All five items are still owed; nothing is struck.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
