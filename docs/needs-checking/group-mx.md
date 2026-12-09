@@ -113,3 +113,51 @@ on), with ONE test DWG linked. Never a working model. Every run below is rolled 
 | **MX19** | *The picture against the model - two known points, measured by hand and by the chat.* Rebuild and deploy the add-in, restart Revit and the chat. In the scratch copy, on a DUPLICATE of the Level 1 plan: crop ON, crop region visible, annotation crop OFF, not rotated; take two run ends far apart inside the crop from MX3's `runsFound` - internal mm, the numbers the line gives - and note where each is on the DWG. (a) **By hand:** `revit_view_image` of that plan at 1280 px wide, and record its *Model position* line; export the same plan with Revit's own Export Image - PNG, *Fit to 1280 pixels*, horizontal, the plan as the one view selected, the options the add-in uses - and read each point's pixel in a picture viewer that shows the cursor's pixel; divide by the picture's width and height and put the two fractions through the line's formula. (b) **By the chat:** in the same chat, ask it to read the two points' positions off the picture as fractions of its width and height and work out their x and y from the line; then the same at 2400 px wide, where the chat is shown the picture scaled down. (c) The crop region turned by 30 degrees (Rotate the crop in the plan), (a) again. (d) A text note placed OUTSIDE the crop, annotation crop still off. (e) A **reflected ceiling plan** of Level 1 given the SAME crop as the floor plan (one scope box on both) - the server refuses ceiling plans today: picture both, and export both by hand as in (a). (f) The annotation crop ON; then the crop OFF | (a) and (c): **record the difference** in mm from `runsFound`'s numbers - within one pixel's worth of mm, the picture fills the crop edge to edge; a steady offset at the edges is the margin, recorded in pixels. (b): **record the chat's numbers against `runsFound`** at both widths - the error a real chat makes reading a picture, which decides whether `hintReachMm` (1500) holds; at 2400 px it must be no worse than at 1280. **(d): record whether the picture grew** - if it did and the line was still given, the shape check missed it and the server must refuse that case; a tag just outside the crop may also be missing from the picture, which the line says. (e): **record whether the two run ends sit at the same fractions of both pictures** - same edges, same way round, not mirrored. Only then may ceiling plans go back into the server's list, and that change records whether the add-in sends corners for one (`cropCornersMm`) or the reason it does not (`cropCornersWhyNot`). (f): a *No model position* line, never numbers. Negative (D-30): a 3D view by name - *No model position ... not a plan* |
 
 **MX2 in part, 2026-12-05 night (Revit 2024, session 9636, "S1205 Blank", rolled back).** Not the MX1 test DWG: the imported *Linked Room WSHP.dwg* (import 1594320), its single-line layer `M-HVAC-DUCT-CNTR`, drawAs duct, Supply Air, *Rectangular Duct: Radius Elbows / Taps*, 2700 mm, default 400x300, mode single: `created` 12 ducts, `fittings` 1, `failedJoins` 1 (*"the elbow - no room - run 2 is 633 mm long ..."*), every run at the default size (no hints). Negative, layer `ZZZ-NO-SUCH-LAYER`: refused, the drawing's layers listed (`(no layer)` 188, `M-HVAC-DUCT-CNTR` 14, `P-PIPE-CNTR` 15), nothing drawn. Signed by Ajmal PS on his standing word; `draw-mep-from-cad` PROVEN. MX1's double-line DWG, MX3 to MX7 not run.
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. Every line with
+`HERON_CLIENT_ID=heron-pc` and `--session <pid>`; Ask to Keep OFF unless a line says Keep. `draw-mep-from-cad` is
+PROVEN v1 on Revit 2024 (S1205 Blank, 2026-12-05), so the Revit 2020 runs go through `--release 2020` and the 2025+
+run through `--release 2025` (or 2026, 2027). The job file on main,
+[`draw-mep-from-cad-mx-2026-11-09.yaml`](../../tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml), is reused as it is:
+its dry run with `--release 2020` and with `--release 2025` says WOULD RUN (2026-12-09). If MX1's names differ from
+MX-TEST.dwg, M-DUCT-SA, M-PIPE-CHWS, change them in that file first. For every one-off command below, start from the
+`validate` line the dry run prints and change only the values named.
+
+- **MX0, MX1 - by hand, Revit 2020.** Open the saved scratch copy of Project1, Changes on; make and link the test DWG
+  as MX1 says; save. PASS: the title bar names the copy; the DWG shows in the Level 1 plan.
+- **MX2 - job file.** In a chat first: *"list the layers in MX-TEST.dwg"* (the survey). Then
+  `python tools/batch-prove.py tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml --release 2020 --dry-run`, then without
+  `--dry-run`. PASS: negative refused naming ZZZ-NO-SUCH-LAYER, nothing drawn; positive two elbows, one tee,
+  `failedJoins` empty, 1 arc skipped. FAIL: anything drawn by the negative, or a fitting missing.
+- **MX3 - command.** The MX2 positive with `--set previewOnly=true`, `fragment` instead of `validate`. PASS: nothing
+  new in the model, `runsFound` listing each run. RECORD the run count.
+- **MX4 - chat.** *"Take a picture of the Level 1 plan and read every duct size tag on it"*, then *"preview the
+  CAD duct drawing with those sizes"*. PASS: every tag read or named unreadable; *"N of N size hint(s) used"*. RECORD
+  the hints line.
+- **MX5 - command.** The MX2 positive with `--set "sizes=<MX4's hints line>"`. PASS: 2 elbows, 1 tee, every duct the
+  size its tag says. FAIL: a size not from its tag and not listed.
+- **MX6 - by hand then command.** Edit a further copy of the DWG as MX6 (a) and (b) say, reload it, run the MX5 line,
+  then (a) with `--set allOrNothing=true`. PASS as MX6 says; RECORD what Revit does in (b).
+- **MX7 - command.** `--set layerNames=M-PIPE-CHWS --set drawAs=pipe --set "systemType=Hydronic Supply" --set runType=Standard --set middleElevationMm=3000 --set defaultSize=d25 --set "sizes=Ø100@<the tagged run's middle from runsFound>"`.
+  PASS: supply and return as two pipes, the tagged run and the run after the arc 100, the rest 25.
+- **MX8 - command, the real background.** A layer with many arcs: `previewOnly=true`, then drawn. RECORD the time and run
+  count; PASS: each straight pair either side of an arc joined by an elbow.
+- **MX9 - chat, KEEP.** Level 1 plan in front: *"draw the ducts from the CAD layer M-DUCT-SA with these sizes:
+  <MX4's hints>"*. Look before Keep. PASS: every duct over its lines, fittings at corners and tee, sizes as tagged; Keep.
+  FAIL: a duct where the drawing has none - Discard.
+- **MX10 - commands.** One rolled-back `fragment` line per refusal MX10 lists. PASS: each refused in its own words,
+  nothing drawn.
+- **MX11, MX12, MX16, MX17, MX18 - commands with `previewOnly=true`** on the further copies each row describes.
+  PASS as each row says; a case the drawing has not got is written NOT COVERED.
+- **MX13 - job file, Revit 2025, 2026 or 2027.** The copy upgraded on a further copy, then
+  `python tools/batch-prove.py tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml --release 2025 --dry-run` (or the release
+  you have), then without `--dry-run`; MX9's look on a kept copy. PASS: the same as MX2 and MX9 on 2020.
+- **MX14 - chat.** *"understand from the CAD and draw the ducts"*. PASS: it calls the `cad-to-mep` method, lists the
+  CAD, surveys the layers, takes the picture and ASKS which layer is which before drawing anything. FAIL: it draws
+  before asking.
+- **MX15 - command.** The MX5 line with `--set "runType=<OWNER: a Taps duct type in the copy, e.g. Mitered Elbows / Taps>"`,
+  then the Tees type. PASS: Taps - the main one duct, one tap; Tees - the main split, one tee.
+- **MX19 - by hand and chat.** As MX19 says, after `python tools/heron-ready.py` and a restart of Revit and the chat.
+  RECORD each difference in mm; negative: *"take a picture of the {3D} view"* gives *No model position ... not a plan*.
