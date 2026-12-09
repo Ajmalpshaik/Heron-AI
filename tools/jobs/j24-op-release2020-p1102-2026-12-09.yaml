@@ -1,0 +1,103 @@
+# ISSUE #1218, GROUP OP, READY TO RUN 2026-12-09 - OP3, OP7, OP8 as a proof on ONE MORE RELEASE (D-131).
+# Session J24 (cloud, no Revit). NOT RUN IN REVIT. EVERY WRITE IS ROLLED BACK.
+#
+# WHY --release 2020: the three cards are PROVEN on Revit 2024 only (dimension-views-by-rules 2026-11-16,
+# set-view-section-box v2 and set-view-template-control v2 2026-11-24), so a plain run is refused ALREADY.
+# On 2020 each has no record, so `--release 2020` runs them, and the run is the group's check as well:
+#   OP3 - `dimensionType` LEFT OUT in both legs (not typed blank, as the 2024 proof did): the binding note
+#         must name it "not given - \"\", the card's own default (optional)".
+#   OP7 - the negative is the row's floor-plan case: `viewRefused true` and `refusalReasons` WHOLE.
+#   OP8 - the negative is the row's ordinary-view case: `refused` WHOLE.
+# OP3's own binder negative (`rules` left out, refused "a value the CALLER supplies") is not a D-30 leg -
+# it is one command in group-op.md's "Ready to run" block.
+#
+# VALUES: from tools/jobs/ on the same Revit 2020 sample (rme_advanced_sample_project.rvt): the callout
+# "Callout of Level 1 HVAC WSHP TYP" drew 10 ducts; "{3D}", "Level 1 HVAC Plan" and the template
+# "Mechanical Plan" (P1102 MEP NR); duct type "Rectangular Duct: Mitered Elbows / Tees" on Supply Air
+# (draft-night files). OP3's two runs are OI8's arrangement (night-revit2024-oi-2026-11-16.yaml) moved to
+# Y -60000, the empty strip the 2020 create-mep-runs jobs used.
+#
+# BEFORE THE RUN (group-op.md): bring the Heron folder up to main, `python tools/heron-ready.py`, restart
+# Revit 2020 - OP3 tests the binder, which is the add-in's.
+#   Model        : a scratch copy of rme_advanced_sample_project.rvt - "P1102 MEP" below. Never a job model.
+#   Ask to Keep  : OFF      Changes : ON      Publish : OFF
+#   Command      : python tools/batch-prove.py tools/jobs/j24-op-release2020-p1102-2026-12-09.yaml --release 2020 --dry-run
+#                  python tools/batch-prove.py tools/jobs/j24-op-release2020-p1102-2026-12-09.yaml --release 2020 --session <2020 pid>
+#   Then         : python brain/heron_validate.py review <fragment>@2020, and the owner signs each
+#                  himself: python brain/heron_validate.py accept <fragment> --release 2020 --by "Ajmal PS"
+model: "P1102 MEP - a scratch copy of rme_advanced_sample_project.rvt, Revit 2020"
+
+defaults:
+  # OWNER: the title of the scratch copy open in Revit 2020, if it is not "P1102 MEP"
+  in: "P1102 MEP"
+  write: true
+  setup: []
+
+jobs:
+  # OP3. Two parallel 400x200 Supply Air ducts at Z 1000, 2000 mm apart, made by a PROVEN step inside the
+  # card's own transaction group. dimensionType is NOT in either leg. The negative asks for a gap of 1 mm
+  # at most - nothing qualifies - a different value, not an empty one (rule 3).
+  - fragment: dimension-views-by-rules
+    setup: [create-mep-runs]
+    expect: newDimensions
+    set:
+      systemType: "Supply Air"
+      ductType: "Rectangular Duct: Mitered Elbows / Tees"
+      level: "Level 1"
+      runs: "400x200: 0,-60000,1000; 6000,-60000,1000 | 400x200: 0,-58000,1000; 6000,-58000,1000"
+      joinEnds: false
+      views: "Level 1 HVAC Plan"
+      rules: "Ducts | same-service | nearest | 3000"
+    negative-set:
+      systemType: "Supply Air"
+      ductType: "Rectangular Duct: Mitered Elbows / Tees"
+      level: "Level 1"
+      runs: "400x200: 0,-60000,1000; 6000,-60000,1000 | 400x200: 0,-58000,1000; 6000,-58000,1000"
+      joinEnds: false
+      views: "Level 1 HVAC Plan"
+      rules: "Ducts | same-service | nearest | 1"
+    note: >
+      OP3. Positive: newDimensions 1 (2026-11-16 on 2024 it was 1), dimensionTypeUsed the project's
+      default linear type, and the binding note naming dimensionType "not given - \"\", the card's own
+      default (optional)" - a Revit still on the old add-in refuses it "a value the CALLER supplies",
+      which is the old build, not the card. Negative: newDimensions empty, dimensioned 0.
+
+  # OP7. The 10 ducts of the callout (rule 1, a small selection), boxed in {3D}; the negative is the SAME
+  # ducts on the floor plan - a view that has no section box.
+  - fragment: set-view-section-box
+    setup: [filter-elements-by-category, set-selection]
+    keep-chain: true
+    expect: applied
+    set:
+      categoryName: Ducts
+      inViewOnly: "Callout of Level 1 HVAC WSHP TYP"
+      view: "{3D}"
+      marginMm: "500"
+    negative-set:
+      categoryName: Ducts
+      inViewOnly: "Callout of Level 1 HVAC WSHP TYP"
+      view: "Level 1 HVAC Plan"
+      marginMm: "500"
+    note: >
+      OP7. Negative: viewRefused true, applied false, nothing changed, and refusalReasons WHOLE on its
+      own line, ending "... ISOLATE_ELEMENTS" - never "1 item(s) [...]". Positive: applied true, enclosed
+      the count on the binding note (10 measured before), the box round them in {3D}. Read the binding
+      note before the result (rule 5).
+
+  # OP8. Nothing selected. The positive frees View Scale on the template; the negative passes an ordinary
+  # plan in its place.
+  - fragment: set-view-template-control
+    expect: nowFree
+    set:
+      # OWNER: View > View Templates - check "Mechanical Plan" is a template in this copy and includes View Scale
+      template: "Mechanical Plan"
+      parameterNames: "View Scale"
+      include: false
+    negative-set:
+      template: "Level 1 HVAC Plan"
+      parameterNames: "View Scale"
+      include: false
+    note: >
+      OP8. Negative: nowHeld and nowFree empty, viewsFollowing 0, and refused WHOLE - "'Level 1 HVAC Plan'
+      is a view, not a view template ... rather than reported as done". Positive: View Scale in nowFree,
+      viewsFollowing the views on the template (Level 3 HVAC Plan follows it in P1102 MEP NR). Rolled back.

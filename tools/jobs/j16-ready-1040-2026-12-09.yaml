@@ -1,0 +1,91 @@
+# ISSUE #1040, READY TO RUN 2026-12-09 - the three DRAFT cards still owed there that a rolled-back
+# proof can settle: place-fabric-reinforcement (HY12), place-fabric-sheet (KF2), add-stairs-landing
+# (LS6, LS7). Session J16 (cloud, no Revit). NOT RUN IN REVIT. EVERY WRITE IS ROLLED BACK.
+#
+# Values from each card's tests/cases.yaml and its NEEDS-CHECKING group (group-hy.md, group-kf.md,
+# group-ls.md), and the same jobs in draft-night-z-fill-in-2026-12-03.yaml, which says not to run it as
+# a night. Every value that needs the model is a FILL IN with an `# OWNER:` line above it: batch-prove
+# refuses a FILL IN (row 5b-2155), so a job runs only once its blanks are typed.
+#
+# YOUR HANDS FIRST (the issue's own words - a card cannot make them):
+#   rebar-hy        : Group HY's scratch project, %TEMP%\heron-work\rebar-hy, Revit 2020. The metric
+#                     structural template loads NO fabric sheet type (HY17: "no fabric") - make one by hand
+#                     (Structure > Fabric Sheet type, any size) and save. Then run place-fabric-sheet with
+#                     fabricSheetType left out once in the chat (KF1): it lists the type and you read a
+#                     point well inside S1 off the plan.
+#   Heron Shaped Stair Test : Group LS's scratch project, Revit 2024 - LS1: two L stairs drawn by hand,
+#                     the first with its landing deleted in Edit Stairs. Write the four run ids below.
+#
+# MORNING-RUN NOTE
+#   Ask to Keep : OFF          Changes : ON          Publish : OFF
+#   ONE MODEL AT A TIME (rule 8): run the two fabric jobs with rebar-hy open on Revit 2020, then
+#   add-stairs-landing with Heron Shaped Stair Test open on Revit 2024.
+#   Command     : python tools/batch-prove.py tools/jobs/j16-ready-1040-2026-12-09.yaml --dry-run
+#                 python tools/batch-prove.py tools/jobs/j16-ready-1040-2026-12-09.yaml --session <pid> --only place-fabric-reinforcement --only place-fabric-sheet
+#                 python tools/batch-prove.py tools/jobs/j16-ready-1040-2026-12-09.yaml --session <pid> --only add-stairs-landing
+#   Never sign here: the owner signs each PASS draft himself (brain/proof-drafts/README.md).
+model: "rebar-hy (Revit 2020) and Heron Shaped Stair Test (Revit 2024), both scratch"
+
+defaults:
+  setup: []
+
+jobs:
+  # HY12. One floor selection: S1 and N2 on Level 1; a name no type has is the negative.
+  - fragment: place-fabric-reinforcement
+    in: "rebar-hy"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: placed
+    set:
+      categoryName: Floors
+      inViewOnly: "FloorPlan: Level 1"
+      # OWNER: the fabric sheet type you made in rebar-hy, exactly as the type list names it
+      fabricSheetType: "FILL IN - the fabric sheet type made by hand in rebar-hy"
+      majorDirection: "x"
+      location: "bottom"
+    negative-set:
+      categoryName: Floors
+      inViewOnly: "FloorPlan: Level 1"
+      fabricSheetType: "HY No Such Fabric Sheet"
+      majorDirection: "x"
+      location: "bottom"
+    note: >
+      HY12. Negative FIRST - placed 0, refused naming the loaded fabric sheet types. Positive - placed 1
+      (S1), sheets above 0, Location Bottom; N2 skipped as not structural.
+
+  # KF2. Floors for the positive, the columns of the same plan for the negative - same type and point.
+  - fragment: place-fabric-sheet
+    in: "rebar-hy"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categoryName: "Floors", inViewOnly: "FloorPlan: Level 1"}
+    negative-setup-set: {categoryName: "Structural Columns", inViewOnly: "FloorPlan: Level 1"}
+    expect: placed
+    set:
+      # OWNER: the same fabric sheet type name as the job above
+      fabricSheetType: "FILL IN - the fabric sheet type made by hand in rebar-hy"
+      # OWNER: "x,y" in mm from the internal origin, well inside S1 (KF1)
+      pointMm: "FILL IN - a point well inside slab S1, x,y in mm"
+    negative-set:
+      # OWNER: the same two values again
+      fabricSheetType: "FILL IN - the fabric sheet type made by hand in rebar-hy"
+      pointMm: "FILL IN - the same point"
+    note: >
+      KF2. Negative FIRST - the columns: placed 0, each "not a floor, a wall, a foundation slab or a
+      Part", "Nothing was placed". Positive - placed 1 in S1, centred on the point, 0 deg from the
+      model's x axis; N2 skipped "not structural"; readBackWrong empty. Record the face Revit chose.
+
+  # LS6 / LS7. The two runs of the first L (landing deleted); negative the second L's runs (landing kept).
+  - fragment: add-stairs-landing
+    in: "Heron Shaped Stair Test"
+    write: true
+    setup: [filter-elements-by-id, set-selection]
+    # OWNER: RUN_A, RUN_B - the first L's two run ids (Tab onto each run, read the id), comma separated
+    setup-set: {elementIds: "FILL IN - the first L's two run ids, landing deleted"}
+    # OWNER: RUN_C, RUN_D - the second L's two run ids, landing kept
+    negative-setup-set: {elementIds: "FILL IN - the second L's two run ids, landing kept"}
+    expect: landings
+    note: >
+      LS7 FIRST - refused, Revit answers it cannot join the runs with a landing, NOTHING WAS CHANGED; a
+      second landing on that stair is the defect. LS6 - landings 1, its depth, thickness and height in mm,
+      risersBefore and risersAfter named.

@@ -66,3 +66,35 @@ PS, 2026-10-22, on Heron Capture Test (21,317 elements), Revit 2020, session 605
 names: `ADD_SCHEDULE_COMBINED_FIELD` is DEPRECATED, superseded by `ADD_SCHEDULE_FIELDS`. So where this page calls a
 card named here DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date as a
 statement about the card. Whether IG1 to IG12 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1292.
+The combined-column code now lives in `ADD_SCHEDULE_FIELDS` v3 (PROVEN 2026-11-02, P1102 MEP, Revit 2020, with
+`combinedAsked false`); `REPORT_SCHEDULE_DEFINITION` v3 is PROVEN on Revit 2020 too. So a plain batch says
+ALREADY, and `combined-column-ig-2026-10-21.yaml` names the retired card and the retired setup step
+`select-by-category-name` - do not run it. The model is the *Heron Combined Column* scratch project above, built
+on the release you run. Changes on, *Ask to Keep* off; every run rolled back except IG12. `$env:HERON_CLIENT_ID="heron-pc"`.
+
+**Revit 2020 - IG2/IG3 and IG7/IG8, by hand** (fragment name LAST):
+
+- IG2 positive, IG3 negative:
+  `python mcp/client/heron_bridge_client.py validate --in "Heron Combined Column" --out "%TEMP%\heron-work\j3\ig2.json" --write --setup filter-elements-by-category --setup set-selection --set "categoryName=Schedule Graphics" --set "inViewOnly=Heron Test Sheet" --set columnName=Tag --set editExisting=true --set partFields=Comments,Mark --set partSeparators=x --negative-set "categoryName=Schedule Graphics" --negative-set "inViewOnly=Heron Test Sheet" --negative-set columnName=Length --negative-set editExisting=true --negative-set partFields=Comments,Mark --negative-set partSeparators=x add-schedule-fields`
+  Pass: IG2's and IG3's *Look for* above (`edited` 1, `'[Comments]x[Mark]' - was '[Mark]/[Comments]', same
+  place`; then `edited` 0 and the plain-column refusal). Fail: an `x` after the last part, the column moved.
+- IG7 positive, IG8 negative:
+  `python mcp/client/heron_bridge_client.py validate --in "Heron Combined Column" --out "%TEMP%\heron-work\j3\ig7.json" --setup filter-elements-by-category --setup set-selection --set "categoryName=Schedule Graphics" --set "inViewOnly=Heron Test Sheet" --negative-set "categoryName=Schedule Graphics" --negative-set "inViewOnly=Heron Test Sheet 2" report-schedule-definition`
+  Pass: IG7 and IG8 as written above. Fail: Tag not read open, or a combined column found on the Door Schedule.
+- IG1, IG4, IG5, IG6: the IG2 line with that row's values in `--set` (IG1 `columnName=HERON IG1`,
+  `partFields=Mark,Comments`, `partSeparators=x`, `position=after Type`, no `editExisting`).
+
+**Revit 2024 - IG10** (IG2, IG3, IG7 on another release, D-131): open the same project built in Revit 2024, then
+`python tools/batch-prove.py tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml --release 2024 --session <pid>`.
+Its dry run here, 2026-12-09: *"2 job(s): 2 WOULD RUN"*. Revit 2027 is not on the owner's PC: NOT RUN there.
+
+**IG11 - routing, in a chat on the PC.** Type *"edit the size column to use width x height"*, *"what is the size
+column made of"* and *"why does the size column show the x at the end"*, one at a time, and read which tool the
+chat names. Pass: the first reaches `ADD_SCHEDULE_FIELDS`; the two questions reach a read, never a write.
+
+**IG12 - the owner's job**, only after IG2/IG3 pass on Revit 2020: on the working model with Keep or Discard, as
+the row says. Not prepared further here.

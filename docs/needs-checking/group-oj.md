@@ -40,3 +40,19 @@ below is a read; only OJ0 changes anything, and it changes only these two files.
 
 **Read what each verdict quotes before signing: the runner cannot read a sentence**, and OJ1's negative is
 judged only on its counts.
+
+### Ready to run (2026-12-09) - issue #1036's four items that have no group of their own
+
+Written by session J16 in a cloud session with no Revit, for issue [#1036](https://github.com/Ajmalpshaik/Heron-AI/issues/1036). **Nothing here has been run.** Group OJ itself is OBSOLETE (above); these four items are listed here only because #1036 names no other group file. No job file can settle them: each is a chat run read by eye, or a PC run with no Revit.
+
+1. **QA report ([D-178](../decisions/D-178.md)).** On a scratch copy of a model, in the chat: *"List my QA checklists."* then *"Run checklist <its name> with report=true."*
+   - **Look at:** the reply names two files in `<data home>/checklists/reports` - an `.xlsx` and an `.html`. Open the `.xlsx` in Excel, then the `.html` in a browser.
+   - **Pass:** Excel opens it with **no repair prompt**; both show every result word the reply gave (PASS, FAIL, NO DATA, NOT RUN), the coverage line, and the failing ids. **Fail:** a repair prompt, or a word, coverage line or id missing from either.
+2. **Office checklist ([D-179](../decisions/D-179.md)).** In the chat: *"Save an office checklist called Office QA from the starter."* then *"Save a project checklist called Project QA that extends Office QA, with one override: <one check's exact words> runs as a warning."* then *"Run Project QA."*
+   - **Pass:** the reply carries a `fingerprint` line. Then: *"Change Office QA: turn off <another check>."* and *"Run Project QA."* - the reply says the office checklist **changed** since Project QA was saved, and the fingerprint differs. **Fail:** no fingerprint, or the second run silent about the change.
+3. **PC run - Group Policy templates.** Copy `platform/policy/Heron.admx` to `C:\Windows\PolicyDefinitions` and `platform/policy/en-US/Heron.adml` to `C:\Windows\PolicyDefinitions\en-US`. In `gpedit.msc`, set *Allow Heron's Changes switch* to **Disabled**. Restart Revit, open Heron Settings.
+   - **Pass:** the Changes switch will not turn on, and says why. **Fail:** it turns on. Then set the policy back to **Not configured**.
+4. **PC run - score-host.** Copy `tools/host-scenarios.example.json` to a file of your own; put in 5 to 10 of your real requests, each with the Heron tools that should follow. Run `python tools/score-host.py <your file> <a recorded chat .jsonl>`.
+   - **Pass:** it prints a report and you keep it. **Fail:** it refuses the file - copy its words.
+
+Then ask the chat: *"Write the #1036 results into the issue and the files it names."* Do not tick them yourself in the issue until the PR is merged.

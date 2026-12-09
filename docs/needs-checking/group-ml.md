@@ -96,5 +96,29 @@ Written by J13 in a cloud session with no Revit; nothing here has run. `set-fram
   - The same with `view=<a section through S1>` (OWNER: the section's name) - write down placed or Revit's refusal; with `view={3D}` - pass: refused by name.
   - Kept once in the chat on a scratch copy (select S1's run, *Add tread numbers to this stair run in Level 1*, **Keep**), then the `T` line again - pass: *already numbered ... left alone*.
   - A multistorey copy of S1 (Modify > Multistory Stairs > Connect Levels, Level 3): the `T` line with its run id, in `view=Level 1` and in `view=Level 2` - pass: numbered on the level the plan cuts.
-- **ML6** - ADMIN. Turn **Admin** and **Changes** on in Heron's Settings, then run the row's own command: `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate remove-project-parameter --in "params-ml" --allow-publish --write --set "parameterName=HERON_ML_KEEP" --set "confirm=HERON_ML_KEEP" --negative-set "parameterName=HERON_ML_KEEP" --negative-set "confirm=HERON_ML_TEMP" < /dev/null`. Pass: negative removed false, *NOTHING WAS REMOVED*; positive removed true, valuesLost 3, read back gone. Write down what happened to the "ML Walls" column. Then the row's hand cases (`HERON_ML_TEMP` confirmed, `heron_ml_keep`, `No Such Parameter`, a family name), each changing only `parameterName`/`confirm`. Turn Admin off after.
+- **ML6** - ADMIN: use session J3's lines below. The row's own command, fragment name first, is refused by the client (*"Which fragment?"*, J3, 2026-12-09).
 - **ML7** - by hand on copies of the saved files: Modify > Justification on B1, Annotate > Tread Number on S1's run in Level 1, Manage > Project Parameters > Remove on `HERON_ML_KEEP`. Pass: the same section, numbers and list as Heron gave, and one Ctrl+Z takes each back as one entry. Fail: any difference.
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1447.
+`REMOVE_PROJECT_PARAMETER` is PROVEN at version 1 (2026-12-05, *S1205 Blank*, Revit 2024) on other cases, and it
+is ADMIN, so no batch sends it. Revit 2024, *params-ml* - the saved scratch project of "The models" above
+(`HERON_ML_TEMP` shared, `HERON_ML_KEEP` not shared, schedule *ML Walls* with a `HERON_ML_KEEP` column).
+Changes ON, and Admin ON in Heron's Settings for ML6 only - the owner turns it on. `$env:HERON_CLIENT_ID="heron-pc"`.
+
+- **ML6 - the D-30 pair, negative first.** In PowerShell in the Heron folder:
+  `python mcp/client/heron_bridge_client.py validate --in "params-ml" --out "%TEMP%\heron-work\j3\ml6.json" --allow-publish --write --set "parameterName=HERON_ML_KEEP" --set "confirm=HERON_ML_KEEP" --negative-set "parameterName=HERON_ML_KEEP" --negative-set "confirm=HERON_ML_TEMP" remove-project-parameter`
+  The fragment name goes LAST: the ML6 row's own line, with the name first, is refused by the client before
+  Revit is asked (*"Which fragment?"*, tried here 2026-12-09). Rolled back.
+  Pass: negative `removed` false, `valuesLost` 3, `alsoAffected` names *ML Walls*, *"... NOTHING WAS REMOVED."*;
+  positive `removed` true, `valuesLost` 3, *"... Read back: no longer a project parameter."*
+  Fail: anything removed on the negative, or a different count.
+- **ML6 - the schedule column, by eye (row 5b-1447's question).** A rolled-back run shows nothing, so in a chat:
+  *"Remove the project parameter HERON_ML_KEEP from this project."* Answer the confirm with the exact name,
+  press **Keep**, open *ML Walls* and look at its columns. Write down, word for word, what Revit showed: the
+  column gone, or still there and empty. Then Undo once, and check the parameter and its three values are back.
+  Then, rolled back, the shared one (`HERON_ML_TEMP`), `heron_ml_keep` and `No Such Parameter`.
+  Pass: what Revit did is written on the row; one Undo brings everything back. Fail: Undo does not bring it back.
+- **ML7 - the second route.** On a copy of *params-ml*: Manage > Project Parameters, pick `HERON_ML_KEEP`,
+  **Remove**. Read Revit's own warning word for word, press OK, open *ML Walls*. Then Ctrl+Z.
+  Pass: the same list and the same schedule as ML6's kept run; one Ctrl+Z takes it back.
+  Fail: Revit's Remove leaves something ML6 did not (or the other way round) - write both down.
