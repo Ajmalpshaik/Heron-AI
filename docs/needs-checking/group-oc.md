@@ -83,3 +83,30 @@ branch with the ids filled in a copy under `%TEMP%`.
 | OC8, run 2026-11-16 | **Done** - `tag-elements-in-view` on OC7's selection in *Section: OC Section*: `tagged 3`, as many as OC7 found. |
 
 **Not run:** Revit 2020 (OC1, OC2, OC4, OC7).
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #908.
+
+**OC7 - where the section really cuts (settles row 5b-1801), Revit 2024.** Model: a saved scratch copy of
+*Heron OC Tags.rvt* (`%TEMP%\heron-work\oc`, OC0); if it is gone, rebuild W1-W6 as OC0 (2) and draw
+*OC Section* by hand as OC0 (10). `filter-elements-by-category` is PROVEN v7, so `batch-prove` says ALREADY: each
+step is a hand read, nothing changes. From the Heron folder with `HERON_CLIENT_ID=heron-pc` and `< /dev/null`.
+
+1. *Where the line is drawn.* In `FloorPlan: Level 1`, place an Aligned Dimension from W1's centreline to the
+   *OC Section* line. Write down the figure (the drawn line's y). Delete the dimension (or Undo).
+2. *Reading A - `View.Origin`.* In a Heron chat, *OC Section* open: "what are the settings of this view" - write down
+   its "cuts through" point.
+3. *Reading B - the plane v7 uses.*
+   `python mcp/client/heron_bridge_client.py fragment filter-elements-by-category --set categories=Walls --set "inViewOnly=Section: OC Section" --set cutByView=true`
+   - write down the y in "the plane through (x, y, z) mm".
+4. *A detail view.* The same command with `inViewOnly=` a drafting or detail view the model has
+   (OWNER: its name, as `<ViewType>: <Name>`). Pass: refused before anything is read. Fail: an answer.
+
+Pass: the three y values agree (step 1 = step 2 = step 3), and step 3 finds W2, W4 and W5 only.
+Fail: they differ - write all three down on this row; the card whose figure is not the drawn line's is the one
+that reads the cut wrong (row 5b-1801 then names it for repair). The run of 2026-11-16 printed y = 1948 against a
+line meant to be at 2500, so step 1 is the figure that decides.
+
+**OC7 on Revit 2020** (with OC1, OC2, OC4 - "Not run" above): the same three steps on a Revit 2020 project made as OC0.
+Pass and Fail as above.

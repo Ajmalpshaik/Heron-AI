@@ -12,15 +12,27 @@
 # holds none. Read the five rules in .claude/skills/fragment-proving/SKILL.md
 # first - a wrong category gives a confident meaningless answer.
 
+# READY TO RUN, 2026-12-09 (session J22, no Revit; NEEDS-CHECKING PH1 and
+# PH2, issue #1196): `--dry-run` refuses the three FILL IN values below, as it
+# should - each needs the model in front. Fill them, dry-run again, then run.
+# RUN THIS BEFORE ph3-stale-chain-plan.yaml, and read (and, if right, sign)
+# its draft first: both are the count-elements skill, so PH3's run writes the
+# same run records and draft and would replace PH1's.
+
 skill: count-elements
+# OWNER: the title of the saved scratch copy (a copy of a sample model with
+# ducts on one level and none on another) - never a job model.
 model: "FILL IN - the model these values were arranged for (recorded, never enforced)"
 
 steps:
   - name: filter-elements-by-category
     values:
       category: Ducts
+      # OWNER: a level name from that copy holding a few ducts (count them in
+      # a duct schedule or the plan view first - PH1 records that number).
       levelId: "FILL IN - a level holding a few ducts"
     negative_values:
+      # OWNER: a level name from the same copy holding NO ducts.
       levelId: "FILL IN - a level holding no ducts"
   - name: count-elements
     expect: previous

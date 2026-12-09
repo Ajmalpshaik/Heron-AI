@@ -1,0 +1,72 @@
+# NEEDS-CHECKING Group PI (issue #1200) - CREATE_GRIDS VERSION 5, on REVIT 2024.
+# Written 2026-12-09 in a cloud session with no Revit (session J22). NOT RUN.
+#
+# WHY A NEW FILE: pi-scratch-revit2024-2026-11-21.yaml was written for version
+# 4 while the card was DRAFT. The card is now version 5 and PROVEN (2026-11-26,
+# Night Rig 1126, Revit 2020), so batch-prove reports it ALREADY without
+# --release. This file is the same arrangement run as D-131's proof on one
+# more release - Revit 2024, where the fault of 2026-11-21 was seen.
+#
+#     python tools/batch-prove.py tools/jobs/pi-create-grids-v5-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/pi-create-grids-v5-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#     python brain/heron_validate.py accept create-grids --release 2024 --by "Ajmal PS"   # the owner, only on a PASS
+#
+# THE MODEL (docs/needs-checking/group-pi.md): a NEW scratch project from
+# Revit 2024's default template, saved under %TEMP%\heron-work\pi - never a
+# working model. Not roofjoin-oy: grid "Wing" was KEPT there on 2026-11-21, and
+# version 5 would SKIP a name already taken, so PI1 would come back skipped.
+# OWNER: save the project, then add `in: "<its title>"` under `defaults:` -
+# no name is recorded for it, so none is guessed here. Until then, put it in
+# front and pin --session.
+#
+# WHICH RUN IS KEPT: NONE. Every run is rolled back; no grid stays.
+#
+# THE ARRANGEMENT. One job - a run record and a proof draft are kept per card.
+# Positive PI1 (two points, named Wing); negative PI4 (a line whose ends differ
+# 500 mm in height - a DIFFERENT VALUE, rule 3). No setup chain: every input is
+# a value and nothing is selected. `negative-set:` replaces `set:`, so it
+# carries gridLines alone, as PI4 does.
+#
+# WHAT THE RUNNER CANNOT JUDGE. `expect: created` judges the count. The point
+# of versions 4 and 5 is WHERE THE SENTENCE GOES - read both phases:
+#   PI1 FAILS if "1 grid line(s) drawn between the points given, each one
+#   level" is in `refused` rather than `findings`, or `skipped` is not empty.
+#   PI4 FAILS if `findings` holds anything.
+#
+# PI2 (its Revit 2024 half) AND PI3 are rows to read and record, each one
+# rolled-back `fragment` line after this batch (no --apply, nothing stays).
+# Q and 91 are free in a new project; if it holds a grid Q or 91, version 5
+# skips it - change the letter or number. One line each in PowerShell:
+#
+#   PI2: python mcp/client/heron_bridge_client.py fragment create-grids --write --set "spacingsAcross=6000, 6000" --set "spacingsUp=6000, 6000" --set firstLetter=Q --set firstNumber=91
+#   PI3: python mcp/client/heron_bridge_client.py fragment create-grids --write --set centreMm=0,0 --set radiiMm=6000 --set "spokeAnglesDegrees=0, 180" --set startDegrees=0 --set endDegrees=90
+#
+# PI2 pass: `created` 6, `refused` 0, `skipped` 0, `findings` one line "2
+# spacing(s) across gave 3 lettered grid(s), and 2 spacing(s) up gave 3
+# numbered grid(s). Spacings are GAPS ...". PI3 pass: `created` 3 (one arc,
+# two spokes), `refused` 0, `findings` two lines - the arcs and spokes with
+# Revit's names, and "the spoke at 180 degrees lies outside the arcs' sweep -
+# drawn as asked". RECORD whether `radialNotes` also arrives as a list of its
+# own, and how many times the spoke's line is printed (row 5b-1941 waits on it).
+model: "a new scratch project from Revit 2024's default template, saved under %TEMP%\\heron-work\\pi - its name not recorded (OWNER fills `in:`)"
+
+defaults:
+  write: true
+  setup: []
+
+jobs:
+  - fragment: create-grids
+    expect: created
+    set:
+      gridLines: "4000,-6000,0; 8000,-6000,0"
+      gridNames: "Wing"
+    negative-set:
+      gridLines: "0,0,0; 30000,0,500"
+    note: >
+      PI1 against PI4, version 5, Revit 2024. Negative (PI4): refused before
+      anything is made - `refused` names 500 mm and says a grid is a vertical
+      plane; `created` 0; `findings` 0 ITEMS; grid count unchanged. Positive
+      (PI1): `created` 1, `namedAs` [Wing]; `refused` 0 ITEMS; `skipped` 0;
+      `findings` one item "1 grid line(s) drawn between the points given, each
+      one level". That line in `refused` FAILS PI1 whatever the verdict says.
+      Rolled back - no grid stays.
