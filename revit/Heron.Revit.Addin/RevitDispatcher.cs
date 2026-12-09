@@ -188,6 +188,15 @@ namespace Heron.Revit.Addin
         // listener thread. This is a count, readable from any thread.
         private int _jobsInRevit;
 
+        // WHETHER THE JOB IN REVIT IS WAITING FOR THE MODELLER NOW - a Keep or
+        // Discard box, a delete or close box, or a pick (row 5b-1991). 1 from
+        // AwaitingModeller until that job ends, 0 otherwise. Read by Dispatch
+        // on a listener thread, which must not ask Revit, so a second change
+        // sent while the box is up is refused at once rather than queued
+        // behind it. Static because AwaitingModeller is: there is one Revit
+        // thread, and one job on it.
+        private static int _modellerBeingAsked;
+
         public RevitDispatcher(Action<string> log, string session, HeronActivityBanner banner)
         {
             _log = log ?? delegate { };
@@ -242,6 +251,7 @@ namespace Heron.Revit.Addin
             {
                 job.MarkAskedModeller();
                 job.HoldLease();
+                Interlocked.Exchange(ref _modellerBeingAsked, 1);
             }
 
             // AND THE BANNER STEPS ASIDE (D-126). It is Topmost, so it would
@@ -484,6 +494,27 @@ namespace Heron.Revit.Addin
             {
                 RecordRefusal(HeronIdentity.NewWorkflowId(), request, "unknown_op");
                 return Json.Error("unknown_op", HeronOperationRegistry.Unknown(op));
+            }
+
+            // A SECOND CHANGE WHILE THE MODELLER IS BEING ASKED IS REFUSED
+            // HERE, BEFORE THE BANNER AND THE QUEUE - row 5b-1991. Five changes
+            // sent back-to-back came back two kept and three "discarded" that
+            // nobody discarded. Whatever Revit does with a request raised
+            // behind its own box, one box at a time is the rule: the job on
+            // Revit's thread is waiting for a person, and a change queued
+            // behind it would either wait out the busy timeout or, if Revit
+            // ran it, put a second box over the first. Nothing is sent, so it
+            // is `revit_busy` - NEVER_RAN, the chat sends it again once the
+            // box is answered. Only a change: a read changes nothing and is
+            // left to the busy wait as before.
+            if (HeronOperationRegistry.Writes(op) && Volatile.Read(ref _modellerBeingAsked) == 1)
+            {
+                RecordRefusal(HeronIdentity.NewWorkflowId(), request, "revit_busy_keep_box_open");
+                return Json.Error("revit_busy",
+                    "Revit is showing you a box for an earlier request (Keep or Discard, or a " +
+                    "pick), so this change was NOT sent and nothing of it ran. Answer that box " +
+                    "first, then send this change again. Send changes one at a time, each after " +
+                    "the last one's answer.");
             }
 
             var raiser = _event;
@@ -772,6 +803,22 @@ namespace Heron.Revit.Addin
         /// </summary>
         public void Execute(UIApplication app)
         {
+            // NEVER A JOB INSIDE A JOB - row 5b-1991. Only Revit's thread runs
+            // Execute, so a job counted in Revit as it starts means Revit has
+            // called back in from inside the running one - behind a Keep or
+            // Discard box that job put up, if Revit ever does. Not known from
+            // the code whether it does (NEEDS-CHECKING); refused either way, so
+            // a second box can never stack on the first. Nothing is taken off
+            // the queue: the running job's own loop drains it when its box is
+            // answered, and a caller that stops waiting first is told Revit was
+            // busy, with nothing of its job run.
+            if (Volatile.Read(ref _jobsInRevit) > 0)
+            {
+                _log("Revit called Heron's event again while a job was still running; " +
+                     "the queued request waits for that job to end.");
+                return;
+            }
+
             while (true)
             {
                 RevitJob job;
@@ -859,6 +906,10 @@ namespace Heron.Revit.Addin
                         {
                             _running = null;
                             _runningBanner = null;
+
+                            // ROW 5b-1991: the person-wait is over with the
+                            // job, so a change sent from now on is queued again.
+                            if (job.AskedModeller) Interlocked.Exchange(ref _modellerBeingAsked, 0);
 
                             // The box is answered or the job is over: the
                             // banner comes back to say how it ended (D-126).
