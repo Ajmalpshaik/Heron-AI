@@ -1,6 +1,7 @@
 # NEEDS-CHECKING Group LN - CREATE_SHAFT_OPENING (new) and CREATE_OPENING
 # version 4 (a wall's own opening), built 2026-11-02 in a cloud session with
-# no Revit. NOT RUN.
+# no Revit. NOT RUN. Setup step moved 2026-12-09 (row 5b-2205): select-by-category-name is retired,
+# so filter-elements-by-category does the selecting, as shaft-and-wall-opening-ln-j12-2026-12-09.yaml does.
 #
 #     python tools/batch-prove.py tools/jobs/create-shaft-and-wall-opening-ln-2026-11-02.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/create-shaft-and-wall-opening-ln-2026-11-02.yaml
@@ -49,7 +50,7 @@ jobs:
   - fragment: create-opening
     expect: created
     in: "shaft-ln"
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: "Walls"
       inViewOnly: "FloorPlan: Level 1"

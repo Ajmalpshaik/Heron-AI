@@ -40,12 +40,12 @@ jobs:
   - fragment: create-truss
     expect: created
     set:
-      level:     "THE LEVEL KC1 READ"
-      trussType: "THE TRUSS TYPE KC1 READ"
+      level:     "FILL IN - the level name KC1 read"
+      trussType: "FILL IN - the truss type name KC1 read"
       curves:    "200000,0,0; 212000,0,0"
     negative-set:
-      level:     "THE LEVEL KC1 READ"
-      trussType: "THE TRUSS TYPE KC1 READ"
+      level:     "FILL IN - the level name KC1 read"
+      trussType: "FILL IN - the truss type name KC1 read"
       curves:    "200000,0,0; 200000,0,3000"
     note: >
       KC2. Positive - created one id; report "Line 1 (from 200000,0 to

@@ -71,7 +71,7 @@ GP0 to GP12 were what that proof ran is NOT sorted here: for the owner.
 
 Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
 
-`copy-elements` is PROVEN at version 6 (2026-11-26, Night Rig 1126, Revit 2020) on a case with `toWorkset` left out, so the workset case has no record. On Revit 2020 `batch-prove` answers ALREADY; on **Revit 2024** a D-131 run is allowed. The 2026-10-17 file is refused (its setup step `select-by-level` is retired), so a new file arranges the same case through FILTER_ELEMENTS_BY_CATEGORY:
+`copy-elements` is PROVEN at version 6 (2026-11-26, Night Rig 1126, Revit 2020) on a case with `toWorkset` left out, so the workset case has no record. On Revit 2020 `batch-prove` answers ALREADY; on **Revit 2024** a D-131 run is allowed. The 2026-10-17 file now has the same live setup chain (FILTER_ELEMENTS_BY_CATEGORY, SET_SELECTION; `select-by-level` was retired) and its dry run with `--release 2024` says WOULD RUN - not run in Revit. A second file with the same case is:
 
 ```
 python tools/batch-prove.py tools/jobs/copy-elements-gp-j12-2026-12-09.yaml --dry-run --release 2024

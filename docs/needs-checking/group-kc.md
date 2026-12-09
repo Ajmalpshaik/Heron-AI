@@ -85,8 +85,7 @@ Prepared by session J12 in a cloud session with no Revit - nothing here has run,
 
 **No job file is owed.** `create-truss` is PROVEN at version 1 - signed 2026-11-14 on *P1102 STR*, Revit
 2020: level *02 - Floor*, type *M_Howe Flat Truss: Standard*, a 10 m line from 200000,200000 to
-210000,200000 mm. KC2's D-30 pair is that proof; striking KC2 against it is the owner's call. Do not run
-`create-truss-kc-2026-11-01.yaml`: its level and type are placeholder words that `batch-prove` would send.
+210000,200000 mm. KC2's D-30 pair is that proof; striking KC2 against it is the owner's call. `create-truss-kc-2026-11-01.yaml` now reads FILL IN for its level and type, so its dry run says REFUSED until they are typed.
 
 **The chat (KC0, KC1, KC3 to KC6).** Revit 2020, a **scratch copy** of *P1102 STR*, a plan of *02 -
 Floor* in front, nothing selected, Heron Settings **Ask to Keep on**. Note the truss types (Structure >

@@ -58,14 +58,9 @@ jobs:
       placed 1 time(s)", the layers Imported Categories shows. Negative: cadFiles 0, layerCount 0. The
       linked half (RS1 whole, RS3) still needs Insert > Link CAD - link-files is blocked by #946.
 
-  - fragment: report-linked-view-usage
-    expect: usage
-    set: {linkName: ""}
-    negative-set: {linkName: "No Such Link"}
-    note: >
-      PK1. Negative FIRST: linkCount 0, the one finding "No link's name starts "No Such Link".".
-      Positive: every link, every view By Host / By Linked View. If no view shows a link By Linked View
-      or Custom the positive is EMPTY - the arrangement (rule 2), not the card.
+  # report-linked-view-usage (PK1) was here and is removed: its card runs on Revit 2024+ only, so on
+  # Revit 2020 batch-prove refuses it (row 5b-2191). PK1 is arranged on Snowdon in
+  # pk-snowdon-scratch-revit2024-2026-11-21.yaml.
 
   - fragment: report-roof-reach
     in: "Night OU21"
