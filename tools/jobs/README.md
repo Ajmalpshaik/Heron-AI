@@ -59,6 +59,26 @@ owed id, the job command where there is one and the chat sentence where there is
 
 A run record is one per card and release, so where two rows want the same card on the same release, one is a
 job and the other is by hand; the group block says which.
+## Ready to run, 2026-12-09 - issues #992, #993, #994
+
+Written in a cloud session with **no Revit; NOT RUN.** Nearly every card these issues name is PROVEN, so
+most files are proofs on **another release** ([D-131](../../docs/decisions/D-131.md)): without `--release`
+the dry run says `ALREADY`. Each header holds the model to arrange and the exact commands; each group
+file's `### Ready to run (2026-12-09)` block holds the rest of the group's checks, the ones done in the chat
+or by eye. A value marked `# OWNER:` needs the model's own name first.
+
+| File | Run with | Groups |
+|---|---|---|
+| [`mo-ready-revit2024-2026-12-09.yaml`](mo-ready-revit2024-2026-12-09.yaml) | (DRAFT card, no flag) | MO3 |
+| [`ap-ready-revit2020-2026-12-09.yaml`](ap-ready-revit2020-2026-12-09.yaml) | `--release 2020` | AP3 |
+| [`ar-ready-revit2020-2026-12-09.yaml`](ar-ready-revit2020-2026-12-09.yaml) | `--release 2020` | AR3, AR8 |
+| [`dk-ready-revit2024-2026-12-09.yaml`](dk-ready-revit2024-2026-12-09.yaml) | `--release 2024`, `--release 2027` | DK |
+| [`dp-ready-revit2025-2026-12-09.yaml`](dp-ready-revit2025-2026-12-09.yaml) | `--release 2025`, `--release 2027` | DP |
+| [`dr-ready-revit2024-2026-12-09.yaml`](dr-ready-revit2024-2026-12-09.yaml) | `--release 2024`, `2027`, `2020` | DR2, DR11 |
+| [`ds-ready-revit2024-2026-12-09.yaml`](ds-ready-revit2024-2026-12-09.yaml) | `--release 2024`, `--release 2027` | DS |
+| [`du-ready-revit2027-2026-12-09.yaml`](du-ready-revit2027-2026-12-09.yaml) | `--release 2027` | DU6 |
+| [`jm-ready-revit2020-2026-12-09.yaml`](jm-ready-revit2020-2026-12-09.yaml) | `--release 2020` | JM |
+
 ## The files of 2026-12-09 - owed checks of issues #972 to #975, on another release
 
 Written in a cloud session with **no Revit; NOT RUN**. Every card in them is PROVEN on another release, so

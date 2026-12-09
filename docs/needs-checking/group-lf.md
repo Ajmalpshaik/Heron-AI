@@ -50,3 +50,18 @@ when two Revits are connected, and `< /dev/null`.
 | **LF2** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file, both models open | Negative, `images-none`: `imageCount` 0, *No image or PDF page is in this model's Manage Images.*, no row of the other model. Positive, `images-list`: `imageCount` 3, `placedCount` 3, the plans row page 2, imported, placed 2 times in "Level 1" and "A101"; `logo.png` linked, FILE NOT FOUND, placed 0 times - never "unused" **Proof read 2026-12-03 (R3, a cloud session, no Revit) - STILL OWED.** `list-images` v1 proof 2026-11-16 (night-scratch, Revit 2024): negative `imageCount 0`, *No image or PDF page is in this model's Manage Images*; positive `imageCount 1`, one placed image. LF2's positive wants two images, imported and linked; run it. |
 | **LF3** | *The second route.* Manage > Manage Images on `images-list`; then a rendering saved to the project and `LIST_IMAGES` again; then `FIND_PURGEABLE_ELEMENTS` | The same names, Count column and Link/Import; one more row "saved in the project (a rendering)"; `logo.png` among the purge list's unused image names |
 | **LF4** | *Revit 2020.* LF1 without the linked image, then LF2 | `imageCount` 2; every row says Revit 2020 does not say imported or linked, with no pixel size |
+
+### Ready to run (2026-12-09)
+
+**Written 2026-12-09 in a cloud session with no Revit - nothing below has been run, and no result is claimed.**
+`list-images` is PROVEN (version 1), so `batch-prove` answers ALREADY for
+[`tools/jobs/list-images-lf-2026-11-02.yaml`](../../tools/jobs/list-images-lf-2026-11-02.yaml) and sends nothing:
+every row here is run by hand or from the chat. Every command from the Heron folder with
+`HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are connected. Revit 2024 for LF1-LF3, Revit 2020 for LF4.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| LF1 | Make `images-list` and `images-none` by hand exactly as the LF1 row says; save, close, rename `logo.png`, reopen | Manage > Manage Images in each | `images-list` 3 rows, `logo.png` not found; `images-none` 0 rows | anything else - fix the arrangement before LF2 |
+| LF2 | Negative first: `python mcp/client/heron_bridge_client.py fragment --in "images-none" list-images`, then `... fragment --in "images-list" list-images`. Or in the chat, each model in front: *"what images are loaded in this model"* | `imageCount`, `placedCount`, each row | Negative `imageCount` 0, *No image or PDF page is in this model's Manage Images.*, no row of `images-list`. Positive `imageCount` 3, `placedCount` 3, plans page 2 imported placed 2 times ("Level 1", "A101"), `logo.png` linked, FILE NOT FOUND, placed 0 times | a row of the other model; `logo.png` called "unused"; a count off by one |
+| LF3 | Manage > Manage Images by hand beside LF2's answer. Then render the `{3D}` view and Save to Project; ask again. Then in the chat: *"what can I purge from this model"* | Names, Count, Link/Import column | Same names and counts as LF2; one more row "saved in the project (a rendering)"; `logo.png` in the purge list's unused images | a name or count differs from the dialog |
+| LF4 | Revit 2020: make `images-list` without the linked image, then LF2's two commands | every row | `imageCount` 2; each row says Revit 2020 does not say imported or linked, no pixel size | a crash, or a 2021+ field filled on 2020 |

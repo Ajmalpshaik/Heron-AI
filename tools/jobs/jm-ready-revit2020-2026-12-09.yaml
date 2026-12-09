@@ -1,0 +1,59 @@
+# NEEDS-CHECKING Group JM - create-curtain-system VERSION 2 on Revit 2020, on
+# Group JM's own rig: JM2's positive and JM9's negative again. Written
+# 2026-12-09 in a cloud session with no Revit (J11). NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/jm-ready-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/jm-ready-revit2020-2026-12-09.yaml --release 2020 --session <pid>
+#
+# WHY A NEW FILE: create-curtain-system went to version 2 on 2026-11-24 and is
+# PROVEN there on Revit 2024 (2026-12-05, S1205 Blank). Version 1's Revit 2020
+# proof (TEST MASS) is not version 2's. tools/jobs/create-curtain-system.yaml
+# holds this job AND Group QK's job for the same card - a real run stops on a
+# card named twice, and the second record would replace the first. This file
+# holds the JM job alone.
+#
+# WHY --release 2020: without it the card reads ALREADY. With it the record is
+# brain/proof-drafts/runs/create-curtain-system@2020.json (D-131); sign with
+#     python brain/heron_validate.py review create-curtain-system@2020
+#     python brain/heron_validate.py accept create-curtain-system --release 2020 --by "Ajmal PS"
+#
+# THE MODEL is Group JM's rig, JM0 - STILL OWED: the rig was never made as
+# written (the 2026-11-01 runs used TEST MASS). Make it first, by hand, as
+# group-jm.md's rig table says, in the owner's Project1 (Revit 2020,
+# DefaultMetric) SAVED as "Heron JM Curtain.rvt" in %TEMP%\heron-work\group-jm:
+#   "Heron JM Tower"  in-place MASS, Mark "Tower A", (0,30000) to (18000,42000),
+#                     30000 mm high
+#   "Heron JM Box"    in-place GENERIC MODEL, 6000 mm cube at (30000,30000)
+#   "Heron JM 1500"   curtain system type, Grid 1 and 2 Fixed Distance 1500,
+#                     every mullion None
+#   one wall          Basic Wall: Generic - 200mm, 5000 mm, Mark "Heron JM Wall"
+# NOTHING SELECTED when the run starts - press Esc.
+#
+# risk: MODIFY. Rolled back. The kept run is JM1's try-once, on the owner's yes.
+
+model: Heron JM Curtain (Group JM's rig JM0, scratch copy of Project1), Revit 2020
+
+defaults:
+  in: "Heron JM Curtain"
+  write: true
+  setup: []
+
+jobs:
+  - fragment: create-curtain-system
+    set:
+      host: "Heron JM Tower"
+      curtainSystemType: "Heron JM 1500"
+    negative-set:
+      host: "Heron JM Wall"
+      curtainSystemType: "Heron JM 1500"
+    expect: created
+    note: >
+      JM2 and JM9 on version 2. Positive (faces left out, so the upright
+      ones): created 1, facesAsked 4, facesTaken 4, alreadyNear 0; readBack
+      four grids - two of 11 and 19 lines and 240 panels, two of 7 and 19
+      lines and 160 panels, 800 in all, mullions 0. RECORD which of U and V
+      held the upright lines (never recorded - the 2026-11-01 read back was
+      cut short). Negative: created empty, facesAsked 0, refused naming the
+      Walls element "Basic Wall : Generic - 200mm", Mark "Heron JM Wall", as
+      not a mass or a generic model, ending NOTHING WAS MADE. FAIL: anything
+      made on the wall, or a count unlike the derived ones.

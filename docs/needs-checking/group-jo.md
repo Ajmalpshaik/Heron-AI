@@ -83,3 +83,45 @@ P1102 MEP (21,446 elements), Revit 2020, session 59096. `CREATE_WALLS_BY_FACE` r
 where this page calls a card named here DRAFT, or says nothing has run in Revit, that was true when it was written and
 is out of date as a statement about the card. Whether JO0 to JO17 were what that proof ran is NOT sorted here: for the
 owner.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Owed: JO0 to JO17, Revit
+2020, on *JO Massing*. Every card here is PROVEN on Revit 2020 (`report-masses` v2, `set-mass-floor-usage`,
+`remove-mass-floors`, `create-walls-by-face` v1, all on P1102 MEP; `create-floor` v5), so a batch on 2020 says
+ALREADY, and [`tools/jobs/massing-jo-2026-10-28.yaml`](../../tools/jobs/massing-jo-2026-10-28.yaml) is refused for three
+of its four jobs - its setup step `select-by-categories` is retired. The rows are run by hand below, with the live
+`filter-elements-by-category` in its place. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two
+Revits are open; `--write` without `--apply` is rolled back.
+
+- **JO0, JO1 - by hand.** Open the scratch project, title bar *JO Massing*; arrange as JO1 says. **Pass:** A's
+  Properties Gross Floor Area 2400 m2, B's 0.
+- **JO2, JO3 - a read.** `python mcp/client/heron_bridge_client.py validate --in "JO Massing" --out "%TEMP%\heron-work\group-jo\jo2.json" --set siteArea=4500 --set withOutlines=true --negative-set masses=NoSuchFamily report-masses`.
+  **Pass:** JO2's and JO3's *Look for*. **Fail:** a floor without its level's name.
+- **JO4 - by hand.** A Mass Floor schedule (Mass: Type, Level, Floor Area, Usage) beside JO2's answer. **Pass:** the
+  same area on every row.
+- **JO5 - chat, Keep box.** Ask to Keep **on**. Type: *"join masses A and B"*, Keep. Then *"report the masses in this
+  model with site area 4500 m2"*. **Pass:** the overlap finding gone; write down whether B's gross floor area
+  changed. Ctrl+Z afterwards.
+- **JO6, JO8, JO10 - rolled back.** Each:
+  `python mcp/client/heron_bridge_client.py validate --in "JO Massing" --write --keep-chain --out "%TEMP%\heron-work\group-jo\<row>.json" --setup filter-elements-by-category --setup-set categories=Mass --negative-setup-set categories=Walls <values> <card>`
+  - JO6 `--set "usage=Level 1=Retail; Level 2..Level 4=Office" --negative-set "usage=Level 1=Retail; Level 2..Level 4=Office" set-mass-floor-usage`;
+  JO8 `--set "levelNames=Level 4" --negative-set "levelNames=Level 4" remove-mass-floors`;
+  JO10 `--set "wallType=Generic - 200mm" --negative-set "wallType=Generic - 200mm" create-walls-by-face`.
+  **Pass/fail:** each row's *Look for*, the wall refused as not a mass.
+- **JO7, JO9, JO12, JO13 - rolled back.** The JO6 line with only `--set`: JO7 `"usage=Level 9=Office"` on
+  `set-mass-floor-usage`; JO9 mass A selected by hand, no `--setup`, `"levelNames="` on `remove-mass-floors`; JO12
+  `"wallType=<a curtain system type the model has>"` and JO13 `"wallType=Generic 300mm"` on `create-walls-by-face`. It
+  stops after the first leg asking for a negative: press **Ctrl+C**. **Pass:** each NOTHING WAS CHANGED / REMOVED / MADE
+  as the row says.
+- **JO11 - chat, Keep box, then rolled back.** Ask to Keep **on**, both masses selected: *"make walls by face of type
+  Generic - 200mm on these masses"*, Keep. Then the JO10 line again. **Pass:** `created` 0, `skipped` 2. **Fail:** a
+  second set of walls. Ctrl+Z afterwards.
+- **JO14 - chat, rolled back.** Ask to Keep **on**: *"make a floor on Level 2 from mass A's Level 2 outline"*, look,
+  then **Discard**. **Pass:** the floor's Area reads 600 m2 before Discard.
+- **JO15 - chat.** *"make a Mass Floor schedule with Level, Usage and Floor Area"*. **Pass:** the schedule made, its
+  rows A's floors. **Fail:** the category refused.
+- **JO16, JO17 - chat, watching, not a proof.** JO16 in a new Conceptual Mass: *"make a mass family for a 20 x 15 m
+  block 24 m tall"*. JO17 in JO1's project: *"massing study on a 4500 m2 site, retail on Level 1 and offices above"*.
+  Write down each step and anything that strays from the row; the host must ask for the brief table first and call
+  nothing compliant.
