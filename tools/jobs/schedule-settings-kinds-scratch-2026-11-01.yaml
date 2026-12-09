@@ -1,3 +1,8 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): the jobs below that use the
+# setup step find-schedules (DEPRECATED; FILTER_ELEMENTS_BY_CATEGORY / FIND_VIEWS replace it) are no longer runnable as written.
+# Every card here is PROVEN. Rows KK31-KK37: group KK's Ready to run (2026-12-09) block says which are run by hand or in the chat,
+# and which still run from this file with --only <fragment> and --release.
+#
 # The proof of CREATE_SCHEDULE version 3 (create-schedule, FRG-VIEW-023) and
 # ADD_KEY_SCHEDULE_ROWS (add-key-schedule-rows, FRG-VIEW-158), written
 # 2026-11-01 for FRAGMENT-ISSUES row 5b-1367 - NEEDS-CHECKING Group KK. NOT

@@ -1,3 +1,7 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): REPLACED. It names the DEPRECATED setup step
+# select-by-categories and the DEPRECATED card create-radial-grids (CREATE_GRIDS replaces it), so its dry run REFUSES one job and
+# hides the rest behind ALREADY. The file that runs is dp-ready-revit2025-2026-12-09.yaml (group DP, DP2).
+#
 # The proofs of the modelling batch of the gap fill - NEEDS-CHECKING Group DP:
 #
 #   attach-walls                ATTACH_WALLS                 FRG-ELE-081  (2025 on)
