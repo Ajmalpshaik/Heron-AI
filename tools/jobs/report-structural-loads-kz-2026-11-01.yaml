@@ -1,6 +1,9 @@
 # NEEDS-CHECKING Group KZ - REPORT_STRUCTURAL_LOADS, built 2026-11-01 in a
 # cloud session with no Revit. NOT RUN.
 #
+# A card here that is already PROVEN makes the dry run say ALREADY and send nothing: add
+# `--release <year>` for a release its proof does not name (D-131), and the dry run says WOULD RUN.
+#
 #     python tools/batch-prove.py tools/jobs/report-structural-loads-kz-2026-11-01.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/report-structural-loads-kz-2026-11-01.yaml
 #
@@ -25,7 +28,7 @@ model: "loads-kz scratch project (metric structural template) with B1, C1, C2, S
 
 defaults:
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:
