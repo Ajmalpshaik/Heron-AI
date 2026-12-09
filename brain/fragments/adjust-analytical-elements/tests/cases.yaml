@@ -46,6 +46,15 @@ negative:
       adjusted 0; refused says new points redraw one analytical element and
       2 were found; nothing changed
 
+  - given: >
+      B1's analytical member selected, offset "0,0,-200", on a release where
+      Revit refuses SetCurve (Revit 2024, row 5b-2185 - MG7)
+    expect: >
+      adjusted 0; skipped names the member, says Revit refused to change its
+      line and it is where it was, and gives the kind of error and Revit's own
+      words - never only "A managed exception was thrown by Revit"; a finding
+      says Revit refused every one, so nothing moved
+
 second_route:
   - >
     Revit's own 3D view with the analytical model shown, the member's or
