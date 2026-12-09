@@ -46,3 +46,35 @@ the new fragment run on the copy. **Check first** that `Curtain Wall 1` and `Rec
 **Not in this group, because not built:** a fixed NUMBER of divisions, which is each wall's own count and
 not the type's; one grid line placed, moved or removed by hand; the panel type; curtain SYSTEMS, whose
 type is a different class.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Every command with
+`HERON_CLIENT_ID=heron-pc` set and `--session <pid>` when two Revits are open; a scratch copy only. Owed: AR3 to AR8.
+`set-curtain-wall-mullions` is retired into `set-curtain-wall-grid` (PROVEN version 4, Revit 2024), so the
+older AR job files that name it are refused; AR3 and AR8 run through one new file instead.
+
+- **AR8 and AR3 - Revit 2020, one batch.** [`tools/jobs/ar-ready-revit2020-2026-12-09.yaml`](../../tools/jobs/ar-ready-revit2020-2026-12-09.yaml).
+  First type the Revit 2020 scratch project's title into its `in:` line (its `# OWNER:` note says what it must hold). Then
+  `python tools/batch-prove.py tools/jobs/ar-ready-revit2020-2026-12-09.yaml --release 2020 --dry-run`, then the
+  same with `--session <pid>` in place of `--dry-run`. **Pass:** the positive measures 5 vertical and 2 horizontal
+  grid lines and a mullion on each of the four edges, as AR1 and AR2 read on 2024; the negative is refused *"No
+  mullion type called 'HERON NO SUCH MULLION'"* with the model's mullion types listed - copy that list onto AR3.
+  **Fail:** any count or word unlike AR1/AR2, or anything changed by the negative.
+- **AR4 - by hand, a look in Revit.** In the 2024 test copy, select nothing and type in the chat: *"what are the
+  grid and mullion settings of the curtain wall type Storefront"*. Open Edit Type on *Curtain Wall: Storefront*
+  beside it. **Pass:** every layout, spacing and mullion the answer names matches Type Properties, each mullion
+  by its full *Family: Type* name. **Fail:** one value different, or a mullion named only by its type.
+- **AR5 - chat.** Ask to Keep **on**. Type: *"draw a 9000 mm curtain wall of type Curtain Wall: Curtain Wall 1 on
+  Level 1 from 0,60000 to 9000,60000"*. **Pass:** Revit asks Keep or Discard; after Keep, select the wall - its
+  Properties say Curtain Wall 1 and Edit Type shows the curtain grid settings. **Fail:** a basic wall drawn, or
+  a refusal. Then one Ctrl+Z.
+- **AR6 - chat, before the Ctrl+Z.** On AR1's arrangement kept by hand (the wall drawn, its type copied, the grid
+  of AR1 set in Type Properties), select the wall and type: *"how many grid lines and panels are on this curtain
+  wall"*. **Pass:** 5 vertical and 2 horizontal lines, as AR1's `measured`. **Fail:** the counts swapped - then
+  `REPORT_CURTAIN_ELEMENTS` owes a row, as the AR6 row says. Ctrl+Z afterwards.
+- **AR7 - chat, the skill.** One other wall of Curtain Wall 1 already placed. Type the row's sentence:
+  *"draw a 9000 mm curtain wall of Curtain Wall 1 on Level 1, give just this wall a vertical grid every 1500 and
+  50 x 150 border mullions"*. Watch the order. **Pass:** the host reads the type, sees two walls use it, copies the
+  type and puts the new wall on the copy before changing anything; the OTHER wall ends with no grid and no
+  mullions. **Fail:** the shared type changed. Write down every step the host took out of the skill's order.
