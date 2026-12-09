@@ -30,6 +30,8 @@ Revits are connected. Read the document name on every reply.
 
 **Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1221).** Nothing is struck. The card is still DRAFT at version 6 with no run of that version; run it after [Group PK](group-pk.md)'s PK7. Nothing was run again.
 
+**Read again 2026-12-09 (session A20, a cloud session with no Revit; issue #1221).** Since R6 the card was proved at version 6 (`proof:` dated 2026-12-03, Snowdon Towers Sample Architectural, Revit 2024, session 14440) - **with `allCategories` not given, so false**: the whole-dialog read this group checks did not run. PN1 and PN2 stay owed, as written. Nothing was run here.
+
 | ID | Do this | Pass looks like |
 |---|---|---|
 | **PN1** | *Negative first - the plan PK7 used, with NOTHING overridden at category level, `allCategories` true.* The PN1 line | `modelCategoryList` lists only categories with host elements in the view, each *"V/G: no override"* - check three of them in Visibility/Graphics, Model Categories tab, as plain; `subCategoryList` and `annotationCategoryList` read 0; `elementOverrideList` *"No element in '<plan>' carries its own override"*. **No "NOT READ" anywhere and no "would not give all of their Visibility/Graphics" sentence** while every read came back. A row reading NOT READ here fails the check unless Revit's own words beside it say why, and those words are written down **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** `report-category-overrides` is still DRAFT at version 6 and has not run since this group was written (*Results: nothing run yet*). Its only proof block is dated 2026-11-02 (Revit 2024, Project2), for an earlier version. |
