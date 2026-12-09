@@ -171,6 +171,42 @@ def test_plan_is_ordered_and_honest():
           "nothing that writes, and nothing already proven, is scheduled")
 
 
+def test_a_retired_card_is_not_worth_running():
+    # ROW 5B-2183. The plan listed DEPRECATED cards among the ones "worth
+    # running now" - more than half of them - though nothing offers a retired
+    # card and batch-prove refuses one. Built here from a sample, so the check
+    # does not wait on the library still holding a retired card.
+    print("A retired card is left out of the plan")
+    workspace = tempfile.mkdtemp()
+    try:
+        live = make_fragment(os.path.join(workspace, "live"))
+        retired = []
+        for status in ("DEPRECATED", "ARCHIVED"):
+            text = SAMPLE.replace("heron-status: DRAFT", "heron-status: " + status)
+            text = text.replace("FRG-TST-001", "FRG-TST-%03d" % (2 + len(retired)))
+            retired.append(make_fragment(
+                os.path.join(workspace, status.lower()), text=text))
+        check([f.status for f in retired] == ["DEPRECATED", "ARCHIVED"],
+              "the samples really are retired")
+        library = [live] + retired
+        slugs = [e["slug"] for e in HV.build_plan(library)]
+        check(slugs == [live.slug],
+              "the plan lists the live card and no retired one: %s" % slugs)
+        every = HV.build_plan(library, include_all=True)
+        marked = [e for e in every if e["status"] in ("DEPRECATED", "ARCHIVED")]
+        check(len(marked) == len(retired),
+              "`plan --all` still lists each retired card")
+        check(all(e["note"].startswith("retired (") for e in marked),
+              "and says it is retired")
+    finally:
+        shutil.rmtree(workspace, ignore_errors=True)
+
+    library = HV.load_library()
+    check(not [e for e in HV.build_plan(library)
+               if e["status"] in ("DEPRECATED", "ARCHIVED")],
+          "the real plan holds no retired card")
+
+
 def test_a_draft_never_signs_itself():
     print("A draft is evidence, not a signature")
     workspace = tempfile.mkdtemp()
@@ -722,6 +758,7 @@ def test_review_prints_on_a_cp1252_console():
 def main():
     for test in (test_reachability,
                  test_plan_is_ordered_and_honest,
+                 test_a_retired_card_is_not_worth_running,
                  test_a_draft_never_signs_itself,
                  test_a_negative_case_that_is_not_empty_is_a_finding,
                  test_a_missing_phase_is_never_filled_in,
