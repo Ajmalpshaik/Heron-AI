@@ -48,3 +48,24 @@ model. Nothing below changes the model. The job file is
 | **KX3** | *The second route.* The card with `show` and `standard` left out | Every list as KX1 wrote it down - the rectangular and oval sizes as single numbers, each conduit size's ID, OD and bend radius as the dialog shows them |
 | **KX4** | *A list word that is not one.* `show` "segments" | findings name "segments" as not a size list and point at `REPORT_PIPE_SEGMENTS`; `tables` 0 |
 | **KX5** | *Revit 2026 or 2027.* KX2 and KX3 again on a project from that release's template | The same answers |
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. `REPORT_DUCT_CONDUIT_SIZES` is PROVEN
+at version 1 on Revit 2020, so KX3 and KX4 on 2020 are asked in a chat (a batch job would say ALREADY).
+Every line is a read: nothing in the model changes.
+
+| # | Do | Pass | Fail |
+|---|---|---|---|
+| **KX1** | By hand: a new project from Revit 2020's metric Systems template, saved as `mep-sizes-kx` under `%TEMP%\heron-work`. Open Duct Settings (Round, Rectangular, Oval), Conduit Settings > Size (every standard) and Cable Tray Settings > Size, and write every size down | The lists written down, one per dialog page | - |
+| **KX3** | In a chat on that project: *"what duct, conduit and cable tray sizes does this model have"* | One `revit_read REPORT_DUCT_CONDUIT_SIZES` with `show` and `standard` left out; `tables` = 4 + the number of conduit standards; every list as KX1 wrote it, smallest first; rectangular and oval sizes as single numbers; each conduit size with ID, OD and bend radius as the dialog shows them | A list missing or narrowed, a size not in the dialog, or `standard` read as a value called "none" |
+| **KX4** | Same chat: *"show me the segments size list"* - if the chat routes it to the pipe segments read instead, ask it to send `REPORT_DUCT_CONDUIT_SIZES` with `show` "segments" | findings name "segments" as not one of the size lists and point at `REPORT_PIPE_SEGMENTS`; `tables` 0, report empty | Any list returned, or a guess at what "segments" meant |
+| **KX5** | Revit 2026 (or 2027), a new project from that release's template, then the job file below. Then KX3's sentence again on it | The job: `WOULD RUN` then a run record; negative tables 0 naming every standard, positive the round list. KX3's answer as on 2020 | Any answer that differs from the dialogs |
+
+```bash
+python tools/batch-prove.py tools/jobs/j14-kx-mep-sizes-revit2026-2026-12-09.yaml --dry-run --release 2026
+python tools/batch-prove.py tools/jobs/j14-kx-mep-sizes-revit2026-2026-12-09.yaml --release 2026 --client-id heron-pc
+```
+
+Use `--release 2027` on Revit 2027. The draft is signed only by the owner:
+`python brain/heron_validate.py accept report-duct-conduit-sizes --release 2026 --by "Ajmal PS"`.
