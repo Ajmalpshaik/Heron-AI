@@ -49,3 +49,44 @@ written: `CREATE_LINE_STYLE` reads PROVEN on its card, at version 2 - its `proof
 2026-10-18, on Family1, Revit 2020, session 13520. So where this page calls a card named here DRAFT, or says nothing
 has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether DY1 to
 DY10 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written by J10 in a cloud session with no Revit - **nothing here has been run.** `create-line-style` is
+PROVEN at version 4 on Revit 2020 (no `familyCategory` in that proof). Every command below rolls back except
+DY4. `<pid>` from `python mcp/client/heron_bridge_client.py list`; `HERON_CLIENT_ID=heron-pc` set.
+
+- **DY1 - arrange, by hand or in the chat.** A new family from the Metric Generic Annotation template, saved
+  as "Heron Signature Test", with three or four detail lines on subcategory *Signature* (in the chat: *"Draw
+  three detail lines in this family on the subcategory Signature."*, Keep). **Pass:** Manage > Object Styles >
+  Annotation Objects lists Generic Annotations > Signature, black, weight 1, Solid.
+- **DY2 and DY9 - the job file, on Revit 2024 (and 2027 if on the PC), as a proof on another release.** The
+  same family made in that release:
+
+  ```bash
+  python tools/batch-prove.py tools/jobs/line-style-family-category-2026-10-14.yaml --release 2024 --dry-run
+  python tools/batch-prove.py tools/jobs/line-style-family-category-2026-10-14.yaml --release 2024 --session <pid>
+  ```
+
+  **Pass:** `PASS`; positive `madeNew` false and readBack *colour 0,0,255, weight 1, pattern Solid*;
+  negative refused *already has a subcategory named "Signature"*. Object Styles after: Signature black.
+  **On Revit 2020** (the proof's own release, where `batch-prove` says ALREADY) DY2 is one rolled-back call:
+  `python mcp/client/heron_bridge_client.py fragment --session <pid> --in "Heron Signature Test" --write --set styleName=Signature --set "colour=0,0,255" --set weight=1 --set patternName=Solid --set updateExisting=true --set familyCategory=true create-line-style`
+- **DY3 - a scratch project in front, rolled back.** The DY2 command with `--in "<the project's title>"`
+  and `--set "styleName=Heron Signature Test"`. **Pass:** refused, *is a project, not a family open in the
+  Family Editor*; no "Heron Signature Test" in Manage > Additional Settings > Line Styles.
+- **DY4 - kept, in the chat, in "Heron Signature Test".** Type: *"Set the Signature subcategory of this
+  family to colour 0,0,255, weight 1, Solid."* Press **Keep**. **Pass:** the lines blue in the view, Object
+  Styles shows 0,0,255; one Ctrl+Z puts it back. **Fail:** two undo steps, or the lines stay black.
+- **DY5, DY6 - rolled back, "Heron Signature Test" in front.**
+  `... fragment --session <pid> --write --set "styleName=Heron New Sub" --set "colour=255,0,0" --set weight=3 --set patternName=Solid --set updateExisting=false --set familyCategory=true create-line-style`
+  then the same with `--set patternName=`. **Pass:** `madeNew` true, readBack *colour 255,0,0, weight 3,
+  pattern Solid*; the second: write down what pattern Revit reports (Solid or none).
+  DY6: `--set styleName=none --set "colour=0,128,0" --set weight=0 --set patternName= --set updateExisting=true --set familyCategory=true`.
+  **Pass:** *Updated the family's own category "Generic Annotations"*.
+- **DY7 - a new Generic Model family in front, rolled back.** `--set "styleName=Heron Model Sub" --set "colour=0,0,255" --set weight=2 --set patternName= --set updateExisting=false --set familyCategory=true`.
+  **Pass:** made, projection weight 2; write down the cut weight Revit gave it.
+- **DY8 - version 1 unchanged.** Group DL's line-style leg (DL2) on its scratch project:
+  `--set "styleName=Heron Setout" --set "colour=0,0,255" --set weight=3 --set patternName=Dash` - made; and
+  `--set "styleName=Heron Setout Bad" ... --set "patternName=No Such Pattern"` - refused. `familyCategory` left out.
+  **Pass:** made then refused, as DL2 says, under Lines.

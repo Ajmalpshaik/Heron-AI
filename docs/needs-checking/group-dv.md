@@ -59,3 +59,16 @@ with the rolled-back read-backs and version 1's runs, and copied into the main c
 `brain/proof-drafts/` - its September `runs/set-category-graphics.json` (version 1, Snowdon, Revit 2024) moved
 aside to `set-category-graphics.2026-09-15-v1.json` first. Sign after the change is merged, so the card on
 `main` is version 2: `accept` refuses a draft whose fingerprint is not the card's.
+
+### Ready to run (2026-12-09)
+
+Written by J10 in a cloud session with no Revit - **nothing here has been run.**
+
+- **DV4 - Revit 2024, a scratch project, a look then a read.** Open a floor plan with rooms. Visibility/
+  Graphics > Model Categories > expand **Rooms** > **Interior Fill** > Projection/Surface Lines: set a
+  colour (255,0,0) and weight 5, OK. Then type in the chat: *"Report the category overrides of this view,
+  all categories."* **Result to write down on DV4 and row 5b-453:** whether `subCategoryList` lists
+  *Rooms > Interior Fill* with 255,0,0 and weight 5. Listed = the sub-category override is stored and
+  readable on 2024; not listed while the dialog still shows it = it is not readable that way. Both are a
+  result. **Fail:** Heron errors or reads another view. Undo the override by hand afterwards (it is a
+  scratch project).
