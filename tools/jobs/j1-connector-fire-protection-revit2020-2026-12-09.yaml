@@ -1,0 +1,60 @@
+# READY TO RUN 2026-12-09 - issue #901, row 5b-297: ADD_FAMILY_CONNECTOR takes Revit's own
+# fire protection system names. Session J1 (cloud, no Revit). NOT RUN IN REVIT.
+#
+# WHY A JOB FILE. Row 5b-297's fix (2026-10-03) was never run on a fire protection name: the
+# version 10 proof made a Domestic Cold Water connector. The card is DRAFT version 11 since
+# 2026-12-09 (row 5b-2052, refusals that used to throw), so this run is a fragment proof of the
+# current version as well as 5b-297's owed check. Group ST (docs/needs-checking/group-st.md) is
+# version 11's own list - this file does not replace it; ST2 to ST5 are separate cases.
+#
+# MORNING-RUN NOTE
+#   Scratch model : RI Connector Scratch 2 - the SAVED scratch family of Group RI
+#                   (%TEMP%\heron-work\ri), the one version 10's proof ran on. Bring it to the front.
+#                   NEVER the owner's own family.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j1-connector-fire-protection-revit2020-2026-12-09.yaml --dry-run
+#                   python tools/batch-prove.py tools/jobs/j1-connector-fire-protection-revit2020-2026-12-09.yaml --session <2020 pid>
+#   Rolled back   : every run. Nothing is kept.
+#
+# THE VALUES - all from version 10's proof (the card's proof block) and
+# tools/jobs/ri-connector-v10-revit2020-2026-11-29.yaml. Only `system` differs:
+#   positive "Fire Protection Wet"  - the name Revit's System Classification list shows (card, line
+#                                     "THE SYSTEM DECIDES THE KIND"); must make a PIPE connector.
+#   negative "Fire Protection Wett" - one letter off; must be refused by name, nothing made.
+# The negative is the SAME face with a DIFFERENT value, not an empty one (fragment-proving, rule 5).
+#
+# CHECK BEFORE RUNNING
+#   # OWNER: the Stub's unique id below is the one version 10's proof read in RI Connector Scratch 2.
+#   # If the family was rebuilt since, read the Stub's id again with REPORT_FAMILY_FORMS and write it
+#   # in both legs.
+#
+# PASS: positive - connector filled, a round PIPE connector on the Stub's -X face, system reads Fire
+# Protection Wet in Properties (System Classification), sizedBy "connector diameter <- Stub Dia".
+# Negative - refused naming "Fire Protection Wett", connector empty, nothing made.
+# FAIL: the positive refused as an unknown system (5b-297 not fixed), or a DUCT connector, or the
+# negative making anything.
+
+model: "RI Connector Scratch 2 - Group RI's scratch Generic Model family (Revit 2020 metric template)"
+
+defaults:
+  write: true
+  setup: []
+  in: "RI Connector Scratch 2"
+
+jobs:
+  - fragment: add-family-connector
+    expect: connector
+    set:
+      form: "06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84"
+      facing: "left"
+      system: "Fire Protection Wet"
+      sizeParameters: "Stub Dia"
+    negative-set:
+      form: "06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84"
+      facing: "left"
+      system: "Fire Protection Wett"
+      sizeParameters: "Stub Dia"
+    note: >
+      Row 5b-297 (issue #901). Read the binding note: facePlane left out, bound "" (the card's own
+      default). Read Revit's words on the negative - they must name the system, not the face.

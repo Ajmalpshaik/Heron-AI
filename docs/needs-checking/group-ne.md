@@ -114,3 +114,21 @@ release NE8 asked for, on scratch files made for it and not on a copy of NE0, so
 open: NE7 (the kept flex), NE9 (second routes), and NE3's own negative - a level refused by name. "Both are DRAFT again" and "Nothing here has run
 in Revit", above, were true on 2026-11-11.
 *Written back 2026-11-12 from the cards, in a cloud container (no Revit); nothing was run here.*
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+In the saved NE scratch families of Run 1 (Revit 2020, "Heron Link Angle Test" and "Heron Link Detail Test"). Issue #901, rows 5b-1497 and 5b-1498.
+
+**NE3's own negative - the level refused by name.** Read the symbolic line's and the level Ref. Level's UniqueIds first (the chat: *"report the family's forms and levels with their ids"*). Then from a terminal:
+`HERON_CLIENT_ID=j1-ne3 python mcp/client/heron_bridge_client.py fragment link-family-parameter --write --set "forms=<OWNER: symbolic line UniqueId>, <OWNER: Ref. Level UniqueId>" --set "links=Visible=Show Arrow"` - no `--apply`.
+- **Pass:** refused naming the level Ref. Level, and the symbolic line NOT linked. **Fail:** anything linked, or a refusal naming something else.
+
+**NE7 - kept, and the flex.** *Ask to Keep* ON - this is a KEPT run, the owner's Keep.
+- **Type in the chat:** *"run NE2's positive from docs/needs-checking/group-ne.md once with try-once"* - press **Keep**. Then *"run NE5's positive once with try-once"* - press **Keep**.
+- Then: *"set Show Arrow off"*, *"set Show Arrow on"*, *"set Arrow Angle to 45"*, *"set Arrow Angle to 30"*, then NE5's call once more.
+- **Look at** Ref. Level: the symbolic line and the region leave with Show Arrow off and return with it on. At 45: **which plane turned, and about what point** - write it down; the dimension reads 45.
+- **Pass:** as that, and NE5 again refused *"Arrow Angle already labels a dimension"*. **Fail:** the lines stay with Show Arrow off, or the angle does not move.
+
+**NE9 - second routes, by hand on a copy.** Select the symbolic line; in Properties press the button at the end of *Visible* - read the Associate Family Parameter dialog (should show *Show Arrow*), Cancel. Then Annotate > Angular between the two planes, label it *Arrow Angle*. **Pass:** the dialog shows what `linkReport` said; the two angular dimensions read the same.
