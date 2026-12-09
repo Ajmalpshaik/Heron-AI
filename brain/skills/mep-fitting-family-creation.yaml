@@ -285,7 +285,7 @@ purpose: |
   1. Lock every straight part to its planes.
      -> LOCK_FORM_TO_PLANES (PROVEN).
   2. A pipe's diameter.
-     -> LABEL_FAMILY_RADIUS (PROVEN), in the sketch.
+     -> LABEL_FAMILY_RADIUS (DRAFT), in the sketch.
   3. The elbow's arc follows Angle.
      -> LINK_FAMILY_PARAMETER (PROVEN), forms= the revolve's id: its end angle
         tied to Angle, so the arc opens and closes with the run; a duct

@@ -180,7 +180,7 @@ purpose: |
      -> LOCK_FORM_TO_PLANES (PROVEN). A part MEANT to follow the top is locked
         to Upper Ref. Level on purpose.
   3. A round section.
-     -> LABEL_FAMILY_RADIUS (PROVEN); LINK_FAMILY_PARAMETER (PROVEN) for a
+     -> LABEL_FAMILY_RADIUS (DRAFT); LINK_FAMILY_PARAMETER (PROVEN) for a
         form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
