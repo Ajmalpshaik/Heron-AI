@@ -145,6 +145,14 @@ RE_PROVE = "RE_PROVE"            # PROVEN, but the code moved under the proof
 PRIORITY = [RE_PROVE, STANDALONE, FROM_SELECTION, FROM_CHAIN, NEEDS_VALUES,
             UNREACHABLE, WRITE_PATH, PROVED]
 
+# Retired: DEPRECATED and ARCHIVED, the statuses from DEPRECATED on, read off
+# heron_fragment's own list the way heron_search reads it. Nothing offers a
+# retired card and batch-prove refuses it (row 5b-1934), so the plan leaves it
+# out - more than half of what it called "worth running now" was DEPRECATED,
+# and a prover following it wrote jobs for them (row 5b-2183).
+# `plan --all` still lists them, marked, because that is the "and why" list.
+RETIRED = HF.STATUSES[HF.STATUSES.index("DEPRECATED"):]
+
 
 def is_element_list(type_name):
     """Whether the executor would accept the selection for a need of this type.
@@ -329,11 +337,17 @@ def build_plan(library, include_all=False):
 
     entries = []
     for frag in library:
+        retired = frag.status in RETIRED
+        if retired and not include_all:
+            continue
         route, note = route_for(frag, table)
         declared, warning = declared_negative(frag)
         by_hand = declared_second_route(frag)
         if not include_all and route in (PROVED, WRITE_PATH, UNREACHABLE, NEEDS_VALUES):
             continue
+        if retired:
+            note = ("retired (%s) - offered by nothing, so never proved; %s"
+                    % (frag.status, note))
         entry = {
             "slug": frag.slug,
             "capability": frag.data.get("capability"),

@@ -74,7 +74,7 @@ a slow series of clicks really comes back as points, is NEEDS-CHECKING Group
 NH, rows NH12 to NH14. Whether a second chat is refused while a real box is
 up past five minutes is Group H, row H11. Whether Revit ever calls Heron's
 event again behind Heron's own Keep box, and what changes sent back-to-back
-now come back as, is NEEDS-CHECKING Group LB.
+now come back as, is NEEDS-CHECKING Group SS.
 """
 
 import io
