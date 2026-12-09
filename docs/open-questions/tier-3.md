@@ -1892,6 +1892,22 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing more is changed until this is answered.** **Not checked:** any of it in Revit.
 
+### 🟡 Q-121 — "Undo that", "take that back", "put them back" and "highlight all the ducts" belong to no card, so `heron_lookup` always ranks one - a write. May the lookup answer a short list of Heron's own tool words (Revit's own Undo, select by category) before any card is ranked? *(asked 2026-12-09, from row 5b-2145)*
+
+**Tracked as GitHub issue [#1857](https://github.com/Ajmalpshaik/Heron-AI/issues/1857) since 2026-12-09** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2145](../fragment-issues/row-5b-2145.md), issue [#1701](https://github.com/Ajmalpshaik/Heron-AI/issues/1701). Session R1 (2026-12-09, a cloud container, no Revit, branch `claude/r1-1701`, lexical, the frozen set `tests/data/routing-sentences-2026-12-09-r1.yaml`) measured `origin/main` at `1adf63b8`: all 8 of its undo and highlight sentences reach a card that changes the model or publishes - *"undo that"* `EXPORT_VIEWS_TO_DWG`, *"undo"* `SET_WORKSHARING_OWNERSHIP`, *"put it back"* `SET_FAMILY_FORM_SUBCATEGORY` (after [D-226](../decisions/D-226.md) took the words off `SHOW_ELEMENTS`), *"highlight all the ducts"* `FIT_MEP_JOINTS`. Taking a change back is Revit's own Undo, `revit_undo_last` ([D-157](../decisions/D-157.md), D-226); selecting ducts is `revit_select_by_category` ([D-227](../decisions/D-227.md)). Neither is a card, so no card can declare these words, and a card's words cannot fix it: the lookup ranks only cards and always ranks one. With the question flag ([D-128](../decisions/D-128.md)), the two highlight sentences reach a read (`FILTER_ELEMENTS_BY_CATEGORY`), but the undo words are not questions and keep reaching writes.
+
+**The question, in a modeller's words: when a modeller types "undo that" or "highlight all the ducts", Heron's search offers a tool that changes the model, because the tools that really do those jobs are not in the searched library. Which do you want?**
+
+- **(a) A short fixed list in the lookup.** Exact words only - the undo words answered with Revit's own Undo (`revit_undo_last`), *"highlight / select all the &lt;category&gt;"* with `revit_select_by_category` - checked before any card is ranked, the way a card's declared words are. It ranks nothing and guesses nothing ([D-01](../decisions/D-01.md)). **Cost:** a new route outside the cards, its words kept in one list in code; a decision records it (D-256 is held for it).
+- **(b) Rely on the host.** The MCP server already tells the host *"Taking a change back is Revit's own Undo"*, and the highlight words reach a read when asked with the question flag. **Cost:** a bare lookup still names a write first, which is what the row records.
+- **(c) Leave it open.** **Cost:** the row stays open, and each new card can move these words onto another write.
+
+**Recommended: (a)** - these are the words of two accepted decisions (D-226, D-227) whose tools the search cannot see; an exact list closes the row without touching any card or ranking.
+
+**Nothing more is changed until this is answered.** The frozen sentence set is committed so the fix can be measured against it. **Not checked:** any of it in Revit; which tool a host picks for each sentence on the owner's PC (it ranks on the same search and should answer the same).
+
 ### 🟡 Q-123 — "Name room 101 Kitchen and room 102 Store" cannot be declared on the tool that names rooms one by one without pulling "select the room named Kitchen" onto that write. Which tool owns selecting a room by its name? *(asked 2026-12-09, from row 5b-2143)*
 
 **Tracked as GitHub issue [#1879](https://github.com/Ajmalpshaik/Heron-AI/issues/1879) since 2026-12-09** - the owner answers there.

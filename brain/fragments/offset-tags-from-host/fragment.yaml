@@ -414,3 +414,9 @@ utterances:
   # sentence of that suite, nor one a word away from it, is declared here.
   - align the door and window tags with the direction of their host walls
   - orient each opening tag along its wall
+  # ADDED 2026-12-09 (row 5b-2151, issue #1728, session R2): the eight lines
+  # WRITE_ELEMENT_PARAMETERS gained that day for a wall's Location Line and
+  # Function tipped the near tie of "turn the opening tags to match the wall
+  # direction" (tests/test_routing_phrases.py) to CREATE_OPENING, measured
+  # lexical; this holds it here. Not a sentence of that suite.
+  - rotate the tags to line up with the host direction
