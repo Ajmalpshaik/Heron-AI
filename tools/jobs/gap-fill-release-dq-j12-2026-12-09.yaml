@@ -1,0 +1,84 @@
+# NEEDS-CHECKING Group DQ, checks DQ1, DQ2 and the Revit 2020 half of DQ10 - the batch-7 cards that are
+# PROVEN on one release, proved again on the other the owner's PC has (D-131).
+# Session J12, 2026-12-09, a cloud session with NO Revit. NOT RUN IN REVIT.
+#
+# The values are gap-fill-batch-7-2026-10-12.yaml's, copied for the seven cards a --release run still
+# reaches; that file's PROJECT-TITLE placeholder does not say FILL IN, so it is not handed to a run.
+# Its five DEPRECATED cards, divide-parts (its own file, divide-parts-dq-j12-2026-12-09.yaml) and the
+# cards with no release left to prove are not here.
+#
+# DQ1 + DQ2, Revit 2024 - the scratch project "Heron Gap Fill Batch 7 Test" built by hand as the header
+# of gap-fill-batch-7-2026-10-12.yaml says (Structural template; columns, two beams, a stair with no
+# railing, walls, a folder %TEMP%\heron-work\cad with one small plan .dwg):
+#
+#     python tools/batch-prove.py tools/jobs/gap-fill-release-dq-j12-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/gap-fill-release-dq-j12-2026-12-09.yaml --release 2024
+#
+# DQ10, Revit 2020 half - check-structural-supports alone reaches it (PROVEN on 2024 only). The same
+# arrangement made from Revit 2020's Structural template:
+#
+#     python tools/batch-prove.py tools/jobs/gap-fill-release-dq-j12-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/gap-fill-release-dq-j12-2026-12-09.yaml --release 2020
+#
+# DQ10's Revit 2027 half and DQ7 (2023, 2027) are BLOCKED: the owner's PC ran 2020 and 2024 only on
+# 2026-12-03. Every write is rolled back; look at the model afterwards anyway (BD1).
+
+model: "Heron Gap Fill Batch 7 Test (scratch, Structural template), Revit 2024; its twin from the 2020 template for --release 2020"
+
+defaults:
+  in: "FILL IN - the scratch project's title as Revit shows it"  # OWNER: the title of the batch-7 scratch project open in this Revit
+
+jobs:
+  - fragment: cope-framing
+    expect: copedIds
+    write: true
+    keep-chain: true
+    setup: [filter-elements-by-category]
+    setup-set: {category: Structural Framing, levelId: Level 2}
+    negative-setup-set: {category: Walls, levelId: Level 1}
+
+  - fragment: create-beam-system
+    expect: beamSystem
+    write: true
+    set: {boundaryMm: "0,0; 6000,0; 6000,9000; 0,9000", level: Level 2, beamType: "FILL IN - a beam type the template holds, as Family: Type", spacingMm: 1500, directionEdge: 0}  # OWNER: a beam type from the Type Selector
+    negative-set: {boundaryMm: "0,0; 6000,0", level: Level 2, beamType: "FILL IN - the same beam type", spacingMm: 1500, directionEdge: 0}  # OWNER: the same beam type
+
+  - fragment: check-structural-supports
+    expect: unsupported
+    keep-chain: true
+    setup: [filter-elements-by-category]
+    setup-set: {category: Structural Framing, levelId: Level 2}
+    negative-setup-set: {category: Structural Columns, levelId: Level 1}
+    set: {toleranceMm: 0}
+    negative-set: {toleranceMm: 0}
+    note: The negative hands in the two columns on Level 1 - a floor or foundation under them, so nothing is reported.
+
+  - fragment: create-railing
+    expect: railingIds
+    write: true
+    keep-chain: true
+    setup: [filter-elements-by-category]
+    setup-set: {category: Stairs, levelId: Level 1}
+    negative-setup-set: {category: Walls, levelId: Level 1}
+    set: {railingTypeName: "FILL IN - a railing type the template holds", placement: treads, pathMm: "", level: Level 1}  # OWNER: a railing type name from the Type Selector
+    negative-set: {railingTypeName: "FILL IN - the same railing type", placement: treads, pathMm: "", level: Level 1}  # OWNER: the same railing type
+
+  - fragment: create-parts
+    expect: partIds
+    write: true
+    keep-chain: true
+    setup: [filter-elements-by-category]
+    setup-set: {category: Walls, levelId: Level 1}
+    negative-setup-set: {category: Structural Columns, levelId: Level 1}
+
+  - fragment: import-cad
+    expect: importIds
+    write: true
+    set: {paths: "FILL IN - the full path of the .dwg in %TEMP%\\heron-work\\cad", viewName: Level 1, placement: origin, thisViewOnly: true}  # OWNER: the .dwg's full path, forward slashes
+    negative-set: {paths: "FILL IN - the same .dwg path", viewName: No Such View, placement: origin, thisViewOnly: true}  # OWNER: the same path
+    note: Level 1 may name two views - a plan and a ceiling plan; rename one first if so.
+
+  - fragment: find-library-families
+    expect: files
+    set: {search: "column", folder: ""}
+    negative-set: {search: "zzqx nothing", folder: ""}

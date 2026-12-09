@@ -36,3 +36,16 @@ never a working model.
 | **HL6** | *A change that deletes nothing.* With Ask to Keep off, ask for one change that deletes nothing - `CREATE_LEVEL`, or a Mark set on one door | **No box of any kind**; kept at once, one undo entry, and the reply has no `deleteAsked` |
 | **HL7** | *Too late.* Set `revit.askTimeoutSeconds = 60` in `heron.config`, restart Revit, ask as HL1 and wait until the time the box says has passed, then press **Delete** | Nothing gone; the add-in log says the modeller answered `late`; the chat was told *nothing is deleted now* (`awaiting_delete_answer`) or that the answer came too late. Put the setting back |
 | **HL8** | *A change that deletes as part of its work.* On the same scratch copy, one of the PROVEN capabilities D-142 lists - `REMOVE_TAGS` on a tagged door, say | The delete box is up, listing what it removes; Delete keeps it as one undo entry |
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. Add-in rebuilt and deployed with Revit closed, chat restarted, Changes ON, a scratch copy of a project with walls that host doors. In every row, look at Revit's Undo list after.
+
+- **HL1** - Ask to Keep OFF. Select two walls with no doors; type *"delete these"*. PASS: box *"Delete 2 elements?"*, model named, *delete these* quoted, walls selected and zoomed, only Delete and Don't delete. Press Delete: walls gone, ONE undo entry `Heron: delete-elements`, reply begins *"The modeller was asked in Revit whether to delete ..."* and *"pressed DELETE"*. FAIL: walls gone with no box.
+- **HL2** - Ask to Keep ON; make one change and press its third link (keep the rest of this job). Same chat: select one wall, *"delete these"*. PASS: delete box all the same, no third link; reply does NOT say *"Kept WITHOUT ASKING"*; ribbon still `Keep: rest of job`; the next change that deletes nothing is kept with no box.
+- **HL3** - Select one wall hosting two doors; *"delete these"*. PASS: title counts the doors (*"Delete 3 elements?"* or more), list *Walls 1*, *Doors 2 (goes with the Walls)*; doors selected too. Press Delete: `deleteShown` equals the title's count and the change report's deleted count. FAIL: doors missing, or listed without *goes with* (then read the add-in log for `GetDependentElements`).
+- **HL4** - As HL1, press **Don't delete**. PASS: nothing gone, selection and view as before, no new undo entry; reply says DON'T DELETE and NOTHING WAS DELETED; chat does not retry.
+- **HL5** - As HL1, press **Esc**; again, close with the **X**. PASS: each time nothing gone, no undo entry, reply says the modeller closed the box, which deletes nothing.
+- **HL6** - Ask to Keep OFF; one change that deletes nothing (*"create a level"*, or a Mark on one door). PASS: no box; kept at once, one undo entry, no `deleteAsked` on the reply.
+- **HL7** - Set `revit.askTimeoutSeconds = 60` in `heron.config`, restart Revit, do HL1, wait past the time the box says, press Delete. PASS: nothing gone; add-in log says `late`; chat told nothing is deleted now. Put the setting back.
+- **HL8** - On a tagged door: *"remove the tags from this door"* (`REMOVE_TAGS`). PASS: delete box listing the tag; Delete keeps it as ONE undo entry.

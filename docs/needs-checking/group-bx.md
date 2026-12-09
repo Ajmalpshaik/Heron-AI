@@ -43,3 +43,40 @@ Revit 2024 on a **saved copy of Project2** (or Project1 on 2020.2, as BX8 allows
 1. **BX2** - *"make a Monolithic Stair from Level 1 to Level 2: U shape, 1500 mm runs, entry north, first run east, start offset 1500, and cut the opening in the slab above"*. **Look at:** 3D and a section. **Pass:** 23 risers of 173.9 mm (12 + 11), two runs, a landing at the south end, an opening in the Level 2 slab. Then **Keep** and **one Ctrl+Z** - **Pass:** stair, railings and opening all gone. **Fail:** no opening, or Ctrl+Z needs more than one press.
 2. **BX7** - after BX2 is kept (before its Ctrl+Z), in a 3D view: *"select all railings"*. **Look at:** each railing's type and host in Properties. **Record** how many and what type; **Pass:** made with the stair, hosted by it.
 3. **BX8** - BX2 and then a straight stair (*"entry south, first run centre, 1200 mm, start offset 300, no opening"*): read the answer's `railings`. **Pass:** as many ids as BX7 counts, and a finding *"Revit added 2 railings of type '...' with the stair"*. Keep each on the saved copy. Then a stair with type *Spiral Feature Stair* - **Pass:** refused, `railings` empty, no *"Revit added"* finding.
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`create-stairs` is PROVEN at version 4 on Revit 2020 only (2026-10-22). Revit 2024 is the release this group
+names. **Model for all of it:** a **saved test copy** of *Project2*, Revit 2024, with the current add-in
+deployed and Revit restarted.
+
+**BX1 and BX2's rolled-back half - a job file.** Reused as it stands (its values are Project2's own):
+
+    python tools/batch-prove.py tools/jobs/create-stairs-project2-2026-10-03.yaml --release 2024
+
+Dry run 2026-12-09 (`--release 2024 --dry-run`): `1 job(s): 1 WOULD RUN`. BX1 PASS: the positive makes a
+stair at all - a stair edit mode started inside Heron's transaction group (D-112). FAIL: refused *not
+permitted to start*. BX2 PASS: 23 risers of 173.9 mm, 2 runs, 1 landing, one opening; negative refused
+naming the six loaded types.
+
+**BX4 - as a read.** Take the `validate ...` line that dry run prints, drop `--write`, and run it with
+`python mcp/client/heron_bridge_client.py`. PASS: refused before Revit is asked, nothing run.
+
+**The chat (BX2 kept, BX5 to BX8).** Heron Settings **Ask to Keep on**. Count Stairs and Railings in
+`{3D}` first.
+
+1. **BX2 kept.** Type: *"make a Monolithic Stair from Level 1 to Level 2, U shape, 1500 mm runs, in the hall
+   215,35062 to 7438,42438, entry north, first run east, start offset 1500, cut the opening"*. Press
+   **Keep**. Look in 3D and a section: 23 risers, two runs, a landing at the south end, an opening in the
+   Level 2 slab. Before Undo do step 3.
+2. **BX5.** The same hall: *"... straight, entry south, first run centre, 1200 mm wide, start offset 300, no
+   opening"*. PASS: one run of 23 risers, no landing.
+3. **BX7 and BX8 - railings.** After each kept stair type *"select the railings in this view"* in `{3D}` and
+   read each railing's type and host in Properties. PASS: the answer's `railings` lists the same ids, all
+   hosted by the stair, and a finding *"Revit added N railings of type '...' with the stair"*. Record N and
+   the type.
+4. Then **one Undo** per stair removes stair, opening and railings together. FAIL: anything left.
+5. **BX6** needs a Level 3 and a hall whose base is above 0 - Project2's levels are not recorded here.
+   Base Level 2, top Level 3, U, run width 1100, entry south, first run west, start offset 0, cut opening:
+   made, risers at or under the type's maximum, opening in Level 3; then base and top swapped: refused,
+   nothing made.

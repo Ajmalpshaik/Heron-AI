@@ -47,3 +47,21 @@ ON, a saved test model, and one chat running a family-sized job of PROVEN `revit
 by `HERON_CLIENT_ID`, and a model is held by one chat at a time. HG5 runs as written, but chat B waits up to
 three minutes unless chat A frees the model. HG7's `HERON_CLIENT_ID` no longer makes a command line *"the
 same chat"* - [Group HK](group-hk.md) says what that leaves.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+
+These rows were written for the ribbon button; since D-150 Ask to Keep is a row in Heron's Settings window - press it there and read its state there. A scratch model, Changes ON in Settings. A model is held by one chat at a time (the note above), so HG5 frees chat A's model first.
+
+- **HG1** - With no `write.askBeforeKeeping` line in the settings file, start Revit. Type: *"create a level called HG1 at 6000 mm"*. PASS: Settings shows Ask to Keep off; no box; kept; one `Heron:` Undo entry; `python tools/heron-ready.py --check` lists Ask to Keep off.
+- **HG2** - Turn Ask to Keep ON in Settings; ask one more level. PASS: the box comes up with three links (Keep it, Discard it, keep the rest of this job without asking); the add-in log records the switch set to True.
+- **HG2a** - Press Ask to Keep again: first press **Keep asking** (negative - nothing changes, log says *offered, declined. Still on*), then again and press **Stop asking**; ask one change. PASS: no box, kept, one Undo entry.
+- **HG3** - With HG2's box up, press the third link; ask three more small changes in the same chat within a few minutes. PASS: no box for the three; each verdict begins *"Kept WITHOUT ASKING the modeller, under the grant they gave in Revit at HH:MM"*. Negative: Discard instead - the next change brings the box.
+- **HG4** - After HG3, send nothing for more than ten minutes; ask one change. PASS: the grant ends (log: *10 minutes passed with no change from that chat*), the box comes up and says why.
+- **HG5** - Grant in chat A (HG3); close chat A and free its model (*Free this model*, or wait for its lease); ask a change from chat B. PASS: box up, saying the grant ended because the change comes from another chat.
+- **HG6** - Grant held, Publish ON in Settings. Type: *"export the OWNER: <a schedule> schedule to CSV in OWNER: <a scratch folder>"*. PASS: box up with only Keep it / Discard it, saying an export is always asked; the next change from the chat is kept with no box.
+- **HG7** - Grant held; `python mcp/client/heron_bridge_client.py try-once OWNER: <a DRAFT fragment that changes the model>` on the saved model in front. PASS: box headed *"... has never been proved. Keep what it did?"*, no third link. Read the note above: a command line is not *"the same chat"* any more - write down what the box said.
+- **HG8** - After HG3, Ctrl+Z four times, reading the Undo list each time. PASS: four separate `Heron: <name>` entries, one taken back per press, newest first.
+- **HG9** - Grant held; close the model, open it again, ask one change. PASS: log says the grant ended because its model closed; the box comes up.
+- **HG10** - Watching only. If the Settings window ever fails to draw, write down the plain question that came and the add-in log's reason.

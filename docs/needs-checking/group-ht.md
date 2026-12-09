@@ -49,3 +49,32 @@ Revit 2020, a **scratch copy** of the *Kerala house design* (HT3's doors are its
 2. **HT1** - a door with a room both sides, *"flip this door's facing"*. **Look at:** the plan swing and To Room in Properties. **Pass:** `roomsSwapped` one line From -> To, To Room is the room it now swings into; *"check these doors' room links"* finds no disagreement. **Discard**.
 3. **HT3** - select doors 345958, 345961, 345964, 345968, 345970, *"fix these doors' From and To Room only, do not flip them"*. **Pass:** flipped 0, no door moves, five lines in `roomsSwapped`; the room-link check then 0 disagreements. **Discard** first time; Keep only after it reads right.
 4. **HT4** - a door already right, the HT3 sentence. **Pass:** `roomsSwapped` empty, `roomsLeft` *"already right"*.
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`flip-elements` is PROVEN at version 4 (2026-11-26, Night Rig 1126, Revit 2020), and that proof swapped no
+door, so HT1 to HT4 are checks on a PROVEN card: `batch-prove` refuses it (`ALREADY`), and no job file is
+the route. Each is one chat sentence on a **scratch copy**, Revit 2020, rooms placed and enclosed, the view
+on the last phase. **Ask to Keep ON**, and press **Discard** for HT1, HT2 and HT4 - Revit's Undo takes back
+anything kept by mistake. Before each, write down the door's From Room and To Room from Properties.
+
+1. **HT1.** Select one door with a room on both sides. Type: *"flip the facing of the selected door"*.
+   Look at: the reply's `outcome:` line, `flipped`, `roomsSwapped`; the plan; the door's To Room in
+   Properties while the Keep box is open. Then *"check the selected door's From and To Room against its swing"*.
+   **PASS:** `flipped` 1, the door swings into the other room, one `roomsSwapped` line naming From -> To
+   before and after, To Room is the room it now swings into, and the door-room check finds no disagreement.
+   **FAIL:** To Room still the old room, or `roomsSwapped` empty. Discard.
+2. **HT2.** Select one door in a wall with no room on either side. Type the HT1 sentence.
+   **PASS:** `flipped` 1, `roomsSwapped` empty, `roomsLeft` *"no room on either side, so nothing was
+   swapped"*, From and To Room still blank. **FAIL:** any line in `roomsSwapped`. Discard.
+3. **HT3.** On a scratch copy of 'Kerala house design', select doors 345958, 345961, 345964, 345968,
+   345970. Type: *"swap the From and To Room of the selected doors to match their swing, without flipping them"*
+   (it must reach `fromToRoomOnly=true`). **PASS:** `flipped` 0, no door moves, five `roomsSwapped` lines,
+   Living and Dining no longer the To Room; then the door-room check on the same five finds 0
+   disagreements. Discard the first time; keep it only after it reads right. **FAIL:** a door moves, or
+   fewer than five swapped with no reason in `roomsLeft`.
+4. **HT4.** Select a door whose To Room already matches its swing. Type the HT3 sentence.
+   **PASS:** `roomsSwapped` empty, `roomsLeft` *"already right"*, nothing changes in Properties.
+   **FAIL:** any swap. Discard.
+
+No signature is owed: the card is already PROVEN. A FAIL is recorded in this file and as a GitHub issue (D-187).

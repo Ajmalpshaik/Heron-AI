@@ -121,3 +121,26 @@ card:
   they missed on main (*build a parametric family from this picture*, *create a face based family so it
   hosts ...*). Measured on `e21a3f5e` earlier the same day, *which ducts have no system name* moved
   between two reads instead; on `aebca7ad` it does not move.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`list-materials` is PROVEN at version 7 (2026-11-13, Heron Reads Test, **Revit 2024**). So on Revit 2024 `batch-prove` answers ALREADY for this group's file; on **Revit 2020** it is a D-131 run on a new release (CX9's 2020 half). The file is reused unchanged - its job has no input that version 7 changed.
+
+```
+python tools/batch-prove.py tools/jobs/list-materials-2026-10-09.yaml --dry-run --release 2020
+python tools/batch-prove.py tools/jobs/list-materials-2026-10-09.yaml --release 2020 --session <pid>
+```
+
+Dry run 2026-12-09 (J12, no Revit): `1 job(s): 1 WOULD RUN`. On Revit 2024 the same file: `1 job(s): 1 ALREADY`.
+
+- **CX1** - arrange, Revit 2024 (and again in Revit 2020 for CX9, from that release's templates): *Heron Materials Project* (File > New > Project, template <None>), *Heron Materials Annotation* (Metric Generic Annotation.rft), *Heron Materials Accessory* (a scratch copy of a Duct Accessories family), saved once, all three open. In the project, Changes on, type *"create a material called Heron List Probe, grey 128,128,128"* - **Keep**. PASS: the material is in the project only.
+- **CX2** - by eye. Manage > Materials in *Heron Materials Annotation* first. PASS: none listed, or every one deleted and the family saved. FAIL (record it): Revit keeps one - then the negative can never be empty and nothing here can be signed.
+- **CX3** (Revit 2024 is ALREADY, so through the chat) - with *Heron Materials Project* in front, type *"list the materials in this project"*; then with *Heron Materials Annotation* in front, *"use this model"* and *"list the materials in this family"*.
+  - PASS: the project's `materialCount` equals the hand count of *Project Materials: All*, *Heron List Probe* listed with class and id, the class tally adds up; the annotation family 0, *No materials at all in this family*, and no *Heron List Probe*. FAIL: the probe in the family's list (wrong document read).
+- **CX4** - the same sentence in each of the three documents (*"use this model"* first each time). PASS: each count equals its own hand count, the probe in the project alone.
+- **CX5** - by eye: each document's Material Browser against the reply, name by name; the Identity tab's Class of two or three, and of *Heron List Probe*. PASS: same names, same order, same classes; an empty class shown as *(no class, id N)* and counted under *no class*. FAIL: a material in one list and not the other.
+- **CX6** - a large scratch model (`Snowdon-scratch_ajmal.al` or a copy of an office template): *"list the materials in this project"*. Record `materialCount`, how long it took and the reply's length. No pass/fail - a measurement.
+- **CX7** - a **fresh** chat, *Heron Materials Accessory* in front: *"list the materials in this family"* - PASS: LIST_MATERIALS on the accessory, no *is not the model in front* line. Then load the accessory into the project, place one, select it, *"use this model"*, *"what material is that"* - PASS: REPORT_MATERIAL_TAKEOFF answers. FAIL: *Nothing provides LIST_MATERIALS* (rebuild the knowledge store from main first).
+- **CX9** - Revit 2020: the job file above (CX3's pair), then CX4 and CX5 there. **Revit 2027 half BLOCKED**: no Revit 2025+ on the owner's PC as it stands.

@@ -62,6 +62,14 @@ each value still reading FILL IN, and sends nothing ([row 5b-2155](../../docs/fr
 issue #1738). Until then it said WOULD RUN and would have sent the words to Revit, which is why the jobs that
 still carry one are in a file of their own that no night command names.
 
+## The file of 2026-12-09 - Group OQ's own cases, on the other release
+
+[`j17-oq-release2024-2026-12-09.yaml`](j17-oq-release2024-2026-12-09.yaml) runs OQ1/OQ2 (`arrange-tags`) and
+OQ5/OQ6 (`list-linked-models`) of [Group OQ](../../docs/needs-checking/group-oq.md) on their own cases. Both
+cards are PROVEN on Revit 2020, so it runs only with `--release 2024`; without it every job is `ALREADY`.
+Written in a cloud session with **no Revit; NOT RUN**. Two plans are arranged by hand first - its header says
+how. `--dry-run --release 2024` on 2026-12-09: both jobs `WOULD RUN`.
+
 ## The file of 2026-12-03 - re-prove every STALE card
 
 [`stale-reprove-2026-12-03.yaml`](stale-reprove-2026-12-03.yaml) holds one job, command or note for every card

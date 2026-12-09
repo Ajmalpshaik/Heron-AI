@@ -1,0 +1,70 @@
+# NEEDS-CHECKING Group OU, issue #1128 - the owed checks on Revit 2024 whose card is now PROVEN on
+# Revit 2020 only, so batch-prove runs them with --release 2024 (D-131). Written 2026-12-09 in a cloud
+# session (J19) with NO Revit. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/j19-ou-release2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j19-ou-release2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# Revit 2024, Ask to Keep off. Every run ROLLED BACK. Scratch copies only, never a working model.
+#
+# A value reading "FILL IN" is a model fact nobody recorded - the `# OWNER:` line under it says what to
+# type. batch-prove REFUSES a job while one is left (row 5b-2155).
+#
+# Cards and why --release 2024 (proof release read from each card's `proof:` on main fae671a):
+#   set-material-properties v4  PROVEN 2026-11-26 on Revit 2020   OU10 (the Keywords positive)
+#   auto-size-mep v2            PROVEN 2026-11-26 on Revit 2020   OU19 (its Revit 2024 half)
+# Why new jobs and not ou2-heron-reads-test / ou-snowdon-scratch (2026-11-21): those wrote Manufacturer,
+# not Keywords, and sized at 5 m/s with round 100-400 - not OU10's and OU19's values as the row reads.
+model: "Revit 2024 scratch models - each job names its own in `in:`"
+
+defaults:
+  setup: []
+
+jobs:
+  # ---- OU10 - SET_MATERIAL_PROPERTIES v4 ------------------------------------------------------------
+  - fragment: set-material-properties
+    in: "FILL IN"
+    # OWNER: the title of a Revit 2024 scratch project holding a material named exactly "IA Probe Steel",
+    # with a TEXT project parameter "Keywords" bound ONCE to Materials (Manage > Project Parameters) -
+    # Revit has no Keywords of its own (row 5b-1973). Make both once by hand before the run.
+    write: true
+    expect: fieldsChanged
+    set: {materialsNamed: "IA Probe Steel", fieldValues: "Keywords=steel, galvanised"}
+    negative-set: {materialsNamed: "IA Probe Stel", fieldValues: "Keywords=steel, galvanised"}
+    note: >
+      OU10. Positive: fieldsChanged 1, Keywords reads back "steel, galvanised". Negative (the
+      misspelled name the row gives as the one a runner can judge): refused, answered, nothing
+      written. The doubled-Keywords negative THROWS and is read by hand - group-ou.md, "Ready to run
+      (2026-12-09)".
+
+  # ---- OU19 - AUTO_SIZE_MEP v2, the Revit 2024 half ------------------------------------------------
+  - fragment: auto-size-mep
+    in: "FILL IN"
+    # OWNER: the title of a Revit 2024 scratch MEP project with a round supply branch carrying 500 L/s
+    # (Properties > Flow) and a duct with nothing downstream (no flow).
+    write: true
+    setup: [filter-elements-by-id]
+    keep-chain: true
+    expect: sized
+    setup-set: {elementIds: "FILL IN"}
+    # OWNER: the id of the round duct carrying 500 L/s.
+    negative-setup-set: {elementIds: "FILL IN"}
+    # OWNER: the id of the duct carrying no flow.
+    set:
+      targetVelocity: 4
+      roundSizesMm: "100,150,200,250,300,350,400,450,500,550,600,650,700,750,800"
+      rectSizesMm: "200,300,400,500"
+      holdWidth: false
+    negative-set:
+      targetVelocity: 4
+      roundSizesMm: "100,150,200,250,300,350,400,450,500,550,600,650,700,750,800"
+      rectSizesMm: "200,300,400,500"
+      holdWidth: false
+    note: >
+      OU19, Revit 2024. Round sizes 100..800 in 50s (the card's tests/cases.yaml); rectSizesMm is the
+      card's required list, from the 2026-11-21 job - a round duct does not read it. Read the binding
+      note first: "elements from filter-elements-by-id (1)". Positive: the FIRST finding "UNIT CHECK
+      ... read as 500.0 L/s, the same as Revit's own conversion ... checked before any size was
+      written"; the duct 400 mm; refused empty. Negative: the duct in noFlow, nothing written. The
+      disagreeing-factor branch cannot be arranged in a model - held by reading the code; say so when
+      signing.
