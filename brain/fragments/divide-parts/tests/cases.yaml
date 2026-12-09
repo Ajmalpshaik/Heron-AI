@@ -41,6 +41,16 @@ positive:
       they were
 
 negative:
+  # VERSION 4, added 2026-12-09 (row 5b-2184). NOT RUN. Version 3 answered it
+  # rightly on Revit 2024 on 2026-12-05 - divided 0, before 4, after 4 - but
+  # partCountAfter was a result, so the proof check read the 4 as found.
+  - given: >
+      version 4 - parts made from walls 3000 mm high, cutterNames a level
+      kept above every wall (L2 at 3600 mm), as the proof's own negative
+    expect: >
+      refused - "no part was cut ... NOTHING WAS DIVIDED."; divided 0,
+      partCountBefore and partCountAfter equal; and `heron_validate.py accept`
+      reads the leg as EMPTY, not as a finding
   # VERSION 3, added 2026-11-20 (row 5b-1515). NOT RUN. Version 2 answered
   # divided 5 beside partCountAfter 5 here on Revit 2024 (DQ3c).
   - given: >
