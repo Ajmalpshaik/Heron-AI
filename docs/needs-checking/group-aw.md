@@ -43,3 +43,29 @@ AW1: until it, Revit runs the old add-in. Known so far, and NOT a proof: it comp
 | ~~**AW6**~~ | **Re-sign the Export Agent.** Its proof, [`brain/agent-proofs/HERON-REVIT-EXP-018.yaml`](../../brain/agent-proofs/HERON-REVIT-EXP-018.yaml), was signed 2026-09-18 against the code before this change, and `python tools/prove-agent.py check` now calls it STALE. Re-run `tools/prove-agent.py track` for HERON-REVIT-EXP-018 across two open models | A new proof whose fingerprint matches the changed file. A pair where one model has a sheet carrying only a schedule is the one that shows the new rule **STRUCK 2026-12-03 (R2, a cloud session, no Revit) - python tools/prove-agent.py check, run 2026-12-03, reads 15 proofs: 13 current, 2 STALE (SEL-008 and VIE-013 only) - HERON-REVIT-EXP-018's proof is signed by Ajmal PS on 2026-10-25 and its fingerprint matches the source; nothing was run again** |
 
 **Deep reconciliation 2026-12-03 (D4, a cloud session, no Revit; issue #987; nothing was run and nothing signed).** Each owed item was read against the card's current version and the proof block on it as `main` holds it (model, release, positive and negative), and against DEPRECATED merges. An item is struck only where a recorded run on a named model covers its own case, negative included. Struck: none. Still owed: AW1, AW2, AW4, AW5 - no recorded run counts schedules on a sheet. AW3 and AW6 were struck earlier (R2) on the agent proofs' fingerprints only.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing passed.** No fragment card is under
+these rows - they check the Sheet Agent (`revit_sheets`) and the Export Agent (`revit_export_check`) - so
+`batch-prove` cannot run any of them: every one is a chat check. Revit 2024, Heron's add-in as deployed on
+the PC today.
+
+- **AW1 - in the chat, the WORKING model "heron ai bulding" in front (read only).** Type: *"list the
+  sheets"*. Look at the lines for M-101 to M-107. PASS: M-105, M-106 and M-107 each read `0 view(s), 1
+  schedule(s)` with no `NOTHING ON IT`, M-101 to M-104 `1 view(s)`, and the *"nothing placed on them"* warning
+  does not count M-105 to M-107. Write down that warning's number (N, or none). FAIL: any of M-105 to M-107
+  reads `NOTHING ON IT`. If a line says *"schedules not counted by this add-in"*, the old add-in is running:
+  redeploy, restart Revit, ask again.
+- **AW4 - the same minute, the same model.** Type: *"is this model ready to export"*. PASS: `would print blank`
+  does not count M-105, M-106 or M-107, and equals AW1's N (0 when AW1 had no such warning). FAIL: the two
+  numbers differ, or one of the three schedule sheets is counted. *"views only; schedules not counted"* means
+  the old add-in - redeploy and restart.
+- **AW2 - by hand, then the chat, on a TEST COPY of "heron ai bulding" (never the working model).** Open
+  M-105 and check its title block shows a revision block. View - Sheet, pick the same title block, place
+  nothing, save. Type: *"list the sheets"*. PASS: the new sheet reads `0 view(s), 0 schedule(s)   <-- NOTHING
+  ON IT`. FAIL: it reads `1 schedule(s)` - the title block's revision schedule is being counted.
+- **AW5 - the same test copy, AW2's empty sheet still there.** Type: *"is this model ready to export"*. PASS:
+  `would print blank` is one more than before the sheet was made (AW4's number, when the copy was saved
+  after AW4; otherwise ask once on the copy before making the sheet). FAIL: the new sheet is not
+  counted - an empty sheet would go out in an issued set.

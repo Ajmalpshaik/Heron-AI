@@ -50,6 +50,16 @@ the Heron folder, the copy open and in front. **Order: HM1, then HM2 to HM5, the
 | ~~**HM6**~~ | *Revit 2020 or 2021 - the pre-2022 floor call.* After HM5, on a saved test copy in that release: `python tools/batch-prove.py tools/jobs/create-wall-floor-arcs-test-projject-2026-10-19.yaml --dry-run`, then without it (the `in:` line names that copy) | Both positives `created`; the floor's findings say *"pre-2022 call"* - `NewFloor` took the arcs in its `CurveArray`. Both negatives refused as in HM4. A `proof.releases` entry for that release ([D-131](../decisions/D-131.md)), the owner's to accept. **FAIL:** a missing-method error, or the round slab made as a polygon **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** Recorded in this file: *HM6 covered on 2020 by HM2 to HM4* - the pre-2022 floor call ran on Revit 2020, the proof's own release. |
 | **HM7** | *In a chat, after HM5 and the owner's PROVEN edit.* *"Draw a curved curtain wall of Curtain Wall 1 on Level 1 from 0,70000 through 5000,75000 to 10000,70000, 3000 high"* - Curtain Wall 1 has no grid | It reaches `CREATE_WALL` with an `arc` in the points, and a curtain wall is drawn. **Record, not judged:** what Revit shows for an arc curtain wall with no vertical grid - a curved panel, one flat panel across the chord, or a warning. Then the curtain-wall method's step 4 on it, a vertical grid every 1500 mm, and say how the panels follow the arc after **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `CREATE_WALL` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-01); the curved curtain wall asked for in a chat was not run. |
 
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J11, issue #993). Nothing here has been run; no result is claimed.*
+`create-wall` is PROVEN at version 3 and `create-floor` at version 4, so HM7 is a chat check, not a batch proof.
+Ask to Keep **on**, on a saved scratch copy (Revit 2024 for the 2022-and-later floor call; any release for the wall).
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| HM7 | Type: *"Draw a curved curtain wall of Curtain Wall 1 on Level 1 from 0,70000 through 5000,75000 to 10000,70000, 3000 high."* - **Keep**. Then: *"Add vertical curtain grid lines every 1500 mm to that curtain wall."* - **Keep** | the answer; plan and 3D; Revit's warnings | it reached `CREATE_WALL` with an `arc` in the points and drew a curtain wall. **Record, not judged:** what Revit shows with no grid - a curved panel, one flat panel across the chord, or a warning; then how the panels follow the arc after the grid | a straight wall across the chord with no arc in the answer, or a polygon |
+
 ### Run 2026-10-19, Revit 2020 (laptop, session 15072) - PASS, signed, both PROVEN
 
 Run for the owner's Kerala house build, which needed walls and slabs the same afternoon. **On Revit 2020,

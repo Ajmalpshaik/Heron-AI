@@ -83,3 +83,24 @@ cards: *"draw a curtain wall"* (`CREATE_WALL` claims it), served by `REPORT_CURT
 `REPORT_CURTAIN_ELEMENTS` after, neither of them new and both reads. *SENTENCES TWO FRAGMENTS BOTH WANT* went from 703 of 3760
 utterances to 698 of 3764. No line in either report names FRG-MEP-074 or FRG-MEP-075 as the answer.
 **No claimed sentence moved to either card**, so no row was owed.
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. Both cards are PROVEN at version 1
+on Revit 2020, so on 2020 `batch-prove` answers `ALREADY` for
+[`mep-placeholders-kg-2026-11-01.yaml`](../../tools/jobs/mep-placeholders-kg-2026-11-01.yaml); KG0 to KG6
+are rolled-back commands and chat looks. KG7 is a new job file for Revit 2024:
+[`tools/jobs/j14-kg-scratch-revit2024-2026-12-09.yaml`](../../tools/jobs/j14-kg-scratch-revit2024-2026-12-09.yaml)
+(`--release 2024`; type its three FILL IN values first). Every command with `HERON_CLIENT_ID=heron-pc`,
+`--session <pid>` when two Revits are connected, and `< /dev/null`; without `--apply` it is rolled back.
+
+| # | Type in the chat, or run | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| KG0 | A new project from Revit 2020's Systems template, in front, nothing selected | Title bar | *Project2* (or note its title and use it in `--in`) | - |
+| KG1 | `python mcp/client/heron_bridge_client.py fragment create-mep-placeholder --write --set "systemType=Domestic Cold Water" --set "level=Level 1" --set "points=1000,8000,2700; 5000,8000,2700"` | `elements`, `typesLoaded` | Nothing drawn, *No pipe type was named*, the pipe types listed - write one into KG3 | Something drawn with a type Heron chose |
+| KG2 | `python mcp/client/heron_bridge_client.py validate create-mep-placeholder --in Project2 --write --set "systemType=Supply Air" --set "ductOrPipeType=Rectangular Duct: Default" --set "level=Level 1" --set "points=1000,3000,2700; 4000,3000,2700; 4000,6000,2700" --negative-set "systemType=Supply Air" --negative-set "ductOrPipeType=Rectangular Duct: Default" --negative-set "level=Level 1" --negative-set "points=1000,3000,2700; 1000,3000,2700"` | Both halves | Negative: nothing, `tooShort` 1. Positive: 2 duct placeholders, 3000 mm each | A real duct, or anything drawn by the negative |
+| KG3 | KG1's command with `--set "ductOrPipeType=<KG1's pipe type>"`; then again with `systemType=Supply Air` | `elements`, findings | One pipe placeholder, 4000 mm; then nothing, *... is a pipe type and ... is a duct system type* | The mismatch drawn |
+| KG4 | By hand: P1, P2 (Supply Air duct placeholders meeting at 3000,15000), P3 (Domestic Cold Water pipe placeholder), R1 (a real Supply Air duct), all at 2700 on Level 1 in the strip 0,14000 to 6000,16000. Save | *"select the duct placeholders, pipe placeholders and ducts between 0,14000 and 6000,16000"* | 4 selected | - |
+| KG5 | `python mcp/client/heron_bridge_client.py validate convert-mep-placeholders --in Project2 --write --setup select-in-region --setup set-selection --setup-set "categories=Duct Placeholders, Pipe Placeholders, Ducts" --setup-set exact=False --setup-set maxMm=6000,16000,2900 --setup-set minMm=0,14000,2500 --negative-setup-set categories=Ducts --negative-setup-set exact=False --negative-setup-set maxMm=6000,16000,2900 --negative-setup-set minMm=0,14000,2500` | `converted`, `notPlaceholders`, `fittingsMade` | Negative: nothing converted. Positive: ducts and pipe where P1-P3 were; R1 named *already a real duct*. Record P1's id and any elbow at 3000,15000 | R1 touched |
+| KG6 | Chat, a 3D view in front, Ask to Keep on: *"draw a Supply Air duct placeholder, Rectangular Duct: Default, Level 1, through 1000,3000,2700; 4000,3000,2700; 4000,6000,2700"*. Keep. Then Revit's own Duct Placeholder between the same points. Then one Ctrl+Z | Lengths; Undo | Same lengths; one Ctrl+Z takes Heron's two back | Two Undo steps, or different lengths |
+| KG7 | Revit 2024: `python tools/batch-prove.py tools/jobs/j14-kg-scratch-revit2024-2026-12-09.yaml --release 2024` | Verdicts | `PASS` for both, as KG2 and KG5 | Any difference from 2020 - record it |

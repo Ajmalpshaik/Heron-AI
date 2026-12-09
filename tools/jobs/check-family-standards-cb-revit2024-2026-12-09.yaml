@@ -1,0 +1,49 @@
+# NEEDS-CHECKING Group CB, rows CB1 to CB3 on Revit 2024 (issue #977) -
+# CHECK_FAMILY_STANDARDS (FRG-QA-021, v5, READ), PROVEN on Revit 2020 only
+# (Night Rig 1126), proved again on 2024 (D-131) on the group's own pair: CB1
+# the planted family that must FAIL by name, CB3 the fixed check valve that
+# must NOT contain what CB1 reports.
+#
+#     python tools/batch-prove.py tools/jobs/check-family-standards-cb-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/check-family-standards-cb-revit2024-2026-12-09.yaml --release 2024
+#
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN. A READ - no
+# `write`, nothing in any family is changed.
+#
+# REVIT 2024, families open in Revit:
+#   - "Heron CB1 Planted" - a SCRATCH family, saved once, made as CB1 says:
+#     metric Pipe Accessory template, one solid extrusion along X, two pipe
+#     connectors on its end faces, Work Plane-Based Yes, Part Type Normal, one
+#     connector flipped to point INTO the body, both Diameters on a TYPE
+#     parameter "Size" read by "Cap = Size + 10 mm" and "Body = Cap * 2", and a
+#     parameter "Leftover" nothing uses. Made through Heron in chat and KEPT
+#     (the group file's block says the sentences), then saved under this name.
+#   - "TRG_PLMB_VLV_PPR Check Valve Inline_CVI_R0", as saved after
+#     SET_FAMILY_SETTINGS fixed it (CB3).
+# CB2, CB4 to CB7 are second looks by chat; CB8 (2020) is met at card level -
+# the card is PROVEN on 2020 - and its by-eye comparison is in the chat block.
+
+model: Heron CB1 Planted (scratch Pipe Accessory family) and TRG_PLMB_VLV_PPR Check Valve Inline_CVI_R0, Revit 2024
+
+defaults:
+  in: "Heron CB1 Planted"
+  negative-in: "TRG_PLMB_VLV_PPR Check Valve Inline_CVI_R0"
+
+jobs:
+  - fragment: check-family-standards
+    expect: offStandard
+    set:
+      namePattern: ""
+      requiredParameters: ""
+      mustHaveConnectors: false
+    negative-set:
+      namePattern: ""
+      requiredParameters: ""
+      mustHaveConnectors: false
+    note: >
+      Positive (CB1): offStandard 6 - FAIL Work Plane-Based, FAIL Part Type is
+      Normal, FAIL the inward connector by id, FAIL "Size" a TYPE parameter with 2
+      formulas depending on it, FAIL "Leftover" with DELETE_FAMILY_PARAMETERS, FAIL
+      the two connectors not opposite. Negative (CB3): no placement FAIL, no size
+      FAIL, no inward connector. Any other FAIL is read and explained before the
+      run is called a pass.
