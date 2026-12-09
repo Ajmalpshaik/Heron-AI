@@ -32,6 +32,19 @@ or `FILL IN` is the model's own and is refused until typed in.
 
 Older files these groups reuse are named in each group's block. Eight older files name a retired card and
 are replaced here - [row 5b-2216](../../docs/fragment-issues/row-5b-2216.md), issue #950.
+## The files of 2026-12-09 (session J20) - owed checks on cards already PROVEN
+
+Written in a cloud session with **no Revit; NOT RUN.** Each card is PROVEN on one release, so each file runs on
+the OTHER with `--release` (D-131) - without it `batch-prove` says `ALREADY` and sends nothing. Three carry a
+`FILL IN` the owner types from the model (their dry run says `REFUSED` until then); the group file's *Ready to
+run (2026-12-09)* block says where each value comes from.
+
+| File | Revit | Checks |
+|---|---|---|
+| [`j20-pb7b-family-forms-detail-lines-revit2024-2026-12-09.yaml`](j20-pb7b-family-forms-detail-lines-revit2024-2026-12-09.yaml) | 2024 | Group PB's PB7, second call |
+| [`j20-pb7a-family-forms-twenty-ids-revit2024-2026-12-09.yaml`](j20-pb7a-family-forms-twenty-ids-revit2024-2026-12-09.yaml) | 2024 | PB7, first call - one FILL IN |
+| [`j20-pe2-report-connectors-revit2024-2026-12-09.yaml`](j20-pe2-report-connectors-revit2024-2026-12-09.yaml) | 2024 | Group PE's PE2 - two FILL IN |
+| [`j20-pe3-create-sheets-taken-number-revit2024-2026-12-09.yaml`](j20-pe3-create-sheets-taken-number-revit2024-2026-12-09.yaml) | 2024 | PE3's negative - one FILL IN |
 
 ## Ready to run on 2026-12-09 - the owed Revit checks of issues #898 to #901
 

@@ -1,0 +1,54 @@
+# NEEDS-CHECKING Group PE, PE3's negative - CREATE_SHEETS version 6
+# (PROVEN 2026-11-26 on Revit 2020, Night Rig 1126): a placeholder asked
+# for under a number already in the sheet register is refused. That proof's
+# negative was an unloaded title block (row 5b-2096), so the taken-number
+# leg was never run. Written 2026-12-09 by session J20 in a cloud session
+# with NO Revit. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/j20-pe3-create-sheets-taken-number-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j20-pe3-create-sheets-taken-number-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# WHY --release 2024: the card is PROVEN on Revit 2020 - ALREADY without the
+# flag; no record on Revit 2024 (D-131).
+#
+# THE DRY RUN SAYS REFUSED UNTIL ONE VALUE IS TYPED: the negative's
+# `numbers` reads FILL IN (row 5b-2155). Type a sheet number the copy's
+# register already holds - read it in the chat ("list the sheets", a PROVEN
+# read) or in the Project Browser.
+#
+# THE MODEL needs the owner's own name, so `in:` is left out: Group OZ's SAVED
+# scratch copy of Project1 (Group PE: "the copy MY1 / OZ1 arranges will do
+# for PE3"), opened in Revit 2024 as a copy, in front of the Revit given to
+# --session. Group PE says run Group OZ first; read docs/needs-checking/
+# group-oz.md (issue #988) for what OZ still owes before this one. Never a
+# working model.
+#
+# THE D-30 PAIR. Positive: PE3's second line - PH-101 and PH-102, two names,
+# titleBlockName placeholder. Negative: a DIFFERENT VALUE - the number
+# already taken, the same title block word (rule 3). Each leg carries every
+# value. Every run is ROLLED BACK. PE3's preview line and the look in the
+# Project Browser are in Group PE's "Ready to run" block.
+
+model: "Group OZ's saved scratch copy of Project1, opened in Revit 2024 - in front"
+
+defaults:
+  write: true
+  setup: []
+
+jobs:
+  - fragment: create-sheets
+    expect: created
+    set:
+      numbers: "PH-101,PH-102"
+      names: "HERON PLACEHOLDER 1,HERON PLACEHOLDER 2"
+      titleBlockName: placeholder
+    negative-set:
+      # OWNER: one sheet number already in this copy's register.
+      numbers: "FILL IN"
+      names: "HERON PH TAKEN"
+      titleBlockName: placeholder
+    note: >
+      PE3. Negative FIRST: the number in numberTaken, created empty, the
+      sheet count unchanged. Positive: created two ids, numberedAs PH-101 and
+      PH-102, namedAs the two names, noTitleblock false, findings "2 sheet(s)
+      were made as PLACEHOLDER sheets ...". Rolled back.
