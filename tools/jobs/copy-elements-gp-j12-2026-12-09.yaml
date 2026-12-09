@@ -1,0 +1,52 @@
+# NEEDS-CHECKING Group GP (issue #996) - COPY_ELEMENTS' workset case (toWorkset), GP1, GP2 and the
+# Revit 2024 half of GP9. Written 2026-12-09 by session J12 in a cloud session with NO Revit. NOT RUN.
+#
+# WHY A NEW FILE. copy-elements is PROVEN at version 6 (2026-11-26, Night Rig 1126, Revit 2020) on a
+# general case that left toWorkset out, so `batch-prove` answers ALREADY on Revit 2020 and the
+# workset case has no record anywhere. The older file
+# (copy-elements-v3-worksets-2026-10-17.yaml) is refused: its setup step select-by-level is retired.
+# This file arranges the same case through FILTER_ELEMENTS_BY_CATEGORY and SET_SELECTION, both PROVEN.
+#
+# RUN IT ON REVIT 2024 (D-131 - a PROVEN card proved again on a release it has no record for):
+#
+#     python tools/batch-prove.py tools/jobs/copy-elements-gp-j12-2026-12-09.yaml --dry-run --release 2024
+#     python tools/batch-prove.py tools/jobs/copy-elements-gp-j12-2026-12-09.yaml --release 2024 --session <pid>
+#
+# On Revit 2020 the same file says ALREADY - GP1 and GP2 there are run through the chat instead
+# (docs/needs-checking/group-gp.md, "Ready to run (2026-12-09)").
+#
+# THE MODELS (group-gp.md, made by hand first, in Revit 2024 for this file - a 2024 file does not open
+# in 2020): "Heron Copy Worksets WS" - new from the default metric template, worksets on, a second user
+# workset "Heron Openings" beside Workset1, four walls on Level 1 drawn with Heron Openings active, then
+# Workset1 made active again; "Heron Copy Worksets Plain" - new from the same template, never
+# workshared, four walls on Level 1. Never a working model, never any 4355-* model. Both rolled back.
+model: "Heron Copy Worksets WS (workshared) and Heron Copy Worksets Plain (never workshared), new from the default metric template, Revit 2024"
+
+defaults:
+  in: "Heron Copy Worksets WS"
+  setup:
+    - filter-elements-by-category
+    - set-selection
+
+jobs:
+  - fragment: copy-elements
+    negative-in: "Heron Copy Worksets Plain"
+    write: true
+    expect: [copies, onWorksets]
+    set:
+      categoryName: "Walls"
+      inViewOnly: "FloorPlan: Level 1"
+      offset: "3000,0,0"
+      toWorkset: "source"
+    negative-set:
+      categoryName: "Walls"
+      inViewOnly: "FloorPlan: Level 1"
+      offset: "3000,0,0"
+      toWorkset: "source"
+    note: >
+      GP2 is the negative - THE FIRST CASE TO RUN: the plain project, the same four walls and values -
+      copies 0, onWorksets empty, refused "This model is not workshared ... Nothing was copied.", and
+      the plain project still has four walls. GP1 is the positive: 4 copies; onWorksets names the
+      active workset Workset1, reads "Read back, all 4 copies: Heron Openings 4" and "4 of 4 copies
+      whose workset can be set are on the workset asked for". Read the binding note first: four walls
+      from the selection, not more.

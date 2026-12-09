@@ -47,3 +47,15 @@ Nothing below changes the model. The job file is
 | **KQ3** | *The second route.* The card with partition left out, and with partition **b2** | All: P1 with its gap named and B2, as the dialog shows them - and a Structural Rebar schedule with Partition and Rebar Number gives the same numbers per partition. **b2**: `partitions` 0, the finding naming "B2" as differing only in capitals |
 | **KQ4** | *The selection.* Select C1's tie set, the card with partition left out | `selected` names it in partition "P1" with the Rebar Number its Properties show |
 | **KQ5** | *Revit 2026 or 2027.* KQ1 and KQ2 again on a copy opened there | The same answers. 2027 marks the schema-type route obsolete; a refusal there is a finding against this card, never a pass |
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 (J13, cloud session, no Revit, nothing run). `report-rebar-numbering` is PROVEN on Revit 2020
+(2026-11-13, P1102 STR). Model: **rebar-numbering-kq**, the KQ1 copy, in front in **Revit 2020**. Nothing here
+changes the model.
+
+- **Before any command line:** `set HERON_CLIENT_ID=heron-pc` in the same window, add `--session <process id>` if two Revits are connected, end each line with `< NUL`. Hand runs write their record to `%TEMP%\heron-work\j13\`, never over a proof draft. Without `--apply` every `--write` run is rolled back.
+- **KQ1 (arrange by hand):** as the row says - C1's three sets Partition **P1**, B1's three sets Partition **B2**, one P1 number changed to **9** in Reinforcement Numbers. Save. Write down what the dialog shows for P1 and B2. Pass: P1 has a gap, B2 none.
+- **KQ3 (commands + a schedule):** `python mcp/client/heron_bridge_client.py validate --out %TEMP%\heron-work\j13\kq3-all.json --negative-set partition=Z9 report-rebar-numbering` - pass: P1 with its gap and B2, as the dialog shows. Then `python mcp/client/heron_bridge_client.py validate --out %TEMP%\heron-work\j13\kq3-b2.json --set partition=b2 --negative-set partition=Z9 report-rebar-numbering` - pass: partitions 0, the finding naming "B2" as differing only in capitals. Then a Structural Rebar schedule with Partition and Rebar Number: the same numbers per partition.
+- **KQ4 (chat):** select C1's tie set by hand, type *"what rebar number and partition does this rebar have?"*. Pass: it names partition "P1" and the Rebar Number Properties shows.
+- **KQ5 (job file, BLOCKED until Revit 2026 or 2027 is on the PC):** KQ1 done again on a copy opened there, then `python tools/batch-prove.py tools/jobs/report-rebar-numbering-kq-2026-11-01.yaml --release 2026 --dry-run` (dry run 2026-12-09: `1 job(s): 1 WOULD RUN`), then with `--session <pid>`. Pass: the same answers as 2020. A refusal on 2027 is a finding, never a pass.

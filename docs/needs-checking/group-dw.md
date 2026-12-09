@@ -34,3 +34,9 @@ connected, and `< /dev/null` on every line.
 | ~~**DW4**~~ | Doors and Windows together — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | the `W1` row refused naming both ids; every other row written HELD 2026-11-20 on Revit… | | | |
 | **DW5** | The Companion's element table Apply (docs/40 section 8.4) on a test copy, after merging | unchanged from version 1: a stale cell stops the whole Apply, an unchanged table writes every edited cell |
 | **DW6** | DW2 on **Revit 2024** and **Revit 2027** | the same answers - an element id is 64-bit from 2024, and this card never builds one from a number. Compiled on every declared release; what Revit DOES was measured on 2020 only |
+
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run. `set-parameter-values-by-id` is PROVEN at version 11, signed on Revit 2024 (a Levels case).
+
+- **DW2** - chat, a TEST COPY of Project1 with the 13 test rooms, Changes on. Type: *"Set the Name of room Number <one of the 13> to Heron DW2, matching rooms by their Number."* **Pass:** one written; `resultJson` format 2; the `readBack` value is the name asked; Properties shows it. **Fail:** another room changed, or the bridge run's answer differs. Ctrl+Z.
+- **DW5** - your eyes, a test copy. The Companion's element table: edit two cells, Apply; then edit one cell, change that element in Revit by hand, Apply again. **Pass:** the first Apply writes every edited cell; the second stops whole on the stale cell, nothing written. **Fail:** a partial write.
+- **DW6** - job file [`j7-dw-keyed-rooms-revit2027-2026-12-09.yaml`](../../tools/jobs/j7-dw-keyed-rooms-revit2027-2026-12-09.yaml), `--release 2027` (fill its 1 `OWNER` room Number). J7 dry-run: `1 job(s): 1 WOULD RUN`. **Pass:** PASS - positive `written` 1, the negative refused naming *Heron No Such Room*. On **2024** the card is already proven, so `--release 2024` answers ALREADY: run DW2 above on 2024 instead.

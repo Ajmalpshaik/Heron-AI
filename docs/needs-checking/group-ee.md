@@ -37,3 +37,32 @@ made or renamed was left. Nothing below is signed.
 | **EE6** | **NOT RUN - Revit 2021 to 2027.** The same job on any later release. The factories are reached by reflection; 2023 and later take the two-argument spelling, which no run has used yet | as EE1 **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_VIEW_FILTER_CATEGORIES` moved on since this check was written. PROVEN at version 3 on Revit 2020 only; the later releases were not run. |
 | ~~**EE7**~~ | **NOT RUN - a rename alone.** `newName` given, `categories`, `parameterName` and `matchValue` all blank, on any filter of a new Systems-template project (Revit had closed when it was to run, 2026-10-16). Rolled back is enough: `fragment --session <pid> --in <Project> --write --set "filterNames=Domestic" --set "newName=HERON PROOF Renamed Only" --set categories= --set parameterName= --set matchValue= set-view-filter-categories` | `changed` 1 and readBack "'HERON PROOF Renamed Only' (changed - renamed from 'Domestic'): categories Pipe Accessories, Pipe Fittings, Pipe Insulations, Pipes; rule System Classification contains 'Domestic'" - the categories and the rule exactly as before; neither "categories set" nor "rule set" in the state **HELD 2026-11-20 on Revit 2020 (build 20191106_1200, add-in 0.2.0.0), `SET_VIEW_FILTER_CATEGORIES` v2 on *House Scratch 2* (a copy of `rac_basic_sample_project.rvt` in `%TEMP%\heron-work\issues-1120`; its filters *Interior* and *Learning Content*), for issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989), rolled back,** on *Interior* in place of *Domestic*: `filterNames=Interior newName=HERON PROOF Renamed Only`, categories, parameterName and matchValue blank - changed [Interior], changingRule false, readBack *"'HERON PROOF Renamed Only' (changed - renamed from 'Interior'): categories Doors, Floors, Ramps, Stairs, Walls; rule Function (FilterIntegerRule); catches 43 element(s) in the model today"* - the categories as before. Noted, not judged: an integer rule reads back as its class (*"Function (FilterIntegerRule)"*) where `REPORT_VIEW_FILTERS` says *"Function equals 0"*. |
 | **EE8** | **NOT RUN - the review fixes of 2026-10-16.** A second reader found three things in the first draft, fixed the same day: "already so" compared rules by their WORDS, so a rule moved onto another parameter with the same label ("Type Name" is two built-in ones) read as already so - and with categories changed in the same call the old rule stayed while the categories had been checked against the new one; a name in `filterNames` that is no filter did not stop a new rule for the others; and a rule of two conditions ("equals SA OR equals EA") was replaced by one with `parameterName` blank, and the read-back said AND for an OR. Now: an exact key (parameter by id), a typo stops a new name or rule for all, the kept-parameter path needs one condition, and OR and NOT are said as Revit holds them | (a) EE1 again - its readBack exactly as on 2026-10-15; (b) a new rule for `Domestic, Sanitary, NoSuchFilter`: `changed` 0, `refused` NOTHING WAS CHANGED and the typo in `notFound`; (c) a filter made in the Filters dialog with two OR'd rules on one parameter, `matchValue` alone: refused, "has 2 conditions", and its readBack shows OR **(b) held 2026-11-20 on Revit 2020 (build 20191106_1200, add-in 0.2.0.0), `SET_VIEW_FILTER_CATEGORIES` v2 on *House Scratch 2* (a copy of `rac_basic_sample_project.rvt` in `%TEMP%\heron-work\issues-1120`; its filters *Interior* and *Learning Content*), for issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989), rolled back:** `filterNames=Interior, Learning Content, NoSuchFilter parameterName=Comments matchValue=X` - changed 0, allOrNothing true, notFound *"NoSuchFilter - no filter of that name in this project"*, refused *"NOTHING WAS CHANGED - a new name or rule changes every filter named or none: 'Learning Content' - the new rule cannot apply to every category it holds: Callouts - it cannot be filtered by 'Comments'; ..."*. Not struck: (a) needs EE1's Systems-template rig, (c) a filter made in the Filters dialog by hand. **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_VIEW_FILTER_CATEGORIES` moved on since this check was written. The review fixes belonged to version 2; the card is PROVEN at version 3 (Night Rig 1126, Revit 2020, general case) and the rule-moved-to-another-parameter case was not run on it. |
+
+### Ready to run (2026-12-09)
+
+Written by J10 in a cloud session with no Revit - **nothing here has been run.**
+`set-view-filter-categories` is PROVEN at version 3 on Revit 2020 only.
+
+- **EE6 and EE8 (a) - a job file, proof on another release.** Revit 2024, a NEW unsaved project from the
+  **Systems** template, Ask to Keep off. Check the `in:` line of the file matches the title bar, then:
+
+  ```bash
+  python tools/batch-prove.py tools/jobs/j10-ee-systems-template-revit2024-2026-12-09.yaml --release 2024 --dry-run
+  python tools/batch-prove.py tools/jobs/j10-ee-systems-template-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+  ```
+
+  The same with `2027` if Revit 2027 is on the PC. **Pass:** `PASS`, and the positive's readBack reads
+  *'HERON PROOF Domestic Pipes' (changed - renamed from 'Domestic', categories set, rule set): categories
+  Pipe Fittings, Pipes; rule System Classification does not contain 'Sanitary'*. **Fail:** any other
+  verdict, or a readBack still saying Domestic or *contains 'Domestic'*. Afterwards Manage > Filters still
+  shows Domestic as it was. Then `review set-view-filter-categories@2024` and sign only if you agree.
+- **EE8 (c) - a filter made by hand, rolled back.** Same project. Manage > Filters: new filter
+  "HERON OR TEST", category Pipes, two rules on **System Classification** joined by **OR** - equals
+  Domestic Cold Water OR equals Domestic Hot Water. Then from the Heron folder:
+
+  ```bash
+  python mcp/client/heron_bridge_client.py fragment --session <pid> --write --set "filterNames=HERON OR TEST" --set "matchValue=contains Sanitary" --set categories= --set parameterName= --set newName= set-view-filter-categories
+  ```
+
+  **Pass:** refused, saying the filter *has 2 conditions*, and its readBack shows the two rules with **OR**.
+  **Fail:** it changes the filter, or the readBack says AND. Rolled back - nothing to undo.

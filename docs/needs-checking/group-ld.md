@@ -60,3 +60,15 @@ written: `CHANGE_ELEMENT_TYPE` reads PROVEN on its card, at version 2 - its `pro
 2026-11-02, on P1102 MEP (21,446 elements), Revit 2020, session 33624. So where this page calls a card named here
 DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the
 card. It is a card this group names in passing, not the one its rows prove.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit (J13, issue #999). **Nothing here was run.** `report-structural-connections` is PROVEN at version 2 (proof 2026-12-05, S1205 Blank, Revit 2024) - so LD5's LD2 half on Revit 2024 is already that proof; the rest is owed. Model: `steel-ld` (`%TEMP%\heron-work`, Revit 2020), never a working model. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`. A read: nothing to roll back.
+
+- **LD1 - Revit 2020, by hand.** As the row says: C1, C2, B1 framing into C1, W1 apart on Level 1. **Save a copy as `steel-le` now** (Group LE). Then Structure > Connection: CN1 between B1 and C1, CN2 (base plate) on C2's base. Save. Write down every type in Connection Settings and each connection's Properties.
+- **LD2 - Revit 2020, job file.** `python tools/batch-prove.py tools/jobs/ld-pk-steel-ld-revit2020-2026-11-21.yaml --release 2020 --session <pid>` (written for version 2; its note says what pass looks like).
+- **LD3 - the second route.** Nothing selected: `python mcp/client/heron_bridge_client.py fragment --in "steel-ld" report-structural-connections`
+  - PASS: CN1 and CN2 both; CN2 "joins 1" with its end; CN1's primary as its Properties show it; every type Connection Settings lists, with its use count, and the approval types. FAIL: a connection or type missing, or the primary the other way round.
+- **LD4 - a list nobody has.** `python mcp/client/heron_bridge_client.py fragment --in "steel-ld" report-structural-connections --set show=bolts`
+  - PASS: findings say "bolts" is neither connections nor types, and that bolts, plates and welds are not read. FAIL: an empty answer with no finding, or a made-up bolt list.
+- **LD5 - Revit 2024 or later.** LD2's pair is the card's proof (Revit 2024). Owed: LD3 above on a project made the same way in Revit 2024 - the same answers.

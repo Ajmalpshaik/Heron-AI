@@ -58,3 +58,38 @@ so no value from it is in this repository and none of it can be signed: D-30 wan
 | **ED4** | **Record, do not assume:** Heron VG Or's `catches` with its Visibility unticked | the count reads **0 or 1**. `filterList` calls a count "host element(s) drawn here"; if a view-scoped collector still counts an element a hidden filter hides, that wording is wrong for a HIDDEN filter and is to be fixed - write the number in [row 5b-480](../fragment-issues/section-5b-rows-476-500.md) **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 6 of `report-view-filters`.** `AUDIT_VIEW_FILTERS` (retired into `REPORT_VIEW_FILTERS`) moved on since this check was written. The count with Visibility unticked is read by the live card now. |
 | **ED5** | Revit 2021 or later (Snowdon Towers Sample HVAC's templated plans will do) | `filterList` in the dialog's order with **Enable Filter** on every row; on a view whose template owns the filters, the heading names the template; on a view whose template owns V/G, `modelCategoryList`'s heading names it too **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 6 of `report-view-filters`.** `AUDIT_VIEW_FILTERS` (retired into `REPORT_VIEW_FILTERS`) moved on since this check was written. The Revit 2021+ reading belongs to the live card. |
 | **ED6** | **Two sources disagree - look, do not assume.** The same model's Level 1 plan, the link's Display Settings left By Host View | whether the LINKED walls draw grey 128,128,128 and halftone. [`SET_CATEGORY_GRAPHICS`](../../brain/fragments/set-category-graphics/fragment.yaml)'s routing comment says a category override on a linked job *"greys nothing"*, the host having no walls; the 21S10 plan overrides 77 categories its host draws almost none of, and that is the plan's grey background. Write which is true in [row 5b-480](../fragment-issues/section-5b-rows-476-500.md) - it decides whether `modelCategoryList`'s heading, which says such an override still acts on linked models, stands |
+
+### Ready to run (2026-12-09)
+
+Written by J10 in a cloud session with no Revit - **nothing here has been run.** `report-category-overrides`
+is PROVEN at version 6 on Revit 2024 (Snowdon Towers Sample Architectural); `report-view-filters` at version
+6 on Revit 2020. Build "Heron VG Study Test" and "Heron VG Study Link" first, as the table above says, on
+**Revit 2020**. Both are reads: nothing is changed, no Keep box.
+
+- **ED1 - a job file, proof on another release (2020).**
+
+  ```bash
+  python tools/batch-prove.py tools/jobs/report-category-overrides-all-categories-2026-10-15.yaml --release 2020 --dry-run
+  python tools/batch-prove.py tools/jobs/report-category-overrides-all-categories-2026-10-15.yaml --release 2020 --session <pid>
+  ```
+
+  **Pass:** `PASS`, and in the run record: Walls in `modelCategoryList` grey 128,128,128, weight 1, halftone,
+  no "in view" count; Doors HIDDEN; the Ducts sub-category 255,0,0; Reference Planes HIDDEN; one group
+  *2 x Ducts: projection lines colour 0,0,255*. Negative: the four strings empty. **Fail:** any other verdict
+  or any of those rows missing.
+- **ED2 and ED4 - in the chat, "Heron VG Study Test" in front, Level 1 open.** Type: *"Report the view
+  filters on Level 1, full detail."* **Pass:** four rows in the Filters-tab order (on 2020 the heading says
+  the order cannot be read - compare by hand); Heron VG Supply catching 2; Heron VG Not Return's rule
+  *NOT System Classification contains 'Return'* catching 2; Heron VG Nothing catching 0; Heron VG Or
+  bracketed with OR, Visibility OFF. **ED4 - write down** Heron VG Or's count (0 or 1) on ED4 and row 5b-480.
+- **ED3 - a look against ED1 and ED2.** Open Visibility/Graphics on Level 1 and read each row of ED1 and ED2
+  against the Model Categories, Annotation Categories and Filters tabs. Then type: *"Report the category
+  overrides of Level 2, all categories."* **Pass:** each listed category says no override, no sub-category
+  or annotation rows. Then the same for a sheet: *"does not accept graphic overrides"*. **Fail:** any row
+  that differs from the dialog.
+- **ED5 - Revit 2024, Snowdon Towers Sample HVAC (a copy).** Open a plan that has a view template. Type:
+  *"Report the view filters on this view, full detail"* and *"Report the category overrides of this view, all
+  categories."* **Pass:** filters in the dialog's order, Enable Filter on every row, and the heading naming
+  the template where the template owns filters or V/G. **Fail:** a template-owned view not named so.
+- **ED6 - a look only.** "Heron VG Study Test", Level 1, the link's Display Settings By Host View: do the
+  LINKED walls draw grey and halftone? Write yes or no on ED6 and row 5b-480.

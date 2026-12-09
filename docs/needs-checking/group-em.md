@@ -77,3 +77,12 @@ Heron's Undo entry is open in it"*.
 | EM5 | 2024 | He left the box about two minutes: the answer came after 122 s, KEPT, recorded. The 60 s timeout half NOT RUN | **PASS** (first half) |
 | EM6 | 2027 | `try-once create-line-pattern` *Heron EM6 Centre*: Discard → `discard`, the model still saved at 9,813; again, Keep → `keep`, 9,814. One `Heron: create-line-pattern` undo entry | **PASS** on 2027 (2024 is EM1/EM2) |
 | EM7 | - | The add-in before the box was not installed anywhere | **NOT RUN** |
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+
+| Check | Type or run | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| EM5 | `python mcp/client/heron_bridge_client.py try-once OWNER:<a DRAFT MODIFY card>` on a saved scratch model; leave the Keep or Discard box open two minutes, then Keep. Then set `revit.askTimeoutSeconds = 60`, restart Revit, run it again and leave the box three minutes, then Discard | the command line; the model | first: the answer arrives, no *"still running"* at 60 s. Second: the command line says the box is still open and the run is not recorded; Discard still puts the model back | *"still running"* at 60 s, a run recorded while the box was open, or Discard not restoring the model |
+| EM7 | Only if an add-in older than the Keep or Discard box is installed somewhere: `try-once` against it. None is installed on the PC (row's note) - OWNER: run it, or say it is waived | the command line | *"older than the Keep or Discard box"*, ran as a preview, rolled back, nothing recorded, no box | a box, or anything kept |

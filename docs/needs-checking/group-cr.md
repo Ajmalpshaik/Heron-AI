@@ -52,6 +52,20 @@ So a pipe connector lies on `Conn A` and a duct connector on `Conn B`. Every run
 | **CR10** | the second route: the same connector selected in the Family Editor and deleted by hand, on a copy | The family ends the same as after CR1 kept |
 | **CR11** | CR1 on **Revit 2020** and **2027** | The same answers. `Document.Delete(ElementId)` reads the same 2020 to 2027 (api-surface) and compiles on all eight releases; not run there |
 
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run. The scratch family of "THE ARRANGEMENT" above in front; every row rolled back unless it says Keep. `remove-family-connector` is PROVEN, so batch-prove answers ALREADY on Revit 2020 - these are single `validate` lines. Prefix each with `python mcp/client/heron_bridge_client.py` and end it with `< /dev/null`.
+
+| # | Run | Pass | Fail |
+|---|---|---|---|
+| CR1 + CR2 | Revit 2020: `validate --in "<family>" --negative-in "<family>" --write --set "connectors=Conn A" --negative-set "connectors=Conn Middle" remove-family-connector` | as the CR1 and CR2 rows say | a second connector gone, or the negative removing anything |
+| CR3 | `validate --in "<family>" --write --set "connectors=Conn A, Conn Middle" remove-family-connector` | refused as a whole; Conn A connector still there | Conn A removed |
+| CR4 | In the chat: *"Add a second pipe connector on Conn A, then remove the connector on Conn A - roll it all back."* Then the same with the primary one's id | first refused naming both ids; second removes one, finding says no pipe connector reads primary | one removed silently on the first |
+| CR5 | `validate --in "<family>" --write --set connectors=all remove-family-connector` | every connector in `removed`; *"No connectors are left in the family."*; write down any extra id deleted | a connector left |
+| CR6 | In the chat: *"Link the two pipe connectors, then delete one of them - roll it back."* | a finding reads the partner NOT linked; write down whether Revit cleared it | partner still reads linked |
+| CR7 | With a scratch project in front: `validate --in "<project>" --write --set connectors=all remove-family-connector` | `notAFamily` true, refused, nothing deleted | anything deleted |
+| CR8 | In the chat: *"Report the family connectors."* | both connectors listed, unchanged | one missing - rollback failed (as BD1) |
+| CR10 | By hand, on a COPY: select the Conn A connector in the Family Editor, Delete | the family ends as after CR1 kept: duct connector only, Conn Dia still in Family Types | it differs |
+| CR11 | Revit 2027: `python tools/batch-prove.py tools/jobs/j7-cr-revit2027-2026-12-09.yaml --release 2027 --session <pid> < /dev/null` (fill `# OWNER:`). Revit 2020 is CR1 above | the same answers as CR1/CR2 | any difference |
+
 **Routing, measured 2026-10-07 on a scratch store - not proof.** *"delete the pipe connector from the family
 being edited"* - the sentence that found nothing on 2026-10-07 - resolves to it by identity; *"remove the
 connector from this family"*, *"delete the connector on Air Outlet"* and *"delete the selected connectors"*

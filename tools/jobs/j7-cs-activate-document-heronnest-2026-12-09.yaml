@@ -1,0 +1,35 @@
+# NEEDS-CHECKING Group CS (issue #980) - CS7, CS1's case of ACTIVATE_DOCUMENT on Revit 2027.
+# Written 2026-12-09 by J7, a cloud session with NO Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch     : Group CS's own scratch families in %TEMP%\heron-work\nest - "HeronNest_Car" and
+#                 "HeronNest_Tyre" (Revit 2024 files; opening them in 2027 upgrades them - save the
+#                 upgraded copies in a new folder nest-2027 and change both paths below to match).
+#                 HeronNest_Tyre IN FRONT, HeronNest_Car open behind it. Never Family1 or a working family.
+#   Revit       : 2027. activate-document is PROVEN on 2020 with a 2024 entry, so 2020 and 2024 read ALREADY.
+#   Ask to Keep : OFF          Changes : ON          Publish : OFF
+#   Command     : python tools/batch-prove.py tools/jobs/j7-cs-activate-document-heronnest-2026-12-09.yaml --release 2027 --dry-run
+#                 python tools/batch-prove.py tools/jobs/j7-cs-activate-document-heronnest-2026-12-09.yaml --release 2027 --session <pid>
+#
+# THE CASE (CS1). Positive: aimed at HeronNest_Car with HeronNest_Tyre in front - activated, wasAlready
+# false. Negative: a path no document was opened from - refused naming it, activated false.
+# The other two CS7 cards: save-document is PUBLISH and runs by the validate line the reused file
+# tools/jobs/ol-en-heronnest-car-revit2024-2026-11-21.yaml prints (--release 2020 and 2027); load-family's
+# 2027 record is Group CN's job (j7-cn-load-family-reload-2026-12-09.yaml) - CS3's case on 2027 is a
+# hand line in group-cs.md "Ready to run".
+model: "HeronNest_Tyre (in front) and HeronNest_Car (behind), scratch families upgraded to Revit 2027"
+
+defaults:
+  in: "HeronNest_Tyre"
+  setup: []
+
+jobs:
+  - fragment: activate-document
+    expect: activated
+    set:
+      # OWNER: the 2027 copy's full path - this is the 2024 file's path as the 2026-11-21 HeronNest job recorded it.
+      documentPath: 'C:\Users\AjmalAlavudheen\AppData\Local\Temp\heron-work\nest\HeronNest_Car.rfa'
+    negative-set:
+      documentPath: 'C:\nope\heron-missing-j7.rfa'
+    note: >
+      After the run, the window in front is the one Revit had before (the run is a proof) - write down which.

@@ -87,3 +87,25 @@ written: `ATTACH_WALLS` reads PROVEN on its card, at version 1 - its `proof` blo
 on Attach Walls Scratch 2026 (3,332 elements), Revit 2026, session 35148. So where this page calls a card named here
 DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the
 card. It is a card this group names in passing, not the one its rows prove.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**No job file is owed.** `attach-columns` is PROVEN at version 1 - signed 2026-11-14 on *P1102 STR*, Revit
+2020: column 122477 (*450mm*) attached at the top to floor 133345 (*Generic Concrete 300mm*). KD2's D-30 pair
+is that proof; striking KD2 against it is the owner's call.
+
+**The chat (KD0, KD1, KD3 to KD6).** Revit 2020, a **scratch copy** of *P1102 STR*, a section through
+column 122477 in front, Heron Settings **Ask to Keep on**.
+
+1. **KD3.** Select column 122477 alone. Type: *"attach the top of this column"*. PASS: nothing changed,
+   *No target was selected*. Then select it and floor 133345 and type *"attach both ends of this column to
+   the floor"*. PASS: nothing changed, *Attach takes one end at a time*.
+2. **KD4.** Select one column and the two beams framing into its top. Type: *"attach the top of this column
+   to the beam"*. PASS: nothing changed, the column in `left`, the answer naming both beams.
+3. **KD5.** Column 122477 and floor 133345: *"attach the top of this column to the floor"* - press
+   **Keep**; the same sentence again - PASS: nothing changed, the column *already done*; then *"detach the
+   top of this column"* - PASS: *top detached from Floors 133345*. Undo all three.
+4. **KD6 - kept, second route.** The first sentence of step 3, **Keep**. Select the column: Revit's Modify
+   Column shows **Detach Top/Base** available. Then **one** Undo detaches it.

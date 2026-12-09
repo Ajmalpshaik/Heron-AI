@@ -58,3 +58,26 @@ file is
 | **LN3** | *The wall - D-30 positive and negative, THE NEGATIVE FIRST.* The job file's second job, `--write`, rolled back | Negative, "1200 x 800 at 2500": nothing cut, refused *it would run off the wall's bottom or top*. Positive, "1200 x 800 at 900": `created` 1, `built` *A 1200 x 800 mm opening ..., its sill 900 mm above "Level 1", its centre 3000 mm along the wall*; the centred finding |
 | **LN4** | *Never guessed, refused by name.* Shaft with base "Level 0" top "Level 6"; corners "0,0,0; 1000,1000,0; 1000,0,0; 0,1000,0"; corners "0,0,0; 1000,0,0". Wall opening on a CURVED wall drawn for the purpose; on a curtain wall; `wallOpening` with a floor as host | The first refused naming both names and listing the three levels; the bow tie *crosses itself*; two corners *at least three*; the curved wall refused *not checked*; the curtain wall by name; the floor *`wallOpening` is a wall's* - nothing cut by any |
 | **LN5** | *The second route; what Revit does that only Revit can say.* Architecture > Opening > Shaft drawn by hand from "Level 1" to "Roof" over the same corners beside a kept one; Opening > Wall by hand at 1200 x 800, sill 900. Then, on a scratch copy only, `NewOpening(Wall, ...)` on a curved wall by a probe outside the repository | The two shafts and the two wall openings alike in Section 1 and an elevation, and counted by `SELECT_OPENINGS`; whether the Roof floor is cut; what Revit says to a curved wall - recorded, so the refusal can be kept or lifted |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`create-shaft-opening` (v1) and `create-opening` (v4) are PROVEN on Revit 2020 (P1102 MEP / P1102 STR), so on 2020 both answer ALREADY. On **Revit 2024** a D-131 run is allowed, but the 2026-11-02 file's wall job is refused (its setup step `select-by-category-name` is retired). A new file has the same two jobs and values, the setup through FILTER_ELEMENTS_BY_CATEGORY:
+
+```
+python tools/batch-prove.py tools/jobs/shaft-and-wall-opening-ln-j12-2026-12-09.yaml --dry-run --release 2024
+python tools/batch-prove.py tools/jobs/shaft-and-wall-opening-ln-j12-2026-12-09.yaml --release 2024 --session <pid>
+```
+
+Dry run 2026-12-09 (J12, no Revit): `2 job(s): 2 WOULD RUN` with `--release 2024`; `2 job(s): 2 ALREADY` without.
+
+- **LN1** - by hand, Revit 2024: `shaft-ln` as this group says (Level 1 / Level 2 at 4000 / Roof at 8000; floors 200 mm on Level 2 and Roof, 0,0 to 10000,10000; one straight 200 mm wall 0,0 to 6000,0, 3000 high; Section 1 looking north). Save under `%TEMP%\heron-work`.
+- **LN2, LN3** - the job command. PASS LN2: negative refused naming Roof (8000) above Level 1 (0); positive created 1, *1200 x 800 mm, 0.96 m2 - read back*; **record** `slabsCut` and each volume (if nothing was cut, look in Section 1 and record it). PASS LN3: negative *would run off the wall's bottom or top*; positive created 1, sill 900 above Level 1, centre 3000 along the wall, the centred finding.
+- **LN4** - refusals in the chat, Ask to Keep on, **Discard** if a box appears:
+  1. *"cut a shaft from Level 0 to Level 6 over 4000,4000 to 5200,4800"* - PASS: refused naming both and listing the three levels.
+  2. *"cut a shaft from Level 1 to Roof with corners 0,0,0; 1000,1000,0; 1000,0,0; 0,1000,0"* - PASS: *crosses itself*.
+  3. *"cut a shaft from Level 1 to Roof with corners 0,0,0; 1000,0,0"* - PASS: *at least three*.
+  4. A curved wall drawn for it, selected: *"cut a 1200 x 800 opening at 900 in this wall"* - PASS: refused *not checked*. Same on a curtain wall - refused by name. A floor selected - PASS: *`wallOpening` is a wall's*.
+  - FAIL for any: something cut.
+- **LN5** - by eye: Architecture > Opening > Shaft by hand Level 1 to Roof over the same corners beside a kept one, and Opening > Wall by hand 1200 x 800 sill 900. Compare in Section 1 and an elevation, and type *"select the openings"* - PASS: alike, both counted. Record whether the Roof floor is cut. The curved-wall `NewOpening` probe is outside the repository and the owner's call.
