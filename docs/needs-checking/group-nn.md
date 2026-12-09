@@ -44,3 +44,24 @@ at 45 degrees and read back; `throughMm` "0,0" with axis left-right refused, not
 Still open: NN1 and NN3 on the signed code - the proof ran another positive and another negative; NN5; NN6 as
 written - its first half ran with "0,0", not "300,0", and its second half not at all.
 *Written back 2026-11-12 from the card, in a cloud container (no Revit); nothing was run here.*
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit - nothing here has run. `CREATE_REFERENCE_PLANES` is PROVEN v2 (Revit 2020
+and 2024), so `batch-prove` answers ALREADY; the four rows are rolled-back command lines on the signed code.* The
+saved scratch family "Heron Link Angle Test", Revit 2020 (it already holds "Arrow Slope" at 30 and "Arrow Low" at
+-15). **Free this model** on the ribbon first.
+
+- **NN1 and NN3 together - a new pair, then a clash:**
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron Link Angle Test" create-reference-planes --write --set "axis=angle" --set "planes=NN Slope=20; NN Low=-25" --negative-set "axis=angle" --negative-set "planes=Arrow Slope=45" < /dev/null`
+  **Pass:** created 2, each at its angle through 0,0 (the names are new - NN1's own "Arrow Slope=30; Arrow Low=-15"
+  are kept in the family already); the negative (the cases file's "Arrow Slope=45") refused - already a plane at 30
+  degrees, nothing made, nothing turned. **Fail:** a plane made at 30, or the angles read back wrong.
+- **NN5 - version 1 unchanged:**
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron Link Angle Test" create-reference-planes --write --set "axis=left-right" --set "planes=Box Far=900" --negative-set "axis=left-right" --negative-set "planes=Box Left=-400" < /dev/null`
+  **Pass:** created 1 at X 900; the negative (the cases file's) refused naming where "Box Left" already is, nothing
+  made or moved. **Fail:** "Box Left" moved, or a second one made.
+- **NN6 - the two refusals:** the same command with `--set "axis=left-right" --set "planes=Box Far=900" --negative-set "axis=left-right" --negative-set "planes=Box Far=900" --negative-set "throughMm=300,0"`,
+  then with `--negative-set "axis=angle" --negative-set "planes=Bad Slope=30" --negative-set "throughMm=here"`.
+  **Pass:** both negatives refused, nothing made. **Fail:** a plane made through "300,0" with axis left-right, or
+  "here" read as a point.

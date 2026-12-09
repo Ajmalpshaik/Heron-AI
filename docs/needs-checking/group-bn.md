@@ -51,3 +51,10 @@ A new chat, Revit 2024 (BN5 on 2020), the metric Generic Model template open as 
 3. **BN3** - paste a hand **sketch** of an L plate 200 x 150 x 10 with two 14 mm holes, *"make a family of this"*. **Pass:** an L extrusion, two void extrusions cutting it, its volume dropping by the two holes.
 4. **BN4** - a picture of a valve handwheel or cone reducer with its sizes. **Pass:** a revolve from a half-section, not stacked extrusions; a round size labelled as a radius.
 5. **BN5** - BN2 again on Revit 2020. **Pass:** the same family and the same flex.
+Written in a cloud session with no Revit - nothing below has been run. Kept, ticked or struck: nothing. All five are a chat watching the `family-creation` skill - no job file can judge them. A fresh family from the template named, Heron connected, Changes on; the family thrown away after each row.
+
+- BN1 (Revit 2024): attach a PHOTO of a square ceiling diffuser with a round neck. Type only: *"Make a Revit family of this"*. Pass: it says back what it sees (Air Terminals, a square box, a round neck on top) and **asks for every size and name in one list before building**. Fail: it builds with sizes scaled off the photo.
+- BN2: answer the list - *"face 595 x 595 x 50, neck 250 diameter x 100, type 600 x 250, Supply Air"*. Press **Keep** on each step. Pass: built in the skill's order (category, parameters, values, planes, labels, box, neck through `CREATE_FAMILY_FORMS`, neck top locked, neck diameter labelled, connector, form list, flex at 795 x 795 with a 300 neck). Write down every place it strays.
+- BN3: attach a hand SKETCH of an L-shaped pipe support plate, 200 x 150, 10 thick, two 14 mm holes, sizes written on it. *"Make a Revit family of this"*. Pass: one L extrusion, two void extrusions, cut - volume drops by the two bores.
+- BN4: a picture of a turned part (valve handwheel or cone reducer), sizes given. Pass: one revolve from a half-section (`CREATE_FAMILY_FORMS`, kind=revolve), not stacked extrusions; a round size that is a parameter labelled, and it flexes.
+- BN5: BN2 on **Revit 2020**. Pass: the same family, the same flex.

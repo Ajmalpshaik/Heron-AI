@@ -25,6 +25,37 @@ Written in a cloud session with **no Revit; NOT RUN**. It replaces, for these tw
 cannot run as typed (`you`, `<you>`, FILL IN). Three `# OWNER:` lines name the files to confirm first. Its
 insert-views job replaces Group SF's SF6 run record - read that one first. `--dry-run` on 2026-12-09: 2 WOULD RUN.
 
+## The ready-to-run files of 2026-12-09 - issues #976 to #979, the family editor
+
+Written in a cloud session with **no Revit** for issues #976, #977, #978 and #979. **NOT RUN.** Most of these
+cards are already PROVEN on one release, so most files prove them again on the release they still lack
+([D-131](../../docs/DECISIONS.md)) and want the `--release` shown. The dry-run line is what each file printed
+with that flag. A value marked `OWNER-FILL-` is the model's own id or name: fill it first - the dry run does
+not catch one left in. What a job cannot settle (Keep box, Undo, a look in Revit) is in each group file's
+**Ready to run (2026-12-09)** block.
+
+| File | Flag | Groups | Dry run |
+|---|---|---|---|
+| [`add-family-connector-an-2026-12-09.yaml`](add-family-connector-an-2026-12-09.yaml) | none, then `--release 2024` once signed | AN12, AN13, AN18 | 1 WOULD RUN |
+| [`nested-family-br-revit2020-2026-12-09.yaml`](nested-family-br-revit2020-2026-12-09.yaml) | `--release 2020` | BR | 1 WOULD RUN |
+| [`nested-family-br-revit2024-2026-12-09.yaml`](nested-family-br-revit2024-2026-12-09.yaml) | `--release 2024` | BR | 2 WOULD RUN |
+| [`family-settings-shared-bs-revit2024-2026-12-09.yaml`](family-settings-shared-bs-revit2024-2026-12-09.yaml) | `--release 2024` | BS | 1 WOULD RUN, 1 WILL NOT RUN IN A BATCH (ADMIN) |
+| [`family-kinds-bv-revit2020-2026-12-09.yaml`](family-kinds-bv-revit2020-2026-12-09.yaml) | `--release 2020` | BV | 8 WOULD RUN |
+| [`family-kinds-bv-revit2024-2026-12-09.yaml`](family-kinds-bv-revit2024-2026-12-09.yaml) | `--release 2024` | BV | 4 WOULD RUN |
+| [`delete-family-parameters-by-revit2020-2026-12-09.yaml`](delete-family-parameters-by-revit2020-2026-12-09.yaml) | `--release 2020` | BY | 1 WOULD RUN |
+| [`switch-family-parameters-ca-revit2024-2026-12-09.yaml`](switch-family-parameters-ca-revit2024-2026-12-09.yaml) | `--release 2024` | CA | 1 WILL NOT RUN IN A BATCH (ADMIN) |
+| [`check-family-standards-cb-revit2024-2026-12-09.yaml`](check-family-standards-cb-revit2024-2026-12-09.yaml) | `--release 2024` | CB | 1 WOULD RUN |
+| [`create-family-document-cm-revit2027-2026-12-09.yaml`](create-family-document-cm-revit2027-2026-12-09.yaml) | `--release 2027` | CM7 | 1 WILL NOT RUN IN A BATCH (ADMIN) |
+| [`spring-release-cu-2026-12-09.yaml`](spring-release-cu-2026-12-09.yaml) | `--release 2027` | CU8 | 3 WOULD RUN |
+| [`freeform-release-cv-2026-12-09.yaml`](freeform-release-cv-2026-12-09.yaml) | `--release 2027` | CV7, CV14 | 2 WOULD RUN |
+| [`form-select-release-cw-2026-12-09.yaml`](form-select-release-cw-2026-12-09.yaml) | `--release 2027` | CW11 | 2 WOULD RUN |
+
+A job that WILL NOT RUN IN A BATCH is an ADMIN card: its dry run prints the `heron_bridge_client.py validate
+--allow-publish` command to type with **Admin** and **Changes** on. The BS and CA files write the same
+`add-family-parameters@2024` record - once one is signed the other says ALREADY. Earlier files these groups
+still use with a `--release` flag (`link-family-parameter-fcu-2026-09-28`, `family-constraints-2026-10-01`,
+`family-form-links-2026-10-01`, `family-symbols-arrays-2026-10-01`, `add-family-model-text-2026-10-12`) are
+named in the group blocks.
 ## The files of 2026-12-09 (J7) - owed checks of issues #980, #981 and #982
 
 Written in a cloud session with **no Revit; NOT RUN**. Every card they name is PROVEN, so each runs with

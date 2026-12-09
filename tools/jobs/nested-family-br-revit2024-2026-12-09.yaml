@@ -1,0 +1,69 @@
+# NEEDS-CHECKING Group BR, rows BR2 and BR3 on Revit 2024 (issue #977) - the
+# two cards that took the job, each PROVEN on Revit 2020 only, proved again on
+# 2024 (D-131):
+#
+#   lock-nested-family-to-planes  LOCK_NESTED_FAMILY_TO_PLANES  FRG-GEO-049, v4
+#   link-family-parameter         LINK_FAMILY_PARAMETER         v7 (took
+#                                 link-nested-type-parameter on 2026-11-01)
+#
+#     python tools/batch-prove.py tools/jobs/nested-family-br-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/nested-family-br-revit2024-2026-12-09.yaml --release 2024
+#
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN.
+#
+# REVIT 2024. A SCRATCH FAMILY, NEVER A SAVED FAMILY OF THE OWNER'S. Group BM's
+# arrangement "Heron Family Constraints Test" (Generic Model) plus, by hand or
+# through Heron (kept):
+#   - a Length TYPE parameter "Motor Width" holding 450;
+#   - a Work Plane-Based generic model "Heron Nested Box" - one type "300", a
+#     Length TYPE parameter "Width", its centre planes' Is Reference set to
+#     Center (Left/Right) and Center (Front/Back) - loaded and placed ONCE at
+#     the origin on Ref. Level.
+# That placed copy's id goes where NESTED-ID is written below
+# (REPORT_NESTED_FAMILIES, or Properties of the selected copy). THE DRY RUN
+# DOES NOT CATCH A PLACEHOLDER LEFT IN - fill it first.
+#
+# `write: true`: both legs run inside a transaction group and are ROLLED BACK.
+# LOOK at the family afterwards anyway (rollback failed once on this PC, BD1).
+# The FLEX half of BR3 and BR1's look in plan are in the group file's
+# "Ready to run (2026-12-09)" block, not here.
+#
+# With two Revits connected, add `--session <process id>` to both commands.
+
+model: Heron Family Constraints Test (Group BM's arrangement + Motor Width 450 + Heron Nested Box placed once), Revit 2024
+
+defaults:
+  in: "Heron Family Constraints Test"
+  write: true
+
+jobs:
+  # BR2
+  - fragment: lock-nested-family-to-planes
+    expect: locked
+    set:
+      # OWNER: the element id of the hand-placed Heron Nested Box copy
+      instance: "OWNER-FILL-NESTED-ID"
+      locks: "Center (Left/Right)=Center (Left/Right); Center (Front/Back)=Center (Front/Back)"
+    negative-set:
+      # OWNER: the same id as above
+      instance: "OWNER-FILL-NESTED-ID"
+      locks: "Center (Left/Right)=Center (Front/Back)"
+    note: >
+      Positive: two locks, padlocks closed when the copy is selected, its extent
+      unchanged. Negative: refused as planes facing different ways, nothing locked.
+
+  # BR3
+  - fragment: link-family-parameter
+    expect: changed
+    set:
+      family: "Heron Nested Box"
+      type: "300"
+      links: "Width=Motor Width"
+    negative-set:
+      family: "Heron Nested Box"
+      type: "300"
+      links: "Width=Show_Handle"
+    note: >
+      Positive: changed 1, the nested type's Width linked to Motor Width (450).
+      Negative: Show_Handle is a Yes/No (Group BM's family has it) - refused
+      naming both kinds, changed 0.
