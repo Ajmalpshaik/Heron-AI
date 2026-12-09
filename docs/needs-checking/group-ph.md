@@ -7,7 +7,7 @@
 
 ## Group PH - the skill runner's first runs: a job method's plan run whole, both legs, judged and signed by a person (2026-11-21)
 
-**Tracked as GitHub issue [#1196](https://github.com/Ajmalpshaik/Heron-AI/issues/1196) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1170](https://github.com/Ajmalpshaik/Heron-AI/issues/1170) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [FRAGMENT-ISSUES row 141](../fragment-issues/section-5-rows-126-150.md) - nothing could run a skill's
 whole plan, so no skill had ever been proved. Built 2026-11-21 in a cloud container with no Revit:
@@ -23,7 +23,7 @@ decide whether the judging is right.
 **The model is a SAVED scratch copy, never a working project.** Every change in a plan run is rolled back.
 PowerShell in the Heron folder, `--session <process id>` when two Revits are connected.
 
-**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1196).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. No skill proof is signed in `brain/skill-proofs/`. All four items stay owed.
+**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1170).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. No skill proof is signed in `brain/skill-proofs/`. All four items stay owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
@@ -53,7 +53,7 @@ records and draft as PH1 and would replace them.
    `python tools/run-skill.py tools/jobs/skills/ph3-stale-chain-plan.yaml --session <pid>`.
    It runs `list-categories` then `count-elements` expecting it - **not** `list-levels`, which leaves the levels
    as `elements` and would be counted rightly (row [5b-2192](../fragment-issues/row-5b-2192.md), issue
-   [#1913](https://github.com/Ajmalpshaik/Heron-AI/issues/1913)). *Pass:* step 2 refused - `chain_mismatch` or the
+   [#1911](https://github.com/Ajmalpshaik/Heron-AI/issues/1911)). *Pass:* step 2 refused - `chain_mismatch` or the
    add-in's own words - nothing counted, the plan stopped. *Fail:* any count. Record the add-in's words. Do not
    sign this draft.
 3. **PH4**: `python tools/run-skill.py tools/jobs/skills/ph4-change-mid-plan.yaml --session <pid>` - one grid

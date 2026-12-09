@@ -7,7 +7,7 @@
 
 ## Group KZ - which load cases, loads and boundary conditions a model has: `REPORT_STRUCTURAL_LOADS` (2026-11-01)
 
-**Tracked as GitHub issue [#998](https://github.com/Ajmalpshaik/Heron-AI/issues/998) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `report-structural-loads` went from version 1 to version 2 (PROVEN 2026-11-14) and then to version 3 on 2026-11-20. It is PROVEN at version 3 (proof 2026-12-05, Revit 2024, corrected 2026-12-09 - this line said DRAFT), so KZ2 on Revit 2020 is a further release and runs with `--release 2020` (D-131). KZ2 is not struck: the issue lists it as settled on the version 2 proof, and that proof is not the version 3 one.
 

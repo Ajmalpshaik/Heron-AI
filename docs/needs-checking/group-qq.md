@@ -9,7 +9,7 @@
 
 ## Group QQ - the rest of the night of 2026-11-24 on Revit 2024: nine MEP and view-filter cards on Night Ducts 1124, and two arrangements owed - NOT RUN (2026-11-24)
 
-**Tracked as GitHub issue [#1388](https://github.com/Ajmalpshaik/Heron-AI/issues/1388) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **LOCAL work - it needs Revit 2024 on the owner's PC.** A cloud session cannot run any of it.
 
@@ -25,7 +25,7 @@ and *Night Rig 1124* (no filters, no MEP), the negative document for two of the 
 taken from earlier models of the same template and are NOT checked on Night Ducts 1124** - the view names, whether
 the ducts are insulated, and the pipe segment names. Read them against the model before the run.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1388).** Read against `main` at `e6d56b1`. The nine cards of QQ2 are all PROVEN now, but on Revit 2020 and other models, by the night of 2026-11-26 and a run on 2026-12-02 - none on the Revit 2024 / Night Ducts 1124 this group asked - so QQ1 and QQ2 are not struck; QQ2's item says what is left of it. QQ3 is re-run on `report-category-overrides` version 6 and QQ4 on `report-level-elevations` version 8. Nothing is struck.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #906).** Read against `main` at `e6d56b1`. The nine cards of QQ2 are all PROVEN now, but on Revit 2020 and other models, by the night of 2026-11-26 and a run on 2026-12-02 - none on the Revit 2024 / Night Ducts 1124 this group asked - so QQ1 and QQ2 are not struck; QQ2's item says what is left of it. QQ3 is re-run on `report-category-overrides` version 6 and QQ4 on `report-level-elevations` version 8. Nothing is struck.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

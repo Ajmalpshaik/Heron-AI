@@ -1,0 +1,55 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group MI (docs/needs-checking/group-mi.md), issue #1003 - MI3:
+# ADD_AREA_BASED_LOAD, DRAFT version 2 (row 5b-1659).
+#
+#     python tools/batch-prove.py tools/jobs/j14-mi-electrical-mi-revit2024-2026-12-09.yaml --dry-run
+#     HERON_CLIENT_ID=heron-pc python tools/batch-prove.py tools/jobs/j14-mi-electrical-mi-revit2024-2026-12-09.yaml --session <pid>
+#
+# REVIT 2024. Ask to Keep OFF. Publish OFF. Every write is ROLLED BACK.
+#
+# THE MODEL: "electrical-mi" (%TEMP%\heron-work\electrical-mi\electrical-mi.rvt),
+# made on the 2026-11-14 night from Revit 2024's metric Electrical template:
+# five Generic - 200mm walls on Level 1 and a bounded space in each half;
+# plan "1 - Power". Never a working model.
+#
+# BY HAND FIRST - the reason MI3 came back POSITIVE EMPTY on 2026-11-14:
+# Revit makes electrical load areas only inside regions closed by Area Based
+# Load Boundary lines. Analyze > Area Based Load Boundary: draw a closed loop
+# round each of the two rooms on Level 1, in "1 - Power". Save.
+#
+# The 2026-11-14 file (electrical-mi-revit2024-2026-11-14.yaml) is NOT reused:
+# it ran version 1, and its setup names select-by-category-name, which is
+# DEPRECATED and refused as a step. The other MI3 cases (nothing selected;
+# density 40; other capitals) and MI5 are in group-mi.md's "Ready to run
+# (2026-12-09)" block.
+model: "electrical-mi scratch project (Revit 2024 metric Electrical template), two spaces on Level 1 inside Area Based Load Boundary lines"
+
+defaults:
+  setup: [filter-elements-by-category, set-selection]
+  write: true
+
+jobs:
+  - fragment: add-area-based-load
+    expect: areasAssigned
+    in: "electrical-mi"
+    set:
+      categoryName: "Spaces"
+      inViewOnly: "FloorPlan: 1 - Power"
+      loadType: "Office lighting"
+      density: "25"
+      loadClassification: "Lighting"
+    negative-set:
+      categoryName: "Walls"
+      inViewOnly: "FloorPlan: 1 - Power"
+      loadType: "Office lighting"
+      density: "25"
+      loadClassification: "Lighting"
+    note: >
+      MI3 on version 2. Negative - THE FIRST CASE TO RUN: the five walls, so
+      loadsAdded 0 and areasAssigned 0, each wall skipped "is not a space or
+      an electrical load area - left out" (the type itself is made,
+      typesAdded 1, and rolled back). Positive: typesAdded 1, loadsAdded 1,
+      areasAssigned 2, the type at 25 W/m2 - not 2.3 and not 269. areasAssigned
+      0 again means the boundary lines were not drawn or not closed - check
+      them before blaming the card. RECORD whether each load area sits inside
+      its space.

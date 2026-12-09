@@ -1,0 +1,62 @@
+# NEEDS-CHECKING Group CY (GitHub issue #988) - rows CY3 and CY8's Revit 2020 leg. Written 2026-12-09 in a
+# cloud session with NO Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   find-dates-in-views   FIND_DATES_IN_VIEWS   FRG-VIEW-098   version 2, PROVEN
+#
+# WHY THIS CARD. Group CY was written for LIST_DATES_ON_SHEETS, which was merged into FIND_DATES_IN_VIEWS
+# version 2 on 2026-11-01 and is DEPRECATED (no run name). Its sheets-only reading is version 2's
+# `sheetsOnly` switch. Version 2's proof (2026-11-02, Project2, REVIT 2024) ran its positive WITHOUT
+# sheetsOnly and its negative with it, so the sheets-only positive CY3 asks for was never run. The card is
+# PROVEN on 2024, so batch-prove says ALREADY there; on Revit 2020 it is a NEW RELEASE (D-131) and runs with
+# `--release 2020`, writing find-dates-in-views@2020 - never the proof's own record. The same run on Revit
+# 2024 is a by-hand `validate` line in group-cy.md's "Ready to run (2026-12-09)" block.
+#
+# MORNING-RUN NOTE
+#   Models        : two SCRATCH projects made by hand in Revit 2020 from its own default template (a 2024
+#                   file does not open in 2020), saved under exactly these titles and left OPEN TOGETHER -
+#                   CY1 and CY2 in group-cy.md, the same recipe as tools/jobs/list-dates-on-sheets-2026-10-10.yaml:
+#                     "Heron Sheet Dates"        sheets S-01 to S-04 with a title block. Typed ON the sheets
+#                                                (each SHEET the open view): S-01 "ISSUED 09 SEP 2026" and
+#                                                "REV A 22 Jul 2025"; S-02 "22/JUL/25" and "15 MAY 2026";
+#                                                S-03 "15 May 2026"; S-04 "09-09-2026", "31 SEP 2026",
+#                                                "2 OFF 300". One floor plan placed on S-04 with "01 JAN 2026"
+#                                                typed INSIDE the plan
+#                     "Heron Sheet Dates Empty"  sheets S-01 to S-03, each with "GENERAL NOTES" and
+#                                                "09-09-2026" typed on it; "09 SEP 2026" inside a floor plan
+#                                                placed on S-01; "22 JUL 2025" in a drafting view on no sheet;
+#                                                "15 May 2026" in S-02's Sheet Issue Date parameter
+#                   Never one of the owner's working models.
+#   Revit release : 2020 (pin its process id with --session). Revit 2027 (CY8's other half) is not on the
+#                   owner's PC as recorded on 2026-12-03 (tools/jobs/draft-night-e-revit2025plus-2026-12-03.yaml).
+#   Ask to Keep   : OFF or ON - a READ, nothing is changed. Publish: OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-cy-find-dates-sheets-only-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-cy-find-dates-sheets-only-revit2020-2026-12-09.yaml --release 2020 --session <the Revit 2020 pid>
+#                   python brain/heron_validate.py review find-dates-in-views@2020
+#                   (signing - `accept find-dates-in-views --release 2020 --by ...` - is the owner's, by hand)
+#
+# WHY THE NEGATIVE IS A DIFFERENT DOCUMENT. With sheetsOnly the card takes no selection and no other value,
+# so the only thing a negative leg can vary is the document. The empty project holds the SAME dates as the
+# positive, typed where a sheets-only read must not look. A version that read every view shows 09-SEP-2026
+# and 22-JUL-2025 there; one that read the other open document shows all three; one that read the title
+# block parameter shows 15-MAY-2026. Any of them is NEG NOT EMPTY.
+
+model: two scratch projects open together, Revit 2020 (Heron Sheet Dates, Heron Sheet Dates Empty)
+
+defaults:
+  setup: []
+
+jobs:
+  - fragment: find-dates-in-views
+    in: "Heron Sheet Dates"
+    negative-in: "Heron Sheet Dates Empty"
+    write: false
+    expect: uniqueDateCount
+    set: {sheetsOnly: true, onlySheetsGiven: false}
+    negative-set: {sheetsOnly: true, onlySheetsGiven: false}
+    note: >
+      CY3 (and CY8, Revit 2020). Positive: uniqueDateCount 3, and dateList, oldest first,
+      "22-JUL-2025 - 2 note(s) on 2 sheet(s): S-01, S-02  ||  15-MAY-2026 - 2 note(s) on 2 sheet(s):
+      S-02, S-03  ||  09-SEP-2026 - 1 note(s) on 1 sheet(s): S-01"; sheetsWithDateCount 3, sheetsRead 4,
+      notesOnSheets 8, sheetsWithNoDate "S-04", notesInViewsNotRead at least 1, and NO 01-JAN-2026 - it is
+      inside the plan. Negative: uniqueDateCount 0, dateList empty, sheetsRead 3, notesOnSheets 6,
+      notesInViewsNotRead at least 2, sheetsWithNoDate naming S-01, S-02 and S-03.

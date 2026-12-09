@@ -1,0 +1,51 @@
+# J8, 2026-12-09 - Group IJ rows IJ8 and IJ10's batch half (issue #984): labels copied by
+# copy-elements-between-documents (labels mode) on REVIT 2020.
+# Written in a cloud session with NO Revit. NOT RUN. Nothing here is signed.
+#
+# WHY A NEW FILE. copy-labels-from-family was merged into copy-elements-between-documents on 2026-11-01
+# and batch-prove refuses family-labels-ij-2026-10-21.yaml's line for it (row 5b-2137). The successor is
+# PROVEN at version 4 on Revit 2024 (Heron Repairs Test) with `labels` false, so label mode never ran.
+# On Revit 2020 it is a proof on another release (D-131, --release 2020) - and it runs label mode.
+#
+# MORNING-RUN NOTE
+#   Scratch families: Group IJ's four, in %TEMP%\heron-work\labels-ij, all open in ONE Revit 2020 -
+#                   Heron Label Test, Heron Label Seed (three labels, one per line), Heron Label Target
+#                   (Pipe Tag, no labels, saved) and Heron Duct Seed (a Duct Tag, one label). IJ0's Edit
+#                   Label note for the seed written down first.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   Commands      : (HERON_CLIENT_ID=heron-pc set)
+#     python tools/batch-prove.py tools/jobs/j8-ij-copy-labels-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-ij-copy-labels-revit2020-2026-12-09.yaml --release 2020 --session <pid>
+#     python brain/heron_validate.py review copy-elements-between-documents@2020
+#   Sign (owner only): python brain/heron_validate.py accept copy-elements-between-documents --release 2020 --by "Ajmal PS"
+#
+# PASS: positive copied 3 into Heron Label Target - read readBack before kept: kept is what Revit
+# actually carried. Negative (IJ8) - a Duct Tags seed for a Pipe Tags family: copied 0, Revit's own
+# rule quoted (Can't paste Labels across Families of different Categories), NOTHING WAS COPIED.
+# Both legs roll back: the target has no labels afterwards. IJ10's field-by-field Edit Label
+# comparison is the KEPT run - see group-ij.md, Ready to run.
+
+model: "Heron Label Target with Heron Label Seed and Heron Duct Seed open beside it (IJ0's scratch families), Revit 2020"
+
+defaults:
+  in: "Heron Label Target"
+  write: true
+
+jobs:
+  - fragment: copy-elements-between-documents
+    set:
+      sourceDocumentTitle: "Heron Label Seed"
+      labels: true
+      labelContains: "all"
+      placeAtMm: "0,5"
+    negative-in: "Heron Label Target"
+    negative-set:
+      sourceDocumentTitle: "Heron Duct Seed"
+      labels: true
+      labelContains: "all"
+      placeAtMm: "0,5"
+    expect: [copied, kept]
+    note: >
+      IJ8 (the negative) and IJ10's batch half (the positive): copied 3 from
+      the seed; from the Duct Tags seed copied 0 with Revit's rule quoted.

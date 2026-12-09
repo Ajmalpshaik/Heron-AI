@@ -8,7 +8,7 @@
 
 ## Group HK - one model, one chat at a time, and Free this model: D-141 (2026-10-18)
 
-**Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 [D-141](../decisions/D-141.md) (the owner's design, 2026-10-18) from
 [row 5b-1150](../fragment-issues/section-5b-rows-1126-1150.md). **What changed.** Every request carries
@@ -54,7 +54,7 @@ one run, which Heron does not have.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check above is still owed; write each result in its row above.*
+*Written by session J4 (a cloud session, no Revit) for issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899). Nothing here was run. Every check above is still owed; write each result in its row above.*
 
 **Setup:** the Setup paragraph above - one Revit, two saved scratch models *A* and *B* (OWNER: their file names), chat 1 and chat 2 opened after the add-in was deployed. Changes ON in Heron's Settings for HK8. The exact refusal and log wording is in each row above - compare word for word.
 

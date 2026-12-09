@@ -1,0 +1,112 @@
+# NEEDS-CHECKING Group BV on Revit 2024 (issue #977) - the cards the group
+# names that are PROVEN on Revit 2020 only, proved again on 2024 (D-131), on
+# the group's own cases ("Revit 2024 first"):
+#
+#   place-adaptive-points        BV4      create-opening (took
+#   report-family-type-catalog   BV10     create-family-host-opening) BV12
+#   divide-family-surface        BV21
+#
+# NOT HERE: set-family-settings (BV7, BV23) - its 2024 record is the BS file's,
+# tools/jobs/family-settings-shared-bs-revit2024-2026-12-09.yaml; once that is
+# signed BV7/BV23 are records by chat. set-family-light-source (BV18) - the row
+# says run Group IK for version 2. add-family-type-parameter (BV8) is DRAFT:
+# its proof is the job in draft-night-b-writes-nightrig-revit2020-2026-12-03.yaml.
+#
+#     python tools/batch-prove.py tools/jobs/family-kinds-bv-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/family-kinds-bv-revit2024-2026-12-09.yaml --release 2024
+#
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN.
+#
+# REVIT 2024. SCRATCH FAMILIES ONLY, each new from the metric template named,
+# saved once (%TEMP%\heron-work\bv2024) and left open:
+#   "Heron BV Adaptive"   Generic Model Adaptive, empty (BV4)
+#   "Heron BV Plain"      Generic Model, empty (BV4's negative)
+#   "Heron BV Catalog"    Generic Model, Length type parameters Width and Height,
+#                         a Text type parameter Description, three types
+#                         "600 x 400", "900 x 400", "1200 x 600" with those sizes
+#                         (BV10)
+#   "Heron BV Mass"       Mass, a box by CREATE_CONCEPTUAL_FORM - a 6000 x 3000
+#                         profile pushed 9000 mm, KEPT (BV21)
+#   "Heron BV Wall Host"  Generic Model wall based (BV12)
+#   "Heron BV Floor Host" Generic Model floor based (BV12's negative)
+# and one scratch PROJECT for the "not a family" negative - Project1, the
+# Revit 2024 scratch project of the 2026-10-03 proofs; any scratch project
+# will do, its title typed in its place.
+# OWNER: the box's form id where OWNER-FILL is written (REPORT_FAMILY_FORMS).
+#
+# `write: true` on every change: both legs ROLLED BACK. LOOK afterwards. The
+# RECORD halves (IsConceptualMassFamily, the catalog compared with Export
+# Family Types, six cells or six lines, whether a void cuts the wall) are the
+# group file's "Ready to run (2026-12-09)" block.
+
+model: six scratch families from the metric templates (Heron BV ...) and Project1, Revit 2024
+
+defaults:
+  write: true
+
+jobs:
+  # BV4
+  - fragment: place-adaptive-points
+    in: "Heron BV Adaptive"
+    negative-in: "Heron BV Plain"
+    expect: pointIds
+    set:
+      points: "0,0,0; 1000,0,0; 1000,1000,0; 0,1000,0"
+      pointKind: "placement"
+    negative-set:
+      points: "0,0,0; 1000,0,0; 1000,1000,0; 0,1000,0"
+      pointKind: "placement"
+    note: >
+      Positive: points 1 to 4 in that order, read back. Negative: the plain
+      Generic Model refused before anything is made.
+
+  # BV10
+  - fragment: report-family-type-catalog
+    write: false
+    in: "Heron BV Catalog"
+    negative-in: "Project1"
+    expect: catalogText
+    set: {}
+    negative-set: {}
+    note: >
+      Positive: a catalog with the three types and their values. Negative: in a
+      project, refused as not a family, nothing else returned.
+
+  # BV21
+  - fragment: divide-family-surface
+    in: "Heron BV Mass"
+    expect: surfaceId
+    set:
+      # OWNER: the box's form id (REPORT_FAMILY_FORMS)
+      form: "OWNER-FILL-box form id"
+      face: "front"
+      uGrid: "6"
+      vGrid: "3000 mm"
+      pattern: ""
+    negative-set:
+      # OWNER: the same id
+      form: "OWNER-FILL-box form id"
+      face: "nowhere"
+      uGrid: "6"
+      vGrid: "3000 mm"
+      pattern: ""
+    note: >
+      Positive: the front face divided, gridline counts reported. Negative: a
+      face that is not one of the box's - refused, nothing divided. (BV21's own
+      negative - the same face again, refused as already divided - needs the
+      first division KEPT: by chat.)
+
+  # BV12
+  - fragment: create-opening
+    in: "Heron BV Wall Host"
+    negative-in: "Heron BV Floor Host"
+    expect: openingId
+    set:
+      shape: "rect -300,600 300,1200"
+      perpendicularFace: false
+    negative-set:
+      shape: "rect 0,0 100,100"
+      perpendicularFace: false
+    note: >
+      Positive: an opening hosted by the template's wall, X -300 to 300, Z 600 to
+      1200. Negative: the floor based template refused, naming the void route.
