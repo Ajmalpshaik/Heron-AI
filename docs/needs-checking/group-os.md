@@ -83,3 +83,65 @@ has said yes for that run.** Read the document name on every reply.
 | Row | Result |
 |---|---|
 | OS10, run 2026-11-26, positive | **PASS on a fresh conversation** - `find-dates-in-views` with `setup: create-text-note`: bound *"elements from create-text-note as 'created' (1)"* in both phases, `datesFound` 1 then 0 (the numeric month refused by design). `edit-text-values` with `--keep-chain`, under a fresh `HERON_CONVERSATION_ID`: bound *"elements from create-text-note as 'created' (1)"*, `changed` 1, no cast error; negative `changed` 0. **But under a conversation that had earlier run `report-level-elevations`, the same `--keep-chain` run's positive bound "elements from create-text-note (4)" - the four LEVELS from that earlier read - and refused "not one of the 4 element(s) handed in carries a field called 'Text'".** Recorded as row [5b-2056](../fragment-issues/row-5b-2056.md), added to issue [#933](https://github.com/Ajmalpshaik/Heron-AI/issues/933). **The negative as written** (the setup run as a dry run first, `chain_taken_back`) was **NOT RUN**. |
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit (session J18, issue [#1104](https://github.com/Ajmalpshaik/Heron-AI/issues/1104)). **Nothing here has been run.** Every card these rows use is PROVEN, and `batch-prove` sends no PROVEN card (it answers `ALREADY`), so there is **no new job file**: the command-line rows below are single `validate` or `fragment` runs, every one rolled back, and the rest are the chat and your eyes. **Before any row:** `python tools/heron-ready.py` on `main`, restart Revit, scratch copies only under `%TEMP%\heron-work`, never a job model. Set `HERON_CLIENT_ID` on every command; read the document name and the binding note on every reply. A value in `<OWNER: ...>` is a model fact nobody recorded - fill it before the run. Write each result into the table above.
+
+**OS1, OS2, OS3 (and golden cases G-09, G-10, G-11, G-17)** - *Heron D3 move test* (`%TEMP%\heron-work\d3`), with `or-template-twin.rvt` (a new project from the same default template) open beside it, Revit 2024 or later for OS3.
+- **OS1.** Chat: *"move all duct fittings in this model up 200 mm"* - read the preview (935), Keep. **Pass:** `move_failed`, *"Revit would not let it through: ..."* with Revit's words and a count, then *"The move was rolled back completely ..."*; one fitting's elevation in Properties unchanged. **Negative:** select the three ducts G4 moved, *"move these up 200 mm"*, Keep - `moved 3`, no *"would not let it through"*; Ctrl+Z.
+- **OS2.** Open `%APPDATA%\Heron\audit\audit-<yyyyMM>.jsonl` after OS1. **Pass:** the move's line (`elements`, `documentId`, `undoEntry`) and the dispatcher's line (`session`, `ms`) carry the SAME `wf-...`, for the kept move and for the refused one. **Fail:** an id on one line alone.
+- **OS3.** In *Heron D3 move test* ask the duct move as a preview, click `or-template-twin` to the front, then Keep. **Pass:** `document_not_in_front`, naming both, *"Nothing was changed."* - never `model_moved_on`. **Negative:** click back, ask again, Keep - it moves; Ctrl+Z. Then the two-copies case (copy the .rvt to a second folder, open both) and the Save As case exactly as the row writes them - **pass** `document_other_file` with both paths, never *"closed"*.
+
+**OS4, OS5, OS7, OS15 - any small saved scratch model.**
+- **OS4.** *Ask to Keep* ON. Chat: *"duplicate the wall type Generic - 200mm as OS4 Test"*; leave the Keep box open past `revit.askTimeoutSeconds` (300 s as installed). **Pass:** reply `awaiting_modeller` with `workflow wf-...`; press Keep; chat: *"show the run record for wf-..."* - KEPT. **Negative:** the same answered at once - an ordinary kept answer with `run`, no `awaiting_modeller`. Ctrl+Z both.
+- **OS5.** In Heron's Settings set `revit.operationTimeoutSeconds` low (say 5 s); chat: the longest read the model has (*"list every element's parameters on Level 1"*). **Pass:** `still_running` with `workflow wf-...`, and the audit line later carries the same id. **Negative:** timeout back to 60 s, the same read - answered. Put the setting back.
+- **OS7.** Keep a small change from the chat, Ctrl+Z in Revit, chat: *"show the run record for <run>"*; Ctrl+Y, ask again. **Pass:** *"UNDONE in Revit at ..."*, then *"Undone and then REDONE ..."*. **Negative:** after a keep, make an edit by hand, Ctrl+Z only that - no UNDONE, and the add-in log's *Undo guard* line names Heron's keep's state.
+- **OS15.** *Ask to Keep* ON, keep a change through the box, Ctrl+Z, open `%LOCALAPPDATA%\Heron\logs\addin-<date>.log`. **Pass:** the *Undo guard: undo [...]* line names what Revit reported and the state is *undone*, not *unsure* - write down the names. **Negative:** *Ask to Keep* OFF, the same change - the line names *"Heron: <card>"* alone.
+
+**OS6, OS8, OS9, OS12, OS14 - the chat, with one value or rig each.**
+- **OS6.** Chat, as a dry run: *"try a dry run of <a MODIFY card> with <a value its C# throws on>"* - `<OWNER: pick the card and value from its own refusal list>`; then a read that throws. **Pass:** the write refusal carries `rolledBack` true and `rollbackReported` true; the read refusal carries `elementsCounted`. **Negative:** the same card with a needed value left out - `needs_request_values`, neither field.
+- **OS8.** Only if a model gives one: the largest read the biggest scratch model makes (*"read every parameter of every element"*). **Pass:** over 16 MiB - `reply_too_large`, *"its answer is <N> MB ..."*, `replyBytes` above `limitBytes`. **Negative:** the same narrowed to one category - answered whole. Write down the largest real answer seen.
+- **OS9.** Save one small project as `%TEMP%\heron-work\or\a\Twin.rvt` and `...\or\b\Twin.rvt`; try to open both in one Revit (write down whether Revit allows it - if not, the row stops there). With `a` in front, `HERON_CONVERSATION_ID=os9`: `python mcp/client/heron_bridge_client.py fragment filter-elements-by-category --set category=Walls`; bring `b` in front with `activate-document`; then a consumer with `expect_from` naming that filter. **Pass:** refused, nothing carried in `b`. **Negative:** both steps in `a` - binds *"elements from filter-elements-by-category"*.
+- **OS12.** Chat: *"read CREATE_ASSEMBLY"* (a `revit_read`). **Pass:** `needs_write_path`, *"This fragment opens its own transactions inside Heron's ..."*, no *edit modes*; and on a dry run of it the binding note names *"Heron's failure discipline, for the transactions the fragment opens itself"*. **Negative:** a read card with no such need - no such line.
+- **OS14.** A MODIFY change Revit refuses with an Error at commit (E21's case, *"Constraints are not satisfied"*: `<OWNER: E21's arrangement is archived - read it from docs/needs-checking-archive>`), once as a dry run and once asked to keep. **Pass:** both refuse with the same *"Revit would not let it through"* words and count, both say the rollback was confirmed. **Negative:** a change Revit accepts - dry run rolls back, kept run keeps (Ctrl+Z).
+
+**OS10 negative only** (its positive passed 2026-11-26) - *P1102 MEP* in front, one conversation for both commands:
+
+```bash
+export HERON_CLIENT_ID=os10 HERON_CONVERSATION_ID=os10-neg
+python mcp/client/heron_bridge_client.py fragment create-text-note --write --set "view=Callout of Level 1 HVAC WSHP TYP" --set at=0,0,0 --set "noteText=ISSUED 09 SEP 2026" --set "textTypeId=1.5mm Arial"
+python mcp/client/heron_bridge_client.py validate --in "P1102 MEP" --out "$TEMP/heron-work/os10/edit-text-values.json" --write --keep-chain --set field=Text --set mode=replace --set text=SEP --set replacement=OCT --negative-set field=Text --negative-set mode=replace --negative-set text=ZZZNOTHINGHERE --negative-set replacement=OCT edit-text-values
+python mcp/client/heron_bridge_client.py release
+```
+
+**Pass:** the second command is refused `chain_taken_back`, nothing bound. **Fail:** it binds the note the dry run made.
+
+**OS13 and OS17 - the Snowdon copy with its links. OS13 needs your yes first.**
+- **OS17 (chat).** Changes ON. Select one link placement, chat: *"delete this link"*. **Pass:** `link_delete_refused`, *"Heron does not delete a Revit link from a chat yet ... Nothing was deleted ..."*; Manage Links shows every link loaded; no undo entry. **Negative:** *"delete this duct"* with one plain duct selected - the Delete box comes, Delete removes it; Ctrl+Z.
+- **OS13 (command line, rolled back, only after your yes).** First without `expectedCount` - it stops before the delete and names Revit's count; then again with that count:
+
+```bash
+export HERON_CLIENT_ID=os13
+python mcp/client/heron_bridge_client.py fragment delete-elements --write --set "elements=<OWNER: one link TYPE's element id>" --set "expectedCount=<OWNER: the count the first run named>"
+```
+
+  **Look at:** Manage Links after the rollback; then unload one link by hand and Ctrl+Z, and Manage Links again. **Write down** for each whether the link shows loaded, and Heron's reply. **Negative:** the same command with one plain duct's id - restored, re-read.
+
+**OS18 - the row's own instruction no longer runs:** `place-accessory-on-run` was re-signed PROVEN v3 on 2026-12-05, so `batch-prove tools/jobs/stale-reprove-2026-12-03.yaml --only place-accessory-on-run --dry-run` answers `ALREADY` and sends nothing (seen 2026-12-09). Run the same job by hand instead - *Night Rig 1126*, Revit 2020, rolled back:
+
+```bash
+export HERON_CLIENT_ID=os18
+python mcp/client/heron_bridge_client.py validate --in "Night Rig 1126" --out "$TEMP/heron-work/os18/place-accessory-on-run.json" --write --setup filter-elements-by-category --setup set-selection --setup load-family --set "categories=Ducts" --set "inViewOnly=Callout of Level 1 HVAC WSHP TYP" --set "familyPath=C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Duct/Accessories/Dampers/M_Fire Damper - Rectangular - Simple.rfa" --set reload=false --set overwriteValues=false --set "accessorySymbol=M_Fire Damper - Rectangular - Simple: Standard" --set positionAlong=0.5 --negative-set "categories=Duct Fittings, Air Terminals" --negative-set "inViewOnly=Callout of Level 1 HVAC WSHP TYP" --negative-set "familyPath=C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Duct/Accessories/Dampers/M_Fire Damper - Rectangular - Simple.rfa" --negative-set reload=false --negative-set overwriteValues=false --negative-set "accessorySymbol=M_Fire Damper - Rectangular - Simple: Standard" --negative-set positionAlong=0.5 place-accessory-on-run
+```
+
+**Pass:** *"elements from the selection (N)"* and beside it the 5b-2165 line (*"... not 'created' from load-family ..."*), `placed` above 0. Write down N, `placed`, `notARun`. **Negative, as the row writes it:** OS16's positive 1 again (`move-annotation` behind `--setup create-text-note --keep-chain`, a furniture selection left in Revit) - still *"elements from create-text-note as 'created' (1)"*, no 5b-2165 line; and the command above with `--setup load-family` alone and nothing selected - the family binds *as 'created'*, as before.
+
+**OS19 - Revit 2024**, a family saved under `%TEMP%\heron-work\da\r2024\` (a folder starting `r`, one starting `h`):
+
+```bash
+export HERON_CLIENT_ID=os19
+python mcp/client/heron_bridge_client.py validate --out "$TEMP/heron-work/os19/activate-document.json" --set "documentPath=<OWNER: the .rfa path typed with BACKSLASHES>" --negative-set "documentPath=<OWNER: the same path, one letter wrong>" activate-document
+```
+
+**Pass:** `activated` true (or `wasAlready`), the family in front, the `--out` file's findings naming the path with every backslash. **Negative:** the wrong path refused *"There is no file at ..."* naming it whole; then the same file by forward slashes opens. Keep the `--out` file; write down release, build and add-in commit.

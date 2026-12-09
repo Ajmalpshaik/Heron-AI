@@ -1,0 +1,56 @@
+# NEEDS-CHECKING Group PE, PE2 - REPORT_CONNECTORS version 5 (PROVEN
+# 2026-12-02 on Revit 2020, Heron Prove Project) on PE0's round duct,
+# rectangular duct and lighting fixture. Written 2026-12-09 by session J20
+# in a cloud session with NO Revit. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/j20-pe2-report-connectors-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j20-pe2-report-connectors-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# WHY --release 2024: the card is PROVEN on Revit 2020, so without the flag
+# batch-prove answers ALREADY. On Revit 2024 it has no record (D-131).
+#
+# THE DRY RUN SAYS REFUSED UNTIL PE0 IS DONE: both `elementIds` read FILL IN
+# (row 5b-2155). PE0 records the ids - Group PE's file, PE0's row.
+#
+# THE MODEL needs the owner's own name, so `in:` is left out and the job runs
+# on the model in front of the Revit given to --session: Group PE's SAVED
+# scratch copy of Project1, opened in Revit 2024 as a copy (never upgrade the
+# Revit 2020 file), holding PE0's round duct with both ends open, a
+# rectangular duct and a lighting fixture with an electrical connector. Never
+# a working model.
+#
+# THE ARRANGEMENT: filter-elements-by-id (READ, PROVEN) binds the ids typed -
+# typed ids are taken on a read only - and set-selection makes them Revit's
+# selection, which is what this card reads (row 5b-1971: a typed list of ids
+# is never read by the card itself). The binding note must read
+# `elements from the selection (3)` (rule 5).
+#
+# THE D-30 PAIR. Positive: PE2's three ids together - the fixture's "no
+# profile" entry is read in the same answer. Negative: a DIFFERENT selection
+# with no connector at all - one wall (rule 3, never an empty selection).
+# A read: nothing changes.
+
+model: "Group PE's scratch copy of Project1 with PE0's round duct, rectangular duct and lighting fixture, opened in Revit 2024 - in front"
+
+defaults:
+  setup: [filter-elements-by-id, set-selection]
+
+jobs:
+  - fragment: report-connectors
+    expect: connectorMeasurements
+    set:
+      # OWNER: PE0's three ids as Revit shows them - round duct, rectangular
+      # duct, lighting fixture - digits only, commas between.
+      elementIds: "FILL IN"
+    negative-set:
+      # OWNER: the id of one wall in the same copy.
+      elementIds: "FILL IN"
+    note: >
+      PE2. Negative (the wall): noConnectors names it, every dictionary 0
+      entries. Positive: the round duct's connectorMeasurements hold
+      <id>/1/diameterMm and <id>/2/diameterMm at its size, xMm yMm zMm at each
+      end and a facing vector of length 1; connectorKinds <id>/1 "DomainHvac
+      ..., Round". The rectangular duct: widthMm and heightMm, no diameterMm.
+      The fixture: a connectorKinds entry with "no profile", its position and
+      facing, and NO diameterMm, widthMm or heightMm - never a size of 0.
+      Compare one duct's numbers with its Properties palette.
