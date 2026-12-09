@@ -65,3 +65,19 @@ written: `REPORT_FAMILY_FORMS` reads PROVEN on its card, at version 5 - its `pro
 where this page calls a card named here DRAFT, or says nothing has run in Revit, that was true when it was written and
 is out of date as a statement about the card. Whether EI1 to EI8 were what that proof ran is NOT sorted here: for the
 owner.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+
+Make the scratch project and two families first, as this group says (Revit 2020 first). After the add-in is rebuilt and deployed for EI3-EI5. `report-open-documents` has no batch job by design ([tools/jobs/README.md](../../tools/jobs/README.md), *Cards with no batch job*): its negative changes the open documents between legs, so `validate`'s own NEGATIVE CASE pause does EI1 and EI2 in one record.
+
+| Check | Type or run | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| EI1 + EI2 | `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate report-open-documents --out brain/proof-drafts/runs/report-open-documents.json` with the unsaved Furniture family in front. At *NEGATIVE CASE ... press Enter*: close both families (FamilyN without saving), bring the project to the front, press Enter | `count`, `documents`, `familyCount`, `familyList`, the finding | EI1: `count` 1, `familyCount` 2, `familyList` one whole line, FamilyN `[ACTIVE]` NEVER SAVED, the Saved family with its .rfa path, a Ctrl+S finding. EI2: `familyCount` 0, `familyList` empty, no NEVER SAVED finding, project as in EI1 | anything listed or invented in the negative; `familyList` cut short |
+| EI3 | In a chat, *Heron Open Docs Saved* in front: *list the forms in this family* with no values (`revit_read REPORT_FAMILY_FORMS`), then the same with `which=all` | the two answers and the first binding note | both `formCount` 2, `scanned` 2; note reads `which not given - "all", the card's own default (optional)` | refused for a missing value |
+| EI4 | Same session, *Heron Open Docs Project* in front, the same ask with no values | `notAFamily`, `formCount` | `notAFamily` true, `formCount` 0 | anything read from the project |
+| EI5 | EI1 and EI3 again on Revit 2024 and on 2027 | the same fields | the same answers | any difference - write which release |
+| EI6 | View > Switch Windows; Ctrl+S in FamilyN | the window list; what Ctrl+S opens | the same windows as EI1; Ctrl+S opens Save As | a different list, or Ctrl+S saves in place |
+| EI7 | *Observation.* In a project, Edit Family on a loaded family, then *which documents are open?* | what `familyList` says of that family | write down its .rfa path or NEVER SAVED - either is a result | - |
+| EI8 | *Watching.* Ask a chat for a large fixed-family build in a never-saved family | before the first write | asks once for Ctrl+S, then not again | no ask, or asks again |

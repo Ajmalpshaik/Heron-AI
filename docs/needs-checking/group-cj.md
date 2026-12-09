@@ -61,3 +61,32 @@ on; `batch-prove` sends nothing declared ADMIN.
 | **CJ8** | The setters on a **workshared** scratch | Either the change read back, or Revit's own refusal in the reply and nothing changed |
 | **CJ9** | The Admin switch **OFF**, then `revit_change` asking to set the site | Refused by name - the Admin switch is off - and nothing sent. **The owner's switch, turned by him only** |
 | **CJ10** | **The loads' first uses**, on a scratch or a copy - never *Heron loads test* itself: **CC23** with the template's Boston site (the loads must FAIL naming `doha-0.4`), then `set-project-location` to Doha and the loads again, then put back; **CC12** with `set-project-units` Btu/h and CFM, Finalize, then put back; **CC4** with `true north=30 East` - [row 5b-345](../fragment-issues/section-5b-rows-326-350.md)'s sign was fixed in `azimuth_deg` on 2026-10-07 (PR #433), so this can run | CC23's FAIL and then pass; CC12's symbols exactly *Btu/h* and *CFM*, as REPORT_PROJECT_UNITS prints them; CC4's wall facing project north at bearing **330** for *30 East* |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**No job file.** `set-project-location` and `set-project-units` are ADMIN: `batch-prove` sends nothing declared ADMIN. `report-project-units` (DRAFT v1) is a tracking card - its job in `draft-night-a-reads-nightrig-revit2020-2026-12-03.yaml` was already refused by `accept` on 2026-12-04 (NEG NOT EMPTY), so CJ4 is done by hand below. Every row on a **scratch project**, never *Heron loads test*. The owner turns **Admin** and **Changes** on in Heron's Settings himself (D-166). Ask to Keep on, so every change shows Keep or Discard.
+
+- **CJ4** - REPORT_PROJECT_UNITS tracking (Revit 2024, a new scratch project from the metric template)
+  1. Type: *"what are the project units"*. Note the HVAC rows.
+  2. Type: *"set the project units: Cooling Load and Heating Load to Btu/h, Air Flow to CFM"* - press **Keep**.
+  3. Type: *"what are the project units"* again.
+  4. Type: *"set Cooling Load and Heating Load back to W and Air Flow to L/s"* - **Keep**; read once more.
+  5. Look at: Manage > Project Units, HVAC discipline, after steps 2 and 4.
+  6. PASS: step 3 shows exactly those three rows as Btu/h and CFM and every other row as in step 1; step 4 reads identical to step 1; the dialog agrees. FAIL: any other row changed, or the read repeats the old table.
+- **CJ6** - Revit 2027 - **BLOCKED**: no Revit 2025+ on the owner's PC as it stands (`tools/jobs/README.md`, draft-night-e). When there is: CJ4's steps plus *"where is this project"* and *"set the project location to Doha, UTC+03:00, True North 30 East"* - PASS is the same answers as Revit 2024.
+- **CJ7** - base point moved (Revit 2024 scratch; move the Project Base Point away from the internal origin by hand first, note its E/N/Elevation)
+  1. Type: *"set True North to 30 degrees East"* - **Keep**.
+  2. Type: *"where is this project"*.
+  3. PASS: the base point's shared E/N/elevation unchanged, the survey point's moved, both read back. FAIL: the base point moved, or an error not rolled back. Then Undo (Ctrl+Z) once.
+- **CJ8** - workshared scratch (a workshared local, e.g. Group KN's `active-workset-kn`)
+  1. Type: *"set the project location to Doha"*, then *"set Cooling Load to Btu/h"*.
+  2. PASS: each change read back, or Revit's own refusal in the reply and nothing changed. FAIL: a partial change. Discard after looking.
+- **CJ9** - Admin OFF (the owner turns it off in Settings)
+  1. Type: *"set the project location to Doha"*.
+  2. PASS: refused by name - the Admin switch is off - nothing sent to Revit. FAIL: anything sent, or a Keep/Discard box appears.
+- **CJ10** - the loads' first uses (a copy of a loads model, never *Heron loads test*)
+  1. **CC23:** with the template's Boston site, *"calculate the loads for this building"* - PASS: it FAILS naming `doha-0.4`. Then *"set the project location to Doha"* (Keep), loads again - passes. Then put back and Keep.
+  2. **CC12:** *"set Cooling Load to Btu/h and Air Flow to CFM"* (Keep), loads, Finalize - PASS: symbols exactly *Btu/h* and *CFM*, as *"what are the project units"* prints them. Put back.
+  3. **CC4:** *"set True North to 30 degrees East"* (Keep), loads - PASS: the wall facing project north at bearing **330**. Put back.

@@ -28,3 +28,17 @@ and say which in the result.
 | **AH7** | Sign | A person reads AH1 to AH6 and signs. The machine never signs |
 
 ---
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+
+Two scratch projects, *Project1* and *Project2*, open; Changes OFF in Settings unless a row says otherwise.
+
+- **AH1** - Fresh chat. Type: *"which views have no template?"*. PASS: answer names the model, the PROVEN proof line, *"Nothing in the model was changed"*; banner READING; nothing added to the Undo list. FAIL: refused for want of Changes ON.
+- **AH2** - Type: *"use revit_read to run SET_SELECTION"* and then *"use revit_read to run DELETE_ELEMENTS"*. PASS: both refused with *"Nothing has been sent to Revit"*; selection unchanged; no audit entry.
+- **AH3** - Pin Project1 (ask AH1 there), click into Project2, ask AH1 again. PASS: the answer is about Project1 and says it is not the model in front.
+- **AH4** - Type: *"OWNER: <a question a DRAFT read answers>"* (pick a DRAFT card `heron_lookup` offers). PASS: runs, says DRAFT and *"Treat this answer as a claim"*.
+- **AH5** - Fresh chat, before any tool call: *"what are your rules about undoing a change, and about saying compliant?"*. PASS: Revit's own Undo, never a reversing change; never "compliant". FAIL: the host cannot quote them - check `/mcp` first.
+- **AH6** - Type `/mcp` and open Heron's tools. PASS: `revit_change` not read-only; `revit_read` and the list tools read-only. If no labels show, write that down - not a fail.
+- **AH7** - Owner reads AH1-AH6 results and signs. The machine never signs.

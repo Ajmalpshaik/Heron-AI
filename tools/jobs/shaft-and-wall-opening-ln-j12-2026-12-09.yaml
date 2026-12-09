@@ -1,0 +1,61 @@
+# NEEDS-CHECKING Group LN (issue #996) - CREATE_SHAFT_OPENING and CREATE_OPENING's wall opening on THIS
+# GROUP'S "shaft-ln" model, LN2 and LN3. Written 2026-12-09 by session J12 in a cloud session with NO
+# Revit. NOT RUN.
+#
+# WHY A NEW FILE. create-shaft-opening is PROVEN at version 1 (2026-11-13, P1102 MEP, Revit 2020) and
+# create-opening at version 4 (2026-11-14, P1102 STR, Revit 2020), so on Revit 2020 `batch-prove`
+# answers ALREADY. On Revit 2024 the older file (create-shaft-and-wall-opening-ln-2026-11-02.yaml) is
+# half refused: its wall job's setup step select-by-category-name is retired. This file is the same
+# two jobs with that step replaced by FILTER_ELEMENTS_BY_CATEGORY (PROVEN), values unchanged.
+#
+# RUN IT ON REVIT 2024 (D-131 - a PROVEN card proved again on a release it has no record for):
+#
+#     python tools/batch-prove.py tools/jobs/shaft-and-wall-opening-ln-j12-2026-12-09.yaml --dry-run --release 2024
+#     python tools/batch-prove.py tools/jobs/shaft-and-wall-opening-ln-j12-2026-12-09.yaml --release 2024 --session <pid>
+#
+# THE MODEL (group-ln.md, LN1): "shaft-ln", a scratch project from Revit 2024's default architectural
+# template, saved under %TEMP%\heron-work. Levels "Level 1" at 0, "Level 2" at 4000 and "Roof" at 8000
+# mm; one floor 200 mm thick on "Level 2" and one on "Roof", each 0,0 to 10000,10000 mm; ONE straight
+# basic wall on "Level 1", 200 mm thick, 0,0 to 6000,0 mm, 3000 mm high unconnected; "Section 1"
+# looking north across the middle. Both jobs rolled back. Never a working model.
+model: "shaft-ln scratch project (architectural template), Level 1 / Level 2 / Roof, two floors and one straight wall, Revit 2024"
+
+defaults:
+  write: true
+  in: "shaft-ln"
+
+jobs:
+  - fragment: create-shaft-opening
+    expect: created
+    set:
+      baseLevel: "Level 1"
+      topLevel: "Roof"
+      corners: "4000,4000,0; 5200,4000,0; 5200,4800,0; 4000,4800,0"
+    negative-set:
+      baseLevel: "Roof"
+      topLevel: "Level 1"
+      corners: "4000,4000,0; 5200,4000,0; 5200,4800,0; 4000,4800,0"
+    note: >
+      LN2. Negative - THE FIRST CASE TO RUN: base "Roof", top "Level 1", refused "Nothing was cut. The
+      top level "Level 1" (0 mm) is not above the base level "Roof" (8000 mm) ...". Positive: created 1;
+      built "... 1200 x 800 mm, 0.96 m2 - read back."; RECORD slabsCut and each volume as Revit says
+      them. If nothing was cut, look in Section 1 and record it.
+
+  - fragment: create-opening
+    expect: created
+    setup: [filter-elements-by-category, set-selection]
+    set:
+      categoryName: "Walls"
+      inViewOnly: "FloorPlan: Level 1"
+      host: "selected"
+      wallOpening: "1200 x 800 at 900"
+    negative-set:
+      categoryName: "Walls"
+      inViewOnly: "FloorPlan: Level 1"
+      host: "selected"
+      wallOpening: "1200 x 800 at 2500"
+    note: >
+      LN3. Negative - THE FIRST CASE TO RUN: "1200 x 800 at 2500", refused "... it would run off the
+      wall's bottom or top". Positive: created 1; built "A 1200 x 800 mm opening in the wall ..., its sill
+      900 mm above "Level 1", its centre 3000 mm along the wall from its start - read back."; a finding
+      that it was centred. Read the binding note: ONE wall from the selection.

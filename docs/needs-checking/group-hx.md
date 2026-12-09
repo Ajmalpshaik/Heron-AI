@@ -61,3 +61,46 @@ rest.** `validate` takes its value options BEFORE the fragment's name (Group HM'
 | **HX12** | *Second route.* For HX3, a 3D view and the two elevations beside the read-backs | What the answers said: the finish on the face, the gap at the door, the finish round the window, the corners closed **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3 (DRAFT).** `create-from-room-boundaries` moved on since this check was written. Run this item on version 3. |
 
 **Run 2026-12-05, Revit 2024, session 14992, on "S1205 Blank"** - HX0 built with PROVEN cards: four *Generic - 200mm* walls, door *M_Door-Exterior-Single-Two_Lite 900 x 2100mm* at x = 1500, window *M_Window-Casement-Double 850 x 900mm* at x = 3000 sill 900, *M_Storefront* curtain walls and room separation lines for room B, rooms by `PLACE_ROOMS`, the finish type by `DUPLICATE_TYPE` and `SET_COMPOUND_LAYER_WIDTH` (one 15 mm layer). **HX1 PASS** (rolled back): `finishWalls` 9, *"102 Room: 9 finish walls, a gap at 1 door or opening to the floor, built round 1 window or opening"*, `skippedEdges` 0. **HX2 PASS**: `finishWalls` 0, `skippedEdges` 4, *"a curtain wall: 2; a room separation line: 2"*. **HX3 PASS** (kept once by try-once, Ask to Delete off, no box): 9 finish walls, all *Finish - Plaster 15mm*, Room Bounding No on all nine, Base Offset 0 on seven, 2200 on the strip over the door and 1860 over the window; room A's Area still 22 m2 (Revit rounds the shown value). **HX4 done:** the proof is HX3's kept run with HX2 as its negative, signed by Ajmal PS on his standing word; `proof-held:` taken off, the card PROVEN. HX5 to HX12 not run.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**Read first.** The run of 2026-12-05 above records HX0 to HX3 PASS and HX4 done on Revit 2024 (S1205
+Blank), and the card reads PROVEN at version 3 with that proof - but HX0 to HX4 are not struck in the table
+and issue #995 still lists them owed. Striking them from that record is a reviewer's step, not a run. What
+is left to run is HX5 to HX12. Every run is on a **scratch copy** of the HX rig, saved; **Ask to Keep ON**
+for the chat steps.
+
+- **HX11 - Revit 2020 (job file, D-131).** Build the HX0 rig as *Heron Wall Finish* in Revit 2020, save it,
+  then:
+  `python tools/batch-prove.py tools/jobs/create-from-room-boundaries-wall-finish-2026-10-19.yaml --release 2020 --dry-run`
+  then the same with `--session <pid>` and no `--dry-run`. Dry run here: `1 job(s): 1 WOULD RUN`.
+  **PASS:** HX1's and HX2's answers (positive `finishWalls` 9, the door and window line; negative
+  `finishWalls` 0, `skippedEdges` 4, *"a curtain wall: 2; a room separation line: 2"*). Then
+  `python brain/heron_validate.py review create-from-room-boundaries@2020` and the owner's
+  `accept --release 2020`. **FAIL:** any other answer - a finding for this group.
+- **HX11 - Revit 2027: BLOCKED.** No Revit 2025 or later is on the owner's PC as it stands
+  (tools/jobs/README.md, draft-night-e).
+- **HX5, HX6, HX7 (rolled back).** The `validate` lines in the table, with `--in "Heron Wall Finish"`,
+  `HERON_CLIENT_ID=heron-pc` and `< /dev/null`; `<A's number>` is room A's Number (`OWNER:` read it in
+  Properties). **PASS/FAIL:** the table's *Look for* column, word for word. HX7's ceiling half needs the
+  rig on Revit 2024.
+- **HX8 (chat, kept then Undo).** On a fresh copy of the saved rig, type: *"Plaster the walls of room A
+  from 100 mm to 2400 mm with Finish - Plaster 15mm, joined to the walls"*. Look at: the `outcome:` line,
+  that it reached `CREATE_FROM_ROOM_BOUNDARIES` with `baseOffset` 100 and `joinToHost` true, `notJoined` 0.
+  Press **Keep**, then *"read Base Offset of the new finish walls"* and *"which elements is this finish
+  wall joined to"* on one piece. **PASS:** Base Offset 100 on the pieces that start low, each joined to the
+  wall behind. **FAIL:** `notJoined` above 0, or Base Offset 0. Then one Ctrl+Z.
+- **HX9 (rolled back).** Add a room with one arc side to a copy of the rig (Group HM's arc `CREATE_WALL`),
+  select it, type: *"line the selected room's walls with Finish - Plaster 15mm up to 2400 mm"*, **Discard**.
+  **PASS:** finish walls follow the arc and meet the straight neighbours. **FAIL:** a straight chord, or an
+  arc in `skippedSummary`.
+- **HX10 (rolled back).** A Space in room A, the Space selected, the HX9 sentence, **Discard**.
+  **PASS:** the same 9 finishes. **FAIL:** anything else.
+- **HX12 (eyes).** With HX3's kept result (or HX8's before Undo): a 3D view and the south and north
+  elevations. **PASS:** finish on the inside face, door clear to the floor, plaster above its head, plaster
+  below the sill and above the head of the window, corners closed. **FAIL:** a gap or overlap at a corner.
+
+Row 5b-1643 (also in issue #995) asked for exactly HX1 to HX3 and a proof that makes wall finishes; the
+2026-12-05 proof above makes nine. Closing the row is a reviewer's step on that record.

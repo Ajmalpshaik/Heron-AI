@@ -51,3 +51,23 @@ id names the person, and a command line is a conversation of its own - so `try-o
 the chat holds the model, and once the chat frees it the try-once is asked as **another chat**, ending the
 grant. HG7 as written cannot show what it was written to show; it needs the chat's own route to a DRAFT's
 one run, which Heron does not have.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check above is still owed; write each result in its row above.*
+
+**Setup:** the Setup paragraph above - one Revit, two saved scratch models *A* and *B* (OWNER: their file names), chat 1 and chat 2 opened after the add-in was deployed. Changes ON in Heron's Settings for HK8. The exact refusal and log wording is in each row above - compare word for word.
+
+| # | Type or do | Look at | PASS / FAIL |
+|---|---|---|---|
+| HK1 | *A* in front. Chat 1: *"how many levels"*; within a minute chat 2: *"how many levels"*; chat 1 again | Both replies, the banner over Revit, the add-in log | PASS: chat 2 refused *"Model 'A' is in use by another chat ... Nothing was sent to the model."*; banner *"Another chat is using this model - nothing was sent"*; chat 1's second ask answered. FAIL: chat 2 gets an answer, or chat 1 refused |
+| HK2 | Bring *B* to the front; chat 2: *"how many levels"*; chat 1 asks about *A* | Both replies | PASS: both get an answer. FAIL: either refused |
+| HK3 | Nothing from chat 1 for more than 3 minutes; chat 2 asks about *A*; then chat 1 asks about *A* | Both replies | PASS: chat 2 gets an answer, then chat 1 refused naming *A*. FAIL: chat 2 still refused |
+| HK4 | Chat 1 asks one question on *A*, then: *"I'm done with this model"*; at once chat 2 asks about *A*. Negative: chat 2 says *"I'm done with this model"* while chat 1 holds *A* | `revit_release`'s reply; chat 2 | PASS: *"Freed A. ..."* and chat 2 gets an answer inside 3 minutes; the negative frees nothing and says this chat held none. FAIL: chat 2 refused after the release |
+| HK5 | Chat 1 holding *A*, *A* in front: press **Free this model** on the Heron tab; at once chat 2 asks; press it again; look at it on the start screen | Log, chat 2, the button | PASS: no window; log *"Free this model: 'A' freed from chat ..."*; chat 2 gets an answer; second press logs *"'A' was not held by any chat. Nothing changed."*; greyed with no model. FAIL: a popup, or chat 2 refused |
+| HK6 | Chat 1 holding *B*; close *B*, reopen it; chat 2 asks about *B* | Log, chat 2 | PASS: log *"'B' closed, so chat ... no longer holds it."*, chat 2 gets an answer. FAIL: refused |
+| HK8 | Ask to Keep ON (Settings). Chat 1: a PROVEN change on *A*, press **Keep, and keep the rest of this job without asking**; chat 1: *"I'm done with this model"*; chat 2 asks a change on *A* within 10 minutes | Revit's Keep or Discard box, log | PASS: the box comes up for chat 2 and says the grant ended because the change is from another chat. FAIL: kept without asking. OWNER: which PROVEN change to ask |
+| HK9 | Needs a chat opened BEFORE the HK add-in/Python change. It asks a question on a free model; then chat 1 asks; repeat with chat 1 holding it | Both replies | PASS: as the row. Blocked if no such older chat exists - say NOT RUN |
+| HK9a | Nobody holding *A*: chat 2 *"is Revit connected?"*; at once chat 1 asks about *A*; then with chat 1 holding *A*, chat 2 *"is Revit connected?"* | Both replies | PASS: health names *A* and its count, chat 1 gets an answer; with *A* held, chat 2's health line says *A* is in use by another chat. FAIL: chat 1 refused after the health check |
+| HK10 | Chat 1 holds *A*. Terminal: `python mcp/client/heron_bridge_client.py fragment list-levels` (*A* in front); chat 1: *"I'm done with this model"*; the command again; then twice in a row | Terminal output | PASS: first refused *"in use by another chat"*, then answers, then both answer. FAIL: the first answers |
+| HK11 | LOCAL on the owner's PC. `set HERON_CLIENT_ID=heron-pc`, `set HERON_CONVERSATION_ID=hk11-series`, `python mcp/client/heron_bridge_client.py fragment list-levels`, then `python mcp/client/heron_bridge_client.py release`; at once chat 1 asks about *A*. Negative: the same with `HERON_CONVERSATION_ID=someone-else` for `release` | `release`'s `models` and `session` lines; chat 1 | PASS: *"Freed A. ..."* and chat 1 gets an answer at once; negative *"This chat held no model ..."* and chat 1 refused. FAIL: chat 1 refused after the first `release` (row reopens on the add-in side) |

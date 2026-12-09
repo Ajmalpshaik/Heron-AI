@@ -93,3 +93,30 @@ has yet said them; if the modeller does, they are this card's to declare. And on
 `ATTACH_WALLS` is not offered, *"attach the bases of these walls to the floor below"* reached
 `CREATE_PARTS` ranked before this card and `CREATE_FROM_ROOM_BOUNDARIES` after - neither this card nor the
 right one, moved by the keyword weights the new card shifts.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**No job file is owed.** `create-wall-foundation` is PROVEN at version 1 - signed 2026-11-13 on *P1102 MEP*,
+Revit 2020, type *Bearing Footing - 900 x 300*, two walls on Level 1 - so `batch-prove` answers ALREADY and
+JZ2's D-30 pair is on the card's proof; striking JZ2 against it is the owner's call. The rest is the chat's.
+
+**Set up (JZ0, JZ1).** Revit 2020, a **scratch copy** of *P1102 MEP* (the proof's model) under
+`%TEMP%\heron-work`, in front, nothing selected. Heron Settings: **Ask to Keep on**, so every change below
+stops at Revit's Keep or Discard box. Note the wall foundation types in Structure > Foundation > Wall.
+
+1. **JZ3 - not a wall.** Select a few ducts in "Callout of Level 1 HVAC WSHP TYP". Type: *"put a Bearing
+   Footing - 900 x 300 wall foundation under these"*. PASS: nothing made, each named *not a wall*, refused
+   *None of the N selected element(s) is a wall*. FAIL: any foundation made.
+2. **JZ4 - no type, and a wrong type.** Select two walls on Level 1. Type: *"put a wall foundation under
+   these walls"*; then *"put a No Such Footing wall foundation under these walls"*. PASS both: nothing made,
+   the answer lists **every** wall foundation type in the model and picks none. FAIL: a type chosen for you.
+3. **JZ5 - a curtain wall.** Select one curtain wall. Type the JZ3 sentence. **Record** what comes back:
+   made and read back, or *a curtain wall ... NOT made - Revit refused* with Revit's words. Press Discard.
+   FAIL only if the answer says made and none is there. If the model has no curtain wall, write that down.
+4. **JZ6 - a stacked wall.** The same on one stacked wall, then on one of its members (Tab to select).
+   Record each. If the model has none, write that down.
+5. **JZ7 - kept.** Two walls with no foundation, the JZ3 sentence, press **Keep**. Then a Structural
+   Foundation schedule: one new row per wall the answer named. PASS: counts match. Then one **Undo**
+   removes them all.
