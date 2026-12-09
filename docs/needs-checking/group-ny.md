@@ -52,3 +52,12 @@ itself"*. Nobody touched it. **It closed by itself at 10:05:14** - the add-in lo
 timed_out"*, the chat was told *"did not answer in time, so the box closed by itself, which deletes
 nothing"*, `outcome: ROLLED BACK` - and **the next request ran at once**, not `revit_busy`. The floor read back
 afterwards. **NY2: PASS.**
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with **no Revit - NOT RUN**. Model: the saved `ny-scratch` project (Revit 2024), **Ask to Keep ON**. `open-family-for-editing` (v3) and `load-family` (v4) are PROVEN, so this is chat and eyes. Nothing above is changed by it.
+
+- **NY3 - the family reported right.** Type: *"open the family M_Single-Flush for editing and save it to %TEMP%\heron-work\ny"*. **PASS:** the family opens in its own window, in front; `opened true`, `savedTo` the .rfa there; no *"document is currently modifiable"*. **FAIL:** `opened false` with *"An internal error has occurred."* while the window opened (row 5b-1750 back). Then *"open the family ZZZNOTAFAMILY for editing"*: **PASS** `opened false`, *"No loaded family is called 'ZZZNOTAFAMILY'."*, no window. Close the family window without saving.
+- **NY4 - its own arrangement** (close NY3's family window first, or the run guard refuses the Save As). Type: *"open the family M_Single-Flush for editing and save it to C:\heron-no-such-folder"*. **PASS:** the verdict starts *"STOPPED, BY ITS OWN ACCOUNT - the card reports: ..."* with Revit's own words, `opened false`, no family window left open.
+- **NY5, NY6 - Glass after a load** (one sitting; NY6 is NY5 with a family that carries its own Glass). Arrange by hand as NY6 says: project *Glass* Graphics 0,0,255 / Transparency 75; a family from *Metric Generic Model.rft*, one extrusion, material *Glass* 245,245,243 / 0, saved as `%TEMP%\heron-work\ny\NY Glass.rfa`. Type: *"load the family %TEMP%\heron-work\ny\NY Glass.rfa"*, press **Keep**, then Manage > Materials > Glass > Graphics. **Write down** `materialsChanged`'s Glass line and the hand reading. **245,245,243 at 0%:** the load overwrote the project's Glass (fix (a)). **0,0,255 at 75% with a change listed:** the report reads too early (fix (b)). **No change listed and none read:** write that down. Undo the load.
+- **NY7 - NY6's negative.** The same family with its material renamed *NY Glass*. Load, **Keep**. **PASS:** *NY Glass* in `materialsAdded`, nothing about *Glass* in `materialsChanged`, Glass still 0,0,255 / 75% by hand. Undo.

@@ -100,3 +100,18 @@ report it instead, because at that point the window is one press away from remov
 unticked.
 
 ---
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing here is a result.** Steps are the rows'
+own, above, in order - AD1 decides whether AD2 is safe. Take a copy of `%APPDATA%\Heron` before AD2 to compare.
+
+- **AD1.** Install the AI Bridge, close the window, reopen it. **PASS:** its row ticked and reads `Installed`.
+  **FAIL:** unticked - **stop here, do not run AD2.**
+- **AD2.** Untick it, Install. **PASS:** a dialog names the product and every Revit year, says data is untouched
+  and to restart Revit. Press **No** - *"Nothing was changed."*, folder still there. Again, press **Yes**.
+- **AD3.** After AD2's Yes: `%APPDATA%\Autodesk\Revit\Addins\<year>\` has no Heron folder or `.addin`;
+  `%APPDATA%\Heron` matches the copy taken before. **FAIL:** anything in `%APPDATA%\Heron` gone or changed.
+- **AD4.** Reinstall, open Revit, untick, Install, confirm. **PASS:** it waits and names the open Revit; close
+  Revit without touching the window and the removal carries on. Nothing deleted before Revit closed.
+- **After:** reinstall the AI Bridge so the PC is back as it was.

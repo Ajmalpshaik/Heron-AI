@@ -36,3 +36,12 @@ two-models-at-once.
 **argument** - `category=Ducts`, `Duct Fittings`, `Pipes` - which is closer to what D-53 asks
 (*the answer follows the input*) than a third file would be. That is a change to `track`, not a
 request for another Revit.
+
+## Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has run.
+
+- **U6 (owner's decision first)** - thirteen whole-model agent proofs carry the "signed on two models" caveat in their `gaps`. `prove-agent.py` has `track` (two models) and `vary` (one model, three or more values of one argument); **no mode runs a third model**, so U6 cannot be settled by a command today. Two ways, the owner's to pick:
+  - an argument-driven agent: `python tools/prove-agent.py vary <agent> --operation <op> --session <id> --arg-name <arg> --arg-values "<a>,<b>,<c>"`, then `review`, then the owner `accept`s;
+  - a whole-model agent: `track` it twice - model A with B, then A with a third saved scratch model C - and read both drafts.
+  Find the thirteen with `grep -l -i "two models" brain/agent-proofs/*.yaml`. **PASS:** the answer moves with the third input. **FAIL:** two models give the same answer.

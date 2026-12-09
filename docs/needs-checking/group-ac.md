@@ -162,3 +162,21 @@ unsigned and that the README's *please do not install this yet* still stands.
 | **NOT RUN** | `AC2` as written - the window's own Install, then the tab seen - and `AC3` to `AC6` |
 
 ---
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing here is a result.** Steps are the rows'
+own, above. Owed: AC2, AC3, AC4, AC5, AC6.
+
+- **AC5 first (it is the safe one).** In the Heron folder with a build present, open `HeronInstaller.exe`, Install.
+  **PASS:** the *from* line names the local folder; nothing downloaded. **FAIL:** a download starts.
+- **AC2.** Copy `HeronInstaller.exe` alone to a folder with no build, run it, tick one Revit, Install, restart that
+  Revit. **PASS:** it downloads, the window stays responsive, the Heron tab appears. **FAIL:** a refusal, or a frozen window.
+- **AC3.** Needs a corrupted release asset (a truncated zip re-uploaded) - the owner's call, it touches the
+  published release; use a throwaway release if at all. **PASS:** *"did not arrive whole"*, the Addins folder
+  unchanged (check the folder, not the message).
+- **AC4.** Network off, Install: **PASS** *could not reach the internet*, not "error". Then `github.com` blocked at
+  the firewall instead: **PASS** the message changes to the IT / proxy one.
+- **AC6.** **Not on the owner's laptop as it stands** - it has Revit 2026 and 2027. Needs a PC whose newest Revit is
+  2024 or older: download `heron-project.zip` from the release, unzip, double-click `HeronInstaller.exe`, *Run anyway*.
+  **PASS:** the window opens with no request to install .NET. **FAIL:** any request to install a runtime.
