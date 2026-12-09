@@ -2679,6 +2679,19 @@ def cmd_fragment(name, values=None, writing=False, apply_it=False, session=None,
         print(refusal)
         return 2
 
+    # A RELEASE THE CARD LEAVES OUT IS REFUSED HERE TOO, before a compile is
+    # spent - row 5b-2218. `validate` and batch-prove asked this since row
+    # 5b-1403; this command did not, so `attach-walls` (2025 on) went to Revit
+    # 2024 on 2026-12-09 and came back `compile_failed`, which its card had
+    # already said. The same rule, called, never copied.
+    for bridge in live:
+        refusal = excluded_release_refusal(root, name, bridge.revit_version)
+        if refusal:
+            for each in live:
+                each.close()
+            print(refusal)
+            return 2
+
     failures = 0
     for bridge in live:
         # RESET UNLESS THE CALLER SAID WHAT IT EXPECTS.

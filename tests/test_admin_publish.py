@@ -294,6 +294,11 @@ def article_11(names):
     # back off the fake's own record.
     writers = [n for n in names if card_risk(n) not in ("READ", "ANALYZE")]
     standing = set(n for n in writers if current(proof_of(n)))
+    # A CARD THAT DOES NOT CLAIM THE FAKE'S RELEASE IS REFUSED BEFORE THIS
+    # QUESTION IS ASKED (row 5b-2218), standing proof or not - so it is not
+    # expected to reach Revit. Derived from each card's own `revit:` list.
+    standing = set(n for n in standing
+                   if not CLIENT.excluded_release_refusal(ROOT, n, FakeBridge.revit_version))
     with fake_revit() as (bridge, asked, out):
         for name in writers:
             CLIENT.cmd_fragment(name, writing=True, apply_it=True)
