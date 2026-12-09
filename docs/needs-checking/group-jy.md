@@ -85,3 +85,21 @@ and after, the same rows; four declared sentences now rank this card first on th
 lining to those filters"* - and each still reaches its own card by identity. `SET_MEP_INSULATION` (PROVEN)
 and `REMOVE_MEP_INSULATION` name this card in their routing tables; the edit is outside `impl/`, and
 `SET_MEP_INSULATION`'s fingerprint still equals its proof's (d5645b81e8af4f08).
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. `set-duct-lining` is PROVEN at version 1 on Revit 2020 (P1102 MEP, 2026-11-13), so JY2 on Revit 2024 is a run on ANOTHER release (D-131) - a job file with `--release 2024`. Every other check is a side case or the kept route, run in the chat. Revit 2024, Snowdon-scratch_ajmal.al, Ask to Keep OFF; in the chat answer **Discard** every time unless the check says Keep.
+
+- **JY0.** Open Snowdon-scratch_ajmal.al in Revit 2024, nothing selected. Type: *"which model is open?"* PASS: it names Snowdon-scratch_ajmal.al.
+- **JY1.** Type: *"select the ducts with no insulation or lining"*. Write down one room with a few (under twenty) bare ducts. Then Modify | Ducts > Add Lining, read the Duct Lining type list and Cancel. Type the room and one type into the FILL IN lines of `tools/jobs/j14-jy-snowdon-scratch-revit2024-2026-12-09.yaml`. No Duct Lining type: write that here and stop.
+- **JY2** (job): `python tools/batch-prove.py tools/jobs/j14-jy-snowdon-scratch-revit2024-2026-12-09.yaml --dry-run --release 2024` (must say WOULD RUN), then the same with `--session <pid>` instead of `--dry-run`. PASS: the job's `note:`. FAIL: NEG NOT EMPTY, or a lined duct touched by the negative.
+- **JY3.** Select three bare ducts and the fittings between them. Type: *"add 25 mm lining to these ducts and fittings"*. PASS: each fitting its own line, lined.
+- **JY4.** Lined ducts selected (line them with JY3 and Keep on a copy if none are lined). Type: *"change the lining thickness to 50"*. PASS: `changed` equal to them, *changed from 25 mm ... to 50 mm*, the type the same; the lining element ids the same before and after (Tab-select one, read its ID).
+- **JY5.** Lined ducts selected. Type: *"remove the lining from these ducts"*. PASS: `removed` equal to their lining; the ducts the same size; any insulation still on. FAIL: insulation or a duct gone.
+- **JY6.** A few pipes and a pipe fitting selected. Type: *"add 25 mm lining to these"*. PASS: `added` 0, each *A pipe has no lining in Revit*.
+- **JY7.** One piece of duct insulation Tab-selected. Type: *"remove the lining from this"*. PASS: `removed` 0, *Insulation, not lining - left alone*, still on the duct.
+- **JY8.** Bare ducts selected. Type: *"add 25 mm lining of type ZZNOTATYPE to these ducts"*. PASS: `added` 0, refused naming the model's lining types.
+- **JY9.** One damper selected. Type: *"add 25 mm lining to this damper"*. RECORD whether it is lined or named *NOT lined - Revit refused* and why.
+- **JY10.** One flex duct selected. Type: *"add 25 mm lining to this flex duct"*. PASS: *Flex duct - not lined here*. Then select it by hand and look whether Revit's ribbon offers Add Lining - RECORD it; if it does, the card is narrower than Revit (a new row).
+- **JY11.** Lined ducts selected, a second lining type in the model. Type: *"change the lining type on these ducts to <other type>"*. RECORD whether each reads back with the new type and the same element id.
+- **JY12 (Keep).** On a saved copy, the JY2 room's bare ducts selected. Type: *"add 25 mm lining to these ducts"* and press **Keep**. Make a duct schedule with Lining Thickness. PASS: 25 mm on exactly the ducts the reply names; Ctrl+Z takes it back in one step.

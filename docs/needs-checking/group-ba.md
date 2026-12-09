@@ -232,3 +232,44 @@ does not name it (the template's *Numeric* is used by no revision here, so it co
 asks before a delete only when it is kept. *Heron JX Ducts* holds, kept: *Heron Custom*.
 
 **Signed 2026-11-15, as Ajmal PS, on the owner's word** (*"Yes, sign all ten"*), commit 6c3c49d3 - `delete-revision-numbering-sequence` PROVEN.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing passed.** Every card here is
+PROVEN: `edit-revision` (version 3, Revit 2020), `edit-revision-numbering-sequence` (version 3, Revit 2024),
+`list-revisions` (version 2, Revit 2024). `HERON_CLIENT_ID=heron-pc` and `--session <pid>` on every command line.
+
+- **BA1 - by eye, on the working model "heron ai bulding", Revit 2024.** Manage - Sheet Issues/Revisions,
+  the row *Issued for Review*. PASS: Issued to *Ajmal PS*, every other column as the row lists, Per Sheet,
+  arc length 20.0, sequences Numeric and Custom. FAIL: any column different - write what it shows.
+- **BA5 - numbering "none" on Revit 2024, on a test copy with an unissued revision** (not the working model).
+  `HERON_CONVERSATION_ID=ba5 python mcp/client/heron_bridge_client.py fragment --in "<the test copy>" select-by-parameter-value --set "parameterName=Revision Description" --set "matchText=<that revision's description>" --set matchMode=equals --set includeTypeParameters=false --set categories=Revisions --set includeLinks=false`, then
+  `HERON_CONVERSATION_ID=ba5 python mcp/client/heron_bridge_client.py fragment --in "<the test copy>" edit-revision --write --expect-from select-by-parameter-value --set confirmCount= --set description= --set revisionDate= --set issuedBy= --set issuedTo= --set show= --set numbering=none --set issueState=`
+  (no `--apply`: rolled back), then `HERON_CONVERSATION_ID=ba5 python mcp/client/heron_bridge_client.py release`.
+  The answer is unknown on purpose: write here whether `changed` names the numbering, or `refused` says why.
+  PASS: either answer, written down, and the model unchanged after. FAIL: Revit throws, or a change is left behind.
+- **BA8 - part job, part by hand (Revit 2020, scratch "Project2" in front, no ISSUED revision numbered alphanumeric).**
+  The job, reused: `python tools/batch-prove.py tools/jobs/edit-revision-numbering-revit-2020-2026-10-10.yaml --release 2020 --session <pid>`
+  ([the file](../../tools/jobs/edit-revision-numbering-revit-2020-2026-10-10.yaml) - its header says version 2;
+  the job is the same on version 3). PASS: `PASS`, the negative `AA, BB, CC, AA` refused naming 'AA'.
+  Then the seven refusals, each one line, every other value sent blank:
+  `python mcp/client/heron_bridge_client.py fragment --in "Project2" edit-revision-numbering-sequence --write --set name=Numeric --set newName= --set minimumDigits= --set startingNumber= --set prefix= --set suffix= --set "customSequence=A, B"`
+  and the same with, in turn: `name=Alphanumeric` + `newName=Letters` (customSequence blank);
+  `name=Numeric` + `minimumDigits=2`; `name=Alphanumeric` + `"customSequence=AA, , CC"`;
+  `name=Alphanumeric` + `"customSequence=AA, BB, ..., ZZ"`; `name=Alphanumeric` + `"customSequence=<blank>"`;
+  `name=Nonesuch` (customSequence blank). PASS: each `refused` by name, ending *"Nothing was changed."*, the
+  last naming Numeric and Alphanumeric. FAIL: any one goes through.
+- **BA9 - the issued-revision refusal (Revit 2020, Project2).** In Manage - Sheet Issues/Revisions, number one
+  revision Alphanumeric and tick Issued, by hand. Then
+  `python mcp/client/heron_bridge_client.py fragment --in "Project2" edit-revision-numbering-sequence --write --set name=Alphanumeric --set newName= --set minimumDigits= --set startingNumber= --set prefix= --set suffix= --set "customSequence=AA, BB, CC, DD, EE, FF, GG, HH, II, JJ, KK, LL, MM, NN, OO, PP, QQ, RR, SS, TT, UU, VV, WW, XX, YY, ZZ"`.
+  Un-tick Issued afterwards. PASS: `refused` *"'Alphanumeric' numbers ISSUED revision(s) Seq. N ..."*, the list
+  still A to Z. FAIL: the list changed.
+- **BA12 - one undo entry (Revit 2020, a scratch project with three unissued revisions "HERON PROOF several",
+  Ask to Keep ON).** In the chat type: *"set issued by M.Sagheer on the three HERON PROOF several revisions"*.
+  Press **Keep**, then open Revit's Undo list (the arrow beside Undo). PASS: ONE entry for the call, named
+  after it, and one Undo puts all three back. FAIL: three entries, or an Undo that leaves one changed.
+- **BA13 - a job (Revit 2020, read only).**
+  `python tools/batch-prove.py tools/jobs/j9-ba-list-revisions-on-sheets-revit2020-2026-12-09.yaml --release 2020 --session <pid>`
+  ([the file](../../tools/jobs/j9-ba-list-revisions-on-sheets-revit2020-2026-12-09.yaml) - two `# OWNER:` lines:
+  check a sheet carries a revision in 4355-BHVD-3D-50C10-BL001A, and open the family). PASS: `PASS`, and
+  each sheet line matches that sheet's revision schedule. FAIL: a sheet line that differs from the schedule.

@@ -1,0 +1,53 @@
+# J8, 2026-12-09 - NEEDS-CHECKING Group HZ, rows HZ1 and HZ2 (issue #983).
+# Written in a cloud session with NO Revit. NOT RUN.
+#
+# Card: write-element-parameters, DRAFT version 9 (STALE: signed 2026-12-04 on
+# Revit 2024, then its C# changed). A DRAFT card runs as an ordinary batch job.
+#
+# MORNING-RUN NOTE
+#   Model   : a SCRATCH COPY arranged as docs/needs-checking/group-hz.md says -
+#             Revit 2020, M_Round Column : 305mm Diameter placed twice (Material
+#             <By Category>), one material whose exact name you write below,
+#             two walls on Level 1 and a Level 2. Never a working model.
+#   Revit   : 2020
+#   Ask to Keep : OFF.  Publish : OFF (nothing here saves).
+#   Commands:
+#     python tools/batch-prove.py tools/jobs/j8-hz-write-element-parameters-revit2020-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-hz-write-element-parameters-revit2020-2026-12-09.yaml --session <2020 pid> --report hz-wep.json
+#
+# What it answers: HZ1 (the column TYPE's Material by name) with HZ2's first
+# negative (No Such Material) beside it. Both legs are rolled back.
+# NOT in this file, run by hand in the chat (group-hz.md, "Ready to run"):
+# HZ1's second half (two walls, Base Constraint = Level 2) and HZ2's second
+# half (a level's name given to Material).
+#
+# The dry run REFUSES this file until the FILL IN below is typed (row 5b-2155).
+
+model: "OWNER - the scratch copy's own name, as Revit's title bar shows it"
+
+defaults:
+  # The TYPE is the element (Material is a type parameter on M_Round Column).
+  # select-types leaves `elements` - the one type - for the card.
+  setup: [select-types]
+
+jobs:
+  - fragment: write-element-parameters
+    write: true                        # rolled back
+    expect: written
+    set:
+      categories: Columns
+      familyNameContains: "M_Round Column"
+      typeNameContains: "305mm Diameter"
+      parameterName: Material
+      value: "FILL IN"                 # OWNER: the material's exact name, as Manage > Materials shows it (e.g. TRG_Material_Teak_Wood if that is the one made)
+    negative-set:
+      categories: Columns
+      familyNameContains: "M_Round Column"
+      typeNameContains: "305mm Diameter"
+      parameterName: Material
+      value: "No Such Material"
+    note: >
+      HZ1 positive: written 1, refused empty; read the binding note - it must
+      say ONE element (the type). HZ2 negative: written 0, the type in refused,
+      a finding naming the value and "no material in this model is called".
+      FAIL: the type's Material changes in the negative.

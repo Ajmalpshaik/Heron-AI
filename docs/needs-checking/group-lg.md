@@ -57,3 +57,21 @@ ROLLED BACK unless the modeller keeps it. The job file is
 | **LG3** | *Point and anchor.* `site.png`, the view left out with "Level 1" in front, `point` 5000,2000, `anchor` bottom left; then on sheet "A101" at 420,297; then in a section | The bottom left corner at 5000,2000 mm (the centre reported half the size further); centred at 420,297 on the sheet; in the section, placed on the section's plane, or Revit's refusal |
 | **LG4** | *Never twice, never guessed.* LG2's positive KEPT once with `try-once` in a scratch copy, then run again; then page 9; then `no-such-file.pdf`; then a `.dwg` | `reusedType` true, Manage Images still ONE row for page 3; page 9 refused in Revit's words with nothing left in Manage Images; *There is no file at ...*; *is not a PDF, PNG, JPG, BMP or TIFF* |
 | **LG5** | *The second route, and Revit 2020.* Revit's own Insert > Import PDF of page 3 into the same view, side by side; one Ctrl+Z; then LG2 on Revit 2020 | The same page at the same size; one undo takes the image and its Manage Images row away; 2020 imports with the report missing pixel size and DPI |
+
+### Ready to run (2026-12-09)
+
+**Written 2026-12-09 in a cloud session with no Revit - nothing below has been run, and no result is claimed.**
+`import-image` is PROVEN (version 1), so `batch-prove` answers ALREADY for
+[`tools/jobs/import-image-lg-2026-11-02.yaml`](../../tools/jobs/import-image-lg-2026-11-02.yaml): run its two cases
+by hand with the commands below - `--write` with no `--apply` is rolled back. `C` below is
+`python mcp/client/heron_bridge_client.py`, from the Heron folder, `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when
+two Revits are connected. `P` is `C:\Users\ajmal\AppData\Local\Temp\heron-work\images` - change it if `%TEMP%` is
+elsewhere on the PC. Revit 2024 unless the row says 2020.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| LG1 | Make `images-ip` by hand as the LG1 row says; put `site.png` and a three-page `plans.pdf` in `P`; save | Manage Images | empty | not empty |
+| LG2 | Negative first: `C fragment --in "images-ip" import-image --set "path=P\plans.pdf" --set "view={3D}" --set page=3 --write`; then the same with `view=FloorPlan: Level 1` | `imageInstanceId`, `refused`, Manage Images after each | Negative refused *"{3D}" is a 3D view, and Revit does not place images there*, Manage Images still empty. Positive: both ids valid, `reusedType` false, page 3, "Level 1", centre 0,0 | anything left in Manage Images after the rolled-back runs |
+| LG3 | "Level 1" in front: `C fragment --in "images-ip" import-image --set "path=P\site.png" --set "point=5000,2000" --set "anchor=bottom left" --write`; then `--set "view=A101" --set "point=420,297"`; then the same in a section view | the reported centre and corner | Bottom left at 5000,2000 (centre half the image size further); centred 420,297 on the sheet; in the section placed on its plane, or Revit's own refusal in its words | a point off by the image size, or a thrown error |
+| LG4 | In a **scratch copy** only, chat with Ask to Keep on: *"import page 3 of P\plans.pdf into Level 1"*, press **Keep**. Ask the same again (Keep). Then *"page 9 of the same PDF"*, *"P\no-such-file.pdf"*, *"P\any.dwg"* | Manage Images; each answer | Second run `reusedType` true and still ONE row for page 3; page 9 refused in Revit's words, nothing added; *There is no file at ...*; *is not a PDF, PNG, JPG, BMP or TIFF* | two rows for one page; a half-made image left |
+| LG5 | Insert > Import PDF by hand, page 3, into "Level 1" beside Heron's kept one; compare. Ctrl+Z once after a Heron run. Then LG2 on Revit 2020 | size; the Undo list; 2020 report | same size and place; one Ctrl+Z removes image and its Manage Images row; 2020 imports, no pixel size or DPI in the report | sizes differ; two undo steps |
