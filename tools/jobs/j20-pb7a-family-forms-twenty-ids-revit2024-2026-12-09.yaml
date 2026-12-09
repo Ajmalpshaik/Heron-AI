@@ -1,0 +1,48 @@
+# NEEDS-CHECKING Group PB, PB7's first call - REPORT_FAMILY_FORMS version 8
+# (PROVEN 2026-12-04 on Revit 2020, qs-free): twenty form ids typed, each
+# described once, and no numbered list repeating them (row 5b-1911). Written
+# 2026-12-09 by session J20 in a cloud session with NO Revit. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/j20-pb7a-family-forms-twenty-ids-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j20-pb7a-family-forms-twenty-ids-revit2024-2026-12-09.yaml --release 2024 --replace --session <pid>
+#
+# THE DRY RUN SAYS REFUSED UNTIL THE OWNER'S VALUE IS TYPED: `which` reads FILL
+# IN, and batch-prove refuses a FILL IN value by design (row 5b-2155). The ids
+# were never recorded (Group PB: "its name and its form ids were not
+# recorded"). Read them once through a PROVEN read on the same family - in
+# the chat, "list the forms in this family" (REPORT_FAMILY_FORMS, which
+# "solid") - and type twenty of its long ids below, commas between.
+#
+# WHY --release 2024 and --replace: see the PB7b file. Run PB7b first; this
+# run REPLACES its record, so read PB7b's draft before this one.
+#
+# THE ONE RULE OF THIS FILE: the run record is kept per card and per release
+# (brain/proof-drafts/runs/report-family-forms@2024.json), so the two PB7 files
+# write the SAME record. Run PB7b, read its draft, then PB7a with --replace -
+# never the two back to back without reading.
+#
+# THE MODEL: the same "fp-scratch-2024" as PB7b (its 74 forms - OT3's 70
+# boxes, the L, the slot and the ring). A read; nothing changes.
+#
+# THE NEGATIVE IS A VALUE: `which` "123456" (PB8's case), never an empty one.
+
+model: "fp-scratch-2024: a copy of Group PB's fp-scratch family (74 forms), opened in Revit 2024"
+
+defaults:
+  in: "fp-scratch-2024"
+  setup: []
+
+jobs:
+  - fragment: report-family-forms
+    expect: formCount
+    set:
+      # OWNER: twenty of fp-scratch-2024's form ids - the LONG UniqueIds the
+      # forms read gives back, commas between - in place of FILL IN.
+      which: "FILL IN"
+    negative-set:
+      which: "123456"
+    note: >
+      PB7, first call. Negative FIRST, which "123456": refused, elements 0.
+      Positive: formCount 20, the twenty described in formList, elements 20,
+      and NO numbered list under parts, ids or words - each typed id appears
+      in formList alone.
