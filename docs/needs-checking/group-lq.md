@@ -65,3 +65,27 @@ file is [`tools/jobs/parallel-runs-lq-2026-11-02.yaml`](../../tools/jobs/paralle
 | **LQ3** | *Parallel conduits, by hand.* `parallel-conduit-lq`, the conduits selected, count 4, `spacingMm` 50, `side` north, `--write`, rolled back; then `spacingMm` 25 | Four straight runs 50 to 200 mm north, three 25 mm conduits and two unions each, `copies` 20 ids - **or Revit's words refusing the conduit union, recorded**. At 25: `copies` empty, refused |
 | **LQ4** | *Up, and the refusals.* `parallel-lq`, count 2, 200, `side` up; then a duct run selected; then the L-shaped run with a branch teed off its middle pipe, all selected | Two copies 200 and 400 mm over the original, the same plan shape. The duct run: refused naming the ducts. The branch: refused naming the tee. Nothing drawn for either |
 | **LQ5** | *The second route.* Revit's own Parallel Pipes on a copy of `parallel-lq`, Horizontal Number 3 and Horizontal Offset 150 mm, on the same side | Each copy's pipe lengths and elbow positions the same as LQ2's, read in the Properties palette; Undo takes each run back as one entry |
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. Every line with
+`HERON_CLIENT_ID=heron-pc` and `--session <pid>`; Ask to Keep OFF. `create-parallel-runs` is PROVEN v1 on Revit 2020
+(P1102 MEP, 2026-11-13), so LQ2 on Revit 2024 goes through `--release 2024`. The old job file
+`parallel-runs-lq-2026-11-02.yaml` names the retired `select-by-category-name` and is refused; use the new one.
+
+- **LQ1 - by hand, Revit 2024.** Make `parallel-lq` and `parallel-conduit-lq` exactly as LQ1 says, under
+  `%TEMP%\heron-work`, and save. PASS: the L-shaped DN50 run with two elbows; three 25 mm conduits with unions.
+- **LQ2 - job file.** `python tools/batch-prove.py tools/jobs/j14-lq-parallel-lq-revit2024-2026-12-09.yaml --release 2024 --dry-run`,
+  then without `--dry-run`. PASS: negative `copies` empty and refused at 50 mm; positive `copies` 15. RECORD which side
+  "left" came out on. FAIL: anything drawn at 40 mm, fewer than 15 ids, or an elbow not joined.
+- **LQ3 - command, `parallel-conduit-lq`.**
+  `python mcp/client/heron_bridge_client.py fragment create-parallel-runs --in parallel-conduit-lq --write --setup filter-elements-by-category --setup set-selection --set categories=Conduits --set "inViewOnly=FloorPlan: Level 1" --set count=4 --set spacingMm=50 --set side=north < /dev/null`,
+  then the same with `spacingMm=25`. PASS: `copies` 20 (or Revit's words refusing the conduit union - RECORD them);
+  at 25, `copies` empty, refused. FAIL: anything drawn at 25.
+- **LQ4 - command, `parallel-lq`.** The LQ2 values with `count=2 spacingMm=200 side=up`; then the same with a duct run
+  selected (draw one by hand in a copy); then with a branch teed off the middle pipe, everything selected. PASS: two
+  copies 200 and 400 mm above; the duct run refused naming the ducts; the branch refused naming the tee; nothing drawn
+  for either. FAIL: anything drawn for the duct or the branch.
+- **LQ5 - by hand.** Revit's Parallel Pipes on a copy of `parallel-lq`, Horizontal Number 3, Horizontal Offset 150 mm,
+  the same side as LQ2 came out. PASS: lengths and elbow positions in Properties match LQ2's transcript; Undo takes
+  each run back as one entry. FAIL: a length or elbow off by more than a millimetre - record both.

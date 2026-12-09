@@ -7,7 +7,7 @@
 
 ## Group QN - the Changes question opens in front of Settings, and a press that changed nothing is said - BUILT, NOT RUN IN REVIT (2026-11-24)
 
-**Tracked as GitHub issue [#1370](https://github.com/Ajmalpshaik/Heron-AI/issues/1370) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
@@ -27,7 +27,7 @@ Esc pressed at a window that would not answer then answered the hidden question 
 
 Run on any model - nothing in the model changes; restart Revit first so all three switches are off.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1370).** Group QN is about the add-in's windows, so no card proof can answer it. Searched `docs/`, `tools/` and `brain/` for any run record of QN1 to QN6 outside this file: none. All six items are still owed; nothing is struck.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #898).** Group QN is about the add-in's windows, so no card proof can answer it. Searched `docs/`, `tools/` and `brain/` for any run record of QN1 to QN6 outside this file: none. All six items are still owed; nothing is struck.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

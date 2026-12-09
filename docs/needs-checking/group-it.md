@@ -61,6 +61,27 @@ a plan that draws fewer of a category than the model holds, and an opening or tw
 | **IT9** | *5b-1321's own case, add-in rebuilt.* In the family: `SELECT_BY_CATEGORIES` with `categories=Connector Elements includeLinks=false`, no view; then `categories=Connectors`; then `categories=connector` | Each binds - never *"is not a category Revit knows"* - and `found` is the family's connector count, each time **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 7 of `filter-elements-by-category`.** `select-by-categories` (retired into `filter-elements-by-category`) moved on since this check was written. The proof is a general Revit 2024 case; this item's `inViewOnly` or connector case was not run on it. |
 | **IT10** | *Negative.* `categories=Connector Thing` | Refused *""Connector Thing" is not a category Revit knows. Type what Visibility/Graphics shows ..."* - the table adds three words and nothing else **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 7 of `filter-elements-by-category`.** `select-by-categories` (retired into `filter-elements-by-category`) moved on since this check was written. The proof is a general Revit 2024 case; this item's `inViewOnly` or connector case was not run on it. |
 
+### Ready to run (2026-12-09)
+
+**Written 2026-12-09 in a cloud session with no Revit - nothing below has been run, and no result is claimed.**
+Every run names the LIVE card: `filter-elements-by-category` (version 7, PROVEN) for `SELECT_BY_CATEGORIES`,
+`select-openings` (version 3, PROVEN) and `draw-family-detail-lines` (version 3, PROVEN, `lineKind` model or detail in a
+project) for `CREATE_LINE`. All PROVEN, so no batch job applies. `C` is `python mcp/client/heron_bridge_client.py`,
+from the Heron folder, `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are connected. Revit 2020, the
+add-in deployed from `main` (any build after 2026-10-22). IT4-IT8 in Project2 (a scratch copy); IT9-IT10 in the
+floor-drain family or the Generic Model family this group's models paragraph describes. Then IT4 and IT9 once on the
+newest Revit on the PC.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| IT4 | `C fragment --in "Project2" filter-elements-by-category --set "categories=Plumbing Fixtures" --set includeLinks=false` (no `inViewOnly`) | the count; the binding note; a Plumbing Fixtures schedule | the whole model's count, equal to the schedule; note *inViewOnly not given - null (optional)* | a view's count; refused for want of a view |
+| IT5 | the same with `--set "inViewOnly="` | count, note | the same count; *inViewOnly given empty - null (optional)* | refused, or 0 |
+| IT6 | the same with `--set "inViewOnly=FloorPlan: Level 1"` | count | fewer than IT4 | the same as IT4 |
+| IT7 | the same with `--set "inViewOnly=No Such View"` | refusal | refused *No view called "No Such View" ...* | the whole model's count |
+| IT8 | `C fragment --in "Project2" select-openings`, then with `--set "inViewOnly="`. Then `C fragment --in "Project2" draw-family-detail-lines --set lineKind=model --set "shapes=path 0,0; 1000,0" --set subcategory=none --write`; then the same with `lineKind=detail` and no `view` | counts; `created`, `refused` | openings: the whole model both times, notes as IT4 and IT5. Model line: one drawn, `refused` empty (rolled back). Detail line: nothing drawn, refused naming that a detail line needs a view | a detail line drawn with no view |
+| IT9 | In the family: `C fragment filter-elements-by-category --set "categories=Connector Elements" --set includeLinks=false`; then `categories=Connectors`; then `categories=connector` | `found` | each binds, `found` = the family's connector count each time | *is not a category Revit knows* |
+| IT10 | the same with `--set "categories=Connector Thing"` | refusal | refused *"Connector Thing" is not a category Revit knows. Type what Visibility/Graphics shows ...* | it binds |
+
 **Then sign** `select-by-parameter-value` version 3 on IT1 with IT0's negative, after IT2 and IT3 have
 passed; `select-by-categories` version 3 on IT4 with IT7's negative, after IT5 and IT6; `select-openings`
 version 3 on IT8's two runs with IT7's shape as its negative. Row 5b-1321 closes on IT9 and IT10, and row

@@ -8,7 +8,7 @@
 
 ## Group RL - shorter replies from the doors: a card's constants and code tables named, one report printed once - one family build on the owner's PC (2026-12-01)
 
-**Tracked as GitHub issue [#1595](https://github.com/Ajmalpshaik/Heron-AI/issues/1595) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Not yet tracked as a GitHub issue** - open it with `python tools/open-issue.py RL --create` in the change that
 adds this file. Every result stays in this file.

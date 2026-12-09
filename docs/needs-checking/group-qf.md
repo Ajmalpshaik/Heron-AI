@@ -7,7 +7,7 @@
 
 ## Group QF - a sheet named by its number, one of two same-named parameters selected, a refused value never thrown - BUILT, NOT RUN IN REVIT (2026-11-24)
 
-**Tracked as GitHub issue [#1339](https://github.com/Ajmalpshaik/Heron-AI/issues/1339) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** three gaps met on 2026-11-24 on Revit 2020 (session 29500, add-in 0.3.0), filling a site sheet's
 title block from a reference sheet on 4355-BHVD-3D-60P00-BL003A (15 sheets, three named *Unnamed*):
@@ -27,7 +27,7 @@ signed. The add-in must be rebuilt and redeployed before QF1.
 **The model: a saved copy of a model with sheets, never the working model** - three sheets given one name
 (*Unnamed*) and different numbers, one shared Yes/No sheet parameter bound to Sheets. Revit 2020 first.
 
-**Matched to the recorded proofs, 2026-12-03 (R7, a cloud session with no Revit; issue #1339).** Night 2026-11-24 (commit 02d6ab27) signed `select-by-parameter-value` (version 5) and `set-parameter-values-by-id` (version 11) PROVEN on Revit 2024, *Night Rig 1124*, and this file still calls both DRAFT. Each proof is the card's general positive and negative; none ran this group's sheet cases, which are Revit 2020 and need a model with two *Sheet Number* parameters. So all five items are still owed, none struck. Neither card has moved since it was signed. Each card's own header comment still says *"DRAFT again until QF2 and QF3 (QF4 and QF5) are run"*, which no longer matches its `heron-status`: the owner signed the general proof, and the sheet cases remain extra checks. That comment is the card's, so it is not changed here.
+**Matched to the recorded proofs, 2026-12-03 (R7, a cloud session with no Revit; issue #907).** Night 2026-11-24 (commit 02d6ab27) signed `select-by-parameter-value` (version 5) and `set-parameter-values-by-id` (version 11) PROVEN on Revit 2024, *Night Rig 1124*, and this file still calls both DRAFT. Each proof is the card's general positive and negative; none ran this group's sheet cases, which are Revit 2020 and need a model with two *Sheet Number* parameters. So all five items are still owed, none struck. Neither card has moved since it was signed. Each card's own header comment still says *"DRAFT again until QF2 and QF3 (QF4 and QF5) are run"*, which no longer matches its `heron-status`: the owner signed the general proof, and the sheet cases remain extra checks. That comment is the card's, so it is not changed here.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

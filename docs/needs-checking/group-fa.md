@@ -57,3 +57,49 @@ version 2 - its `proof` block is signed by Ajmal PS, 2026-10-18, on PHASES RAN A
 Family1 - active was Project1, Revit 2020, session 2648. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 FA1 to FA8 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing passed.** `manage-sheet-sets` is
+PROVEN at version 5 on Revit 2020 (create mode only). The 2026-10-17 job files select with `list-sheets`,
+retired, and batch-prove refuses them; the new files select with `find-sheets`. *Heron Sheet Sets FA* is made
+by hand as the paragraph above the table says (Revit 2020), and again as *Heron Sheet Sets FA 2024* for the
+Revit 2024 files. `HERON_CLIENT_ID=heron-pc` and `--session <pid>` on every command line. Ask to Keep OFF
+except FA6.
+
+- **FA2 and FA1 on Revit 2024 (FA7's two runs) - jobs, the remove file first:**
+  `python tools/batch-prove.py tools/jobs/j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml --release 2024 --session <pid>`, then
+  `python tools/batch-prove.py tools/jobs/j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml --release 2024 --session <pid> --replace`
+  ([remove](../../tools/jobs/j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml),
+  [add and read](../../tools/jobs/j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml)).
+  PASS: both `PASS`, with the values FA1 and FA2 give. FAIL: a set saved empty, or a set *HERON FA NO SUCH SET* in File - Print afterwards.
+- **FA5 on Revit 2024 - the same add-and-read file** (above). PASS: `sameSets` *HERON FA SHEETS = HERON FA
+  SHEETS COPY*, *HERON FA SET* not in it; negative `setCount` 0. FAIL: *HERON FA SET* paired, or the pair missing.
+- **FA2, FA1 and FA5 on Revit 2020** (the card's own release - a job says ALREADY there), on *Heron Sheet Sets FA*, in this order:
+  `python mcp/client/heron_bridge_client.py validate --in "Heron Sheet Sets FA" --out brain/proof-drafts/runs/manage-sheet-sets-fa2-2020.json --write --setup find-sheets --keep-chain --setup-set numberOrNameContains=A10 --negative-setup-set numberOrNameContains=A10 --set mode=remove --set newName= --set "setName=HERON FA SET" --negative-set mode=remove --negative-set newName= --negative-set "setName=HERON FA SHEETS" manage-sheet-sets`
+  then the same with `--out brain/proof-drafts/runs/manage-sheet-sets-fa1-2020.json`, `mode=add` in both legs and
+  `"setName=HERON FA NO SUCH SET"` in the negative; then
+  `python mcp/client/heron_bridge_client.py validate --in "Heron Sheet Sets FA" --negative-in "Heron Sheet Sets Empty" --out brain/proof-drafts/runs/list-sheet-sets-fa5-2020.json list-sheet-sets`.
+  PASS and FAIL as on 2024.
+- **FA3 - the add that changes nothing (Revit 2020).** Two commands, one conversation:
+  `HERON_CONVERSATION_ID=fa3 python mcp/client/heron_bridge_client.py fragment --in "Heron Sheet Sets FA" find-sheets --set "sheetNumbers=A101, A102"`, then
+  `HERON_CONVERSATION_ID=fa3 python mcp/client/heron_bridge_client.py fragment --in "Heron Sheet Sets FA" manage-sheet-sets --write --expect-from find-sheets --set "setName=HERON FA SHEETS" --set mode=add --set newName=`
+  (no `--apply`: rolled back), then `HERON_CONVERSATION_ID=fa3 python mcp/client/heron_bridge_client.py release`.
+  PASS: `done` false, `changed` 0, both ids in `unchanged`, `refused` *"... already in 'HERON FA SHEETS' - nothing was added."*
+  FAIL: a Revit error about an unchanged set, or `changed` above 0.
+- **FA4 - the Print dialog, by eye.** Before and after each FA1 and FA2 run above, open File - Print. PASS:
+  Print Range reads Current window every time, and `printRange` says it was put back. Then set Selected
+  views/sheets yourself and run FA1 again: `printRange` *"... already Selected views/sheets and is left there."*
+  FAIL: the dialog shows Selected views/sheets while `printRange` says it was put back - write what you saw here.
+- **FA6 - a kept add, then Undo (Revit 2020, in the chat, Ask to Keep ON).** On *Heron Sheet Sets FA*, type:
+  *"add A103 to the HERON FA SHEETS set"*. Press **Keep**, then Ctrl+Z in Revit. Look in File - Print.
+  PASS: *HERON FA SHEETS* back to A101 and A102, Print Range still Current window. FAIL: A103 still in the set,
+  or the range left on Selected views/sheets.
+- **FA7 - the order on Revit 2024.** Before the 2024 files, put *HERON FA SET* in an order of your own in
+  File - Print - Select... and write it down. After the rolled-back runs: the same order. Then, if you want where an
+  added sheet lands, in the chat on *Heron Sheet Sets FA 2024* type *"add A103 to the HERON FA SET set"*, Keep,
+  look at the order, then Ctrl+Z. PASS: the order as written, the added sheet's place written here.
+  FAIL: your order lost after a rolled-back run.
+- **FA8 - the current set, by eye.** Before FA1 (2020), note which set File - Print shows as current; after
+  the run, look again. Since version 4 the card is meant to put the current set back. PASS: the same set
+  before and after. FAIL: *HERON FA SET* left current - write it here; a fix is its own change.

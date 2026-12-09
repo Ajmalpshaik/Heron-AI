@@ -7,9 +7,9 @@
 
 ## Group PU - LOAD_FAMILY version 4: each material compared with itself by id, never with another of its name - PROVEN; still owed: the same-named materials, PU1 to PU3 (2026-11-23)
 
-**Tracked as GitHub issue [#945](https://github.com/Ajmalpshaik/Heron-AI/issues/945) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**The owner's answer, 2026-12-03 ([row 5b-2096](../fragment-issues/row-5b-2096.md), issue [#1546](https://github.com/Ajmalpshaik/Heron-AI/issues/1546)): a later proof counts only for the cases it really ran.** Here: `load-family` stays PROVEN at version 4 on its proof of 2026-11-26 (a new load, 0 materials changed; a missing file refused; Night Rig 1126, Revit 2020), and that proof counts only for the cases it ran. No session has yet matched it to PU1 to PU3 case by case, so none is struck; **PU1 is the very defect version 4 fixed, so it is still wanted as written**, on the scratch project that holds the repeated *Poche* and *Default* names; issue #945 stays open until it runs. Until 2026-12-03 this heading read *"DRAFT until proved"*.
+**The owner's answer, 2026-12-03 ([row 5b-2096](../fragment-issues/row-5b-2096.md), issue [#1546](https://github.com/Ajmalpshaik/Heron-AI/issues/1546)): a later proof counts only for the cases it really ran.** Here: `load-family` stays PROVEN at version 4 on its proof of 2026-11-26 (a new load, 0 materials changed; a missing file refused; Night Rig 1126, Revit 2020), and that proof counts only for the cases it ran. No session has yet matched it to PU1 to PU3 case by case, so none is struck; **PU1 is the very defect version 4 fixed, so it is still wanted as written**, on the scratch project that holds the repeated *Poche* and *Default* names; issue #944 stays open until it runs. Until 2026-12-03 this heading read *"DRAFT until proved"*.
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
