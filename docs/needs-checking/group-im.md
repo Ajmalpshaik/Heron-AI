@@ -66,3 +66,19 @@ PROVEN on its card, at version 2 - its `proof` block is signed by Ajmal PS, 2026
 elements), Revit 2020, session 60544. So where this page calls a card named here DRAFT, or says nothing has run in
 Revit, that was true when it was written and is out of date as a statement about the card. Whether IM0 to IM8 were
 what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `frame-elements-in-camera` (v8) and `report-render-settings` (v2) are PROVEN, so `batch-prove` answers ALREADY; every row is a chat run with the owner's eyes. Model: *Cinematic ID Test.rvt* (`%TEMP%\heron-work\cinematic-id`, scratch), **Revit 2020**, on the owner's laptop; *Materials IA Test.rvt* for IM8. **Ask to Keep ON**: look, then **Discard** - except IM2. Select first in Revit, then type.
+
+| Row | Select, then type | Pass | Fail |
+|---|---|---|---|
+| IM0 | Room *Kitchen & Dining 101*: *"interior shot, eye height 20000 mm, in view Heron IF12 Eye Level"*; then *"Spielberg shot"* | First refused *"never enters the room ... lower than the eye"*, NOTHING WAS CHANGED, that view as before; second refused *"is not a shot"*. No new view either time | Anything changed or made |
+| IM1 | The same room: *"interior shot from the right side"* | Finding *"Interior: the eye stands ... mm in from 'Kitchen & Dining 101''s own boundary on the right side"*; readBack's eye x well inside 6860 mm - not 6960. **Write the numbers** | Eye at or past the wall line |
+| IM2 | IM1 again, press **Keep**; render the new view by hand (Rendering dialog, Draft) | The render is NOT black - the room seen from its east end. Then Ctrl+Z (or delete the view) | A black render |
+| IM3 | The room's bounding walls: *"interior shot from the right side"* | The same eye as IM1, the finding adding *"the room is the one at the elements' middle"* | Another eye |
+| IM4 | The room: *"interior shot"* (no side) | Stood in from the west end; the finding names the distance from the wall; picture one-point down the room | |
+| IM5 | The 10 dining chairs and the tables: *"cinematic shot from the north, 2500 mm away"* | Finding *"... wider ... than a 28 mm lens takes in, so the picture is centred on their middle"*; **write readBack's window Y** (no longer -36 to -19 mm); the picture shows chair backs and the table top | Only the legs in frame |
+| IM6 | Any elements, the active view a plan of *Level 1*: any shot making a NEW view; then the same view re-aimed from another side | Finding *"The new view: phase '...' ... phase filter 'Show Complete'"*, Properties agree, existing walls in their own colours; the re-aim has no "The new view:" finding | Grey existing walls, or the phase finding on the re-aim |
+| IM7 | A 3D view whose Sun Settings show a Still sun - open the dialog first and **note its time**: *"report the render settings of this view"*; then the same for a schedule | Sun time to the minute as the dialog - not 8 hours off. The schedule: `sectionsRead` 0, each section said in words | Time off by hours |
+| IM8 | *Materials IA Test*: the two columns, *"camera from the south-east, 30 degrees down, 10% margin"*; *Cinematic ID Test*: the 24 walls, *"cinematic shot from the left"* | IF1: eye **5572,-4072,5325 mm**, window X -7 to 10, Y -13 to 12 mm, `framed` 2 of 2. IF14: eye 1200 mm above Level 1, 28 mm, *"picture 2.39:1"*, letterbox as before - **write its eye and window**. No new finding but the phase one | Any number moved |

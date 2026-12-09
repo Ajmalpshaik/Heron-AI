@@ -103,3 +103,25 @@ Ajmal PS the same day; both cards set to `heron-status: PROVEN`.
   in each card's `second_route`.
 - **Still open: AX1** (the working model's three filters, by eye) **and AX4** (capitals on 2023
   and later) - neither was reachable on Revit 2020.
+
+### Ready to run (2026-12-09)
+
+Written by J10 in a cloud session with no Revit - **nothing here has been run.** Both cards are PROVEN
+(`create-view-filter` version 6 on Revit 2024, `set-view-filter-categories` version 3 on Revit 2020), so
+`batch-prove` would say `ALREADY`: what is left is a look and one chat case. Ask to Keep **on**.
+
+- **AX1 - a look, no chat.** Open the working model "heron ai bulding". Manage > Filters. Click Supply
+  Air, then Return Air, then Exhaust Air. **Pass:** each has Air Terminals, Duct Accessories, Duct Fittings,
+  Duct Insulations, Duct Linings, Duct Placeholders, Ducts and Flex Ducts ticked, **not** Duct Systems, and
+  the rule *System Classification equals* its own name; none is in any view's Visibility/Graphics Filters
+  tab. **Fail:** Duct Systems ticked, a category missing, or a filter on a view. Write what you saw on AX1.
+- **AX3 - the same look is AX3's by-eye route.** While the Filters dialog is open, compare each filter with
+  what Heron reads back - type in the chat: *"Report the view filters in this project, full detail."*
+  **Pass:** categories and rule in the dialog match Heron's words line for line. **Fail:** any difference -
+  write it on AX3. No signature is owed: the card it named is retired.
+- **AX4 - capitals on Revit 2024.** On a TEST COPY (never the working model), Revit 2024, type: *"Make a
+  view filter called HERON CASE for Air Terminals, Ducts, Flex Ducts, Duct Fittings and Duct Accessories,
+  rule System Classification equals supply air - in lower case - and tell me how many elements it
+  catches. Put it on no view."* If Heron asks for a view, give it a floor plan. Press **Discard**.
+  **Result to write down:** the count. The same as "Supply Air" catches (45 on the copy of 2026-09-27) means
+  capitals do not matter; 0 means they do - both are a result. **Fail:** refused, or no count given.

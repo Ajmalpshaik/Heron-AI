@@ -1,0 +1,80 @@
+# NEEDS-CHECKING Group OQ (issue #1077) - OQ1/OQ2 (ARRANGE_TAGS v4) and
+# OQ5/OQ6 (LIST_LINKED_MODELS v3), each on its OWN case, on Revit 2024.
+# Written 2026-12-09 in a cloud session with no Revit (session J17). NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/j17-oq-release2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j17-oq-release2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# WHY `--release 2024`. Both cards are PROVEN - but on Revit 2020, on a general
+# case (arrange-tags v4: Night Rig 1126, Duct Size tags; list-linked-models v3:
+# Night Rig 1126 with its one link NOT loaded). Without `--release` batch-prove
+# answers ALREADY and sends nothing. With it, each runs on Revit 2024 (D-131) -
+# the release the Snowdon sample and its six links need - and the run record is
+# `<card>@2024`, never the card's own proof. It signs nothing.
+#
+# THE MODELS - scratch copies only, never a working model; both open in ONE
+# Revit 2024 with nothing else open (docs/needs-checking/group-oq.md):
+#   oq-snowdon      Revit 2024's own Snowdon Towers Sample HVAC.rvt, its six
+#                   links copied beside it and LOADED, saved as
+#                   %TEMP%\heron-work\oq\oq-snowdon.rvt
+#   oq-blank-2024   a new project from Revit 2024's default (metric) template,
+#                   saved as %TEMP%\heron-work\oq\oq-blank-2024.rvt. It stands
+#                   in for the group's oq-blank, which is a Revit 2020 file: on
+#                   2020 arrange-tags is ALREADY.
+#
+# MADE BY HAND FIRST IN oq-blank-2024, AND SAVED (OQ1/OQ2's arrangement - a
+# batch cannot drag a tag):
+#   1. On "FloorPlan: Level 1" (1:100 in the metric template - check the view's
+#      Scale before running): one wall, two doors in it, each with a door tag,
+#      no leader. Drag one tag on top of the other.
+#   2. Right-click Level 1 > Duplicate View > Duplicate with Detailing. Revit
+#      names it "Level 1 Copy 1". In the copy, drag the two tags well apart,
+#      each in clear space. Scale 1:100 as well.
+#   3. No link, and no model line.
+#
+# ONE job per card: a run's record is kept per card.
+
+model: "oq-snowdon (Snowdon Towers Sample HVAC scratch copy, six links loaded) and oq-blank-2024 (new project, default template), Revit 2024"
+
+defaults:
+  in: "oq-blank-2024"
+
+jobs:
+  # OQ1 positive / OQ2 negative (first leg). Rolled back.
+  # POSITIVE: the two clashing door tags on Level 1. `moved` 1 or 2,
+  # `stillOverlapping` empty, `measuredFrom` 2, and in the run record `gap`
+  # 0.656 ft (2 mm of paper x 100). Version 2 gave 0.00656 ft.
+  # NEGATIVE: the same two tags on the copy, already apart - `moved` 0,
+  # `stillOverlapping` empty, `notTags` empty.
+  # The Keep-and-measure half of OQ1, and OQ2's minGapMm=200 leg, are in the
+  # chat block "Ready to run (2026-12-09)" in group-oq.md.
+  - fragment: arrange-tags
+    write: true
+    expect: moved
+    setup: [filter-elements-by-category, set-selection]
+    setup-set: {categories: "Door Tags", inViewOnly: "FloorPlan: Level 1"}
+    # OWNER: if Revit named the detailed duplicate otherwise, type its name here and in negative-set
+    negative-setup-set: {categories: "Door Tags", inViewOnly: "FloorPlan: Level 1 Copy 1"}
+    set: {view: "FloorPlan: Level 1", minGapMm: 2, maxPasses: 10, fallbackTagWidthMm: 12, fallbackTagHeightMm: 4}
+    negative-set: {view: "FloorPlan: Level 1 Copy 1", minGapMm: 2, maxPasses: 10, fallbackTagWidthMm: 12, fallbackTagHeightMm: 4}
+    note: >
+      Read the binding note first - `elements from the selection (2)` on both
+      legs. Read `gap` in the run record: 0.656 ft passes, 0.00656 ft is the
+      version 2 fault back.
+
+  # OQ5 positive / OQ6 negative (first leg). A read.
+  # POSITIVE on oq-snowdon: `summary` names all six files, each with path type,
+  # saved path, Room Bounding, Overlay or Attachment and nested; each placement
+  # pinned or NOT pinned and its workset; no NOT READ on a loaded link;
+  # `elements` six placements, `notLoaded` empty. Compare it with Manage Links
+  # and Properties BY HAND - the runner cannot read a sentence (chat block).
+  # NEGATIVE on oq-blank-2024, no link: `summary` EMPTY, `elements` empty,
+  # `notLoaded` empty.
+  - fragment: list-linked-models
+    in: "oq-snowdon"
+    expect: summary
+    setup: []
+    negative-in: "oq-blank-2024"
+    note: >
+      OQ6's second leg - one link type's Room Bounding turned off by hand, read
+      again, Manage Links unchanged - is by hand (chat block in group-oq.md).

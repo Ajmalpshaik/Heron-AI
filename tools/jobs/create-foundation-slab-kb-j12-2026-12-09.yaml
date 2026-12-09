@@ -1,0 +1,42 @@
+# NEEDS-CHECKING Group KB, check KB3 - CREATE_FOUNDATION_SLAB on Revit 2024 (the 2022-and-later call).
+# Session J12, 2026-12-09, a cloud session with NO Revit. NOT RUN IN REVIT.
+#
+# The card is PROVEN at version 1 on Revit 2020 only (2026-11-13, P1102 STR). This file proves it again
+# on Revit 2024 (D-131) - the first run of the 2022-and-later Floor.Create call:
+#
+#     python tools/batch-prove.py tools/jobs/create-foundation-slab-kb-j12-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/create-foundation-slab-kb-j12-2026-12-09.yaml --release 2024
+#
+# THE MODEL: a scratch copy of P1102 STR opened in Revit 2024 and saved under %TEMP%\heron-work (the
+# upgrade keeps its levels and types), in front, nothing selected. Every value is the 2026-11-13 proof's
+# own, read on that model: level "Sub Level", the type "150mm Foundation Slab", the 5 m by 4 m patch at
+# 200000,200000 mm (clear on that day), and "Generic 300mm", one of the ordinary floor types the proof
+# listed. Rolled back. Kept nothing.
+#
+# The older KB job file (create-foundation-slab-kb-2026-11-01.yaml) carries placeholder words that do not
+# say FILL IN; this one replaces it for KB3.
+
+model: "P1102 STR, a scratch copy opened and saved in Revit 2024"
+
+defaults:
+  write: true
+  setup: []
+
+jobs:
+  - fragment: create-foundation-slab
+    expect: created
+    set:
+      level:          "Sub Level"
+      foundationType: "150mm Foundation Slab"
+      boundary:       "200000,200000,0; 205000,200000,0; 205000,204000,0; 200000,204000,0"
+    negative-set:
+      level:          "Sub Level"
+      foundationType: "Generic 300mm"
+      boundary:       "200000,200000,0; 205000,200000,0; 205000,204000,0; 200000,204000,0"
+    note: >
+      KB3. Negative FIRST - "Generic 300mm" is an ordinary floor type: created none, refused naming it an
+      ordinary floor type and listing every foundation slab type with its thickness. Positive: RECORD
+      which - the slab made and read back "in Structural Foundations" (Area 20 m2, Thickness 150 mm,
+      findings naming the 2022-and-later call), or refused "Revit made the slab in <category>, not in
+      Structural Foundations, so it was taken back". Either is the card working; a slab kept in another
+      category is a defect.

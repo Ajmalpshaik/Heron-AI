@@ -47,6 +47,16 @@ linked file opened alone.
 | **EK9** | EK1 and EK5 once on **Revit 2020** and once on **2027** | the same answers. The members were read off the reference assemblies for every release and compiled, not run |
 | **EK10** | Second route: Manage > Select by ID with each typed id, and Properties' Workset, Level and Length for it; for a linked id, the linked file opened alone | the element Revit selects is the one the block describes, and the three values agree |
 
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run. All on **Heron Record WS** (above), read only. `report-parameter-inventory` is PROVEN at version 3 on Revit 2020.
+
+- **EK1** - chat. Read the 50 ids first (the mix the row names). Type: *"Give me the full record of elements <50 ids>, with type parameters and tags, not a sample, up to 1000000 characters."* **Pass:** "50 element(s)", "50 id(s) typed, 50 found", `missing` empty, no RECORD CUT line, every field the row lists filled. **Look hard at** the ducts' level source: the 2026-10-18 run saw *from LevelId*, the row expects *from RBS_START_LEVEL_PARAM* - write down which. **Fail:** an id missing, a field empty where it applies.
+- **EK2** - the same sentence **without** "up to 1000000 characters". **Pass:** *maxChars not given - "60000"*; the record ends *RECORD CUT AT THE 60000-CHARACTER BUDGET* naming the ids not written; those ids asked again come back, none repeated.
+- **EK5** - job file [`j7-ek-link-ids-revit2024-2026-12-09.yaml`](../../tools/jobs/j7-ek-link-ids-revit2024-2026-12-09.yaml), `--release 2024` (fill its 3 framing ids from inside the Structural link). J7 dry-run: `1 job(s): 1 WOULD RUN`. **Pass:** PASS - three framing blocks read *through the link*, each id the link's own, *tags not read*, `missing` empty; the negative (`linkName` ZZZNOTHINGHERE) describes nothing.
+- **EK6** - chat. EK5's ids with no link named: *"Give me the record of elements <3 ids>."* **Pass:** each in `missing` or not structural framing. Then unload the Structural link (Manage Links) and ask EK5's sentence with *"in the Structural link"*. **Pass:** *present but NOT LOADED* - never "nothing found". Reload it after.
+- **EK8** - chat. Select 10 ducts, then: *"Give me the record of elements <two other ids>."* **Pass:** only the two described, a finding saying the 10 selected were not read. The not-workshared half passed on 2026-10-18.
+- **EK9** - EK5's job file with `--release 2027` on a 2027 copy (change `in:` if its title differs), and EK1's sentence on **2020** in the chat. **Pass:** the same answers as on 2024. EK5 and DI6 share the record name: run one per release, or `--replace`.
+- **EK10** - your eyes. For three of EK1's ids: Manage > Select by ID, then Properties' Workset, Level and Length; for a linked id, the linked file opened alone. **Pass:** the element Revit selects is the one the block describes, and the three values agree. **Fail:** any differs.
+
 ### The 2026-10-18 run
 
 **On the owner's laptop, 2026-10-18.** Revit 2024.3 session 63712, and for the rows marked 2027 Revit 2027.3

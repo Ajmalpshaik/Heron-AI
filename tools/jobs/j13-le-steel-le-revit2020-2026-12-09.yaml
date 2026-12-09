@@ -1,0 +1,48 @@
+# J13 - issue #999, NEEDS-CHECKING Group LE, row LE2 - PLACE_STRUCTURAL_CONNECTIONS (PROVEN, version 1;
+# proof 2026-12-05, S1205 Blank, Revit 2024) on Revit 2020 (Structure > Connection) - D-131.
+# Written 2026-12-09 in a cloud session with no Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch model : steel-le (%TEMP%\heron-work) - Group LD's copy saved BEFORE any connection was drawn
+#                   (LD1): steel columns C1, C2, steel beam B1 framing into C1, structural wall W1, the
+#                   template's grids. A base plate type loaded in Connection Settings (LE1). Saved.
+#                   Never a working model.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-le-steel-le-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-le-steel-le-revit2020-2026-12-09.yaml --release 2020 --session <pid>
+#
+# OWNER BLANK - REFUSED UNTIL FILLED: connectionType is the base plate type's EXACT name as Connection
+# Settings lists it in steel-le (LE1). Nobody recorded it; the 2026-12-03 night file guessed "Base plate".
+# Read it first: in the chat, "list the connection types loaded" (REPORT_STRUCTURAL_CONNECTIONS, show
+# types), then type it in both legs.
+#
+# THE ARRANGEMENT (LE2's): the columns, layout each, for the positive; the grids for the negative - a
+# different set, not an empty one; grids show in a plan (rule 3). Every write is ROLLED BACK.
+model: "steel-le scratch project (metric structural template) with C1, C2, B1, W1 and no connection, Revit 2020"
+
+defaults:
+  in: "steel-le"
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: place-structural-connections
+    expect: created
+    setup-set:
+      categoryName: Structural Columns
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Grids
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      connectionType: "FILL IN"  # OWNER: the base plate connection type's exact name in steel-le (LE1)
+      layout: "each"
+    negative-set:
+      connectionType: "FILL IN"  # OWNER: the same name as the positive
+      layout: "each"
+    note: >
+      LE2. Negative FIRST, the grids, layout each: created none, each grid named as not a structural
+      framing, column, wall, floor or foundation; refused "Nothing handed in is a structural framing,
+      column, wall, floor or foundation". Positive, C1 and C2, layout each: created 2, each "joins 1"
+      with its end, read back of that type.

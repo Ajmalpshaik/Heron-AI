@@ -42,6 +42,17 @@ elbow the installed library holds - its file name differs by release and is not 
 | **JN5** | *Revit's own elbow, read only.* Open it; `CHECK_FAMILY_STANDARDS`; close without saving | **No FAIL from the version 4 rows.** A WARN that Revit's own elbow leaves a connector Angle driven by no parameter means the WARN is wrong and is struck from the code; a FAIL there is a defect in version 4 |
 | **JN6** | *An accessory is not a fitting.* A Pipe Accessories family with two Global connectors (Group CB's valve, or any) | None of the version 4 rows appear - they are a fitting's |
 
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run. Revit 2020. `check-family-standards` is PROVEN and was proved on 2020, so batch-prove says ALREADY - JN3 and JN4 are one `validate` line.
+
+| # | Type in the chat, or run | Look at - pass | Fail |
+|---|---|---|---|
+| JN0 | Open *JN Elbow Good* and *JN Elbow Bad* | both in the window list | - |
+| JN1 | Build *JN Elbow Good* as the job file says (or by JH3). *"Report its connectors."* | 2 pipe connectors, Fitting, one primary on +X, each *(<- Angle)* | otherwise - put it right first |
+| JN2 | *"Check JN Elbow Good against the family standards."* | `offStandard` 0 | anything else - fix the family, not the result |
+| JN3 + JN4 | `python mcp/client/heron_bridge_client.py validate --in "JN Elbow Bad" --negative-in "JN Elbow Good" --set namePattern= --set requiredParameters= --set mustHaveConnectors=false --negative-set namePattern= --negative-set requiredParameters= --negative-set mustHaveConnectors=false check-family-standards < /dev/null` | as the JN3 and JN4 rows say | a FAIL missing on Bad, or one on Good |
+| JN5 | *"Open Revit's own pipe elbow, check it against the family standards, close without saving."* | no FAIL from the fitting rows. Write the file name | a FAIL - a defect in the card |
+| JN6 | *"Check <a Pipe Accessories family> against the family standards."* | none of the fitting rows appear | a fitting row on an accessory |
+
 **Then sign**, on the owner's word only: `python brain/heron_validate.py accept check-family-standards --by "Ajmal
 PS"` once JN3 and JN4 pass, and `heron-status` set to PROVEN in the same change. A row that fails reopens
 5b-1346; nothing in a row changes to make it pass.

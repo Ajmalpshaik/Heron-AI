@@ -42,3 +42,15 @@ ROLLED BACK unless the modeller keeps it. The job file is
 | ~~**LA2**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file, `--write`, rolled back | Negative, `name` "dl1", `category` dead: `added` 0, `skipped` names DL1, before and after the same. Positive, `name` "Wind X", `category` wind: `added` 1, "Wind X" with nature Wind and Revit's next number in `after`; findings say the nature Wind was used because none was named **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `create-load-case` is PROVEN at version 2 (proof 2026-11-14, P1102 STR, Revit 2020, positive and negative case recorded). This item is the card's D-30 pair; the proof ran on its own arrangement, not necessarily this item's names and values. It went from version 1 to 2 before it was signed. |
 | **LA3** | *The second route.* LA2's positive kept once with `try-once`, then Analyze > Load Cases | Wind X listed with the number, nature and category `after` gave; every other case unchanged |
 | **LA4** | *Never guessed.* `name` "Wind X2", `category` left out; then `category` "gravity"; then `category` wind with `number` DL1's number | `added` 0 each time - refused lists the categories, names "gravity", says the number is DL1's |
+
+### Ready to run (2026-12-09)
+
+Written by J13 in a cloud session with no Revit; nothing here has run. `create-load-case` is PROVEN at version 2 on Revit 2020 (proof 2026-11-14). Model: Group KZ's `loads-kz`, Revit 2020. Commands from the Heron folder in Git Bash, `--session <pid>` added when two Revits are open; each `--write` run is rolled back.
+
+- **LA1** - open `loads-kz`; Analyze > Load Cases: write down every case (number, nature, category). Pass: DL1 and LL1 are there.
+- **LA3** - kept, in the chat: *Add a load case called Wind X, category wind.* Press **Keep**. Then Analyze > Load Cases. Pass: Wind X listed with the number, nature and category the answer gave; every other case unchanged. Fail: a second case added, or another case changed.
+- **LA4** - the refusals, rolled back:
+  - `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate create-load-case --write --set "name=Wind X2" --negative-set "name=Wind X2" < /dev/null` - no category; pass: `added` 0, the categories listed.
+  - `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate create-load-case --write --set "name=Wind X2" --set category=gravity --negative-set "name=Wind X2" --negative-set category=gravity < /dev/null` - pass: `added` 0, "gravity" named.
+  - `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate create-load-case --write --set "name=Wind X2" --set category=wind --set number=<DL1's number> --negative-set "name=Wind X2" --negative-set category=wind --negative-set number=<DL1's number> < /dev/null` (OWNER: DL1's number from LA1). Pass: `added` 0, the number named as DL1's.
+  - Fail for any: a case added.

@@ -17,6 +17,28 @@ run PROVEN cards as a second release ([D-131](../../docs/decisions/D-131.md)). E
 | [`j15-1004-release-2024-2026-12-09.yaml`](j15-1004-release-2024-2026-12-09.yaml) | `--release 2024` | CE1, CE2, CE8, CG1-CG3 |
 | [`j15-1004-release-2027-2026-12-09.yaml`](j15-1004-release-2027-2026-12-09.yaml) | `--release 2027` | CC3, CG1-CG3 |
 | [`j15-1004-import-gbxml-2026-12-09.yaml`](j15-1004-import-gbxml-2026-12-09.yaml) | plain | MM7 |
+## The files of 2026-12-09 (J7) - owed checks of issues #980, #981 and #982
+
+Written in a cloud session with **no Revit; NOT RUN**. Every card they name is PROVEN, so each runs with
+`--release <year>` for a release its proof does not name - without it the dry run says ALREADY. Each header
+names its scratch model, its release and the exact command; a value only the model holds reads `# OWNER:`.
+The checks that need the chat or a look in Revit are in a **Ready to run (2026-12-09)** block in each group's
+file under [`docs/needs-checking/`](../../docs/needs-checking/). `--dry-run` on 2026-12-09: every job `WOULD RUN`.
+
+| File | Revit | Group |
+|---|---|---|
+| [`j7-cn-load-family-reload-2026-12-09.yaml`](j7-cn-load-family-reload-2026-12-09.yaml) | 2027 | CN |
+| [`j7-cl-set-family-type-values-rename-2026-12-09.yaml`](j7-cl-set-family-type-values-rename-2026-12-09.yaml) | 2027 | CL |
+| [`j7-cq-delete-family-parameters-unlabel-2026-12-09.yaml`](j7-cq-delete-family-parameters-unlabel-2026-12-09.yaml) | 2020, 2027 | CQ |
+| [`j7-cs-activate-document-heronnest-2026-12-09.yaml`](j7-cs-activate-document-heronnest-2026-12-09.yaml) | 2027 | CS |
+| [`j7-ch-revit2024-2026-12-09.yaml`](j7-ch-revit2024-2026-12-09.yaml) | 2024 | CH |
+| [`j7-fp-revit2020-2026-12-09.yaml`](j7-fp-revit2020-2026-12-09.yaml) | 2020 | FP |
+| [`j7-cr-revit2027-2026-12-09.yaml`](j7-cr-revit2027-2026-12-09.yaml) | 2027 | CR |
+| [`j7-dd-revit2020-2026-12-09.yaml`](j7-dd-revit2020-2026-12-09.yaml) | 2020 | DD |
+| [`j7-ir-revit2027-2026-12-09.yaml`](j7-ir-revit2027-2026-12-09.yaml) | 2027 | IR |
+| [`j7-di-same-name-pair-revit2024-2026-12-09.yaml`](j7-di-same-name-pair-revit2024-2026-12-09.yaml) | 2024, 2027 | DI |
+| [`j7-dw-keyed-rooms-revit2027-2026-12-09.yaml`](j7-dw-keyed-rooms-revit2027-2026-12-09.yaml) | 2027 | DW |
+| [`j7-ek-link-ids-revit2024-2026-12-09.yaml`](j7-ek-link-ids-revit2024-2026-12-09.yaml) | 2024, 2027 | EK |
 
 ## The files of 2026-12-09 (session J20) - owed checks on cards already PROVEN
 
@@ -66,6 +88,14 @@ and `pick-on-screen` are not in them.
 each value still reading FILL IN, and sends nothing ([row 5b-2155](../../docs/fragment-issues/row-5b-2155.md),
 issue #1738). Until then it said WOULD RUN and would have sent the words to Revit, which is why the jobs that
 still carry one are in a file of their own that no night command names.
+
+## The file of 2026-12-09 - Group OQ's own cases, on the other release
+
+[`j17-oq-release2024-2026-12-09.yaml`](j17-oq-release2024-2026-12-09.yaml) runs OQ1/OQ2 (`arrange-tags`) and
+OQ5/OQ6 (`list-linked-models`) of [Group OQ](../../docs/needs-checking/group-oq.md) on their own cases. Both
+cards are PROVEN on Revit 2020, so it runs only with `--release 2024`; without it every job is `ALREADY`.
+Written in a cloud session with **no Revit; NOT RUN**. Two plans are arranged by hand first - its header says
+how. `--dry-run --release 2024` on 2026-12-09: both jobs `WOULD RUN`.
 
 ## The file of 2026-12-03 - re-prove every STALE card
 

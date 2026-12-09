@@ -1,0 +1,50 @@
+# J10, 2026-12-09 - Group AV row AV5: apply-color-fill-scheme on Revit 2022, the oldest release it writes on.
+# Written in a cloud session with NO REVIT. NOT RUN. Issue #990.
+#
+# apply-color-fill-scheme is PROVEN at version 2 on Revit 2024 (2026-10-23, N23 Snowdon HVAC 2024, view L2).
+# AV5 asks for "the same answers" on Revit 2022 - that is a proof on ANOTHER release (D-131), so this file
+# is run with --release 2022. Without --release, batch-prove says ALREADY and sends nothing.
+#
+# MORNING-RUN NOTE
+#   Scratch model : a TEST COPY of a model with Spaces on a cropped floor plan, opened in Revit 2022.
+#                   The 2024 proof used Snowdon Towers Sample HVAC, view "L2". If the 2022 copy is not that
+#                   model, change view below to a floor plan of the copy that shows Spaces.
+#   Revit release : 2022 - this card writes on 2022 and later; 2020 and 2021 are refused by design.
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j10-av-snowdon-hvac-revit2022-2026-12-09.yaml --release 2022 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j10-av-snowdon-hvac-revit2022-2026-12-09.yaml --release 2022 --session <pid>
+#                   python brain/heron_validate.py review apply-color-fill-scheme@2022
+#   Sign          : the owner only - python brain/heron_validate.py accept apply-color-fill-scheme --release 2022 --by "Ajmal PS"
+#
+# AV2, AV3, AV4, AV6 and AV7 are not here: they need eyes in Revit or are behaviour checks on the PROVEN
+# card's own release - see "Ready to run (2026-12-09)" in docs/needs-checking/group-av.md.
+model: "Snowdon Towers Sample HVAC (TEST COPY), Revit 2022"
+
+defaults:
+  write: true
+  set:
+    # OWNER: confirm the 2022 copy has a floor plan "L2" with Spaces on it and its crop region on;
+    # if not, type that copy's own floor plan here and in negative-set.
+    view: "FloorPlan: L2"
+    category: Spaces
+    parameterName: Name
+    colours: ""
+    schemeToUse: ""
+    legend: ""
+  negative-set:
+    # The same view, a category Revit never colour-fills: refused, the list of what it takes, nothing written.
+    view: "FloorPlan: L2"
+    category: Walls
+    parameterName: Name
+    colours: ""
+    schemeToUse: ""
+    legend: ""
+
+jobs:
+  - fragment: apply-color-fill-scheme
+    expect: schemeApplied
+    note: >
+      AV5 (group-av.md). Positive: schemeApplied true, a Spaces scheme by Name used as it stands or copied,
+      entries one row per space name the view shows, legendsInView 1, legendAtMm about "10 mm right of the
+      crop region's right edge and 0 mm below its top edge". Negative (Walls): schemeApplied false,
+      legendsInView 0, refused naming what the view takes. Compare with the 2024 proof on the card.

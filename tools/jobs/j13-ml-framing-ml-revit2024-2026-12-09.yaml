@@ -1,0 +1,58 @@
+# J13 - NEEDS-CHECKING Group ML (ML2, and the read of ML3), issue #998. Written 2026-12-09 in a cloud
+# session with no Revit. NOT RUN. EVERY WRITE IS ROLLED BACK.
+#
+# set-framing-justification and report-framing-justification are PROVEN at version 1 on Revit 2020
+# (P1102 STR, proofs of 2026-11-13) with no proof.releases entry. Group ML runs them on Revit 2024 -
+# a further release (D-131): `--release 2024`. place-stair-tread-numbers (ML4) is already proved on
+# 2024 and remove-project-parameter (ML6) is ADMIN, which batch-prove never sends - both are by hand,
+# in docs/needs-checking/group-ml.md "Ready to run".
+#
+# MORNING-RUN NOTE
+#   Scratch model : framing-ml under %TEMP%\heron-work (ML1): beam B1 between two columns, beam B2
+#                   independent, column C1, Revit 2024. SAVED.
+#   Revit release : 2024
+#   Ask to Keep   : OFF          Publish : OFF
+#   FIRST         : ML1 - read B1's and C1's ids with Manage > IDs of Selection and type them over the
+#                   "FILL IN" values below. batch-prove refuses the file until then.
+#   Command       : python tools/batch-prove.py tools/jobs/j13-ml-framing-ml-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-ml-framing-ml-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# Values from tools/jobs/framing-justification-tread-numbers-ml-2026-11-02.yaml, whose element ids
+# ("0000011", "0000013") are placeholders nobody filled in.
+
+model: "framing-ml scratch project (ML1), Revit 2024"
+
+defaults:
+  setup: [filter-elements-by-id]
+
+jobs:
+  - fragment: set-framing-justification
+    write: true
+    keep-chain: true
+    in: "framing-ml"
+    expect: changed
+    setup-set:
+      elementIds: "FILL IN"  # OWNER: B1's element id (Manage > IDs of Selection)
+    negative-setup-set:
+      elementIds: "FILL IN"  # OWNER: C1's element id
+    set:
+      zJustification: bottom
+    negative-set:
+      zJustification: bottom
+    note: >
+      ML2. Negative FIRST, column C1: changed 0, refused "Structural Columns ... not structural framing -
+      only beams and braces have a yz justification". Positive, B1: changed 1, "z Justification: Top ->
+      Bottom, read back". RECORD the word Revit shows (row 5b-1445).
+
+  - fragment: report-framing-justification
+    keep-chain: true
+    in: "framing-ml"
+    expect: justifications
+    set:
+      elementIds: "FILL IN"  # OWNER: B1's element id
+    negative-set:
+      elementIds: "FILL IN"  # OWNER: C1's element id
+    note: >
+      ML3 (the read). Negative FIRST, C1: justifications empty, notFraming names C1. Positive, B1: one
+      line "yz Justification Uniform; y Justification Center; z Justification Top; ... Start Level
+      Offset 0 mm; End Level Offset 0 mm", word for word as Properties.

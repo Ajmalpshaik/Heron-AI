@@ -60,6 +60,22 @@ Keep - so each row starts from the family as saved.
 | **IK9** | *Loss factor, dimming, filter.* `lightLossFactor` "0.8", `dimming` "incandescent", `colorFilter` "255 240 200", `typeName` TRG_Standard | Each read back; Total Light Loss Factor 0.8 in TRG_Standard's Type Properties; Dimming Lamp Color Temperature Shift and Color Filter as asked in Family Types; TRG_Emergency unchanged. Then `lightLossFactor` "advanced 0.95 0.9 1 0.9 1 1 1": total 0.7695. Negative: `dimming` "bright" - refused naming None and Incandescent |
 | **IK10** | *The family's half, every listed type.* `shape` "line 1160", `distribution` "web <a real .ies file> tilt 30", `typeName` empty | Every listed light type reads line 1160 mm and the web with tilt 30°; the report names the IES file; the Light Source Definition dialog shows the same. Then the method end to end (FLEX_FAMILY, LOAD_FAMILY into a scratch project, one copy rendered or in a lighting analysis) |
 
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run. Revit 2020, the pendant COPY of "The arrangement" above. Each row: type it, read the answer and Family Types, press **Discard** unless the row says Keep. Keep the order.
+
+| # | Type in the chat | Look at - pass | Fail |
+|---|---|---|---|
+| IK0 | *"Make TRG_Emergency the current type."* Keep | Family Types shows TRG_Emergency current; write the values down | - |
+| IK1 | *"Set the light source to a 1160 line, hemispherical, 4500 lm, 4000 K, on every type."* | refused before anything is written, Revit's reason quoted | anything written |
+| IK2 | *"Set 4500 lm and 4000 K on every type."* Then again with TRG_Standard current | both types 4500 lm, 4000 K in Family Types with each type chosen - or a fail naming TRG_Emergency. Write which. Keep the passing run | one type changed and no fail |
+| IK3 | *"Set 3000 K on TRG_Standard only."* then *"line 1160 on TRG_Standard only"* | TRG_Emergency unchanged; the second refused | TRG_Emergency changed |
+| IK4 | Generic Model switched to Lighting Fixtures: *"Tick Light Source."* then *"point source"*. On the pendant: *"untick Light Source"* | No -> Yes and the point source runs - or a refusal. Write which. The untick refused | - |
+| IK5 | *"Move the light source to Z 2400."* then *"10 mm below Bottom of Fixture."* then *"to No Such Plane"* | look in a section: 2400 mm, then 10 mm below; last refused naming planes | X or Y moved |
+| IK6 | *"Tilt the light source 15 degrees about X."* | section shows it tilted, position same; or fail "locked" - write it | - |
+| IK7 | *"TRG_Standard: 35.5 W at 127 lm/W."* then *"4500 lm at 35.5 W"* then *"35.5 W"* alone | Type Properties 35.5 W, 127 lm/W, about 4508.5 lm - or "did not take W". Write which (settles BV18). Last refused | - |
+| IK8 | *"Emergency No on TRG_Standard, Yes on TRG_Emergency, then report the type catalog."* | Emergency 0 and 1, matching Family Types | one value for both - a defect |
+| IK9 | *"TRG_Standard: light loss factor 0.8, dimming incandescent, colour filter 255 240 200."* then the advanced loss factor, then *"dimming bright"* | each read back; total 0.7695; last refused | TRG_Emergency changed |
+| IK10 | *"Line 1160, web <your .ies file> tilt 30, every type."* Then the lighting method end to end | Light Source Definition dialog shows the same | - |
+
 **The order matters.** IK1 before IK2, so the refusal is seen on a family nothing has changed. IK2 is the row
 that decides whether 5b-1298's every-type route works; if it fails safe, the cards' purposes say so and the
 method's BY HAND list gains the hand fix for an unlisted type.

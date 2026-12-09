@@ -45,3 +45,12 @@ proof with a negative case, per fragment, and that is 335 rows this group does n
 and not a proof: no second route reached the same number, and the negative case above is the HOST
 refusing before the fragment ran rather than the fragment handling an empty set. Whoever proves it
 properly can use these numbers; they are not the proof.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+
+| Check | Type or run | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| J7 | Two models open; select elements in one, then `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py prove --in "OWNER:<the other model's title>" count-elements` | the reply | refused - it does not bind a selection from a different document | a count returned, including a bare `0` |
+| J8 | On a throwaway COPY of a fragment with a bound need (never a library card; delete it after), break its C# on purpose and run `fragment <copy>` | the compile error | it says how many generated lines sit in front of the snippet | no such count, or a raw compiler dump |

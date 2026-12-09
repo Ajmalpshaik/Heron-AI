@@ -33,3 +33,29 @@ link only where that view shows it** - check the link is visible there before re
 
 **What cannot be answered here.** Every row needs a Revit. What was checked without one: the four compile on
 2020 to 2027, and every suite passes.
+
+### Ready to run (2026-12-09)
+
+*Written 2026-12-09 (J10, a cloud session, no Revit; nothing was run).* Every card in this group is PROVEN host-only, so
+`batch-prove` answers `ALREADY` and no job file can carry these rows: the linked half is read **in a chat**, by eye.
+Nothing here changes the model. **Set up once:** Revit 2024, `Snowdon-scratch_ajmal.al` in front (six links - Manage
+Links shows them all *Loaded*), Heron connected. **Negative model:** a Revit 2024 project with no links - `S1205 Blank`,
+the link-free model `check-link-coordinates`' proof used on 2026-12-05 (check Manage Links is empty first). In every
+answer read the binding note first: it must say `includeLinks` given and `true`, and `linksSearched` must be the number
+of link FILES, not placements. **Fail, every row:** a host count that moves when links are added; anything from a link
+selected in Revit; a link line on the link-free model that does not read *"Links asked for, NONE loaded"*.
+
+**Three of the four cast rays in a 3D view: check the link is visible in that view before reading a zero.**
+
+- **BJ1** - select air terminals under a ceiling only in the link. Type: *"Check these sit flat against the surface
+  above, including the links."* Pass: each line reads *sits flat* or names its verdict against the linked ceiling.
+  Negative: a terminal half off the ceiling's edge reads OVERHANGING.
+- **BJ2** - select valves above a linked ceiling. Type: *"Check these valves can be reached, 300 mm envelope, including
+  the links."* Pass: each valve names the linked ceiling and reads NEEDS AN ACCESS PANEL. Negative: a valve whose
+  envelope overlaps only a linked room gives no ROOM line.
+- **BJ3** - select an AHU about 400 mm from a linked wall. Type: *"Probe around this AHU in the four horizontal
+  directions, up to 1000 mm, including the links."* Pass: one linked line for the direction facing the wall, the
+  distance matching a plan dimension. Negative: hide the link in that 3D view - no linked line.
+- **BJ4** - select a duct about 30 mm from a linked wall. Type: *"Check clearances, 50 mm default, walls need 100 mm,
+  including the links."* Pass: the duct reads about 30 mm, needs 100 mm (Walls). Negative: a duct 500 mm clear reads
+  *0 pair(s) too close* with a checked count.
