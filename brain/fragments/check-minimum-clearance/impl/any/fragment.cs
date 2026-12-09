@@ -285,26 +285,32 @@ Func<double, double, double, double, double> axisGap = (aMin, aMax, bMin, bMax) 
 // { the BARE gap, 1 when a is the upper one }. A bare gap below zero is a box
 // overlap of that depth: the smallest of the three axis overlaps, or with
 // `stackedOnly` the Z overlap alone.
-Func<XYZ, XYZ, XYZ, XYZ, double, double[]> measure = (aMin, aMax, bMin, bMax, jackets) =>
+// VERSION 7 (row 106): the same measurement on plain numbers - a's low x, y, z
+// and high x, y, z, then b's - so the host pair loop makes no call into Revit.
+// `measure` below hands its points' numbers to it, so the two can never differ.
+Func<double, double, double, double, double, double, double, double, double, double, double, double, double, double[]>
+    measureNumbers = (aMinX, aMinY, aMinZ, aMaxX, aMaxY, aMaxZ, bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ, jackets) =>
 {
-    var dx = axisGap(aMin.X, aMax.X, bMin.X, bMax.X);
-    var dy = axisGap(aMin.Y, aMax.Y, bMin.Y, bMax.Y);
+    var dx = axisGap(aMinX, aMaxX, bMinX, bMaxX);
+    var dy = axisGap(aMinY, aMaxY, bMinY, bMaxY);
     if (stackedOnly)
     {
         // Plan boxes, each grown by its own jacket, must overlap, or this is
         // not a stacking question.
         if (dx > jackets || dy > jackets) return null;
-        if (aMin.Z >= bMin.Z) return new[] { aMin.Z - bMax.Z, 1.0 };
-        return new[] { bMin.Z - aMax.Z, 0.0 };
+        if (aMinZ >= bMinZ) return new[] { aMinZ - bMaxZ, 1.0 };
+        return new[] { bMinZ - aMaxZ, 0.0 };
     }
-    var dz = axisGap(aMin.Z, aMax.Z, bMin.Z, bMax.Z);
+    var dz = axisGap(aMinZ, aMaxZ, bMinZ, bMaxZ);
     if (dx > 0.0 || dy > 0.0 || dz > 0.0)
         return new[] { Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz)), 0.0 };
-    var ox = Math.Min(aMax.X, bMax.X) - Math.Max(aMin.X, bMin.X);
-    var oy = Math.Min(aMax.Y, bMax.Y) - Math.Max(aMin.Y, bMin.Y);
-    var oz = Math.Min(aMax.Z, bMax.Z) - Math.Max(aMin.Z, bMin.Z);
+    var ox = Math.Min(aMaxX, bMaxX) - Math.Max(aMinX, bMinX);
+    var oy = Math.Min(aMaxY, bMaxY) - Math.Max(aMinY, bMinY);
+    var oz = Math.Min(aMaxZ, bMaxZ) - Math.Max(aMinZ, bMinZ);
     return new[] { -Math.Min(ox, Math.Min(oy, oz)), 0.0 };
 };
+Func<XYZ, XYZ, XYZ, XYZ, double, double[]> measure = (aMin, aMax, bMin, bMax, jackets) =>
+    measureNumbers(aMin.X, aMin.Y, aMin.Z, aMax.X, aMax.Y, aMax.Z, bMin.X, bMin.Y, bMin.Z, bMax.X, bMax.Y, bMax.Z, jackets);
 
 // VERSION 5, from CHECK_VERTICAL_CLEARANCE: with `stackedOnly`, an element whose
 // box is mostly rise is sloped or vertical - each one once.
@@ -335,24 +341,53 @@ Func<Element, BoundingBoxXYZ> modelBox = e =>
 };
 
 // Boxes and jackets once per element, not once per pair.
-var targetInfo = new List<KeyValuePair<Element, BoundingBoxXYZ>>();
+// VERSION 7 (row 106): A BOX'S CORNERS ARE READ ONCE, AS PLAIN NUMBERS. Every
+// `box.Min` and `box.Max` is a call into Revit that hands back a new point, and
+// version 6 made four of them for every pair - n x n calls for one set against
+// itself. The six numbers are taken once per element here and the pair loop
+// below touches nothing but numbers until a pair is close enough to report.
+// The numbers are the same ones `measure` read, so every gap is the same.
+// A TARGET HANDED IN TWICE IS MEASURED ONCE - version 6 met it twice and the
+// second meeting was always passed over as a pair already seen.
+var targetInfo = new List<KeyValuePair<Element, double[]>>();
 var targetJacket = new Dictionary<ElementId, double>();
 var withoutBox = new HashSet<ElementId>();
 var measurable = new HashSet<ElementId>();
+var targetIds = new HashSet<ElementId>();
+Func<BoundingBoxXYZ, double[]> cornersOf = box =>
+{
+    XYZ cornerLow = box.Min, cornerHigh = box.Max;
+    return new[] { cornerLow.X, cornerLow.Y, cornerLow.Z, cornerHigh.X, cornerHigh.Y, cornerHigh.Z };
+};
 foreach (var target in hostTargets)
 {
     if (target == null) continue;
     var box = modelBox(target);
     if (box == null) { withoutBox.Add(target.Id); continue; }
     noteSlope(target, box);
-    targetInfo.Add(new KeyValuePair<Element, BoundingBoxXYZ>(target, box));
+    if (!targetIds.Add(target.Id)) continue;
+    targetInfo.Add(new KeyValuePair<Element, double[]>(target, cornersOf(box)));
     targetJacket[target.Id] = jacketOf(target);
     measurable.Add(target.Id);
 }
 
+// VERSION 7 (row 106): THE WIDEST CLEARANCE ANY PAIR CAN BE JUDGED BY. A pair
+// whose real gap - boxes less both jackets - is wider than this passes whatever
+// rule judges it, so it is counted as checked and passed with no name, category
+// or id read for it.
+var hostReach = defaultClearance;
+foreach (var value in clearances.Values) if (value > hostReach) hostReach = value;
+
 // Version 3: each pair once, whichever way round it comes - one set against
 // itself would otherwise be measured and reported twice.
-var pairsSeen = new HashSet<string>();
+// VERSION 7 (row 106): BY ORDER, NOT BY A LIST OF PAIRS. Version 6 kept a text
+// key for every pair met - n x n / 2 strings for one set against itself. A
+// pair meets twice only when each of the two is in both sets, and the first
+// meeting is the one whose source comes first, so the second is known without
+// a list: its target was already a source here AND its source is a target.
+// `sourcesDone` holds the sources already walked; a source handed in twice is
+// walked once, as version 6's second walk passed over every pair as seen.
+var sourcesDone = new HashSet<ElementId>();
 var tooCloseIds = new List<ElementId>();
 var flagged = new HashSet<ElementId>();
 var violations = 0;
@@ -377,27 +412,37 @@ foreach (var element in hostElements)
     double sourceJacket = jacketOf(element);
     var connected = connectedTo(element);
 
+    // Version 7: walked once, and the corners read once.
+    if (sourcesDone.Contains(element.Id)) continue;
+    var sourceIsTarget = targetIds.Contains(element.Id);
+    var s = cornersOf(sourceBox);
+
     foreach (var pair in targetInfo)
     {
         var target = pair.Key;
         if (target.Id == element.Id) continue;
 
-        var idA = element.Id.ToString();
-        var idB = target.Id.ToString();
-        if (!pairsSeen.Add(string.CompareOrdinal(idA, idB) < 0 ? idA + " & " + idB : idB + " & " + idA))
-            continue;
+        // Met already, the other way round (version 7 - see `sourcesDone`).
+        if (sourceIsTarget && sourcesDone.Contains(target.Id)) continue;
         if (ignoreConnected && connected.Contains(target.Id)) continue;
 
-        var box = pair.Value;
+        var t = pair.Value;
 
         double jacket;
         if (!targetJacket.TryGetValue(target.Id, out jacket)) jacket = 0.0;
 
         // Version 5: one measurement, straight-line or - with `stackedOnly` -
         // vertical, and a pair not one above the other is passed over, counted.
-        var measured = measure(sourceBox.Min, sourceBox.Max, box.Min, box.Max, sourceJacket + jacket);
+        var measured = measureNumbers(s[0], s[1], s[2], s[3], s[4], s[5], t[0], t[1], t[2], t[3], t[4], t[5],
+            sourceJacket + jacket);
         if (measured == null) { notStacked++; continue; }
         pairsChecked++;
+
+        // VERSION 7 (row 106): FAR APART IS PASSED HERE. A real gap wider than
+        // the widest clearance asked passes every rule and is no overlap, so
+        // version 6 reached its `continue` below for it all the same - after a
+        // category read. Nothing else is counted or written for such a pair.
+        if (measured[0] - sourceJacket - jacket > hostReach) continue;
 
         // Both jackets come off the gap. Below zero the two OVERLAP, boxes and
         // jackets together, and `overlapAs` says how that reads (D-208): CLASH
@@ -474,6 +519,8 @@ foreach (var element in hostElements)
                     assumedHere ? "  [ASSUMED lagging - not modelled]" : ""));
         }
     }
+
+    sourcesDone.Add(element.Id);
 }
 
 // ---- version 3: CHECK_INSULATION_CLEARANCE's findings ----------------------

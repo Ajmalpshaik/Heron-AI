@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -17,7 +17,13 @@ capability: FIND_NEAREST_ELEMENTS
 # version 2's. Version 2's proof below - PROVEN 2026-10-21 on MEP Night Test -
 # is kept as the record; its C# moved, so the card is DRAFT until version 3 is
 # proved on a real model (D-30), NEEDS-CHECKING Group SJ.
-version: 3
+# VERSION 4 (2026-12-09): FRAGMENT-ISSUES row 106, issue #948 - each box's
+# corners and centre are read ONCE as numbers, not up to six calls into Revit
+# for every pair. The same numbers, so the same distances, nearest and ties -
+# reasoned, not measured. Version 3's proof below - PROVEN 2026-12-03 - is kept
+# as the record; its C# moved, so the card is DRAFT until version 4 is proved
+# on a real model (D-30), NEEDS-CHECKING Group PD, PD4. NOT RUN IN REVIT.
+version: 4
 source: OFFICIAL
 risk: READ
 

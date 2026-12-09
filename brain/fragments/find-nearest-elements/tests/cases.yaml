@@ -33,6 +33,14 @@ positive:
       `measuredAgainst` "Second set: the 2 element(s) given in `against`".
       Check two by eye on the plan
 
+  # VERSION 4 (row 106) - corners read once. Written 2026-12-09, NOT RUN.
+  - given: >
+      the card's 2026-12-03 run on P1102 MEP again (NEEDS-CHECKING Group PD,
+      PD4), once with metric left out and once with metric "gap"
+    expect: >
+      `nearest`, `distancesMm` and `tied` exactly as version 3 read them -
+      the same numbers are used, so any difference is a FAIL
+
 negative:
   - given: >
       a LONG WALL running right past a source element, with its centre far

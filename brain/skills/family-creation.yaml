@@ -944,7 +944,7 @@ purpose: |
   1. Identify required materials.
      -> no Heron tool: from Stage 0's list.
   2. Use existing office materials where available.
-     -> LIST_MATERIALS (PROVEN) - in a family, the materials the family
+     -> LIST_MATERIALS (DRAFT, version 8 - a read, it still answers) - in a family, the materials the family
         itself holds. Bringing a material in from another file: no Heron
         tool yet for a family (TRANSFER_MATERIALS_BETWEEN_DOCUMENTS is
         project to project).

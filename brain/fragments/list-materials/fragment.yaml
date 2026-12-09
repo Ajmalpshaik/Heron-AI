@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,21 @@ semantic-identity: "every material this project or family holds, by name, with i
 kind: filter
 domain: revit.elements
 capability: LIST_MATERIALS
-version: 7
+# VERSION 8 (2026-12-09): FRAGMENT-ISSUES rows 5b-1749 and 5b-1404, issue
+# #949 - `withAllTabs` threw "Attempted to read or write protected memory" on
+# Revit 2024 (Glass) and Revit 2020 (the concretes) and the whole list was
+# lost. Every tab's read - identity, graphics, appearance, physical, thermal,
+# textures - is now read one material at a time under a guard: a read that
+# throws is marked "<tab> NOT READ - Revit threw: ..." on that material's line
+# and named in a finding, and the rest of the list arrives. After a
+# protected-memory error nothing more is read off any material but its name,
+# class and id, and the answer says so. A GUARD, NOT A REPAIR: the read that
+# throws is still not known - the next run names it (NEEDS-CHECKING Group SN,
+# SN3 and SN4) - and on Revit 2025 and later such an error cannot be caught at
+# all. Version 7's proof below - PROVEN 2026-11-13 - is kept as the record;
+# its C# moved, so the card is DRAFT until version 8 is proved (D-30). NOT RUN
+# IN REVIT.
+version: 8
 source: OFFICIAL
 risk: READ
 

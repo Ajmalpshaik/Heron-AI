@@ -105,6 +105,17 @@ positive:
       element(s) given in `against`". Version 5 could only report the two
       ducts at 50 mm
 
+  # VERSION 7 (row 106) - the same answer, cheaper. Written 2026-12-09, NOT RUN.
+  - given: >
+      every Duct and Pipe of P1102 MEP handed in as `elements` AND as
+      `targets`, defaultClearance 50 (NEEDS-CHECKING Group PD, PD1 and PD3),
+      then the same set with one duct listed twice
+    expect: >
+      the same `tooClose` keys, gaps and `pairsChecked` as version 6 gave on
+      the same set - each pair once, the duct listed twice measured once -
+      and the run's seconds written down. A pair counted twice, or a pair
+      version 6 reported and version 7 does not, is a FAIL
+
 negative:
   - given: >
       version 4, Revit 2020 - the seven sheets of P1102 MEP, defaultClearance
