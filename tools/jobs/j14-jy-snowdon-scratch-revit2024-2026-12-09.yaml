@@ -1,0 +1,50 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group JY (issue #1002) - JY2 on Revit 2024: SET_DUCT_LINING version 1.
+#
+# set-duct-lining is PROVEN at version 1 on Revit 2020 (proof 2026-11-13, P1102 MEP). JY2 asks for its
+# D-30 pair on Snowdon-scratch_ajmal.al in Revit 2024 - ANOTHER RELEASE, so this file runs with
+# --release 2024 (D-131); without it batch-prove says ALREADY. Same values as
+# tools/jobs/set-duct-lining-jy-2026-11-01.yaml, with its two CAPITALS placeholders turned into FILL IN
+# so the dry run refuses them until typed (row 5b-2155) - a name in capitals is sent to Revit as it is.
+#
+# THE MODEL, Revit 2024: Snowdon-scratch_ajmal.al, the owner's scratch copy of the sample HVAC model.
+# Never a working model. Every write is ROLLED BACK. Ask to Keep: OFF. HERON_CLIENT_ID=heron-pc.
+# FIRST do JY1 (group-jy.md, Ready to run): read a room with a few BARE ducts and a Duct Lining type,
+# and type both below. If the model has no Duct Lining type, stop - making one is not this group's job.
+#
+#     python tools/batch-prove.py tools/jobs/j14-jy-snowdon-scratch-revit2024-2026-12-09.yaml --dry-run --release 2024
+#     python tools/batch-prove.py tools/jobs/j14-jy-snowdon-scratch-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+
+model: "Snowdon-scratch_ajmal.al, Revit 2024"
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: set-duct-lining
+    expect: added
+    setup:
+      - select-by-insulation
+      - filter-elements-in-room
+      - set-selection
+    setup-set:
+      categories: Ducts
+      wantInsulated: "false"
+      countLiningAsInsulated: "true"
+      room: "FILL IN"  # OWNER: the room JY1 found holding a few (under twenty) BARE ducts
+    negative-setup-set:
+      categories: Ducts
+      wantInsulated: "false"
+      countLiningAsInsulated: "true"
+      room: "FILL IN"  # OWNER: the same room
+    set:
+      thicknessMm: 25
+      liningType: "FILL IN"  # OWNER: a Duct Lining type name from Revit's Add Lining box (JY1)
+    negative-set:
+      thicknessMm: 0
+      liningType: keep
+    note: >
+      JY2 on Revit 2024. Negative FIRST: the same bare ducts at 0 - added 0, removed 0, refused "None of
+      the N duct, fitting or accessory element(s) selected had lining on it", each named as having none,
+      no lined duct touched. Positive: added equal to the bare ducts, a line each "lining added, 25 mm of
+      <type>".

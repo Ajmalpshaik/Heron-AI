@@ -1,0 +1,89 @@
+# CU8's Revit 2027 half - LABEL_FAMILY_RADIUS (FRG-GEO-045, PROVEN v6),
+# ARRAY_FAMILY_FORMS (FRG-GEO-048, PROVEN v6) and LOCK_NESTED_FAMILY_TO_PLANES
+# (FRG-GEO-049, PROVEN v4) proved again on ANOTHER release (D-131) - NEEDS-CHECKING
+# Group CU, row CU8, issue #978. Written 2026-12-09 in a cloud session, NO REVIT,
+# NOT RUN:
+#
+#     python tools/batch-prove.py tools/jobs/spring-release-cu-2026-12-09.yaml --dry-run --release 2027
+#     python tools/batch-prove.py tools/jobs/spring-release-cu-2026-12-09.yaml --release 2027
+#
+# WHY --release 2027 ONLY. All three cards are proved on Revit 2020 by their own
+# proof, so `--release 2020` answers ALREADY and sends nothing. CU8's 2020 half -
+# whether a Work Plane-Based one-turn family's copies leave their plane - is a look
+# in Revit, in the "Ready to run (2026-12-09)" block of group-cu.md.
+# label-family-radius is also proved on 2024 (proof.releases).
+#
+# A SCRATCH FAMILY, NEVER THE OWNER'S FAMILY1. `SpringProof`, made again on Revit
+# 2027 from that release's Metric Generic Model.rft with the commands in
+# docs/needs-checking/group-cu.md ("THE ARRANGEMENT"), every step KEPT, with one
+# change: `place-nested-family` is DEPRECATED (merged into PLACE_FAMILY_INSTANCES on
+# 2026-11-01) - place the two SpringProbe copies with `place-family-instances`, the
+# same family, type, point and host. The ids of 2026-10-07 (Revit 2024) are gone
+# with that family: type the new ones where the values say OWNER-FILL - each comes
+# back in the answer of the step that made it. THE DRY RUN DOES NOT CATCH A
+# PLACEHOLDER LEFT IN - fill all four first.
+#
+# Values from tools/jobs/spring-swept-blend-2026-10-07.yaml (CU1, CU4, CU5) and
+# group-cu.md. NEGATIVES, ONE PER JOB, never an empty name: "Odd Size" (22) -
+# nothing in the swept blend is 22 mm; the array itself, which is neither a form
+# nor a nested family.
+#
+# `write: true` runs both legs inside a transaction group and ROLLS THEM BACK.
+# LOOK at SpringProof after the run anyway: rollback has failed on a PC before
+# (BD1). With two Revits connected, add `--session <process id>` to both commands.
+
+model: SpringProof, a scratch family from Metric Generic Model.rft, Revit 2027
+
+defaults:
+  in: "SpringProof"
+  # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: label-family-radius
+    expect: labelled
+    set:
+      # OWNER: the swept blend's id - the answer of create-family-swept-blend (the last arrangement step)
+      form: "OWNER-FILL-swept-blend-id"
+      parameterName: "Mean Radius"
+      diameter: false
+    negative-set:
+      # OWNER: the same swept blend's id
+      form: "OWNER-FILL-swept-blend-id"
+      parameterName: "Odd Size"
+      diameter: false
+    note: >
+      CU1 on 2027. Positive: the path arc's radius labelled Mean Radius,
+      reading 40, its centre locked. Negative: refused, the swept blend's sizes
+      listed - nothing in it is 22 mm.
+
+  - fragment: array-family-forms
+    expect: members
+    set:
+      # OWNER: the SECOND SpringProbe copy's id (placed at 0,300,0, not arrayed)
+      form: "OWNER-FILL-second-nested-id"
+      count: "3"
+      step: "Z 60 last"
+    negative-set:
+      # OWNER: the array's id - the answer of the arrangement's array-family-forms step
+      form: "OWNER-FILL-array-id"
+      count: "3"
+      step: "Z 60 last"
+    note: >
+      CU4 on 2027. Positive: three nested families up +Z, the last 60 mm on,
+      members given back in order. Negative: the array itself - refused.
+
+  - fragment: lock-nested-family-to-planes
+    expect: locked
+    set:
+      # OWNER: the arrangement array's LAST copy - its group id, from that step's members
+      instance: "OWNER-FILL-last-copy-id"
+      locks: "Top=Top Turn Start"
+    negative-set:
+      # OWNER: the array's id again
+      instance: "OWNER-FILL-array-id"
+      locks: "Top=Top Turn Start"
+    note: >
+      CU5 on 2027. Positive: the nested family inside the last copy found and
+      its Top locked to Top Turn Start. Negative: the array - not a nested
+      family; refused.

@@ -7,10 +7,10 @@
 
 ## Group PD - row 106: is a clearance check slow on a real MEP model? One timed run before any fix is written (2026-11-21)
 
-**Tracked as GitHub issue [#1172](https://github.com/Ajmalpshaik/Heron-AI/issues/1172) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** row [106](../fragment-issues/section-5-rows-101-125.md), GitHub issue
-[#948](https://github.com/Ajmalpshaik/Heron-AI/issues/948). `CHECK_MINIMUM_CLEARANCE`,
+[#935](https://github.com/Ajmalpshaik/Heron-AI/issues/935). `CHECK_MINIMUM_CLEARANCE`,
 `CHECK_VERTICAL_CLEARANCE` and `FIND_NEAREST_ELEMENTS` measure every element against every target with two
 nested loops and no spatial filter (`CHECK_INSULATION_CLEARANCE` is retired into the first). Row 106's
 measurement of 2026-09-16 ran on *test projject*, where only 98 elements had geometry, and both runs took
@@ -23,7 +23,7 @@ in a cloud container (no Revit), 2026-11-21; nothing here has run.
 **The model is a scratch copy, never a working model** - *P1102 MEP*, Revit 2020 first. The cards only
 read; nothing is kept. Write down the run's time as Heron's reply or its log gives it.
 
-**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1172).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. `check-minimum-clearance` is now version 5, PROVEN on a 45-pair run, not version 4. PD1 and PD2 stay owed on version 5.
+**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #906).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. `check-minimum-clearance` is now version 5, PROVEN on a 45-pair run, not version 4. PD1 and PD2 stay owed on version 5.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
@@ -37,7 +37,7 @@ clearance card keeps each pair once by the order of the sources instead of a tex
 whose real gap is wider than the widest clearance asked before reading its category. **Still every pair - not a
 spatial index.** A model of version 6's pair loop and version 7's gave the same rows and counts on 3,000 random
 cases; that is arithmetic, not Revit. PD1 and PD2 now time version 7 (run without `--release`, as the card is DRAFT);
-PD3 and PD4 below are the two cards' re-proofs. Row 106 stays open until PD1 says the seconds are acceptable.
+PD3 and PD4 below are the two cards' re-proofs. Row 106 stays open in issue #935 until PD1 says the seconds are acceptable.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

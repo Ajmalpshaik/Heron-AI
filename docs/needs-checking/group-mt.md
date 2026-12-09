@@ -76,6 +76,19 @@ model. Every run below is rolled back except MT1's arrangement and MT5's one run
 
 ### Ready to run (2026-12-09)
 
+*Written by J8 in a cloud session with no Revit. Nothing here was run; nothing is struck.* Use a SAVED scratch copy of Snowdon Towers Sample HVAC in Revit 2024. The card is PROVEN on 2024 already, so batch-prove reads [`tag-views-by-rules-mt-2026-11-08.yaml`](../../tools/jobs/tag-views-by-rules-mt-2026-11-08.yaml) ALREADY, and MT3 runs by name. Set `HERON_CLIENT_ID=heron-pc`. For the chat lines, **Ask to Keep ON**; press **Discard** unless the line says Keep.
+
+- **MT0, MT1 - your hands.** Remove M1's duct tags. OWNER: record the name of a second small plan with ducts and air terminals, and of a plan whose ducts run close together. Save.
+- **MT2 - chat, Discard each.** In M1, type *"tag every view in M1 by rules: Ductz"*. Then *"Ducts | &lt;a pipe tag type&gt;"*. Then *"Ducts; Doors | ZZZ No Such Tag"*. Then *"Ducts | | L"*. Then name a 3D view and a sheet. Then the rules on two lines (*Ducts | | straight* and *Pipes*). **Pass:** each refused in its own words, nothing placed. The two-line case shows `rulesRead` "1 rule read".
+- **MT3 - command line.** `python mcp/client/heron_bridge_client.py validate --write --set rules=Ducts --set "views=FloorPlan: M1" --negative-set "rules=Ducts | | none | 100000" --negative-set "views=FloorPlan: M1" tag-views-by-rules`. **Pass:** the negative gives `tagged` 0 with every duct in `tooShort` or `verticalSkipped`; the positive gives `tagged` equal to M1's ducts less the risers, and `tagTypesUsed` naming the default Duct Tags. Record `typeCorrections` and `crowded`.
+- **MT4 - chat, then your eyes.** On the close-together plan type *"tag the ducts in this view with straight leaders, 4 mm apart"*. Then *"tag ducts and air terminals in M1 and &lt;MT1's second plan&gt;"*. **Look:** no two heads overlap that `crowded` does not name, and no moved head sits over a neighbouring duct. The second run makes ONE undo entry. Then run *"which tags overlap in this view"* and compare it with `crowded`.
+- **MT5 - chat, KEEP.** In M1 type *"tag the ducts in this view"*. Press **Keep**, then type it again and press Discard. **Pass:** `tagged` 0 with every duct in `alreadyTagged`.
+- **MT6 - chat, Discard.** On a plan with enclosed, untagged spaces (OWNER: record its name), type *"tag the spaces in this view"*. **Pass:** one space tag per space, each on its own space.
+- **MT7 - chat, after MT5.** Turn Duct Tags off in M1's Visibility/Graphics and type MT5's sentence again (Discard). **Pass:** `tagged` 0, nothing new.
+- **MT8 - chat, Discard.** Make two dependent views of one plan with overlapping crops (OWNER: record their names). Tag the ducts in both, then in the plan and both. **Pass:** in the overlap, selecting any duct shows **one** duct tag.
+- **MT9 - chat, Discard.** In a dependent view whose crop cuts a long duct's middle (OWNER: record which), type *"tag the ducts in this view"*. **Pass:** that duct's tag is inside the crop.
+- **MT10 - your eyes first.** Check whether the sample has spaces of two phases on one level. If not, write **NOT COVERED** on the row. If it does, tag spaces in one of them (Discard). **Pass:** only the view's phase is tagged.
+
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1477.
 `TAG_VIEWS_BY_RULES` is PROVEN v1 on Revit 2024, and this group is on Revit 2024 too, so a batch says ALREADY
 (`tag-views-by-rules-mt-2026-11-08.yaml`). Run MT3 by hand and the rest in a chat. Revit 2024, a SAVED scratch

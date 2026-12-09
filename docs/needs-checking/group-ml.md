@@ -7,7 +7,7 @@
 
 ## Group ML - Modify > Justification, Annotate > Tread Number and Manage > Project Parameters > Remove - set and read where beams and braces sit on their line, place tread or riser numbers on a stair run, and remove a project parameter: `SET_FRAMING_JUSTIFICATION`, `REPORT_FRAMING_JUSTIFICATION`, `PLACE_STAIR_TREAD_NUMBERS`, `REMOVE_PROJECT_PARAMETER` (2026-11-02)
 
-**Tracked as GitHub issue [#998](https://github.com/Ajmalpshaik/Heron-AI/issues/998) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for as three gaps on Revit's ribbon: *"beam / brace justification - set and read the structural framing
 yz-justification, y/z offsets and start/end level offsets"*, *"stair tread/riser numbers - place tread or riser
@@ -77,6 +77,14 @@ column. Every write here is ROLLED BACK unless the modeller keeps it. The job fi
 | **ML7** | *The second route.* Modify > Justification on B1, Annotate > Tread Number on S1's run in Level 1, and Manage > Project Parameters > Remove on `HERON_ML_KEEP`, by hand on copies of the same saved files | The same section, the same numbers in the same place, the same list and schedule; one Ctrl+Z takes each run back as one entry |
 
 ### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Revit 2024 (ML5's start number also on 2027), the saved scratch projects `framing-ml` and `stairs-ml` from ML1, B1, B2, C1, S1 and S2's ids as ML1 wrote them into [`framing-justification-tread-numbers-ml-2026-11-02.yaml`](../../tools/jobs/framing-justification-tread-numbers-ml-2026-11-02.yaml). The cards are PROVEN, so `batch-prove` says ALREADY - run these in the chat.
+
+1. **ML2** - select column C1, *"set this beam's z justification to bottom"*. **Pass:** changed 0, *"not structural framing"*. Then B1, the same sentence. **Look at:** Properties > z Justification. **Pass:** changed 1, *"Top -> Bottom, read back"*. **Record the word Revit shows.** **Discard**.
+2. **ML3** - on B1, one at a time, **Discard** after each: *"set yz justification independent, start end, z offset -100"*; *"set start and end level offset 300"*; *"set z justification bottom at the start end"* (**Pass:** refused, naming yz independent). On B2 *"set y justification origin / left / center / right at the end"* - **Record the four y words Revit shows** in Properties. Then *"report the justification of these beams"* on B1 and B2 - **Pass:** the lines match Properties word for word.
+3. **ML5** - in `stairs-ml`: S2 *"number this stair's risers, reference left, odd only"*; S1's run *"place tread numbers starting at 5"* on 2024 **and** on 2027 (**Record** which start 2027 used and whether the stair's own value changed); S1's run in a section through it (**Record** placed or Revit's refusal); in `{3D}` (**Pass:** refused by name); a multistorey copy (Connect Levels to Level 3) in Level 1 and Level 2. **Discard** after each. **Fail:** numbers on the wrong side, or a 3D view accepted.
 
 Written by J13 in a cloud session with no Revit; nothing here has run. `set-framing-justification` and `report-framing-justification` are PROVEN at version 1 on Revit 2020; `place-stair-tread-numbers` and `remove-project-parameter` (ADMIN) on Revit 2024. Models: `framing-ml`, `stairs-ml`, `params-ml`, Revit 2024. Commands from the Heron folder in Git Bash, `--session <pid>` added when two Revits are open; each `--write` run is rolled back. `<B1>`, `<B2>`, `<S1 run>` and the like are the ids ML1 writes down (OWNER).
 

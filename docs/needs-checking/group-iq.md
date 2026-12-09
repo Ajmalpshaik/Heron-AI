@@ -75,3 +75,33 @@ prints, for each element, Revit's box (`get_BoundingBox(null)`) and then every e
 
 A result is written in this file and in row 5b-1351's state, release, family and date with it. Nothing in a row
 changes to make it pass.
+
+### Ready to run (2026-12-09)
+
+**Written in a cloud session, no Revit - nothing here has run.** `ADD_FAMILY_MODEL_TEXT` is PROVEN v4 on Revit
+2020, so `batch-prove` answers ALREADY there and no job file is written; Group DC's job file carries the
+2024 and 2027 release proofs. Every row here is a chat in **Heron IQ Text.rfa** (the arrangement above),
+Revit 2020. Press **Discard** (or Undo) after each unless it says Keep.
+
+- **IQ0:** *"Add model text PANEL on Center (Front Back) at 0,400, 40 mm high, 2 mm deep."* **Pass:** refused,
+  row 1 named, the family's planes listed, no Model Text type made.
+- **IQ1:** *"Add model text 1 on Center (Front/Back) at -650,510, 100 mm high, 3 mm deep, centred, offset
+  -2560."* **Pass:** letters at Y -2560 to -2563, centred on X -650; copy the *"Row 1: Revit put the letters
+  ..."* finding whole (or say there was none). Look at Front: the 1 on the box face. Then IQ1 again on the
+  newest Revit on the PC.
+- **IQ2:** *"Add model text PANEL on Center (Front/Back) at 0,400, 40 mm high, 2 mm deep, right aligned."*
+  **Pass:** "sketched on the plane itself", right end at X 0, Y 0 to -2.
+- **IQ3:** *"Make a reference plane IQ Face at Y -2560 facing front"* (Keep), then *"Add model text 2 on IQ
+  Face at 650,510, 100 mm high, 3 mm deep, centred."* **Pass:** Y -2560 to -2563, centred on X 650.
+- **IQ4:** *"Add model text TOP on Ref. Level at 0,-1280, 50 mm high, 2 mm deep, centred, offset 1200."*
+  **Pass:** Z 1200 to 1202, centred on X 0, reads from the top in the Ref. Level plan.
+- **IQ5:** IQ1's and IQ3's texts in one sentence. **Pass:** two texts, ONE Undo entry.
+- **IQ6 to IQ8** (a scratch MEP project, four Spaces, only *M_Sprinkler - Pendent - Hosted* loaded, Spaces
+  selected): *"Lay out sprinklers in the selected spaces with M_Sprinkler - Pendent - Hosted."* **Pass:** the
+  answer says the type is Work Plane-Based, none loaded is level-based, and names
+  `Fire Protection\Sprinklers\M_Sprinkler - Pendent.rfa`; nothing placed. Load that file and ask again:
+  **Pass:** placement reads OneLevelBased and the rooms preview. Then the four Spaces by element id, commas
+  between: **Pass:** refused before Revit is asked, each id named; by UniqueId: all four read.
+- **IQ9 and IQ10:** follow their rows above, **each twice - at 1 mm and at 2 mm deep** (G5's note). After each
+  text: *"Measure the volume of the selected text with edges"*, *"Report its bounding box"*, BX by hand in 3D,
+  *"Show me a picture of it from the left."* Write the Y numbers side by side; the 2 mm run decides.

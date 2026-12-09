@@ -1,0 +1,51 @@
+# NEEDS-CHECKING Group MO, row MO3 - INSERT_VIEWS_FROM_FILE version 2 (DRAFT,
+# MODIFY). Written 2026-12-09 in a cloud session with NO Revit. NOT RUN.
+# Issue #992. Version 2 answers Revit's Duplicate Types box itself (keeps this
+# project's types, D-228, row 5b-2075); the older MO file
+# (offset-insert-views-systems-analysis-mo-2026-11-03.yaml) was written for
+# version 1 and its path still reads "<you>".
+#
+#     python tools/batch-prove.py tools/jobs/mo-ready-revit2024-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/mo-ready-revit2024-2026-12-09.yaml --session <pid>
+#
+# THE MODELS (docs/needs-checking/group-mo.md, MO0 and MO1), scratch, saved
+# under %TEMP%\heron-work, never a working model, any release 2021-2027
+# (Revit 2024 here):
+#   "Heron MO Source"  drafting view "MO Detail" (three detail lines and a
+#                      text note) and legend "MO Legend"; saved and CLOSED
+#   "Heron MO Insert"  an empty drafting view "MO Target"; open, in front
+# Ask to Keep off. Changes on. The run is ROLLED BACK.
+#
+# THE ARRANGEMENT: the same file, one value that must not be acted on - a
+# floor plan the file holds instead of a drafting view (rule 5).
+
+model: "Heron MO Insert (scratch, metric architectural) reading Heron MO Source.rvt, Revit 2024"
+
+defaults:
+  write: true
+  in: "Heron MO Insert"
+  setup: []
+
+jobs:
+  - fragment: insert-views-from-file
+    expect: newViews
+    set:
+      # OWNER: the full path of Heron MO Source.rvt on your PC - this is
+      # %TEMP%\heron-work as the LG job file writes it for you; change it if
+      # the file was saved elsewhere.
+      filePath: "C:/Users/ajmal/AppData/Local/Temp/heron-work/Heron MO Source.rvt"
+      viewNames: "MO Detail; MO Legend"
+    negative-set:
+      filePath: "C:/Users/ajmal/AppData/Local/Temp/heron-work/Heron MO Source.rvt"
+      viewNames: "Level 1"
+    note: >
+      MO3. RUN THE NEGATIVE FIRST. Negative - "Level 1", a floor plan in the
+      file: newViews empty, notFound "Level 1 (a FloorPlan view, not a
+      drafting view or legend)", NOTHING WAS COPIED, Heron MO Source not left
+      open. Positive: newViews 2, copied "MO Detail (4 of 4 element(s))" and
+      "MO Legend (2 of 2 element(s))", the report saying the file was closed
+      without saving and, if Revit asked about duplicate types, which types
+      were kept. FAIL: "dialog_refused" naming
+      Dialog_Revit_PasteSimilarSymbolsPaste (row 5b-2075 again), or Heron MO
+      Source left open, or its file time changed. RECORD whether the legend
+      component arrived (row 5b-1459). Rolled back.

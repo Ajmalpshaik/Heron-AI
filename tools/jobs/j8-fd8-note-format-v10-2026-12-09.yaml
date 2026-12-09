@@ -1,0 +1,69 @@
+# J8, 2026-12-09 - NEEDS-CHECKING Group FD, row FD8 (issue #985). Written in a
+# cloud session with NO Revit. NOT RUN.
+#
+#   edit-text-values (v10, PROVEN on Revit 2024 by a level rename - never a note)
+#
+# Replaces note-format-2026-10-17.yaml for FD8: that file was written for
+# version 5 and its setup step select-by-categories is DEPRECATED since
+# 2026-11-01, so batch-prove REFUSES it. Same arrangement, same values; the
+# selection is now filter-elements-by-category + set-selection.
+#
+# MORNING-RUN NOTE
+#   Model        : "Heron Note Format Test" - a NEW scratch project from the
+#                  default metric template, SAVED, Level 1 floor plan holding
+#                  exactly Note A and Note B as group-fd.md words them (Note A
+#                  four plain paragraphs; Note B three bulleted with the
+#                  editor's Bullets button, paragraph 2 bold, 3 underlined).
+#                  Typing them by hand is the point: it closes the gap Group
+#                  FD names (editor's Bullets button against SetListType).
+#   Revit        : 2027 by batch (below). On 2024 the card's proof release, a
+#                  batch says ALREADY - run the 2024 leg by hand with the
+#                  validate line in group-fd.md's "Ready to run (2026-12-09)".
+#   Ask to Keep  : OFF.  Changes ON.  Publish OFF.
+#   Commands     :
+#     python tools/batch-prove.py tools/jobs/j8-fd8-note-format-v10-2026-12-09.yaml --release 2027 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-fd8-note-format-v10-2026-12-09.yaml --release 2027 --session <pid>
+#   Then         : python brain/heron_validate.py review edit-text-values@2027
+#                  (sign only on the owner's word)
+#
+# Both legs run inside a transaction group and are ROLLED BACK. Look at the
+# two notes afterwards: they must read exactly as typed.
+
+model: '"Heron Note Format Test" (group-fd.md), a scratch project from the default metric template, Revit 2027 (2024 by hand)'
+
+defaults:
+  in: "Heron Note Format Test"
+
+jobs:
+  # FD1 positive: numbers on paragraphs 2-4, paragraph 1 bold. Note A changed,
+  # read back "1 no list, 2-4 ArabicNumbers from 1; bold 1". Note B (three
+  # paragraphs) NOT edited, paragraph 4 in `absent`.
+  # FD2 negative: paragraphs 2-5, past the last paragraph of both notes -
+  # refused, NOTHING WAS CHANGED, `changed` empty.
+  - fragment: edit-text-values
+    expect: changed
+    write: true
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+      - set-selection
+    setup-set:
+      categoryName: Text Notes
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Text Notes
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      field: Text
+      mode: format
+      text: numbers 2-4; bold 1
+      replacement: ""
+    negative-set:
+      field: Text
+      mode: format
+      text: numbers 2-5
+      replacement: ""
+    note: >
+      FD8 (FD1 + FD2 on 2027). Binding note must read elements (2) - the two
+      notes. Pass: changed = Note A only, noteFormatting "1 no list, 2-4
+      ArabicNumbers from 1; bold 1"; negative changed empty and refused.

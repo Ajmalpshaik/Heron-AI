@@ -1,0 +1,63 @@
+# NEEDS-CHECKING Group DK, rows DK2 and DK7 - STRAIGHTEN_OFF_AXIS_LINES on
+# another release (D-131). Written 2026-12-09 in a cloud session with no
+# Revit (J11, issue #993). NOT RUN.
+#
+# The card is PROVEN at version 1 on Revit 2020 (Project1, 2026-10-18), so a
+# plain batch-prove says ALREADY. DK2 (Revit 2024) and DK7 (Revit 2027) are
+# release proofs - each Revit open on its own, pinned with --session:
+#
+#     python tools/batch-prove.py tools/jobs/dk-ready-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/dk-ready-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#     python brain/heron_validate.py review straighten-off-axis-lines@2024
+#     python tools/batch-prove.py tools/jobs/dk-ready-revit2024-2026-12-09.yaml --release 2027 --session <pid>
+#     python brain/heron_validate.py review straighten-off-axis-lines@2027
+#
+# Signing each release (`accept straighten-off-axis-lines --release <rel>
+# --by "Ajmal PS"`) is the owner's word only.
+#
+# THE MODEL (DK1, docs/needs-checking/group-dk.md) - never a working project.
+# A NEW scratch project from the Architectural template, saved under
+# %TEMP%\heron-work as "Heron Off Axis Test" (the title `in:` names), by hand:
+#   - Level 1: two walls, each typed in from 0,0 to 10000,5 mm, so each is
+#     about 0.03 degrees off east-west. Manage > Warnings shows "slightly off
+#     axis" for both
+#   - Level 2: one wall at exactly 30 degrees and one exactly east-west -
+#     nothing off axis there
+#
+# POSITIVE: the Level 1 walls - straightened 2, each read back on the axis.
+# NEGATIVE: the Level 2 walls - straightened 0, the 30-degree wall in
+# tooFarOff, the east-west one counted in alreadyOnAxis.
+# Both legs ROLL BACK. Afterwards Manage > Warnings must still list the two
+# Level 1 walls - rollback has failed on this PC before (BD1).
+
+model: '"Heron Off Axis Test" scratch project (Architectural template), Revit 2024, then 2027'
+
+defaults:
+  in: "Heron Off Axis Test"
+  write: true
+
+jobs:
+  - fragment: straighten-off-axis-lines
+    expect: straightenedIds
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Walls
+      levelId: Level 1
+    negative-setup-set:
+      category: Walls
+      levelId: Level 2
+    set:
+      snapDegrees: 0
+      maxOffDegrees: 0
+    negative-set:
+      snapDegrees: 0
+      maxOffDegrees: 0
+    note: >
+      DK2 (Revit 2024) / DK7 (Revit 2027). PASS: positive straightened 2,
+      straightenedIds the two Level 1 walls; negative straightened 0, the
+      30-degree wall in tooFarOff, the east-west wall in alreadyOnAxis.
+      FAIL: positive 0 (the walls were drawn on the axis - redraw them), or
+      the negative turns either Level 2 wall. snapDegrees and maxOffDegrees
+      0 take the defaults (90 and 0.5).

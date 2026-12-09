@@ -108,3 +108,169 @@ card, at version 5 - its `proof` block is signed by Ajmal PS, 2026-11-02, on Sno
 at version 1. So where this page calls a card named here DRAFT, or says nothing has run in Revit, that was true when
 it was written and is out of date as a statement about the card. Whether KK1 to KK39 were what that proof ran is NOT
 sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **nothing here was run, nothing is a result.** Owed on
+main: KK1-KK14, KK16, KK18-KK27, KK29-KK39 (KK15, KK17, KK28 are struck). Every card is PROVEN, so `batch-prove`
+says ALREADY on the release its proof records, and four of the five 2026-11-01 job files are REFUSED off that
+release for a retired setup step. **Job files** cover only a release no proof records: KK19, KK31, KK36 on
+Revit 2020; KK25, KK26 on Revit 2024. Everything else is by hand.
+
+**Before you start.** Build each rig as its 2026-11-01 job file's header says (table above), in Revit 2020.
+For the *2021*, *2022*, *2023*, *2024 or later* lines, open that rig in Revit 2024 and Save As the same name
+with ` 2024` on the end. Ask to Keep **ON** - press **Discard** after reading unless the line says Keep.
+Command lines run in Git Bash from the Heron folder, after **Free this model** on the ribbon if the chat used
+Heron in the last three minutes. Paste once, then set `M` to the rig's title before each part:
+
+```bash
+export HERON_CLIENT_ID=j9-kk
+F() { python mcp/client/heron_bridge_client.py fragment --in "$M" "$@" < /dev/null; }
+```
+
+`F <card> --write ...` is rolled back - nothing is kept. Click the schedule named first; the binding note must
+read *elements from the selection (N)* with the N you clicked. A chat line is typed with the schedule clicked,
+or its view open.
+
+**Appearance rig** - `M="Heron Schedules KF Appearance"`, both duct schedules on sheet KK01.
+
+- **KK1** - both schedules clicked: `F set-schedule-appearance --write --set fieldName=Length --set "units=metres,
+  2 decimal places, m"`; then `... --set fieldName=Type ...` the same. PASS: on both, *units project settings
+  (Millimeters (mm), ...) -> Meters (m), 2 decimal places*; Type refused *not a number with units*, nothing
+  applied. Then in the chat *"show the Length column in metres, 2 decimal places, symbol m"* - **Keep** - and
+  Formatting > Length > Field Format: Use project settings unticked, Meters, 2 decimal places, m.
+- **KK2** - after KK1's Keep, in the chat: *"set Length back to project units"* - Keep; then *"show Length in
+  millimetres with no symbol"* - Keep. PASS: Use project settings ticked; then mm, no symbol, rounding kept. Then
+  `F set-schedule-appearance --write --set fieldName=Length --set units=kilograms`: refused naming the units a
+  length takes, format unchanged. Again on the ` 2024` copy (the 2021-on route).
+- **KK3** - click **Heron KF Duct Schedule** only: `F set-schedule-appearance --write --set fieldName=Length --set
+  "cellStyle=bold, colour red, size 3 mm"`, then `--set cellStyle=glowing`. PASS: *style bold, colour 255 0 0,
+  size ...*; glowing refused naming the style words. Then the bold-red one in the chat - **Keep** - Length bold
+  and red, Heron KF Duct Schedule 2 NOT bold; write down the Font dialog's size (the TextSize-unit question).
+  Then *"reset the Length column's style"* - Keep - every override off.
+- **KK4** - on the ` 2024` copy: `F set-schedule-appearance --write --set "fieldName=System Type" --set
+  "multipleValues=custom: -"`, then `--set multipleValues=sometimes`. PASS: *multiple values custom '-'*;
+  sometimes refused. The positive on the 2020 rig: refused *arrived at Revit 2022*. To see a row print *-*,
+  run the positive through the chat and Keep.
+- **KK5** - `F set-schedule-appearance --write --set fieldName=Length --set units=metres --set cellStyle=glowing`.
+  PASS: units set and read back, style refused once. Then on 2020 `--set fieldName=Length --set
+  multipleValues=varies --set alignment=centre` (the row names no column; Length is used): multiple values
+  refused, alignment applied.
+- **KK6** - after the kept runs: Formatting tab (Field Format, multiple values) and Modify Schedule > Font for
+  Length. PASS: every value as the answers said. FAIL: any difference - a FRAGMENT-ISSUES row.
+
+**Sorting rig** - `M="Heron Schedules KF Sorting"`, schedule HERON KF Ducts (not on a sheet - open its view).
+
+- **KK7** - in the chat: *"on HERON KF Ducts, make Length calculate minimum and maximum"* - Keep. PASS: `totalled`
+  1, `replacedCalculation` says it was calculating totals, Formatting reads Calculate minimum and maximum.
+  Ctrl+Z. Then *"make Family and Type calculate its maximum"*: `cannotTotal` names it, `totalled` 0.
+- **KK8** - *"set Length to no calculation"* - Keep: `totalled` 1, *now has no calculation*, no sum in the
+  footers; Ctrl+Z. Then *"set Length's calculation to average and centre it"*: average refused once naming the
+  five calculations, alignment applied.
+- **KK9** - set Length to No calculation by hand; *"turn on Calculate totals for Length"*: totals, `totalled` 1,
+  where it prints. Then *"turn on totals for Length and set its calculation to minimum"*: refused once,
+  calculation unchanged.
+- **KK10** - both legs, rolled back: `python mcp/client/heron_bridge_client.py validate --in "$M" --out
+  "$TEMP/heron-work/j9/kk10.json" --write --setup find-views --keep-chain --set viewType=Schedule --set
+  "nameContains=HERON KF Ducts" --set "sortFieldNames=Level, Size" --set descending=false --set showHeader=false
+  --set showFooter=false --set showGrandTotal=true --set itemized=true --set "levelOptions=descending, header,
+  footer, no footer title, footer count, blank line;" --set "grandTotalTitle=Total Length" --set
+  showGrandTotalCount=no --negative-set viewType=Schedule --negative-set "nameContains=HERON KF Ducts"
+  --negative-set "sortFieldNames=Level, Size" --negative-set "levelOptions=descending; bold"
+  set-schedule-sort-group` (`mkdir -p "$TEMP/heron-work/j9"` first). PASS: `sorted` 1, `replacedRules` names
+  the Mark sort, *grand total ON - title on 'Total Length', count off*, and the `;` arrived whole; write down
+  Size's footer title, count and blank line. Negative: refused naming 'bold', `sorted` 0, Mark sort kept.
+- **KK11** - *"sort HERON KF Ducts by Level then Mark, footer on with count and no title, blank line on"*:
+  every level *footer on (title off, count on), blank line on*. Then *"footer off but footer count on"*:
+  refused, sort unchanged.
+- **KK12** - *"sort by Level and Size with level options: descending; header; footer"* (three for two fields),
+  then *"grand total title Total, grand totals off"*: each refused *NOTHING WAS SORTED*, nothing changed.
+- **KK13** - *"sort HERON KF Ducts by Level"* (no other setting) - Keep - and open Sorting/Grouping. PASS:
+  blank line not set, grand total title and count switched on; write down Revit's defaults as shown. Ctrl+Z.
+- **KK14** - after each kept run: Sorting/Grouping per level and Length's Formatting. PASS: as the answers
+  said. FAIL: any difference - a FRAGMENT-ISSUES row.
+
+**Fields rig** - `M="Heron Schedules KF Fields"`, Heron KF Duct Schedule on KK01, KK02 empty.
+
+- **KK16** - schedule clicked on KK01: *"add Mark and Comments to this schedule after Size"*: Mark then Comments
+  right after Size. Discard. Hide Size by hand, then *"add Comments at position 3"*: counted with Size hidden,
+  as the Fields tab counts. *"add Comments at position 9"*: refused *give 1 to 4*, nothing added. *"add
+  Comments"* with no place: at the end.
+- **KK18** - add Comments by hand first. *"order the columns Comments, Size"* - Keep: those two first, the rest
+  after in their own order; the same again: `alreadyInOrder` 1, nothing written. Head Comments *Size* by hand,
+  then *"move Size to the end"*: two columns answer to Size, nothing moved; *"order Mark, Mark"*: refused as
+  named twice.
+- **KK19** - Revit 2020, a job file reused: `python tools/batch-prove.py
+  tools/jobs/schedule-settings-fields-scratch-2026-11-01.yaml --release 2020 --only place-view-on-sheet
+  --session <pid>`. PASS: placed 1 on KK02 at about 100 / 200 mm; negative `notDone` *Split arrived at Revit
+  2022*, `placed` empty, KK02 empty.
+- **KK20** - the ` 2024` copy: `F place-view-on-sheet --write --set sheetId=KK02 --set "views=Heron KF Duct
+  Schedule" --set at=100,200,0 --set splitInto=2 --set segment=all`. PASS: two instances, segments 1 and 2,
+  side by side; write down the spacing. Then `--set segment=5`: refused *has 2 segments*. Then the first line
+  through the chat - **Keep** - and the same split again: refused *already split*.
+- **KK21** - the ` 2024` copy: `F place-view-on-sheet --write --set sheetId=KK02 --set "views=Heron KF Duct
+  Schedule" --set at=100,200,0 --set "splitInto=100, 60" --set segment=1`: the top segment about 100 mm tall
+  (the unit of the heights). The same with `--set segment=none`: write down which segment shows. `--set
+  splitInto=2 --set oldViewId=<id of a view already on KK02>`: refused whole. `--set splitInto=3 --set segment=4`: refused
+  before any split.
+- **KK22** - after KK16-KK21: the Fields tab and the sheet. PASS: as every `appliedOrder` and `placedAt` said.
+
+**Options rig** - `M="Heron Schedules KF Options"`, HERON KF Duct Schedule on HERON KF Sheet.
+
+- **KK23** - schedule clicked: `F set-schedule-options --write --set showTitle=no --set showHeaders=no --set
+  gridLinesOnSheets=no`, then `--set showTitle=maybe`. PASS: `changed` 3, the three *yes -> no* lines,
+  HERON KF Other Schedule untouched; maybe refused, `changed` 0.
+- **KK24** - `F set-schedule-options --write --set "headerTextType=<a text type>" --set "bodyTextType=<another>"`
+  - OWNER: two text types the rig has (Annotate > Text, type list); none is recorded. PASS: each *'<old>' ->
+  '<new>'*; through the chat with Keep the sheet shows them and another schedule keeps the old type. `--set
+  "headerTextType=ZZZ No Such Text"`: refused listing the text types.
+- **KK25** - Revit 2024, a job file: `python tools/batch-prove.py
+  tools/jobs/j9-kk-options-stripes-revit2024-2026-12-09.yaml --release 2024 --session <pid>` (also KK26). Then
+  the same values through the chat - **Keep** - and the Appearance tab: write down which row the swatch is. On
+  the 2020 rig `F set-schedule-options --write --set stripedRows=yes --set stripedRowsOnSheets=yes --set
+  "stripedRowColour=#DCEBFA"`: the two named in `notApplicable`, `stripedRows` still set.
+- **KK26** - in KK25's job. Through the chat on the ` 2024` copy with Keep: rows taller, write down whether the
+  override shows All. On the 2020 rig `--set rowHeightMm=8`: named in `notApplicable`, nothing else lost.
+- **KK27** - needs more rig, by hand: link *Heron Schedules KF Kinds.rvt* (it has ducts) into the options rig,
+  then `--set includeLinks=yes`: *no -> yes*, the linked ducts listed. On the ` 2024` copy: two doors in a wall,
+  a Door Schedule on a sheet with the plan, `--set filterBySheet=yes` on it: only the sheet's doors. Spaces and
+  a Space Schedule, `--set "embeddedSchedule=Mechanical Equipment"` then `none`. Negative: `embeddedSchedule`
+  on the duct schedule refused, nothing changed.
+- **KK29** - in the chat, schedule clicked: *"group the Width and Height headings under Size"* - Keep; then
+  *"ungroup the Size heading"* - Keep: the caption gone in the view and the answer. On HERON KF Other Schedule
+  (no group): refused *no group heading*, nothing changed.
+- **KK30** - after KK23-KK29: Appearance, Fields and Filter tabs and the view. PASS: as the answers said.
+
+**Kinds rig** - `M="Heron Schedules KF Kinds"`. Nothing to click: these cards take names.
+
+- **KK31** - Revit 2020, a job file reused: `python tools/batch-prove.py
+  tools/jobs/schedule-settings-kinds-scratch-2026-11-01.yaml --release 2020 --only create-schedule --session
+  <pid>`. PASS: `madeAs` *a material takeoff of 'Walls' with 2 column(s)*, `missingFields` empty; negative
+  refused naming Revisions, `created` empty.
+- **KK32** - `F create-schedule --write --set "listKind=revision schedule" --set categoryId=Revisions --set
+  "scheduleName=HERON KF Revisions"`, again without `categoryId`, then with `--set categoryId=Walls`. PASS: a
+  Revision Schedule both times, `madeAs` naming Revisions; Walls refused, nothing made.
+- **KK33** - `F create-schedule --write --set "listKind=keynote legend" --set "categoryId=Keynote Tags" --set
+  "scheduleName=HERON KF Keynotes"`, then `--set categoryId=Ducts`. PASS: a keynote legend naming Keynote
+  Tags; Ducts refused naming Keynote Tags.
+- **KK34** - `F create-schedule --write --set "listKind=note block" --set "categoryId=Generic Annotations" --set
+  "noteBlockFamily=<family>" --set "scheduleName=HERON KF Notes"` - OWNER: a Generic Annotation family loaded
+  in the rig; none is recorded. Then without `noteBlockFamily`. PASS: a Note Block of that family - write down
+  whether `madeAs` prints the family; without it refused listing the families. Nothing made.
+- **KK35** - `F create-schedule --write --set categoryId=Areas --set "areaScheme=Gross Building" --set
+  "scheduleName=HERON KF Areas"`, then `--set "areaScheme=ZZZ NO SUCH SCHEME"`, then Gross Building with `--set
+  categoryId=Ducts`. PASS: an area schedule naming the scheme; the other two refused, nothing made.
+- **KK36** - Revit 2020, a job file: `python tools/batch-prove.py
+  tools/jobs/j9-kk-key-rows-revit2020-2026-12-09.yaml --release 2020 --session <pid>`. Then by hand: *"add key
+  HERON KF Finish A to HERON KF Room Key"* - Keep; *"add keys HERON KF Finish A and HERON KF Finish C"*: `added` 1, A already
+  there; a room's key drop-down offers them. A key schedule made by *"create a room key schedule"*, then keys
+  added to it.
+- **KK37** - make each kind by hand (View > Schedules) and Insert Data Row on the key schedule. PASS: the same
+  kind, category and columns as Heron's. FAIL: a difference - a FRAGMENT-ISSUES row.
+- **KK38** - **not ready.** A probe of Revit's API (`AddField` with Percentage) that no Heron card sends; it needs
+  a one-off script nobody has written.
+- **KK39** - the four retired calls run on their successors, schedule clicked, each Discarded: *"duplicate this
+  schedule"* (each option), *"apply the <template> view template"* with a schedule template and a plan
+  template, *"set this schedule's phase to New Construction"*, *"rename this schedule to HERON KF Renamed"*.
+  Write down what each did against the investigation's section 2, and whether Schedule Properties shows a
+  Phase Filter.
