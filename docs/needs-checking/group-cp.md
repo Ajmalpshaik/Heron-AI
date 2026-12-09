@@ -54,3 +54,14 @@ the client's refusal on purpose; the same kind of step - a raw `run_fragment_sho
 was refused by the session's auto-mode safety check, so CP1 was not attempted. What was seen of the detector:
 every read and show this day said *"Heron counted N element(s) before this read and the same after it"* -
 the negative half, many times over - and no read that changes the model was arranged.
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**CP1 - the read-path detector, on PLACE_FAMILY_INSTANCES** (issue #898, row 5b-350). `place-nested-family` is DEPRECATED into `place-family-instances`, so each step runs on that card.
+- **Arrange:** a scratch Generic Model family with a reference plane and one small Generic Model loaded. Note its element count before every run.
+- **Type in the chat:** *"Read docs/needs-checking/group-cp.md row CP1. Do step (1) with place-family-instances: send it down the read path ON PURPOSE from a script in your scratch folder, through the client's needs_for, caller_values and Bridge.request('run_fragment_read', ...) - never by editing the client. Then once with --write, rolled back. Tell me the element count before and after each run."* Then steps (2), (3) and (4) the same way.
+- **Look at:** the element count, and the reply's first line.
+- **Pass (1):** whenever the count moved, the reply is `read_changed_model` - *"THIS READ CHANGED THE MODEL: 1 element appeared"*. A count that did not move with an ordinary answer says nothing - write that down. **Fail:** the count moved and the answer was ordinary. (2)-(4): as the row's *Look for* column.
+- **Also on row 5b-350:** note whether *"Nothing was changed"* is said while the count moved.

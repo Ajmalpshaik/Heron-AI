@@ -1,0 +1,65 @@
+# Group PD (issue #1172, row 106): time CHECK_MINIMUM_CLEARANCE on a whole
+# MEP model - PD1. Written 2026-12-09 (session J21, a cloud session with no
+# Revit). NOT RUN.
+#
+#   check-minimum-clearance   CHECK_MINIMUM_CLEARANCE   v6 (PROVEN on Revit 2024)   PD1
+#
+# WHY --release 2020: the card is PROVEN on Revit 2024 (Snowdon Towers,
+# 2026-12-03), so batch-prove refuses it as ALREADY without --release. Group PD
+# asks for Revit 2020 first, and a PROVEN card runs on another release only
+# under --release (D-131). The run then also leaves a release draft for 2020 -
+# a second thing to read; signing it is the owner's choice, not this file's.
+#
+#     python tools/batch-prove.py tools/jobs/pd-clearance-timing-p1102-mep-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     Measure-Command { python tools/batch-prove.py tools/jobs/pd-clearance-timing-p1102-mep-revit2020-2026-12-09.yaml --release 2020 --session <pid> --log $env:TEMP\heron-work\pd\pd1.log --verbose | Out-Default }
+#
+# THE MODEL: "P1102 MEP", the scratch copy of Revit 2020's own
+# Samples\rme_advanced_sample_project.rvt in %TEMP%\heron-work\prove-1102 (as
+# or-p1102-mep-revit2020-2026-11-21.yaml) - never a working model. Revit 2020,
+# Ask to Keep off. The card only reads; nothing is kept.
+#
+# THE TIME: batch-prove prints no seconds. Measure-Command gives the whole
+# batch (setup + positive + negative); the --log file has one time-stamped line
+# per phase, and the positive's line less the setup's is the loop. Write the
+# seconds, the elements that went in and `pairsChecked` into group-pd.md, PD1.
+# The bridge stops a job at 180 seconds: a TIMEOUT here is not a failed
+# fragment, it is row 106 confirmed (PD1's own words).
+#
+# PD2 (one duct against all) is not in this file: batch-prove has one job per
+# card and its negative must come back empty, and PD2 is a count, not an empty
+# case. It is a validate line in group-pd.md, "Ready to run (2026-12-09)".
+
+model: P1102 MEP (rme_advanced_sample_project), Revit 2020
+
+jobs:
+  - fragment: check-minimum-clearance
+    setup: [filter-elements-by-category]
+    # Keep-chain on purpose: `targets` binds `elements`, so both come from the
+    # one filter - every Duct and Pipe handed in as elements AND as targets.
+    keep-chain: true
+    expect: tooClose
+    set:
+      # THE WHOLE MODEL: no inViewOnly, so every Duct and Pipe in the model.
+      categories: "Ducts, Pipes"
+      defaultClearance: 50
+      rules: ""
+      includeInsulation: false
+      ignoreConnected: true
+      maxRows: 20
+    negative-set:
+      # A D-30 negative, as the card's own proof: the model's 7 sheets have no
+      # model geometry - tooClose EMPTY, pairsChecked 0, a finding that 7 were
+      # skipped. Every value repeated because negative-set REPLACES set.
+      categories: "Sheets"
+      defaultClearance: 50
+      rules: ""
+      includeInsulation: false
+      ignoreConnected: true
+      maxRows: 20
+    note: >
+      PD1. Write down three numbers: how many elements the filter handed in
+      (the binding note, "elements from filter-elements-by-category (N)"),
+      pairsChecked, and the seconds. pairsChecked is at most n x (n - 1) / 2 for
+      the n that have a box - above that is a FAIL. Revit still answering
+      afterwards is part of the pass. A TIMEOUT or Revit stopping is row 106
+      confirmed - write it down as that, never as the card failing.
