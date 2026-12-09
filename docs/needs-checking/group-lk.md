@@ -48,3 +48,26 @@ modeller keeps it. The job file is
 | ~~**LK2**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file, `--write`, rolled back | Negative, `{3D}`: nothing drawn, refused *"{3D}" is a 3D view. Revit draws paths of travel in floor plans only*. Positive, rooms "201; 202" to "D-EXIT" in "Level 1": `created` 2, `notFound` empty, each row's metres; the 201 path goes round the interior wall's end **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `create-paths-of-travel` is PROVEN at version 1 and has not moved (proof 2026-11-14, P1102 MEP, Revit 2020, rolled back): positive drew a path, negative refused. It is the card's own D-30 pair, with the group's `{3D}` refusal and rooms not being the values that ran. |
 | **LK3** | *The exit never guessed.* No exit; `toDoor` "D-99"; both `toDoor` and `toPoint`; `rooms` "999" | Each refused, nothing drawn; the first two list "D-EXIT" and "D-2" with their points; the last lists rooms 201 and 202 |
 | **LK4** | *Points, twins, Revit's status, the second route.* `fromPoints` "2000,2000; 18000,8000" to "D-EXIT"; LK2's positive KEPT once with `try-once` in a scratch copy, then run again; `fromPoints` "5000,5000" to `toPoint` "5005,5000"; Revit's own Path of Travel drawn by hand beside one, and one Ctrl+Z | Two paths from the points; the second run draws none and names both as already there; the too-close pair named in `notFound` with Revit's status; the hand-drawn path's Length the same; one undo takes every path the run drew |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`create-paths-of-travel` is PROVEN at version 1 (P1102 MEP, Revit 2020), so the job file
+[`create-paths-of-travel-lk-2026-11-02.yaml`](../../tools/jobs/create-paths-of-travel-lk-2026-11-02.yaml) is
+`ALREADY` on 2020; on `travel-ip` in Revit 2024 it is the 2024 entry:
+`python tools/batch-prove.py tools/jobs/create-paths-of-travel-lk-2026-11-02.yaml --release 2024 --dry-run`
+(dry run here: `1 job(s): 1 WOULD RUN`), then with `--session <pid>`. LK1, LK3 and LK4 are chat runs on a
+**scratch copy** of `travel-ip`. **Ask to Keep ON**; Discard unless the row says keep.
+
+1. **LK1 (arrange).** `travel-ip` as LJ1 but no path drawn, door Mark "D-2" in the interior wall's gap, a
+   "{3D}" view. Save. **PASS:** no path in any view.
+2. **LK3.** Four sentences, Discard any box: *"draw the path of travel from room 201 in Level 1"* (no exit);
+   *"... from room 201 to door D-99"*; *"... from room 201 to door D-EXIT and to point 18000,5000"*;
+   *"... from room 999 to door D-EXIT"*. **PASS:** each refused, nothing drawn; the first two list "D-EXIT"
+   and "D-2" with points; the last lists rooms 201 and 202. **FAIL:** anything drawn, or an exit guessed.
+3. **LK4.** *"draw paths of travel in Level 1 from points 2000,2000 and 18000,8000 to door D-EXIT"* -
+   **Keep**; the same sentence again; *"draw a path of travel from 5000,5000 to point 5005,5000"*; then
+   Analyze > Path of Travel by hand beside one; then one Ctrl+Z. **PASS:** two paths; the second run draws
+   none and names both as already there; the too-close pair in `notFound` with Revit's status; the
+   hand-drawn path's Length the same; one undo takes back the kept run. **FAIL:** a path drawn twice.

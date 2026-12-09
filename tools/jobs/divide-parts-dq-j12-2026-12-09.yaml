@@ -1,0 +1,34 @@
+# NEEDS-CHECKING Group DQ, checks DQ3c and DQ3e - DIVIDE_PARTS version 4 (DRAFT), Revit 2024.
+# Session J12, 2026-12-09, a cloud session with NO Revit. NOT RUN IN REVIT.
+#
+# One job settles both: its negative is DQ3c's measurement (a level that crosses no part) and is the
+# negative DQ3e (issue #1844, row 5b-2184) asks version 4's proof to carry.
+#
+#     python tools/batch-prove.py tools/jobs/divide-parts-dq-j12-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/divide-parts-dq-j12-2026-12-09.yaml
+#
+# THE MODEL (group-dq.md, DQ3e): a scratch copy of "S1205 Blank" (the 2026-12-05 run's), Revit 2024:
+# parts made from its 3000 mm walls by CREATE_PARTS and kept, a level at 1500 mm, and a level "L2" at
+# 3600 mm, above every wall. The 1500 mm level's name was not recorded - read it in a section and type
+# it below. Rolled back. Then `python brain/heron_validate.py accept divide-parts` on the owner's word only.
+
+model: "S1205 Blank (scratch copy), Revit 2024"
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: divide-parts
+    in: "S1205 Blank"
+    setup: [filter-elements-by-category]
+    keep-chain: true
+    expect: divided
+    setup-set: {category: "Parts"}
+    negative-setup-set: {category: "Parts"}
+    set: {cutterNames: "FILL IN - the name of the level at 1500 mm"}  # OWNER: the 1500 mm level's name, as the section shows it
+    negative-set: {cutterNames: "L2"}
+    note: >
+      Negative (DQ3c and DQ3e): refused "Revit made the division but no part was cut ... NOTHING WAS
+      DIVIDED.", divided 0, partCountBefore equal to partCountAfter, and the refusal NOT saying the work
+      plane "could not be taken back". A divided above 0 at L2 is row 5b-1515's defect back. Positive:
+      divided equal to the parts handed in, partCountAfter above partCountBefore, "N of N part(s) divided".
