@@ -1,8 +1,8 @@
-# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): REPLACED. It names ADD_SCHEDULE_COMBINED_FIELD
-# (DEPRECATED; ADD_SCHEDULE_FIELDS's card replaces it) and the DEPRECATED setup step select-by-category-name, so its dry run
-# REFUSES the first job. The files that run are j9-ig-combined-edit-revit2024-2026-12-09.yaml and
-# j3-ig-combined-column-revit2024-2026-12-09.yaml (group IG).
-#
+# RETIRED 2026-12-09 (rows 5b-2193, 5b-2208): this file names the DEPRECATED card
+# add-schedule-combined-field and the DEPRECATED setup step select-by-category-name,
+# so batch-prove refuses it. Use tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml
+# or j9-ig-combined-edit-revit2024-2026-12-09.yaml (run with --release 2024). Kept only so
+# the history of Group IG reads.
 # The combined-column tools, version 2 - NEEDS-CHECKING Group IG, 2026-10-21.
 #
 #     python tools/batch-prove.py tools/jobs/combined-column-ig-2026-10-21.yaml --dry-run

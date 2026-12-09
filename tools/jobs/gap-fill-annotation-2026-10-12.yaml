@@ -45,7 +45,7 @@ jobs:
     write: true
     keep-chain: true
     setup:
-      - select-by-categories
+      - filter-elements-by-category
     setup-set:
       categories: Text Notes
       inViewOnly: "FloorPlan: Level 1"
@@ -91,7 +91,7 @@ jobs:
     write: true
     keep-chain: true
     setup:
-      - select-by-categories
+      - filter-elements-by-category
     setup-set:
       categories: Grids
       inViewOnly: "FloorPlan: Level 1"

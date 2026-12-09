@@ -16,7 +16,7 @@
 # answer is still measured from each diffuser, not from where the tag sits.
 #
 # THE TAGS COME FROM THEIR CATEGORY IN THE VIEW, NOT THE SELECTION. The one
-# setup step is select-by-category-name, and `keep-chain: true` hands its
+# setup step is filter-elements-by-category, and `keep-chain: true` hands its
 # `elements` straight to the fragment. Other chats share this Revit's
 # selection, so a selection-fed proof could run on somebody else's set.
 #
@@ -48,7 +48,7 @@ jobs:
     expect: moved
     keep-chain: true
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
     setup-set:
       categoryName: Air Terminal Tags
       inViewOnly: "FloorPlan: Level 1 - Air Terminal Layout"
@@ -59,7 +59,7 @@ jobs:
       offsetUpMm: 4
       addLeader: "true"
     # THE NEGATIVE'S CHAIN NEEDS ITS OWN VALUES. With none, the runner hands
-    # the negative-set below to select-by-category-name, which has no
+    # the negative-set below to filter-elements-by-category, which has no
     # categoryName in it and refuses before the fragment runs. The same 90
     # tags, on purpose - see the header.
     negative-setup-set:

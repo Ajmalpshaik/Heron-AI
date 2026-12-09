@@ -1,7 +1,14 @@
 # The proof of ADD_FAMILY_SHARED_PARAMETERS version 2 - a family parameter
 # REPLACED in place by the office's shared one - NEEDS-CHECKING Group DE:
 #
-#   add-family-shared-parameters   ADD_FAMILY_SHARED_PARAMETERS   FRG-PAR-031
+#   add-family-parameters   ADD_FAMILY_PARAMETERS   (was add-family-shared-parameters, FRG-PAR-031)
+#
+# RE-POINTED 2026-12-09 (row 5b-2216): ADD_FAMILY_SHARED_PARAMETERS was retired
+# on 2026-11-01 and merged into ADD_FAMILY_PARAMETERS (PROVEN). The job below
+# runs that card with kind "Shared", which runs the retired card's code - the
+# inputs are otherwise unchanged. The words above describe the old card.
+# ADD_FAMILY_PARAMETERS is ADMIN, so the dry run prints the one command that
+# proves it by name (D-106) instead of sending it in a batch.
 #
 #     python tools/batch-prove.py tools/jobs/replace-family-shared-parameters-2026-10-12.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/replace-family-shared-parameters-2026-10-12.yaml
@@ -47,15 +54,17 @@ defaults:
   write: true
 
 jobs:
-  - fragment: add-family-shared-parameters
+  - fragment: add-family-parameters
     expect: replaced
     set:
       parameterNames: "Width=Heron Unit Width; Depth=Heron Unit Depth"
+      kind: "Shared"
       instance: false
       parameterGroup: ""
       replaceExisting: true
     negative-set:
       parameterNames: "Width=Heron Test Tag"
+      kind: "Shared"
       instance: false
       parameterGroup: ""
       replaceExisting: true
