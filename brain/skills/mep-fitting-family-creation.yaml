@@ -300,7 +300,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A fitting adds:
   1. A connector on every end face.
-     -> ADD_FAMILY_CONNECTOR (PROVEN): system "Fitting" - the classification
+     -> ADD_FAMILY_CONNECTOR (DRAFT, version 11): system "Fitting" - the classification
         a fitting's connectors take, and what shows their Angle - a pipe or
         round duct port sized by its diameter parameter, a rectangular port
         by width then height. The tool measures the face and ties them the way

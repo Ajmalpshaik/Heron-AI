@@ -508,3 +508,11 @@ utterances:
   # held-out question "what function are these walls set to" to that write;
   # this keeps it a read, measured lexical.
   - which function is this wall
+  # ADDED 2026-12-09, row 5b-2188 (issue #1877, session B1): "which location
+  # line do these walls use" reached WRITE_ELEMENT_PARAMETERS, and the three
+  # lines that card gained that day moved "what function are these walls set
+  # to" there too; these keep both reads, measured lexical. Kept short: each
+  # longer read line tried moved "what is written in these text notes" to
+  # REPORT_TEXT_TYPES.
+  - which location line
+  - what function are these walls
