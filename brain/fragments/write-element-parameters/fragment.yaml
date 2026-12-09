@@ -528,3 +528,12 @@ utterances:
   - set the function of the selected walls to interior, exterior, foundation, retaining or soffit
   - change the structural usage of these walls to non-bearing
   - set the key value of these rooms to a row of the key schedule
+  # ADDED 2026-12-09, row 5b-2188 (issue #1877, session B1): held-out
+  # wordings of a room key or a wall's Location Line still reached another
+  # card (SET_ROOM_LIMITS, CREATE_SCHEDULE, PAINT_FACES) after row 5b-2151,
+  # measured lexical on tests/data/routing-sentences-2026-12-09-b1.yaml,
+  # frozen first. "the rooms", not "the selected rooms": that word moved a
+  # location-line question to this write.
+  - change the room key of these rooms to another key value
+  - set the key schedule value of the rooms
+  - change the wall location line from wall centerline to finish face exterior

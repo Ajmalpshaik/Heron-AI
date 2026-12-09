@@ -40,3 +40,19 @@ of any project or family - never a working model. Both cards are READ and open n
 | **SE2** | *Negative.* The same four, `containerKind` *ZZZNOTHINGHERE*. Then Edit > Undo's list | *"is not a container this fragment knows"*; `elementContainers` empty, `groupNames` empty; nothing from either run in the undo list. **FAIL:** any line listed |
 | **SE3** | In a scratch family (File > New > Family, Generic Model) make two extrusions that overlap and Join them (Modify > Join Geometry) - one join. `REPORT_FAMILY_FORMS`, `which` all | `combinationList` one line: the join's unique id, then both extrusions' unique ids, the same ones `formList` gives those forms; findings *"1 join(s) or cut(s)"* |
 | **SE4** | *Negative.* Unjoin them (Modify > Unjoin Geometry), or open a family with no join. The same | `combinationList` empty and findings *"0 join(s) or cut(s)"* - the line must not repeat the last family's joins |
+
+**Seen since, NOT struck - audit A37, 2026-12-09 (a cloud container; nothing run here).** Evidence on `main` that
+touches these rows, and why none is struck:
+
+- **SE1-SE2:** [`count-by-spatial-container`](../../brain/fragments/count-by-spatial-container/fragment.yaml) version 5
+  is PROVEN by the owner's proof of 2026-12-05 (Revit 2024, *Snowdon Towers Sample HVAC*): `containerKind` space,
+  10 elements all placed, `elementContainers` 10 lines; negative `ZZZNOTHINGHERE` - *"is not a container this fragment
+  knows"*, `elementContainers` 0, `groupNames` 0. Not SE1: rooms were not the kind, and no element outside every
+  container was handed in, so *"(in no room)"* and `unplaced` 1 were never seen. Not SE2: the undo list was not
+  recorded.
+- **SE3-SE4:** [`report-family-forms`](../../brain/fragments/report-family-forms/fragment.yaml) version 8, PROVEN
+  2026-12-04 (Revit 2020, *qs-free*), and [Group RZ](group-rz.md)'s RZ5 run read a family with one **void cut**:
+  `combinationList` one line, the cut's unique id then both members' ids, the same ids `formList` gives them;
+  findings *"1 join(s) or cut(s)"*. The same family read before the cut gave `combinationList` empty and
+  *"0 join(s) or cut(s)"*. Not SE3: a cut, not two solids joined with Join Geometry. Not SE4: the no-join read came
+  first, so whether a later read repeats the last family's joins was not seen.
