@@ -59,6 +59,55 @@ proving client - a preview, or the try-once with the owner's Keep. `REPORT_DIVID
 `tools/batch-prove.py` with the owner, and `heron-status` set to PROVEN in the same change - never by a session,
 and never on a working model.
 
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 by session J20, a cloud session with **no Revit - nothing below has run.** Both cards are PROVEN,
+so `batch-prove` answers `ALREADY` on the release each was proved on; each job runs on the OTHER release with
+`--release` (D-131).
+
+**PB1 - Revit 2020** (`report-divided-surfaces` v4 is PROVEN on 2024). Copy Revit 2020's own `Mass\M_Box.rfa` and
+`Lighting\...\M_Downlight - Recessed Can.rfa` to `%TEMP%\heron-work\j20\` as `P1102 Box.rfa` and
+`P1102 Light24.rfa`, and open both in **Revit 2020** (the copies the 2024 run used may have been saved by Revit 2024).
+The box's form id in the file, `bcb0b59e-...-0000786e`, is the library file's own; if the dry run or the run says
+it is not there, read it in the chat (*"list the forms in this family"*) and type it into the job file.
+
+```text
+python tools/batch-prove.py tools/jobs/pb-pk-p1102-box-revit2024-2026-11-21.yaml --release 2020 --only report-divided-surfaces --dry-run
+python tools/batch-prove.py tools/jobs/pb-pk-p1102-box-revit2024-2026-11-21.yaml --release 2020 --only report-divided-surfaces --session <pid>
+```
+
+Pass: P1102 Light24 `divided` empty, `surfaceCount` 0; P1102 Box `surfaceCount` 1, the line *"U rule FixedNumber 20,
+..., V rule FixedNumber 4, ..., Revit counts N U-gridlines and M V-gridlines"*, no count in brackets, a BV21 finding,
+the line not a third time under `report`. Write N and M down.
+
+**PB1's look - the chat, P1102 Box in front:** *"Divide the top face of the box form uGrid 20 and vGrid 4, no
+pattern."* Press **Keep**. Then *"Report the divided surfaces in this family, without nodes."* Click the divided
+surface and read its Properties: **N and M in the answer must match** the U and V gridline counts Revit shows, and
+write down which rule made which lines (BV21's question). Then **Undo** once and check the family holds no divided
+surface. Fail: N or M differ from Properties.
+
+**PB7 - Revit 2024** (`report-family-forms` v8 is PROVEN on 2020). Copy Group PB's `fp-scratch` family
+(`%TEMP%\heron-work\fam-prove`, 74 forms) to `%TEMP%\heron-work\j20\fp-scratch-2024.rfa` and open the copy in
+Revit 2024. Write down how many 2D elements it already holds. Then, second call first:
+
+```text
+python tools/batch-prove.py tools/jobs/j20-pb7b-family-forms-detail-lines-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+```
+
+Pass: `which=123456` refused, `elements` 0; `which=detail line` - `twoDCount` 70 (plus the count written down),
+`twoDList` 60 rows then ONE *"and 10 more 2D element(s) ..."* row naming 10 ids; no numbered list under `parts`,
+`ids` or `words`. The 70 lines are drawn inside the rolled-back run; afterwards the family holds none of them.
+
+First call: in the chat, *"List the solid forms in this family"* and copy **twenty** long ids into
+`tools/jobs/j20-pb7a-family-forms-twenty-ids-revit2024-2026-12-09.yaml` in place of `FILL IN` (its dry run refuses
+until then). Read PB7b's draft, then:
+
+```text
+python tools/batch-prove.py tools/jobs/j20-pb7a-family-forms-twenty-ids-revit2024-2026-12-09.yaml --release 2024 --replace --session <pid>
+```
+
+Pass: `formCount` 20, `elements` 20, each typed id in `formList` alone, no numbered list under `parts`, `ids` or `words`.
+
 ### Results, 2026-11-23 - Revit 2020, session 35764, scratch family `fp-scratch` (Metric Mechanical Equipment, `%TEMP%\heron-work\fam-prove`)
 
 | Row | Result |
