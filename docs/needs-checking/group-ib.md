@@ -121,6 +121,16 @@ gap is *"no second route was run"*.
 
 ### Ready to run (2026-12-09)
 
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `set-render-settings` (v2), `set-sun-settings` (v2) and `set-view-properties` (v4) are all PROVEN, so `batch-prove` would answer ALREADY: what is owed here is **by eye**, in a chat. Model: the scratch copy of Project1 in `%TEMP%\heron-work\rendering-ib`, **Revit 2020**, view `Heron Frame - Heater` (IB1's). Ask to Keep **ON** for IB3 and IB4, so each change can be looked at and then Discarded.
+
+| Row | Type in the chat | Look at in Revit | Pass | Fail |
+|---|---|---|---|---|
+| IB3 | *"In view Heron Frame - Heater set render quality Draft, output 150 DPI, lighting Exterior: Sun only, background Sky: Few Clouds, exposure value 13 and white point 6500"* | Before pressing Keep or Discard: the View Control Bar teapot (Rendering dialog). **Write down** the words of its Quality list - Draft, Medium, High, **Best**? - and which DPIs the Printer list offers. Then Discard | The dialog shows all five values the reply read back (changed 5 of 5) | The dialog and the reply disagree |
+| IB4 | *"In view Heron Frame - Heater set the sun to a still study on 21 June 2026 at 10:00, ground plane at Level 1"* | Sun Settings dialog, before Keep or Discard. **Write down** whether it shows 10:00 or 11:00, and whether the reply says the site uses daylight saving. Then Discard | 21 June 2026, 10:00 - or 11:00 where the reply says daylight saving - and Ground Plane at Level 1 | Any other time, date or ground plane |
+| IB12 | Optional. On **Revit 2024 or 2027**, a scratch project: *"Set the visual style of the {3D} view to Ray Trace"* | The reply; the view's Visual Style | Refused with Revit's reason, the view's style unchanged | The style changed, or a crash |
+
+The negatives of IB3 and IB4 are already in the proofs; only the by-eye words are owed.
+
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #908.
 
 - **IB3 - the Rendering dialog's words, by eye.** This group's model: the saved scratch copy of *Project1* under
