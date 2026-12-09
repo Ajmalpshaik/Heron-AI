@@ -58,12 +58,23 @@ WHAT IT HOLDS
      tests/test_bridge_roundtrip.py; this holds the wiring, which needs
      Revit's assembly to build.
 
+  7. ONE BOX AT A TIME, as text - row 5b-1991. Five changes sent
+     back-to-back in the family editor came back two kept and three
+     "discarded" that nobody discarded. AwaitingModeller now raises a flag a
+     listener thread can read, Execute lowers it as the job ends, and Dispatch
+     refuses a second CHANGE while it is up - before the banner and the
+     queue, as `revit_busy` (nothing ran). And Execute never runs a job
+     inside a job: entered while one is still in Revit, it takes nothing off
+     the queue. A read is left to the busy wait as before.
+
 WHAT IT CANNOT DO
 -----------------
 Run Revit's pick. Whether a click after a minute really reaches the card, and
 a slow series of clicks really comes back as points, is NEEDS-CHECKING Group
 NH, rows NH12 to NH14. Whether a second chat is refused while a real box is
-up past five minutes is Group H, row H11.
+up past five minutes is Group H, row H11. Whether Revit ever calls Heron's
+event again behind Heron's own Keep box, and what changes sent back-to-back
+now come back as, is NEEDS-CHECKING Group SS.
 """
 
 import io
@@ -434,6 +445,49 @@ def failure_section():
               % (writes, refused))
 
 
+def one_box_section():
+    print()
+    print("7. One box at a time - a second change is refused while the modeller is asked (5b-1991)")
+    text = read(DISPATCHER_CS)
+    flag = "_modellerBeingAsked"
+
+    awaiting = body_of(text, "internal static void AwaitingModeller()", "internal static void")
+    check("Interlocked.Exchange(ref %s, 1)" % flag in awaiting,
+          "AwaitingModeller raises %s, a flag a listener thread can read" % flag)
+
+    execute = body_of(text, "public void Execute(UIApplication app)", "private void RaiseForTheRest()")
+    cleared = execute.find("Interlocked.Exchange(ref %s, 0)" % flag)
+    running_cleared = execute.find("_running = null;")
+    check(cleared > running_cleared >= 0,
+          "Execute lowers it in the job's finally, after _running is cleared")
+
+    dispatch = body_of(text, "public string Dispatch(string request)", "public void Execute(")
+    refused = dispatch.find("Volatile.Read(ref %s)" % flag)
+    unknown = dispatch.find('Json.Error("unknown_op"')
+    banner = dispatch.find("_banner.Begin(")
+    queued = dispatch.find("_queue.Enqueue(job)")
+    check(refused >= 0 and unknown >= 0 and unknown < refused,
+          "Dispatch reads the flag, after an unknown operation is refused")
+    check(refused >= 0 and banner > refused and queued > refused,
+          "and before the banner goes up and before the job is queued, so nothing is sent")
+    guard = dispatch[max(0, refused - 200):refused + 900] if refused >= 0 else ""
+    check("HeronOperationRegistry.Writes(op)" in guard,
+          "only a change is refused - a read is left to the busy wait")
+    check('Json.Error("revit_busy"' in guard and "NOT sent" in guard,
+          "the refusal is revit_busy and says the change was not sent")
+
+    busy = FAIL.analyse({"ok": False, "error": "revit_busy", "message": "m"}, writes=True)
+    check(busy is not None and busy.outcome == FAIL.NEVER_RAN and busy.touched_the_model is False,
+          "revit_busy reads as never ran, model untouched - found %r" % (busy,))
+
+    first_loop = execute.find("while (true)")
+    nested = execute.find("Volatile.Read(ref _jobsInRevit) > 0")
+    check(nested >= 0 and first_loop > nested
+          and "return;" in execute[nested:first_loop],
+          "Execute entered while a job is still in Revit returns before it takes anything "
+          "off the queue - never a job inside a job")
+
+
 def main():
     print("A card that waits for the modeller - the label, and the timers held for it (Q-86)")
     print("=" * 78)
@@ -443,6 +497,7 @@ def main():
     addin_section()
     failure_section()
     lease_section()
+    one_box_section()
     print()
     if FAILURES:
         print("FAILED - %d check(s)" % len(FAILURES))
