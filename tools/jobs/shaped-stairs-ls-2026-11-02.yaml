@@ -66,9 +66,9 @@ jobs:
       - filter-elements-by-id
       - set-selection
     set:
-      elementIds: "RUN_A_ID, RUN_B_ID"
+      elementIds: "FILL IN - the first L's two run ids"
     negative-set:
-      elementIds: "RUN_C_ID, RUN_D_ID"
+      elementIds: "FILL IN - the second pair of run ids"
     note: >
       LS6 and LS7. RUN_A/RUN_B: the first hand-drawn L's two runs, its
       landing deleted; RUN_C/RUN_D: the second hand-drawn L's two runs,

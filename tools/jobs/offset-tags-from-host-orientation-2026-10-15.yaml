@@ -66,7 +66,7 @@
 # for. Add `--report <a path in your temp folder>` to keep all three answers.
 #
 # THE TAGS COME FROM THEIR CATEGORY IN THE VIEW, NOT THE SELECTION.
-# `keep-chain: true` hands select-by-category-name's `elements` straight to
+# `keep-chain: true` hands filter-elements-by-category's `elements` straight to
 # the fragment: other chats share this Revit's selection.
 #
 # NOT `--session` HERE: with two Revits connected to Heron - the real project
@@ -84,7 +84,7 @@ jobs:
   - fragment: offset-tags-from-host
     expect: [moved, turned]
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
     setup-set:
       categoryName: Door Tags
       inViewOnly: "FloorPlan: Level 1"
@@ -116,7 +116,7 @@ jobs:
   - fragment: offset-tags-from-host
     expect: [moved, turned]
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
     setup-set:
       categoryName: Room Tags
       inViewOnly: "FloorPlan: Level 1"
@@ -147,7 +147,7 @@ jobs:
   - fragment: offset-tags-from-host
     expect: [moved, turned]
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
     setup-set:
       categoryName: Door Tags
       inViewOnly: "FloorPlan: Level 1"

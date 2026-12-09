@@ -1,3 +1,9 @@
+# RETIRED 2026-12-09 - DO NOT RUN. SET_FAMILY_FORM_MATERIAL is DEPRECATED, merged
+# into LINK_FAMILY_PARAMETER on 2026-11-01 (its `deprecated:` block); a dry run
+# REFUSES this file. The same field is LINK_FAMILY_PARAMETER's `forms=` with
+# Material=... (NEEDS-CHECKING Group BO). Kept as the record of what the old
+# card's proof would have run.
+#
 # The proof of set-family-form-material (SET_FAMILY_FORM_MATERIAL,
 # FRG-PAR-028) - NEEDS-CHECKING Group BO, row BO1.
 #

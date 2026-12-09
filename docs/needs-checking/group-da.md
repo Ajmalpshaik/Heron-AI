@@ -67,9 +67,10 @@ the family - and prints the words of each refusal. It says nothing about what Re
   from a PROVEN fragment, and `create-family-forms` is DRAFT. A DRAFT's change is kept one way:
   `try-once` ([D-119](../decisions/D-119.md)) - the run, then Revit's Keep or Discard box, once per
   version kept.
-- **DA4 cannot keep the five extrusions.** `create-family-extrusion` is DRAFT again - its signature went
-  STALE when its code moved (`python tools/check-signatures.py`) - so D-117 refuses `--apply` on it. DA4
-  runs all ten rolled back and compares each call's own `built`.
+- **DA4 cannot keep the five extrusions.** `create-family-extrusion` and `create-family-revolution` are
+  both DEPRECATED - merged into `CREATE_FAMILY_FORMS` on 2026-11-01 - so a command naming either is
+  refused (read 2026-12-09; the DA4 commands below name them as they ran on 2026-10-17). Run DA4 again
+  as ten one-row calls of `create-family-forms`, rolled back, and compare each call's own `built`.
 - **REPORT_FAMILY_FORMS does not list in row order.** Its `formList` is sorted by kind, then id
   ([`report-family-forms`](../../brain/fragments/report-family-forms/impl/any/fragment.cs)), so DA2
   checks every id of `formIds` is on it, not the order.
@@ -155,7 +156,7 @@ DA1's positive `built` (in `brain/proof-drafts/runs/create-family-forms.json`, `
 `CREATE_FAMILY_FORMS` writes a volume under one litre in mm³ and the single-form tools always in litres -
 compare the number, not the words. Rows 1 and 3's material and visibility are not single-form values,
 so compare their shape only. **Owed, and not runnable today:** the same ten kept, REPORT_FAMILY_FORMS on
-both families and the ten undo entries - once `create-family-extrusion` is PROVEN again.
+both families and the ten undo entries - to be run on `create-family-forms`, since `create-family-extrusion` is DEPRECATED.
 
 #### DA5 - about 100 rows, timed
 
