@@ -1,0 +1,78 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group MH (issue #1002) - MH2, MH4, MH5: CHANGE_FABRICATION_SERVICE_SIZE,
+# ADD_FABRICATION_HANGERS and PLACE_FABRICATION_PART, all DRAFT version 1.
+#
+# Replaces, for these three checks, tools/jobs/fabrication-change-hangers-place-mh-2026-11-02.yaml (its
+# setup step select-by-category-name is retired, so two of its jobs are REFUSED) and the fabrication-mh
+# jobs of draft-night-z-fill-in-2026-12-03.yaml (same values; both older files label hangers MH3 and the
+# placed part MH4 - in group-mh.md they are MH4 and MH5).
+#
+# THE MODEL, Revit 2024: "fabrication-mh" - MH1's scratch project from the metric Mechanical template under
+# %TEMP%\heron-work, two ductwork services (low and high pressure) and one pipework service loaded, a low
+# pressure fabrication run on Level 1 (two straights of about 3000 mm and an elbow, at 2700 mm), one design
+# duct, one wall. Never a working model. Every write is ROLLED BACK.
+# Ask to Keep: OFF. Publish: OFF. HERON_CLIENT_ID=heron-pc.
+#
+# EVERY "FILL IN" IS A NAME MH1 READS (REPORT_FABRICATION_SETUP, "list the fabrication services and their
+# buttons"). batch-prove REFUSES the file until each is typed in - that is on purpose.
+#
+#     python tools/batch-prove.py tools/jobs/j14-mh-fabrication-mh-revit2024-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/j14-mh-fabrication-mh-revit2024-2026-12-09.yaml --session <pid>
+
+model: "fabrication-mh scratch project (metric Mechanical template), sample fabrication configuration with two ductwork services and one pipework service loaded, one low pressure fabrication duct run and one design duct on Level 1, Revit 2024"
+
+defaults:
+  in: "fabrication-mh"
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: change-fabrication-service-size
+    expect: changed
+    set:
+      categoryName: "MEP Fabrication Ductwork"
+      inViewOnly: "FloorPlan: Level 1"
+      service: "FILL IN"  # OWNER: the HIGH pressure ductwork service's exact name, as MH1's read names it
+    negative-set:
+      categoryName: "Ducts"
+      inViewOnly: "FloorPlan: Level 1"
+      service: "FILL IN"  # OWNER: the same name
+    note: >
+      MH2. Negative FIRST: the design duct, nothing changed, named as a design duct ("Design to Fabrication
+      makes it fabrication first"). Positive: every part read back on the high pressure service. RECORD
+      whether the ids stayed or Revit re-made the parts, and the palette named in the report.
+
+  - fragment: add-fabrication-hangers
+    expect: hangers
+    set:
+      categoryName: "MEP Fabrication Ductwork"
+      inViewOnly: "FloorPlan: Level 1"
+      button: "FILL IN"  # OWNER: the low pressure service's hanger button, exact name from MH1
+      spacing: "1500"
+    negative-set:
+      categoryName: "Ducts"
+      inViewOnly: "FloorPlan: Level 1"
+      button: "FILL IN"  # OWNER: the same hanger button
+      spacing: "1500"
+    note: >
+      MH4. Negative FIRST: the design duct, no hanger. Positive: two hangers on each 3000 mm straight, at
+      750 and 2250 mm, each hosted on its straight; the elbow named "a fitting, not a straight". The hand
+      legs (no button, a non-hanger button, attachToStructure) are in group-mh.md's Ready to run block.
+
+  - fragment: place-fabrication-part
+    expect: placed
+    setup: []
+    set:
+      service: "FILL IN"  # OWNER: the low pressure ductwork service's exact name from MH1
+      button: "FILL IN"  # OWNER: its straight button's exact name from MH1
+      point: "5000,3000,2700"
+      level: "Level 1"
+    negative-set:
+      service: "FILL IN"  # OWNER: the same service
+      button: "FILL IN"  # OWNER: its hanger button's exact name from MH1
+      point: "5000,3000,2700"
+      level: "Level 1"
+    note: >
+      MH5. Negative FIRST: the hanger button, nothing placed ("a hanger is put on a fabrication straight").
+      Positive: one straight on Level 1, origin at x 5000, y 3000, 2700 mm above the level, connected to
+      nothing. RECORD where its origin reads against the point and the length Revit gave it.
