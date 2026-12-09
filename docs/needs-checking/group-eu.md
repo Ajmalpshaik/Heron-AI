@@ -8,7 +8,7 @@
 
 ## Group EU - Heron says when its own code changed under a chat, and changes nothing until the chat is reopened (2026-10-17)
 
-**Tracked as GitHub issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 The MCP server is one long-running process per chat, so a `git pull` changes its files and not the code it
 runs. On 2026-09-07 that had `revit_apply_move` answering *"There is nothing waiting to be approved"* from
@@ -46,7 +46,7 @@ code in it. EU2 needs `write.enabled = true` and Changes ON.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
 
 A scratch model with ducts, Changes ON in Settings. EU1 and EU3 change a file in the Heron folder for a minute - do it only in a folder no other chat is working from, and put it back in EU3.
 
