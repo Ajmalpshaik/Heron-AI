@@ -5,6 +5,81 @@ the five rules, are in [`.claude/skills/fragment-proving/SKILL.md`](../../.claud
 the runner is [`tools/batch-prove.py`](../batch-prove.py) and the skeleton writer
 [`tools/generate-jobs.py`](../generate-jobs.py) ([`tools/README.md`](../README.md) has both).
 
+## The files of 2026-12-09 (J8) - owed Revit checks of issues #983, #984 and #985
+
+Written in a cloud session with **no Revit; NOT RUN.** Each answers rows of one NEEDS-CHECKING group; that
+group's **"Ready to run (2026-12-09)"** block gives the exact command, the `--release` it needs, and the rows
+that need the chat or the owner's eyes instead. Most cards here are PROVEN on one release, so a file runs as a
+release proof (`--release <year>`) - on the proof's own release it reads `ALREADY`. A value marked `# OWNER:`
+or `FILL IN` is the model's own and is refused until typed in.
+
+| File | Issue | Group (rows) | Card |
+|---|---|---|---|
+| [`j8-hz-write-element-parameters-revit2020-2026-12-09.yaml`](j8-hz-write-element-parameters-revit2020-2026-12-09.yaml) | #983 | HZ (HZ1, HZ2) | `write-element-parameters` |
+| [`j8-hz-set-parameter-values-by-id-release2020-2026-12-09.yaml`](j8-hz-set-parameter-values-by-id-release2020-2026-12-09.yaml) | #983 | HZ (HZ4, HZ6) | `set-parameter-values-by-id` |
+| [`j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml`](j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml) | #983 | DE (DE8) | `add-family-parameters` (ADMIN: prints its `validate` line) |
+| [`j8-df8-create-shared-revit2024-2027-2026-12-09.yaml`](j8-df8-create-shared-revit2024-2027-2026-12-09.yaml) | #983 | DF (DF8) | `add-family-parameters` (ADMIN: prints its `validate` line) |
+| [`j8-ay-offset-tags-revit2024-2026-12-09.yaml`](j8-ay-offset-tags-revit2024-2026-12-09.yaml) | #984 | AY (AY1) | `offset-tags-from-host` |
+| [`j8-dg-copy-tags-revit2024-2027-2026-12-09.yaml`](j8-dg-copy-tags-revit2024-2027-2026-12-09.yaml) | #984 | DG (DG7) | `copy-tags-to-replacements` |
+| [`j8-eg-offset-tags-turn-revit2020-2026-12-09.yaml`](j8-eg-offset-tags-turn-revit2020-2026-12-09.yaml) | #984 | EG (EG1-EG3) | `offset-tags-from-host` |
+| [`j8-ij-copy-labels-revit2020-2026-12-09.yaml`](j8-ij-copy-labels-revit2020-2026-12-09.yaml) | #984 | IJ (IJ8, IJ10) | `copy-elements-between-documents` |
+| [`j8-ij-labels-revit2027-2026-12-09.yaml`](j8-ij-labels-revit2027-2026-12-09.yaml) | #984 | IJ (IJ3, IJ11) | `report-family-labels`, `set-family-label-layout` |
+| [`j8-mc-beam-annotations-revit2024-2026-12-09.yaml`](j8-mc-beam-annotations-revit2024-2026-12-09.yaml) | #984 | MC (MC3) | `add-beam-annotations` |
+| [`j8-fd8-note-format-v10-2026-12-09.yaml`](j8-fd8-note-format-v10-2026-12-09.yaml) | #985 | FD (FD8) | `edit-text-values` |
+| [`j8-dl-gap-fill-annotation-2026-12-09.yaml`](j8-dl-gap-fill-annotation-2026-12-09.yaml) | #985 | DL (DL2, DL8, DL10) | eight annotation cards (`edit-text-values` and others) |
+| [`j8-kt-spot-coordinates-revit2024-2026-12-09.yaml`](j8-kt-spot-coordinates-revit2024-2026-12-09.yaml) | #985 | KT (KT3) | `add-spot-coordinates` |
+| [`j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml`](j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml) | #985 | EF (EF5) | `create-linear-dimension` |
+
+Older files these groups reuse are named in each group's block. Eight older files name a retired card and
+are replaced here - [row 5b-2216](../../docs/fragment-issues/row-5b-2216.md), issue #950.
+
+## The files of 2026-12-09 (J9) - owed checks of issues #986, #987 and #988, on another release
+
+Written in a cloud session with **no Revit; NOT RUN**. Every card these issues name is PROVEN, so each file is
+a release run ([D-131](../../docs/decisions/D-131.md)): it runs only with the `--release` its header names, and
+reads `ALREADY` without it. Each header names the group ids it serves, the scratch model and the command. A
+value that needs the model carries `# OWNER:`. Each group file's *Ready to run (2026-12-09)* block lists every
+owed id, the job command where there is one and the chat sentence where there is not.
+
+| File | `--release` | Groups |
+|---|---|---|
+| [`j9-fy-appearance-all-columns-revit2024-2026-12-09.yaml`](j9-fy-appearance-all-columns-revit2024-2026-12-09.yaml) | 2024 | FY8 |
+| [`j9-ig-combined-edit-revit2024-2026-12-09.yaml`](j9-ig-combined-edit-revit2024-2026-12-09.yaml) | 2024 | IG10 |
+| [`j9-ih-filter-rules-revit2024-2026-12-09.yaml`](j9-ih-filter-rules-revit2024-2026-12-09.yaml) | 2024 | IH11 |
+| [`j9-kk-options-stripes-revit2024-2026-12-09.yaml`](j9-kk-options-stripes-revit2024-2026-12-09.yaml) | 2024 | KK25, KK26 |
+| [`j9-kk-key-rows-revit2020-2026-12-09.yaml`](j9-kk-key-rows-revit2020-2026-12-09.yaml) | 2020 | KK36 |
+| [`j9-dn-views-new-releases-2026-12-09.yaml`](j9-dn-views-new-releases-2026-12-09.yaml) | 2027 (2020 with `--only`) | DN6, DN8 |
+| [`j9-dt-report-color-fill-scheme-revit2024-2026-12-09.yaml`](j9-dt-report-color-fill-scheme-revit2024-2026-12-09.yaml) | 2024 | DT1 |
+| [`j9-fc-swap-legend-new-releases-2026-12-09.yaml`](j9-fc-swap-legend-new-releases-2026-12-09.yaml) | 2020, 2027 | FC1, FC3, FC8 |
+| [`j9-mr-views-rename-2026-12-09.yaml`](j9-mr-views-rename-2026-12-09.yaml) | 2020, 2024 | MR2, MR4, MR5, MR8 |
+| [`j9-cy-find-dates-sheets-only-revit2020-2026-12-09.yaml`](j9-cy-find-dates-sheets-only-revit2020-2026-12-09.yaml) | 2020 | CY3, CY8 |
+| [`j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml`](j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml) | 2024 (run first) | FA2, FA7 |
+| [`j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml`](j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml) | 2024, with `--replace` | FA1, FA5, FA7, EA3 |
+| [`j9-ba-list-revisions-on-sheets-revit2020-2026-12-09.yaml`](j9-ba-list-revisions-on-sheets-revit2020-2026-12-09.yaml) | 2020 | BA13 |
+
+A run record is one per card and release, so where two rows want the same card on the same release, one is a
+job and the other is by hand; the group block says which.
+
+## Ready to run, 2026-12-09 - issues #992, #993, #994
+
+Written in a cloud session with **no Revit; NOT RUN.** Nearly every card these issues name is PROVEN, so
+most files are proofs on **another release** ([D-131](../../docs/decisions/D-131.md)): without `--release`
+the dry run says `ALREADY`. Each header holds the model to arrange and the exact commands; each group
+file's `### Ready to run (2026-12-09)` block holds the rest of the group's checks, the ones done in the chat
+or by eye. A value marked `# OWNER:` needs the model's own name first.
+
+| File | Run with | Groups |
+|---|---|---|
+| [`mo-ready-revit2024-2026-12-09.yaml`](mo-ready-revit2024-2026-12-09.yaml) | (DRAFT card, no flag) | MO3 |
+| [`ap-ready-revit2020-2026-12-09.yaml`](ap-ready-revit2020-2026-12-09.yaml) | `--release 2020` | AP3 |
+| [`ar-ready-revit2020-2026-12-09.yaml`](ar-ready-revit2020-2026-12-09.yaml) | `--release 2020` | AR3, AR8 |
+| [`dk-ready-revit2024-2026-12-09.yaml`](dk-ready-revit2024-2026-12-09.yaml) | `--release 2024`, `--release 2027` | DK |
+| [`dp-ready-revit2025-2026-12-09.yaml`](dp-ready-revit2025-2026-12-09.yaml) | `--release 2025`, `--release 2027` | DP |
+| [`dr-ready-revit2024-2026-12-09.yaml`](dr-ready-revit2024-2026-12-09.yaml) | `--release 2024`, `2027`, `2020` | DR2, DR11 |
+| [`ds-ready-revit2024-2026-12-09.yaml`](ds-ready-revit2024-2026-12-09.yaml) | `--release 2024`, `--release 2027` | DS |
+| [`du-ready-revit2027-2026-12-09.yaml`](du-ready-revit2027-2026-12-09.yaml) | `--release 2027` | DU6 |
+| [`jm-ready-revit2020-2026-12-09.yaml`](jm-ready-revit2020-2026-12-09.yaml) | `--release 2020` | JM |
+
 ## The files of 2026-12-09 - owed checks of issues #972 to #975, on another release
 
 Written in a cloud session with **no Revit; NOT RUN**. Every card in them is PROVEN on another release, so
@@ -17,6 +92,58 @@ each runs with `--release` ([D-131](../../docs/decisions/D-131.md)). Each header
 | [`j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml`](j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml) | 2024 | EC1, EC5, EC6, EC15, EC16 (issue #975) | one job REFUSED until its FILL IN values are typed |
 | [`j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml`](j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml) | 2027 | EQ7 part A (issue #973) | all WOULD RUN |
 | [`j5-eq7-core-fill-in-revit2027-2026-12-09.yaml`](j5-eq7-core-fill-in-revit2027-2026-12-09.yaml) | 2027 | EQ7 part B (issue #973) | most jobs REFUSED until their FILL IN values are typed |
+## The file of 2026-12-09 - issue #905's two DRAFT cards, ready to run
+
+[`j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml`](j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml) -
+`import-gbxml` (MM7) and `insert-views-from-file` (MO3), Revit 2024, on Groups MM's and MO's scratch projects.
+Written in a cloud session with **no Revit; NOT RUN**. It replaces, for these two cards, earlier jobs whose path
+cannot run as typed (`you`, `<you>`, FILL IN). Three `# OWNER:` lines name the files to confirm first. Its
+insert-views job replaces Group SF's SF6 run record - read that one first. `--dry-run` on 2026-12-09: 2 WOULD RUN.
+
+## The ready-to-run files of 2026-12-09 - issues #976 to #979, the family editor
+
+Written in a cloud session with **no Revit** for issues #976, #977, #978 and #979. **NOT RUN.** Most of these
+cards are already PROVEN on one release, so most files prove them again on the release they still lack
+([D-131](../../docs/DECISIONS.md)) and want the `--release` shown. The dry-run line is what each file printed
+with that flag. A value marked `OWNER-FILL-` is the model's own id or name: fill it first - the dry run does
+not catch one left in. What a job cannot settle (Keep box, Undo, a look in Revit) is in each group file's
+**Ready to run (2026-12-09)** block.
+
+| File | Flag | Groups | Dry run |
+|---|---|---|---|
+| [`add-family-connector-an-2026-12-09.yaml`](add-family-connector-an-2026-12-09.yaml) | none, then `--release 2024` once signed | AN12, AN13, AN18 | 1 WOULD RUN |
+| [`nested-family-br-revit2020-2026-12-09.yaml`](nested-family-br-revit2020-2026-12-09.yaml) | `--release 2020` | BR | 1 WOULD RUN |
+| [`nested-family-br-revit2024-2026-12-09.yaml`](nested-family-br-revit2024-2026-12-09.yaml) | `--release 2024` | BR | 2 WOULD RUN |
+| [`family-settings-shared-bs-revit2024-2026-12-09.yaml`](family-settings-shared-bs-revit2024-2026-12-09.yaml) | `--release 2024` | BS | 1 WOULD RUN, 1 WILL NOT RUN IN A BATCH (ADMIN) |
+| [`family-kinds-bv-revit2020-2026-12-09.yaml`](family-kinds-bv-revit2020-2026-12-09.yaml) | `--release 2020` | BV | 8 WOULD RUN |
+| [`family-kinds-bv-revit2024-2026-12-09.yaml`](family-kinds-bv-revit2024-2026-12-09.yaml) | `--release 2024` | BV | 4 WOULD RUN |
+| [`delete-family-parameters-by-revit2020-2026-12-09.yaml`](delete-family-parameters-by-revit2020-2026-12-09.yaml) | `--release 2020` | BY | 1 WOULD RUN |
+| [`switch-family-parameters-ca-revit2024-2026-12-09.yaml`](switch-family-parameters-ca-revit2024-2026-12-09.yaml) | `--release 2024` | CA | 1 WILL NOT RUN IN A BATCH (ADMIN) |
+| [`check-family-standards-cb-revit2024-2026-12-09.yaml`](check-family-standards-cb-revit2024-2026-12-09.yaml) | `--release 2024` | CB | 1 WOULD RUN |
+| [`create-family-document-cm-revit2027-2026-12-09.yaml`](create-family-document-cm-revit2027-2026-12-09.yaml) | `--release 2027` | CM7 | 1 WILL NOT RUN IN A BATCH (ADMIN) |
+| [`spring-release-cu-2026-12-09.yaml`](spring-release-cu-2026-12-09.yaml) | `--release 2027` | CU8 | 3 WOULD RUN |
+| [`freeform-release-cv-2026-12-09.yaml`](freeform-release-cv-2026-12-09.yaml) | `--release 2027` | CV7, CV14 | 2 WOULD RUN |
+| [`form-select-release-cw-2026-12-09.yaml`](form-select-release-cw-2026-12-09.yaml) | `--release 2027` | CW11 | 2 WOULD RUN |
+
+A job that WILL NOT RUN IN A BATCH is an ADMIN card: its dry run prints the `heron_bridge_client.py validate
+--allow-publish` command to type with **Admin** and **Changes** on. The BS and CA files write the same
+`add-family-parameters@2024` record - once one is signed the other says ALREADY. Earlier files these groups
+still use with a `--release` flag (`link-family-parameter-fcu-2026-09-28`, `family-constraints-2026-10-01`,
+`family-form-links-2026-10-01`, `family-symbols-arrays-2026-10-01`, `add-family-model-text-2026-10-12`) are
+named in the group blocks.
+
+## The files of 2026-12-09 - issue #1004's owed checks, ready to run (J15)
+
+Written in a cloud session with **no Revit**. **NOT RUN.** Each value the model alone knows reads `FILL IN` with an
+`# OWNER:` line naming it, so `--dry-run` refuses the job until it is typed (row 5b-2155). The two release files
+run PROVEN cards as a second release ([D-131](../../docs/decisions/D-131.md)). Each group file's "Ready to run
+(2026-12-09)" block says which rows each settles.
+
+| File | Run with | Rows |
+|---|---|---|
+| [`j15-1004-release-2024-2026-12-09.yaml`](j15-1004-release-2024-2026-12-09.yaml) | `--release 2024` | CE1, CE2, CE8, CG1-CG3 |
+| [`j15-1004-release-2027-2026-12-09.yaml`](j15-1004-release-2027-2026-12-09.yaml) | `--release 2027` | CC3, CG1-CG3 |
+| [`j15-1004-import-gbxml-2026-12-09.yaml`](j15-1004-import-gbxml-2026-12-09.yaml) | plain | MM7 |
 ## The files of 2026-12-09 (J7) - owed checks of issues #980, #981 and #982
 
 Written in a cloud session with **no Revit; NOT RUN**. Every card they name is PROVEN, so each runs with
@@ -39,7 +166,6 @@ file under [`docs/needs-checking/`](../../docs/needs-checking/). `--dry-run` on 
 | [`j7-di-same-name-pair-revit2024-2026-12-09.yaml`](j7-di-same-name-pair-revit2024-2026-12-09.yaml) | 2024, 2027 | DI |
 | [`j7-dw-keyed-rooms-revit2027-2026-12-09.yaml`](j7-dw-keyed-rooms-revit2027-2026-12-09.yaml) | 2027 | DW |
 | [`j7-ek-link-ids-revit2024-2026-12-09.yaml`](j7-ek-link-ids-revit2024-2026-12-09.yaml) | 2024, 2027 | EK |
-
 ## The files of 2026-12-09 (session J20) - owed checks on cards already PROVEN
 
 Written in a cloud session with **no Revit; NOT RUN.** Each card is PROVEN on one release, so each file runs on

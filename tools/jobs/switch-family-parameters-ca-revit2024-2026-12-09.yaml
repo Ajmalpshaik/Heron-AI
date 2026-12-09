@@ -1,0 +1,53 @@
+# NEEDS-CHECKING Group CA (issue #977) - ADD_FAMILY_PARAMETERS (FRG-PAR-022, v4,
+# ADMIN) with switchExisting, on Revit 2024, where the card is not yet proven
+# (its proof is Revit 2020, an ADD case - D-131). The rows' refusals (CA2, CA3,
+# CA4, CA7, CA8), CA5 on 2020 and CA6 on the gate valve are by chat - the
+# group file's "Ready to run (2026-12-09)" block. CA1 is the owner's signature.
+#
+#     python tools/batch-prove.py tools/jobs/switch-family-parameters-ca-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#
+# ADMIN (D-106): batch-prove does NOT send it. Its dry run prints the one
+# `heron_bridge_client.py validate --allow-publish ...` command that does; type
+# that, with Admin and Changes on in Heron's Settings in Revit.
+#
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN.
+#
+# ONE RECORD PER CARD PER RELEASE: add-family-parameters@2024 is also the
+# record of family-settings-shared-bs-revit2024-2026-12-09.yaml (BS3). Run
+# whichever comes first; once one is signed, the other says ALREADY, and its
+# case is then the group file's chat block, not a proof.
+#
+# REVIT 2024, AN UNSAVED SCRATCH FAMILY - never a saved family of the owner's.
+# Family17's arrangement made again (group CA's own words): from Metric Generic
+# Model, A = 50 mm (type), B = A * 2 and C = B + 1 mm (type formulas), a
+# Domestic Cold Water pipe connector sized by A, a dimension between two planes
+# labelled B. OWNER: its window title where OWNER-FILL is written.
+# `write: true`: rolled back. Put nothing back by hand unless the look after
+# shows rollback failed.
+
+model: an unsaved scratch family from Metric Generic Model, A/B/C as Family17 (group CA), Revit 2024
+
+defaults:
+  # OWNER: the scratch family's window title, e.g. Family1
+  in: "OWNER-FILL-scratch family title"
+  write: true
+
+jobs:
+  - fragment: add-family-parameters
+    expect: switched
+    set:
+      parameterNames: "all"
+      kind: ""
+      instance: true
+      parameterGroup: ""
+      switchExisting: true
+    negative-set:
+      parameterNames: "A"
+      kind: ""
+      instance: true
+      parameterGroup: ""
+      switchExisting: true
+    note: >
+      Positive: C, B, A switched to instance in that order, read back, the
+      connector still on A and the label on B. Negative: A alone refused naming
+      B (a type formula reads it), nothing switched.

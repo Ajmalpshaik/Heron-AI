@@ -1,0 +1,89 @@
+# NEEDS-CHECKING Group AR - AR8 (AR1 and AR2 on Revit 2020) and AR3 (an unknown
+# mullion name) on the LIVE card, set-curtain-wall-grid version 4. Written
+# 2026-12-09 in a cloud session with no Revit (J11). NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/ar-ready-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/ar-ready-revit2020-2026-12-09.yaml --release 2020 --session <pid>
+#
+# WHY --release 2020: set-curtain-wall-grid is PROVEN at version 4 on Revit
+# 2024 (2026-11-02, Snowdon Towers Sample Architectural). A run on 2020
+# without the flag is ALREADY. With it, the record is
+# brain/proof-drafts/runs/set-curtain-wall-grid@2020.json and the proof
+# itself is never touched (D-131). Sign with
+#     python brain/heron_validate.py review set-curtain-wall-grid@2020
+#     python brain/heron_validate.py accept set-curtain-wall-grid --release 2020 --by "Ajmal PS"
+# only after reading both legs.
+#
+# WHY ONE JOB: set-curtain-wall-mullions (AR2's and AR3's card) was merged
+# into set-curtain-wall-grid on 2026-11-01. Version 4 takes `grid` and
+# `mullions` in one call, so AR1's grid and AR2's border mullions go in one
+# positive, and AR3's unknown mullion name is the negative. One card once
+# per file: a second job for the same card would replace the first's record.
+#
+# THE MODEL: a TEST COPY in Revit 2020, never the owner's design. The group
+# names "test projject" for Revit 2024 and no Revit 2020 model.
+# OWNER: open a Revit 2020 scratch project (a Revit 2024 file cannot open
+#        in 2020 - Project1 saved under %TEMP%\heron-work\group-ar will do)
+#        and add its title as `in: "<title>"` under defaults. Check first that it holds
+#        "Curtain Wall: Curtain Wall 1" and "Rectangular Mullion: 50 x 150mm"
+#        and that the line 0,60000 to 9000,60000 on Level 1 is clear.
+#        NOTHING SELECTED when the run starts - press Esc.
+#
+# THE ARRANGEMENT IS BUILT INSIDE THE RUN AND ROLLED BACK (AR1's own chain):
+#   create-wall           9000 x 3000 mm wall of Curtain Wall 1, 60 m north
+#   duplicate-type        its type copied as "HERON CW GRID PROOF"
+#   change-element-type   the wall put on the copy
+#   set-curtain-wall-grid the grid AND the border mullions on the copy
+#
+# THE NEGATIVE asks the same copy for a mullion type the model has not got.
+# It must be refused before anything changes, and the refusal must LIST
+# every mullion type the model has (AR3) - write that list on the AR row.
+#
+# risk: MODIFY. `validate` sends no `apply`; every step is rolled back.
+
+model: a Revit 2020 scratch project holding Curtain Wall 1 and Rectangular Mullion 50 x 150mm (OWNER names it), Revit 2020
+
+defaults:
+  write: true
+  setup:
+    - create-wall
+    - duplicate-type
+    - change-element-type
+  set:
+    level: "Level 1"
+    wallType: "Curtain Wall: Curtain Wall 1"
+    points: "0,60000,0; 9000,60000,0"
+    height: "3000"
+    structural: "false"
+    newTypeName: "HERON CW GRID PROOF"
+    newTypeId: "HERON CW GRID PROOF"
+    curtainWallType: "HERON CW GRID PROOF"
+    grid: "vertical layout=fixed distance; vertical spacing=1500; horizontal layout=minimum spacing; horizontal spacing=800"
+    mullions: "vertical border 1=Rectangular Mullion: 50 x 150mm; vertical border 2=Rectangular Mullion: 50 x 150mm; horizontal border 1=Rectangular Mullion: 50 x 150mm; horizontal border 2=Rectangular Mullion: 50 x 150mm"
+  negative-set:
+    level: "Level 1"
+    wallType: "Curtain Wall: Curtain Wall 1"
+    points: "0,60000,0; 9000,60000,0"
+    height: "3000"
+    structural: "false"
+    newTypeName: "HERON CW GRID PROOF"
+    newTypeId: "HERON CW GRID PROOF"
+    curtainWallType: "HERON CW GRID PROOF"
+    grid: "vertical layout=fixed distance; vertical spacing=1500; horizontal layout=minimum spacing; horizontal spacing=800"
+    mullions: "vertical border 1=HERON NO SUCH MULLION"
+
+jobs:
+  - fragment: set-curtain-wall-grid
+    expect: applied
+    note: >
+      AR8 and AR3. Positive: wallsOfType 1, differs empty; readBack names the
+      four grid settings (vertical Fixed Distance 1500, horizontal Minimum
+      Spacing 800) and the four border positions at Rectangular Mullion: 50 x
+      150mm, each asked; measured names one wall 9000 mm long with vertical
+      grid lines 0 before and 5 now, horizontal 0 before and 2 now, and a
+      mullion on each of the four edges - AR1's and AR2's answers on Revit
+      2024, written in group-ar.md. Record which of Revit's U and V sets the
+      vertical lines are in. FAIL: any count or word unlike AR1/AR2.
+      Negative (AR3): applied 0, readBack and measured empty, refused "No
+      mullion type called 'HERON NO SUCH MULLION' in this model" followed by
+      every mullion type the model has - copy that list onto the AR3 row.

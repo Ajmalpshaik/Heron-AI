@@ -59,3 +59,34 @@ never a working model. Every write here is ROLLED BACK unless the modeller keeps
 | **NZ3** | *Another category than the seed's.* The positive's window type, on a copy of the door component | Placed and read back as the window type - or skipped with Revit's reason. **Either is Revit's answer: record it.** Skipped means a seed per category, and the card's purpose changes before it is proved |
 | **NZ4** | *The refusals.* A legend with no component in it (duplicate `Symbol Legend` empty with `DUPLICATE_VIEWS`, or make a second by hand); `view` a floor plan; then the positive run kept once through `try-once` and the same call again | *"holds no legend component, and Revit's API cannot place the first one"*; *"... not a legend"*; the second call placed 0, alreadyShown 3 |
 | **NZ5** | *Kept once, and the second route.* Through `try-once` on the modeller's yes, Doors and Windows | ONE entry in Revit's undo list; the legend looked at: a column under the first symbol, `Family: Type` beside each, nothing overlapping |
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** `place-legend-components` is PROVEN at version
+1 on **Revit 2020** only (Night Rig 1126), so NZ2 is a release run on **Revit 2024**: the job file reads `1 ALREADY` as
+it stands and `1 WOULD RUN` with `--release 2024` (dry run, 2026-12-09). `try-once` refuses a PROVEN card
+(`mcp/client/heron_bridge_client.py`, `cmd_try_once`), so NZ4's and NZ5's kept run goes through the chat. Set
+`$env:HERON_CLIENT_ID = "heron-pc"` in PowerShell, in the Heron folder. Order: NZ1, NZ2, NZ3, NZ4 (a) and (b), NZ5,
+NZ4 (c).
+
+- **NZ1 - arrange (your hands).** As the row says: `legend-ny` in Revit 2024, saved under `%TEMP%\heron-work`; the
+  legend `Symbol Legend` with ONE door legend component placed by hand (Floor Plan). **PASS:** one door symbol in the
+  legend.
+- **NZ2 - a job (J).** `python tools/batch-prove.py tools/jobs/legend-components-nz-2026-11-15.yaml --release 2024
+  --dry-run`, then the same with `--release 2024 --session <2024 pid>` in place of `--dry-run`. **PASS:** verdict
+  `PASS`; negative Casework placed 0 with *"No placed type of Casework in this model"*; positive placed 2,
+  alreadyShown 1. Then `python brain/heron_validate.py review place-legend-components@2024`, and `accept ... --release
+  2024` only on your word. **FAIL:** any other verdict.
+- **NZ3 - read off NZ2 (C).** In NZ2's positive, find the window type. **PASS either way, recorded here:** it is in
+  `placedIds`, read back as the window type - or it is skipped with Revit's reason. A skip means one seed per
+  category is needed: tell the next session before anything else is signed.
+- **NZ4 - the refusals (C), rolled back.** (a) Make a second legend by hand, `Empty Legend`, with nothing in it, then
+  `python mcp/client/heron_bridge_client.py fragment --in legend-ny place-legend-components --write --set "view=Empty
+  Legend" --set "categories=Doors, Windows"`. **PASS:** *"holds no legend component, and Revit's API cannot place the
+  first one"*. (b) The same with `view` set to a floor plan's name as the Project Browser shows it. **PASS:** *"...
+  not a legend"*. (c) After NZ5 is kept, NZ5's sentence again. **PASS:** placed 0, alreadyShown 3. **FAIL** for any:
+  something placed.
+- **NZ5 - kept once, and the look (C).** *Ask to Keep* ON, `legend-ny` in front. In the chat: *"make a symbol legend
+  of the doors and windows in Symbol Legend"*, then **Keep**. Open the legend. **PASS:** ONE entry in Revit's Undo
+  list; a column under the first symbol, `Family: Type` beside each, nothing overlapping. **FAIL:** an overlap, a
+  missing name, or more than one Undo entry.
