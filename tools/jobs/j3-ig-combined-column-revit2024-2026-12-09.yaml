@@ -1,0 +1,83 @@
+# NEEDS-CHECKING Group IG, row IG10 (and IG2/IG3, IG7/IG8 on that release) -
+# the combined schedule column on ADD_SCHEDULE_FIELDS v3 and REPORT_SCHEDULE_DEFINITION
+# v3, on REVIT 2024. Issue #907, row 5b-1292. Session J3, 2026-12-09, a cloud
+# session with NO Revit. NOT RUN.
+#
+# WHY --release. Both cards are PROVEN on Revit 2020 (add-schedule-fields
+# 2026-11-02 on P1102 MEP; report-schedule-definition 2026-10-22 on Heron
+# Capture Test), so a plain batch says ALREADY. IG10 asks for IG2, IG3 and IG7
+# on Revit 2024: that is a D-131 run on another release, which batch-prove
+# makes with --release 2024. The Revit 2020 runs IG1-IG8 are hand `validate`
+# commands in docs/needs-checking/group-ig.md, "Ready to run (2026-12-09)".
+# add-schedule-combined-field (what tools/jobs/combined-column-ig-2026-10-21.yaml
+# names) is DEPRECATED - merged into add-schedule-fields - and that file also
+# names the retired setup step select-by-category-name; this file replaces it.
+#
+#     python tools/batch-prove.py tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# THE MODEL (Group IG): a NEW scratch project, Revit 2024 metric template,
+# saved as "Heron Combined Column" under %TEMP%\heron-work - never a working
+# model, never any 4355-* model. Four walls, Mark W1-W4, Comments North, East,
+# South, West. A Wall Schedule (Type, Mark, Comments, Length) with, BY HAND in
+# its Fields tab, one combined column headed "Tag" = Mark / Comments ("/"
+# between). Placed on sheet "Heron Test Sheet". A plain Door Schedule (no
+# combined column) on sheet "Heron Test Sheet 2". Ask to Keep OFF; Changes on.
+# Every write is ROLLED BACK.
+model: "Heron Combined Column - new scratch project, Revit 2024 metric template (Group IG)"
+
+defaults:
+  in: "Heron Combined Column"
+  setup:
+    - filter-elements-by-category
+    - set-selection
+  set:
+    categoryName: Schedule Graphics
+    # OWNER: the sheet's name exactly as the Project Browser shows it, if not "Heron Test Sheet"
+    inViewOnly: Heron Test Sheet
+  negative-set:
+    categoryName: Schedule Graphics
+    inViewOnly: Heron Test Sheet
+
+jobs:
+  # IG2 positive, IG3 negative (a VALUE, not a selection: the same schedule,
+  # a plain column that must not be touched).
+  - fragment: add-schedule-fields
+    write: true
+    expect: [edited, columnNow]
+    set:
+      categoryName: Schedule Graphics
+      inViewOnly: Heron Test Sheet
+      columnName: Tag
+      editExisting: "true"
+      partFields: Comments,Mark
+      partSeparators: x
+    negative-set:
+      categoryName: Schedule Graphics
+      inViewOnly: Heron Test Sheet
+      columnName: Length
+      editExisting: "true"
+      partFields: Comments,Mark
+      partSeparators: x
+    note: >
+      IG2: edited 1, added 0; columnNow "... 'Tag', column 5 of 5:
+      '[Comments]x[Mark]' - was '[Mark]/[Comments]', same place"; rows read
+      NorthxW1 and so on (look after the run is rolled back: Tag back to
+      W1/North). IG3: edited 0; refusedWhy "'Length' is a plain column of one
+      parameter, not a combined column ... Nothing was changed on this
+      schedule." FAIL: an x after the last part, or the column moved.
+
+  # IG7 positive (the Wall Schedule with Tag), IG8 negative (the plain Door
+  # Schedule on the second sheet). A read.
+  - fragment: report-schedule-definition
+    expect: combinedFields
+    negative-set:
+      categoryName: Schedule Graphics
+      # OWNER: the second sheet's name exactly, if not "Heron Test Sheet 2"
+      inViewOnly: Heron Test Sheet 2
+    note: >
+      IG7: combinedFields one line for Tag - "column 5: draws
+      '[Mark]/[Comments]' - 1. Mark - prefix none, suffix none, separator
+      after it '/'; 2. Comments - ... separator after it none", matching
+      Tag's Edit Parameters dialog. IG8: combinedFields empty, first finding
+      "0 combined", every Door Schedule column listed.
