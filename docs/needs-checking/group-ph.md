@@ -31,3 +31,34 @@ PowerShell in the Heron folder, `--session <process id>` when two Revits are con
 | **PH2** | *Zero from an empty filter* - read off PH1's negative leg | **Record** what count-elements answered when the filter found nothing: `count 0` (the plan's negative is what the judge reads) or `needs_unbound` / a count of the selection. Anything but `count 0` means the negative cannot be arranged this way, and the judge reports NEGATIVE DID NOT RUN or NEGATIVE NOT EMPTY - say which **Proof read 2026-12-03 (R5, a cloud session, no Revit) - STILL OWED.** Read off PH1; nothing on record. |
 | **PH3** | *The expectation refuses a stale chain.* Run PH1's positive leg, then run only count-elements with `expect: previous` after a different read (e.g. a plan of `list-levels` then `count-elements`, the second expecting the first) | The second step refused - `chain_mismatch` or the add-in's own word - with nothing counted, and the run record's step `ok: false`; the plan stops. **Record** the add-in's words. A count here means `expectChain` did not guard the step and row 148's hazard is open again **Proof read 2026-12-03 (R5, a cloud session, no Revit) - STILL OWED.** Nothing on record. |
 | **PH4** | *A change in the middle of a plan.* A MODIFY skill whose write is not its last step, if one is found; otherwise a two-step job of a MODIFY step then a read of what it changed (write the job by hand, `setup` on neither) | **Record** whether the step after a rolled-back change saw the change: the change runs inside its own group and is rolled back before the next step, so the next step should read the model as it was. If it did see it, a plan's later reads are judging a model nobody keeps. Either way the model is as it was after the run - **Ctrl+Z should have nothing of Heron's to take back** **Proof read 2026-12-03 (R5, a cloud session, no Revit) - STILL OWED.** Nothing on record. |
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 by session J22 in a cloud session with **no Revit** - nothing here has run. On the owner's
+Windows PC, PowerShell in the Heron folder, a **saved scratch copy** of a sample model open (ducts on one level,
+none on another) - never a job model. Ask to Keep off. Pin `--session <process id>` if two Revits are open
+(`python mcp/client/heron_bridge_client.py list`). **In this order** - PH3 writes the same count-elements run
+records and draft as PH1 and would replace them.
+
+1. **PH1 and PH2.** Fill the three `FILL IN` values (each marked `# OWNER:`) in
+   [`tools/jobs/skills/count-elements-plan.yaml`](../../tools/jobs/skills/count-elements-plan.yaml), then
+   `python tools/run-skill.py tools/jobs/skills/count-elements-plan.yaml --dry-run` (must not say REFUSED) and
+   `python tools/run-skill.py tools/jobs/skills/count-elements-plan.yaml --session <pid>`.
+   *Look at:* the positive count against a duct schedule (or the plan view) for that level - the same number is
+   a pass; the negative leg's answer for the empty level. *Pass:* both legs every step `ok`, the note
+   *"<- elements from filter-elements-by-category (N)"*, the negative `count 0`, the draft **PASS** with no gaps.
+   *Fail:* a different count, or the negative not `count 0` - write which (NEGATIVE DID NOT RUN or NEGATIVE NOT
+   EMPTY). Sign only if right: `python brain/heron_plan_proof.py accept count-elements --by "Ajmal PS"`.
+2. **PH3**, straight after PH1 on the same copy:
+   `python tools/run-skill.py tools/jobs/skills/ph3-stale-chain-plan.yaml --session <pid>`.
+   It runs `list-categories` then `count-elements` expecting it - **not** `list-levels`, which leaves the levels
+   as `elements` and would be counted rightly (row [5b-2192](../fragment-issues/row-5b-2192.md), issue
+   [#1913](https://github.com/Ajmalpshaik/Heron-AI/issues/1913)). *Pass:* step 2 refused - `chain_mismatch` or the
+   add-in's own words - nothing counted, the plan stopped. *Fail:* any count. Record the add-in's words. Do not
+   sign this draft.
+3. **PH4**: `python tools/run-skill.py tools/jobs/skills/ph4-change-mid-plan.yaml --session <pid>` - one grid
+   *PH4 Probe* drawn (rolled back), then the grids listed. *Look at:* the grid count before and after in the
+   Project Browser; then press **Ctrl+Z** once in Revit. *Record:* whether `list-grids` named *PH4 Probe* (it saw
+   the rolled-back change) or not (what is expected). *Pass:* grid count unchanged and Ctrl+Z has nothing of
+   Heron's to take back. *Fail:* a *PH4 Probe* grid left in the model, or a Heron entry in the undo list. The
+   negative leg may say NEGATIVE DID NOT RUN - expected; do not sign this draft.

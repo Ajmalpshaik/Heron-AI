@@ -64,3 +64,35 @@ NJ8 are the runs row 5b-1527 says are missing. Whether they are recorded as the 
 proof of the file route in its own right is the [`fragment-proving`](../../.claude/skills/fragment-proving/SKILL.md)
 skill's to say; **nothing in the card is edited from this group without a recorded run**. The method stays
 DRAFT until NJ10 has been watched end to end.
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1527.
+`SET_PARAMETER_VALUES_BY_ID` is PROVEN at version 11 now (Night Rig 1124, Revit 2024) - this group was written
+for version 10; the file route is the same. No job file: the card is PROVEN (a batch says ALREADY) and these
+rows edit a CSV in Excel and press Keep, so they are run in a chat, in the order NJ1, NJ2, NJ8.
+
+**Before you start.** Revit 2024, a saved scratch copy of a sample model with walls and doors (never a working
+model). Heron Settings: Changes on, Publish on (the export), *Ask to Keep* ON. Make the folder
+`%TEMP%\heron-work\nj\`. Open Claude Code in the Heron folder.
+
+- **NJ1 - the round trip.** Select three walls of one type. Type: *"Export Comments and Mark of the selected
+  walls to CSV, file %TEMP%\heron-work\nj\walls.csv (full path)."* In Excel type `NJ-A`, `NJ-B`, `NJ-C` in the
+  Comments cells, delete the Mark column, save as *CSV UTF-8*. Select a fourth wall. Type: *"Bring the values
+  back from %TEMP%\heron-work\nj\walls.csv with blank cells skipped."* Press **Keep**.
+  Look at: the reply (`written 3`, `rowsMatched 3`, `rowsUnmatched 0`, `stale` empty), each wall's Comments in
+  Properties, the fourth wall, and Revit's Undo list. Undo once, then Redo.
+  Pass: the row's *Look for* - three values written, the fourth wall untouched, ONE undo entry takes all three.
+  Fail: any other count, the fourth wall changed, or more than one undo entry.
+- **NJ2 - all or nothing (negative).** Add a row `999999999,NJ-D` to the file and bring it back with blank
+  cells skipped. Then remove that row, add a `UniqueId` column with ANOTHER wall's UniqueId in the first row
+  (*"show the full parameter record of this wall"* prints it) and bring it back again.
+  Pass: each time `written 0`, `rowsUnmatched 1`, the walls as they were; the first names `999999999` in
+  `stale`, the second says the UniqueId is not this element's. Write down whether a Keep box opened.
+  Fail: any value written.
+- **NJ8 - blank cells.** NJ1's file with the second wall's Comments emptied. Type, one at a time: *"Bring back
+  walls.csv"* (no blank rule); *"... with blank cells skipped"*; *"... with blank cells cleared"* (press Keep,
+  look, Undo). Then one wall's Unconnected Height exported, emptied, brought back with blank cells cleared.
+  Then NJ1's file with blank cells skipped AND a rows table in the same request.
+  Pass: as the row's *Look for* (i) to (v) - refused; `written 2`; `cellsCleared 1`; nothing written for the
+  height; refused for rows and file together. Fail: any value written where the row says nothing is.

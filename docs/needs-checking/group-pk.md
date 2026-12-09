@@ -134,3 +134,57 @@ python mcp/client/heron_bridge_client.py fragment report-category-overrides --se
 python mcp/client/heron_bridge_client.py fragment report-view-filters --set "viewName=*"
 python mcp/client/heron_bridge_client.py fragment report-view-filters --set "viewName=*"
 ```
+
+### Ready to run (2026-12-09)
+
+Written by session J23 in a cloud session with **no Revit - nothing here has run**. Rebuild nothing: every card
+here travels as source. Revit 2024 first, then Revit 2020. In PowerShell in the Heron folder, once per window:
+`$env:HERON_CLIENT_ID = "heron-pc"`. Add `--session <pid>` to every line when two Revits are connected
+(`python mcp/client/heron_bridge_client.py list`). Read the document name on every reply.
+
+**The batch part - job files already on main, each passed `--dry-run` (WOULD RUN) on 2026-12-09:**
+
+| Check | Revit | Open first | Command |
+|---|---|---|---|
+| PK1 (Snowdon legs) | 2024 | Snowdon-scratch_ajmal.al | `python tools/batch-prove.py tools/jobs/pk-snowdon-scratch-revit2024-2026-11-21.yaml --only report-linked-view-usage` |
+| PK2 | 2024 | Snowdon-scratch_ajmal.al and Project1 (no link) | `python tools/batch-prove.py tools/jobs/pk-snowdon-scratch-revit2024-2026-11-21.yaml --release 2024 --only list-linked-models` |
+| PK3 (W1 leg, on LD's own model) | 2020 | steel-ld | `python tools/batch-prove.py tools/jobs/ld-pk-steel-ld-revit2020-2026-11-21.yaml --release 2020` |
+| PK4 (main roof and wall legs) | 2024 | roofjoin-oy, one wall drawn and saved first | `python tools/batch-prove.py tools/jobs/pk-pg-oy-roofjoin-oy-revit2024-2026-11-21.yaml --release 2024 --only report-roof-slopes` |
+| PK6 | 2024 | fabrication-lo and no-cloud (no fabrication configuration - check MEP Fabrication Settings) | `python tools/batch-prove.py tools/jobs/draft-night-d-rigs-revit2024-2026-12-03.yaml --only report-fabrication-setup` |
+
+Each job's `note:` is its pass. A verdict other than PASS is written into its row as it came back.
+
+**The by-hand part - in a chat on the PC, or the command line given. Each is a read: Edit > Undo gains nothing.**
+
+- **PK1, Project1 with a link.** A saved copy of Project1, one model linked in by hand (Insert > Link Revit), every
+  view left By Host View. Type: *"Which views show the links by linked view? Use REPORT_LINKED_VIEW_USAGE with
+  linkName empty and give me the answer as it came back."* **Pass:** `notByHost` 0, `usage` empty, `skippedPairs`
+  0, no "passed over" sentence. Then in one plan's Visibility/Graphics > Revit Links, set the link's FILE row (not
+  the instance under it) By Linked View, if the tab lets you, and ask again. **Pass:** that plan listed. **Write
+  down** whether the tab let the file row and the instance be set apart. **Fail:** a "passed over" sentence on the
+  first ask, or the plan missing on the second.
+- **PK3, nothing selected** (steel-ld, Revit 2020, or S1205 Blank, Revit 2024 - name which). Clear the selection
+  (Esc twice). `python mcp/client/heron_bridge_client.py fragment report-structural-connections`. **Pass:** CN1 and
+  CN2 both reported, `unresolvedConnections` written down, and no *"would not say what they join"* sentence while
+  it is 0. **Fail:** the sentence with the count at 0, or a connection missing.
+- **PK4, roof by face** (roofjoin-oy, Revit 2024). Make one Roof by Face on a mass face by hand, save, select only
+  it. `python mcp/client/heron_bridge_client.py fragment report-roof-slopes --set "elements=<its id>"`. **Pass:**
+  `roofsRead` 0, `skippedRoofs` 1, the first finding *"No roof's slope was read: 1 roof(s) among the elements
+  selected were passed over ..."*, the roof named. **Fail:** *"No roof by footprint or by extrusion is among the
+  elements selected"* - the old empty answer.
+- **PK5, the cap line and the path** (a saved copy of P1102 Box, Revit 2024). By hand: Divide Surface on the top
+  face, U Grid 20, V Grid 4; draw one model line inside, Divide Path, Fixed Number 60; save. Write down the U and V
+  gridline counts from Properties. `python mcp/client/heron_bridge_client.py fragment report-divided-surfaces --set
+  "withNodes=true"`. **Pass:** the surface's line ends *"the list stops at 50: N more node(s) not listed"* with N =
+  U x V less 50 less its *"node(s) gave no point"*; the path lists 50 nodes and the same words, N written down. A
+  list of 50 or fewer has no such words. **Fail:** a list longer than 50, or N that does not add up.
+- **PK7, Revit 2020** (a scratch copy of P1102 MEP). Pick one floor plan with nothing overridden at category level
+  in Visibility/Graphics. `python mcp/client/heron_bridge_client.py fragment report-category-overrides --set
+  "view=<the plan>"`. **Pass:** `overrideList` empty, `skippedCategories` written down, the *"would not give their
+  overrides"* sentence only when it is above 0. Then give one category Halftone in Visibility/Graphics, save, run
+  the same line. **Pass:** `overrideList` names it as halftone, no such sentence. This card is proved by tracking
+  (D-53), so this is a reading, not a batch leg.
+- **PK8, a new project** (Revit 2020 or 2024 - name which). File > New > Project, Revit's default template, no
+  filter added. `python mcp/client/heron_bridge_client.py fragment report-view-filters --set "viewName=*"`.
+  **Pass:** `filterSettings` empty, `skippedViews` 0, the finding exactly *"No view in this model has a filter on
+  it."* **Fail, write it down with the views:** `skippedViews` above 0 or a *"passed over"* sentence.

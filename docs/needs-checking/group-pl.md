@@ -33,3 +33,24 @@ never in Heron's folder, and sent one after the other with `python mcp/client/he
 |---|---|---|
 | **PL1** | *A carried id list mixing a link's ids with this model's, positive* - scratch card A at `risk: READ` that provides `elements` as `IList<ElementId>`: every wall id of the loaded link (`GetLinkDocument()`, a collector of walls, each `.Id`) plus the id of one wall of this model; then scratch card B at `risk: READ` that needs `elements` (`IList<ElementId>`) and provides its count; send A, then B | B is refused `needs_unbound`: *"'elements' (IList<ElementId>) would be filled from A ..., and that list holds ids from more than one model: N of M named no element in the model they were left in, '<this model>' ..."* with NOTHING WAS BOUND, where M is the link's wall count plus one and N is M less the ids that happen to name something here; B never ran. Write down N and M. **Negative:** card A changed to leave this model's own wall ids only - B binds them and answers their count, as before; and card A leaving a list of built-in category ids only (`new ElementId(BuiltInCategory.OST_Walls)` and two more) - B binds them as before, never refused; and card A leaving the link's wall ids alone, with no host wall added - write down whether B was refused (it is, when one of the link's ids names an element here too - the case this exists for) or bound and answered, and what count it answered **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** No run is recorded in any group, proof or job. The code it checks is still on main (`IdsFromElsewhere` in `HeronBindingNote.cs`). |
 | **PL2** | *A read whose answer is lost, on a real pipe* - with a chat connected to the scratch model, run [OW1](group-ow.md)'s burst of twenty `count` calls at once, and read every reply; then close that Revit and run one `count` against its session | Every lost reply reads `answer_lost`: *"The request reached Revit - it was sent 3 times - and no answer came back, so whether it ran is not known from here"*, never *"did not answer"*; in a chat, `revit_read`'s line is OUTCOME UNKNOWN. Write down how many of the twenty were lost. **Negative:** against the closed Revit no attempt opens anything, so the reply is still *"did not answer"* / `no_reply` - never `answer_lost` - and a `batch-prove` job whose Revit stopped answering is still TIMEOUT **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** No run is recorded in any group, proof or job. The code it checks is still on main (`answer_lost` in `heron_failure.py` and `heron_bridge_client.py`). |
+
+### Ready to run (2026-12-09)
+
+Written by session J23 in a cloud session with **no Revit - nothing here has run**. These are add-in and client
+changes, not cards, so no job file can run them. First, in PowerShell in the Heron folder:
+`python tools/heron-ready.py` (rebuilds the add-in), then restart Revit.
+
+- **PL1 (chat, Revit 2024, Snowdon-scratch with its link loaded).** Type: *"Do check PL1 of
+  docs/needs-checking/group-pl.md on this model. Write the two scratch cards in %TEMP%\heron-work\pl\cards, never in
+  the Heron folder, and send A then B from one terminal with one HERON_CONVERSATION_ID. Then the three negatives.
+  Show me each reply as it came back."* **Look at:** B's reply. **Pass:** B refused `needs_unbound`, *"... holds ids
+  from more than one model: N of M ..."*, NOTHING WAS BOUND - write down N and M (M = the link's wall count plus
+  one). Negatives: this model's ids only bind and count as before; built-in category ids only bind, never refused;
+  the link's ids alone - write down refused or bound, and the count. **Fail:** B binds the mixed list and answers a
+  count.
+- **PL2 (chat and command line).** With a chat connected to the scratch model, type: *"Run OW1's burst of twenty
+  count calls at once against this model and show me every reply."* **Pass:** every lost reply reads
+  `answer_lost` - *"The request reached Revit - it was sent 3 times - and no answer came back ..."* - never *"did not
+  answer"*; in the chat, OUTCOME UNKNOWN. Write down how many of the twenty were lost (0 is an answer too). Then
+  close that Revit and run `python mcp/client/heron_bridge_client.py count <its old pid>`. **Pass:**
+  *"did not answer"* / `no_reply`, never `answer_lost`. **Fail:** either the other way round.
