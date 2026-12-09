@@ -2001,6 +2001,21 @@ def test_a_card_is_not_sent_to_a_release_it_leaves_out():
         shutil.rmtree(workspace)
 
 
+def test_a_long_run_is_told_to_restart_revit():
+    """Row 5b-1110: about 110 jobs on one Revit 2020 filled its memory, the
+    last jobs failed and the chat crashed. Until what holds the memory is
+    found, a job file longer than the row's safe stretch says, before it
+    starts, to restart Revit part-way. A short one says nothing."""
+    print("A long run is told to restart Revit part-way (row 5b-1110)")
+    limit = BP.LONG_RUN_JOBS
+    check(BP.long_run_advice(limit) is None,
+          "a run of %d jobs adds no line" % limit)
+    line = BP.long_run_advice(limit + 1) or ""
+    check("5b-1110" in line and "restart Revit" in line,
+          "a run of %d jobs names the row and says to restart Revit (%r)" % (limit + 1, line))
+    check(str(limit) in line, "and says after how many jobs (%r)" % line)
+
+
 def main():
     for test in (test_unreadable_is_not_evidence_of_work,
                  test_a_flag_that_flips_is_evidence_and_one_that_does_not_is_not,
@@ -2035,7 +2050,8 @@ def main():
                  test_a_run_that_would_replace_a_record_or_an_unsigned_draft_says_so_first,
                  test_the_three_jobs_with_a_negative_that_is_not_a_different_case_are_gone,
                  test_every_marker_is_still_what_its_source_prints,
-                 test_a_card_is_not_sent_to_a_release_it_leaves_out):
+                 test_a_card_is_not_sent_to_a_release_it_leaves_out,
+                 test_a_long_run_is_told_to_restart_revit):
         test()
         print("")
 
