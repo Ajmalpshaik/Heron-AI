@@ -7,7 +7,7 @@
 
 ## Group PZ - CONNECT_AIR_TERMINALS version 3: the duct chosen from the ones that fit, and joined read off the partners - DRAFT until proved (2026-11-23)
 
-**Tracked as GitHub issue [#1115](https://github.com/Ajmalpshaik/Heron-AI/issues/1115) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
@@ -53,7 +53,7 @@ terminal is joined to, and that is a fix to the card, not a pass.
 | **PZ12** | *`CHECK_AIR_TERMINAL_SYSTEMS`, negative.* A and C selected | `mismatched` EMPTY, `checkedTerminals` A and C. **FAIL:** either flagged |
 | **PZ13** | *`CHECK_AIR_TERMINAL_SYSTEMS`, negative - not a terminal.* A duct and a fan coil unit selected | `notTerminals` holds both; nothing else read |
 
-**Matched to the recorded proofs, 2026-12-03 (R7, a cloud session with no Revit; issue #1115).** `connect-air-terminals` is DRAFT at version 3, the version this group names; the only proof on its card is version 2's (2026-11-02). No night run since has touched it, and no later group runs it (Group AJ and Group LP name it only as the version 2 record; the "version 3" Group LP speaks of was moved out to `CONNECT_INTO_MAIN` and is a different change). All five items are still owed, none struck; each says what the old proof does not cover.
+**Matched to the recorded proofs, 2026-12-03 (R7, a cloud session with no Revit; issue #906).** `connect-air-terminals` is DRAFT at version 3, the version this group names; the only proof on its card is version 2's (2026-11-02). No night run since has touched it, and no later group runs it (Group AJ and Group LP name it only as the version 2 record; the "version 3" Group LP speaks of was moved out to `CONNECT_INTO_MAIN` and is a different change). All five items are still owed, none struck; each says what the old proof does not cover.
 
 **Signing, once PZ1 to PZ5 pass:** the card's proof is written by `tools/batch-prove.py` with the owner, and
 `heron-status` set to PROVEN in the same change - never by a session, and never on a working model.

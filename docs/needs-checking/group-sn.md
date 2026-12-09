@@ -9,7 +9,7 @@
 
 ## Group SN - issue #935's four open rows: which round or hooked tie Revit takes, and which material read throws - NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1689](https://github.com/Ajmalpshaik/Heron-AI/issues/1689) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** a cloud session (G4, 2026-12-03, no Revit) read the code behind the four rows of issue
 [#935](https://github.com/Ajmalpshaik/Heron-AI/issues/935) still open - [row 5b-1644](../fragment-issues/row-5b-1644.md),

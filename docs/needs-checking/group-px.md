@@ -7,7 +7,7 @@
 
 ## Group PX - a box's id from EXTRUDE_BETWEEN_PLANES, and an Integer or Yes/No formula read back by SET_FAMILY_FORMULA - DRAFT until proved (2026-11-23)
 
-**Tracked as GitHub issue [#1297](https://github.com/Ajmalpshaik/Heron-AI/issues/1297) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1110](https://github.com/Ajmalpshaik/Heron-AI/issues/1110) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** two reply gaps found building a parametric louvre family in Revit 2020 on 2026-11-23 (session 49564,
 add-in 0.3.0.0). [Row 5b-2000](../fragment-issues/row-5b-2000.md): the box tool gave no id, so nine boxes each
@@ -32,7 +32,7 @@ Blades (`ADD_FAMILY_PARAMETERS`). A scratch project for the project-in-front cas
 request's checkout until it is merged** - the client sends the fragment code from the checkout it is run in.
 PX4 is run on Revit 2020 AND on one release 2022 or later: the Yes/No check takes a different road on each.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1297).** PX1, PX2, PX5, PX6 and PX7 were already struck. PX3 and PX4 stay owed, as the 2026-11-26 note below says; version 4's signed proof did not read an Integer or a Yes/No formula. Nothing was run again. (Issue #1297 still prints an *"Owed"* line under PX6, which the 2026-11-26 results below passed.)
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1110).** PX1, PX2, PX5, PX6 and PX7 were already struck. PX3 and PX4 stay owed, as the 2026-11-26 note below says; version 4's signed proof did not read an Integer or a Yes/No formula. Nothing was run again. (Issue #1110 still prints an *"Owed"* line under PX6, which the 2026-11-26 results below passed.)
 
 | ID | Do this | Pass looks like |
 |---|---|---|

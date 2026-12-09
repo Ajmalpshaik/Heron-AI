@@ -7,7 +7,7 @@
 
 ## Group QJ - REPORT_ROOF_REACH: does one roof reach another, measured with rays and changed nothing; and a duct's and a pipe's offset written by WRITE_ELEMENT_PARAMETERS - DRAFT until proved (2026-11-24)
 
-**Tracked as GitHub issue [#1363](https://github.com/Ajmalpshaik/Heron-AI/issues/1363) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** two issues decided and routed in one change (session S14, 2026-11-24, on the owner's word that day:
 *"research these two and design the answer yourselves"*).
@@ -41,7 +41,7 @@ with one straight duct and one straight pipe on Level 1, nothing connected to ei
 down which, and the name Properties gives the offset on it** (*Offset* or *Middle Elevation*): which release
 renamed it was not settled in the cloud.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1363).** Every item below was read against `main` at `e6d56b1`. Nothing is struck. QJ1 to QJ4 belong to `report-roof-reach`, DRAFT at version 2 with no proof block at all. QJ5 to QJ7 belong to `write-element-parameters`, PROVEN at version 7, whose proof (2026-11-16, Revit 2024) never set a duct's or pipe's offset - the point of row 5b-1944. All seven are still owed, unchanged.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #906).** Every item below was read against `main` at `e6d56b1`. Nothing is struck. QJ1 to QJ4 belong to `report-roof-reach`, DRAFT at version 2 with no proof block at all. QJ5 to QJ7 belong to `write-element-parameters`, PROVEN at version 7, whose proof (2026-11-16, Revit 2024) never set a duct's or pipe's offset - the point of row 5b-1944. All seven are still owed, unchanged.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

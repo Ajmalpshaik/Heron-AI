@@ -7,7 +7,7 @@
 
 ## Group MG - Analyze > Analytical Model - draw analytical members, panels and links, move or redraw an analytical line or outline without moving the element, and tie an analytical element to its physical one: `CREATE_ANALYTICAL_ELEMENTS`, `ADJUST_ANALYTICAL_ELEMENTS`, `ASSOCIATE_ANALYTICAL_ELEMENTS` (2026-11-02)
 
-**Tracked as GitHub issue [#999](https://github.com/Ajmalpshaik/Heron-AI/issues/999) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"add an analytical member between these two points"*, *"create an
 analytical panel from these corners on Level 2"*, *"link these two analytical nodes with an analytical
@@ -93,7 +93,7 @@ until they are made and tied (MG4, MG5). The job file for this model is
 
 ### Ready to run (2026-12-09)
 
-Written 2026-12-09 in a cloud session with no Revit (J13, issue #999). **Nothing here was run.** MG7 is issue #1847 and not here. Model: "Heron MG Analytical" (`%TEMP%\heron-work\mg`, Revit 2024), never a working model. `create-analytical-elements` and `associate-analytical-elements` are PROVEN (Revit 2024); `adjust-analytical-elements` is DRAFT, version 2. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`.
+Written 2026-12-09 in a cloud session with no Revit (J13, issue #997). **Nothing here was run.** MG7 is issue #935 and not here. Model: "Heron MG Analytical" (`%TEMP%\heron-work\mg`, Revit 2024), never a working model. `create-analytical-elements` and `associate-analytical-elements` are PROVEN (Revit 2024); `adjust-analytical-elements` is DRAFT, version 2. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`.
 
 - **MG1 - Revit 2024, read.** Already arranged on 2026-11-14 (C1, C2, B1, S1, A1 kept; no analytical element - Revit 2023 and later make none by themselves). `python mcp/client/heron_bridge_client.py fragment --in "Heron MG Analytical" report-analytical-model`
   - PASS (as it stands): 0 members, 0 panels - the row's "members for C1, C2 and B1" can only be read after MG5 below. FAIL: members you did not make.
@@ -106,7 +106,7 @@ Written 2026-12-09 in a cloud session with no Revit (J13, issue #999). **Nothing
   - Step 3: delete a second beam's analytical member in Revit (draw one beam first if needed), select M9 and that beam, same command.
   - PASS: `replace` false - `associated` 0 if B1 already has a tie, naming it; true - `associated` 1, the old tie named as removed first; the beam with none - `associated` 1. Read each with `report-analytical-model`. FAIL: a tie replaced without `replace`, or anything deleted.
   - Then KEEP M9 tied to B1 (in the chat: *"associate this analytical member with that beam"*, M9 and B1 selected, Keep) - MG3 needs it.
-- **MG3 - job file, Revit 2024, after MG5.** `python tools/batch-prove.py tools/jobs/j13-mg-heron-mg-analytical-revit2024-2026-12-09.yaml --session <pid>`. If the positive comes back `adjusted` 0 with `skipped` quoting Revit, that is MG7 (#1847): write the words down exactly, do not sign.
+- **MG3 - job file, Revit 2024, after MG5.** `python tools/batch-prove.py tools/jobs/j13-mg-heron-mg-analytical-revit2024-2026-12-09.yaml --session <pid>`. If the positive comes back `adjusted` 0 with `skipped` quoting Revit, that is MG7 (#935): write the words down exactly, do not sign.
 - **MG6 - kept (second route), Revit 2024.** B1 selected, in the chat: *"move the analytical line of this beam 200 mm down"*. Keep. Look at B1 in a 3D view with the analytical model shown.
   - PASS: the member 200 mm below B1, B1 itself where it was (its Properties). FAIL: B1 moved, or nothing moved. Ctrl+Z after.
 - **MG6 - Revit 2023 and 2027, job files.** On a project made the same way in that release: `python tools/batch-prove.py tools/jobs/j13-mg-analytical-revit2023-2026-12-09.yaml --release 2023 --session <pid>` and `python tools/batch-prove.py tools/jobs/j13-mg-analytical-revit2027-2026-12-09.yaml --release 2027 --session <pid>`.

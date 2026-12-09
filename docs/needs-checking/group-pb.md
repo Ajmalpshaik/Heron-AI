@@ -7,7 +7,7 @@
 
 ## Group PB - four family-editor tools repaired from issue #1111: divided-surface counts under Revit's own names, a loop that crosses itself, and lists no longer printed twice - DRAFT until proved (2026-11-21)
 
-**Tracked as GitHub issue [#1163](https://github.com/Ajmalpshaik/Heron-AI/issues/1163) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** on 2026-11-21 the coordinating session gave one cloud session the family-editor issues
 [#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944), [#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944),
@@ -42,7 +42,7 @@ proving client - a preview, or the try-once with the owner's Keep. `REPORT_DIVID
 
 ### The repaired tools
 
-**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1163).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. Struck: PB3 and PB4 (recorded in Group PQ's PQ8, Revit 2020, 2026-11-23), PB5, PB6 and PB8 (their results are written below and the cards are unchanged since). Re-run on the card's current version: PB1 and PB2 (`report-divided-surfaces` is now version 4). PB7 stays owed.
+**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #901).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. Struck: PB3 and PB4 (recorded in Group PQ's PQ8, Revit 2020, 2026-11-23), PB5, PB6 and PB8 (their results are written below and the cards are unchanged since). Re-run on the card's current version: PB1 and PB2 (`report-divided-surfaces` is now version 4). PB7 stays owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

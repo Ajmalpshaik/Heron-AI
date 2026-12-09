@@ -7,7 +7,7 @@
 
 ## Group OR - MEP, view, filter and picture tools fixed for issues #942, #943, #951, #1053, #1058, #935 and #1060 - DRAFT until proved (2026-11-20)
 
-**Tracked as GitHub issue [#1115](https://github.com/Ajmalpshaik/Heron-AI/issues/1115) since 2026-11-20** - the checks still owed are listed there; tick each in that issue when it is done. Every result stays in this file.
+**Tracked as GitHub issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) since 2026-11-20** - the checks still owed are listed there; tick each in that issue when it is done. Every result stays in this file.
 
 **Why:** on 2026-11-20 one session took the open FIX rows of seven GitHub issues - duct justification
 ([#942](https://github.com/Ajmalpshaik/Heron-AI/issues/942)), MEP accessories, zones and schematic labels
@@ -54,7 +54,7 @@ for Revit 2024 `Snowdon Towers Sample HVAC.rvt`, each under `%TEMP%\heron-work`.
 the owner's own ask, on a saved scratch copy, and the owner presses Keep or Discard. **Run on Revit 2020
 first** - most of these rows were found there.
 
-**Matched to the recorded proofs, 2026-12-03 (session S39, a cloud session with no Revit; issue #1115).**
+**Matched to the recorded proofs, 2026-12-03 (session S39, a cloud session with no Revit; issue #906).**
 Night runs on 2026-11-24 and 2026-11-26 (commits 02d6ab27, 22116989, fcc95933) signed many of these cards
 PROVEN, and this file was not told. Each item below was read against the proof block on its card as `main`
 holds it, and is struck only where that proof ran the item's own case, positive and negative, on the

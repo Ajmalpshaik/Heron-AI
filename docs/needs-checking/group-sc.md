@@ -9,7 +9,7 @@
 
 ## Group SC - a device in the ceiling void counts in the room below: FILTER_ELEMENTS_IN_ROOM, CHECK_ROOM_MEP_COMPLETENESS and COUNT_BY_SPATIAL_CONTAINER - BUILT, NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1686](https://github.com/Ajmalpshaik/Heron-AI/issues/1686) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#995](https://github.com/Ajmalpshaik/Heron-AI/issues/995) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [D-234](../decisions/D-234.md), the owner's answer on issue [#923](https://github.com/Ajmalpshaik/Heron-AI/issues/923)
 (row [5b-175](../fragment-issues-archive/reading-defects-5b-151-175.md#row-5b-175), Q3) and issue

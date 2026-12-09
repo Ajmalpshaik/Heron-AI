@@ -7,7 +7,7 @@
 
 ## Group OX - a job that works only outside the model opens no transaction group in it (D-192): a new family from a chat, and an export of families - BUILT 2026-11-20; OX1 and OX2's positive RUN ON REVIT 2024 2026-11-21, OX2's negative and OX3 to OX5 owed
 
-**Tracked as GitHub issue [#1142](https://github.com/Ajmalpshaik/Heron-AI/issues/1142) since 2026-11-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1110](https://github.com/Ajmalpshaik/Heron-AI/issues/1110) since 2026-11-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [D-192](../decisions/D-192.md), for issues [#1121](https://github.com/Ajmalpshaik/Heron-AI/issues/1121)
 (row 5b-1912: a new family opened a write in the pinned project) and
@@ -31,7 +31,7 @@ in `%TEMP%\heron-work\ox`, pinned in the chat; for OX3 and OX4 the scratch copie
 2024) - with an empty folder `%TEMP%\heron-work\ox\families` to export into. Admin on for OX1 and OX2,
 Publish on for OX3 and OX4; read the document name on every reply.
 
-**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1142).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. Struck before this reading: OX3. OX1 has a recorded run on Revit 2024 and misses only a look at the Activity pane. All other items stay owed.
+**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1110).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. Struck before this reading: OX3. OX1 has a recorded run on Revit 2024 and misses only a look at the Activity pane. All other items stay owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

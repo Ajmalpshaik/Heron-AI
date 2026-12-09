@@ -169,7 +169,7 @@ the `plugins` pages, `skills` and `permissions`. Part 1 was built and validated 
 | Server instructions, and each always-loaded tool's description | cut at **4,096** characters | the words past it never reach the AI |
 | A deferred tool's description | cut at **16,384** characters | |
 | A text result | over **50,000** characters it is saved to a file | `_meta["anthropic/maxResultSizeChars"]` raises it, ceiling **500,000** |
-| A call still running at **120 s** | becomes a background task (`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`) | Heron waits at least **180 s** for a fragment run, Revit's Keep or Discard included (`FRAGMENT_FLOOR_S` in [`heron_config.py`](../../../mcp/client/heron_config.py) is a floor, `max()`ed with the configured wait), so a change waiting on the modeller can pass 120 s. Check **EJ4** of [Group EJ](../../needs-checking/group-ej.md), issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968), is the PC check |
+| A call still running at **120 s** | becomes a background task (`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`) | Heron waits at least **180 s** for a fragment run, Revit's Keep or Discard included (`FRAGMENT_FLOOR_S` in [`heron_config.py`](../../../mcp/client/heron_config.py) is a floor, `max()`ed with the configured wait), so a change waiting on the modeller can pass 120 s. Check **EJ4** of [Group EJ](../../needs-checking/group-ej.md), issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899), is the PC check |
 
 ### Two servers with one name
 
