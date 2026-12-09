@@ -11,6 +11,7 @@ The proof path for ADD-IN agents - the one thing 26 of them have never had.
 
     python tools/prove-agent.py sessions
     python tools/prove-agent.py track HERON-REVIT-LVL-027 --operation list_levels --first 36860 --second 64416
+    python tools/prove-agent.py track HERON-REVIT-LVL-027 --operation list_levels --first 36860 --second 64416 --third 51204
     python tools/prove-agent.py review
     python tools/prove-agent.py review HERON-REVIT-LVL-027
     python tools/prove-agent.py accept HERON-REVIT-LVL-027 --by "Ajmal PS"
@@ -692,7 +693,7 @@ def cmd_sessions(args):
 
 
 def cmd_track(args):
-    """Run one agent against two models and draft the proof."""
+    """Run one agent against two models - or three - and draft the proof."""
     agents = registry_agents()
     if args.agent not in agents:
         w("'%s' is not in %s. An agent starts as a row there.\n"
@@ -706,13 +707,27 @@ def cmd_track(args):
           % args.agent)
         return 1
 
+    # A THIRD MODEL, FOR AN AGENT THAT READS THE WHOLE MODEL (row 5b-2195).
+    # D-53 asks the answer to follow the input across SEVERAL inputs, and the
+    # fragment gate refuses fewer than three. `vary` gives an agent that takes
+    # an argument its third input; an agent that reads the whole model has no
+    # argument to vary, so its third input is a third model. Optional: left
+    # out, `track` runs and drafts exactly as it did.
+    third_id = getattr(args, "third", None)
+    wanted = [args.first, args.second] + ([third_id] if third_id else [])
+    if len(set(str(x) for x in wanted)) != len(wanted):
+        w("The same session is named twice. Each model is a different "
+          "session.\nNothing was drafted.\n")
+        return 1
+
     live = {str(getattr(b, "pid", "")): b for b in bridges(args.client_id)}
-    for want in (args.first, args.second):
+    for want in wanted:
         if str(want) not in live:
             w("No connected Revit has session %s. `sessions` lists them.\n" % want)
             return 1
 
     first, second = live[str(args.first)], live[str(args.second)]
+    third = live[str(third_id)] if third_id else None
 
     # THE MODEL IS NAMED WITH ITS SIZE, WHATEVER OPERATION WAS RUN.
     #
@@ -725,6 +740,7 @@ def cmd_track(args):
     # the record names the model properly every time.
     where_a = describe(ask(first, "count_elements"))
     where_b = describe(ask(second, "count_elements"))
+    where_c = describe(ask(third, "count_elements")) if third else None
 
     # THE SAME ARGUMENTS GO TO BOTH MODELS, AND THAT IS THE WHOLE POINT.
     #
@@ -750,9 +766,12 @@ def cmd_track(args):
 
     a = ask(first, args.operation, op_args)
     b = ask(second, args.operation, op_args)
+    c = ask(third, args.operation, op_args) if third else None
 
-    for label, reply, session in (("first", a, args.first),
-                                  ("second", b, args.second)):
+    runs = [("first", a, args.first), ("second", b, args.second)]
+    if third:
+        runs.append(("third", c, third_id))
+    for label, reply, session in runs:
         if not reply.get("ok"):
             w("The %s run (session %s) was refused: %s - %s\n"
               % (label, session, reply.get("error"),
@@ -764,16 +783,30 @@ def cmd_track(args):
     # nothing at all about whether the answer follows the input - they are one
     # case run twice, and a fragment that succeeds while doing nothing passes
     # ten runs and a thousand.
-    if (a.get("document") or "?") == (b.get("document") or "?"):
-        w("Both sessions have the SAME model open (%s).\n" % (a.get("document"),))
+    names = [(r.get("document") or "?") for _, r, _ in runs]
+    if len(set(names)) != len(names):
+        w("Two sessions have the SAME model open (%s).\n"
+          % ", ".join(names))
         w("Tracking needs two DIFFERENT models: the whole argument is that the\n"
           "answer MOVED to match the input. Two readings of one model cannot\n"
           "show that. Nothing was drafted.\n")
         return 1
 
     moved, same = compare(a, b)
+    # THE THIRD MODEL IS READ AGAINST BOTH OTHERS. An answer that moved
+    # between the first two but came back on the third as a copy of one of
+    # them is the case a third model exists to catch.
+    moved_ac, same_ac = compare(a, c) if third else ([], [])
+    moved_bc, same_bc = compare(b, c) if third else ([], [])
 
     gaps = []
+    if third and not (moved_ac and moved_bc):
+        gaps.append(
+            "THE THIRD MODEL DID NOT MOVE THE ANSWER: against the %s model "
+            "every comparable number is identical. Three models were run but "
+            "only two different answers came back, so this is the evidence of "
+            "two models, not three"
+            % ("first" if not moved_ac else "second"))
 
     # THIN TRACKING IS NOT STRONG TRACKING, AND THE FIRST VERSION OF THIS FILE
     # COULD NOT TELL THEM APART.
@@ -798,7 +831,7 @@ def cmd_track(args):
 
     if not moved:
         gaps.append(
-            "NOTHING MOVED between the two models - every comparable number is "
+            "NOTHING MOVED between the first two models - every comparable number is "
             "identical. That is not a pass: it is what an agent falling back to "
             "a cached document or the active view would also produce. Either "
             "the two models genuinely hold the same counts, in which case a "
@@ -833,17 +866,30 @@ def cmd_track(args):
             where_a, release_of(first) or "release not reported", args.first),
         "second_model": "%s, %s, session %s" % (
             where_b, release_of(second) or "release not reported", args.second),
-        "releases": ", ".join(sorted({r for r in (release_of(first),
-                                                  release_of(second)) if r}))
+        "releases": ", ".join(sorted({release_of(s) for s in
+                                      (first, second, third)
+                                      if s is not None and release_of(s)}))
                     or NOT_ESTABLISHED,
         "moved": ", ".join("%s: %s -> %s" % (k, x, y) for k, x, y in moved[:12])
                  or NOT_ESTABLISHED,
         "held_same": ", ".join("%s: %s" % (k, v) for k, v in same[:8]) or "(none)",
-        "gaps": gaps,
     }
+    if third:
+        draft["third_model"] = "%s, %s, session %s" % (
+            where_c, release_of(third) or "release not reported", third_id)
+        draft["moved_first_third"] = ", ".join(
+            "%s: %s -> %s" % (k, x, y) for k, x, y in moved_ac[:12]) \
+            or NOT_ESTABLISHED
+        draft["moved_second_third"] = ", ".join(
+            "%s: %s -> %s" % (k, x, y) for k, x, y in moved_bc[:12]) \
+            or NOT_ESTABLISHED
+    draft["gaps"] = gaps
     path = write_draft(args.agent, draft)
     w("\nDrafted %s\n" % os.path.relpath(path, ROOT).replace(os.sep, "/"))
     w("  %d number(s) moved, %d held the same.\n" % (len(moved), len(same)))
+    if third:
+        w("  third model: %d moved against the first, %d against the second.\n"
+          % (len(moved_ac), len(moved_bc)))
     w("\nRead it, then sign it under your own name:\n")
     w("  python tools/prove-agent.py accept %s --by \"Your Name\"\n" % args.agent)
     w("\nA draft is not a proof. The last step is a judgement no machine makes.\n")
@@ -1146,6 +1192,10 @@ def cmd_review(args):
         w("  operation   %s\n" % body.get("operation"))
         w("  first       %s\n" % body.get("first_model"))
         w("  second      %s\n" % body.get("second_model"))
+        if body.get("third_model"):
+            w("  third       %s\n" % body.get("third_model"))
+            w("  1st->3rd    %s\n" % body.get("moved_first_third"))
+            w("  2nd->3rd    %s\n" % body.get("moved_second_third"))
         w("  moved       %s\n" % body.get("moved"))
         w("  held same   %s\n" % body.get("held_same"))
         gaps = body.get("gaps") or []
@@ -1287,12 +1337,15 @@ def main(argv=None):
     sessions.add_argument("--client-id", default=None,
                           help="identify as this chat - see bridges()")
 
-    track = sub.add_parser("track", help="run one agent against two models")
+    track = sub.add_parser("track", help="run one agent against two models, or three")
     track.add_argument("agent")
     track.add_argument("--operation", required=True,
                        help="the add-in operation, e.g. list_levels")
     track.add_argument("--first", required=True, help="first session id")
     track.add_argument("--second", required=True, help="second session id")
+    track.add_argument("--third", default=None,
+                       help="third session id - a third model, for an agent "
+                            "that reads the whole model (D-53, NEEDS-CHECKING U6)")
     track.add_argument("--arg", action="append", default=[], metavar="KEY=VALUE",
                        help="an operation argument, repeatable. The SAME "
                             "arguments go to both models - see cmd_track()")
