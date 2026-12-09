@@ -374,6 +374,10 @@ READS = [
     ("where is this project", "REPORT_LOCATION"),
     ("is project north rotated from true north", "REPORT_LOCATION"),
     ("are the project units metric or imperial", "REPORT_PROJECT_UNITS"),
+    # Row 5b-2174 (issue #1422): the owner's #29 reached SET_MEP_INSULATION, a
+    # write, on main 1adf63b while REPORT_CONNECTORS' purpose ran to about 580
+    # words; the owner's answer to Q-108 (issue #1625) shortened it.
+    ("Are there any round duct accessories?", "REPORT_CONNECTORS"),
 ]
 
 NO_TOOL = []
