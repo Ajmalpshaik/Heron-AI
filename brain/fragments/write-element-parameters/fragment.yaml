@@ -127,8 +127,8 @@ purpose: >
 # regeneration like a number or a reference, every read-back fetches the
 # element again by its id, and every element in `snapped` or `unverified` has
 # a line in `findings` - for `snapped`, what Revit holds instead. Version 8 was
-# PROVEN on 2026-12-04 (the proof block below, kept as the record of what it
-# proved); its C# moved, so it was DRAFT until version 9 was proved on Revit
+# PROVEN on 2026-12-04 (its proof block has since been replaced by version
+# 9's, below; git history keeps it); its C# moved, so it was DRAFT until version 9 was proved on Revit
 # (D-30). VERSION 9 SIGNED, HELD AT DRAFT 2026-12-09: the proof below is a
 # Revit 2024 run on QY Rig 1209 (scratch), signed by Ajmal PS on his word in
 # the local proving session ("prove more draft fragments"): positive -

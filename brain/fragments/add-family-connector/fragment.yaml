@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -28,14 +28,13 @@ risk: MODIFY
 # reached at all is not known. No connector and no reason, and a size read
 # back wrong, still throw - they would mean Revit misbehaved. Version 10 was
 # PROVEN; its C# moved, so version 11 was DRAFT until NEEDS-CHECKING Group ST
-# ran (D-30). VERSION 11 PROVEN 2026-12-09 on Revit 2024 (ST Connector 1209,
-# a scratch copy of RI Connector Scratch 2): ST1's pipe leg made the round
-# 60 mm Domestic Cold Water connector tied to Stub Dia, its negative
-# facing=up made nothing - signed by Ajmal PS on his word in the local
-# proving session ("You can make it proven"). ST3 and ST4 refused as written
-# with no throw; ST2 was not reachable on 2024 and ST5 reached only the
-# card's own earlier refusal. Revit 2020, where version 10 was proved, is
-# still owed as a further release.
+# ran (D-30). VERSION 11 SIGNED, HELD AT DRAFT 2026-12-09: the proof below is
+# a Revit 2024 run on ST Connector 1209 (a scratch copy of RI Connector
+# Scratch 2): ST1's pipe leg made the round 60 mm Domestic Cold Water
+# connector tied to Stub Dia, its negative facing=up made nothing - signed by
+# Ajmal PS on his word in the local proving session ("You can make it
+# proven"). ST3 and ST4 refused as written with no throw. It is held, not
+# promoted, because Group ST is not all run - see `proof-held:`.
 #
 # VERSION 10 (2026-11-29) - THE FACE MAY BE TAKEN FROM THE FORM ITSELF, NO
 # PLANE NEEDED. The owner's preference, 2026-11-29: a connector belongs on the
@@ -361,6 +360,13 @@ contract:
     - name: findings
       type: IList<string>
 
+proof-held: >
+  version 11's proof below (2026-12-09, Revit 2024) is ST1 alone; this card
+  waits on NEEDS-CHECKING Group ST, and ST2 could not be reached on Revit
+  2024, ST5 reached only the card's earlier refusal (not the new
+  SubTransaction refusals version 11 is about), and no ST row has run on
+  Revit 2020. Promote it onto this proof once ST2 and ST5 have run, or on
+  the owner's word that they cannot be arranged.
 proof:
   date: '2026-12-09'
   by: Ajmal PS
