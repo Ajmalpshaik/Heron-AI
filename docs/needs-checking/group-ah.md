@@ -9,7 +9,7 @@
 
 ## Group AH - the MCP server's read-only door, its rules and its labels (package C2, 2026-09-23)
 
-**Tracked as GitHub issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Built in a cloud session with no Revit: `revit_read`, the server's instructions (`host.chat`) and the
 safety labels on every tool ([04 §8](../04-heron-mcp.md)), and the owner's answer to D1 recorded as
@@ -31,7 +31,7 @@ and say which in the result.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
 
 Two scratch projects, *Project1* and *Project2*, open; Changes OFF in Settings unless a row says otherwise.
 

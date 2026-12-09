@@ -7,7 +7,7 @@
 
 ## Group NS - a write's values before and after: `readBack` (2026-11-12)
 
-**Tracked as GitHub issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 [D-156](../decisions/D-156.md) puts each changed element's old and new values on a write's reply. **It
 compiles for 2020 to 2027, every Revit member it calls exists in every release
@@ -44,7 +44,7 @@ pairs by read order still.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. A saved scratch project copy, Changes ON, the add-in built after the repair of rows 5b-1595 to 5b-1599 (an older one pairs by read order). Read the reply's `before -> after` lines in each.
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. A saved scratch project copy, Changes ON, the add-in built after the repair of rows 5b-1595 to 5b-1599 (an older one pairs by read order). Read the reply's `before -> after` lines in each.
 
 - **NS1** - Select three ducts; *"raise the offset of these ducts by 100 mm - dry run first"* (OWNER: the amount). PASS: `before -> after: 3 of 3`, each offset old -> new in project units, `from the dry run`; model unchanged.
 - **NS2** - The same, kept. PASS: the same three lines, `mode` selection; any joined fitting counted *not read* with *a kept change reads only what was selected before it ran*; no line sends the chat to run it again as a dry run.

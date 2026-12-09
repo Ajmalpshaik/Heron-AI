@@ -9,7 +9,7 @@
 
 ## Group E — the refusals
 
-**Tracked as GitHub issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Each of these is a rail. A rail that has never been tested is decoration.
 
@@ -275,7 +275,7 @@ rows to a separate Revit session on 2026-10-17.** The test copies are in
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Each line is taken from its row above; the row is what decides. Scratch copies only, Changes ON, the add-in deployed for the release under test. No fragment card here is proved by these rows, so there is no job file: every one is a chat and the owner's hands.
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck.* Each line is taken from its row above; the row is what decides. Scratch copies only, Changes ON, the add-in deployed for the release under test. No fragment card here is proved by these rows, so there is no job file: every one is a chat and the owner's hands.
 
 - **E2** - Type: *"move the ducts up 200 mm"*, let the preview come back, then draw ONE duct by hand in Revit, then approve. PASS: refused, the model moved on - the words name the preview's count and the new duct (*"It described N ducts, and one new one has appeared"*); nothing moved. FAIL: it moves, or a refusal that names nothing.
 - **E3** - Two projects made from ONE template, both open (the case that failed, row 5b-1060). Preview *"move the ducts up 200 mm"* in the first, click into the second, approve. PASS: refused naming BOTH models and saying the first is still open; nothing moved. FAIL: *"The model changed since that preview"* with neither model named.

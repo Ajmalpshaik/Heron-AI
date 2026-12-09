@@ -7,7 +7,7 @@
 
 ## Group NU - Heron undoes its own last change: `revit_undo_last` (2026-11-12)
 
-**Tracked as GitHub issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Also tracked as GitHub issue [#1057](https://github.com/Ajmalpshaik/Heron-AI/issues/1057) since 2026-11-19**, its item *Undo names*: whether `HeronUndoGuard` compares against the right name, since Revit's `DocumentChanged` reports the inner transaction's name at commit and not the group's name after Assimilate. Part of it may only be settled by this group's run; its result is written here.
 
@@ -83,7 +83,7 @@ except where a row says otherwise.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above; the row decides. A saved scratch project copy, Changes ON unless a row says. After EVERY row read the add-in log's `Undo guard: undo [...]` lines (*Heron > AI Bridge > Status* names the log folder) and Revit's Undo and Redo arrows. "Keep a rename" means: *"rename view <name> to <name> X"*, kept. "Ask to undo" means: *"undo your last change"*; "check" means *"could you undo that?"*. No card is proved here, so no job file.
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above; the row decides. A saved scratch project copy, Changes ON unless a row says. After EVERY row read the add-in log's `Undo guard: undo [...]` lines (*Heron > AI Bridge > Status* names the log folder) and Revit's Undo and Redo arrows. "Keep a rename" means: *"rename view <name> to <name> X"*, kept. "Ask to undo" means: *"undo your last change"*; "check" means *"could you undo that?"*. No card is proved here, so no job file.
 
 **One chat, one model - the guard (NU1 to NU10, NU14 to NU16, NU20, NU22 to NU26, NU31 to NU33)**
 

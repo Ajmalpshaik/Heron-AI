@@ -1511,15 +1511,15 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-or.md`](needs-checking/group-or.md)
 
-## Group OS - the add-in's own fixes for issues #932, #933, #934 and #1057: the move quotes Revit under one workflow id and tells template-born models apart, a refusal says whether its rollback held, a run still waiting names its run, an undo reaches the run record, the bridge caps an answer, the chain belongs to a model - BUILT, NOT RUN IN REVIT (2026-11-20)
+## Group OS - the add-in's own fixes for issues #932, #932, #934 and #1057: the move quotes Revit under one workflow id and tells template-born models apart, a refusal says whether its rollback held, a run still waiting names its run, an undo reaches the run record, the bridge caps an answer, the chain belongs to a model - BUILT, NOT RUN IN REVIT (2026-11-20)
 
 **Its own file:** [`needs-checking/group-os.md`](needs-checking/group-os.md)
 
-## Group OT - thirteen family-editor tools repaired from issues #944, #945, #1029 and #1051, and five measurements the rows still owe - DRAFT until proved (2026-11-20)
+## Group OT - thirteen family-editor tools repaired from issues #944, #944, #1029 and #1051, and five measurements the rows still owe - DRAFT until proved (2026-11-20)
 
 **Its own file:** [`needs-checking/group-ot.md`](needs-checking/group-ot.md)
 
-## Group OU - model tools fixed on 2026-11-20 for issues #946-#950, #1005 and two rows of that day's Revit runs: links, shared parameter names, floors, doors, roofs, parts, loads, rooms and a level's rename - some cards PROVEN again, the rest DRAFT; still owed: every item not struck below (2026-11-20)
+## Group OU - model tools fixed on 2026-11-20 for issues #935-#950, #935 and two rows of that day's Revit runs: links, shared parameter names, floors, doors, roofs, parts, loads, rooms and a level's rename - some cards PROVEN again, the rest DRAFT; still owed: every item not struck below (2026-11-20)
 
 **Its own file:** [`needs-checking/group-ou.md`](needs-checking/group-ou.md)
 
@@ -1559,7 +1559,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-pd.md`](needs-checking/group-pd.md)
 
-## Group PE - five cards changed for issues #950, #1005, #1112 and #1114, and a read of the open models that answers whatever the pin - DRAFT until proved (2026-11-21)
+## Group PE - five cards changed for issues #950, #935, #1112 and #1114, and a read of the open models that answers whatever the pin - DRAFT until proved (2026-11-21)
 
 **Its own file:** [`needs-checking/group-pe.md`](needs-checking/group-pe.md)
 
@@ -1919,7 +1919,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-sm.md`](needs-checking/group-sm.md)
 
-## Group SN - issue #949's four open rows: which round or hooked tie Revit takes, and which material read throws - NOT RUN IN REVIT (2026-12-03)
+## Group SN - issue #935's four open rows: which round or hooked tie Revit takes, and which material read throws - NOT RUN IN REVIT (2026-12-03)
 
 **Its own file:** [`needs-checking/group-sn.md`](needs-checking/group-sn.md)
 

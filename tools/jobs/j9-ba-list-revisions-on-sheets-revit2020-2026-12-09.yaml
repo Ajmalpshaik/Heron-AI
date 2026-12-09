@@ -1,0 +1,51 @@
+# NEEDS-CHECKING Group BA (GitHub issue #988) - row BA13. Written 2026-12-09 in a cloud session with NO
+# Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   list-revisions   LIST_REVISIONS   FRG-SHT-005   version 2, PROVEN (2026-11-07, Test for Issue, Revit 2024)
+#
+# WHY. BA13 asks the sheet half of LIST_REVISIONS - each revision's sheet line, "N sheet(s): ..." and what
+# it prints on each - on Revit 2020. Version 2 is PROVEN on Revit 2024 only, so on Revit 2020 it is a NEW
+# RELEASE (D-131): batch-prove runs it with `--release 2020` and writes list-revisions@2020, never the
+# proof's own record. The 2026-10-17 Revit 2020 run (list-revisions-project1-2026-10-17.yaml) was version 1's
+# code and had no revision on any sheet.
+#
+# MORNING-RUN NOTE
+#   Models        : the positive is the model BA13 names - "BL001A is fair, nothing is written": in group BA
+#                   that is the owner's Revit 2020 job model 4355-BHVD-3D-50C10-BL001A. A READ: nothing is
+#                   changed. Before the run, check in Revit that at least ONE SHEET carries a revision there
+#                   (a sheet's Revisions on Sheet, or its revision schedule) - if none does, use any Revit
+#                   2020 project where a sheet carries one and type its title in `in:` instead.
+#                   The negative is a FAMILY open in the same Revit: a project always keeps one revision, so a
+#                   family is the only document a revision read can come back empty on (the 2026-10-17 file
+#                   says why). The family below is the one that run used.
+#   Revit release : 2020 (pin its process id with --session)
+#   Ask to Keep   : OFF or ON - a READ. Publish: OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-ba-list-revisions-on-sheets-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-ba-list-revisions-on-sheets-revit2020-2026-12-09.yaml --release 2020 --session <the Revit 2020 pid>
+#                   python brain/heron_validate.py review list-revisions@2020
+#                   (signing - `accept list-revisions --release 2020 --by ...` - is the owner's, by hand)
+#
+# WHAT TO READ BEYOND THE VERDICT: sheetTable (version 2) is one line per sheet with each revision it
+# carries and what it prints there; findings carry each revision's sheet line ("- N sheets: ..."). Both
+# must match the sheets' own revision schedules (the second route - look at two sheets' schedules);
+# revisionTable every row with every column; the negative "is a family, and a family holds no revisions"
+# and nothing in any table.
+
+model: 4355-BHVD-3D-50C10-BL001A (read only) and the family TRG_GEN_CutOut_Rectangular_HVAC, both open in Revit 2020
+
+defaults:
+  setup: []
+
+jobs:
+  - fragment: list-revisions
+    # OWNER: confirm a sheet carries a revision in this model; if not, the title of a Revit 2020 project where one does
+    in: "4355-BHVD-3D-50C10-BL001A"
+    # OWNER: open this family in the same Revit 2020 (or any family, and type its title here)
+    negative-in: "TRG_GEN_CutOut_Rectangular_HVAC"
+    write: false
+    expect: [sheetTable]
+    note: >
+      BA13. Positive: sheetTable non-empty - one line per sheet with each revision it carries and what it
+      prints there - and in findings each revision's line "<date>  <description>  - N sheets: ...",
+      matching the sheets' own revision schedules. Negative, the family: nothing, "is a family, and a
+      family holds no revisions".

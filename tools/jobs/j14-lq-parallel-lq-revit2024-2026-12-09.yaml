@@ -1,0 +1,49 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group LQ (issue #1001) - LQ2 on Revit 2024: CREATE_PARALLEL_RUNS
+# (PROVEN v1 on Revit 2020, P1102 MEP, 2026-11-13) proved again on Revit 2024
+# with --release 2024 (D-131), on the group's own L-shaped run. Its run record
+# is create-parallel-runs@2024. Replaces, for this check, the job in
+# parallel-runs-lq-2026-11-02.yaml, whose setup names the retired
+# select-by-category-name and is refused.
+#
+#     python tools/batch-prove.py tools/jobs/j14-lq-parallel-lq-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j14-lq-parallel-lq-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#     python brain/heron_validate.py review create-parallel-runs@2024
+#
+# THE MODEL is "parallel-lq" (group-lq.md, LQ1, arranged BY HAND first): a new
+# project from Revit 2024's metric Plumbing template, saved under
+# %TEMP%\heron-work. In "Level 1": ONE L-shaped DN50 Domestic Cold Water run at
+# 2700 mm - 3000 mm east, 2000 mm north, 1500 mm east - with the two elbows
+# Revit puts in; nothing else that is a pipe. Ask to Keep OFF. Pin --session.
+#
+# The negative is the SAME run with a spacing no wider than the pipe - not an
+# empty selection (fragment-proving rules 3 and 5). Every write ROLLED BACK.
+
+model: "parallel-lq (scratch, metric Plumbing template, Revit 2024)"
+
+defaults:
+  in: "parallel-lq"
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: create-parallel-runs
+    expect: copies
+    set:
+      categories: "Pipes"
+      inViewOnly: "FloorPlan: Level 1"
+      count: 3
+      spacingMm: 150
+      side: "left"
+    negative-set:
+      categories: "Pipes"
+      inViewOnly: "FloorPlan: Level 1"
+      count: 3
+      spacingMm: 40
+      side: "left"
+    note: >
+      LQ2. Negative: spacingMm 40 - copies empty, refused "... not wider than
+      the run's largest pipe, 50 mm", nothing drawn. Positive: copies 15 ids,
+      three pipes and two elbows per copy, DN50 on Domestic Cold Water; perCopy
+      at 150, 300, 450 mm "to the left"; the summary names the run's start.
+      RECORD which side "left" came out on (the transcript's summary).

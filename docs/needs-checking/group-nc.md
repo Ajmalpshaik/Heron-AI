@@ -92,6 +92,19 @@ Spare 1000, Tip Copy 600, Head Top 80, Head Bottom -80; the shaft `...-000008fc`
 
 The padlocks were not LOOKED at on screen; they were read back as locks by `REPORT_FAMILY_FORMS`.
 
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit - nothing here has run. `LOCK_FAMILY_LINES_TO_PLANES` is PROVEN v3 (Revit
+2024, and 2020); NC6 is a hand route, no job file.*
+
+- **NC6 - second route, by hand on a copy (Revit 2020, then 2024):** open the scratch "Heron Line Lock Test" (2020)
+  or "R24 Line Lock" (2024), Save As "... - hand", and draw a fresh shaft and head by hand at the same points. Align the shaft to "Center (Front/Back)", its tail to "Center
+  (Left/Right)", its head end to "Head Base", padlock each; Edit Boundary on the head, Align each corner to "Head
+  Top", "Head Bottom", "Tip", padlock, Finish. Set Length 900, then 300, in both files. Then ask in chat **"In this
+  family, report the 2D lines and filled regions with their ends."** **Pass:** both copies read the shaft (0,0)-(450,0)
+  and the head's corners (450,80), (900,0), (450,-80) at 900, and the 300 set the same way. **Fail:** "lines are not
+  in a closed loop", or ends that differ between the copies.
+
 ## Ready to run (2026-12-09)
 
 *Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*

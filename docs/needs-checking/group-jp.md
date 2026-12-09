@@ -158,3 +158,25 @@ The same rig and method as above, every leg rolled back and pinned to *TEST MASS
 | JP17 | PASS | `heron_lookup` on the PC: *"set the curtain system grid spacing to 1500"* -> `SET_CURTAIN_WALL_GRID`, *"put mullions on the curtain system type"* -> `SET_CURTAIN_WALL_MULLIONS` (words #1, nearness #1); *"what is the grid spacing on this curtain system"* (question) -> `REPORT_CURTAIN_WALL_TYPE`; *"which mullions are on this curtain system"* -> `REPORT_CURTAIN_WALL_TYPE` with the question flag and `SET_CURTAIN_WALL_MULLIONS` without it, as the cloud measured, with Heron's *"CHECK THIS IS A CHANGE YOU MEANT TO MAKE"* beside it. `tests/test_routing_phrases.py` PASSED on the PC (exit 0, with an empty scratch `HERON_KNOWLEDGE`) |
 
 Still owed: JP9, JP18 (the kept runs), JP1 on Revit 2024, and the Revit 2024 / 2027 release entries.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Owed: JP9, JP18.
+`set-curtain-wall-grid` is PROVEN at version 4 (the mullions card is retired into it), so neither row is a batch
+job. Every command with `HERON_CLIENT_ID=heron-pc` and `--session <pid>` when two Revits are open.
+
+- **JP18 - chat, Keep box, first.** `try-once` refuses a PROVEN card, so the kept run is a chat change. Ask to Keep
+  **on**, *Heron JP Curtain* saved, a 3D view of the tower in front. Type: *"set curtain system type Heron JP 1500:
+  grid 1 maximum spacing 3000, grid 2 minimum spacing 2000"*. **Look at:** the tower's lines redrawn. **Pass:**
+  JP2's answer, Revit asks Keep or Discard; Keep, then one Ctrl+Z puts the rig back. Then the same for mullions:
+  *"put Rectangular Mullion: 30mm Square on grid 1 interior of curtain system type Heron JP 1500"* - JP11's answer,
+  Keep, one Ctrl+Z. **Fail:** another type changed, or more than one undo needed.
+- **JP9 - by hand, LAST, and never saved.** In *Heron JP Curtain*: Edit Type on *Curtain Wall: Storefront* >
+  Duplicate, name it *Heron JP 1500*. Then
+  `python mcp/client/heron_bridge_client.py validate --in "Heron JP Curtain" --write --out "%TEMP%\heron-work\group-jp\jp9.json" --set "curtainWallType=Heron JP 1500" --set "grid=grid 1 layout=maximum spacing; grid 1 spacing=3000; grid 2 layout=minimum spacing; grid 2 spacing=2000" set-curtain-wall-grid`.
+  **Pass:** refused *"2 types ... are called "Heron JP 1500" - wall types and curtain system types are both
+  searched"*, naming both kinds; nothing changed. **Fail:** one of the two chosen. Then close the rig **without
+  saving**.
+- **Where a by-hand `validate` above has no `--negative-set`**, it stops after its first leg and asks you to arrange
+  a negative and press Enter. These rows read the first leg only: press **Ctrl+C** there. `--write` without
+  `--apply` rolls every leg back.

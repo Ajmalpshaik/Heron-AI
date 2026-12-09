@@ -8,7 +8,7 @@
 
 ## Group RQ - a family's pictures: a scale fitted to the frame for thin edges, an elevation framed on its forms, and the side a 3D picture looks from - BUILT, NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1638](https://github.com/Ajmalpshaik/Heron-AI/issues/1638) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-2099](../fragment-issues/row-5b-2099.md), GitHub issue
 [#1553](https://github.com/Ajmalpshaik/Heron-AI/issues/1553) - on Revit 2020, 2026-11-29, every `revit_view_image` of

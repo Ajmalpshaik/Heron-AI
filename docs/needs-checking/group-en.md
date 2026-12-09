@@ -8,7 +8,7 @@
 
 ## Group EN - a big build is saved first: step 0 of `building-shell` and `drawing-set`, the family method's closing line, and the one measurement `Q-69` asks for (2026-10-17)
 
-**Tracked as GitHub issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 On 2026-10-13 and 2026-10-14 a house with 9 sheets and a 32-floor tower were built in models that had
 never been saved, and Revit was closed: both were lost. Heron cannot save the model it works in -
@@ -121,7 +121,7 @@ contract and no decision changed.**
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
 
 `SAVE_DOCUMENT` is PROVEN v4 and PUBLISH, so it never goes in a batch job (batch-prove refuses PUBLISH) and the rows' *"once the card is proved"* halves are runnable now. Changes and Publish ON in Settings for every `fragment save-document` line; each is `--write` with no `--apply`, so the model change is rolled back but **a save is not** - scratch files only, under `%TEMP%\heron-work\en`. Prefix each command with `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py`.
 

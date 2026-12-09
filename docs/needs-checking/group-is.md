@@ -130,3 +130,22 @@ written: `LABEL_FAMILY_RADIUS` reads PROVEN on its card, at version 6 - its `pro
 (2026-11-12, Ajmal PS). So where this page calls a card named here DRAFT, or says nothing has run in Revit, that was
 true when it was written and is out of date as a statement about the card. Whether IS0 to IS7 were what that proof ran
 is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit - nothing here has run. `LABEL_FAMILY_RADIUS` is PROVEN v6 (Revit 2020 and
+2024), so `batch-prove` answers ALREADY. IS2 and IS4's flex wait on a label Revit 2020 refuses (row 5b-1318), and
+IS6 is now refused by design (row 5b-1333). What is owed first is **the owner's word**, then at most two runs.*
+
+- **The owner's word (no Revit).** Read IS2, IS4, IS5, IS6 and the 2026-10-24 results above, then write ONE line
+  under this block for each: *"IS2: closed - IS1 refuses on 2020, nothing to flex"* or *"still owed on 2024"*;
+  the same for IS4's flex and IS6 (its row asks for a label the card now refuses - close as CLOSED, not a pass, or
+  keep). IS5 was answered as *IS5-like* on 2026-10-23 on a library family - say if that is enough.
+- **If IS2 / IS4 are kept owed - run on Revit 2024**, in *Heron IS Radius.rfa* opened there (upgraded, never saved
+  back). **Free this model** first, then:
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron IS Radius" flex-family --write --setup label-family-radius --set "form=<A>" --set "parameterName=Outlet Radius" --set "diameter=false" --set "trials=Outlet Radius=60 | Outlet Radius=30" --negative-set "form=<C>" --negative-set "parameterName=Bell Radius" --negative-set "diameter=false" --negative-set "trials=Bell Radius=300" < /dev/null`
+  and the same with `form=<B>`, `parameterName=Bell Radius`, `trials=Bell Radius=300 | Bell Radius=40` (the negative is
+  IS0's revolve C, no plane through its axis - nothing labelled, so nothing to flex). `<A>` and `<B>`
+  are revolves A and B, read with **"In Heron IS Radius, list the family forms with their ids."** **Pass:** A
+  measured 120 and 60 across, B 600 and 80, the axis still at Z -140 for A. **Fail:** the label refused on 2024, or
+  the label reads but the form does not move.
