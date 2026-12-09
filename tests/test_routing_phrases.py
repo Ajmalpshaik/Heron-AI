@@ -323,6 +323,13 @@ QUESTIONS = [
     # answered CREATE_MEP_SYSTEM on lexical on main 1adf63b.
     ("which pump serves this riser", "5b-2172: answered CREATE_MEP_SYSTEM"),
     ("which fan serves these grilles", "5b-2172: answered CREATE_MEP_SYSTEM"),
+    # 5b-2189 (issue #1878), 2026-12-09: questions about a room's name, frozen
+    # in tests/data/routing-sentences-2026-12-09-r9.yaml before any card moved
+    # and declared on no card - they reach REPORT_ROOM_SPACE_DATA on rank once
+    # its other wordings are in. Each answered a write on lexical on 5fd98df.
+    ("which rooms are called Store", "5b-2189: answered PLACE_ROOMS"),
+    ("list the rooms that have no name", "5b-2189: answered CENTER_ROOM_TAGS"),
+    ("what is room 101 called", "5b-2189: answered DIMENSION_ROOMS"),
 ]
 
 # A GUARD THE OWNER CLOSED AS BY DESIGN, printed NOT ASKED and never counted
