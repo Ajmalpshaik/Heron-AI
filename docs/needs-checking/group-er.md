@@ -87,3 +87,13 @@ for the session and deleted by name at the end - none is committed.
 | ER6, ER10 | ER2 and ER3 again on **Revit 2027** (ER6), and ER2, ER3 on **2024 and 2027** after the add-in from main is deployed (ER10) | As ER2/ER3 | As ER2/ER3 on each release - no `capture_failed` | `capture_failed` *"The referenced object is not valid"*: row 5b-1090 is not fixed on that release |
 
 Write each result as a new row of the results table above, with the release and the model.
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**ER10 - the Revit 2027 leg** (issue #899, row 5b-1090). Rebuild and deploy the add-in for 2027 from main, restart Revit 2027, open a scratch copy (the 2027 copy of *Rig 1040* serves).
+- **ER2 - type in the chat:** *"show me a picture of elements 352589, 352591 and 352528"*. Note the element count and Undo's list first.
+- **ER3 - then:** *"list the 3D views"*.
+- **EO9:** its block in [Group EO](group-eo.md).
+- **Pass:** the picture, the words *"A picture of N element(s) ... in a temporary 3D view"*, element count and Undo's list unchanged; ER3 finds only {3D} and the words carry *"The temporary view is gone - Revit rolled it back"*. **Fail:** one `capture_failed` - write the release and Revit's words here and leave 5b-1090 open.
