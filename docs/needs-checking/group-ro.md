@@ -37,3 +37,12 @@ Tracked as GitHub issue [#990](https://github.com/Ajmalpshaik/Heron-AI/issues/99
 | **RO8** | *Row 5b-1365, question 6 - Revit.* Are empty categories really off by default? In a project with a category that holds no elements, open a view's Visibility/Graphics and list the categories Heron's own read of categories reports for it; compare the two. (The row names no card: write down which Heron tool was used.) | Write down which categories are on and off by default, and whether the empty one is among the off. If it is on, the words *off by default* are wrong |
 
 Questions 1 to 6 of RO3 to RO8 are the six *NEEDS REAL REVIT* questions of [row 5b-1365](../fragment-issues-archive/reading-defects-5b-1351-1375.md#row-5b-1365), in the order that row lists them. Each is a question of fact about Revit, not a proof of a card; the answer goes in the card's words if it differs from what the card says.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* **RO2** only, of this group, belongs to #990. `frame-elements-in-camera` is PROVEN (v8) on a project, so this is a chat run, not a job file.
+
+Any Revit release (write it down). New scratch family from *Metric Generic Model*, one extrusion, saved under `%TEMP%\heron-work`. Ask to Keep **ON**.
+
+1. Select the solid: *"make a camera view of this from the south-east, looking down 30 degrees"*. **Pass:** a NEW perspective view, named in the reply, the solid in frame; the reply says where it took eye height and phase from, no refusal. Look, then Discard. **Write down** the release, the family and those two sources.
+2. *"turn View 1 into a camera on this solid"*. **Pass:** refused, nothing changed, `View 1` as it was. **Fail:** `View 1` changed.

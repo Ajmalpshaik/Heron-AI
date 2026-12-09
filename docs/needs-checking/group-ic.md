@@ -192,3 +192,17 @@ New proof drafts, rolled back, not signed:
 - `set-graphic-display-options` v3: sun 60 / shadow 50, against `South - Mech` depth cueing refused with the new reason.
 
 **Signed 2026-10-20 by Ajmal PS** on his word (*"Sign sign"*): `apply-visual-preset` v2, `report-visual-preset` v2 and `set-graphic-display-options` v3 - PROVEN on the rolled-back records above.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `apply-visual-preset` is PROVEN at version 5, so `batch-prove` answers ALREADY; both rows are a run by hand plus the owner's eyes. Model: the scratch copy of Project1 in `%TEMP%\heron-work\rendering-ib`, **Revit 2020**, view `Heron Frame - Heater` in front.
+
+**IC6 - Dusk, rolled back, then by hand.** In a command window in the Heron folder, `HERON_CLIENT_ID=heron-pc` set:
+
+```bash
+python mcp/client/heron_bridge_client.py validate --write --set "view=Heron Frame - Heater" --set "preset=Exterior Dusk" --negative-set "view=Heron Frame - Heater" --negative-set "preset=Studio Glow" apply-visual-preset
+```
+
+Look at: readBack's Sun line (*still HH:MM*) and Render Lighting (*Exterior: Sun and Artificial*). Then by hand on the same view, not saving: Sun Settings > Single Day, *Sunrise to sunset* ticked, the same date - note Revit's sunset; Cancel. **Pass:** readBack's time is 30 minutes before that sunset. **Write down** if it is an hour off, and whether readBack says the site uses daylight saving. **Fail:** another lighting scheme, or the time off by anything else. The negative (`Studio Glow`) is refused and changes nothing.
+
+**IC10 - the method end to end, the owner's own job.** Ask to Keep ON. In a chat: *"make the duct heater view look good"*. Let the chat run `heron_method visualise-a-view` and its steps; you tick Cast Shadows and Show Ambient Shadows, look at the Realistic preview, and press **Render** (Draft) and **Save to Project** yourself. Then *"read the rendered images"*. **Record:** minutes from the first message to the read-back; which steps were by hand; what the image shows against the method's step 6 list (dark, washed out, grey materials, leaning verticals, grain, size, cut off, colour) and what was changed for it. **Pass:** materials no longer flat grey, and nothing called rendered before the read-back finds the image. Then *"apply Presentation Elevation to the elevation"*, Keep - **say** which corner the light comes from (expected top left, shadows down and right).

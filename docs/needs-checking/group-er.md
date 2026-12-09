@@ -75,3 +75,15 @@ for the session and deleted by name at the end - none is committed.
 | ER7 | 2024 | `%LOCALAPPDATA%\Heron\captures` empty, 0 files | **PASS** |
 | ER8 | 2024 | `width` 9000: a 2400 px picture and *"The width asked for was outside 320 to 2400 px, so 2400 was used."* | **PASS** |
 | ER9 | - | The banner was not watched | **NOT RUN** |
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `capture_view` is the add-in's own, not a card, so no job file can run these: each is a chat run on the PC. Model: a scratch copy only - *Heron Capture Test.rvt* (`%TEMP%\heron-work\group-ip`) on 2020, a scratch copy upgraded into 2024 and 2027 for ER6 and ER10. Ask to Keep: either - nothing here changes the model.
+
+| Row | Type in the chat | Look at | Pass | Fail |
+|---|---|---|---|---|
+| ER2, ER3, ER9 (2024, 2027 - ER10) | *"How many elements are in this model?"* - note the number, and Revit's Undo list. Then *"Show me a picture of elements 392168, 392170, 392174 and the level 378117"* (on 2024/2027 use that copy's own three duct ids and a level id, read with Manage > IDs of Selection). Then *"How many elements now?"* | The picture; Undo's list; Project Browser > 3D Views; the banner over Revit while it works (ER9) | 3D close-up of the three ducts, no level line; words say 3 framed and the level *is a datum* and *"The temporary view is gone"*. Same count before and after, no new Undo entry, no new 3D view. Banner in the reading colour, *"Taking a picture of a view for the chat"* | `capture_failed`, a new 3D view left, the count moved, or a change-colour banner |
+| ER4 | *"Show me a picture of view Levle 1"*, then *"Show me a picture of view Level 1"* | The two answers | First refused *"There is no view called 'Levle 1'"*. Second refused as ambiguous, naming `CeilingPlan: Level 1` and `FloorPlan: Level 1`; typing one back pictures it | A picture of the wrong view, or a guess instead of a question |
+| ER6, ER10 | ER2 and ER3 again on **Revit 2027** (ER6), and ER2, ER3 on **2024 and 2027** after the add-in from main is deployed (ER10) | As ER2/ER3 | As ER2/ER3 on each release - no `capture_failed` | `capture_failed` *"The referenced object is not valid"*: row 5b-1090 is not fixed on that release |
+
+Write each result as a new row of the results table above, with the release and the model.
