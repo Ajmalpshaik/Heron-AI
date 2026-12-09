@@ -1,10 +1,45 @@
 // NOT STANDALONE. Assumes `doc`, `views`, `scale`, `detailLevel`,
-// `visualStyle`, `phaseId`, `phaseFilterId`, `topMm`, `cutMm` and `bottomMm`
-// are in scope; leaves `changed`, `findings`, `visualStyleNote`, `wasScale`,
-// `alreadyThatScale`, `alreadyThatDetailLevel`, `alreadyThatVisualStyle`,
-// `refused`, `phaseSet`, `phaseFilterSet`, `alreadySet`, `templateControlled`,
-// `unsupported`, `wasViewRange`, `wasTopMm`, `wasCutMm`, `wasBottomMm`,
-// `viewRangeSet` and `alreadyThatViewRange` behind.
+// `visualStyle`, `phaseId`, `phaseFilterId`, `topMm`, `cutMm`, `bottomMm` and
+// `discipline` are in scope; leaves `changed`, `findings`, `visualStyleNote`,
+// `wasScale`, `alreadyThatScale`, `alreadyThatDetailLevel`,
+// `alreadyThatVisualStyle`, `refused`, `phaseSet`, `phaseFilterSet`,
+// `alreadySet`, `templateControlled`, `unsupported`, `wasViewRange`, `wasTopMm`,
+// `wasCutMm`, `wasBottomMm`, `viewRangeSet`, `alreadyThatViewRange`,
+// `disciplineSet`, `alreadyThatDiscipline`, `disciplineHeld`, `wasDiscipline`
+// and `followers` behind.
+//
+// VERSION 5 (2026-12-09) - THE VIEW'S DISCIPLINE, AND A VIEW TEMPLATE FOR IT.
+// Added here rather than as a card of its own on the owner's word (Ajmal PS,
+// 2026-12-09, "merge into SET_VIEW_PROPERTIES"), his "no duplicate tools" rule
+// of 2026-11-01. Discipline decides what a plan draws as grey underlay:
+// Mechanical and Plumbing grey out everything that is not MEP - a linked steel
+// or architectural model - whatever its colour override says; Coordination
+// shows every discipline in its own colours.
+//
+//   A VIEW TEMPLATE IS ACCEPTED FOR THE DISCIPLINE, AND FOR NOTHING ELSE. Every
+//   other property is still refused on a template, as it always was. Setting
+//   the template is the right fix: a view that follows a template holding
+//   Discipline cannot take its own.
+//
+//   A VIEW WHOSE TEMPLATE HOLDS DISCIPLINE IS REFUSED WITH THE TEMPLATE'S NAME,
+//   counted in `disciplineHeld`, never in `templateControlled` (that one keeps
+//   its version 4 meaning, the phase). The template's control is never released
+//   here - that is SET_VIEW_TEMPLATE_CONTROL's job, on the modeller's word.
+//   "Holds" means the template has Discipline among its parameters AND it is not
+//   among those it leaves to the view (its Include box ticked).
+//
+//   THE WORD IS MATCHED BY REVIT'S OWN NAME at run time (ViewDiscipline),
+//   capitals and spaces ignored, never by a typed number. An unknown word is
+//   refused BEFORE ANYTHING IS WRITTEN, on every property, listing the words
+//   this Revit takes - as a wrong phase id is.
+//
+//   READ FIRST, READ BACK. Each view's Discipline before this ran goes to
+//   `wasDiscipline`; one already so is neither written nor counted.
+//
+//   `followers`: for each template whose Discipline changed, how many views
+//   follow it and - read back after one regeneration - how many of them now
+//   show the discipline asked. A template that does not hold Discipline for its
+//   views is said so: its followers keep their own.
 //
 // VERSION 4 (2026-11-01) - SET_VIEW_PHASE AND SET_VIEW_RANGE MERGED IN, on the
 // owner's instruction ("make sure there is no duplicate tools"). Both set a
@@ -126,6 +161,11 @@ var wasCutMm = 0.0;
 var wasBottomMm = 0.0;
 var viewRangeSet = 0;
 var alreadyThatViewRange = 0;
+var disciplineSet = 0;
+var alreadyThatDiscipline = 0;
+var disciplineHeld = new List<ElementId>();
+var wasDiscipline = new List<string>();
+var followers = new List<string>();
 
 if (views == null || views.Count == 0)
 {
@@ -185,16 +225,45 @@ else
     var wantRange = wantTop != null || wantCut != null || wantBottom != null;
     if (rangeProblem.Length > 0) findings.Add(rangeProblem);
 
-    if (phaseRefused || rangeProblem.Length > 0)
+    // VERSION 5. The discipline, by Revit's own name ON THIS RELEASE, read at
+    // run time; `keep`, or nothing, leaves it alone. An unknown word refuses
+    // the whole call before anything is written.
+    var wantDisciplineText = (discipline ?? "").Trim();
+    if (string.Equals(wantDisciplineText, "keep", StringComparison.OrdinalIgnoreCase)) wantDisciplineText = "";
+    ViewDiscipline? disciplineWanted = null;
+    var disciplineProblem = "";
+    if (wantDisciplineText.Length > 0)
+    {
+        Func<string, string> plainWord = text =>
+            new string((text ?? "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+        var disciplineNames = new List<string>();
+        foreach (ViewDiscipline candidate in Enum.GetValues(typeof(ViewDiscipline)))
+        {
+            var name = candidate.ToString();
+            if (!disciplineNames.Contains(name)) disciplineNames.Add(name);
+            if (disciplineWanted == null && plainWord(name) == plainWord(wantDisciplineText))
+                disciplineWanted = candidate;
+        }
+        if (disciplineWanted == null)
+        {
+            disciplineProblem = "No discipline is called \"" + wantDisciplineText + "\". Say one of: "
+                + string.Join(", ", disciplineNames.ToArray()) + ". Nothing was changed.";
+            findings.Add(disciplineProblem);
+        }
+    }
+    var disciplineParameterId = new ElementId(BuiltInParameter.VIEW_DISCIPLINE);
+    var othersAsked = wantScale || wantDetail.Length > 0 || wantStyle.Length > 0 || wantPhase || wantPhaseFilter
+        || wantRange;
+
+    if (phaseRefused || rangeProblem.Length > 0 || disciplineProblem.Length > 0)
     {
         // REFUSED BEFORE ANYTHING IS WRITTEN - on any property, so a call
         // that asked for a wrong id never half-changes a drawing set.
     }
-    else if (!wantScale && wantDetail.Length == 0 && wantStyle.Length == 0 && !wantPhase && !wantPhaseFilter
-        && !wantRange)
+    else if (!othersAsked && disciplineWanted == null)
     {
         findings.Add("Nothing was asked for - give a scale, a detail level, a visual style, a phase, a phase "
-            + "filter or a view range offset. Anything left out is deliberately not touched");
+            + "filter, a view range offset or a discipline. Anything left out is deliberately not touched");
     }
     else
     {
@@ -295,24 +364,101 @@ else
         Func<ViewPlan, PlanViewPlane, double> offsetMm = (plan, plane) =>
             plan.GetViewRange().GetOffset(plane) * 304.8;
         var refusedOnce = new HashSet<ElementId>();
+        var templatesSet = new List<View>();
 
         foreach (var view in views)
         {
             if (view == null) continue;
             if (!handled.Add(view.Id)) continue;
-            if (view.IsTemplate)
-            {
-                // Into the style's own list when a style was asked, so the whole
-                // note says why this view did not take it.
-                var notAView = string.Format("'{0}' is a template, not a view", view.Name);
-                if (styleWanted != null) styleRefused.Add(notAView);
-                else refusals.Add(notAView);
-                if (refusedOnce.Add(view.Id)) refused.Add(view.Id);
-                continue;
-            }
 
             var touched = false;
             var refusalsBefore = refusals.Count + styleRefused.Count;
+
+            // VERSION 5. THE DISCIPLINE FIRST, on a view or a view template.
+            if (disciplineWanted != null)
+            {
+                try
+                {
+                    if (!view.HasViewDiscipline())
+                    {
+                        refusals.Add(string.Format("'{0}' ({1}) has no Discipline", view.Name, view.ViewType));
+                    }
+                    else
+                    {
+                        var before = view.Discipline;
+                        wasDiscipline.Add(string.Format("'{0}': {1}", view.Name, before));
+                        if (before == disciplineWanted.Value)
+                        {
+                            // ALREADY SO: not written, not counted as changed.
+                            alreadyThatDiscipline++;
+                        }
+                        else
+                        {
+                            // A VIEW whose template HOLDS Discipline - among its
+                            // parameters and not left to the view - is refused
+                            // with the template's name. Its control is never
+                            // released here.
+                            View holder = null;
+                            if (!view.IsTemplate && view.ViewTemplateId != ElementId.InvalidElementId)
+                            {
+                                var template = doc.GetElement(view.ViewTemplateId) as View;
+                                if (template != null
+                                    && template.GetTemplateParameterIds().Contains(disciplineParameterId)
+                                    && !template.GetNonControlledTemplateParameterIds().Contains(disciplineParameterId))
+                                    holder = template;
+                            }
+
+                            if (holder != null)
+                            {
+                                disciplineHeld.Add(view.Id);
+                                refusals.Add(string.Format("'{0}' follows the view template '{1}', which holds its "
+                                    + "Discipline: set the Discipline on '{1}' instead", view.Name, holder.Name));
+                            }
+                            else if (!view.CanModifyViewDiscipline())
+                            {
+                                refusals.Add(string.Format("'{0}': Revit does not allow its Discipline to be changed",
+                                    view.Name));
+                            }
+                            else
+                            {
+                                view.Discipline = disciplineWanted.Value;
+                                var now = view.Discipline;
+                                if (now == disciplineWanted.Value)
+                                {
+                                    disciplineSet++;
+                                    touched = true;
+                                    if (view.IsTemplate) templatesSet.Add(view);
+                                }
+                                else refusals.Add(string.Format("'{0}': the Discipline did not take - asked {1}, "
+                                    + "reads {2}", view.Name, disciplineWanted.Value, now));
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    refusals.Add(string.Format("'{0}' Discipline: {1}", view.Name, ex.Message));
+                }
+            }
+
+            if (view.IsTemplate)
+            {
+                // A TEMPLATE TAKES THE DISCIPLINE AND NOTHING ELSE (version 5).
+                // Every other property asked is refused on it, as before.
+                if (othersAsked)
+                {
+                    var notAView = string.Format("'{0}' is a template, not a view{1}", view.Name,
+                        disciplineWanted != null ? " - only its Discipline is set here" : "");
+                    // Into the style's own list when a style was asked, so the
+                    // whole note says why this view did not take it.
+                    if (styleWanted != null) styleRefused.Add(notAView);
+                    else refusals.Add(notAView);
+                }
+                if (touched) changed++;
+                if (refusals.Count + styleRefused.Count > refusalsBefore && refusedOnce.Add(view.Id))
+                    refused.Add(view.Id);
+                continue;
+            }
 
             if (wantScale)
             {
@@ -548,9 +694,9 @@ else
         }
 
         findings.Add(string.Format("{0} of {1} view(s) changed in some way: scale set on {2}, detail "
-            + "level on {3}, visual style on {4}. Each property was set on its own, so a view that "
-            + "took one and refused another is counted here and named below",
-            changed, handled.Count, scaleSet, detailSet, styleSet));
+            + "level on {3}, visual style on {4}, discipline on {5}. Each property was set on its own, so a "
+            + "view that took one and refused another is counted here and named below",
+            changed, handled.Count, scaleSet, detailSet, styleSet, disciplineSet));
 
         // A VIEW ALREADY AT THE SCALE ASKED is said, never counted as set
         // (version 3) - "scale set on 0" beside twelve views already at 1:50
@@ -593,6 +739,48 @@ else
             wasViewRange = string.Join("  ||  ", rangesBefore.ToArray());
             findings.Add(string.Format("View range set on {0} plan(s), {1} already as asked. What it was BEFORE: {2}",
                 viewRangeSet, alreadyThatViewRange, rangesBefore.Count == 0 ? "no plan was named" : wasViewRange));
+        }
+
+        // VERSION 5: the discipline, said, and what each template set did to
+        // the views that follow it - read back after one regeneration, never
+        // assumed from the template.
+        if (disciplineWanted != null)
+        {
+            findings.Add(string.Format("Discipline set to {0} on {1} view(s) or template(s), {2} already so (not "
+                + "written), {3} held by their view template (set it on the template). Before: {4}",
+                disciplineWanted.Value, disciplineSet, alreadyThatDiscipline, disciplineHeld.Count,
+                wasDiscipline.Count == 0 ? "none read" : string.Join("; ", wasDiscipline.ToArray())));
+
+            if (templatesSet.Count > 0)
+            {
+                try { doc.Regenerate(); }
+                catch (Exception ex) { findings.Add("Revit could not regenerate to read the followers back: " + ex.Message); }
+
+                var allViews = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()
+                    .Where(v => !v.IsTemplate).ToList();
+                foreach (var template in templatesSet)
+                {
+                    var following = allViews.Where(v => v.ViewTemplateId == template.Id).ToList();
+                    var holds = template.GetTemplateParameterIds().Contains(disciplineParameterId)
+                        && !template.GetNonControlledTemplateParameterIds().Contains(disciplineParameterId);
+                    if (!holds)
+                    {
+                        followers.Add(string.Format("'{0}': {1} view(s) follow it, but it does not hold Discipline "
+                            + "for them (its Include box is off), so they keep their own", template.Name,
+                            following.Count));
+                        continue;
+                    }
+                    var showing = 0;
+                    foreach (var follower in following)
+                    {
+                        try { if (follower.HasViewDiscipline() && follower.Discipline == disciplineWanted.Value) showing++; }
+                        catch (Exception) { }
+                    }
+                    followers.Add(string.Format("'{0}': {1} view(s) follow it; {2} of them read {3} now",
+                        template.Name, following.Count, showing, disciplineWanted.Value));
+                }
+                findings.AddRange(followers);
+            }
         }
 
         refusals.AddRange(styleRefused);

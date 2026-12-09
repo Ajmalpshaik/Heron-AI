@@ -1,11 +1,11 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-074
-semantic-identity: "set or change the scale, detail, visual style, phase or view range on these views"
+semantic-identity: "set or change the scale, detail, visual style, phase, view range or discipline on these views"
 kind: action
 domain: revit.views
 capability: SET_VIEW_PROPERTIES
@@ -53,13 +53,30 @@ capability: SET_VIEW_PROPERTIES
 # scale, detailLevel and visualStyle are optional now, so a phase or a view
 # range can be asked for alone. Version 2's proof below was still the
 # record; the card was DRAFT at the time, until version 4 is proved.
-version: 4
+#
+# Version 5 (2026-12-09): `discipline` - Architectural, Structural,
+# Mechanical, Electrical, Plumbing or Coordination - added here on the owner's
+# word (Ajmal PS, 2026-12-09: merge into SET_VIEW_PROPERTIES rather than a card
+# of its own, his "no duplicate tools" rule). No tool could set a view's
+# Discipline: a steel IFC link coloured by category in a template at
+# Mechanical still drew grey, because Mechanical greys out everything that is
+# not MEP. A VIEW TEMPLATE IS ACCEPTED FOR THE DISCIPLINE AND NOTHING ELSE -
+# every other property is still refused on a template. A view whose template
+# holds Discipline is refused with the template's name (`disciplineHeld`), its
+# control never released. The word is matched by Revit's own ViewDiscipline
+# name at run time; an unknown one refuses the call before anything is
+# written. Read first (`wasDiscipline`), already so not written
+# (`alreadyThatDiscipline`), read back (`disciplineSet`); `followers` says,
+# for each template set, how many views follow it and how many read the new
+# discipline after a regeneration. The version 4 proof below is kept as the
+# record; the card is DRAFT until version 5 is proved.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
 purpose: >
-  Sets or changes the scale, detail level, visual style, phase, phase filter and a plan's
-  view range across many views at once - the
+  Sets or changes the scale, detail level, visual style, phase, phase filter,
+  discipline and a plan's view range across many views at once - the
   light version of what a view template does, for the case where a template is
   not wanted or does not exist yet.
 
@@ -67,6 +84,9 @@ purpose: >
   touched; a view under a template that holds a property is refused for it,
   with the reason. A view already as asked is not counted as changed, and
   each view's old scale and view range come back so they can be put back.
+
+  The discipline is also set on a view template, so every view that follows
+  it changes; a template is refused for anything else.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -186,6 +206,15 @@ contract:
       source: request
       optional: true
       absent: keep
+    # VERSION 5. Architectural, Structural, Mechanical, Electrical, Plumbing
+    # or Coordination - Revit's own words in the Properties palette, capitals
+    # and spaces ignored. Set on a view, or on a VIEW TEMPLATE, the one
+    # property a template is accepted for here. Left out it reads `keep`.
+    - name: discipline
+      type: string
+      source: request
+      optional: true
+      absent: keep
   provides:
     - name: changed
       role: result
@@ -292,6 +321,34 @@ contract:
       # counted in `changed`. The evidence it looked (D-52).
       role: accounting
       type: int
+    - name: disciplineSet
+      # VERSION 5. Views and view templates whose Discipline READ BACK as
+      # asked.
+      role: result
+      type: int
+    - name: alreadyThatDiscipline
+      # VERSION 5. Already at the discipline asked: not written and not
+      # counted in `changed`. The evidence it looked (D-52).
+      role: accounting
+      type: int
+    - name: disciplineHeld
+      # VERSION 5. Views whose VIEW TEMPLATE holds Discipline, refused with
+      # the template's name: set it on the template. Kept apart from
+      # `templateControlled`, which is the phase's. A reason, never a change
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: wasDiscipline
+      # VERSION 5. Each view's Discipline BEFORE this ran, "'Level 1':
+      # Mechanical", so a batch can be put back. Evidence, never a change.
+      role: accounting
+      type: IList<string>
+    - name: followers
+      # VERSION 5. For each view template whose Discipline changed: how many
+      # views follow it and how many read the new discipline after one
+      # regeneration - or that the template does not hold Discipline for them.
+      role: accounting
+      type: IList<string>
 
 proof:
   date: '2026-11-02'
@@ -351,7 +408,15 @@ compatibility-note: >
   `AsElementId`, `Phase`, `PhaseFilter`; `ViewPlan.GetViewRange`,
   `SetViewRange`, `PlanViewRange.GetOffset` and `SetOffset` and
   `PlanViewPlane`. Ids are compared as ElementId, never read as a number.
-  Millimetres to feet is arithmetic (D-20).
+  Millimetres to feet is arithmetic (D-20). Version 5 adds, each read off the
+  2020 to 2027 reference assemblies on 2026-12-09 with one signature
+  throughout: `View.HasViewDiscipline()`, `View.CanModifyViewDiscipline()`,
+  `View.Discipline` (get and set), `View.GetTemplateParameterIds()`,
+  `View.GetNonControlledTemplateParameterIds()`, `View.ViewTemplateId`,
+  `View.IsTemplate` and `BuiltInParameter.VIEW_DISCIPLINE`. `ViewDiscipline`
+  is matched by NAME at run time - Architectural 1, Structural 2, Mechanical
+  4, Electrical 8, Plumbing 16, Coordination 4095 on every release - never by
+  a typed number.
 
 # ROUTING - repeated in APPLY_VIEW_TEMPLATE and REPORT_VIEW_TEMPLATE_CONTROL.
 #
@@ -393,6 +458,14 @@ compatibility-note: >
 #                                       commonest reason a set here does nothing
 #   "make this view look good"       -> APPLY_VISUAL_PRESET, a whole look in
 #                                       one call; this card is the style alone
+#   "set the template discipline to coordination" -> here since version 5,
+#                                       the one property a VIEW TEMPLATE is
+#                                       accepted for
+#   "why is the linked model grey in my plan" -> REPORT_VIEW_SETTINGS first
+#                                       (it reads the discipline), then here
+#   "let the view choose its own discipline" -> SET_VIEW_TEMPLATE_CONTROL,
+#                                       which releases the template's hold;
+#                                       this card never does
 
 # VERSION 3 (2026-11-01) - SET_VIEW_SCALE WAS MERGED INTO THIS CARD on the
 # owner's instruction, and is DEPRECATED. Both set a view's scale across a
@@ -449,3 +522,11 @@ utterances:
   # REPORT_VIEW_SETTINGS, a read, on the model backend - a change request
   # answered by something that cannot make it.
   - fix the view range
+  # ADDED 2026-12-09 with version 5 - the discipline, on a view or a view
+  # template. Asked for on a real job, where a template at Mechanical drew a
+  # coloured steel link grey.
+  - set the discipline to coordination
+  - change the view discipline
+  - change the template discipline from mechanical to coordination
+  - set these views to mechanical discipline
+  - set discipline of the view template
