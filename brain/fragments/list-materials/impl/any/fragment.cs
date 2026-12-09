@@ -113,9 +113,46 @@ var ambiguousNames = new List<string>();
         appearanceUsers.TryGetValue(key, out users);
         appearanceUsers[key] = users + 1;
     }
-    Func<Material, string> allTabs = material =>
+    // VERSION 8 (rows 5b-1749 and 5b-1404): EVERY TAB'S READ IS GUARDED, ONE
+    // MATERIAL AND ONE TAB AT A TIME. `withAllTabs` threw "Attempted to read or
+    // write protected memory" inside Revit 2024 on a fresh project's Glass and
+    // inside Revit 2020 on the sample project's concretes, and the whole list
+    // was lost for one read nobody has yet named. Now a read that throws is
+    // written on that material's line as "<tab> NOT READ - Revit threw: ..."
+    // and named in a finding - material and tab - and the rest of the list
+    // still arrives. THAT NAMES THE READ: the next run on those models says
+    // which tab of which material throws, which is what Group SN asks.
+    // AFTER A PROTECTED-MEMORY ERROR NOTHING MORE IS READ OFF ANY MATERIAL
+    // BEYOND ITS NAME, CLASS AND ID. Revit's own words are that other memory may
+    // be corrupt, so the reads after it are not tried, and each says so. This
+    // is a guard, not a repair: the cause is not known, and on Revit 2025 and
+    // later (.NET 8 and 10) such an error cannot be caught at all - this guard
+    // only helps where it was seen, 2020 and 2024, where the add-in caught it.
+    var unread = new List<string>();
+    var notTried = 0;
+    string stoppedOn = null;
+    Func<Material, string, Func<string>, string> guarded = (material, tab, read) =>
     {
-        var parts = new List<string>();
+        if (stoppedOn != null)
+        {
+            notTried++;
+            return tab + " NOT READ - not tried after Revit's protected-memory error on " + stoppedOn;
+        }
+        try { return read(); }
+        catch (AccessViolationException ex)
+        {
+            stoppedOn = "'" + material.Name + "' (" + tab + ")";
+            unread.Add(material.Name + " / " + tab + ": " + ex.Message);
+            return tab + " NOT READ - Revit threw: " + ex.Message;
+        }
+        catch (Exception ex)
+        {
+            unread.Add(material.Name + " / " + tab + ": " + ex.Message);
+            return tab + " NOT READ - Revit threw: " + ex.Message;
+        }
+    };
+    Func<Material, string> identityTab = material =>
+    {
         var identity = new List<string>();
         foreach (var field in new[] {
             Tuple.Create("description", BuiltInParameter.ALL_MODEL_DESCRIPTION),
@@ -150,17 +187,19 @@ var ambiguousNames = new List<string>();
             if (keywords != null && keywords.StorageType == StorageType.String && !string.IsNullOrEmpty(keywords.AsString()))
                 identity.Add("keywords '" + keywords.AsString() + "'");
         }
-        parts.Add("identity " + (identity.Count == 0 ? "empty" : string.Join(", ", identity)));
-
-        parts.Add(string.Format("graphics shading {0} at {1}% transparency{2}; surface {3} {4} / {5} {6}; cut {7} {8} / {9} {10}",
+        return "identity " + (identity.Count == 0 ? "empty" : string.Join(", ", identity));
+    };
+    Func<Material, string> graphicsTab = material =>
+        string.Format("graphics shading {0} at {1}% transparency{2}; surface {3} {4} / {5} {6}; cut {7} {8} / {9} {10}",
             colourText(material.Color), material.Transparency, material.UseRenderAppearanceForShading ? ", using the render appearance" : "",
             nameOf(material.SurfaceForegroundPatternId), colourText(material.SurfaceForegroundPatternColor),
             nameOf(material.SurfaceBackgroundPatternId), colourText(material.SurfaceBackgroundPatternColor),
             nameOf(material.CutForegroundPatternId), colourText(material.CutForegroundPatternColor),
-            nameOf(material.CutBackgroundPatternId), colourText(material.CutBackgroundPatternColor)));
-
+            nameOf(material.CutBackgroundPatternId), colourText(material.CutBackgroundPatternColor));
+    Func<Material, string> appearanceTab = material =>
+    {
         var element = doc.GetElement(material.AppearanceAssetId) as AppearanceAssetElement;
-        if (element == null) parts.Add("appearance NONE - draws flat grey in Realistic and renders");
+        if (element == null) return "appearance NONE - draws flat grey in Realistic and renders";
         else
         {
             int users;
@@ -171,7 +210,7 @@ var ambiguousNames = new List<string>();
             if (diffuse == null)
             {
                 var schema = asset == null ? null : asset.FindByName(SchemaCommon.BaseSchema) as AssetPropertyString;
-                parts.Add(string.Format("appearance '{0}' ({1}){2}", element.Name, schema == null ? "not Generic" : schema.Value, shared));
+                return string.Format("appearance '{0}' ({1}){2}", element.Name, schema == null ? "not Generic" : schema.Value, shared);
             }
             else
             {
@@ -184,15 +223,18 @@ var ambiguousNames = new List<string>();
                 }
                 var colour = diffuse as AssetPropertyDoubleArray4d;
                 var metal = asset.FindByName(Generic.GenericIsMetal) as AssetPropertyBoolean;
-                parts.Add(string.Format("appearance '{0}' (Generic{1}) colour {2}, image {3}, glossiness {4}, {5}, transparency {6}",
+                return string.Format("appearance '{0}' (Generic{1}) colour {2}, image {3}, glossiness {4}, {5}, transparency {6}",
                     element.Name, shared, colour == null ? "?" : colourText(colour.GetValueAsColor()), image,
                     percent(numberIn(asset, Generic.GenericGlossiness)),
                     metal == null ? "?" : metal.Value ? "metallic" : "non-metallic",
-                    percent(numberIn(asset, Generic.GenericTransparency))));
+                    percent(numberIn(asset, Generic.GenericTransparency)));
             }
         }
-        return string.Join("; ", parts);
     };
+    Func<Material, string> allTabs = material => string.Join("; ", new[] {
+        guarded(material, "identity", () => identityTab(material)),
+        guarded(material, "graphics", () => graphicsTab(material)),
+        guarded(material, "appearance", () => appearanceTab(material)) });
 
     found.Sort(delegate (Material a, Material b)
     {
@@ -224,18 +266,23 @@ var ambiguousNames = new List<string>();
             var assets = new[] { Tuple.Create("physical", material.StructuralAssetId), Tuple.Create("thermal", material.ThermalAssetId) };
             foreach (var asset in assets)
             {
-                var set = doc.GetElement(asset.Item2) as PropertySetElement;
-                if (set == null) continue;
-                var values = new List<string>();
-                foreach (Parameter p in set.Parameters)
+                // Version 8: guarded, as every tab is - see `guarded`.
+                var read = guarded(material, asset.Item1, () =>
                 {
-                    if (p.StorageType != StorageType.Double || !p.HasValue) continue;
-                    var text = p.AsValueString();
-                    if (string.IsNullOrEmpty(text) || Math.Abs(p.AsDouble()) < 1e-12) continue;
-                    values.Add(p.Definition.Name + " " + text);
-                }
-                values.Sort(StringComparer.OrdinalIgnoreCase);
-                if (values.Count > 0) row += "; " + asset.Item1 + " \"" + set.Name + "\": " + string.Join(", ", values.Take(10));
+                    var set = doc.GetElement(asset.Item2) as PropertySetElement;
+                    if (set == null) return "";
+                    var values = new List<string>();
+                    foreach (Parameter p in set.Parameters)
+                    {
+                        if (p.StorageType != StorageType.Double || !p.HasValue) continue;
+                        var text = p.AsValueString();
+                        if (string.IsNullOrEmpty(text) || Math.Abs(p.AsDouble()) < 1e-12) continue;
+                        values.Add(p.Definition.Name + " " + text);
+                    }
+                    values.Sort(StringComparer.OrdinalIgnoreCase);
+                    return values.Count > 0 ? asset.Item1 + " \"" + set.Name + "\": " + string.Join(", ", values.Take(10)) : "";
+                });
+                if (read.Length > 0) row += "; " + read;
             }
         }
         rows.Add(row);
@@ -261,40 +308,46 @@ var ambiguousNames = new List<string>();
         foreach (var material in found)
         {
             if (material.AppearanceAssetId == ElementId.InvalidElementId) continue;
-            var appearance = doc.GetElement(material.AppearanceAssetId) as AppearanceAssetElement;
-            if (appearance == null) continue;
-            var asset = appearance.GetRenderingAsset();
-            if (asset == null) continue;
-            var counted = false;
-
-            for (var i = 0; i < asset.Size; i++)
+            // Version 8: one material's textures read under the guard, as every
+            // tab is; one that throws is named in the findings and the rest are read.
+            guarded(material, "textures", () =>
             {
-                var slot = asset.Get(i);
-                if (slot == null || slot.NumberOfConnectedProperties == 0) continue;
-                var connected = slot.GetSingleConnectedAsset();
-                if (connected == null) continue;
-                var bitmap = connected.FindByName(UnifiedBitmap.UnifiedbitmapBitmap) as AssetPropertyString;
-                if (bitmap == null || string.IsNullOrEmpty(bitmap.Value)) continue;
+                var appearance = doc.GetElement(material.AppearanceAssetId) as AppearanceAssetElement;
+                if (appearance == null) return "";
+                var asset = appearance.GetRenderingAsset();
+                if (asset == null) return "";
+                var counted = false;
 
-                if (!counted) { texturedCount++; counted = true; }
-                foreach (var raw in bitmap.Value.Split('|'))
+                for (var i = 0; i < asset.Size; i++)
                 {
-                    var path = raw.Trim();
-                    if (path == "") continue;
-                    fileCount++;
-                    string state;
-                    if (!System.IO.Path.IsPathRooted(path))
-                        state = "relative - looked up in Revit's texture folders, not checked here";
-                    else if (System.IO.File.Exists(path)) state = "found";
-                    else
+                    var slot = asset.Get(i);
+                    if (slot == null || slot.NumberOfConnectedProperties == 0) continue;
+                    var connected = slot.GetSingleConnectedAsset();
+                    if (connected == null) continue;
+                    var bitmap = connected.FindByName(UnifiedBitmap.UnifiedbitmapBitmap) as AssetPropertyString;
+                    if (bitmap == null || string.IsNullOrEmpty(bitmap.Value)) continue;
+
+                    if (!counted) { texturedCount++; counted = true; }
+                    foreach (var raw in bitmap.Value.Split('|'))
                     {
-                        state = "MISSING";
-                        missing.Add(material.Name + " / " + slot.Name + ": " + path);
+                        var path = raw.Trim();
+                        if (path == "") continue;
+                        fileCount++;
+                        string state;
+                        if (!System.IO.Path.IsPathRooted(path))
+                            state = "relative - looked up in Revit's texture folders, not checked here";
+                        else if (System.IO.File.Exists(path)) state = "found";
+                        else
+                        {
+                            state = "MISSING";
+                            missing.Add(material.Name + " / " + slot.Name + ": " + path);
+                        }
+                        if (!onlyMissing || state == "MISSING")
+                            textureLines.Add(material.Name + " | " + slot.Name + " | " + path + " | " + state);
                     }
-                    if (!onlyMissing || state == "MISSING")
-                        textureLines.Add(material.Name + " | " + slot.Name + " | " + path + " | " + state);
                 }
-            }
+                return "";
+            });
         }
         textures = string.Join("\n", textureLines);
         findings.Add(texturedCount + " material(s) use " + fileCount + " texture file(s); " + missing.Count
@@ -315,6 +368,17 @@ var ambiguousNames = new List<string>();
         findings.Add(materialCount == 0
             ? string.Format("No materials at all in this {0} - '{1}'", kind, doc.Title)
             : string.Format("{0} material(s) in this {1} - '{2}'", materialCount, kind, doc.Title));
+
+    // VERSION 8 (rows 5b-1749 and 5b-1404): every read that threw, by material
+    // and tab - the line Group SN's SN3 and SN4 are after.
+    if (unread.Count > 0)
+        findings.Add(unread.Count + " read(s) Revit THREW on, and they are marked NOT READ on their lines: "
+            + string.Join("; ", unread.Take(15)) + (unread.Count > 15 ? "; and more" : "")
+            + ". Everything else on the list was read.");
+    if (stoppedOn != null)
+        findings.Add("Revit reported a PROTECTED-MEMORY error on " + stoppedOn + ", and said other memory may be "
+            + "corrupt - so " + notTried + " later read(s) were not tried and say so on their lines. Save your work "
+            + "and restart Revit before trusting anything else read in this session.");
 
     if (ambiguous.Count > 0)
         findings.Add(ambiguous.Count + " material(s) carry TWO OR MORE parameters called 'Keywords' - NOT READ, "

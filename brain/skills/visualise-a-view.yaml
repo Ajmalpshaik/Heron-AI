@@ -162,7 +162,7 @@ purpose: |
      flat grey, measured on the duct heater on 2026-10-20.
      * Which have none: REPORT_VISUAL_PRESET (stage 0) names the materials on
        what the view shows that have none;
-       -> LIST_MATERIALS (PROVEN) withAllTabs gives every tab of them, and
+       -> LIST_MATERIALS (DRAFT, version 8 - a read, it still answers) withAllTabs gives every tab of them, and
           withLibraryAppearances the appearance names this PC's library
           holds;
        -> REPORT_MATERIAL_TAKEOFF (PROVEN)'s `materials` reads the material
