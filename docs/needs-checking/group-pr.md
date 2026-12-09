@@ -37,3 +37,29 @@ any MODIFY DRAFT whose version has not been kept once.
 | **PR4** | *Off: no Delete box.* The same, with Ask to Delete OFF. | No box. The wall is gone and Ctrl+Z brings it back as one step. The reply prints *"Revit did not ask before deleting: Ask to Delete is off ..."* first, with `deleteAsked false`, `deletedUnasked 1`. The log says `Delete box: off (Ask to Delete) - 'delete-elements' deletes 1 element(s)`. **Negative:** with Ask to Keep ON as well, the Keep or Discard box still comes up. **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** No run is recorded of a kept delete with the switch off - the reply's *"Revit did not ask before deleting"* line, `deleteAsked false`, `deletedUnasked 1`, the log line and Ctrl+Z. |
 | **PR5** | *Off: a DRAFT's one run with no box.* Ask to Delete OFF. `python mcp/client/heron_bridge_client.py try-once <draft>` on the saved scratch project in front. | No box. The client prints *"NOBODY WAS ASKED"*. The reply has `asked false`, `askSkipped askToDeleteOff`, `kept true`. The banner reads *"Not asked in Revit - Ask to Delete off"*. The once record has `"asked": false`, and its positive phase says nobody looked. Ctrl+Z takes it back. **Negative:** Ask to Delete ON, a second DRAFT: the Keep or Discard box comes up as before. **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** Seen in passing, not recorded as this check: the kept runs named in PR2 had no Keep or Discard box with the switch off. Not recorded: the client's *"NOBODY WAS ASKED"*, `askSkipped askToDeleteOff`, the banner, the once record's `"asked": false`, Ctrl+Z, and the switch-on negative. |
 | **PR6** | *The OFF line, and only then.* With Ask to Delete OFF, run `revit_health`, then `heron_diagnose`. Turn it ON and run both again. | Off: both print *"Ask to Delete is OFF in this Revit right now ..."* under that Revit. On: neither prints an Ask to Delete line. **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** No run is recorded of the OFF line in `revit_health` or `heron_diagnose`. |
+
+## Ready to run (2026-12-09)
+
+*Written 2026-12-09 in a cloud session with no Revit (session J25, issue #1276). Nothing here has run.* All six
+are add-in and client checks - no card, so no job file. Before them: Revit closed, `python tools/heron-ready.py`,
+Revit started. A scratch project in `%TEMP%\heron-work\pr`: new from the default template, four walls drawn by
+hand, saved. Changes ON, Ask to Keep OFF unless a step says otherwise.
+
+### PR1 - the switch and its start
+Open Heron's Settings. **Pass:** six rows; *Ask to Delete* reads ON with *"Revit asks before a delete, and before an unproven tool's first try is kept."* In the chat type *"Run revit_health."* - no Ask to Delete line. **Fail:** five rows, or it reads OFF.
+
+### PR2 - off asks once; on asks nothing; a restart turns it on
+1. Press Ask to Delete - choose **Keep asking**. 2. Press it again - choose **Stop asking**; chat: *"Run revit_health."* 3. Press it once more. 4. Close Revit, start it, open Settings.
+**Look at:** Heron's log after each press. **Pass:** step 1 still ON, log `Ask to Delete toggle: offered, declined. Still on.`; step 2 OFF, log `Ask to Delete switch set to False`, `revit_health` prints the OFF line; step 3 ON with no question; step 4 ON. **Fail:** any of those not so.
+
+### PR3 - on: the Delete box as before
+Ask to Delete ON. Select one wall. Chat: *"Delete the selected wall."* Press **Don't delete**. **Pass:** the *"Delete 1 element?"* box; nothing deleted, reply `delete_declined`. **Fail:** no box.
+
+### PR4 - off: no Delete box
+Ask to Delete OFF (Stop asking). Select one wall. Chat: *"Delete the selected wall."* **Pass:** no box; the wall gone; the reply starts *"Revit did not ask before deleting: Ask to Delete is off ..."* with `deleteAsked false`, `deletedUnasked 1`; log `Delete box: off (Ask to Delete) - 'delete-elements' deletes 1 element(s)`; **Ctrl+Z** brings it back in one step. **Negative:** Ask to Keep ON as well, delete another wall - the Keep or Discard box still comes up (press Discard).
+
+### PR5 - off: a DRAFT's one run with no box
+Ask to Delete OFF, the saved scratch project in front. `python mcp/client/heron_bridge_client.py try-once refresh-view` (DRAFT, version 1 on main 2026-12-09; if the client says that version was already kept, use any DRAFT at MODIFY it accepts). **Pass:** no box; the client prints *"NOBODY WAS ASKED"*; reply `asked false`, `askSkipped askToDeleteOff`, `kept true`; the banner *"Not asked in Revit - Ask to Delete off"*; the once record `"asked": false`; Ctrl+Z takes it back. **Negative:** Ask to Delete ON, `try-once <a second DRAFT at MODIFY, never kept>` - the Keep or Discard box comes up (press Discard).
+
+### PR6 - the OFF line, and only then
+Ask to Delete OFF. Chat: *"Run revit_health, then heron_diagnose."* Turn it ON, ask the same. **Pass:** off - both print *"Ask to Delete is OFF in this Revit right now ..."*; on - neither prints an Ask to Delete line.

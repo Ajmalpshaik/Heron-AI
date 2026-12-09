@@ -1,0 +1,67 @@
+# READY TO RUN 2026-12-09 - issue #901, row 5b-302: does Revit link a nested family's TYPE to a
+# family parameter? ADD_FAMILY_TYPE_PARAMETER is DRAFT version 1 and "finds nothing it can link, on
+# either route, in Revit 2024". The row asks for a probe on Revit 2027 AND 2020, then a gate to a
+# release that accepts it, or the card retired. Session J1 (cloud, no Revit). NOT RUN IN REVIT.
+#
+# TWO RUNS, TWO FILES, SAME VALUES
+#   Revit 2020: the job already on main covers version 1 -
+#     python tools/batch-prove.py tools/jobs/draft-night-b-writes-nightrig-revit2020-2026-12-03.yaml --only add-family-type-parameter --dry-run
+#     python tools/batch-prove.py tools/jobs/draft-night-b-writes-nightrig-revit2020-2026-12-03.yaml --only add-family-type-parameter --session <2020 pid>
+#   Revit 2027: THIS file, its values copied from that job. Run 2020 first and read its draft; the 2027
+#   run replaces the run record (one per card), so it needs --replace - copy the 2020 record aside first:
+#     python tools/batch-prove.py tools/jobs/j1-nested-type-parameter-revit2027-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/j1-nested-type-parameter-revit2027-2026-12-09.yaml --session <2027 pid> --replace
+#
+# MORNING-RUN NOTE (2027)
+#   Scratch family : "Night MEP Family" upgraded into Revit 2027 and saved under %TEMP%\heron-work\j1-2027.
+#                    # OWNER: open the 2020 Night MEP Family in Revit 2027, let it upgrade, save it under the
+#                    # same name. Never the owner's own family.
+#   familyPath     : the Revit 2020 library's downlight, as the 2020 job - Revit 2027 upgrades it as it loads.
+#                    # OWNER: if that file is not on the PC, the same family from the 2027 library.
+#   Ask to Keep    : OFF          Publish : OFF       Rolled back: every run.
+#
+# WHAT IT ANSWERS. PASS on a release: `linked` filled in the positive, empty in the negative - that
+# release accepts the link. POSITIVE EMPTY with Revit's refusal: that release refuses it, as 2024 did.
+# Either answer is the probe's result - write both releases' answers on row 5b-302; the gate or the
+# retirement is a card change for a later session, not this file.
+
+model: "Night MEP Family - a scratch family, upgraded into Revit 2027"
+
+defaults:
+  setup: []
+  write: true
+
+jobs:
+  - fragment: add-family-type-parameter
+    in: "Night MEP Family"
+    setup: [load-family, place-family-instances]
+    expect: linked
+    set:
+      familyPath: "C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Lighting/Architectural/Internal/M_Downlight - Round - LED.rfa"
+      reload: false
+      overwriteValues: false
+      symbol: "M_Downlight - Round - LED : LED15FMM9-W120"
+      points: "0,0,0"
+      level: "Ref. Level"
+      parameterName: "Lamp Type"
+      category: "Lighting Fixtures"
+      instance: false
+      parameterGroup: ""
+      elements: "M_Downlight - Round - LED"
+      typeValues: ""
+    negative-set:
+      familyPath: "C:/ProgramData/Autodesk/RVT 2020/Libraries/US Metric/Lighting/Architectural/Internal/M_Downlight - Round - LED.rfa"
+      reload: false
+      overwriteValues: false
+      symbol: "M_Downlight - Round - LED : LED15FMM9-W120"
+      points: "0,0,0"
+      level: "Ref. Level"
+      parameterName: "Lamp Type"
+      category: "Generic Models"
+      instance: false
+      parameterGroup: ""
+      elements: "M_Downlight - Round - LED"
+      typeValues: ""
+    note: >
+      Row 5b-302 on Revit 2027 (issue #901). The nested downlight is loaded and placed by PROVEN cards
+      inside the rolled-back run. Negative: the category matches nothing nested - linked empty.

@@ -1,0 +1,33 @@
+# A SKILL PLAN JOB for tools/run-skill.py - NEEDS-CHECKING PH3 (issue #1196):
+# does `expect: previous` refuse a chain the step before did not leave?
+# Written 2026-12-09 in a cloud session with no Revit (session J22). NOT RUN.
+#
+#     python tools/run-skill.py tools/jobs/skills/ph3-stale-chain-plan.yaml --dry-run
+#     python tools/run-skill.py tools/jobs/skills/ph3-stale-chain-plan.yaml --session <pid>
+#
+# RUN IT STRAIGHT AFTER PH1's POSITIVE LEG (count-elements-plan.yaml), on the
+# same saved scratch copy, so the ducts PH1 filtered are the last elements any
+# run left.
+#
+# WHY list-categories AND NOT list-levels. The group's example is "list-levels
+# then count-elements", but list-levels PROVIDES `elements` (the levels), so
+# count-elements would correctly count the levels - a count that the group
+# would misread as the guard failing. list-categories provides no element
+# list at all, so count-elements, expecting the step before, has nothing it
+# may take. (Recorded as row 5b-2192, issue in this change.)
+#
+# PASS: step 2 refused - `chain_mismatch` or the add-in's own words - nothing
+# counted, the step `ok: false`, the plan stopped; the negative leg is then not
+# run ("The positive leg stopped"). The draft is NOT a PASS and is NOT signed -
+# this run is a check of the guard, not a proof of the skill. RECORD the
+# add-in's words in docs/needs-checking/group-ph.md, PH3.
+# FAIL: a count - of the ducts, or of anything - in step 2.
+
+skill: count-elements
+model: "the saved scratch copy PH1 ran on - OWNER: write its title here (recorded, never enforced)"
+
+steps:
+  - name: list-categories
+    setup: true
+  - name: count-elements
+    expect: previous

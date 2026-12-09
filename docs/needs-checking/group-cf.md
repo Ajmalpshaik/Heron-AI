@@ -41,7 +41,22 @@ CF1 first: a project already at Areas and Volumes cannot show CF2's positive.
 
 ### Ready to run (2026-12-09)
 
-Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-336.
+
+- **Spaces and the volume switch (row 5b-336).** The question: do Spaces get a volume with Volume Computations
+  at *Areas only*? `REPORT_ROOM_SPACE_DATA`'s purpose says yes; row 5b-336 says it was measured no. A saved
+  scratch copy of a project with placed, bounded **Spaces** whose Area and Volume Computations reads *Areas
+  only*. OWNER: name the copy and the release (Revit 2020 is where CF2 was proved). In a chat:
+  1. *"Read the area and volume computations of this project."* Write down `volumeComputation` and
+     `spacesWithVolume`.
+  2. By hand: Architecture > Room & Area > Area and Volume Computations, set *Areas and Volumes*, OK.
+  3. Ask the same sentence again. Write down `spacesWithVolume`.
+  4. Undo the setting (Ctrl+Z), and ask once more - it must read *Areas only* again.
+  Pass (the card is right): `spacesWithVolume` above 0 at step 1, the same at step 3. Fail (row 5b-336 is
+  right): 0 at step 1 and above 0 at step 3 - then the card's purpose words (report-room-space-data,
+  *"Spaces compute volume without that switch"*) are corrected by whoever owns the row; the proof stands.
+
+**CF3 to CF8 (issue #995).** Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
 
 Both cards are PROVEN (`report-area-volume-computations` v2, Revit 2024; `set-area-volume-computations` v1,
 ADMIN, Revit 2020). The set card is ADMIN, so `batch-prove` never sends it: CF3 to CF7 are `validate` lines

@@ -1,0 +1,48 @@
+# Group PX (issue #1297), PX4's owed half - SET_FAMILY_FORMULA version 4 reads a Yes/No formula
+# back on a Revit release 2022 or later (Revit 2024 here). The Revit 2020 half passed on
+# 2026-11-24 (docs/needs-checking/group-px.md, Results). Written 2026-12-09 in a cloud session
+# with NO Revit (J26) - NOT RUN.
+#
+# The card is PROVEN on Revit 2020 (proof 2026-11-26), so this is a proof on ANOTHER release
+# (D-131): `--release 2024`. Its record and draft are set-family-formula@2024; the 2020 proof is
+# never touched.
+#
+# Morning, on the owner's PC, Revit 2024 (Ask to Keep off; Publish not needed):
+#   python tools/batch-prove.py tools/jobs/px4-set-family-formula-yesno-release2024-2026-12-09.yaml --release 2024 --dry-run
+#   python tools/batch-prove.py tools/jobs/px4-set-family-formula-yesno-release2024-2026-12-09.yaml --release 2024 --session <pid>
+#   python brain/heron_validate.py review set-family-formula@2024
+#   python brain/heron_validate.py accept set-family-formula --release 2024 --by "<your name>"
+#
+# The models (group-px.md): PX Box - from Metric Generic Model.rft, planes Box Left/Right -300/300,
+# Box Front/Back -300/300, Box Top 250, one type "PX Box", Length Height = 250, INSTANCE Integer
+# Blade Count, INSTANCE Yes/No Show Blades - saved in %TEMP%\heron-work\px. It was made on Revit 2020.
+# OWNER: open PX Box in Revit 2024 (it upgrades), save it there, and keep it open. If you save it under
+#        another name, change `in:` below to that window's name.
+# OWNER: open one small scratch PROJECT in the same Revit 2024 and put its window name in
+#        `negative-in:` below. "night-scratch" is the Revit 2024 scratch project of the 2026-11-21
+#        job a-ec-workshared-scratch-revit2024-2026-11-21.yaml - use it only if it is still there.
+#
+# Pass looks like (group-px.md, PX4):
+#   positive  - PX Box, Show Blades = Height > 200 mm: formulaSet 1, formulaNow "Height > 200 mm",
+#               valueNow "Yes" (Height 250). Read valueNow in the draft - batch-prove judges formulaSet.
+#   negative  - the scratch project in front: notAFamily true, formulaSet 0, no formula set anywhere.
+# The other half of PX4 - "Height > 300 mm" reads "No" - and the look in Family Types are in the
+# chat block "Ready to run (2026-12-09)" in docs/needs-checking/group-px.md.
+model: PX Box (scratch Generic Model family) + a scratch project, Revit 2024
+
+jobs:
+  - fragment: set-family-formula
+    write: true
+    expect: formulaSet
+    in: "PX Box"
+    negative-in: "night-scratch"
+    set:
+      parameterName: Show Blades
+      formula: Height > 200 mm
+    negative-set:
+      parameterName: Show Blades
+      formula: Height > 200 mm
+    note: >
+      PX4 on Revit 2024. Positive: formulaSet 1 and valueNow Yes on PX Box. Negative: a project in
+      front - notAFamily true, formulaSet 0. Record the release in group-px.md under a new Results
+      heading with the session pid and add-in version.
