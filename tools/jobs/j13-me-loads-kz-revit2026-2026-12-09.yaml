@@ -1,0 +1,37 @@
+# J13 - issue #999, NEEDS-CHECKING Group ME, row ME6 (the Revit 2026 half) - CREATE_LOAD_COMBINATION
+# (PROVEN, version 1; proof 2026-11-13, P1102 STR, Revit 2020) on Revit 2026 - D-131.
+# Written 2026-12-09 in a cloud session with no Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch model : a project made the same way as loads-kz in Revit 2026 (or 2027) - new from the metric
+#                   structural template under %TEMP%\heron-work, load cases DL1 and LL1, and ULS-A =
+#                   1.2 x DL1 made by hand (ME1). Saved, in front. Never a working model. `in:` is left out
+#                   on purpose: the run takes the document in front - check the title bar.
+#   Revit release : 2026 (use --release 2027 instead on Revit 2027)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-me-loads-kz-revit2026-2026-12-09.yaml --release 2026 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-me-loads-kz-revit2026-2026-12-09.yaml --release 2026 --session <pid>
+#
+# The state "frequent" is Revit 2026 and later only (#if REVIT2026_OR_GREATER) - this is the run that
+# shows it is offered there. The Revit 2020 half of ME6 (refused there) is a hand command in
+# group-me.md, "Ready to run (2026-12-09)". Every write is ROLLED BACK.
+model: "loads-kz made the same way in Revit 2026: DL1, LL1, ULS-A = 1.2 x DL1 made by hand"
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: create-load-combination
+    expect: added
+    setup: []
+    set:
+      combinations: "SLS-T2 = 1.0 DL1 + 1.0 LL1"
+      state: "frequent"
+    negative-set:
+      combinations: "uls-a = 1.4 DL1"
+      state: "frequent"
+    note: >
+      ME6 (2026). Negative FIRST - "uls-a", ULS-A in other capitals: added 0, skipped names ULS-A,
+      before and after the same. Positive - added 1, after holds "SLS-T2" - Serviceability Frequent
+      (the state Revit 2026 names): 1.0 x "DL1" + 1.0 x "LL1", read back. FAIL: the state refused on
+      2026, or read back as plain Serviceability.

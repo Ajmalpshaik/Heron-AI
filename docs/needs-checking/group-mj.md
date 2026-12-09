@@ -57,3 +57,33 @@ id>` when two Revits are connected, and `< /dev/null`.
 | **MJ4** | *Property line by points - D-30 positive and negative, THE NEGATIVE FIRST.* The job file's second job, on `site-mj-2027`, `--write`, rolled back; then by hand `pointsMm "0,0; 40000,0; 40000,25000"` | Negative, the edges crossing: nothing made. Positive: a sketched property line, **closed, 1000 m2** in its Properties; the three points an open line, *open - no area* |
 | **MJ5** | *Property line by table, by hand with `validate --write`, rolled back.* `table "40000, N90E; 25000, S0E; 40000, S90W; 25000, N0E"`, `startMm "100000,0"`; then `table "40000, N95E; 25000, S0E"` | A table-based line, **closed, 1000 m2**, starting at 100000,0; the bearings held **beside those typed - 90, 180, 270, 0**. **RECORD them and Revit's own table's bearings (Edit Table)**: a difference is the API's convention and the card is corrected before any proof. `N95E` refused, nothing made |
 | **MJ6** | *The second route.* Revit's own Toposurface, Building Pad, Subregion and Property Line (sketch and table) by hand on copies of the same saved files | The same areas, levels, types and bearings as the reports gave; Undo takes each run back as one entry |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**MJ1 to MJ3 - `create-toposurface`**, PROVEN at version 1 on Revit 2020 (2026-11-14, *P1102 STR*); it
+declares 2020 to 2023 and MJ2's D-30 pair is that proof. The group names Revit 2023, which the owner's PC
+did not have on 2026-12-03; the card runs on **Revit 2020**, so the steps below use a scratch project from
+Revit 2020's metric architectural template - "site-mj-2020" - built as MJ1 says, saved under
+`%TEMP%\heron-work`. Heron Settings **Ask to Keep on**; press Discard after reading each answer. Do not run
+the first job of `toposurface-property-line-mj-2026-11-02.yaml`: its host ids `0000001` and `0000002` are
+placeholders that would be sent.
+
+1. **MJ2.** Type: *"make a subregion on element <wall W's id> with corners 35000,5000; 55000,5000;
+   55000,20000; 35000,20000"*. PASS: nothing made, the toposurfaces listed. Then the same with toposurface
+   A's id: PASS one subregion, **300 m2** in Properties. Then with no host named: A is taken and named. RECORD whether it lies on A's
+   surface or at the origin's height.
+2. **MJ3.** *"make a toposurface from points 100000,0,0; 130000,0,0; 130000,20000,1500; 100000,20000,1500;
+   115000,10000,2500"*: PASS 5 points, 0 to 2500 mm, 600 m2 projected. Then *"0,0,0; 1000,0,0; 1000,0,500"*:
+   PASS refused, two points at one x,y. Then *"make a building pad on Level 1 with corners 10000,10000;
+   30000,10000; 30000,25000; 10000,25000"*: PASS 300 m2, cut into A, RECORD its host; with *"of type No Such
+   Pad"*: PASS the types listed.
+
+**MJ4 to MJ6 - `create-property-line`** (DRAFT, Revit 2027 only) - **BLOCKED** until Revit 2027 is on the
+PC. Ready for that day, on "site-mj-2027":
+
+    python tools/batch-prove.py tools/jobs/toposurface-property-line-mj-2026-11-02.yaml --only create-property-line
+
+Dry run 2026-12-09 (`--only create-property-line --dry-run`): `1 job(s): 1 WOULD RUN`. MJ5's table and MJ6's
+by-hand second route are the chat's, as the table says.

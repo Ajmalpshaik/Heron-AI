@@ -170,3 +170,18 @@ The owner said to leave the heater (IA4) for later. The rows that can run withou
 Version 1's kept camera views showed the elements as a dot, which is
 [row 5b-1281](../fragment-issues/section-5b-rows-1276-1300.md). Still owed: IA4 (the heater), IA7 (Revit 2026 or
 2027), EYE1's last three names and EYE5's texture editor.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**No job file.** `set-material-appearance` is PROVEN at version 4 (2026-11-26, Revit 2020); IA4 is a kept run on the heater family copy and a picture - the chat and the owner's eyes.
+
+- **IA4** - Revit 2020, the heater family copy `TRG_Duct Accessory_Electric Duct Heater` open (the copy in the IA folder, never the owner's own). Ask to Keep on.
+  1. Type: *"export an image of the 3D view in Realistic"* - note the colours (flat dark grey is the before).
+  2. Type: *"give every TRG_ material an appearance that matches its shading colour"* - press **Keep**.
+  3. Type the image sentence again.
+  4. Type the step 2 sentence again.
+  - Look at: the reply's `assetsMade`, the Material Browser's Appearance tab of two TRG materials, the two images.
+  - PASS: each TRG material has an appearance named after it in its shading colour, the Realistic image in those colours; the repeat makes nothing (`assetsMade` empty) and nothing changes. FAIL: flat dark grey after, or the repeat makes new assets.
+- **IA7** - **BLOCKED**: needs Revit 2026 or 2027, not on the owner's PC as it stands (`tools/jobs/README.md`, draft-night-e). When there is: IA5 again - *"set IA Probe Wood's appearance to generic with Image <a .jpg that exists, full path>, Image Size 1200 x 600, Image Rotation 90, Image Offset 100,50"*, Keep, then open the texture editor. PASS: 1200 x 600 and 100 / 50 exactly as on Revit 2020. Any difference is a finding against the `#if REVIT2020` branch, never a pass.

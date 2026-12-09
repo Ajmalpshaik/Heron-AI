@@ -63,3 +63,31 @@ except MD1's arrangement and MD5's one run. The job file is
 | ~~**MD3**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative (nameContains `Diagonal up`): copied 0, copiedIds empty, skipped 1 or more, the target's Diagonal up unchanged. Positive (nameContains `Heron`): copied 1, one id read back, `report` naming Heron Hatch 45 (drafting) **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `transfer-project-standards` is PROVEN at version 1 and has not moved (proof 2026-11-13, P1102 MEP, Revit 2020, rolled back): a standard copied between two open projects, negative refused with nothing copied. It is the card's own D-30 pair, not this item's `Diagonal up` and `Heron` names. |
 | **MD4** | *The other kinds, and the dialog.* kinds `text types and dimension types` with sourceDocumentTitle `Heron Standards Source.rvt`; kinds `wall types, materials`, nameContains `Heron` - rolled back | Two copied, one line per kind; Heron Block 190 copied and the materials line naming TRANSFER_MATERIALS_BETWEEN_DOCUMENTS. **Record** any Revit dialog the reply lists - its id and words - and whether the run stopped on it (row 5b-1429) |
 | **MD5** | *Kept, through `try-once`, on the modeller's yes.* MD3's positive on the saved target, a drafting view in front | Keep or Discard. Then Manage > Transfer Project Standards, Fill Patterns only, New Only, brings no Heron pattern - it is already here: the second route |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**The job file, reused** - `transfer-project-standards` is PROVEN at version 1 on Revit 2020 (P1102 MEP), so on this group's Revit 2024 the existing file is a D-131 run on a new release (MD3's own pair, already struck, here on 2024):
+
+```
+python tools/batch-prove.py tools/jobs/transfer-project-standards-md-2026-11-02.yaml --dry-run --release 2024
+python tools/batch-prove.py tools/jobs/transfer-project-standards-md-2026-11-02.yaml --release 2024 --session <pid>
+```
+
+Dry run 2026-12-09 (J12, no Revit): `1 job(s): 1 WOULD RUN`.
+
+- **MD0, MD1** - by hand. Revit 2024, Changes on. Make *Heron Standards Target.rvt* (new, default metric template, saved) and *Heron Standards Source.rvt* (a copy of the same template holding a DRAFTING fill pattern *Heron Hatch 45*, a text type *Heron 2.5mm Arial*, a linear dimension type *Heron Dim 2.5mm*, a basic wall type *Heron Block 190*). Both open, the target in front. In the chat type *"which documents are open"* - PASS: both listed; the target has none of the four.
+- **MD2** - the refusals, each rolled back (Ask to Keep on - press **Discard** if a box appears). Type one at a time:
+  1. *"transfer the fill patterns from No Such File"* - PASS: refused, the open projects listed.
+  2. *"transfer the fill patterns from Heron Standards"* - PASS: refused (part of a name), the open projects listed.
+  3. *"transfer everything from Heron Standards Source"* - PASS: refused, the fixed list named.
+  4. *"transfer the fill patterns from Heron Standards Source and overwrite the ones here"* - PASS: *no overwrite*, pointing at Manage > Transfer Project Standards.
+  5. *"transfer the line styles and object styles from Heron Standards Source"* - PASS: the two TRANSFER_ cards named.
+  6. *"transfer the curtain panels from Heron Standards Source"* - PASS: refused, nothing copied.
+  - FAIL for any: something copied (check Manage > Additional Settings > Fill Patterns, Text types in the type selector).
+- **MD4** - other kinds, and the dialog. Type *"transfer the text types and dimension types from Heron Standards Source.rvt"* - **Discard**; then *"transfer the wall types and materials whose names contain Heron from Heron Standards Source"* - **Discard**.
+  - PASS: two copied, one line per kind; *Heron Block 190* copied; the materials line names TRANSFER_MATERIALS_BETWEEN_DOCUMENTS. **Record** any Revit dialog the reply lists (its id and words) and whether the run stopped on it (row 5b-1429).
+- **MD5** - kept, on the owner's yes. A drafting view of the saved target in front. Type *"transfer the fill patterns whose names contain Heron from Heron Standards Source"* - press **Keep**.
+  - Look at: Manage > Transfer Project Standards, Fill Patterns only, New Only.
+  - PASS: it brings no Heron pattern - already here (the second route). One entry in Revit's Undo list. FAIL: Revit offers Heron Hatch 45 again.

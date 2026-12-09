@@ -53,3 +53,28 @@ the bridge client from the branch.
 | **FU9** | After the merge, on the live Heron: `heron_lookup` with *"what colour is the Signature subcategory"*, *"what is the object style of walls"* and *"show the object style of Generic Annotations"* | the first two answer LIST_CATEGORIES. The third is expected to reach REMAP_LINE_STYLES on a PC without the trained model - recorded in row 5b-630, not fixed - and LIST_CATEGORIES with it |
 | **FU10** | FU2 on **Revit 2024** and **2027** | the same answers - compiled on all eight, run on none **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 4.** `LIST_CATEGORIES` moved on since this check was written. Version 4's proof narrowed to Walls and Doors on Revit 2024; this item's case was not run. |
 | ~~**FU11**~~ | The signature, on the owner's word only, after FU2 to FU8 and Group DZ — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | `python brain/heron_validate.py accept list-categories --by "Ajmal PS"` Struck… |
+
+### Ready to run (2026-12-09)
+
+Written by J10 in a cloud session with no Revit - **nothing here has been run.** `list-categories` is PROVEN
+at version 4 on Revit 2024. Group DZ's two families serve here (FU1 = DZ1). All reads, no Keep box. The
+proof on Revit 2020 is DZ2's job file (one record per release, so FU2 is not a second job).
+
+- **FU2 and FU10 - in the chat, "Heron Object Styles Test" in front** (Revit 2020, then 2024 and 2027 if on
+  the PC): *"List the object style of Generic Annotations > Signature."* then, "Heron No Subcategory Test" in
+  front, *"List the object style of Generic Models > Signature."* **Pass:** first `styleRows` 1, ONE row
+  *Generic Annotations > Signature | 0,0,255 | 2 | - | Solid*; second `styleRows` 0, one line saying
+  Generic Models has no subcategory, no column line.
+- **FU3:** *"... of Generic Annotations"* (2 rows), then *"... of   generic   annotations>SIGNATURE "*
+  (the same 1 row). **FU4:** *"... of Signiture"* and *"... of Generic Annotations > Stamp"* - 0 rows, nearest
+  names opening with *Generic Annotations > Signature*.
+- **FU5, FU6 - a scratch project:** *"... of Hidden Lines"* (one row per category that has it), *"... of
+  Walls > Common Edges, Doorz"* (the Common Edges row and Doors among the nearest names), then no name at all
+  (the same as DZ4, `styleRows` equal to its rows).
+- **FU7 - a look:** Object Styles > Annotation Objects against FU2's one row. Same weight, colour, pattern.
+- **FU8 - rolled back, "Heron Object Styles Test" in front:**
+  `python mcp/client/heron_bridge_client.py fragment --session <pid> --write --set styleName=Signature --set "colour=255,0,0" --set weight=2 --set patternName=Solid --set updateExisting=true --set familyCategory=true create-line-style`
+  **Pass:** readBack *colour 255,0,0, weight 2, pattern Solid*; FU2's question again still says 0,0,255.
+- **FU9 - routing:** *"what colour is the Signature subcategory"*, *"what is the object style of walls"*,
+  *"show the object style of Generic Annotations"*. **Pass:** the first two answered by LIST_CATEGORIES; the
+  third may reach REMAP_LINE_STYLES as well (row 5b-630) - write down which.
