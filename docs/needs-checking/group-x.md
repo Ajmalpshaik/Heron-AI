@@ -82,3 +82,22 @@ not. Whoever takes them needs an input each answer genuinely depends on:
 | `trace-connectivity` | the `start` element | `reached` is seeded with it, so nothing else moves the answer - `elements` only feeds the GEOMETRIC route |
 | `report-findings` | `whatWasChecked` / the checked set | its result is prose, so the tracked field has to be the sentence, and the sentence must differ per input |
 | `describe-blank-parameters` | `parameterName` | its record already shows the shape - `blank 22, absent 0` against `blank 0, absent 22` - which is a tracking set nobody could record |
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue [#909](https://github.com/Ajmalpshaik/Heron-AI/issues/909). Both checks are on the owner's PC; neither has a NEEDS-CHECKING row of its own, so they are kept here, beside row 146.
+
+**Row 146, Revit half - `READ_ELEMENT_PARAMETERS` (PROVEN v8) finds Insulation Thickness on a real duct.** Any Revit release on the owner's PC, a saved scratch copy of a model with at least one duct that carries duct insulation (P1102 MEP or Snowdon Towers Sample HVAC, if one there is insulated - check first in Properties).
+1. In Revit, select ONE insulated duct. Note the value Properties shows under *Insulation Thickness*.
+2. Type in the chat: *"what is the insulation thickness of this duct"*
+3. Then select one duct with NO insulation and type the same sentence.
+- Look at: the reply's tool (it should be `READ_ELEMENT_PARAMETERS`, a read - no Keep box) and its `findings` line.
+- **Pass:** the insulated duct reads the same thickness Properties shows, in the project's units; the bare duct reads blank or absent, not a made-up number. No Keep or Discard box appears.
+- **Fail:** a write tool answers (`SET_MEP_INSULATION` or any Keep box), the value differs from Properties, or the parameter is reported absent on the insulated duct. Write the reply's `findings` line down word for word either way.
+
+**Row 5b-233 - a chat's lookup answers from the right knowledge store.** No model needed. The owner's PC, Claude Code opened in the main Heron folder, on branch `main`, up to date.
+1. Type in the chat: *"select all ducts"* - and before anything runs, ask: *"show me the full heron_lookup result, including store_drift"*.
+2. Look at: the `store_drift` field of the lookup reply.
+- **Pass:** `store_drift` is empty (null) on `main` in the main folder - the store and the cards match.
+- **Fail:** it names cards missing or extra while the folder is clean on `main`; or the answer offers a tool `revit_change` then refuses as unknown.
+- Optional negative, only in a separate worktree, never the main folder (D-189): on a branch that adds one card, the same ask should give a `store_drift` sentence naming that one card and telling you to set `HERON_KNOWLEDGE` to a scratch folder - the shared store must be left alone.
