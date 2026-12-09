@@ -1,3 +1,6 @@
+# RETIRED 2026-12-09 (row 5b-2198): select-by-electrical-circuit is PROVEN, so a plain run of this file
+# says ALREADY and sends nothing. EC16 is arranged in tools/jobs/j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml (run with --release).
+#
 # The proof of select-by-electrical-circuit version 3 (SELECT_BY_ELECTRICAL_CIRCUIT,
 # FRG-MEP-032) - circuitKind "none", the devices and fixtures no circuit
 # carries - written 2026-10-14, NEEDS-CHECKING Group EC, row EC16. NOT RUN -

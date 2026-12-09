@@ -25,8 +25,10 @@ risk: MODIFY
 # flat) - and the floor's Structural box is READ BACK. Left out it is false
 # and the floor is made by version 4's call, statement for statement. A
 # ceiling or roof type with structural true is refused by name. Version 4 was
-# PROVEN (the proof below, kept as the record); its C# moved, so this card is
-# DRAFT until NEEDS-CHECKING Group RV (RV1, RV2) is run (D-30).
+# PROVEN (the proof below, kept as the record); its C# moved, so this card went
+# back to DRAFT until NEEDS-CHECKING Group RV (RV1, RV2) was run (D-30). It was:
+# RV1 and RV2 ran 2026-12-04 and version 5 is PROVEN - see the VERSION 5 PROVEN
+# note and the proof block below.
 #
 # VERSION 4 (2026-11-20, FRAGMENT-ISSUES row 5b-1383) - A FOUNDATION SLAB TYPE
 # IS REFUSED, NAMING CREATE_FOUNDATION_SLAB, and back to DRAFT. A floor type

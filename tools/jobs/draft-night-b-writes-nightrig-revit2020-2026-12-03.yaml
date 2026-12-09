@@ -112,16 +112,8 @@ jobs:
       selection (10). Positive: placed 10, leftSevered empty, notTurned empty. Negative, the callout's 9
       fittings and 2 air terminals: all 11 in notARun, placed 0. OR7 (a lone duct) is by hand.
 
-  - fragment: add-area-based-load
-    setup: [filter-elements-by-category, set-selection]
-    expect: areasAssigned
-    set: {categoryName: "Spaces", levelId: "Level 1", loadType: "Heron Office Lighting 1203", density: 25, loadClassification: "Lighting"}
-    negative-set: {categoryName: "Air Terminals", inViewOnly: "Callout of Level 1 HVAC WSHP TYP", loadType: "Heron Office Lighting 1203", density: 25, loadClassification: "Lighting"}
-    note: >
-      Group MI (MI3), moved from the electrical-mi rig to Night Rig's own spaces. density is W/m2 by the
-      contract whatever the project's units (rule 4) - check the made type reads 25 W/m2 (2.32 W/ft2),
-      not 25 W/ft2. Negative: two air terminals - loadsAdded 0, areasAssigned 0, each skipped as not a
-      space (the type itself IS made, typesAdded 1, and rolled back).
+  # MI3 (add-area-based-load) is NOT in this file: the card runs on Revit 2023 to 2027 only, so a Revit
+  # 2020 batch refuses it (row 5b-2201). It is arranged in electrical-mi-revit2024-2026-11-14.yaml.
 
   # ---- 3. The heavy and the known-refused, last ---------------------------------------------------
   - fragment: run-heating-cooling-loads
