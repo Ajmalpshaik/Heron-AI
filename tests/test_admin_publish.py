@@ -329,6 +329,43 @@ def article_11(names):
           "without --apply the same DRAFT is still sent, to be rolled back - which "
           "is how a DRAFT is proved at all (D-55)")
 
+    # AN EXECUTE CARD IS NOT SENT TO --write BY THE LINE AFTER ITS REFUSAL
+    # (row 5b-2175). That line said "Without --apply it still runs, and is
+    # rolled back" for every card; ACTIVATE_DOCUMENT, done that way, failed
+    # inside the TransactionGroup ("The active document is currently
+    # modifiable."), and the run that proved it - `validate` with no --write -
+    # is not rolled back. The card is read as DRAFT IN MEMORY, so the check
+    # holds whatever the library's EXECUTE cards are proved to today.
+    executes = [n for n in writers if card_risk(n) == "EXECUTE"]
+    check(bool(executes), "the library has an EXECUTE card to refuse")
+    for name in executes[:1]:
+        saved = CLIENT.proof_of
+        CLIENT.proof_of = lambda what, saved=saved: dict(
+            saved(what) or {}, status="DRAFT", stale=False)
+        try:
+            with fake_revit() as (bridge, asked, out):
+                code = CLIENT.cmd_fragment(name, writing=True, apply_it=True)
+        finally:
+            CLIENT.proof_of = saved
+        said = out.getvalue()
+        check(code == 2 and not bridge.sent and asked["discover"] == 0,
+              "`fragment %s --write --apply` (EXECUTE, read as DRAFT) is refused "
+              "before Revit is asked anything" % name)
+        check("rolled back - which is how" not in said
+              and "Without --apply it still runs" not in said,
+              "and the line after it does not say a run without --apply is rolled "
+              "back - an EXECUTE card cannot be proved that way")
+        check(("validate %s" % name) in said and "no --write" in said
+              and "NOT rolled back" in said,
+              "it names `validate %s` with no --write, and says that run is not "
+              "rolled back" % name)
+    with fake_revit() as (bridge, asked, out):
+        CLIENT.cmd_fragment(draft_one or "", writing=True, apply_it=True)
+    check("validate %s" % draft_one not in out.getvalue()
+          and "no --write" not in out.getvalue(),
+          "while a MODIFY DRAFT's refusal keeps its own line, naming no run "
+          "without --write")
+
     proven_one = sorted(standing)[0] if standing else None
     for made, why, word in ((lambda found: dict(found or {}, stale=True),
                              "with its proof made stale", "D-30"),
