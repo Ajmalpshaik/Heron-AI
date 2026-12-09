@@ -221,3 +221,11 @@ utterances:
   # "I want to link the ifc the engineer sent" reached EXPORT_MODEL_TO_IFC;
   # measured with tests/data/routing-sentences-2026-12-04-link-ifc.yaml.
   - we received an IFC from the engineer, link it
+  # ADDED 2026-12-09 (row 5b-2190, issue #1880): an IFC that came by email,
+  # or the architect's, is linked in the same way. "can you link the
+  # architect's ifc they emailed" reached CHECK_EQUIPMENT_CLEARANCE, a
+  # read-only clearance check; measured with
+  # tests/data/routing-sentences-2026-12-09-b3.yaml. Neither line alone
+  # moved it; both together did, with 0 bad moves.
+  - link an IFC someone emailed us
+  - link the architect's IFC model
