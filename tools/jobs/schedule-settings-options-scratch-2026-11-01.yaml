@@ -1,3 +1,8 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): the jobs below that use the
+# setup step select-by-category-name (DEPRECATED; FILTER_ELEMENTS_BY_CATEGORY / FIND_VIEWS replace it) are no longer runnable as written.
+# Every card here is PROVEN. Rows KK23-KK30: group KK's Ready to run (2026-12-09) block says which are run by hand or in the chat,
+# and which still run from this file with --only <fragment> and --release.
+#
 # The proof of SET_SCHEDULE_OPTIONS (set-schedule-options, FRG-VIEW-155) and
 # GROUP_SCHEDULE_HEADERS (group-schedule-headers, FRG-VIEW-156), written
 # 2026-11-01 for FRAGMENT-ISSUES row 5b-1367 - NEEDS-CHECKING Group KK.

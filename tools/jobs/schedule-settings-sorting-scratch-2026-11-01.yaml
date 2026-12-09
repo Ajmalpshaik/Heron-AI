@@ -1,3 +1,8 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): the jobs below that use the
+# setup step find-schedules (DEPRECATED; FILTER_ELEMENTS_BY_CATEGORY / FIND_VIEWS replace it) are no longer runnable as written.
+# Every card here is PROVEN. Rows KK7-KK14: group KK's Ready to run (2026-12-09) block says which are run by hand or in the chat,
+# and which still run from this file with --only <fragment> and --release.
+#
 # The proof of SET_SCHEDULE_APPEARANCE version 5's `calculation`
 # (set-schedule-appearance, FRG-VIEW-061 - the calculation drop-down that was
 # SET_SCHEDULE_FIELD_TOTALS version 2 on this branch until main merged that card

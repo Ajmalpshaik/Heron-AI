@@ -50,7 +50,7 @@ its proof stale. Until then the modeller reads Properties. **2026-10-29: the own
 **The rig (JK0) - scratch, never a working family.** A new family from the metric *Generic Model Adaptive*
 template with four placement points made and **kept** - `PLACE_ADAPTIVE_POINTS` *"0,0,0; 1000,0,0; 1000,1000,0;
 0,1000,0"*, pointKind *placement*, through `revit_change` or by hand, never by a rolled-back proof run - **saved**
-as *Heron JK Orientation.rfa* in `%TEMP%\heron-work\group-jk`, left open in front. A try-once needs a saved
+as *Heron JK Orientation.rfa* in `%TEMP%\heron-work\group-jk`, left open in front. A kept run needs a saved
 model. The job file is [`tools/jobs/set-adaptive-point-orientation.yaml`](../../tools/jobs/set-adaptive-point-orientation.yaml)
 (`--dry-run` reads it back and sends nothing: *WOULD RUN*, 2026-10-28). Every line below with
 `HERON_CLIENT_ID=heron-pc` and `--session <process id>` when two Revits are connected.
@@ -59,7 +59,7 @@ model. The job file is [`tools/jobs/set-adaptive-point-orientation.yaml`](../../
 |---|---|---|
 | **JK0** | *The rig, by hand.* As above | Four placement points numbered 1 to 4 beside them; the family saved |
 | **JK1** | *Arrange - record the default.* Select each point; read Properties > Orientation | **Record** the words. Revit's reference says a new point is *Instance (xyz)*; if any reads otherwise, JK4's negative is arranged on what it does read |
-| **JK2** | *Once, on the owner's yes only.* `python mcp/client/heron_bridge_client.py try-once set-adaptive-point-orientation --set "orientation=Host and Loop System" --set points=all` - Keep or Discard is his | `changed` 4; each point's Properties reads *Host and Loop System (xyz)*; one Ctrl+Z takes all four back. A KEPT run is the D-120 positive, and JK3 is then not run |
+| **JK2** | *Once, on the owner's yes only.* in the chat with *Ask to Keep* ON, `set-adaptive-point-orientation` with `orientation=Host and Loop System`, `points=all` (`revit_change`) - Keep or Discard is his | `changed` 4; each point's Properties reads *Host and Loop System (xyz)*; one Ctrl+Z takes all four back. A KEPT run is the D-120 positive, and JK3 is then not run |
 | **JK3** | *The positive, rolled back* (if JK2 was not kept). `python tools/batch-prove.py tools/jobs/set-adaptive-point-orientation.yaml --session <pid>`, its positive leg | `changed` 4; `changedPoints` *"point 1: Instance (xyz) -> Host and Loop System (xyz)"* and the same for 2, 3, 4; `pointOrientations` names 1 to 4 at Host and Loop System (xyz) |
 | **JK4** | *The negative - a value that must not be touched.* The job's negative leg: `orientation=Instance`, `points=all` on the rig as JK1 read it. After a kept JK2 instead: `validate set-adaptive-point-orientation --write --kept --negative-set "orientation=Host and Loop System" --negative-set points=all` | `changed` 0, `alreadySet` 4, `changedPoints` empty, *"Every placement point asked for already reads ... - nothing was changed."* **FAIL:** any point rewritten |
 | **JK5** | *Revit's words - the ASSUMPTION.* Rolled back (`validate --write`, no `--apply`), once for each: `host`, `host and loop system`, `global xyz`, `global z then host`, `instance z then host`, `instance` | **Record**, for each, the words Properties shows on a point set that way by hand, against the words `pointOrientations` printed. A difference is a FRAGMENT-ISSUES row and a wording change, not a pass |

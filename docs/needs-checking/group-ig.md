@@ -38,7 +38,7 @@ tab, one combined column headed **Tag** made of Mark and Comments with `/` betwe
 named *Heron Test Sheet*. A plain Door Schedule - no combined column - on a second sheet *Heron Test Sheet 2*.
 Note the Wall Schedule's columns in order, and Tag's Edit Parameters dialog, before IG1.
 
-The job file is [`tools/jobs/combined-column-ig-2026-10-21.yaml`](../../tools/jobs/combined-column-ig-2026-10-21.yaml)
+The job files are [`j9-ig-combined-edit-revit2024-2026-12-09.yaml`](../../tools/jobs/j9-ig-combined-edit-revit2024-2026-12-09.yaml) and [`j3-ig-combined-column-revit2024-2026-12-09.yaml`](../../tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml); the 2026-10-21 file, [`combined-column-ig-2026-10-21.yaml`](../../tools/jobs/combined-column-ig-2026-10-21.yaml), names a retired card and is replaced
 (`--dry-run` reads it back and sends nothing). **Every run below is `validate --write` - rolled back, the model
 left as it was - except IG12.**
 
