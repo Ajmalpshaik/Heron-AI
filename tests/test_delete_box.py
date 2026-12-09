@@ -455,6 +455,11 @@ def ahead():
           and "madeAndGone++" in ahead_body
           and '"deleteAheadMadeAndGone"' in gate_text and '"deleteAheadSays"' in gate_text,
           "by category for those back in the model, and the ones the change made and removed counted apart")
+    check("HeronDeleteQuestion.OneNamed(listed, NameOf(doc, id), id.ToString())" in ahead_body
+          and "HeronDeleteQuestion.Ahead(ahead.Count, categories, madeAndGone, asksInRevit, named)" in ahead_body
+          and '"deleteAheadNamed"' in gate_text,
+          "row 5b-1831: the preview names each element it would delete - category, name and id - "
+          "on the reply and in the sentence the chat prints first")
     check("HeronDeleteQuestion.Asking(going.Count, onScreen, answer, window)" in gate_code
           and "ANSWERED - nothing was made and nothing was deleted" in words_text
           and "revit.askTimeoutSeconds" in words_text,

@@ -520,14 +520,17 @@ namespace Heron.Revit.Addin
         /// <param name="byCategory">"12 Curtain Panels, 30 Curtain Wall Mullions" - those back in the model.</param>
         /// <param name="madeAndGone">How many the change itself made and removed again.</param>
         /// <param name="asksInRevit">Is Ask to Delete on?</param>
-        public static string Ahead(int total, string byCategory, int madeAndGone, bool asksInRevit)
+        /// <param name="named">AheadNamed's list - each one by category, name and id - or null.</param>
+        public static string Ahead(int total, string byCategory, int madeAndGone, bool asksInRevit,
+                                   string named = null)
         {
             var listed = string.IsNullOrEmpty(byCategory) ? "" : " - " + byCategory;
             var made = madeAndGone <= 0 ? ""
                 : " (" + madeAndGone.ToString("N0", CultureInfo.InvariantCulture)
                   + (madeAndGone == 1 ? " of them is" : " of them are")
                   + " made and removed again by the change itself, so not in the model now)";
-            var head = "Kept, this change would also delete " + Count(total) + listed + made + ". ";
+            var which = string.IsNullOrEmpty(named) ? "" : "They are: " + named + ". ";
+            var head = "Kept, this change would also delete " + Count(total) + listed + made + ". " + which;
             return asksInRevit
                 ? head + "So when it is sent to keep, Revit shows Heron's Delete box for them and "
                   + "deletes nothing until the modeller presses Delete - tell the modeller before "
@@ -639,6 +642,30 @@ namespace Heron.Revit.Addin
         public static bool Late(TimeSpan elapsed, TimeSpan? window)
         {
             return window.HasValue && elapsed >= window.Value;
+        }
+
+        /// <summary>
+        /// ROW 5b-1831: ONE ELEMENT A PREVIEW WOULD DELETE, NAMED. Four columns
+        /// given a new level counted 2 elements deleted, and the preview said
+        /// only how many and of which category - so nobody could say which two.
+        /// "Structural Columns \"450mm\" (id 122477)"; no name, no quotes.
+        /// </summary>
+        public static string OneNamed(string listedAs, string name, string id)
+        {
+            var category = string.IsNullOrEmpty(listedAs) ? NoCategory : listedAs;
+            return category + (string.IsNullOrEmpty(name) ? "" : " \"" + name + "\"") + " (id " + id + ")";
+        }
+
+        /// <summary>
+        /// The preview's list of what it would delete, each OneNamed: the first
+        /// IdsShown of them, the rest counted, never dropped. "" for none.
+        /// </summary>
+        public static string AheadNamed(IList<string> each)
+        {
+            if (each == null || each.Count == 0) return "";
+            var text = string.Join("; ", each.Take(IdsShown));
+            if (each.Count > IdsShown) text += "; and " + Count(each.Count - IdsShown) + " more";
+            return text;
         }
 
         private static string Count(int count)
