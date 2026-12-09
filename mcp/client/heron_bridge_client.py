@@ -2088,6 +2088,28 @@ def read_path_refusal(root, name):
             "unless you also say --apply." % (name, risk))
 
 
+def after_apply_refusal(root, name):
+    """The line printed after a refused --apply: how this card is proved instead.
+
+    READ FROM THE CARD'S OWN RISK (row 5b-2175). It said "Without --apply it
+    still runs, and is rolled back" for every card, and for an EXECUTE card
+    that is wrong twice: `--write` runs it inside a TransactionGroup, which
+    ACTIVATE_DOCUMENT cannot run in ("The active document is currently
+    modifiable.", Revit 2020, 2026-12-04), and the run that does prove it -
+    `validate` without `--write`, on the read path (READ_PATH_RISKS) - opens
+    no transaction, so nothing is rolled back. Every other risk keeps the
+    sentence it had.
+    """
+    risk = fragment_risk(os.path.join(root, "brain", "fragments", name,
+                                      "fragment.yaml"))
+    if risk == "EXECUTE":
+        return ("%s is declared risk: EXECUTE, so it is not proved with --write. It "
+                "is proved with `validate %s` and no --write: that runs it with no "
+                "transaction, so what it does is done for real and NOT rolled back."
+                % (name, name))
+    return "Without --apply it still runs, and is rolled back - which is how it is proved."
+
+
 def setup_order_refusal(steps):
     """The refusal for a write setup that would not run in its typed order, or None.
 
@@ -2617,8 +2639,7 @@ def cmd_fragment(name, values=None, writing=False, apply_it=False, session=None,
         refusal = unproven_refusal(name, proof_of(name))
         if refusal is not None:
             print(refusal)
-            print("Without --apply it still runs, and is rolled back - which is how "
-                  "it is proved.")
+            print(after_apply_refusal(root, name))
             return 2
 
     # WHICH OPERATION, from the fragment's own card - never from the request.
