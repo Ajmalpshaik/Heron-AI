@@ -322,6 +322,11 @@ QUESTIONS = [
     ("is the legend going off the sheet", "5b-560: answered CREATE_LEGEND_VIEW"),
     ("do any viewports overlap on the sheets",
      "5b-560: answered ALIGN_VIEWPORTS_ACROSS_SHEETS"),
+    # 5b-2172 (issue #1797), 2026-12-09: not declared on any card - they reach
+    # the trace on rank once its "AHU" and "equipment" lines are in. Each
+    # answered CREATE_MEP_SYSTEM on lexical on main 1adf63b.
+    ("which pump serves this riser", "5b-2172: answered CREATE_MEP_SYSTEM"),
+    ("which fan serves these grilles", "5b-2172: answered CREATE_MEP_SYSTEM"),
 ]
 
 # A GUARD THE OWNER CLOSED AS BY DESIGN, printed NOT ASKED and never counted
@@ -450,6 +455,13 @@ DECLARED = [
      "5b-480: answered CREATE_LINE_STYLE on the model"),
     ("which categories are greyed out in this view", "REPORT_CATEGORY_OVERRIDES",
      "5b-480: answered REPORT_VIEW_TEMPLATE_CONTROL, a read that cannot say"),
+    # 5b-2172 (issue #1797), 2026-12-09: the neighbours of "which unit serves
+    # these grilles", each answered by a write on lexical on main 1adf63b
+    # (tools/score-routing.py --sentences, routing-sentences-2026-12-09-r3.yaml).
+    ("which AHU serves these grilles", "TRACE_CONNECTIVITY",
+     "5b-2172: answered JOIN_GEOMETRY on lexical"),
+    ("which equipment serves these terminals", "TRACE_CONNECTIVITY",
+     "5b-2172: answered CREATE_MEP_SYSTEM on lexical"),
 ]
 
 OWN = [
