@@ -69,6 +69,74 @@ statement about the card. Whether IG1 to IG12 were what that proof ran is NOT so
 
 ### Ready to run (2026-12-09)
 
+Written 2026-12-09 in a cloud session with no Revit - **nothing here was run, nothing is a result.** Owed on
+main: IG1-IG12 (none struck). `ADD_SCHEDULE_COMBINED_FIELD` is retired, so every row runs on
+`ADD_SCHEDULE_FIELDS` (`add-schedule-fields`), where its code now lives. Both cards are PROVEN on Revit 2020,
+so `batch-prove` says ALREADY there: every Revit 2020 row is by hand. Only IG10's Revit 2024 IG2/IG3 is a job
+file. `tools/jobs/combined-column-ig-2026-10-21.yaml` no longer runs (retired card and setup step).
+
+**Before you start.** Build the rig above IG1 in Revit 2020 (*Heron Combined Column*). Command lines run in Git
+Bash from the Heron folder, after **Free this model** on the ribbon if the chat used Heron in the last three
+minutes. Paste these lines once:
+
+```bash
+export HERON_CLIENT_ID=j9-ig M="Heron Combined Column"; mkdir -p "$TEMP/heron-work/j9"
+F() { python mcp/client/heron_bridge_client.py fragment --in "$M" "$@" < /dev/null; }
+```
+
+`F add-schedule-fields --write ...` is rolled back - nothing is kept. Click the Wall Schedule on *Heron Test
+Sheet* first; the binding note must read *elements from the selection (N)* with the N you clicked.
+
+- **IG1** - schedule clicked: `F add-schedule-fields --write --set "columnName=HERON IG1" --set
+  partFields=Mark,Comments --set partSeparators=x --set "position=after Type"`. PASS: `added` 1, `columnNow`
+  *'HERON IG1', column 2 of 6: '[Mark]x[Comments]' - added*. FAIL: an x after Comments, or the column last.
+- **IG2 and IG3** - one line, both legs, rolled back: `python mcp/client/heron_bridge_client.py validate --in
+  "$M" --out "$TEMP/heron-work/j9/ig2.json" --write --setup filter-elements-by-category --setup set-selection
+  --set "categoryName=Schedule Graphics" --set "inViewOnly=Heron Test Sheet" --set columnName=Tag --set
+  editExisting=true --set partFields=Comments,Mark --set partSeparators=x --negative-set "categoryName=Schedule
+  Graphics" --negative-set "inViewOnly=Heron Test Sheet" --negative-set columnName=Length --negative-set
+  editExisting=true --negative-set partFields=Comments,Mark --negative-set partSeparators=x add-schedule-fields`.
+  PASS: positive `edited` 1, `added` 0, *'Tag', column 5 of 5: '[Comments]x[Mark]' - was '[Mark]/[Comments]',
+  same place*; negative `edited` 0, *'Length' is a plain column ... Nothing was changed*. FAIL: Tag moved or
+  renamed, or Length touched.
+- **IG4** - in Revit head Comments **Mark** too (Formatting tab), schedule clicked: `F add-schedule-fields
+  --write --set columnName=Mark --set editExisting=true --set partFields=Type`. PASS: `refusedWhy` names
+  columns 2 and 3 and says nothing was changed. FAIL: either column edited. Put the heading back after.
+- **IG5** - `F add-schedule-fields --write --set "columnName=HERON IG5" --set partFields=Mark,Comments --set
+  "partSeparators=-,x"`. PASS: `added` 0, *2 part(s) take 1 separator(s) ... and 2 were given*. FAIL: a column
+  drawn `[Mark]-[Comments]x`.
+- **IG6** - `F add-schedule-fields --write --set columnName=Tag --set editExisting=true --set position=first`,
+  then `F add-schedule-fields --write --set columnName=Length --set editExisting=true --set "position=after
+  Mark"`. PASS: first `edited` 1, *column 1 of 5 ... moved*, Tag's parts and `/` unchanged; second, Length
+  moved and still plain. FAIL: parts changed by a move, or Length turned into a combined column.
+- **IG7** - Wall Schedule clicked: `F report-schedule-definition`. PASS: `combinedFields` *column 5: draws
+  '[Mark]/[Comments]' - 1. Mark ... separator after it '/'; 2. Comments ... none*, matching Tag's Edit
+  Parameters dialog; first finding *... 1 combined ...*. FAIL: no combined line, or a part or separator wrong.
+- **IG8** - click the Door Schedule on *Heron Test Sheet 2*: `F report-schedule-definition`. PASS:
+  `combinedFields` empty, *0 combined*, every Door Schedule column listed. FAIL: a combined column reported.
+- **IG9** - a version 1 shaped call, schedule clicked: `F add-schedule-fields --write --set "columnName=AJ
+  Combined" --set partFields=Mark,Comments --set "partSeparators= - "`. PASS: binding note *editExisting not
+  given - false (optional)* and *position not given - "keep" ...*; the column added LAST, `-` between Mark and
+  Comments. FAIL: refused for a missing value, or a separator after the last part.
+- **IG10** - Revit 2024: open the rig in 2024, Save As *Heron Combined Column 2024*, then `python
+  tools/batch-prove.py tools/jobs/j9-ig-combined-edit-revit2024-2026-12-09.yaml --release 2024 --session <pid>`
+  (IG2/IG3). IG7 on 2024: in that copy, `M="Heron Combined Column 2024"`, Wall Schedule clicked, `F
+  report-schedule-definition` - the same answer as IG7. **Revit 2027 half: not ready** - Revit 2027 is not on the
+  owner's PC as recorded on 2026-12-03.
+- **IG11** - in a chat in the Heron folder, no Revit needed: ask it to run `heron_lookup` on *"edit the size
+  column to use width x height"*, *"change what the combined column is made of"*, *"move this column after
+  Equipment Tag"*, then on *"what is the size column made of"* and *"why does the size column show the x at
+  the end"*. PASS: `ADD_SCHEDULE_FIELDS` first for the three; for the two questions never a card that changes
+  the model. FAIL: a write first for a question - give a question in your own words for
+  `REPORT_SCHEDULE_DEFINITION`.
+- **IG12** - the owner's job, only after IG2 and IG3 pass: on 4355-BHVD-3D-21S10-BL001A, 'DUCT HEATER SCHEDULE
+  (ROOF FLOOR)' clicked, in the chat: *"rebuild the Size column of this schedule from Duct_Accessory_Width and
+  Duct_Accessory_Height with x between, same place"* - look, then Keep or Discard; then *"what is the Size
+  column made of"*. PASS: Size reads 2000x1300 in the same place; the report draws
+  *'[Duct_Accessory_Width]x[Duct_Accessory_Height]'*. Removing version 1's extra column is your call.
+
+**Also prepared the same day by session J3** (merged from `main`; both kept - where the two differ, use one way per check, not both, since a run record is one per card and release):
+
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1292.
 The combined-column code now lives in `ADD_SCHEDULE_FIELDS` v3 (PROVEN 2026-11-02, P1102 MEP, Revit 2020, with
 `combinedAsked false`); `REPORT_SCHEDULE_DEFINITION` v3 is PROVEN on Revit 2020 too. So a plain batch says

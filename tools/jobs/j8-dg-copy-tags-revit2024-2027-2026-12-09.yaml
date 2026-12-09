@@ -1,0 +1,55 @@
+# J8, 2026-12-09 - Group DG row DG7 (issue #984): copy-tags-to-replacements on REVIT 2024, then 2027.
+# Written in a cloud session with NO Revit. NOT RUN. Nothing here is signed.
+#
+# WHY A NEW FILE. copy-tags-to-replacements is PROVEN at version 1 on Revit 2020 (Heron Capture Test),
+# so on 2020 batch-prove reads it ALREADY. DG7 asks DG2's legs on 2024 and 2027 - a proof on another
+# release (D-131, --release). copy-tags-to-replacements-2026-10-12.yaml has the same arrangement but
+# `in: "PROJECT-TITLE"`, a capital-letters placeholder the dry run cannot catch; this file leaves `in:`
+# out, so the run reads the model IN FRONT.
+#
+# MORNING-RUN NOTE
+#   Scratch model : made again from THAT release's Mechanical template, as DG1 says - a new project,
+#                   three Mechanical Equipment instances A, B, C on Level 1; A tagged in the Level 1 plan
+#                   (leader, end Attached, an elbow), again with a FREE leader end, and in a section with
+#                   no leader; B and C untagged. Saved, in front. Never a working project.
+# OWNER: write the two CSVs below with THIS release model ids of A, B and C (Manage > IDs of Selection).
+#   The two CSVs  : %TEMP%\heron-work\copy-tags\pairs-positive.csv  = Old,New  then  <A>,<B>
+#                   %TEMP%\heron-work\copy-tags\pairs-negative.csv  = Old,New  then  <C>,<B>
+#                   ids read off Manage > IDs of Selection IN THIS RELEASE'S MODEL - the 2020 ids do not carry.
+#   Revit release : 2024 first, then 2027 (a separate sitting)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Commands      : (HERON_CLIENT_ID=heron-pc set)
+#     python tools/batch-prove.py tools/jobs/j8-dg-copy-tags-revit2024-2027-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-dg-copy-tags-revit2024-2027-2026-12-09.yaml --release 2024 --session <pid>
+#     python brain/heron_validate.py review copy-tags-to-replacements@2024
+#     (the same three with 2027 in Revit 2027)
+#   Sign (owner only): python brain/heron_validate.py accept copy-tags-to-replacements --release 2024 --by "Ajmal PS"
+#
+# PASS: positive made 3 - two in the plan, one in the section - each of A's tag type; report names any
+# elbow that did not hold. Negative (C, no tags anywhere): made 0, madeTags empty, oldWithNoTags naming C.
+# On 2024 a tag with a rotation angle keeps it. Look at B afterwards: no tag - both legs roll back.
+
+model: a scratch project from the Mechanical template (DG1's arrangement made again), Revit 2024, then 2027
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: copy-tags-to-replacements
+    expect: made
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Mechanical Equipment
+      levelId: Level 1
+    negative-setup-set:
+      category: Mechanical Equipment
+      levelId: Level 1
+    set:
+      csvPath: "C:/Users/ajmal/AppData/Local/Temp/heron-work/copy-tags/pairs-positive.csv"
+    negative-set:
+      csvPath: "C:/Users/ajmal/AppData/Local/Temp/heron-work/copy-tags/pairs-negative.csv"
+    note: >
+      DG7 (DG2's legs) on 2024 / 2027. The negative changes only the old
+      element: C carries no tag anywhere, so made 0 and oldWithNoTags names C.

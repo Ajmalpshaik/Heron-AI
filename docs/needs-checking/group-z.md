@@ -9,9 +9,9 @@
 
 ## Group Z - the renamed ribbon and the Bridge Status window, 2026-09-20
 
-**Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971)) - re-run on the new version.** Z4 to Z8 and Z11 were written on 2026-09-20 for the Bridge Status window as it then was. The window was rebuilt in the brand's colours on 2026-11-07 (commit 91c23e8e), and [D-150](../decisions/D-150.md) moved the Changes padlock off the ribbon into Heron's Settings window the same day: **Z6 and Z11 name the ribbon padlock - run them from Settings.** Nothing recorded since the group was written, so every item here is still owed, on today's window.
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899)) - re-run on the new version.** Z4 to Z8 and Z11 were written on 2026-09-20 for the Bridge Status window as it then was. The window was rebuilt in the brand's colours on 2026-11-07 (commit 91c23e8e), and [D-150](../decisions/D-150.md) moved the Changes padlock off the ribbon into Heron's Settings window the same day: **Z6 and Z11 name the ribbon padlock - run them from Settings.** Nothing recorded since the group was written, so every item here is still owed, on today's window.
 
 [D-85](../DECISIONS.md) renamed two ribbon labels and the Bridge Status dialog became a window.
 **All of it compiles on all eight releases with 0 warnings, and none of it has been seen in Revit** -
@@ -187,7 +187,7 @@ is the first character. The guard was right and its sentence was gibberish. `@()
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check below is still owed; write each result in its row above.*
+*Written by session J4 (a cloud session, no Revit) for issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899). Nothing here was run. Every check below is still owed; write each result in its row above.*
 
 **Read first.** These rows were written for the Bridge Status window of 2026-09-20. The window was rebuilt on 2026-11-07, and [D-150](../decisions/D-150.md) moved the **Changes** switch off the ribbon into Heron's **Settings** window. Since [D-166](../decisions/D-166.md) Changes is held in Revit's memory and is off at every Revit start, so Z6's *"read from `heron.config`"* no longer describes it - judge Z6 by whether the window agrees with Settings. Where a row's button or window no longer exists, write **NOT RUNNABLE AS WRITTEN** and what you saw - that is the owner's call to close, not a FAIL. Run on Revit 2020 and 2024.
 

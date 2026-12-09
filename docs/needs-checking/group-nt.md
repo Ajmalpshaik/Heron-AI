@@ -7,7 +7,7 @@
 
 ## Group NT - a dry run from the chat: `revit_change` with `dry_run` (2026-11-12)
 
-**Tracked as GitHub issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 [D-155](../decisions/D-155.md) lets a chat ask `revit_change` for the run itself, rolled back, with nothing
 kept. The add-in's half is D-55's and is unchanged; what is new is the chat's door sending it. **Tested
@@ -64,7 +64,7 @@ the add-in rebuilt and Revit restarted** before NT14 and NT15 mean anything. Hel
 
 *A second block for the same rows, written in parallel by session J4 (issue-side links point here). Session J1's block above is the other; where they differ, the row itself decides.*
 
-*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. A saved scratch project copy, Changes ON, the add-in rebuilt after 2026-11-16 (for NT12 to NT14). Read the reply's second line, `outcome:`. **Before every dry run, note the element count** (NT7). No card is proved here, so no job file.
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. A saved scratch project copy, Changes ON, the add-in rebuilt after 2026-11-16 (for NT12 to NT14). Read the reply's second line, `outcome:`. **Before every dry run, note the element count** (NT7). No card is proved here, so no job file.
 
 - **NT1** - Ask to Keep OFF: *"rename the views on Level 1 - dry run only"* (OWNER: the rename to ask). PASS: opens `DRY RUN: ... rolled back`, `outcome: ROLLED BACK`, Revit's counts, the rollback held, says a dry run is not approval; view names unchanged, no new `Heron:` undo entry.
 - **NT2** - The same with Ask to Keep ON. PASS: NO Keep or Discard box; same reply and `outcome: ROLLED BACK`; model unchanged.

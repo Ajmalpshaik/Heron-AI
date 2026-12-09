@@ -54,3 +54,24 @@ connected, and `< /dev/null` on every line.
 | **DM7** | sync-spaces kept; rename room 102 in the architectural model, reload, run with updateNames true; then delete room 103, reload, run again | `renamed` 1, then the old corridor's space in `orphans` and still in the model **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3 (DRAFT).** `sync-spaces-with-linked-rooms` moved on since this check was written. Run this item on version 3. |
 | **DM8** | DM2 on **Revit 2020** and **2027**, the arrangement made again from that release's template | the same answers. Compiled on all eight releases; what Revit DOES was measured on none |
 | **DM9** | The signatures, on the owner's word only, after DM2 to DM7 | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each of the five **Proof read 2026-12-03 (R3, a cloud session, no Revit) - STILL OWED.** Not struck: `sync-spaces-with-linked-rooms` is DRAFT at version 3 (its signature is owed again after its run) and `create-electrical-run` was retired on 2026-11-01; only the cards that are PROVEN now (`create-mep-system`, `set-mep-system-type`, `create-wires`, `report-panel-circuits`) have a signature that stands. |
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. **All five cards are PROVEN now**
+(`sync-spaces-with-linked-rooms` too, v3, proof 2026-12-05 on Revit 2024 - this page still calls it DRAFT),
+so DM2 and DM8 are runs on another release (D-131), from one job file:
+[`tools/jobs/j14-dm-gapfill-mep-revit2024-2020-2027-2026-12-09.yaml`](../../tools/jobs/j14-dm-gapfill-mep-revit2024-2020-2027-2026-12-09.yaml).
+It replaces `gap-fill-mep-2026-10-12.yaml`, whose setup step `select-by-categories` is retired and refused.
+Type the model's title where it says FILL IN first.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| DM1 | Build the scratch the job file's header describes, in that release, save it as *Heron Gap Fill MEP Test* | The list in the header | Every item there | - |
+| DM2 | Revit 2024: `python tools/batch-prove.py tools/jobs/j14-dm-gapfill-mep-revit2024-2020-2027-2026-12-09.yaml --release 2024` | Each verdict; the model afterwards | `PASS` for the three proved on 2020 (`set-mep-system-type`, `report-panel-circuits`, `create-wires`); nothing left in the model | `NEG NOT EMPTY`, `POS EMPTY`, or anything left behind |
+| DM3 | Chat, Ask to Keep on. Select the FCU and three diffusers: *"make a Supply Air system from these"*. Keep. Then the same sentence again | System Browser | One Supply Air system, FCU as base equipment, three diffusers on it; the second run makes nothing | A second system, or a diffuser left off |
+| DM4 | On DM3's kept system, select one duct joined to it: *"change this duct to Return Air"* | The answer's `report`; System Browser | Recorded: refused, or Return Air carried along the run - and `report` names which | `report` silent about what Revit did |
+| DM5 | Open DB-1's panel schedule view beside the chat: *"list DB-1's circuits"* | Circuit numbers, load names, ratings, totals | The same as the schedule, in the project's units | Any number different |
+| DM6 | In the Level 1 plan: *"draw a wire through these three points to this socket, snap 300 mm"* (pick three points and one socket) | The wire's two ends | One wire; end on the socket, start free; `looseEnds` 1 | End not on the socket, or more than one loose end |
+| DM7 | Keep a sync: *"make spaces from the rooms in Heron Rooms Link"*. Rename room 102 in the link, reload, *"sync the spaces with the linked rooms and update the names"*. Delete room 103 in the link, reload, run again | `renamed`, `orphans`; the spaces in the model | `renamed` 1; then the old room's space in `orphans` and still in the model | The space deleted, or not named as an orphan |
+| DM8 | Revit 2020, then Revit 2027, each on a DM1 scratch from that release: the same file with `--release 2020`, then `--release 2027` | As DM2 | On 2020, `PASS` for `create-mep-system` and `sync-spaces-with-linked-rooms`; on 2027, `PASS` for all five | Any card failing on one release only - a release difference to record |
+| DM9 | After DM2 to DM8, **the owner only**: read each draft, then sign it the way the fragment-proving skill gives for another release | - | Signed by him | - |

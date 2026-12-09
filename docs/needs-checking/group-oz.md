@@ -131,3 +131,56 @@ python mcp/client/heron_bridge_client.py try-once create-sheets
   --set "sheets=Sheet Number|Sheet Name|Drawn By|Checked By;OZ-801|HERON KEPT 1|AP|JS;OZ-802|HERON KEPT 2|AP|JS;OZ-803|HERON KEPT 3|AP|JS;OZ-804|HERON BAD:NAME|AP|JS"
   --set "titleBlockName=A1 metric"
 ```
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** `create-sheets` is PROVEN at **version 6** on
+**Revit 2020** (Night Rig 1126); the rows above were written for version 4, DRAFT. So on 2020 the job file reads
+`1 ALREADY` and nothing here is a batch job or a signature - every row is a check you run and read, and its result is
+written on the row. Two things changed since the rows were written: `try-once` refuses a PROVEN card
+(`mcp/client/heron_bridge_client.py`, `cmd_try_once`), so OZ11's kept run goes through the chat; and a chat now RUNS
+the card through Keep or Discard - OZ9's and OZ15's *"while the card is DRAFT ..."* no longer describe what a pass
+looks like. Model: the saved scratch copy of Project1, Revit 2020. Set `$env:HERON_CLIENT_ID = "heron-pc"` in
+PowerShell, in the Heron folder. In every line, type OZ1's title block where it says `A1 metric`.
+
+- **OZ0 - open (your hands).** Revit 2020, the scratch copy, *Changes* on. **PASS:** the title bar names the copy.
+- **OZ1 - arrange and keep (your hands).** As the row says; write the title block (Family: Type) and one existing
+  sheet number on this row. **PASS:** both parameters in a sheet's Properties.
+- **OZ2 - typed pair (C).** The OZ2 line under *The command lines, by row*. **PASS:** negative refused, nothing made;
+  positive 3 sheets OZ-101 to OZ-103 with their names, notCreated empty (rolled back). **FAIL:** a sheet made in the
+  negative, or fewer than three in the positive.
+- **OZ3 - the table pair (C).** By hand, one line: `python mcp/client/heron_bridge_client.py validate --out
+  brain/proof-drafts/runs/create-sheets-oz3.json --write` with the job file's `set:` and `negative-set:` values (the
+  dry run with `--release 2025` prints the whole line; drop `--release` and change only `--out`). **PASS:** as the
+  row - negative nothing made; positive three sheets, valuesSet 8, the three columns matched. Nothing to sign.
+- **OZ4 to OZ8 (C).** Each row's lines under *The command lines, by row*, rolled back. **PASS:** exactly the row's
+  *Pass looks like* - above all, NO sheet left for a refused name (OZ4), neither sheet for a number given twice (OZ5),
+  nothing made for 1,001 (OZ6), nothing new in the Project Browser for a preview (OZ7), no orphan "-COPY" sheet (OZ8
+  (d)). Write Revit's own words for OZ4 on the row. **FAIL:** a sheet Revit named by itself, or anything made where
+  the row says nothing.
+- **OZ9 - the register read (C).** Make the Excel files as the row says. In a chat: *"which sheets are in this excel
+  file: <full path of the .xlsx>"*, then the same for each CSV and the .xls. **PASS:** the same sheets each time, the
+  blank row skipped, the row with no number and OZ-505 named and not passed, Issue Date as 2026-..-.., the .xls
+  refused with how to save it; the answer names `CREATE_SHEETS`, never `create-sheets-from-table`. **FAIL:** OZ-505
+  passed on, or the retired card named.
+- **OZ10 - columns and values (C).** The row's runs, rolled back, with OZ9's .xlsx table. **PASS:** the row's list.
+  Write down the instance and type parameter used, and whether findings ever say *"found only after a
+  regeneration"*.
+- **OZ11 - the one kept run (C).** *Ask to Keep* ON. An Excel of four rows (Sheet Number, Sheet Name, Drawn By,
+  Checked By): OZ-801 to OZ-803 *HERON KEPT 1* to *3*, *AP*, *JS*, and OZ-804 with the name Revit refused in OZ4. In
+  the chat: *"make the sheets from this Excel: <full path>"* on OZ1's title block, then **Keep**. **PASS:** three
+  sheets with the title block drawn and Drawn By and Checked By in its labels; OZ-804 named with Revit's words and NO
+  sheet; ONE Ctrl+Z takes all three away (Ctrl+Y puts them back). **FAIL:** a sheet for OZ-804, or a Ctrl+Z that
+  leaves some behind.
+- **OZ12 - read off OZ11 (C).** **Record** any warning or error Revit showed as the call was kept. None: write so.
+- **OZ13 - time (C).** As the row says; the 1,000-row run is allowed now the card is PROVEN. **Record the seconds**
+  for each. **FAIL:** a row unaccounted for, or a run past 60 s.
+- **OZ14 - Revit 2025 or later (X).** Not on your PC as of 2026-12-03 (header of
+  `tools/jobs/draft-night-e-revit2025plus-2026-12-03.yaml`). Once it is: the copy upgraded, then
+  `python tools/batch-prove.py tools/jobs/create-sheets-oz-2026-11-21.yaml --release 2025 --session <pid>` (dry run
+  2026-12-09: `1 WOULD RUN`), OZ2's line and OZ10's first run.
+- **OZ15 - the whole method in a chat (C).** *"make the sheets from this Excel: <OZ9's .xlsx>"*, then *"make a new
+  sheet OZ-901 called HERON CHAT on <the title block>"*. **PASS now:** the host follows `sheets-from-excel`, reads the
+  file, puts its problems and any missing title block to you, checks the numbers with `FIND_SHEETS`, and makes the
+  sheets through `CREATE_SHEETS` behind Keep or Discard - never another card; press **Discard** both times. Then
+  `heron_lookup` of the row's three questions: **PASS:** none lands on `CREATE_SHEETS` - write where each lands.
