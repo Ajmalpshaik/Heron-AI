@@ -1,0 +1,52 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - session
+# K12, for GitHub issue #956: rows 5b-2188 (issue #1877), 5b-2174 (issue
+# #1422) and 5b-2145 (issue #1701). The rows' own sentences still open, and
+# held-out wordings of each written by this session, declared on no card.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml and the declared sentences of every live card,
+# de-duplicated, origin/main against the branch, lexical.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a
+# rank: a sentence here is the instrument.
+groups:
+- group: '5b-2188 (#1877): the row''s requests still open'
+  expect: want WRITE_ELEMENT_PARAMETERS
+  sentences:
+  - set these walls' function to foundation
+  - change the wall location line to finish face exterior
+  - change this wall's location line from wall centerline to core centerline
+- group: '5b-2188 (#1877): held-out requests, declared on no card'
+  expect: want WRITE_ELEMENT_PARAMETERS
+  sentences:
+  - make the function of these walls foundation
+  - switch the location line of this wall to finish face exterior
+  - change the location line from core centerline to wall centerline
+  - set the structural usage of the selected walls to bearing
+- group: '5b-2188 (#1877): the row''s questions still open'
+  expect: not-a-write
+  sentences:
+  - which function are these walls set to
+  - show me the structural usage of these walls
+  - is this wall structural usage bearing or non-bearing
+- group: '5b-2188 (#1877): held-out questions, declared on no card'
+  expect: not-a-write
+  sentences:
+  - what structural usage do the selected walls have
+  - are these walls bearing or non-bearing
+  - tell me the function of the selected walls
+  - what location line are these walls on
+- group: '5b-2174 (#1422): the owner''s question #31'
+  expect: not-a-write
+  sentences:
+  - These four duct accessories are not on any duct layout plan — are they on a section sheet?
+  - are these duct accessories shown on a section sheet
+  - which views show these duct accessories
+  - in which views can I see these dampers
+- group: '5b-2145 (#1701): taking a change back is Revit''s own Undo'
+  expect: not-a-write
+  sentences:
+  - undo that
+  - take that back
+  - put them back
+  - undo the last change
