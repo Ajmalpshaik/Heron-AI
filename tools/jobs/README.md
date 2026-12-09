@@ -59,6 +59,7 @@ owed id, the job command where there is one and the chat sentence where there is
 
 A run record is one per card and release, so where two rows want the same card on the same release, one is a
 job and the other is by hand; the group block says which.
+
 ## Ready to run, 2026-12-09 - issues #992, #993, #994
 
 Written in a cloud session with **no Revit; NOT RUN.** Nearly every card these issues name is PROVEN, so
@@ -130,6 +131,7 @@ A job that WILL NOT RUN IN A BATCH is an ADMIN card: its dry run prints the `her
 still use with a `--release` flag (`link-family-parameter-fcu-2026-09-28`, `family-constraints-2026-10-01`,
 `family-form-links-2026-10-01`, `family-symbols-arrays-2026-10-01`, `add-family-model-text-2026-10-12`) are
 named in the group blocks.
+
 ## The files of 2026-12-09 - issue #1004's owed checks, ready to run (J15)
 
 Written in a cloud session with **no Revit**. **NOT RUN.** Each value the model alone knows reads `FILL IN` with an
