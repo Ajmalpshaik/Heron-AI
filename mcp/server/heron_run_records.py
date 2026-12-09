@@ -275,6 +275,8 @@ def page(record, run, offset=0, limit=DEFAULT_LIMIT, judge=None):
         record.get("document") or reply.get("document") or "?",
         record.get("at") or "?", _ended(reply, judged(record, judge)))]
     lines.extend(undo_lines(record))
+    lines.extend(refusal_lines(reply))
+    lines.extend(dialog_lines(reply))
     lines.extend(change_lines(reply))
     lines.append("")
     if not shown:
@@ -290,6 +292,56 @@ def page(record, run, offset=0, limit=DEFAULT_LIMIT, judge=None):
         lines.append("More: heron_run_record run=%s offset=%d"
                      % (run, offset + len(shown)))
     return "\n".join(lines)
+
+
+# A RUN THE CHAT STOPPED WAITING FOR - row 5b-2168, 2026-12-09. Since then the
+# add-in writes a record for any job that ends after its caller was answered
+# `still_running`, element list or not, so `heron_run_record run=wf-...` has an
+# answer. Two things on its reply are said here in words, because a refused
+# record otherwise read only "refused": Revit's own reason, and every dialog
+# Revit showed during the job with how Heron answered it - an open of a file
+# Revit had to upgrade was stopped by its warning answered Cancel, and the
+# chat was never told a dialog came up at all.
+
+def refusal_lines(reply):
+    """The refusal's code and Revit's words, for a refused record; else nothing."""
+    if not isinstance(reply, dict) or reply.get("ok", True) is not False:
+        return []
+    code = _one_line(reply.get("error"))
+    said = _one_line(reply.get("message"))
+    if not code and not said:
+        return []
+    return ["Refused%s: %s" % (" (%s)" % code if code else "", said or "no words given")]
+
+
+def dialog_lines(reply):
+    """
+    One line per Revit dialog the job met, with Heron's answer, and whether it
+    stopped the job. Nothing when it met none - or the reply's `dialogs` is
+    not a list, which an add-in from before Heron answered dialogs sends.
+    """
+    dialogs = reply.get("dialogs") if isinstance(reply, dict) else None
+    if not isinstance(dialogs, list) or not dialogs:
+        return []
+    lines = ["Revit showed %d dialog(s) during this job - Heron answered %s:"
+             % (len(dialogs), "it" if len(dialogs) == 1 else "them")]
+    for one in dialogs:
+        if not isinstance(one, dict):
+            continue
+        said = _one_line(one.get("message"))
+        lines.append("  %s '%s'%s - answered %s%s" % (
+            _one_line(one.get("kind")) or "dialog", _one_line(one.get("id")) or "?",
+            (": " + said) if said else " (Revit gave no words for it)",
+            _one_line(one.get("answer")) or "?",
+            ", and the job stopped there" if one.get("stoppedTheJob") is True else ""))
+    return lines
+
+
+def _one_line(value):
+    """A value from the reply as one line - a line break in it would start a line of its own."""
+    if value is None:
+        return ""
+    return " ".join(str(value).split())
 
 
 # WHAT REVIT DID TO A KEPT RUN AFTERWARDS - row 5b-1163, 2026-11-20. The

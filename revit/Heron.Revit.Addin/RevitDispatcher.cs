@@ -1150,9 +1150,23 @@ namespace Heron.Revit.Addin
         /// there; without `run`, the client prints everything it was sent,
         /// exactly as before. Never throws - HeronRuns.Write does not, and a
         /// reply this cannot splice into is returned as it came.
+        ///
+        /// AND FOR ANY JOB WHOSE CALLER HAD ALREADY STOPPED WAITING - row
+        /// 5b-2168. A `still_running` answer names the run and sends the chat
+        /// to heron_run_record (row 5b-1901), but only a described write left
+        /// a record: an open of a file Revit had to upgrade outlasted the
+        /// minute on Revit 2024, Heron's dialog rule then answered Revit's
+        /// warning Cancel and the job stopped, and nothing on disk said so. So
+        /// a job that ends after its caller has gone writes its record with no
+        /// element list, its reply whole - the dialogs it met and the refusal
+        /// in Revit's words included. A job that ends in the instant between
+        /// the wait running out and the caller being marked gone is not seen
+        /// here; the record is then missing, which heron_run_record says, as
+        /// it always did.
         /// </summary>
         private static string RunRecord(RevitJob job, string op, string response, string elements)
         {
+            if (elements == null && job.HasCallerGone) elements = Json.Arr("elements", new List<string>());
             if (elements == null || string.IsNullOrEmpty(response)
                 || !response.EndsWith("}", StringComparison.Ordinal))
                 return response;
@@ -1613,6 +1627,9 @@ namespace Heron.Revit.Addin
 
             /// <summary>The caller has stopped waiting - set on the listener thread as it returns.</summary>
             public void CallerGone() { Interlocked.Exchange(ref _callerGone, 1); }
+
+            /// <summary>Whether the caller had stopped waiting - read on Revit's thread as the job ends (row 5b-2168).</summary>
+            public bool HasCallerGone { get { return Volatile.Read(ref _callerGone) == 1; } }
 
             /// <summary>
             /// Time left to answer: zero once the caller has gone, null when no
