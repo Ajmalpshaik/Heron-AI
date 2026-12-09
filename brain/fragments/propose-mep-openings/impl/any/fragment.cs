@@ -2,6 +2,13 @@
 // `includeLinks` are in scope; leaves `proposals`, `hostIds`, `runIds`,
 // `unmeasured`, `findings`, `linksSearched` and `linkedMatches` behind.
 //
+// VERSION 6 (2026-12-09, row 5b-2179, issue #1828): A PROPOSED HOLE SIZE IS
+// ROUNDED UP TO THE WHOLE MILLIMETRE (upMm), where version 5 rounded to the
+// nearest. A 2-inch conduit (60.3 mm) with 25 each side needs 110.3, was
+// printed 110, and a sleeve cut at 110 read UNDERSIZED by 0.3 in
+// CHECK_SLEEVE_SIZE. Rounding up, it is printed 111. Centres and the
+// through-thickness are positions, not sizes to cut, and stay rounded.
+//
 // VERSION 5 (2026-12-04, row 5b-2171, issue #1790): A CONDUIT'S HOLE IS SIZED
 // FROM ITS OUTSIDE DIAMETER TOO, read by the conduit's own built-in
 // (RBS_CONDUIT_OUTER_DIAM_PARAM) after a pipe's. A conduit's `Diameter` is
@@ -111,6 +118,13 @@ Func<MEPCurve, KeyValuePair<double, bool>> roundSizeOf = c =>
     }
     return new KeyValuePair<double, bool>(d, false);
 };
+// VERSION 6 (row 5b-2179, issue #1828): a proposed hole size is rounded UP
+// to the whole millimetre, never to the nearest - a hole is cut at the size
+// printed, and a 110.3 printed as 110 is a hole CHECK_SLEEVE_SIZE then calls
+// UNDERSIZED. The size is first trimmed to a thousandth of a millimetre, so
+// the feet-to-millimetre float (400 coming back as 400.00000000000006) does
+// not push an exact size up by one.
+Func<double, double> upMm = mm => Math.Ceiling(Math.Round(mm, 3));
 Func<bool, bool, string> roundWords = (round, outside) => !round ? ""
     : outside ? " (round service at its outside diameter, squared off)" : " (round service, squared off)";
 Func<double, string> insulationWords = feet => feet > 0
@@ -340,7 +354,7 @@ else
                     var holeHeightMm = (heightFt + 2.0 * insulationFt) * mmPerFoot + allowanceMm * 2.0;
 
                     proposals.Add("host " + host.Id + " - service " + curve.Id
-                        + " - opening " + Math.Round(holeWidthMm) + " x " + Math.Round(holeHeightMm)
+                        + " - opening " + upMm(holeWidthMm) + " x " + upMm(holeHeightMm)
                         + " mm" + roundWords(round, outside)
                         + insulationWords(insulationFt)
                         + ", passing through " + Math.Round(throughMm) + " mm of host"
@@ -456,8 +470,8 @@ else
                             linkedMatches.Add(string.Format("  {0} - {1} - service {2} - opening {3} x {4} "
                                 + "mm{5}{10}, through {6} mm, centred at {7}, {8}, {9} mm in this model",
                                 linked.Title, describeLinked(linked, host), curve.Id,
-                                Math.Round((widthFt + 2.0 * insulationFt) * mmPerFoot + allowanceMm * 2.0),
-                                Math.Round((heightFt + 2.0 * insulationFt) * mmPerFoot + allowanceMm * 2.0),
+                                upMm((widthFt + 2.0 * insulationFt) * mmPerFoot + allowanceMm * 2.0),
+                                upMm((heightFt + 2.0 * insulationFt) * mmPerFoot + allowanceMm * 2.0),
                                 roundWords(round, outside),
                                 Math.Round(segment.Length * mmPerFoot),
                                 Math.Round(midpoint.X * mmPerFoot), Math.Round(midpoint.Y * mmPerFoot),

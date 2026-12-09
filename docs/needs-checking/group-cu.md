@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#978](https://github.com/Ajmalpshaik/Heron-AI/issues/978) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** CU8 names `PLACE_NESTED_FAMILY`, and the commands CU8 repeats name `place-nested-family` (both now `PLACE_FAMILY_INSTANCES`) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
+
 Asked by the owner on 2026-10-07: a compression spring for vibration isolators, built the way ThomRVT's
 video *How to create Spring Revit Family (Parametric)* builds it - each half-turn of the coil one swept
 blend, a one-turn family nested in the main one and arrayed up, ground end turns whose profile is a half
