@@ -60,3 +60,18 @@ written: `APPLY_COLOR_FILL_SCHEME` reads PROVEN on its card, at version 2 - its 
 2026-10-23, on N23 Snowdon HVAC 2024, Revit 2024, session 83588. So where this page calls a card named here DRAFT, or
 says nothing has run in Revit, that was true when it was written and is out of date as a statement about the card.
 Whether AV1 to AV7 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `apply-color-fill-scheme` is PROVEN at version 2 on Revit 2024, so `batch-prove` answers ALREADY except with `--release`.
+
+| Row | Do / type | Pass | Fail |
+|---|---|---|---|
+| AV2 | By eye, nothing typed. *heron ai bulding*, the three Level 1 plans (Room, Space, HVAC Zone Plan Layout): Properties > Color Scheme, then Edit Color Scheme | Rooms reads *Rooms by Name*, Spaces and HVAC Zones *Schema 1*; rows and colours as the reply listed | *<none>* |
+| AV3 | By eye. Sheets M-101 to M-103 | One Color Fill Legend beside each plan, top level with the crop's top, about 10 mm right | Legend's top-left not at that point |
+| AV4 | A **test copy** with no *Rooms by Name*, Ask to Keep ON, a plan with Rooms: *"colour the rooms in this plan by Name and add a legend"* - look, then Discard | *Department* (or the first Rooms scheme) copied as *Rooms by Name*, the source's rows unchanged; the copy's rows filled | The source scheme changed |
+| AV5 | Revit **2022**, a test copy: `python tools/batch-prove.py tools/jobs/j10-av-snowdon-hvac-revit2022-2026-12-09.yaml --release 2022 --dry-run`, then without `--dry-run` with `--session <pid>` | `PASS` - the same answers as the 2024 proof | Any other verdict - read it in the fragment-proving skill |
+| AV6 | Revit 2024, a TEST COPY of Snowdon Towers Sample HVAC, rolled back: `python mcp/client/heron_bridge_client.py validate --write --set "view=FloorPlan: L2" --set category=Ducts --set "parameterName=System Type" --negative-set "view=FloorPlan: L2" --negative-set category=Walls --negative-set "parameterName=System Type" apply-color-fill-scheme` | `schemeApplied` true, `schemeName` named, one row per duct system type, `legendsInView` 1 - or refused *"this model holds no colour scheme for Ducts to copy"* (record that). Walls refused | A Rooms or Spaces scheme reported replaced |
+| AV7 | The same copy: as AV6 with `--set category=Pipes --set parameterName=Flow --set "legend=<x,y mm of a point inside L2's crop>"` (Walls negative as AV6) | `schemeApplied` true; `legendAtMm` names that point; **write down** whether rows are ranges or values | Legend 304.8 times off |
+
+AV5's job file has one OWNER line: confirm the 2022 copy has floor plan *L2* with Spaces, or type that copy's own plan.

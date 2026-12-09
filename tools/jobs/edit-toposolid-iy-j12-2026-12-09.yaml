@@ -1,0 +1,31 @@
+# NEEDS-CHECKING Group IY, check IY6 - EDIT_TOPOSOLID version 3 (PROVEN on Revit 2024) on Revit 2025 and 2027.
+# Session J12, 2026-12-09, a cloud session with NO Revit. NOT RUN IN REVIT.
+#
+# BLOCKED on the owner's PC as it stands: on 2026-12-03 it ran Revit 2020 and 2024 only. Ready for the
+# day a 2025 or 2027 is installed:
+#
+#     python tools/batch-prove.py tools/jobs/edit-toposolid-iy-j12-2026-12-09.yaml --release 2025 --dry-run
+#     python tools/batch-prove.py tools/jobs/edit-toposolid-iy-j12-2026-12-09.yaml --release 2025
+#     (then the same with --release 2027)
+#
+# THE MODEL (group-iy.md): the scratch copy "IY Snowdon Site 2024" opened, and so upgraded, in that
+# release. The values are edit-toposolid-iy-2026-10-23.yaml's, whose setup step select-by-categories is
+# retired (DEPRECATED 2026-11-01) - here FILTER_ELEMENTS_BY_CATEGORY does the selecting. Rolled back.
+
+model: "IY Snowdon Site 2024 (scratch copy of Snowdon Towers Sample Site), upgraded in Revit 2025 / 2027"
+
+jobs:
+  - fragment: edit-toposolid
+    expect: resultIds
+    write: true
+    keep-chain: true
+    in: "IY Snowdon Site 2024"
+    setup: [filter-elements-by-category]
+    setup-set: {category: Toposolid}
+    negative-setup-set: {category: Walls}
+    set: {mode: simplify, value: "50"}
+    negative-set: {mode: simplify, value: "50"}
+    note: >
+      IY6 = IY3 and IY4 again. Positive: resultIds 1 - toposolid 1264746 - edited 1, "2399 shape point(s)
+      before" and about half after; the nine others "nothing to simplify", none in resultIds. Negative: the
+      walls, each "not a toposolid", resultIds 0. The same answers as on 2024.

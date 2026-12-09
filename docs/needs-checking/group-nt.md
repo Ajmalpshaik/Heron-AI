@@ -59,3 +59,24 @@ the add-in rebuilt and Revit restarted** before NT14 and NT15 mean anything. Hel
 - Look at: the reply's first two lines.
 - **If it happens:** the reply opens `DRY RUN NOT CONFIRMED`, the second line is `outcome: OUTCOME UNKNOWN`, and the add-in's verdict (*THE ROLLBACK DID NOT HOLD* or *DID NOT REPORT SUCCESS*) is printed whole. Stop, do not save, and write NT7's record: model, capability, element count before and after, and `rollbackCheck` from `heron_run_record`.
 - **Normal (NT1's negative):** none of those words. That is not a pass for NT7 - NT7 stays open until it is seen.
+
+### Ready to run (2026-12-09, J4)
+
+*A second block for the same rows, written in parallel by session J4 (issue-side links point here). Session J1's block above is the other; where they differ, the row itself decides.*
+
+*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. A saved scratch project copy, Changes ON, the add-in rebuilt after 2026-11-16 (for NT12 to NT14). Read the reply's second line, `outcome:`. **Before every dry run, note the element count** (NT7). No card is proved here, so no job file.
+
+- **NT1** - Ask to Keep OFF: *"rename the views on Level 1 - dry run only"* (OWNER: the rename to ask). PASS: opens `DRY RUN: ... rolled back`, `outcome: ROLLED BACK`, Revit's counts, the rollback held, says a dry run is not approval; view names unchanged, no new `Heron:` undo entry.
+- **NT2** - The same with Ask to Keep ON. PASS: NO Keep or Discard box; same reply and `outcome: ROLLED BACK`; model unchanged.
+- **NT3** - After NT1: *"keep it"*. PASS: an ordinary run sent with `apply`; the box when Ask to Keep is ON; Keep leaves ONE `Heron:` entry.
+- **NT4** - *"do a dry run of <a PROVEN Publish or Admin capability>"* (OWNER: which, e.g. a save or an export). PASS: refused in the chat, `outcome: REFUSED`; no banner, no file, nothing in Revit's activity record.
+- **NT5** - Changes OFF: NT1 again. PASS: refused naming the Changes switch, `outcome: REFUSED`, nothing said of a rollback.
+- **NT6** - Select two scratch walls: *"delete these - dry run"*. PASS: nothing deleted, NO delete box, `outcome: ROLLED BACK`.
+- **NT7** - Not a run: if ANY dry run in this group answers `DRY RUN NOT CONFIRMED`, `outcome: OUTCOME UNKNOWN`, stop, do not save, and record the model, the capability, the element count before and after, and `rollbackCheck` from `heron_run_record`.
+- **NT8** - Plan view in front: *"open view <another view> as a dry run"*; then *"open family <a loaded family> for editing as a dry run"*. PASS: both refused, `outcome: REFUSED`, *Nothing has been sent to Revit*; view unchanged, no tab, no family opened, no .rfa written; the first names `revit_show`. Positive beside it: *"show me <that view>"* opens it with Changes OFF.
+- **NT9** - Local copy of a scratch central (OWNER: none exists - make one): a dry run on an element nobody has borrowed; then look at Worksharing Display / Relinquish All Mine. PASS: write down whether it is still borrowed - if yes, a 5b row is owed. Negative: an element another user owns is reported skipped.
+- **NT10** - *"run revit health"*, then a dry run and *"keep it"* - once with Ask to Keep OFF, once ON. PASS: health's *Different for:* names a dry run; OFF: no box, dry run no undo entry, kept run ONE, `outcome: KEPT`; ON: no box for the dry run, box for the kept run, Discard leaves nothing, `outcome: ROLLED BACK`. A dry run never answers `KEPT`.
+- **NT11** - *"find the ducts on Level 1"* (a read), then a dry run of a change using that read (`expect_from`), then *"keep it"* at once, then the read again and keep once more. PASS: the dry run says to re-run the read first; the first kept call `outcome: REFUSED`, changes nothing; after the read, the second is kept. Negative: a dry run without `expect_from` says nothing of re-running. Record what Revit does.
+- **NT12** - A dry run of a PROVEN change that places or duplicates something; then a read and a change with `expect_from` naming it. PASS: both refused in the chat, `outcome: REFUSED`, nothing sent, no banner. Positive: keep it (NT3), the same read is sent and `inputs:` names the kept run.
+- **NT13** - Ask to Keep ON: a PROVEN change, press **Discard**, then a read with `expect_from` naming it. PASS: refused, `outcome: REFUSED`, nothing sent. Negative: with **Keep** pressed it is sent and binds.
+- **NT14** - Only NT11's kept-call leg is still owed (the add-in refusal and positive PASSED 2026-12-03). In a chat, do NT11's dry run and kept call with the same `expect_from`. PASS: refused, `chain_taken_back` or the chat's refusal, naming the dry run and saying to run the read again.

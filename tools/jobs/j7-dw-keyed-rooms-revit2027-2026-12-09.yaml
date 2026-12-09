@@ -1,0 +1,42 @@
+# J7 2026-12-09 - NEEDS-CHECKING Group DW, row DW6 (issue #982). Session J7 (cloud, no Revit).
+# NOT RUN IN REVIT. Written from group-dw.md and the card set-parameter-values-by-id (PROVEN v11,
+# signed on Revit 2024). Nothing here is signed or promoted.
+#
+# WHAT IT SETTLES: DW6 - the keyed write of DW2 (key=Number, in=Rooms) on another release. The card is
+# PROVEN on 2024, so this file runs with --release (D-131): on 2027, and on 2020 if wanted. On 2024
+# `--release 2024` answers ALREADY - the 2024 half of DW6 is the chat block in group-dw.md.
+#
+# MORNING-RUN NOTE
+#   Scratch model : a TEST COPY of Project1 holding the 13 test rooms of 3 x 3 m on Level 1 at
+#                   Y 40000..43000 mm (group-dw.md), upgraded to the release you run. Never a working model.
+#   Revit release : 2027 (then 2020 if wanted - same file, --release 2020)
+#   Ask to Keep   : OFF          Publish : OFF (both legs roll back; nothing saves)
+#   Command       : python tools/batch-prove.py tools/jobs/j7-dw-keyed-rooms-revit2027-2026-12-09.yaml --release 2027 --dry-run < /dev/null
+#                   python tools/batch-prove.py tools/jobs/j7-dw-keyed-rooms-revit2027-2026-12-09.yaml --release 2027 --session <pid> < /dev/null
+#   Then          : python brain/heron_validate.py review set-parameter-values-by-id@2027
+#   SAME RECORD   : j7 keep-face (FE8) also writes set-parameter-values-by-id@2027. Run ONE of them per
+#                   release, or add --replace to the second knowing it replaces the first record.
+#
+# OWNER blanks: 1 - the room Number below.
+
+model: "Project1 test copy with the 13 DW test rooms, Revit 2027"
+
+defaults:
+  # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: set-parameter-values-by-id
+    expect: written
+    set:
+      # OWNER: replace OWNER-ROOM-NUMBER with the Number of ONE of the 13 test rooms, read in Properties. A Number held by
+      # two rooms is refused (that was DW's measured refusal) - pick one held once.
+      rows: "key=Number|in=Rooms;OWNER-ROOM-NUMBER|Name=Heron DW6"
+    negative-set:
+      # No room holds this Number: written 0, refused names the key. The same key and category, so an
+      # answer that writes anything here wrote something it was not asked for.
+      rows: "key=Number|in=Rooms;Heron No Such Room|Name=Heron DW6"
+    note: >
+      Read beyond the verdict: positive resultJson format 2, readBack value "Heron DW6" for the one room;
+      negative refused one row naming 'Heron No Such Room', written 0. Both legs rolled back - the room's
+      Name in Properties is what it was before.

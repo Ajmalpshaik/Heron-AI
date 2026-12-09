@@ -49,3 +49,18 @@ every picture 1280 px wide (the default), so a before and an after compare pixel
 fragment. A row that fails reopens 5b-1328; nothing in a row changes to make it pass. Restarting the Claude app
 picks up `revit_view_image`'s description, which now says floors, ceilings and roofs over the elements are
 hidden in a project, and named.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `capture_view` is the add-in's own, so every row is a chat run on **Revit 2020**, in *Heron Capture Test.rvt* (`%TEMP%\heron-work\group-ip`, scratch). IX0 uses the live cards: `select-by-categories` is now `filter-elements-by-category` (v7) and `report-bounding-box` is v2, both PROVEN.
+
+**Read this first - IX1 cannot be run as written.** IX1 is the *before* picture, "the add-in deployed now, without this change". The change (`HideCoversAbove` in `RevitCapture.cs`) is on main and in every add-in built since, so today's add-in can only give the *after*. IX3 (a) and IX4 compare *pixel for pixel* against IX1 (c) and (d). **The owner decides:** build an add-in from before the change for IX1, or judge IX3 (a) and IX4 by "no hidden line" alone. Nothing below assumes either.
+
+| Row | Type in the chat | Pass | Fail |
+|---|---|---|---|
+| IX0 | *"Select all floors, ceilings and roofs in the whole model"*, then *"Report the bounding box of each selected element"*; then *"Select elements 392168, 392170, 392174"* and *"Report their combined bounding box"* | Every floor, ceiling and roof listed with id, lowest Z and height; the ducts' top known. Name the slab over the ducts by id, say whether its lowest Z is at or above the ducts' top, and name **N** - the one whose top is highest | The slab over the ducts is below their top, or is not a floor, ceiling or roof: stop, reopen row 5b-1328 |
+| IX2 | *"Show me a picture of elements 392168, 392170, 392174"*; then *"... of element 392168"*; then *"... of elements 392168, 392170, 392174, 378117"* | The three ducts seen whole from above, no slab over them, and *"Hidden from the picture, as they lie over them:"* naming IX0's slab. The last also says *"378117 is a datum (Levels)"* | The slab still in the picture, or no hidden line: FAIL, reopen 5b-1328 |
+| IX3 | *"Show me a picture of element `<N>`"*; then *"... of elements 392168, 392170, 392174, `<the slab's id>`"* | (a) no hidden line; (b) 4 framed, the slab NOT named as hidden - its top in the picture | The slab named hidden although asked for |
+| IX4 | Open *GIP M_Skylight-Pyramid.rfa*: *"Show me a picture of element a8cc9e63-4da8-4dd2-9b35-df4c8c3f3d63-00009df9"* | The glass solid, no hidden line | A hidden line in a family |
+| IX5 | Before IX2 and after IX4, in each document: *"How many elements are in this model?"* and *"List the views"*; look at Undo; then open any 3D view of *Heron Capture Test* | Same counts and views, no 3D view left, Undo empty after a fresh open, and the slab still in the model and seen in its views | Any count, view or Undo entry moved |
+| IX6 | Not needed to close the row. A scratch copy of the project opened in **2024** and **2027** (re-read the duct and N ids there): IX2 (a) and IX3 (a) | The same as on 2020 | |

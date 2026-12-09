@@ -36,3 +36,14 @@ After every run REPORT_FAMILY_PARAMETERS read CC 1 to 2 and CC 2 to 3 at 300 mm 
 | **CO6** | A parameter a nested family's parameter is linked to, renamed | The link read back unchanged in keptLinks - **not yet run**: the scratch family has no nested family |
 | **CO7** | The first positive case on Revit 2020 | The same read-back as on 2024 |
 | ~~**CO8**~~ | The run records in `brain/proof-drafts/runs/` read and signed — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | Drafted 2026-10-07 from `runs/add-family-parameters.json` (CO1 + CO3; gap: no second… |
+
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run.
+
+On a scratch family made like *HeronRenameProof* (see above: type Proof, type lengths CC 1 to 2 and CC 2 to 3, Total = their sum, a labelled dimension). Never GM_PipeSupport_*. `add-family-parameters` is PROVEN (version 4) and ADMIN: Admin and Changes on in Heron's Settings. Ask in the chat, read the reply, press **Discard** when Revit asks - a refusal changes nothing and raises no box.
+
+| # | Type in the chat | Pass | Fail |
+|---|---|---|---|
+| CO4 | First, by hand: Family Types > New Parameter > Shared, any shared Length parameter, e.g. *Heron CO Shared*. Then: *"Rename the family parameter Heron CO Shared to Heron CO Renamed."* | refused, saying a shared parameter's name comes with its GUID; nothing renamed | renamed, or a Keep box |
+| CO5 | *"Rename CC 1 to 2 to Pipe CC 1-2."* then *"Rename CC 1 to 2 to 1 Pipe CC."* then *"Rename CC 1 to 2 to Pipe:CC."* | each refused by name (an operator, a digit first, a character Revit refuses); nothing renamed | any rename done |
+| CO6 | First, in the chat: *"Make a small Generic Model family with a length parameter Inner Len, save it, and nest it in this family."* (Keep), then by hand associate its Inner Len to the host's CC 2 to 3 (the small = button in Properties). Then: *"Rename CC 2 to 3 to Pipe CC 2 to 3."* - press **Keep** | `keptLinks` names the nested link, and in Properties the nested family's Inner Len is still associated with *Pipe CC 2 to 3* | the link broken or missing from `keptLinks` |
+| CO7 | On **Revit 2020**, the arrangement again, then: *"Rename CC 1 to 2 to Pipe CC 1 to 2 and CC 2 to 3 to Pipe CC 2 to 3."* - press **Keep** | the formula reads *Total = Pipe CC 1 to 2 + Pipe CC 2 to 3*, the dimension label reads the new name, both still 300 mm - as on 2024 (CO1) | any formula or label left on the old name |
