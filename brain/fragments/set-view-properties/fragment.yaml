@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-074
-semantic-identity: "set or change the scale, detail, visual style, phase or view range on these views"
+semantic-identity: "set or change the scale, detail, visual style, phase, view range or discipline on these views"
 kind: action
 domain: revit.views
 capability: SET_VIEW_PROPERTIES
@@ -53,13 +53,38 @@ capability: SET_VIEW_PROPERTIES
 # scale, detailLevel and visualStyle are optional now, so a phase or a view
 # range can be asked for alone. Version 2's proof below was still the
 # record; the card was DRAFT at the time, until version 4 is proved.
-version: 4
+#
+# Version 5 (2026-12-09): `discipline` - Architectural, Structural,
+# Mechanical, Electrical, Plumbing or Coordination - added here on the owner's
+# word (Ajmal PS, 2026-12-09: merge into SET_VIEW_PROPERTIES rather than a card
+# of its own, his "no duplicate tools" rule). No tool could set a view's
+# Discipline: a steel IFC link coloured by category in a template at
+# Mechanical still drew grey, because Mechanical greys out everything that is
+# not MEP. A VIEW TEMPLATE IS ACCEPTED FOR THE DISCIPLINE AND NOTHING ELSE -
+# every other property is still refused on a template. A view whose template
+# holds Discipline is refused with the template's name (`disciplineHeld`), its
+# control never released. The word is matched by Revit's own ViewDiscipline
+# name at run time; an unknown one refuses the call before anything is
+# written. Read first (`wasDiscipline`), already so not written
+# (`alreadyThatDiscipline`), read back (`disciplineSet`); `followers` says,
+# for each template set, how many views follow it and how many read the new
+# discipline after a regeneration. VERSION 5 PROVEN 2026-12-09 on Revit 2024
+# (QY Rig 1209, a scratch project from the MEP template; the template
+# Mechanical Plan holding Discipline, followed by 3 plans), rolled back:
+# positive - Mechanical Plan set to Coordination, disciplineSet 1, "3 view(s)
+# follow it; 3 of them read Coordination now"; negative - 1 - Mech refused,
+# disciplineHeld, naming Mechanical Plan. Also run: the same discipline again
+# (alreadyThatDiscipline 1, nothing written) and "HVAC" with scale 50
+# (refused naming the six words, nothing written). Signed by Ajmal PS on his
+# typed word in the local proving session: "yes, sign it and merge 1961".
+# Not run: the lower-case 3D/no-template case and the Include-OFF case.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
 purpose: >
-  Sets or changes the scale, detail level, visual style, phase, phase filter and a plan's
-  view range across many views at once - the
+  Sets or changes the scale, detail level, visual style, phase, phase filter,
+  discipline and a plan's view range across many views at once - the
   light version of what a view template does, for the case where a template is
   not wanted or does not exist yet.
 
@@ -67,6 +92,9 @@ purpose: >
   touched; a view under a template that holds a property is refused for it,
   with the reason. A view already as asked is not counted as changed, and
   each view's old scale and view range come back so they can be put back.
+
+  The discipline is also set on a view template, so every view that follows
+  it changes; a template is refused for anything else.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -186,6 +214,15 @@ contract:
       source: request
       optional: true
       absent: keep
+    # VERSION 5. Architectural, Structural, Mechanical, Electrical, Plumbing
+    # or Coordination - Revit's own words in the Properties palette, capitals
+    # and spaces ignored. Set on a view, or on a VIEW TEMPLATE, the one
+    # property a template is accepted for here. Left out it reads `keep`.
+    - name: discipline
+      type: string
+      source: request
+      optional: true
+      absent: keep
   provides:
     - name: changed
       role: result
@@ -292,44 +329,87 @@ contract:
       # counted in `changed`. The evidence it looked (D-52).
       role: accounting
       type: int
+    - name: disciplineSet
+      # VERSION 5. Views and view templates whose Discipline READ BACK as
+      # asked.
+      role: result
+      type: int
+    - name: alreadyThatDiscipline
+      # VERSION 5. Already at the discipline asked: not written and not
+      # counted in `changed`. The evidence it looked (D-52).
+      role: accounting
+      type: int
+    - name: disciplineHeld
+      # VERSION 5. Views whose VIEW TEMPLATE holds Discipline, refused with
+      # the template's name: set it on the template. Kept apart from
+      # `templateControlled`, which is the phase's. A reason, never a change
+      # (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: wasDiscipline
+      # VERSION 5. Each view's Discipline BEFORE this ran, "'Level 1':
+      # Mechanical", so a batch can be put back. Evidence, never a change.
+      role: accounting
+      type: IList<string>
+    - name: followers
+      # VERSION 5. For each view template whose Discipline changed: how many
+      # views follow it and how many read the new discipline after one
+      # regeneration - or that the template does not hold Discipline for them.
+      role: accounting
+      type: IList<string>
 
 proof:
-  date: '2026-11-02'
+  date: '2026-12-09'
   by: Ajmal PS
-  model: P1102 MEP (21,446 elements), Revit 2020, session 33624
+  model: QY Rig 1209, Revit 2024, session 72052 - the count is NOT recorded because 1,782
+    elements was measured on ST Connector 1209, the document in front, and this ran against
+    another one (row 15)
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
     the transaction group ROLLED BACK afterwards. returned alreadySet 0 item(s), alreadyThatDetailLevel
-    0, alreadyThatScale 0, alreadyThatViewRange 0, alreadyThatVisualStyle 0, changed 1, findings
-    1 item(s) [1 of 1 view(s) changed in some way: scale set on 0, detail l...], phaseFilterSet
-    0 item(s), phaseSet 0 item(s), refused 0 item(s), scale 0, templateControlled 0 item(s),
-    unsupported 0 item(s), viewRangeSet 0, visualStyleNote , wasBottomMm 0, wasCutMm 0, wasScale
-    0 entry(ies), wasTopMm 0, wasViewRange . inputs came views as given (1); scale not given
-    - "0", the card''s own default (optional); detailLevel as given; visualStyle not given
-    - "keep", the card''s own default (optional); phaseId not given - "none", the card''s
-    own default (optional); phaseFilterId not given - "none", the card''s own default (optional);
-    topMm not given - "keep", the card''s own default (optional); cutMm not given - "keep",
-    the card''s own default (optional); bottomMm not given - "keep", the card''s own default
-    (optional). on P1102 MEP'
-  negative_case: 'run with detailLevel=Finest, views=Level 1 HVAC Plan instead - chosen because
+    0, alreadyThatDiscipline 0, alreadyThatScale 0, alreadyThatViewRange 0, alreadyThatVisualStyle
+    0, changed 1, disciplineHeld 0 item(s), disciplineSet 1, findings 3 item(s) [1 of 1 view(s)
+    changed in some way: scale set on 0, detail l..., Discipline set to Coordination on 1
+    view(s) or template(s), ..., ''Mechanical Plan'': 3 view(s) follow it; 3 of them read
+    Coord...], followers 1 item(s) [''Mechanical Plan'': 3 view(s) follow it; 3 of them read
+    Coord...], phaseFilterSet 0 item(s), phaseSet 0 item(s), refused 0 item(s), scale 0, templateControlled
+    0 item(s), unsupported 0 item(s), viewRangeSet 0, visualStyleNote , wasBottomMm 0, wasCutMm
+    0, wasDiscipline 1 item(s) [''Mechanical Plan'': Mechanical], wasScale 0 entry(ies), wasTopMm
+    0, wasViewRange . inputs came views as given (1); scale not given - "0", the card''s own
+    default (optional); detailLevel not given - "keep", the card''s own default (optional);
+    visualStyle not given - "keep", the card''s own default (optional); phaseId not given
+    - "none", the card''s own default (optional); phaseFilterId not given - "none", the card''s
+    own default (optional); topMm not given - "keep", the card''s own default (optional);
+    cutMm not given - "keep", the card''s own default (optional); bottomMm not given - "keep",
+    the card''s own default (optional); discipline as given. on QY Rig 1209'
+  negative_case: 'run with views=1 - Mech, discipline=Coordination instead - chosen because
     it should not contain what this fragment reports - run inside a transaction, and Revit
     reported the transaction group ROLLED BACK afterwards. returned alreadySet 0 item(s),
-    alreadyThatDetailLevel 0, alreadyThatScale 0, alreadyThatViewRange 0, alreadyThatVisualStyle
-    0, changed 0, findings 3 item(s) [0 of 1 view(s) changed in some way: scale set on 0,
-    detail l..., Refused: ''Level 1 HVAC Plan'': detail level must be Coarse, M..., A view
-    controlled by a VIEW TEMPLATE refuses the properties ...], phaseFilterSet 0 item(s), phaseSet
-    0 item(s), refused 1 item(s) [378466], scale 0, templateControlled 0 item(s), unsupported
-    0 item(s), viewRangeSet 0, visualStyleNote , wasBottomMm 0, wasCutMm 0, wasScale 0 entry(ies),
-    wasTopMm 0, wasViewRange . inputs came views as given (1); scale not given - "0", the
-    card''s own default (optional); detailLevel as given; visualStyle not given - "keep",
-    the card''s own default (optional); phaseId not given - "none", the card''s own default
-    (optional); phaseFilterId not given - "none", the card''s own default (optional); topMm
-    not given - "keep", the card''s own default (optional); cutMm not given - "keep", the
-    card''s own default (optional); bottomMm not given - "keep", the card''s own default (optional).
-    on P1102 MEP'
+    alreadyThatDetailLevel 0, alreadyThatDiscipline 0, alreadyThatScale 0, alreadyThatViewRange
+    0, alreadyThatVisualStyle 0, changed 0, disciplineHeld 1 item(s) [312], disciplineSet
+    0, findings 4 item(s) [0 of 1 view(s) changed in some way: scale set on 0, detail l...,
+    Discipline set to Coordination on 0 view(s) or template(s), ..., Refused: ''1 - Mech''
+    follows the view template ''Mechanical Pl..., ...], followers 0 item(s), phaseFilterSet
+    0 item(s), phaseSet 0 item(s), refused 1 item(s) [312], scale 0, templateControlled 0
+    item(s), unsupported 0 item(s), viewRangeSet 0, visualStyleNote , wasBottomMm 0, wasCutMm
+    0, wasDiscipline 1 item(s) [''1 - Mech'': Mechanical], wasScale 0 entry(ies), wasTopMm
+    0, wasViewRange . inputs came views as given (1); scale not given - "0", the card''s own
+    default (optional); detailLevel not given - "keep", the card''s own default (optional);
+    visualStyle not given - "keep", the card''s own default (optional); phaseId not given
+    - "none", the card''s own default (optional); phaseFilterId not given - "none", the card''s
+    own default (optional); topMm not given - "keep", the card''s own default (optional);
+    cutMm not given - "keep", the card''s own default (optional); bottomMm not given - "keep",
+    the card''s own default (optional); discipline as given. on QY Rig 1209'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: f57741d1627feeba
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 434f782ace9d6b51
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -351,7 +431,15 @@ compatibility-note: >
   `AsElementId`, `Phase`, `PhaseFilter`; `ViewPlan.GetViewRange`,
   `SetViewRange`, `PlanViewRange.GetOffset` and `SetOffset` and
   `PlanViewPlane`. Ids are compared as ElementId, never read as a number.
-  Millimetres to feet is arithmetic (D-20).
+  Millimetres to feet is arithmetic (D-20). Version 5 adds, each read off the
+  2020 to 2027 reference assemblies on 2026-12-09 with one signature
+  throughout: `View.HasViewDiscipline()`, `View.CanModifyViewDiscipline()`,
+  `View.Discipline` (get and set), `View.GetTemplateParameterIds()`,
+  `View.GetNonControlledTemplateParameterIds()`, `View.ViewTemplateId`,
+  `View.IsTemplate` and `BuiltInParameter.VIEW_DISCIPLINE`. `ViewDiscipline`
+  is matched by NAME at run time - Architectural 1, Structural 2, Mechanical
+  4, Electrical 8, Plumbing 16, Coordination 4095 on every release - never by
+  a typed number.
 
 # ROUTING - repeated in APPLY_VIEW_TEMPLATE and REPORT_VIEW_TEMPLATE_CONTROL.
 #
@@ -393,6 +481,14 @@ compatibility-note: >
 #                                       commonest reason a set here does nothing
 #   "make this view look good"       -> APPLY_VISUAL_PRESET, a whole look in
 #                                       one call; this card is the style alone
+#   "set the template discipline to coordination" -> here since version 5,
+#                                       the one property a VIEW TEMPLATE is
+#                                       accepted for
+#   "why is the linked model grey in my plan" -> REPORT_VIEW_SETTINGS first
+#                                       (it reads the discipline), then here
+#   "let the view choose its own discipline" -> SET_VIEW_TEMPLATE_CONTROL,
+#                                       which releases the template's hold;
+#                                       this card never does
 
 # VERSION 3 (2026-11-01) - SET_VIEW_SCALE WAS MERGED INTO THIS CARD on the
 # owner's instruction, and is DEPRECATED. Both set a view's scale across a
@@ -449,3 +545,11 @@ utterances:
   # REPORT_VIEW_SETTINGS, a read, on the model backend - a change request
   # answered by something that cannot make it.
   - fix the view range
+  # ADDED 2026-12-09 with version 5 - the discipline, on a view or a view
+  # template. Asked for on a real job, where a template at Mechanical drew a
+  # coloured steel link grey.
+  - set the discipline to coordination
+  - change the view discipline
+  - change the template discipline from mechanical to coordination
+  - set these views to mechanical discipline
+  - set discipline of the view template
