@@ -112,6 +112,17 @@ So where this page calls a card named here DRAFT, or says nothing has run in Rev
 and is out of date as a statement about the card. Whether BV1 to BV23 were what that proof ran is NOT sorted here: for
 the owner.
 
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#902](https://github.com/Ajmalpshaik/Heron-AI/issues/902). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Revit 2024 (then BV16 on 2020). Every family a new one from Revit's own metric template.
+
+1. **BV21** - File > New > Conceptual Mass > *Metric Mass*. Type *"make a box form: a 6000 x 3000 rectangle pushed up 9000 mm"* - **Keep**. Select the box, type *"divide the front face of this form: U number 6, V distance 3000 mm"*. **Look at:** the front face. **Record:** did Number 6 give **six cells or six lines** across? **Pass:** the face divided and the gridline counts reported. Then the same sentence again - **Pass:** refused as already divided. **Discard**.
+2. **BV22** - same Mass family: draw by hand a closed rectangle beside a vertical reference line, select both, type *"revolve this profile about the reference line, a full turn"*, **Discard**, then *"... 90 degrees"*. **Record:** one form or several, and that the extent covers all of them. **Negative:** an arc picked as the axis - **Pass:** refused, *"not a straight line"*.
+3. **BV23** - new family from *Metric Structural Framing - Beams and Braces*. Type *"set Material for Model Behavior to Precast Concrete and Section Shape to Rectangle Parameterized"*. **Look at:** Family Category and Parameters - both read the new values. **Keep**, load into a scratch project, place one beam between two columns by hand. **Record:** whether it auto-joins with shape handles. **Negative:** *"set Material for Model Behavior to Granite"* - **Pass:** refused naming Revit's list.
+4. **Rows 5b-280 and 5b-286 - the skills, followed in a chat.** One new chat per skill, a new scratch family each: *"make a wall-hosted shelf family, 900 wide"* (hosted), *"make a line-based handrail bracket family"* (line-based), *"make a 4-point adaptive panel"* (adaptive), *"make a pattern-based curtain panel"* (pattern-based), *"make a 50 x 50 mullion profile family"* (profile), *"make a detail item for a 100 mm insulation symbol"* (detail), *"make a 90 degree pipe elbow family"* (MEP fitting), *"make a single flush door family, 900 x 2100"* (door-window), *"make a rectangular concrete beam family with b and h"* (structural), *"make a recessed downlight family, 1500 lm"* (lighting-fixture). **Look at:** the host calls `heron_method` for that job, asks for every missing size before building, and ends with a flex. **Pass:** the family flexes to a second size and every step's answer is read back. **Fail:** it builds with sizes it chose, skips the flex, or leaves the method. **Record** each BV row the chat touched, and every place it strayed from the method.
+
 ## Ready to run (2026-12-09)
 
 *Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*

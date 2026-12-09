@@ -17,6 +17,14 @@ each runs with `--release` ([D-131](../../docs/decisions/D-131.md)). Each header
 | [`j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml`](j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml) | 2024 | EC1, EC5, EC6, EC15, EC16 (issue #975) | one job REFUSED until its FILL IN values are typed |
 | [`j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml`](j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml) | 2027 | EQ7 part A (issue #973) | all WOULD RUN |
 | [`j5-eq7-core-fill-in-revit2027-2026-12-09.yaml`](j5-eq7-core-fill-in-revit2027-2026-12-09.yaml) | 2027 | EQ7 part B (issue #973) | most jobs REFUSED until their FILL IN values are typed |
+## The file of 2026-12-09 - issue #905's two DRAFT cards, ready to run
+
+[`j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml`](j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml) -
+`import-gbxml` (MM7) and `insert-views-from-file` (MO3), Revit 2024, on Groups MM's and MO's scratch projects.
+Written in a cloud session with **no Revit; NOT RUN**. It replaces, for these two cards, earlier jobs whose path
+cannot run as typed (`you`, `<you>`, FILL IN). Three `# OWNER:` lines name the files to confirm first. Its
+insert-views job replaces Group SF's SF6 run record - read that one first. `--dry-run` on 2026-12-09: 2 WOULD RUN.
+
 ## The files of 2026-12-09 (J7) - owed checks of issues #980, #981 and #982
 
 Written in a cloud session with **no Revit; NOT RUN**. Every card they name is PROVEN, so each runs with

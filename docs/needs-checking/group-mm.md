@@ -89,6 +89,17 @@ below with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when two Revits 
 
 ### Ready to run (2026-12-09)
 
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+**MM7 runs from a job file** - the earlier two cannot (`C:\Users\you\...`, and FILL IN). Revit 2024, *Heron MM gbXML* open, heron-mm.xml and not-gbxml.xml made as MM1 says; check the three `# OWNER:` lines in the file first.
+
+```bash
+python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml --only import-gbxml --dry-run
+python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml --only import-gbxml --session <pid>
+```
+
+**Look at:** the negative's refusal, then the positive's `imported` and the counts by category. **The answer first:** did Revit run the import inside Heron's transaction at all? A refusal saying it cannot is the result row 5b-1452 waits on (the card is then retired) - write it in MM7, not as a failed job.
+
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
 
 Only the items issue #906 owes: MM3 (row 5b-1449), MM4's glazing look and MM5 (row 5b-1450), MM6 (row 5b-1451).

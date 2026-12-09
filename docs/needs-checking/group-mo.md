@@ -77,6 +77,15 @@ is [`tools/jobs/offset-insert-views-systems-analysis-mo-2026-11-03.yaml`](../../
 
 ### Ready to run (2026-12-09)
 
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904) (MO2) and [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905) (MO3, MO6, MO7). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Revit 2024, the MO0/MO1 scratch projects.
+
+1. **MO2** (`OFFSET_LINE_CHAIN`, PROVEN - in the chat, *Heron MO Offset*): T1 alone, *"offset this 500 mm"* - **Pass:** offsetCount 0, T1 in notOffset. C1 alone, *"offset this chain 500 mm towards 1500,1000"* - **Look at:** the copies' corners. **Pass:** copies at (0,500) (2500,500) (2500,1500) (0,1500) **meeting at both corners**. M1 *"move this rectangle 300 mm"* - **Record** which way the sign took it, M1 still closed. W1 *"offset these walls 200 mm"* - **Record** whether the copies are joined and what happened to the doors. **Discard** each.
+2. **MO3** - the job file first: `python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml --only insert-views-from-file --session <pid>` (it **replaces** the insert-views run record of Group SF's SF6 job - read and record that one first, or add `--replace`). Then in the chat, *Heron MO Insert*: *"insert the drafting view MO Detail from Heron MO Source into MO Target"* - **Discard**; then open Heron MO Source first and ask again. **Record** whether a legend's components arrived (positive of the job), and that Heron MO Source is not left open and its file time is unchanged.
+3. **MO6** (`PUBLISH_COORDINATES`, DRAFT, **ADMIN** - never through batch-prove). Admin and Changes on. Read the link instance's name in Manage Links first. The command in the row above, **negative first** (`confirm=Heron MO Other.rvt`). **Pass:** negative published false, *"NOTHING WAS PUBLISHED"*; positive published true, waitingToSave true, *"THE LINKED FILE IS NOT SAVED YET"*; Heron MO Link.rvt's file time unchanged.
+4. **MO7** - saved copies of Heron MO Host and its link: the positive with `--apply`, **Keep**, then **Ctrl+S**. **Record** Revit's question and its choices; choose Save; Manage > Coordinates > Report Shared Coordinates on the link - the same values as `expected`. Then a fresh copy with *"save this model"* instead of Ctrl+S - **Record** what Revit does with the waiting position. Admin off after.
+
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
 
 Only MO4's missing part and MO5, which issue #906 owes for row 5b-1460. `run-systems-analysis` is PROVEN v1 on

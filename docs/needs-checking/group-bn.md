@@ -39,3 +39,15 @@ Changes on; the picture or sketch given in the chat. Each family is thrown away 
 
 **Not in this group:** materials, reference lines and angles, nested families - the skill's own NOT YET
 line says so.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#902](https://github.com/Ajmalpshaik/Heron-AI/issues/902). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+A new chat, Revit 2024 (BN5 on 2020), the metric Generic Model template open as a new family.
+
+1. **BN1** - paste a **photo** of a square ceiling diffuser with a round neck and type only *"make a Revit family of this"*. **Pass:** it says back what it sees (Air Terminals, a box, a round neck) and **asks for every size and name in one list before building**. **Fail:** it builds with sizes it scaled off the photo.
+2. **BN2** - answer: *"face 595 x 595 x 50, neck 250 diameter x 100, type 600 x 250, Supply Air"*. **Pass:** built in the skill's order, the neck's top locked and its diameter labelled, then a flex to 795 x 795 with a 300 neck that moves both. **Record** every step out of order.
+3. **BN3** - paste a hand **sketch** of an L plate 200 x 150 x 10 with two 14 mm holes, *"make a family of this"*. **Pass:** an L extrusion, two void extrusions cutting it, its volume dropping by the two holes.
+4. **BN4** - a picture of a valve handwheel or cone reducer with its sizes. **Pass:** a revolve from a half-section, not stacked extrusions; a round size labelled as a radius.
+5. **BN5** - BN2 again on Revit 2020. **Pass:** the same family and the same flex.
