@@ -88,6 +88,34 @@ proof:
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   fingerprint: 0bc47b1cc610d7d9
+  releases:
+  - release: '2024'
+    date: '2026-12-09'
+    by: Ajmal PS
+    model: QY Rig 1209, Revit 2024, session 72052 - the count is NOT recorded because 1,720
+      elements was measured on CH Floor Box 1209, the document in front, and this ran against
+      another one (row 15)
+    positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+      filter-elements-by-id with this phase''s own values. returned describe Func`2, findings
+      2 item(s) [1 beam(s) or brace(s) read; 0 handed in that are not structu..., Structural
+      Framing ''300 x 600mm'' (id 1349410): yz Justificat...], framingCategory 1 item(s) [id
+      -2001320], justifications 1 item(s) [Structural Framing ''300 x 600mm'' (id 1349410):
+      yz Justificat...], mm Func`2, notFraming 0 item(s), read Func`4. inputs came elements
+      from filter-elements-by-id (1). on QY Rig 1209'
+    negative_case: 'run with elementIds=1349408 instead - chosen because it should not contain
+      what this fragment reports - the arrangement was re-made first by running filter-elements-by-id
+      with this phase''s own values. returned describe Func`2, findings 2 item(s) [0 beam(s)
+      or brace(s) read; 1 handed in that are not structu..., Structural Columns ''300 x 450mm''
+      (id 1349408): not structura...], framingCategory 1 item(s) [id -2001320], justifications
+      0 item(s), mm Func`2, notFraming 1 item(s) [Structural Columns ''300 x 450mm'' (id 1349408):
+      not structura...], read Func`4. inputs came elements from filter-elements-by-id (1). on
+      QY Rig 1209'
+    fingerprint: 0bc47b1cc610d7d9
+    built_on:
+      revit_release: '2024'
+      revit_build: 24.3.60.12
+      addin_version: 0.5.0.0
+      addin_hash: 5d9ab12a362000b5
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

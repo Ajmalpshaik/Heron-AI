@@ -2227,7 +2227,7 @@ Other ways to ask: *"reinforce these footings with a bottom and top mesh"* · *"
 
 ### Place hosted family
 
-**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020, 2024).
 
 **What it does:** place doors and windows into walls, skylights and vents into roofs, drains into floors and fittings into ceilings - a hosted family into its host at the points given.
 
@@ -2242,7 +2242,7 @@ Places a hosted family INTO its host at each point given: a door or a window int
 | **You say** | **symbol** - by name, as Revit writes it<br>**points** - points - MILLIMETRES, "x,y,z"; several separated by semicolons - "0,0,0; 5000,0,0"<br>**to room at** - points - MILLIMETRES, "x,y,z"; several separated by semicolons - "0,0,0; 5000,0,0"<br>**hinge at** - points - MILLIMETRES, "x,y,z"; several separated by semicolons - "0,0,0; 5000,0,0"<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**sill height** - text<br>**rotation** - text |
 | **You get** | placed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `PLACE_HOSTED_FAMILY` |
 
 **How to use it**
@@ -2649,7 +2649,7 @@ Other ways to ask: *"which way does this floor span"*
 
 ### Report framing justification
 
-**Usable in a chat.** Proved on a real model on 2026-11-13 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-13 (Revit 2020, 2024).
 
 **What it does:** what justification these beams and braces have - yz, y and z justification, offset values, and start and end level offsets.
 
@@ -2662,7 +2662,7 @@ Reports, for each structural beam and brace handed in, where it sits on its own 
 | **Works on** | what is selected in Revit: elements |
 | **You get** | justifications, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `REPORT_FRAMING_JUSTIFICATION` |
 
 **How to use it**
@@ -3295,7 +3295,7 @@ Other ways to ask: *"cut back these beams 50 mm at the column"*
 
 ### Set framing justification
 
-**Usable in a chat.** Proved on a real model on 2026-11-13 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-13 (Revit 2020, 2024).
 
 **What it does:** beam and brace justification - where structural framing sits on its line: yz, y and z, their offset values, and the start and end level offsets.
 
@@ -3309,7 +3309,7 @@ Sets where structural beams and braces sit on their own line, as the Justificati
 | **You say** | **yz justification** - text; optional, left out means *none*<br>**which end** - text; optional, left out means *both*<br>**y justification** - text; optional, left out means *none*<br>**z justification** - text; optional, left out means *none*<br>**y offset mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**z offset mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**start level offset mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN*<br>**end level offset mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *NaN* |
 | **You get** | changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `SET_FRAMING_JUSTIFICATION` |
 
 **How to use it**
