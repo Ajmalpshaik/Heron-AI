@@ -11,7 +11,7 @@
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
-**THIS CARD IS BLOCKED UNTIL QM1 PASSES.** `CREATE_CONCEPTUAL_FORM` is `DRAFT`, so a chat refuses it
+**THIS CARD IS BLOCKED UNTIL QM1 PASSES.** *(Audit 2026-12-09, A25: no longer blocked - `create-conceptual-form` version 3 is PROVEN, signed Ajmal PS 2026-12-05 on Revit 2024, *S1205N Mass*, with a one-profile extrusion and an open profile as its cases. That proof made no loft, so QM1 to QM4 are still owed.)* `CREATE_CONCEPTUAL_FORM` is `DRAFT`, so a chat refuses it
 ([D-117](../DECISIONS.md)) - every surface, extrusion, loft, sweep and revolve in a mass, adaptive or
 pattern-based family, **Tower 171's glass-mass work included**. The owner chose this on 2026-11-24 (Ajmal: *"A"* -
 say exactly which profile is wrong, and accept the card going back to DRAFT until re-proved). **The quick way
