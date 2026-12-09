@@ -7,7 +7,7 @@
 
 ## Group NJ - parameters out to a CSV and back: `SET_PARAMETER_VALUES_BY_ID` from a file has no run in Revit on record, and what was read off the two cards' code (2026-11-11)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 The round trip a modeller runs every week - parameters out to a spreadsheet, edited, brought back - is two
 cards: `EXPORT_PARAMETERS_TO_CSV` writes the file, and `SET_PARAMETER_VALUES_BY_ID` reads it back through
@@ -67,7 +67,7 @@ DRAFT until NJ10 has been watched end to end.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J8, issue #983). Nothing here has run.* No batch job: every row
+*Written in a cloud session with no Revit (J8, issue #907). Nothing here has run.* No batch job: every row
 edits a file in Excel or Notepad between calls, or needs **Keep**, Undo or a look in Properties. Revit 2024 first,
 a SAVED scratch copy of a sample model with walls and doors, *Ask to Keep* ON (off for NJ12 only), Changes and
 Publish on, files in `%TEMP%\heron-work\nj\`. `SET_PARAMETER_VALUES_BY_ID` reads PROVEN at version 11 today - the

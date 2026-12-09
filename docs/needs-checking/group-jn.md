@@ -8,7 +8,7 @@
 
 ## Group JN - a duct or pipe fitting's own rules checked before it is loaded: `CHECK_FAMILY_STANDARDS` version 4 (2026-10-28)
 
-**Tracked as GitHub issue [#980](https://github.com/Ajmalpshaik/Heron-AI/issues/980) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#902](https://github.com/Ajmalpshaik/Heron-AI/issues/902) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From [row 5b-1346](../fragment-issues/section-5b-rows-1326-1350.md). The fitting method
 ([`mep-fitting-family-creation`](../../brain/skills/mep-fitting-family-creation.yaml), deepened the same day on the

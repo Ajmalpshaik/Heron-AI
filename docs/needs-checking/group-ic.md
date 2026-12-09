@@ -8,7 +8,7 @@
 
 ## Group IC - the visualiser: a whole look in one call, what a look would do, and the method a visualisation artist follows (2026-10-20)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** IC0, IC2, IC4, IC5, IC7 and IC8 are struck: each has a PASS in this file's results tables (Revit 2020, 2026-10-20 and the evening re-runs), and both cards were signed. IC6 and IC10 are re-run on the cards' current versions. IC11 is already struck on main (the issue list is stale on it).
 
@@ -195,7 +195,7 @@ New proof drafts, rolled back, not signed:
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #989). Nothing here was run.* `apply-visual-preset` is PROVEN at version 5, so `batch-prove` answers ALREADY; both rows are a run by hand plus the owner's eyes. Model: the scratch copy of Project1 in `%TEMP%\heron-work\rendering-ib`, **Revit 2020**, view `Heron Frame - Heater` in front.
+*Written in a cloud session with no Revit (J10, issue #987). Nothing here was run.* `apply-visual-preset` is PROVEN at version 5, so `batch-prove` answers ALREADY; both rows are a run by hand plus the owner's eyes. Model: the scratch copy of Project1 in `%TEMP%\heron-work\rendering-ib`, **Revit 2020**, view `Heron Frame - Heater` in front.
 
 **IC6 - Dusk, rolled back, then by hand.** In a command window in the Heron folder, `HERON_CLIENT_ID=heron-pc` set:
 

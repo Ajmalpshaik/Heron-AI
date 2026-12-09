@@ -7,7 +7,7 @@
 
 ## Group NE - a family's 2D linked to a Yes/No by id, and an angle labelled between two planes: `LINK_FAMILY_PARAMETER` version 4 and `LABEL_FAMILY_DIMENSION` version 3 (2026-11-11)
 
-**Tracked as GitHub issue [#979](https://github.com/Ajmalpshaik/Heron-AI/issues/979) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901))).** `LINK_FAMILY_PARAMETER` moved from version 4 (when rows 5b-1497 and 5b-1498 were written) to PROVEN version 7 (2026-11-24, *TRG_Mechanical Equipment_Air Handling Unit_DX_SKM MAH-0202S2*, Revit 2020: one run on the live model, **no Keep or Discard box and nobody looked** - the owner's Ask to Delete switch was off). `LABEL_FAMILY_DIMENSION` is unchanged at version 3 and `SET_FAMILY_TYPE_VALUES` is PROVEN version 8 (2026-12-02, *Heron Prove Unit*, Revit 2020). None of those proofs flexed a kept family or showed which plane turns, so NE7, NE9 and NE3's level negative are still owed - run NE7 on the cards' current versions.
 

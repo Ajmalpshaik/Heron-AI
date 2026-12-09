@@ -7,7 +7,7 @@
 
 ## Group PJ - COPY_ELEMENTS version 6: a copy by an offset asked with the offset alone, the three level values left out - DRAFT until proved (2026-11-21)
 
-**Tracked as GitHub issue [#1201](https://github.com/Ajmalpshaik/Heron-AI/issues/1201) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** on 2026-11-21, on the owner's PC (Revit 2024, the scratch project `roofjoin-oy`), copying one
 roof 30 m along with `offset=0,30000,0` was refused `needs_request_values` until `toLevels`,
@@ -36,7 +36,7 @@ ROLLED BACK unless its row says KEPT. While the card is DRAFT, `revit_change` re
 ([D-117](../decisions/D-117.md)): each run goes through the proving client - a rolled-back preview, or
 `try-once` with the owner's Keep.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1201).** PJ2, PJ3 and PJ4 were already struck from the 2026-11-26 results below. PJ1 is the only item left, and it stays owed for its Revit 2024 half. Nothing was run again.
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #904).** PJ2, PJ3 and PJ4 were already struck from the 2026-11-26 results below. PJ1 is the only item left, and it stays owed for its Revit 2024 half. Nothing was run again.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
@@ -66,7 +66,7 @@ roof by footprint on Level 1, about 8 m deep, saved under `%TEMP%\heron-work\pj`
 3. Select the original and the copy, then type: **"What is the bounding box of these two roofs, in mm?"** (REPORT_BOUNDING_BOX).
    *Pass:* the copy's box 30000 mm further along Y than the original's, the same in X and Z. *Fail:* any other offset, or
    a second copy.
-4. Write release, model, date and both results into the PJ1 row's results; the owner ticks PJ1 in issue #1201.
+4. Write release, model, date and both results into the PJ1 row's results; the owner ticks PJ1 in issue #904.
 
 **Releasing the hold, once PJ1 to PJ4 pass:** the owner removes `proof-held` and sets `heron-status` back
 to PROVEN in the same change, or has `tools/batch-prove.py` write a new proof - never a session, and never

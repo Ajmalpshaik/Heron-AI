@@ -7,7 +7,7 @@
 
 ## Group LE - a steel connection of a named type between beams and columns: `PLACE_STRUCTURAL_CONNECTIONS` (2026-11-01)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"add a base plate connection to these column bases"* and *"put a shear
 plate connection between this beam and column"* - Revit's Steel > Connection (Structure > Connection on 2020).
@@ -53,7 +53,7 @@ Every write here is ROLLED BACK unless the modeller keeps it. The job file is
 
 ### Ready to run (2026-12-09)
 
-Written 2026-12-09 in a cloud session with no Revit (J13, issue #997). **Nothing here was run.** `place-structural-connections` is PROVEN (proof 2026-12-05, S1205 Blank, Revit 2024) - so LE6's LE2 half on Revit 2024 is already that proof. Model: `steel-le` (Group LD's copy saved before any connection, Revit 2020), never a working model. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`.
+Written 2026-12-09 in a cloud session with no Revit (J13, issue #903). **Nothing here was run.** `place-structural-connections` is PROVEN (proof 2026-12-05, S1205 Blank, Revit 2024) - so LE6's LE2 half on Revit 2024 is already that proof. Model: `steel-le` (Group LD's copy saved before any connection, Revit 2020), never a working model. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`.
 
 - **LE1 - Revit 2020, read and arrange.** `python mcp/client/heron_bridge_client.py fragment --in "steel-le" report-structural-connections --set show=types`. Load a base plate and a shear plate type in Connection Settings if missing. Save.
   - PASS: no connection in the model; the loaded types written down. **Type the base plate type's exact name into `tools/jobs/j13-le-steel-le-revit2020-2026-12-09.yaml` (both FILL IN lines) - the one OWNER blank here.**

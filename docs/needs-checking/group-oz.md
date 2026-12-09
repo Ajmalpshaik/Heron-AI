@@ -7,7 +7,7 @@
 
 ## Group OZ - CREATE_SHEETS version 4, the sheets of a table and of typed numbers made by one card: CREATE_SHEETS_FROM_TABLE merged in, with D-193's three rules - DRAFT until proved (2026-11-21)
 
-**Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `create-sheets` is PROVEN at version 6 (signed 2026-11-26, Night Rig 1126, Revit 2020, commit fcc95933). The proof ran typed numbers only, as two placeholder sheets: negative `NoSuchTitleBlockAnywhere` refused with nothing created, positive 2 sheets made and rolled back. It did not run a table, a title block that exists, a refused name, a repeated number, 1,001 rows, a preview, a copy, a kept run, Revit 2025 or a chat. Only OZ2's negative leg is the same; nothing is struck.
 

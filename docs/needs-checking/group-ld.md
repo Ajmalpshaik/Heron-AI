@@ -7,7 +7,7 @@
 
 ## Group LD - which steel connections and connection types a model has: `REPORT_STRUCTURAL_CONNECTIONS` (2026-11-01)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"what steel connections are in this model"* and *"list the connection
 types loaded"* - Revit's Steel > Connection (Structure > Connection on 2020) - beside *"add a base plate
@@ -63,7 +63,7 @@ card. It is a card this group names in passing, not the one its rows prove.
 
 ### Ready to run (2026-12-09)
 
-Written 2026-12-09 in a cloud session with no Revit (J13, issue #997). **Nothing here was run.** `report-structural-connections` is PROVEN at version 2 (proof 2026-12-05, S1205 Blank, Revit 2024) - so LD5's LD2 half on Revit 2024 is already that proof; the rest is owed. Model: `steel-ld` (`%TEMP%\heron-work`, Revit 2020), never a working model. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`. A read: nothing to roll back.
+Written 2026-12-09 in a cloud session with no Revit (J13, issue #903). **Nothing here was run.** `report-structural-connections` is PROVEN at version 2 (proof 2026-12-05, S1205 Blank, Revit 2024) - so LD5's LD2 half on Revit 2024 is already that proof; the rest is owed. Model: `steel-ld` (`%TEMP%\heron-work`, Revit 2020), never a working model. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`. A read: nothing to roll back.
 
 - **LD1 - Revit 2020, by hand.** As the row says: C1, C2, B1 framing into C1, W1 apart on Level 1. **Save a copy as `steel-le` now** (Group LE). Then Structure > Connection: CN1 between B1 and C1, CN2 (base plate) on C2's base. Save. Write down every type in Connection Settings and each connection's Properties.
 - **LD2 - Revit 2020, job file.** `python tools/batch-prove.py tools/jobs/ld-pk-steel-ld-revit2020-2026-11-21.yaml --release 2020 --session <pid>` (written for version 2; its note says what pass looks like).

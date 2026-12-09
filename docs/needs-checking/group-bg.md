@@ -8,7 +8,7 @@
 
 ## Group BG - D-59's second batch: ten more reading tools look inside linked models when asked (2026-09-28)
 
-**Tracked as GitHub issue [#991](https://github.com/Ajmalpshaik/Heron-AI/issues/991) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Written at version 2 of each card (2026-09-28). Every proof on a live card here ran with `includeLinks` false (`linkDocs 0`), so none read a linked model, which is what this group exists to check. Moved on since: `filter-elements-by-type` v3, `select-by-insulation` v3, `select-by-material` v5, `list-grids` v4, `select-openings` v3 (all PROVEN, host-only). Retired on 2026-11-01 (commit d0d7ca68, #777): `select-by-family` into `select-by-parameter-value`, `select-by-level` and `select-without-level` into `filter-elements-by-category`. `select-by-mep-system` and `select-by-phase` are still version 2 (PROVEN 2026-10-18, host-only). Nothing is struck.
 

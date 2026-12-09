@@ -8,7 +8,7 @@
 
 ## Group ER - a picture of a view, handed to the chat: `capture_view` and `revit_view_image` (2026-10-17)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for by the owner on 2026-10-17: a read-only tool that returns a PNG of a Revit view **into the
 chat**, so the AI can check its own work. [D-123](../DECISIONS.md#d-123--a-picture-of-a-view-taken-for-the-chat-and-deleted-is-analyze-and-not-an-export)
@@ -78,7 +78,7 @@ for the session and deleted by name at the end - none is committed.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #989). Nothing here was run.* `capture_view` is the add-in's own, not a card, so no job file can run these: each is a chat run on the PC. Model: a scratch copy only - *Heron Capture Test.rvt* (`%TEMP%\heron-work\group-ip`) on 2020, a scratch copy upgraded into 2024 and 2027 for ER6 and ER10. Ask to Keep: either - nothing here changes the model.
+*Written in a cloud session with no Revit (J10, issue #987). Nothing here was run.* `capture_view` is the add-in's own, not a card, so no job file can run these: each is a chat run on the PC. Model: a scratch copy only - *Heron Capture Test.rvt* (`%TEMP%\heron-work\group-ip`) on 2020, a scratch copy upgraded into 2024 and 2027 for ER6 and ER10. Ask to Keep: either - nothing here changes the model.
 
 | Row | Type in the chat | Look at | Pass | Fail |
 |---|---|---|---|---|

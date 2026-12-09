@@ -19,9 +19,9 @@ Tracked as GitHub issue [#1808](https://github.com/Ajmalpshaik/Heron-AI/issues/1
 
 Tracked as GitHub issue [#1808](https://github.com/Ajmalpshaik/Heron-AI/issues/1808) since 2026-12-04: check RO8 - tick it there.
 
-Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-12-04: check RO2 - tick it there.
+Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-12-04: check RO2 - tick it there.
 
-**Tracked as GitHub issues [#1497](https://github.com/Ajmalpshaik/Heron-AI/issues/1497) (RO1), [#1070](https://github.com/Ajmalpshaik/Heron-AI/issues/1070) (RO2) and [#1808](https://github.com/Ajmalpshaik/Heron-AI/issues/1808) (RO3 to RO8 - under [#950](https://github.com/Ajmalpshaik/Heron-AI/issues/950) from 2026-12-01 to 2026-12-04, moved when rows 5b-1363 and 5b-1365 closed)** - each check is owed under the issue its line names; tick it there when it is done. Every result stays in this file. **2026-12-04 ([row 5b-2156](../fragment-issues/row-5b-2156.md)):** RO1 passed and is struck, so #1497 being closed leaves nothing owed; #1070 was closed with RO2 still owed, so RO2 is held by [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) now, as the line above says.
+**Tracked as GitHub issues [#1497](https://github.com/Ajmalpshaik/Heron-AI/issues/1497) (RO1), [#1070](https://github.com/Ajmalpshaik/Heron-AI/issues/1070) (RO2) and [#1808](https://github.com/Ajmalpshaik/Heron-AI/issues/1808) (RO3 to RO8 - under [#950](https://github.com/Ajmalpshaik/Heron-AI/issues/950) from 2026-12-01 to 2026-12-04, moved when rows 5b-1363 and 5b-1365 closed)** - each check is owed under the issue its line names; tick it there when it is done. Every result stays in this file. **2026-12-04 ([row 5b-2156](../fragment-issues/row-5b-2156.md)):** RO1 passed and is struck, so #1497 being closed leaves nothing owed; #1070 was closed with RO2 still owed, so RO2 is held by [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) now, as the line above says.
 
 **Why:** three rows were found done in code or answered by the owner, with one Revit or PC check still owed that lived only in a row's state cell. The cell is where nobody looks for a run, so each is written here as a check with a pass. **Written in a cloud container with no Revit: nothing here has run.**
 
@@ -40,7 +40,7 @@ Questions 1 to 6 of RO3 to RO8 are the six *NEEDS REAL REVIT* questions of [row 
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #989). Nothing here was run.* **RO2** only, of this group, belongs to #989. `frame-elements-in-camera` is PROVEN (v8) on a project, so this is a chat run, not a job file.
+*Written in a cloud session with no Revit (J10, issue #987). Nothing here was run.* **RO2** only, of this group, belongs to #987. `frame-elements-in-camera` is PROVEN (v8) on a project, so this is a chat run, not a job file.
 
 Any Revit release (write it down). New scratch family from *Metric Generic Model*, one extrusion, saved under `%TEMP%\heron-work`. Ask to Keep **ON**.
 

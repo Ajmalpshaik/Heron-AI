@@ -8,7 +8,7 @@
 
 ## Group FU - one Object Styles row by name: `LIST_CATEGORIES` version 3, `categories` narrows the answer, a missing name gets the nearest names (2026-10-17)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `list-categories` moved from version 3 (when these checks were written) to version 4 and is PROVEN there (2026-11-24, Night Rig 1124, Revit 2024): categories Walls gave 15 style rows, Doors 12, with the negative by tracking. The misspelt-name, nearest-names, family and Revit 2020 cases below were not run on it. FU1 (arrangement) and FU9 (routing words) are unchanged.
 

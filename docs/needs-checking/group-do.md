@@ -8,7 +8,7 @@
 
 ## Group DO - model and file setup: files linked, link paths switched, links' shared coordinates checked, material textures read, unused images found (2026-10-12)
 
-**Tracked as GitHub issue [#991](https://github.com/Ajmalpshaik/Heron-AI/issues/991) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Of the five cards this group named, `unload-links`, `set-link-path-type`, `report-material-textures` and `find-unused-images` were retired on 2026-11-01 (commit d0d7ca68, #777); `check-link-coordinates` is DRAFT at version 2 and `link-files` at version 3 (`reload-links` DRAFT at version 3). DO7 is listed by the issue as settled but is not: two cards were retired without ever being signed, and two are DRAFT again.
 

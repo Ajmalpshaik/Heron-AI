@@ -8,7 +8,7 @@
 
 ## Group JC - Cast Shadows ticked once and copied to other views through a view template: `COPY_GRAPHIC_DISPLAY_OPTIONS` version 1 (2026-10-24)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 A new card, [`copy-graphic-display-options`](../../brain/fragments/copy-graphic-display-options/fragment.yaml),
 written in a cloud session - the dialog and, on the owner's word the same day (*"cover all kind of
@@ -62,7 +62,7 @@ A row that fails stays open; nothing in a row changes to make it pass.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #989). Nothing here was run.* `copy-graphic-display-options` is PROVEN at version 1 (JC8), so a chat change is a normal Keep or Discard; `batch-prove` answers ALREADY. Model: *Heron JC Shadows.rvt* (`%TEMP%\heron-work\group-jc`, scratch, saved), **Revit 2020**. Ask to Keep **ON**.
+*Written in a cloud session with no Revit (J10, issue #987). Nothing here was run.* `copy-graphic-display-options` is PROVEN at version 1 (JC8), so a chat change is a normal Keep or Discard; `batch-prove` answers ALREADY. Model: *Heron JC Shadows.rvt* (`%TEMP%\heron-work\group-jc`, scratch, saved), **Revit 2020**. Ask to Keep **ON**.
 
 | Row | Do / type | Pass | Fail |
 |---|---|---|---|

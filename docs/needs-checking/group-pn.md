@@ -7,7 +7,7 @@
 
 ## Group PN - REPORT_CATEGORY_OVERRIDES version 6: a whole-dialog read that failed says NOT READ, never "shown" or "no override" - DRAFT until proved (2026-11-21)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-1959](../fragment-issues/row-5b-1959.md), issue [#1207](https://github.com/Ajmalpshaik/Heron-AI/issues/1207),
 [D-52](../DECISIONS.md) - a failed read is never a no. In version 5's whole-dialog read (`allCategories` true) a
@@ -28,9 +28,9 @@ runs and Ajmal PS signs (D-30). Rebuild and restart Revit first (`python tools/h
 PowerShell in the Heron folder with `HERON_CLIENT_ID=heron-pc` and `< /dev/null`, and `--session <process id>` when two
 Revits are connected. Read the document name on every reply.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #989).** Nothing is struck. The card is still DRAFT at version 6 with no run of that version; run it after [Group PK](group-pk.md)'s PK7. Nothing was run again.
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #987).** Nothing is struck. The card is still DRAFT at version 6 with no run of that version; run it after [Group PK](group-pk.md)'s PK7. Nothing was run again.
 
-**Read again 2026-12-09 (session A20, a cloud session with no Revit; issue #989).** Since R6 the card was proved at version 6 (`proof:` dated 2026-12-03, Snowdon Towers Sample Architectural, Revit 2024, session 14440) - **with `allCategories` not given, so false**: the whole-dialog read this group checks did not run. PN1 and PN2 stay owed, as written. Nothing was run here.
+**Read again 2026-12-09 (session A20, a cloud session with no Revit; issue #987).** Since R6 the card was proved at version 6 (`proof:` dated 2026-12-03, Snowdon Towers Sample Architectural, Revit 2024, session 14440) - **with `allCategories` not given, so false**: the whole-dialog read this group checks did not run. PN1 and PN2 stay owed, as written. Nothing was run here.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
@@ -59,7 +59,7 @@ Nothing run yet.
 
 ### Ready to run (2026-12-09)
 
-Written by session J24 in a cloud session with no Revit, for issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989). **Nothing here has been run.** PN1 and PN2 are both owed. **No job file:** `report-category-overrides` is PROVEN at version 6 on Revit 2024, so `batch-prove` refuses it (`ALREADY`) without `--release`; and with `allCategories` true its `modelCategoryList` is filled on every view, so the negative can never come back empty (`NEG NOT EMPTY`) - this is a by-hand reading, as PK7 is. It is a read: nothing in the model changes.
+Written by session J24 in a cloud session with no Revit, for issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987). **Nothing here has been run.** PN1 and PN2 are both owed. **No job file:** `report-category-overrides` is PROVEN at version 6 on Revit 2024, so `batch-prove` refuses it (`ALREADY`) without `--release`; and with `allCategories` true its `modelCategoryList` is filled on every view, so the negative can never come back empty (`NEG NOT EMPTY`) - this is a by-hand reading, as PK7 is. It is a read: nothing in the model changes.
 
 **Revit 2020, add-in from `main`** (`python tools/heron-ready.py`, restart Revit). PowerShell in the Heron folder, `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open. Read the document name on every reply.
 

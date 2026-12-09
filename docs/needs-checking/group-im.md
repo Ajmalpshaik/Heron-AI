@@ -8,7 +8,7 @@
 
 ## Group IM - the interior camera inside its room, the close-range picture on the elements' middle, and a sun's time on the site's clock: `FRAME_ELEMENTS_IN_CAMERA` version 4 and `REPORT_RENDER_SETTINGS` version 2 (2026-10-21)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `frame-elements-in-camera` moved from version 3 (written for version 4 on 2026-10-21) to version 8 and is PROVEN there (signed 2026-11-26, Night Rig 1126, Revit 2020): 10 ducts framed south-east with no `shot`, and 7 sheets refused as having no geometry. No interior, close-range or cinematic shot was run. IM0 to IM6 and IM8 are re-run on version 8; IM7 reads sun time and is unchanged.
 
@@ -69,7 +69,7 @@ what that proof ran is NOT sorted here: for the owner.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #989). Nothing here was run.* `frame-elements-in-camera` (v8) and `report-render-settings` (v2) are PROVEN, so `batch-prove` answers ALREADY; every row is a chat run with the owner's eyes. Model: *Cinematic ID Test.rvt* (`%TEMP%\heron-work\cinematic-id`, scratch), **Revit 2020**, on the owner's laptop; *Materials IA Test.rvt* for IM8. **Ask to Keep ON**: look, then **Discard** - except IM2. Select first in Revit, then type.
+*Written in a cloud session with no Revit (J10, issue #987). Nothing here was run.* `frame-elements-in-camera` (v8) and `report-render-settings` (v2) are PROVEN, so `batch-prove` answers ALREADY; every row is a chat run with the owner's eyes. Model: *Cinematic ID Test.rvt* (`%TEMP%\heron-work\cinematic-id`, scratch), **Revit 2020**, on the owner's laptop; *Materials IA Test.rvt* for IM8. **Ask to Keep ON**: look, then **Discard** - except IM2. Select first in Revit, then type.
 
 | Row | Select, then type | Pass | Fail |
 |---|---|---|---|

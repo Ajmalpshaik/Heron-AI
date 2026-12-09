@@ -7,7 +7,7 @@
 
 ## Group CU - a parametric coil spring: swept blend labels, a nested family arrayed up, its last copy locked (2026-10-07)
 
-**Tracked as GitHub issue [#978](https://github.com/Ajmalpshaik/Heron-AI/issues/978) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** CU8 names `PLACE_NESTED_FAMILY`, and the commands CU8 repeats name `place-nested-family` (both now `PLACE_FAMILY_INSTANCES`) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
 
