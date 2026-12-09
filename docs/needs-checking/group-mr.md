@@ -97,3 +97,17 @@ with *Ask to Keep* ON so each change can be read, then **Discard**.
   written with width 12.
 - Then `python brain/heron_validate.py review edit-text-values@2020` (and `find-views@2024`,
   `renumber-sequential@2024`); `accept <card> --release <year> --by "Ajmal PS"` only on your word.
+
+**Also prepared the same day by session J3** (merged from `main`; both kept - where the two differ, use one way per check, not both, since a run record is one per card and release):
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-215.
+
+- **MR8 - `RENUMBER_SEQUENTIAL` v3, `width`, through Keep or Discard.** Revit 2020, a saved scratch copy
+  (never the job model) with at least fourteen placed rooms on one plan. OWNER: name the copy and the plan.
+  *Ask to Keep* ON. Select exactly fourteen rooms, then type:
+  *"Renumber the selected rooms: parameter Name, prefix "Office " with the space, start at 1, width 2."*
+  Press **Keep**, open a room schedule or tag the rooms, and look. Then Undo once.
+  Then the negative: the same selection, *"... width 12"*.
+  Pass: positive `renumbered` 14, names Office 01 ... Office 09, Office 10 ... Office 14 in ONE call, the
+  space after *Office* kept; one Undo takes all 14 back. Negative: `renumbered` 0, nothing written,
+  `widthRefused` naming 12. Fail: `Office1`, `Office 1`, a lost space, or anything written by width 12.

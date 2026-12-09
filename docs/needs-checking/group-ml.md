@@ -75,3 +75,29 @@ column. Every write here is ROLLED BACK unless the modeller keeps it. The job fi
 | **ML5** | *Tread numbers by hand with `validate --write`, rolled back.* S2 (the stair) with `numbers riser`, `reference left`, `displayRule odd`; S1's run with `startNumber 5`, on 2024 and on 2027; S1's run in a section through it; S1's run in `{3D}`; S1's run after ML4's positive was KEPT once with `try-once` in a scratch copy; a multistorey copy of S1 (Modify > Multistory Stairs > Connect Levels, Level 3) in Level 1 and in Level 2 | Two runs numbered as risers, odd only, on the left - **RECORD the Tag Type words** if refused (row 5b-1446); the start at 5 on both releases - **RECORD on 2027 which start Revit used** and whether the stair's own value changed; the section placed or Revit's refusal recorded; 3D refused by name; the kept run *already numbered ... left alone*; the multistorey stair numbered on the level the plan cuts **Reconciled 2026-12-03 (R1, a cloud session, no Revit; issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903)) - the card moved, the item did not:** `PLACE_STAIR_TREAD_NUMBERS` is PROVEN version 1 now (signed on his word, commit 06068f9c, 2026-11-16; proof Revit 2024, *rig*, session 8292, one run numbered, a negative with Railings). The Revit 2027 start number, a section and `{3D}`, and the multistorey copy are not in that proof - still owed. |
 | **ML6** | *Remove a project parameter - ADMIN, by name, THE NEGATIVE FIRST.* With Admin and Changes on: `validate remove-project-parameter --in "params-ml" --allow-publish --write --set "parameterName=HERON_ML_KEEP" --set "confirm=HERON_ML_KEEP" --negative-set "parameterName=HERON_ML_KEEP" --negative-set "confirm=HERON_ML_TEMP"`; then by hand, rolled back, `HERON_ML_TEMP` confirmed, `heron_ml_keep`, `No Such Parameter`, and any name in a family | Negative: removed false, valuesLost 3, alsoAffected the schedule, *"... NOTHING WAS REMOVED."*, both parameters still listed with every value. Positive: removed true, valuesLost 3, *"... deleted from the project with its binding ... Read back: no longer a project parameter."* **RECORD what happened to the "ML Walls" column** (row 5b-1447). The shared one: binding removed, definition kept; the capitals and unknown names refused with the names there are; the family refused naming `DELETE_FAMILY_PARAMETERS` |
 | **ML7** | *The second route.* Modify > Justification on B1, Annotate > Tread Number on S1's run in Level 1, and Manage > Project Parameters > Remove on `HERON_ML_KEEP`, by hand on copies of the same saved files | The same section, the same numbers in the same place, the same list and schedule; one Ctrl+Z takes each run back as one entry |
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1447.
+`REMOVE_PROJECT_PARAMETER` is PROVEN at version 1 (2026-12-05, *S1205 Blank*, Revit 2024) on other cases, and it
+is ADMIN, so no batch sends it. Revit 2024, *params-ml* - the saved scratch project of "The models" above
+(`HERON_ML_TEMP` shared, `HERON_ML_KEEP` not shared, schedule *ML Walls* with a `HERON_ML_KEEP` column).
+Changes ON, and Admin ON in Heron's Settings for ML6 only - the owner turns it on. `$env:HERON_CLIENT_ID="heron-pc"`.
+
+- **ML6 - the D-30 pair, negative first.** In PowerShell in the Heron folder:
+  `python mcp/client/heron_bridge_client.py validate --in "params-ml" --out "%TEMP%\heron-work\j3\ml6.json" --allow-publish --write --set "parameterName=HERON_ML_KEEP" --set "confirm=HERON_ML_KEEP" --negative-set "parameterName=HERON_ML_KEEP" --negative-set "confirm=HERON_ML_TEMP" remove-project-parameter`
+  The fragment name goes LAST: the ML6 row's own line, with the name first, is refused by the client before
+  Revit is asked (*"Which fragment?"*, tried here 2026-12-09). Rolled back.
+  Pass: negative `removed` false, `valuesLost` 3, `alsoAffected` names *ML Walls*, *"... NOTHING WAS REMOVED."*;
+  positive `removed` true, `valuesLost` 3, *"... Read back: no longer a project parameter."*
+  Fail: anything removed on the negative, or a different count.
+- **ML6 - the schedule column, by eye (row 5b-1447's question).** A rolled-back run shows nothing, so in a chat:
+  *"Remove the project parameter HERON_ML_KEEP from this project."* Answer the confirm with the exact name,
+  press **Keep**, open *ML Walls* and look at its columns. Write down, word for word, what Revit showed: the
+  column gone, or still there and empty. Then Undo once, and check the parameter and its three values are back.
+  Then, rolled back, the shared one (`HERON_ML_TEMP`), `heron_ml_keep` and `No Such Parameter`.
+  Pass: what Revit did is written on the row; one Undo brings everything back. Fail: Undo does not bring it back.
+- **ML7 - the second route.** On a copy of *params-ml*: Manage > Project Parameters, pick `HERON_ML_KEEP`,
+  **Remove**. Read Revit's own warning word for word, press OK, open *ML Walls*. Then Ctrl+Z.
+  Pass: the same list and the same schedule as ML6's kept run; one Ctrl+Z takes it back.
+  Fail: Revit's Remove leaves something ML6 did not (or the other way round) - write both down.
