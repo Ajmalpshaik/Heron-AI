@@ -83,6 +83,37 @@ not. Whoever takes them needs an input each answer genuinely depends on:
 | `report-findings` | `whatWasChecked` / the checked set | its result is prose, so the tracked field has to be the sentence, and the sentence must differ per input |
 | `describe-blank-parameters` | `parameterName` | its record already shows the shape - `blank 22, absent 0` against `blank 0, absent 22` - which is a tracking set nobody could record |
 
+## Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit; nothing was run. Nothing above is struck.*
+
+**Read first, found on `main` 2026-12-09:** the chain runner X2 says is missing now exists -
+`tools/run-skill.py` runs a skill's plan whole, both legs, and drafts a proof for a person to sign
+(fragment-proving skill, *Proving a SKILL*). One plan job is on `main`: `tools/jobs/skills/count-elements-plan.yaml`.
+**X4's repair was chosen:** `brain/skills/trace-system.yaml` lines 134-136 - REPORT_FINDINGS removed, the
+owner's answer 2026-12-03 on issue #959. **X5 was re-taken** as `tools/jobs/skills/routing-2026-12-03.json`
+(taken 2026-12-03T15:01Z, 760 fragments). The owner decides whether X4 and X5 are struck on that evidence.
+
+- **X1 / X2 - the model halves and the one plan.** Every `tools/jobs/skills/*-model-half.yaml` dry-runs
+  **REFUSED** today: each still carries `FILL IN` values (category, view, level) nobody has typed. On the PC,
+  with a scratch model open:
+  1. `python tools/run-skill.py tools/jobs/skills/count-elements-plan.yaml --dry-run` - REFUSED until
+     `levelId` (values and negative_values) is typed: a level with the category for the positive, one with
+     none for the negative.
+  2. Type them, run it without `--dry-run`. **PASS:** both legs run to the last step and a draft is written;
+     then `python brain/heron_plan_proof.py accept count-elements --by "Your Name"`. **FAIL:** a leg that
+     stops (NEGATIVE DID NOT RUN), or the negative counting anything.
+  3. For each other skill, type the model's values into its model-half file and
+     `python tools/batch-prove.py tools/jobs/skills/<skill>-model-half.yaml --dry-run`; most steps will say
+     `ALREADY` - that is X2's finding, not a fault.
+- **X3 - one pick (`check-connectivity`, `trace-system`).** In Revit select ONE pipe or duct of a connected
+  run, then run the skill's model half with `start: selected`. **PASS:** the walk starts from that element.
+  **FAIL:** refused for none or several selected - re-pick exactly one.
+- **X4 - nothing to run** unless the owner rejects the repair above; then a plan job for `trace-system`.
+- **X5 - no Revit.** Only if the owner wants a fresh one:
+  `python tools/prove-skill.py --routing-to tools/jobs/skills/routing-2026-12-09.json` (about 25 minutes);
+  compare the index fingerprint before any count. **PASS:** no skill reads `OUT OF DATE`.
+
 ### Ready to run (2026-12-09)
 
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue [#909](https://github.com/Ajmalpshaik/Heron-AI/issues/909). Both checks are on the owner's PC; neither has a NEEDS-CHECKING row of its own, so they are kept here, beside row 146.

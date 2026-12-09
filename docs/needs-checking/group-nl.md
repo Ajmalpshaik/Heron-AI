@@ -115,3 +115,14 @@ record of 2026-11-02, left as it was, whose dry run now reads `REFUSED` for that
 an assembly made and KEPT first, and NL10 leaves one.
 
 **Signed 2026-11-13, as Ajmal PS, on the owner's word** (*"You can sign"*): `set-routing-preference` (NL1, draft c38324d745fc332d) and `create-assembly` (NL9, draft 027246ab0f2d12d1) - `accept` on each, the status flipped to PROVEN. `ADD_PROJECT_PARAMETER` was signed earlier the same day. NL4a's kept half and NL8 stay NOT RUN.
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with **no Revit - NOT RUN**. Nothing above is changed by it.
+
+- **NL4a - the kept half.** `set-routing-preference` is PROVEN now (version 2), so `try-once`'s one-trial guard (D-119) no longer applies: run it from a chat with **Ask to Keep ON**. On the P1102 MEP scratch copy (Revit 2020), select one duct of *Mitered Elbows / Tees* and one of *Radius Elbows / Tees*, then type: *"set the elbow in the routing preferences of these duct types to M_Rectangular Elbow - Radius : 1.5 W"*. Press **Keep**. **Look at** the answer, then Edit > Undo's list. **PASS:** Mitered in `rulesChanged`, Radius in `alreadyCorrect`; ONE undo entry; one Undo puts Mitered's elbow back (read with *"report the routing preferences of these duct types"*). **FAIL:** two undo entries, or Radius reported changed.
+- **NL8 - each yes makes what it is for.** ADMIN card - the owner turns **Admin** and **Changes** on in Settings. First copy `heron-p1102-shared.txt` aside (NL5's copy is `%TEMP%\heron-work\nl\heron-p1102-shared.NL5-copy.txt`). The NL6 positive line (values from `tools/jobs/silent-damage-repairs-nl-2026-11-11.yaml`), three times, rolled back:
+  (a) `python mcp/client/heron_bridge_client.py validate --allow-publish --write add-project-parameter --set "sharedParameterFile=<the prove-1102 file>" --set groupName=HERON --set parameterName=HERON_NL_NEW --set categories=Ducts --set instanceBinding=true --set createMissing=true`;
+  (b) the same with `--set "groupName=HERON NL GROUP" --set parameterName=HERON_NL_NEW2`;
+  (c) `--set createFile=true`, no `createMissing`, `sharedParameterFile` = `heron-nl-new.txt` in the same folder.
+  **PASS:** (a) `bound true` and a finding that the parameter was made in the file and Undo does not take it out; (b) the same and the group named NEW; (c) *"Created a new shared parameter file at ..., as asked. It is a file on disk: Revit's Undo does NOT remove it"*, `bound true`. **FAIL:** `bound true` with nothing written in the file, or no file made in (c). **After:** delete `heron-nl-new.txt` and put NL5's copy back over the real file.

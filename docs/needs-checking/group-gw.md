@@ -52,3 +52,16 @@ toggle ([Group EQ](group-eq.md)).
 | **GW6** | **Revit 2020 and 2024**, the same build: start each, read the warm-up line, run `list-sheets` | 2020-2024 unchanged: the warm-up compiles (its line names the compiler and does **not** say *"in Heron's own load context"* - that branch is the .NET one), and `list-sheets` answers **Proof read 2026-12-03 (R2, a cloud session, no Revit) - RE-RUN ON THE MERGED CARD. list-sheets (DEPRECATED) was merged into find-sheets on 2026-11-01; run it with find-sheets.** |
 | **GW7** | Each .NET release's journal, for the line EQ5 found at 1438: *"Addin's module Microsoft.CodeAnalysis of version 4.8.0.0 conflicts with same preloaded module of version 4.14.0.0"* | Record whether it still appears. Either way it decides nothing - GW1 to GW3 do. Heron's folder still holds 4.8, but the add-in's deps.json no longer lists it, and which of the two Revit reads for that line is not known |
 | **GW8** | **Revit 2025**, when a PC has it - not installed on the owner's laptop | GW1 to GW3 there: 2025 is .NET 8 and has no manifest isolation at all, and the test above ran on .NET 8 against Roslyn 4.13 |
+
+## Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has run. Deploy the add-in from today's `main` (`tools/deploy-addin.ps1`), keep AJ Tools installed, read the add-in log before pressing Heron.
+
+- **GW1** - Revit 2026 on "EQ-2026 Snowdon Towers Sample HVAC". **PASS:** the log's warm-up line ends *"in Heron's own load context"* and names `Microsoft.CodeAnalysis.CSharp 4.8.0.0` from Heron's folder. **FAIL:** *"Fragment warm-up failed"*.
+- **GW2 (on the merged cards)** - `python mcp/client/heron_bridge_client.py fragment --session <pid> --in "EQ-2026 Snowdon Towers Sample HVAC" --set numberOrNameContains=<a word in one sheet's name> find-sheets`, then `... report-level-elevations`. **PASS:** both answer; write both counts. **FAIL:** `operation_failed`.
+- **GW3** - PowerShell: `(Get-Process -Id <pid>).Modules | Where-Object ModuleName -like 'Microsoft.CodeAnalysis*' | Select-Object ModuleName, FileVersion, FileName`. **PASS:** the four 4.8 files from Heron's folder. Paste the table into GW3.
+- **GW4** - one AJ Tools command that compiles or runs C#. **PASS:** it still works. **FAIL:** its own message, recorded.
+- **GW5** - GW1 to GW3 on Revit 2027, "EQ-2027 Snowdon Towers Sample HVAC", with `find-sheets`. **PASS:** the line says *"in Heron's own load context"*, find-sheets answers (17 sheets in 2026-10's copy), the CSharp module from Heron's folder.
+- **GW6** - Revit 2020 and 2024: the warm-up line (it must **not** say *"in Heron's own load context"*) and `find-sheets` as in GW2. **PASS:** compiles and answers.
+- **GW7** - each .NET release's journal: search for *"Addin's module Microsoft.CodeAnalysis of version 4.8.0.0 conflicts"*. Record yes or no - it decides nothing.
+- **GW8** - Revit 2025 is not on this PC: NOT RUN until one has it.

@@ -58,3 +58,33 @@ make only the parts for the rows being run. Everything is on Level 1 and drawn i
 | **EC14** | Part 11: `python tools/batch-prove.py tools/jobs/report-view-settings-2026-10-14.yaml` (put the sheet's name in it first), then read [`brain/proof-drafts/report-view-settings.yaml`](../../brain/proof-drafts/README.md), `accept` and PROVEN as for the others. Then, by hand, apply a view template that includes Detail Level to the plan and ask again through `revit_read` | `REPORT_VIEW_SETTINGS` (FRG-VIEW-140), new - nothing read a view's detail level, visual style, discipline, phase or phase filter, and *"what is the detail level of this view"* reached `PLACE_DETAIL_COMPONENTS`, a write, on the trained search ([row 5b-477](../fragment-issues/section-5b-rows-476-500.md)). Positive (the plan): one row reading exactly the five values set by hand, under the Properties palette's names, then its View Range as the View Range dialog shows it, nothing held by a template; negative (the sheet): `viewSettings` empty, `read` 0, the sheet named in `findings` as having none of the five. After the template: Detail Level marked held by it, the template named, `heldByTemplate` 1, and REPORT_VIEW_TEMPLATE_CONTROL agreeing. Second route: the plan's Properties palette, Graphics and Phasing groups, and View Range > Edit |
 | **EC15** | Part 12: `python tools/batch-prove.py tools/jobs/list-grids-spacing-2026-10-14.yaml`, then read [`brain/proof-drafts/list-grids.yaml`](../../brain/proof-drafts/README.md), `accept` and PROVEN as for the others | `LIST_GRIDS` version 4 (FRG-ELE-023) - the spacing between neighbouring parallel grids. *"what is the distance between these grids"* reached `CREATE_RADIAL_GRIDS`, a write, on the trained search ([row 5b-477](../fragment-issues/section-5b-rows-476-500.md)), and `MEASURE_DISTANCE` measures between bounding boxes. Positive (part 12): `spacings` reads `1 > 2 6000 mm, 2 > 3 7200 mm` and `A > B 8000 mm`, and the version 3 crossings, six of them, still come back; negative (the second project): `spacings` empty - two crossing grids have no spacing. Second route: an aligned dimension from 1 to 2 in the Level 1 plan |
 | **EC16** | Part 13: `python tools/batch-prove.py tools/jobs/select-by-electrical-circuit-none-2026-10-14.yaml`, then read [`brain/proof-drafts/select-by-electrical-circuit.yaml`](../../brain/proof-drafts/README.md), `accept` and PROVEN as for the others | `SELECT_BY_ELECTRICAL_CIRCUIT` version 3 (FRG-MEP-032) - `circuitKind` "none", what no circuit carries. *"which lights are not on a circuit"* reached `CREATE_ELECTRICAL_CIRCUIT`, a write, on the trained search ([row 5b-478](../fragment-issues/section-5b-rows-476-500.md)). Positive (part 13): the uncircuited light and receptacle selected and nothing else, the finding counting them by category, the panel counted apart; negative (the circuited copy): nothing selected. Second route: select each by hand - Modify | Electrical Fixtures shows no Electrical Circuits tab for the two, and the panel schedule lists only the others **Proof read 2026-12-03 (R2, a cloud session, no Revit) - RE-RUN ON VERSION 4. This item names select-by-electrical-circuit version 3; the card has moved on to version 4 (PROVEN 2026-11-26). The proof read for version 4 was not matched to this item's own case, so it is not struck - run it on version 4.** |
+
+## Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit; nothing was run. Nothing above is struck.*
+
+**Read first:** every card here except `set-worksharing-ownership` is PROVEN now, on another model. The job files of
+2026-10-14 named above are stale (a retired setup step, old inputs) - use the files below instead.
+
+- **EC1, EC5, EC6, EC15, EC16 - one job file, Revit 2024, on "Heron Gap Pass Test"** (parts 1, 3, 4, 5, 12, 13)
+  with "Heron Gap Pass Grids Negative" and "Heron Gap Pass Circuited" open beside it:
+  `python tools/batch-prove.py tools/jobs/j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml --release 2024 --dry-run`,
+  then the same with `--session <pid>` in place of `--dry-run`. Each card is PROVEN on Revit 2020, so
+  `--release 2024` runs it as a 2024 entry ([D-131](../decisions/D-131.md)). Before the run type EC6's two
+  `symbol` values (FILL IN - the north arrow and the sprinkler, "Family: Type" from the Project Browser).
+  **PASS / FAIL:** each job's `note:` and the row above. Sign with `python brain/heron_validate.py accept <card> --release 2024 --by "Your Name"`.
+- **EC10** - `set-link-room-bounding` is PROVEN on Revit 2024 (2026-12-03, Snowdon Towers, `changed 1`, read back
+  ON), so a 2024 batch says ALREADY. What is left is EC10's own look: in the chat on the test project, type
+  *"turn room bounding on for link A"* (link A's name from the Project Browser), press **Keep**, then select link A
+  > **Edit Type**. **PASS:** Room Bounding ticked; Undo takes it back. **FAIL:** *no setting could be found* -
+  the card's one unchecked claim failing, a defect.
+- **EC12** - PUBLISH, never in a batch. Reused file:
+  `python tools/batch-prove.py tools/jobs/a-ec-workshared-scratch-revit2024-2026-11-21.yaml --dry-run` prints the
+  `validate --allow-publish ... --write` command; run it by hand with the local copy (part 9) in front, Publish
+  and Changes on, `HERON_CLIENT_ID` set. **PASS:** negative changed 0, refused by name; positive changed 1,
+  *"Heron Test Workset: editable by <me>"*, Collaborate > Worksets agreeing. Then `action=give` by hand.
+- **EC14** - `report-view-settings` is proved by tracking, and EC14's second half is by hand. In the chat:
+  *"what are the view settings of Level 1"* - **PASS:** Fine, Hidden Line, Mechanical, New Construction, Show
+  Complete, nothing held by a template; *"what are the view settings of <the sheet>"* - **PASS:** none of the
+  five. Then apply a view template that includes Detail Level to the plan and ask again - **PASS:** Detail
+  Level held by that template, `heldByTemplate` 1.

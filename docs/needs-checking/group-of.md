@@ -49,3 +49,15 @@ set, one Revit.
 | OF3 | **PASS** - `heron_validate.py draft filter-elements-by-category --from <OF2's record>`: *"build: taken on add-in 0.2.0.0 (file 80819edd3983a0d5), Revit 2024 build 24.3.60.12. The proof on the card records no build for Revit 2024"*. `git diff` on the card: nothing written. The draft is NOT signed - OF5's signature is the owner's |
 | OF4 | **NOT RUN - Revit 2025 is not installed** on this PC (2020, 2024, 2026 and 2027 are). The owner's choice: run it on 2027 or 2026 as "not 2025 as written", or leave it |
 | OF5 | **NOT RUN - needs the owner:** his signature on OF3's draft (it replaces his 2026-11-16 proof of `filter-elements-by-category`), a throwaway add-in change deployed for Revit 2024 only, and a Revit restart |
+
+## Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has run.
+
+- **OF1 (owner's eyes)** - in Revit 2024, Help > About. Compare its build with the add-in log line `Heron loaded. Revit 2024 build <b>, add-in <v> file <h>` (`%LOCALAPPDATA%\Heron\logs\addin-<date>.log`). On 2026-11-16 the log said `24.3.60.12` and the hash matched the DLL.
+  **PASS:** About shows the same build `<b>`. **FAIL:** a different build, or the log says `(not reported)`.
+- **OF4** - Revit 2025 is not on this PC. Owner's choice: run OF1 and OF2 on 2026 or 2027 marked "not 2025 as written", or leave NOT RUN. The run: start that Revit, read the log line, then
+  `python mcp/client/heron_bridge_client.py validate --session <pid> --in "<scratch model>" filter-elements-by-category` with the proof's own values (OF2's line).
+  **PASS:** a different `addin_hash` from 2024's `80819edd3983a0d5`, that release's build string, all four `built_on` fields in the run record.
+- **OF5** - the owner signs OF3's draft (`python brain/heron_validate.py accept filter-elements-by-category --by "Ajmal PS"` - it replaces his 2026-11-16 proof), then a throwaway change in the add-in, rebuild and deploy for Revit 2024 only, restart Revit, and in a chat ask the same thing through `revit_read` (e.g. *"select the walls in Section: OC Section"* on Heron OC Tags).
+  **PASS:** one line under the answer saying the Heron add-in's file changed since; the answer unchanged, nothing refused. Undo the throwaway change and redeploy afterwards.
