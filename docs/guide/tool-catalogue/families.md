@@ -70,7 +70,7 @@
 
 ### Add family connector
 
-**DRAFT - not yet usable in a chat - refused until proved (D-117).**
+**DRAFT - not yet usable in a chat - refused until proved (D-117).** Held on purpose: version 11's proof below (2026-12-09, Revit 2024) is ST1 alone; this card waits on NEEDS-CHECKING Group ST, and ST2 could not be reached on Revit 2024, ST5 reached only the card's earlier refusal (not the new SubTransaction refusals version 11 is about), and no ST row has run on Revit 2020. Promote it onto this proof once ST2 and ST5 have run, or on the owner's word that they cannot be arranged.
 
 **What it does:** put a duct, pipe or electrical connector on this face of the family - or on a flange ring's face, sized by its opening - sized by its parameters.
 
@@ -1376,7 +1376,7 @@ Other ways to ask: *"hide the body in plan views in the family"* · *"set the fa
 
 ### Set family formula
 
-**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020, 2024).
 
 **What it does:** drive this family parameter by a formula, or clear its formula.
 
@@ -1389,7 +1389,7 @@ Gives one parameter of the family open in the Family Editor a FORMULA - "Neck To
 | **You say** | **parameter name** - text<br>**formula** - text |
 | **You get** | formula now, value now, formula set, cleared, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `SET_FAMILY_FORMULA` |
 
 **How to use it**

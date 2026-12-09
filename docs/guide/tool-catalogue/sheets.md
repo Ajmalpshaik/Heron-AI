@@ -221,7 +221,7 @@ Other ways to ask: *"create revisions for the dates on the sheets"*
 
 ### Create sheets
 
-**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020, 2024).
 
 **What it does:** add new sheets to the drawing register.
 
@@ -235,7 +235,7 @@ Creates sheets with the numbers and names given, on a chosen title block. **A SH
 | **You say** | **numbers** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none*<br>**names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""; optional, left out means *none*<br>**title block name** - text; optional, left out means *from the source sheets*<br>**number suffix** - text; optional, left out means *none*<br>**name prefix** - text; optional, left out means *none*<br>**sheets** - text; optional, left out means *none*<br>**preview only** - yes or no - true or false; optional |
 | **You get** | created, numbered as, named as, values set, preview, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `CREATE_SHEETS` |
 
 **How to use it**

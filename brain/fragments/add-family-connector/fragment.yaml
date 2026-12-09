@@ -27,9 +27,14 @@ risk: MODIFY
 # refused and rolled back with the connector. Whether that tie case can be
 # reached at all is not known. No connector and no reason, and a size read
 # back wrong, still throw - they would mean Revit misbehaved. Version 10 was
-# PROVEN (the proof block below, kept as the record of what it proved); its
-# C# moved, so it is DRAFT until NEEDS-CHECKING Group ST is run (D-30).
-# Compiled for 2020 to 2027, never run in Revit.
+# PROVEN; its C# moved, so version 11 was DRAFT until NEEDS-CHECKING Group ST
+# ran (D-30). VERSION 11 SIGNED, HELD AT DRAFT 2026-12-09: the proof below is
+# a Revit 2024 run on ST Connector 1209 (a scratch copy of RI Connector
+# Scratch 2): ST1's pipe leg made the round 60 mm Domestic Cold Water
+# connector tied to Stub Dia, its negative facing=up made nothing - signed by
+# Ajmal PS on his word in the local proving session ("You can make it
+# proven"). ST3 and ST4 refused as written with no throw. It is held, not
+# promoted, because Group ST is not all run - see `proof-held:`.
 #
 # VERSION 10 (2026-11-29) - THE FACE MAY BE TAKEN FROM THE FORM ITSELF, NO
 # PLANE NEEDED. The owner's preference, 2026-11-29: a connector belongs on the
@@ -355,10 +360,17 @@ contract:
     - name: findings
       type: IList<string>
 
+proof-held: >
+  version 11's proof below (2026-12-09, Revit 2024) is ST1 alone; this card
+  waits on NEEDS-CHECKING Group ST, and ST2 could not be reached on Revit
+  2024, ST5 reached only the card's earlier refusal (not the new
+  SubTransaction refusals version 11 is about), and no ST row has run on
+  Revit 2020. Promote it onto this proof once ST2 and ST5 have run, or on
+  the owner's word that they cannot be arranged.
 proof:
-  date: '2026-11-30'
+  date: '2026-12-09'
   by: Ajmal PS
-  model: RI Connector Scratch 2 (1,523 elements), Revit 2020, session 46220
+  model: ST Connector 1209 (1,751 elements), Revit 2024, session 72052
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
     the transaction group ROLLED BACK afterwards. returned along Func`3, alsoJoined 0, atSaid
     , axisOf Func`2, chosen Tuple`3, connector pipe connector, Domestic Cold Water, round
@@ -384,40 +396,41 @@ proof:
     ReturnAir, ReturnAir), (duct, ExhaustAir, ExhaustAir), ...], unlessNone Func`2. inputs
     came facePlane not given - "", the card''s own default (optional); system as given; sizeParameters
     as given; form as given; facing as given; at not given - "none", the card''s own default
-    (optional). on RI Connector Scratch 2'
-  negative_case: 'run with facing=up, form=06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84,
-    sizeParameters=Stub Dia, system=Domestic Cold Water instead - chosen because it should
-    not contain what this fragment reports - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned along Func`3, alsoJoined 0, atSaid
-    , axisOf Func`2, chosen Tuple`3, connector , dbNamespace Autodesk.Revit.DB, face (null),
-    faceFromForm , faceIn (null), faceName , facesIntoBody 0, facesLeftOut 0, facesNotAt 0,
-    facingSaid up, findings 1 item(s) [Nothing was made. No flat face of an extrusion 06ccb2eb-ec69...],
-    flags BindingFlags, formSaid 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84, halfMillimetre
-    0.00164041994750656, invariant CultureInfo, isLength Func`2, kindOf Func`2, mm Func`2,
-    notAFamily false, notOffered 2 item(s) [UndefinedSystemType, Undefined], oneMillimetre
-    0.00328083989501312, ownName Func`2, pointing Func`2, refused Nothing was made. No flat
-    face of an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84 points up, so there
-    is no face of it to take the connector that way. Give facing= the way its end or port
-    face points, or facePlane the plane that face lies on., revitAssembly RuntimeAssembly,
-    sameKind Func`3, shownAs 6 entry(ies), sideStep The way round it: a thin solid joined
-    or cut with nothing - 1 mm deep, sized to the flange or port, one face on the plane and
-    the rest inside the body - takes the connector, because a form''s own face is used before
-    a joined one. EXTRUDE_BETWEEN_PLANES makes one., sizeSpecOf Func`2, sizedBy 0 item(s),
-    sizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], spaced Func`2, squash Func`2, systems
-    31 item(s) [(duct, SupplyAir, SupplyAir), (duct, ReturnAir, ReturnAir), (duct, ExhaustAir,
-    ExhaustAir), ...], unlessNone Func`2. inputs came facePlane not given - "", the card''s
-    own default (optional); system as given; sizeParameters as given; form as given; facing
-    as given; at not given - "none", the card''s own default (optional). on RI Connector Scratch
-    2'
+    (optional). on ST Connector 1209'
+  negative_case: 'run with system=Domestic Cold Water, form=06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84,
+    facing=up, sizeParameters=Stub Dia instead - chosen because it should not contain what
+    this fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned along Func`3, alsoJoined 0, atSaid , axisOf Func`2, chosen
+    Tuple`3, connector , dbNamespace Autodesk.Revit.DB, face (null), faceFromForm , faceIn
+    (null), faceName , facesIntoBody 0, facesLeftOut 0, facesNotAt 0, facingSaid up, findings
+    1 item(s) [Nothing was made. No flat face of an extrusion 06ccb2eb-ec69...], flags BindingFlags,
+    formSaid 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84, halfMillimetre 0.00164041994750656,
+    invariant CultureInfo, isLength Func`2, kindOf Func`2, mm Func`2, notAFamily false, notOffered
+    2 item(s) [UndefinedSystemType, Undefined], oneMillimetre 0.00328083989501312, ownName
+    Func`2, pointing Func`2, refused Nothing was made. No flat face of an extrusion 06ccb2eb-ec69-4e7c-a18f-49438158654c-00000a84
+    points up, so there is no face of it to take the connector that way. Give facing= the
+    way its end or port face points, or facePlane the plane that face lies on., revitAssembly
+    RuntimeAssembly, sameKind Func`3, shownAs 6 entry(ies), sideStep The way round it: a thin
+    solid joined or cut with nothing - 1 mm deep, sized to the flange or port, one face on
+    the plane and the rest inside the body - takes the connector, because a form''s own face
+    is used before a joined one. EXTRUDE_BETWEEN_PLANES makes one., sizeSpecOf Func`2, sizedBy
+    0 item(s), sizes 1 item(s) [Autodesk.Revit.DB.FamilyParameter], spaced Func`2, squash
+    Func`2, systems 31 item(s) [(duct, SupplyAir, SupplyAir), (duct, ReturnAir, ReturnAir),
+    (duct, ExhaustAir, ExhaustAir), ...], unlessNone Func`2. inputs came facePlane not given
+    - "", the card''s own default (optional); system as given; sizeParameters as given; form
+    as given; facing as given; at not given - "none", the card''s own default (optional).
+    on ST Connector 1209'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2020'
-    revit_build: 20191106_1200(x64)
-    addin_version: 0.3.0.0
-    addin_hash: ee1c3ab736ec7493
-  fingerprint: e26938d28a2b403d
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 9c6ad9c6250aac5f
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
