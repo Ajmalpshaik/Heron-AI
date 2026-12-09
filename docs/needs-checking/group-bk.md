@@ -43,3 +43,24 @@ closed for the deploy, and the Claude app restarted so the chat loads the new to
 **What cannot be answered here.** Every row needs a Revit. What was checked without one: the add-in compiles on
 2020 to 2027, and `tests/test_companion.py`, `test_tool_registry.py`, `test_mcp_serves.py` and
 `test_paths.py` pass.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check above is still owed; write each result in its row above.*
+
+**Setup:** the add-in deployed with Revit closed, the Claude app restarted; Revit 2024 on a test copy (OWNER: which - *heron ai bulding* copy or `Snowdon-scratch_ajmal.al`); Heron connected. BK3 is Revit 2020. BK14 only on the laptop with the Store Claude. BK12 has no batch job: both its cards are PROVEN, so `batch-prove` would report ALREADY - it is run through the Companion table as below.
+
+| # | Type or do | Look at | PASS / FAIL |
+|---|---|---|---|
+| BK1 | New chat: *"open the Heron Companion"*; then press **Heron** to disconnect | Browser page; chat reply; `%LOCALAPPDATA%\Heron\live` | PASS: page **Connected**, Revit 2024, model and view named; reply 1-2 lines with no address; after disconnect, within about a second the page says not connected and no live file for that Revit. FAIL: an address in the reply, or the page stays Connected |
+| BK2 | Select 3 ducts; then Esc | The page | PASS: **3 - Ducts 3** within a second, then **0**. FAIL: the old 3 stays |
+| BK3 | BK1 and BK2 in Revit 2020; then 5 idle minutes | The page; the live file's modified time | PASS: same answers; the time does not move. FAIL: it moves while idle |
+| BK4 | Window-select about 5,000 elements on a busy MEP level; then close the model | Revit's feel; the page | PASS: no pause beyond Revit's own; page says only the first 5,000 were sorted; after close the model is no longer named. FAIL: a pause, or the name stays |
+| BK5 | Close the chat that opened the page. Negative while a chat runs: paste the page's first `?pair=` address from history into a private window | The page | PASS: page grey within about 3 s saying the chat closed; the private window reads *link already used or too old*. FAIL: page still live |
+| BK7 | Press **Companion** on the Heron tab with a chat running; then with every chat closed | Browser; Revit message | PASS: page opens showing this Revit; with no chat, a Revit message and nothing opens |
+| BK8 | Arrow under Companion > **Turn Companion off**; ask *"how many ducts"*; ask *"open the Heron Companion"*; turn it back on | Button, page, replies | PASS: button grey *Companion off*, page stops within about 2 s, the count still answers, the open request says it is off; back on it is orange and opens. FAIL: the page keeps updating while off |
+| BK9 | Page open: *"how many ducts are there"*; Changes off in Settings, then *"colour the ducts red in this view"* | *What the chat asked Heron to do* list | PASS: a line with time, tool, first line, **OK**; the second line reads **refused**. FAIL: the refused one shows OK |
+| BK10 | Changes ON: *"make the Ducts category red in this view"*; on the page change both swatches to blue, **Apply again**; Edit > Undo list. Negative: *"colour only the selected ducts red"* | Revit view; page table; Undo list | PASS: red, then blue; ONE Heron entry in Undo; the selected-ducts change shows no table. FAIL: two Undo entries, or a table for the selection change |
+| BK11 | *"give me the FCUs with their Mark and Comments in a table"*; type a Comment on two units, **Apply 2 change(s)**; Undo list. Negative: change one unit's Mark by hand in Revit, edit that unit on the page, Apply | Table; Properties; Undo list | PASS: both Comments in Revit, ONE Undo entry; the stale edit changes **nothing**, its cell red *changed in Revit since the table was read*. FAIL: the stale edit written. OWNER: the model must have FCUs |
+| BK12 | Same table as BK11 (it is `read-element-table` and `set-parameter-values-by-id`): compare three rows with Revit's Properties palette; write one value and read it back; include a type parameter | Properties palette; the table | PASS: three rows match Properties; the write reads back; the type parameter is grey (not editable); BK11's stale row wrote nothing. FAIL: a mismatch, or a type parameter editable |
+| BK14 | Laptop only (Store Claude). Re-press after the D-136 add-in is deployed: a chat with the Companion on, press **Companion** on the Heron tab; from your own terminal `dir %TEMP%\Heron\companion` | Browser; folder | PASS (on D-136's code): the page opens and `chat-<pid>.json` is in `%TEMP%\Heron\companion`. FAIL: *no Claude chat with Heron is running* - the same as [HF4](group-hf.md); record both rows together |

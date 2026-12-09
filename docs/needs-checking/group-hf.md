@@ -133,3 +133,15 @@ backup in `%APPDATA%\Heron\backup`, since there was none.
 ### 2026-11-16: HF8, the chat's setting
 
 HF8 is not about D-135. It is here because [Q-61](../open-questions/tier-2.md), which asked which setting a modeller's chat should run, pointed at this group when the office PC was retired (HF5). The owner answered it on 2026-11-16 - *"go with you suggetions"* - with a recommendation that is not yet timed, and HF8 is the timing it owes.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check below is still owed; write each result in its row above.*
+
+| # | Do | Look at | PASS / FAIL |
+|---|---|---|---|
+| HF3 (second half) | On the laptop, a chat: *"make a loads report for this project"* (OWNER: which scratch project), then any other Heron question | From your own terminal (not Claude's): `dir %USERPROFILE%\.heron\knowledge\projects` and `dir %USERPROFILE%\.heron\audit`; and the Store copy's `Heron\knowledge` and `Heron\audit` | PASS: a new run under `.heron\knowledge\projects` and new lines in `audit-brain-<month>.jsonl`; the copy's two folders unchanged in count and size. FAIL: anything new in the copy |
+| HF4 | The add-in rebuilt from D-136's change and deployed; start Revit yourself (never from Claude's shell); a chat with the Companion on; press **Companion** on the Heron tab. Negative: close every chat and press it again | Browser; `dir %TEMP%\Heron\companion` | PASS: the page opens; `chat-<pid>.json` in `%TEMP%\Heron\companion`; the negative says *No Claude chat with Heron is running on this PC* and opens nothing. FAIL: the old *no chat running* while a chat is open (row 5b-1100 again). Record with [BK14](group-bk.md) |
+| HF5 | Needs a PC whose Claude is NOT the Store build - none is named since the office PC was retired | - | Blocked - say NOT RUN until the owner names a PC |
+| HF6 | Not a check: the owner decides whether to delete the Store copy's `Heron\knowledge` and `Heron\audit`, only after HF3 passes in full | - | The owner's word, written in the row |
+| HF8 | Two chats on the laptop, same day, same Revit and Heron. Chat 1 at effort **high**, fast mode on where offered; chat 2 at effort **xhigh**. Each, from an empty family file, the same request typed word for word (OWNER: the family to build). Then for each: `python tools/time-family-build.py CHAT.jsonl --audit AUDIT` | Each chat's figures as the tool prints them; each family's forms, parameters and types read back | PASS: the high chat quicker request-to-finish and the two families the same. FAIL: no quicker, or the families differ. Write each chat's model, effort and fast-mode setting as the app showed them |
