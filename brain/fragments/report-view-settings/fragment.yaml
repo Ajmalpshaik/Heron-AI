@@ -314,6 +314,16 @@ utterances:
   # retired and nothing declared, it reached MOVE_VIEW_CUT_PLANE - a write
   # answering a question (D-86).
   - where does section 3 cut
+  # DECLARED 2026-12-09 (row 5b-2217, session K11). A view template is a view,
+  # named by its name like any other, and this card reads its Discipline the
+  # way it reads a view's. The row's own words, "which discipline is the
+  # template set to", reached CREATE_VIEW_TEMPLATE_FROM_VIEW, a change
+  # answering a question (D-86); they hold "set", which this card's words may
+  # not hold (tests/test_read_view_scale.py), and they still reach that change
+  # asked plain. This line moved one other template-discipline question here
+  # - tests/data/routing-sentences-2026-12-09-k11.yaml, lexical, main against
+  # the branch, 0 bad moves. Not checked in Revit on a template named directly.
+  - which discipline is the view template
   #
   # "what scale is this view" IS NOT DECLARED, ON PURPOSE, as READ_VIEW_SCALE
   # did not declare it. Declared here the same day, it took seven of the ten

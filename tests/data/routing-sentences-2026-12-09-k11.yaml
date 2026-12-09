@@ -1,0 +1,50 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - row
+# 5b-2217 (issue #956), session K11. Read by tools/score-routing.py
+# --sentences, main against the branch. Never reworded to buy back a rank: a
+# sentence here is the instrument. The row's question held to the read that
+# prints a view's or a named template's Discipline, its other wordings held
+# off a write, the template writes that must keep their own, and the row's
+# instruction kept neutral - the tool that sets a template's Discipline is
+# draft pull request #1961, not on main.
+groups:
+  - group: a view template's discipline, asked (row 5b-2217)
+    expect: want REPORT_VIEW_SETTINGS
+    sentences:
+      - which discipline is the template set to
+  - group: the same question in other words, never a write
+    expect: not-a-write
+    sentences:
+      - what discipline is the view template
+      - which discipline does this view template use
+      - what is the discipline of the mechanical plan template
+      - is the template set to coordination discipline
+      - what discipline is the hvac floor plan template
+  - group: the view settings read keeps its own
+    expect: want REPORT_VIEW_SETTINGS
+    sentences:
+      - what discipline is this view
+      - what is the detail level of this view
+      - which phase filter does this view use
+  - group: the template control read keeps its own
+    expect: want REPORT_VIEW_TEMPLATE_CONTROL
+    sentences:
+      - which view template is controlling this view
+      - what does this view template control
+      - which settings are locked by the template
+  - group: the template writes keep their own (changes asked for)
+    expect: want CREATE_VIEW_TEMPLATE_FROM_VIEW
+    sentences:
+      - create a view template from this view
+      - make a template from this plan
+      - save this view's settings as a view template
+  - group: the template include list write keeps its own
+    expect: want SET_VIEW_TEMPLATE_CONTROL
+    sentences:
+      - include this setting in the view template
+      - exclude a parameter from the view template
+  - group: the row's instruction - its tool is draft PR #1961, not on main
+    expect: neutral
+    sentences:
+      - make the hvac floor plan template coordination discipline
+      - set the template discipline to mechanical
+      - change the view discipline to coordination
