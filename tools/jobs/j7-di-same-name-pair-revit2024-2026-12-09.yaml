@@ -1,0 +1,48 @@
+# J7 2026-12-09 - NEEDS-CHECKING Group DI, row DI6 (issue #982). Session J7 (cloud, no Revit).
+# NOT RUN IN REVIT. Written from group-di.md, report-parameter-inventory-v2-2026-10-12.yaml and the card
+# report-parameter-inventory (PROVEN v3, signed on Revit 2020). Nothing here is signed or promoted.
+#
+# WHAT IT SETTLES: DI6 - an element carrying two parameters of the same name (one shared) and a tag,
+# read on Revit 2024 and 2027. The card is PROVEN on 2020, so this runs with --release (D-131).
+#
+# MORNING-RUN NOTE
+#   Scratch model : OWNER - a test copy of a model whose element carries a same-name pair (one shared) and
+#                   at least one tag. The 4355 units of DI7 had one ("Equipment Tag" x2) - but a 4355
+#                   model is a working project: use a SAVED COPY, never the file itself. Read only.
+#   Revit release : 2024, then 2027 (same file, --release 2027)
+#   Ask to Keep   : OFF          Publish : OFF (a read; nothing changes)
+#   Command       : python tools/batch-prove.py tools/jobs/j7-di-same-name-pair-revit2024-2026-12-09.yaml --release 2024 --dry-run < /dev/null
+#                   python tools/batch-prove.py tools/jobs/j7-di-same-name-pair-revit2024-2026-12-09.yaml --release 2024 --session <pid> < /dev/null
+#   Then          : python brain/heron_validate.py review report-parameter-inventory@2024
+#   SAME RECORD   : j7-ek-link-ids (EK5/EK9) also writes report-parameter-inventory@<release>. Run ONE per
+#                   release, or add --replace to the second knowing it replaces the first record.
+#
+# OWNER blanks: 3 - the model title and the two element ids below.
+
+model: "OWNER: test copy with a same-name shared pair and a tag - Revit 2024 / 2027"
+
+defaults:
+  # OWNER: the model's title as Revit shows it, so the run reads that document and no other.
+  in: "OWNER-MODEL-TITLE"
+
+jobs:
+  - fragment: report-parameter-inventory
+    expect: sameNameTwice
+    set:
+      # OWNER: the id (Manage > IDs of Selection) of ONE element carrying the same-name pair and a tag.
+      elementIds: "OWNER-ID-WITH-PAIR"
+      sampleOnly: "true"
+      includeTypeParameters: "true"
+      fullRecord: "true"
+      includeTags: "true"
+    negative-set:
+      # OWNER: the id of an element of a DIFFERENT family with no same-name pair and no tag (DI2 used a louvre).
+      elementIds: "OWNER-ID-NO-PAIR"
+      sampleOnly: "true"
+      includeTypeParameters: "true"
+      fullRecord: "true"
+      includeTags: "true"
+    note: >
+      The negative changes only the element. Positive: sameNameTwice names the pair with both GUIDs, each
+      with its own value, and tagsFound above 0. Negative: sameNameTwice empty, tagsFound 0, the record
+      still written whole (it is accounting).

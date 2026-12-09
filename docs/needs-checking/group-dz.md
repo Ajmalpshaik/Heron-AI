@@ -43,3 +43,37 @@ the branch.
 | **DZ7** | After the merge, on the live Heron: `heron_lookup` with *"what colour are the lines in this family"*, *"what colour is the signature subcategory"*, *"what line weight is the hidden lines subcategory"* and *"list the object styles in this family"* | each answered LIST_CATEGORIES - a READ - not a write |
 | **DZ8** | DZ2 on **Revit 2024** and **2027** | the same answers - compiled on all eight, run on none **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 4.** `LIST_CATEGORIES` moved on since this check was written. The version 4 proof is a Revit 2024 project read of Walls; this item's family or project case was not run on it. |
 | ~~**DZ9**~~ | The signature, on the owner's word only, after DZ2 to DZ6 — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | `python brain/heron_validate.py accept list-categories --by "Ajmal PS"` Struck… |
+
+### Ready to run (2026-12-09)
+
+Written by J10 in a cloud session with no Revit - **nothing here has been run.** `list-categories` is
+PROVEN at version 4 on Revit 2024 (a project read of Walls). All of this is reading: no Keep box.
+
+- **DZ1 - arrange on Revit 2020, by hand.** "Heron Object Styles Test" (Metric Generic Annotation; in Object
+  Styles make subcategory *Signature*, 0,0,255, weight 2, Solid) and "Heron No Subcategory Test" (Metric
+  Generic Model, nothing under Generic Models). Write down both Object Styles rows before the run.
+- **DZ2 and DZ8 (2027) - the job file, proof on another release.** Both families open in Revit 2020:
+
+  ```bash
+  python tools/batch-prove.py tools/jobs/list-categories-object-styles-2026-10-14.yaml --release 2020 --dry-run
+  python tools/batch-prove.py tools/jobs/list-categories-object-styles-2026-10-14.yaml --release 2020 --session <pid>
+  ```
+
+  The same with `--release 2027` in Revit 2027, if it is on the PC. **Pass:** positive `familySubcategories` 1
+  and the row *Generic Annotations > Signature | 0,0,255 | 2 | - | Solid*; negative `familySubcategories` 0
+  and no *Generic Models >* row. `NEG NOT EMPTY` naming only `names`, `bindable` or `objectStyles` is the
+  known always-filled case (row 5b-630) - read the two numbers above, they decide.
+  **DZ8 on Revit 2024** (the proof's own release - `batch-prove` says ALREADY): the same two families made
+  in 2024, then in the chat *"List the object styles in this family"* in each. **Pass:** the same rows.
+- **DZ3 - a look.** Object Styles > Annotation Objects in "Heron Object Styles Test" against DZ2's two rows.
+  **Pass:** weight, colour and pattern identical.
+- **DZ4, DZ5, DZ6 - a scratch project, in the chat.** *"List the categories and their object styles in this
+  project."* then *"... with every subcategory."* **Pass (DZ4):** one row per category, no " > " row, the
+  first line saying how many subcategories were left out - write the reply's length. **(DZ5):** Walls >
+  Common Edges and Doors > Frame/Mullion listed, a cut number for Walls, "-" for Generic Annotations.
+  **(DZ6):** DZ4's row count equals Model + Annotation + Analytical Model + Imported rows in Object Styles;
+  a difference is written down with the tab it sits on.
+- **DZ7 - routing, on the live Heron.** In the chat type each, and see which tool answers (no Revit change
+  should be offered): *"what colour are the lines in this family"*, *"what colour is the signature
+  subcategory"*, *"what line weight is the hidden lines subcategory"*, *"list the object styles in this
+  family"*. **Pass:** each answered by LIST_CATEGORIES, a read. **Fail:** a write offered.

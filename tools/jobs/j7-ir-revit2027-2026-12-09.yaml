@@ -1,0 +1,53 @@
+# J7 2026-12-09 - NEEDS-CHECKING Group IR, row IR13's 2027 half: IR2 and IR12 (issue #981), on Revit 2027.
+# Session J7 (cloud, no Revit). NOT RUN IN REVIT. EVERY RUN IS ROLLED BACK (batch-prove never keeps).
+# IR2's job from set-family-connector-ticks-2026-10-22.yaml with the family named from group-ir.md's
+# 2026-10-24 results ("Heron Connector Ticks Test") instead of FAMILY-TITLE. set-family-connector-roles
+# (PROVEN v10) and report-family-connectors (PROVEN v3) were proved on Revit 2024 only - so on 2027
+# each runs only with --release 2027. IR6 and the 2024 runs: group-ir.md, "Ready to run".
+#
+# MORNING-RUN NOTE
+#   Scratch model : Heron Connector Ticks Test - IR1's family (Metric Mechanical Equipment.rft): two
+#                   Sanitary pipe connectors on "Outlet Face" and "Inlet Face", a Supply Air duct
+#                   connector on "Duct Face". The 2020 copy is in %TEMP%\heron-work\group-ir; open a
+#                   COPY in 2027 (it upgrades) - never the owner's families.
+#                   Also open: one family with NO connector, for report-family-connectors' negative.
+#   Revit release : 2027
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j7-ir-revit2027-2026-12-09.yaml --release 2027 --dry-run < /dev/null
+#                   python tools/batch-prove.py tools/jobs/j7-ir-revit2027-2026-12-09.yaml --release 2027 --session <pid> < /dev/null
+#   Fill first    : every "# OWNER:" line. The dry run does not catch a placeholder left in.
+#   Afterwards    : the pipe boxes unticked (rollback has failed on this PC before, BD1).
+model: "Heron Connector Ticks Test (scratch family from Metric Mechanical Equipment.rft), Revit 2027"
+
+defaults:
+  in: "Heron Connector Ticks Test"
+  setup: []
+  write: true
+
+jobs:
+  # IR2 on 2027.
+  - fragment: set-family-connector-roles
+    expect: changed
+    set:
+      connectors: "Outlet Face, Inlet Face"
+      settings: "allowSlopeAdjustments=yes"
+      primary: ""
+      links: ""
+    negative-set:
+      connectors: "Duct Face"
+      settings: "allowSlopeAdjustments=yes"
+      primary: ""
+      links: ""
+    note: >
+      Positive: changed 2, "Allow Slope Adjustments no -> yes"; connectorReport
+      "slope adjustments allowed" on both pipe connectors. Negative: refused
+      "... is a duct connector - Allow Slope Adjustments is a pipe
+      connector's", changed empty.
+
+  # IR12 on 2027: a read, so nothing to roll back.
+  - fragment: report-family-connectors
+    write: false
+    negative-in: "NO-CONNECTOR-FAMILY"   # OWNER: title of a family open with no connector (a new Metric Generic Model)
+    note: >
+      Positive: both pipe rows carry the slope box ("no slope adjustments"),
+      the duct row nothing of it. Negative: no connector row.

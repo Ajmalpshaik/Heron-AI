@@ -45,6 +45,17 @@ every command line.
 | **FE8** | FE2 on **Revit 2024** and **2027** | The same answers. Compiled on eight releases here; what Revit DOES was measured on none |
 | ~~**FE9**~~ | The signature, on the owner's word only, after FE2 to FE7 | `python brain/heron_validate.py accept set-parameter-values-by-id --by "Ajmal PS"` - and only then may the card go back to PROVEN **STRUCK 2026-12-03 (R2, a cloud session, no Revit) - the sign step is done: set-parameter-values-by-id is PROVEN at version 11, signed by Ajmal PS on 2026-11-24 (Revit 2020), positive and negative on the card - FE2 to FE7 stay as their rows say; nothing was run again** |
 
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run. `set-parameter-values-by-id` is PROVEN at version 11, signed on Revit **2024** - so FE2 on 2020 and 2027 runs with `--release`, and on 2024 it answers ALREADY. All on **Heron Keep Face Test** (FE1).
+
+- **FE1** - by hand, Revit 2020, exactly as the row says. **Pass:** Properties shows Wall Width 260 for BOX-OUT and BOX-MID; the grid-to-outside-face dimension written down.
+- **FE2** - job file [`keep-face-scratch-2026-10-17.yaml`](../../tools/jobs/keep-face-scratch-2026-10-17.yaml), reused (its `rows` and `keepFace` are version 11's inputs): `python tools/batch-prove.py tools/jobs/keep-face-scratch-2026-10-17.yaml --release 2020 --dry-run < /dev/null` (J7 read: `1 job(s): 1 WOULD RUN`), then without `--dry-run`. **Pass:** as the row - `movedBackMm` 77.75, `offByMm` 0; the negative (BOX-MID) refused, *none of the three signs*. **Fail:** any other verdict, or BOX-OUT not 260 afterwards.
+- **FE3** - chat, Ask to Keep **on**. Select BOX-OUT. Type: *"Set Wall Width of BOX-OUT to 100, keeping its outside face where it is."* Press **Keep**. **Pass:** FE1's dimension unchanged to the millimetre, Wall Width 100, **one** `Heron: ...` entry in the Undo list; Ctrl+Z once puts value **and** position back. **Fail:** the dimension moved, or two undo entries.
+- **FE4** - *"Set Wall Width of BOX-OUT to 100."* (no face). **Pass:** both faces move 77.75 mm, nothing moved, no `keepFace` in `resultJson`. Ctrl+Z.
+- **FE5** - *"Set the Height of BOX-OUT to <a new value>, keeping its bottom face in the South elevation where it is."* **Pass:** bottom where it was. Then *"... keeping its left face in No Such View"*: nothing written, the view named. Ctrl+Z.
+- **FE6** - pin BOX-OUT, FE3's sentence; then *"... keeping its left face"* with no view; then BOX-OUT in a model group, FE3's sentence. **Pass:** each refused in words - pinned, needs a view, in a model group - nothing changed.
+- **FE7** - arrange as the row (a linked 20 mm wall outside, two ducts inside), FE3's sentence. **Pass:** `signs.skin`, `signs.ducts` and the slab agree. Move the linked wall inside, again: refused, naming what each sign found. Discard.
+- **FE8** - FE2's job on 2027: `--release 2027` (J7 dry-run: `1 job(s): 1 WOULD RUN`). On **2024**: `--release 2024` answers ALREADY, so run FE3's sentence there instead. **Pass:** the same answers as FE2. DW6's job writes the same `@2027` record: run one, or `--replace`.
+
 **Written back 2026-11-12, read in a cloud container (no Revit) - nothing was run here.** Since this group was
 written: `SET_PARAMETER_VALUES_BY_ID` reads PROVEN on its card, at version 7 - its `proof` block is signed by Ajmal
 PS, 2026-11-02, on Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 57392. So where this

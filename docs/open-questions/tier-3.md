@@ -1914,6 +1914,20 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing more is changed until this is answered.** The frozen sentence set is committed so the fix can be measured against it. **Not checked:** any of it in Revit; which tool a host picks for each sentence on the owner's PC (it ranks on the same search and should answer the same).
 
+### 🟡 Q-122 — "Add a duct connector to the family" reaches the tool that only LISTS a family's connectors, because the tool that adds one has a description of about 1,400 words. Shorten that description too, as Q-108 does for long read cards? *(asked 2026-12-09, from row 5b-2076)*
+
+**Tracked as GitHub issue [#1868](https://github.com/Ajmalpshaik/Heron-AI/issues/1868) since 2026-12-09** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2076](../fragment-issues/row-5b-2076.md), issue [#1492](https://github.com/Ajmalpshaik/Heron-AI/issues/1492). On the one search every PC uses ([D-203](../decisions/D-203.md)), main `1adf63b`, lexical, no Revit: the owner's *"add a duct connector to the family"* reaches [`REPORT_FAMILY_CONNECTORS`](../../brain/fragments/report-family-connectors/fragment.yaml), a read - `heron_lookup` calls it a coin toss. [`ADD_FAMILY_CONNECTOR`](../../brain/fragments/add-family-connector/fragment.yaml) is 1st by words and 4th by nearness: its purpose is about 1,400 words, against about 250 on the read, so the few words of a request weigh little in it. Session R6 (2026-12-09, branch `claude/r6-1492`, the frozen set `tests/data/routing-sentences-2026-12-09-r6.yaml`) added two lines to its utterances: *"add a pipe connector to the family"* and *"add a new pipe connector to this family"* now reach it, 0 bad moves - but the duct sentence does not move, nor does it with three, or with the purpose's first sentence reworded to begin "Adds" (that took one back, so it was taken out).
+
+**The question, in a modeller's words: the tool that adds a connector to a family has a very long description, so the search reaches the tool that only lists connectors. Q-108 lets Heron shorten the descriptions of long READ tools. Should the same be done for this CHANGE tool?**
+
+- **(a) Shorten it** - move the long version notes and rules out of the purpose the search reads, into a note beside it, as Q-108 does, and measure every sentence before and after. **Cost:** the card is PROVEN and its purpose is part of what a proof read; the change is measured with 0 bad moves or taken back.
+- **(b) Declare the exact sentence** on the card. **Cost:** it fixes that one wording and the test sentence stops testing anything.
+- **(c) Leave it** - the host asks a change without the question flag, and the shortlist still holds the add tool 2nd. **Cost:** the modeller is offered a read first.
+
+**Recommended: (a)** - the same cause and the same cure as Q-108, which the owner already chose for reads.
+
 ### 🟡 Q-123 — "Name room 101 Kitchen and room 102 Store" cannot be declared on the tool that names rooms one by one without pulling "select the room named Kitchen" onto that write. Which tool owns selecting a room by its name? *(asked 2026-12-09, from row 5b-2143)*
 
 **Tracked as GitHub issue [#1879](https://github.com/Ajmalpshaik/Heron-AI/issues/1879) since 2026-12-09** - the owner answers there.

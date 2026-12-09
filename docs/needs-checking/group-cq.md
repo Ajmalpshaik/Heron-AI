@@ -52,6 +52,14 @@ So `Heron Unl A` labels one dimension and nothing else uses it; `Heron Unl B` la
 | **CQ7** | the second route: a copy of the arrangement by hand - the Unl Left to Unl Right dimension, Label: <None>, then Family Types, Delete Parameter | The family ends the same as after CQ1 kept, the planes still 300 apart |
 | **CQ8** | CQ1 on **Revit 2020** and **2027** | The same answers. The `Dimension.FamilyLabel` setter reads the same 2020 to 2027 (api-surface) and compiles on all eight releases; not run there |
 
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run.
+
+| # | Do | Pass | Fail |
+|---|---|---|---|
+| CQ7 | A copy of the arrangement above, saved as *Heron CQ Unlabel Hand*. By hand: select the Unl Left to Unl Right dimension, Label: **<None>**; then Family Types, select *Heron Unl A*, Delete Parameter | the family ends as CQ1 kept would: *Heron Unl A* gone, the dimension bare, Unl Left and Unl Right still 300 apart, *Heron Unl B* and *Heron Unl C* untouched | Revit refuses, or the planes move |
+| CQ8 | The arrangement made again on **Revit 2020**, saved as *Heron CQ Unlabel*. `python tools/batch-prove.py tools/jobs/j7-cq-delete-family-parameters-unlabel-2026-12-09.yaml --release 2020 --dry-run`, then with `--session <pid>` in place of `--dry-run`. Then the same on **Revit 2027** with `--release 2027` | positive `deleted` *Heron Unl A*, `unlabelled` one line *Unl Left* to *Unl Right*; negative refused quoting `"Heron Unl C" = Heron Unl B / 3`, `unlabelled` and `deleted` empty; afterwards both dimensions still labelled | any other answer, or a label gone after the run |
+
+
 **Routing, measured 2026-10-06 on scratch stores - not proof.** The three declared phrasings resolve to it by
 identity. On the trained (model) backend the bare *"unlabel the dimension"*, *"remove the label from the
 dimension"* and *"take the label off this dimension"* now rank it first too - and it DELETES a parameter, so
