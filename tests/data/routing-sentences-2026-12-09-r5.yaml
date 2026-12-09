@@ -1,0 +1,64 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - session R5,
+# GitHub issue #1422 (rows 5b-2049, 5b-2063, 5b-2174), on the owner's answer to
+# Q-108 (issue #1625): shorten the purpose text of the long READ cards so short
+# questions can reach them. Card in play: REPORT_CONNECTORS, the read the
+# owner's #29, #30 and #42 name, whose purpose was about 580 words.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, the owner's 79 and the plain questions
+# (tools/score-routing.py on each tree), main's tree against the branch,
+# lexical (the one search since D-203).
+#
+# Read by tools/score-routing.py --sentences. The owner's own sentences are
+# repeated word for word; every other one is this session's, written before the
+# edit and declared on no card. Never reworded to buy back a rank: a sentence
+# here is the instrument.
+groups:
+- group: '5b-2174 / 5b-2049 (#1422): the owner''s connector questions'
+  sentences:
+  - say: Are there any round duct accessories?
+    expect: want REPORT_CONNECTORS
+  - say: Check the connector shape of all the placed duct accessories.
+    expect: want REPORT_CONNECTORS
+  - say: Is this duct connected anywhere, or is it open?
+    expect: want REPORT_CONNECTORS
+  - say: These four duct accessories are not on any duct layout plan — are they on a section sheet?
+    expect: want FIND_VIEWS_SHOWING_ELEMENT
+- group: 'held out: connector questions in a modeller''s words'
+  sentences:
+  - say: which way does the spigot on this fan coil face
+    expect: not-a-write
+  - say: what size is the supply connector on the AHU
+    expect: not-a-write
+  - say: is anything plugged into this diffuser's connector
+    expect: not-a-write
+  - say: are any connectors on these terminals left open
+    expect: not-a-write
+  - say: does the duct size match the spigot on this unit
+    expect: not-a-write
+  - say: what shape are the connectors on these duct fittings
+    expect: want REPORT_CONNECTORS
+  - say: list the connectors on the selected equipment
+    expect: want REPORT_CONNECTORS
+  - say: are the dampers round or rectangular
+    expect: not-a-write
+  - say: is this fan coil unit hooked up to a duct or not
+    expect: not-a-write
+- group: 'guards: sentences another card answers, which a shorter purpose must not take'
+  sentences:
+  - say: trace the duct run from this AHU to the last diffuser
+    expect: neutral
+  - say: connect the diffusers to the main duct
+    expect: neutral
+  - say: what size is this duct
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: add insulation to the round ducts
+    expect: neutral
+  - say: how many duct accessories are there
+    expect: not-a-write
+  - say: select all the round ducts
+    expect: not-a-write
+  - say: which elements are not connected to any system
+    expect: not-a-write
+  - say: size the ducts by airflow
+    expect: neutral
