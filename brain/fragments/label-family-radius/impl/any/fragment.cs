@@ -57,7 +57,10 @@
 // the curve whose size the parameter already holds, and a form with none is
 // refused, listing the sizes it has.
 //
-// ONE LABEL PER PARAMETER. A second dimension driving it fights the first.
+// ONE LABEL PER PARAMETER. A second dimension driving it fights the first -
+// except a circle's own radius or diameter, which may share its parameter
+// with other radial or diameter dimensions (version 7, row 180): each drives
+// only the circle it measures.
 //
 // ALL OR NOTHING, READ BACK after Revit regenerates: the label, and the value
 // the dimension reads, must be the parameter's. Anything else fails the call.
@@ -186,6 +189,10 @@ Reference centreReference = null;
 ReferencePlane centrePlane = null;
 // A dimension the parameter already labels.
 Dimension already = null;
+// VERSION 7: a radial or diameter dimension the parameter already puts on
+// THIS circle, and how many other round sizes it labels.
+Dimension onThisCircle = null;
+var sharedWith = 0;
 // Does this dimension join exactly these two reference planes?
 Func<Dimension, ReferencePlane, ReferencePlane, bool> joins = (d, first, second) =>
 {
@@ -964,12 +971,47 @@ else
         }
     }
 
-    // ONE LABEL PER PARAMETER. The one exception is the dimension this call
+    // VERSION 7 (row 180) - ONE PARAMETER ON SEVERAL CIRCLES. A symmetric
+    // family - a valve's left and right caps - puts one diameter on two
+    // separate circles, as a swept blend's half-turns already share theirs.
+    // A radial or diameter dimension drives only the circle it measures, so
+    // two of them on one parameter move two circles to one size and do not
+    // fight. An extrusion's or a revolve's own circle may therefore share its
+    // parameter with OTHER RADIAL OR DIAMETER dimensions; a parameter already
+    // on a straight dimension stays refused, naming it; a circle the parameter
+    // already labels is left as it is. The read-back below still decides.
+    if (problems.Count == 0 && already != null && arc != null && blend == null && line2d == null)
+    {
+        var labels = labelledWith(parameter);
+        var straight = labels.FirstOrDefault(d => !isRound(d));
+        if (straight != null)
+            problems.Add("\"" + parameter.Definition.Name + "\" already labels a straight dimension in this family (id "
+                + straight.Id + "). A round size shares its parameter only with other round sizes.");
+        else
+        {
+            // Either half of this circle may carry the label already.
+            var halves = new List<ElementId>();
+            var profile = target is Extrusion ? ((Extrusion)target).Sketch.Profile : ((Revolution)target).Sketch.Profile;
+            foreach (CurveArray loop in profile)
+                foreach (Curve curve in loop)
+                {
+                    var round = curve as Arc;
+                    if (round != null && round.Reference != null
+                        && round.Center.IsAlmostEqualTo(arc.Center, halfMillimetre)
+                        && Math.Abs(round.Radius - arc.Radius) <= halfMillimetre)
+                        halves.Add(round.Reference.ElementId);
+                }
+            onThisCircle = labels.FirstOrDefault(d => halves.Any(h => measures(d, h)));
+            sharedWith = labels.Count(d => d != onThisCircle);
+        }
+    }
+
+    // ONE LABEL PER PARAMETER. The exceptions are the dimension this call
     // would make anyway: a torus whose centre plane is already labelled from
     // the axis's plane, its circle not yet locked to it - Family4's rim on
-    // 2026-10-03, built by hand that way before this tool could do it. A swept
-    // blend's own rule is just above.
-    if (problems.Count == 0 && already != null && blend == null
+    // 2026-10-03, built by hand that way before this tool could do it - and a
+    // circle's own size, just above. A swept blend's own rule is above that.
+    if (problems.Count == 0 && already != null && blend == null && arc == null
         && !(centreArc != null && centrePlane != null && joins(already, axisPlane, centrePlane)))
         problems.Add("\"" + parameter.Definition.Name + "\" already labels a dimension in this family. A second label "
             + "on it would fight the first as soon as anything moves.");
@@ -1060,7 +1102,8 @@ if (refused == null && blend == null && line2d == null)
     string ownProblem = null;
     try
     {
-        if (arc != null)
+        if (arc != null && onThisCircle != null) dimension = onThisCircle;
+        else if (arc != null)
             dimension = diameter
                 ? doc.FamilyCreate.NewDiameterDimension(view, arc.Reference, arc.Evaluate(0.5, true))
                 : doc.FamilyCreate.NewRadialDimension(view, arc.Reference, arc.Evaluate(0.5, true));
@@ -1190,7 +1233,7 @@ if (refused == null && blend == null && line2d == null)
                 }
             }
         }
-        if (dimension != already) dimension.FamilyLabel = parameter;
+        if (dimension != already && dimension != onThisCircle) dimension.FamilyLabel = parameter;
     }
     catch (Exception ex)
     {
@@ -1232,10 +1275,14 @@ if (refused == null && blend == null && line2d == null)
     }
 
     valueMm = Math.Round(reads.Value * 304.8, 2);
-    labelled = "The " + what + ", " + (dimension == already ? "already labelled" : "labelled") + " \""
+    labelled = "The " + what + ", " + (dimension == already || dimension == onThisCircle ? "already labelled" : "labelled") + " \""
         + parameter.Definition.Name + "\" inside the form's sketch, reading "
         + mm(reads.Value) + " mm." + lockNote;
     findings.Add(labelled);
+    if (sharedWith > 0)
+        findings.Add("\"" + parameter.Definition.Name + "\" also labels " + sharedWith + " other round size"
+            + (sharedWith == 1 ? "" : "s") + " in this family. FLEX_FAMILY with it at two different sizes is what shows "
+            + "every circle on it following.");
     if (referenceNotes.Count > 0)
         findings.Add("Its two references, read on Revit " + release + " before the dimension was asked for: "
             + string.Join("; ", referenceNotes) + ".");

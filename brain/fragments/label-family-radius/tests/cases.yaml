@@ -148,6 +148,20 @@ positive:
       Ref. Level ceiling plan while a floor plan looks at it - labelled "Arc
       Diameter", reading 300 mm; the arc's radius read back at 150
 
+  - given: >
+      VERSION 7 (row 180) - TWO SEPARATE EXTRUSION CIRCLES. A saved scratch
+      metric Generic Model family with "Cap Diameter" holding 60 and two solid
+      extrusions, each "circle" 30 mm radius, at X -200 and X 200 on Ref.
+      Level; LABEL_FAMILY_RADIUS on the first with "Cap Diameter", diameter
+      true, then on the second with the same
+    expect: >
+      the second labelled too - a diameter dimension in the second
+      extrusion's sketch, labelled "Cap Diameter", reading 60 mm, and a
+      finding that "Cap Diameter" also labels 1 other round size. Then
+      FLEX_FAMILY "Cap Diameter=100 | Cap Diameter=40" and BOTH cylinders
+      measured 100 and 40 across. Asked a third time on the first circle:
+      "already labelled", no second dimension made on it. NOT RUN - OT27
+
 negative:
   - given: >
       VERSION 6 - the same detail arc with "Arc Radius" holding 100 (not the
@@ -170,8 +184,15 @@ negative:
   - given: the revolve with diameter true
     expect: refused as a revolve's size being a radius, naming the halving formula
 
-  - given: parameterName "Pipe Diameter" while it already labels a dimension
-    expect: refused as already labelling one, and nothing labelled
+  - given: >
+      VERSION 7 (row 180) - parameterName "Pipe Diameter" on the extrusion's
+      circle while "Pipe Diameter" already labels a STRAIGHT dimension between
+      two reference planes
+    expect: >
+      refused as already labelling a straight dimension, naming its id;
+      nothing labelled, the family left as it was. NOT RUN - OT27's negative.
+      (Version 6 refused a second label on ANY dimension; a second ROUND size
+      is now the positive case "two separate extrusion circles" above.)
 
   - given: a project in front
     expect: notAFamily true and nothing labelled anywhere
