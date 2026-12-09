@@ -1775,6 +1775,8 @@ No option is recommended here: the session that found this was asked to record t
 
 **Recommended: (a)** - it is the smallest change that stops these two requests reaching a change, and the held-out sentences still show whether other wordings move.
 
+**Measured again 2026-12-09 - unchanged, still unanswered.** Session Q1 (2026-12-09, a cloud container, no Revit, origin/main `1adf63b`, lexical) asked the same sentences again: `tools/score-routing.py --sentences` on the committed set named here, and `heron_lookup` with `question: true` ([D-128](../decisions/D-128.md)) on this checkout. Without the flag, [`routing-sentences-2026-12-03-f4.yaml`](../../tests/data/routing-sentences-2026-12-03-f4.yaml) gives what F4 measured: *"select the level called Level 3"* `CREATE_LEVELS`, *"pick the grid named B"* `CREATE_LINEAR_DIMENSION`, and held-out *"pick the level named Roof"*, *"highlight grid line 4"* and *"pick out grid line C for me"* a change each. **With the flag - a selection is not a change, so a host marks it a question - no change is offered:** *"pick the grid named B"* reaches `SELECT_BY_PARAMETER_VALUE`, and *"select the level called Level 3"* `FILTER_ELEMENTS_BY_CATEGORY`, a read, with the select card 0.1 rank behind (a coin toss). **Sharpened recommendation: still (a)** - the flag alone does not bring the Level 3 sentence to the select card; but the harm (c) names, a change offered, is already kept out wherever the host marks a selection a question.
+
 **Nothing is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
 
 ---
@@ -1792,6 +1794,8 @@ No option is recommended here: the session that found this was asked to record t
 - **(c) Leave it.** **Cost:** *"do the structural grids line up with ours"* - a question - keeps reaching `CREATE_GRIDS`, a change; it still stops at Revit's Keep or Discard box.
 
 **Recommended: (b)** - it is the only one that brings the check its own questions without sending another job's requests to it; (a) breaks the 0-wrong-moves rule every routing change keeps.
+
+**Measured again 2026-12-09 - unchanged, still unanswered.** Session Q1 (2026-12-09, a cloud container, no Revit, origin/main `1adf63b`, lexical) asked the same sentences again: `tools/score-routing.py --sentences` on the committed set named here, and `heron_lookup` with `question: true` ([D-128](../decisions/D-128.md)) on this checkout. Without the flag [`routing-sentences-2026-12-03-f4.yaml`](../../tests/data/routing-sentences-2026-12-03-f4.yaml) gives what F4 measured: four of nine link questions reach the datum read, and *"do the structural grids line up with ours"* and *"compare our grid positions with the structural model"* reach `CREATE_GRIDS`, a change. With the flag *"do the structural grids line up with ours"* reaches `CHECK_LINK_COORDINATES` and *"are our grids in the same place as the linked model's"* `LIST_GRIDS` - reads, the datum read 3rd and 2nd. **Sharpened recommendation: still (b)** - the flag keeps the change out, so what is left is the wrong read, not a harmful one, and only a card whose words are about the link check brings it its questions without taking the copy requests.
 
 **Nothing is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
 
@@ -1871,5 +1875,7 @@ No option is recommended here: the session that found this was asked to record t
 - **(c) Leave it open** until the family connector read or write is reworded. **Cost:** each wording tried so far (J2, J3) moved a change request too.
 
 **Recommended: (a)** - the flag already keeps the write out, the write cannot run until it is proved, and (b) breaks two change requests to mend one question.
+
+**Measured again 2026-12-09 - unchanged, still unanswered.** Session Q1 (2026-12-09, a cloud container, no Revit, origin/main `1adf63b`, lexical) asked the same sentences again: `tools/score-routing.py --sentences` on the committed set named here, and `heron_lookup` with `question: true` ([D-128](../decisions/D-128.md)) on this checkout. Without the flag *"is the connector loss method set to coefficient"* still reaches `SET_FAMILY_CONNECTOR_ROLES` (the read 2nd), and in [`routing-sentences-2026-12-04-j3.yaml`](../../tests/data/routing-sentences-2026-12-04-j3.yaml) four held-out questions beside it do too. With the flag it reaches `REPORT_FAMILY_CONNECTORS`, words #2 and nearness #2, 1.7 ranks clear. **The recommendation stays (a)**: answered so, the row closes with no card changed.
 
 **Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
