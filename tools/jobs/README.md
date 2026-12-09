@@ -5,6 +5,33 @@ the five rules, are in [`.claude/skills/fragment-proving/SKILL.md`](../../.claud
 the runner is [`tools/batch-prove.py`](../batch-prove.py) and the skeleton writer
 [`tools/generate-jobs.py`](../generate-jobs.py) ([`tools/README.md`](../README.md) has both).
 
+## The files of 2026-12-09 (J9) - owed checks of issues #986, #987 and #988, on another release
+
+Written in a cloud session with **no Revit; NOT RUN**. Every card these issues name is PROVEN, so each file is
+a release run ([D-131](../../docs/decisions/D-131.md)): it runs only with the `--release` its header names, and
+reads `ALREADY` without it. Each header names the group ids it serves, the scratch model and the command. A
+value that needs the model carries `# OWNER:`. Each group file's *Ready to run (2026-12-09)* block lists every
+owed id, the job command where there is one and the chat sentence where there is not.
+
+| File | `--release` | Groups |
+|---|---|---|
+| [`j9-fy-appearance-all-columns-revit2024-2026-12-09.yaml`](j9-fy-appearance-all-columns-revit2024-2026-12-09.yaml) | 2024 | FY8 |
+| [`j9-ig-combined-edit-revit2024-2026-12-09.yaml`](j9-ig-combined-edit-revit2024-2026-12-09.yaml) | 2024 | IG10 |
+| [`j9-ih-filter-rules-revit2024-2026-12-09.yaml`](j9-ih-filter-rules-revit2024-2026-12-09.yaml) | 2024 | IH11 |
+| [`j9-kk-options-stripes-revit2024-2026-12-09.yaml`](j9-kk-options-stripes-revit2024-2026-12-09.yaml) | 2024 | KK25, KK26 |
+| [`j9-kk-key-rows-revit2020-2026-12-09.yaml`](j9-kk-key-rows-revit2020-2026-12-09.yaml) | 2020 | KK36 |
+| [`j9-dn-views-new-releases-2026-12-09.yaml`](j9-dn-views-new-releases-2026-12-09.yaml) | 2027 (2020 with `--only`) | DN6, DN8 |
+| [`j9-dt-report-color-fill-scheme-revit2024-2026-12-09.yaml`](j9-dt-report-color-fill-scheme-revit2024-2026-12-09.yaml) | 2024 | DT1 |
+| [`j9-fc-swap-legend-new-releases-2026-12-09.yaml`](j9-fc-swap-legend-new-releases-2026-12-09.yaml) | 2020, 2027 | FC1, FC3, FC8 |
+| [`j9-mr-views-rename-2026-12-09.yaml`](j9-mr-views-rename-2026-12-09.yaml) | 2020, 2024 | MR2, MR4, MR5, MR8 |
+| [`j9-cy-find-dates-sheets-only-revit2020-2026-12-09.yaml`](j9-cy-find-dates-sheets-only-revit2020-2026-12-09.yaml) | 2020 | CY3, CY8 |
+| [`j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml`](j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml) | 2024 (run first) | FA2, FA7 |
+| [`j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml`](j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml) | 2024, with `--replace` | FA1, FA5, FA7, EA3 |
+| [`j9-ba-list-revisions-on-sheets-revit2020-2026-12-09.yaml`](j9-ba-list-revisions-on-sheets-revit2020-2026-12-09.yaml) | 2020 | BA13 |
+
+A run record is one per card and release, so where two rows want the same card on the same release, one is a
+job and the other is by hand; the group block says which.
+
 ## The draft night of 2026-12-03 - every DRAFT card that can be arranged, by model
 
 Written in a cloud session with **no Revit** from each card's `tests/cases.yaml`, its NEEDS-CHECKING group and
