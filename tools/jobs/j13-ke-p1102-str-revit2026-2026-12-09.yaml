@@ -1,0 +1,41 @@
+# J13 - NEEDS-CHECKING Group KE (KE7), GitHub issue #1000: place-rebar-couplers, PROVEN on Revit 2020
+# (2026-11-14, P1102 STR, signed Ajmal PS), proved again on Revit 2026 or 2027 (D-131). Written 2026-12-09 in a
+# cloud session with no Revit. NOT RUN. EVERY WRITE IS ROLLED BACK.
+# The arrangement is the 2020 proof's own, read off its proof: positive bar 157002 ("13M : Shape M_00"),
+# couplerType CPL13M, barEnd start; negative the column 122477. KE7 says "KE2 again" - KE2's rebar-hy coupler
+# type was never recorded, so the proof's model and values are used instead, which need no blank.
+#
+# MORNING-RUN NOTE
+#   BLOCKED ON THE PC AS IT STANDS: on 2026-12-03 the owner's PC ran Revit 2020 and 2024 only. This file needs
+#   Revit 2026 or 2027 installed.
+#   Scratch model : a copy of P1102 STR opened and saved in Revit 2026 or 2027. An upgrade keeps element ids;
+#                   if 157002 is not a rebar there, the positive says so - pick a straight bar by id instead.
+#   Revit release : 2026 (use --release 2027 if that is the one installed)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-ke-p1102-str-revit2026-2026-12-09.yaml --release 2026 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-ke-p1102-str-revit2026-2026-12-09.yaml --release 2026 --session <pid>
+#   Then: python brain/heron_validate.py review place-rebar-couplers@2026
+#         python brain/heron_validate.py accept place-rebar-couplers --release 2026 --by "<owner>"   (owner's word only)
+model: "P1102 STR copy opened in Revit 2026 or 2027"
+
+defaults:
+  write: true
+  setup: [filter-elements-by-id, set-selection]
+
+jobs:
+  - fragment: place-rebar-couplers
+    expect: placed
+    setup-set:
+      elementIds: "157002"
+    negative-setup-set:
+      elementIds: "122477"
+    set:
+      couplerType: CPL13M
+      barEnd: start
+    negative-set:
+      couplerType: CPL13M
+      barEnd: start
+    note: >
+      KE7. Negative FIRST - column 122477: placed 0, the column "not a rebar bar or rebar set", NOTHING WAS
+      MADE. Positive - placed 1, bar 157002 at its Start: coupler "M_Standard Coupler: CPL13M" placed and read
+      back, as on 2020. GetCenterlineCurves renamed a parameter at 2026; a different answer is a finding.

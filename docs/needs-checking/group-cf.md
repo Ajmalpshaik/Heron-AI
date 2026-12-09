@@ -55,3 +55,35 @@ Prepared in a cloud session with no Revit (session J3); nothing below has been r
   Pass (the card is right): `spacesWithVolume` above 0 at step 1, the same at step 3. Fail (row 5b-336 is
   right): 0 at step 1 and above 0 at step 3 - then the card's purpose words (report-room-space-data,
   *"Spaces compute volume without that switch"*) are corrected by whoever owns the row; the proof stands.
+
+**CF3 to CF8 (issue #995).** Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+Both cards are PROVEN (`report-area-volume-computations` v2, Revit 2024; `set-area-volume-computations` v1,
+ADMIN, Revit 2020). The set card is ADMIN, so `batch-prove` never sends it: CF3 to CF7 are `validate` lines
+or chat sentences on a **scratch test project whose Volume Computations reads Areas only** - never *Heron
+loads test*. `HERON_CLIENT_ID=heron-pc`, `--in "<project>"` (`OWNER:` that project's title; `<family>` is any family open beside it), stdin closed (`< /dev/null`). The Admin switch
+and Changes are the owner's to turn on in Heron's Settings.
+
+- **CF3 (read, straight after CF2).** Run CF2's line from the table (`--allow-publish --write`, rolled back),
+  then CF1's read: `python mcp/client/heron_bridge_client.py validate report-area-volume-computations --in "<project>" --negative-in "<family>" < /dev/null`.
+  **PASS:** Volume Computations still *Areas only*, everything as the read before CF2. **FAIL:** *Areas and
+  Volumes* - the rollback did not hold.
+- **CF4.** CF2's positive with `Room Area Computation=At wall center` added to `settings`. Look at: the room
+  setting read back and what Revit reports for Spaces after it. **RECORD** what Spaces do - no pass or fail is
+  written for this one yet.
+- **CF5.** `--set "settings=New Area Scheme=Heron Proof : made by a proof"`, rolled back. **PASS:** one new
+  ordinary scheme, named and described, no area plan and no area. **FAIL:** anything copied with it (the card
+  refuses and rolls back) - record the words.
+- **CF6.** Two rolled-back runs: `--set "settings=Rename Area Scheme=Rentable -> Rentable Heron"`, then
+  `--set "settings=Area Scheme Description=Gross Building : made by a proof"`. **PASS:** both read back. **FAIL:** *not read* beside a scheme - the description parameter guess
+  is wrong; record it as a defect before anything else.
+- **CF7 (chat, Admin OFF).** The owner turns Admin off in Settings. Type: *"set Volume Computations to Areas and
+  Volumes"*. **PASS:** refused by name - the Admin switch is off - nothing sent, nothing in the undo list.
+  **FAIL:** the setting changes.
+- **CF8 - Revit 2020 (job file, D-131).**
+  `python tools/batch-prove.py tools/jobs/report-area-volume-computations-cf-j12-2026-12-09.yaml --release 2020 --dry-run`
+  then with `--session <pid>` and no `--dry-run`, Night Rig 1126 and Night Family open. Dry run here:
+  `1 job(s): 1 WOULD RUN`. **PASS:** CF1's answers on 2020; the family `notAProject` and nothing else. The
+  set card's 2020 half is already its proof (Project1, Revit 2020).
+- **CF8 - Revit 2027: BLOCKED.** No Revit 2025 or later on the owner's PC as it stands (tools/jobs/README.md,
+  draft-night-e).

@@ -1,0 +1,32 @@
+# NEEDS-CHECKING Group LS, checks LS6 and LS7 - ADD_STAIRS_LANDING version 1 (DRAFT), Revit 2024.
+# Session J12, 2026-12-09, a cloud session with NO Revit. NOT RUN IN REVIT.
+#
+#     python tools/batch-prove.py tools/jobs/add-stairs-landing-ls-j12-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/add-stairs-landing-ls-j12-2026-12-09.yaml
+#
+# THE MODEL (group-ls.md, LS1): "Heron Shaped Stair Test", a scratch project from Revit 2024's metric
+# Architectural template under %TEMP%\heron-work. Level 1 at 0, Level 2 at 3000. Two L stairs drawn by
+# hand with Revit's Stair tool away from 0,0,0 and 10000,0,0; in Edit Stairs the FIRST one's landing
+# deleted, the SECOND left whole. Saved. The four run ids (Manage > IDs of Selection) go below.
+# Replaces the second job of shaped-stairs-ls-2026-11-02.yaml, whose RUN_A_ID words do not say FILL IN.
+# Rolled back. The first job there (create-shaped-stairs) is PROVEN and not repeated.
+
+model: "Heron Shaped Stair Test (scratch, metric Architectural template), Revit 2024"
+
+jobs:
+  - fragment: add-stairs-landing
+    in: "Heron Shaped Stair Test"
+    write: true
+    expect: landings
+    setup:
+      - filter-elements-by-id
+      - set-selection
+    set:
+      elementIds: "FILL IN - the first stair's two run ids, comma between"  # OWNER: the two runs of the L whose landing was deleted
+    negative-set:
+      elementIds: "FILL IN - the second stair's two run ids, comma between"  # OWNER: the two runs of the L left whole
+    note: >
+      LS7 is the negative - RUN IT FIRST: refused, Revit answering it cannot join runs that already share
+      a landing, landings empty, NOTHING WAS CHANGED. A second landing on that stair is the defect this
+      case catches. LS6 is the positive: landings 1 id between the first stair's runs, the finding giving
+      its depth, thickness and height above the stair's base in mm, and the risers before and after.

@@ -144,3 +144,16 @@ the corrected code.
 **Revit's Eye Elevation**, asked by IF12, is already answered by IF10: the chair's camera stood 1894 mm above
 `Level 1 Living Rm.` (-550 mm) and Revit showed Eye Elevation 1344 mm - **the height above the project's zero,
 not above the elements' level**. On `Level 1` (at zero) the two read the same: 1600 and 1600.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* IF13 is a chat run - `frame-elements-in-camera` is PROVEN at version 8, so no job file. Model: *Cinematic ID Test.rvt* (`%TEMP%\heron-work\cinematic-id`, scratch), **Revit 2020**, Ask to Keep **ON**, the building's walls selected. Type, one at a time, Discarding each change after looking:
+
+1. *"cinematic camera on the left side of this building"*
+2. *"low angle hero shot"*
+3. *"bird's eye view of the building"*
+4. *"two point perspective at eye level"*
+5. *"wide angle camera"*
+6. *"camera height 1.6 m"*
+
+Look at: which tool the chat used (it names it), and the picture of each new view. **Pass:** each reaches `FRAME_ELEMENTS_IN_CAMERA` with the method's shot, and each picture shows what was asked (left side; low and looking up; from above; level verticals at eye height; wide; eye 1600 mm). **Fail:** another tool, or a picture that does not match its words - write which. The search is `lexical` since D-203.

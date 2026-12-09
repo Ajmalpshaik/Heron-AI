@@ -73,3 +73,13 @@ copy of Revit 2020's `basic_sample_family.rfa`. The loads were rolled-back runs 
 | EL5 | 2024 | `load-family` *Heron 2020 Family.rfa*: loaded, three types, no `dialogs` or `dialogsAnswered` on the reply, no log line, no `dialogs` on the audit line | **PASS** |
 | EL6 | 2024 | His Manage > Purge Unused left open, then a `count`: `revit_busy` after 10 s, *"A dialog may be open"*; his window still open and untouched until he cancelled it. **Seen beside it:** the activity banner read *"Heron AI is reading your model ... Counting what is in the model - 8.4 s"* while Revit never ran the count | **PASS** |
 | EL7 | 2027 | EL5 on 2027: loaded, 35 elements added, no dialogs, rolled back. EL1 cannot exist on 2027 - no later release; EL6 not repeated | **PASS** (EL5) |
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+
+| Check | Type or run | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| EL1 | Revit 2020, *Heron Dialog Project* in front. In a chat: *load the family Heron Later Release.rfa* (`revit_change LOAD_FAMILY`) | the screen, the reply, Undo list, add-in log | no dialog stays; `dialog_refused` within seconds quoting Revit's words, rolled back; `dialogs` with its id (write it down), kind, answer Cancel or Close; no new family, no new Undo entry; one `Revit dialog during a Heron job` log line | a dialog left open, `unknown_outcome`, `revit_busy` or `still_running`, or a family loaded |
+| EL4 | Superseded by D-228 - run as [SF7](group-sf.md) instead. Nothing to type here | - | - | - |
+| EL7 | EL1, EL5 and EL6 on Revit 2024 and on 2027 (EL1 has no 2027 case - the row's run table says so) | as EL1 | the same answers | any difference - write which release |

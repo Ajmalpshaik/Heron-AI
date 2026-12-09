@@ -1,0 +1,47 @@
+# J13 - NEEDS-CHECKING Group LB (LB7), issue #998. Written 2026-12-09 in a cloud session with no Revit.
+# NOT RUN. EVERY WRITE IS ROLLED BACK.
+#
+# place-structural-loads is PROVEN at version 1 on Revit 2020 (P1102 STR, proof of 2026-11-14) with no
+# proof.releases entry. LB7 is LB2 again on Revit 2023 or later, where the load sits on B1's
+# AnalyticalMember - a further release (D-131): `--release 2024`.
+#
+# MORNING-RUN NOTE
+#   Scratch model : loads-kz made the same way in Revit 2024 (KZ1's arrangement: B1 between C1 and C2,
+#                   S1, W1, A1 Structural clear; DL1 Dead, LL1 Live; B1's 5 kN/m line load in DL1).
+#                   Save it under %TEMP%\heron-work as loads-kz-2024. The same project serves KZ5.
+#   Revit release : 2024 (2023 or later answers LB7 - change --release to match)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-lb-loads-kz-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-lb-loads-kz-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# Values from tools/jobs/place-structural-loads-lb-2026-11-01.yaml, which names the retired
+# select-by-category-name.
+
+model: "loads-kz made the same way in Revit 2024 (loads-kz-2024)"
+
+defaults:
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: place-structural-loads
+    expect: placed
+    setup-set:
+      categoryName: Structural Framing
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Walls
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      kind: "line"
+      loadCase: "DL1"
+      value: 7.5
+    negative-set:
+      kind: "line"
+      loadCase: "DL1"
+      value: 7.5
+    note: >
+      LB7 (LB2 on 2024). Negative FIRST, the walls: placed 0, noAnalytical names A1, skipped names W1 as
+      not a beam, brace or column, no load and no free load. Positive, B1: placed 1, "uniform (0, 0,
+      -7.5) kN/m; load case "DL1"; on Structural Framing ... (B1)" read back - the same as Revit 2020,
+      the load on B1's AnalyticalMember. 7.5, not 5, so it is not skipped as a repeat of KZ1's load.

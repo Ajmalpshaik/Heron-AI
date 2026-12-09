@@ -50,3 +50,18 @@ Every write here is ROLLED BACK unless the modeller keeps it. The job file is
 | **LE4** | *Apart.* B1 and C2 selected, the same type | `created` none; refused names C2 as touching none of B1 and points at `layout` each |
 | **LE5** | *Never doubled, never guessed.* LE3 kept once with `try-once`, then LE3 again; then B1 and C1 with `connectionType` left out; then "Moment end plate" | `alreadyConnected` 1 naming the kept connection; nothing placed with no type, every type listed; no type of that name, with the list |
 | **LE6** | *Revit 2024 or later.* LE2 and LE3 on a project made the same way in that release | The same answers |
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit (J13, issue #999). **Nothing here was run.** `place-structural-connections` is PROVEN (proof 2026-12-05, S1205 Blank, Revit 2024) - so LE6's LE2 half on Revit 2024 is already that proof. Model: `steel-le` (Group LD's copy saved before any connection, Revit 2020), never a working model. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`.
+
+- **LE1 - Revit 2020, read and arrange.** `python mcp/client/heron_bridge_client.py fragment --in "steel-le" report-structural-connections --set show=types`. Load a base plate and a shear plate type in Connection Settings if missing. Save.
+  - PASS: no connection in the model; the loaded types written down. **Type the base plate type's exact name into `tools/jobs/j13-le-steel-le-revit2020-2026-12-09.yaml` (both FILL IN lines) - the one OWNER blank here.**
+- **LE2 - Revit 2020, job file.** `python tools/batch-prove.py tools/jobs/j13-le-steel-le-revit2020-2026-12-09.yaml --release 2020 --session <pid>` - refused until LE1's name is typed in.
+- **LE3 - together, and the primary.** Select B1 and C1. `python mcp/client/heron_bridge_client.py validate --in "steel-le" --write --set "connectionType=<the shear plate type>" --negative-set "connectionType=Moment end plate" place-structural-connections` (type the shear plate name from LE1)
+  - PASS: positive - one connection, "joins 2", C1 first as primary; compare with Steel > Connection placed by hand on the same pair in a 3D view, then Ctrl+Z. Negative - no type of that name, nothing placed, the list given (also LE5's last case). FAIL: two connections, or B1 as primary where Revit's own puts C1.
+- **LE4 - apart.** Select B1 and C2. `python mcp/client/heron_bridge_client.py validate --in "steel-le" --write --set "connectionType=<the shear plate type>" --negative-set "connectionType=<the shear plate type>" --negative-set layout=each place-structural-connections`
+  - PASS: positive `created` none, refused naming C2 as touching none of B1 and pointing at `layout` each. FAIL: a connection made between members that do not touch.
+- **LE5 - never doubled, never guessed.** B1 and C1 selected, in the chat: *"put a <shear plate type> connection between this beam and column"*. Keep. Then the same sentence again; then *"put a connection between this beam and column"* with no type.
+  - PASS: first - one connection; second - `alreadyConnected` 1 naming it, nothing new; no type - nothing placed, every type listed. FAIL: a second connection, or a type picked for you.
+- **LE6 - Revit 2024 or later.** LE2's pair is the proof; owed: LE3 above on a project made the same way in Revit 2024 - the same answers.

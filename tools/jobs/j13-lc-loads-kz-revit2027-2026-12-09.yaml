@@ -1,0 +1,48 @@
+# J13 - issue #999, NEEDS-CHECKING Group LC, row LC6 (its LC2 half) - PLACE_BOUNDARY_CONDITIONS (PROVEN,
+# version 1; proof 2026-11-14, P1102 STR, Revit 2020) on Revit 2027, through BoundaryConditions.Create* -
+# D-131. Written 2026-12-09 in a cloud session with no Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch model : a project made the same way as loads-kz in Revit 2027 - new from the metric structural
+#                   template under %TEMP%\heron-work: columns C1 and C2, beam B1, floor S1, structural
+#                   wall W1 and architectural wall A1 on Level 1, and a Pinned point boundary condition at
+#                   C1's base made by hand. Saved, in front. Never a working model.
+#                   FROM REVIT 2023 A PHYSICAL ELEMENT GETS NO ANALYTICAL ELEMENT BY ITSELF (Group MG's
+#                   2026-11-14 night on Revit 2024: "0 analytical member(s)"). Before the run, give C1 and
+#                   C2 analytical members tied to them (Analyze > Analytical Automation, or draw and
+#                   associate by hand), or the positive is noAnalytical C1, C2 and proves nothing.
+#   Revit release : 2027
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-lc-loads-kz-revit2027-2026-12-09.yaml --release 2027 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-lc-loads-kz-revit2027-2026-12-09.yaml --release 2027 --session <pid>
+#
+# THE ARRANGEMENT (LC2's): the columns for the positive, the walls for the negative - a different set,
+# not an empty one, each over the whole model (it is small; no view name is guessed - a 2027
+# structural template may name its plans EngineeringPlan, not FloorPlan). Every write is ROLLED BACK. LC6's LC3 half (kept, in Properties) is by hand -
+# group-lc.md, "Ready to run (2026-12-09)".
+model: "loads-kz made the same way in Revit 2027 (C1, C2, B1, S1, W1, A1, C1's Pinned base support, analytical members tied to C1 and C2)"
+
+defaults:
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: place-boundary-conditions
+    expect: placed
+    setup-set:
+      categoryName: Structural Columns
+    negative-setup-set:
+      categoryName: Walls
+    set:
+      kind: "point"
+      at: "base"
+      fixity: "pinned"
+    negative-set:
+      kind: "point"
+      at: "base"
+      fixity: "pinned"
+    note: >
+      LC6 (LC2 on 2027). Negative FIRST, the walls: placed 0, noAnalytical names A1, skipped names W1
+      as not a beam, brace or column. Positive, the columns: placed 1 - a Point at C2's base, "Revit
+      shows it as ..." Pinned - and skipped names C1 with its support already there. FAIL: placed 0
+      with C1 and C2 in noAnalytical (the arrangement, not the card - see the note above).

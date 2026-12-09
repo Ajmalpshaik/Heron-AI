@@ -52,3 +52,17 @@ ROLLED BACK unless the modeller keeps it. The job file is
 | **LB5** | *Point and area.* B1, `kind` point, `loadCase` LL1, `value` 10, `at` end; then S1, `kind` area, `loadCase` DL1, `value` 2.5; then B1 point with `at` left out | A point load at B1's end, (0, 0, -10) kN; an area load over S1, (0, 0, -2.5) kPa; with no end, refused giving B1's two end points |
 | **LB6** | *Free, and the release line.* Nothing selected, `kind` point, `loadCase` DL1, `value` 10, `points` "0,0,3000" - on Revit 2020, then on 2024 or later | 2020: a free point load at (0, 0, 3000) mm. 2024 on: `placed` 0, refused naming the release |
 | **LB7** | *Revit 2023 or later.* LB2 on a project made the same way in that release | The same answers, the load on B1's AnalyticalMember |
+
+### Ready to run (2026-12-09)
+
+Written by J13 in a cloud session with no Revit; nothing here has run. `place-structural-loads` is PROVEN at version 1 on Revit 2020 (proof 2026-11-14). Model: Group KZ's `loads-kz`, Revit 2020, unless a line says otherwise. Commands from the Heron folder in Git Bash, `--session <pid>` added when two Revits are open; each `--write` run is rolled back.
+
+- **LB1** - in the chat, nothing selected: *List the loads in this model.* Pass: the three loads KZ1 drew, at its values.
+- **LB3** - kept, in the chat. Select B1 and type: *Add a 7.5 kN/m line load in load case DL1 on this beam.* Press **Keep**. Open the new load's Properties. Pass: load case DL1, Fz -7.5 kN/m, and KZ1's 5 kN/m load still there unchanged. Fail: another value or unit, or the old load changed.
+- **LB4** - after LB3, the same sentence again. Pass: nothing placed, B1 and the 7.5 kN/m load named as already there. Fail: a second load.
+- **LB5** - point and area, rolled back:
+  - `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate place-structural-loads --write --setup filter-elements-by-category --setup set-selection --setup-set "categoryName=Structural Framing" --setup-set "inViewOnly=FloorPlan: Level 1" --negative-setup-set categoryName=Walls --negative-setup-set "inViewOnly=FloorPlan: Level 1" --set kind=point --set loadCase=LL1 --set value=10 --set at=end --negative-set kind=point --negative-set loadCase=LL1 --negative-set value=10 --negative-set at=end < /dev/null` - pass: a point load at B1's end, (0, 0, -10) kN.
+  - The same with `categoryName=Floors`, `kind=area`, `loadCase=DL1`, `value=2.5` and no `at` (both legs) - pass: an area load over S1, (0, 0, -2.5) kPa.
+  - The first line without `at=end` (both legs) - pass: refused, giving B1's two end points.
+- **LB6** - a free load, nothing selected: `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate place-structural-loads --write --set kind=point --set loadCase=DL1 --set value=10 --set "points=0,0,3000" --negative-set kind=point --negative-set loadCase=DL1 --negative-set value=10 --negative-set "points=0,0,3000" < /dev/null`. Revit 2020 pass: a free point load at (0, 0, 3000) mm. Then on `loads-kz-2024` in Revit 2024 - pass: `placed` 0, refused naming the release.
+- **LB7** - Revit 2024, a job file: `python tools/batch-prove.py tools/jobs/j13-lb-loads-kz-revit2024-2026-12-09.yaml --release 2024 --session <pid>` (its header names the model).

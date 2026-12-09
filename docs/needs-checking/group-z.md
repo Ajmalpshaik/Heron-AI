@@ -184,3 +184,18 @@ out of a function, so the array came back as a bare string, whose `.Count` is al
 is the first character. The guard was right and its sentence was gibberish. `@()` at the call site.
 
 ---
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check below is still owed; write each result in its row above.*
+
+**Read first.** These rows were written for the Bridge Status window of 2026-09-20. The window was rebuilt on 2026-11-07, and [D-150](../decisions/D-150.md) moved the **Changes** switch off the ribbon into Heron's **Settings** window. Since [D-166](../decisions/D-166.md) Changes is held in Revit's memory and is off at every Revit start, so Z6's *"read from `heron.config`"* no longer describes it - judge Z6 by whether the window agrees with Settings. Where a row's button or window no longer exists, write **NOT RUNNABLE AS WRITTEN** and what you saw - that is the owner's call to close, not a FAIL. Run on Revit 2020 and 2024.
+
+| # | Do | PASS / FAIL |
+|---|---|---|
+| Z4 | Open Bridge Status (arrow under Heron) with Heron disconnected; press **Connect this session** inside it | PASS: the window redraws to `Connected` without closing, no second dialog, and the Heron ribbon picture lights at the same moment. FAIL: it closes, or the ribbon does not change |
+| Z5 | Press **Copy details**; paste into Notepad | PASS: a short block with no empty values; one grey footer line that clears after about six seconds |
+| Z6 | In Heron's **Settings**, turn **Changes** on; open Bridge Status. Then turn it off in Settings and open Bridge Status again | PASS: the Changes card amber `ON`, then grey `OFF` - matching Settings each time. FAIL: it disagrees with Settings |
+| Z7 | With Bridge Status open press `Esc`; open it again and drag it by its header | PASS: Esc closes it; the header drags it |
+| Z8 | Only on a **150%** display (OWNER: which PC has one) - the same as [B17](group-b.md) | PASS: text crisp, nothing clipped, centred on Revit. FAIL: clipped or on the primary screen |
+| Z11 | In **Settings**, with Changes off, press Changes; if a confirmation window opens, press `Esc`, then reopen and press the **X**, then reopen and press **Leave it off**; then reopen and press `Enter` | PASS: all three leave it off, the log says `Write toggle: offered, declined. Still off.`, and `Enter` does nothing. If no confirmation window opens from Settings: NOT RUNNABLE AS WRITTEN - write what opened |

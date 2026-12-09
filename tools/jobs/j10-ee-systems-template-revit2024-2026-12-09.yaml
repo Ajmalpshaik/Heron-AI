@@ -1,0 +1,58 @@
+# J10, 2026-12-09 - Group EE, rows EE6 and EE8 (a). GitHub issue #989.
+# Written in a cloud session with NO Revit. NOT RUN.
+#
+# WHAT IT ANSWERS. set-view-filter-categories is PROVEN at version 3 on Revit 2020
+# only (2026-11-26, Night Rig 1126). EE6 asks for the same job on a later release:
+# Revit 2023 and later take the two-argument rule spelling, which no run has used.
+# This is EE1's case (tools/jobs/set-view-filter-categories-v2-revit2020-2026-10-15.yaml),
+# values unchanged, run as a proof on ANOTHER release (D-131) - so it writes
+# set-view-filter-categories@2024 (or @2027) and never touches the 2020 proof.
+# EE8 (a) - "EE1 again, its readBack exactly as on 2026-10-15" - is the same run.
+#
+#     python tools/batch-prove.py tools/jobs/j10-ee-systems-template-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j10-ee-systems-template-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#     python brain/heron_validate.py review set-view-filter-categories@2024
+#     python brain/heron_validate.py accept set-view-filter-categories --release 2024 --by "Ajmal PS"
+#
+# On Revit 2027, if it is on the PC: the same commands with 2027 in place of 2024.
+#
+# THE MODEL. A NEW, unsaved project, never a 4355-* job model: in Revit 2024,
+# File > New > Project, the SYSTEMS template - it carries the Domestic and
+# Sanitary filters this needs. Ask to Keep OFF. Nothing is kept: write: true
+# rolls both legs back. Open Manage > Filters afterwards - Domestic still named
+# Domestic, four pipe categories, rule System Classification contains 'Domestic'.
+#
+# PASS LOOKS LIKE (read the run record, not only the verdict):
+#   positive: changed 1, readBack "'HERON PROOF Domestic Pipes' (changed - renamed
+#     from 'Domestic', categories set, rule set): categories Pipe Fittings, Pipes;
+#     rule System Classification does not contain 'Sanitary'". A readBack still
+#     called Domestic, or still "contains 'Domestic'", is a FAIL whatever the verdict.
+#   negative: changed 0, refused "NOTHING WAS CHANGED. 'Sanitary' is already the
+#     name of another filter in this project".
+
+model: a NEW unsaved project from Revit 2024's Systems template (then 2027's, if on the PC)
+
+defaults:
+  # OWNER: the title Revit gives the new Systems-template project - "Project1" if it
+  # is the first new project since Revit started; check the title bar and change it here.
+  in: Project1
+  write: true
+
+jobs:
+  - fragment: set-view-filter-categories
+    expect: changed
+    set:
+      filterNames: Domestic
+      newName: HERON PROOF Domestic Pipes
+      categories: Pipes, Pipe Fittings
+      parameterName: ""
+      matchValue: does not contain Sanitary
+    negative-set:
+      filterNames: Domestic
+      newName: Sanitary
+      categories: Pipes, Pipe Fittings
+      parameterName: ""
+      matchValue: does not contain Sanitary
+    note: >
+      EE6 and EE8 (a). EE1's values on a later release. Both legs name every value:
+      a negative inherits nothing from the positive.

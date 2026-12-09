@@ -349,3 +349,15 @@ fragments, and editing an implementation mid-proof is how a proof stops meaning 
 **`READ_SCHEDULE_CONTENTS` had the same problem and got the same fix.** It cannot be proved the same
 way: it needs `maxRows`, a value the caller supplies, so it refuses with `needs_request_values` rather
 than running. Fixed and compiling on all eight releases; **unproven**.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check below is still owed; write each result in its row above. B1 and B4 were listed settled in the issue, but this file holds no result for them - run them.*
+
+| # | Do | Look at | PASS / FAIL |
+|---|---|---|---|
+| B1 | Start Revit 2020 with the current add-in deployed | The ribbon | PASS: the Heron tab is there. FAIL: no tab - the ribbon threw at start; send the add-in log |
+| B3a | Press **Heron** to connect, press it again to disconnect, then open the arrow under Heron and pick **Bridge Status** | The Bridge Status window | PASS: it says **Not connected**, and picking it did not toggle the bridge. FAIL: it says Connected, or the pick connected Heron. Note: the window was rebuilt on 2026-11-07 ([Group Z](group-z.md)) - judge the words, not the look |
+| B4 | In the Heron folder: `python mcp/client/heron_bridge_client.py ping`, then `python mcp/client/heron_bridge_client.py count` | Terminal | PASS: both answer. FAIL: either errors or hangs |
+| B12, B17 | Only on a monitor set to **150%** in Windows Display settings (OWNER: which PC has one). Start a Heron job so the activity banner shows | The banner | PASS: text crisp, nothing clipped, centred on Revit's window. FAIL: clipped, blurred or off-centre. The second-monitor half already passed - this is the 150% half only |
+| B14 | Close every model in Revit (start screen), Heron connected; ask a chat *"how many levels are in this model"* | The banner while it answers, and the reply | PASS: the banner's model line is absent - not blank, not the last model's name - and the reply says no model is open. FAIL: an old model's name shows |
