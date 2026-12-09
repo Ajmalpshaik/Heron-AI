@@ -1,0 +1,31 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANYTHING WAS CHANGED - row
+# 5b-2145 (issue #1701), session R1. Read by tools/score-routing.py
+# --sentences. Never reworded to buy back a rank: a sentence here is the
+# instrument. The row's four sentences and their near forms: taking a change
+# back is Revit's own Undo (D-157, D-226) and highlighting ducts is a
+# selection (D-227), so none should reach a card that changes the model or
+# publishes. Then the neighbours a fix must not move.
+groups:
+  - group: taking a change back - Revit's own Undo, never a card that writes (row 5b-2145)
+    expect: not-a-write
+    sentences:
+      - undo that
+      - take that back
+      - put them back
+      - undo
+      - undo the last change
+      - put it back
+  - group: highlighting ducts - a selection, never a card that writes (row 5b-2145)
+    expect: not-a-write
+    sentences:
+      - highlight all the ducts
+      - highlight the ducts
+  - group: neighbours whose words a fix shares
+    sentences:
+      - unhide them
+      - reset the colours
+      - hide these
+      - copy these elements
+      - move these elements
+      - export these views to dwg
+    expect: neutral

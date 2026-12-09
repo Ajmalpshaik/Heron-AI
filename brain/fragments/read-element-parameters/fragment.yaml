@@ -503,3 +503,8 @@ utterances:
   - how thick is the insulation
   - what is the function parameter of these walls
   - which location line is this wall drawn on
+  # ADDED 2026-12-09, row 5b-2151 (issue #1728, session R2): the lines
+  # WRITE_ELEMENT_PARAMETERS gained that day for a wall's Function moved the
+  # held-out question "what function are these walls set to" to that write;
+  # this keeps it a read, measured lexical.
+  - which function is this wall
