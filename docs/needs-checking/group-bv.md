@@ -111,3 +111,13 @@ PHASES RAN AGAINST DIFFERENT DOCUMENTS: P1102 MEP Family, P1102 MEP - active was
 So where this page calls a card named here DRAFT, or says nothing has run in Revit, that was true when it was written
 and is out of date as a statement about the card. Whether BV1 to BV23 were what that proof ran is NOT sorted here: for
 the owner.
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**BV15 - which column does Revit search?** (issue #901, row 5b-281). By hand, in a scratch family:
+- Make a lookup table whose FIRST column holds row names and whose second holds the key (ND). Import it (Manage Lookup Tables).
+- In a formula: `size_lookup(T, "OD", 1 mm, ND)` - once with an ND that is in the second column, once with an ND only in the first.
+- **Look at:** the value the formula returns each time.
+- **Pass/answer:** write down which column Revit searched. If the ND only in the first column is NOT found, the sources are right and Heron's `write-family-size-table` card is wrong (row 5b-281).
