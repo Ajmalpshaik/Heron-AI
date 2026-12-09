@@ -9,6 +9,8 @@
 
 **Tracked as GitHub issue [#978](https://github.com/Ajmalpshaik/Heron-AI/issues/978) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** CV8 names `SET_FAMILY_FORM_MATERIAL` (now `LINK_FAMILY_PARAMETER`) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
+
 `CREATE_FAMILY_FREEFORM_SOLID` (FRG-GEO-058, DRAFT) makes ONE smooth form in the family open in the Family
 Editor where the classic forms cannot: a LOFT through two or more sections placed anywhere and facing any
 way, or a SWEEP of a profile along a path that leaves the plane - a helix, a spline through points, or
