@@ -1,0 +1,60 @@
+# NEEDS-CHECKING Group FA (GitHub issue #988) - row FA2 on Revit 2024, the remove half of FA7. Written
+# 2026-12-09 in a cloud session with NO Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   manage-sheet-sets   MANAGE_SHEET_SETS   FRG-SHT-015   version 5, PROVEN (2026-11-26, Night Rig 1126, Revit 2020)
+#
+# WHY A NEW FILE. The FA job files of 2026-10-17 (manage-sheet-sets-v2-*-revit2020-2026-10-17.yaml) select
+# the sheets with `list-sheets`, retired on 2026-11-01 - batch-prove REFUSES them ("Use FIND_SHEETS's card
+# instead"). This file is FA2's arrangement on version 5 with find-sheets, as the version 5 proof used it.
+# Version 5's proof ran mode CREATE only, on Revit 2020, so batch-prove says ALREADY there; Revit 2024 is a
+# NEW RELEASE (D-131) and runs with `--release 2024`, writing manage-sheet-sets@2024. The Revit 2020 add and
+# remove (FA1, FA2 on the proof's own release) are by-hand `validate` lines in group-fa.md's
+# "Ready to run (2026-12-09)" block.
+#
+# RUN THIS FILE FIRST, then j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml with --replace: a run
+# record is kept per card and release, so the run that stays - and is signed - is the add (FA1).
+#
+# MORNING-RUN NOTE
+#   Model         : "Heron Sheet Sets FA 2024" - a SCRATCH project, never a 4355 model. Either open the
+#                   Revit 2020 "Heron Sheet Sets FA" in Revit 2024 (it upgrades) or make it new from Revit
+#                   2024's default metric template; then File - Save As under exactly this title. It holds
+#                   (group-fa.md, the paragraph above the table): sheets A101 to A105 and no other sheet
+#                   whose number or name contains "A10"; "HERON FA SET" = A101, A102 and the Level 1 floor
+#                   plan; "HERON FA SHEETS" and "HERON FA SHEETS COPY" = A101 and A102; Print Range left on
+#                   Current window. FA7: in File - Print - Select..., put "HERON FA SET" in an order of your
+#                   own by hand (2023+ keeps a set's order) and write that order down before the run.
+#   Revit release : 2024 (pin its process id with --session)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml --release 2024 --session <the Revit 2024 pid>
+#                   Read the answer on screen - this record is replaced by the add file's run.
+#
+# `write: true` runs both legs inside a transaction group and ROLLS THEM BACK. The elements are all five
+# sheets: find-sheets with numberOrNameContains "A10", handed on by --keep-chain (the version 5 proof's
+# arrangement). Afterwards open File - Print and check every HERON FA set holds what it was made with.
+#
+# WHAT TO READ BEYOND THE VERDICT (FA2):
+#   positive on "HERON FA SET": changed 2, unchanged the ids of A103, A104 and A105, memberCount 1 (the
+#     floor plan left), done true, printRange "Print range put back to Current window, as it was before."
+#   negative on "HERON FA SHEETS" (A101 and A102 only): done false, changed 0, refused "Taking these out
+#     would leave 'HERON FA SHEETS' holding nothing, so nothing was taken out. To remove the whole set, use
+#     mode delete." A set saved EMPTY is a FAIL whatever the verdict says.
+
+model: Heron Sheet Sets FA 2024 (a scratch project, made by hand as above), Revit 2024
+
+defaults:
+  in: "Heron Sheet Sets FA 2024"
+  write: true
+
+jobs:
+  - fragment: manage-sheet-sets
+    setup: [find-sheets]
+    keep-chain: true
+    expect: changed
+    setup-set: {numberOrNameContains: "A10"}
+    negative-setup-set: {numberOrNameContains: "A10"}
+    set: {setName: "HERON FA SET", mode: "remove", newName: ""}
+    negative-set: {setName: "HERON FA SHEETS", mode: "remove", newName: ""}
+    note: >
+      FA2 on Revit 2024 (FA7's remove). Take all five sheets out of a set holding two of them and a plan:
+      the two come out and the plan stays. The negative would empty a set of only sheets, and is refused.
