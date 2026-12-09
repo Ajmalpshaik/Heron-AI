@@ -28,7 +28,7 @@ plan has, so none reaches this write.
 `tools/api-surface --members`: `PathOfTravel.Create(View, XYZ, XYZ, out PathOfTravelCalculationStatus)`,
 `GetCurves`, `PathStart` and `PathEnd` are in the 2020 assembly and unchanged to 2027;
 `PathOfTravelCalculationStatus` gained two values in 2021, and the status is reported by name. **Nothing here
-has run in Revit.** The card is DRAFT. **Only Revit can settle** whether a path can end at a door's location
+had run in Revit when this was written.** The card was DRAFT when this was written; **it is PROVEN, version 1 now** (signed 2026-11-14, P1102 MEP, Revit 2020). No row is struck by this: a card's proof is one recorded run, and each row asks its own. **Only Revit can settle** whether a path can end at a door's location
 point - on the wall's line inside the opening - or Revit wants the end clear of the wall; whether a room
 location point is always a start Revit accepts; and what `Create` returns or throws for a start it cannot reach
 - LK2 to LK4 check them. One exit per run in version 1: choosing the nearest of several named exits is not built.

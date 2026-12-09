@@ -24,7 +24,7 @@ model: scratch project from the metric structural template (MC1), Revit 2024
 defaults:
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

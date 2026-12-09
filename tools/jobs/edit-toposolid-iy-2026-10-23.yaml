@@ -4,6 +4,9 @@
 #     python tools/batch-prove.py tools/jobs/edit-toposolid-iy-2026-10-23.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/edit-toposolid-iy-2026-10-23.yaml
 #
+# SETUP STEP MOVED 2026-12-09 (row 5b-2205): select-by-categories is retired, so
+# filter-elements-by-category does the selecting, as edit-toposolid-iy-j12-2026-12-09.yaml does.
+#
 # ONE SCRATCH COPY, OPEN IN REVIT 2024, never the library file and never a
 # working model: %TEMP%\heron-work\toposolid-iy\IY Snowdon Site 2024.rvt, a copy
 # of Revit 2024's Snowdon Towers Sample Site.rvt. `in:` brings it to the front.
@@ -28,9 +31,9 @@ jobs:
     write: true                        # rolled back
     keep-chain: true
     in: IY Snowdon Site 2024
-    setup: [select-by-categories]
-    setup-set: {categories: Toposolid}
-    negative-setup-set: {categories: Walls}
+    setup: [filter-elements-by-category]
+    setup-set: {category: Toposolid}
+    negative-setup-set: {category: Walls}
     set: {mode: simplify, value: "50"}
     negative-set: {mode: simplify, value: "50"}
     note: >
