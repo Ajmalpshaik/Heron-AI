@@ -41,6 +41,72 @@ Every run rolled back unless the row says kept. Any release; the one the owner's
 | **OY8** | *Version 2 on Revit 2020 or 2021.* Wing F and the main roof, `maxExtendMm=10000` | `refused` *"Both roofs are roofs by footprint, and Revit <release>'s API has no sketch editing for an add-in (SketchEditScope came in 2022), so this tool cannot extend a roof by footprint on this release ... Modify > Join/Unjoin Roof ... Nothing was changed"*, naming the release - the same refusal as OY4(b), because both roofs are roofs by footprint. Nothing changed. *(Corrected 2026-11-21: this said `refused` begins "NOTHING MET" with the words in `findings`, but version 2's code refuses a pair of footprint roofs on 2020 and 2021 before any ray is cast - `impl/any/fragment.cs`, the `!footprintsEditable` branch.)* **Proof read 2026-12-03 (R5, a cloud session, no Revit) - STILL OWED.** Nothing on record. Version 2's proof ran on Revit 2020 but on two roofs by extrusion; its output does carry the sentence *"Revit 2020's API has no sketch editing for an add-in"* (`noFootprint`), yet no pair of footprint roofs was refused there. Row 5b-1978 notes the only recorded `roofjoin-oy` is a Revit 2024 file. |
 | **OY5** | *The second route.* On a scratch copy KEPT once with OY3's positive, then on another copy as saved before it, Modify > Join/Unjoin Roof by hand: the wing's north end edge, then the main roof's south slope | Write down the wing's Extrusion End (or Start) both ways. Revit's own join cuts the end to the slope; the card's flat end reaches the farthest point - say whether the difference is the card's nearest-to-farthest spread **Proof read 2026-12-03 (R5, a cloud session, no Revit) - STILL OWED.** Needs the owner's hands in Revit; nothing on record. The card's proof says *no second route was run*. |
 
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 by session J20, a cloud session with **no Revit - nothing below has run.** `extend-roof-to-roof`
+is PROVEN at version 2 on **Revit 2020**, so `batch-prove` answers `ALREADY` there; the job files run on **Revit
+2024** with `--release 2024` (D-131), where version 2 has no record. Open
+`%TEMP%\heron-work\runs-1121\roofjoin-oy.rvt` (the 2026-11-21 build) in Revit 2024, *Ask to Keep* off, nothing
+else of the owner's in front. **Every job writes the same run record** (`brain/proof-drafts/runs/extend-roof-to-roof@2024.json`):
+run one, read its draft, then the next with `--replace`.
+
+**1. OY2 then OY3 (the wing), Revit 2024:**
+
+```text
+python tools/batch-prove.py tools/jobs/extend-roof-to-roof-oy-2026-11-20.yaml --release 2024 --session <pid>
+```
+
+Pass: the negative (`maxExtendMm=500`) `extended` 0 and *"... more than the 500 mm allowed. Nothing was changed"*,
+`needMm` between 3000 and 7000; the positive `extended` 1 on the wing, *"EXTENDED: ..."*, needMm about 5067 as on
+2026-11-21. The binding note must read `elements from the selection (2)`. Fail: any other count, or a change left
+in the model.
+
+**2. OY3's measure-only run and OY4, in the chat** (each refuses or measures; nothing is kept). Type, one at a time:
+
+- *"Select the roofs in the box from -500,-6500,2500 to 12500,8500,9000 mm, then measure how far the wing roof
+  must extend to meet the main roof in the {3D} view - do not change it."* Pass: `refused` begins *"MEASURED,
+  NOTHING CHANGED"* with the same distance as job 1.
+- *"Select the roofs in the box from -500,-500,2500 to 24500,8500,9000 mm, then extend the far roof to meet the main
+  roof in {3D}, at most 50000 mm."* (OY4 a) Pass: *"NOTHING MET ..."*, both ends of the far roof 0 of 6. Fail: anything extended.
+- *"Select the roofs in the box from -500,-500,2500 to 12500,38500,9000 mm, then extend one to meet the other in
+  {3D}, at most 10000 mm."* (OY4 b) Pass on 2024: *"NOTHING MET"* - neither footprint roof's gable end faces the other. Fail: a change.
+
+**3. OY6 and OY7's first half (Wing F), Revit 2024.** First add Wing F by hand as OY6 says (a roof by footprint,
+*Generic - 400mm*, Level 2, 4000,11000 to 8000,17000 mm, east and west edges Defining Slope 30 degrees) and **write
+down each line's Defines Slope and Slope**; add the one wall the file's header asks for; save. Then:
+
+```text
+python tools/batch-prove.py tools/jobs/pk-pg-oy-roofjoin-oy-revit2024-2026-11-21.yaml --release 2024 --only extend-roof-to-roof --replace --session <pid>
+```
+
+Pass: negative `maxExtendMm=500` refused, Wing F's sketch as it was; positive *"EXTENDED: roof by footprint ...'s
+end line <id> moved <needMm> mm out ... every footprint line kept its slope"*. **If Revit refuses the sketch edit or
+the read-back throws, copy Revit's words exactly** - that is row 5b-1930's answer.
+
+**4. OY6's look - the chat, on a COPY saved as `roofjoin-oy-look`:** *"Select Wing F and the main roof, then extend
+Wing F to meet the main roof in {3D}, at most 10000 mm."* Press **Keep**. Look: Edit Footprint - the south line moved
+north by needMm, east and west lines lengthened, every line's Defines Slope and Slope as written down; Cancel.
+A section through x = 6000 - Wing F's ridge meets the main roof's slope, no gap. Then **Undo** (Ctrl+Z once) and
+check Edit Footprint is back as it was. Fail: a slope changed, a gap, or Undo needing more than one step.
+
+**5. OY7's second half (a hip):** on the same copy, set all four of Wing F's lines to Defines Slope, then type
+*"Extend Wing F to meet the main roof in {3D}, at most 10000 mm."* Pass: *"NOTHING MET ... (a roof by footprint is
+measured from its gable ends - lines that define no slope)"*. Fail: anything extended.
+
+**6. OY3's sections and OY5 - the owner's hands, on two copies.** Copy A: the chat sentence of job 1's positive
+(*"Select the wing roof and the main roof and extend the wing to meet the main roof in {3D}, at most 10000 mm"*),
+**Keep**. Sections through x = 6000 (the wing's ridge reaches the slope - dimension it: it should equal needMm) and
+x = 4500 (the end goes through the slope and on under it). Copy B, as saved before: **Modify > Join/Unjoin Roof** -
+the wing's north end edge, then the main roof's south slope. Write down the wing's Extrusion End both ways; the
+difference should be the card's nearest-to-farthest spread (5067 - 3066 = 2001 mm on 2026-11-21).
+
+**7. OY8 - Revit 2020, a model the owner builds.** The proof is on 2020, so no job file runs here: build roofjoin-oy
+again on Revit 2020 with Wing F (the recipe is in `tools/jobs/oy-roofjoin-oy-revit2020-2026-11-21.yaml`'s header),
+save it under `%TEMP%\heron-work`, then type *"Select the roofs in the box from -500,-500,2500 to 12500,17500,9000 mm,
+then extend Wing F to meet the main roof in {3D}, at most 10000 mm."* Pass: `refused` *"Both roofs are roofs by
+footprint, and Revit 2020's API has no sketch editing for an add-in (SketchEditScope came in 2022) ... Modify >
+Join/Unjoin Roof ... Nothing was changed"*. Fail: any other words, or a change.
+
 ### The 2026-11-21 run - Revit 2024 (build 24.3.60.12), add-in 0.2.0+c9af86d1
 
 *roofjoin-oy* was built through Heron on Revit 2024, saved as `%TEMP%\heron-work\runs-1121\roofjoin-oy.rvt`:
