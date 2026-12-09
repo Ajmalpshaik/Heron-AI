@@ -38,8 +38,10 @@ tab, one combined column headed **Tag** made of Mark and Comments with `/` betwe
 named *Heron Test Sheet*. A plain Door Schedule - no combined column - on a second sheet *Heron Test Sheet 2*.
 Note the Wall Schedule's columns in order, and Tag's Edit Parameters dialog, before IG1.
 
-The job file is [`tools/jobs/combined-column-ig-2026-10-21.yaml`](../../tools/jobs/combined-column-ig-2026-10-21.yaml)
-(`--dry-run` reads it back and sends nothing). **Every run below is `validate --write` - rolled back, the model
+The job file is [`tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml`](../../tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml),
+run with `--release 2024` (`--dry-run` reads it back and sends nothing). The first job file,
+`combined-column-ig-2026-10-21.yaml`, is retired: it names the DEPRECATED card `add-schedule-combined-field` and the
+DEPRECATED setup step `select-by-category-name`, so `batch-prove` refuses it. **Every run below is `validate --write` - rolled back, the model
 left as it was - except IG12.**
 
 | # | Run | Look for |
