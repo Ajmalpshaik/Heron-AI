@@ -1,0 +1,77 @@
+# NEEDS-CHECKING Group DS, rows DS1 and DS8 - the gap fill's first widenings on
+# other releases (D-131). Written 2026-12-09 in a cloud session with no Revit
+# (J11, issue #993). NOT RUN. Copied from gap-fill-widenings-2026-10-13.yaml
+# with the titles and the face-based type filled in as names the arrangement
+# below gives.
+#
+# All four cards are PROVEN on Revit 2020 (order-elements-by-position,
+# list-grids version 4, select-unenclosed-rooms version 3, place-family-on-face
+# version 2), so a plain batch-prove says ALREADY. Run with --release, one
+# Revit at a time, --session pinned:
+#
+#     python tools/batch-prove.py tools/jobs/ds-ready-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/ds-ready-revit2024-2026-12-09.yaml --release 2024 --session <pid>   (DS1)
+#     python tools/batch-prove.py tools/jobs/ds-ready-revit2024-2026-12-09.yaml --release 2027 --session <pid>   (DS8)
+#     python brain/heron_validate.py review <fragment>@<release>
+#
+# THE MODELS (DS1, docs/needs-checking/group-ds.md) - never a working project.
+# Two NEW scratch projects saved under %TEMP%\heron-work, both open:
+#   "Heron Gap Fill Widenings Test", from the Architectural template, by hand:
+#     - grids 1 to 3 north-south 6000 mm apart and A to B east-west 8000 mm
+#       apart
+#     - six doors on Level 1 in two rows of three
+#     - an area plan with one area placed outside its boundary lines
+#     - a ceiling on Level 1 at 2700 mm over 0,0 to 6000,6000
+#     - a face-based family made from Revit's "Metric Generic Model face
+#       based" template (a small disc is enough), saved as
+#       "Heron Face Disc.rfa" and loaded. Its type is then "Heron Face Disc".
+#       OWNER: if the Project Browser shows another type name, type it after
+#       the colon in `symbol` (both legs)
+#   "Heron Empty Test" - a new project, nothing added.
+#
+# Every write leg ROLLS BACK. Look at the model afterwards anyway - rollback
+# has failed on this PC before (BD1).
+
+model: '"Heron Gap Fill Widenings Test" (Architectural template) and "Heron Empty Test" scratch projects - Revit 2024, then 2027'
+
+defaults:
+  in: "Heron Gap Fill Widenings Test"
+
+jobs:
+  - fragment: order-elements-by-position
+    expect: sequence
+    keep-chain: true
+    setup: [filter-elements-by-category]
+    setup-set: {category: Doors, levelId: Level 1}
+    negative-setup-set: {category: Doors, levelId: Level 1}
+    set: {order: reading, rowMm: 1000}
+    negative-set: {order: sideways, rowMm: 1000}
+    note: >
+      DS1. PASS: positive sequence the six doors in reading order - the top
+      row left to right, then the second row; negative refused for the
+      unknown order word "sideways", sequence empty.
+
+  - fragment: list-grids
+    expect: intersections
+    set: {includeLinks: false, withIntersections: true}
+    negative-in: "Heron Empty Test"
+    note: >
+      DS1. PASS: positive six intersections A/1 to B/3, each in millimetres;
+      negative in Heron Empty Test, no grids, intersections empty. On Revit
+      2027 (DS8) the points come from the newer curve-intersection call.
+
+  - fragment: select-unenclosed-rooms
+    expect: elements
+    set: {includeRooms: false, includeSpaces: false, includeAreas: true}
+    negative-in: "Heron Empty Test"
+    note: >
+      DS1. PASS: positive the one stray area, unenclosed; negative nothing.
+
+  - fragment: place-family-on-face
+    expect: created
+    write: true
+    set: {symbol: "Heron Face Disc: Heron Face Disc", pointsMm: "2000,2000,2000; 4000,2000,2000", ray: up, view3D: "{3D}", facing: "", searchLinks: false}
+    negative-set: {symbol: "Heron Face Disc: Heron Face Disc", pointsMm: "90000,90000,2000", ray: up, view3D: "{3D}", facing: "", searchLinks: false}
+    note: >
+      Both points sit under the ceiling - draw it over 0,0 to 6000,6000. The
+      negative looks up from far outside the building and finds no face.

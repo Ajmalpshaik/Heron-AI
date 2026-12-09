@@ -1,0 +1,147 @@
+# NEEDS-CHECKING Group DN (GitHub issue #987) - rows DN6 (Revit 2027 half) and DN8 (Revit 2027, and Revit
+# 2020 for the one card proved on 2024 that 2020 can run). Written 2026-12-09 in a cloud session with NO
+# Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   move-view-cut-plane      MOVE_VIEW_CUT_PLANE      FRG-VIEW-130  v1 PROVEN (2026-10-18, Project2, Revit 2020)
+#   compare-view-templates   COMPARE_VIEW_TEMPLATES   FRG-VIEW-132  v1 PROVEN (2026-10-18, Project1, Revit 2020)
+#   refit-room-elevations    REFIT_ROOM_ELEVATIONS    FRG-VIEW-134  v2 PROVEN (2026-11-20, Rig 1040, Revit 2024)
+#   report-viewport-types    REPORT_VIEWPORT_TYPES    FRG-SHT-030   v1 PROVEN (2026-10-18, Project2 / Family1, Revit 2020)
+#   set-viewport-title-line  SET_VIEWPORT_TITLE_LINE  FRG-SHT-031   v1 PROVEN (2026-10-23, N23 Snowdon HVAC 2024, Revit 2024)
+#   create-assembly          CREATE_ASSEMBLY          FRG-ELE-080   v2 PROVEN (2026-11-13, P1102 MEP, Revit 2020)
+#
+# WHY A NEW FILE. gap-fill-views-2026-10-12.yaml is DN's own file: two of its ten cards are DEPRECATED
+# (batch-prove REFUSES them), seven are PROVEN (ALREADY) and its model title is the placeholder
+# PROJECT-TITLE. Every card above is PROVEN on one release only (`proof.releases` is empty on each), so a
+# run on another release is D-131's job: `--release`, writing <card>@<release>.json. The values are
+# gap-fill's, which DN1 names, except two negatives taken from the cards' own signed proofs (the
+# notes say which). report-linked-view-usage (DRAFT) and report-browser-organization (proved by
+# TRACKING, D-53 - never empty, so a batch negative reads NEG NOT EMPTY) are NOT here; group-dn.md's
+# "Ready to run (2026-12-09)" block has their lines.
+#
+# MORNING-RUN NOTE
+#   Model         : "Heron Gap Fill Views Test" - DN1's scratch project, from the metric Architectural
+#                   template, NEVER a working model. Arranged by hand as DN1 (and gap-fill's header) says:
+#                   a section "Section 1" drawn west to east looking north; room 101 bounded by four walls on
+#                   Level 1 with four interior elevations, then ONE WALL MOVED OUT 1000 mm (DN5's case);
+#                   view templates "Heron A" and "Heron B" (B a duplicate of A with its scale 1:50); sheets
+#                   A101 and A102, each with one viewport of type "Title w Line"; three pipes and two
+#                   fittings in one run on Level 1, in no assembly. (The link set By Linked View is for
+#                   report-linked-view-usage, not this file.) BUILD IT IN REVIT 2020 FIRST and save; for
+#                   2027, open it in Revit 2027 and Save As under the SAME title (it upgrades).
+#                   "Family1" - a NEW family (Metric Generic Model), never saved, open beside it: the
+#                   negative of report-viewport-types, as its proof's (a family holds no viewport type).
+#   Revit release : 2027 for the whole file; 2020 for refit-room-elevations only (the rest are proved on
+#                   2020, and set-viewport-title-line is 2022 on). DN6's Revit 2022 half: no Revit 2022 is
+#                   recorded on the PC - not in this file.
+#   Ask to Keep   : OFF          Publish : OFF (nothing here saves)
+#   Commands      : Revit 2027 -
+#                   python tools/batch-prove.py tools/jobs/j9-dn-views-new-releases-2026-12-09.yaml --release 2027 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-dn-views-new-releases-2026-12-09.yaml --release 2027 --session <the Revit 2027 pid>
+#                   Revit 2020 -
+#                   python tools/batch-prove.py tools/jobs/j9-dn-views-new-releases-2026-12-09.yaml --release 2020 --only refit-room-elevations --session <the Revit 2020 pid>
+#                   Then, per PASS: python brain/heron_validate.py review <card>@<release>, and the owner's
+#                   own accept --release line (fragment-proving skill, D-131) - nobody else signs.
+#
+# `write: true` runs both legs inside a transaction group and ROLLS THEM BACK. Afterwards look at the model
+# anyway (DN2): Section 1 where it was, no assembly in the Project Browser, the title lines unchanged -
+# rollback has failed on this PC before (BD1).
+
+model: '"Heron Gap Fill Views Test" (DN1''s scratch, built in Revit 2020, upgraded to 2027) and "Family1" (a new unsaved family), Revit 2027 and 2020'
+
+defaults:
+  in: "Heron Gap Fill Views Test"
+
+jobs:
+  - fragment: move-view-cut-plane
+    expect: movedMm
+    write: true
+    set:
+      viewName: "Section: Section 1"
+      offsetMm: 500
+      throughMm: ""
+    negative-set:
+      viewName: "Elevation: North"
+      offsetMm: 500
+      throughMm: ""
+    note: >
+      DN8 (2027). Positive: movedMm 500, Section 1's newOrigin 500 mm further on, as the 2020 proof
+      (Project2). Negative: North shares its marker with East, South and West, so it is refused naming
+      them and nothing moves - the proof's own negative. The section line looked at in plan, KEPT, is
+      DN4 in the chat, not here.
+
+  - fragment: compare-view-templates
+    expect: differences
+    set:
+      templateA: Heron A
+      templateB: Heron B
+    negative-set:
+      templateA: Heron A
+      templateB: Heron A
+    note: >
+      DN8 (2027). Positive: differences names the View Scale (1:50 on Heron B), differenceCount 1 or
+      more. Negative from the signed proof (the same template twice): refused "Both names are the same
+      template.", differenceCount 0 - no third template to make.
+
+  - fragment: refit-room-elevations
+    expect: refittedViews
+    write: true
+    set:
+      roomNumbers: "101"
+      marginMm: 300
+    negative-set:
+      roomNumbers: "999"
+      marginMm: 300
+    note: >
+      DN8 (2027 AND 2020). Positive: refitted 4, each "room 101, <elevation>: crop W x H mm, far clip D
+      mm" read back; the elevation FACING THE MOVED WALL about 1000 mm deeper than its opposite (DN5's
+      reading, rolled back - DN5's KEPT run is the chat's). Negative: no room 999, refitted 0, "No
+      elevation marker stands inside those rooms." - the v2 proof's negative.
+
+  - fragment: report-viewport-types
+    expect: viewportTypes
+    negative-in: "Family1"
+    note: >
+      DN8 (2027). No request values. Positive: "Title w Line ... used by 2 viewport(s)" (A101 and A102),
+      the other types in unused. Negative from the signed proof: a family - typeCount 0, viewportTypes
+      empty. NOT "Heron Empty Test": a new project still holds viewport types, so it would read NEG NOT
+      EMPTY.
+
+  - fragment: set-viewport-title-line
+    expect: changedIds
+    write: true
+    set:
+      sheetNumbers: ""
+      lengthMm: 80
+    negative-set:
+      sheetNumbers: "Z-999"
+      lengthMm: 80
+    note: >
+      DN6 and DN8 (2027 - the card declares 2022 on, so not 2020). Positive, every sheet: changed 2,
+      "2 title line(s) set and read back at 80 mm on 2 sheet(s)". Negative: "No sheet is numbered
+      Z-999.", changed 0 - the proof's own negative. Rolled back, so DN6's look at the sheet is the
+      chat's.
+
+  - fragment: create-assembly
+    expect: memberIds
+    write: true
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Pipes
+      levelId: Level 1
+    negative-setup-set:
+      category: Pipes
+      levelId: Level 1
+    set:
+      assemblyName: Spool 01
+      namingCategory: Pipes
+    negative-set:
+      assemblyName: Spool 01
+      namingCategory: Zz No Such Category
+    note: >
+      DN8 (2027). Positive: one assembly "Spool 01" made and read back, memberIds the three pipes (and
+      the two fittings only if the category filter hands them in - write down which). Negative from the
+      signed v2 proof: the same pipes, a naming category no category has - "No category is named "Zz No
+      Such Category", so NOTHING WAS MADE.", memberIds empty. The kept run and the second run refused
+      (alreadyInOne) are DN7, in the chat.

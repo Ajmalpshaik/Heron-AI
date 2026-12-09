@@ -89,3 +89,12 @@ PJ1, negative PJ4), a draft waiting for the owner; the card's `proof-held` is hi
 | PJ4, run 2026-11-26 | **PASS** - `offset=0,0,0`, `toLevels=Level 99`: *"This model has no level named "Level 99". Its levels, lowest first: Foundation, Level 1 Living Rm., Level 1, Ceiling, Level 2, Roof Line. Nothing was copied."* |
 
 **Signed 2026-11-26 by Ajmal PS** (his typed word in chat, "Yes, sign it"; signature put on by the session): `copy-elements` version 6 on the proof job above, `proof-held` lifted and the card PROVEN. PJ1's kept Revit 2024 run is still owed.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Row 5b-1376 owes **only the pinned-copy case** - the 360/8, 90/4 and 720-refused cases ran on 2026-11-20 on Revit 2020 (House Scratch 1042, rolled back; the row's state). Revit 2020, a **saved copy** of `pj-rac-basic`.
+
+1. **PJ5 (e)** - select the roof, *"copy this 8 times round a full circle about <a point beside it>"*. **Keep**. Then **one Ctrl+Z**. **Look at:** the model and Modify > the copies' Pin. **Pass:** every copy gone and the original still there. **Record** whether any copy was left, or left pinned.
+2. **The pinned copy** - pin the roof by hand first (Modify > Pin), then the same sentence. **Record** what comes back: refused, every copy made, or the whole call taken back because Revit would not move a pinned copy. **Discard** if Revit asks.

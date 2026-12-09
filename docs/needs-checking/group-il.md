@@ -121,3 +121,48 @@ card, at version 1 - its `proof` block is signed by Ajmal PS, 2026-10-22, on Her
 Revit 2020, session 60544. So where this page calls a card named here DRAFT, or says nothing has run in Revit, that
 was true when it was written and is out of date as a statement about the card. Whether IL0 to IL14 were what that
 proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written by J8 in a cloud session with no Revit - nothing here has been run.* Both cards are PROVEN on Revit 2020, so on 2020 a batch says ALREADY: the 2020 rows are run by name, rolled back. Ask to Keep OFF except IL9; Changes ON.
+
+**IL0 - set up by hand** (Revit 2020, `%TEMP%\heron-work\text-il`): the three files the arrangement above names. In `Heron Text Type Test` (a COPY of `TRG_Pipe_Tag`) write on IL0 the label type's name and its Text Size, Text Font, Bold, Background and Color.
+
+**The 2020 rows.** `V` below is `python mcp/client/heron_bridge_client.py validate --session <pid> --out "%TEMP%/heron-work/j8/<row>.json"`, every line ends `< /dev/null`, and the family named is open and in front. Pass and fail are each row's *Look for*.
+
+| Row | Line |
+|---|---|
+| IL2 | `V --set textTypeName=labels --negative-set "textTypeName=No Such Text Type" report-text-types`, then the same with `--set textTypeName=all` |
+| IL4 | `V --write --set "changes=Text Size=5" --negative-set "textTypeName=No Such Text Type" --negative-set "changes=Text Size=5" set-text-type` - after it, Type Properties must show IL0's size |
+| IL5 | in `Heron Model Text Test`: `V --set "textTypeName=<model text type>" --negative-set "textTypeName=No Such Text Type" report-text-types`, then `V --write --set "textTypeName=<model text type>" --set "changes=Text Size=5" --negative-set "textTypeName=No Such Text Type" --negative-set "changes=Text Size=5" set-text-type` |
+| IL6 | `V --write --set "changes=Text Size=5; Bold=yes; Text Font=Arial Narrow; Background=transparent; Color=255,0,0" --set "duplicateAs=5mm Arial Narrow Bold" --set switchTo=labels --negative-set "textTypeName=No Such Text Type" --negative-set "changes=Text Size=5" set-text-type`; then the by-hand colour check the row describes, read with `report-text-types` |
+| IL7 | `V --write --set "changes=Leader Arrowhead=Arrow 30 Degree" --negative-set "textTypeName=No Such Text Type" --negative-set "changes=Text Size=5" set-text-type` - the POSITIVE here must be refused |
+| IL8 | move one label onto a duplicated label type by hand, save; then IL4's line - must be refused naming both types; put the label back |
+| IL10 | in `Heron Text Type Project`: `V --write --set "textTypeName=2.5mm Arial" --set "changes=Text Size=3.5; Leader Arrowhead=Arrow 30 Degree" --set "duplicateAs=3.5mm Arial" --set "switchTo=text notes" --negative-set "textTypeName=2.5mm Arial" --negative-set "changes=Text Size=3.5" --negative-set switchTo=labels set-text-type` - positive switched 3, negative refused (a project has no labels) |
+
+**IL13 - Revit 2027 (or 2024) - a batch,** the job file already on main, on the family upgraded on a copy:
+
+```bash
+python tools/batch-prove.py tools/jobs/text-types-il-2026-10-21.yaml --release 2027 --dry-run
+python tools/batch-prove.py tools/jobs/text-types-il-2026-10-21.yaml --release 2027 --session <pid>
+```
+
+That is IL2 and IL4 on 2027; run IL6's line above too, in the 2027 Revit. **Pass:** the same counts and values as on 2020; the switch moves the labels.
+
+**IL9 - the kept run, on the owner's yes** (PROVEN, so the chat, not `try-once`). Ask to Keep ON, `Heron Text Type Test` saved and in front. Type:
+
+> change the label text size in this tag to 5 mm
+
+Press **Keep**. **Pass:** one undo entry named for the change, Type Properties 5 mm, the labels drawn at 5 mm. Save. **Fail:** another type changed, or two undo entries.
+
+**IL11 - after IL9.** Open `Heron Text Type Project`, draw one pipe, then type:
+
+> load the family Heron Text Type Test from %TEMP%\heron-work\text-il and tag this pipe with it
+
+**Pass:** the tag's text drawn at 5 mm. **Fail:** 2.5 mm text.
+
+**IL12 - the method.** With `Heron Text Type Test` open type:
+
+> change the label text height from 2.5 to 5 in this tag
+
+**Pass:** the chat reads with `REPORT_TEXT_TYPES` first and says which type it will change and what uses it, then reaches `SET_TEXT_TYPE`. Press **Discard** if Revit asks. **Fail:** any other tool, or a change made before it says which type.

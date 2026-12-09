@@ -55,6 +55,51 @@ Run on `RenameProof-rme` (a copy of `rme_advanced_sample_project.rvt`, Revit 202
 
 ### Ready to run (2026-12-09)
 
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** All three cards are PROVEN: `find-views` v3
+and `renumber-sequential` v3 on **Revit 2020**, `edit-text-values` v10 on **Revit 2024**. A batch runs each only on
+the OTHER release (D-131), so one job file, [`j9-mr-views-rename-2026-12-09.yaml`](../../tools/jobs/j9-mr-views-rename-2026-12-09.yaml),
+is run twice: `--release 2020` runs `edit-text-values` (MR4, MR5), `--release 2024` runs `find-views` (MR2) and
+`renumber-sequential` (MR8); the cards already proved on that release say ALREADY and send nothing (dry runs,
+2026-12-09: `1 WOULD RUN, 2 ALREADY` and `2 WOULD RUN, 1 ALREADY`). Everything else is the chat, on the 2020 copy,
+with *Ask to Keep* ON so each change can be read, then **Discard**.
+
+- **MR0 - open (C).** A saved test copy shaped like `4355-BHVD-3D-60A10-BL007A`, never the job model, saved as
+  `MR Views Test` in `%TEMP%\heron-work\group-mr\2020`; the same copy opened in Revit 2024 and saved under the same
+  title in `group-mr\2024`. **PASS:** the title bar reads MR Views Test in each Revit.
+- **MR1 - arrange and KEEP (C, your hands).** In both copies, as the row says, and add **fourteen rooms placed on
+  one level that holds no other room**; write that level's name into the job file where it says `# OWNER:`.
+  **PASS:** all in the Project Browser; the dependent copy shows its sheet number.
+- **MR2 - FIND_VIEWS (J on 2024, C on 2020).** `python tools/batch-prove.py tools/jobs/j9-mr-views-rename-2026-12-09.yaml
+  --release 2024 --session <2024 pid>`. **PASS:** `find-views` verdict `PASS` - positive the dependent copy, its id in
+  `onSheets`; negative 0 with the section named *"a Section, and FloorPlan was asked"*. On 2020, in the chat:
+  *"find the floor plans named SECTION TEST"* - **PASS** 0, the section named as passed over; *"find the Flor Plan
+  views"* - **PASS** refused, NOTHING WAS RETURNED; *"find every view named Battery Room, any type"* - **PASS** both
+  plans. **FAIL:** the dependent copy not found (row 5b-1474), or the misspelling answered.
+- **MR3 - spellings (C).** In the chat, one at a time: *"find the floor plans views"*, then the same with
+  *FLOOR-PLAN*, *FloorPlan*, *3D View* and *Reflected Ceiling Plan* as the type. **PASS:** the first three return the
+  same views; the last two the 3D views and the ceiling plans, as the Project Browser's branches. **FAIL:** any
+  refused, or a different list for the first three.
+- **MR4 - EDIT_TEXT_VALUES, the trim (J on 2020) and the chat (C).** `python tools/batch-prove.py
+  tools/jobs/j9-mr-views-rename-2026-12-09.yaml --release 2020 --session <2020 pid>`. **PASS:** `edit-text-values`
+  verdict `PASS`, `changed` 4, `unverified` 0, `nameNote` naming 4, names read back *HVAC Air ducts Sections-1* to
+  *-4*. Then in the chat, the four sections selected: *"in the names of these views replace `Warehouse - ` with
+  nothing"* - Discard - and again with the text in double quotes, `"Warehouse - "` - Discard. **PASS:** both
+  `changed` 4, `unverified` 0; the bare one with `nameNote`, the quoted one with none. Then the wall selected:
+  *"in this wall's Comments replace `Warehouse -` with nothing"* - **PASS:** `changed` 1, Comments read back *" A"*
+  with its space, no `nameNote`. **FAIL:** `unverified` above 0 (row 5b-1475), or a space lost from Comments.
+- **MR5 - the clash (J, MR4's negative leg).** Read off the same 2020 run's negative. **PASS:** REFUSED, NOTHING WAS
+  RENAMED, `collisions` naming *Plan A*. **FAIL:** *X - Plan A* renamed.
+- **MR8 - RENUMBER_SEQUENTIAL (J on 2024, C on 2020).** The `--release 2024` run above. **PASS:**
+  `renumber-sequential` verdict `PASS`, *Office 01* to *Office 14* in one call, `renumbered` 14; negative
+  `renumbered` 0, `widthRefused` naming 12; *"elements from the selection (14)"* on both. On 2020, in the chat, the
+  fourteen rooms selected: *"number these rooms' names "Office " from 1, two digits"* - Discard - and the same with
+  twelve digits. **PASS:** the same answers. **FAIL:** *Office 1* without its zero, two calls needed, or anything
+  written with width 12.
+- Then `python brain/heron_validate.py review edit-text-values@2020` (and `find-views@2024`,
+  `renumber-sequential@2024`); `accept <card> --release <year> --by "Ajmal PS"` only on your word.
+
+**Also prepared the same day by session J3** (merged from `main`; both kept - where the two differ, use one way per check, not both, since a run record is one per card and release):
+
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-215.
 
 - **MR8 - `RENUMBER_SEQUENTIAL` v3, `width`, through Keep or Discard.** Revit 2020, a saved scratch copy

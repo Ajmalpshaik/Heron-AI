@@ -74,6 +74,15 @@ MZ1's arrangement and the bars placed by hand in MZ6 to MZ9, all kept on the cop
 
 ### Ready to run (2026-12-09)
 
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Revit 2020, a **saved scratch copy of rebar-hy**. `CHECK_REBAR_AGAINST_SPEC` is PROVEN v1 and a read, so `batch-prove` without `--release` says ALREADY; where session J13's job files below cover a row (they run on Revit 2020 with `--release 2020`), use them, and run the rest in the chat with `revit_read` - nothing to Keep or Discard except MZ1's arrangement and the bars MZ6 to MZ9 place by hand. Run in the order **MZ0, MZ1, MZ3 (negative first), MZ2, MZ4, MZ5, MZ6, MZ7, MZ8, MZ9, MZ12, MZ11**; MZ10 only on a 2025+ copy.
+
+- **MZ3** - select B1 alone **by its id** (*"select element <B1's id>"*), then the **negative first**: *"check this beam's rebar against: bottom 4 x 16mm, top 2 x 16mm, links 10mm @ 150, link hook 90, cover 40, max bar length 2 m"* - **Pass:** meets 0, doesNotMeet 8 or more, each with both values. Then *"... bottom 3 x 16mm, top 2 x 12mm, links 8mm @ 200, link hook 135, cover 30, max bar length 12 m, lap 50d, anchorage 40d"* - **Pass:** meets 9, doesNotMeet 0, notChecked 2. The values are [`check-rebar-against-spec-mz-2026-11-09.yaml`](../../tools/jobs/check-rebar-against-spec-mz-2026-11-09.yaml)'s.
+- **MZ4** - each wrong value alone (*"bottom 3 x T16"*, *"4T16"*, *"links T10-150"*, ...). **Pass:** each refused in its own words, nothing checked.
+- **MZ11** - a new chat: *"reinforce these beams from this spec"* with the spec pasted as the row says. **Pass:** the host writes back the spec per element type, asks the missing value, waits for your yes.
+- Every row: **Record** the numbers the answer gives and the seconds it took (MZ12).
+
 Written by J13 in a cloud session with no Revit - **nothing here has been run**. `CHECK_REBAR_AGAINST_SPEC` is PROVEN on Revit 2024 only (struct-scratch, 2026-11-17), so MZ3 and MZ10 are runs on other releases (D-131) and the rest is by hand. It is a READ: nothing below changes the model except the arrangements the rows keep. Model: the saved MZ copy of the rebar-hy project, Revit 2020, Ask to Keep off. Every command line below is `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --session <pid> --out %TEMP%/heron-work/j13/<row>.json check-rebar-against-spec --setup filter-elements-by-id --set "elementIds=<host id>" --negative-set "elementIds=<host id>"` plus the values named, ending `< /dev/null`; **the MZ3 spec** is the job file's positive values.
 
 - **Job files.**

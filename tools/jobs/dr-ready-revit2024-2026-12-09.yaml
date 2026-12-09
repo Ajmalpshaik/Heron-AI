@@ -1,0 +1,127 @@
+# NEEDS-CHECKING Group DR, rows DR2 and DR11 - the gap fill's batch 8 on other
+# releases (D-131). Written 2026-12-09 in a cloud session with no Revit (J11,
+# issue #993). NOT RUN. Copied from gap-fill-batch-8-2026-10-13.yaml with the
+# titles and the adaptive type filled in as names the arrangement below gives.
+#
+# Every card here is PROVEN: dimension-element-faces, edit-slab-shape and
+# edit-railing on Revit 2020; edit-toposolid, place-adaptive-components,
+# set-railing-type, copy-elements-between-documents and find-purgeable-elements
+# on Revit 2024. So it runs with --release, one Revit at a time, --session
+# pinned:
+#
+#   DR2, Revit 2024 (the three proved on 2020 run; the rest say ALREADY):
+#     python tools/batch-prove.py tools/jobs/dr-ready-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/dr-ready-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#   DR11, Revit 2027 (all eight run):
+#     python tools/batch-prove.py tools/jobs/dr-ready-revit2024-2026-12-09.yaml --release 2027 --session <pid>
+#   DR11, Revit 2020 (edit-toposolid and find-purgeable-elements are 2024 on,
+#   and three cards are proved there already - run only these three):
+#     python tools/batch-prove.py tools/jobs/dr-ready-revit2024-2026-12-09.yaml --release 2020 --session <pid> --only place-adaptive-components --only set-railing-type --only copy-elements-between-documents
+#   then, for each card that ran:
+#     python brain/heron_validate.py review <fragment>@<release>
+#
+# THE MODELS (DR1, docs/needs-checking/group-dr.md) - never a working project.
+# Two NEW scratch projects, saved under %TEMP%\heron-work, BOTH OPEN:
+#   "Heron Gap Fill Batch 8 Test", from the Architectural template:
+#     - Level 1: one wall of a three-layer type with one window in it; one
+#       floor 6000 x 4000 mm drawn with a corner at 0,0; one railing drawn
+#       along the floor's long edge
+#     - one curtain wall with vertical grid lines every 1500 mm
+#     - one toposolid on Level 1 with a few points raised by hand (2024 on;
+#       on Revit 2020 a toposurface stands in and the toposolid job is not run)
+#     - a four-point adaptive family made from "Generic Model Adaptive",
+#       saved as "Heron Adaptive Panel.rfa" and loaded
+#       OWNER: check its type name in the Project Browser (Families > Generic
+#       Models); if it is not "Heron Adaptive Panel", type it after the colon
+#       in familyType
+#     - one wall type and one door family loaded and never placed
+#   "Heron Gap Fill Batch 8 Source": a second new project holding three
+#   generic models (any loaded generic model family) and one text note.
+# OWNER: set-railing-type copies "Handrail - Rectangular"; if the template has
+# no railing type of that name, type one it lists under Railings.
+#
+# Every leg ROLLS BACK. Look at the model afterwards anyway - rollback has
+# failed on this PC before (BD1).
+
+model: '"Heron Gap Fill Batch 8 Test" and "Heron Gap Fill Batch 8 Source" scratch projects, both open - Revit 2024, then 2027 and 2020'
+
+defaults:
+  in: "Heron Gap Fill Batch 8 Test"
+
+jobs:
+  - fragment: dimension-element-faces
+    expect: created
+    write: true
+    keep-chain: true
+    setup: [filter-elements-by-category]
+    setup-set: {category: Walls, levelId: Level 1}
+    negative-setup-set: {category: Walls, levelId: Level 1}
+    set: {view: "FloorPlan: Level 1", direction: across, offsetMm: 0}
+    negative-set: {view: "ThreeD: {3D}", direction: across, offsetMm: 0}
+    note: >
+      The positive draws a layer string across each wall in Level 1's plan;
+      the curtain wall gives one through its grid lines only with direction
+      along, so the positive counts the three-layer wall. The negative names
+      the default 3D view, which is refused.
+
+  - fragment: edit-slab-shape
+    expect: editedIds
+    write: true
+    keep-chain: true
+    setup: [filter-elements-by-category]
+    setup-set: {category: Floors, levelId: Level 1}
+    negative-setup-set: {category: Walls, levelId: Level 1}
+    set: {mode: points, shapeMm: "3000,2000,-25"}
+    negative-set: {mode: points, shapeMm: "3000,2000,-25"}
+    note: Draw the floor with a corner at 0,0 so 3000,2000 is inside it.
+
+  - fragment: edit-toposolid
+    expect: resultIds
+    write: true
+    keep-chain: true
+    setup: [filter-elements-by-category]
+    setup-set: {category: Toposolid, levelId: Level 1}
+    negative-setup-set: {category: Walls, levelId: Level 1}
+    set: {mode: simplify, value: "50"}
+    negative-set: {mode: simplify, value: "50"}
+    note: Excavation needs Revit 2025 - row DR9 runs it by hand.
+
+  - fragment: edit-railing
+    expect: editedIds
+    write: true
+    keep-chain: true
+    setup: [filter-elements-by-category]
+    setup-set: {category: Railings, levelId: Level 1}
+    negative-setup-set: {category: Walls, levelId: Level 1}
+    set: {pathMm: "", host: "", railingTypeName: "", flip: true, reset: false}
+    negative-set: {pathMm: "", host: "", railingTypeName: "", flip: true, reset: false}
+
+  - fragment: set-railing-type
+    expect: railingType
+    write: true
+    set: {railingTypeName: "Handrail - Rectangular", duplicateAs: "TRG Gap Fill Guard", topRailTypeName: "", topRailHeightMm: 1100, handrailTypeName: "", handrailHeightMm: 0, handrailSide: both}
+    negative-set: {railingTypeName: "No Such Railing", duplicateAs: "", topRailTypeName: "", topRailHeightMm: 1100, handrailTypeName: "", handrailHeightMm: 0, handrailSide: ""}
+    note: >
+      DR11. PASS: railingType the copy, report "Copied ... as TRG Gap Fill
+      Guard ... read back as asked"; negative refused naming the railing
+      types there are. Afterwards no "TRG Gap Fill Guard" type is left.
+
+  - fragment: place-adaptive-components
+    expect: placedIds
+    write: true
+    set: {familyType: "Heron Adaptive Panel: Heron Adaptive Panel", pointsMm: "20000,0,0; 22000,0,0; 22000,0,3000; 20000,0,3000", onNodesOf: ""}
+    negative-set: {familyType: "Heron Adaptive Panel: Heron Adaptive Panel", pointsMm: "20000,0,0; 22000,0,0", onNodesOf: ""}
+    note: >
+      The negative gives two points to a four-point family - the group is
+      left and nothing placed.
+
+  - fragment: copy-elements-between-documents
+    expect: copiedIds
+    write: true
+    set: {sourceDocumentTitle: "Heron Gap Fill Batch 8 Source", categories: "Generic Models", elementIds: "", offsetMm: ""}
+    negative-set: {sourceDocumentTitle: "No Such File", categories: "all", elementIds: "", offsetMm: ""}
+
+  - fragment: find-purgeable-elements
+    expect: elements
+    set: {categories: ""}
+    negative-set: {categories: "No Such Category"}

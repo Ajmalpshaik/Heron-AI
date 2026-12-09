@@ -1,0 +1,42 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group AM, check AM1 - REPORT_CONNECTORS in Project1 on Revit 2024.
+#
+# The card is PROVEN at version 5 on Revit 2020 (Heron Prove Project, 2026-12-02). AM1 asks for
+# Project1 on Revit 2024 with ducts, so this file is run WITH --release 2024 (D-131).
+# It replaces report-connectors-project1-2026-09-23.yaml for AM1: that file's setup step
+# select-by-category-name is DEPRECATED (merged into filter-elements-by-category 2026-11-01) and
+# batch-prove refuses it. Same arrangement otherwise.
+#
+# MODEL: a SAVED scratch copy of Project1, Revit 2024 - never the live file. Floor plan "1 - Mech".
+# If the copy is open but not in front, add `in: "<its title>"` under defaults.
+# Ask to Keep: OFF (a read). Publish: off.
+#
+#     python tools/batch-prove.py tools/jobs/j14-am-project1-revit2024-2026-12-09.yaml --dry-run --release 2024
+#     python tools/batch-prove.py tools/jobs/j14-am-project1-revit2024-2026-12-09.yaml --release 2024 --client-id heron-pc
+#
+# Sign afterwards only by the owner's own hand:
+#     python brain/heron_validate.py accept report-connectors --release 2024 --by "Ajmal PS"
+
+model: "Project1 (scratch copy), Revit 2024 - floor plan 1 - Mech"
+
+defaults:
+  setup:
+    - filter-elements-by-category
+    - set-selection
+
+jobs:
+  - fragment: report-connectors
+    expect: connectorSummary
+    setup-set:
+      categoryName: Ducts
+      inViewOnly: "1 - Mech"
+    negative-setup-set:
+      categoryName: Walls
+      inViewOnly: "1 - Mech"
+    note: >
+      AM1. Negative (walls in 1 - Mech): connectorSummary empty, every dictionary 0 entry(ies), every
+      wall in noConnectors. Positive (ducts): an entry in connectorFacts per duct; connectorSummary
+      naming each (past 50 connectors it stops at a whole duct and says how many were left out - also
+      a pass); every line opens DomainHvac and a system word. UndefinedSystemType on an OPEN duct end is
+      Revit's own answer, not a fault - write down which word an open end reads. Read the binding note:
+      its count must be the ducts in that plan.

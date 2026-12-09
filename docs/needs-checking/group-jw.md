@@ -76,3 +76,29 @@ reached this card when it was written - and a view-filter card before that - so 
 them on the screen"*; they were reworded, and all four reach the cards they reached before
 ([row 5b-1359](../fragment-issues/section-5b-rows-1351-1375.md)). `CREATE_MEP_SYSTEM` and
 `SET_MEP_SYSTEM_TYPE` are PROVEN; the edit is outside `impl/`, so no fingerprint moved.
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. **No job file:** `edit-mep-system`
+is PROVEN at version 2 on Revit 2020, so `batch-prove` answers `ALREADY` for
+[`edit-mep-system-jw-2026-11-01.yaml`](../../tools/jobs/edit-mep-system-jw-2026-11-01.yaml) on 2020. Its
+values still stand; the run below is the same job as one rolled-back command. MEP Night Test in Revit 2020,
+Ask to Keep **ON**, Changes on. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two
+Revits are connected, and `< /dev/null`; without `--apply` each is rolled back.
+
+| # | Type in the chat, or run | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| JW0 | Open MEP Night Test in Revit 2020, nothing selected | Title bar | *MEP Night Test* | - |
+| JW1 | *"select all air terminals and tell me which system each one is on"* | The list | A room with **some but not all** of *Mechanical Supply Air 2*'s terminals found - write its name into JW2's command (and the old job file's `room`) | No such room: say so here; pick another system that has one |
+| JW2 / JW3 | `python mcp/client/heron_bridge_client.py validate edit-mep-system --write --setup select-by-parameter-value --setup filter-elements-in-room --setup set-selection --set edit=remove --set systemName=none --negative-set edit=remove --negative-set "systemName=Mechanical Supply Air" --setup-set "categories=Air Terminals" --setup-set includeTypeParameters=false --setup-set matchMode=equals --setup-set "matchText=Mechanical Supply Air 2" --setup-set "parameterName=System Name" --setup-set "room=<JW1's room>" --negative-setup-set "categories=Air Terminals" --negative-setup-set includeTypeParameters=false --negative-setup-set matchMode=equals --negative-setup-set "matchText=Mechanical Supply Air 2" --negative-setup-set "parameterName=System Name" --negative-setup-set "room=<JW1's room>"` | `changed`, `report`, the binding note's count | Positive: `changed` = terminals in that room, *N before, N-k after*. Negative: `changed` 0, *NOTHING WAS CHANGED*, every supply system named | A count other than the room's, or the negative edits a system |
+| JW4 | Select two diffusers JW1 found on no system: *"add these to Mechanical Supply Air 2"* - Discard | `changed`, then *"which system are these on"* before Discard | `changed` 2, both on it | Not added, or added elsewhere |
+| JW5 | Two diffusers on Supply Air 1 selected: *"add these to Mechanical Supply Air 2"* | `changed` | 0, each named as on Supply Air 1 already; still on 1 | Moved to 2 |
+| JW6 | All of Supply Air 3's terminals: *"take these out of their system"* | `changed`, findings | 0, *NOTHING WAS CHANGED*, system still there | System emptied or deleted |
+| JW7 | One sprinkler or plumbing fixture on no system: *"add this to <a piping system of its kind>"* | `changed` | 1 - a piping system edited | Refused for being piping |
+| JW8 | Two ducts of Supply Air 2: *"take these ducts out of the system"*. Then by hand: Edit Duct System > Remove from System on one duct - Esc after | Answer; what Revit's own button does | Heron: `changed` 0, each duct named as on its system through what it connects to. By hand: recorded | Heron takes a duct out |
+| JW9 | Chat, Ask to Keep on: select one terminal of JW1's room, *"take this out of Mechanical Supply Air 2"*; **before** pressing Keep or Discard, ask *"which system is this terminal on, and the duct feeding it?"* Then Discard | The two system names | Recorded: the terminal off the system or put back by Revit; the duct's system name | - (a record) |
+| JW10 | The system's base equipment selected: *"take this out of Mechanical Supply Air 2"* | `changed` | 0, named as the base equipment, left | Equipment removed |
+| JW11 | On a saved copy, JW2's removal in the chat, **Keep**. Then *"which system are these terminals on"* | System Browser | The system listed without those terminals; the read finds no system on them | Terminals still listed |
+
+**Then sign** on the owner's word, with [Group JV](group-jv.md)'s rows: `python brain/heron_validate.py
+accept edit-mep-system --by "Ajmal PS"` only if a new draft is made from these runs.

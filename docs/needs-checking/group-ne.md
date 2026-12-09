@@ -115,6 +115,36 @@ open: NE7 (the kept flex), NE9 (second routes), and NE3's own negative - a level
 in Revit", above, were true on 2026-11-11.
 *Written back 2026-11-12 from the cards, in a cloud container (no Revit); nothing was run here.*
 
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit - nothing here has run. `LINK_FAMILY_PARAMETER` is PROVEN v7 and
+`LABEL_FAMILY_DIMENSION` PROVEN v4 (both Revit 2020 and 2024), so `batch-prove` answers ALREADY
+([`family-2d-link-angle-ne-2026-11-11.yaml`](../../tools/jobs/family-2d-link-angle-ne-2026-11-11.yaml) dry-runs
+9 ALREADY); these rows are run by hand on the cards as they are now.* The saved scratch families "Heron Link Angle
+Test" (Generic Model) and "Heron Link Detail Test" (Detail Item), `%TEMP%\heron-work\link-angle`, Revit 2020.
+**Free this model** on the ribbon before a command line.
+
+- **NE3 - its own negative, the level refused by name (rolled back).** Get the ids first: **"In Heron Link Angle
+  Test, list the symbolic lines, the model text and the level Ref. Level with their UniqueIds."** Then:
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron Link Angle Test" link-family-parameter --write --set "forms=<MODEL-TEXT-ID>" --set "links=Visible=Show Arrow" --negative-set "forms=<SYMBOLIC-LINE-ID>, <REF-LEVEL-ID>" --negative-set "links=Visible=Show Arrow" < /dev/null`
+  **Pass:** the negative refused naming the level Ref. Level; the symbolic line NOT linked. **Fail:** refused for
+  another reason, or the line linked.
+- **NE7 - kept, then flexed (chat, Keep).** In "Heron Link Angle Test": **"Link the Visible of the symbolic line
+  <SYMBOLIC-LINE-ID> to Show Arrow."** - Keep. **"Label the angle between Center (Front/Back) and Arrow Slope with
+  Arrow Angle."** - Keep. Then **"Set Show Arrow off."**, **"Set Show Arrow on."**, **"Set Arrow Angle to 45."**,
+  **"Set Arrow Angle to 30."**, and the label call once more. **Look:** in Ref. Level the line hides and returns;
+  at 45 note WHICH plane turned and about what point (write it in this file); the dimension reads 45. **Pass:**
+  all that, and the last call refused "Arrow Angle already labels a dimension". **Fail:** a plane that does not
+  turn, "Can't" errors, or a second label made.
+- **NE8 - a Revit 2020 copy of the NE0 arrangement without the region:** in Heron Link Angle Test (2020) run NE2's
+  call on the symbolic line alone and NE5's angle - same sentences as NE7, Discard each. **Pass:** the same answers
+  as the 2024 run recorded in `proof.releases`. *Note: both cards already carry a 2020 proof and a 2024 entry; NE8
+  is owed only as written.*
+- **NE9 - second routes, by hand on a copy:** the symbolic line's Visible, the button at the end of its row, pick
+  "Show Arrow"; Annotate, Angular, between "Center (Front/Back)" and "Arrow Slope", label "Arrow Angle". **Pass:**
+  the Associate Family Parameter dialog shows the same link Heron reported, and the two angular dimensions read the
+  same. **Fail:** they differ.
+
 ## Ready to run (2026-12-09)
 
 *Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
