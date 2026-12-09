@@ -284,3 +284,15 @@ utterances:
   # from this pump and the riser" off CREATE_MEP_SYSTEM onto this read - a
   # bad move - so it waits on the owner, Q-118.
   - which unit serves these grilles
+  # ADDED 2026-12-09, row 5b-2172 (GitHub issue #1797), session R3. The three
+  # neighbours J1 measured still reaching a write - "which AHU serves these
+  # grilles" (JOIN_GEOMETRY), "which equipment serves these terminals" and
+  # "which fan serves these grilles" (CREATE_MEP_SYSTEM). Same question, same
+  # answer: the unit its network reaches. Measured main against the branch on
+  # tests/data/routing-sentences-2026-12-09-r3.yaml first: with these two
+  # lines the fan question and "which pump serves this riser" reach this read
+  # on rank too, and no request to make a system moves. A third line, "which
+  # fan serves these grilles", was taken back - it pulled "make a system from
+  # this fan and these grilles" onto this read, one bad move.
+  - which AHU serves these grilles
+  - which equipment serves these terminals

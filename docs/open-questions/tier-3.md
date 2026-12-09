@@ -1858,6 +1858,8 @@ No option is recommended here: the session that found this was asked to record t
 
 **Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
 
+**Overtaken 2026-12-09 (session R3, row 5b-2172) - not an answer; the owner closes it.** The trade is no longer needed: with "which AHU serves these grilles" and "which equipment serves these terminals" declared on the trace, *"which pump serves this riser"* reaches the trace on rank, undeclared, and *"make a system from this pump and the riser"* keeps `CREATE_MEP_SYSTEM` - measured lexical against main `1adf63b`, 0 bad moves (the row has the numbers). The pump line itself was never declared, so (a) was not taken.
+
 ### 🟡 Q-119 — "Is the connector loss method set to coefficient" reaches the tool that CHANGES a family connector, and the one line that sends it to the family connector read also pulls two change requests onto that read. Close it on the question flag, or accept that trade? *(asked 2026-12-04, from row 5b-2176)*
 
 **Tracked as GitHub issue [#1827](https://github.com/Ajmalpshaik/Heron-AI/issues/1827) since 2026-12-04** - the owner answers there.
@@ -1873,3 +1875,19 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (a)** - the flag already keeps the write out, the write cannot run until it is proved, and (b) breaks two change requests to mend one question.
 
 **Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
+
+### 🟡 Q-120 — When Heron opens a model that Revit has to upgrade and Revit shows its warning, should Heron keep answering it Cancel (the open stops), or answer OK so the upgrade goes on? *(asked 2026-12-09, from row 5b-2168)*
+
+**Tracked as GitHub issue [#1855](https://github.com/Ajmalpshaik/Heron-AI/issues/1855) since 2026-12-09** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2168](../fragment-issues/row-5b-2168.md), issue [#1768](https://github.com/Ajmalpshaik/Heron-AI/issues/1768). On Revit 2024, 2026-12-03, [`ACTIVATE_DOCUMENT`](../../brain/fragments/activate-document/fragment.yaml) asked to open a model saved in Revit 2020 outlasted the one-minute wait; Heron's add-in log then shows Revit's dialog `Dialog_Revit_DocWarnDialog` answered **Cancel**, "the job stops", and the file was not open afterwards. Heron answers every dialog no row names with Cancel ([`HeronDialogRule`](../../revit/Heron.Revit.Addin/HeronDialogNote.cs)), and a row answering anything else needs the owner's word and a DialogId a real run reported ([D-228](../decisions/D-228.md) did it for Duplicate Types). The fix for the row (2026-12-09) makes the run record say which dialog stopped the open; it does not change the answer.
+
+**The question, in a modeller's words: when Heron opens an older model and Revit shows a warning about it, should Heron press OK so the model opens and upgrades, or keep pressing Cancel so nothing opens without you?**
+
+- **(a) Keep Cancel.** Nothing opens behind the modeller's back. **Cost:** an older model never opens through Heron while Revit warns; the modeller opens it by hand.
+- **(b) Answer OK for `Dialog_Revit_DocWarnDialog`, during an open only.** **Cost:** the warning's words are not logged (Revit gave none to Heron), so what is being agreed to is not known yet; the same id may be used by other warnings.
+- **(c) Leave it** until a run records what the warning says (NEEDS-CHECKING [Group SQ](../needs-checking/group-sq.md), SQ2).
+
+**Recommended: (c), then decide** - OK on a warning whose words nobody has read would decide on the modeller's behalf (Article 7).
+
+**Nothing more is changed until this is answered.** **Not checked:** any of it in Revit.
