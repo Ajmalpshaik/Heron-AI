@@ -1,0 +1,44 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - session
+# B1, for GitHub issue #1877 (row 5b-2188): the held-out wordings of a
+# list-parameter write that still reach another card after row 5b-2151 was
+# fixed, and the questions about the same parameters that reach a write,
+# with new held-out wordings of both written by this session.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml and the declared sentences of every live card,
+# de-duplicated, the base tree against the branch, lexical.
+#
+# Read by tools/score-routing.py --sentences. The row's own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+groups:
+- group: '5b-2188 (#1877): the row''s own requests'
+  expect: want WRITE_ELEMENT_PARAMETERS
+  sentences:
+  - set these walls' function to foundation
+  - change the room key value of these rooms to Office Type B
+  - set the key schedule value on these rooms to Lab
+  - change the wall location line to finish face exterior
+  - change this wall's location line from wall centerline to core centerline
+  - make the location line of the selected walls core face exterior
+- group: '5b-2188 (#1877): held-out requests, declared on no card'
+  expect: want WRITE_ELEMENT_PARAMETERS
+  sentences:
+  - put these walls on finish face interior location line
+  - change the function of this wall to retaining
+  - make these walls non-bearing
+  - give these rooms the room style Office Type C
+- group: '5b-2188 (#1877): the row''s own questions'
+  expect: not-a-write
+  sentences:
+  - which location line do these walls use
+  - which function are these walls set to
+  - show me the structural usage of these walls
+  - is this wall structural usage bearing or non-bearing
+- group: '5b-2188 (#1877): held-out questions, declared on no card'
+  expect: not-a-write
+  sentences:
+  - what location line are the selected walls on
+  - tell me the function of these walls
+  - list the room style key of each room
