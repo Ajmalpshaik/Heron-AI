@@ -1,0 +1,38 @@
+# J15, 2026-12-09 - issue #1004, Group MM row MM7: import-gbxml v1, DRAFT.
+# Written in a cloud session with NO REVIT. NOT RUN.
+#
+# The same job as the fourth job of mechanical-energy-gbxml-mm-2026-11-02.yaml,
+# whose two paths name a user called `you` - batch-prove cannot see that is
+# wrong. Here they are FILL IN, so --dry-run refuses until they are typed.
+#
+#   python tools/batch-prove.py tools/jobs/j15-1004-import-gbxml-2026-12-09.yaml --dry-run
+#   python tools/batch-prove.py tools/jobs/j15-1004-import-gbxml-2026-12-09.yaml --session <pid>
+#
+# THE MODEL: "Heron MM gbXML", a new project from the metric mechanical
+# template saved under %TEMP%\heron-work - group-mm.md MM0. Any release 2020
+# to 2027. The two files are made at MM1: heron-mm.xml by File > Export >
+# gbXML from "Heron MM Energy"; not-gbxml.xml from any text file renamed.
+#
+# NEGATIVE FIRST (group-mm.md): not-gbxml.xml - Revit refuses, nothing kept.
+# Positive: heron-mm.xml - `imported` lists the new elements, counted by
+# category. RECORD whether Revit ran the import inside the host's transaction
+# at all (row 5b-1452). The write is ROLLED BACK.
+
+model: "Heron MM gbXML (scratch, %TEMP%\\heron-work), any Revit 2020-2027"
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: import-gbxml
+    in: "Heron MM gbXML"
+    expect: imported
+    set:
+      # OWNER: the full path of heron-mm.xml, e.g. C:\Users\<you>\AppData\Local\Temp\heron-work\heron-mm.xml
+      path: "FILL IN - full path of heron-mm.xml"
+    negative-set:
+      # OWNER: the full path of not-gbxml.xml beside it
+      path: "FILL IN - full path of not-gbxml.xml"
+    note: >
+      MM7. Negative first: Revit refuses the file, nothing kept. Positive:
+      imported counted by category. Record row 5b-1452's answer.

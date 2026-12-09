@@ -66,3 +66,39 @@ written: `EDIT_TEXT_VALUES` reads PROVEN on its card, at version 9 - its `proof`
 2026-11-08, on RenameProof-rme (21,446 elements), Revit 2020, session 2672. So where this page calls a card named here
 DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the
 card. Whether DL1 to DL14 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written by J8 in a cloud session with no Revit - nothing here has been run.* `tools/jobs/gap-fill-annotation-2026-10-12.yaml` is NOT used: two of its setup steps are the retired `select-by-categories` and its `in:` is the placeholder PROJECT-TITLE. Ask to Keep OFF except DL5, DL6, DL14; Changes ON.
+
+**DL1 - set up by hand, Revit 2024.** *Heron Gap Fill Annotation Test* exactly as the new job file's header lists it (four notes, two reading SEE DETAIL A; a floor with three spot elevations and one spot coordinate; keynotes with one type keyed 99 99 99; four grids drawn bottom to top, bubbles at the top only; five dimensions incl. a 300 + 2400 string; *Section 1* holding nothing). Save.
+
+**DL2, DL10 (Revit 2024) and DL8 (2020, 2027) - one batch file, once per release:**
+
+```bash
+python tools/batch-prove.py tools/jobs/j8-dl-gap-fill-annotation-2026-12-09.yaml --release 2024 --dry-run
+python tools/batch-prove.py tools/jobs/j8-dl-gap-fill-annotation-2026-12-09.yaml --release 2024 --session <pid>
+python tools/batch-prove.py tools/jobs/j8-dl-gap-fill-annotation-2026-12-09.yaml --release 2020 --session <pid>
+python tools/batch-prove.py tools/jobs/j8-dl-gap-fill-annotation-2026-12-09.yaml --release 2027 --session <pid>
+```
+
+A card whose proof is already on that release says ALREADY (2024: `edit-text-values`, `report-keynotes`; 2020: all but those two). Run those legs by hand: take the `validate` line the 2027 dry run prints for that card, add `--session <pid>`, change its `--out` to `"%TEMP%/heron-work/j8/dl-<card>-<release>.json"`, end it `< /dev/null`.
+
+- **Pass:** DL2's *Look for* line - text 2 then 0; spots 4 then 0; keynote `tagCount` 2 then 0 with 99 99 99 in `missingFromTable`; elbows 4 then 0; each pattern and style made then refused; dimensions 3 then 0; DL10's `dimensionCount` 5 then 0 with the string reading `300 + 2400`. The plan is unchanged after each release.
+- **Fail:** any other count, or anything left on the plan.
+
+**DL3 - by hand.** Select one SEE DETAIL A note and type: *"set the text of this note to SEE DETAIL C"*. Press **Discard** when Revit asks (Ask to Keep ON for this one). **Pass:** the preview reads exactly *SEE DETAIL C* with no stray line break at its end. **Fail:** an extra empty line under it.
+
+**DL4.** Delete the floor under one spot elevation by hand, then type: *"list the spot dimensions in Level 1"*. **Pass:** that spot named in `onNothing`. Undo the delete afterwards.
+
+**DL5 - kept.** Ask to Keep ON. Select the four grids and type: *"add elbows to the grid heads at the bubble end in Level 1"* - **Keep**. Then the same sentence again. **Pass:** `added` 4, then `alreadyHad` 4; each elbow can be dragged in the plan. Undo both afterwards.
+
+**DL6 - kept.** Draw one detail line in *Heron Setout* (make the style first with Manage > Additional Settings > Line Styles if the batch rolled it back). Type: *"change the Heron Setout line style colour to 255,0,0"* - **Keep**. **Pass:** `readBack` says red and the drawn line turns red. Undo afterwards.
+
+**DL7.** Type: *"select the dimensions under 1000 mm in Level 1 and colour them red in this view"*. Press **Discard** after looking. **Pass:** the three short dimensions red in the preview, the rest unchanged. **Fail:** a long dimension red, or none.
+
+**DL11 - by hand.** Type `EQ` over one dimension's value; align one wall to a grid with Align and close the padlock. Then type: *"list the dimensions in Level 1"*. **Pass:** that line reads *"EQ" TYPED OVER, measures* and the value; `findings` says *1 lock(s) or alignment(s) left out* - write down whether the lock was seen at all. Undo both.
+
+**DL12 - READ ONLY on the owner's real model.** Open `4355-BHVD-3D-21P60-ST001I`, *Section-04*. Type only: *"list the dimensions in Section-04 and what each measures between - read only, change nothing"*. **Pass:** each reference in modeller's words - `grid 2`, `level +110.700`, the opening by family, type, Mark and id, `a face in link ...`. **Fail:** a bare id where a name belongs. Never save or change this model.
+
+**DL14 - kept, on a hand-typed list.** In a saved scratch project, drafting view: a note made a 1-2-3 list with Revit's own list button, one paragraph holding a Shift+Enter. Ask to Keep ON, select the note, type: *"in this note replace DETAIL with DET."* (a word the note holds) - **Keep**. **Pass:** 1, 2, 3 still beside every paragraph; the soft break still a line break. **Fail:** numbering lost or a soft break turned into a new numbered paragraph.

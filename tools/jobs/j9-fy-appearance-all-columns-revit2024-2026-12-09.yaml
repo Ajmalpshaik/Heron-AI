@@ -1,0 +1,76 @@
+# NEEDS-CHECKING Group FY (GitHub issue #986) - row FY8's Revit 2024 half: FY1 and FY2 once on Revit 2024.
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   set-schedule-appearance   SET_SCHEDULE_APPEARANCE   FRG-VIEW-061   version 5, PROVEN
+#
+# WHY --release 2024. The card is PROVEN on Revit 2020 only (signed Ajmal PS 2026-11-02, P1102 MEP, session
+# 59096). batch-prove says ALREADY for it on 2020, so FY1 to FY7 on 2020 are by-hand runs in group-fy.md's
+# "Ready to run (2026-12-09)" block. On Revit 2024 it is a NEW RELEASE (D-131): this job runs with
+# `--release 2024` and writes set-schedule-appearance@2024 - never the proof's own record. FY8's Revit 2027
+# half is not on the owner's PC as recorded on 2026-12-03 (tools/jobs/draft-night-e-revit2025plus-2026-12-03.yaml).
+#
+# ONE JOB, ON PURPOSE. A run record is one per card per release, and group-kk.md's KK2/KK4 (units and
+# multiple values on 2021 or later) also want set-schedule-appearance on 2024 - they are by-hand lines in
+# group-kk.md's block, run AFTER this, with their own --out, so they cannot replace this record.
+#
+# MORNING-RUN NOTE
+#   Model         : "Heron Schedule Appearance 2024" - Group FY's scratch rig (group-fy.md, above FY1), built
+#                   first in Revit 2020 as "Heron Schedule Appearance.rvt" from the default metric template:
+#                   four walls; a Wall Schedule with Type, Length, Area, Mark, Comments; Mark's heading set to
+#                   Vertical and Length's alignment to Left in Properties > Formatting; placed on a NEW sheet
+#                   numbered FY01 (any name). Then opened in Revit 2024 (it upgrades) and SAVED AS
+#                   "Heron Schedule Appearance 2024", so the 2020 file stays for the 2020 rows. Never a
+#                   working model, never any 4355-* model.
+#   Revit release : 2024 (pin its process id with --session)
+#   Ask to Keep   : OFF or ON - every leg is rolled back.   Publish : OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-fy-appearance-all-columns-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-fy-appearance-all-columns-revit2024-2026-12-09.yaml --release 2024 --session <the Revit 2024 pid>
+#                   python brain/heron_validate.py review set-schedule-appearance@2024
+#                   (signing - `accept set-schedule-appearance --release 2024 --by ...` - is the owner's, by hand)
+#
+# THE NEGATIVE IS A DIFFERENT SELECTION (FY2): the sheet's TITLE BLOCK instead of the schedule, the same
+# values. Nothing handed in is a schedule, so nothing may change.
+#
+# WHAT BATCH-PROVE CANNOT JUDGE - READ THE RUN RECORD:
+#   positive (FY1): changed 5 and five appliedAppearance lines, each "Center, heading Horizontal"; Mark's
+#     heading horizontal again. If the sheet's title block carries a revision schedule, Schedule Graphics
+#     on FY01 selects it too, and its columns are centred as well - count only the Wall Schedule's lines.
+#   negative (FY2): changed 0, refused "not one of the 1 element(s) handed in is a schedule".
+#   FY1's "Edit > Undo lists ONE entry" needs a KEPT change: it is by hand, in group-fy.md's block.
+
+model: "Heron Schedule Appearance 2024 (Group FY's scratch rig, upgraded from Revit 2020), Revit 2024"
+
+defaults:
+  # OWNER: if the 2024 copy was saved under another title, type that title here.
+  in: "Heron Schedule Appearance 2024"
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: set-schedule-appearance
+    expect: appliedAppearance
+    set:
+      categoryName: Schedule Graphics
+      inViewOnly: FY01
+      fieldName: all
+      alignment: centre
+      headingOrientation: horizontal
+      newHeading: ""
+      columnWidthMm: 0
+      headingSideways: false
+      hideOrShow: ""
+    negative-set:
+      categoryName: Title Blocks
+      inViewOnly: FY01
+      fieldName: all
+      alignment: centre
+      headingOrientation: horizontal
+      newHeading: ""
+      columnWidthMm: 0
+      headingSideways: false
+      hideOrShow: ""
+    note: >
+      FY8 (FY1 and FY2 on Revit 2024). Positive: changed 5, five appliedAppearance lines "Center, heading
+      Horizontal", Mark's heading horizontal. Negative: the title block - changed 0, refused "not one of
+      the 1 element(s) handed in is a schedule", appliedAppearance empty. Both rolled back: open the
+      schedule's Formatting tab afterwards - Mark still Vertical, Length still Left.

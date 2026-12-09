@@ -132,3 +132,32 @@ URL on the seven, Type Comments blank on all nine - nothing kept.
 dimension to lose, so it cannot answer it.
 
 **Signed 2026-11-13, as Ajmal PS, on the owner's word** (*"You can sign"*): `set-parameter-values-by-id` version 8 - `accept` on NG5's draft (Revit 2020, *Heron Many Types Project 2020*), the status flipped to PROVEN. Second route NOT ESTABLISHED (NG8).
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session (J8) with no Revit - nothing here has run.
+
+**NG3 - kept, in the chat.** Revit 2020 (where the deletions were met), the scratch family *Heron Many Types
+Test* (made on 2020 with Width labelling a dimension), **Ask to Keep ON** for this one. `set-family-type-values`
+is PROVEN, so the chat runs it:
+
+*"In this family, set Width to 900 in the types 600 x 600 and 625 x 625."* - press **Keep**.
+
+Look at: Family Types - choose each type. PASS: both read Width 900 and the dimension reads 900 in each; the five
+others unchanged; 600 x 600 current again; ONE undo entry; the Keep box asked ONCE, and **write down** what it
+said it deletes (question 2). FAIL: a third type changed, two undo entries, or the box asked per type.
+
+**NG7 - Type Comments, rolled back.** Revit 2020, *Heron Many Types Project 2020* in front, `HERON_CLIENT_ID=heron-pc`:
+
+```bash
+python mcp/client/heron_bridge_client.py fragment set-parameter-values-by-id --write --in "Heron Many Types Project 2020" --set "rows=key=Type Name|in=Air Terminals|types=yes|Family Name=Heron Many Types 2020;ZZZ*|Type Comments=x"
+python mcp/client/heron_bridge_client.py fragment set-parameter-values-by-id --write --in "Heron Many Types Project 2020" --set "rows=key=Type Name|in=Air Terminals|types=yes|Family Name=Heron Many Types 2020;6*|Type Comments=x;600 x 600|Type Comments=y"
+```
+
+PASS: first refused *"no type ... matching 'ZZZ*'"*; second both rows refused (*"another row's key names it too"*),
+`written` 0 and no "no parameter called" reason. FAIL: anything written.
+
+**NG8 - the second route, by hand.** Two copies of the scratch family. On copy 1, by hand: Family Types, choose
+each type, clear Manufacturer, URL and Model_Number. On copy 2, in the chat: *"Clear Manufacturer, URL and
+Model_Number in every type of this family"* and Keep. PASS: the two copies read the same in every type. FAIL: any
+type differs.

@@ -38,3 +38,15 @@ proof plan is [`tools/jobs/family-settings-shared-2026-10-01.yaml`](../../tools/
 ## The run of 2026-10-18 (Revit 2020, Family4) - `SET_FAMILY_SETTINGS` re-proved and PROVEN
 
 **BS1 in part.** On Family4 (a Duct Accessory damper frame, Revit 2020, session 64176), `validate --write`, rolled back: `Work Plane-Based=yes` - `changed 1`, *Work Plane-Based No -> Yes*; negative `Work Plane-Based=no` on the family already No - `changed 0`, `alreadySet 1`. Signed by Ajmal PS, card PROVEN (row [5b-1105](../fragment-issues/section-5b-rows-1101-1125.md) for the contract fix the draft needed). `Shared`, BS1's own negative (`maybe`) and BS2-BS5 were NOT RUN.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has been run. Scratch family only (Group BM's *Heron Family Constraints Test*).
+
+**Job file first (Revit 2024):** `python tools/batch-prove.py tools/jobs/family-settings-shared-bs-revit2024-2026-12-09.yaml --release 2024` - BS1 runs in the batch; BS3 (ADMIN) prints its own `heron_bridge_client.py` command to type with **Admin** and **Changes** on. BS5 is met at card level (both cards PROVEN on 2020).
+
+**Then by chat, Ask to Keep ON:**
+
+1. **BS1 look.** Type: *"Set this family to Work Plane-Based yes and Shared yes."* Press **Keep**. Open **Family Category and Parameters**. **Pass:** both ticked; the answer lists anything Revit changed on its own. **Fail:** either unticked. **Undo.**
+2. **BS2 (record).** Type: *"Set Always Vertical to no."* Then **Undo**, type *"Set Work Plane-Based to no"*, Keep, then *"Set Always Vertical to no"* again. **Write down** each time whether Revit let it change or held it read-only (greyed). No pass or fail.
+3. **BS4.** Manage > Shared Parameters: clear the file path (note the old one first). Type: *"Add the shared parameter Heron Test Tag as a type parameter under Identity Data."* **Pass:** refused, telling you to set the office's file in Manage > Shared Parameters, and the setting still empty after. **Fail:** anything added, or the setting filled in. Put the old path back.

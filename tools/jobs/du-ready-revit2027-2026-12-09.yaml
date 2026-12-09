@@ -1,0 +1,57 @@
+# NEEDS-CHECKING Group DU, row DU6 (DU2 on Revit 2027) - SET_COMPOUND_LAYER_WIDTH
+# version 3 on another release (D-131). Written 2026-12-09 in a cloud session
+# with no Revit (J11, issue #993). NOT RUN.
+#
+# The card is PROVEN at version 3 on Revit 2024 (Test for Issue, 2026-11-07),
+# so a plain batch-prove says ALREADY. DU2 itself (Revit 2024) is a look in
+# Revit - see the group file's Ready to run block. This file is DU6:
+#
+#     python tools/batch-prove.py tools/jobs/du-ready-revit2027-2026-12-09.yaml --release 2027 --dry-run
+#     python tools/batch-prove.py tools/jobs/du-ready-revit2027-2026-12-09.yaml --release 2027 --session <pid>
+#     python brain/heron_validate.py review set-compound-layer-width@2027
+#
+# THE MODEL - never a working project. A NEW scratch project from Revit 2027's
+# metric template, saved under %TEMP%\heron-work as "Heron DU Layers", by hand
+# in Edit Type > Edit Assembly:
+#   - floor type "Heron DU Floor", duplicated from any floor type, with three
+#     layers: [1] Finish 1 (10 mm) on top, [2] Structure (150 mm), [3] Finish 2
+#     (10 mm). Finish 1 must NOT be layer 0 - DU2's point is that the layer
+#     found by its function is not the first
+#   - floor type "Heron DU Two Finish", duplicated again, with TWO Finish 1
+#     layers - DU3's case, the negative here
+# The material is "Glass", which the default metric template holds.
+# OWNER: if Manage > Materials shows no "Glass", type a material it does show
+# in `material` (both legs).
+#
+# POSITIVE (DU2): layerIndex -1 with layerFunction "Finish 1" finds the one
+# Finish 1 layer of Heron DU Floor and gives it Glass; width left (0).
+# NEGATIVE (DU3, first half): the same on Heron DU Two Finish - refused, naming
+# both layer numbers, nothing changed. Both legs ROLL BACK.
+
+model: '"Heron DU Layers" scratch project (Revit 2027 metric template) - floor types Heron DU Floor and Heron DU Two Finish'
+
+defaults:
+  in: "Heron DU Layers"
+  write: true
+
+jobs:
+  - fragment: set-compound-layer-width
+    expect: applied
+    set:
+      hostType: "Heron DU Floor"
+      layerIndex: -1
+      widthMm: 0
+      material: "Glass"
+      layerFunction: "Finish 1"
+    negative-set:
+      hostType: "Heron DU Two Finish"
+      layerIndex: -1
+      widthMm: 0
+      material: "Glass"
+      layerFunction: "Finish 1"
+    note: >
+      DU6 (DU2 and DU3's first half on Revit 2027). PASS: positive applied
+      true, findings naming the Finish 1 layer of Heron DU Floor (not layer
+      0) now Glass, buildUp showing it; negative applied false, refused naming
+      the two Finish 1 layers by number, nothing changed. FAIL: the positive
+      changes layer 0, or the negative picks one of the two.
