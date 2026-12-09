@@ -1,0 +1,49 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - session
+# R6, for GitHub issue #1492 (row 5b-2076): "add a duct connector to the
+# family" put REPORT_FAMILY_CONNECTORS, a read, first again on main 1adf63b
+# (lexical, a coin toss, ADD_FAMILY_CONNECTOR 2nd), after that read card
+# gained connector-question lines on 2026-12-04.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml and the declared sentences of every live card,
+# main's tree against the branch, lexical (the one search since D-203), with
+# no release filter and with --revit 2020.
+#
+# Read by tools/score-routing.py --sentences. The row's own sentence is
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+groups:
+- group: '5b-2076 (#1492): add a connector to a family - changes'
+  expect: want ADD_FAMILY_CONNECTOR
+  sentences:
+  - add a duct connector to the family
+  - add a pipe connector to the family
+  - add a duct connector to this air terminal family
+  - put a duct connector on the family
+  - add an air connector to the diffuser family
+  - add a new pipe connector to this family
+  - place a duct connector on the top face of the family
+- group: '5b-2076 (#1492): connector questions that must stay reads'
+  expect: not-a-write
+  sentences:
+  - say: list the duct connectors in this family
+    expect: want REPORT_FAMILY_CONNECTORS
+  - say: what connectors does this family have
+    expect: want REPORT_FAMILY_CONNECTORS
+  - say: which system classification is set on the duct connector of this family
+    expect: want REPORT_FAMILY_CONNECTORS
+  - how many connectors are in this family
+  - does this family have a duct connector
+- group: '5b-2076 (#1492): other connector writes that must keep their card'
+  sentences:
+  - say: remove the duct connector from the family
+    expect: want REMOVE_FAMILY_CONNECTOR
+  - say: delete the pipe connector in this family
+    expect: want REMOVE_FAMILY_CONNECTOR
+- group: '5b-2076 (#1492): one duct size asked'
+  expect: not-a-write
+  sentences:
+  - what duct size is this
+  - what size is this duct
+  - how big is this duct

@@ -65,3 +65,10 @@ are in `brain/proof-drafts/runs/`, and each quotation below is read from them.
 | OH7, run 2026-11-16 | **PASS** - `rotated 1`, *"Asked to turn 90 degrees clockwise seen from above ... 1 turned"*; negative `rotated 0`, *"The angle is zero, or a whole turn, so nothing would move ..."*. |
 
 **For signing:** five cards with a PASS draft. OH4 and OH6 are by-hand evidence the owner may ask for first.
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with **no Revit - NOT RUN**. Model: **"Heron OB Test"** (`%TEMP%\heron-work\ob\Heron OB Test.rvt`, Revit 2024). Both cards are PROVEN now (`place-family-instances` v9, `duplicate-type` v2), so the rows' commands are by-hand evidence. Nothing above is changed by it.
+
+- **OH4 - refusals read by hand.** Run the row's own `validate` lines exactly as written, `--out` to `%TEMP%\heron-work\ob\` (never `brain/proof-drafts/runs/`): (a) `topLevelName=Level 1` and its negative `ZZZ No Level`; (b) `rotationDegrees=-90` on one point; (d) `points=0,3000,500`, no top; (c) `symbol=M_Single-Flush: 0915 x 2134mm` with `topLevelName=Heron OB Roof`. **PASS:** (a) both refused before anything is placed, `placed 0`, the two sentences the row quotes; (b) *"turned 90 degrees clockwise"* and width and depth swapped on plan; (d) `placed 1` with the 500 mm as Base Offset; (c) refused, a top level set only on columns. **FAIL:** anything placed in (a) or (c).
+- **OH6 - a type named, nothing selected.** Clear Revit's selection, then the row's `validate duplicate-type ...` line as written. Then select the column and run it again. **PASS:** positive makes *"Heron OB Door 1100"*, read back by name; negative refused *"No type in this project is called 'ZZZ No Such Type'"*; with the column selected, the door type is still the one duplicated and the finding *"The type was named, so the 1 element(s) selected were not used"*. **FAIL:** the column's type duplicated. **Note:** the row's `--out` writes `brain/proof-drafts/runs/duplicate-type-ob6.json` - a run record of its own, not the proof's.

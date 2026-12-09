@@ -28,3 +28,14 @@ design (FRAGMENT-ISSUES row 5b-162), so that is not a failure of these rows.
 |---|---|---|
 | **AK1** | Replace the text in the Heron environment's Setup script box with the whole of `tools/cloud-setup.sh`, then start a fresh cloud session | Its setup output ends with `[heron] dotnet 10.0...` and `[heron] python packages: all five import`. A `MISSING:` line names what did not install and the log that says why - read that log before anything else |
 | **AK2** | In that session: `python tests/test_mcp_serves.py` | Exit 0, with `SDK version` naming what pip chose - not exit 3. Exit 3 means `mcp` did not arrive, whatever the setup output said |
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session - **NOT RUN, nothing here is a result.** Needs no Revit; needs the owner in
+claude.ai's environment settings.
+
+- **AK1.** Paste the whole of `tools/cloud-setup.sh` into the Heron environment's Setup script box, start a fresh
+  cloud session. **PASS:** setup output ends with `[heron] dotnet 10.0...` and `[heron] python packages: all five
+  import`. **FAIL:** a `MISSING:` line - read the log it names first.
+- **AK2.** In that session: `python tests/test_mcp_serves.py`. **PASS:** exit 0 with `SDK version` named.
+  **FAIL:** exit 3 (`mcp` did not arrive), whatever the setup said.

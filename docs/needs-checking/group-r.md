@@ -25,3 +25,18 @@ here because this file is what gets opened at the PC, and a review nobody is rem
 before, which is weaker than intended and was the owner's own call to override. Worth recording that it
 changed nothing: twenty-one decisions read back, twenty-one confirmed. The two that had been reversed
 within hours on the day did not move again.
+
+## Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit; nothing was run. Nothing above is struck.*
+
+- **R1b** - at the PC, open [D-14](../DECISIONS.md) beside the Heron Companion's library page (or
+  `python brain/heron_agents.py` on one of his own fragments) and show the two axes on one card: **who made it**
+  and **its approval status** (`heron-status`). Ask him: *"Is this the trust model you want - maker and
+  approval as two separate things?"* **PASS:** he says yes - write his words and the date under this block;
+  D-14 can then be moved from Proposed by him. **FAIL:** he asks for a change - write it down; D-14 stays
+  Proposed.
+- **R3** - give a person who has **never seen this repository** only `README.md`, `AGENTS.md` and
+  `docs/PROJECT-MAP.md`. Ask the five questions (a) to (e) in R3's row, word for word. For each write: found
+  or not found, which document, minutes taken. **PASS:** all five found. **FAIL** is still useful: each
+  question not found is a route to repair, recorded as a row, never as the reader's failure.

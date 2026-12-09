@@ -73,3 +73,39 @@ column, no walls; not the group's room arrangement - NV18 to NV20 do not need ro
 | NV18 | **Chat half PASS; Companion half NOT RUN.** `heron_checklist` `starter` saved "NV18 Starter" (5 checks); `run`: *"5 check(s) - 5 meet the value checked, 0 do not, 0 could not decide - data missing, 0 not run. Coverage: 5 of 5 check(s) decided, 0 with no data, 0 not run."* The Companion page, opened at its address in another browser, showed its empty state: its `/api` takes only the one-time code Heron hands to the owner's own browser, by design - so *"N of N decided"* on the page is his to read |
 | NV19 | **PASS** - one wall kept (`CREATE_WALL`, as OB2); a check "no column or wall has Moves With Grids set to ZZZ": `SELECT_BY_PARAMETER_VALUE`, `parameterName=Moves With Grids`, `matchText=ZZZ`, `matchMode=contains`, `includeTypeParameters=false`, `categories=Columns, Walls`, rule `elements == 0`, `missing` = `withoutParameter`. Run: *"NO DATA  no column or wall has Moves With Grids set to ZZZ - elements == 0, read 0 (1 element(s) with no data)"*, *"Coverage: 0 of 1 check(s) decided, 1 with no data, 0 not run. A check with no data is not a pass."* `revit_read` of the same values: `ambiguous 0`, `withoutParameter 1`, *"0 of 1 scanned element(s)"* - the scope was the SELECTION, the wall Revit selects after a kept change. Saving first refused `ids: elements` - *"'elements' holds elements, and Revit sends back their names, not their ids"* - and asked for `matchMode` and `includeTypeParameters` |
 | NV20 | **PASS** - the wall taken away by `revit_undo_last` (Revit's own Undo), the same checklist again: *"PASS ... read 0 (0 element(s) with no data)  [NOT COMPARED]  Not compared: the data to decide it was missing, now or last time, so whether it was fixed or is new cannot be told."*, *"Coverage: 1 of 1 check(s) decided, 0 with no data, 0 not run. ... 0 new, 0 fixed, 0 still open, 1 not compared."* Never FIXED. NV19's own negative wording (*"checked N of N element(s)"*) needs `applicable` named, which no output of this card fits; not seen |
+
+## Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit; nothing was run. Nothing above is struck.*
+
+**Model:** a saved scratch copy (never his own work), Revit 2024, in a folder of its own. Delete one wall under
+**four or more** rooms so *no room is left unenclosed* fails with more than three.
+
+- **NV1, NV2, NV16** - chat: *"save Heron's starter QA checklist as NV"*. Companion > **QA Checklist** > *NV* >
+  **Run**, then **Select in Revit** on the unenclosed-rooms row. **PASS:** the row FAILS with its count, a
+  Select button, no *"received 3 of N"*; Revit selects every one of those rooms (count them against the row).
+- **NV4** - chat: *"add a check to NV that every room is enclosed, severity High, clause BEP 4.2, advice: draw
+  the missing wall"*, then *"run NV"*. **PASS:** severity and clause on the row in chat and page; the advice
+  under it while it fails.
+- **NV5** - *"run NV"* again, nothing changed. **PASS:** STILL OPEN, *0 new, 0 fixed*.
+- **NV6** - draw walls to close two rooms, run; close all, run. **PASS:** *2 no longer failing* then **FIXED**.
+- **NV7** - open another model, *"run NV"*. **PASS:** *first kept run of this checklist on this model*.
+- **NV8** - download the CSV from the page. **PASS:** columns *Since last run*, *Compared with*, *Severity*,
+  *Clause*, *To fix*, none blank for a check.
+- **NV9** - after more than 20 runs, open `%USERPROFILE%\.heron\checklists\runs\`. **PASS:** at most 20 files per
+  model folder; no run file in the list of checklists.
+- **NV10** - run, close Revit, reopen the same file, run. **PASS:** *Since the last run on ...*. Then **Save As**
+  a new name, run: *first kept run*.
+- **NV11** - a new unsaved project, run twice. **PASS:** *this model has no file path ... Save the model*,
+  every row NOT COMPARED; saved and run twice, the second compares.
+- **NV12** - chat: *"in NV, change the rooms check to Spaces"*, run. **PASS:** that row NOT COMPARED, *added or
+  edited since*, never FIXED; run again unedited - compared.
+- **NV13** - `python brain/heron_checklists.py --fragments` (no Revit) lists cards under *reads the selection*;
+  add one as a check, run with one selection, then another. **PASS:** NOT COMPARED both times.
+- **NV14** - arrange about 2,000 failing elements on one check (e.g. a check on a value no wall holds, in a
+  model with 2,000 walls), run, press Select, time it. **PASS:** every one selected in one press, in seconds.
+- **NV15 / NV3** - more than 5,000 failing elements. **PASS:** *received 5,000 of N*, no Select button.
+- **NV17** - run, delete some of a failing row's elements, press Select without running, then run. **PASS:**
+  only elements still in the model selected, no Revit error; next run STILL OPEN *N no longer failing*.
+- **NV18 (Companion half only)** - after any run, look at the page beside the counts. **PASS:** *N of N decided*
+  and the *Coverage:* line. The chat half passed 2026-11-16.

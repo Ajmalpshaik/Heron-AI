@@ -314,3 +314,33 @@ be one clause** — *"because the build output folder **was then** shared"* — 
 true as a record and stops it reading as a rule that still applies.
 
 ---
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing here is a result.** Every step is the
+row's own, above. Every Revit closed unless the step says otherwise. Owed in this file: AB6, AB8, AB9, AB10,
+AB11 - and AA11, AA12, which sit in this file's 2026-09-21 table and are not struck either.
+
+- **AB6.** Open `HeronInstaller.exe`, tick the tools product only (AI Bridge unticked), Install.
+  **PASS:** tools installed, no AI Bridge folder or `Heron.addin` in `%APPDATA%\Autodesk\Revit\Addins\<year>\`;
+  the Heron tab in Revit shows `Tools` and no `AI Bridge` panel. **FAIL:** a bridge installs, or no tab.
+- **AB8.** (1) Leave Revit 2024 open, tick 2024, Install. (2) Rename one product's build folder aside, Install
+  again; put it back after. **PASS:** both times the window comes back with a sentence; it never just stops; it
+  lists this PC's Revits. **FAIL:** the window freezes with no sentence, or says no Revit was found.
+- **AB9 then AB10 (a pair - both, same sitting).** AB9: delete one release's `Release` build folder, keep the
+  others, open the window. **PASS:** that release greyed and unticked, *"Nothing has been built for Revit NNNN on
+  this PC..."* under it with the `dotnet build` line below; others ticked. AB10: rebuild it, open the window again.
+  **PASS:** every release tickable, no sentence. Save screenshots as `docs/proof/AB9-*.png`, `docs/proof/AB10-*.png`.
+  While AB9 is open, hover a greyed product row and the greyed release box (the tooltip note above).
+  **FAIL:** sentence beside the wrong release, a grey with the build present, or a slow open.
+- **AB11.** Windows PowerShell 5.1 in the Heron folder; steps (1) to (5) exactly as the row gives them;
+  (4) needs an administrator and puts a copy in `C:\ProgramData\...\Addins\2024\` - **delete that copy after**.
+  **PASS:** each numbered result in the row's right column, word for word where it quotes. **FAIL:** (3) changes
+  anything on disk, or (4) deploys with the copy present.
+- **AA11.** Delete `revit\Heron.Revit.Addin\bin\x64\Release\2021\` if present, then
+  `.\tools\deploy-addin.ps1 -RevitVersion 2021 -Product heron-bridge -Configuration Release`.
+  **PASS:** refuses naming 2021, lists built releases, prints the `dotnet build ... -p:RevitVersion=2021` line;
+  `%APPDATA%\Autodesk\Revit\Addins\2021\` unchanged. **FAIL:** it deploys anything.
+- **AA12.** `dotnet build revit\Heron.Revit.Addin\Heron.Revit.Addin.csproj -c Debug -p:RevitVersion=2020`, delete
+  the 2020 `Release` folder, deploy with `-Configuration Release`. **PASS:** says built but not in Release and names
+  the Debug folder. Rebuild Release for 2020 after, or the PC's 2020 install is left on an older build.

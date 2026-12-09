@@ -63,3 +63,21 @@ pass.
 **Still NOT BUILT: the installer does not yet ASK where to keep the folder (`R-52`).** `heron-install`
 installs the plugin and reports; unpacking `heron-project.zip` and choosing its home is the window's
 job and Stage 9's. Recorded rather than left to be discovered.
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing here is a result.** Steps are the rows'
+own, above. Needs the `dist` folder the release builder makes (`python tools/build-setup.py --dist dist` makes one;
+or the published release's files in one folder). Revit closed. Exit code: `echo $LASTEXITCODE`.
+
+- **AF1.** `heron-install --from <dist>`. **PASS:** one line per product, `0 failed`, exit 0, Heron tab in Revit.
+- **AF2.** Network unplugged, AF1 again. **PASS:** identical result.
+- **AF3.** `--from` the folder above `<dist>`. **PASS:** exit 1, *"point at that one instead"*.
+- **AF4.** Copy `<dist>` first; in the copy change one character in `checksums.txt`, `--from <copy>`.
+  **PASS:** exit 1, *"did not arrive whole"*, nothing installed or half-copied.
+- **AF5.** Unzip `heron-project.zip` to a new folder, open Claude Code there. **PASS:** `/mcp` shows heron
+  connected and a question is answered from `brain/`.
+- **AF6.** Only when the published release is newer than `<dist>`: `--from <dist>`. **PASS:** installs from the
+  folder, then prints `x -> y` and that nothing was updated; nothing downloaded.
+- **AF7.** AF6 with no internet, then with `--no-check`. **PASS:** both install; first says it could not check,
+  second says nothing; exit code the same as AF6.
