@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,28 @@ semantic-identity: "put a duct, pipe or electrical connector on this face of the
 kind: action
 domain: revit.families
 capability: ADD_FAMILY_CONNECTOR
-version: 10
+version: 11
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 11 (2026-12-09) - THE OTHER REFUSALS NEXT TO A PORT THAT WILL NOT
+# FIT ARE REFUSALS TOO. Row 5b-2052, issue #1434, read in the code, not run in
+# Revit. Version 9 made a port that will not fit come back through refused,
+# but three cases in the same SubTransaction still threw after rolling back,
+# so each reached the host as fragment_threw and none could be a proof's
+# negative (D-30): Revit refusing the connector on the chosen face (its own
+# words), a face with two openings round the connector's centre, and a ring
+# not centred on its opening. Each now sets refused, the SubTransaction is
+# rolled back and nothing is kept. The ties to the size parameters ran after
+# the SubTransaction committed and threw with the connector already made;
+# they now run inside it, before it commits, so a tie Revit will not make is
+# refused and rolled back with the connector. Whether that tie case can be
+# reached at all is not known. No connector and no reason, and a size read
+# back wrong, still throw - they would mean Revit misbehaved. Version 10 was
+# PROVEN (the proof block below, kept as the record of what it proved); its
+# C# moved, so it is DRAFT until NEEDS-CHECKING Group SS is run (D-30).
+# Compiled for 2020 to 2027, never run in Revit.
+#
 # VERSION 10 (2026-11-29) - THE FACE MAY BE TAKEN FROM THE FORM ITSELF, NO
 # PLANE NEEDED. The owner's preference, 2026-11-29: a connector belongs on the
 # element's own face - the extrusion's, the stub's - and a reference plane
@@ -215,7 +233,9 @@ purpose: >
   SET_FAMILY_CONNECTOR_ROLES changes them, and the system, afterwards.
 
   **ALL OR NOTHING.** A connector that cannot be tied to its size is not left
-  behind at one foot: the call fails and nothing is kept.
+  behind at one foot: it is refused and nothing is kept. So are a face with
+  two openings round the connector's centre and a ring not centred on its
+  opening (version 11).
 
   **A FLANGE RING'S FACE IS MEASURED BY ITS OPENING (version 5, 2026-10-24,
   row 5b-1334).** A duct accessory's port belongs on its flange: a ring round

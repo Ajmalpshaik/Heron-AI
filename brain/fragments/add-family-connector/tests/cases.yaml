@@ -485,6 +485,45 @@ negative:
       the point), so no face is left: "No solid face ... centred at the point
       given in at= lies on ..." listing the face - never a connector at X 50
 
+  # VERSION 11 (2026-12-09, row 5b-2052, issue #1434). NOT RUN. Each was a
+  # throw until version 10 and must now come back through refused - never
+  # fragment_threw - with no connector left in the family. NEEDS-CHECKING
+  # Group SS.
+  - given: >
+      a face Revit itself will not take this connector on - the first one
+      found: a Fitting or Global connector in a category Revit refuses it
+      in, or the version 3 joined face if Revit refuses it there
+    expect: >
+      refused, nothing made: "Revit refused the ... connector on the face
+      lying on ...: <Revit's own words> NOTHING from this call was kept." -
+      and no connector in the family
+  - given: >
+      a 400 x 400 plate, Length parameters holding 100 and 100, with two
+      triangular cut-outs in opposite corners whose boxes both cover the
+      plate's centre; system "Supply Air" on the plate's face
+    expect: >
+      refused, nothing made: "The face on ... has 2 openings round the
+      connector's centre, so which one is the port is not clear. NOTHING from
+      this call was kept."
+  - given: >
+      a 400 x 400 plate with one 200 x 200 opening centred 40 mm off the
+      plate's centre (the centre still inside it), sizes 200 and 200; system
+      "Supply Air" on the plate's face
+    expect: >
+      refused, nothing made: "Revit put the connector 40 mm off the centre of
+      the ring face's opening on ... - a ring that is not even round its
+      opening. NOTHING from this call was kept." If Revit puts it at the
+      opening's centre instead, it is made, and the result says so
+  - given: >
+      a size parameter Revit will not tie to the connector - if one can be
+      found (a reporting Length parameter is the first to try); it may be
+      stopped by the parameter checks before the connector is made
+    expect: >
+      refused, nothing made, sizedBy empty: "The connector's ... cannot be
+      tied to ..." or "Revit would not tie the connector's ...", with no
+      connector in the family - or an earlier refusal naming the parameter.
+      Never fragment_threw. Record which one comes back
+
 second_route:
   - >
       Create, Duct Connector by hand on the same face in a copy of the family,
