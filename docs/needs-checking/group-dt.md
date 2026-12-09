@@ -66,3 +66,57 @@ at version 1 - its `proof` block is signed by Ajmal PS, 2026-10-22, on Heron Cap
 2020, session 60544. So where this page calls a card named here DRAFT, or says nothing has run in Revit, that was true
 when it was written and is out of date as a statement about the card. Whether DT1 to DT11 were what that proof ran is
 NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing passed.** `apply-color-fill-scheme` is
+PROVEN at version 2 on Revit 2024 (N23 Snowdon HVAC 2024, Spaces by Name); `report-color-fill-scheme` at version
+1 on Revit 2020 only; `duplicate-view` is DEPRECATED - the chat uses `duplicate-views`. Every chat line on
+**Revit 2024**, the scratch **"Rig 1040"** (the refit-room-elevations proof's model), never a working project,
+**Ask to Keep ON**. First make sure it has **two rooms named Living and Kitchen** (DT's own names): name them
+in Properties by hand, placing a second room if there is only one. If another 2024 scratch with rooms is used,
+put its title in the job file's `in:` (an `# OWNER:` line).
+
+- **DT1 - the chat, kept, then a job.** Type: *"duplicate the Level 1 floor plan and name the copy Level 1 -
+  Colour Test"* - **Keep**. Then: *"colour the rooms by name in Level 1 - Colour Test"* - **Keep**. PASS:
+  `schemeApplied` true, `viewsChanged` 1, one row per room name with its RGB, `legendsInView` 1 - write the rows
+  down. FAIL: refused, or Level 1 itself coloured. Then the job (a new release for the report card, D-131):
+  `python tools/batch-prove.py tools/jobs/j9-dt-report-color-fill-scheme-revit2024-2026-12-09.yaml --release 2024 --session <pid>`
+  ([the file](../../tools/jobs/j9-dt-report-color-fill-scheme-revit2024-2026-12-09.yaml); dry run on 2026-12-09:
+  `1 job(s): 1 WOULD RUN`). PASS: `PASS`; the copy's `report` lists the SAME rows and colours as the apply
+  answer; Level 1 (the original) shows no scheme. FAIL: rows that differ, or Level 1 reads a scheme.
+  Leave the copy kept for DT2 to DT8.
+- **DT2 - the chat.** Type: *"colour Level 1 - Colour Test pastel, with Kitchen 255,200,200"*. PASS: every row on
+  the pastel steps, Kitchen 255,200,200, each read back; if another view shows the same scheme, the answer says
+  the colours went on a COPY of the scheme. FAIL: Kitchen another colour, or another view's colours changed
+  without a word. Press **Discard**.
+- **DT3 - the chat, twice.** Type: *"colour the rooms by name in Level 1 - Colour Test with the scheme TRG Rooms
+  Presentation"* - **Keep**. Type it again - **Keep**. Open Edit Color Scheme. PASS: the first answer says the
+  scheme was made by copying, the second that it was used; only one "TRG Rooms Presentation", no "(2)". FAIL: a
+  second scheme. **Ctrl+Z** twice.
+- **DT4 - the chat.** Type: *"move the colour fill legend in Level 1 - Colour Test to 12000,4000"* - **Keep**.
+  PASS: the legend at that point and read back; one legend still. Then *"duplicate the Level 1 floor plan"* and
+  *"colour the rooms by name in the new copy with no legend"* - **Keep**. PASS: coloured, no legend placed. FAIL:
+  a legend placed, or the first legend not moved. **Ctrl+Z** back to DT1's state.
+- **DT5 - the chat.** Type: *"take the colour scheme off Level 1 - Colour Test"* - **Keep**. PASS: Rooms reads back
+  as none, the copy's legend gone, the scheme still in Edit Color Scheme, Level 1 and every other view unchanged.
+  FAIL: the scheme deleted from the model, or another view changed. **Ctrl+Z**.
+- **DT6 - by hand, then the chat.** View Templates: duplicate any plan template as "Heron DT Template", tick
+  Color Scheme in its Include column, give it the Rooms scheme, and assign it to Level 1 - Colour Test. Type:
+  *"colour the rooms by name in Level 1 - Colour Test"*. PASS: refused, naming Heron DT Template and how many views
+  follow it. Then: *"colour the rooms by name in the view template Heron DT Template"* - **Keep**. PASS: the
+  template takes the scheme, with a note that a template carries no legend. FAIL: the plan changed under its
+  template. **Ctrl+Z** and remove the template by hand.
+- **DT7 - the chat, three refusals.** Type: *"how many elements are in this model"*, then *"colour the rooms by
+  Fire Rating in Level 1 - Colour Test"*, *"colour the rooms by name in the {3D} view"*, *"take the colour scheme
+  off Level 1"*, then the count again. PASS: each refused before any write, saying why, and the count the same.
+  FAIL: any one writes.
+- **DT8 - by hand, then the chat.** In Level 1 - Colour Test delete the colour fill legend; in Edit Color Scheme
+  give Living and Kitchen the same colour. Type: *"which colour scheme does Level 1 - Colour Test use - is
+  anything wrong with it"*. PASS: the answer names the missing legend and the two rows sharing one colour. FAIL:
+  either not named. Then **Ctrl+Z** or close without saving.
+- **DT9 - cannot be made ready.** No Revit 2021 is on the PC and none is recorded anywhere.
+- **DT10 - the chat, Revit 2020 the only Revit connected** (Heron's folder up to date). Type: *"colour the rooms
+  by name"* and then *"which colour scheme does this view use"* - read the capability Heron picks, change nothing
+  (Discard if asked). PASS: APPLY_COLOR_FILL_SCHEME for the first, not filtered out; REPORT_COLOR_FILL_SCHEME
+  for the second. FAIL: another capability, or "not available on this release" for either.
