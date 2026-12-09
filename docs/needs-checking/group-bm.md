@@ -69,3 +69,21 @@ picture - that is the third change.
 Each by `validate --write`, both legs rolled back, then signed by Ajmal PS and set PROVEN by him. This group's other rows were NOT RUN that day.
 
 - `lock-form-to-planes` - positive Family4, a kept 20 mm test cube at X 0..20, Y 0..20: 2 faces locked to the Center planes; negative *Frame End Left, Flange Top*: no face lies on them, 0 locked.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing below has been run. Kept, ticked or struck: nothing.
+
+**The arrangement**, made KEPT once in a new scratch family `Heron Family Constraints Test` (Metric Generic Model), as [`family-constraints-2026-10-01.yaml`](../../tools/jobs/family-constraints-2026-10-01.yaml)'s header says - the forms through `CREATE_FAMILY_FORMS` (kind=extrusion; `create-family-extrusion` is merged into it). Write the solid's and the void's ids into that file where it says SOLID-ID and VOID-ID - the dry run does not catch them left in.
+
+**Revit 2024 - the job file** (BM1's, BM2's and BM6's calls; the cards are proven on 2020 only):
+`python tools/batch-prove.py tools/jobs/family-constraints-2026-10-01.yaml --release 2024 --session <2024 pid>`
+
+Then the looks, in a chat on the same family:
+
+- BM1: *"Cut the solid cylinder with the void"* - **Keep**, on a copy. Look in 3D: a tube. Pass: about 31.416 L after, from 35.343 L. Then a void `circle 1000,0 50` that misses - *"cut the cylinder with that void"*: refused, volume unchanged.
+- BM2: *"Lock the cylinder's faces to Body Top and Ref. Level"* - **Keep**. Look in an elevation: two closed padlocks. Drag Body Top to 800 by hand. Pass: the cylinder measures 800 tall. Negative: *"lock it to Center (Left/Right)"* - refused, nothing locked.
+- BM4: *"Show the cylinder only at Medium and Fine, and only in Front and Left views"* - **Keep**. Open its Visibility Settings by hand: ticked exactly so. Load into a test project: absent from a Coarse plan, present in a Fine elevation. Negative: detail level `rough` - refused by name.
+- BM5: *"Put the cylinder on a subcategory Casing"* - **Keep**. Object Styles lists Casing under Generic Models. Then *"take it off the subcategory"* - back on Generic Models. Negative: a subcategory with no name - refused.
+- BM6: *"List this family's forms"*, *"list only the voids"*, *"list only the revolves"*. Pass: both forms with the same ids the builder gave; then the void alone; then nothing, scanned 2. After BM1's kept copy: the combination listed with both members.
+- BM7: BM1 to BM6 again on **Revit 2020**, by chat as above. Pass: the same answers.

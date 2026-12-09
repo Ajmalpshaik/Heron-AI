@@ -120,3 +120,33 @@ with `--in "TEST MASS"` and rolled back; the records name TEST MASS for every le
 
 Still owed: JM1 (a kept run), JM5 (a generic model host - none in this model), JM6 (host by selection and by
 Mark), JM7 (Revit 2024), JM10's two selection cases.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Owed: JM0, JM1, JM5, JM6,
+JM7, JM10. `create-curtain-system` is PROVEN at **version 2** on Revit 2024 (2026-12-05, S1205 Blank); every result
+above is version 1's. `try-once` refuses a PROVEN card, so JM1's kept run goes through the chat with **Ask to Keep
+on**. Every command with `HERON_CLIENT_ID=heron-pc` and `--session <pid>` when two Revits are open.
+
+- **JM0 - by hand, first.** The rig as the table above says, in Revit 2020, saved as *Heron JM Curtain.rvt*. Nothing
+  selected.
+- **Version 2 on Revit 2020 - the batch (JM2 and JM9 again, the base for JM5, JM6, JM10).**
+  [`tools/jobs/jm-ready-revit2020-2026-12-09.yaml`](../../tools/jobs/jm-ready-revit2020-2026-12-09.yaml):
+  `python tools/batch-prove.py tools/jobs/jm-ready-revit2020-2026-12-09.yaml --release 2020 --dry-run`, then with
+  `--session <pid>`. Dry run 2026-12-09: *1 job(s): 1 WOULD RUN*. **Pass/fail:** its note - 4 faces, 800 panels;
+  the wall refused, nothing made.
+- **JM5, JM6, JM10 - rolled back, by hand.** `python mcp/client/heron_bridge_client.py validate --in "Heron JM Curtain" --write --out "%TEMP%\heron-work\group-jm\<row>.json" --set "curtainSystemType=Heron JM 1500" <values> create-curtain-system`
+  with: JM5 `--set "host=Heron JM Box"`; JM6 the tower selected and no host, then `--set "host=Tower A"` with nothing
+  selected, then `--set "host=<the tower's id>"`; JM10 the wall selected and no host, `--set "curtainSystemType=Heron JM Not A Type"`
+  with the tower, and nothing selected and no host. **Pass:** each row's *Look for* - JM5 is a finding either way;
+  JM6 the same answer as JM2 three times; JM10 each refused, NOTHING WAS MADE. **Fail:** anything left in the model.
+- **JM1 - chat, Keep box.** Ask to Keep **on**, the model saved, a 3D view of the tower in front. Type: *"put a
+  curtain system of type Heron JM 1500 on the side faces of mass Tower A"*. **Look at:** glass on the four sides,
+  none on top. **Pass:** the JM2 answer, then Keep; one Ctrl+Z takes it away. **Fail:** the top glazed, or a second
+  undo needed.
+- **JM7 - Revit 2024.** Version 2's own proof is already a Revit 2024 run (S1205 Blank), not JM0's rig - whether that
+  settles JM7 is the owner's call. To run it on the rig: save JM0 into Revit 2024, then the JM5 line above with
+  `--set "host=Heron JM Tower"`. **Pass:** the JM2 answer word for word.
+- **Where a by-hand `validate` above has no `--negative-set`**, it stops after its first leg and asks you to arrange
+  a negative and press Enter. These rows read the first leg only: press **Ctrl+C** there. `--write` without
+  `--apply` rolls every leg back.

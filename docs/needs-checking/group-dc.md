@@ -51,3 +51,37 @@ Revits are connected, and `< /dev/null` on every line.
 | **DC7** | The second route: Revit's own Model Text button places "FIRE ALARM" by hand on the same face, beside DC3's | the two read the same way, at the same height and depth |
 | **DC8** | DC2 and DC3 on **Revit 2024** and **2027**, the arrangement made again from that release's template | the same answers. Compiled on all eight releases; what Revit DOES was measured on none |
 | ~~**DC9**~~ | The signature, on the owner's word only, after DC2, DC3 and DC7 | `python brain/heron_validate.py accept add-family-model-text --by "Ajmal PS"` **STRUCK 2026-12-03 (R2, a cloud session, no Revit) - the sign step is done: add-family-model-text is PROVEN at version 4, signed by Ajmal PS on 2026-12-02 (Revit 2020), positive and negative on the card ; nothing was run again** |
+
+### Ready to run (2026-12-09)
+
+**Written in a cloud session, no Revit - nothing here has run.** `ADD_FAMILY_MODEL_TEXT` is PROVEN v4 on Revit
+2020 (signed 2026-12-02), so `batch-prove` answers ALREADY on 2020. **DC8 (2024 and 2027)** is the existing job
+file, `FAMILY-TITLE` filled with *Heron Model Text Test* made on that release:
+
+```bash
+python tools/batch-prove.py tools/jobs/add-family-model-text-2026-10-12.yaml --dry-run --release 2024
+python tools/batch-prove.py tools/jobs/add-family-model-text-2026-10-12.yaml --release 2024
+python tools/batch-prove.py tools/jobs/add-family-model-text-2026-10-12.yaml --dry-run --release 2027
+python tools/batch-prove.py tools/jobs/add-family-model-text-2026-10-12.yaml --release 2027
+```
+
+DC1 to DC7 on Revit 2020 are chat and eyes, in **Heron Model Text Test** (DC1's arrangement). Press **Keep**
+where it says, **Discard** (or Undo) everywhere else:
+
+- **DC1:** Project Browser > Families > Model Text - **write down** whether a type is there.
+- **DC2 + DC3:** *"Add the model text FIRE ALARM on Center (Front/Back) at 0,400, 40 mm high, 2 mm deep,
+  centred, offset -150."* **Keep.** Open the Front elevation. **Pass:** reads left to right, not mirrored,
+  centred on X 0 at Z 400; Properties: Depth 2 mm, Center; Edit Type: Text Size 40 mm. Write down the `placed`
+  line's Y reach (-150 to -152 stands out, -150 to -148 is sunk). **Fail:** mirrored, sideways or sunk.
+- **DC4:** *"Add two model texts in one go: L1 L2 L3 on Ref. Level at -200,0, 25 mm high, 1 mm deep, offset
+  600; and 400 V on Center (Left/Right) at 0,300, 25 mm, 1 mm deep, read from the right, offset 300, material by
+  category, shown at Medium and Fine only."* **Keep.** **Pass:** two texts, one 25 mm type, ONE Undo entry
+  takes both; the second hidden at Coarse.
+- **DC5:** *"Add the model text PANEL on Center (Front/Back) at -250,100, 30 mm high, 3 mm deep, left aligned,
+  no offset."* **Keep**, then move Center (Front/Back) 50 mm back by hand. **Pass:** the answer says which
+  plane it was sketched on, and text on the plane itself moves with it.
+- **DC6:** *"Add model text X on Ref. Level at 0,0, 0 mm high, 1 mm deep"*; then *"... read from the front, on
+  Ref. Level"*; then any text request with a project in front. **Pass:** each refused with its reason, nothing
+  placed; the project names CREATE_TEXT_NOTE.
+- **DC7:** Revit's own Model Text button: FIRE ALARM by hand on the same face beside DC3's. **Pass:** both
+  read the same way, same height and depth.

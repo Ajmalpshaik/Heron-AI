@@ -7,7 +7,7 @@
 
 ## Group LC - fixed, pinned or roller boundary conditions: `PLACE_BOUNDARY_CONDITIONS` (2026-11-01)
 
-**Tracked as GitHub issue [#999](https://github.com/Ajmalpshaik/Heron-AI/issues/999) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"add a pinned boundary condition at these column bases"* - Revit's
 Analyze > Boundary Conditions (point, line, area). No card placed one: a grep of every fragment's C# that day
@@ -54,7 +54,7 @@ here is ROLLED BACK unless the modeller keeps it. The job file is
 
 ### Ready to run (2026-12-09)
 
-Written 2026-12-09 in a cloud session with no Revit (J13, issue #999). **Nothing here was run.** Model: `loads-kz` scratch project, never a working model. Every command below with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`. `place-boundary-conditions` is PROVEN (proof 2026-11-14, P1102 STR, Revit 2020) and now claims 2020-2027, placing on 2020-2022 and 2027 only.
+Written 2026-12-09 in a cloud session with no Revit (J13, issue #997). **Nothing here was run.** Model: `loads-kz` scratch project, never a working model. Every command below with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`. `place-boundary-conditions` is PROVEN (proof 2026-11-14, P1102 STR, Revit 2020) and now claims 2020-2027, placing on 2020-2022 and 2027 only.
 
 - **LC1 - Revit 2020, read.** `python mcp/client/heron_bridge_client.py fragment --in "loads-kz" report-structural-loads --set "show=boundary"`
   - Look at: the answer, and C1 in a 3D view.

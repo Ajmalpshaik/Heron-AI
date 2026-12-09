@@ -12,8 +12,8 @@
 **Matched to the recorded proofs, 2026-12-03 (session R4, a cloud session with no Revit; issue #1004).** Struck: none. Re-run on the card's current version: CE1, CE2, CE8. Still owed: CE3 - CE7, CE9, CE10. `report-sprinkler-network` moved on from the DRAFT version 1 these rows were written for: it was PROVEN at version 1 (2026-11-02), went back to DRAFT at version 2 (row 5b-1910, [Group PA](group-pa.md), PA1 and PA2 are struck) and is PROVEN at **version 3** (signed 2026-11-26, P1102 MEP, 21,446 elements, **Revit 2020**, session 32484): positive `systemName` *Fire Protection Wet 1*, `elementCount` 29; negative `systemName` *ZZZ No Such System*, `elementCount 0`, `system` null, both read-only. Each item below was read against the proof block on its card as `main` holds it; nothing was run again and nothing was signed. An item is struck only where a recorded run on a named model ran its own case, positive and negative, on the release it asks.
 
 **Built 2026-10-04 from [docs/46](../46-sprinkler-hydraulics-from-the-model.md) and
-[its plan](../work-notes/plans/sprinkler-panel-2026-10-04.md). REPORT_SPRINKLER_NETWORK is DRAFT and
-compiles on Revit 2020, 2024 and 2027; nothing below has run in Revit.** The read's arrangement is in
+[its plan](../work-notes/plans/sprinkler-panel-2026-10-04.md). REPORT_SPRINKLER_NETWORK was DRAFT and
+compiled on Revit 2020, 2024 and 2027 when this was written (it is PROVEN version 3 now - see the note above); nothing below had run in Revit then.** The read's arrangement is in
 [`tools/jobs/report-sprinkler-network-2026-10-04.yaml`](../../tools/jobs/report-sprinkler-network-2026-10-04.yaml),
 read back with `python tools/batch-prove.py <file> --dry-run`. **The model is the owner's to name**: one
 wet sprinkler system with its alarm valve as base equipment, and a domestic water system beside it that
@@ -40,10 +40,19 @@ written: `REPORT_SPRINKLER_NETWORK` reads PROVEN on its card, at version 1 - its
 2026-11-02, on P1102 MEP, Revit 2020, session 59096. So where this page calls a card named here DRAFT, or says nothing
 has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether CE1 to
 CE10 were what that proof ran is NOT sorted here: for the owner.
-**Since 2026-11-21 the card is DRAFT again, at version 2** (row [5b-1910](../fragment-issues/row-5b-1910.md)): the run it owes is
-[Group PA](group-pa.md).
+**On 2026-11-21 the card went back to DRAFT, at version 2** (row [5b-1910](../fragment-issues/row-5b-1910.md)); it is PROVEN at version 3
+again (signed 2026-11-26 - see the note under the heading). The run that version 2 owed is [Group PA](group-pa.md).
 
 ### Ready to run (2026-12-09)
+
+Written by session J15 in a cloud session with no Revit. **Nothing here has run.** A scratch copy with one wet system (alarm valve as base equipment) and a domestic water system sharing no pipe.
+
+- **CE1, CE2, CE8, Revit 2024 - job file.** Type the FILL IN values, then `python tools/batch-prove.py tools/jobs/j15-1004-release-2024-2026-12-09.yaml --release 2024 --only report-sprinkler-network --dry-run`, then with `--session <pid>`. The card is PROVEN at v3 on 2020, so this writes `report-sprinkler-network@2024`. **Then look:** `elementCount` = the System Browser's count + base equipment; one pipe's Inside Diameter and Length in Properties = its `inner_diameter_m` and `length_m`; CE8's spaces each once, one outline against the plan, a head over a corridor with no Space has `space_id` null. **Fail:** any of those differs.
+- **CE2's second half - in a chat.** Select one pipe of the WET system. Type: *"Read the sprinkler network of the selected system."* **Pass:** not one domestic water element in the answer.
+- **CE3 - a look in Revit.** Open one sprinkler type's Properties. Compare K-Factor with the run's `k.parameter`; write down the unit `k.connector` is in.
+- **CE4, CE5 - read the JSON beside the model.** CE4: a branch on a tap - the main has a `curve` connector at the tap, its two parts add up to its length. CE5: one elbow - `at` is its insertion point.
+- **CE6 - in a chat.** *"Run the hydraulics on this sprinkler system."* **Pass:** the Sprinkler panel opens with the 3D view; after the standard, criteria, K-factors and fittings, Suggest then Calculate solves; the sheet writes HTML, CSV and (with Edge) PDF.
+- **CE7, CE9, CE10 - the owner's eyes.** CE7 needs a listed hydraulic program (within 2 %); CE9 Revit's Measure tool against the panel's S and L (within 10 mm), then move one head 1 m toward a wall - only that head FAILs; CE10 a consultant's sheet.
 
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
 

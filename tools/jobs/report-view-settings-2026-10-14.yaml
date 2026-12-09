@@ -1,3 +1,6 @@
+# RETIRED 2026-12-09 (row 5b-2198): report-view-settings is PROVEN, so a plain run of this file
+# says ALREADY and sends nothing. EC14 is settled by the card's proof; its second half is by hand, in the Ready to run block of docs/needs-checking/group-ec.md.
+#
 # The proof of report-view-settings (REPORT_VIEW_SETTINGS, FRG-VIEW-140),
 # written 2026-10-14 - NEEDS-CHECKING Group EC, row EC14. NOT RUN - written in
 # a cloud session with no Revit.

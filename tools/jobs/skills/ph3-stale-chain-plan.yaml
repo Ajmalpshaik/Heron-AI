@@ -14,7 +14,7 @@
 # count-elements would correctly count the levels - a count that the group
 # would misread as the guard failing. list-categories provides no element
 # list at all, so count-elements, expecting the step before, has nothing it
-# may take. (Recorded as row 5b-2192, issue in this change.)
+# may take. (Row 5b-2192, issue #1913 - group-ph.md's PH3 row now names this plan.)
 #
 # PASS: step 2 refused - `chain_mismatch` or the add-in's own words - nothing
 # counted, the step `ok: false`, the plan stopped; the negative leg is then not

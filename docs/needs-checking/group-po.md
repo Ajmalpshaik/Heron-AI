@@ -7,7 +7,7 @@
 
 ## Group PO - ADD_FAMILY_CONNECTOR version 7: only a face that faces out, and at the point given, counts - DRAFT until proved (2026-11-21)
 
-**Tracked as GitHub issue [#1231](https://github.com/Ajmalpshaik/Heron-AI/issues/1231) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** GitHub issue [#1029](https://github.com/Ajmalpshaik/Heron-AI/issues/1029), [row 5b-1920](../fragment-issues/row-5b-1920.md).
 On 2026-11-19, Revit 2020, a fixed pump family's discharge flange was refused twice: on the plane at the raised
@@ -32,7 +32,7 @@ reference planes *Discharge Face* (Z 884) and *Discharge Flange Top* (Z 882); a 
 is ROLLED BACK. While the card is DRAFT, `revit_change` refuses it ([D-117](../decisions/D-117.md)): each is run
 through the proving client, a preview.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1231).** The card is now at version 10, three versions past this group (versions 8 and 9 changed what sizes and refuses a port, version 10 takes the face from the form itself). Every item is marked to re-run on version 10; none is struck. PO2 and PO4 carry partial version 7 results from 2026-11-23, which stand as the record, and the ticks of PO2 and PO4 in issue #1231 rest on those only. Nothing was run again.
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #901).** The card is now at version 10, three versions past this group (versions 8 and 9 changed what sizes and refuses a port, version 10 takes the face from the form itself). Every item is marked to re-run on version 10; none is struck. PO2 and PO4 carry partial version 7 results from 2026-11-23, which stand as the record, and the ticks of PO2 and PO4 in issue #901 rest on those only. Nothing was run again.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
@@ -62,7 +62,7 @@ the proof is D-30's two legs above. Issue #1029 stays open for the rows still ow
 
 ### Ready to run (2026-12-09)
 
-Written by session J24 in a cloud session with no Revit, for issue [#1231](https://github.com/Ajmalpshaik/Heron-AI/issues/1231). **Nothing here has been run.** All eight rows owed (PO2 and PO4's ticks rest on version 7 partial results). **The card is DRAFT again at version 11** since today (row [5b-2052](../fragment-issues/row-5b-2052.md), [Group ST](group-st.md)), so a proof can run; every row below gives `facePlane`, the road versions 10 and 11 run as version 9 did. **Revit 2020, add-in from `main`** (`python tools/heron-ready.py`, restart Revit), *Ask to Keep* OFF, Changes ON. While the card is DRAFT, `revit_change` refuses it (D-117): every connector call is the proving client, rolled back. PowerShell in the Heron folder, `HERON_CLIENT_ID=heron-pc`.
+Written by session J24 in a cloud session with no Revit, for issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901). **Nothing here has been run.** All eight rows owed (PO2 and PO4's ticks rest on version 7 partial results). **The card is DRAFT again at version 11** since today (row [5b-2052](../fragment-issues/row-5b-2052.md), [Group ST](group-st.md)), so a proof can run; every row below gives `facePlane`, the road versions 10 and 11 run as version 9 did. **Revit 2020, add-in from `main`** (`python tools/heron-ready.py`, restart Revit), *Ask to Keep* OFF, Changes ON. While the card is DRAFT, `revit_change` refuses it (D-117): every connector call is the proving client, rolled back. PowerShell in the Heron folder, `HERON_CLIENT_ID=heron-pc`.
 
 1. **Build po-pump - in the chat.** Type: *"Make a new family from Revit 2020's Metric Pipe Accessory template and save it as %TEMP%\heron-work\po\po-pump.rfa. In it: a flange disc extrusion 200 mm across, centred at X 0 Y 0, Z 870 to 882; a raised face extrusion 150 mm across, same centre, Z 882 to 884; a 20 x 20 mm box called Lid Screw at X 1000 Y 0, Z 864 to 884 - each its own extrusion, joined to nothing; reference planes Discharge Face at Z 884 and Discharge Flange Top at Z 882; a Length parameter Discharge Dia = 150. Keep it and save."*
    - **Look at:** a 3D view of the family, and Family Types. **Pass:** three separate solids at those heights, both planes named, Discharge Dia 150, the file saved. **Fail:** anything joined, or a height off - fix it by hand before the next step.

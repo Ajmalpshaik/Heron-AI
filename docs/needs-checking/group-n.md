@@ -86,3 +86,20 @@ this group.** Before the fix, on `Project1` (3,420 elements), Revit 2024, sessio
   `onNoSystem 0` on `PIPE`, where every element names a system.
 
 ---
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. **No job file:** this group checks
+an agent (`HERON-REVIT-SYS-030`), not a fragment, so `batch-prove` cannot run it. Use a scratch copy of a real
+MEP job with duct **and** pipe systems, terminals and base equipment on systems, and one loose element - the
+copy of `test projject` (Revit 2024) or `PIPE` (Revit 2020) used on 2026-09-22 will do, with a terminal and
+an equipment put on a system. Nothing here changes the model.
+
+| # | Type in the chat | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| N1 | *"what systems does this model have?"* | System Browser beside the answer | Every system there, same names, each marked duct or pipe correctly | A system Revit shows and Heron does not, or the wrong kind |
+| N2 | *"how many components and elements are on each system?"* | Each system's `components` against the System Browser's terminals and equipment | The same number for every system | Any system off |
+| N3 | The same answer: add `elements` across all systems, compare with `mepElementsExamined` | The two totals | Recorded; a sum above the examined count explained only by one equipment on several systems | Elements counted twice inside one system |
+| N6 | Open an architectural or structural model with no MEP: *"what systems does this model have?"* | The words | It says there is no MEP in the file | An empty list with no sentence |
+| N7 | Back on the MEP copy: read `reportedNoConnectors` in N1's answer | Which families | A few families that truly have no connectors | Many ordinary MEP elements |
+| N8 | A fitting left with nothing joined to it (an elbow whose ducts were deleted): *"what is connected to nothing?"*. A duct joined only to itself cannot be drawn by hand and no other arrangement is recorded | `connectedToNothing` | The lone fitting listed | It reads as joined. The self-reference case proper stays owed until a way to make one is found |

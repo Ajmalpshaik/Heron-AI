@@ -40,3 +40,16 @@ model. Count Structural Columns, Structural Framing and Generic Models in `{3D}`
 
 **Then sign** `place-structural-family` on HO1 and HO2. HO3 and HO4 are the cases its `tests/cases.yaml`
 names beside them; HO5 is for `PLACE_LINE_BASED_FAMILY`'s own proof, when the owner takes it.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Revit 2020, a scratch copy with Level 1 at 0 and Level 2 above, a Structural Framing type, a Structural Columns type, a Generic Model with a solid and a Generic Model holding only model lines loaded. In `{3D}` note the counts of Structural Framing, Structural Columns and Generic Models before each.
+
+1. **HO6 (a)** - *"place the M_Concrete-Rectangular Beam 400 x 800mm as a beam on Level 1 at 0,0 and 3000,0 and 6000,0"*. **Pass:** nothing placed, one finding naming it Structural Framing and pointing to the line-based tool with curves; no *"Line is too short"* warning.
+2. **HO6 (b)** - *"place the <column type> as a beam on Level 1 at 0,0"*. **Pass:** refused in its own words, nothing placed.
+3. **HO6 (c)** - *"place the <generic model> as a brace on Level 1 at 0,0"*. **Pass:** refused, *"A brace is placed along a line between its two ends"*.
+4. **HO6 (d)** - *"place the <lines-only generic model> on Level 1 at 0,0 and 2000,0, non-structural"*. **Pass:** placed empty, failed 2, both points named as left with no solid and removed; Generic Models count unchanged.
+
+Every case: **Discard** if Revit asks; counts in `{3D}` the same as before. **Fail:** any count up by one, or a zero-length beam left.

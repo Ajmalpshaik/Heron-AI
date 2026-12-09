@@ -1,0 +1,63 @@
+# READY TO RUN 2026-12-09 (session J2, a cloud session, no Revit). NOT RUN IN REVIT.
+# Issue #905: MM7 (import-gbxml, DRAFT v1, row 5b-1452) and MO3 (insert-views-from-file, DRAFT v2, row 5b-1459).
+#
+# Why a new file: the earlier jobs for these two cards cannot run as written -
+#   mechanical-energy-gbxml-mm-2026-11-02.yaml types "C:\Users\you\..." for the gbXML path;
+#   draft-night-z-fill-in-2026-12-03.yaml leaves it as FILL IN (refused since row 5b-2155);
+#   offset-insert-views-systems-analysis-mo-2026-11-03.yaml types "C:/Users/<you>/..." for the source file.
+# The user folder below is the one the 2026-11-27 night job on main used on the owner's PC
+# (night-1126-insert-views-revit2020-2026-11-27.yaml). Everything else is from Groups MM and MO.
+#
+# BEFORE THE RUN (Revit 2024; any release 2021-2027 will do for both groups):
+#   - Changes on at the ribbon. Ask to Keep off. Publish and Admin off - neither card needs them.
+#   - MM0/MM1 done and saved: "Heron MM gbXML" (metric mechanical template) open; heron-mm.xml exported
+#     from "Heron MM Energy" with File > Export > gbXML; not-gbxml.xml = any text file renamed.
+#   - MO0/MO1 done and saved: "Heron MO Insert" open with the empty drafting view "MO Target";
+#     "Heron MO Source" holds the drafting view "MO Detail" and the legend "MO Legend", saved and CLOSED.
+#
+#     python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-2026-12-09.yaml --session <pid>
+#
+# Both jobs write and are rolled back. Each card's NEGATIVE runs first in its group's words. Read the
+# group row (docs/needs-checking/group-mm.md MM7, group-mo.md MO3) for what to RECORD, then write the
+# result into that row. Nothing here is signed; signing is the owner's word.
+model: "Heron MM gbXML and Heron MO Insert (scratch projects of Groups MM and MO), Revit 2024"
+
+defaults:
+  setup: []
+
+jobs:
+  - fragment: import-gbxml
+    in: "Heron MM gbXML"
+    write: true
+    expect: imported
+    set:
+      # OWNER: confirm heron-mm.xml is at this path (MM1 exports it to %TEMP%\heron-work); fix the user folder if not
+      path: "C:/Users/ajmal/AppData/Local/Temp/heron-work/heron-mm.xml"
+    negative-set:
+      # OWNER: confirm not-gbxml.xml (any text file, MM1) is beside it
+      path: "C:/Users/ajmal/AppData/Local/Temp/heron-work/not-gbxml.xml"
+    note: >
+      MM7, row 5b-1452. Negative (not-gbxml.xml): Revit refuses the file, nothing kept. Positive
+      (heron-mm.xml): imported lists the new elements, the report counts them by category. RECORD FIRST
+      whether Revit ran the import inside Heron's transaction at all - a refusal saying it cannot is the
+      answer the row waits on (the card is then retired), not a failure of this job file. Rolled back.
+
+  - fragment: insert-views-from-file
+    in: "Heron MO Insert"
+    write: true
+    expect: newViews
+    set:
+      # OWNER: confirm "Heron MO Source.rvt" is saved at this path and CLOSED in Revit (MO1)
+      filePath: "C:/Users/ajmal/AppData/Local/Temp/heron-work/Heron MO Source.rvt"
+      viewNames: "MO Detail; MO Legend"
+    negative-set:
+      filePath: "C:/Users/ajmal/AppData/Local/Temp/heron-work/Heron MO Source.rvt"
+      viewNames: "Level 1"
+    note: >
+      MO3, row 5b-1459, on version 2 (the Duplicate Types answer, D-228). Negative ("Level 1"): newViews
+      empty, notFound names it a floor plan, "NOTHING WAS COPIED". Positive: two views, "4 of 4" and
+      "2 of 2", "closed without saving"; the report says Revit's Duplicate Types question was answered.
+      RECORD whether MO Legend's legend components arrived. After the run: View > Switch Windows does
+      not list Heron MO Source, and its file time on disk is unchanged. Rolled back. The by-hand halves
+      of MO3 (into=MO Target; Heron MO Source opened first) are in group-mo.md's Ready to run block.

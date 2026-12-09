@@ -8,9 +8,9 @@
 
 ## Group BK - the Heron Companion, Phase 1: a page beside Revit shows the model, the view and the selection (2026-09-29)
 
-**Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971)) - listed settled, not struck.** [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) listed BK12 as *already settled, not yet struck*, but this file holds no result for it (read 2026-12-03), and no other document in `docs/` records one. They are left open until a run is written back or the owner says they were seen.
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899)) - listed settled, not struck.** [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) listed BK12 as *already settled, not yet struck*, but this file holds no result for it (read 2026-12-03), and no other document in `docs/` records one. They are left open until a run is written back or the owner says they were seen.
 
 **What was built** ([D-108](../DECISIONS.md), [40 §6](../40-heron-companion.md)): the add-in writes a small file,
 `%LOCALAPPDATA%\Heron\live\pid-N.json`, whenever the model, view or selection changes - only while the Heron
@@ -54,7 +54,7 @@ closed for the deploy, and the Claude app restarted so the chat loads the new to
 
 *A second block for the same rows, written in parallel by session J4 (issue-side links point here). Session J1's block above is the other; where they differ, the row itself decides.*
 
-*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check above is still owed; write each result in its row above.*
+*Written by session J4 (a cloud session, no Revit) for issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899). Nothing here was run. Every check above is still owed; write each result in its row above.*
 
 **Setup:** the add-in deployed with Revit closed, the Claude app restarted; Revit 2024 on a test copy (OWNER: which - *heron ai bulding* copy or `Snowdon-scratch_ajmal.al`); Heron connected. BK3 is Revit 2020. BK14 only on the laptop with the Store Claude. BK12 has no batch job: both its cards are PROVEN, so `batch-prove` would report ALREADY - it is run through the Companion table as below.
 

@@ -4,6 +4,9 @@
 # the template's plans are Structural Plans, so the views read
 # "EngineeringPlan: Level 2", not "FloorPlan: Level 2".
 #
+# A card here that is already PROVEN makes the dry run say ALREADY and send nothing: add
+# `--release <year>` for a release its proof does not name (D-131), and the dry run says WOULD RUN.
+#
 #     python tools/batch-prove.py tools/jobs/analytical-elements-mg-revit2024-2026-11-14.yaml --dry-run
 #     HERON_CLIENT_ID=heron-batch-prove python tools/batch-prove.py tools/jobs/analytical-elements-mg-revit2024-2026-11-14.yaml --unattended --session <pid>
 #
@@ -41,7 +44,7 @@ jobs:
   - fragment: adjust-analytical-elements
     expect: adjusted
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     setup-set:
       categoryName: Structural Framing

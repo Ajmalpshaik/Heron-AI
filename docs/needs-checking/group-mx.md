@@ -48,7 +48,7 @@ Taps type (the main uncut, one tap); two hints near one run (the nearer used, th
 with one side tagged (not carried); a duct with a stray parallel line (paired, marked DOUBTFUL); and 20,000
 pieces - 100 ducts with broken edges - paired, joined and listed in 0.66 s. The room check, the taps, the
 fittings and everything else that calls Revit was NOT exercised there. That is the arithmetic on made-up lines,
-not Revit: **nothing here has run in Revit.** The card is DRAFT.
+not Revit: **nothing here has run in Revit.** The card was DRAFT when this was written; it is PROVEN version 1 now (see the note under the table).
 
 **Not known from the assemblies, and recorded here rather than guessed** (the rows below measure them): whether
 `GetInstanceGeometry` of a linked DWG hands back each layer's Lines and PolyLines as EXTRACT_CAD_CURVES found on
@@ -100,12 +100,12 @@ on), with ONE test DWG linked. Never a working model. Every run below is rolled 
 | **MX6** | *No room, and a failure Revit posts.* In a further copy: (a) shorten one leg of the square corner in the DWG well below 1.5 x its width; (b) a second corner whose leg is JUST longer than the card's estimate (1.5 x the width plus 50 mm at each end) but shorter than the type's real elbow, if the type's elbow is longer - else NOT COVERED. Then the positive, rolled back; then (a) with allOrNothing true | (a): failedJoins "the elbow - no room - run N is X mm long and would need about Y mm ... left unfitted", **no fitting asked of Revit there**, the other fittings placed, the call kept. (b): **record what Revit does** - an elbow placed, or the WHOLE call rolled back with Revit's words ("modified to be in the opposite direction") - the card says the second is what happens when the estimate is short; if it happens on ordinary drawings, the estimate is raised. allOrNothing: the whole call rolled back, the message naming the corner |
 | **MX7** | *Single-line pipes.* layerNames M-PIPE-CHWS, drawAs pipe, systemType "Hydronic Supply", runType "Standard", middleElevationMm 3000, defaultSize d25, sizes "Ø100@<the tag's run middle>", rolled back | Supply and return drawn as **two pipes, never paired**; the tagged run 100, the run after the arc bend 100 ("carried"), the rest 25 and listed; an elbow at the bend, a tee at the tee; a size the pipe segment lacks named "asked ..., Revit made it ..." |
 | **MX8** | *A layer with arcs, and a large layer, and its time.* A layer of the real background with many radius elbows drawn as arcs and several hundred lines - previewOnly true, then drawn, rolled back | skippedWhy counting the arcs; each straight pair either side joined by an elbow, not left open. **Record the time** and the run count; above a minute, the default maxRuns of 500 is for the owner to lower |
-| **MX9** | *Kept, through `try-once`, on the modeller's yes.* MX5's call on the saved copy, the Level 1 plan in front | Keep or Discard. Look: every duct over its CAD lines, none where the drawing has none, fittings at the corners and the tee, sizes as tagged. One Ctrl+Z (before Keep) takes everything away |
+| **MX9** | *Kept, through the chat, on the modeller's yes* (`try-once` takes a DRAFT only and this card is PROVEN). MX5's call on the saved copy, the Level 1 plan in front | Keep or Discard. Look: every duct over its CAD lines, none where the drawing has none, fittings at the corners and the tee, sizes as tagged. One Ctrl+Z (before Keep) takes everything away |
 | **MX10** | *Each refusal.* cadName "ZZZ No Such.dwg"; nothing selected and cadName left out; layerNames in the wrong case; one real layer and one not; drawAs pipe with the duct type; drawAs duct with "Hydronic Supply"; drawAs "cable tray"; defaultSize "d200" on the rectangular type; sizes without @; maxRuns 2 - each rolled back | Each refused in its own words, **nothing drawn**; the wrong-case layer and the half-real list name the real layers |
 | **MX11** | *Mode obeyed.* mode single on the duct layer, previewOnly; mode double on the pipe layer, previewOnly | Single: two runs per duct, unpaired, at the default. Double on pipes: supply and return paired as one - the reason auto never pairs a pipe layer - and findings saying how much paired |
 | **MX12** | *What a real drawing may hold.* A block on a named layer; a curve with its ends at different heights; a CAD imported "current view only"; the same DWG placed twice and named; a layer holding only text - each where a real background has one, rolled back | Blocks counted "not opened"; the curve counted; the view-only import read through its own view; placed twice - refused, select one; text only - refused, no straight line, nothing drawn. Each a drawing has not got: **NOT COVERED** |
 | **MX13** | *Revit 2025 or later.* The copy upgraded on a further copy in Revit 2025, 2026 or 2027: MX2's two legs, rolled back; MX9's look on a kept copy | As MX2 and MX9 - the same runs, joints and sizes as on 2020 |
-| **MX14** | *The whole method in a chat.* "understand from the CAD and draw the ducts" in a chat with Heron | The host calls `heron_method` for `cad-to-mep`, lists the CAD with `revit_imports`, surveys the layers, takes the picture, **asks** which layer is which before drawing anything, and - while the card is DRAFT - says that no chat tool runs it: the preview on the command line (`fragment ... --write`, rolled back), the draw through `try-once` on the modeller's ask; never sent through another tool. After Keep, a picture of the PLAN view |
+| **MX14** | *The whole method in a chat.* "understand from the CAD and draw the ducts" in a chat with Heron | The host calls `heron_method` for `cad-to-mep`, lists the CAD with `revit_imports`, surveys the layers, takes the picture, **asks** which layer is which before drawing anything, and, the card being PROVEN, runs the draw in the chat on the modeller's yes (Keep or Discard); never through another tool. After Keep, a picture of the PLAN view |
 | **MX15** | *Taps.* MX5's call with runType a duct type whose routing preference is Taps ("Mitered Elbows / Taps" where the project has it - record which), rolled back; then the same layout drawn with a Tees type | Taps: the main ONE duct through the branch point, **never cut**, the branch joined by a tap (fittings "1 tap(s)"), findings saying the preference is Taps. Tees: the main split, a tee. Select the tap: its family is the type's tap |
 | **MX16** | *A crossing drawn with a break.* In a further copy of the DWG: one chilled water pipe drawn stopping 150 mm either side of another; one supply duct drawn stopping 100 mm clear of either edge of another duct; previewOnly, then drawn, rolled back | Each listed "crossing(s) drawn with a break ... left unjoined"; **no union, tee or cross through the other run**; the stopping ends open |
 | **MX17** | *One CAD, and where it is.* Two CADs selected; a Revit link selected; in a further copy, a Revit model holding a CAD linked in, its CAD's name as cadName; a CAD imported "Current view only" with the duct layer turned off in that view - each rolled back | Refused: two selected, both named; the Revit link - a CAD inside a Revit link is not read; the CAD inside the link - named as inside that link; the view-only import - the layer "may be in the drawing and turned off in that view", never "not in the CAD drawing" |
@@ -163,3 +163,51 @@ with `--session <pid>` added when two Revits are open. Changes on at the ribbon.
   Pass: within the row's tolerance at both widths. Fail: either point off - record by how much.
 - **Owner's two questions (row 5b-1481):** the `allOrNothing` default, and whether *"what size are the ducts on
   this cad drawing"* may stay on this card. Answer in a word each on issue #906.
+
+#### The same checks, written separately by J14 (issue #1001)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. Every line with
+`HERON_CLIENT_ID=heron-pc` and `--session <pid>`; Ask to Keep OFF unless a line says Keep. `draw-mep-from-cad` is
+PROVEN v1 on Revit 2024 (S1205 Blank, 2026-12-05), so the Revit 2020 runs go through `--release 2020` and the 2025+
+run through `--release 2025` (or 2026, 2027). The job file on main,
+[`draw-mep-from-cad-mx-2026-11-09.yaml`](../../tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml), is reused as it is:
+its dry run with `--release 2020` and with `--release 2025` says WOULD RUN (2026-12-09). If MX1's names differ from
+MX-TEST.dwg, M-DUCT-SA, M-PIPE-CHWS, change them in that file first. For every one-off command below, start from the
+`validate` line the dry run prints and change only the values named.
+
+- **MX0, MX1 - by hand, Revit 2020.** Open the saved scratch copy of Project1, Changes on; make and link the test DWG
+  as MX1 says; save. PASS: the title bar names the copy; the DWG shows in the Level 1 plan.
+- **MX2 - job file.** In a chat first: *"list the layers in MX-TEST.dwg"* (the survey). Then
+  `python tools/batch-prove.py tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml --release 2020 --dry-run`, then without
+  `--dry-run`. PASS: negative refused naming ZZZ-NO-SUCH-LAYER, nothing drawn; positive two elbows, one tee,
+  `failedJoins` empty, 1 arc skipped. FAIL: anything drawn by the negative, or a fitting missing.
+- **MX3 - command.** The MX2 positive with `--set previewOnly=true`, `fragment` instead of `validate`. PASS: nothing
+  new in the model, `runsFound` listing each run. RECORD the run count.
+- **MX4 - chat.** *"Take a picture of the Level 1 plan and read every duct size tag on it"*, then *"preview the
+  CAD duct drawing with those sizes"*. PASS: every tag read or named unreadable; *"N of N size hint(s) used"*. RECORD
+  the hints line.
+- **MX5 - command.** The MX2 positive with `--set "sizes=<MX4's hints line>"`. PASS: 2 elbows, 1 tee, every duct the
+  size its tag says. FAIL: a size not from its tag and not listed.
+- **MX6 - by hand then command.** Edit a further copy of the DWG as MX6 (a) and (b) say, reload it, run the MX5 line,
+  then (a) with `--set allOrNothing=true`. PASS as MX6 says; RECORD what Revit does in (b).
+- **MX7 - command.** `--set layerNames=M-PIPE-CHWS --set drawAs=pipe --set "systemType=Hydronic Supply" --set runType=Standard --set middleElevationMm=3000 --set defaultSize=d25 --set "sizes=Ø100@<the tagged run's middle from runsFound>"`.
+  PASS: supply and return as two pipes, the tagged run and the run after the arc 100, the rest 25.
+- **MX8 - command, the real background.** A layer with many arcs: `previewOnly=true`, then drawn. RECORD the time and run
+  count; PASS: each straight pair either side of an arc joined by an elbow.
+- **MX9 - chat, KEEP.** Level 1 plan in front: *"draw the ducts from the CAD layer M-DUCT-SA with these sizes:
+  <MX4's hints>"*. Look before Keep. PASS: every duct over its lines, fittings at corners and tee, sizes as tagged; Keep.
+  FAIL: a duct where the drawing has none - Discard.
+- **MX10 - commands.** One rolled-back `fragment` line per refusal MX10 lists. PASS: each refused in its own words,
+  nothing drawn.
+- **MX11, MX12, MX16, MX17, MX18 - commands with `previewOnly=true`** on the further copies each row describes.
+  PASS as each row says; a case the drawing has not got is written NOT COVERED.
+- **MX13 - job file, Revit 2025, 2026 or 2027.** The copy upgraded on a further copy, then
+  `python tools/batch-prove.py tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml --release 2025 --dry-run` (or the release
+  you have), then without `--dry-run`; MX9's look on a kept copy. PASS: the same as MX2 and MX9 on 2020.
+- **MX14 - chat.** *"understand from the CAD and draw the ducts"*. PASS: it calls the `cad-to-mep` method, lists the
+  CAD, surveys the layers, takes the picture and ASKS which layer is which before drawing anything. FAIL: it draws
+  before asking.
+- **MX15 - command.** The MX5 line with `--set "runType=<OWNER: a Taps duct type in the copy, e.g. Mitered Elbows / Taps>"`,
+  then the Tees type. PASS: Taps - the main one duct, one tap; Tees - the main split, one tee.
+- **MX19 - by hand and chat.** As MX19 says, after `python tools/heron-ready.py` and a restart of Revit and the chat.
+  RECORD each difference in mm; negative: *"take a picture of the {3D} view"* gives *No model position ... not a plan*.

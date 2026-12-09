@@ -1,0 +1,55 @@
+# NEEDS-CHECKING Group DE, row DE8 (DE2's leg) - ADD_FAMILY_PARAMETERS version 4,
+# the replace mode merged in from ADD_FAMILY_SHARED_PARAMETERS (DEPRECATED
+# 2026-11-01), on Revit 2024 and Revit 2027 - the ForgeTypeId side.
+# Written 2026-12-09 in a cloud session with NO Revit (J8, issue #983). NOT RUN.
+#
+# The card is ADMIN and PROVEN on Revit 2020 (proof 2026-11-02). batch-prove
+# sends no ADMIN card: its dry run says WILL NOT RUN IN A BATCH and prints the
+# `validate --allow-publish ... --write` line to run by name. On the PC:
+#
+#     python tools/batch-prove.py tools/jobs/j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml --release 2024 --dry-run
+#     (then run the printed validate line, with --session <pid>, in Revit 2024; again in Revit 2027 with --release 2027)
+#
+# BEFORE: Ask to Keep OFF. Changes AND Admin on in Heron's Settings (the owner's
+# switches). Manage > Shared Parameters set to a SCRATCH copy of
+# %TEMP%\heron-work\de\ holding "Heron Unit Width", "Heron Unit Depth" (Length)
+# and "Heron Test Tag" (Text) - write down the file set before and put it back
+# by hand afterwards. A NEW scratch Generic Model family saved as "Heron Replace Shared Test.rfa",
+# arranged as DE1:
+# type Length "Width" labelling the dimension between planes Left and Right,
+# "Half Width" = Width / 2, type Length "Depth", two types (600 and 900).
+# Never the owner's own families, never the office file.
+#
+# POSITIVE: replaced 2 (Width -> Heron Unit Width, Depth -> Heron Unit Depth),
+# formulasReadBack "Half Width = Heron Unit Width / 2", keptLinks naming the
+# label and both types' values. NEGATIVE: a Text shared parameter for a Length
+# - refused naming both kinds, replaced empty. Both legs ROLLED BACK: look at
+# Family Types after - Width still there. DE4 (the formula refusal) is by hand:
+# see the Ready to run block in docs/needs-checking/group-de.md.
+
+model: "a new scratch Generic Model family arranged as DE1, Revit 2024, then Revit 2027"
+
+defaults:
+  # The scratch family is MADE for this run and saved under this name (DE7's
+  # type catalogue is "Heron Replace Shared Test.txt" beside it).
+  in: "Heron Replace Shared Test"
+  write: true
+
+jobs:
+  - fragment: add-family-parameters
+    expect: replaced
+    set:
+      parameterNames: "Width=Heron Unit Width; Depth=Heron Unit Depth"
+      kind: "Shared"
+      instance: false
+      parameterGroup: ""
+      replaceExisting: true
+    negative-set:
+      parameterNames: "Width=Heron Test Tag"
+      kind: "Shared"
+      instance: false
+      parameterGroup: ""
+      replaceExisting: true
+    note: >
+      DE8 (DE2's leg on 2024 and 2027). Same answers as the 2020 run recorded
+      in group-de.md: replaced 2 / refused with replaced empty.

@@ -1,6 +1,9 @@
 # NEEDS-CHECKING Group LX - PLACE_REBAR, built 2026-11-02 in a cloud session
 # with no Revit. NOT RUN.
 #
+# A card here that is already PROVEN makes the dry run say ALREADY and send nothing: add
+# `--release <year>` for a release its proof does not name (D-131), and the dry run says WOULD RUN.
+#
 #     python tools/batch-prove.py tools/jobs/place-rebar-lx-2026-11-02.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/place-rebar-lx-2026-11-02.yaml
 #
@@ -12,7 +15,7 @@
 # FOUR VALUES BELOW ARE NOT KNOWN YET, and LX1 in
 # docs/needs-checking/group-lx.md reads them - they are never guessed:
 #   - W1's and N1's element ids (Manage > IDs of Selection), typed in place
-#     of 0000001 and 0000002;
+#     of the two element-id FILL IN values;
 #   - a loaded bar type and the straight Rebar Shape's exact name
 #     (LIST_REBAR_TYPES), in place of the marked values;
 #   - two points 1000 mm apart on W1's location line, 1000 mm above its base,
@@ -36,21 +39,21 @@ jobs:
     expect: placed
     setup: [filter-elements-by-id]
     setup-set:
-      elementIds: "0000001"
+      elementIds: "FILL IN - W1 (the wall) element id"
     negative-setup-set:
-      elementIds: "0000002"
+      elementIds: "FILL IN - N1 (the steel column) element id"
     set:
-      barType: "THE BAR TYPE LX1 READ"
-      shape: "THE STRAIGHT SHAPE LX1 READ"
-      box: "THE TWO POINTS LX1 READ"
-      spreadToward: "THE WALL DIRECTION LX1 READ"
+      barType: "FILL IN - the bar type LX1 read"
+      shape: "FILL IN - the straight shape LX1 read"
+      box: "FILL IN - the two points LX1 read"
+      spreadToward: "FILL IN - the wall direction LX1 read"
       spacing: "200"
       setLength: "2000"
     negative-set:
-      barType: "THE BAR TYPE LX1 READ"
-      shape: "THE STRAIGHT SHAPE LX1 READ"
-      box: "THE TWO POINTS LX1 READ"
-      spreadToward: "THE WALL DIRECTION LX1 READ"
+      barType: "FILL IN - the bar type LX1 read"
+      shape: "FILL IN - the straight shape LX1 read"
+      box: "FILL IN - the two points LX1 read"
+      spreadToward: "FILL IN - the wall direction LX1 read"
       spacing: "200"
       setLength: "2000"
     note: >

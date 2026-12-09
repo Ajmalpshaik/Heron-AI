@@ -13,7 +13,7 @@
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
-**Why:** [row 5b-1924](../fragment-issues/row-5b-1924.md), issue [#1127](https://github.com/Ajmalpshaik/Heron-AI/issues/1127).
+**Why:** [row 5b-1924](../fragment-issues/row-5b-1924.md), issue [#956](https://github.com/Ajmalpshaik/Heron-AI/issues/956).
 *"which walls are attached to the roof"* reached `SHAPE_WALL_TOPS_TO_ROOF` or `ATTACH_WALLS` - two writes - because no
 read said which walls are attached. [`REPORT_WALL_ATTACHMENTS`](../../brain/fragments/report-wall-attachments/fragment.yaml)
 (FRG-ELE-180, READ, version 1) is that read. From Revit 2025 it names the element each wall end is attached to

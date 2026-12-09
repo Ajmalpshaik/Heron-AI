@@ -40,3 +40,19 @@ written: `REPORT_SPRINKLER_LAYOUT_SPACES` reads PROVEN on its card, at version 1
 Ajmal PS, 2026-10-21, on MEP Night Test, Revit 2020, session 68704. So where this page calls a card named here DRAFT,
 or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the card.
 Whether CG1 to CG7 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+The owner's L-shaped office test copy this group describes, on a level **not at zero** (and not equal to its project elevation - check Level's Elevation against the level head with the project base point moved), Revit 2024. Row 5b-340 waits on CG3; row 5b-180 asks the same two elevations of a survey-based model (issue #904's own block).
+
+1. **CG3** - select the office and the store spaces, *"read the sprinkler layout of these spaces"*. **Write down** `level_elevation_m`, `level_project_elevation_m`, the store head's `z` and `offset_m`. **The answer:** which of the two elevations plus `offset_m` equals `z`. **Fail to arrange:** both elevations equal - the run cannot answer; move the base point and run again.
+2. **CG6** - *"place sprinklers in these rooms"*, fill the panel, Apply with Changes on. **Look at:** one head's Elevation in Properties against level + ceiling - deflector. **Pass:** one undo entry and every head at the asked height. **Fail:** every head one level's elevation too high or low - the read-back says CHECK; Ctrl+Z and record it (the z question then answers the other way).
+
+Written by session J15 in a cloud session with no Revit. **Nothing here has run.** The test copy this group names (L-shaped office with a column and ceiling, a store with one head, level not at zero, base point moved).
+
+- **CG1 to CG3, Revit 2024 and 2027 - job files.** Type the FILL IN values (the copy's title, the two Space ids), then `python tools/batch-prove.py tools/jobs/j15-1004-release-2024-2026-12-09.yaml --release 2024 --only report-sprinkler-layout-spaces --dry-run`, then with `--session <pid>` and no `--dry-run`. On 2027, the same with `j15-1004-release-2027-2026-12-09.yaml --release 2027`. The card is PROVEN on 2020, so each run writes `report-sprinkler-layout-spaces@<release>`. **Pass:** CG1's outline, hole, ceiling and store head as the row says; CG2's negative `spaceCount` 0 with a finding naming the id. **CG3:** write down `level_elevation_m`, `level_project_elevation_m`, the head's `z` and `offset_m`.
+- **CG2's second half - in a chat.** Select nothing. Type: *"Read the sprinkler layout of the selected rooms."* **Pass:** no room, a finding saying to select the rooms.
+- **CG4 to CG6 - in a chat, Changes on.** Select the office and the store. Type: *"Place sprinklers in these rooms."* Answer the panel (type, deflector distance, office class, ceiling, angle, limits), press Preview - **pass:** all OK, the store shown with its head and not laid out. CG5: turn **Changes off** in Settings, press Apply - nothing placed, the page names the switch, no new undo entry. CG6: Changes on, Apply - one undo entry; select one head, its Elevation from Level = level + ceiling - deflector. **Fail:** heads one level's elevation off (then Ctrl+Z and record against 5b-340).
+- **CG7 - a look in Revit.** Edit Family on one placed head. **Pass:** the insertion point is the deflector. **Fail:** it is not - write down the offset.
