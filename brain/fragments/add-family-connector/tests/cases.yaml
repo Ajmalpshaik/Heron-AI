@@ -488,7 +488,7 @@ negative:
   # VERSION 11 (2026-12-09, row 5b-2052, issue #1434). NOT RUN. Each was a
   # throw until version 10 and must now come back through refused - never
   # fragment_threw - with no connector left in the family. NEEDS-CHECKING
-  # Group SS.
+  # Group ST.
   - given: >
       a face Revit itself will not take this connector on - the first one
       found: a Fitting or Global connector in a category Revit refuses it

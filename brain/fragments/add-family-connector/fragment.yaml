@@ -28,7 +28,7 @@ risk: MODIFY
 # reached at all is not known. No connector and no reason, and a size read
 # back wrong, still throw - they would mean Revit misbehaved. Version 10 was
 # PROVEN (the proof block below, kept as the record of what it proved); its
-# C# moved, so it is DRAFT until NEEDS-CHECKING Group SS is run (D-30).
+# C# moved, so it is DRAFT until NEEDS-CHECKING Group ST is run (D-30).
 # Compiled for 2020 to 2027, never run in Revit.
 #
 # VERSION 10 (2026-11-29) - THE FACE MAY BE TAKEN FROM THE FORM ITSELF, NO
