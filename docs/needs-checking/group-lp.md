@@ -71,3 +71,29 @@ file is
 | **LP4** | *Connect Into, a sink - D-30 positive and negative, THE NEGATIVE FIRST.* The job file's third job (`connect-into-main`), `--write`, rolled back | Negative, `ducts` "Ducts": nothing drawn, *no straight pipe was handed in as a main*. Positive: riser and arm from the **sanitary** connector on the Sanitary pipe's type and system, their ids in `created`; cold and hot still open |
 | **LP5** | *Never guessed - the version 3 rule, `CONNECT_INTO_MAIN`.* `sink-lp-two`, the sink selected, `ducts` "Pipes", `maxDistanceMm` 1500, `--write`, rolled back | Nothing drawn; `refused` names the sink's three connectors and both systems - *hand in the one main its connector belongs on* |
 | **LP6** | *The second route.* Revit's own Convert to Flex Duct on D1 and Connect Into on the diffuser and the sink, by hand on copies of the same saved files | The same fittings joined, the same takeoff kept or gone, the same sizes and systems as the reports gave; Undo takes each run back as one entry |
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. Every line with
+`HERON_CLIENT_ID=heron-pc` and `--session <pid>`; Ask to Keep OFF; Revit 2024. `convert-to-flex-duct` is PROVEN v2 on
+Revit 2024 (Ducts OI31), so LP2 is a one-off command, not a batch job. LP3 and LP4 are one card
+(`connect-air-terminals` v4, DRAFT) in two files, so one run record never replaces the other unread.
+
+- **LP1 - by hand.** Make `flex-lp`, `connect-lp`, `sink-lp`, `sink-lp-two` as LP1 says and save. Write down D1-D4's ids
+  and the round flex type's exact name.
+- **LP2 - command, `flex-lp`.** First the negative, then the positive:
+  `python mcp/client/heron_bridge_client.py fragment convert-to-flex-duct --in flex-lp --write --setup filter-elements-by-category --setup set-selection --set categories=Ducts --set "inViewOnly=FloorPlan: Level 1" --set flexDuctType=Flex < /dev/null`,
+  then `flexDuctType=<the round flex type's name from LP1>`. PASS: negative changes nothing and lists the flex types;
+  positive replaces D1 and D2, names the main, D3 and D4 as left. RECORD whether the takeoff and diffuser survive D1.
+  FAIL: the main, D3 or D4 converted, or anything changed by the negative.
+- **LP3 - job file.** `python tools/batch-prove.py tools/jobs/j14-lp-connect-lp-revit2024-2026-12-09.yaml --dry-run`, then
+  without. PASS: negative `created` empty; positive `connected 1`, `created` the takeoff's id. Read and review the draft.
+- **LP4 - job file, after LP3's draft is read.** `python tools/batch-prove.py tools/jobs/j14-lp-sink-lp-revit2024-2026-12-09.yaml --dry-run`,
+  then without and with `--replace`. PASS: negative nothing drawn; positive riser and arm from the sanitary connector,
+  cold and hot still open. FAIL: a branch from the cold or hot connector.
+- **LP5 - command, `sink-lp-two`.**
+  `python mcp/client/heron_bridge_client.py fragment connect-air-terminals --in sink-lp-two --write --setup filter-elements-by-category --setup set-selection --set "categories=Plumbing Fixtures" --set "inViewOnly=FloorPlan: Level 1" --set ducts=Pipes --set maxDistanceMm=1500 < /dev/null`.
+  PASS: nothing drawn; `refused` names the three connectors and both systems. FAIL: any pipe drawn.
+- **LP6 - by hand.** Revit's Convert to Flex Duct on D1 and Connect Into on the diffuser and the sink, on copies of the
+  saved files. PASS: the same fittings joined, the same takeoff kept or gone, the same sizes and systems as LP2-LP4's
+  transcripts; Undo takes each back as one entry.

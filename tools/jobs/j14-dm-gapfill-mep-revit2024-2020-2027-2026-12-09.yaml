@@ -1,0 +1,136 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+#
+# NEEDS-CHECKING Group DM (issue #1001): DM2 on Revit 2024 and DM8 on Revit 2020 and 2027.
+# All five cards are PROVEN now, so this file is run with --release (D-131): each run
+# proves again only the cards with no proof record for that release.
+#
+#   create-mep-system               PROVEN v2, proved on Revit 2024 (Project2)
+#   set-mep-system-type             PROVEN v1, proved on Revit 2020 (Project2)
+#   report-panel-circuits           PROVEN v2, proved on Revit 2020 (P1102 MEP)
+#   create-wires                    PROVEN v1, proved on Revit 2020 (Project1)
+#   sync-spaces-with-linked-rooms   PROVEN v3, proved on Revit 2024 (Snowdon Towers Sample HVAC)
+#
+# Values are those of tools/jobs/gap-fill-mep-2026-10-12.yaml, with one change: its
+# create-mep-system setup step `select-by-categories` is retired (DEPRECATED 2026-11-01) and
+# batch-prove refuses it, so this file uses filter-elements-by-category with `categories`.
+#
+# THE MODEL, made once by hand per release (DM1): a NEW scratch project from that release's
+# Mechanical (or Systems) template, saved as "Heron Gap Fill MEP Test" under %TEMP%\heron-work.
+# On Level 1: one fan coil unit with a free Supply Air connector and three supply diffusers,
+# none on a system; three loose Supply Air ducts; two loose Domestic Cold Water pipes; panel
+# DB-1 feeding one power circuit of two sockets, plus three sockets on no circuit; a link
+# "Heron Rooms Link" (three placed rooms on a level at Level 1's height, Room Bounding ticked)
+# and a link "Heron Empty Link" (an empty project). Never a working project.
+#
+# Before the run: Ask to Keep OFF on the ribbon, Changes ON, the scratch model in front and
+# saved, nothing selected. Every leg is rolled back. Look at the model afterwards anyway.
+# Type the model's title where `in:` says FILL IN - batch-prove refuses the file until then.
+#
+#   python tools/batch-prove.py tools/jobs/j14-dm-gapfill-mep-revit2024-2020-2027-2026-12-09.yaml --dry-run --release 2024
+#   python tools/batch-prove.py tools/jobs/j14-dm-gapfill-mep-revit2024-2020-2027-2026-12-09.yaml --release 2024    # Revit 2024 (DM2)
+#   python tools/batch-prove.py tools/jobs/j14-dm-gapfill-mep-revit2024-2020-2027-2026-12-09.yaml --release 2020    # Revit 2020 (DM8)
+#   python tools/batch-prove.py tools/jobs/j14-dm-gapfill-mep-revit2024-2020-2027-2026-12-09.yaml --release 2027    # Revit 2027 (DM8)
+#
+# With HERON_CLIENT_ID=heron-pc set, and --session <process id> when two Revits are connected.
+
+model: '"Heron Gap Fill MEP Test", a scratch project from the Mechanical template - Revit 2024, then 2020 and 2027'
+
+defaults:
+  in: "FILL IN"  # OWNER: the scratch model's title as Revit's title bar shows it (Heron Gap Fill MEP Test)
+  write: true
+
+jobs:
+  - fragment: create-mep-system
+    expect: memberIds
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      categories: Mechanical Equipment, Air Terminals
+      levelId: Level 1
+    negative-setup-set:
+      categories: Mechanical Equipment, Air Terminals
+      levelId: Level 1
+    set:
+      systemType: Supply Air
+      systemName: ""
+      baseEquipment: ""
+    negative-set:
+      systemType: Return Air
+      systemName: ""
+      baseEquipment: ""
+    note: >
+      DM2 / DM8. Positive - memberIds 4 (the FCU and three diffusers), one Supply Air system.
+      Negative - the same elements with Return Air: nothing made, each diffuser in skipped as
+      having no free Return Air connector.
+
+  - fragment: set-mep-system-type
+    expect: changedIds
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Ducts
+      levelId: Level 1
+    negative-setup-set:
+      category: Pipes
+      levelId: Level 1
+    set:
+      systemType: Return Air
+    negative-set:
+      systemType: Return Air
+    note: >
+      DM2 / DM8. Positive - changedIds 3, the loose ducts read back on Return Air. Negative - the
+      two pipes: changed 0, each pipe named as the wrong domain for a duct system type.
+
+  - fragment: report-panel-circuits
+    expect: schedule
+    write: false
+    set:
+      panelName: DB-1
+    negative-set:
+      panelName: NO-SUCH-PANEL
+    note: >
+      DM2 / DM8. Positive - DB-1's one circuit, in slot order. Negative - schedule empty, never
+      DB-1's circuits.
+
+  - fragment: create-wires
+    expect: wireIds
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Electrical Fixtures
+      levelId: Level 1
+    negative-setup-set:
+      category: Electrical Fixtures
+      levelId: Level 1
+    set:
+      view: "FloorPlan: Level 1"
+      pointsMm: ""
+      wireType: ""
+      wiringStyle: arc
+      snapMm: 0
+    negative-set:
+      view: "{3D}"
+      pointsMm: ""
+      wireType: ""
+      wiringStyle: arc
+      snapMm: 0
+    note: >
+      DM2 / DM8. Positive - a chain of wires through the five sockets (read report for the order
+      walked). Negative - the same sockets in the default 3D view: refused, made 0.
+
+  - fragment: sync-spaces-with-linked-rooms
+    expect: created
+    set:
+      linkName: Heron Rooms Link
+      phaseName: ""
+      updateNames: false
+    negative-set:
+      linkName: Heron Empty Link
+      phaseName: ""
+      updateNames: false
+    note: >
+      DM2 / DM8. Positive - created 3, numbered and named as the linked rooms. Negative - the
+      empty link: created 0, renamed 0.

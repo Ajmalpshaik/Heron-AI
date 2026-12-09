@@ -1,0 +1,84 @@
+# NEEDS-CHECKING Group IH (GitHub issue #986) - row IH11's Revit 2024 half: IH1 and IH2 on Revit 2024.
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   report-schedule-definition   REPORT_SCHEDULE_DEFINITION   FRG-VIEW-056   version 3, PROVEN
+#   set-schedule-filters         SET_SCHEDULE_FILTERS         FRG-VIEW-060   version 2, PROVEN
+#
+# WHY --release 2024. Both cards are PROVEN on Revit 2020 only (signed Ajmal PS 2026-10-22, Heron Capture
+# Test, session 60544). batch-prove says ALREADY for them on 2020 (tools/jobs/schedule-filter-rules-2026-10-21.yaml
+# reads ALREADY there, and REFUSED on 2024 for its retired setup step select-by-category-name), so IH1/IH2 on
+# 2020 are by-hand `validate` lines in group-ih.md's "Ready to run (2026-12-09)" block. On Revit 2024 both are
+# a NEW RELEASE (D-131): this file runs with `--release 2024` and writes report-schedule-definition@2024 and
+# set-schedule-filters@2024 - never the proofs' own records. The same two jobs as the 2026-10-21 file, with
+# filter-elements-by-category in place of the retired step. IH11's Revit 2027 half is not on the owner's PC
+# as recorded on 2026-12-03.
+#
+# MORNING-RUN NOTE
+#   Model         : "Heron Schedule Filters 2024" - Group IH's rig IH0 (group-ih.md), built first in Revit 2020
+#                   as "Heron Schedule Filters.rvt" from the default metric template and SAVED: four Generic -
+#                   200mm walls, Level 1 Mark MFD and EDH, Level 2 Mark MFD and EDH; schedules IH WALLS (LEVEL 1)
+#                   (Mark equals MFD AND Base Constraint equals Level 1), its duplicate IH WALLS (LEVEL 2) with
+#                   Level 1's rules, IH WALLS (TWO ON MARK) (Mark begins with M AND Mark ends with D); sheets
+#                   IH01 - LEVEL 1, IH02 - LEVEL 2, IH03 - TWO ON MARK, each with its schedule. Then opened in
+#                   Revit 2024 and SAVED AS "Heron Schedule Filters 2024". Never a working model, never 4355-*.
+#   Revit release : 2024 (pin its process id with --session)
+#   Ask to Keep   : OFF or ON - the read changes nothing; the filter job is rolled back.   Publish : OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-ih-filter-rules-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-ih-filter-rules-revit2024-2026-12-09.yaml --release 2024 --session <the Revit 2024 pid>
+#                   python brain/heron_validate.py review report-schedule-definition@2024
+#                   python brain/heron_validate.py review set-schedule-filters@2024
+#                   (signing - `accept <card> --release 2024 --by ...` - is the owner's, by hand)
+#
+# Group IG's IG7 (a combined column read) also wants report-schedule-definition on 2024; it is a by-hand line
+# in group-ig.md's block with its own --out, run after this, so it does not replace this record.
+#
+# WHAT BATCH-PROVE CANNOT JUDGE - READ THE RUN RECORDS:
+#   report, positive (IH1, IH01): filterRules "'IH WALLS (LEVEL 1)': 1. Mark equals 'MFD'; 2. Base Constraint
+#     equals 'Level 1'" - the level by NAME, numbered in the Filter tab's order. FAIL: a number where the
+#     level should be, or another order.
+#   report, negative (the Level 1 walls): filterRules empty, skippedNotSchedules 2.
+#   filters, positive (IH2, IH01): rulesAfter "... 1. Mark equals 'EDH'; 2. Base Constraint equals 'Level 1'" -
+#     the level rule KEPT; replacedRules "'IH WALLS (LEVEL 1)' rule 1 was: Mark equals 'MFD'".
+#   filters, negative (IH03): cannotFilterBy "2 filter rules on 'IH WALLS (TWO ON MARK)' use 'Mark' - rules 1
+#     and 2 ...", rulesAfter empty, filtered 0.
+#   The title block's revision schedule, if the sheets carry one, is selected too: it has no filter rules.
+
+model: "Heron Schedule Filters 2024 (Group IH's rig IH0, upgraded from Revit 2020), Revit 2024"
+
+defaults:
+  # OWNER: if the 2024 copy was saved under another title, type that title here.
+  in: "Heron Schedule Filters 2024"
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: report-schedule-definition
+    expect: filterRules
+    set:
+      categoryName: Schedule Graphics
+      inViewOnly: "IH01 - LEVEL 1"
+    negative-set:
+      categoryName: Walls
+      inViewOnly: "FloorPlan: Level 1"
+    note: >
+      IH11 (IH1 on Revit 2024). Positive: both rules of IH WALLS (LEVEL 1), the level by name, in the Filter
+      tab's order. Negative: the two Level 1 walls - filterRules empty, skippedNotSchedules 2.
+
+  - fragment: set-schedule-filters
+    write: true
+    expect: rulesAfter
+    set:
+      categoryName: Schedule Graphics
+      inViewOnly: "IH01 - LEVEL 1"
+      filterAction: change
+      filterFieldName: Mark
+      filterValue: EDH
+    negative-set:
+      categoryName: Schedule Graphics
+      inViewOnly: "IH03 - TWO ON MARK"
+      filterAction: change
+      filterFieldName: Mark
+      filterValue: EDH
+    note: >
+      IH11 (IH2 on Revit 2024). Positive: MFD changed to EDH, the Base Constraint rule kept. Negative: two
+      rules on Mark and no rule number - cannotFilterBy, nothing written. Rolled back: IH01's schedule still
+      shows the Level 1 MFD wall afterwards.

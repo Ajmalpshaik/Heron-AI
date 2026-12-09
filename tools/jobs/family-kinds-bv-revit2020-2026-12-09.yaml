@@ -1,0 +1,179 @@
+# NEEDS-CHECKING Group BV, row BV16 - BV1 to BV13 and BV17 to BV23 on Revit
+# 2020 (issue #977). Every card below is PROVEN on Revit 2024 only; this proves
+# each again on 2020 (D-131), on the group's own cases. Cards proven on 2020
+# already (type catalog, adaptive points, opening, light source, divide
+# surface, settings) are met at card level for 2020 and are not here.
+#
+#   report-family-template      BV1        draw-family-point-curves   BV5
+#   draw-family-filled-region   BV2        create-conceptual-form     BV6
+#   add-family-flip-control     BV3        set-family-sweep-profile   BV13
+#   draw-family-detail-lines    BV11       set-family-connector-roles BV17
+#
+#     python tools/batch-prove.py tools/jobs/family-kinds-bv-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/family-kinds-bv-revit2020-2026-12-09.yaml --release 2020
+#
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN.
+#
+# REVIT 2020. SCRATCH FAMILIES ONLY, each a NEW family from the metric template
+# named, saved once under the name below (%TEMP%\heron-work\bv2020) and left
+# open:
+#   "Heron BV Generic"   Generic Model, a 600 x 400 box built in it (BV3)
+#   "Heron BV Detail"    Detail Item (BV2)
+#   "Heron BV Pattern"   Curtain Panel Pattern Based, its 4 points as the
+#                        template brings them (BV5, BV6)
+#   "Heron BV Profile"   Profile, planes Left Edge / Right Edge / Bottom Edge /
+#                        Top Edge at X -25, X 25, Y 0, Y 50 (BV11)
+#   "Heron BV Sweep"     Generic Model with one sweep (CREATE_FAMILY_FORMS
+#                        kind=sweep, path "0,0; 1000,0" on Ref. Level) and the
+#                        profile family "Heron Test Profile" (type 50x50,
+#                        BV11's, saved) LOADED (BV13)
+#   "Heron BV Coil"      Mechanical Equipment, two pipe connectors on faces on
+#                        planes "Water In" and "Water Out", System
+#                        Classification Global, and one duct connector on
+#                        "Neck Top" (BV17)
+# and one scratch PROJECT open for the "not a family" negative - Night Rig 1126
+# (the Revit 2020 scratch project of the 2026-12-03 night files); any scratch
+# project will do, its title typed in its place.
+# OWNER: the ids where OWNER-FILL is written - REPORT_FAMILY_FORMS for the
+# sweep, the line ids BV5's positive gives back (draw them once and KEEP them
+# for BV6; a rolled-back run leaves none).
+#
+# `write: true` on every change: both legs ROLLED BACK. LOOK at each family
+# afterwards. The RECORD halves of each row (what Revit shows, what an arrow
+# does to a placed copy, which Part Types...) are the group file's
+# "Ready to run (2026-12-09)" block, by chat.
+
+model: six scratch families from the metric templates (Heron BV ...) and Night Rig 1126, Revit 2020
+
+defaults:
+  write: true
+
+jobs:
+  # BV1
+  - fragment: report-family-template
+    write: false
+    in: "Heron BV Generic"
+    negative-in: "Night Rig 1126"
+    expect: familyKind
+    set: {}
+    negative-set: {}
+    note: >
+      Positive: Generic Model read level-based, no host, no points, every plane
+      listed. Negative: in a project - notAFamily true, every result empty.
+
+  # BV2
+  - fragment: draw-family-filled-region
+    in: "Heron BV Detail"
+    expect: regionId
+    set:
+      workPlane: "Ref. Level"
+      shapes: "rect -300,-50 300,50"
+      regionType: "Solid Black"
+    negative-set:
+      workPlane: "Ref. Level"
+      shapes: "rect -300,-50 300,50"
+      regionType: "Not A Type"
+    note: >
+      Positive: one 600 x 100 region, Solid Black. Negative: refused naming the
+      family's region types, nothing drawn. (A Generic Model's region refused on
+      2020 as arriving in 2023 is the chat block's record.)
+
+  # BV3
+  - fragment: add-family-flip-control
+    in: "Heron BV Generic"
+    expect: controlIds
+    set:
+      view: "Ref. Level"
+      controls: "single horizontal 0,-400 | single vertical 400,0"
+    negative-set:
+      view: "Ref. Level"
+      controls: "diagonal 0,0"
+    note: >
+      Positive: two controls read back in the Ref. Level plan. Negative: refused
+      naming the four shapes, nothing added.
+
+  # BV5
+  - fragment: draw-family-point-curves
+    in: "Heron BV Pattern"
+    expect: curveIds
+    set:
+      curves: "1,2 | 2,3 | 3,4 | 4,1"
+      referenceLines: true
+    negative-set:
+      curves: "1,9"
+      referenceLines: true
+    note: >
+      Positive: four reference lines, each through its points. Negative: refused
+      naming the point numbers the family has, nothing drawn.
+
+  # BV6
+  - fragment: create-conceptual-form
+    in: "Heron BV Pattern"
+    expect: formId
+    set:
+      # OWNER: the four line ids BV5 gave back, KEPT, in order
+      profiles: "OWNER-FILL-4 line ids"
+      depthMm: ""
+      solid: true
+    negative-set:
+      # OWNER: three of the same four ids - not a closed loop
+      profiles: "OWNER-FILL-3 of the 4 line ids"
+      depthMm: ""
+      solid: true
+    note: >
+      Positive: a flat surface of the tile's area. Negative: refused as not
+      closing, nothing made.
+
+  # BV11
+  - fragment: draw-family-detail-lines
+    in: "Heron BV Profile"
+    expect: lineIds
+    set:
+      view: "Ref. Level"
+      shapes: "rect -25,0 25,50"
+      subcategory: "none"
+      lockToPlanes: true
+    negative-set:
+      view: "Ref. Level"
+      shapes: "rect -25,0 25,50 | rect 10,10 40,40"
+      subcategory: "none"
+      lockToPlanes: true
+    note: >
+      Positive: four lines, four locks (Bottom Edge on the template's own plane -
+      the card says which). Negative: loops that cross, refused, nothing drawn.
+
+  # BV13
+  - fragment: set-family-sweep-profile
+    in: "Heron BV Sweep"
+    expect: changed
+    set:
+      # OWNER: the sweep's id (REPORT_FAMILY_FORMS)
+      sweeps: "OWNER-FILL-sweep id"
+      profile: "Heron Test Profile : 50x50"
+      flipped: false
+    negative-set:
+      # OWNER: the same id
+      sweeps: "OWNER-FILL-sweep id"
+      profile: "Not Loaded : 1"
+      flipped: false
+    note: >
+      Positive: the sweep drawn with the loaded profile. Negative: refused, not
+      loaded, nothing changed.
+
+  # BV17
+  - fragment: set-family-connector-roles
+    in: "Heron BV Coil"
+    expect: changed
+    set:
+      connectors: ""
+      settings: ""
+      primary: "Water In"
+      links: "Water In > Water Out"
+    negative-set:
+      connectors: ""
+      settings: ""
+      primary: ""
+      links: "Water In > Neck Top"
+    note: >
+      Positive: Water In PRIMARY, the pair linked both ways. Negative: a pipe and
+      a duct connector - refused as two domains, nothing changed.

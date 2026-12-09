@@ -8,7 +8,7 @@
 
 ## Group RK - three cards repaired after a fan coil unit build on Revit 2020: SET_FAMILY_TYPE_VALUES version 8, REPORT_CONNECTORS version 5, ADD_FAMILY_MODEL_TEXT version 4 - DRAFT until proved (2026-12-01)
 
-**Tracked as GitHub issue [#1591](https://github.com/Ajmalpshaik/Heron-AI/issues/1591) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** on 2026-12-01 a ducted fan coil unit family was built through Heron on Revit 2020 on the owner's PC and
 tested in a project, `FCU-project-test`. Three answers came back wrong, each recorded with its repair in the same

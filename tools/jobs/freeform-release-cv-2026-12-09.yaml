@@ -1,0 +1,73 @@
+# CV14's and CV7's Revit 2027 runs - CREATE_FAMILY_FREEFORM_SOLID
+# (FRG-GEO-058, PROVEN v2) and COMBINE_FAMILY_FORMS (PROVEN v3) proved again on
+# ANOTHER release (D-131) - NEEDS-CHECKING Group CV, rows CV7 and CV14, issue
+# #978. Written 2026-12-09 in a cloud session, NO REVIT, NOT RUN:
+#
+#     python tools/batch-prove.py tools/jobs/freeform-release-cv-2026-12-09.yaml --dry-run --release 2027
+#     python tools/batch-prove.py tools/jobs/freeform-release-cv-2026-12-09.yaml --release 2027
+#
+# WHY --release 2027 ONLY. Both cards are proved on Revit 2020 by their own proof
+# (create-family-freeform-solid: pt-ahu, 2026-11-26; combine-family-forms: Night MEP
+# Family, 2026-11-27), so `--release 2020` answers ALREADY - CV14's 2020 half is
+# already the card's own proof. CV1's values are the same in both releases.
+#
+# A SCRATCH FAMILY, NEVER ONE OF THE OWNER'S. File, New, Family, Revit 2027's
+# Metric Generic Model.rft, saved as "FreeformProof" in %TEMP%\heron-work\freeform.
+# In it, KEPT through the chat (revit_change, Keep), for the combine job only:
+#
+#   a freeform VOID - CREATE_FAMILY_FREEFORM_SOLID kind=sweep profiles="circle 0,0 7"
+#     path="helix 0,0,0 55 25 6" solid=false (CV7: CV1 with solid=false)
+#   a solid box the void runs through - CREATE_FAMILY_FORMS
+#     "kind=extrusion workPlane=Ref. Level profile=rect -100,-100 100,100 startMm=0 endMm=100 solid=true"
+#
+# and type both ids where the values say OWNER-FILL. THE DRY RUN DOES NOT CATCH A
+# PLACEHOLDER LEFT IN.
+#
+# CV11 (a project in front) is NOT a job here: batch-prove keeps one run record a
+# card, so a second create-family-freeform-solid job would REPLACE the first. It is
+# one command in group-cv.md's "Ready to run (2026-12-09)" block.
+#
+# NEGATIVES, ONE PER JOB, never an empty value: a path that crosses itself (CV2);
+# the void alone, which cannot be combined with nothing.
+#
+# `write: true` runs both legs inside a transaction group and ROLLS THEM BACK.
+# LOOK at FreeformProof afterwards: rollback has failed on a PC before (BD1). With
+# two Revits connected, add `--session <process id>` to both commands.
+
+model: FreeformProof, a scratch family from Metric Generic Model.rft, Revit 2027
+
+defaults:
+  in: "FreeformProof"
+  # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: create-family-freeform-solid
+    expect: built
+    set:
+      kind: "sweep"
+      profiles: "circle 0,0 7"
+      path: "helix 0,0,0 55 25 6"
+      solid: "true"
+    negative-set:
+      kind: "sweep"
+      profiles: "circle 0,0 20"
+      path: "spline 0,0,0; 1000,1000,0; 1000,0,0; 0,1000,0"
+      solid: "true"
+    note: >
+      CV1 and CV2 on 2027. Positive: ONE form, a spring 124 mm outside, wire
+      14, six turns at 25. Negative: the path crosses itself - refused BY NAME,
+      both places named, formId empty.
+
+  - fragment: combine-family-forms
+    expect: cut
+    set:
+      # OWNER: the kept freeform VOID's id, then the kept box's id - both from their Keep answers
+      forms: "OWNER-FILL-freeform-void-id, OWNER-FILL-box-id"
+    negative-set:
+      # OWNER: the freeform void's id alone
+      forms: "OWNER-FILL-freeform-void-id"
+    note: >
+      CV7's owed half: a freeform void cutting a solid through
+      COMBINE_FAMILY_FORMS - cut true, the volume taken away said. Negative:
+      one form named - refused, "Only one form was named", nothing combined.

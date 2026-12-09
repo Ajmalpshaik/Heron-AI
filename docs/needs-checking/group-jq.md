@@ -84,3 +84,31 @@ it was written and is out of date as a statement about the card. Whether JQ0 to 
 sorted here: for the owner.
 
 **JQ8, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed - PASSED on the question flag.** *"what orientation are the adaptive points"* reaches `REPORT_FAMILY_TEMPLATE` by identity. *"which orientation do the adaptive points have"*: with `question=true` it reaches `REPORT_FAMILY_TEMPLATE` - a coin toss, 0.2 of a rank ahead of `CHECK_PANEL_FLATNESS` (also a read); with no question flag it reaches `SET_ADAPTIVE_POINT_ORIENTATION` (MODIFY), 3.1 ranks clear, with the reply's own *"CHECK THIS IS A CHANGE YOU MEANT TO MAKE"* naming the read beside it. So it is kept off the write only by the host setting the question flag (D-128).
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Owed: JQ0 to JQ7.
+`report-family-template` is a READ, PROVEN at **version 5** on Revit 2024 (M_Desk, Night Rig 1124). This group is
+Revit 2020 first, so its batches run with `--release 2020`; every other row is a plain read that changes nothing.
+Every command with `HERON_CLIENT_ID=heron-pc` and `--session <pid>` when two Revits are open.
+
+- **JQ0, JQ1 - by hand.** The three families as the text above says, open in Revit 2020. Select each point in *Heron
+  JK Orientation* and *Heron JQ Adaptive Untouched*; write Properties > Orientation here (JQ1).
+- **JQ2 - first.** (a) [`tools/jobs/report-family-template-units-2026-10-12.yaml`](../../tools/jobs/report-family-template-units-2026-10-12.yaml)
+  on Revit 2020, its header's families open: `python tools/batch-prove.py tools/jobs/report-family-template-units-2026-10-12.yaml --release 2020 --dry-run`
+  (2026-12-09: *1 job(s): 1 WOULD RUN*), then with `--session <pid>`. Read its draft - it is NOT the one to sign.
+  (b) The OmniClass case on Revit 2024 is ALREADY there: open its header's two models and run
+  `python mcp/client/heron_bridge_client.py fragment --in "Heron OmniClass Valve Test" report-family-template`, then
+  `--in "Heron OmniClass Project"`. (c) The wall-based, line-based, Curtain Panel Pattern Based, Detail Item and
+  metric cases of [the card's cases](../../brain/fragments/report-family-template/tests/cases.yaml): a new family
+  from each template, the same `fragment` line with `--in` its title. **Pass:** each answer as version 3 gave it,
+  word for word. **Fail:** any difference - a defect in the card, not a new expectation.
+- **JQ3 and JQ4 - the batch, after JQ2.** [`tools/jobs/report-family-template-orientation-2026-10-29.yaml`](../../tools/jobs/report-family-template-orientation-2026-10-29.yaml):
+  `python tools/batch-prove.py tools/jobs/report-family-template-orientation-2026-10-29.yaml --release 2020 --dry-run`
+  (2026-12-09: *1 job(s): 1 WOULD RUN*), then with `--session <pid> --replace` - JQ2 (a) left a record for the same
+  card and release, and this run is the one to sign. **Pass/fail:** the JQ3 and JQ4 rows, each point's words
+  matching JQ1.
+- **JQ5, JQ6, JQ7 - a read, by hand.** `python mcp/client/heron_bridge_client.py fragment --in "<family>" report-family-template`
+  - JQ5 in *Heron JQ Adaptive Untouched*; JQ6 in *Heron JK Orientation* after JK7's shape handle point is kept; JQ7 in
+  the *Curtain Panel Pattern Based* family JK9 made. **Pass/fail:** each row's *Look for*; JQ6 and JQ7 are also
+  findings to write down.
