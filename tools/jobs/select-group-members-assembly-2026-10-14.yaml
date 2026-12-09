@@ -1,3 +1,6 @@
+# RETIRED 2026-12-09 (row 5b-2198): select-group-members is PROVEN, so a plain run of this file
+# says ALREADY and sends nothing. EC1 is arranged in tools/jobs/j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml (run with --release). This file's setup also named select-by-category-name, DEPRECATED 2026-11-01; it now names filter-elements-by-category, as that file does.
+#
 # The proof of select-group-members version 2 (SELECT_GROUP_MEMBERS, FRG-SEL-014),
 # written 2026-10-14 for FRAGMENT-ISSUES row 5b-470 - NEEDS-CHECKING Group EC,
 # row EC1. NOT RUN - written in a cloud session with no Revit.
@@ -53,17 +56,21 @@ defaults:
   in: "Heron Gap Pass Test"
 
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
-  set:
-    categoryName: Assemblies
+  setup-set:
+    category: Assemblies
     inViewOnly: "FloorPlan: Level 1"
+
+  negative-setup-set:
+    category: Walls
+    inViewOnly: "FloorPlan: Level 1"
+
+  set:
     group: selected
 
   negative-set:
-    categoryName: Walls
-    inViewOnly: "FloorPlan: Level 1"
     group: selected
 
 jobs:

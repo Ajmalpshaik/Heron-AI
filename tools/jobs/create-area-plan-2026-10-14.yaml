@@ -1,3 +1,6 @@
+# RETIRED 2026-12-09 (row 5b-2198): create-area-plan is PROVEN, so a plain run of this file
+# says ALREADY and sends nothing. EC5 is arranged in tools/jobs/j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml (run with --release).
+#
 # The proof of create-area-plan (CREATE_AREA_PLAN, FRG-VIEW-137), written
 # 2026-10-14 in the gap pass - NEEDS-CHECKING Group EC, row EC5. NOT RUN -
 # written in a cloud session with no Revit.
