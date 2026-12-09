@@ -1928,4 +1928,17 @@ No option is recommended here: the session that found this was asked to record t
 
 **Recommended: (a)** - the same cause and the same cure as Q-108, which the owner already chose for reads.
 
+### 🟡 Q-123 — "Name room 101 Kitchen and room 102 Store" cannot be declared on the tool that names rooms one by one without pulling "select the room named Kitchen" onto that write. Which tool owns selecting a room by its name? *(asked 2026-12-09, from row 5b-2143)*
+
+**Tracked as GitHub issue [#1879](https://github.com/Ajmalpshaik/Heron-AI/issues/1879) since 2026-12-09** - the owner answers there.
+
+**Where it comes from.** [Row 5b-2143](../fragment-issues/row-5b-2143.md), issue [#1692](https://github.com/Ajmalpshaik/Heron-AI/issues/1692). On the one search every PC uses ([D-203](../decisions/D-203.md)), *"name room 101 Kitchen and room 102 Store"* reaches [`REFIT_ROOM_ELEVATIONS`](../../brain/fragments/refit-room-elevations/fragment.yaml), a change. Its owner, on your answer on [#923](https://github.com/Ajmalpshaik/Heron-AI/issues/923), is [`SET_PARAMETER_VALUES_BY_ID`](../../brain/fragments/set-parameter-values-by-id/fragment.yaml). Session F (2026-12-04) and session R9 (2026-12-09, a cloud container, no Revit, lexical, origin/main `1adf63b`) each declared it there, and each time *"select the room named Kitchen"* - a guard in `tests/data/routing-sentences-2026-11-21-b.yaml` that must never reach a write - moved from `READ_SELECTION` to `SET_PARAMETER_VALUES_BY_ID`. R9 also tried a general line, *"select a room by its name"*, on [`SELECT_BY_PARAMETER_VALUE`](../../brain/fragments/select-by-parameter-value/fragment.yaml) beside it: the guard still went to the write, because the word *Kitchen* is what pulls it. Both lines were taken back.
+
+**The question, in a modeller's words: when a modeller asks to select a room by its name, which tool should answer - and may the Kitchen sentence wait until that is settled?**
+
+- **(a) `SELECT_BY_PARAMETER_VALUE` owns it**, as it owns a level or a grid picked by its name (row 5b-1951). A session then declares selecting a room by its name there, and tries the Kitchen sentence again, measured the same way. **Cost:** a second card to touch, and it may still not hold - that card's long purpose has kept it far down before (row 5b-2124).
+- **(b) Leave the Kitchen sentence undeclared.** **Cost:** naming two rooms in one sentence keeps reaching a change that does something else.
+
+**Recommended: (a)** - it is the rule already used for levels and grids, and a selection is never a write.
+
 **Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).

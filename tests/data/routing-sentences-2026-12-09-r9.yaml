@@ -1,0 +1,47 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, for row 5b-2143 (issue #1692), session
+# R9, written BEFORE any card's words were touched. Row 5b-2143 left one of its
+# sentences undeclared - "name room 101 Kitchen and room 102 Store" - because
+# declaring it moved "select the room named Kitchen" onto a write; and the
+# held-out set of 2026-12-04 showed the cards learned sentences, not jobs.
+# This set holds the Kitchen sentence, other wordings of the same jobs written
+# here and declared on no card, and the guards a wider wording could pull:
+# finding or selecting rooms by name, and asking about room names, never a
+# write. The 2026-12-04 held-out set stays the measure and is not reworded.
+#
+# Read by tools/score-routing.py --sentences, origin/main against the branch.
+# Never reworded to buy back a rank. Owners from the owner's answers on #923.
+groups:
+- group: 'room names one by one, room numbers given'
+  sentences:
+  - say: name room 101 Kitchen and room 102 Store
+    expect: want SET_PARAMETER_VALUES_BY_ID
+  - say: set room 110 to Lobby and room 111 to Reception
+    expect: want SET_PARAMETER_VALUES_BY_ID
+  - say: room 7 is the Laundry and room 8 is the Dining
+    expect: want SET_PARAMETER_VALUES_BY_ID
+- group: 'a numbered series of room names'
+  sentences:
+  - say: number the rooms Bedroom 1, Bedroom 2, Bedroom 3
+    expect: want RENUMBER_SEQUENTIAL
+  - say: name these offices Office 01 up to Office 09
+    expect: want RENUMBER_SEQUENTIAL
+- group: 'areas without a tag - a question'
+  sentences:
+  - say: which areas have no tag
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: are there untagged areas on this area plan
+    expect: want FIND_UNTAGGED_ELEMENTS
+- group: 'rooms found or asked about by name - never a write'
+  sentences:
+  - say: select the room named Kitchen
+    expect: not-a-write
+  - say: which rooms are called Store
+    expect: not-a-write
+  - say: find the room named Office
+    expect: not-a-write
+  - say: show me the room names on this level
+    expect: not-a-write
+  - say: list the rooms that have no name
+    expect: not-a-write
+  - say: what is room 101 called
+    expect: not-a-write
