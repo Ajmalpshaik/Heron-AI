@@ -44,12 +44,12 @@ jobs:
   - fragment: create-foundation-slab
     expect: created
     set:
-      level:          "THE LEVEL KB1 READ"
-      foundationType: "THE FOUNDATION SLAB TYPE KB1 READ"
+      level:          "FILL IN - the level name KB1 read"
+      foundationType: "FILL IN - the foundation slab type name KB1 read"
       boundary:       "200000,0,0; 220000,0,0; 220000,12000,0; 200000,12000,0"
     negative-set:
-      level:          "THE LEVEL KB1 READ"
-      foundationType: "THE ORDINARY FLOOR TYPE KB1 READ"
+      level:          "FILL IN - the level name KB1 read"
+      foundationType: "FILL IN - an ordinary floor type name KB1 read"
       boundary:       "200000,0,0; 220000,0,0; 220000,12000,0; 200000,12000,0"
     note: >
       KB2. Positive - created one id; report "Foundation slab made (<id>),

@@ -12,7 +12,7 @@
 # Cutter" with every category but Structural Framing hidden, so the one beam
 # is the only framing it shows.
 # The floor's and the wall's ids written down with Manage > IDs of Selection
-# and typed below in place of 0000001 and 0000002.
+# and typed below over the FILL IN values (the floor id, the wall id).
 #
 # THE ARRANGEMENT. The cutter is the ONE element selected - the setup selects
 # the beam (the only framing in "LW Cutter") and the run passes "selected".
@@ -35,11 +35,11 @@ jobs:
     setup-set:
       categories: Structural Framing
       inViewOnly: "FloorPlan: LW Cutter"
-      elementIds: "0000001"
+      elementIds: "FILL IN - the floor id"
     negative-setup-set:
       categories: Structural Framing
       inViewOnly: "FloorPlan: LW Cutter"
-      elementIds: "0000002"
+      elementIds: "FILL IN - the wall id"
     set:
       cutter: selected
       cut: "true"
@@ -58,12 +58,12 @@ jobs:
     expect: cuts
     setup: [filter-elements-by-id]
     set:
-      elementIds: "0000003"
+      elementIds: "FILL IN - the floor id"
     negative-set:
-      elementIds: "0000002"
+      elementIds: "FILL IN - the wall id"
     note: >
       LW4, after LW3 has KEPT a cut by hand (Modify > Cut Geometry, the floor
-      then the beam); 0000003 is that floor. Positive: "<floor> is CUT BY
+      then the beam); the floor id is that floor. Positive: "<floor> is CUT BY
       <beam> - solid from solid". Negative: the wall - JOINED to the floor by
       hand with Join Geometry in LW1, never cut - no rows, withoutCuts 1. A row
       there would mean this reads joins.
