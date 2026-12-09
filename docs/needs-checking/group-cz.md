@@ -115,3 +115,44 @@ Ajmal PS, 2026-10-18, on PHASES RAN AGAINST DIFFERENT DOCUMENTS: Project1, Famil
 session 30308. So where this page calls a card named here DRAFT, or says nothing has run in Revit, that was true when
 it was written and is out of date as a statement about the card. Whether CZ1 to CZ8 were what that proof ran is NOT
 sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** `create-revisions-from-sheet-dates` is PROVEN at
+version 1 on **Revit 2020** only (Project1), so `batch-prove` says `ALREADY` for the job file on 2020 and `WOULD RUN`
+with `--release 2024` (dry run, 2026-12-09). CZ1 to CZ6 are therefore on **Revit 2024**. Set `$env:HERON_CLIENT_ID =
+"heron-pc"` in PowerShell, in the Heron folder; *Ask to Keep* ON for CZ4 and CZ5.
+
+- **CZ1 - arrange (your hands).** In Revit 2024 make Group CY's two scratch projects, *Heron Sheet Dates* and *Heron
+  Sheet Dates Empty* ([group-cy.md](group-cy.md) CY1, CY2), both saved and open. In *Heron Sheet Dates*, View > Sheet
+  Issues/Revisions: add one revision, description *IFI - Issued for Information*, date *15 May 2026*, ticked on no
+  sheet. Save. **PASS:** the dialog shows Seq. 1 and Seq. 2, neither on a sheet. **FAIL:** anything else - stop.
+- **CZ2 - a job (J).** `python tools/batch-prove.py tools/jobs/create-revisions-from-sheet-dates-2026-10-11.yaml
+  --release 2024 --dry-run`, then the same with `--release 2024 --session <2024 pid>` in place of `--dry-run`.
+  **PASS:** verdict `PASS`, and the positive reads as CZ2's row (3 dates, 2 made, 1 reused, 5 added, 3 sheets,
+  `revisionsRemaining` 4, no 01-JAN-2026). Then `python brain/heron_validate.py review
+  create-revisions-from-sheet-dates@2024`; `accept ... --release 2024` only on your word. **FAIL:** any other verdict,
+  `revisionsRemaining` 3 (Seq. 1 purged), or a revision for 01-JAN-2026.
+- **CZ3 - look (C).** In a chat, with *Heron Sheet Dates* in front: *"list the revisions"*. **PASS:** Seq. 1 and Seq. 2
+  only. **FAIL:** a Seq. 3 or Seq. 4 - the proof was not rolled back.
+- **CZ4 - kept, second route (C).** File > Save As a copy of *Heron Sheet Dates* (any name) and keep it in front. In the
+  chat: *"create revisions for the dates on the sheets, the revision description is IFI - Issued for Information"*.
+  Press **Keep**. Then View > Sheet Issues/Revisions, and each sheet's Revisions on Sheet. **PASS:** S-01 ticks Seq. 3
+  and Seq. 4, S-02 Seq. 2 and Seq. 3, S-03 Seq. 2, S-04 none; nothing issued; ONE entry in Revit's Undo list.
+  **FAIL:** any other tick, a revision issued, or more than one Undo entry.
+- **CZ5 - again (C).** The same sentence again on the same copy, Keep. **PASS:** the answer says *Nothing needed doing*:
+  0 made, 3 reused, 0 added; no Seq. 5. **FAIL:** a second set of revisions.
+- **CZ6 - the refusals (C), each rolled back** on *Heron Sheet Dates*. The base line (one line):
+  `python mcp/client/heron_bridge_client.py fragment --in "Heron Sheet Dates" create-revisions-from-sheet-dates --write
+  --set "description=IFI - Issued for Information" --set dateFormat= --set onlyDates= --set issuedBy= --set issuedTo=
+  --set numbering= --set issueState=` - run it four times with one change each: `description=` blank;
+  `dateFormat=DD-MON-YYYY`, then `dateFormat=MMM YYYY`; `onlyDates=01-JAN-2026`; and, after adding by hand a second
+  revision *IFI - Issued for Information* dated *15-MAY-2026*, the base line as it is (Ctrl+Z the hand revision
+  after). **PASS:** each refused, saying what it takes, the dates the sheets carry, or naming both revisions; nothing
+  made, no sheet changed. **FAIL:** a revision made, or a refusal that does not say why.
+- **CZ7 - other releases.** *Revit 2020 (C):* make both projects again in 2020 under the same titles, CZ1 by hand,
+  then CZ6's base line (rolled back), then once more with `numbering=alphanumeric`, `dateFormat=DD.MM.YYYY`,
+  `issueState=issue`. **PASS:** CZ2's answers; then alphanumeric revisions dated *22.07.2025* and *09.09.2026*, issued
+  after the sheets took them. Not a batch job: 2020 is the proof's own release (`ALREADY`). *Revit 2027 (X):* not on
+  your PC as of 2026-12-03 (header of `tools/jobs/draft-night-e-revit2025plus-2026-12-03.yaml`); once it is, the
+  projects made again in 2027 and the CZ2 command with `--release 2027`.
