@@ -1,5 +1,8 @@
 # NEEDS-CHECKING Group HY - the thirteen rebar fragments, DRAFT since 2026-10-19.
 #
+# A card here that is already PROVEN makes the dry run say ALREADY and send nothing: add
+# `--release <year>` for a release its proof does not name (D-131), and the dry run says WOULD RUN.
+#
 #     python tools/batch-prove.py tools/jobs/rebar-hy-2026-10-19.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/rebar-hy-2026-10-19.yaml
 #
@@ -26,7 +29,7 @@ model: rebar-hy scratch project (metric structural template), Revit 2020
 defaults:
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Structural Columns
