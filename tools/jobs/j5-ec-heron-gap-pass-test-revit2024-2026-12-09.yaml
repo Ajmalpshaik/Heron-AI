@@ -1,0 +1,124 @@
+# Group EC (docs/needs-checking/group-ec.md), issue #975 - the owed rows whose
+# card is PROVEN on another release, run again on the Group EC test project in
+# Revit 2024 as each row's own case. Written 2026-12-09 in a cloud session with
+# NO Revit. NOT RUN.
+#
+# Rows: EC1 (select-group-members v3, assembly case), EC5 (create-area-plan v1),
+# EC6 (place-detail-components v2), EC15 (list-grids v4), EC16
+# (select-by-electrical-circuit v4). Every card here is PROVEN on Revit 2020, so
+# a plain run says ALREADY for each - run it with `--release 2024`, which runs
+# only a card PROVEN elsewhere and not yet on 2024 (D-131), and writes the
+# record as <card>@2024. Sign each with
+#     python brain/heron_validate.py review <card>@2024
+#     python brain/heron_validate.py accept <card> --release 2024 --by "Your Name"
+#
+# Not here, and why:
+#   EC10 set-link-room-bounding - PROVEN on Revit 2024 already (2026-12-03,
+#        Snowdon), so --release 2024 says ALREADY: see the group file's
+#        "Ready to run (2026-12-09)" block.
+#   EC12 set-worksharing-ownership - PUBLISH, never in a batch: the reused file
+#        a-ec-workshared-scratch-revit2024-2026-11-21.yaml carries its
+#        validate --allow-publish command (card still version 1, DRAFT).
+#   EC14 report-view-settings - proved by tracking (D-53) and the row's second
+#        half is a template applied by hand: the group file's block.
+#
+# Before the run: "Heron Gap Pass Test" open in Revit 2024 with parts 1, 3, 4,
+# 5, 12 and 13 made (the group's table), and "Heron Gap Pass Grids Negative"
+# and "Heron Gap Pass Circuited" open beside it. Ask to Keep OFF.
+#
+#     python tools/batch-prove.py tools/jobs/j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# A value reading FILL IN is refused by batch-prove (dry run and real run) and
+# nothing is sent: type the model's own value in first. Each is marked OWNER.
+
+model: '"Heron Gap Pass Test" (Group EC, docs/needs-checking/group-ec.md), Revit 2024'
+
+defaults:
+  in: "Heron Gap Pass Test"
+
+jobs:
+  # EC1 - part 1: one assembly of three pipes, and one wall at 30 degrees, the
+  # only wall in Level 1's plan (part 7's walls are on Level 2).
+  - fragment: select-group-members
+    setup: [filter-elements-by-category, set-selection]
+    setup-set:
+      category: "Assemblies"
+    negative-setup-set:
+      category: "Walls"
+      inViewOnly: "FloorPlan: Level 1"
+    expect: elements
+    note: >
+      EC1. Positive: containerKind "assembly", the member count equal to Edit
+      Assembly's, the assembly type and the Pipes category named. Negative
+      (the wall): refused by name, containerKind empty, no elements. Read the
+      binding note - "elements from the selection (1)" in both legs.
+
+  # EC5 - part 4: a Gross Building area plan on Level 1, none on Level 2.
+  - fragment: create-area-plan
+    write: true
+    expect: created
+    set:
+      level: "Level 2"
+      areaSchemeName: "Gross Building"   # the default metric template's name - check it in Area and Volume Computations
+      viewName: ""
+    negative-set:
+      level: "Level 1"
+      areaSchemeName: "Gross Building"
+      viewName: ""
+    note: >
+      EC5. Positive (Level 2): one Gross Building area plan made, the finding
+      saying no boundary was drawn. Negative (Level 1, which has one): nothing
+      made, Level 1's plan named in `existing`.
+
+  # EC6 - part 5: a north arrow generic annotation loaded, and part 3's sprinkler.
+  - fragment: place-detail-components
+    write: true
+    expect: placed
+    set:
+      view: "FloorPlan: Level 1"
+      symbol: "FILL IN"   # OWNER: the north arrow's "Family: Type" exactly as the Project Browser shows it
+      points: "1000,1000,0"
+      rotationDegrees: 0
+    negative-set:
+      view: "FloorPlan: Level 1"
+      symbol: "FILL IN"   # OWNER: part 3's pendent sprinkler "Family: Type" as the Project Browser shows it
+      points: "1000,1000,0"
+      rotationDegrees: 0
+    note: >
+      EC6. Positive: one north arrow placed in Level 1's plan. Negative (a
+      sprinkler, a model family): nothing placed, refused as not view-based.
+
+  # EC15 - part 12: grids 1-2 6000, 2-3 7200, A-B 8000; the negative project
+  # holds two crossing grids only.
+  - fragment: list-grids
+    expect: spacings
+    set:
+      withIntersections: true
+      includeLinks: false
+    negative-in: "Heron Gap Pass Grids Negative"
+    negative-set:
+      withIntersections: true
+      includeLinks: false
+    note: >
+      EC15. Positive: spacings "1 > 2 6000 mm, 2 > 3 7200 mm" and "A > B
+      8000 mm", and the six crossings still come back. Negative: spacings
+      empty - two crossing grids have no spacing.
+
+  # EC16 - part 13: one light and one receptacle on no circuit; the
+  # circuited copy has none.
+  - fragment: select-by-electrical-circuit
+    expect: elements
+    set:
+      circuitKind: "none"
+      circuitName: ""
+      includeLinks: false
+    negative-in: "Heron Gap Pass Circuited"
+    negative-set:
+      circuitKind: "none"
+      circuitName: ""
+      includeLinks: false
+    note: >
+      EC16. Positive: the uncircuited light and receptacle selected and
+      nothing else, counted by category, the panel counted apart. Negative
+      (the circuited copy): nothing selected.

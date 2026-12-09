@@ -95,3 +95,12 @@ Drafts waiting for the owner's "sign": `report-family-parameters`, `compare-elem
 *Heron Reads Test* now holds, unsaved: the four new overrides in `Level 1`; *Heron Flag Test*: Count 0.
 
 **Signed 2026-11-15, as Ajmal PS, on the owner's word** (*"Yes, sign all ten"*), commit 6c3c49d3 - `report-family-parameters`, `compare-elements`, `set-railing-type` and `reset-graphic-overrides` PROVEN; `read-space-loads` accepted for Revit 2024 (`accept --release 2024`).
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with **no Revit - NOT RUN**. Nothing above is changed by it.
+
+- **NX4, Revit 2024 leg - a batch job.** Arrange the scratch project the job file's header names (new from Revit 2024's metric electrical template, saved as `%TEMP%\heron-work\nx\Heron NX Electrical.rvt`), write down the voltages Electrical Settings shows, then
+  `python tools/batch-prove.py tools/jobs/j5-nx-heron-nx-electrical-revit2024-2026-12-09.yaml --release 2024 --dry-run`, then the same with `--session <pid>` in place of `--dry-run`.
+  **PASS:** every voltage the figure the dialog shows; negative `voltageTypes` 0. **FAIL:** any figure about 10.76 times smaller than the dialog's (row 5b-1636 back).
+- **NX4, the owner's eye (the reading the 2020 run left).** On P1102 MEP in Revit 2020: Manage > MEP Settings > Demand Factors > *Receptacles*. **Look at** the first step's upper bound. The 2020 run printed *"(10 kVA if internal units, 107.64 kVA if volt-amperes)"*. **Write down which of 10 or 107.64 the dialog shows** - that settles the unit for this card and for `add-load-classification`. There is no fail: the figure is the answer.
