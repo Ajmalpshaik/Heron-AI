@@ -22,3 +22,20 @@ Heron's first background agent: `.claude/agents/heron-model-auditor.md`, which a
 | **AG3** | Sign | A person reads both runs and signs. The machine never signs |
 
 ---
+
+## Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit; nothing was run. Nothing above is struck.*
+
+**Model:** a scratch copy of a model with sheets and MEP systems - not Project4. Revit 2024, Heron connected.
+
+- **AG1** - in a NEW Claude Code chat in the Heron folder, type: *"audit my model with heron-model-auditor"*.
+  Look at its sheets, systems and annotation counts, and the model name it reads.
+  **PASS:** the model named is the scratch copy, and sheets, systems and annotation differ from Project4's
+  (12 views, 13 templates, 4 rooms on 2026-09-22). **FAIL:** Project4's numbers again, or another model named.
+- **AG2** - in Codex, run the agent `.codex/agents/heron-model-auditor.toml` once on the same model, with the
+  same sentence. **PASS:** the same report shape, and its tool list shows no `revit_change`,
+  `revit_apply_move`, `revit_preview_move`, `revit_select_by_category`, `revit_use_session` or
+  `revit_use_this_model` call. **FAIL:** any of those called, or the undo list in Revit gains an entry.
+- **AG3** - the owner reads both reports and writes *"AG3 signed - <name>, <date>"* under this block. The
+  machine never signs.

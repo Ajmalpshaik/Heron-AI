@@ -56,7 +56,7 @@ Other ways to ask: *"jog the level heads in this elevation"* · *"add a leader t
 
 ### Create grids
 
-**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020, 2024).
 
 **What it does:** set out a whole grid from bay spacings.
 
@@ -69,7 +69,7 @@ Sets out a whole column grid from a start point and a list of bay dimensions - b
 | **You say** | **origin** - a point - MILLIMETRES, "x,y,z"; optional, left out means *0,0,0*<br>**spacings across** - numbers - comma separated; optional, left out means *0*<br>**spacings up** - numbers - comma separated; optional, left out means *0*<br>**first letter** - text; optional, left out means *A*<br>**first number** - a whole number - digits only - 250, not 250mm; optional, left out means *1*<br>**grid lines** - text; optional, left out means *none*<br>**grid names** - text; optional, left out means *none*<br>**centre mm** - text; optional, left out means *none*<br>**radii mm** - text; optional, left out means *none*<br>**spoke angles degrees** - text; optional, left out means *none*<br>**start degrees** - text; optional, left out means *none*<br>**end degrees** - text; optional, left out means *none* |
 | **You get** | created, named as, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `CREATE_GRIDS` |
 
 **How to use it**

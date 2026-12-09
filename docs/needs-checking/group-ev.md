@@ -81,3 +81,21 @@ for the session and deleted by name at the end - none is committed.
 
 The batch rule seen on 2027: the second `CREATE_LEVEL` reply printed *"and 4 values unchanged from the last
 reply - every one is in the record."*
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. Scratch copies only.
+
+**EV2 and EV3's command, as the row writes it, no longer runs:** `set-curtain-wall-grid` is PROVEN version 4, and `python tools/batch-prove.py tools/jobs/set-curtain-wall-grid-test-projject-2026-09-24.yaml --dry-run` answers `1 job(s): 1 ALREADY` (2026-12-09). The same arrangement run as one `validate` - the job file's setup chain and values, both legs rolled back:
+
+```text
+python mcp/client/heron_bridge_client.py validate set-curtain-wall-grid --in "test projject" --write --setup create-wall --setup duplicate-type --setup change-element-type --set "level=Level 1" --set "wallType=Curtain Wall: Curtain Wall 1" --set "points=0,60000,0; 9000,60000,0" --set height=3000 --set structural=false --set "newTypeName=HERON CW GRID PROOF" --set "newTypeId=HERON CW GRID PROOF" --set "curtainWallType=HERON CW GRID PROOF" --set "grid=vertical layout=fixed distance; vertical spacing=1500; horizontal layout=minimum spacing; horizontal spacing=800" --negative-set "level=Level 1" --negative-set "wallType=Curtain Wall: Curtain Wall 1" --negative-set "points=0,60000,0; 9000,60000,0" --negative-set height=3000 --negative-set structural=false --negative-set "newTypeName=HERON CW GRID PROOF" --negative-set "newTypeId=HERON CW GRID PROOF" --negative-set "curtainWallType=Basic Wall: Generic - 200mm" --negative-set "grid=vertical layout=fixed distance; vertical spacing=1500; horizontal layout=minimum spacing; horizontal spacing=800" --out %TEMP%\heron-work\j4\ev2.json
+```
+
+The negative carries every value because `validate`'s negative values replace the positive ones, as a job file's `negative-set` does. `%TEMP%\heron-work\j4` is a scratch folder - make it first.
+
+- **EV2** - After the run above, ask the chat *"show me the newest run records"* (`heron_run_record`). PASS: the positive leg lists the wall `create-wall` made as `setup added` and the grid change as `fragment modified`; the verdict says setup steps are counted apart. FAIL: the setup's wall under `fragment`.
+- **EV3** - Same run. PASS: each leg's reply says *NOTHING WAS KEPT*, counts are what the job did (added, not deleted); no `HERON CW GRID PROOF` type or wall left in the model. FAIL: an element the job added listed as deleted.
+- **EV4** - Scratch copy with a level pair: *"create a stair between Level 1 and Level 2"* (`CREATE_STAIRS`, the values its card asks for), kept. PASS: `changed:` counts the stair, its runs and landings under the fragment. FAIL: *not counted* while the stair exists - say so on row 5b-407.
+- **EV6** - A family build of 20 forms or more in one chat, Revit 2024. Count the `revit_change` replies' characters from the transcript as row 5b-407 did (322,725 across 172 replies then) and how many printed the KEPT paragraph whole. Write the number on row 5b-407.
+- **EV7** - Set `runs.retainDays = 1` in `%APPDATA%\Heron\config\heron.config`, leave a record older than a day in `%LOCALAPPDATA%\Heron\runs`, restart Revit. PASS: the old record gone, today's kept, nothing under `%APPDATA%\Heron` touched. Put the setting back.

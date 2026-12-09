@@ -54,3 +54,13 @@ below changes the model. The job file is
 | **KZ3** | *The second route.* The card with nothing selected and `show`, `loadCase` left out | Every nature and case as Analyze > Load Cases shows them (DL1 2 loads, LL1 1), the three loads with the values KZ1 wrote down, and C1's boundary condition with its fixity as its Properties palette reads **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3 (DRAFT).** `report-structural-loads` moved on since this check was written. Run this item on version 3. |
 | **KZ4** | *A load case nobody has.* `loadCase` "ZZNOTACASE" | No Loads section, `loadCount` 0; findings name every load case - nothing guessed **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3 (DRAFT).** `report-structural-loads` moved on since this check was written. Run this item on version 3. |
 | **KZ5** | *Revit 2023 or later.* KZ2 and KZ3 again on a project made the same way in that release | The same answers - the host named through the association manager **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3 (DRAFT).** `report-structural-loads` moved on since this check was written. Run this item on version 3. |
+
+### Ready to run (2026-12-09)
+
+Written by J13 in a cloud session with no Revit; nothing here has run. `report-structural-loads` is PROVEN at version 3 on Revit 2024 (proof 2026-12-05, S1205 Blank) and only reads. Model: `loads-kz` under `%TEMP%\heron-work`, Revit 2020, unless a line says otherwise.
+
+- **KZ1** - arrange by hand, as the KZ1 row says (B1, C1, C2, S1, W1, A1; DL1 and LL1; the three loads; the Pinned point at C1's base). Save. Write down every case, nature and load value.
+- **KZ2** - a job file, Revit 2020: `python tools/batch-prove.py tools/jobs/j13-kz-loads-kz-revit2020-2026-12-09.yaml --release 2020 --session <pid>`.
+- **KZ3** - the second route, in the chat, nothing selected: *What load cases, loads and boundary conditions are in this model?* Then open Analyze > Load Cases and C1's boundary condition's Properties. Pass: DL1 with 2 loads, LL1 with 1, the three loads at KZ1's values, C1's fixity as Properties shows it. Fail: any count or value that differs.
+- **KZ4** - in the chat: *List the loads in load case ZZNOTACASE.* Pass: no loads listed, and the answer names every load case the model has. Fail: a load listed, or a case picked for you.
+- **KZ5** - Revit 2024, on `loads-kz-2024` (made the same way; the one Group LB's LB7 uses). KZ2 on 2024 is already in the card's proof (`proof.built_on` 2024). Run KZ3's question there. Pass: the same answers as on 2020, each load's host named.

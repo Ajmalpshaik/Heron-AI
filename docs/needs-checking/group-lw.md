@@ -62,3 +62,24 @@ never a working model. Every write here is ROLLED BACK unless the modeller keeps
 | **LW4** | *The read.* After keeping a cut by hand (Modify > Cut Geometry, the floor then the beam): the job file's `report-geometry-cuts` job | Positive, the floor: *"... is CUT BY ... - solid from solid"*. Negative, the joined wall: no rows, `withoutCuts` 1 - a row would mean it reads joins |
 | **LW5** | *The refusals.* The cutter among the elements; two elements selected with `cutter=selected`; `cut=sideways`; a floor already cutting the beam (made by hand) with the beam the cutter, `cut=true` | Refused by id; the add-in refuses before the run; refused before anything changes; *"the cut already runs THE OTHER WAY ... NOT turned round"* - nothing changed in any |
 | **LW6** | *The second route.* Modify > Cut Geometry and Uncut Geometry by hand on the same pairs | The same section after each; Uncut Geometry offers exactly the pairs LW4 lists |
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`cut-geometry` and `report-geometry-cuts` are PROVEN at version 1 (2026-11-17, *rig*, Revit 2024), so the 2026-11-02 file answers ALREADY on 2024. On **Revit 2020** a D-131 run is allowed - and the old file would say WOULD RUN while its element ids are the placeholders `0000001` to `0000003`, which `batch-prove` does not catch. A new file has those ids as FILL IN (4 values for the owner):
+
+```
+python tools/batch-prove.py tools/jobs/cut-geometry-lw-j12-2026-12-09.yaml --dry-run --release 2020
+python tools/batch-prove.py tools/jobs/cut-geometry-lw-j12-2026-12-09.yaml --release 2020 --session <pid> --only cut-geometry
+python tools/batch-prove.py tools/jobs/cut-geometry-lw-j12-2026-12-09.yaml --release 2020 --session <pid> --only report-geometry-cuts
+```
+
+Dry run 2026-12-09 (J12, no Revit): `2 job(s): 2 REFUSED` - only for the four FILL IN ids; with ids typed in it reads WOULD RUN.
+
+- **LW1** - by hand, Revit 2020: a new project from the default structural template; on Level 1 a floor, ONE beam through the floor's thickness, a wall on the floor clear of the beam JOINED to it (Modify > Join Geometry); a plan *LW Cutter* showing Structural Framing only. Manage > IDs of Selection - type the floor's and the wall's ids into the four FILL IN lines. Save under `%TEMP%\heron-work`.
+- **LW2** - the first job command. PASS: negative (the wall) changed 0, the wall in `wouldNot` with Revit's reason, binding note *elements from filter-elements-by-id (1)*; positive (the floor) changed 1, *cut by ... (solid cut) - read back: cut*. If Revit answers *CutNotAppropriateForElements*, record it - not a pass.
+- **LW3** - the void route, in the chat (Ask to Keep on). A generic model family with an unattached void and *Cut with Voids When Loaded*, placed over a second wall, selected alone. Type *"cut wall <id> with the selected element"* - **Discard**; again - **Discard**; *"uncut wall <id> from the selected element"* - **Discard**. PASS: changed 1 *(void cut)*; then 0 and the wall in `alreadyRight`; then *uncut from*. Once more with **Keep**: ONE entry in the Undo list; then Undo.
+- **LW4** - keep a cut by hand (Modify > Cut Geometry, the floor then the beam), then the second job command. PASS: the floor *is CUT BY <beam> - solid from solid*; the joined wall no rows, `withoutCuts` 1.
+- **LW5** - the refusals in the chat, **Discard** each: the beam selected with the floor and *"cut these with the beam"*; two elements selected and *"cut the floor with the selected"*; *"cut the floor sideways"*; with a floor already cutting the beam by hand, *"cut the floor with the beam"*. PASS: refused by id; refused before the run; refused before anything changes; *the cut already runs THE OTHER WAY ... NOT turned round*. Nothing changed in any.
+- **LW6** - by eye: Modify > Cut Geometry and Uncut Geometry by hand on the same pairs. PASS: the same section after each; Uncut Geometry offers exactly the pairs LW4 listed.

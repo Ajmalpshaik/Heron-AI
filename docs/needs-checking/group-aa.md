@@ -189,3 +189,20 @@ release asset, and when that arrives **the installer is the thing that will run 
 ---
 
 `AA11` and `AA12` are rows of the dated section *2026-09-21 — THE TWO DEFECTS ABOVE ARE FIXED*, written beside `AB9` and `AB10` in one table. That section is in [Group AB's file](group-ab.md#2026-09-21--the-two-defects-above-are-fixed-and-neither-fix-has-been-seen-by-a-person) since 2026-11-19, moved there whole from the register's page with the section before it ([FRAGMENT-ISSUES row 5b-1178](../fragment-issues/section-5b-rows-1176-1200.md)).
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing here is a result.** Steps are AA10's
+own, above. Every Revit closed first. Owed: AA10 only (AA11 and AA12 are in [Group AB's file](group-ab.md#ready-to-run-2026-12-09)).
+
+- **AA10 - setup.** Needs one backup in `%LOCALAPPDATA%\Heron\install-backup\2024\Heron`: run
+  `.\tools\deploy-addin.ps1 -RevitVersion 2024` twice (the second run makes the backup, as AA8 did).
+- **AA10 (a).** Move `replaced.json` out of that backup folder by hand, then `.\tools\deploy-addin.ps1 -RevitVersion 2024 -Rollback`.
+- **AA10 (b).** Put `replaced.json` back, move one `.dll` out of the backup instead, run `-Rollback` again. Put the `.dll` back after.
+- **Look at:** the refusal's words each time; `%APPDATA%\Autodesk\Revit\Addins\2024\Heron` (file count before and
+  after); that no `install-backup\2024\Heron.incomplete` folder exists; then start Revit 2024 and press the Heron
+  connect button.
+- **PASS:** both runs refuse, change nothing in the Addins folder, name which case it is (no completion mark /
+  file count does not match) and say to build and deploy from source; the add-in still connects.
+- **FAIL:** either run restores anything, the Addins folder changes, the refusal names neither case, or the
+  add-in no longer loads.

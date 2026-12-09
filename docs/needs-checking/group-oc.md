@@ -84,6 +84,14 @@ branch with the ids filled in a copy under `%TEMP%`.
 
 **Not run:** Revit 2020 (OC1, OC2, OC4, OC7).
 
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with **no Revit - NOT RUN**. `filter-elements-by-category` is PROVEN (version 7), so this is by hand. Nothing above is changed by it.
+
+- **OC7 - where the drawn section line sits (settles row 5b-1801).** In "Heron OC Tags" (Revit 2024), open Level 1's plan and put an aligned dimension from W1's centre line to *OC Section*'s drawn line. **Write down** that figure and the y the card printed on 2026-11-16 (1948 mm). **PASS:** the two agree - the card reads the cut where Revit draws it. **FAIL:** they differ - row 5b-1801 is confirmed; write both readings on the row.
+- **OC7 - a detail view.** Make a drafting/detail view (View > Drafting View), then type in a chat: *"select the walls cut by the view <that view's name>"*. **PASS:** refused before anything is read, naming the view kind. **FAIL:** anything found or selected.
+- **OC7 on Revit 2020** is listed as not run in this group; it needs Heron OC Tags rebuilt on 2020 first - not arranged here.
+
 ### Ready to run (2026-12-09)
 
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #908.

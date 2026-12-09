@@ -78,3 +78,26 @@ card**, so no row was owed. On the keyword route alone one line is new - `PLACE_
 still answers it, and *"place a beam between two points"*, *"put a beam from here to here"*, *"add the
 bracing"*, *"put secondary beams in this bay"*, *"make the roof on this level"* and *"create a grid line"*,
 with the same card as before, by identity.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**No job file is owed.** `create-truss` is PROVEN at version 1 - signed 2026-11-14 on *P1102 STR*, Revit
+2020: level *02 - Floor*, type *M_Howe Flat Truss: Standard*, a 10 m line from 200000,200000 to
+210000,200000 mm. KC2's D-30 pair is that proof; striking KC2 against it is the owner's call. Do not run
+`create-truss-kc-2026-11-01.yaml`: its level and type are placeholder words that `batch-prove` would send.
+
+**The chat (KC0, KC1, KC3 to KC6).** Revit 2020, a **scratch copy** of *P1102 STR*, a plan of *02 -
+Floor* in front, nothing selected, Heron Settings **Ask to Keep on**. Note the truss types (Structure >
+Truss).
+
+1. **KC3.** Type: *"place a truss on 02 - Floor from 200000,200000,0 to 212000,200000,0"*; then the same
+   *"of type Howe"*. PASS both: nothing made, every truss type listed, none chosen.
+2. **KC4.** Type: *"place an M_Howe Flat Truss: Standard truss on 02 - Floor from 200000,200000,0 to
+   212000,200000,1500"*. PASS: nothing made, Line 1 named as rising 1500 mm.
+3. **KC5.** Type: *"place M_Howe Flat Truss: Standard trusses on 02 - Floor along 200000,200000,0 to
+   212000,200000,0 and 212000,200000,0 to 200000,200000,0"*. PASS: one made, Line 2 named *the same line as
+   line 1*. Press Discard.
+4. **KC6 - kept.** KC4's sentence with the end at 212000,200000,0, press **Keep**. A Structural Truss
+   schedule shows one new row of that type. Then **one** Undo removes the truss and its members.

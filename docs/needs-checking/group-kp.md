@@ -67,3 +67,14 @@ kept. Never a working model. Nothing below changes the model but KP1's arrangeme
 | **KP3** | *The floor that is not structural.* Select N2 alone by hand, `validate report-floor-span-direction` | `read` 0; N2 in `notStructural`, *"not structural - Revit keeps a span direction only for a floor with Structural ticked"*. **Record** nothing else - an angle here is the defect |
 | **KP4** | *The second route, and tracking.* After Group KL's KL5 run is KEPT (S1 along grid 1), KP2 again | `spans` gives S1 30 (or 210), and S1's symbol in the plan points along grid 1 - this card agrees with the one that set it |
 | **KP5** | *Revit 2025 or later.* KP1 and KP2 again | The same answers. Nothing the card calls changed between releases |
+
+### Ready to run (2026-12-09)
+
+Written by J13 in a cloud session with no Revit; nothing here has run. `report-floor-span-direction` is PROVEN at version 1 on Revit 2020 (proof 2026-11-13, P1102 STR). It only reads. Model: Group HY's `rebar-hy` scratch project, Revit 2020.
+
+- **KP0** - open `rebar-hy` in Revit 2020, nothing selected. Pass: the title bar names it.
+- **KP1** - by hand, place one span direction symbol on S1 in "FloorPlan: Level 1", note where its arrow points against grid 1, save. Pass: one symbol on S1, none on N2 or W1.
+- **KP2** - the D-30 pair on 2020 is already in the card's proof (`proof.positive_case` and `negative_case`, 2026-11-13). Only the **Record** items are open: select the floors of Level 1 and ask in the chat *Which way do these floors span?* Write down the Span Direction parameter's text and whether the angle came back above 180.
+- **KP3** - select N2 alone by hand and ask in the chat: *Which way does this floor span?* Pass: nothing read, N2 named *not structural - Revit keeps a span direction only for a floor with Structural ticked*. Fail: any angle given for N2.
+- **KP4** - after Group KL's KL5 was **kept**: select S1 and ask *Which way does this floor span?* Pass: 30 (or 210), and S1's symbol in the plan points along grid 1. Fail: any other angle.
+- **KP5** - Revit 2025 or later, a job file: `python tools/batch-prove.py tools/jobs/j13-kl-kp-hy-scratch-revit2025-2026-12-09.yaml --release 2025 --session <pid>` (KP1's symbol placed by hand in that copy first; its header names the model).

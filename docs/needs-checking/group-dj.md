@@ -52,3 +52,15 @@ Never on a working family. Test copies only.
 | **DJ4** | The second route: Manage Lookup Tables and Family Types by hand on the broken copy | each reported name matches what is there; type B's Width and type C's Width sit at the 10 mm default |
 | **DJ5** | DJ2 on **Revit 2020** and **2027** | the same answers. Compiled on all eight releases; what Revit DOES was measured on none |
 | ~~**DJ6**~~ | The signature, on the owner's word only, after DJ2 and DJ4 | `python brain/heron_validate.py accept check-family-size-tables --by "Ajmal PS"` **STRUCK 2026-12-03 (R2, a cloud session, no Revit) - the sign step is done: check-family-size-tables is PROVEN at version 2, signed by Ajmal PS on 2026-11-02 (P1102 Elbow24, Revit 2024), positive and negative on the card; nothing was run again** |
+
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run.
+
+The job file [`check-family-size-tables-2026-10-12.yaml`](../../tools/jobs/check-family-size-tables-2026-10-12.yaml) is reused as it is - the card (version 2, PROVEN on 2024) still takes only the document. On 2024 a batch reads ALREADY, so DJ2 there is a hand line written to `%TEMP%\heron-work\j7\`. `HERON_CLIENT_ID=heron-pc` and `< /dev/null` on every line. Test copies only.
+
+| # | Do | Pass | Fail |
+|---|---|---|---|
+| DJ1 | Revit 2024: make *Heron Lookup Clean* and *Heron Lookup Broken* exactly as the row says; open both. In the clean one, in the chat: *"Check this family's lookup tables."* | the clean family reads `problemCount` 0 | not 0 - fix the family first |
+| DJ2 | Broken one in front: `python mcp/client/heron_bridge_client.py validate --in "Heron Lookup Broken" --negative-in "Heron Lookup Clean" --out "$TEMP/heron-work/j7/dj2.json" check-family-size-tables` | as the row says: NO ROW for type B *Size = 33*, MISSING TABLE for type C only, MISSING COLUMN listing the real columns; negative 0 with `lookupsChecked` and `rowSearches` above 0 | type A named, or the negative not 0 |
+| DJ3 | A scratch project in front: *"Check this family's lookup tables."* Then a pipe fitting family (a copy of a library elbow) in front, the same sentence | project: `notAFamily` true, 0 problems. Fitting: a ROWS NOT CHECKED note naming Nominal Diameter as an instance parameter, no NO ROW line | a NO ROW line for the fitting |
+| DJ4 | By hand on the broken copy: Manage > Lookup Tables, then Family Types, step through A, B, C | each name DJ2 reported matches what is there; B's and C's Width read the 10 mm default | a name DJ2 reported is not there |
+| DJ5 | The two families made again on **Revit 2020**: `python tools/batch-prove.py tools/jobs/check-family-size-tables-2026-10-12.yaml --release 2020 --session <pid>` (read `--dry-run` first); then on **Revit 2027** with `--release 2027` | DJ2's answers | any different answer - record it |

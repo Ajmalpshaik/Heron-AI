@@ -26,3 +26,30 @@ chat loads the new tool. Changes may stay OFF: nothing here writes.
 | **MV5** | Close Revit's model (or disconnect Heron), then run *Before issue* from the chat and from the page | Every check is **NOT RUN**, saying Revit is not connected; nothing is sent. **Negative:** reconnect and run - the checks read again |
 | **MV6** | While the page's run is going, ask the chat a question that reads the model (*"how many levels are there"*) | The chat answers between two checks - the run does not hold Revit for its whole length. **Negative:** none - a wait for the whole run is the FAIL |
 | **MV7** | The same as MV1 and MV2 in **Revit 2020** and **Revit 2025** | The same answers on .NET Framework and on .NET 8 |
+
+## Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit; nothing was run. Nothing above is struck.*
+
+**Model:** a test copy with at least one linked model, rooms and Spaces. Restart the Claude app first.
+Changes may stay off - nothing here writes.
+
+- **MV1** (Revit 2024) - type in the chat: *"save Heron's starter QA checklist as Before issue"*, then
+  *"run Before issue"*. **PASS:** each check PASS / FAIL / NOT RUN with the value read and the rule, the
+  counts on the named model, *nothing changed*, no new entry in Revit's undo list, never "compliant".
+  Then unload one link (Manage Links > Unload) and *"run Before issue"* again: **PASS** = *every linked file
+  is loaded* reads **FAIL** with `unloaded` read 1.
+- **MV2** - Heron tab > **Companion** > **QA Checklist**, pick *Before issue*, press **Run**; press **Run**
+  again while it runs. **PASS:** rows appear one by one, *Running...*, green/red/amber badges; the second press
+  says a checklist is already running. **FAIL:** a second run starts.
+- **MV3** - on the test copy delete one wall bounding a room, **Run**, press **Select in Revit** on *no room is
+  left unenclosed*. **PASS:** that room selected, model unchanged.
+- **MV4** - type: *"add a check to Before issue using a DRAFT read capability"* (ask `heron_lookup` for one by
+  name first), then *"run Before issue"*. **PASS:** that check NOT RUN, *DRAFT*, not counted as a pass. Then
+  type *"add a check to Before issue that deletes elements"*: **PASS** = refused, *a check may only read*,
+  nothing saved.
+- **MV5** - close the model in Revit, then *"run Before issue"* in the chat and **Run** on the page.
+  **PASS:** every check NOT RUN, *Revit is not connected*. Reopen and run: checks read again.
+- **MV6** - press **Run** on the page and, while it runs, type *"how many levels are there"*. **PASS:** the
+  chat answers before the run ends. **FAIL:** the chat waits for the whole run.
+- **MV7** - MV1 and MV2 again in **Revit 2020** and **Revit 2025**. **PASS:** the same answers.

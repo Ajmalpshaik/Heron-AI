@@ -531,7 +531,7 @@ Other ways to ask: *"set up the same parameters as the other project"* · *"tran
 
 ### Write element parameters
 
-**DRAFT - not yet usable in a chat - refused until proved (D-117).**
+**DRAFT - not yet usable in a chat - refused until proved (D-117).** Held on purpose: version 9's proof below (2026-12-09, Revit 2024, QY Rig 1209) wrote text on a wall; this card names a text write on title blocks as its positive - the case row 5b-2186 was found on. Promote it onto this proof once NEEDS-CHECKING SA11 (5 title blocks, a text parameter, "60") has passed.
 
 **What it does:** write one parameter value onto these elements.
 

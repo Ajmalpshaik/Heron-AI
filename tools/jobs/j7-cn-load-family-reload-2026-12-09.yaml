@@ -1,0 +1,44 @@
+# NEEDS-CHECKING Group CN (issue #980) - LOAD_FAMILY's reload half, CN2 + CN4, for CN8 on Revit 2027.
+# Written 2026-12-09 by J7, a cloud session with NO Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch     : two NEW scratch families, never a GM_PipeSupport_* file (group-cn.md):
+#                 "Heron CN Reload A" - from Metric Generic Model.rft, one type T1, a TYPE length
+#                 parameter "Heron CN Len" = 100, SAVED to %TEMP%\heron-work\j7\.
+#                 "Heron CN Reload B" - from Metric Generic Model.rft, IN FRONT, with A loaded into it
+#                 ONCE and KEPT (the chat: "load Heron CN Reload A into this family", press Keep).
+#                 Then edit A: Heron CN Len = 200, add a second type T2, SAVE A (Ctrl+S) and close it.
+#   Revit       : 2027 (load-family is PROVEN on 2020, so on 2020 this file reads ALREADY - the
+#                 2020 runs of CN1 to CN7 are the hand lines in group-cn.md "Ready to run").
+#   Ask to Keep : OFF          Changes : ON          Publish : OFF
+#   Command     : python tools/batch-prove.py tools/jobs/j7-cn-load-family-reload-2026-12-09.yaml --release 2027 --dry-run
+#                 python tools/batch-prove.py tools/jobs/j7-cn-load-family-reload-2026-12-09.yaml --release 2027 --session <pid>
+#   Then        : python brain/heron_validate.py review load-family@2027  (signing is the owner's word only)
+#
+# THE CASE. Positive = CN2: reload=true over the loaded A - `reloaded` "version", T1 in typesKept,
+# T2 in typesAdded, T1's Heron CN Len still B's 100. Negative = CN4: the same file with reload left
+# off - REFUSED naming Heron CN Reload A and saying reload=true would overwrite it; nothing loaded,
+# every result empty. CN3 (overwriteValues=true) is the next hand line in group-cn.md; it cannot be
+# a second job here - the same card twice in one file replaces the first job's run record.
+model: "Heron CN Reload B (scratch family, A loaded and kept) + Heron CN Reload A.rfa (saved, edited since the load), Revit 2027"
+
+defaults:
+  in: "Heron CN Reload B"
+  write: true
+  setup: []
+
+jobs:
+  - fragment: load-family
+    expect: typesAdded
+    set:
+      # OWNER: confirm this is the PC's %TEMP% - the path is the one the 2026-11-21 HeronNest job recorded.
+      familyPath: 'C:\Users\AjmalAlavudheen\AppData\Local\Temp\heron-work\j7\Heron CN Reload A.rfa'
+      reload: true
+      overwriteValues: false
+    negative-set:
+      familyPath: 'C:\Users\AjmalAlavudheen\AppData\Local\Temp\heron-work\j7\Heron CN Reload A.rfa'
+      reload: false
+      overwriteValues: false
+    note: >
+      CN2 positive / CN4 negative. If the positive says the version is the same (CN5's answer), A was
+      not saved after its edit - save it and run again; that is an arrangement fault, not the card's.

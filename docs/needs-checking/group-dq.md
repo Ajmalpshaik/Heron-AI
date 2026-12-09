@@ -56,7 +56,7 @@ connected, and `< /dev/null` on every line.
 | ~~**DQ3b**~~ | *By a grid, rolled back.* The same project: `python mcp/client/heron_bridge_client.py validate --in "Heron Repairs Test" --out <a scratch file> --write --setup filter-elements-by-category --keep-chain --set "cutterNames=HERON CUT" --negative-set "cutterNames=ZZZ No Such Grid" --setup-set category=Parts --negative-setup-set category=Parts divide-parts < /dev/null` | Positive: no refusal, `partCountAfter` above the parts handed in. `divided` reads every part handed in although the grid crosses three walls of five - that is [row 5b-1515](../fragment-issues/section-5b-rows-1501-1525.md), recorded and not fixed. Negative: refused naming the grid. `--out` keeps DQ3a's run record, the one a proof draft is made from, as it was. **A rolled-back run cannot show WHERE the skew wall was cut** - that is DQ3d **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** Recorded in this file: *DQ3b PASS* - 'HERON CUT', `divided` 5, `partCountAfter` 8, Revit 2024, 2026-11-13. |
 | **DQ3c** | *A datum that crosses nothing, rolled back - a measurement, and the refusal's read-back.* The same command with `cutterNames=HERON HIGH`, the level kept above every wall | **What Revit answers is not known and is recorded as it comes** on [row 5b-1515](../fragment-issues/section-5b-rows-1501-1525.md): *Revit divided none of these parts*, Revit's own refusal quoted, or `divided` above 0 beside a `partCountAfter` that did not move - the last is the defect that row describes. **If it is refused: the refusal ends *NOTHING WAS DIVIDED.* and does NOT go on to say the work plane *could not be taken back and is still in the model*** - the card's own look for the plane it made. Revit lists no unnamed work planes, so there is no second route for that **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3 (DRAFT).** The 2026-11-13 run of this measurement found no refusal where one was expected (`divided` 5 beside `partCountAfter` 5, row 5b-1515's defect), so it did not hold; `divide-parts` version 3 (2026-11-20) was changed to count parts before and after, and no run has been made on it. |
 | **DQ3d** | *The skew wall, KEPT once (D-119), on the owner's yes only.* The project saved first; a plan of the first level in front with Parts Visibility *Show Parts*; every part selected: `python mcp/client/heron_bridge_client.py try-once --in "Heron Repairs Test" divide-parts --set "cutterNames=HERON CUT"` - Keep or Discard is his | In the plan: **on the SKEW wall the new seam lies ON the grid line** - along the grid, across the wall at the angle the grid crosses it - as on the two square walls; the two walls the grid misses are whole. A seam square to the skew wall, or off the grid line, means Revit read the sketch plane after all: a defect, written on [row 5b-1418](../fragment-issues/section-5b-rows-1401-1425.md) with what was seen. One Ctrl+Z takes back the division and its work plane together **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3 (DRAFT).** `divide-parts` moved on since this check was written. Run this item on version 3. |
-| **DQ3e** | *`DIVIDE_PARTS` version 4 - the no-part-cut case AS THE PROOF'S NEGATIVE (row [5b-2184](../fragment-issues/row-5b-2184.md), issue [#1844](https://github.com/Ajmalpshaik/Heron-AI/issues/1844)), Revit 2024, rolled back.* Added 2026-12-09 (S1, a cloud session, no Revit; nothing was run). Version 4 changed the contract alone - `partCountAfter` is `role: accounting` - so the 2026-12-05 proof does not stand for it. On a scratch copy such as *S1205 Blank*: parts made from 3000 mm walls by `CREATE_PARTS`, a level at 1500 mm and a level L2 at 3600 mm, above every wall. `python mcp/client/heron_bridge_client.py validate --in "<scratch>" --out <a scratch file> --write --setup filter-elements-by-category --keep-chain --set "cutterNames=<the 1500 mm level>" --negative-set "cutterNames=L2" --setup-set category=Parts --negative-setup-set category=Parts divide-parts < /dev/null`, then `python brain/heron_validate.py accept divide-parts` on the owner's word only | **Positive:** `divided` equal to the parts handed in, `partCountAfter` above `partCountBefore`, *"N of N part(s) divided"*. **Negative (the case this check exists for):** refused *"Revit made the division but no part was cut ... NOTHING WAS DIVIDED."*, `divided` 0, `partCountBefore` equal to `partCountAfter`, the refusal NOT saying the work plane *"could not be taken back"* - and `accept` reads the leg as EMPTY, no longer *"a FINDING rather than a proof"*. A negative that reads as a finding with `divided` 0 means another declared output is filled: a defect, recorded with the record. A `divided` above 0 at L2 is row 5b-1515's defect back. |
+| **DQ3e** | *`DIVIDE_PARTS` version 4 - the no-part-cut case AS THE PROOF'S NEGATIVE (row [5b-2184](../fragment-issues/row-5b-2184.md), issue [#1844](https://github.com/Ajmalpshaik/Heron-AI/issues/1844)), Revit 2024, rolled back.* Added 2026-12-09 (S1, a cloud session, no Revit; nothing was run). Version 4 changed the contract alone - `partCountAfter` is `role: accounting` - so the 2026-12-05 proof does not stand for it. On a scratch copy such as *S1205 Blank*: parts made from 3000 mm walls by `CREATE_PARTS`, a level at 1500 mm and a level L2 at 3600 mm, above every wall. `python mcp/client/heron_bridge_client.py validate --in "<scratch>" --out <a scratch file> --write --setup filter-elements-by-category --keep-chain --set "cutterNames=<the 1500 mm level>" --negative-set "cutterNames=L2" --setup-set category=Parts --negative-setup-set category=Parts divide-parts < /dev/null`, then `python brain/heron_validate.py accept divide-parts` on the owner's word only | **Positive:** `divided` equal to the parts handed in, `partCountAfter` above `partCountBefore`, *"N of N part(s) divided"*. **Negative (the case this check exists for):** refused *"Revit made the division but no part was cut ... NOTHING WAS DIVIDED."*, `divided` 0, `partCountBefore` equal to `partCountAfter`, the refusal NOT saying the work plane *"could not be taken back"* - and `accept` reads the leg as EMPTY, no longer *"a FINDING rather than a proof"*. A negative that reads as a finding with `divided` 0 means another declared output is filled: a defect, recorded with the record. A `divided` above 0 at L2 is row 5b-1515's defect back. **RUN 2026-12-09, Revit 2024 (session 72052, add-in 0.5.0.0 of 2026-12-04), QY Rig 1209 (scratch; parts made by CREATE_PARTS from its 5000 mm wall, a level *DQ Above Walls* made at 6000 mm, both kept), rolled back - PASS.** Positive, `cutterNames=Level 2` (4000 mm): `divided` 1, before 1, after 2, *"1 of 1 part(s) divided at 1 datum(s)"*. Negative, `cutterNames=DQ Above Walls`: `divided` 0, before 1, after 1, *"... no part was cut ... NOTHING WAS DIVIDED."* - in `findings`, not `refused`. Signed by Ajmal PS on his word in the local proving session; `divide-parts` version 4 PROVEN. |
 | **DQ4** | `CREATE_OPENING` on the Level 2 beam: a 300 x 200 mm rectangle on its web face, perpendicularFace true | an opening through the web, seen in a section; then false on its top face cuts through the flange |
 | **DQ5** | A family in front: `IMPORT_CAD` of a plan DWG into "Ref. Level", thisViewOnly true; then `SET_FAMILY_PREVIEW_VIEW` "View 1" and a save | the drawing under the reference planes in that view only; the family browser shows View 1 as its picture |
 | **DQ6** | create-toposolid kept on **Revit 2024**, then add-toposolid-subdivision | a sloping terrain with a hump, then a subdivision following it |
@@ -71,3 +71,62 @@ connected, and `< /dev/null` on every line.
 **Signed 2026-11-13, as Ajmal PS, on the owner's word** (*"You can sign"*): `divide-parts` - `accept` on the DQ3a/DQ3b draft, the status flipped to PROVEN. DQ3d (one division kept) still waits for the owner's yes.
 
 **Run 2026-12-05, Revit 2024, session 14992, on "S1205 Blank".** `divide-parts` version 3 re-proved: 4 parts made from the rig's walls by `CREATE_PARTS` (kept); cut at a level made at 1500 mm, *"4 of 4 part(s) divided"*, parts 4 to 9; negative an unknown level name, refused. DQ3c's case was run too - L2 at 3600, above every 3000-high wall: *"Revit made the division but no part was cut ... The division and its work plane were taken back. NOTHING WAS DIVIDED."* That is version 3's fix holding, but it cannot be the proof's negative: `partCountAfter` is declared `role: result` and reads 4, so `accept` calls the leg a finding. Signed by Ajmal PS on his standing word.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+**Where each card stands on 2026-12-09.** PROVEN: `cope-framing`, `create-beam-system`, `create-railing`,
+`create-parts`, `import-cad`, `find-library-families`, `set-family-preview-view`, `merge-parts`,
+`set-parts-excluded`, `offset-part-faces` (Revit 2020 proofs); `check-structural-supports`,
+`report-analytical-model`, `create-toposolid` (Revit 2024); `create-opening` v4, `read-room-geometry` v3.
+DRAFT: `divide-parts` v4. DEPRECATED, so nothing to prove: `place-areas` (now `PLACE_ROOMS`),
+`create-area-boundary-lines` (`CREATE_ROOM_SEPARATION_LINES`), `add-toposolid-subdivision`
+(`EDIT_TOPOSOLID`), `report-element-geometry` (`MEASURE_ELEMENT_VOLUME`), `report-embodied-carbon`
+(`REPORT_MATERIAL_TAKEOFF`). `gap-fill-batch-7-2026-10-12.yaml` dry-runs `14 job(s): 9 ALREADY, 5 REFUSED`
+and carries the placeholder PROJECT-TITLE - do not run it.
+
+**DQ1 and DQ2 - Revit 2024, a job file.** Build "Heron Gap Fill Batch 7 Test" as that old file's header
+says; fill the seven `# OWNER:` lines (its title, a beam type, a railing type, the .dwg path), then:
+
+    python tools/batch-prove.py tools/jobs/gap-fill-release-dq-j12-2026-12-09.yaml --release 2024
+
+Dry run 2026-12-09: `7 job(s): 7 REFUSED` - the FILL IN values, as meant; with them typed it reads 6 WOULD
+RUN, 1 ALREADY. Look at the model afterwards: nothing left (BD1).
+
+**DQ10, the Revit 2020 half.** The same file, the same arrangement from Revit 2020's Structural template:
+`--release 2020` (with the values typed: 1 WOULD RUN, `check-structural-supports`; 6 ALREADY). The 2027 half
+is **BLOCKED** - no Revit 2027 on the PC on 2026-12-03.
+
+**DQ3c - with DQ3e (#1844), Revit 2024, a job file.** A scratch copy of *S1205 Blank* arranged as DQ3e
+says; type the 1500 mm level's name on its `# OWNER:` line, then:
+
+    python tools/batch-prove.py tools/jobs/divide-parts-dq-j12-2026-12-09.yaml
+
+Dry run 2026-12-09: `1 job(s): 1 REFUSED` (the FILL IN); typed, it reads WOULD RUN. PASS at L2: *NOTHING WAS
+DIVIDED.*, `divided` 0, counts before and after equal, nothing about a work plane left behind.
+
+**DQ7 - BLOCKED.** `report-analytical-model` on Revit 2023 and 2027; neither on the PC.
+
+**The chat (DQ3, DQ4, DQ5, DQ6, DQ8, DQ9).** Scratch copies only; Heron Settings **Ask to Keep on**.
+
+1. **DQ3** (after DQ3c passes). In the batch-7 project, the three-layer wall selected: *"make parts from
+   this wall"* - **Keep**. Then *"divide these parts at <a grid>"*, *"merge these two parts"*, *"exclude
+   this part"*, *"move the top face of this part up 20 mm"*, each **Keep**. PASS: each read back in a
+   section with Show Parts. Undo all.
+2. **DQ4.** A beam selected, a section through it: *"cut a 300 x 200 mm rectangular opening through the web
+   of this beam"*. PASS: the opening through the web. Then *"... through the top flange"*: through the
+   flange. Discard both.
+3. **DQ5.** A family open in the Family Editor: *"import <a plan .dwg> into Ref. Level, this view only"*, then
+   *"set the family's preview to View 1"* and save. PASS: the drawing in that view only; the family
+   browser shows View 1.
+4. **DQ6.** Revit 2024: *"make a toposolid with corners 40000,0,0; 70000,0,0; 70000,20000,1500;
+   40000,20000,1500 and a point 55000,10000,2500"* - **Keep**; then *"add a subdivision 5000,5000;
+   15000,5000; 15000,10000; 5000,10000 to this toposolid"*. PASS: a sloping terrain with a hump, then a
+   subdivision following it.
+5. **DQ8.** The floor of Concrete selected: *"material takeoff of this floor grouped by type, with the carbon factor
+   from Carbon Factor"*. PASS: kg equal to 300 x the concrete volume a Material Takeoff schedule shows.
+6. **DQ9.** An area plan in front, one area selected: *"what is the boundary and area of this area"*.
+   PASS: its boundary and the area Properties shows.
+
+**DQ11** is the owner's signature after the rows above - nothing to prepare.

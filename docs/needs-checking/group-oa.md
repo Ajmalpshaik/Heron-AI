@@ -57,3 +57,32 @@ Heron file's hash per Revit year, the `heron.config` hash and its switch lines, 
 | **OA19** | *Silent - `HeronSetup-<version>-unsigned.exe /VERYSILENT` from a terminal, Revit closed* | No window at all; `setup-report.txt` in Heron's folder holds heron-install's report with exit code 0, every Revit year present installed. **NOT RUN on the real Setup.** The page-skipping it shares was run silent on 2026-11-16 in a throwaway Setup into a scratch folder: `/SILENT` and `/VERYSILENT` each installed and exited 0 in 5 s |
 | ~~**OA20**~~ | *A developer's PC - the owner's, where `%USERPROFILE%\.heron\developer-checkout.json` names his main checkout (written 2026-11-16 by the session with `heron_scope.record_developer_checkout`, as his project chats will on the new code). The Setup run as in OA12* | The window shows NO Claude tick, and above Install the line naming his developer copy, Revit and deploying again. After Install: `global.db`'s time unchanged and no `cards_seen:` key naming the program folder - the store was not rebuilt from it; `commands\runner.json` still names his checkout. **Off his PC, PASS 2026-11-16:** the rule run against folders made in temp, in `test_scope_store.py` and the TestHost, each line broken once to see it go red **RAN 2026-11-16 - PASS:** no Claude tick; the developer line above Install; after Install AND after the uninstall `global.db` still dated 14:59:32 with 741 rows and no `cards_seen:` key for the program folder; `runner.json` still naming his checkout; the install's own heron-ready log: *"Heron's knowledge store -- left alone - this PC has a Heron developer copy at ...Heron Ai, and the store every chat reads follows that copy"* **STRUCK 2026-12-03 (R2, a cloud session, no Revit) - the PASS recorded in this row (2026-11-16, the owner's PC) covers it as written; nothing was run again** |
 | **OA21** | *The owner's PC, the same day the client-id change ([D-224](../decisions/D-224.md), Q-100, issue [#1488](https://github.com/Ajmalpshaik/Heron-AI/issues/1488)) merges.* Bring the Heron folder up to date, then run Heron Setup again as in OA12. Then open one chat in the Heron folder and one anywhere else, and in each ask Heron for the Revit it reaches (`revit_health`) | `%USERPROFILE%\.claude.json`'s user-scope `heron` entry, if there is one, says `"HERON_CLIENT_ID": "heron-pc"` - never `ajmal-pc` - and so does the Heron folder's `.mcp.json`; both chats reach Revit and neither is refused the lease while the other has just asked. Written here: whether Setup showed the Claude tick on this developer's PC ([OA20](group-oa.md) says it does not), and so whether the user-scope entry was rewritten or left - a FAIL is that entry still sending `ajmal-pc`, or one chat refused the lease the other holds |
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing here is a result.** Steps are the rows'
+own, above. **First:** `snapshot.ps1 -Label before -Backup` from the owner's own terminal (not a chat); after the
+sitting `restore.ps1` if his installs need putting back. One Revit at a time (16 GB).
+
+- **OA2 + OA14 (one run).** Setup from File Explorer, both ticks **off**, Install. **PASS:** no UAC; report says the
+  Python side was left out as asked and names 2020, 2024, 2026, 2027; `.claude.json` hash unchanged (snapshot before/after).
+- **OA5.** Start 2024, then 2026, then 2027 (2020 passed). **PASS:** each journal has `API_SUCCESS { Starting External
+  Application: Heron AI` and no *"cannot run the external application"*; Heron tab.
+- **OA6.** Revit 2024 open, run the Setup. **PASS:** *"Close Revit first ... Open now: ...Revit 2024..."*, nothing
+  installed until closed; Setup never closes Revit.
+- **OA9.** Revit open, Installed apps > Heron AI > Uninstall. **PASS:** refused before anything is removed, naming the Revit.
+- **OA7 (its own sitting - quits the Claude app, tray too).** From the owner's terminal:
+  `"%LOCALAPPDATA%\Programs\Heron AI\heron-install.exe" --add-to-claude`, then a chat in a folder that is not Heron's,
+  `/mcp`. **PASS:** heron connected; `~/.claude.json.heron-backup-<time>` beside the file; `mcpServers` = before + heron.
+- **OA13, OA15.** The Claude half needs a PC with no Heron checkout (OA20: the tick is not offered on the owner's) -
+  **not on the owner's PC.** OA13's other owed half: after install, open each Revit year - OA5's PASS.
+- **OA16 - owed half.** Installer window open, run the Setup again. **PASS:** *"Close the Heron Installer window first
+  ... Nothing was changed."*
+- **OA18 - owed half.** In the installer window press Remove Heron, then Installed apps > Uninstall. **PASS:** it asks,
+  removes Heron from every Revit, says the folder and Claude entry stay; the uninstall then says no add-in is left.
+- **OA19.** Revit closed: `HeronSetup-<version>-unsigned.exe /VERYSILENT`. **PASS:** no window; `setup-report.txt` in
+  Heron's folder shows exit code 0 and every Revit year installed.
+- **OA21.** Bring the Heron folder up to date, run the Setup as in OA12; one chat in the Heron folder, one elsewhere,
+  each asks `revit_health`. **PASS:** `.claude.json` user-scope heron (if any) and `.mcp.json` say
+  `"HERON_CLIENT_ID": "heron-pc"`; both chats reach Revit, neither refused the lease. Write down whether the Claude tick showed.
+- **OA11.** **NOT RUNNABLE** - no certificate exists (D-167 item 6).

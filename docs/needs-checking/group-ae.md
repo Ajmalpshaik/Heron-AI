@@ -146,3 +146,17 @@ however well it works."*
 **Route 2 needs `Q-PE-12` as well as `Q-PE-16`.** Route 1 needs only the door.
 
 ---
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing here is a result.** Commands are the rows'
+own, above, from a terminal in the Heron folder. Read the exit code with `echo $LASTEXITCODE` after each.
+
+| Check | Command | PASS |
+|---|---|---|
+| AE1 | `heron-install --list` | products and Revit years listed, install folder named, nothing changed, exit 0 |
+| AE2 | Revit 2024 **open**: `heron-install --releases 2024`, then close Revit | names the open Revit and prints a waiting line; carries on when closed (or exit 3, *nothing was changed*) |
+| AE3 | Revit closed: `heron-install --releases 2024`, then start Revit 2024 | one line per product, `0 failed`, exit 0; Heron tab there |
+| AE4 | `heron-install --source https://github.com/Ajmalpshaik/Heron-AI` | refused, exit 1, says the address is the repository not a release - **FAIL** if it says somebody else's |
+| AE5 | `heron-install --source https://github.com/someone-else/Heron-AI/releases` | refused, exit 1, will not install from somebody else's repository; nothing downloaded |
+| AE6 | `heron-install --products nonsense` | refused by name, exit 1, lists the real products |

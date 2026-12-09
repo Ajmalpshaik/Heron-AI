@@ -57,3 +57,20 @@ record's *Agent Proof MEP* was copied from, not the same copy. Output in `%TEMP%
 | NM4 | **HALF DONE** | `accept HERON-REVIT-SEL-008 --by "Ajmal PS"` on the owner's word (*"You can sign"*), 2026-11-13; then `check`: `15 proof(s): 14 current, 1 STALE` - VIE-013 STALE, as it must be until NM3; both `ONE FILE` lines still there; exit 1. VIE-013 has no draft until NM3 |
 | NM5 | **NOT RUN** | after NM4 |
 | NM6 | **PASS** | `brain\heron_pullrequest.py` and `brain\heron_scaffold.py`, each redirected to a file through `cmd`: exit 0 both, no `Traceback` in either; the first ends with four lines under *what this agent does not judge*, the second with seven |
+
+## Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has run. Revit 2020, saved scratch copies only, output in `%TEMP%\heron-work\nm`.
+
+- **NM7 first** (SEL-008 is STALE again) - add-in built from today's `main`, a saved copy of Revit 2020's `rme_advanced_sample_project.rvt` (P1102 MEP) open:
+  `python tools/prove-agent.py sessions`, then
+  `python tools/prove-agent.py vary HERON-REVIT-SEL-008 --operation select_by_category --session <id> --arg-name category --arg-values "Ducts,Pipes,Air Terminals,Flex Pipes,Pipe Insulation,Duct Insulation"`, then
+  `python tools/prove-agent.py review HERON-REVIT-SEL-008`.
+  **PASS:** each category its own count, and those NM2 found empty (Flex Pipes, Pipe Insulation, Duct Insulation in 2026-11-13's copy) empty again; `gaps:` records the negative leg. **FAIL:** a count that does not move with the category.
+- **NM3** - needs **two** Revit 2020 sessions open at once, each with a different saved model (the PC holds one Revit at a time - the owner decides whether to run it):
+  `python tools/prove-agent.py track HERON-REVIT-VIE-013 --operation list_views --first <id> --second <id>`, then `review HERON-REVIT-VIE-013`.
+  **PASS:** `source:` is `revit/Heron.Revit.Addin/RevitViews.cs`, `gaps:` names `RevitCapture.cs` and `RevitTemporaryView.cs`, the view counts differ. **FAIL:** `source: ...RevitCapture.cs`.
+- **NM4** - the owner only, after reading each draft's gaps: `python tools/prove-agent.py accept HERON-REVIT-SEL-008 --by "Ajmal PS"` and the same for `HERON-REVIT-VIE-013`; then `python tools/prove-agent.py check` and `echo %ERRORLEVEL%`.
+  **PASS:** none STALE, exit 0, the two `ONE FILE` lines still there.
+- **NM5** - right after NM4, nothing built in between: one blank line at the end of `revit\Heron.Revit.Addin\RevitCapture.cs`, `check`; one at the end of `RevitViews.cs`, `check`; then `git checkout -- revit/Heron.Revit.Addin/RevitCapture.cs revit/Heron.Revit.Addin/RevitViews.cs`, `check`.
+  **PASS:** VIE-013 current, then STALE, then current; `git status` clean. **FAIL:** STALE on the first run.

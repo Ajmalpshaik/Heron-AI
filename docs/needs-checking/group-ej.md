@@ -60,3 +60,15 @@ for the session and deleted by name at the end - none is committed.
 the chat's tool line showed *"Waiting for Revit - N s so far"*; he had been watching Revit and the question did
 not land. Nothing was recorded, so EJ1 to EJ5 stay **NOT RUN** - whether Claude Code sends a `progressToken` is
 still open.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+
+| Check | Type or run | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| EJ1 | In a chat: *what are the building loads?* (`revit_building_loads` on the scratch project), or any fragment's first run in a fresh Revit session | the chat's tool line while it waits | *"Waiting for Revit - N s so far ..."*, N rising. If nothing shows, write that down - it answers WHAT-TO-INSTALL section 5a | - (no note is a recorded answer, not a fail) |
+| EJ2 | Same chat: `heron_lookup` on any sentence, then *how many levels are there?* | the tool line | no note, both answer at once | a waiting note on either |
+| EJ3 | Ask for a scratch-model change that shows a Revit prompt; leave it over a minute, then answer it; then Undo | the tool line, then the reply | notes while the prompt is open, then the change's answer, nothing after | notes after the answer, or no answer |
+| EJ4 | EJ1 with the call running past two minutes | `/tasks` | moved to a background task, `/tasks` shows the latest note, the answer still arrives | the answer lost |
+| EJ5 | EJ1 on Revit 2024 and on 2027 | the tool line | the same as EJ1 | a difference - write which release |

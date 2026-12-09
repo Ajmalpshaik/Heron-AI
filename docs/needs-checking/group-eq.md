@@ -140,3 +140,15 @@ at Revit presses **Keep** (D-126); the route is looked at after that, and one Ct
 | `set-view-crop` | MODIFY | a view on a sheet, `marginMm` | Look at the sheet, not the view: the crop is what the drawing shows |
 | `set-sheet-title-block` | MODIFY | `symbol` = another title block type the model has | Select the title block on one sheet and change its Type in Properties (the same-family swap); on another, delete it and drag one in (the replace). Both counts compared |
 | `place-views-on-sheet` | MODIFY | `sheetNumber` of an empty sheet, after `find-unplaced-views` | Open the sheet and count the viewports by eye - equal to `placed`, each in a different place |
+
+## Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has run.
+
+- **EQ1, EQ2, EQ3, EQ4** - Revit 2021, 2022, 2023 and 2025 are not on the owner's laptop. NOT RUN until a PC has them; each row's own steps stand (install, journal line, Heron tab, `revit_health`). EQ4 also runs one PROVEN card on 2025: `python mcp/client/heron_bridge_client.py fragment --session <pid> --set numberOrNameContains=<a word in one sheet's name> find-sheets` (find-sheets replaces list-sheets). **PASS:** it answers; **FAIL:** `operation_failed`.
+- **EQ5** - Revit 2026 with AJ Tools still installed: run Group GW's GW1 to GW3 (its block below that group). EQ5 passes when GW1 and GW2 pass.
+- **EQ7** - the core set on another release, two job files, Revit 2027 first (2026 only after GW passes):
+  - part A, runnable as written: `python tools/batch-prove.py tools/jobs/j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml --release 2027 --dry-run`, then the same with `--session <pid>` and no `--dry-run`;
+  - part B, after the owner fills every `FILL IN` (each has an `# OWNER:` line): `python tools/batch-prove.py tools/jobs/j5-eq7-core-fill-in-revit2027-2026-12-09.yaml --release 2027 --dry-run`, then the real run.
+  Then per PASS: `python brain/heron_validate.py review <fragment>@2027` and the owner's `accept <fragment> --release 2027 --by "Ajmal PS"`. **PASS** per card, never merged; `WRONG RELEASE` means re-pin `--session`; a FAIL gets a 5b row the same day. `add-family-parameters` is ADMIN now - by name with the Admin switch on, not in either file.
+- **EQ8 (owner's eyes)** - the route table above, one Snowdon HVAC scratch copy per release. For each READ card: run the fragment, then the route by hand, write both numbers here. For each write card the change is kept through the chat's Keep box, looked at, then one Ctrl+Z. `read-element-parameters` is PROVEN again (version 8) - its route belongs here now. **PASS:** both numbers equal. **FAIL:** they differ - a finding.
