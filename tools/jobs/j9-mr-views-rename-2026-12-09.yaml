@@ -1,0 +1,128 @@
+# NEEDS-CHECKING Group MR (GitHub issue #987) - rows MR2, MR4, MR5 and MR8, the parts batch-prove can judge.
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   find-views           FIND_VIEWS           FRG-VIEW-028  version 3,  PROVEN (2026-11-08, RenameProof-rme, Revit 2020)
+#   edit-text-values     EDIT_TEXT_VALUES                   version 10, PROVEN (2026-11-24, Night Rig 1124, Revit 2024)
+#   renumber-sequential  RENUMBER_SEQUENTIAL                version 3,  PROVEN (2026-11-14, P1102 STR, Revit 2020)
+#
+# WHY ONE FILE, RUN TWICE. All three cards are PROVEN, so batch-prove refuses each as ALREADY on the
+# release its proof was taken on. Each runs only with `--release` for a release its proof does not
+# record (D-131): --release 2020 runs edit-text-values alone (find-views and renumber-sequential say
+# ALREADY); --release 2024 runs find-views and renumber-sequential (edit-text-values says ALREADY).
+# ALREADY sends nothing and does not stop the batch. The parts of MR2, MR4 and MR8 on the OTHER release
+# (the misspelt viewType, the chat's quoted and bare text, the 2020 renumber) are chat checks in
+# group-mr.md's "Ready to run (2026-12-09)" block.
+#
+# MORNING-RUN NOTE
+#   Model         : "MR Views Test" - a SAVED TEST COPY shaped like 4355-BHVD-3D-60A10-BL007A, never the
+#                   job model (MR0). One copy per Revit, both saved under this title:
+#                   %TEMP%\heron-work\group-mr\2020\MR Views Test.rvt, and the same copy opened in Revit
+#                   2024 (it upgrades) and saved as %TEMP%\heron-work\group-mr\2024\MR Views Test.rvt.
+#                   It holds MR1's arrangement, made by hand and KEPT: a floor plan "PLAN TEST (Battery
+#                   Room)" with a dependent "PLAN TEST (Battery Room) Copy 1" placed on a sheet; a section
+#                   "SECTION TEST"; four sections "Warehouse - HVAC Air ducts Sections-1" to "-4"; a view
+#                   "X - Plan A" and a view "Plan A"; a wall with Comments "Warehouse - A"; and, for MR8,
+#                   FOURTEEN placed rooms on one level that holds no other room.
+#   Revit release : 2020 first (where row 5b-1475 was found), then 2024 - pin each with --session
+#   Ask to Keep   : OFF          Publish : OFF          Every write below is ROLLED BACK.
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-mr-views-rename-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-mr-views-rename-2026-12-09.yaml --release 2020 --session <the Revit 2020 pid>
+#                   python tools/batch-prove.py tools/jobs/j9-mr-views-rename-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-mr-views-rename-2026-12-09.yaml --release 2024 --session <the Revit 2024 pid>
+#   Then          : python brain/heron_validate.py review edit-text-values@2020   (and find-views@2024,
+#                   renumber-sequential@2024); signing is the owner's: accept <card> --release <year> --by "Ajmal PS"
+#
+# ONE RUN RECORD PER CARD AND RELEASE. If another group's file ran edit-text-values on 2020, or find-views
+# or renumber-sequential on 2024, first, this run is refused until --replace - and only one of them can be
+# signed for that release. Read which one should stand before adding --replace.
+#
+# WHAT TO READ BEYOND THE VERDICT - BATCH-PROVE CANNOT JUDGE THESE:
+#   MR4/MR5 (edit-text-values, 2020): positive changed 4, unverified 0, the names read back
+#     "HVAC Air ducts Sections-1" to "-4" with no leading space, and nameNote naming 4 (the text is
+#     "Warehouse -" with no space, so each new name starts with a space Revit drops - MR4's bare case).
+#     Negative (MR5): REFUSED, NOTHING WAS RENAMED, changed empty, collisions naming "Plan A". A negative
+#     that renamed "X - Plan A" to " Plan A" or "Plan A" is a FAIL whatever the verdict says.
+#   MR2 (find-views, 2024): positive elements 1 - the dependent copy - its id in onSheets; negative 0,
+#     skippedOtherType at least 1, findings naming the section "a Section, and FloorPlan was asked". Every
+#     answer carries "Read viewType as ...; passed over ...".
+#   MR8 (renumber-sequential, 2024): positive renumbered 14, Office 01 to Office 14 in ONE call (planned
+#     shows them, two digits throughout). Negative renumbered 0, widthRefused naming 12.
+
+model: MR Views Test (a saved test copy shaped like 4355-BHVD-3D-60A10-BL007A, MR1 arranged by hand), Revit 2020 and Revit 2024
+
+defaults:
+  # OWNER: the test copy's own title, if it was not saved as "MR Views Test" (MR0 asks for this title).
+  in: "MR Views Test"
+
+jobs:
+  - fragment: find-views
+    write: false
+    setup: []
+    expect: elements
+    set:
+      viewType: "Floor Plan"
+      nameContains: "(Battery Room) Copy 1"
+    negative-set:
+      viewType: "Floor Plan"
+      nameContains: "SECTION TEST"
+    note: >
+      MR2, row 5b-1474's own case, Revit 2024 (--release 2024). Positive: the dependent copy on a sheet,
+      found as a Floor Plan - version 2 found 0. Negative: a section's name asked as a Floor Plan, 0
+      found and the section named as passed over.
+
+  - fragment: edit-text-values
+    write: true                        # rolled back
+    expect: changed
+    keep-chain: true
+    setup: [find-views]
+    setup-set:
+      viewType: "Section"
+      nameContains: "Warehouse - HVAC Air ducts Sections"
+    negative-setup-set:
+      viewType: "any"
+      nameContains: "X - Plan A"
+    set:
+      field: "Name"
+      mode: "replace"
+      text: "Warehouse -"
+      replacement: ""
+    negative-set:
+      field: "Name"
+      mode: "replace"
+      text: "X -"
+      replacement: ""
+    note: >
+      MR4 (positive) and MR5 (negative), Revit 2020 (--release 2020). Positive: the four sections
+      renamed, changed 4, unverified 0, nameNote 4 - row 5b-1475's case (version 8 said changed 0,
+      unverified 4). Negative: "X - Plan A" would become "Plan A", a name in use - refused, nothing
+      renamed, collisions naming "Plan A".
+
+  - fragment: renumber-sequential
+    write: true                        # rolled back
+    expect: renumbered
+    setup: [filter-elements-by-category, set-selection]
+    setup-set:
+      categoryName: "Rooms"
+      # OWNER: the name of the level that holds the fourteen rooms and no other room.
+      levelId: "LEVEL OF THE FOURTEEN ROOMS"
+    negative-setup-set:
+      categoryName: "Rooms"
+      # OWNER: the same level name as above.
+      levelId: "LEVEL OF THE FOURTEEN ROOMS"
+    set:
+      parameterName: "Name"
+      prefix: "Office "
+      startAt: 1
+      existingValues: ""
+      width: 2
+    negative-set:
+      parameterName: "Name"
+      prefix: "Office "
+      startAt: 1
+      existingValues: ""
+      width: 12
+    note: >
+      MR8, row 5b-215's case, Revit 2024 (--release 2024). Positive: Office 01 ... Office 14 in one
+      call, renumbered 14. Negative: the same rooms with width 12 - renumbered 0, nothing written,
+      widthRefused naming 12. "elements from the selection (14)" on both legs, or the answer is about
+      something else.

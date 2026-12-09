@@ -130,6 +130,16 @@ written: `LINK_FAMILY_PARAMETER` reads PROVEN on its card, at version 4 - its `p
 was true when it was written and is out of date as a statement about the card. Whether BD3 to BD6 were what that proof
 ran is NOT sorted here: for the owner.
 
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing below has been run. Kept, ticked or struck: nothing. Work on a **copy** of the fan coil family (`TRG_MECH_EQP_Fan Coil Unit_FCU_R0`), never the one in "heron ai bulding".
+
+- **BD3 - chat, Revit 2024**, the family open in the Family Editor. Type: *"link the supply connector flow to Actual_Supply_Air_Flow"*. Pass: the reply names LINK_FAMILY_PARAMETER; it answers changed 0, already linked 1, and prints the link line whole - "Duct Connector (Supply Air) id 930423: Flow already linked to Actual_Supply_Air_Flow ...". Look at Revit's Undo list: nothing new on it. Fail: a different tool, or anything changed.
+- **BD4 - Revit 2027, the job file** (a copy of the same family, opened in 2027): `python tools/batch-prove.py tools/jobs/link-family-parameter-fcu-2026-09-28.yaml --release 2027 --session <2027 pid>`. Pass: positive changed 1, negative refused naming Length and Air Flow in 2027's words. Fail: a refusal naming a kind that could not be read.
+- **BD4 - Revit 2020, chat**, a copy of any family with a duct connector. Type: *"link the supply duct connector's Flow to <a Length parameter of that family>"* - press **Discard** if the box shows. Pass: refused naming Length and the connector's flow kind. Then *"link the supply duct connector's Flow to <the flow parameter it already uses>"*. Pass: "already linked", changed 0.
+- **BD5 - Revit 2024.** (a) is the command written in its row, unchanged (`--write`, no `--apply`, `--out` to a scratch file). (b) by hand: select the supply duct connector, press the small button at the end of its Width row in Properties, read which parameters the Associate Family Parameter dialog offers, press **Cancel**. Write down: what kind (a) says Width is, and whether (b) lists `Unit_Length`.
+- **BD6 (a) to (c) - Revit 2024, on the card's version 7**, each the `validate` written in its row with `--out` to a scratch file, `--write`, no `--apply`. Pass: (a) refused naming what each element lacks; (b) refused with what the family has, never "No system classification is called"; (c) the Flow refusal carries "unless its Flow Configuration is Preset". The signing step in BD6 is overtaken (card PROVEN v7) - do not sign from this row.
+
 ## Ready to run (2026-12-09)
 
 *Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*

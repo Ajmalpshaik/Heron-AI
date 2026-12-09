@@ -74,3 +74,17 @@ written: `CREATE_LINEAR_DIMENSION` reads PROVEN on its card, at version 5 - its 
 2026-11-02, on P1102 MEP (21,446 elements), Revit 2020, session 59096. So where this page calls a card named here
 DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the
 card. Whether EF1 to EF5 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written by J8 in a cloud session, no Revit. **Nothing here is run.** `CREATE_LINEAR_DIMENSION` is PROVEN v5 on Revit 2020, so on 2020 `batch-prove` answers ALREADY and sends nothing: EF1 to EF3 and EF5 run on **Revit 2024** as a release proof (`--release 2024`). Ask to Keep OFF, Publish OFF; every leg is rolled back.
+
+1. **Make the box project** in Revit 2024 as the header of [`create-linear-dimension-family-face-2026-10-15.yaml`](../../tools/jobs/create-linear-dimension-family-face-2026-10-15.yaml) says (box, grid A, "Heron Dim Section"). In that file, type the box's id in place of every `BOXID` and the project's title in `in:`.
+2. **EF1, EF2, EF3** (PowerShell, `$env:HERON_CLIENT_ID="heron-pc"` first):
+   `python tools/batch-prove.py tools/jobs/create-linear-dimension-family-face-2026-10-15.yaml --release 2024 --session <pid> --replace --report $env:TEMP\heron-work\j8-ef.json`
+3. **EF5**: type the title in `in:` of [`j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml`](../../tools/jobs/j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml), then
+   `python tools/batch-prove.py tools/jobs/j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml --release 2024 --session <pid> --replace --report $env:TEMP\heron-work\j8-ef5.json`
+4. **Read the reports, not only the verdicts.** PASS: EF1 `2500 mm`; EF2 `1200 mm + 600 mm` and "The string runs through 700,-1000,1500 mm"; EF3 `2000 mm + 1000 mm`; EF5 `6000 mm + 6000 mm` across 3 grids; every negative refused in words, nothing drawn. FAIL: any other number, `NEG NOT EMPTY`, or a binding note naming another view or element.
+5. **EF4 - by hand, your eyes.** In "Heron Dim Section": Annotate > Aligned, pick grid A, the box's left face and right face; then Level 1, the box's bottom and top. PASS: Revit shows the same values as EF1 to EF3. FAIL: any value differs - write both on this row.
+
+Both job files write the same run record (`create-linear-dimension@2024.json`), so the draft left is the last run - the reports keep every answer.

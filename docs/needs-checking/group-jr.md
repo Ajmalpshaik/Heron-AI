@@ -76,3 +76,26 @@ to run it on the system, which version 1 does not do either (recorded, not chang
 orientation is [doc 45 §6](../31-research.md)'s, not this.
 
 **JR10, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed.** *"how many different panel sizes are on this curtain wall"* reaches `REPORT_CURTAIN_ELEMENTS` by identity. Recorded: *"how many different panel sizes does this facade have"* reaches `REPORT_CURTAIN_ELEMENTS` first by ranking; *"group the curtain panels by size"* reaches `REPORT_CURTAIN_ELEMENTS` first too, `SET_CURTAIN_PANEL_TYPE` second - no write answers either, even with no question flag.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Owed: JR0 to JR9.
+`report-curtain-elements` is a READ, PROVEN at version 3 on Revit 2020 - so make the rig in **Revit 2024**: then
+JR1 and JR2 are one batch with `--release 2024`, and every other row is a plain read that changes nothing. Every
+command with `HERON_CLIENT_ID=heron-pc` and `--session <pid>` when two Revits are open.
+
+- **JR0 - by hand.** The rig as the JR0 row says, in Revit 2024, saved as *Heron JR Panel Sizes*. **Pass:** five
+  walls, each Mark once; JR-MIXED shows six 1500 panels and one 1000; JR-TOL two panels.
+- **JR1 and JR2 - the batch.** [`tools/jobs/report-curtain-elements-jr-2026-10-29.yaml`](../../tools/jobs/report-curtain-elements-jr-2026-10-29.yaml):
+  `python tools/batch-prove.py tools/jobs/report-curtain-elements-jr-2026-10-29.yaml --release 2024 --dry-run`, then with
+  `--session <pid>`. Dry run 2026-12-09: *1 job(s): 1 WOULD RUN*. **Pass/fail:** the JR1 and JR2 rows. If the rig is
+  in Revit 2020 instead, the batch says ALREADY: select JR-MIXED, then JR-BASIC, and run the JR3 line for each.
+- **JR3 to JR8 - a read, by hand.** Select what the row names (by Mark - type it in the Properties filter or ask the
+  chat *"select the wall with Mark JR-ONE"*), then
+  `python mcp/client/heron_bridge_client.py fragment --in "Heron JR Panel Sizes" report-curtain-elements`
+  - JR5 again with `--set toleranceMm=2`, `--set toleranceMm=0`, `--set toleranceMm=-1`. JR6 to JR8 need the change
+  the row names made by hand first and **Ctrl+Z after**. **Pass/fail:** each row's *Look for*; JR6 and JR7 are
+  findings to write down, not pass or fail.
+- **JR9 - by hand, the second route.** A Curtain Panel schedule: Width, Height, Count; sorted and grouped by Width
+  then Height; *Itemize every instance* off. **Pass:** one row per size, the same counts as JR1 and JR4 at tolerance
+  0. **Fail:** a size or count the read did not give.

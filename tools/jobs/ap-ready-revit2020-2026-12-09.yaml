@@ -1,0 +1,64 @@
+# NEEDS-CHECKING Group AP, row AP3 (first half) - SLOPE_ROOF_EDGES version 2 on
+# Revit 2020 (D-131). Written 2026-12-09 in a cloud session with no Revit (J11,
+# issue #993). NOT RUN. The job is slope-roof-edges-test-projject-2026-09-24.yaml's,
+# on a Revit 2020 scratch project, since `test projject` is a Revit 2024 file.
+#
+# The card is PROVEN at version 2 on Revit 2024 (Heron OE Roofs, 2026-11-16), so
+# this is a release proof:
+#
+#     python tools/batch-prove.py tools/jobs/ap-ready-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/ap-ready-revit2020-2026-12-09.yaml --release 2020 --session <2020 pid>
+#     python brain/heron_validate.py review slope-roof-edges@2020
+#
+# THE MODEL - never a working project. A NEW project from Revit 2020's metric
+# Architectural template, saved under %TEMP%\heron-work as "AP Roofs 2020",
+# Level 2 at 4000 mm, a Basic Roof type "Generic - 400mm" (duplicate and rename
+# one if the template has none). In a chat, Ask to Keep on, two flat footprint
+# roofs by create-floor, each kept:
+#   gable roof  Level 2, "Generic - 400mm", boundary
+#               0,0,0; 10000,0,0; 10000,6000,0; 0,6000,0
+#   L roof      Level 2, "Generic - 400mm", boundary
+#               20000,0,0; 30000,0,0; 30000,4000,0; 24000,4000,0; 24000,8000,0; 20000,8000,0
+# Then Comments `HERON PROOF gable` on the first and `HERON PROOF L` on the
+# second (Properties), and Save. Each leg finds its roof by Comments.
+#
+# Both legs ROLL BACK: the two roofs stay flat.
+
+model: '"AP Roofs 2020" scratch project (Revit 2020 metric Architectural template) holding the two flat roofs above'
+
+defaults:
+  in: "AP Roofs 2020"
+  write: true
+  setup:
+    - select-by-parameter-value
+    - set-selection
+  setup-set:
+    parameterName: Comments
+    matchText: HERON PROOF gable
+    matchMode: equals
+    includeTypeParameters: "false"
+    categories: Roofs
+  set:
+    roofShape: gable
+    pitchDegrees: "30"
+  # THE SAME REQUEST ON A ROOF IT MUST NOT TOUCH - an L-shaped outline has six
+  # sides and no single pair of eaves. A different roof, not a cleared
+  # selection, and not a changed request.
+  negative-setup-set:
+    parameterName: Comments
+    matchText: HERON PROOF L
+    matchMode: equals
+    includeTypeParameters: "false"
+    categories: Roofs
+
+jobs:
+  - fragment: slope-roof-edges
+    # `sloped` is the work: edges Revit HOLDS at 30 degrees, read back.
+    # `upright` moves with it on a gable; `differs` should stay empty.
+    expect: sloped
+    note: >
+      Positive: sloped 2, upright 2, and measuredMm with the highest point about
+      2 m above the lowest where it was 400 mm - NOT about 90 m, which is what
+      the degrees handed through unconverted would build. Negative: sloped 0,
+      refused naming the L-shaped roof's six sides. AP3 (Revit 2020): the
+      same answers as AP1 on 2024.

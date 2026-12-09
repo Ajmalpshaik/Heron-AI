@@ -58,3 +58,25 @@ knowledge store, which the rebuild from main after merging gives it; until then 
 *Nothing provides SELECT_FAMILY_FORMS*.
 
 **Routing, measured 2026-10-08 on scratch stores - not proof.** Against main's library, both search backends, 35 sentences: *select the forms with these ids in the family*, *select the voids in this family so I can delete them*, *select forms by their unique ids* and *delete the forms with these ids from the family* now reach it on both, where they reached `REPORT_FAMILY_FORMS`, `DELETE_ELEMENTS` or `SET_FAMILY_FORM_VISIBILITY`; no neighbour's own sentence moves. The first wording took *select by family name* from `SELECT_BY_FAMILY` and *how many forms are in this family* from `REPORT_FAMILY_FORMS`; reworded, both are back. **One moves the wrong way and is recorded, not tuned:** *get rid of these forms* - the sentence `DELETE_ELEMENTS` says to ASK about - reaches this card, where it reached `REPORT_FAMILY_FORMS` (trained) or `HIDE_ELEMENTS` (lexical); none of the three is that job, and this one changes nothing.
+
+### Ready to run (2026-12-09)
+
+**Written in a cloud session, no Revit - nothing here has run.** CW11's Revit 2027 half is a job file:
+`python tools/batch-prove.py tools/jobs/form-select-release-cw-2026-12-09.yaml --release 2027` (dry run first;
+its header has the arrangement and the three ids to type). Its Revit 2020 half is the cards' own proofs
+(`report-family-forms` on qs-free, `select-by-material` on pt-ahu). The rest needs the chat or your eyes:
+
+**CW8 - a project with real materials.** Open a scratch copy of a sample project that has walls of a named
+material (a Revit sample's own, never a live project), in front. Type:
+
+> Select every element made of Concrete - Cast-in-Place, in the walls and floors.
+
+(use a material the project really has). **Pass:** a number above 0, the categories scanned named, and **no
+family line** in the answer. **Fail:** 0 where the project plainly has that material, or a line about family forms.
+
+**CW9 - the second route, by eye.** In `FormSelectProof` (the CW11 arrangement, kept), type:
+
+> Report the forms with ids <solid extrusion id>, <revolve id> and select them.
+
+Note which two highlight. Then clear the selection, Manage > Select by ID, type the same two element numbers,
+OK. **Pass:** the same two forms highlight both times. **Fail:** a different form, or only one, either way.
