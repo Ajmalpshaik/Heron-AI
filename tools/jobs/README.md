@@ -5,6 +5,19 @@ the five rules, are in [`.claude/skills/fragment-proving/SKILL.md`](../../.claud
 the runner is [`tools/batch-prove.py`](../batch-prove.py) and the skeleton writer
 [`tools/generate-jobs.py`](../generate-jobs.py) ([`tools/README.md`](../README.md) has both).
 
+## The files of 2026-12-09 - owed checks of issues #972 to #975, on another release
+
+Written in a cloud session with **no Revit; NOT RUN**. Every card in them is PROVEN on another release, so
+each runs with `--release` ([D-131](../../docs/decisions/D-131.md)). Each header names the model; the
+`Ready to run (2026-12-09)` block of the group says what else to look at.
+
+| File | Revit | Checks | Dry run on 2026-12-09 |
+|---|---|---|---|
+| [`j5-nx-heron-nx-electrical-revit2024-2026-12-09.yaml`](j5-nx-heron-nx-electrical-revit2024-2026-12-09.yaml) | 2024 | NX4 (issue #974) | all WOULD RUN |
+| [`j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml`](j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml) | 2024 | EC1, EC5, EC6, EC15, EC16 (issue #975) | one job REFUSED until its FILL IN values are typed |
+| [`j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml`](j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml) | 2027 | EQ7 part A (issue #973) | all WOULD RUN |
+| [`j5-eq7-core-fill-in-revit2027-2026-12-09.yaml`](j5-eq7-core-fill-in-revit2027-2026-12-09.yaml) | 2027 | EQ7 part B (issue #973) | most jobs REFUSED until their FILL IN values are typed |
+
 ## The draft night of 2026-12-03 - every DRAFT card that can be arranged, by model
 
 Written in a cloud session with **no Revit** from each card's `tests/cases.yaml`, its NEEDS-CHECKING group and
