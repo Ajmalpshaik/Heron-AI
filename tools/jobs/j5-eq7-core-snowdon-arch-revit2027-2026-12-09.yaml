@@ -1,0 +1,96 @@
+# NEEDS-CHECKING Group EQ, row EQ7 - the core set proved on ANOTHER release
+# (D-131, `--release`). Issue #973. Written 2026-12-09 in a cloud session with
+# NO Revit: NOT RUN. Part A - the core cards whose values were already read
+# off this model and recorded; part B (j5-eq7-core-fill-in-...) holds the rest.
+#
+#     python tools/batch-prove.py tools/jobs/j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml --release 2027 --dry-run
+#     python tools/batch-prove.py tools/jobs/j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml --release 2027 --session <pid>
+#     python brain/heron_validate.py review <fragment>@2027
+#     python brain/heron_validate.py accept <fragment> --release 2027 --by "Your Name"   # the owner only
+#
+# The same file serves `--release 2024` and `--release 2020` where the model
+# opens there; a card already proved on that release reads ALREADY and is
+# skipped. NOT Revit 2026 until Group GW has passed there (EQ7's own row).
+#
+# THE MODEL: a SAVED scratch copy of Revit 2027's own "Snowdon Towers Sample
+# Architectural" (Samples folder), saved as
+# %TEMP%\heron-work\eq7\r2027\Snowdon Towers Sample Architectural.rvt - never
+# the Program Files file, never a working model. Ask to Keep OFF; every run
+# is rolled back.
+#
+# WHERE THE VALUES COME FROM: tools/jobs/prove-ten-stale-snowdon-revit2024-2026-11-24.yaml
+# and prove-next-ten-stale-snowdon-revit2024-2026-11-24.yaml, which PASSED on
+# the Revit 2024 copy of this sample on 2026-11-24: Furniture on "FloorPlan: L2"
+# (61 pieces in 2024), level L5, template "Architectural Plan" controlling the
+# filters of FloorPlan L2/L3, filter "Walls - Living Wall". The 2027 sample is
+# a different file: if a positive reads POSITIVE EMPTY or a setup finds
+# nothing, check the name in the 2027 copy first (rule 2) - it is the
+# arrangement, not the card.
+
+model: "Snowdon Towers Sample Architectural, a saved scratch copy, Revit 2027 (values read off the Revit 2024 copy, 2026-11-24)"
+
+defaults:
+  in: "Snowdon Towers Sample Architectural"
+  setup: []
+
+jobs:
+  - fragment: filter-elements-by-category
+    expect: elements
+    set: {categories: "Furniture", inViewOnly: "FloorPlan: L2"}
+    negative-set: {categories: "Ducts", inViewOnly: "FloorPlan: L2"}
+    note: >
+      Positive - the furniture on L2 (61 in the 2024 copy). Negative - an
+      architectural model has no ducts on L2: elements 0.
+
+  - fragment: select-by-parameter-value
+    expect: elements
+    set: {categories: "Furniture", parameterName: "Level", matchMode: "contains", matchText: "L2", includeTypeParameters: "false", includeLinks: "false"}
+    negative-set: {categories: "Furniture", parameterName: "Level", matchMode: "contains", matchText: "ZZZ Heron No Such Level", includeTypeParameters: "false", includeLinks: "false"}
+    note: >
+      Positive - furniture whose Level holds "L2". Negative - a text no level
+      name holds: elements 0.
+
+  - fragment: read-element-parameters
+    setup: [filter-elements-by-category, set-selection]
+    expect: values
+    set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", parameterName: "Level"}
+    negative-set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", parameterName: "Heron No Such Parameter 1209"}
+    note: >
+      Positive - each furniture piece on L2 read for Level. Negative - a
+      parameter no element carries: values empty, never a fallback.
+
+  - fragment: find-views
+    expect: elements
+    set: {viewType: "FloorPlan", nameContains: "L"}
+    negative-set: {viewType: "FloorPlan", nameContains: "ZZZ Heron No Such View"}
+    note: >
+      Positive - floor plans whose name holds "L" (EQ8's own arrangement).
+      Negative - a name no view holds: elements 0.
+
+  - fragment: set-parameter-values-by-id
+    write: true                          # rolled back
+    expect: written
+    set: {rows: "key=Name|in=Levels;L5|Name=Heron Prove L5", renameViews: "no"}
+    negative-set: {rows: "key=Name|in=Levels;Heron No Such Level|Name=Heron Prove L5", renameViews: "no"}
+    note: >
+      Positive written 1, level L5 renamed (rolled back). Negative written 0,
+      no level of that name.
+
+  - fragment: create-view-filter
+    write: true                          # rolled back
+    expect: created
+    set: {view: "", filterName: "Heron Prove Walls", categoryIds: "Walls", parameterName: "Comments", matchValue: "Heron", colour: ""}
+    negative-set: {view: "FloorPlan: L2", filterName: "Heron Prove Walls", categoryIds: "Walls", parameterName: "Comments", matchValue: "Heron", colour: "255,0,0"}
+    note: >
+      Positive - a filter on no view: created. Negative - FloorPlan L2 follows
+      the template Architectural Plan, which controls its filters: refused,
+      nothing made.
+
+  - fragment: apply-view-filter
+    write: true                          # rolled back
+    expect: applied
+    set: {view: "Architectural Plan", filter: "Walls - Living Wall", overrides: "projection-line-colour=255,0,0", visible: "true", enabled: "", keepOtherSettings: "", solidFill: ""}
+    negative-set: {view: "FloorPlan: L3", filter: "Walls - Living Wall", overrides: "projection-line-colour=255,0,0", visible: "true", enabled: "", keepOtherSettings: "", solidFill: ""}
+    note: >
+      Positive - put on the template itself: applied. Negative - FloorPlan L3,
+      whose filters the template controls: refused, applied false.

@@ -1,0 +1,231 @@
+# NEEDS-CHECKING Group EQ, row EQ7 - part B: the rest of the core set on
+# ANOTHER release (D-131). Issue #973. Written 2026-12-09 in a cloud session
+# with NO Revit: NOT RUN. Part A is j5-eq7-core-snowdon-arch-revit2027-2026-12-09.yaml.
+#
+# EVERY "FILL IN" BELOW IS A MODEL FACT NOBODY HAS RECORDED for the Revit 2027
+# copies - a type name, a sheet, a schedule, an element id. Each carries an
+# `# OWNER:` line saying what to read off the model. batch-prove REFUSES a
+# FILL IN value (row 5b-2155), so this file sends nothing until every one is
+# typed. Fill them in, then:
+#
+#     python tools/batch-prove.py tools/jobs/j5-eq7-core-fill-in-revit2027-2026-12-09.yaml --release 2027 --dry-run
+#     python tools/batch-prove.py tools/jobs/j5-eq7-core-fill-in-revit2027-2026-12-09.yaml --release 2027 --session <pid>
+#
+# THE MODELS - saved scratch copies of Revit 2027's own samples, never a
+# working model:
+#   %TEMP%\heron-work\eq7\r2027\Snowdon Towers Sample Architectural.rvt (part A's)
+#   %TEMP%\heron-work\eq7\r2027\Snowdon Towers Sample HVAC.rvt
+#   a family open in the Family Editor for the two family cards (a scratch
+#   copy of any library family with two reference planes and a length
+#   parameter - OWNER: name it below).
+# Ask to Keep OFF. Every run is rolled back.
+#
+# NOT HERE: add-family-parameters - ADMIN since its last version; no batch
+# sends it. Prove it by name with its owner's Admin switch on, as the report
+# prints. rename-elements, list-sheets and place-views-on-sheet are DEPRECATED
+# (merged 2026-11-01): their successors edit-text-values, find-sheets and
+# place-view-on-sheet stand in. NOT Revit 2026 until Group GW has passed.
+
+model: "Snowdon Towers Sample Architectural and Snowdon Towers Sample HVAC (saved scratch copies), and a scratch family, Revit 2027"
+
+defaults:
+  in: "Snowdon Towers Sample Architectural"
+  setup: []
+
+jobs:
+  # --- Architectural sample -------------------------------------------------
+
+  - fragment: group-and-count
+    setup: [filter-elements-by-category, set-selection, read-element-parameters]
+    keep-chain: true
+    expect: groups
+    setup-set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", parameterName: "Type"}
+    negative-setup-set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", parameterName: "Heron No Such Parameter 1209"}
+    set: {}
+    negative-set: {}
+    note: >
+      Positive - the L2 furniture grouped by Type. Negative - a parameter no
+      element carries: no values, no groups.
+
+  - fragment: edit-text-values
+    setup: [filter-elements-by-id]
+    keep-chain: true
+    # OWNER: the element id of level L5 in the 2027 copy (it was 593179 in 2024)
+    setup-set: {elementIds: "FILL IN"}
+    negative-setup-set: {elementIds: "FILL IN"}
+    write: true
+    expect: changed
+    set: {field: Name, mode: replace, text: L5, replacement: Heron L5, renameViews: "no"}
+    negative-set: {field: Name, mode: replace, text: ZZZ Not In The Name, replacement: Heron L5, renameViews: "no"}
+
+  - fragment: change-element-type
+    setup: [filter-elements-by-category, set-selection]
+    write: true
+    expect: changed
+    # OWNER: a Furniture type the model has that is NOT the L2 chairs' own type, as "Family : Type"
+    set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", typeFrom: "FILL IN"}
+    # OWNER: the type the L2 furniture already carries, as "Family : Type" - alreadyThatType, changed 0
+    negative-set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", typeFrom: "FILL IN"}
+
+  - fragment: create-wall
+    write: true
+    expect: created
+    # OWNER: a basic wall type the model has, e.g. "Basic Wall : Generic - 200mm"
+    set: {level: "L2", wallType: "FILL IN", points: "0,0,0; 6000,0,0", height: "3000", structural: "false", baseOffset: "0"}
+    negative-set: {level: "L2", wallType: "FILL IN", points: "0,0,0; 0.5,0,0", height: "3000", structural: "false", baseOffset: "0"}
+    note: >
+      Negative - a wall shorter than Revit allows: tooShort, created 0.
+
+  - fragment: create-floor
+    write: true
+    expect: created
+    # OWNER: a floor type the model has
+    set: {level: "L2", floorType: "FILL IN", boundary: "0,0; 4000,0; 4000,3000; 0,3000", heightAboveLevel: "0", structural: "false"}
+    negative-set: {level: "Heron No Such Level", floorType: "FILL IN", boundary: "0,0; 4000,0; 4000,3000; 0,3000", heightAboveLevel: "0", structural: "false"}
+
+  - fragment: hide-elements
+    setup: [filter-elements-by-category, set-selection]
+    write: true
+    expect: hidden
+    set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", view: "FloorPlan: L2", permanent: "false"}
+    # OWNER: a view that is NOT a drawing view the furniture shows in, e.g. a schedule's name - viewRefused
+    negative-set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", view: "FILL IN", permanent: "false"}
+
+  - fragment: isolate-elements
+    setup: [filter-elements-by-category, set-selection]
+    write: true
+    expect: isolated
+    set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", view: "FloorPlan: L2"}
+    # OWNER: the same schedule's name as hide-elements' negative
+    negative-set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", view: "FILL IN"}
+
+  - fragment: set-view-crop
+    setup: [filter-elements-by-category, set-selection]
+    write: true
+    expect: applied
+    set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", view: "FloorPlan: L2", marginMm: "500"}
+    # OWNER: the same schedule's name - viewRefused
+    negative-set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", view: "FILL IN", marginMm: "500"}
+
+  - fragment: create-section-view
+    setup: [filter-elements-by-category, set-selection]
+    write: true
+    expect: created
+    set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", marginMm: "300"}
+    negative-set: {categories: "Room Tags", inViewOnly: "FloorPlan: L2", marginMm: "300"}
+    note: >
+      Negative - room tags have no model geometry: noGeometry, created 0.
+
+  - fragment: find-sheets
+    expect: elements
+    # OWNER: a word in one sheet's number or name in the 2027 copy
+    set: {numberOrNameContains: "FILL IN"}
+    negative-set: {numberOrNameContains: "ZZZNOTHINGHERE"}
+
+  - fragment: place-view-on-sheet
+    write: true
+    expect: placed
+    # OWNER: the id of a sheet with room for a view, and the name of a view on no sheet yet (find-unplaced-views)
+    set: {sheetId: "FILL IN", views: "FILL IN"}
+    # OWNER: the same sheet, and a view ALREADY on a sheet - refused, placed 0
+    negative-set: {sheetId: "FILL IN", views: "FILL IN"}
+
+  - fragment: set-sheet-title-block
+    setup: [find-sheets]
+    keep-chain: true
+    write: true
+    expect: replaced
+    # OWNER: the sheets' number prefix, and another title block type the model has ("Family : Type") - in 2024 "E1 30 x 42 Horizontal_Snowdon" was the one they carry
+    setup-set: {numberOrNameContains: "FILL IN"}
+    negative-setup-set: {numberOrNameContains: "FILL IN"}
+    set: {symbol: "FILL IN"}
+    # OWNER: the type the sheets already carry - alreadyCarried, replaced 0
+    negative-set: {symbol: "FILL IN"}
+
+  - fragment: create-schedule
+    write: true
+    expect: created
+    set: {categoryId: "Furniture", fieldNames: "Family and Type, Level, Count", scheduleName: "Heron EQ7 Furniture"}
+    negative-set: {categoryId: "Furniture", fieldNames: "Heron No Such Field 1209", scheduleName: "Heron EQ7 Furniture"}
+
+  - fragment: read-schedule-contents
+    setup: [find-views, set-selection]
+    # OWNER: a word in one schedule's name in the 2027 copy
+    setup-set: {viewType: "Schedule", nameContains: "FILL IN"}
+    negative-setup-set: {viewType: "FloorPlan", nameContains: "L2"}
+    expect: rows
+    set: {maxRows: "20"}
+    negative-set: {maxRows: "20"}
+    note: >
+      Negative - a floor plan handed in: skippedNotSchedules, no rows.
+
+  - fragment: report-schedule-definition
+    setup: [find-views, set-selection]
+    # OWNER: the same schedule word as read-schedule-contents
+    setup-set: {viewType: "Schedule", nameContains: "FILL IN"}
+    negative-setup-set: {viewType: "FloorPlan", nameContains: "L2"}
+    expect: fieldNames
+    set: {}
+    negative-set: {}
+
+  - fragment: create-dimension
+    setup: [filter-elements-by-category, set-selection]
+    write: true
+    expect: created
+    # OWNER: a plan view in which two parallel walls show, and the walls' category kept as Walls
+    set: {categories: "Walls", inViewOnly: "FILL IN", view: "FILL IN", axis: "auto", offsetMm: "1000"}
+    negative-set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", view: "FloorPlan: L2", axis: "auto", offsetMm: "1000"}
+
+  - fragment: tag-elements-in-view
+    setup: [filter-elements-by-category, set-selection]
+    write: true
+    expect: tagged
+    set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", view: "FloorPlan: L2", leader: "false"}
+    # OWNER: the schedule's name again - a view nothing can be tagged in
+    negative-set: {categories: "Furniture", inViewOnly: "FloorPlan: L2", view: "FILL IN", leader: "false"}
+
+  # --- HVAC sample --------------------------------------------------------
+
+  - fragment: measure-run-quantities
+    in: "Snowdon Towers Sample HVAC"
+    setup: [filter-elements-by-category, set-selection]
+    expect: quantities
+    set: {categories: "Ducts", inViewOnly: "FloorPlan: M1", measure: "length"}
+    negative-set: {categories: "Air Terminals", inViewOnly: "FloorPlan: M1", measure: "length"}
+    note: >
+      22 ducts on M1 in the 2024 copy (example.yaml). Negative - air
+      terminals have no run length.
+
+  - fragment: measure-mep-velocity
+    in: "Snowdon Towers Sample HVAC"
+    setup: [filter-elements-by-category, set-selection]
+    expect: velocity
+    set: {categories: "Ducts", inViewOnly: "FloorPlan: M1", maximumVelocity: "10"}
+    negative-set: {categories: "Air Terminals", inViewOnly: "FloorPlan: M1", maximumVelocity: "10"}
+
+  - fragment: check-fixture-connectivity
+    in: "Snowdon Towers Sample HVAC"
+    expect: missingService
+    # OWNER: a fixture category the HVAC copy holds with an unconnected connector, and the service it lacks
+    set: {fixtures: "FILL IN", requiredServices: "FILL IN"}
+    negative-set: {fixtures: "FILL IN", requiredServices: "FILL IN"}
+
+  # --- a scratch family in the Family Editor ------------------------------
+
+  - fragment: set-family-type-values
+    # OWNER: the scratch family's document title
+    in: "FILL IN"
+    write: true
+    expect: written
+    # OWNER: one of its types and a length parameter of its own, e.g. "Width=600"
+    set: {typeName: "FILL IN", values: "FILL IN"}
+    negative-set: {typeName: "FILL IN", values: "Heron No Such Parameter 1209=600"}
+
+  - fragment: label-family-dimension
+    # OWNER: the scratch family's document title
+    in: "FILL IN"
+    write: true
+    expect: labelled
+    # OWNER: two parallel reference planes and a length parameter of the family
+    set: {fromPlane: "FILL IN", toPlane: "FILL IN", parameterName: "FILL IN"}
+    negative-set: {fromPlane: "FILL IN", toPlane: "FILL IN", parameterName: "Heron No Such Parameter 1209"}

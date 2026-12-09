@@ -91,3 +91,19 @@ Revit 2024, add-in 0.2.0.0, `HERON_CLIENT_ID=heron-batch-prove`, stdin closed. `
 | Row | Result |
 |---|---|
 | NI4, run 2026-11-26, Revit 2020 leg only | **PASS on 2020** - `validate --in "P1102 MEP" --out "%TEMP%\heron-work\ni\levels.json" --negative-set categoryName=Sheets --session 32484 report-level-elevations`: printed *"active: P1102 MEP (21,446 elements), Revit 2020, session 32484"*, `positive ok`, `negative ok`, nothing about releases; the record landed in the scratch folder. (The card no longer takes `categoryName` - the client said so and dropped it - so the negative ran as a plain second phase.) The Revit 2023-or-newer leg is still owed; no such Revit was open. |
+
+## Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has run. Every command from the Heron folder, `HERON_CLIENT_ID` set, rough output in `%TEMP%\heron-work\ni`.
+
+- **NI4, the Revit 2023-or-newer leg** - a Revit 2024, 2026 or 2027 open with a saved scratch copy, connected beside nothing else:
+  `python mcp/client/heron_bridge_client.py validate --out "%TEMP%\heron-work\ni\analytical.json" --session <pid> report-analytical-model`.
+  First read the card's `revit:` line - if that release is not on it, take any DRAFT READ card the release is on.
+  **PASS:** an `active:` line naming that Revit, its phases run, nothing said about releases. **FAIL:** a refusal naming the release.
+- **NI5** - Revit 2024, only "Snowdon HVAC - schematic proof" (Group MW) open, its links beside it; enough free memory first.
+  `python mcp/client/heron_bridge_client.py fragment draw-mep-schematic --write --set "systemName=Mechanical Supply Air 1" --set "newViewName=NI5 schematic" --session <pid> > "%TEMP%\heron-work\ni\schematic.txt" 2>&1`, then `echo %ERRORLEVEL%`; then the same with no `>`.
+  **PASS:** exit 0 both times, no `UnicodeEncodeError`, the file ends on the results with the delta whole. **FAIL:** a traceback. **NOT RUN:** no delta in any line - say which label it printed.
+- **NI7** - any Revit open and connected: `python tests/test_batch_prove.py`, then `python tests/test_release_proofs.py`.
+  **PASS:** both exit 0 and the printed `guard.touched()` says no named pipe opened and nothing in the address book listed, opened or removed. **FAIL:** either non-zero, or the guard names a pipe.
+- **NI8** - no Revit needed: `python tools\check-gaps.py > "%TEMP%\heron-work\ni\gaps.txt" 2>&1`, then `echo %ERRORLEVEL%` (about forty minutes).
+  **PASS:** the file ends with the `WAITING` list and closing lines, no `UnicodeEncodeError` or `Traceback`, and `test_read_back.py` / `test_sheet_list.py` are not in UNFINISHED. Read the list, not the exit code.
