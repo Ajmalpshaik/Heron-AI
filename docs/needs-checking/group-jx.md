@@ -7,7 +7,7 @@
 
 ## Group JX - insulation taken off ducts, pipes and their fittings: `REMOVE_MEP_INSULATION` (2026-11-01)
 
-**Tracked as GitHub issue [#1002](https://github.com/Ajmalpshaik/Heron-AI/issues/1002) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `remove-mep-insulation` is PROVEN at version 1 and has not moved (proof 2026-11-14, Revit 2024). JX2 and JX3 are struck as its D-30 pair; JX0 and JX1 are arrangements and stay. JX11 is already struck on main (the issue list is stale on it).
 
@@ -98,3 +98,17 @@ Draft written (`remove-mep-insulation`, gap *no second route*); not signed. No D
 delete only when the change is kept (`DeleteGate`, `apply \|\| asking`), and this run was rolled back.
 
 **Signed 2026-11-15, as Ajmal PS, on the owner's word** (*"Yes, sign all ten"*), commit 6c3c49d3 - `remove-mep-insulation` PROVEN (JX2, JX3).
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. `remove-mep-insulation` is PROVEN at version 1 on Revit 2024 (Heron JX Ducts), so `batch-prove` says ALREADY for it on 2024 and no new job file is written: every check left is a side case or the kept route, run in the chat. Revit 2024, Snowdon-scratch_ajmal.al (or a saved copy of Heron JX Ducts where Snowdon lacks the item). In the chat answer **Discard** every time unless the check says Keep.
+
+- **JX0.** Open Snowdon-scratch_ajmal.al in Revit 2024, nothing selected. Type: *"which model is open?"* PASS: the answer names Snowdon-scratch_ajmal.al. FAIL: another model - stop.
+- **JX1.** Type: *"select the insulated ducts"*, then *"select the ducts with no insulation, not counting lining"*. Write down both counts and one room with a few of each (under twenty). PASS: both counts given. If there are no insulated ducts, write that here and stop - JX4 to JX10 then run on a copy of Heron JX Ducts.
+- **JX4.** Select by hand three insulated ducts and the insulated fittings between them. Type: *"remove the insulation from these ducts and fittings"*. PASS: each fitting has its own line, insulation removed. If the fittings carry none, RECORD that. FAIL: a fitting left out of the report.
+- **JX5.** Select one lined duct with no insulation. Type: *"remove the insulation from this duct"*. PASS: `removed` 0, named as having no insulation; its lining still on (check Properties > Lining Thickness). FAIL: the lining gone. None in the model: RECORD that - do not add lining.
+- **JX6.** Tab-select one piece of duct insulation alone. Type: *"remove this insulation"*. PASS: `removed` 1, the line names the duct it wrapped; the duct still there.
+- **JX7.** Select four walls and an air terminal. Type: *"remove the insulation from these"*. PASS: `removed` 0, each *cannot carry insulation, left alone*. FAIL: anything deleted.
+- **JX8.** Only if the model has an insulated duct whose insulation is tagged: select it, type *"remove the insulation from this duct"*. RECORD whether the layer is removed with the tag counted, or put back as *Revit would also have deleted 1 other element(s)* (the second is safe but wrong - a new row).
+- **JX9.** Read the JX4 and JX6 replies (and the proof's run record). RECORD any host put back with *would also have deleted*, and what Revit named. PASS: none.
+- **JX10 (Keep).** On a saved copy, select the insulated ducts of the JX1 room. Type: *"remove the insulation from these ducts"*. Revit's Delete box comes first - say yes - then **Keep**. Cut a section through one duct. PASS: no wrap in the section; Ctrl+Z puts it all back in one step. FAIL: the duct itself changed, or two Undo steps needed.

@@ -8,7 +8,7 @@
 
 ## Group HL - anything a kept change deletes is asked in Revit first: D-142 (2026-10-18)
 
-**Tracked as GitHub issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 [D-142](../decisions/D-142.md) (the owner's decision, 2026-10-18), from [row 5b-1200](../fragment-issues/section-5b-rows-1176-1200.md).
 (HH to HK were left free when this was written: other sessions were adding groups the same day.)
@@ -39,7 +39,7 @@ never a working model.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. Add-in rebuilt and deployed with Revit closed, chat restarted, Changes ON, a scratch copy of a project with walls that host doors. In every row, look at Revit's Undo list after.
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. Add-in rebuilt and deployed with Revit closed, chat restarted, Changes ON, a scratch copy of a project with walls that host doors. In every row, look at Revit's Undo list after.
 
 - **HL1** - Ask to Keep OFF. Select two walls with no doors; type *"delete these"*. PASS: box *"Delete 2 elements?"*, model named, *delete these* quoted, walls selected and zoomed, only Delete and Don't delete. Press Delete: walls gone, ONE undo entry `Heron: delete-elements`, reply begins *"The modeller was asked in Revit whether to delete ..."* and *"pressed DELETE"*. FAIL: walls gone with no box.
 - **HL2** - Ask to Keep ON; make one change and press its third link (keep the rest of this job). Same chat: select one wall, *"delete these"*. PASS: delete box all the same, no third link; reply does NOT say *"Kept WITHOUT ASKING"*; ribbon still `Keep: rest of job`; the next change that deletes nothing is kept with no box.

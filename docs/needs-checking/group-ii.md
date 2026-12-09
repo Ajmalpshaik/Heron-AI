@@ -8,7 +8,7 @@
 
 ## Group II - which shared parameter file Revit is set to, what is in it, and its GUIDs against the family in front: `REPORT_SHARED_PARAMETER_FILE` (2026-10-21)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From [row 5b-1291](../fragment-issues/section-5b-rows-1276-1300.md). On 2026-10-21 the owner, adding shared
 parameters from his office file to the family *TRG_Duct Accessory_Electric Duct Heater* so he can tag and
@@ -72,3 +72,35 @@ written: `REPORT_SHARED_PARAMETER_FILE` reads PROVEN on its card, at version 1 -
 PS, 2026-11-02, on P1102 MEP, Revit 2020, session 59096. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 II0 to II12 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session (J8) with no Revit - nothing here has run. The card is a READ: nothing to keep,
+nothing to undo. Arrange **II0** first (the three files and `Heron SPF Test`, Revit 2020); note the shared
+parameter file's path and its modified time.
+
+**II10 by job file** - the existing II1/II2 pair, on **Revit 2024** with the family upgraded on a copy, as a
+release run (the card is PROVEN on Revit 2020, so a plain run says ALREADY):
+
+```bash
+python tools/batch-prove.py tools/jobs/report-shared-parameter-file-ii-2026-10-21.yaml --release 2024 --session <2024 pid>
+```
+
+Then II5 in the 2024 chat (below), and add a Family Type parameter to the file first to look for *Family Type: <category>*.
+PASS: the same counts as II1/II2, every data type with a filled bracket (*Length [autodesk.spec.aec:length-2.0.0]*). FAIL: an empty bracket.
+
+**In the chat (Revit 2020, `Heron SPF Test` in front):**
+
+| # | Type in the chat | PASS | FAIL |
+|---|---|---|---|
+| II1 | *"Read the shared parameter file and look for ZZZ_Not_In_The_File."* | parameterCount 0, inFile 4, a finding *not in the shared parameter file* | parameterCount above 0, or inFile 0 |
+| II2 | *"Read the whole shared parameter file."* Then open it in Notepad | parameterCount = inFile = 4; GUIDs match the PARAM lines; the Visible-off one says HIDDEN | any GUID or type differs |
+| II3 | *"Look for Duct_Accessory_Width in the shared parameter file"*, then *"duct_accessory_width"*, then *"Duct_Accessory"*, then *"only the Identity group"* | 1 found; not found with those capitals (names the right spelling); 2 found, none exact; 2 in Identity | any other count |
+| II4 | *"Is Duct_Accessory_Width in the file the same one this family carries? Compare by GUID."* | matchedByGuid 1, guidMismatches 0, notShared 0; GUID equals Family Types > the parameter > Modify | matchedByGuid 0 |
+| II5 | *"Compare the whole shared parameter file with this family."* | matched 1 (Width), mismatched 1 (Height, both GUIDs named), notShared 1 (Heron_Equipment_Tag) | Height counted as carried |
+| II6 | In a new scratch project with the family loaded and `Heron_Equipment_Tag` added as a project parameter: *"Compare the shared parameter file with this project."* | Heron_Equipment_Tag carried by its GUID. **Write down** whether Duct_Accessory_Width counts as carried | Heron_Equipment_Tag not found |
+| II7 | Clear Manage > Shared Parameters, then *"Read the shared parameter file."* Then set it to `heron-ig-missing.txt` and ask again | first: *none set*, counts 0; second: *set, but the file is not there*, and no such file in the folder after | a file appears in the folder |
+| II8 | Mark the file read-only in Windows, then *"Read the whole shared parameter file."* Unmark it after | fileReadOnly true, the list as II2 | fileReadOnly false |
+| II9 | Look only, after II8 | Manage > Shared Parameters shows II0's path; the file's modified time is II0's; Undo list has nothing from these | either moved |
+| II11 | *"Add the shared parameter Duct_Accessory_Height from our file to this family."* | Heron reads the file FIRST and says the family already carries that name with another GUID - before any change is offered | a change offered before the read |
+| II12 | Not Revit: `python tools/score-routing.py --backend lexical --sentences <a file of row 5b-1291's 16 sentences>`, run on main and on this card's branch (the heron-ship skill says how) | the four task phrasings reach this card; no question reaches a write it did not before | a question now reaches a write |

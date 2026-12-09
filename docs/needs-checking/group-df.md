@@ -8,7 +8,7 @@
 
 ## Group DF - a shared parameter definition created in the shared parameter file first, then added or replaced (2026-10-12)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 On Revit 2020 the owner asked for an outdoor unit family's refrigerant connector sizes - the family
 parameters **Gas Pipe Diameter** (12.7 mm) and **Liquid Pipe Diameter** (6.35 mm) - to become shared
@@ -110,3 +110,28 @@ steps, which used PROVEN tools on the scratch family.
 
 **Group DE's DE6, answered on the way:** Revit 2020 refuses a same-name replace with no formula reading it.
 DE6 expected it to be allowed. Version 4 makes it work by renaming first.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J8, issue #907). Nothing here has run.* The card is now
+`ADD_FAMILY_PARAMETERS` version 4 (PROVEN, ADMIN); `ADD_FAMILY_SHARED_PARAMETERS` is DEPRECATED, so the job file
+named above no longer runs. DF8's is [`j8-df8-create-shared-revit2024-2027-2026-12-09.yaml`](../../tools/jobs/j8-df8-create-shared-revit2024-2027-2026-12-09.yaml).
+A fresh scratch shared parameter file per release (DF1), never the office's; set back by hand after.
+
+- **DF8 (DF2's leg), Revit 2024 then 2027:** `python tools/batch-prove.py tools/jobs/j8-df8-create-shared-revit2024-2027-2026-12-09.yaml --release 2024 --dry-run`
+  prints the `validate --allow-publish ... --write` line; run it with `--session <pid>` (`--release 2027` in 2027).
+  PASS: `created` 2 and `added` 2 with the same GUIDs, `PIPE_SIZE` in the file's PARAM lines as on 2020; the negative
+  refused, `created` empty. FAIL: anything else.
+- **DF8 (DF4's leg)** - on each release, arrange Gas Pipe Diameter and Liquid Pipe Diameter as Length type family
+  parameters (12.7 and 6.35 mm), then type: *"Replace Gas Pipe Diameter with a new shared parameter Refrigerant: Gas
+  Pipe Diameter [Length], and Liquid Pipe Diameter with Refrigerant: Liquid Pipe Diameter [Length], create them in
+  the shared parameter file"* - press **Discard**. PASS: `replaced` 2, same names, both values kept. FAIL: "Parameter
+  replacement failed." or a value lost.
+- **DF3** - the same positive as DF2 again, kept. Type: *"Add the shared parameters Refrigerant: Heron Gas Pipe
+  Diameter [Pipe Size] and Refrigerant: Heron Liquid Pipe Diameter [Pipe Size] to this family under Mechanical,
+  create them if missing"* - press **Keep**. Then open Family Types and Manage > Shared Parameters. PASS: `created`
+  EMPTY with "already in the shared parameter file", both added with the shared marker under Mechanical; Manage >
+  Shared Parameters lists both under Refrigerant as Pipe Size. FAIL: a second definition written.
+- **DF7** - turn **Admin OFF** (Changes on) in Heron's Settings, then type the DF3 sentence. PASS: refused before
+  anything is sent, naming the Admin switch; the scratch file's bytes unchanged (`fc /b` against a copy taken
+  before). FAIL: anything written. Turn Admin back on after.

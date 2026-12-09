@@ -7,7 +7,7 @@
 
 ## Group KL - the span direction of structural floors: `SET_FLOOR_SPAN_DIRECTION` (2026-11-01)
 
-**Tracked as GitHub issue [#998](https://github.com/Ajmalpshaik/Heron-AI/issues/998) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `set-floor-span-direction` went from version 1 (when these checks were written) to version 2 on 2026-11-13 and is PROVEN there (proof 2026-11-14, Revit 2020). The proof is a general case; the job-file pair, the refusals, the kept run and the later releases here were not run on it.
 

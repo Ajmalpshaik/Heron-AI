@@ -1,0 +1,133 @@
+# J8, 2026-12-09 - Group EG rows EG1, EG2, EG3 (issue #984): offset-tags-from-host version 2, the TURNING.
+# Written in a cloud session with NO Revit. NOT RUN. Nothing here is signed.
+#
+# WHY A NEW FILE. offset-tags-from-host-orientation-2026-10-15.yaml picks the tags with
+# select-by-category-name, DEPRECATED since 2026-11-01, and batch-prove REFUSES all three of its jobs.
+# This is the same arrangement, values unchanged, with filter-elements-by-category instead.
+#
+# THE CARD IS PROVEN ON REVIT 2020 - BUT ITS PROOF NEVER TURNED A TAG (group-eg.md). So on 2020
+# batch-prove reads every job ALREADY and sends nothing. On 2020 run the three legs BY NAME, the lines
+# below (each is what this file's dry run prints, without --out, so no proof record is written):
+#
+#   EG1  python mcp/client/heron_bridge_client.py validate --in "Heron Tag Turn" --write --setup filter-elements-by-category --keep-chain --set addLeader=keep --set keepHead=true --set offsetRightMm=0 --set offsetUpMm=0 --set orientVertical=true --set "tagCategories=Door Tags" --set "view=FloorPlan: Level 1" --negative-set addLeader=keep --negative-set keepHead=true --negative-set offsetRightMm=0 --negative-set offsetUpMm=0 --negative-set orientHorizontal=true --negative-set orientVertical=true --negative-set "tagCategories=Door Tags" --negative-set "view=FloorPlan: Level 1" --setup-set "categoryName=Door Tags" --setup-set "inViewOnly=FloorPlan: Level 1" --negative-setup-set "categoryName=Door Tags" --negative-setup-set "inViewOnly=FloorPlan: Level 1" offset-tags-from-host
+#   EG2  python mcp/client/heron_bridge_client.py validate --in "Heron Tag Turn" --write --setup filter-elements-by-category --keep-chain --set addLeader=keep --set keepHead=true --set offsetRightMm=0 --set offsetUpMm=0 --set orientVertical=true --set "tagCategories=Room Tags" --set "view=FloorPlan: Level 1" --negative-set addLeader=keep --negative-set keepHead=true --negative-set offsetRightMm=0 --negative-set offsetUpMm=0 --negative-set orientToHost=true --negative-set "tagCategories=Room Tags" --negative-set "view=FloorPlan: Level 1" --setup-set "categoryName=Room Tags" --setup-set "inViewOnly=FloorPlan: Level 1" --negative-setup-set "categoryName=Room Tags" --negative-setup-set "inViewOnly=FloorPlan: Level 1" offset-tags-from-host
+#   EG3  python mcp/client/heron_bridge_client.py validate --in "Heron Tag Turn" --write --setup filter-elements-by-category --keep-chain --set addLeader=keep --set keepHead=true --set offsetRightMm=0 --set offsetUpMm=0 --set orientToHost=true --set "tagCategories=Door Tags" --set "view=FloorPlan: Level 1" --negative-set addLeader=keep --negative-set keepHead=true --negative-set offsetRightMm=0 --negative-set offsetUpMm=0 --negative-set orientToHost=true --negative-set "tagCategories=Room Tags" --negative-set "view=FloorPlan: Level 1" --setup-set "categoryName=Door Tags" --setup-set "inViewOnly=FloorPlan: Level 1" --negative-setup-set "categoryName=Door Tags" --negative-setup-set "inViewOnly=FloorPlan: Level 1" offset-tags-from-host
+#
+# On a Revit 2022 or later that offset-tags-from-host has no proof.releases entry for (EG6's second
+# half wants one): python tools/batch-prove.py <this file> --release <year> --only offset-tags-from-host --replace
+# runs all three in turn; only the LAST (EG3) is kept as the @<year> record. NOT on 2024 - Group AY's
+# j8-ay file owns offset-tags-from-host@2024.
+#
+# MORNING-RUN NOTE
+#   Scratch model : "Heron Tag Turn" - a NEW project from the default metric template, never the real
+#                   BIM 360 project: four walls as a 10 x 6 m rectangle on Level 1 (unrotated plan), a door
+#                   in the middle of each, the four door tags Horizontal with no leader, one tagged room. Saved.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   HERON_CLIENT_ID=heron-pc on every line; --session <pid> with two Revits connected.
+#
+# PASS: EG1 turned 4, report "0 Horizontal, 4 Vertical", every head within 0 mm; its negative refused
+# before any tag is touched, naming both switches, moved 0. EG2 turned 1, "1 Vertical"; negative
+# noDirection 1, moved 0. EG3 turned 2 and alreadyThere 2, "2 Horizontal, 2 Vertical", offAxis 0,
+# noDirection 0; negative otherCategory 4, nothing turned. Every leg is rolled back: the tags end
+# Horizontal, as they started.
+
+model: 'a new project from the default metric template, "Heron Tag Turn": four walls as a 10 x 6 m rectangle on Level 1, a door in the middle of each, the four door tags Horizontal with no leader, and one tagged room, Revit 2020'
+defaults:
+  in: "Heron Tag Turn"
+  write: true
+  keep-chain: true
+jobs:
+  - fragment: offset-tags-from-host
+    expect: [moved, turned]
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      categoryName: Door Tags
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      view: "FloorPlan: Level 1"
+      tagCategories: Door Tags
+      offsetRightMm: 0
+      offsetUpMm: 0
+      addLeader: keep
+      orientVertical: "true"
+      keepHead: "true"
+    negative-setup-set:
+      categoryName: Door Tags
+      inViewOnly: "FloorPlan: Level 1"
+    negative-set:
+      view: "FloorPlan: Level 1"
+      tagCategories: Door Tags
+      offsetRightMm: 0
+      offsetUpMm: 0
+      addLeader: keep
+      orientVertical: "true"
+      orientHorizontal: "true"
+      keepHead: "true"
+    note: >
+      EG1 - one orientation for every tag, the head left where it is. The
+      four door tags turned Vertical in place. The negative asks for two
+      orientations at once and must refuse before any tag is touched.
+  - fragment: offset-tags-from-host
+    expect: [moved, turned]
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      categoryName: Room Tags
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      view: "FloorPlan: Level 1"
+      tagCategories: Room Tags
+      offsetRightMm: 0
+      offsetUpMm: 0
+      addLeader: keep
+      orientVertical: "true"
+      keepHead: "true"
+    negative-setup-set:
+      categoryName: Room Tags
+      inViewOnly: "FloorPlan: Level 1"
+    negative-set:
+      view: "FloorPlan: Level 1"
+      tagCategories: Room Tags
+      offsetRightMm: 0
+      offsetUpMm: 0
+      addLeader: keep
+      orientToHost: "true"
+      keepHead: "true"
+    note: >
+      EG2 - a room tag's own orientation, which the API offers on every
+      release from 2020. The negative asks the room tag to follow its room,
+      which runs no way: noDirection 1, nothing written.
+  - fragment: offset-tags-from-host
+    expect: [moved, turned]
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      categoryName: Door Tags
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      view: "FloorPlan: Level 1"
+      tagCategories: Door Tags
+      offsetRightMm: 0
+      offsetUpMm: 0
+      addLeader: keep
+      orientToHost: "true"
+      keepHead: "true"
+    negative-setup-set:
+      categoryName: Door Tags
+      inViewOnly: "FloorPlan: Level 1"
+    negative-set:
+      view: "FloorPlan: Level 1"
+      tagCategories: Room Tags
+      offsetRightMm: 0
+      offsetUpMm: 0
+      addLeader: keep
+      orientToHost: "true"
+      keepHead: "true"
+    note: >
+      EG3 - what the real job asked for: each tag turned the way its own door
+      runs. The two door tags in the north-south walls turn Vertical; the two
+      in the east-west walls are already Horizontal and are left. The
+      negative hands in the same four door tags with tagCategories Room Tags:
+      otherCategory 4, nothing turned.

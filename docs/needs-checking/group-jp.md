@@ -38,8 +38,7 @@ curtain wall and curtain system types - where the add-in refused it before the r
 the reference assemblies of all eight, 2020 to 2027, and the parameter ids' reference text off each release's
 `RevitAPI.xml`. **Nothing has met a Revit.** Until JP19 is signed both are DRAFT and `revit_change` refuses a
 change kept from either ([D-117](../decisions/D-117.md)) - so the `curtain-wall` method's grid and mullion
-steps and the `facade` method's routes A and B wait on this group too. What still runs: one `try-once` per
-version ([D-119](../decisions/D-119.md)) - JP18 - and any rolled-back run.
+steps and the `facade` method's routes A and B wait on this group too. *(History: written while both were DRAFT. Today the cards are PROVEN, so the kept run, JP18, goes through the chat with Ask to Keep on - see Ready to run.)*
 
 **The assumptions this group settles - none is known from the cloud:**
 
@@ -103,7 +102,7 @@ after it - then JP17 to JP19.**
 | ~~**JP15**~~ | A wall type's position on a curtain system type. JP12's command with mullions=vertical… — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | Refused "'vertical interior' is a curtain WALL type's position", naming Grid 1 and Grid 2… |
 | ~~**JP16**~~ | A mullion type the model has not got. JP12's command with mullions=grid 1 interior=HERON NO SUCH… — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | Refused "No mullion type called 'HERON NO SUCH MULLION' in this model", with every… |
 | ~~**JP17**~~ | *Routing, on the PC's backend.* Ask `heron_lookup` *"set the curtain system grid spacing to 1500"* and *"put mullions on the curtain system type"* - NOT declared, see the cards' utterance notes - then each card's earlier sentences; then *"what is the grid spacing on this curtain system"* and *"which mullions are on this curtain system"*, each with `question: true` and again without; then `python tests/test_routing_phrases.py` | The first reaches `SET_CURTAIN_WALL_GRID`, the second `SET_CURTAIN_WALL_MULLIONS`, by ranking; the earlier sentences where they reached before. **Measured in the cloud on 2026-10-29 (trained backend, Revit 2024, private stores):** both requests reach their setters, words #1 and nearness #1; *"what is the grid spacing on this curtain system"* reaches `REPORT_CURTAIN_WALL_TYPE`, a read, as before; *"which mullions are on this curtain system"* reaches the read **with** the question flag and `SET_CURTAIN_WALL_MULLIONS` **without** it, where before this change it reached the read by a tie (D-86: the fix is a reader of a curtain system type - `REPORT_CURTAIN_WALL_TYPE` widened, the owner's word, as it is PROVEN). The two sentences were declared first and taken back: declared, they sent three of row 5b-329's select guards in `test_routing_phrases.py` to a write. That test fails only its two failures of the base commit. Record what each reaches on the PC **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** Recorded in this file: *JP17 PASS* - both sentences reached `SET_CURTAIN_WALL_GRID` and `SET_CURTAIN_WALL_MULLIONS` on the PC (words and nearness first). |
-| **JP18** | *The one kept run per version (D-119), on the owner's yes only.* Save the rig, a 3D view of the tower in front: `python mcp/client/heron_bridge_client.py try-once --in "Heron JP Curtain" set-curtain-wall-grid --set "curtainWallType=Heron JP 1500" --set "grid=grid 1 layout=maximum spacing; grid 1 spacing=3000; grid 2 layout=minimum spacing; grid 2 spacing=2000"`, and later the same for `set-curtain-wall-mullions` with JP11's values | JP2's (or JP11's) answer; in the view, the tower's lines (or mullions) redrawn; the owner chooses **Keep or Discard**. A Keep is the positive half of that card's proof (D-120); Ctrl+Z afterwards puts the rig back for any row still to run **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 4 of `set-curtain-wall-grid`.** `set-curtain-wall-mullions` (retired into `set-curtain-wall-grid`) moved on since this check was written. The kept run asked here for the mullions card has no card to run; ask the live one. |
+| **JP18** | *The one kept run per version (D-119), on the owner's yes only.* Save the rig, a 3D view of the tower in front: in the chat with *Ask to Keep* ON, in "Heron JP Curtain", `set-curtain-wall-grid` with `curtainWallType=Heron JP 1500` and `grid=grid 1 layout=maximum spacing; grid 1 spacing=3000; grid 2 layout=minimum spacing; grid 2 spacing=2000` (`revit_change`), and later the same for the mullions with JP11's values, through `set-curtain-wall-grid` | JP2's (or JP11's) answer; in the view, the tower's lines (or mullions) redrawn; the owner chooses **Keep or Discard**. A Keep is the positive half of that card's proof (D-120); Ctrl+Z afterwards puts the rig back for any row still to run **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 4 of `set-curtain-wall-grid`.** `set-curtain-wall-mullions` (retired into `set-curtain-wall-grid`) moved on since this check was written. The kept run asked here for the mullions card has no card to run; ask the live one. |
 | ~~**JP19**~~ | *The signatures, on the owner's word only*, after JP1 to JP16 pass | `python brain/heron_validate.py draft set-curtain-wall-grid --from brain/proof-drafts/runs/set-curtain-wall-grid.json` - the record JP2 and JP5 left (JP1 runs first and is read by hand) - then `accept set-curtain-wall-grid --by "Ajmal PS"`; the same for `set-curtain-wall-mullions` from JP11 and JP14. **`heron-status: PROVEN` is a separate edit, the owner's.** JP1's Revit 2024 run is owed as a `proof.releases` entry ([D-131](../decisions/D-131.md)) **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** Recorded in this file: *JP19 PASS* - `accept --by "Ajmal PS"` on both, both PROVEN in the same change. |
 
 A row that fails stays open; nothing in a row changes to make it pass.
@@ -158,3 +157,25 @@ The same rig and method as above, every leg rolled back and pinned to *TEST MASS
 | JP17 | PASS | `heron_lookup` on the PC: *"set the curtain system grid spacing to 1500"* -> `SET_CURTAIN_WALL_GRID`, *"put mullions on the curtain system type"* -> `SET_CURTAIN_WALL_MULLIONS` (words #1, nearness #1); *"what is the grid spacing on this curtain system"* (question) -> `REPORT_CURTAIN_WALL_TYPE`; *"which mullions are on this curtain system"* -> `REPORT_CURTAIN_WALL_TYPE` with the question flag and `SET_CURTAIN_WALL_MULLIONS` without it, as the cloud measured, with Heron's *"CHECK THIS IS A CHANGE YOU MEANT TO MAKE"* beside it. `tests/test_routing_phrases.py` PASSED on the PC (exit 0, with an empty scratch `HERON_KNOWLEDGE`) |
 
 Still owed: JP9, JP18 (the kept runs), JP1 on Revit 2024, and the Revit 2024 / 2027 release entries.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Owed: JP9, JP18.
+`set-curtain-wall-grid` is PROVEN at version 4 (the mullions card is retired into it), so neither row is a batch
+job. Every command with `HERON_CLIENT_ID=heron-pc` and `--session <pid>` when two Revits are open.
+
+- **JP18 - chat, Keep box, first.** `try-once` refuses a PROVEN card, so the kept run is a chat change. Ask to Keep
+  **on**, *Heron JP Curtain* saved, a 3D view of the tower in front. Type: *"set curtain system type Heron JP 1500:
+  grid 1 maximum spacing 3000, grid 2 minimum spacing 2000"*. **Look at:** the tower's lines redrawn. **Pass:**
+  JP2's answer, Revit asks Keep or Discard; Keep, then one Ctrl+Z puts the rig back. Then the same for mullions:
+  *"put Rectangular Mullion: 30mm Square on grid 1 interior of curtain system type Heron JP 1500"* - JP11's answer,
+  Keep, one Ctrl+Z. **Fail:** another type changed, or more than one undo needed.
+- **JP9 - by hand, LAST, and never saved.** In *Heron JP Curtain*: Edit Type on *Curtain Wall: Storefront* >
+  Duplicate, name it *Heron JP 1500*. Then
+  `python mcp/client/heron_bridge_client.py validate --in "Heron JP Curtain" --write --out "%TEMP%\heron-work\group-jp\jp9.json" --set "curtainWallType=Heron JP 1500" --set "grid=grid 1 layout=maximum spacing; grid 1 spacing=3000; grid 2 layout=minimum spacing; grid 2 spacing=2000" set-curtain-wall-grid`.
+  **Pass:** refused *"2 types ... are called "Heron JP 1500" - wall types and curtain system types are both
+  searched"*, naming both kinds; nothing changed. **Fail:** one of the two chosen. Then close the rig **without
+  saving**.
+- **Where a by-hand `validate` above has no `--negative-set`**, it stops after its first leg and asks you to arrange
+  a negative and press Enter. These rows read the first leg only: press **Ctrl+C** there. `--write` without
+  `--apply` rolls every leg back.

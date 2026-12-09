@@ -8,7 +8,7 @@
 
 ## Group IU - a dictionary's entries reach the chat (`providesEntries`, `READ_ELEMENT_PARAMETERS` version 5), and the end a flex would move (`LABEL_FAMILY_DIMENSION` version 2) (2026-10-22)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From rows [5b-1325 and 5b-1326](../fragment-issues/section-5b-rows-401-425.md). Both were seen on Revit 2020
 (session 78736) on 2026-10-22, building a nested floor-drain family: one parameter read on four connectors
@@ -109,3 +109,17 @@ written: `LABEL_FAMILY_DIMENSION` reads PROVEN on its card, at version 3 - its `
 So where this page calls a card named here DRAFT, or says nothing has run in Revit, that was true when it was written
 and is out of date as a statement about the card. Whether IU0 to IU12 were what that proof ran is NOT sorted here: for
 the owner.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session (J8) with no Revit - nothing here has run. IU0 to IU3 test **what the chat shows**
+(every entry of a dictionary under its count), so they are run in the chat, not by a job file: a batch run
+keeps `provides` only. Revit 2020 first, then IU1 again on the newest Revit on the PC. A scratch copy, **Ask to
+Keep OFF**. `read-element-parameters` is PROVEN (version 8), so the chat answers it straight away.
+
+| # | Type in the chat | What to look at | PASS | FAIL |
+|---|---|---|---|---|
+| IU0 | Select the four connectors of one duct (Revit's selection), then: *"Read the parameter ZZZNOTHINGHERE on the selection."* | the reply | `values 0 entry(ies)` with nothing under it and no NOT SENT; `absent 4`; findings name the four ids | any NOT SENT, or a value |
+| IU1 | Same four: *"Read Allow Slope Adjustments on the selection."* | the reply - **copy its `values` block into the row** | `values 4 entry(ies)` with four *<id>: Yes/No* lines under it; `resolvedFrom 4` with four *<id>: instance*; no NOT SENT | fewer lines than the count, or NOT SENT |
+| IU2 | Twenty walls selected, Comments filled on all: *"Read Comments on the selection."* | the reply | since JD's version 6 every entry travels: **twenty** *<id>: <text>* lines and no *"... and 8 more"* (the row's "twelve then 8 more" is version 5's wording - say which you saw) | fewer than twenty lines with no "more" line |
+| IU3 | Any change whose reply shows an `N entry(ies)` value - e.g. *"Set Comments to IU3 on the selection"* with a dictionary in its reply - then *"Show me the run record of that change."* Ctrl+Z after | the reply, then the record | the reply lists the entries under the count; the record has *entry ... <key>: <value>* lines right under *value ... N entry(ies)* | the record shows the count with no entry lines |

@@ -8,7 +8,7 @@
 
 ## Group DQ - structural coping, beam systems and supports, analytical model, areas, railings, parts, toposolids, carbon, CAD import, library search, family preview, geometry, beam openings (2026-10-12)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** DQ3a and DQ3b are struck and DQ3c is not: this file records DQ3a to DQ3c as run on 2026-11-13, Revit 2024, and `divide-parts` signed that day; the DQ3c measurement found a defect (row 5b-1515) instead of the refusal it expected. `divide-parts` went from version 2 to version 3 on 2026-11-20 and is DRAFT.
 
@@ -84,7 +84,7 @@ DRAFT: `divide-parts` v4. DEPRECATED, so nothing to prove: `place-areas` (now `P
 `create-area-boundary-lines` (`CREATE_ROOM_SEPARATION_LINES`), `add-toposolid-subdivision`
 (`EDIT_TOPOSOLID`), `report-element-geometry` (`MEASURE_ELEMENT_VOLUME`), `report-embodied-carbon`
 (`REPORT_MATERIAL_TAKEOFF`). `gap-fill-batch-7-2026-10-12.yaml` dry-runs `14 job(s): 9 ALREADY, 5 REFUSED`
-and carries the placeholder PROJECT-TITLE - do not run it.
+and its project title and area-plan points now read FILL IN, so every job is REFUSED until the owner types them.
 
 **DQ1 and DQ2 - Revit 2024, a job file.** Build "Heron Gap Fill Batch 7 Test" as that old file's header
 says; fill the seven `# OWNER:` lines (its title, a beam type, a railing type, the .dwg path), then:

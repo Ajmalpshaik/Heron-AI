@@ -7,7 +7,7 @@
 
 ## Group MP - Manage > Sheet Issues/Revisions and revision clouds - swap a sheet's last revision, read every cloud, move or delete clouds of one revision on chosen sheets, and check each sheet's revisions: `SET_SHEET_REVISIONS` fixed and widened, `LIST_REVISIONS` widened, `LIST_REVISION_CLOUDS`, `EDIT_REVISION_CLOUDS` (2026-11-07)
 
-**Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Proofs on main for the cards this group changed (2026-11-07, Test for Issue, Revit 2024): `set-sheet-revisions` v2, `list-revisions` v2, `list-revision-clouds` v1, `edit-revision-clouds` v1 - no version has moved since. MP2 to MP6 were already recorded as held in this file; they are struck. MP0, MP1 and MP7 are still owed.
 
@@ -51,7 +51,7 @@ revision be moved through the API - MP5 shows it.
 | ~~**MP4**~~ | *SET_SHEET_REVISIONS - D-30 pair, rolled back.* The job file's third job: Seq. A off S1, S2, S3, replaceWith Seq. B | **Row 5b-1463's case.** S3: Seq. A gone, Seq. B on, counted. S1 and S2 in `cloudDriven`, each line in `cloudsHolding` naming the cloud, a finding that Seq. B went on while Seq. A is still printed, **not counted** - `sheetsChanged 1`. Negative (S5): `notOnSheet`, nothing changed. Then once with `replaceWith` left out and attach false on the same three: the same `cloudDriven`, and version 1's answer for S3 **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** Run recorded in this file (row 5b-1463's case held after the fix); `set-sheet-revisions` is PROVEN at version 2 (2026-11-07, Test for Issue, Revit 2024) and has not moved. |
 | ~~**MP5**~~ | *EDIT_REVISION_CLOUDS - D-30 pair, rolled back.* The job file's fourth job | Positive: S1 and S2's Seq. A clouds on Seq. B; `sheetEffect` S2 "no longer prints Seq. A"; **S4's Seq. A cloud untouched**. Negative (fromRevision Seq. B): both skipped, nothing changed. Then once with Seq. A **issued**: whatever Revit says, named, and the whole call rolled back **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** Run recorded in this file (the issued case refused both clouds, nothing kept); `edit-revision-clouds` is PROVEN (2026-11-07, Revit 2024) and has not moved. |
 | ~~**MP6**~~ | *EDIT_REVISION_CLOUDS delete, rolled back.* action=delete on S2's cloud, first with `confirm=2`, then `confirm=1` | `confirm=2`: nothing deleted, `refused` naming 1. `confirm=1`: the cloud gone, its tag in `alsoDeleted`, `sheetEffect` S2 no longer prints Seq. A **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** Run recorded in this file (it found row 5b-1471, fixed); `edit-revision-clouds` is PROVEN (2026-11-07, Revit 2024). |
-| **MP7** | *The owner's whole job, through `try-once`, on the copy.* LIST_REVISIONS expectedLast, SET_SHEET_REVISIONS replaceWith on `lastDiffers`, LIST_REVISION_CLOUDS + EDIT_REVISION_CLOUDS on its `cloudDriven`, LIST_REVISIONS again | Every chosen sheet ends on Seq. B, the sheet kept on Seq. A still does; each change one entry in the undo list. Keep or Discard is the owner's |
+| **MP7** | *The owner's whole job, in the chat with *Ask to Keep* ON, on the copy.* LIST_REVISIONS expectedLast, SET_SHEET_REVISIONS replaceWith on `lastDiffers`, LIST_REVISION_CLOUDS + EDIT_REVISION_CLOUDS on its `cloudDriven`, LIST_REVISIONS again | Every chosen sheet ends on Seq. B, the sheet kept on Seq. A still does; each change one entry in the undo list. Keep or Discard is the owner's |
 
 **Run on 2026-11-07, every proof rolled back**, on the scrap test copy `Test for Issue` (Revit 2024, session 30316; not the
 job model), arranged as MP1 by proven capabilities and four steps by the owner's hand (the ticks on S1 and S3, the two sheet
@@ -61,3 +61,33 @@ Revit had rebuilt it - and held after the fix. MP5's issued case: Revit refused 
 signable negative ran in a blank family, as version 1's did. **All four signed by Ajmal PS and PROVEN the same day.** On Revit
 2024 only; Revit 2020, the owner's release for this job, is not run (MP0) - a `--release 2020` run, D-131. **MP7 is not run** -
 the owner's.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** All four cards are PROVEN on **Revit 2024** only
+(Test for Issue), so this group's runs are on **Revit 2020**: the job file reads `4 ALREADY` as it stands and `4 WOULD
+RUN` with `--release 2020` (dry run, 2026-12-09). `try-once` no longer applies to MP7 - it refuses a PROVEN card
+(`mcp/client/heron_bridge_client.py`, `cmd_try_once`) - so MP7 goes through the chat. Set `$env:HERON_CLIENT_ID =
+"heron-pc"` in PowerShell, in the Heron folder.
+
+- **MP0 - open, then a job (C, then J).** Revit 2020, *Changes* on. A saved test copy made in Revit 2020 (a 2024 file
+  will not open in 2020) - never the job model. **Name it `Test for Issue`** and make the blank family
+  `mp-negative-blank` (File > New > Family > Metric Generic Model, saved under `%TEMP%\heron-work`): the job file
+  pins `list-revisions` to those two titles. Arrange MP1, then
+  `python tools/batch-prove.py tools/jobs/revision-clouds-test-copy-2026-11-07.yaml --release 2020 --dry-run`, then
+  the same with `--release 2020 --session <2020 pid>` in place of `--dry-run`. **PASS:** `4 PASS`, each reading as
+  MP2 to MP5 did on 2024 (S4's cloud never listed or moved; S3 counted, S1 and S2 in `cloudDriven`). Then
+  `python brain/heron_validate.py review <card>@2020` for each, and `accept <card> --release 2020` only on your word.
+  **FAIL:** any other verdict - read its line before anything else.
+- **MP1 - arrange and KEEP (your hands).** On the 2020 copy: two revisions with descriptions *Revision 1* and
+  *Revision 2* (Seq. 1 and Seq. 2 - the job file names them so); sheets **S1 to S5**; S1 with Seq. 1 ticked AND one
+  Seq. 1 cloud in a plan placed on S1, with Comments, Mark and a cloud tag; S2 with one Seq. 1 cloud drawn on the
+  sheet only; S3 with Seq. 1 ticked only; S4 with one Seq. 1 cloud of its own; S5 with neither. Save. **PASS:**
+  Sheet Issues/Revisions shows both; S1 to S4's revision blocks show Seq. 1; S5's none.
+- **MP7 - your whole job, in a chat (C).** On the 2020 copy, *Ask to Keep* ON, one sentence at a time:
+  *"which sheets do not end on Seq. 2"*; *"swap Seq. 1 for Seq. 2 on sheets S1, S2 and S3"*; *"move the Seq. 1
+  revision clouds on S1 and S2 to Seq. 2"*; *"which sheets do not end on Seq. 2"* again. Press **Keep** on each
+  change. **PASS:** S1, S2 and S3 end on Seq. 2 and no longer print Seq. 1; S4 still ends on Seq. 1 with its cloud
+  untouched; each change asked Keep or Discard and is ONE entry in Revit's Undo list; the last answer lists only S4
+  and S5. **FAIL:** S4's cloud moved, a sheet among S1 to S3 still printing Seq. 1, or a change that took more than
+  one Undo.

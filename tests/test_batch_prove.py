@@ -676,6 +676,71 @@ def test_a_value_still_reading_fill_in_is_refused():
         shutil.rmtree(workspace, ignore_errors=True)
 
 
+def test_an_angle_bracket_placeholder_and_a_repeated_key_are_refused():
+    print("A <you> placeholder and a key written twice are refused (rows 5b-2210, 5b-2211)")
+
+    library = {"sample": FakeFragment("sample", [{"name": "found"}])}
+
+    def job(**over):
+        base = {"fragment": "sample", "setup": [],
+                "set": {"categoryName": "Ducts"},
+                "negative-set": {"categoryName": "Sheets"},
+                "write": False, "cross": None, "in": None, "negative-in": None,
+                "expect": None, "timeout": 60}
+        base.update(over)
+        return base
+
+    verdict, why = BP.job_refusal(job(set={"file": "C:/Users/<you>/a.rvt"}), library)
+    check(verdict == BP.REFUSED, "`<you>` in a value is refused (%s)" % verdict)
+    check(why and "sample" in why and "file" in why and "<you>" in why,
+          "and the refusal names the job, the key and the value: %s" % why)
+    for key in ("in", "negative-in"):
+        verdict, why = BP.job_refusal(job(**{key: "<project title>"}), library)
+        check(verdict == BP.REFUSED, "`<project title>` as `%s` is refused" % key)
+    verdict, why = BP.job_refusal(job(set={"rule": "a < b and c > d", "n": "x<5"}), library)
+    check(verdict is None, "THE CONTROL: a bare < or > is not a placeholder (%s)" % verdict)
+    verdict, why = BP.job_refusal(job(set={"loc": "Link.rvt : 2 : location <Not Shared>",
+                                           "pat": "<Solid fill>"}), library)
+    check(verdict is None, "THE CONTROL: Revit's own <Not Shared> / <Solid fill> are real values (%s)" % verdict)
+
+    workspace = tempfile.mkdtemp(prefix="heron-batch-")
+    try:
+        angle = os.path.join(workspace, "angle.yaml")
+        with io.open(angle, "w", encoding="utf-8") as fh:
+            fh.write(u"jobs:\n  - fragment: sample\n    set:\n"
+                     u"      file: C:/Users/<you>/a.rvt\n"
+                     u"    negative-set:\n      file: ZZZ\n")
+        report = os.path.join(workspace, "findings.json")
+        out = io.StringIO()
+        real, sys.stdout = sys.stdout, out
+        try:
+            BP.main([angle, "--dry-run", "--report", report])
+        finally:
+            sys.stdout = real
+        check("WOULD RUN" not in out.getvalue(), "the dry run does not say WOULD RUN")
+
+        twice = os.path.join(workspace, "twice.yaml")
+        with io.open(twice, "w", encoding="utf-8") as fh:
+            fh.write(u"defaults:\n  set:\n    a: 1\n"
+                     u"defaults:\n  set:\n    a: PROJECT-TITLE\n"
+                     u"jobs:\n  - fragment: sample\n")
+        jobs, problems = BP.read_jobs(twice)
+        check(jobs == [] and problems and "defaults" in problems[0]
+              and "twice" in problems[0],
+              "two `defaults:` blocks read no job, and the problem names the key: %s"
+              % problems)
+        nested = os.path.join(workspace, "nested.yaml")
+        with io.open(nested, "w", encoding="utf-8") as fh:
+            fh.write(u"jobs:\n  - fragment: sample\n    set:\n      a: 1\n      a: 2\n")
+        jobs, problems = BP.read_jobs(nested)
+        check(jobs == [] and problems and "`a`" in problems[0],
+              "a key written twice inside a job is refused too: %s" % problems)
+        code = BP.main([twice, "--dry-run"])
+        check(code == 1, "the dry run exits 1 on a repeated key (%s)" % code)
+    finally:
+        shutil.rmtree(workspace, ignore_errors=True)
+
+
 def test_a_job_with_no_negative_arrangement_is_refused():
     print("A job that would stop and wait at the keyboard is refused instead")
 
@@ -2001,6 +2066,21 @@ def test_a_card_is_not_sent_to_a_release_it_leaves_out():
         shutil.rmtree(workspace)
 
 
+def test_a_long_run_is_told_to_restart_revit():
+    """Row 5b-1110: about 110 jobs on one Revit 2020 filled its memory, the
+    last jobs failed and the chat crashed. Until what holds the memory is
+    found, a job file longer than the row's safe stretch says, before it
+    starts, to restart Revit part-way. A short one says nothing."""
+    print("A long run is told to restart Revit part-way (row 5b-1110)")
+    limit = BP.LONG_RUN_JOBS
+    check(BP.long_run_advice(limit) is None,
+          "a run of %d jobs adds no line" % limit)
+    line = BP.long_run_advice(limit + 1) or ""
+    check("5b-1110" in line and "restart Revit" in line,
+          "a run of %d jobs names the row and says to restart Revit (%r)" % (limit + 1, line))
+    check(str(limit) in line, "and says after how many jobs (%r)" % line)
+
+
 def main():
     for test in (test_unreadable_is_not_evidence_of_work,
                  test_a_flag_that_flips_is_evidence_and_one_that_does_not_is_not,
@@ -2031,11 +2111,13 @@ def main():
                  test_unattended_waits_and_stops_at_the_limit,
                  test_the_closer_closes_revits_memory_warning_and_nothing_else,
                  test_the_log_has_one_line_per_fragment,
+                 test_an_angle_bracket_placeholder_and_a_repeated_key_are_refused,
                  test_an_unattended_batch_logs_reports_and_hands_back_each_fragment,
                  test_a_run_that_would_replace_a_record_or_an_unsigned_draft_says_so_first,
                  test_the_three_jobs_with_a_negative_that_is_not_a_different_case_are_gone,
                  test_every_marker_is_still_what_its_source_prints,
-                 test_a_card_is_not_sent_to_a_release_it_leaves_out):
+                 test_a_card_is_not_sent_to_a_release_it_leaves_out,
+                 test_a_long_run_is_told_to_restart_revit):
         test()
         print("")
 

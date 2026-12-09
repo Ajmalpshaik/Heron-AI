@@ -7,7 +7,7 @@
 
 ## Group OZ - CREATE_SHEETS version 4, the sheets of a table and of typed numbers made by one card: CREATE_SHEETS_FROM_TABLE merged in, with D-193's three rules - DRAFT until proved (2026-11-21)
 
-**Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `create-sheets` is PROVEN at version 6 (signed 2026-11-26, Night Rig 1126, Revit 2020, commit fcc95933). The proof ran typed numbers only, as two placeholder sheets: negative `NoSuchTitleBlockAnywhere` refused with nothing created, positive 2 sheets made and rolled back. It did not run a table, a title block that exists, a refused name, a repeated number, 1,001 rows, a preview, a copy, a kept run, Revit 2025 or a chat. Only OZ2's negative leg is the same; nothing is struck.
 
@@ -19,10 +19,8 @@ version 4 and is DEPRECATED. Version 4 takes a `sheets` table beside `numbers` a
 moved whole, and holds three rules for both routes - [D-193](../decisions/D-193.md): a sheet whose number or name
 Revit refuses is TAKEN BACK and listed with Revit's words (this also mends [row 5b-1893](../fragment-issues/row-5b-1893.md));
 a number asked for twice makes NEITHER; at most 1,000 sheets in one call, typed numbers too. [D-183](../decisions/D-183.md)'s
-four choices hold for the table as they were. Its C# changed, so the card is **DRAFT** until this group is run and
-Ajmal PS signs (D-30); version 3's proof is kept on the card as the record. Until then *make a new sheet*,
-*duplicate these sheets* and *make the sheets from this Excel* leave `revit_change` (D-117) - the command line
-previews them, rolled back, and `try-once` runs them once. Written in a cloud container with no Revit; it compiles on
+four choices hold for the table as they were. Its C# changed, so the card was **DRAFT** until this group was run *(history - it is PROVEN at version 6 today; see Ready to run)*; version 3's proof is kept on the card as the record. While it was DRAFT, *make a new sheet*,
+*duplicate these sheets* and *make the sheets from this Excel* left `revit_change` (D-117); today they run through it with Keep or Discard. Written in a cloud container with no Revit; it compiles on
 2020 to 2027 (`tools/check-fragments-compile.py`, 2026-11-21). **Nothing here has run in Revit.**
 
 **Group MY's checks are carried here.** [Group MY](group-my.md) asked them of `CREATE_SHEETS_FROM_TABLE`; the same
@@ -51,13 +49,13 @@ and `< /dev/null`, in PowerShell in the Heron folder; the long ones are written 
 | **OZ6** | *D-193 rule 3 - 1,001 is refused whole, both routes.* The OZ6 lines below | Typed: notCreated one line *"1001 sheet numbers were given; one call makes at most 1000 sheets. Split the list. Nothing was created."*; the table: *"The table has 1001 rows; one call makes at most 1000 sheets ..."* in notCreated and findings; **created empty, the sheet count unchanged**. **Fails on version 3**, which made 1,001 typed sheets (rolled back). **And the limit itself is allowed** (added 2026-11-21): exactly 1,000 typed numbers with previewOnly true - preview lines for all 1,000, findings *"... 1000 of 1000 number(s) would be made"*, nothing kept |
 | **OZ7** | *Previews, both routes* (MY4). OZ2's and OZ3's positives with previewOnly true - the OZ7 lines below | **Nothing new in the Project Browser.** Typed: preview two lines *"... on <the title block>: would be made"*, findings *"PREVIEW - nothing was kept. 2 of 2 number(s) would be made"*. Table: three lines with each value, findings *"PREVIEW - nothing was kept. 3 of 3 row(s) would be made as sheets, 8 value(s) set"* |
 | **OZ8** | *What is refused before anything, and the copy job.* (a) the table and numbers both given, then the table and names "Typed Name" given without numbers; (b) one sheet selected, numbers left out, numberSuffix "-COPY", previewOnly true; (c) the same without previewOnly; (d) **the copy job's negative** (added 2026-11-21: version 3's proof ran typed numbers only) - make a sheet BY HAND numbered as the source's number + "-COPY" (Revit's own New Sheet), then (c) again on the same source; Ctrl+Z the hand-made sheet afterwards - the OZ8 lines below | (a) notCreated *"Both a table of sheets (sheets) and typed sheet numbers (numbers) were given ... Nothing was created."*, then the same naming *"typed names (names)"* - the names never silently ignored; created empty both times. (b) created empty, the source in notDuplicated, notCreated saying a copy run is not previewed. (c) one copy, numbered as its source + "-COPY", on its source's title block, no views on it - version 3's copy job unchanged. (d) the "-COPY" number in numberTaken, the source in notDuplicated, created empty and **the sheet count unchanged** - no orphan sheet under a number Revit picked |
-| **OZ9** | *The register read in a chat* (MY2). In Excel, a sheet list: Sheet Number, Sheet Name, Drawn By, Checked By, Discipline, Issue Date (a real Excel date), Heron Stamp; rows OZ-501 to OZ-503 as the job file's table, one row OZ-504 with Heron Stamp "Yes"; a blank row; a row with a name and no number; OZ-505 twice. Save as .xlsx, and again as CSV UTF-8 and as plain CSV. `heron_sheet_list` on each, in a chat | Each read with the same sheets; the blank row skipped; the row with no number and OZ-505 listed, neither OZ-505 passed; Issue Date as 2026-..-..; the answer names **CREATE_SHEETS** and `create-sheets`, never the retired card, and - the card DRAFT - the command-line preview and try-once, not revit_change. An .xls of the same refused with how to save it |
+| **OZ9** | *The register read in a chat* (MY2). In Excel, a sheet list: Sheet Number, Sheet Name, Drawn By, Checked By, Discipline, Issue Date (a real Excel date), Heron Stamp; rows OZ-501 to OZ-503 as the job file's table, one row OZ-504 with Heron Stamp "Yes"; a blank row; a row with a name and no number; OZ-505 twice. Save as .xlsx, and again as CSV UTF-8 and as plain CSV. `heron_sheet_list` on each, in a chat | Each read with the same sheets; the blank row skipped; the row with no number and OZ-505 listed, neither OZ-505 passed; Issue Date as 2026-..-..; the answer names **CREATE_SHEETS** and `create-sheets`, never the retired card, and - the card PROVEN at version 6 - `revit_change` with Keep or Discard, not try-once. An .xls of the same refused with how to save it |
 | **OZ10** | *Columns, kinds of value, rows Revit refuses* (MY5, MY6, MY7). OZ9's .xlsx table through the tool (its exact value), titleBlockName as OZ1 recorded, rolled back; then the same with a column naming a title block INSTANCE parameter (record which; if none, add a text label parameter to a copy of the family), one naming a TYPE parameter, "Current Revision", a misspelt "Discipln", a "maybe" in Heron Stamp, a row with MY1's existing number, and a hand-made value with an unencoded "\|" in a name | The instance column in columnsMatched *"the title block instance's parameter"*; the type column in columnsNotWritten *"the title block TYPE"*, the type's value in Edit Type unchanged; Heron Stamp ticked on OZ-504; "maybe" in valuesNotSet with its sheet made (D-183); "Discipln" in columnsUnmatched; "Current Revision" in columnsNotWritten as read-only; the existing number in numberTaken naming the sheet holding it; the unencoded "\|" refused before anything is made. **Record** whether findings say a title block was *"found only after a regeneration"* - never: the scoped collector needs none and the fallback can go; always: its cost is OZ13's; and whether the title block shows Issue Date as the office expects |
-| **OZ11** | *Kept, through `try-once`, on the modeller's yes* (MY9) - version 4's ONE run (D-119). The OZ11 line below: the table OZ-801 to OZ-803 and one row OZ-804 with a name Revit refused in OZ4, on the saved copy, the Project Browser in view | Keep or Discard. Look: three sheets, the title block drawn, Drawn By and Checked By in the title block's labels; OZ-804 in notCreated with Revit's words and NO sheet for it; one Ctrl+Z (before Keep) takes all three away |
+| **OZ11** | *Kept, in the chat with *Ask to Keep* ON, on the modeller's yes* (MY9) - version 4's ONE run (D-119). The OZ11 line below: the table OZ-801 to OZ-803 and one row OZ-804 with a name Revit refused in OZ4, on the saved copy, the Project Browser in view | Keep or Discard. Look: three sheets, the title block drawn, Drawn By and Checked By in the title block's labels; OZ-804 in notCreated with Revit's words and NO sheet for it; one Ctrl+Z (before Keep) takes all three away |
 | **OZ12** | *What Revit posts at the commit* (MY13) - read off OZ11's run | **Record** whether any warning or error appears as the call is kept. None: "taken back alone" holds in practice. One that undoes the call: the WHOLE call rolled back, one undo, nothing kept, and Revit's words in the answer - the card says that is what happens; record which row causes it |
 | **OZ13** | *Time against the run clock* (MY8, MY12). The office's own sheet register (100 rows or more) and two made registers through `heron_sheet_list`, 300 rows and 1,000 rows, each with Drawn By, Checked By, Discipline and one title block INSTANCE column: previewOnly true, then made, rolled back. On the command line a 1,000-row value is refused as too long for one command - run 300 there, and 1,000 once the card is PROVEN or through the bridge client's `validate` with the value from a job file | **Record the seconds** for each, and the findings line *"found only after a regeneration"* (how many). Against `HeronRunClock`'s 60 seconds (`revit.operationTimeoutSeconds`): above about 45 s for 1,000 rows, the ceiling of 1,000 is for the owner to lower. Every row accounted for: made, or in notCreated with its reason |
 | **OZ14** | *Revit 2025 or later* (MY10). The copy upgraded in Revit 2025, 2026 or 2027: OZ2's and OZ3's pairs and OZ10's first run, rolled back | As on 2020 - the Yes/No column recognised by its spec on 2025+, the same values set |
-| **OZ15** | *The whole method in a chat* (MY11). *"make the sheets from this Excel: <OZ9's .xlsx>"*, then *"make a new sheet OZ-901 called HERON CHAT on <the title block>"*, in a chat with Heron *(Re-pointed again 2026-11-26: [D-203](../decisions/D-203.md) removed `model` as well, so the PC ranks on `lexical`, the one search every PC and CI share - the run owed is on `lexical`, and its search half is the same answer in any checkout of the same commit.)* | The host calls `heron_method` for `sheets-from-excel`, reads the file with `heron_sheet_list`, puts the file's problems and the missing title block to the modeller, runs `FIND_SHEETS` with the numbers, and - while the card is DRAFT - says no chat tool runs it: the preview on the command line (`fragment create-sheets ... --write`, rolled back), the creation through `try-once` on the modeller's ask; never through another tool, never `create-sheets-from-table`. The second sentence reaches `CREATE_SHEETS` and is refused by `revit_change` as DRAFT, in words. Then, on the owner's PC (`model` - re-pointed 2026-11-26: this row asked for model with the re-ranker, and [D-201](../decisions/D-201.md) removed it), `heron_lookup` of *"which sheets are in this excel file"*, *"what is in this sheet list spreadsheet"* and *"which columns of the sheet list match sheet parameters"*: **record** where each lands - none may be `CREATE_SHEETS`. On lexical and model the second reaches it since the merge ([row 5b-1937](../fragment-issues/row-5b-1937.md)); the re-ranker that last clause asked about is removed ([D-201](../decisions/D-201.md)), so nothing is owed on it |
+| **OZ15** | *The whole method in a chat* (MY11). *"make the sheets from this Excel: <OZ9's .xlsx>"*, then *"make a new sheet OZ-901 called HERON CHAT on <the title block>"*, in a chat with Heron *(Re-pointed again 2026-11-26: [D-203](../decisions/D-203.md) removed `model` as well, so the PC ranks on `lexical`, the one search every PC and CI share - the run owed is on `lexical`, and its search half is the same answer in any checkout of the same commit.)* | The host calls `heron_method` for `sheets-from-excel`, reads the file with `heron_sheet_list`, puts the file's problems and the missing title block to the modeller, runs `FIND_SHEETS` with the numbers, and creates the sheets through `revit_change` (`CREATE_SHEETS`, PROVEN at version 6) with Revit's Keep or Discard; never through another tool, never `create-sheets-from-table`. The second sentence reaches `CREATE_SHEETS` the same way and asks Keep or Discard. Then, on the owner's PC (`model` - re-pointed 2026-11-26: this row asked for model with the re-ranker, and [D-201](../decisions/D-201.md) removed it), `heron_lookup` of *"which sheets are in this excel file"*, *"what is in this sheet list spreadsheet"* and *"which columns of the sheet list match sheet parameters"*: **record** where each lands - none may be `CREATE_SHEETS`. On lexical and model the second reaches it since the merge ([row 5b-1937](../fragment-issues/row-5b-1937.md)); the re-ranker that last clause asked about is removed ([D-201](../decisions/D-201.md)), so nothing is owed on it |
 
 ### The command lines, by row
 
@@ -124,10 +122,63 @@ python mcp/client/heron_bridge_client.py fragment create-sheets --write --set "n
 python mcp/client/heron_bridge_client.py fragment create-sheets --write --set "numberSuffix=-COPY"
 ```
 
-**OZ11** - the one kept run, on the modeller's yes in the chat (D-119); use the name OZ4 found Revit refuses:
+**OZ11** - the one kept run, on the modeller's yes in the chat with *Ask to Keep* ON (`revit_change` - `try-once` refuses a PROVEN card; D-119 is the old one-run rule); ask for these values, using the name OZ4 found Revit refuses:
 
 ```text
-python mcp/client/heron_bridge_client.py try-once create-sheets
+create-sheets
   --set "sheets=Sheet Number|Sheet Name|Drawn By|Checked By;OZ-801|HERON KEPT 1|AP|JS;OZ-802|HERON KEPT 2|AP|JS;OZ-803|HERON KEPT 3|AP|JS;OZ-804|HERON BAD:NAME|AP|JS"
   --set "titleBlockName=A1 metric"
 ```
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** `create-sheets` is PROVEN at **version 6** on
+**Revit 2020** (Night Rig 1126); the rows above were written for version 4, DRAFT. So on 2020 the job file reads
+`1 ALREADY` and nothing here is a batch job or a signature - every row is a check you run and read, and its result is
+written on the row. Two things changed since the rows were written: `try-once` refuses a PROVEN card
+(`mcp/client/heron_bridge_client.py`, `cmd_try_once`), so OZ11's kept run goes through the chat; and a chat now RUNS
+the card through Keep or Discard - OZ9's and OZ15's *"while the card is DRAFT ..."* no longer describe what a pass
+looks like. Model: the saved scratch copy of Project1, Revit 2020. Set `$env:HERON_CLIENT_ID = "heron-pc"` in
+PowerShell, in the Heron folder. In every line, type OZ1's title block where it says `A1 metric`.
+
+- **OZ0 - open (your hands).** Revit 2020, the scratch copy, *Changes* on. **PASS:** the title bar names the copy.
+- **OZ1 - arrange and keep (your hands).** As the row says; write the title block (Family: Type) and one existing
+  sheet number on this row. **PASS:** both parameters in a sheet's Properties.
+- **OZ2 - typed pair (C).** The OZ2 line under *The command lines, by row*. **PASS:** negative refused, nothing made;
+  positive 3 sheets OZ-101 to OZ-103 with their names, notCreated empty (rolled back). **FAIL:** a sheet made in the
+  negative, or fewer than three in the positive.
+- **OZ3 - the table pair (C).** By hand, one line: `python mcp/client/heron_bridge_client.py validate --out
+  brain/proof-drafts/runs/create-sheets-oz3.json --write` with the job file's `set:` and `negative-set:` values (the
+  dry run with `--release 2025` prints the whole line; drop `--release` and change only `--out`). **PASS:** as the
+  row - negative nothing made; positive three sheets, valuesSet 8, the three columns matched. Nothing to sign.
+- **OZ4 to OZ8 (C).** Each row's lines under *The command lines, by row*, rolled back. **PASS:** exactly the row's
+  *Pass looks like* - above all, NO sheet left for a refused name (OZ4), neither sheet for a number given twice (OZ5),
+  nothing made for 1,001 (OZ6), nothing new in the Project Browser for a preview (OZ7), no orphan "-COPY" sheet (OZ8
+  (d)). Write Revit's own words for OZ4 on the row. **FAIL:** a sheet Revit named by itself, or anything made where
+  the row says nothing.
+- **OZ9 - the register read (C).** Make the Excel files as the row says. In a chat: *"which sheets are in this excel
+  file: <full path of the .xlsx>"*, then the same for each CSV and the .xls. **PASS:** the same sheets each time, the
+  blank row skipped, the row with no number and OZ-505 named and not passed, Issue Date as 2026-..-.., the .xls
+  refused with how to save it; the answer names `CREATE_SHEETS`, never `create-sheets-from-table`. **FAIL:** OZ-505
+  passed on, or the retired card named.
+- **OZ10 - columns and values (C).** The row's runs, rolled back, with OZ9's .xlsx table. **PASS:** the row's list.
+  Write down the instance and type parameter used, and whether findings ever say *"found only after a
+  regeneration"*.
+- **OZ11 - the one kept run (C).** *Ask to Keep* ON. An Excel of four rows (Sheet Number, Sheet Name, Drawn By,
+  Checked By): OZ-801 to OZ-803 *HERON KEPT 1* to *3*, *AP*, *JS*, and OZ-804 with the name Revit refused in OZ4. In
+  the chat: *"make the sheets from this Excel: <full path>"* on OZ1's title block, then **Keep**. **PASS:** three
+  sheets with the title block drawn and Drawn By and Checked By in its labels; OZ-804 named with Revit's words and NO
+  sheet; ONE Ctrl+Z takes all three away (Ctrl+Y puts them back). **FAIL:** a sheet for OZ-804, or a Ctrl+Z that
+  leaves some behind.
+- **OZ12 - read off OZ11 (C).** **Record** any warning or error Revit showed as the call was kept. None: write so.
+- **OZ13 - time (C).** As the row says; the 1,000-row run is allowed now the card is PROVEN. **Record the seconds**
+  for each. **FAIL:** a row unaccounted for, or a run past 60 s.
+- **OZ14 - Revit 2025 or later (X).** Not on your PC as of 2026-12-03 (header of
+  `tools/jobs/draft-night-e-revit2025plus-2026-12-03.yaml`). Once it is: the copy upgraded, then
+  `python tools/batch-prove.py tools/jobs/create-sheets-oz-2026-11-21.yaml --release 2025 --session <pid>` (dry run
+  2026-12-09: `1 WOULD RUN`), OZ2's line and OZ10's first run.
+- **OZ15 - the whole method in a chat (C).** *"make the sheets from this Excel: <OZ9's .xlsx>"*, then *"make a new
+  sheet OZ-901 called HERON CHAT on <the title block>"*. **PASS now:** the host follows `sheets-from-excel`, reads the
+  file, puts its problems and any missing title block to you, checks the numbers with `FIND_SHEETS`, and makes the
+  sheets through `CREATE_SHEETS` behind Keep or Discard - never another card; press **Discard** both times. Then
+  `heron_lookup` of the row's three questions: **PASS:** none lands on `CREATE_SHEETS` - write where each lands.

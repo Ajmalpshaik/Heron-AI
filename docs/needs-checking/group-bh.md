@@ -8,7 +8,7 @@
 
 ## Group BH - D-59's third batch: seven more reading tools look inside linked models when asked (2026-09-28)
 
-**Tracked as GitHub issue [#991](https://github.com/Ajmalpshaik/Heron-AI/issues/991) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Written at version 2 of each card (2026-09-29). Every proof on a live card here ran with `includeLinks` false (`linkDocs 0`), so none read a linked model, which is what this group exists to check. Moved on since: `check-sleeve-size` v3 (DRAFT), `find-clashes` v4 (PROVEN 2026-11-02), `select-by-electrical-circuit` v4, `report-mep-pressure-drop` v3, `report-level-elevations` v8 (DRAFT). `audit-mep-openings` and `check-category-mismatch` are still version 2 (PROVEN, host-only). Nothing is struck.
 
@@ -51,6 +51,14 @@ DRAFT, or says nothing has run in Revit, that was true when it was written and i
 card. Whether BH1 to BH7 were what that proof ran is NOT sorted here: for the owner.
 
 ### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+`Snowdon-scratch_ajmal.al` (a scratch copy), Revit 2024, BE1 passed first. Every card here is PROVEN on its host-only run, so `batch-prove` says ALREADY: run each row in the chat with `revit_read` - a read, nothing to Keep. Check in Manage Links that the link is Loaded, and in the 3D view used that it is visible.
+
+- **Each row, twice:** the row's sentence *with* "**including linked models**" (e.g. *"audit these MEP openings including linked models"*), then the same without it. **Pass:** the host answer (`elements` and its counts) **the same both times**, and with links a `linkedMatches` line per link as the row says. **Fail:** a linked element selected or carried, or the host answer changed.
+- **The negative:** the same sentence in a model with no links (checked in Manage Links). **Pass:** no `linkedMatches` line, `linksSearched` 0.
+- **Record** each link's line word for word in the row, beside what the link itself shows (its schedule, tab-picked element or plan dimension).
 
 *Written 2026-12-09 (J10, a cloud session, no Revit; nothing was run).* Every card in this group is PROVEN host-only, so
 `batch-prove` answers `ALREADY` and no job file can carry these rows: the linked half is read **in a chat**, by eye.

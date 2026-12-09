@@ -2,6 +2,9 @@
 # CREATE_SHAPED_STAIRS version 2 (the stair by sketch), built 2026-11-02 in a
 # cloud session with no Revit. NOT RUN.
 #
+# A card here that is already PROVEN makes the dry run say ALREADY and send nothing: add
+# `--release <year>` for a release its proof does not name (D-131), and the dry run says WOULD RUN.
+#
 #     python tools/batch-prove.py tools/jobs/rebar-shape-symbols-sketch-stair-mn-2026-11-02.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/rebar-shape-symbols-sketch-stair-mn-2026-11-02.yaml
 #
@@ -52,7 +55,7 @@ jobs:
     in: "Heron MN Rebar"
     expect: placed
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     setup-set:
       categoryName: "Structural Path Reinforcement"

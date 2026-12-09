@@ -7,7 +7,7 @@
 
 ## Group MY - the sheets of a spreadsheet sheet register made in one call, on their title block, with Drawn By, Checked By and the other columns filled in: `CREATE_SHEETS_FROM_TABLE`, the `heron_sheet_list` tool and the `sheets-from-excel` method (2026-11-09)
 
-**Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `CREATE_SHEETS_FROM_TABLE` was retired into `CREATE_SHEETS` version 4 on 2026-11-21 (commit daed1717, D-193) and is DEPRECATED. This file says at its top that *nothing more is run from this file*, and Group OZ says which OZ row carries each MY row (MY1 and MY2 in OZ1 and OZ9, MY3 in OZ3, MY4 in OZ7, MY5 to MY7 in OZ10, MY8 and MY12 in OZ13, MY9 in OZ11, MY10 in OZ14, MY11 in OZ15, MY13 in OZ12, MY0 in OZ0). All fourteen MY rows are therefore closed here as not passed; the checks themselves are still owed in Group OZ.
 

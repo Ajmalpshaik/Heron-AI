@@ -8,7 +8,7 @@
 
 ## Group RX - MOVE_ANNOTATION version 4: a model element refused, naming MOVE_ELEMENTS - DRAFT until proved (2026-12-03)
 
-**Tracked as GitHub issue [#1690](https://github.com/Ajmalpshaik/Heron-AI/issues/1690) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-2026](../fragment-issues/row-5b-2026.md), the owner's answer on issue [#917](https://github.com/Ajmalpshaik/Heron-AI/issues/917) (Ajmal PS, 2026-12-03:
 *"Refuse model elements and name Move Elements. The tool's name and purpose say annotation."*). On 2026-11-24,

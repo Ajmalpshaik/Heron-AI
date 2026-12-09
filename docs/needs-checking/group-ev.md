@@ -8,7 +8,7 @@
 
 ## Group EV - what a write changed, counted from Revit's own DocumentChanged, and the run record that keeps every id (2026-10-17)
 
-**Tracked as GitHub issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Two family builds on 2026-10-09 carried 322,725 characters of `revit_change` replies back into the
 chat, about 70% of it repeated: the fragment's helpers and the same KEPT paragraph, word for word
@@ -52,7 +52,7 @@ restarted for the server. Every row on a **scratch copy**, never a working model
 | # | Run | Look for |
 |---|---|---|
 | ~~**EV1**~~ | Inner commits inside a group. — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | The reply's `changed:` line counts at least one added element under `Text Notes` and the… |
-| **EV2** | A setup step's commits, counted apart. On a test copy of `test projject`, prepared as the job file's header says: `python tools/batch-prove.py tools/jobs/set-curtain-wall-grid-test-projject-2026-09-24.yaml --session <pid>` (both legs roll back). **Changed 2026-10-17:** this row named the revision renumber job, whose `create-revision` setup step `validate` now refuses ([row 5b-917](../fragment-issues/section-5b-rows-901-925.md)); its revision is made by hand now, so it has no setup step that changes the model | Read the newest records with `heron_run_record`: the positive leg's record lists the wall `create-wall` made as `setup added` and the change `set-curtain-wall-grid` made as `fragment modified`, and its verdict says setup steps are *counted apart under changes*. **FAIL:** the setup's wall listed under `fragment` - the transaction name did not carry `label - stepName` as RunSetupSteps sets it |
+| **EV2** | A setup step's commits, counted apart. On a test copy of `test projject`, prepared as the job file's header says: the one `validate` line in this group's *Ready to run (2026-12-09)* block below (both legs roll back). The job file `tools/jobs/set-curtain-wall-grid-test-projject-2026-09-24.yaml` is not used: `set-curtain-wall-grid` is PROVEN version 4, so `batch-prove` answers ALREADY and sends nothing. **Changed 2026-10-17:** this row named the revision renumber job, whose `create-revision` setup step `validate` now refuses ([row 5b-917](../fragment-issues/section-5b-rows-901-925.md)); its revision is made by hand now, so it has no setup step that changes the model | Read the newest records with `heron_run_record`: the positive leg's record lists the wall `create-wall` made as `setup added` and the change `set-curtain-wall-grid` made as `fragment modified`, and its verdict says setup steps are *counted apart under changes*. **FAIL:** the setup's wall listed under `fragment` - the transaction name did not carry `label - stepName` as RunSetupSteps sets it |
 | **EV3** | On a group's rollback. The same run as EV2 | Each leg's reply says *NOTHING WAS KEPT* and its counts are what the job did before the rollback - the revision listed as added, not deleted; the model holds no revision `HERON PROOF later` afterwards. **FAIL:** an element listed as deleted that the job added - the rollback's own event was counted, so `Describe` did not seal before `SafeRollBack(group)` |
 | **EV4** | An edit-scope fragment's own transactions (D-112). On a scratch copy with a level pair: `revit_change` capability `CREATE_STAIRS`, the values its card asks for | `changed:` counts the stair and its runs and landings under the fragment - the transactions the fragment opened itself are not its setup's. **FAIL:** *not counted* while the stair exists - the event did not reach an edit scope's commits; say so on row 5b-407 |
 | ~~**EV5**~~ | Categories read before Assimilate. EV1's and EV4's replies | Real category names in `changed:` - `Text Notes`, `Stairs` - not every element under `(no category)`. **FAIL:** everything under `(no category)` with elements that plainly have one - `GetElement` or `Category` could not be read with the group still open, and the read has to move **Struck 2026-11-13:** PASSED - the verdict is in this file's *The 2026-10-18 run*, which records it run and passed. |
@@ -84,7 +84,7 @@ reply - every one is in the record."*
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. Scratch copies only.
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. Scratch copies only.
 
 **EV2 and EV3's command, as the row writes it, no longer runs:** `set-curtain-wall-grid` is PROVEN version 4, and `python tools/batch-prove.py tools/jobs/set-curtain-wall-grid-test-projject-2026-09-24.yaml --dry-run` answers `1 job(s): 1 ALREADY` (2026-12-09). The same arrangement run as one `validate` - the job file's setup chain and values, both legs rolled back:
 

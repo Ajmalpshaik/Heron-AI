@@ -7,7 +7,7 @@
 
 ## Group BX - a stair between two levels, and the opening over it, through Revit's stair edit mode (2026-10-03)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **The owner's PC, Revit 2024, on a SAVED COPY of Project2.** Asked for in the school chat on 2026-10-03 -
 *"make the stair also"* - when no tool in the library could make a stair:
@@ -35,6 +35,14 @@ reference assemblies of all eight. **The new add-in has not been in a Revit.** T
 | **BX8** | **Version 3 names the railings in its answer** ([5b-455](../fragment-issues/section-5b-rows-451-475.md)): BX2 and BX5 again on `CREATE_STAIRS` version 3, each first as a PREVIEW - which runs it and rolls all of it back (D-112) - and only then kept on the saved test copy; then BX3. Read the answer's `railings` and its findings, then count as BX7 does. Compiled for 2020 to 2027 on 2026-10-13. **The preview half ran 2026-10-13 on Revit 2020** (Project1, rolled back, nothing kept - [5b-455](../fragment-issues/section-5b-rows-451-475.md)): the U and the straight stair each named 2 railings of type `1100mm`, and a refused stair named none. **The kept run is still owed** | BX2 and BX5: `railings` holds as many ids as BX7 counts, and they are the same railings, each hosted by the stair - 2 on Revit 2020.2; one finding reads *"Revit added 2 railings of type '<the model's default stair railing type>' with the stair"*. BX3: refused as before, `railings` empty and no finding beginning "Revit added". If 2024 is not at hand, Project1 on Revit 2020.2 with `Cast-In-Place Stair`, where 5b-455 measured two railings of type `1100mm`, is the same check |
 
 ### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Revit 2024 on a **saved copy of Project2** (or Project1 on 2020.2, as BX8 allows). `CREATE_STAIRS` is PROVEN v4 - run in the chat.
+
+1. **BX2** - *"make a Monolithic Stair from Level 1 to Level 2: U shape, 1500 mm runs, entry north, first run east, start offset 1500, and cut the opening in the slab above"*. **Look at:** 3D and a section. **Pass:** 23 risers of 173.9 mm (12 + 11), two runs, a landing at the south end, an opening in the Level 2 slab. Then **Keep** and **one Ctrl+Z** - **Pass:** stair, railings and opening all gone. **Fail:** no opening, or Ctrl+Z needs more than one press.
+2. **BX7** - after BX2 is kept (before its Ctrl+Z), in a 3D view: *"select all railings"*. **Look at:** each railing's type and host in Properties. **Record** how many and what type; **Pass:** made with the stair, hosted by it.
+3. **BX8** - BX2 and then a straight stair (*"entry south, first run centre, 1200 mm, start offset 300, no opening"*): read the answer's `railings`. **Pass:** as many ids as BX7 counts, and a finding *"Revit added 2 railings of type '...' with the stair"*. Keep each on the saved copy. Then a stair with type *Spiral Feature Stair* - **Pass:** refused, `railings` empty, no *"Revit added"* finding.
 
 Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
 

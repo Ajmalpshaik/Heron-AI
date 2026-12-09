@@ -76,7 +76,7 @@ PROOF*, and Vertical and Horizontal Grid set to Fixed Distance 1500 in Type Prop
 | # | Run | Look for |
 |---|---|---|
 | **JI0** | The rig, by hand | Project1 saved as *Heron JI Panels.rvt*; nothing selected; Level 2's elevation read off an elevation view, for JI6 |
-| **JI1** | *The kept run.* JI0's hand-made wall selected - the wall itself, Tab to it - an elevation of it in front; `panelTypeName=System Panel: Solid`, `whichPanels=bottom row` - once through `try-once`, on the owner's yes | Revit redraws the elevation with the bottom six panels solid and asks Keep or Discard. Keep: `changed` 6, `layout` 2 rows and 6 columns of 1500; one Ctrl+Z takes it back as one entry. Discard leaves nothing. A kept run is the positive half of the proof (D-120) |
+| **JI1** | *The kept run.* JI0's hand-made wall selected - the wall itself, Tab to it - an elevation of it in front; `panelTypeName=System Panel: Solid`, `whichPanels=bottom row` - once in the chat with *Ask to Keep* ON, on the owner's yes (`revit_change`) | Revit redraws the elevation with the bottom six panels solid and asks Keep or Discard. Keep: `changed` 6, `layout` 2 rows and 6 columns of 1500; one Ctrl+Z takes it back as one entry. Discard leaves nothing. A kept run is the positive half of the proof (D-120) |
 | **JI2** | *The batch positive, rolled back.* The job file | `chosen` 6, `changed` 6, `differs` and `skipped` empty; `measured` Before 12 x *System Panel: Glazed* - the copy's own panel, read and not assumed - and After 6 x Glazed, 6 x Solid; the class Revit gives *System Panel: Solid*; the pinned and new-id counts written down here |
 | **JI3** | *Negative.* The job file's second leg: the same request on a BASIC wall | `changed` 0, refused *"None of what is selected is a curtain wall"*, `layout` and `measured` empty |
 | **JI4** | *A wall as the infill.* JI2 with `panelTypeName=Basic Wall: Generic - 200mm`, `whichPanels=top row` | `changed` 6; After 6 x *Basic Wall: Generic - 200mm*; how many came back with a new id - **not known** which |
@@ -100,3 +100,39 @@ calls a card named here DRAFT, or says nothing has run in Revit, that was true w
 as a statement about the card. Whether JI0 to JI14 were what that proof ran is NOT sorted here: for the owner.
 
 **JI12, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed - PASSED.** The three declared sentences reach `SET_CURTAIN_PANEL_TYPE` by identity; *"make these curtain panels glazed"* and *"swap the curtain panel to a door panel"* reach it first by ranking; *"which panel types are on this wall"* reaches `REPORT_CURTAIN_ELEMENTS` by identity and *"what curtain panel is this"* reaches it first - no question reaches this write. *"draw a curtain wall"* lands on `REPORT_CURTAIN_WALL_TYPE` (a read). `test_routing_phrases.py` was not run on its own here; it is `ok` in the same night's clean `check-gaps` run on origin/main at c013e7987.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Owed: JI0 to JI11.
+`set-curtain-panel-type` is PROVEN at version 1 on Revit 2024 and has not moved, so these are Revit 2020 runs:
+the batch with `--release 2020`, the rest rolled back by hand or through the chat. `try-once` refuses a PROVEN
+card, so JI1's kept run goes through the chat with **Ask to Keep on**. Every command with `HERON_CLIENT_ID=heron-pc`
+and `--session <pid>` when two Revits are open.
+
+- **JI0 - by hand.** Make the rig as the text above says, *Heron JI Panels.rvt*; nothing selected; read Level 2's
+  elevation off an elevation view. Then check the panel type name: select one panel of any curtain wall, read its
+  Type Selector. If it is not *System Panel: Solid*, every `panelTypeName` below uses the name Revit shows.
+- **JI2 and JI3 - the batch, Revit 2020.** [`tools/jobs/set-curtain-panel-type.yaml`](../../tools/jobs/set-curtain-panel-type.yaml)
+  (version 1, the card's current one): `python tools/batch-prove.py tools/jobs/set-curtain-panel-type.yaml --release 2020 --dry-run`,
+  then with `--session <pid>`. Dry run 2026-12-09: *1 job(s): 1 WOULD RUN*. **Pass/fail:** as the JI2 and JI3 rows.
+  Sign only with `accept set-curtain-panel-type --release 2020`.
+- **JI4, JI5, JI6, JI9 - rolled back, by hand.** Copy the `validate ...` line the dry run above prints, change
+  `--out` to `"%TEMP%\heron-work\group-ji\<row>.json"` (so no proof draft is written), and change only:
+  JI4 `whichPanels=top row` and `panelTypeName=Basic Wall: Generic - 200mm`; JI5 `whichPanels=column 2`, then
+  `whichPanels=row 1 column 3`; JI6 `height=6000` and `whichPanels=floor lines`; JI9 `panelTypeName=System Panel: Glazed`
+  and `whichPanels=all`. **Pass:** each row's *Look for*. **Fail:** any other count, or a change kept.
+- **JI8 - refusals, rolled back.** The same line, one run each with the row's seven values. For the last case,
+  select ONE panel of the JI0 wall (Tab to it) and type in the chat: *"change this curtain wall's bottom row to
+  solid panels"*. **Pass:** each refused, `changed` 0, the panel case naming `CHANGE_ELEMENT_TYPE`.
+- **JI1 - chat, Keep box.** Ask to Keep **on**. The JI0 wall selected (Tab to the wall itself), its elevation in
+  front. Type: *"change the bottom row of panels on this curtain wall to System Panel: Solid"*. **Look at:** the
+  elevation redraws with the six bottom panels solid. **Pass:** Keep - `changed` 6, `layout` 2 rows and 6 columns
+  of 1500; one Ctrl+Z puts all six back. **Fail:** another row changed, or two Ctrl+Z needed.
+- **JI7 - chat.** After JI1 is undone: load a curtain wall door family (the owner's choice). Select the wall and
+  type: *"change the panel in row 1 column 3 to <the door type>"*, then *"change row 1 column 3 back to System Panel:
+  Glazed"*. **Pass:** `changed` 1 both times; write down the class `measured` gives the door type.
+- **JI10 - read only.** From JI1, JI2 and JI4's answers, write the pinned count and the new-id count here.
+- **JI11 - needs two users.** NOT READY: no central model is named. Left owed.
+- **Where a by-hand `validate` above has no `--negative-set`**, it stops after its first leg and asks you to arrange
+  a negative and press Enter. These rows read the first leg only: press **Ctrl+C** there. `--write` without
+  `--apply` rolls every leg back.

@@ -8,7 +8,7 @@
 
 ## Group IV - a family's connectors hidden from a picture of its forms: `revit_view_image` with `elements` in a family (2026-10-22)
 
-**Tracked as GitHub issue [#990](https://github.com/Ajmalpshaik/Heron-AI/issues/990) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From [row 5b-1327](../fragment-issues/section-5b-rows-1326-1350.md). On Revit 2020, in a scratch copy of the
 owner's 24 Inch CCTV monitor family, every picture of forms by id carried two large green circles with cross
@@ -108,7 +108,7 @@ call was kept to compare it with.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* IV7 - *not needed to close the row.* Chat runs; `capture_view` is the add-in's own.
+*Written in a cloud session with no Revit (J10, issue #987). Nothing here was run.* IV7 - *not needed to close the row.* Chat runs; `capture_view` is the add-in's own.
 
 On **Revit 2024**, then **2027**: open a scratch COPY of `IO7 scratch - CCTV Monitor 24 Inch.rfa` (`%TEMP%\heron-work\group-ip`) - opening it upgrades it; never the 2020 original. Read the screen's and one connector's ids with Manage > IDs of Selection (they may differ from 2713 and 7571 after the upgrade). Then:
 

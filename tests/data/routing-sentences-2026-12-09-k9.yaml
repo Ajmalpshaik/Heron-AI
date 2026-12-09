@@ -1,0 +1,46 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - session K9,
+# card words for GitHub issue #956 rows 5b-2124, 5b-2125 (a level or grid
+# picked by its name) and 5b-2058 (our grids and levels against a link).
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, main's tree against the branch, lexical (the one
+# search since D-203).
+#
+# Read by tools/score-routing.py --sentences. Every sentence here is this
+# session's, written before the edit and declared on no card. Never reworded
+# to buy back a rank: a sentence here is the instrument.
+groups:
+- group: '5b-2124 / 5b-2125 (#956): a level or grid picked by its name - held out'
+  sentences:
+  - say: select the level named Level 4
+    expect: not-a-write
+  - say: choose the level called First Floor
+    expect: not-a-write
+  - say: select the grid with the name 7
+    expect: not-a-write
+  - say: pick level 1 for me
+    expect: not-a-write
+  - say: select grid line E
+    expect: not-a-write
+  - say: create a new level called Level 6 at 18000
+    expect: want CREATE_LEVELS
+  - say: put a dimension between grids 3 and 4
+    expect: want CREATE_LINEAR_DIMENSION
+  - say: add grid lines at 6 metre spacing
+    expect: want CREATE_GRIDS
+- group: '5b-2058 (#956): our grids and levels against a link - held out'
+  sentences:
+  - say: check whether our levels match the linked architectural model
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: is grid A in the same position as in the structural link
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: compare the levels in our model with the link
+    expect: want REPORT_LEVEL_ELEVATIONS
+  - say: have any linked grids moved relative to ours
+    expect: not-a-write
+  - say: bring the architect's grids into our model
+    expect: neutral
+  - say: list all the grids in the project
+    expect: want LIST_GRIDS
+  - say: is the structural link placed on shared coordinates
+    expect: want CHECK_LINK_COORDINATES

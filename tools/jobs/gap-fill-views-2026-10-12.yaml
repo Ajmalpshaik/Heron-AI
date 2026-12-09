@@ -1,3 +1,8 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): two of its ten jobs name DEPRECATED cards:
+# set-view-camera (FRAME_ELEMENTS_IN_CAMERA replaces it) and report-view-cut-planes (REPORT_VIEW_SETTINGS replaces it), so its dry
+# run REFUSES them. report-browser-organization is PROVEN (version 2, 2026-12-03), not DRAFT. The file for the newer releases
+# is j9-dn-views-new-releases-2026-12-09.yaml (group DN); group DN's Ready to run block says what runs from this one.
+#
 # The proofs of the views and sheets batch of the gap fill - NEEDS-CHECKING
 # Group DN:
 #

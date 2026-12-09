@@ -7,7 +7,7 @@
 
 ## Group KD - columns attached to a selected target: `ATTACH_COLUMNS` (2026-11-01)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"attach these columns to the roof"*, *"attach the column tops to the
 beams above"*, *"attach column base to the footing"*, *"detach these columns"* - Revit's Modify Column >
@@ -35,7 +35,7 @@ all eight with `tools/api-surface --members`: `ColumnAttachment.AddColumnAttachm
 FamilyInstance, Element, int, ColumnAttachmentCutStyle, ColumnAttachmentJustification, double)`,
 `RemoveColumnAttachment(FamilyInstance, int)`, `GetColumnAttachment(FamilyInstance, int)`,
 `IsValidColumn`, `IsValidTarget(FamilyInstance, Element)`, `TargetId`, both enums and `SubTransaction` are
-present and unchanged 2020-2027. **Nothing here has run in Revit.** The card is DRAFT; its risk is MODIFY -
+present and unchanged 2020-2027. **Nothing here had run in Revit when this was written.** The card was DRAFT when this was written; **it is PROVEN, version 1 now** (signed 2026-11-14, P1102 STR, Revit 2020). No row is struck by this: a card's proof is one recorded run, and each row asks its own. Its risk is MODIFY -
 it changes columns' attachments and deletes nothing.
 
 **Not known from the assemblies, and recorded here rather than guessed** (KD2 measures them): that

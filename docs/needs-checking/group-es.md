@@ -62,6 +62,32 @@ add-in is rebuilt, deployed for each Revit, Revit restarted and the Claude app r
 | **ES15** | *Not a proof - an observation, on a workshared model.* A plan view another user has borrowed (Worksharing Display shows it owned by them); `revit_isolate_temporary` with `category=ducts` there | Either the isolate lands, as Revit's own button does without borrowing, or Revit refuses and the answer quotes Revit's words with `isolate_failed`, the view untouched. Which it is was not known when this was written ([row 5b-593](../fragment-issues/section-5b-rows-576-600.md)) |
 | **ES16** | Revit 2023 or later: ES5's job with `alsoSelect=true` while the structural link is HIDDEN in `{3D}` (Visibility/Graphics, Revit Links) | The camera still moves; if Revit refuses to select a hidden linked element, a finding says *"The selection was NOT changed: Revit would not select them..."* and quotes Revit - the run does not end in an exception ([row 5b-593](../fragment-issues/section-5b-rows-576-600.md)) |
 
+### Ready to run (2026-12-09)
+
+**Written 2026-12-09 in a cloud session with no Revit - nothing below has been run, and no result is claimed.**
+`zoom-to-linked-elements` is PROVEN on Revit 2020 only (2026-10-18, Project1), so ES5 is its proof on **another
+release** (D-131): `python tools/batch-prove.py tools/jobs/zoom-to-linked-elements-2026-10-17.yaml --release 2024 --dry-run`
+read on 2026-12-09 *1 job(s): 1 WOULD RUN*; run it with `--session <pid>`, then
+`python brain/heron_validate.py review zoom-to-linked-elements@2024`. `set-selection` (version 2) is PROVEN; ES10 asks
+the live card. `C` is `python mcp/client/heron_bridge_client.py`, from the Heron folder, `HERON_CLIENT_ID=heron-pc`,
+`--session <pid>` when two Revits are connected. **Changes, Admin and Publish OFF** for every row; a scratch copy.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| ES2 | (a) passed 2026-10-18, still unstruck - read it and strike if the owner agrees. (b) From a Python prompt in the Heron folder, ducts selected in a plan of a scratch copy of Snowdon Towers Sample HVAC: `import sys; sys.path.insert(0, "mcp/client"); import heron_bridge_client as h` then `h.discover()`, and on the one `Bridge` it returns `.request("run_fragment_show", ...)` with `hide-elements`' `name`, `source`, `needs` and `values` `view=<the plan>, permanent=true`. Run it yourself - the 2026-10-18 session's safety check stopped it | Revit's answer; the plan; the Undo list | Revit refuses a change outside a transaction, in its words; every duct still shown; no Undo entry | a duct hidden |
+| ES3 | Chat: *"isolate the ducts temporarily in this view"*; open the Undo drop-down; press Ctrl+Z ONCE with the drawing area clicked first (the 2026-10-18 press reached nothing); then *"reset the temporary isolate"* | the Undo list; the view | RECORD whether Ctrl+Z ends the isolate - either is an answer; the reset's reply *is off*, the coloured border gone | - |
+| ES4 | The sheet half only: a sheet in front, chat *"isolate the ducts temporarily"* | the reply | refused naming the sheet, *no Temporary Hide/Isolate*, nothing isolated | an isolate on a sheet |
+| ES5 | Snowdon-scratch_ajmal.al with its six links loaded, `{3D}` in front, the structural link visible. First in the chat: *"zoom to the structural framing in the Structural link and select them"*; then the `--release 2024` command above | the camera; `selected`, `shown`; Properties | runs with no question first; camera on the beams; `selected` = `shown`; Properties names the link; negative (Architectural, Ducts) `shown` 0, nothing moved | any question before running; a non-empty negative |
+| ES6 | ES5's chat sentence on Revit 2020 and on Revit 2023 or 2027, each in a scratch model with a loaded link (OWNER: name the model per release; for a batch on 2027 change the job's `in:` and use `--release 2027`) | `selected`, findings | 2020: the camera moves, `selected` 0, *this release of Revit cannot select inside a link from code*, nothing thrown. 2023+: selected as ES5 | a thrown error on 2020 |
+| ES7 | A scratch host; Insert > Link Revit, Auto - Origin to Origin; rotate the link instance 30 degrees about the origin; ES5's sentence on one of its categories | where the camera lands | on the elements as DRAWN in the host | where they would be unrotated |
+| ES8 | After ES5: Tab onto one beam by hand, then Zoom to Fit | the view; Properties | the same view ES5 gave; the same link named | a different place |
+| ES10 | Two projects open; the chat pinned to the one BEHIND (*"use <the model behind>"*); then *"select and zoom to the ducts"* | Revit's screen; the answer | RECORD what Revit does - brings it to the front, shows nothing, or refuses - and that the answer says it is not the model in front | the answer silent about the model behind |
+| ES12 | Not a Revit check: `python tests/test_routing_phrases.py` in any checkout of `main` (R1: the same answer on any PC). **Read 2026-12-09 in this cloud session at `fae671a` (lexical search): exit 0, 253 ok, *PASSED - every sentence asked reached what it asked for; 3 guard(s) closed as by design by the owner were not asked.*** The owner decides whether that strikes ES12 | exit code, failed guards | exit 0 | exit 1 or 3 - 3 is not a pass |
+| ES13 | A NEW chat, Changes off, no Heron tool asked yet: *"zoom to the beams in the structural link"* | which tool the chat calls | it is refused by `revit_change` with a sentence naming `revit_show`, then calls `revit_show` itself; nothing changed | it stops at the refusal - then RECORD it for D-118 |
+| ES14 | Save the model; *"isolate the ducts temporarily"*; *"reset the temporary isolate"*; close the model | Revit's close question | no *save changes?* question | Revit asks - record it in row 5b-593 |
+| ES15 | Workshared scratch copy; a plan view borrowed by another user (Worksharing Display shows it); *"isolate the ducts temporarily"* there | the reply; the view | RECORD which: the isolate lands, or Revit refuses and the reply quotes Revit with `isolate_failed`, view untouched | a thrown error |
+| ES16 | Revit 2023+: hide the structural link in `{3D}` (Visibility/Graphics > Revit Links), then ES5's sentence | camera; findings | the camera moves; if Revit refuses to select, the finding *The selection was NOT changed: Revit would not select them...* quoting Revit | the run ends in an exception |
+
 ### The 2026-10-18 run
 
 **On the owner's laptop, 2026-10-18.** Revit 2024.3 session 63712, and for the rows marked 2027 Revit 2027.3

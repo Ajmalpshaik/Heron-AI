@@ -8,7 +8,7 @@
 
 ## Group JF - a parameter named by its GUID when two shared parameters carry one name: `SET_PARAMETER_VALUES_BY_ID` version 6 (2026-10-28)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From [row 5b-1344](../fragment-issues/section-5b-rows-1326-1350.md). On Revit 2020 (session 54600), in a real
 BIM 360 project, six volume control dampers each carried TWO writable shared parameters called *Equipment
@@ -78,3 +78,27 @@ JF0, JF1 and JF6 are still owed.
 JF1's own question; the owner's project holds two *Equipment Tag* on every duct accessory, and where each
 came from - the family or the project's parameters - is not read (no Heron tool reads the project's
 parameter bindings).
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session (J8) with no Revit - nothing here has run. JF0 and JF1 are the owner's hands;
+JF6 is three rolled-back commands. `set-parameter-values-by-id` is PROVEN (version 11, signed on Revit 2024).
+
+| # | Do | PASS | FAIL |
+|---|---|---|---|
+| JF0 | Open `%TEMP%\heron-work\group-jf\JF Two Tags.rvt` in Revit 2020, in front | the title bar reads *JF Two Tags* | - |
+| JF1 | By hand, as the row says: two project parameters *JF Tag* (Instance, Walls), one from `jf-tag-a.txt` and one from `jf-tag-b.txt`; put the shared parameter file back; one wall Mark *JF-WALL*. Save | Manage > Project Parameters lists *JF Tag* twice | **Revit refuses the second one** - JF1 fails as an arrangement; stop and say so |
+
+**JF6** - each line rolled back (`--write`, no `--apply`), `HERON_CLIENT_ID=heron-pc`, `< /dev/null`:
+
+```bash
+python mcp/client/heron_bridge_client.py fragment set-parameter-values-by-id --write --in "JF Two Tags" --set "rows=key=Mark|in=Walls;JF-WALL|JF Tag {8481d09b-11b5-4293-8dbc-b79b846fb5e5}=TWO"
+python mcp/client/heron_bridge_client.py fragment set-parameter-values-by-id --write --in "JF Two Tags" --set "rows=key=Mark|in=Walls;JF-WALL|Comments {9a6f71be-7b4f-4c3f-98dc-6301efab92db}=ONE"
+python mcp/client/heron_bridge_client.py fragment set-parameter-values-by-id --write --in "JF Two Tags" --set "rows=key=Mark|in=Walls;JF-WALL|JF Tag {00000000-0000-0000-0000-000000000001}=ONE"
+```
+
+PASS: the first `written` 1 (GUID B); the other two `written` 0, each refused *"it has no parameter called ..."*.
+FAIL: the second or third writes anything. The JF3/JF4 pair on this copy, if wanted on 2020, is
+`python tools/batch-prove.py tools/jobs/set-parameter-values-by-id-jf-2026-10-28.yaml --release 2020 --session <2020 pid>`
+(the card is PROVEN, so a plain run says ALREADY; it makes `set-parameter-values-by-id@2020`, which the Group HZ
+release file also makes - the owner says which is signed).

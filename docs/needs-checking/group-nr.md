@@ -7,7 +7,7 @@
 
 ## Group NR - three everyday MEP jobs given a method, none run in Revit: annotate a view, colour a view by system, spaces and zones from the architect's link (2026-11-12)
 
-**Tracked as GitHub issue [#1002](https://github.com/Ajmalpshaik/Heron-AI/issues/1002) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** NR3, NR4, NR5, NR7, NR8, NR11 and NR12 are struck: this file's run records (2026-11-14 onward, Revit 2020, `P1102 MEP NR` and `NR Spaces Host`) mark each as PASS or as learned as asked. NR1 failed as written and NR2, NR6, NR9 and NR10 are still owed.
 
@@ -231,3 +231,20 @@ the rename's yes after the chat had asked it by name.
 | `revit_rooms` | *"95 MEP space(s) ... 0 unplaced 0 not enclosed"* - 91 and the four new; no space deleted by either run. *Host 2* holds no zone but Revit's *Default*, so "put in no zone" here means Revit's own default zone |
 
 **NR11: PASS** (four rooms added where the row says one; `created` counted each).
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. Every card these methods use is PROVEN
+now - `ARRANGE_TAGS` v4, `CREATE_HVAC_ZONE` v2, `SYNC_SPACES_WITH_LINKED_ROOMS` v3, `COLOR_BY_PARAMETER` v2,
+`RESET_GRAPHIC_OVERRIDES` v2 - so these are **chat checks of the methods**, not batch jobs. Since the 2026-11-14
+runs, rows 5b-240, 5b-1652, 5b-1654, 5b-1589 and 5b-1655 are FIXED in the cards; these runs are what shows it.
+Revit 2020, *P1102 MEP NR* (NR1, NR2, NR6), *NR Spaces Host* / *NR Spaces Host 2* (NR9, NR10). **Ask to Keep ON**;
+Keep only where the row says, Undo after. Each in a NEW chat.
+
+| # | Type | Look at | Pass | Fail |
+|---|---|---|---|---|
+| NR1 | First tag a few ducts by hand and drag two tags on top of each other. Then: *"tag everything in this view for issue"* - answer Ducts and Air Terminals, the project's default tags, no leader, 2 mm overlap, 2 mm gap. Keep each box | The plan, and the chat's steps | `heron_method annotate-a-view` read first; counts of untagged said BEFORE tagging, the hand-tagged in `alreadyTagged`; `tagged` = that count; **one `ARRANGE_TAGS` call for every tag category with `minGapMm=2`** (not 200); the second `FIND_OVERLAPPING_TAGS` answers `pairs 0`; tags about 2 mm apart on the sheet | A gap sent multiplied by the scale; `pairs` above 0 - write the count and which categories |
+| NR2 | (c) only is still owed: in a project with **no Flex Duct tag family loaded** (check Insert > Load Family list first), a plan of flex ducts: *"tag the flex ducts in this view"* | The answer, before any box | Flex ducts in `notTagged`, `notTaggedWhy` saying no tag family for that category is loaded; nothing placed, no box | A tag placed, or a family loaded on its own |
+| NR6 | Override ONE duct by hand (thick red line). *"colour the ducts in this view by system name, pastel"* - Keep. Then *"reset the graphics of the ducts and duct fittings"* - Keep. Then *"reset the graphics of the ducts, fittings, insulation and lining"* - Keep. Undo all | The plan after each; Manage > Filters | `coloured` = ducts + fittings, `wrapsFollowed` the insulation, `legend` one line a system; no new filter. After the first reset the ducts are plain, **the insulation still coloured**, the red duct plain too. After the second the insulation plain. The chat asks a yes before the reset and says both things | A filter added; insulation reset by the first call; no yes asked |
+| NR9 | *NR Spaces Host 2*, two phases, link Room Bounding: *"make the spaces from the architect's link in phase Existing"* - Keep. Same again - Keep. Then *"what phase are these spaces in"* on three of them. Undo both | The answers word for word; Properties > Phase of three spaces | First run's answer names the phase the spaces landed in (the read-back of row 5b-1655's fix); if it is Existing, the second answers `alreadyMatching` = the rooms | Spaces in New Construction without the answer saying so; a second set of spaces made |
+| NR10 | (b) is owed: *NR Spaces Host* after NR7's zones: select one space - *"make a zone called NR Zone L2 with this space"* (a name already taken). Keep, look at the System Browser, Undo. Revit 2027 at hand: NR10 (a) there too | System Browser > Zones | Refused before anything is made: no zone, `added 0`, no space moved, `refused` names the zone that has the name. On 2027: no zone, a plain sentence that the release has no call for it - write it down | A second zone of the same name |

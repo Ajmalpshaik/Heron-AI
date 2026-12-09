@@ -37,12 +37,29 @@ connected, and `< /dev/null` on every line.
 | # | Run | Look for |
 |---|---|---|
 | **DP1** | Arrange on **Revit 2025**: the scratch project the header of [`gap-fill-modelling-2026-10-12.yaml`](../../tools/jobs/gap-fill-modelling-2026-10-12.yaml) describes | the Level 1 room under the hip roof, the two Level 2 walls, the floor, the mass, the three reference planes |
-| **DP2** | `python tools/batch-prove.py tools/jobs/gap-fill-modelling-2026-10-12.yaml`, the title filled | each positive answers and each negative is empty or refused as the job's notes say. Look at the model afterwards - nothing left: rollback has failed on this PC before (BD1) |
+| **DP2** | `python tools/batch-prove.py tools/jobs/dp-ready-revit2025-2026-12-09.yaml --release 2025 --session <pid>` (the 2026-10-12 file is replaced - it names retired cards), the title filled | each positive answers and each negative is empty or refused as the job's notes say. Look at the model afterwards - nothing left: rollback has failed on this PC before (BD1) |
 | **DP3** | paint-faces reveals by hand, kept, in a Realistic 3D view | the window's jambs, head and sill and the door's jambs and head painted; the wall faces and ends not |
 | **DP4** | create-edge-sweeps fascia on the hip roof, kept | a fascia along the four eaves, joined at the corners |
 | **DP5** | place-wall-sweeps skirting, kept | the skirting runs each wall and stops at the door |
 | **DP6** | `WRITE_ELEMENT_PARAMETERS` on a wall: Location Line = Core Centerline, then Cross-Section = Slanted with Angle From Vertical 5 | both read back in Properties - the two jobs the plan says need no new card |
 | **DP7** | The rest on **Revit 2020** and **2027** (attach-walls on 2027 only) | the same answers. Compiled on every declared release; what Revit DOES was measured on none |
 | ~~**DP8**~~ | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each of the seven **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** All seven cards this row names were signed: `attach-walls` (2026-11-07), `paint-faces`, `create-mass-floors`, `place-wall-sweeps`, `create-edge-sweeps` and `set-reference-plane-length` (2026-10-18, PROVEN, none moved since), and `create-radial-grids` (signed 2026-10-19, then merged into `create-grids` on 2026-11-01). |
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J11, issue #993). Nothing here has been run; no result is claimed.*
+All seven cards are PROVEN (six on Revit 2020, `attach-walls` on 2026, `create-grids` version 5 - which took
+`create-radial-grids` in - on 2020), so DP2 and DP7 are release proofs (D-131) and DP3 to DP6 are looks in
+Revit. Ask to Keep **on** for DP3 to DP6, on a scratch copy only.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| DP1 | Make *Heron Gap Fill Modelling Test* as the header of [`dp-ready-revit2025-2026-12-09.yaml`](../../tools/jobs/dp-ready-revit2025-2026-12-09.yaml) says, on Revit 2025; save it | the model | the room under the hip roof, two Level 2 walls, the floor, the mass over four levels, three reference planes | - |
+| DP2 | `python tools/batch-prove.py tools/jobs/dp-ready-revit2025-2026-12-09.yaml --release 2025 --session <pid>`, then `python brain/heron_validate.py review <fragment>@2025` for each | the report; the model afterwards | 7 `PASS`; nothing left in the model | any other verdict - read its line; anything left (rollback - BD1) |
+| DP3 | Select the four Level 1 walls: *"Paint the reveals of the selected walls with Glass."* - **Keep**; open a 3D view, Visual Style Realistic | the window and door openings | the window's jambs, head and sill and the door's jambs and head painted; wall faces and ends not | a wall face or end painted, or an opening face missed |
+| DP4 | Select the hip roof: *"Add a fascia along the eaves of this roof."* - **Keep** | 3D view at each corner | one fascia along the four eaves, joined at the corners | a gap or overlap at a corner, or a fascia on a ridge or hip |
+| DP5 | Select the four Level 1 walls: *"Place a skirting wall sweep on the inside of these walls at the base."* - **Keep** | plan and 3D at the door | the skirting runs each wall and stops at the door | it runs across the door opening |
+| DP6 | Select one wall: *"Set this wall's Location Line to Core Centerline."* - **Keep**; then *"Set its Cross-Section to Slanted with Angle From Vertical 5."* - **Keep** | Properties | Location Line *Core Centerline*; Cross-Section *Slanted*, Angle From Vertical 5 deg | either value not read back, or a refusal naming the parameter |
+| DP7 | Revit 2027, the same model: `... --release 2027 --session <pid>` (same file); then `review <fragment>@2027`. On Revit 2020 every card but `attach-walls` is proved already and `attach-walls` is 2025 on - nothing to run | the report | the same answers as DP2 | any difference - record it |
 
 **`ATTACH_WALLS` run on 2026-11-07, Revit 2026, for issue #799 item 2** (session 35148, every run rolled back), on a scratch project `Attach Walls Scratch 2026` (Revit 2026's DefaultMetric template, made and opened by Heron, saved under the owner's Desktop\Heron Test): four Generic - 200mm walls, 3000 mm high on Level 1, in a 10 x 8 m rectangle, under a flat Basic Roof: Generic - 400mm at Level 2 (4000 mm); two more walls 20 m away with nothing over them. Each set picked with SELECT_IN_REGION. **Positive** (the four, where top): `attached 4`, *"wall 354975: top attached to Roofs 354983"* and the same for 354976 to 354978, *"4 wall(s) attached at the top and read back"*. **Negative** (the two): `attached 0`, `noTarget 2 item(s) [354979, 354980]`, *"Nothing to attach to above"*. The draft waits for the owner's signature. Not run here: a base attached to a floor below or a toposolid (DR8), and `detach`.

@@ -1,3 +1,6 @@
+# RETIRED 2026-12-09 (row 5b-2198): set-link-room-bounding is PROVEN, so a plain run of this file
+# says ALREADY and sends nothing. EC10 is settled by the card's own proof (Revit 2024, 2026-12-03, Snowdon Towers); what is left is a look by hand, in the Ready to run block of docs/needs-checking/group-ec.md.
+#
 # The proof of set-link-room-bounding (SET_LINK_ROOM_BOUNDING, FRG-DOC-050),
 # written 2026-10-14 in the gap pass - NEEDS-CHECKING Group EC, row EC10. NOT
 # RUN - written in a cloud session with no Revit.

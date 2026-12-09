@@ -8,7 +8,7 @@
 
 ## Group DE - a family parameter replaced in place by the office's shared parameter (2026-10-12)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 On Revit 2020 the owner asked for the size parameters of "TRG_Mechanical Equipment_Split Air
 Conditioner Outdoor Unit_Wall Mounted" - Width, Depth, Height and Wall Clearance, family parameters
@@ -86,3 +86,34 @@ Family4's feet-and-inches units.
 DE7 (heading and type catalogue), DE8 (Revit 2024 and 2027) and the Family Types look in DE3. DE9 is
 done: signed by Ajmal PS on his word, 2026-10-12, and the card is PROVEN. Family4 keeps Unit_Width, Unit_Thickness, Unit_Height and Half Width
 as the run left them; it is unsaved and is the owner's to close.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J8, issue #907). Nothing here has run.* The card is now
+`ADD_FAMILY_PARAMETERS` version 4 (PROVEN, ADMIN) - `ADD_FAMILY_SHARED_PARAMETERS` is DEPRECATED, so the job file
+named above no longer runs; [`j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml`](../../tools/jobs/j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml)
+is DE8's. A scratch family and a scratch shared parameter file only (set back by hand after); Changes and Admin on.
+
+- **DE8 (DE2's leg), Revit 2024 then 2027:** `python tools/batch-prove.py tools/jobs/j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml --release 2024 --dry-run`
+  prints the `validate --allow-publish ... --write` line; run it with `--session <pid>` (and `--release 2027` in Revit
+  2027). PASS: `replaced` 2 and the negative refused naming Length and Text, Family Types unchanged after. FAIL:
+  anything else. **DE4's leg on 2024/2027** is by hand, below.
+- **DE3 (Family Types by eye)** - on the scratch family after the replace is KEPT. Type: *"Replace the family
+  parameters Width with the shared parameter Heron Unit Width and Depth with Heron Unit Depth"*, press **Keep**, then
+  open Family Types. PASS: Heron Unit Width with the shared marker where Width was; the dimension's label reads Heron
+  Unit Width; set it to 700 in one type - the planes move and Half Width reads 350. FAIL: Width still there, the label
+  lost, or Half Width not following.
+- **DE5 (project leg)** - with a project in front, type: *"Replace the family parameter Width with the shared
+  parameter Heron Unit Width"*. PASS: refused, `notAFamily` true, nothing changed. FAIL: anything written.
+- **DE6 (formula leg)** - in the scratch family, add a family parameter named exactly *Heron Unit Width* and set
+  Half Width = Heron Unit Width / 2. Type: *"Replace the family parameter Heron Unit Width with the shared parameter
+  Heron Unit Width"*. Then try the same by hand: Family Types > Modify > Shared parameter > Select. PASS: Heron
+  refuses naming the formula; write down whether Revit's own dialog refuses too. FAIL: Heron replaces it while the
+  formula reads it.
+- **DE7** - type: *"Replace Width with the shared parameter Heron Unit Width, under Identity Data"*, press **Keep**;
+  then save the family with a type catalogue `Heron Replace Shared Test.txt` beside it whose first line names Width
+  and ask again on a fresh copy. PASS: the shared one under Identity Data; a finding naming Width in the catalogue's
+  first line. FAIL: wrong heading, or no word about the catalogue.
+- **DE8 (DE4's leg)** - on Revit 2024 and 2027, the workaround first (Height and a shared Heron Unit Height with
+  Height = Heron Unit Height), then: *"Replace the family parameter Height with the shared parameter Heron Unit
+  Height"*. PASS: refused with both reasons, nothing changed - as on 2020. FAIL: anything else.

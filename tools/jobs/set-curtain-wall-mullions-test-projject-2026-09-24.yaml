@@ -1,3 +1,7 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): RETIRED. set-curtain-wall-mullions is DEPRECATED
+# since 2026-11-01 (SET_CURTAIN_WALL_GRID replaces it), so its dry run REFUSES this job and nothing here can run. The AR3 negative
+# runs from ar-ready-revit2020-2026-12-09.yaml; the kept proof of the old card stays on its card.
+#
 # SET_CURTAIN_WALL_MULLIONS - the proof plan as a batch-prove job. NOT RUN. 2026-09-24.
 # docs/39 section 3, lesson 12; the cases are in
 # brain/fragments/set-curtain-wall-mullions/tests/cases.yaml.

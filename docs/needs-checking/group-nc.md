@@ -7,7 +7,7 @@
 
 ## Group NC - a 2D family's lines and filled region edges locked to named planes, along and by their ends: `LOCK_FAMILY_LINES_TO_PLANES` (2026-11-11)
 
-**Tracked as GitHub issue [#979](https://github.com/Ajmalpshaik/Heron-AI/issues/979) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked 2026-11-11 for the owner's KDF square diffuser (Revit 2020): its plan flow arrows are a nested detail item
 fixed at 600 mm, where Autodesk's sample supply diffuser carries arrows that grow with its size. Nothing in Heron
@@ -91,6 +91,19 @@ Spare 1000, Tip Copy 600, Head Top 80, Head Bottom -80; the shaft `...-000008fc`
 | NC6 | **NOT RUN** - the second route by hand |
 
 The padlocks were not LOOKED at on screen; they were read back as locks by `REPORT_FAMILY_FORMS`.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit - nothing here has run. `LOCK_FAMILY_LINES_TO_PLANES` is PROVEN v3 (Revit
+2024, and 2020); NC6 is a hand route, no job file.*
+
+- **NC6 - second route, by hand on a copy (Revit 2020, then 2024):** open the scratch "Heron Line Lock Test" (2020)
+  or "R24 Line Lock" (2024), Save As "... - hand", and draw a fresh shaft and head by hand at the same points. Align the shaft to "Center (Front/Back)", its tail to "Center
+  (Left/Right)", its head end to "Head Base", padlock each; Edit Boundary on the head, Align each corner to "Head
+  Top", "Head Bottom", "Tip", padlock, Finish. Set Length 900, then 300, in both files. Then ask in chat **"In this
+  family, report the 2D lines and filled regions with their ends."** **Pass:** both copies read the shaft (0,0)-(450,0)
+  and the head's corners (450,80), (900,0), (450,-80) at 900, and the 300 set the same way. **Fail:** "lines are not
+  in a closed loop", or ends that differ between the copies.
 
 ## Ready to run (2026-12-09)
 

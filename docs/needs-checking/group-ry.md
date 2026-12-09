@@ -8,7 +8,7 @@
 
 ## Group RY - PLACE_FAMILY_INSTANCES version 9: a wall-hosted family refused in a project, naming PLACE_HOSTED_FAMILY - DRAFT until proved (2026-12-03)
 
-**Tracked as GitHub issue [#1691](https://github.com/Ajmalpshaik/Heron-AI/issues/1691) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** row 5b-211 (in [section-5b-rows-201-225.md](../fragment-issues/section-5b-rows-201-225.md)), the owner's
 answer on issue [#917](https://github.com/Ajmalpshaik/Heron-AI/issues/917) (Ajmal PS, 2026-12-03: *"Yes, refuse a wall-hosted family and name Place Hosted Family

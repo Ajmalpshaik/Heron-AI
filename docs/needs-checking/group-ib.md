@@ -8,7 +8,7 @@
 
 ## Group IB - rendering: render settings, sun, display options, a framing camera, Revit's Render dialog and the read-back (2026-10-20)
 
-**Tracked as GitHub issue [#990](https://github.com/Ajmalpshaik/Heron-AI/issues/990) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** IB2, IB5, IB9, IB10 and IB11 are struck: each has a PASS in this file's own results table, signed by Ajmal PS on 2026-10-20 (*Signed 2026-10-20 ... on his word*). IB3 and IB4 stay owed - the file says *Still owed, by eye: IB3's Quality words and Printer DPIs, and IB4's 10:00 or 11:00* - and IB12 was never run.
 
@@ -121,7 +121,7 @@ gap is *"no second route was run"*.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `set-render-settings` (v2), `set-sun-settings` (v2) and `set-view-properties` (v4) are all PROVEN, so `batch-prove` would answer ALREADY: what is owed here is **by eye**, in a chat. Model: the scratch copy of Project1 in `%TEMP%\heron-work\rendering-ib`, **Revit 2020**, view `Heron Frame - Heater` (IB1's). Ask to Keep **ON** for IB3 and IB4, so each change can be looked at and then Discarded.
+*Written in a cloud session with no Revit (J10, issue #987). Nothing here was run.* `set-render-settings` (v2), `set-sun-settings` (v2) and `set-view-properties` (v4) are all PROVEN, so `batch-prove` would answer ALREADY: what is owed here is **by eye**, in a chat. Model: the scratch copy of Project1 in `%TEMP%\heron-work\rendering-ib`, **Revit 2020**, view `Heron Frame - Heater` (IB1's). Ask to Keep **ON** for IB3 and IB4, so each change can be looked at and then Discarded.
 
 | Row | Type in the chat | Look at in Revit | Pass | Fail |
 |---|---|---|---|---|

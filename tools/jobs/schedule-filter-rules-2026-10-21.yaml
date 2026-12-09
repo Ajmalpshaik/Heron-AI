@@ -1,3 +1,8 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): this file's setup step
+# select-by-category-name is DEPRECATED (FILTER_ELEMENTS_BY_CATEGORY replaces it). Both cards are PROVEN on Revit 2020.
+# The file that runs is j9-ih-filter-rules-revit2024-2026-12-09.yaml (group IH, IH11); IH1 on Revit 2020 is by hand, as
+# group IH's Ready to run block says.
+#
 # Group IH - SET_SCHEDULE_FILTERS version 2 and REPORT_SCHEDULE_DEFINITION
 # version 2 (row 5b-1290). docs/needs-checking/group-ih.md is the whole plan;
 # this file is its IH1 and IH2.

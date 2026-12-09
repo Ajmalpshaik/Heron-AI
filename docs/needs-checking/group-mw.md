@@ -7,7 +7,7 @@
 
 ## Group MW - a duct or pipe system drawn as a single-line schematic on a new drafting view, labelled with Revit's own size, flow and pressure drop: `DRAW_MEP_SCHEMATIC` (2026-11-08)
 
-**Tracked as GitHub issue [#1002](https://github.com/Ajmalpshaik/Heron-AI/issues/1002) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** MW1, MW2 and MW8 are struck: this file records *Run 2026-11-09 - MW1, MW2 and MW8 PASSED, and the card was signed by Ajmal PS* (Revit 2024, session 46948, the copy *Snowdon HVAC - schematic proof*). `draw-mep-schematic` went from version 1 to version 2 on 2026-11-20 and is DRAFT; no row below was run on version 2.
 
@@ -96,3 +96,40 @@ For Revit 2020, *MEP Night Test* - the model `REPORT_MEP_PRESSURE_DROP` was prov
 | **MW18** | *A chilled water loop.* MW1's chilled (or hot) water system, rolled back | The chiller (or boiler, pump) drawn as the root's rectangle; **every fan coil and air handler with the terminal's circle and its Mark, counted in terminals** - terminals = the number MW1 recorded; the legend's symbol line naming "equipment the system serves" **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2 (DRAFT).** `draw-mep-schematic` moved on since this check was written. Run this item on version 2. |
 | **MW19** | *Zero-loss fittings and fitting-only stretches.* On MW8's kept view, or a rolled-back run: one fitting of a labelled segment whose Pressure Drop in Properties is 0 (record which; set its loss method to none in the copy if there is none) | labelsWithoutValue naming that run - "fitting(s) ... hold a Pressure Drop of 0 ... not in its Δp" - and findings counting them; its Δp the other elements' sum, **not** silently including the 0. A stretch of two fittings joined directly with no duct between nodes, if the system has one: named in labelsWithoutValue as fittings only, no label drawn **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2 (DRAFT).** `draw-mep-schematic` moved on since this check was written. Run this item on version 2. |
 | **MW20** | *The scale and reach limits.* viewScale 600, rolled back; then MW7's largest system with viewScale 500 and spacingMm 200, rolled back | First refused, 1 to 500, nothing made. Second: refused naming the reach in metres beyond 1500 m, no view made - if a run's drawing reaches under 1500 m, **record it**: the case is then NOT COVERED on this model **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2 (DRAFT).** `draw-mep-schematic` moved on since this check was written. Run this item on version 2. |
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. **Since this file was written,
+`draw-mep-schematic` version 2 was signed PROVEN** (2026-12-04, P1102 MEP, Revit 2020, rolled back) - so a batch
+job of it on Revit 2020 says ALREADY, and the Revit 2024 run goes with `--release 2024`. The rows below are the
+cases that proof did not cover. Model: the saved copy **Snowdon HVAC - schematic proof**, Revit 2024 (the other
+Snowdon models beside it). **Ask to Keep ON, press Discard at every box** unless the row says Keep. Each sentence
+is typed in a chat; where it names a value, say it exactly. Write down every refusal word for word.
+
+First, version 2's D-30 pair on Revit 2024 (the MW2 arrangement, unchanged job file):
+
+```bash
+python tools/batch-prove.py tools/jobs/draw-mep-schematic-mw-2026-11-08.yaml --dry-run --release 2024
+python tools/batch-prove.py tools/jobs/draw-mep-schematic-mw-2026-11-08.yaml --release 2024 --client-id heron-pc
+```
+
+| # | Do | Pass | Fail |
+|---|---|---|---|
+| MW0 | Open the copy in Revit 2024, Changes on | Title bar names the copy | A working model open |
+| MW3 | Nothing selected: *"draw a schematic of the system"*. Then *"draw a schematic of Supply"*; *"schematic of Mechanical Supply Air 1, start from the selected"* with a pipe of another system selected; the same with a wall selected; an air handler on a supply AND a return system selected, no name; then Mechanical Supply Air 1 with maxElements 5; textType "ZZZ No Such Text"; viewScale 0; spacingMm 0; maxElements 0 | Each refused in its own words, **no new view** in the Project Browser; "Supply" lists the systems; the air handler case names both systems; maxElements 5 names the element count | A view made, or a guess instead of a refusal |
+| MW4 | In a further copy, disconnect one terminal of a supply air system so Revit cannot calculate it (record which); *"draw a schematic of <that system>"* | Drawn; every Δp label "not calculated", never 0; findings say Revit has NOT calculated the system; the terminal in `skipped`; its duct end in `openEnds`, X on the drawing | A Δp of 0 |
+| MW5 | In that copy, join two pipes of one pipe system so it closes on itself (record which); schematic of it | `loopsCut` one line naming the two pipes; both ends marked L1, "loop L1 cut"; no element drawn twice, no lines crossing | An element drawn twice |
+| MW6 | Schematic of a system with an open end (MW4's) | `openEnds` names each; findings count the open connectors; an X labelled "open end" at each | An open end not marked |
+| MW7 | Schematic of the copy's largest duct system with maxElements above its count; then maxElements below its count | First: write down "took N s" and the element count; no labels touching (read-back line). Second: refused naming the count, nothing made. Over a minute: write it down for the owner | Labels touching, or a view made on the second |
+| MW9 | Select one duct of Mechanical Supply Air 1: *"draw a schematic of this duct's system, start from the selected"* | The same system drawn from that duct - "start - <duct type>" beside the root | Another system, or the root still the equipment |
+| MW10 | Press **Keep** once for Mechanical Supply Air 1. Open the view; check three labels against Properties of their first duct (Size, Flow, Pressure Drop); hand-add one several-duct segment's Pressure Drops. Select one elbow and one transition: does Properties show a Pressure Drop? Undo after | Size and Q exactly as Properties; Δp of one duct = its Pressure Drop; the several-duct Δp = the hand sum in project units. **Write down whether fittings carry Pressure Drop** | Any label that differs from Properties |
+| MW11 | Revit 2020, *MEP Night Test*: *"draw a schematic of Mechanical Supply Air 3"* (or its smallest calculated system - write which), then "ZZZ No Such System"; press **Keep** once on a scratch copy and look | View at 1:100; several-run Δp in the project's pressure units, never "(Revit internal units)"; the negative refused | Internal units shown |
+| MW12 | Revit 2025 (or 2026): the Snowdon copy upgraded on a further copy, then the job file above with `--release 2025` (or 2026); then MW10's Keep and look | As MW2 and MW8; several-run Δp in project units | Any difference from 2024 |
+| MW13 | On MW10's kept view, read findings' read-back line; then the same system with textType a LARGER text type of the model (write which), Discard | "none of the ... text notes touches another" both times | Any touching - write which labels and the text type |
+| MW14 | A model with the HVAC model as a LINK: schematic of a system only in the link | Refused, no such system; findings say linked models are not read | A schematic of the link's system |
+| MW15 | Further copy: unjoin the base equipment of Mechanical Supply Air 1 (still on the system); make a new duct system of two air terminals and an air handler, never connected. Then schematic of Mechanical Supply Air 1; of the new system; and from one of its terminals selected | First drawn from equipment with joints, findings "is joined to nothing by its connectors, so the system is drawn from ... instead", never one rectangle alone. Second and third: refused "nothing is joined to anything else by its connectors ... Nothing was drawn" | A view with one rectangle |
+| MW16 | Further copy, try each in Revit and write what it says: rename a system "sa-01" beside "SA-01"; remove every element from a small system; delete every Drafting view type. For each Revit allows, run a schematic of it | Each refused in its own words, nothing drawn. Each Revit refuses: NOT COVERED with Revit's words | A drawing made |
+| MW17 | Further copy: give every Drafting view type a default template fixing scale 1:50; schematic of Mechanical Supply Air 1 at viewScale 100 | findings "Revit kept the new view at 1:50, not the 1:100 asked for ..."; no labels touching | Scale changed silently - write it down |
+| MW18 | Chilled or hot water system with fan coils (the sample has none - NOT COVERED on Snowdon; use a model that has one) | The chiller/boiler/pump the root rectangle; every fan coil and air handler a terminal circle with its Mark, counted in `terminals` | A fan coil not counted |
+| MW19 | On MW10's view: a fitting of a labelled segment with Pressure Drop 0 (set its loss method to none in the copy if none is 0) | `labelsWithoutValue` names it "fitting(s) ... hold a Pressure Drop of 0 ... not in its Δp"; Δp the others' sum | The 0 included silently |
+| MW20 | *"schematic of Mechanical Supply Air 1 at 1 to 600"*; then MW7's largest system at viewScale 500, spacingMm 200 | First refused, 1 to 500. Second refused naming the reach beyond 1500 m, no view - or, if it reaches under 1500 m, NOT COVERED, written down | A view made |

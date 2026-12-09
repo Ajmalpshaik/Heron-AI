@@ -47,3 +47,39 @@ session 27288: 14 offices, 126 ducts and 126 fittings - 70 elbows, 28 taps, 28 t
 straight onto a unit's outlet - then `select-by-connection-status` found 0 of 258 duct pieces open. The
 owner's Duct Sizing on Offices 01 and 02 left both joined. Why the check exists:
 [FRAGMENT-ISSUES 5b-250](../fragment-issues/section-5b-rows-226-250.md).
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. Every line with
+`HERON_CLIENT_ID=heron-pc` and `--session <pid>`; Ask to Keep OFF; every write rolled back unless it says Keep.
+`create-mep-runs` (v4) and `fit-mep-joints` (v3) are PROVEN on Revit 2020, so the Revit 2024 checks go
+through `--release 2024` or a one-off command, never a plain batch (it would say ALREADY).
+
+- **AL3 - job file, Revit 2024, "Ducts OI31".**
+  `python tools/batch-prove.py tools/jobs/j14-al-ducts-oi31-revit2024-2026-12-09.yaml --release 2024 --dry-run`, then
+  without `--dry-run`. PASS: negative `fitted 0`; positive `fitted 2` - one transition at x 106000 built into the
+  850x195 run, one tap at x 103000. FAIL: a tee instead of a tap, the transition on the 300x300 side, or the
+  negative fitting anything.
+- **AL1 - command, Revit 2024, "Ducts OI31".**
+  `python mcp/client/heron_bridge_client.py fragment create-mep-runs --write --set "systemType=Supply Air" --set "ductType=Rectangular Duct: Radius Elbows / Taps" --set "level=Level 1" --set "runs=850x195: 100000,100000,2700; 106000,100000,2700 | 300x300: 106000,100000,2700; 109000,100000,2700" < /dev/null`
+  PASS: `runsDrawn 2`, `segments 2`, `sized 2`, the summary naming 850x195 and 300x300. FAIL: one run, a size
+  snapped, or `sized` less than `segments`.
+- **AL2 - command, same model.** The AL1 line with `runs=850x195: 100000,100000,2700; 106000,100000,2700 | 300x300: 106000,100000,2700; 109000,100000,2700 | 300x300: 3075;-2100`.
+  PASS: an error naming `run 3` and the point, and `select-by-connection-status` on Ducts afterwards finds no new
+  duct. FAIL: any duct drawn, or a message that does not name run 3.
+- **AL4 - chat, Revit 2024, a saved scratch copy.** Draw by hand a 300x300 run with a drop shorter than its elbow
+  (about 150 mm), select both pieces, type: *"fit the joints of these ducts"*. Look at the reply's `outcome:` and
+  the model. PASS: nothing kept, the answer names the joint. RECORD which layer refused - Revit's own *"modified to be
+  in the opposite direction"* or the card's own refusal. FAIL: a fitting kept, or a joint fitted half-way.
+- **AL5 - chat, the owner's own fresh layout.** One room at an angle not used before (for example 30 degrees), a unit
+  and diffusers placed. Type: *"lay out the supply duct for this room"*. Then *"show open duct ends"* (Ducts and Duct
+  Fittings). PASS: three calls (runs, joints, open ends), 0 open, taps and radius elbows, a straight main out of the
+  unit; Keep. FAIL: an open end, a diffuser moved, or a fourth call to repair.
+- **AL6 - Revit 2020, P1102 MEP (scratch copy).** The AL1 and AL2 lines, and AL3 as one validate:
+  `python mcp/client/heron_bridge_client.py validate --in "P1102 MEP" --out brain/proof-drafts/runs/fit-mep-joints-al6.json --write --setup create-mep-runs --keep-chain --set "ductType=<OWNER: a 2020 duct type whose routing preference is Taps>" --set "level=Level 1" --set "runs=<AL3's runs>" --set "systemType=Supply Air" --set toleranceMm=10 --negative-set ... fit-mep-joints`
+  (copy the rest from the AL3 dry run's printed command). PASS: the same answers as on 2024; RECORD the duct type.
+- **AL7 - chat or command, Revit 2024, a scratch copy with a unit whose supply outlet is 850x195 and a diffuser with a
+  225x225 neck.** Draw a 300x300 run from the outlet and a 225x225 drop onto the neck, select both, type: *"fit the
+  joints of these ducts"*; then run Revit's Duct Sizing on the run and *"show open duct ends"*. PASS: one transition onto
+  the outlet, `ontoOutlets 1`, the unit not moved, the drop left in `freeEnds`; after Duct Sizing 0 open ends and the
+  main's taps still there. FAIL: the unit moved, a second fitting on the neck, or an open end after sizing.

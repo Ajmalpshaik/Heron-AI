@@ -7,7 +7,7 @@
 
 ## Group DA - many extrusions and revolves in one call, one undo entry (2026-10-11)
 
-**Tracked as GitHub issue [#978](https://github.com/Ajmalpshaik/Heron-AI/issues/978) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 On 2026-10-09 and 10 a duty/standby booster pump set of 107 forms was built through Heron on the owner's
 laptop (Revit 2024). Each form was its own `CREATE_FAMILY_EXTRUSION` or `CREATE_FAMILY_REVOLUTION` call,
@@ -67,9 +67,10 @@ the family - and prints the words of each refusal. It says nothing about what Re
   from a PROVEN fragment, and `create-family-forms` is DRAFT. A DRAFT's change is kept one way:
   `try-once` ([D-119](../decisions/D-119.md)) - the run, then Revit's Keep or Discard box, once per
   version kept.
-- **DA4 cannot keep the five extrusions.** `create-family-extrusion` is DRAFT again - its signature went
-  STALE when its code moved (`python tools/check-signatures.py`) - so D-117 refuses `--apply` on it. DA4
-  runs all ten rolled back and compares each call's own `built`.
+- **DA4 cannot keep the five extrusions.** `create-family-extrusion` and `create-family-revolution` are
+  both DEPRECATED - merged into `CREATE_FAMILY_FORMS` on 2026-11-01 - so a command naming either is
+  refused (read 2026-12-09; the DA4 commands below name them as they ran on 2026-10-17). Run DA4 again
+  as ten one-row calls of `create-family-forms`, rolled back, and compare each call's own `built`.
 - **REPORT_FAMILY_FORMS does not list in row order.** Its `formList` is sorted by kind, then id
   ([`report-family-forms`](../../brain/fragments/report-family-forms/impl/any/fragment.cs)), so DA2
   checks every id of `formIds` is on it, not the order.
@@ -155,7 +156,7 @@ DA1's positive `built` (in `brain/proof-drafts/runs/create-family-forms.json`, `
 `CREATE_FAMILY_FORMS` writes a volume under one litre in mm³ and the single-form tools always in litres -
 compare the number, not the words. Rows 1 and 3's material and visibility are not single-form values,
 so compare their shape only. **Owed, and not runnable today:** the same ten kept, REPORT_FAMILY_FORMS on
-both families and the ten undo entries - once `create-family-extrusion` is PROVEN again.
+both families and the ten undo entries - to be run on `create-family-forms`, since `create-family-extrusion` is DEPRECATED.
 
 #### DA5 - about 100 rows, timed
 
@@ -336,3 +337,32 @@ written: `CREATE_FAMILY_FORMS` reads PROVEN on its card, at version 3 - its `pro
 2026-11-02, on P1102 Family, Revit 2020, session 59096. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 DA4 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+**Written in a cloud session, no Revit - nothing here has run.** No job file: both owed items need Keep
+boxes, Undo or a restart of Revit.
+
+**DA4 - the kept half.** The single-form tools it names, `create-family-extrusion` and
+`create-family-revolution`, are DEPRECATED since 2026-11-01 (merged into `CREATE_FAMILY_FORMS`, their
+`deprecated:` blocks), so the commands under *DA4 - the same ten* above can no longer be sent. The second route
+today is the same ten forms as **ten separate `CREATE_FAMILY_FORMS` calls, one row each**. On Revit 2024, two
+scratch families from Metric Generic Model.rft, **Heron Forms Scratch** and **Heron Forms Scratch 2**, saved.
+In Scratch, type once:
+
+> Build these ten forms in one call: <paste the ten rows of tools/jobs/family-forms-ten-2026-10-17.rows.txt>
+
+and press **Keep**. In Scratch 2, type each row as its own request, ten times, pressing **Keep** each time:
+
+> Build this one form: kind=extrusion workPlane=Ref. Level profile=circle 0,0 150 startMm=0 endMm=500 solid=true
+
+(and so on, rows 2 to 10). Then in each family: *"Report every form in this family."* **Pass:** the two reports
+read the same kinds, extents and volumes, ten forms each; Revit's Undo list shows ONE Heron entry in Scratch
+and TEN in Scratch 2. **Fail:** a form missing or a size different between the two - write which row.
+
+**The warm-up OFF against ON, on Revit 2020 and on 2027.** Follow *The fragment warm-up, ON against OFF*
+above, steps 1 to 4, once in each release, each on that release's own Heron Forms Scratch. **Start Revit by
+hand from the Start menu**, not from a chat's shell - the chat's copy of `heron.config` is not the one Revit
+reads then (row 5b-1004). **Pass:** OFF has no `Fragment warm-up` line, ON has the *"compiled and emitted"*
+line, and ON's first `ms` is lower than OFF's. **Fail:** ON shows any other `Fragment warm-up` line, or no gain.
+Record all four times, the release and the PC in the Results above.

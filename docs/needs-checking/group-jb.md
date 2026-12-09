@@ -8,7 +8,7 @@
 
 ## Group JB - a nested part that came in upside down flips its work plane: `FLIP_ELEMENTS` version 3 (2026-10-24)
 
-**Tracked as GitHub issue [#978](https://github.com/Ajmalpshaik/Heron-AI/issues/978) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From [row 5b-1335](../fragment-issues/section-5b-rows-1326-1350.md). On Revit 2020 the work-plane-based nested
 family *TRG_Duct Accessory_Damper Quadrant Handle*, placed by `PLACE_NESTED_FAMILY` on a front reference
@@ -53,3 +53,28 @@ written: `FLIP_ELEMENTS` reads PROVEN on its card, at version 3 - its `proof` bl
 on P1102 MEP (21,446 elements), Revit 2020, session 59096. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 JB0 to JB4 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#902](https://github.com/Ajmalpshaik/Heron-AI/issues/902). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Revit 2020, *Heron JB Flip.rfa* open, built as this group's arrangement says - the nested *Heron JB Part* set **Always Vertical = no** before it was saved (row 5b-1883). Read its box first: select the part and type *"report the bounding box of this element"*.
+
+1. **JB1** - select the nested part, type *"flip this part's work plane only - do not flip hand or facing"*. **Look at:** the answer's `workPlaneFlips` line and the part in 3D. **Pass:** flipped 1, *"not flipped -> flipped"*, the box now on the front of JB Front (Y about -344 to -300), standing upright. **Fail:** flipped 0, the part in `cannotFlipWorkPlane`, or the box unchanged. Press **Keep** (JB2 needs it).
+2. **JB2** - same part, the same sentence again. **Pass:** *"flipped -> not flipped"*, the box back where JB1 started. Then **Discard**.
+3. **JB3** - in a scratch project, select one door hosted in a wall, type *"flip this door's work plane"*. **Pass:** named in `cannotFlipWorkPlane`, flipped 0, nothing moved, no error. If no instance reads `CanFlipWorkPlane` false, write that here - the row does not change to pass.
+**Written in a cloud session, no Revit - nothing here has run.** `FLIP_ELEMENTS` is PROVEN v4 on Revit 2020
+(Night Rig 1126), so `batch-prove` answers ALREADY and no job file is written; its proof ran
+`flipWorkPlane` false, so these rows are still the first look at the work-plane flip. Make **Heron JB Flip.rfa**
+as above on Revit 2020 - **with `always vertical=no` on Heron JB Part before it is saved** (row 5b-1883).
+Before each row: *"Report the bounding box of the nested Heron JB Part."*
+
+- **JB1:** select the nested part. *"Flip the work plane of the selected part - do not flip hand or facing."*
+  Press **Discard** first and check nothing moved; then again and **Keep**. **Pass:** flipped 1, one
+  `workPlaneFlips` line *"not flipped -> flipped"*, the box now Y about -344 to -300, Z 0 to 150, the part the
+  right way up in 3D. **Fail:** the box where it was, or `cannotFlipWorkPlane` naming the part.
+- **JB2:** with JB1 kept, the same sentence again, **Keep**. **Pass:** *"flipped -> not flipped"*, the box
+  back to its first numbers.
+- **JB3:** a scratch project with a door hosted in a wall (a sample's copy), the door selected, the same
+  sentence. **Pass:** named in `cannotFlipWorkPlane`, flipped 0, nothing moved, no error. If the door CAN flip,
+  write that here - JB3 then needs another instance; nothing in the row changes to make it pass.

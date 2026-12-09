@@ -1,0 +1,44 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group MI (docs/needs-checking/group-mi.md), issue #1003 - MI2:
+# ADD_WIRE_TYPE, PROVEN version 1 on Revit 2020 only (P1102 MEP, 2026-11-13).
+# MI2 asks Revit 2024, so this is a second-release proof (D-131): run it WITH
+# --release 2024, or batch-prove says ALREADY.
+#
+#     python tools/batch-prove.py tools/jobs/j14-mi-electrical-mi-release2024-2026-12-09.yaml --release 2024 --dry-run
+#     HERON_CLIENT_ID=heron-pc python tools/batch-prove.py tools/jobs/j14-mi-electrical-mi-release2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# REVIT 2024. Ask to Keep OFF. Publish OFF. Every write is ROLLED BACK. Sign
+# afterwards only on the owner's word, with `heron_validate.py accept --release 2024`.
+#
+# THE MODEL: "electrical-mi" (%TEMP%\heron-work\electrical-mi\electrical-mi.rvt).
+# Its wire types, read on the 2026-11-14 night (group-mi.md run record):
+# "THWN" Copper, 60, THWN and "XHHW" Copper, 60, XHHW. The values below are
+# those names - not the "90 C" the 2026-11-02 file guessed.
+# MI2's by-hand negatives (lower-case copper, rating 90, insulation left out)
+# are in group-mi.md's "Ready to run (2026-12-09)" block.
+model: "electrical-mi scratch project (Revit 2024 metric Electrical template)"
+
+defaults:
+  setup: []
+  write: true
+
+jobs:
+  - fragment: add-wire-type
+    expect: added
+    in: "electrical-mi"
+    set:
+      name: "XLPE 4C"
+      material: "Copper"
+      temperatureRating: "60"
+      insulation: "THWN"
+    negative-set:
+      name: "THWN"
+      material: "Copper"
+      temperatureRating: "60"
+      insulation: "THWN"
+    note: >
+      MI2 on Revit 2024. Negative - THE FIRST CASE TO RUN: the name THWN,
+      which the template has, so added 0, skipped "A wire type is already
+      named \"THWN\" - left as it is", before and after the same. Positive:
+      added 1, after holds "\"XLPE 4C\" ... Copper, 60, THWN" and findings
+      names the wire type its neutral settings and conduit were copied from.

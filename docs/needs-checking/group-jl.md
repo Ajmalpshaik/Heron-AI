@@ -52,7 +52,7 @@ rolled-back half and JL2, once its `FORM-ID` is replaced.
 | # | Run | Look for |
 |---|---|---|
 | **JL0** | The rig, by hand | The family as above; nothing selected; the surface's Properties read U Number 6, V Distance 3000 mm, both Center, 0 degrees, offset 0 |
-| **JL1** | *The diamond.* `surfaceLayout` "u layout=distance; u distance=1500; u offset=750; v layout=number; v number=8; all rotation=45; border=empty; flip=yes; intersect=Level 2, Level 3", `dividedSurface` left out - once through `try-once`, on the owner's yes, Keep | `applied` 9 (8 with `alreadyAsAsked` 1 if the border tiles were already Empty), `skipped` empty; `readBack` each named setting *"(asked, was ...)"* and every other one as it was; **the grid runs at 45 degrees - diamonds**, the border cells empty, lines across the face at 3000 and 6000 mm; the surface's Properties read the same as `readBack`; one Ctrl+Z takes it all back **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2.** `set-divided-surface-layout` moved on since this check was written. |
+| **JL1** | *The diamond.* `surfaceLayout` "u layout=distance; u distance=1500; u offset=750; v layout=number; v number=8; all rotation=45; border=empty; flip=yes; intersect=Level 2, Level 3", `dividedSurface` left out - once in the chat with *Ask to Keep* ON (`revit_change`), on the owner's yes, Keep | `applied` 9 (8 with `alreadyAsAsked` 1 if the border tiles were already Empty), `skipped` empty; `readBack` each named setting *"(asked, was ...)"* and every other one as it was; **the grid runs at 45 degrees - diamonds**, the border cells empty, lines across the face at 3000 and 6000 mm; the surface's Properties read the same as `readBack`; one Ctrl+Z takes it all back **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2.** `set-divided-surface-layout` moved on since this check was written. |
 | **JL2** | *Negative.* The same `surfaceLayout`, `dividedSurface` the **box form's id** - `validate set-divided-surface-layout --write --kept --negative-set ...` after a kept JL1, or the job file's negative | `applied` 0, `readBack` empty, refused *"... is form ..., which the surface is on - not the divided surface itself"*, naming the surface by its id; NOTHING WAS CHANGED; the surface's Properties unchanged **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2.** `set-divided-surface-layout` moved on since this check was written. |
 | **JL3** | *Every level.* `surfaceLayout` "intersect=levels" | `applied` 1; Level 2 and Level 3 cut the surface; **Level 1, on the face's bottom edge: cut, or in `skipped` with Revit's reason - not known which**. If Revit throws on it instead, the call fails and nothing is kept - record the message; that is a finding against this card **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2.** `set-divided-surface-layout` moved on since this check was written. |
 | **JL4** | *A layout changed, its distance handed back.* "v layout=maximum spacing" | `applied` 1; V *Maximum Spacing (asked, was Fixed Distance)*, distance *3000.0 mm* with no *asked* beside it; the U grid exactly as before **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 2.** `set-divided-surface-layout` moved on since this check was written. |
@@ -76,3 +76,31 @@ nothing has run in Revit, that was true when it was written and is out of date a
 JL0 to JL13 were what that proof ran is NOT sorted here: for the owner.
 
 **JL12, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed - PASSED.** The seven declared sentences reach `SET_DIVIDED_SURFACE_LAYOUT` by identity; the four questions all reach `REPORT_DIVIDED_SURFACES` by identity - no question reaches this card. *"set the divided surface spacing to 1500 mm"* now reaches `DIVIDE_FAMILY_SURFACE` by identity (it no longer ranks this card first). **Whether it should move here stays the owner's decision.**
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Owed: JL0 to JL11.
+`set-divided-surface-layout` is PROVEN at **version 2** on Revit 2020 (PQ Box 2020); the rig is Revit 2024, so the
+batch runs with `--release 2024`. `try-once` refuses a PROVEN card, so JL1's kept run is a chat change with **Ask to
+Keep on**. Every command with `HERON_CLIENT_ID=heron-pc` and `--session <pid>` when two Revits are open.
+
+- **JL0 - by hand.** The rig as the text above says, *Heron JL Divided Surface Test.rfa*, Revit 2024, open in front.
+  Select the box form, Manage > IDs of Selection: write the id down.
+- **JL1 (rolled back) and JL2 - the batch.** [`tools/jobs/set-divided-surface-layout.yaml`](../../tools/jobs/set-divided-surface-layout.yaml).
+  **OWNER:** its negative reads `dividedSurface: "FORM-ID"` - replace FORM-ID with the box form's id from JL0 before
+  the run; the dry run cannot catch it. Then
+  `python tools/batch-prove.py tools/jobs/set-divided-surface-layout.yaml --release 2024 --dry-run`, and with
+  `--session <pid>`. Dry run 2026-12-09 (FORM-ID still in it): *1 job(s): 1 WOULD RUN*. **Pass/fail:** the JL1 and JL2
+  rows; write the gridline counts for JL8.
+- **JL1 - chat, Keep box.** Ask to Keep **on**, the rig saved, a 3D view in front, nothing selected. Type:
+  *"change the divided surface: U distance 1500 with offset 750, V number 8, rotate the grid 45 degrees, border
+  tiles empty, flip, and cut it at Level 2 and Level 3"*. **Look at:** diamonds, empty border, lines at 3000 and 6000.
+  **Pass:** the JL1 row, Keep, one Ctrl+Z takes it all back. Write JL9 (which way U runs) and JL10 (any *Revit moved
+  what was NOT asked* line, word for word) from this answer.
+- **JL3 to JL7 - rolled back, by hand.** `python mcp/client/heron_bridge_client.py validate --in "Heron JL Divided Surface Test" --write --out "%TEMP%\heron-work\group-jl\<row>.json" --set "surfaceLayout=<the row's table>" set-divided-surface-layout`
+  once per row (JL5a after picking the Rhomboid pattern by hand; JL6 once per refusal - its last case with a project
+  in front; JL7 after dividing the back face too, kept by hand). It stops after the first leg asking for a negative:
+  press **Ctrl+C**. **Pass/fail:** each row's *Look for*.
+- **JL8 to JL10 - read off.** From JL1's and JL3's answers: the counts, which way U runs, anything moved unasked.
+- **JL11 - Revit 2020.** The same rig made in Revit 2020 (a 2024 family will not open in 2020), then the JL3 line with
+  JL1's table. **Pass:** the same `readBack` as JL1.

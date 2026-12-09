@@ -63,7 +63,7 @@ file is
 
 Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
 
-`create-shaft-opening` (v1) and `create-opening` (v4) are PROVEN on Revit 2020 (P1102 MEP / P1102 STR), so on 2020 both answer ALREADY. On **Revit 2024** a D-131 run is allowed, but the 2026-11-02 file's wall job is refused (its setup step `select-by-category-name` is retired). A new file has the same two jobs and values, the setup through FILTER_ELEMENTS_BY_CATEGORY:
+`create-shaft-opening` (v1) and `create-opening` (v4) are PROVEN on Revit 2020 (P1102 MEP / P1102 STR), so on 2020 both answer ALREADY. On **Revit 2024** a D-131 run is allowed, and the 2026-11-02 file's wall job now runs its setup through FILTER_ELEMENTS_BY_CATEGORY (`select-by-category-name` was retired) - its dry run with `--release 2024` says WOULD RUN for both jobs, not run in Revit. A second file has the same two jobs and values:
 
 ```
 python tools/batch-prove.py tools/jobs/shaft-and-wall-opening-ln-j12-2026-12-09.yaml --dry-run --release 2024

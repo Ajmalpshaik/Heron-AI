@@ -7,7 +7,7 @@
 
 ## Group NB - a nested DETAIL ITEM locked to named planes in the plan it is drawn in: `LOCK_NESTED_FAMILY_TO_PLANES` version 3, now version 4 (2026-11-11)
 
-**Tracked as GitHub issue [#979](https://github.com/Ajmalpshaik/Heron-AI/issues/979) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 On 2026-11-11 (Revit 2020) four nested `Diffuser Flow Arrow_DRAFT` detail items in the owner's square diffuser
 family, placed with `PLACE_FAMILY_INSTANCES` on "Ref. Level" and turned with `ROTATE_ELEMENTS`, refused every
@@ -74,3 +74,21 @@ NB5 (the hand route), any release but 2020.
 
 **SIGNED 2026-11-11 by Ajmal PS - `LOCK_NESTED_FAMILY_TO_PLANES` version 4 is PROVEN** on NB3's kept run with NB1's
 negative (the proof block in the card). Still open, not blocking: NB4, NB5.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit - nothing here has run. `LOCK_NESTED_FAMILY_TO_PLANES` is PROVEN v4 on
+Revit 2020, so `batch-prove` answers ALREADY for it; NB4 and NB5 are run by hand.* Revit 2020, the saved scratch
+family "Heron Detail Lock Test". **Free this model** on the ribbon before a command line.
+
+- **NB4 - a model family on version 4 (command line, rolled back).** The card's first `tests/cases.yaml` positive:
+  first, in chat, KEEP a nested box: **"In Heron Detail Lock Test, place one nested Generic Model box with its own
+  centre planes Center (Left/Right) and Center (Front/Back) at 0,0,0 on Ref. Level, and give me its id."** Then:
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron Detail Lock Test" lock-nested-family-to-planes --write --set "instance=<BOX-ID>" --set "locks=Center (Left/Right)=Center (Left/Right); Center (Front/Back)=Center (Front/Back)" --negative-set "instance=<BOX-ID>" --negative-set "locks=Center (Left/Right)=Center (Front/Back)" < /dev/null`
+  (the negative is the cases file's: a side facing left-right against a plane facing front-back). **Pass:** two
+  sides locked in the floor plan, the box's extent unchanged; the negative refused before anything is locked.
+  **Fail:** "no extent to read back", or a detail-item finding for a 3D box.
+- **NB5 - second route, by hand on a copy:** Save As "Heron Detail Lock Test - hand"; in Ref. Level, Align the
+  arrow's centre plane to "Center (Left/Right)" and its tail to "Arrow Front", close both padlocks. Set "Arrow
+  Span" 600, then 1200, in both files. **Pass:** the arrow sits at (0, -300) and (0, -600) in both. **Fail:** the
+  copies differ, or the hand-locked arrow does not move.

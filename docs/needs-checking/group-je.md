@@ -56,7 +56,7 @@ The title blocks are two families from Revit 2020's own library, loaded into all
 
 **Deep reconciliation 2026-12-03 (D4, a cloud session, no Revit; issue #987; nothing was run and nothing signed).** Each owed item was read against the card's current version and the proof block on it as `main` holds it (model, release, positive and negative), and against DEPRECATED merges. An item is struck only where a recorded run on a named model covers its own case, negative included. Struck: none. Still owed: JE6, JE7 - the card is proved on Revit 2020 only and carries no `--release` entry. JE0 to JE5 were struck earlier.
 
-**Since 2026-11-21, JE1's `create-sheets --write --apply` is refused until Group OZ is signed** (found by the review of [D-193](../decisions/D-193.md)'s merge): `CREATE_SHEETS` went back to DRAFT at version 4, and the bridge client refuses `--apply` for a DRAFT card ([D-117](../DECISIONS.md)). For JE6 and JE7 before then, make JE1's three sheets **by hand** - Revit's New Sheet on *C 17 x 22 Horizontal*, numbers JE-01 to JE-03, names *JE one*, *JE two*, *JE three* - and keep them; do not spend version 4's one `try-once` on this setup ([D-119](../DECISIONS.md)). Once [Group OZ](group-oz.md) is signed, JE1 runs as written.
+**History (2026-11-21):** `create-sheets --write --apply` was refused because `CREATE_SHEETS` went back to DRAFT at version 4 ([D-193](../decisions/D-193.md)). It is PROVEN at version 6 today, so JE1 runs as written (`--apply` is no longer refused for that reason); if a run is still refused, read the refusal and say so on the row. The by-hand sheets (Revit's New Sheet on *C 17 x 22 Horizontal*, numbers JE-01 to JE-03, names *JE one*, *JE two*, *JE three*) remain a fallback.
 
 The handed-twice route in `cases.yaml` is not arranged here: a selection never holds one sheet twice, and no
 setup step in the library hands one in twice.
@@ -93,3 +93,26 @@ first ([D-142](../decisions/D-142.md)) - Revit counts what goes with each old ti
 project five sheets made it count 40 through `CHANGE_ELEMENT_TYPE`; which 40, and whether this card's replace
 counts the same, is not read here. And the new title block is placed at the sheet's origin, as version 1
 placed it - a sheet whose old one was moved off the origin is not arranged here.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** `set-sheet-title-block` is PROVEN at version
+2 on **Revit 2020** only (Project2) with no `--release` entry, so the job file
+[`set-sheet-title-block-je-2026-10-28.yaml`](../../tools/jobs/set-sheet-title-block-je-2026-10-28.yaml) reads
+`1 WOULD RUN` with `--release 2024` and with `--release 2027` (dry run, 2026-12-09). **Since this group was written,
+`CREATE_SHEETS` is PROVEN again (version 6)**, so JE1's `create-sheets --write --apply` line above should no longer be
+refused; if it is, make the three sheets by hand as the note above JE6 says. Set `$env:HERON_CLIENT_ID = "heron-pc"`
+in PowerShell, in the Heron folder.
+
+- **JE6 - Revit 2024 (J).** (1) JE0: the 2024 copy of `Snowdon Towers Sample HVAC.rvt` saved as
+  `%TEMP%\heron-work\group-je\2024\JE Title Blocks.rvt`, in front. (2) JE1 and JE2 as the rows say, with
+  `--session <2024 pid>` - **PASS:** three sheets JE-01 to JE-03, `typesInUse` only *C 17 x 22 Horizontal : C 17 x 22
+  Horizontal*. (3) `python tools/batch-prove.py tools/jobs/set-sheet-title-block-je-2026-10-28.yaml --release 2024
+  --session <2024 pid>`. **PASS:** verdict `PASS`; positive `replaced` 3 naming all three sheets, `refused` empty,
+  `swappedInPlace` 0, no throw; negative `alreadyCarried` 3, `replaced` 0. (4) JE2 again (JE5) - **PASS:** all three
+  still on C 17 x 22. Then `python brain/heron_validate.py review set-sheet-title-block@2024`; `accept
+  set-sheet-title-block --release 2024 --by "Ajmal PS"` only on your word. **FAIL:** any other verdict, a throw (*"The
+  referenced object is not valid"* reopens row 5b-1343), or a sheet left on D 22 x 34.
+- **JE7 - Revit 2027 (J).** The same four steps with the 2027 copy (`group-je\2027`), `--release 2027` and the 2027
+  pid. Same PASS and FAIL. **X if Revit 2027 is not on the PC** (on 2026-12-03 it ran 2020 and 2024 only, per
+  [`draft-night-e-revit2025plus-2026-12-03.yaml`](../../tools/jobs/draft-night-e-revit2025plus-2026-12-03.yaml)).

@@ -7,7 +7,7 @@
 
 ## Group NF - a family's 2D side through five widened cards: a detail item placed and arrayed in a family view, a symbolic line's detail levels, lines on a subcategory, an arc's radius labelled: `PLACE_DETAIL_COMPONENTS` v2, `ARRAY_FAMILY_FORMS` v4, `SET_FAMILY_FORM_VISIBILITY` v2, `SET_FAMILY_FORM_SUBCATEGORY` v2, `LABEL_FAMILY_RADIUS` v6 (2026-11-11)
 
-**Tracked as GitHub issue [#979](https://github.com/Ajmalpshaik/Heron-AI/issues/979) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked 2026-11-11 by Ajmal PS after his KDF square diffuser family (Revit 2020) stopped three times on its plan
 flow arrows: the whole class of "2D in a family" was audited, and five PROVEN cards were the right owners of the
@@ -118,6 +118,33 @@ view, NF2, has no run that held** - [FRAGMENT-ISSUES row 5b-1499](../fragment-is
 stays open for it. Still open: NF2; NF1's and NF6's own negatives; NF12's second size; NF13 (second route). "Each went back to DRAFT" and
 "Nothing here has run in Revit", above, were true on 2026-11-11.
 *Written back 2026-11-12 from the cards, in a cloud container (no Revit); nothing was run here.*
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit - nothing here has run. All five cards are PROVEN (Revit 2020 and 2024), so
+`batch-prove` answers ALREADY ([`family-2d-widen-nf-2026-11-11.yaml`](../../tools/jobs/family-2d-widen-nf-2026-11-11.yaml)
+dry-runs 20 ALREADY); these rows are run by hand.* The saved scratch files in
+`%TEMP%\heron-work\family-2d-widen`, Revit 2020. **Free this model** on the ribbon before a command line.
+
+- **NF1 - its own negative, "{3D}" refused.** "Heron NF Project" has no 3D view: first, by hand, View, 3D View,
+  Default 3D View (it is named "{3D}"); Save. Then:
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron NF Project" place-detail-components --write --set "view=FloorPlan: Level 1" --set "symbol=Heron NF Arrow: <TYPE>" --set "points=1000,2000,0" --negative-set "view={3D}" --negative-set "symbol=Heron NF Arrow: <TYPE>" --negative-set "points=1000,2000,0" < /dev/null`
+  (`<TYPE>` - the arrow's type name, read in the Project Browser). **Pass:** the negative refused as a 3D view,
+  nothing placed. **Fail:** an arrow placed in 3D, or refused for another reason.
+- **NF2 - a detail item in a family's own view.** Since row 5b-1573 the card refuses it up front on 2020. Same
+  command form with `--in "Heron NF Generic"`, `view=FloorPlan: Ref. Level`, `points=0,300,0`, negative
+  `symbol=Heron NF Box: <TYPE>`. **Pass (what can pass now):** the positive refused naming PLACE_FAMILY_INSTANCES as
+  the route, and the box refused as not view-based. Row 5b-1499 stays open either way - write what it said here.
+- **NF6 - its own negative, a detail line refused by name:**
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron NF Generic" set-family-form-visibility --write --set "forms=<SYM-LINE-ID>" --set "detailLevels=coarse" --set "views=unchanged" --negative-set "forms=<DETAIL-LINE-ID>" --negative-set "detailLevels=coarse" --negative-set "views=unchanged" < /dev/null`
+  **Pass:** the negative refused naming a detail line. **Fail:** refused for another reason, or the line changed.
+- **NF12 - the second size (chat, Keep).** In "Heron NF Arrow": **"Set the type parameter Arc Radius
+  to 100."** - Keep. Then ask **"Report the 2D lines of this family with their radius."** **Pass:** the
+  detail arc reads radius 100 mm. **Fail:** 200 still, or the label lost.
+- **NF13 - second route, by hand on copies:** Detail Component in Ref. Level; Array in Ref. Level (4 at 200 mm);
+  Visibility Settings on the symbolic line (Coarse only); Subcategory in Properties on each line; Annotate, Radial
+  on the arc, labelled "Arc Radius". **Pass:** each copy reads the same as Run 1 above - Owner View, count and
+  spacing, ticked levels, subcategory, label and value. **Fail:** any differ.
 
 ## Ready to run (2026-12-09)
 

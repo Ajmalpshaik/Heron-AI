@@ -73,7 +73,7 @@ jobs:
       button: "THE LOW PRESSURE SERVICE'S HANGER BUTTON'S EXACT NAME FROM MH1"
       spacing: "1500"
     note: >
-      MH3. Negative - THE FIRST CASE TO RUN: the design duct, no hanger;
+      MH4. Negative - THE FIRST CASE TO RUN: the design duct, no hanger;
       report "None of the 1 element(s) given is a fabrication straight that
       can take a hanger - ...". Positive: two hangers on each 3000 mm
       straight, at 750 and 2250 mm, each read back hosted on its straight;
@@ -94,7 +94,7 @@ jobs:
       point: "5000,3000,2700"
       level: "Level 1"
     note: >
-      MH4. Negative - THE FIRST CASE TO RUN: the hanger button, nothing
+      MH5. Negative - THE FIRST CASE TO RUN: the hanger button, nothing
       placed; report "The button \"...\" is a hanger - a hanger is put on a
       fabrication straight ...". Positive: report "Placed id ... from the
       button \"...\" ... on \"Level 1\" with its origin at x 5000, y 3000 mm

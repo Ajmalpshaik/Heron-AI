@@ -61,3 +61,54 @@ written: `SET_SCHEDULE_APPEARANCE` reads PROVEN on its card, at version 5 - its 
 2026-11-02, on P1102 MEP (21,446 elements), Revit 2020, session 59096. So where this page calls a card named here
 DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the
 card. Whether FY1 to FY11 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **nothing here was run, nothing is a result.** Owed on
+main: FY1-FY5, FY7-FY11 (FY6 is struck). `SET_SCHEDULE_APPEARANCE` is PROVEN on Revit 2020, so `batch-prove`
+says ALREADY there: every Revit 2020 row is by hand. Only FY8's Revit 2024 half is a job file.
+
+**Before you start.** Build the rig above FY1 in Revit 2020 (*Heron Schedule Appearance*), and give its new
+sheet the number **FY01**. Ask to Keep **ON**, so every chat change asks Keep or Discard - press **Discard**
+after reading unless the line says Keep. Command lines run in Git Bash from the Heron folder, after
+**Free this model** on the ribbon if the chat used Heron in the last three minutes. Paste these two lines once:
+
+```bash
+export HERON_CLIENT_ID=j9-fy M="Heron Schedule Appearance"
+F() { python mcp/client/heron_bridge_client.py fragment --in "$M" set-schedule-appearance --write "$@" < /dev/null; }
+```
+
+`F ...` is rolled back - nothing is kept. Click the Wall Schedule on FY01 first; the answer's binding note
+must read *elements from the selection (N)* with the N you clicked.
+
+- **FY1** - schedule clicked. In the chat: *"make every column of this schedule centred and every heading
+  horizontal"*. Press **Keep**, look at the sheet, then open Edit > Undo's list. PASS: `changed` 5, five lines
+  each *Center, heading Horizontal*, all columns centred, Mark's heading flat, **one** Undo entry, one Ctrl+Z
+  puts all five back. FAIL: fewer lines, more than one Undo entry, Mark still vertical. Do FY9 before Ctrl+Z.
+- **FY2** - click the sheet's **title block**, then `F --set fieldName=all --set alignment=centre --set
+  headingOrientation=horizontal`. PASS: `changed` 0, refused *not one of the 1 element(s) handed in is a
+  schedule*. FAIL: any column changed.
+- **FY3** - schedule clicked: `F --set fieldName=all --set alignment= --set headingSideways=false`. PASS:
+  `changed` 0, `appliedAppearance` empty. FAIL: anything claimed as changed.
+- **FY4** - schedule clicked: `F --set "fieldName=Mark, Length, Nope" --set alignment=right`. PASS: Mark and
+  Length read back right-aligned, Type, Area, Comments not named, `notPresent` names *'Nope'*. FAIL: any other
+  column touched, or the call refused whole.
+- **FY5** - schedule clicked. In the chat: *"turn the Mark heading horizontal"* - Keep; then *"turn the Mark
+  heading vertical"* - Keep. PASS: on the sheet Mark lies flat, then sideways, each read back. FAIL: either
+  refused or no change on the sheet. Ctrl+Z twice after.
+- **FY7** - schedule clicked: `F --set fieldName=all --set newHeading=X --set alignment=centre`, then
+  `F --set fieldName=Mark --set headingSideways=true --set headingOrientation=horizontal`. PASS: first - no
+  heading written, refused says *heading NOT written* over 5 columns, every column centred; second - refused,
+  the two ask for opposite things, `changed` 0. FAIL: any heading renamed X, or the second changes Mark.
+- **FY8** - Revit 2024 half: a job file. Open the rig in Revit 2024, Save As *Heron Schedule Appearance 2024*,
+  then `python tools/batch-prove.py tools/jobs/j9-fy-appearance-all-columns-revit2024-2026-12-09.yaml --release
+  2024 --session <pid>`. PASS: the verdict PASS and the header's look-fors. **Revit 2027 half: not ready** -
+  Revit 2027 is not on the owner's PC as recorded on 2026-12-03.
+- **FY9** - after FY1's Keep: the schedule's Properties > Formatting, each of the five fields. PASS: alignment
+  and heading orientation as FY1's lines said, field for field. FAIL: any field differs - a FRAGMENT-ISSUES row.
+- **FY10** - in a chat in the Heron folder, no Revit needed: *"run heron_lookup on 'make all the schedule
+  columns horizontal and centred' and on 'set every heading horizontal', and show me the first capability of
+  each"*. PASS: `SET_SCHEDULE_APPEARANCE` first for both. FAIL: anything else first - write down what came.
+- **FY11** - an observation, schedule clicked. In the chat: *"hide every column of this schedule"* - Keep if
+  Revit allows it; then *"show every column of this schedule"* - Keep. Write down what Revit did. PASS for the
+  record: a refusal named per column, or all five back after *show*. FAIL: columns lost after *show*.

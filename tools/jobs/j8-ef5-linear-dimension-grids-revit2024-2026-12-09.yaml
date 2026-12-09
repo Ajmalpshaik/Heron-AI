@@ -1,0 +1,55 @@
+# NEEDS-CHECKING Group EF, row EF5 - CREATE_LINEAR_DIMENSION (FRG-VIEW-101),
+# PROVEN version 5 on Revit 2020 (P1102 MEP, 2026-11-02). Written 2026-12-09
+# in a cloud session (J8) with NO Revit. NOT RUN.
+#
+# WHAT EF5 ASKS. Version 2's own case still holds on version 5: a CHAIN of
+# THREE grids in a floor plan, the string between two DIFFERENT points. The
+# version 5 proof drew two grids only (6000 mm, 2 references).
+#
+# WHY --release 2024. The card is PROVEN on Revit 2020, so on 2020 batch-prove
+# answers ALREADY and sends nothing. On Revit 2024 it runs as a D-131 release
+# proof and writes brain/proof-drafts/runs/create-linear-dimension@2024.json.
+# The EF and EH job files (create-linear-dimension-family-face-2026-10-15.yaml,
+# create-linear-dimension-link-2026-10-15.yaml) write the SAME record - run
+# all three with --replace and one --report each, and read every answer off
+# the reports, not the last draft.
+#
+# MORNING-RUN NOTE
+#   Model        : Group EF's box project - a NEW project from the default
+#                  metric template, never a real one (made as the EF job
+#                  file's header says). Any new metric project with a
+#                  "Level 1" floor plan does: the grids are made in the run.
+#   Revit release: 2024
+#   Ask to Keep  : OFF.  Publish: OFF.  Every leg is ROLLED BACK.
+#
+#     python tools/batch-prove.py tools/jobs/j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml --release 2024 --session <pid> --replace --report %TEMP%\heron-work\j8-ef5.json
+#
+# THE ARRANGEMENT is made inside the rolled-back run, as the version 5 proof
+# made it: create-grids (PROVEN) draws grids Q, R, S 6000 mm apart from
+# 0,10000 (and 91, 92, 93 across them), then the card dimensions them. Q and
+# 91 are the proof's own names - free in a new project, which holds only grid
+# A (EF's, at x = -2500). The negative is the SAME chain with a grid the model
+# does not have.
+#
+# PASS looks like: measured "6000 mm + 6000 mm", 3 references, the string
+# along y = 16000 from x = -3000 to 15000 (two different points). The
+# negative: nothing drawn, "No grid is called "Nope"."
+
+model: 'Group EF box project - a new, unsaved project from the default metric template, Revit 2024'
+
+defaults:
+  in: "Project1"   # OWNER: the title Revit shows for the new project ("Project1", "Project2") - as the title bar says it
+  write: true
+
+jobs:
+  - fragment: create-linear-dimension
+    setup: [create-grids]
+    expect: [created, measured]
+    set: {origin: "0,10000,0", spacingsAcross: "6000,6000", spacingsUp: "6000,6000", firstLetter: "Q", firstNumber: 91, view: "FloorPlan: Level 1", between: "grid Q | grid R | grid S", lineFrom: "-3000,16000,0", lineTo: "15000,16000,0"}
+    negative-set: {origin: "0,10000,0", spacingsAcross: "6000,6000", spacingsUp: "6000,6000", firstLetter: "Q", firstNumber: 91, view: "FloorPlan: Level 1", between: "grid Q | grid R | grid Nope", lineFrom: "-3000,16000,0", lineTo: "15000,16000,0"}
+    note: >
+      EF5. Positive: one dimension, measured 6000 mm + 6000 mm across three
+      grids, the line between two different points. Negative: refused "No
+      grid is called Nope", nothing drawn. Read the binding note: the grids
+      must come from create-grids in this run.

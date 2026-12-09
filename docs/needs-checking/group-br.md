@@ -9,7 +9,7 @@
 
 ## Group BR - a nested family placed in a family, locked to its planes, and its type's parameters linked (2026-10-01)
 
-**Tracked as GitHub issue [#977](https://github.com/Ajmalpshaik/Heron-AI/issues/977) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** BR1 and BR5 name `place-nested-family` (now `PLACE_FAMILY_INSTANCES`) and BR3 `link-nested-type-parameter` (now `LINK_FAMILY_PARAMETER`) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
 
@@ -39,3 +39,19 @@ model**, and all are `DRAFT`. The proof plan is
 | **BR4** | `Width=` an INSTANCE Length parameter of this family | **Record what Revit says** - a nested type is shared by every placed copy, and whether Revit links it to an instance parameter is not in its remarks |
 | **BR5** | A LEVEL-BASED nested generic model, PLACE_NESTED_FAMILY on `Ref. Level`, on **Revit 2024** and on **Revit 2020** | 2024: placed on the level and read back. 2020: refused, the answer saying a level-based family is placed in a family through the API only from 2024 and to make it Work Plane-Based - **or, if 2020 places it after all, that is the finding and the card is corrected** **Proof read 2026-12-03 (R2, a cloud session, no Revit) - RE-RUN ON THE MERGED CARD. place-nested-family was merged into place-family-instances on 2026-11-01 (DEPRECATED), so this row's call cannot be made as written; if the case is still wanted it runs on place-family-instances.** |
 | **BR6** | BR1 to BR3 on **Revit 2020** | The same answers - the kind check's reflection takes the other branch there |
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has been run. Scratch family only: Group BM's *Heron Family Constraints Test* with *Motor Width* 450 and *Heron Nested Box* (type 300) loaded.
+
+**Job files first.** Revit 2024: `python tools/batch-prove.py tools/jobs/nested-family-br-revit2024-2026-12-09.yaml --release 2024` (BR2, BR3; fill NESTED-ID). Revit 2020: `python tools/batch-prove.py tools/jobs/nested-family-br-revit2020-2026-12-09.yaml --release 2020` (BR1, BR6). Dry-run each first.
+
+**Then by chat, Ask to Keep ON, in the scratch family:**
+
+1. **BR1 look (2024).** Type: *"Place one Heron Nested Box, type 300, at 0,0,0 on Ref. Level."* Press **Keep**. Look in the Ref. Level plan. **Pass:** one box at the origin, its id in the answer. **Fail:** placed elsewhere, or nothing placed. Then **Undo**.
+2. **BR3 flex.** After BR2/BR3 are kept by chat (*"Lock the nested box's centres to Center (Left/Right) and Center (Front/Back)"*, then *"Link Heron Nested Box type 300 Width to Motor Width"*), type: *"Flex the family with Motor Width 600."* **Pass:** the box 600 wide; Edit Type shows Width greyed, linked to Motor Width. **Fail:** the box stays 450 or 300.
+3. **BR4 (record).** Make an INSTANCE Length parameter *Box Width Inst*. Type: *"Link Heron Nested Box type 300 Width to Box Width Inst."* **Write down** Revit's exact answer - linked, or refused and in which words. No pass or fail.
+4. **BR5 (record), 2024 then 2020.** Load a LEVEL-BASED generic model (Work Plane-Based No). Type: *"Place one <its name> at 0,0,0 on Ref. Level."* **2024 pass:** placed and read back. **2020 pass:** refused, saying a level-based family is placed in a family only from 2024 and to make it Work Plane-Based. **If 2020 places it, write that down** - it is the finding.
+5. **BR6 look (2020).** Repeat 1 and 2 on Revit 2020. **Pass:** the same answers as on 2024.
+
+Undo after each kept step.

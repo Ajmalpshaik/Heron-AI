@@ -5,6 +5,9 @@
 # proved by name with `validate ... --allow-publish --write`, ML6 in
 # docs/needs-checking/group-ml.md.
 #
+# A card here that is already PROVEN makes the dry run say ALREADY and send nothing: add
+# `--release <year>` for a release its proof does not name (D-131), and the dry run says WOULD RUN.
+#
 #     python tools/batch-prove.py tools/jobs/framing-justification-tread-numbers-ml-2026-11-02.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/framing-justification-tread-numbers-ml-2026-11-02.yaml
 #
@@ -19,8 +22,8 @@
 #                 stair S1 of one straight run from Level 1 to Level 2, with
 #                 its railings; nothing numbered.
 # Every id written down with Manage > IDs of Selection and typed below in
-# place of the placeholders 0000011 (B1), 0000013 (C1), 0000021 (S1's run)
-# and 0000022 (S1's railing).
+# place of the four FILL IN values: B1, C1, S1's run
+# and S1's railing.
 #
 # THE ARRANGEMENT. The members and the run come from FILTER_ELEMENTS_BY_ID - a
 # read, so each shows before anything changes - kept in the chain
@@ -39,9 +42,9 @@ jobs:
     expect: changed
     setup: [filter-elements-by-id]
     setup-set:
-      elementIds: "0000011"
+      elementIds: "FILL IN - B1 (the beam) element id"
     negative-setup-set:
-      elementIds: "0000013"
+      elementIds: "FILL IN - C1 (the column) element id"
     set:
       zJustification: bottom
     negative-set:
@@ -61,9 +64,9 @@ jobs:
     expect: justifications
     setup: [filter-elements-by-id]
     set:
-      elementIds: "0000011"
+      elementIds: "FILL IN - B1 (the beam) element id"
     negative-set:
-      elementIds: "0000013"
+      elementIds: "FILL IN - C1 (the column) element id"
     note: >
       ML3. Positive: B1 - one line, "yz Justification Uniform; y
       Justification Center; z Justification Top; ... Start Level Offset 0 mm;
@@ -77,9 +80,9 @@ jobs:
     expect: placedIds
     setup: [filter-elements-by-id]
     setup-set:
-      elementIds: "0000021"
+      elementIds: "FILL IN - S1 run element id"
     negative-setup-set:
-      elementIds: "0000022"
+      elementIds: "FILL IN - S1 railing element id"
     set:
       view: "Level 1"
     negative-set:

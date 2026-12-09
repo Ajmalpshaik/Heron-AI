@@ -9,7 +9,7 @@
 
 ## Group P — parameters, and the two ways the answer is confidently wrong (needs Revit and a real model)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 `HERON-REVIT-PAR-011` — [`revit/Heron.Revit.Addin/RevitParameters.cs`](../../revit/Heron.Revit.Addin/RevitParameters.cs).
 Compiles on 2020–2027, 0 errors, 2026-09-16. **Proved 2026-09-19 and signed** ([`brain/agent-proofs/HERON-REVIT-PAR-011.yaml`](../../brain/agent-proofs/HERON-REVIT-PAR-011.yaml)) - so it is no longer NEVER RUN. It went signed, then WITHDRAWN, then signed again the same day: the first proof rested on two models and claimed no empty input existed, which [U5](../NEEDS-CHECKING.md#) disproved. The one that stands varies `category` across Ducts, Pipes and Air Terminals, and the last of those IS the empty case. That proof is D-53 tracking and it is NOT these rows: the cases below are still unchecked, and tracking says the answer follows the model, not that any one of them is right. Read-only — no parameter is written, and no
@@ -52,3 +52,28 @@ eight releases and [D-05](../DECISIONS.md) does not extrapolate one. `storageTyp
 reported instead.
 
 ---
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J8, issue #907). Nothing here has run.* Group P checks the
+`revit_parameters` read (HERON-REVIT-PAR-011), not a fragment card, so no batch job settles it: each row is a
+chat question set beside a schedule you trust. The owner's PC, any Revit, a SCRATCH COPY of a real project with
+shared parameters loaded and one project parameter bound. Nothing is written. Type in the chat:
+
+| # | Type in the chat | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| P1 | *"Which parameters are filled in on the ducts?"* | Properties palette of one duct | every parameter Properties shows is in the answer, type ones too | one shown in Revit and missing in the answer |
+| P2 | *"How many doors have Fire Rating filled in?"* | a door schedule with Fire Rating | `where` type, count equals the schedule | *"0 of N"* where the schedule shows values |
+| P3 | *"What is the Width of each duct?"* | a duct schedule | the same text and units as the schedule (e.g. 200 mm) | decimal feet (0.656) |
+| P4 | change Project Units Length to feet-inches on the copy, ask P3 again, put it back | the schedule | the answer follows the project units | still millimetres |
+| P5 | *"Which parameters are filled in on the doors?"* | count of door TYPES in the Project Browser | a type row's `onElements` equals the type count | it equals the door count |
+| P6 | *"How many walls have Comments filled in?"* | a schedule of Comments, sorted, blanks counted | `noValue` + `blank` equals the schedule's blanks | different total |
+| P7 | type one space in one wall's Comments, ask P6 again | the answer | that wall moves to `blank` | counted as filled in |
+| P8 | load a shared parameter named like a built-in one, bind it, then *"which parameters are on <category>?"* and ask for it by name | the answer | `sameNameOnOneElement` 2, by name `ambiguous` | it silently answers one |
+| P9 | on a large model: *"which parameters are filled in on the ducts?"* | time to answer | a few seconds | hangs |
+| P10 | *"What is the Comments value on every duct?"* (more than 500 ducts) | the answer | `listed 500`, `notListed` the rest, said in words | truncated without saying so |
+| P11 | *"Which parameters are filled in on the sprinklers?"* in a model with none | the answer | it says the model has none of them | an empty list with no words |
+| P12 | *"How many walls have Comentz filled in?"* | the answer | `withoutTheParameter` equals the wall count, worded as unbound or other family | reads as missing data |
+| P13 | ask, then switch Revit to another open project, ask again | the answer | refused, nothing read | answers from the other project |
+| P14 | *"Is Area read-only on rooms?"* / ask Area on walls | the answer | `readOnly` true | false |
+| P15 | ask a Yes/No and a Material parameter on walls | the answer | Yes/No as Revit prints it; material by NAME; a dead id counted `blank` | a number for the material |

@@ -73,3 +73,12 @@ written: `OFFSET_TAGS_FROM_HOST` reads PROVEN on its card, at version 2 - its `p
 2026-10-18, on Project1 (3,047 elements), Revit 2020, session 2648. So where this page calls a card named here DRAFT,
 or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the card.
 Whether AY1 to AY4 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written by J8 in a cloud session with no Revit. Nothing here was run; nothing is struck.* On a **test copy** of "heron ai bulding" in Revit 2024. For the chat lines, **Ask to Keep ON**; press **Discard** unless the line says Keep.
+
+- **AY1 - a job file.** `python tools/batch-prove.py tools/jobs/j8-ay-offset-tags-revit2024-2026-12-09.yaml --release 2024 --dry-run`, then the same with `--session <pid>` and no `--dry-run`. The card is PROVEN on Revit 2020, so this is its Revit 2024 entry (D-131). The older job file is refused: it picks the tags with the retired select-by-category-name. **Pass:** `PASS`, with the positive `moved` 90 and `leadersOn` 90, and the negative `otherCategory` 90 and `moved` 0. **Fail:** any other verdict, or the tags not back at 8 and 6 mm afterwards.
+- **AY2 - your eyes, on the working model, no chat.** Pick three diffuser tags on "Level 1 - Air Terminal Layout" and read Leader and Leader End Condition in Properties. Then use Measure on the sheet to measure one head from its diffuser. **Pass:** Leader checked, end Attached, the head 8 mm right and 6 mm up on paper. **Fail:** anything else. Write what you saw on the AY2 row (the card's `second_route`).
+- **AY3 - chat, Discard.** On the test copy, turn M-104's view Crop Region OFF, open the plan and type: *"move the air terminal tags in this view 60 mm right of their diffusers"*. **Look at** the `viewportKept` line, then at M-104. **Pass:** the box CHANGED SIZE and was NOT put back (both sizes named), and the plan has not moved on the sheet. **Fail:** a "PUT BACK" line, or the plan moved.
+- **AY4 - chat, Discard each.** Type *"move the duct tags in this view 8 mm right and 6 mm up of their ducts, keep the leaders as they are"*, then *"... the door tags ..."*, then *"move the room tags 8 mm right and 6 mm up of their rooms with a leader"*. **Pass:** each one moved, `fromBoxCentre` 0 and `notSupported` empty, and the room tags' leaders on with their ends inside the room (`leaderNotAsAsked` empty). **Fail:** a tag in `notSupported`, or a room tag leader ending outside its room.

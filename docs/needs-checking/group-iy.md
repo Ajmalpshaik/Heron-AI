@@ -8,7 +8,7 @@
 
 ## Group IY - a simplify counts only the toposolids it changed: `EDIT_TOPOSOLID` version 2 (2026-10-23)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `edit-toposolid` went from version 2 to version 3 (merged cards, 2026-11-01) and is PROVEN there: proof 2026-11-02, Snowdon Towers Sample Site (5,394 elements), Revit 2024, rolled back, signed. Its positive is this group's positive and its negative is this group's negative, case for case. IY1 to IY5 are struck on it. IY6 (Revit 2025 and 2027) and DR9 (Group DR, Revit 2025) are still owed.
 
@@ -64,7 +64,7 @@ Revit 2025 or 2027 is installed: the scratch copy "IY Snowdon Site 2024" opened,
 
 Dry run 2026-12-09: `1 job(s): 1 WOULD RUN` for each release. PASS: the same answers as on 2024 - resultIds 1
 (toposolid 1264746), the nine others *nothing to simplify*; the walls each *not a toposolid*. The older
-`edit-toposolid-iy-2026-10-23.yaml` is REFUSED now: its setup step `select-by-categories` is retired.
+`edit-toposolid-iy-2026-10-23.yaml` now selects through FILTER_ELEMENTS_BY_CATEGORY too (`select-by-categories` was retired), so it no longer refuses on a retired step.
 
 **DR9** (Group DR) is the same release's chat work - excavate, unexcavate, split, smooth on Revit 2025 - and
 waits with it.

@@ -7,7 +7,7 @@
 
 ## Group CB - checking an MEP family will connect and resize, in the Family Editor, before it is loaded (2026-10-04)
 
-**Tracked as GitHub issue [#977](https://github.com/Ajmalpshaik/Heron-AI/issues/977) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **`check-family-standards` (FRG-QA-021) version 2, DRAFT.** Built 2026-10-04 after three PPR valves
 built through Heron in Revit 2024 looked finished and were not: the two check valves would not connect
@@ -39,3 +39,26 @@ written: `CHECK_FAMILY_STANDARDS` reads PROVEN on its card, at version 4 - its `
 2026-11-02, on P1102 Elbow24, Revit 2024, session 59960. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 CB1 to CB8 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has been run. Every check is a READ; nothing is kept in any family.
+
+**First, make CB1's planted family by chat (Revit 2024, Ask to Keep ON, press Keep each time)** in a new family from the metric Pipe Accessory template, then save it as *Heron CB1 Planted* in `%TEMP%\heron-work\cb`:
+
+- *"Make a solid extrusion along X, 200 long, 50 diameter."*
+- *"Add a pipe connector on each end face."*
+- *"Set Work Plane-Based yes and Part Type Normal."*
+- *"Flip the connector on the right end."*
+- *"Add type parameters Size (length), Cap = Size + 10 mm, Body = Cap * 2, and Leftover; drive both connector diameters by Size."*
+
+**Job file (Revit 2024, CB1 positive, CB3 negative):** `python tools/batch-prove.py tools/jobs/check-family-standards-cb-revit2024-2026-12-09.yaml --release 2024`.
+
+**Then by chat - second looks. Open each family and type *"Check this family against the standard"*:**
+
+1. **CB2** - *TRG_PLMB_VLV_PPR Gate Valve_GV_R0*. **Pass:** FAIL Nominal Diameter is a TYPE parameter, its formula count matching REPORT_FAMILY_PARAMETERS; PASS Work Plane-Based No, Part Type, both connectors out, opposite, Global.
+2. **CB4** - CB1 with a nested family placed over the body. **Pass:** a WARN naming the form, the levels and the nested family. If it never fires, write that down here - the check is then dropped, not left silent.
+3. **CB5** - *TRG_MECH_EQP_Fan Coil Unit_FCU_R0*. **Pass:** no Work Plane-Based or Part Type check; a type-sized connector PASS.
+4. **CB6** - any scratch Generic Model family: no connector FAIL; then *"... with connectors required"*: **pass** - one FAIL, no connectors.
+5. **CB7** - in *test projject*: the version-1 shape of answer, `familyReport` empty, `warned` 0.
+6. **CB8 (Revit 2020)** - CB1 to CB3 again. **Pass:** the same answers as on 2024.

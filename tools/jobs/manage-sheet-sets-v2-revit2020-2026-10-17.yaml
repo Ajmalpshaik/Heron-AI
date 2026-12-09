@@ -1,3 +1,7 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): this file's setup step
+# list-sheets is DEPRECATED (FIND_SHEETS replaces it), so the setup chain below is out of date. The file that runs
+# is j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml (group FA, FA1). manage-sheet-sets is PROVEN.
+#
 # The proof of MANAGE_SHEET_SETS version 2 (manage-sheet-sets, FRG-SHT-015) and
 # of LIST_SHEET_SETS version 2's SAME flag (list-sheet-sets, FRG-SHT-032),
 # written 2026-10-17 for FRAGMENT-ISSUES rows 5b-466 and 5b-545 - NEEDS-CHECKING

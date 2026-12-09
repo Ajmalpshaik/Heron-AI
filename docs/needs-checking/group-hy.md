@@ -8,7 +8,7 @@
 
 ## Group HY - rebar: thirteen DRAFT tools that place and read reinforcement (2026-10-19)
 
-**Tracked as GitHub issue [#1000](https://github.com/Ajmalpshaik/Heron-AI/issues/1000) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Eleven of the thirteen rebar cards this group built are PROVEN at version 1 and have not moved (proofs 2026-10-21 to 2026-10-23, Revit 2020, each with a positive and a negative). `place-column-rebar` and `place-fabric-reinforcement` are DRAFT with no proof, so HY6, HY7 and HY12 stay owed; HY15 (Revit 2026 and 2027) and HY16 (the method in a chat) were not run.
 

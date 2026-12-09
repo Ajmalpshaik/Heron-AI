@@ -1,3 +1,6 @@
+# RETIRED 2026-12-09 (row 5b-2198): place-detail-components is PROVEN, so a plain run of this file
+# says ALREADY and sends nothing. EC6 is arranged in tools/jobs/j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml (run with --release).
+#
 # The proof of place-detail-components (PLACE_DETAIL_COMPONENTS, FRG-VIEW-138),
 # written 2026-10-14 in the gap pass - NEEDS-CHECKING Group EC, row EC6. NOT
 # RUN - written in a cloud session with no Revit.

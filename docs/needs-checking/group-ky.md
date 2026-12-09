@@ -7,7 +7,7 @@
 
 ## Group KY - add or remove sizes in a duct size list, a pipe segment, a conduit standard or the cable tray sizes: `EDIT_MEP_SIZES` (2026-11-01)
 
-**Tracked as GitHub issue [#1002](https://github.com/Ajmalpshaik/Heron-AI/issues/1002) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"add 315 mm to the round duct sizes"*, *"add DN 65 to the steel pipe
 segment"*, *"remove 125 mm from the duct sizes"* and *"add a 32 mm conduit size"* - Revit's Manage > MEP
@@ -62,3 +62,26 @@ the one `try-once`, which the modeller keeps or discards. `REPORT_DUCT_CONDUIT_S
 | **KY4** | *A pipe size.* `sizeList` pipe, `name` the exact steel segment, add `sizes` 65 with no diameters; then with `outsideMm` 76.1, `insideMm` 70.3 | First: refused, the outside and inside diameter named as needed and never guessed. Second: `added` 1, Segments and Sizes shows nominal 65, ID 70.3, OD 76.1; every other segment unchanged |
 | **KY5** | *A conduit size.* `sizeList` conduit, `name` a standard KX1 wrote down, add 32 with `outsideMm`, `insideMm` and `bendRadiusMm` from that standard's nearest size; then remove it | `added` 1 then `removed` 1, Conduit Settings > Size for that standard only; every other standard unchanged |
 | **KY6** | *Revit 2026 or 2027.* KY2 again on a project from that release's template | The same answers |
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. `EDIT_MEP_SIZES` is PROVEN at version 1
+on Revit 2020, so KY3 to KY5 on 2020 are asked in a chat (a batch job would say ALREADY). **Ask to Keep ON** in
+Heron's Settings and **press Discard at every box** - nothing here is kept. Model: KX1's `mep-sizes-kx`.
+Ask `REPORT_DUCT_CONDUIT_SIZES` (or *"list the sizes in the steel pipe segment"*) before and after each one.
+
+| # | Do | Pass | Fail |
+|---|---|---|---|
+| KY1 | By hand on `mep-sizes-kx`: Duct Settings > Round holds 250 and not 315; draw one round duct at 250 mm; draw one pipe on a steel segment at its smallest size; write that segment's sizes down; save | The arrangement saved | - |
+| KY3 | Chat, one at a time: *"remove 250 mm from the round duct sizes"*; *"remove <the pipe's size> from the <steel segment name> pipe segment"*; place one round duct fitting by hand at a size no duct carries, then *"remove <that size> from the round duct sizes"* | First two: `removed` 0, refused *"... was NOT removed - 1 element(s) in the model carry it"*, the list unchanged. Third: write down exactly what Revit does (refuses, or removes it and leaves the fitting) - it is a finding against the card either way | A size in use removed, or the third case not written down |
+| KY4 | Chat: *"add DN 65 to the <steel segment name> pipe segment"* with no diameters; then *"add 65 to that segment, outside 76.1 mm, inside 70.3 mm"* | First: refused, outside and inside diameter named as needed, nothing guessed. Second (at the box, before Discard): `added` 1; Segments and Sizes shows nominal 65, ID 70.3, OD 76.1; every other segment unchanged | A diameter guessed, or another segment changed |
+| KY5 | Chat: *"add a 32 mm size to the <standard KX1 wrote down> conduit standard"*, giving outside, inside and bend radius from that standard's nearest size; Discard; then the same add and a remove | `added` 1 then `removed` 1, only that standard's list in Conduit Settings > Size; every other standard unchanged | Another standard touched |
+| KY6 | Revit 2026 (or 2027): KX5's project, 250 in Round and 315 not, saved; then the job file below (rolled back, nothing kept) | `WOULD RUN`, then negative added 0 naming 250, positive added 1 with 315 | Any answer that differs from 2020's |
+
+```bash
+python tools/batch-prove.py tools/jobs/j14-ky-mep-sizes-revit2026-2026-12-09.yaml --dry-run --release 2026
+python tools/batch-prove.py tools/jobs/j14-ky-mep-sizes-revit2026-2026-12-09.yaml --release 2026 --client-id heron-pc
+```
+
+Use `--release 2027` on Revit 2027. The draft is signed only by the owner:
+`python brain/heron_validate.py accept edit-mep-sizes --release 2026 --by "Ajmal PS"`.

@@ -8,7 +8,7 @@
 
 ## Group HF - Heron's data out of a Store Claude's copy, and the Companion's note where Revit looks: D-135 on a real PC (2026-10-18)
 
-**Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Found from [Q-63](../open-questions/tier-2.md) and rows [5b-416, 5b-418 and 5b-419](../fragment-issues/section-5b-rows-401-425.md);
 decided and built as [D-135](../decisions/D-135.md). **What changed.** On Windows Heron's Python side keeps its
@@ -157,7 +157,7 @@ These rows are for the owner's **Microsoft Store Claude laptop** (issue #900).
 
 *A second block for the same rows, written in parallel by session J4 (issue-side links point here). Session J1's block above is the other; where they differ, the row itself decides.*
 
-*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check below is still owed; write each result in its row above.*
+*Written by session J4 (a cloud session, no Revit) for issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899). Nothing here was run. Every check below is still owed; write each result in its row above.*
 
 | # | Do | Look at | PASS / FAIL |
 |---|---|---|---|

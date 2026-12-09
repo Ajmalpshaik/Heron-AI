@@ -7,7 +7,7 @@
 
 ## Group LZ - Annotate > Keynoting Settings - load the keynote file the modeller names by its full path, or reload the one loaded, absolute or relative, with Revit's load result and the file and entry count read back - and the keynote file named by a read of its own: `LOAD_KEYNOTE_FILE`, `REPORT_KEYNOTE_FILE` (2026-11-02)
 
-**Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `report-keynote-file` and `load-keynote-file` are PROVEN at version 2 (2026-11-16, `keynote-lz`, Revit 2024, commit 05602ba2) - the arrangement this group names - and have not moved. LZ2 and LZ3 are struck; LZ4 to LZ7 were not run.
 
@@ -71,7 +71,7 @@ never a working model. Every write here is ROLLED BACK unless the modeller keeps
 | ~~**LZ3**~~ | *D-30 positive and negative, THE NEGATIVE FIRST.* The job file's `load-keynote-file` job, `--write`, rolled back - judged on `loadedFile` since version 2 ([row 5b-1647](../fragment-issues/row-5b-1647.md)) | Negative, keynotes-missing.txt: **loadedFile empty**, refused *"There is no file at ... that this PC can see"*, fileAfter equal to fileBefore, entriesAfter equal to entriesBefore. Positive, keynotes-b.txt: loadedFile and fileAfter *"...keynotes-b.txt (Absolute), Revit: Loaded"*, loadResult *"loaded"*, entriesAfter 4. Then once by hand with the path typed in forward slashes: *"loaded"* and **no** *"not the path typed"* line ([row 5b-1738](../fragment-issues/row-5b-1738.md)) **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `load-keynote-file` v2 proof, 2026-11-16, `keynote-lz` on Revit 2024, rolled back: negative `keynotes-missing.txt` left the default file loaded (3840 entries before and after); positive `keynotes-b.txt` loaded as an absolute path, 4 entries after. LZ7 (Revit 2020) is still owed. |
 | **LZ4** | *The reload and the path type, each rolled back.* `filePath` empty, `pathType` empty, on the default file; then `filePath` keynotes-b.txt, `pathType` relative; then `filePath` empty, `pathType` relative | First: *"reloaded"* or *"already current - Revit changed nothing"* - record which - with fileAfter and entriesAfter as before. Second: fileAfter *"keynotes-b.txt (Relative)"*, entriesAfter 4. Third: the default file again, *"(Relative)"* - or Revit's refusal, if the default file is on another drive from the model |
 | **LZ5** | *The refusals and Revit's own result.* `filePath` `Keynotes.txt` (no folder); `pathType` sideways; `filePath` keynotes-bad.txt; then any load DISCARDED in Revit's Keep or Discard box | *"not a full path"* and the path types named, nothing changed; keynotes-bad.txt: the unreadable lines and the duplicate key named in words, entriesAfter what Revit kept; after Discard, Keynoting Settings shows the file from before |
-| **LZ6** | *Kept once, and the second route.* Through `try-once` on the modeller's yes: keynotes-b.txt loaded; then Annotate > Keynoting Settings by hand | ONE entry in Revit's undo list; the dialog shows keynotes-b.txt, its path type, and View lists the entries counted in entriesAfter |
+| **LZ6** | *Kept once, and the second route.* In the chat with *Ask to Keep* ON, on the modeller's yes (`revit_change`): keynotes-b.txt loaded; then Annotate > Keynoting Settings by hand | ONE entry in Revit's undo list; the dialog shows keynotes-b.txt, its path type, and View lists the entries counted in entriesAfter |
 
 ### The sitting - Revit 2024, then Revit 2020 (re-arranged 2026-11-15, field report #854)
 
@@ -105,7 +105,7 @@ are pinned to `keynote-lz`, and the read's negative is `Family1`.
 | 2 | 2024 | `python tools/batch-prove.py tools/jobs/keynote-file-lz-2026-11-02.yaml --dry-run`, then the same with `--session <2024 pid>`. Both jobs should read `PASS`. The positive's path type is the one step 1 wrote down - on Revit 2020 the default file read `Content`, not Absolute ([row 5b-1647](../fragment-issues/row-5b-1647.md)) | LZ2, LZ3 |
 | 3 | 2024 | The hand checks: `keynote-lz-b` named by the read; the forward-slash load; then LZ4 and LZ5, each rolled back, and LZ5's Discard | LZ2, LZ3, LZ4, LZ5 |
 | 4 | 2024 | Review both drafts (`python brain/heron_validate.py review <fragment>`) and sign only on the owner's word - `accept` under his own name | - |
-| 5 | 2024 | LZ6 - through `try-once`, on his yes, `keynotes-b.txt` kept once; then Keynoting Settings by hand, the second route | LZ6 |
+| 5 | 2024 | LZ6 - in the chat with *Ask to Keep* ON, on his yes, `keynotes-b.txt` kept once; then Keynoting Settings by hand, the second route | LZ6 |
 | 6 | 2020 | **LZ7.** Only once both are PROVEN on 2024: arrange LZ1 again in Revit 2020 (its template, its default file), then `python tools/batch-prove.py tools/jobs/keynote-file-lz-2026-11-02.yaml --release 2020 --session <2020 pid>` and `accept <fragment> --release 2020` ([D-131](../decisions/D-131.md)) | LZ7 |
 
 | # | Run | Look for |
@@ -141,3 +141,38 @@ was not made - neither job reads them.
 
 **Not run:** step 3's hand checks (the forward-slash load, LZ4's reload and path types, LZ5's refusals and
 Discard), step 5 (LZ6, kept once and Keynoting Settings by hand - the second route) and step 6 (LZ7, Revit 2020).
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** Both cards are PROVEN at version 2 on **Revit
+2024** only (`keynote-lz`), so the job file reads `2 ALREADY` as it stands and `2 WOULD RUN` with `--release 2020`
+(dry run, 2026-12-09). LZ4 to LZ6 are on the Revit 2024 models of 2026-11-16; LZ7 on Revit 2020. `try-once` refuses a
+PROVEN card (`mcp/client/heron_bridge_client.py`, `cmd_try_once`), so LZ5's Discard and LZ6's kept run go through the
+chat. Set `$env:HERON_CLIENT_ID = "heron-pc"` in PowerShell, in the Heron folder. In every line below, `<b>` is the
+full path of `keynotes-b.txt` under `%TEMP%\heron-work`, typed whole.
+
+- **LZ1 - arrange, what is left (your hands).** On Revit 2024 `keynote-lz`, `Family1` and the text files exist
+  (Results, 2026-11-16). Still to do: one keynote tag on Level 1 of `keynote-lz`; `keynote-lz-b`, the same template
+  with `keynotes-b.txt` loaded by hand, Absolute. For LZ7, all of LZ1 again in Revit 2020 under the same titles.
+  **PASS:** the models open in the one Revit.
+- **LZ4 - reload and path type (C), each rolled back.** `python mcp/client/heron_bridge_client.py fragment --in
+  keynote-lz load-keynote-file --write --set filePath= --set pathType=`; then `--set "filePath=<b>" --set
+  pathType=relative`; then `--set filePath= --set pathType=relative`. **PASS:** first *"reloaded"* or *"already
+  current - Revit changed nothing"* (write down which), entries unchanged; second *"keynotes-b.txt (Relative)"*,
+  entriesAfter 4; third the default file *"(Relative)"* or Revit's refusal in words. **FAIL:** an error with no words,
+  or the entry count changing on the reload.
+- **LZ5 - refusals and Discard (C).** The same line three times, rolled back: `--set filePath=Keynotes.txt --set
+  pathType=`; `--set "filePath=<b>" --set pathType=sideways`; `--set "filePath=<full path of keynotes-bad.txt>" --set
+  pathType=`. **PASS:** *"not a full path"*; the path types it takes named; keynotes-bad.txt's unreadable lines and
+  duplicate key named in words with entriesAfter what Revit kept - nothing changed by the first two. Then, *Ask to
+  Keep* ON, in the chat: *"load the keynote file <b>"* and press **Discard**. **PASS:** Annotate > Keynoting Settings
+  still shows the file from before. **FAIL:** keynotes-b.txt left loaded.
+- **LZ6 - kept once, the second route (C).** *Ask to Keep* ON, `keynote-lz` in front, in the chat: *"load the
+  keynote file <b>"*, then **Keep**; then Annotate > Keynoting Settings by hand. **PASS:** ONE entry in Revit's Undo
+  list; the dialog names keynotes-b.txt and its path type; View lists the 4 entries the answer counted. **FAIL:**
+  another file, another count, or more than one Undo entry.
+- **LZ7 - a job on Revit 2020 (J).** After LZ1 in 2020, type the user name in place of `YOU` in the job file (two
+  lines, marked `# OWNER:`), then `python tools/batch-prove.py tools/jobs/keynote-file-lz-2026-11-02.yaml --release
+  2020 --dry-run`, then the same with `--release 2020 --session <2020 pid>` in place of `--dry-run`. **PASS:**
+  `2 PASS`, readings as LZ2 and LZ3 (on 2020 the default file's path type may read Content). Then `review
+  <card>@2020` and `accept <card> --release 2020` only on your word. **FAIL:** any other verdict.

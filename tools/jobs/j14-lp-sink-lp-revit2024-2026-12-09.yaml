@@ -1,0 +1,42 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group LP (issue #1001) - LP4 (and Group PZ's PZ9): Connect Into
+# from a sink's sanitary connector, CONNECT_AIR_TERMINALS version 4 (DRAFT).
+# The same job as job 3 of flex-and-connect-into-lp-2026-11-02.yaml, alone in
+# its own file. RUN AFTER j14-lp-connect-lp-revit2024-2026-12-09.yaml's draft
+# is read: this run replaces that record (add --replace once it is read).
+#
+#     python tools/batch-prove.py tools/jobs/j14-lp-sink-lp-revit2024-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/j14-lp-sink-lp-revit2024-2026-12-09.yaml --session <pid> --replace
+#     python brain/heron_validate.py review connect-air-terminals
+#
+# THE MODEL is "sink-lp" (group-lp.md, LP1, arranged BY HAND first): metric
+# Plumbing template, Revit 2024; one sink with sanitary (facing down), cold and
+# hot connectors above ONE straight Sanitary pipe, clear of its ends - the only
+# pipe. Ask to Keep OFF. Every write ROLLED BACK.
+
+model: "sink-lp (scratch, metric Plumbing template, Revit 2024)"
+
+defaults:
+  in: "sink-lp"
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: connect-air-terminals
+    expect: created
+    set:
+      categories: "Plumbing Fixtures"
+      inViewOnly: "FloorPlan: Level 1"
+      ducts: "Pipes"
+      maxDistanceMm: 1500
+    negative-set:
+      categories: "Plumbing Fixtures"
+      inViewOnly: "FloorPlan: Level 1"
+      ducts: "Ducts"
+      maxDistanceMm: 1500
+    note: >
+      LP4 / PZ9. Negative: ducts "Ducts" - no pipe handed in - nothing drawn,
+      refused "no straight pipe was handed in as a main", created empty.
+      Positive: branched 1, riser and arm from the SANITARY connector on the
+      Sanitary pipe's type and system, both ids in created; cold and hot still
+      open. LP5 then by hand (group-lp.md, Ready to run).

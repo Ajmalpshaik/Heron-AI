@@ -7,7 +7,7 @@
 
 ## Group CV - one smooth freeform form: a loft through sections, a sweep along a 3D path (2026-10-07)
 
-**Tracked as GitHub issue [#978](https://github.com/Ajmalpshaik/Heron-AI/issues/978) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** CV8 names `SET_FAMILY_FORM_MATERIAL` (now `LINK_FAMILY_PARAMETER`) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
 
@@ -75,3 +75,39 @@ written: `CREATE_FAMILY_FREEFORM_SOLID` reads PROVEN on its card, at version 1 -
 PS, 2026-10-18, on Family1, Revit 2020, session 13520. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 CV1 to CV14 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+**Written in a cloud session, no Revit - nothing here has run.** CV7 and CV14 (Revit 2027) are a job file:
+`python tools/batch-prove.py tools/jobs/freeform-release-cv-2026-12-09.yaml --release 2027` (dry run first;
+its header says what to keep in `FreeformProof` and which two ids to type). CV14's Revit 2020 half is the
+card's own proof (pt-ahu, 2026-11-26). The rest needs the chat or your eyes:
+
+**CV8 - a material on a freeform form (now `LINK_FAMILY_PARAMETER`).** With `FreeformProof` in front and the
+freeform spring kept in it (CV1's values, through the chat, Keep), type:
+
+> Set the material of the freeform spring in this family to Glass.
+
+Then View 1, Shaded. **Pass:** the spring shows Glass in Shaded, and its Properties read Material Glass.
+**Fail:** refused, or the material field changed but the colour did not. Undo afterwards.
+
+**CV10 - the look.** In `FreeformProof` with the freeform spring kept, also keep the twelve swept-blend
+half-turns of CV9 (its row is in git history) and CV3's body - or the spring alone if those are not made. Type:
+
+> Open View 1, set it to Shaded at Fine, zoom to fit, and show me a picture.
+
+Look at the screen, close up. **Pass:** the freeform spring is smooth all the way round, no join line every
+half-turn; the body (if made) has no seam between sections. **Fail:** a visible join or facet line - say where.
+
+**CV11 - a project in front.** Open a scratch copy of a Revit sample project, in front, and run (rolled back):
+
+```bash
+HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py fragment --write --in "<the scratch project>" create-family-freeform-solid --set kind=sweep --set "profiles=circle 0,0 7" --set "path=helix 0,0,0 55 25 6" --set solid=true < /dev/null
+```
+
+**Pass:** `notAFamily` true, refused, nothing built. **Fail:** anything built, or an error that is not the refusal.
+
+**CV12 - the weight.** Saving is yours (the Publish switch). In `FreeformProof` keep only the freeform spring,
+Save As `FreeformSpring.rfa`; then keep only the twelve swept blends, Save As `SweptBlendSpring.rfa`, both in
+`%TEMP%\heron-work\freeform`. **Record** the two file sizes side by side - there is no pass or fail, only the
+two numbers.

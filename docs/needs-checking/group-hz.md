@@ -8,7 +8,7 @@
 
 ## Group HZ - a material, a level or a family type by name, and a type by key: the three parameter writers (2026-10-19)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From [rows 5b-1259 and 5b-1260](../fragment-issues/section-5b-rows-401-425.md). On Revit 2020 the owner's
 *Kerala house design* could not give its two `M_Round Column` instances a material: every parameter
@@ -40,3 +40,25 @@ entry in Revit's undo list; Ctrl+Z after each puts it back.
 
 **Then sign** `write-element-parameters` on HZ1 and HZ2, `import-parameter-values` on HZ3, and
 `set-parameter-values-by-id` on HZ4 and HZ5. HZ6 is the case its `tests/cases.yaml` names beside them.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session (J8) with no Revit - nothing here has run. Revit 2020, the scratch copy above,
+**Ask to Keep OFF**. Release the model in the chat (`revit_release`) before a command line.
+
+**By job file** - type the material's name where it reads `FILL IN` first (the dry run refuses it until then):
+
+```bash
+python tools/batch-prove.py tools/jobs/j8-hz-write-element-parameters-revit2020-2026-12-09.yaml --session <2020 pid>
+python tools/batch-prove.py tools/jobs/j8-hz-set-parameter-values-by-id-release2020-2026-12-09.yaml --release 2020 --session <2020 pid>
+```
+
+The first answers **HZ1** (the type) with **HZ2** (No Such Material); the second **HZ4** with **HZ6**.
+
+**In the chat, the rest** - each is rolled back by Undo after you have looked:
+
+| # | Type in the chat | Look at in Revit | PASS | FAIL |
+|---|---|---|---|---|
+| HZ1 (walls) | *"Select the two walls on Level 1 and set their Base Constraint to Level 2."* | Properties of each wall | `written` 2; both read Base Constraint = Level 2. Then Ctrl+Z once and both are back on Level 1 | either wall unchanged, or `written` not 2 |
+| HZ2 (level) | *"Set the Material of the type M_Round Column : 305mm Diameter to Level 2."* | Edit Type of the column | `written` 0, the type in `refused`, *"no material in this model is called ..."*; Material still `<By Category>` | the type's Material changes |
+| HZ5 | *"Set the Material of type 305mm Diameter in Columns to <the material>, by key on Type Name - do not look among types."* Then the same with types set to maybe | Edit Type of the column | first: `written` 0, `refused` names 305mm Diameter and says *add types=yes*; second: nothing written, *"types='maybe' is not yes or no"* | anything written |

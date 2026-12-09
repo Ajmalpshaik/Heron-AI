@@ -7,13 +7,13 @@
 
 ## Group QU - REPORT_CURTAIN_ELEMENTS version 3: a curtain system read face by face, curtain walls word for word as before - DRAFT until proved (2026-11-26)
 
-**Tracked as GitHub issue [#1427](https://github.com/Ajmalpshaik/Heron-AI/issues/1427) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#994](https://github.com/Ajmalpshaik/Heron-AI/issues/994) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** on main, measured 2026-11-24 and again 2026-11-26 with `tools/score-routing.py` on all four backends,
 *"how many panels are on this curtain system"* reached `SET_CURTAIN_PANEL_TYPE` or `ADD_CURTAIN_GRID_LINES` -
 writes (D-86) - because no read knew a curtain system: [`REPORT_CURTAIN_ELEMENTS`](../../brain/fragments/report-curtain-elements/fragment.yaml)
 version 2 read curtain WALLS only and named a curtain system "not a wall" ([row 5b-2028](../fragment-issues/row-5b-2028.md),
-issue [#1365](https://github.com/Ajmalpshaik/Heron-AI/issues/1365)). On the owner's choice of 2026-11-26 (*"Teach
+issue [#956](https://github.com/Ajmalpshaik/Heron-AI/issues/956)). On the owner's choice of 2026-11-26 (*"Teach
 it (Revit later)"*), version 3 reads each face's grid of a curtain system (`CurtainSystem.CurtainGrids`) the way
 it reads a curtain wall's one grid, and declares the question. The card was PROVEN at version 2; its C# moved, so
 it is DRAFT until this group is run and signed (D-30). Its `tests/cases.yaml` holds every case.
@@ -27,7 +27,7 @@ template, saved under `%TEMP%\heron-work\qu\`: one In-Place or loadable mass box
 two of its faces with a type that has a grid each way and mullions, and one ordinary curtain wall beside it. Every
 run is a read; nothing is kept.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1427).** `report-curtain-elements` is PROVEN at version 3 (signed 2026-11-26, Night Rig 1126, Revit 2020), but both its positive and its negative read no curtain system (`curtainSystemsFound 0`): the item's case, a curtain system face by face, has not run. Nothing is struck. QU4 is answered in part (curtain walls read, counts and heading shape); QU5's routing half was measured in the cloud and is in the item.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #994).** `report-curtain-elements` is PROVEN at version 3 (signed 2026-11-26, Night Rig 1126, Revit 2020), but both its positive and its negative read no curtain system (`curtainSystemsFound 0`): the item's case, a curtain system face by face, has not run. Nothing is struck. QU4 is answered in part (curtain walls read, counts and heading shape); QU5's routing half was measured in the cloud and is in the item.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

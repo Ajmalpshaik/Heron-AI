@@ -1,3 +1,7 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): this file's setup step
+# list-sheets is DEPRECATED (FIND_SHEETS replaces it), so the setup chain below is out of date. The file that runs
+# is j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml (group FA, FA2). manage-sheet-sets is PROVEN.
+#
 # MANAGE_SHEET_SETS version 2's REMOVE mode (manage-sheet-sets, FRG-SHT-015),
 # written 2026-10-17 for FRAGMENT-ISSUES rows 5b-466 and 5b-545 - NEEDS-CHECKING
 # Group FA, row FA2. NOT RUN - written and read back with --dry-run only.

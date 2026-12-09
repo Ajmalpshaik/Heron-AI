@@ -7,7 +7,7 @@
 
 ## Group PJ - COPY_ELEMENTS version 6: a copy by an offset asked with the offset alone, the three level values left out - DRAFT until proved (2026-11-21)
 
-**Tracked as GitHub issue [#1201](https://github.com/Ajmalpshaik/Heron-AI/issues/1201) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** on 2026-11-21, on the owner's PC (Revit 2024, the scratch project `roofjoin-oy`), copying one
 roof 30 m along with `offset=0,30000,0` was refused `needs_request_values` until `toLevels`,
@@ -36,7 +36,7 @@ ROLLED BACK unless its row says KEPT. While the card is DRAFT, `revit_change` re
 ([D-117](../decisions/D-117.md)): each run goes through the proving client - a rolled-back preview, or
 `try-once` with the owner's Keep.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1201).** PJ2, PJ3 and PJ4 were already struck from the 2026-11-26 results below. PJ1 is the only item left, and it stays owed for its Revit 2024 half. Nothing was run again.
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #904).** PJ2, PJ3 and PJ4 were already struck from the 2026-11-26 results below. PJ1 is the only item left, and it stays owed for its Revit 2024 half. Nothing was run again.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
@@ -66,7 +66,7 @@ roof by footprint on Level 1, about 8 m deep, saved under `%TEMP%\heron-work\pj`
 3. Select the original and the copy, then type: **"What is the bounding box of these two roofs, in mm?"** (REPORT_BOUNDING_BOX).
    *Pass:* the copy's box 30000 mm further along Y than the original's, the same in X and Z. *Fail:* any other offset, or
    a second copy.
-4. Write release, model, date and both results into the PJ1 row's results; the owner ticks PJ1 in issue #1201.
+4. Write release, model, date and both results into the PJ1 row's results; the owner ticks PJ1 in issue #904.
 
 **Releasing the hold, once PJ1 to PJ4 pass:** the owner removes `proof-held` and sets `heron-status` back
 to PROVEN in the same change, or has `tools/batch-prove.py` write a new proof - never a session, and never
@@ -89,3 +89,12 @@ PJ1, negative PJ4), a draft waiting for the owner; the card's `proof-held` is hi
 | PJ4, run 2026-11-26 | **PASS** - `offset=0,0,0`, `toLevels=Level 99`: *"This model has no level named "Level 99". Its levels, lowest first: Foundation, Level 1 Living Rm., Level 1, Ceiling, Level 2, Roof Line. Nothing was copied."* |
 
 **Signed 2026-11-26 by Ajmal PS** (his typed word in chat, "Yes, sign it"; signature put on by the session): `copy-elements` version 6 on the proof job above, `proof-held` lifted and the card PROVEN. PJ1's kept Revit 2024 run is still owed.
+
+### Ready to run (2026-12-09)
+
+*Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*
+
+Row 5b-1376 owes **only the pinned-copy case** - the 360/8, 90/4 and 720-refused cases ran on 2026-11-20 on Revit 2020 (House Scratch 1042, rolled back; the row's state). Revit 2020, a **saved copy** of `pj-rac-basic`.
+
+1. **PJ5 (e)** - select the roof, *"copy this 8 times round a full circle about <a point beside it>"*. **Keep**. Then **one Ctrl+Z**. **Look at:** the model and Modify > the copies' Pin. **Pass:** every copy gone and the original still there. **Record** whether any copy was left, or left pinned.
+2. **The pinned copy** - pin the roof by hand first (Modify > Pin), then the same sentence. **Record** what comes back: refused, every copy made, or the whole call taken back because Revit would not move a pinned copy. **Discard** if Revit asks.

@@ -7,7 +7,7 @@
 
 ## Group LS - an L-shaped, U-shaped or spiral stair by component placed from a point, and a landing added between two runs of a stair already made: `CREATE_SHAPED_STAIRS`, `ADD_STAIRS_LANDING` (2026-11-02)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"make an L-shaped stair from Level 1 to Level 2 turning left at the landing"*,
 *"add a U-shaped stair with a 1200 landing here"*, *"place a spiral stair of 1500 radius from Level 0 to Level 1"*
@@ -85,8 +85,8 @@ Read the four run ids with Manage > IDs of Selection.
     python tools/batch-prove.py tools/jobs/add-stairs-landing-ls-j12-2026-12-09.yaml
 
 Dry run 2026-12-09: `1 job(s): 1 REFUSED` - the two run-id values still read FILL IN, as meant; it reads
-WOULD RUN once they are typed. The negative runs first (LS7). Do not run the second job of
-`shaped-stairs-ls-2026-11-02.yaml`: its RUN_A_ID words would be sent as they are.
+WOULD RUN once they are typed. The negative runs first (LS7). The second job of
+`shaped-stairs-ls-2026-11-02.yaml` now reads FILL IN for its run ids, so it is REFUSED until they are typed.
 
 **The chat (LS3, LS4, LS5, LS8).** Heron Settings **Ask to Keep on**.
 

@@ -7,7 +7,7 @@
 
 ## Group NA - a form's SKETCH locked to named planes - a sweep's path lines, a circle's centre: `LOCK_FORM_SKETCH_TO_PLANES` (2026-11-10)
 
-**Tracked as GitHub issue [#979](https://github.com/Ajmalpshaik/Heron-AI/issues/979) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Two jobs on 2026-11-10 (Revit 2020, session 9912) needed a lock Heron did not have: a square diffuser's cone
 rings as sweeps, whose FACE locks made every size change fail ("Can't create sweep"), and a plenum box's spigot
@@ -65,3 +65,26 @@ with NA1, NA2, NA4 and NA5 above beside it. Still open, not blocking: NA3b, NA6 
 `Plenum Box_DETAILED_DRAFT.rfa` is his choice, through `try-once`, behind Revit's Keep or Discard. The diffuser's
 sweeps still carry the FACE locks made on 2026-11-10: the card counts them and says so, and does not remove them -
 release them by hand first, or the flex will fail for that reason, not this card's.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit - nothing here has run. `LOCK_FORM_SKETCH_TO_PLANES` is PROVEN v1 on
+Revit 2020, so `batch-prove` answers ALREADY for it (its job file
+[`lock-form-sketch-na-2026-11-10.yaml`](../../tools/jobs/lock-form-sketch-na-2026-11-10.yaml) dry-runs 3 ALREADY);
+these three rows are run by hand.* Revit 2020, the saved scratch family "Heron Sketch Lock Test" with NA4's sweep
+kept. Get the sweep's id first: type in chat **"In the family Heron Sketch Lock Test, list the family forms with
+their ids."** Close any chat hold with **Free this model** on the ribbon before a command line.
+
+- **NA7 - the kept sweep's own negative (command line, rolled back):**
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron Sketch Lock Test" lock-form-sketch-to-planes --write --kept --set "form=<SWEEP-ID>" --set "planes=Ring Left, Ring Right, Ring Front, Ring Back" --negative-set "form=<SWEEP-ID>" --negative-set "planes=Ring Left, Spigot Y" < /dev/null`
+  **Pass:** the negative refused, naming the nearest path lines off "Spigot Y"; nothing new locked. **Fail:** any
+  lock made, or a refusal for another reason (a model held, no kept run found).
+- **NA3b - a second run on the kept sweep (chat):** type **"In Heron Sketch Lock Test, lock the sketch of form
+  <SWEEP-ID> to the planes Ring Left, Ring Right, Ring Front and Ring Back."** Press **Keep** if Revit asks.
+  **Pass:** each of the four reads "already locked, left as it was", nothing new, nothing refused. **Fail:** a
+  second lock made on any line, or a refusal.
+- **NA6 - second route, by hand on a copy:** Save As "Heron Sketch Lock Test - hand". Select the sweep, Edit Sweep,
+  Edit Path, Align each path line to its Ring plane and close the padlock; on a circle extrusion, Center Mark
+  Visible, Align the centre to "Spigot X" and "Spigot Y", padlock. Flex "Ring Width" / "Ring Depth" to 450 and 900
+  in both files. **Pass:** both copies rebuild and read the same sizes at every step. **Fail:** "Can't create
+  sweep" in either, or the copies differ.
