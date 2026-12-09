@@ -268,7 +268,9 @@ DRAFT is in one of the tables below.
 
 **A value in CAPITALS in a job file** - `"LINE L1'S ID"`, `"THE ACTIVE OPTION'S NAME"`, `LEG-FORM-ID` - is a value
 nobody recorded. Type the model's own value in before the run: the dry run does not catch it - it refuses FILL IN,
-and a name in capitals cannot be told from a real one (row 5b-2155). They are
+and a name in capitals cannot be told from a real one (row 5b-2155). It also refuses an angle-bracket
+blank such as `<you>` in a value (Revit's own `<Not Shared>`, `<Solid fill>` pass) and a key written twice in the file
+(rows 5b-2210, 5b-2211). They are
 all in the list *Values that need the model's own name* below.
 
 ### By release, then file
