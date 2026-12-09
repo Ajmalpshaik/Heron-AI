@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "divide these parts along the grids or levels"
 kind: action
 domain: revit.elements
 capability: DIVIDE_PARTS
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -58,6 +58,18 @@ risk: MODIFY
 # GetAssociatedParts was already called on every release; nothing new is
 # asked of the API.
 #
+# VERSION 4 (2026-12-09, FRAGMENT-ISSUES row 5b-2184, issue #1844) - THE
+# CONTRACT ONLY: `partCountAfter` is `role: accounting`, like
+# `partCountBefore`. It counts every part the elements carry, those that were
+# there before the run included, so as a result it filled the card's own best
+# negative: on Revit 2024 on 2026-12-05 a level above every wall answered
+# "no part was cut ... NOTHING WAS DIVIDED.", `divided` 0, before 4 and after
+# 4 - and the proof check read the 4 as something found. `divided` is the one
+# result, 0 exactly when no part was cut. No C# changed and no caller reads
+# `partCountAfter`; the contract is in the proof's fingerprint, so the card is
+# DRAFT again, owing NEEDS-CHECKING check DQ3e (D-30). Version 3's proof of
+# 2026-12-05 stays below as the record of what it proved.
+#
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 purpose: >
   Divides parts along named grids, levels or reference planes, as Revit's
@@ -85,8 +97,10 @@ contract:
       role: accounting
       type: int
     - name: partCountAfter
-      # Parts now on the original elements, read back.
-      role: result
+      # Parts now on the original elements, read back. VERSION 4 (row
+      # 5b-2184): bookkeeping, like partCountBefore - it counts parts that were
+      # there before the run, so it is never what was found.
+      role: accounting
       type: int
     - name: report
       # ONE STRING with every refusal (D-52).
