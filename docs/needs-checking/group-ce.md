@@ -42,3 +42,14 @@ has run in Revit, that was true when it was written and is out of date as a stat
 CE10 were what that proof ran is NOT sorted here: for the owner.
 **Since 2026-11-21 the card is DRAFT again, at version 2** (row [5b-1910](../fragment-issues/row-5b-1910.md)): the run it owes is
 [Group PA](group-pa.md).
+
+### Ready to run (2026-12-09)
+
+Written by session J15 in a cloud session with no Revit. **Nothing here has run.** A scratch copy with one wet system (alarm valve as base equipment) and a domestic water system sharing no pipe.
+
+- **CE1, CE2, CE8, Revit 2024 - job file.** Type the FILL IN values, then `python tools/batch-prove.py tools/jobs/j15-1004-release-2024-2026-12-09.yaml --release 2024 --only report-sprinkler-network --dry-run`, then with `--session <pid>`. The card is PROVEN at v3 on 2020, so this writes `report-sprinkler-network@2024`. **Then look:** `elementCount` = the System Browser's count + base equipment; one pipe's Inside Diameter and Length in Properties = its `inner_diameter_m` and `length_m`; CE8's spaces each once, one outline against the plan, a head over a corridor with no Space has `space_id` null. **Fail:** any of those differs.
+- **CE2's second half - in a chat.** Select one pipe of the WET system. Type: *"Read the sprinkler network of the selected system."* **Pass:** not one domestic water element in the answer.
+- **CE3 - a look in Revit.** Open one sprinkler type's Properties. Compare K-Factor with the run's `k.parameter`; write down the unit `k.connector` is in.
+- **CE4, CE5 - read the JSON beside the model.** CE4: a branch on a tap - the main has a `curve` connector at the tap, its two parts add up to its length. CE5: one elbow - `at` is its insertion point.
+- **CE6 - in a chat.** *"Run the hydraulics on this sprinkler system."* **Pass:** the Sprinkler panel opens with the 3D view; after the standard, criteria, K-factors and fittings, Suggest then Calculate solves; the sheet writes HTML, CSV and (with Edge) PDF.
+- **CE7, CE9, CE10 - the owner's eyes.** CE7 needs a listed hydraulic program (within 2 %); CE9 Revit's Measure tool against the panel's S and L (within 10 mm), then move one head 1 m toward a wall - only that head FAILs; CE10 a consultant's sheet.

@@ -55,3 +55,10 @@ and OK3's answer is written into `set-family-plane-reference`'s compatibility no
 | OK2, OK3, OK5, OK6 | Not run again this day (OK1-OK3 and OK5 were HELD on 2026-11-20, see above) |
 
 Signed on the owner's word, 2026-11-23, for a family build.
+
+### Ready to run (2026-12-09)
+
+Written by session J15 in a cloud session with no Revit. **Nothing here has run.** A new scratch family from the metric *Generic Model* template under `%TEMP%\heron-work`. Both cards are PROVEN on Revit 2020, so these are chat checks, not a job file.
+
+- **OK5 - in a chat, Changes on.** Type: *"Make reference planes Box Left at -300 and Box Right at 300, left to right."* - Keep. Then: *"Set reference plane Box Left to Left and Box Right to Right."* - Keep, then read each plane in Properties, then Ctrl+Z. **Pass:** `changed 2`, `onSubcategory 0`, every plane's Subcategory as before. **Fail:** any plane's Subcategory moved.
+- **OK6 - in a chat.** *"Create a family: a box 600 wide, 400 deep, 300 high, with a hexagon cut-out."* (Heron uses `heron_method family-creation`). **Pass:** Secondary References made once (RGB 128,128,128); outline and centre planes stay green; every other plane - the hexagon's side planes included - on Secondary References (select each, Properties > Subcategory). **Fail:** any non-outline plane left green.

@@ -5,6 +5,19 @@ the five rules, are in [`.claude/skills/fragment-proving/SKILL.md`](../../.claud
 the runner is [`tools/batch-prove.py`](../batch-prove.py) and the skeleton writer
 [`tools/generate-jobs.py`](../generate-jobs.py) ([`tools/README.md`](../README.md) has both).
 
+## The files of 2026-12-09 - issue #1004's owed checks, ready to run (J15)
+
+Written in a cloud session with **no Revit**. **NOT RUN.** Each value the model alone knows reads `FILL IN` with an
+`# OWNER:` line naming it, so `--dry-run` refuses the job until it is typed (row 5b-2155). The two release files
+run PROVEN cards as a second release ([D-131](../../docs/decisions/D-131.md)). Each group file's "Ready to run
+(2026-12-09)" block says which rows each settles.
+
+| File | Run with | Rows |
+|---|---|---|
+| [`j15-1004-release-2024-2026-12-09.yaml`](j15-1004-release-2024-2026-12-09.yaml) | `--release 2024` | CE1, CE2, CE8, CG1-CG3 |
+| [`j15-1004-release-2027-2026-12-09.yaml`](j15-1004-release-2027-2026-12-09.yaml) | `--release 2027` | CC3, CG1-CG3 |
+| [`j15-1004-import-gbxml-2026-12-09.yaml`](j15-1004-import-gbxml-2026-12-09.yaml) | plain | MM7 |
+
 ## The draft night of 2026-12-03 - every DRAFT card that can be arranged, by model
 
 Written in a cloud session with **no Revit** from each card's `tests/cases.yaml`, its NEEDS-CHECKING group and
