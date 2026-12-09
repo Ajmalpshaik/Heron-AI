@@ -1,0 +1,73 @@
+# CW11's Revit 2027 half - REPORT_FAMILY_FORMS (FRG-GEO-046, PROVEN v8, which took
+# SELECT_FAMILY_FORMS on 2026-11-01) and SELECT_BY_MATERIAL (PROVEN v5) proved again on
+# ANOTHER release (D-131) - NEEDS-CHECKING Group CW, row CW11, issue #978. Written
+# 2026-12-09 in a cloud session, NO REVIT, NOT RUN:
+#
+#     python tools/batch-prove.py tools/jobs/form-select-release-cw-2026-12-09.yaml --dry-run --release 2027
+#     python tools/batch-prove.py tools/jobs/form-select-release-cw-2026-12-09.yaml --release 2027
+#
+# WHY --release 2027 ONLY. report-family-forms is proved on 2020 (its proof, qs-free)
+# and 2024 (proof.releases); select-by-material on 2020 (pt-ahu). `--release 2020`
+# answers ALREADY for both, so CW11's 2020 half is the cards' own proofs.
+# tools/jobs/family-forms-by-id-2026-10-08.yaml is NOT reused: its first job names
+# select-family-forms, DEPRECATED, and the dry run REFUSES it.
+#
+# A SCRATCH FAMILY, NEVER ONE OF THE OWNER'S. File, New, Family, Revit 2027's Metric
+# Generic Model.rft, saved as "FormSelectProof" in %TEMP%\heron-work\form-select.
+# In it, KEPT through the chat (revit_change, Keep), the arrangement of group-cw.md:
+#
+#   a solid extrusion, Material Glass - CREATE_FAMILY_FORMS
+#     "kind=extrusion workPlane=Ref. Level profile=rect -100,-100 100,100 startMm=0 endMm=200 solid=true material=Glass"
+#   a void extrusion - CREATE_FAMILY_FORMS
+#     "kind=extrusion workPlane=Ref. Level profile=rect -20,-20 20,20 startMm=50 endMm=150 solid=false"
+#   a solid revolve on subcategory "Ring" - CREATE_FAMILY_FORMS
+#     "kind=revolve workPlane=Center (Front/Back) profile=300,0; 340,0; 340,40; 300,40 axisLine=0,0 0,100 startDegrees=0 endDegrees=360 solid=true",
+#     then SET_FAMILY_FORM_SUBCATEGORY to "Ring"
+#
+# (these sizes are this file's own - group-cw.md gives the kinds, the material and
+# the subcategory, not the sizes). If the template has no "Glass" material, use one
+# it has and type that name in BOTH materialName values below. Type the solid
+# extrusion's and the revolve's ids where the values say OWNER-FILL - each comes
+# back in its Keep answer. THE DRY RUN DOES NOT CATCH A PLACEHOLDER LEFT IN.
+#
+# NEGATIVES, ONE PER JOB, never an empty value: one good form beside the id of a
+# reference plane - ALL OR NOTHING, nothing carried; a material the family holds
+# that no form is made of.
+#
+# Both cards are READ: nothing is changed in the family.
+# With two Revits connected, add `--session <process id>` to both commands.
+
+model: FormSelectProof, a scratch family from Metric Generic Model.rft, Revit 2027
+
+defaults:
+  in: "FormSelectProof"
+
+jobs:
+  - fragment: report-family-forms
+    expect: elements
+    set:
+      # OWNER: the solid extrusion's id, then the revolve's id, commas between
+      which: "OWNER-FILL-solid-extrusion-id, OWNER-FILL-revolve-id"
+    negative-set:
+      # OWNER: the solid extrusion's id, then the id of reference plane Center (Left/Right) (REPORT_FAMILY_FORMS or Select by ID shows it)
+      which: "OWNER-FILL-solid-extrusion-id, OWNER-FILL-reference-plane-id"
+    note: >
+      CW1 on 2027 through the card that took it. Positive: the two forms, read
+      and handed on as elements - 2. Negative: the reference plane refused by
+      name and the good form NOT carried either.
+
+  - fragment: select-by-material
+    expect: elements
+    set:
+      materialName: "Glass"
+      includePaint: "false"
+      categories: "Generic Models"
+    negative-set:
+      materialName: "Default Wall"
+      includePaint: "false"
+      categories: "Generic Models"
+    note: >
+      CW2 on 2027. Positive: elements 1 (the extrusion), every form scanned
+      whatever the category list says (version 3's family line). Negative: a
+      material the family holds that no form is made of - none matching. If
+      the template has no "Default Wall", type one it has that no form uses.

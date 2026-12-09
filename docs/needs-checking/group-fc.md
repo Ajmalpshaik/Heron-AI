@@ -64,3 +64,45 @@ written: `PLACE_VIEW_ON_SHEET` reads PROVEN on its card, at version 5 - its `pro
 2026-11-02, on Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 57392. So where this page
 calls a card named here DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date
 as a statement about the card. Whether FC1 to FC10 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing passed.** `place-view-on-sheet` is
+PROVEN at version 5 on Revit 2024 only, and that proof swapped nothing, so `batch-prove` says ALREADY on 2024 and
+every swap is new. The model: **"Heron Swap Scratch"**, made by hand in **Revit 2020** as steps 1 to 7 above say,
+saved, never the 4355 model. `HERON_CLIENT_ID=heron-pc` and `--session <pid>` on every command line. Chat lines
+with **Ask to Keep ON**.
+
+- **FC1 and FC3 - one job (Revit 2020).**
+  `python tools/batch-prove.py tools/jobs/j9-fc-swap-legend-new-releases-2026-12-09.yaml --release 2020 --session <pid>`
+  ([the file](../../tools/jobs/j9-fc-swap-legend-new-releases-2026-12-09.yaml); dry run on 2026-12-09: `1 job(s):
+  1 WOULD RUN`). PASS: `PASS`; positive two lines in `swapped`, HSW-01 and HSW-02, each *centre 0.0 mm from the
+  old one* with its own sheet's viewport type, HSW-01 *pinned as before*, *title where Revit draws a new one*;
+  negative `swapped` and `placed` empty, HSW-04 in `notDone`. FAIL: any other verdict, or a centre not 0.0 mm.
+- **FC8 - the same job on Revit 2027.** Only if Revit 2027 is on the PC (draft-night-e's header of 2026-12-03 says
+  2020 and 2024 only) - look first. Open Heron Swap Scratch in Revit 2027, Save As under the same title, then
+  `python tools/batch-prove.py tools/jobs/j9-fc-swap-legend-new-releases-2026-12-09.yaml --release 2027 --session <pid>`
+  (`1 job(s): 1 WOULD RUN`). PASS: as FC1, but *title position copied*. FAIL: as FC1. FC2 on each release is the
+  chat line below, run once on each.
+- **FC2 - the chat (Revit 2020).** Type: *"put HSW SCHEDULE B where HSW SCHEDULE A is"*. PASS: one line, HSW-03,
+  *corner 0.0 mm from the old one* and *a schedule has no viewport type*. FAIL: another sheet, or a corner off.
+  Press **Discard**.
+- **FC4 - the chat, five refusals.** Type each, one at a time: *"put NOTES where NOTES is"*; *"put HSW SCHEDULE B
+  where NOTES is"*; *"put NOTES where AS-BUILT NOTES is"*; *"put AS-BUILT NOTES where NOTES is, on sheet HSW-03
+  only"*; *"place AS-BUILT NOTES on a sheet"* (no sheet named). PASS: each changes nothing and says, in turn,
+  *both 'NOTES'*; *not the same kind*; *not on any sheet*; *not on sheet HSW-03*; *No sheet was named*. FAIL: any
+  one places or moves a view.
+- **FC5 - the chat, KEPT, then a look.** Type: *"put AS-BUILT NOTES where NOTES is, on every sheet NOTES is on"*.
+  Press **Keep**. Open HSW-01 and HSW-02. PASS: AS-BUILT NOTES on the detail lines of step 7; the title shown on
+  one and hidden on the other, as before; NOTES still in the Project Browser under Legends; **one Ctrl+Z** puts
+  NOTES back on both sheets. FAIL: off the detail line, a title changed, or Undo needs more than one press. (The
+  title dragged on HSW-01 staying put is 2022 and later - not judged on 2020.)
+- **FC6 - by hand, then the chat.** Place AS-BUILT NOTES on HSW-02 by hand. Type the FC5 sentence. PASS: HSW-01
+  swapped; HSW-02 in `notDone` - *already on this sheet ... would show it twice* - and left as it was. FAIL:
+  HSW-02 changed. **Discard**, then take AS-BUILT NOTES off HSW-02 by hand.
+- **FC7 - Revit 2022 or later (a 2024 Save As of the scratch).** Split HSW SCHEDULE A on HSW-03 into two pieces
+  (Split Schedule Table). Type the FC2 sentence. PASS: *split into 2 pieces ... Merge it back into one*, nothing
+  changed. FAIL: one piece swapped.
+- **FC10 - the chat (Revit 2020).** Type: *"put HSW DRAFT C where HSW DRAFT A is"*. Press **Keep**. Select DRAFT C's
+  viewport on HSW-04. PASS: one line, HSW-04, *detail number 7 kept*, and Properties reads Detail Number 7. FAIL:
+  another number. **Ctrl+Z**.

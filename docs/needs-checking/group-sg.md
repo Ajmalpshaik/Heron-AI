@@ -7,7 +7,7 @@
 
 ## Group SG - the owner's answers of 2026-12-03 on #912 to #914 in code: two success notes out of `refused`, a refusal role, result units, agent proofs that watch every file and name their release, and proofs that cover the card's contract - BUILT, NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1711](https://github.com/Ajmalpshaik/Heron-AI/issues/1711) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1214](https://github.com/Ajmalpshaik/Heron-AI/issues/1214) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 The owner accepted every recommendation on issues #912, #913 and #914 ([D-243](../decisions/D-243.md)), and one
 pull request made the changes. **Nothing here has met a Revit.** Built and tested in a cloud container on

@@ -7,7 +7,7 @@
 
 ## Group SJ - CHECK_MINIMUM_CLEARANCE version 6 and FIND_NEAREST_ELEMENTS version 3: a second set by ids, `against` - DRAFT until proved (2026-12-03)
 
-**Tracked as GitHub issue [#1716](https://github.com/Ajmalpshaik/Heron-AI/issues/1716) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** the owner's answer on issue [#917](https://github.com/Ajmalpshaik/Heron-AI/issues/917), 2026-12-03, accepting
 the recommendation for [row 135](../fragment-issues/section-5-rows-126-150.md): *"Add an optional second set by ids,

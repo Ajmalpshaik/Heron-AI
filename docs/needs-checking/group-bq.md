@@ -42,3 +42,20 @@ and both are `DRAFT`. The proof plan is
 Each by `validate --write`, both legs rolled back, then signed by Ajmal PS and set PROVEN by him. This group's other rows were NOT RUN that day.
 
 - `array-family-forms` - positive Family3, the airflow arrow `count=3 step=X 20`: 2 copies and the array; negative `step=Y 20`: refused, the row would leave the arrow's plane. Its `labelled` flag is accounting now (row [5b-1107](../fragment-issues/section-5b-rows-1101-1125.md)).
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing below has been run. Kept, ticked or struck: nothing. Group BM's arrangement (its Ready block) in front, with the SOLID-ID filled into [`family-symbols-arrays-2026-10-01.yaml`](../../tools/jobs/family-symbols-arrays-2026-10-01.yaml).
+
+**Job files** - `draw-family-symbolic-lines` is proven on 2024 only. `array-family-forms` holds a 2024 entry (2026-11-12), yet the dry run of 2026-12-09 still offers it a 2024 run - read what the runner says before running it:
+- Revit 2024 (BQ3's call): `python tools/batch-prove.py tools/jobs/family-symbols-arrays-2026-10-01.yaml --release 2024 --session <2024 pid>`
+- Revit 2020 (BQ6, BQ1's call): `python tools/batch-prove.py tools/jobs/family-symbols-arrays-2026-10-01.yaml --release 2020 --session <2020 pid>`
+
+Looks, in a chat on Revit 2024:
+
+- BQ1: *"Draw symbolic lines on Ref. Level: circle 0,0 150, and the two diagonals -150,-150 to 150,150 and -150,150 to 150,-150, shown at Coarse and Medium, subcategory Plan Symbol"* - **Keep**. Look in the Ref. Level plan: there at Coarse and Medium, gone at Fine, absent from 3D. Load into a test project: the plan at Coarse shows the symbol. Negative: work plane `No Such Plane` - refused naming the planes the family has.
+- BQ2: from BQ1's answer, **write down which kind of visibility Revit took**. Select a line, open its Visibility Settings, write down what it shows.
+- BQ3: an Integer type parameter `Blade Count` = 5 and one thin solid; *"array this blade by Blade Count, step Y 100"* - **Keep**. Look: five blades 100 apart along +Y; the count labelled Blade Count when the array is selected. Negative: count `Show_Handle` - refused, nothing arrayed.
+- BQ4: *"flex Blade Count=8"* then *"=2"*. Pass: eight, then two, same spacing.
+- BQ5: count 3, step `Y 400 last`; lock the last blade's far face to a plane a Length parameter moves; flex that length. **Write down whether the blades re-space.**
+- BQ6: BQ1 to BQ5 on **Revit 2020**, by chat. Pass: the same answers.

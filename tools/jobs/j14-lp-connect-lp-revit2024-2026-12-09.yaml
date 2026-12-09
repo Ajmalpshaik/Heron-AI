@@ -1,0 +1,44 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group LP (issue #1001) - LP3 (and Group PZ's PZ8): Connect Into
+# a diffuser, CONNECT_AIR_TERMINALS version 4 (DRAFT; CONNECT_INTO_MAIN merged
+# into it 2026-12-03, D-231). The same job as job 2 of
+# flex-and-connect-into-lp-2026-11-02.yaml, alone in its own file so its run
+# record is not replaced by the sink job (one record per card).
+#
+#     python tools/batch-prove.py tools/jobs/j14-lp-connect-lp-revit2024-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/j14-lp-connect-lp-revit2024-2026-12-09.yaml --session <pid>
+#     python brain/heron_validate.py review connect-air-terminals
+#
+# Read and sign (or not) its draft BEFORE running the sink file,
+# j14-lp-sink-lp-revit2024-2026-12-09.yaml, which replaces this record.
+#
+# THE MODEL is "connect-lp" (group-lp.md, LP1, arranged BY HAND first): a new
+# project from Revit 2024's metric Mechanical template under %TEMP%\heron-work;
+# one round-neck supply diffuser, its connector open, under ONE straight supply
+# duct - the only duct. Ask to Keep OFF. Every write ROLLED BACK.
+
+model: "connect-lp (scratch, metric Mechanical template, Revit 2024)"
+
+defaults:
+  in: "connect-lp"
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: connect-air-terminals
+    expect: created
+    set:
+      categories: "Air Terminals"
+      inViewOnly: "FloorPlan: Level 1"
+      ducts: "Ducts"
+      maxDistanceMm: 1500
+    negative-set:
+      categories: "Air Terminals"
+      inViewOnly: "FloorPlan: Level 1"
+      ducts: "Ducts"
+      maxDistanceMm: 10
+    note: >
+      LP3 / PZ8. Negative: maxDistanceMm 10 - the diffuser in noDuctNear,
+      created empty, nothing made. Positive: connected 1; created holds the
+      takeoff's id and the finding names it. Read `moved` (row 5b-187) in the
+      transcript and record it.

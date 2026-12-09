@@ -49,6 +49,27 @@ connected, and `< /dev/null` on every line.
 | **DS8** | The rest on **Revit 2020** and **2027** | the same answers; on 2027 the intersections come from the newer call. Compiled on every declared release; what Revit DOES was measured on none |
 | ~~**DS9**~~ | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** Every card this group named is PROVEN on main with its own proof block: `list-grids`, `select-unenclosed-rooms`, `place-family-on-face`, `extract-cad-curves` and `find-nearest-elements` (2026-10-18 and 10-21), `add-family-connector` (version 10, 2026-11-30), `list-materials` (version 7), `create-view-filter` (version 6), `move-annotation` and `combine-family-forms`. |
 
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J11, issue #993). Nothing here has been run; no result is claimed.*
+Every card this group names is PROVEN on `main` except `add-family-connector`, which is DRAFT at version 11
+(2026-12-09) and waits on [Group ST](group-st.md). So DS1 and DS8 are release proofs (D-131) and the rest are
+looks in Revit. Ask to Keep **on** for the chat rows, on a scratch copy only. File:
+[`ds-ready-revit2024-2026-12-09.yaml`](../../tools/jobs/ds-ready-revit2024-2026-12-09.yaml).
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| DS1 | Make the two projects the file's header names, on Revit 2024. `python tools/batch-prove.py tools/jobs/ds-ready-revit2024-2026-12-09.yaml --release 2024 --session <pid>`; `review <fragment>@2024` for each | the report; the model afterwards | 4 `PASS`: six intersections A/1 to B/3; the doors in reading order; the stray area unenclosed; two *Heron Face Disc* hosted on the ceiling, nothing from the negative; nothing left in the model | any other verdict; anything left (BD1) |
+| DS2 | Link an architectural model holding a ceiling (Revit link, loaded). *"Place Heron Face Disc on the linked ceiling's face at 2000,2000,2000 and 4000,2000,2000, looking up from the 3D view, search links."* - **Keep** | 3D; the instance's Host in Properties | hosted on the linked ceiling - or Revit's refusal named per point. **This settles what version 1 only believed** | placed unhosted, or a refusal with no reason |
+| DS3 | **After Group ST signs `add-family-connector` version 11.** A Cable Tray Fittings family with two Length parameters: *"Add a Cable Tray connector on the end face of this form, sized by Tray Width and Tray Height."* - **Keep**; a Conduit Fittings family: *"Add a Conduit connector ... sized by Conduit Dia."* - **Keep**; then *"Flex this family: Tray Width 300."* | the connector's Properties; the answer | a tray connector sized by both, a conduit connector by its diameter, each read back and following the flex | a size not tied, or a refusal naming the system |
+| DS4 | On a project whose Concrete has physical and thermal assets: *"List the materials with their physical and thermal assets."* | Concrete's line vs Manage > Materials > Physical / Thermal tabs | density and conductivity the same as the dialog shows | a number different or missing |
+| DS5 | A DWG with a grid layer imported: *"List the line coordinates on layer <grid layer> of <import name>, draw nothing."* | the answer vs the DWG opened in CAD | the segments in millimetres, matching CAD; nothing drawn | lines drawn, or coordinates off |
+| DS6 | Select the air terminals: *"Find every light fixture within 3000 mm of each selected terminal, nearest first."* | the answer vs a measured plan | every light within 3 m, nearest first | a light within 3 m missing, or one beyond it listed |
+| DS7 | Select a view: *"Make a view filter on Walls where Comments contains L1 and Comments contains L2, combine with and."* - **Keep**; then the same with *or* - **Keep** | Visibility/Graphics > Filters > Edit/New for each | the two rules, joined by AND, then by OR | one rule only, or the wrong joiner |
+| DS10 | Four ragged text notes in a plan, selected: *"Align these text notes left."* - **Keep**; *"Spread them down evenly."* - **Keep** | the notes; a dimension between them | lined up on the leftmost, then evenly spaced, each within 1 mm | a note moved sideways in the spread, or spacing off by more than 1 mm |
+| DS11 | A family with a solid cut by a void: *"List the combinations of forms in this family."*; then *"Separate the forms of combination <the solid's id>."* - **Keep** | the family in 3D | the one combination and its two forms; then both standing alone, the hole gone, both still in the family | a form deleted, or the hole still there |
+| DS8 | Revit 2027: `... --release 2027 --session <pid>` (same file), `review <fragment>@2027`. Revit 2020 is these four cards' proof release - nothing to run. DS2 to DS7, DS10 and DS11 again on 2020 and 2027 by the chat sentences above | the report; the same looks | the same answers; on 2027 the intersections from the newer call | any difference - record it |
+
 ### 2026-10-15 - DS7: `CREATE_VIEW_FILTER` version 3 ran on Revit 2020; signature owed
 
 Version 2 could never reach Revit: its `parameterId` was an ElementId the add-in binds by no name

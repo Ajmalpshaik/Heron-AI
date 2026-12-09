@@ -7,7 +7,7 @@
 
 ## Group PV - a family just saved reads as unsaved: what in Revit marks it changed, and the refusal that now names the file's time - BUILT, NOT RUN IN REVIT (2026-11-23)
 
-**Tracked as GitHub issue [#1291](https://github.com/Ajmalpshaik/Heron-AI/issues/1291) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1110](https://github.com/Ajmalpshaik/Heron-AI/issues/1110) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-1999](../fragment-issues/row-5b-1999.md). On 2026-11-23 a family saved with Ctrl+S was refused
 `ask_needs_saved_model` by `try-once`, and a second save let it run. The code was traced in a cloud container:
@@ -26,7 +26,7 @@ first (`python tools/heron-ready.py`). That needs Revit closed, so it is the own
 saved in `%TEMP%\heron-work\pv`. Keep Revit's journal for the session (`%LOCALAPPDATA%\Autodesk\Revit\Autodesk
 Revit 2020\Journals`) and Heron's add-in log.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1291).** All three items are add-in changes (or a reading), not cards. Nothing is struck; PV1 to PV3 are still owed.
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1110).** All three items are add-in changes (or a reading), not cards. Nothing is struck; PV1 to PV3 are still owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

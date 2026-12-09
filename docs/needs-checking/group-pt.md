@@ -7,7 +7,7 @@
 
 ## Group PT - a quoted value in a `name=value; name=value` list keeps its semicolon - BUILT, NOT RUN IN REVIT (2026-11-23)
 
-**Tracked as GitHub issue [#1285](https://github.com/Ajmalpshaik/Heron-AI/issues/1285) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#932](https://github.com/Ajmalpshaik/Heron-AI/issues/932) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-1994](../fragment-issues/row-5b-1994.md). On 2026-11-23 (Revit 2020) `set-family-type-values`
 refused a filter family's text value because it held a `;` - the binder split every request-sourced table on
@@ -52,7 +52,7 @@ card, Family Types not looked at by hand. Run from branch `claude/revit-runs-112
 | PT1, run 2026-11-26 | **PASS** (rolled back) - `written` *Motor_Efficiency_Class = "92-94 % (EN 779 mod.), 70 % ASHRAE 52/76; design 81 % / 91 %" (was "")* and *Keynote = "Bag, G4"*: the semicolon kept, no quote marks, both entries written. |
 | PT2, run 2026-11-26 | **PASS** - both `[bad_request_value]`, nothing sent: *""design 81 % / 91 %" is not an entry for 'values' ... A value that holds a semicolon goes in double quotes: Note="a; b".*; and *"'Motor_Efficiency_Class' in 'values' opens a double quote and never closes it, so where its value ends cannot be told and nothing was taken from the list."* |
 | PT3, run 2026-11-26 | **PASS** (rolled back) - *Unit_Width = 600 mm (was 975 mm); Keynote = "G4"*. |
-| PT4, run 2026-11-26 | **FAILED, half** - `Keynote=" G4 - \"bag\" "` read back *Keynote = "G4 - "bag""*: the two inner quote marks written as quote marks (pass), but the **leading and trailing spaces were dropped**. The binder keeps them (`HeronBindingNote.NamedEntries` takes the quoted text whole); `set-family-type-values` then trims every value itself, `pair.Value.Trim()` at `impl/any/fragment.cs:451`. Whether Revit would keep the spaces is not known until that trim goes. Recorded as row [5b-2050](../fragment-issues/row-5b-2050.md), added to issue [#1285](https://github.com/Ajmalpshaik/Heron-AI/issues/1285). |
+| PT4, run 2026-11-26 | **FAILED, half** - `Keynote=" G4 - \"bag\" "` read back *Keynote = "G4 - "bag""*: the two inner quote marks written as quote marks (pass), but the **leading and trailing spaces were dropped**. The binder keeps them (`HeronBindingNote.NamedEntries` takes the quoted text whole); `set-family-type-values` then trims every value itself, `pair.Value.Trim()` at `impl/any/fragment.cs:451`. Whether Revit would keep the spaces is not known until that trim goes. Recorded as row [5b-2050](../fragment-issues/row-5b-2050.md), added to issue [#932](https://github.com/Ajmalpshaik/Heron-AI/issues/932). |
 | PT5, run 2026-11-26 | **PASS on ONE type** (rolled back) - `typeName=all`, `Motor_Efficiency_Class="a; b"`: read back *"a; b"*, `route` **no type made current** - *"this text was set as a formula on every type at once and the formula cleared again"*, so Revit 2020 took the `;` inside a formula's string. The family has one type, so "both types" was not seen - still owed on a family with two. |
 
 **Not signed, on the owner's word 2026-11-26:** `set-family-type-values` version 6 (also row 5b-2029, issue #1372) stays DRAFT until row 5b-2050's fix lands, so it is proved once, on the fixed code. Its passing draft from today is left in the worktree only.

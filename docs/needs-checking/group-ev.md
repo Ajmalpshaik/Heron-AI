@@ -8,7 +8,7 @@
 
 ## Group EV - what a write changed, counted from Revit's own DocumentChanged, and the run record that keeps every id (2026-10-17)
 
-**Tracked as GitHub issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Two family builds on 2026-10-09 carried 322,725 characters of `revit_change` replies back into the
 chat, about 70% of it repeated: the fragment's helpers and the same KEPT paragraph, word for word
@@ -84,7 +84,7 @@ reply - every one is in the record."*
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. Scratch copies only.
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. Scratch copies only.
 
 **EV2 and EV3's command, as the row writes it, no longer runs:** `set-curtain-wall-grid` is PROVEN version 4, and `python tools/batch-prove.py tools/jobs/set-curtain-wall-grid-test-projject-2026-09-24.yaml --dry-run` answers `1 job(s): 1 ALREADY` (2026-12-09). The same arrangement run as one `validate` - the job file's setup chain and values, both legs rolled back:
 

@@ -47,3 +47,50 @@ written: `LIST_VIEWS_ON_SHEET` reads PROVEN on its card, at version 2 - its `pro
 2026-10-18, on Project2 (3,027 elements), Revit 2020, session 13520. So where this page calls a card named here DRAFT,
 or says nothing has run in Revit, that was true when it was written and is out of date as a statement about the card.
 Whether FG1 to FG10 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** `list-views-on-sheet` is PROVEN at version 2
+on **Revit 2020** only (Project2), so the job file [`list-views-on-sheet-v2-scratch-2026-10-17.yaml`](../../tools/jobs/list-views-on-sheet-v2-scratch-2026-10-17.yaml)
+reads `3 ALREADY` as it stands and `3 WOULD RUN` with `--release 2024` or `--release 2027` (dry run, 2026-12-09). It
+names the card three times, so a real run stops until `--replace` is added; the draft left is job 3's, the proof.
+The model is the file's own scratch, `heron-sheets-scratch.rvt`, arranged by hand as its header says (S-01 to S-04,
+`HERON TEST LEGEND`), and for 2024 or 2027 a copy of it opened in that Revit and saved. The file has no `in:`: keep
+the scratch in front. **Order:** the job runs first; FG7 and FG8 change S-03 by hand afterwards. For the chat checks,
+*Ask to Keep* does not matter - every one is a read.
+
+- **FG1 - the arrangement and the pair (J on 2024; C on 2020).** Revit 2024, the copy in front:
+  `python tools/batch-prove.py tools/jobs/list-views-on-sheet-v2-scratch-2026-10-17.yaml --release 2024 --replace
+  --session <2024 pid>`. **PASS:** job 3 `PASS` - the legend on S-01 and S-02 and nowhere else, S-04 giving nothing;
+  job 1 `NEG NOT EMPTY` is expected, and on S-03 `offTitleBlockCount` 0 and `overlapCount` 0. **FAIL:** job 3 any other
+  verdict, or either count above 0 on S-03. On Revit 2020 the job says ALREADY, so in the chat: *"list the views on
+  every sheet with their boxes"* - **PASS:** the same answers as the 2024 run.
+- **FG2 - off the title block, by eye (C).** On S-01 select the legend's viewport; with Measure, measure from the
+  title block's right edge to the box's right edge. In the chat: *"list the views on sheet S-01"*. **PASS:**
+  `offTitleBlock` names the legend, the RIGHT side, within 1-2 mm of what you measured. **FAIL:** the LEFT side, or an
+  amount near 0.05 or 15000.
+- **FG3 - the overlap (C).** In the chat: *"check sheet S-02 for overlapping viewports"*. **PASS:** the overlap's
+  "W x H mm" is where the legend's and Level 2's boxes in the same answer share width and height. Then drag the legend
+  clear and ask again - `overlapCount` 0. **FAIL:** W or H not matching the two boxes, or not 0 after the move.
+- **FG4 - the viewport title (C).** Give the legend's viewport a type with a title, drag the title past the title
+  block, the box still inside. *"list the views on sheet S-01"*. **PASS:** `offTitleBlock` EMPTY. **FAIL:** it names
+  the legend - write down the release. Put the viewport back.
+- **FG5 - crop region and elevation marker (C).** Place a plan whose crop region is visible and whose elevation
+  marker sits off to one side. *"list the views on that sheet"*. **PASS:** the box takes in the marker AND agrees with
+  Revit's own selection box round the viewport. **FAIL:** they disagree - write down by how much.
+- **FG6 - part of a name (C).** *"which sheets is the view HERON TEST on"*. **PASS:** no row; `viewProblem` says no
+  view by that name and lists `HERON TEST LEGEND` among names that hold it. **FAIL:** the legend's rows come back.
+- **FG7 - no title block (C), after the job.** Delete S-03's title block, keep the Site plan. *"does any view run off
+  the sheet"*. **PASS:** S-03 named in `notChecked`, not counted clean. **FAIL:** S-03 counted clean. Undo the delete.
+- **FG8 - a split schedule (C), Revit 2024 copy only, after the job.** Place a schedule on S-03, split it in two, drag
+  one piece over the Site plan. *"check the sheets for overlapping viewports"*. **PASS:** one schedule row with two
+  boxes, one overlap naming the schedule and the plan. **FAIL:** one box, or no overlap. Undo afterwards.
+- **FG9 - the same on 2024 and 2027 (J).** 2024 is FG1's command. 2027:
+  `python tools/batch-prove.py tools/jobs/list-views-on-sheet-v2-scratch-2026-10-17.yaml --release 2027 --replace
+  --session <2027 pid>`. **PASS:** the same verdicts and answers as 2024. Then `python brain/heron_validate.py review
+  list-views-on-sheet@2024` (and `@2027`); `accept ... --release` only on your word. **X if Revit 2027 is not on the PC**
+  (on 2026-12-03 it ran 2020 and 2024 only, per [`draft-night-e-revit2025plus-2026-12-03.yaml`](../../tools/jobs/draft-night-e-revit2025plus-2026-12-03.yaml)).
+- **FG10 - the chat route (C).** Type each: *"which sheets is this legend on"* (the legend selected in the Project
+  Browser), *"does any view run off the sheet"*, *"check the sheets for overlapping viewports"*. **PASS:** each answer
+  comes from `LIST_VIEWS_ON_SHEET` through `revit_read` and gives boxes and amounts in millimetres. **FAIL:** another
+  tool answers, or no millimetres.

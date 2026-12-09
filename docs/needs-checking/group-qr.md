@@ -7,7 +7,7 @@
 
 ## Group QR - PROPOSE_LEVELS_FROM_POINT_CLOUD version 1: candidate levels from a linked point cloud - DRAFT until proved (2026-11-25)
 
-**Tracked as GitHub issue [#1399](https://github.com/Ajmalpshaik/Heron-AI/issues/1399) since 2026-11-25** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1036](https://github.com/Ajmalpshaik/Heron-AI/issues/1036) since 2026-11-25** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** a modeller learning scan to BIM linked a public street scan (Union Station, converted with ReCap to
 `UnionStation.rcp`) origin to origin in Revit 2024 and asked for the floor levels to be found from the cloud
@@ -27,7 +27,7 @@ settles which reading is right.
 `.rcp` linked Origin to Origin and pinned. `no-cloud`: the same template, nothing linked. Before the run, cut a
 section through the cloud and place spot elevations on the road and on one roof line; write both down here.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1399).** The card has never run: DRAFT version 1, no proof block, and the job file `qr-pointcloud-levels-revit2024-2026-11-25.yaml` has no result. All five items are still owed; nothing is struck.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1036).** The card has never run: DRAFT version 1, no proof block, and the job file `qr-pointcloud-levels-revit2024-2026-11-25.yaml` has no result. All five items are still owed; nothing is struck.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

@@ -8,7 +8,7 @@
 
 ## Group EL - a Revit dialog met inside a job is answered, never waited on: `HeronDialogWatch` (2026-10-17)
 
-**Tracked as GitHub issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Found on 2026-10-03 loading `Catch_Basin new.rfa` into Family1 on Revit 2024: Revit opened its modal *"saved
 in a later version of Revit and cannot be retrieved in this version"* dialog inside `LOAD_FAMILY`, and the
@@ -40,7 +40,7 @@ Revit 2024** as *Heron Later Release.rfa*. Changes ON for EL1, EL2 and EL4.
 
 | # | Run | Look for |
 |---|---|---|
-| **EL1** | Row 300 reproduced. In Revit 2020, *Heron Dialog Project* in front: `revit_change` capability `LOAD_FAMILY` with *Heron Later Release.rfa* | **No dialog stays on screen**, and the answer arrives within seconds - not `unknown_outcome`, `revit_busy` or `still_running`. The error is `dialog_refused`; the message quotes Revit's words and says the job was rolled back; `dialogs` lists the dialog with its **id** (write the id down - it is the first real row's key), its kind and `answer` Cancel or Close; the project has no new family and no new Undo entry. The add-in log has one `Revit dialog during a Heron job` line. The D-30 positive **Reconciled 2026-12-03 (R1, a cloud session, no Revit; issue #968) - NOT struck, although #968 listed it settled:** the one recorded run of EL1, in this file's run table, is Revit 2024 (PASS; the dialog had no id), and this row asks Revit 2020. The Revit 2020 half has no record. |
+| **EL1** | Row 300 reproduced. In Revit 2020, *Heron Dialog Project* in front: `revit_change` capability `LOAD_FAMILY` with *Heron Later Release.rfa* | **No dialog stays on screen**, and the answer arrives within seconds - not `unknown_outcome`, `revit_busy` or `still_running`. The error is `dialog_refused`; the message quotes Revit's words and says the job was rolled back; `dialogs` lists the dialog with its **id** (write the id down - it is the first real row's key), its kind and `answer` Cancel or Close; the project has no new family and no new Undo entry. The add-in log has one `Revit dialog during a Heron job` line. The D-30 positive **Reconciled 2026-12-03 (R1, a cloud session, no Revit; issue #899) - NOT struck, although #899 listed it settled:** the one recorded run of EL1, in this file's run table, is Revit 2024 (PASS; the dialog had no id), and this row asks Revit 2020. The Revit 2020 half has no record. |
 | ~~**EL2**~~ | Whether `OverrideResult` works for that dialog. — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | `answer` is Cancel or Close - Revit took the override. |
 | ~~**EL3**~~ | Whether an add-in's own TaskDialog raises `DialogBoxShowing`. — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | **Either** |
 | **EL4** | "Duplicate Types" is cancelled and the rollback holds. Two scratch projects, each with a drafting view holding a filled region of a type named *Heron Dup* with a **different** fill pattern; `revit_change` capability `TRANSFER_VIEWS_BETWEEN_DOCUMENTS` from one into the other | **Superseded by [D-228](../decisions/D-228.md), 2026-12-03:** `HeronDialogRule` now answers Duplicate Types (`Dialog_Revit_PasteSimilarSymbolsPaste`) OK - this project's types - so this case is run as [SF7](group-sf.md) instead; what follows is what it asked before. If Revit asks "Duplicate Types": the reply is `dialog_refused` naming it, and the target project has **no** new view, its *Heron Dup* is unchanged and there is no new Undo entry - the rollback held. If no dialog appears, write that down: the API then answers duplicate types without asking, and this row is answered by that |
@@ -76,7 +76,7 @@ copy of Revit 2020's `basic_sample_family.rfa`. The loads were rolled-back runs 
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+*Written by session J4 (issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
 
 | Check | Type or run | Look at | PASS | FAIL |
 |---|---|---|---|---|

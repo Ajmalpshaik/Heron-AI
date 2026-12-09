@@ -70,3 +70,30 @@ written: `CENTER_VIEWPORTS_ON_SHEETS` reads PROVEN on its card, at version 2 - i
 PS, 2026-11-02, on Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 57392. So where this
 page calls a card named here DRAFT, or says nothing has run in Revit, that was true when it was written and is out of
 date as a statement about the card. Whether AU1 to AU3 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing passed.** `center-viewports-on-sheets`
+is PROVEN at version 2 on Revit 2024 only (Snowdon Towers Sample Architectural), so `batch-prove` says ALREADY
+on 2024. Every line on a **test copy** of "heron ai bulding", never the working model, with
+`HERON_CLIENT_ID=heron-pc` and `--session <pid>`.
+
+- **AU1 - a job, reused, on a new release (Revit 2027).** Only if Revit 2027 is on the PC - the draft-night-e
+  header (2026-12-03) says the PC ran 2020 and 2024 only; DT1 says 2026 and 2027 are there too: look first.
+  Open the test copy in Revit 2027 and Save As (it upgrades). Measure first:
+  `python mcp/client/heron_bridge_client.py validate --session <pid> --write --setup find-sheets --keep-chain --setup-set "numberOrNameContains=Level 1 -" center-viewports-on-sheets < /dev/null`
+  (rolled back; `findings` says where each viewport is). If all four are centred, drag M-101's viewport about
+  50 mm left by hand and save. Then
+  `python tools/batch-prove.py tools/jobs/center-viewports-on-sheets-project1-2026-09-27.yaml --release 2027 --session <pid>`
+  ([the file](../../tools/jobs/center-viewports-on-sheets-project1-2026-09-27.yaml) - its header says 2024; the job is
+  the same; dry run on 2026-12-09: `1 job(s): 1 WOULD RUN`). PASS: `PASS`; positive `centred` 1 or more, each
+  moved sheet reading back at the title block centre; negative (the three `Schedule -` sheets) `centred` 0 and
+  `noViewport` 3; the measure line again afterwards gives the same places as before. FAIL: `POSITIVE EMPTY`
+  with `alreadyCentred` 4 (the drag was skipped), or `noViewport` not 3.
+  **No Revit 2027:** the same measure line on Revit 2024 with `--negative-setup-set "numberOrNameContains=Schedule -"`
+  and `--out %TEMP%\heron-work\au1-2024.json` added reads both legs on AU1's own model; write the numbers here.
+  It is not a new proof (2024 is recorded) - only AU1's model and negative, seen.
+- **AU2 - the paper, by eye (Revit 2024, the WORKING model, read only).** Open M-101 to M-104, or print them to
+  PDF. Measure from the viewport's box to the title block's outer edge on all four sides. PASS: left equals
+  right and top equals bottom, within about 1 mm, on all four sheets. FAIL: a margin that differs - write the
+  four numbers down; if the box takes in an elevation marker, say so (the box, not the drawing, is centred).

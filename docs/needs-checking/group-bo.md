@@ -28,3 +28,12 @@ is `DRAFT`. The proof plan is [`tools/jobs/family-form-material-2026-10-01.yaml`
 |---|---|---|
 | **BO1** | Group BM's arrangement plus a material type parameter `Body Material`: the cylinder's id, material `Body Material`; then a second solid, material `Default`; then the first again with `by category` | The first LINKED - its Material row greyed with the associate button on Body Material, LOOKED AT; the second SET to Default, the first still linked; then the first back to <By Category> with its link removed, the answer saying so. **Negative:** `Neck Diameter`, a length, refused as not a material parameter, nothing changed |
 | **BO2** | BO1 on **Revit 2020** | The same answers - the reflection path for a parameter's kind is the other branch there |
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing below has been run. Kept, ticked or struck: nothing. `set-family-form-material` is DEPRECATED since 2026-11-01; the job is now `LINK_FAMILY_PARAMETER` with `forms=` (its card's `deprecated:` block). That card is proven on 2020 and 2024, so no job file runs here - these are looks.
+
+Group BM's arrangement (its Ready block), plus a material type parameter `Body Material` and a second solid, in a chat on Revit 2024:
+
+- BO1: *"Link the cylinder's material to Body Material"* - **Keep**. Look: its Material row in Properties greyed, the associate button on Body Material. *"Set the second solid's material to Default"* - **Keep**; the cylinder still linked. *"Put the cylinder's material back to by category"* - **Keep**; the answer says the link was removed. Negative: *"link the cylinder's material to Neck Diameter"* - refused as not a material parameter, nothing changed.
+- BO2: BO1 on **Revit 2020**. Pass: the same answers.
