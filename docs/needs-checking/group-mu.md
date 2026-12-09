@@ -99,3 +99,38 @@ Written by J8 in a cloud session, no Revit. **Nothing here is run.** `DIMENSION_
 8. **MU12 - in the chat, Undo is the check.** Type: *"Dimension the ducts and pipes in FloorPlan: M1 and <second plan>: ducts to same-service runs; pipes to same-service and other-service runs, nearest, 2000 mm."* Keep. PASS: two plan lines; **one** Ctrl+Z removes every new string in both plans. Second route: select three new dimensions, read value and references in Properties against `measure-distance` between the same two elements.
 9. **MU13:** keep `Pipes | other-service | nearest | 2000` through the chat on the pair, then `C --set "rules=Ducts | walls | both | 1500"` and `C --set "rules=Ducts | other-service"`. PASS as the row says.
 10. **MU14:** on every answer of steps 2, 4 and 5, read the failure note under the answer and copy Revit's words here. PASS: no error at commit. FAIL: any error that rolled a call back.
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
+
+`dimension-views-by-rules` is PROVEN v1 on **Revit 2024** - the same release this group asks - so
+`tools/jobs/dimension-views-by-rules-mu-2026-11-08.yaml` now answers ALREADY and no job file can run these. Each
+item is a hand command (rolled back, nothing kept) or a sentence in the chat (Keep or Discard). **`try-once` no
+longer applies to MU7** - it takes a DRAFT only - so the kept run is made in the chat. Every command: in the Heron
+folder, after `set HERON_CLIENT_ID=heron-pc`, with `--session <pid>` when two Revits are open. Model: a saved
+scratch copy of **Snowdon Towers Sample HVAC, Revit 2024**, Changes on.
+
+The hand command, `<views>` and `<rules>` changed per item:
+
+`python mcp/client/heron_bridge_client.py fragment dimension-views-by-rules --write --set "views=<views>" --set "rules=<rules>"`
+
+- **MU0, MU1 - open and arrange.** As MU1 says; write the duct ids, the second plan's name and what grids,
+  walls or columns the HVAC model holds of its own. Save. Pass: each recorded on the row.
+- **MU2 - negative then positive, M1.** `views=FloorPlan: M1`; rules `Ducts | same-service | nearest | 1`, then
+  `Ducts | same-service | nearest | 3000`. Pass: negative `dimensioned 0`, every duct in skipped; positive
+  `dimensioned` above 0, two references each. Fail: any string drawn on the negative.
+- **MU3 - each bad rule.** One call per rule the row lists. Pass: each refused in its own words, nothing drawn.
+  Fail: a first rule's strings drawn when a second rule is refused.
+- **MU4, MU5, MU6, MU10, MU11, MU12, MU13, MU15 - the targets.** The rules each row names, on the views MU1
+  recorded. Read the reply against the row's Look for column; write NOT COVERED where MU1 found no grid, column
+  or sloped run. MU12: after the run, **one Ctrl+Z** must take every string in both plans away.
+- **MU7 - kept, in the chat.** M1 in front, type: *"Dimension every duct run in FloorPlan: M1 by the rule Ducts |
+  same-service | nearest | 3000."* Check the reply names `DIMENSION_VIEWS_BY_RULES`. Look at the plan, press
+  **Keep**. Then MU2's positive command again. Pass: `dimensioned 0`, each kept duct in skipped "already
+  dimensioned in this view to a same-service run". Fail: a second string on any duct.
+- **MU8 - hidden still counts.** After MU7: turn Dimensions off in M1's Visibility/Graphics; MU2's positive
+  command again. Pass: `dimensioned 0`. Fail: strings drawn again.
+- **MU9 - dependent views.** `views=<dependent 1>, <dependent 2>`, then `views=FloorPlan: M1, <dependent 1>,
+  <dependent 2>`, rules `Ducts | same-service`. Pass: no two identical strings on any duct in the overlap.
+- **MU14 - what Revit posts at commit.** On every call above, read the failure note on the answer. Pass: no
+  error rolled a call back. Fail: any error that rolled a call back - write which string, by id.
+- **The merge with CREATE_DIMENSION** (row 5b-1478) waits for the owner's yes after these.

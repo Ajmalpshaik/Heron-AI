@@ -59,3 +59,58 @@ the same day.
   number=6` - U-gridlines **7 before, 9 now**; V-gridlines **23 before, 11 now**; the box form as
   `dividedSurface` refused (PB3, PB4).
 - **PQ3 to PQ7, PQ9: NOT RUN.**
+
+## Ready to run (2026-12-09)
+
+*Written 2026-12-09 in a cloud session with no Revit (session J25, issue #1272). Nothing here has run.* **Read
+first:** `place-adaptive-points` (version 2) and `link-family-parameter` (version 7) are both PROVEN, so
+`tools/batch-prove.py` answers `ALREADY` for them - [`tools/jobs/pq-tip-point-pattern-panel-revit2020-2026-11-22.yaml`](../../tools/jobs/pq-tip-point-pattern-panel-revit2020-2026-11-22.yaml)
+now sends nothing (dry run 2026-12-09: *"1 job(s): 1 ALREADY"*), and its header's *"version 2 (DRAFT)"* and
+*"run from the pull request's checkout"* are out of date: run from `main`. Each card check below is one hand-run
+`validate`, rolled back, with `--out` to a scratch file so the card's run record is not replaced. Before any of
+them: `python tools/heron-ready.py`, Revit 2020 started, `set HERON_CLIENT_ID=heron-j25` in the same window.
+`<...>` is an id only the model can give - read it off Revit, never guess it.
+
+### PQ1 (centroid half) and PQ2 (the `normal -300` negative) - *PQ Tip Panel*
+
+1. In the chat, on *PQ Tip Panel* (Rectangle tile), type: *"Draw a reference line between adaptive points 1 and 3."* Keep. Then: *"Place a reference point on that line at 0.5."* Keep. Save. C = that point's id.
+2. `python mcp/client/heron_bridge_client.py validate place-adaptive-points --write --in "PQ Tip Panel" --out %TEMP%\heron-work\j25\pq1.json --set "points=on point <C's id> normal 300" --set pointKind=reference --negative-set "points=on point <C's id> normal 0" --negative-set pointKind=reference`
+3. `python mcp/client/heron_bridge_client.py validate place-adaptive-points --write --in "PQ Tip Panel" --out %TEMP%\heron-work\j25\pq2.json --set "points=on point 1 normal -300" --set pointKind=reference --negative-set "points=on point 1 normal 0" --negative-set pointKind=reference`
+- **Pass:** step 2 - one point, *"Pushed off: ... point <C>'s <plane> plane, Offset 300 mm"*; **record** the plane named (a point hosted on a line). Step 3 - Offset reads -300 and the finding names the OTHER side from 2026-11-23's *anticlockwise*. Negatives - `normal 0` refused, nothing made.
+- **Fail / record:** *"none of point ...'s planes lies in the panel"* with three angles - write the angles, it is a measurement.
+
+### PQ3 - it follows (the owner's eye)
+
+1. Step 1 of PQ1 done. In the chat: *"Place a reference point on point <C's id>, pushed 300 mm off along the panel's normal."* Revit asks Keep or Discard - press **Keep**. Save.
+2. In the Family Editor, drag placement point 1 about 500 mm.
+- **Pass:** C stays on the diagonal; the tip stays over C, square to the panel, 300 mm off.
+- **Negative:** Ctrl+Z the drag. In the chat: *"Place a free reference point at <the tip's X,Y,Z>."* Keep. Drag point 1 again - the free point does NOT move.
+
+### PQ4 - the triangle's centroid
+
+1. A fresh copy of *PQ Tip Panel*. Set the tile pattern to **Triangle BY HAND** (Properties - the API cannot).
+2. In the chat, one at a time, Keep each: *"Draw a reference line between adaptive points 2 and 3."* - *"Place a reference point on that line at 0.5."* (M) - *"Draw a reference line from adaptive point 1 to point <M's id>."* - *"Place a reference point on that line at 0.6667."* (C). Save.
+3. `python mcp/client/heron_bridge_client.py validate place-adaptive-points --write --in "PQ Tip Panel" --out %TEMP%\heron-work\j25\pq4.json --set "points=on point <C's id> normal 300" --set pointKind=reference --negative-set "points=on point <C's id> normal 300" --negative-set pointKind=placement`
+- **Pass:** the tip over the centroid, 300 mm off. Negative - refused: a hosted point is a reference point.
+
+### PQ5 and PQ6 - Tip Depth drives it, and the links Revit would refuse (`link-family-parameter` v7)
+
+1. PQ3's family with the tip T kept. In the chat: *"Add a Length family parameter Tip Depth = 300, and a Yes/No family parameter Show Tip."* Keep.
+2. PQ5: `python mcp/client/heron_bridge_client.py validate link-family-parameter --write --in "PQ Tip Panel" --out %TEMP%\heron-work\j25\pq5.json --set forms=<T's id> --set "links=Offset=Tip Depth" --negative-set forms=<T's id> --negative-set "links=Offset=Show Tip"`
+3. PQ6 free point: the same with `--set forms=<a FREE placement point's id> --set "links=Offset=Tip Depth"` and the same negative; then once with a PROJECT in front (`--in "<any scratch project>"`).
+4. To see PQ5 move: in the chat, *"Link the tip's Offset to Tip Depth."* - Keep - then Family Types, Tip Depth 500.
+- **Pass:** PQ5 linked and read back, the tip 500 mm off after step 4; **record** whether Revit lets a hosted point's Offset be associated at all. PQ6 - the Yes/No link refused naming both parameters and kinds; the free point refused naming *"Reference Point id N"* (**record** which of the two refusals); the project refused, `notAFamily` true; nothing changed.
+
+### PQ7 - the folded panel on a divided surface (by hand, the owner's eye)
+
+1. PQ4's family: in the chat, *"Draw reference lines from each adaptive point to the tip."* Keep. *"Make a form on each edge-and-tip triangle."* Keep. Save, then *"Load PQ Tip Panel into PQ Box 2020."*
+2. In *PQ Box 2020*: *"Divide the top face of the box, U 20, V 4."* Keep. Set the tile to Triangle BY HAND and pick *PQ Tip Panel* as the pattern.
+3. In the panel family change Tip Depth to 500, save, reload into the box.
+- **Pass:** every cell folded, every tip on the same side, all move after step 3. **Negative:** the same with the free tip of PQ3's negative - the cells break.
+
+### PQ9 - a plane named, then pushed off it
+
+1. In the chat: *"New family from Metric Generic Model Adaptive.rft, saved as PQ9 Adaptive in %TEMP%\heron-work\pq; adaptive points 1 at 0,0,0 and 2 at 3000,0,0."* Keep. Save.
+2. Three runs, `<plane>` = `xy`, then `yz`, then `xz`:
+   `python mcp/client/heron_bridge_client.py validate place-adaptive-points --write --in "PQ9 Adaptive" --out %TEMP%\heron-work\j25\pq9-<plane>.json --set "points=on point 1 <plane> 0,0 offset 250" --set pointKind=reference --negative-set "points=on point 1 xy 0,0 offset 0" --negative-set pointKind=reference`
+- **Pass:** one point 250 mm off each plane, Offset 250. **Record** per plane whether *"Revit's Offset on this plane runs the other way"* was added. Negative - `offset 0` refused, nothing made.

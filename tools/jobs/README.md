@@ -31,7 +31,7 @@ or `FILL IN` is the model's own and is refused until typed in.
 | [`j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml`](j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml) | #985 | EF (EF5) | `create-linear-dimension` |
 
 Older files these groups reuse are named in each group's block. Eight older files name a retired card and
-are replaced here - [row 5b-2193](../../docs/fragment-issues/row-5b-2193.md), issue #950.
+are replaced here - [row 5b-2216](../../docs/fragment-issues/row-5b-2216.md), issue #950.
 
 ## Ready to run on 2026-12-09 - the owed Revit checks of issues #898 to #901
 
