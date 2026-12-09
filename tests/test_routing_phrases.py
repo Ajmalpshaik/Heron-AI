@@ -318,6 +318,13 @@ QUESTIONS = [
     ("is the legend going off the sheet", "5b-560: answered CREATE_LEGEND_VIEW"),
     ("do any viewports overlap on the sheets",
      "5b-560: answered ALIGN_VIEWPORTS_ACROSS_SHEETS"),
+    # 5b-1924 (issue #1127): held-out sentences frozen 2026-12-09 in
+    # tests/data/routing-sentences-2026-12-09-r7.yaml before any card was
+    # edited, declared on no card. Each reached a write on main 1adf63b.
+    ("how much insulation is on this chilled water pipe",
+     "5b-1924: answered REMOVE_MEP_INSULATION"),
+    ("pick every duct fitting in this view",
+     "5b-1924: answered CONNECT_AIR_TERMINALS"),
 ]
 
 # A GUARD THE OWNER CLOSED AS BY DESIGN, printed NOT ASKED and never counted
