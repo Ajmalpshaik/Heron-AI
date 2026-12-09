@@ -127,3 +127,41 @@ on *P1102 STR*, negative on *P1102 Light* - with the same code fingerprint `26e3
 *not signed* and *still owed* lines above describe 2026-11-01 and are kept as that day's record. Which of JT10, JT11
 and JT17's schedule half that proof covered is not judged here; its `proof:` block is the record. [Row 5b-1355](../fragment-issues/section-5b-rows-1351-1375.md)
 (three categories named *Center line*) is untouched by it and stays OPEN.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check above is still owed; write each result in its row above.*
+
+**No batch job.** `REPORT_MODEL_DASHBOARD` is PROVEN version 5, so `python tools/batch-prove.py tools/jobs/report-model-dashboard-2026-11-01.yaml --dry-run` reports `1 ALREADY`. Its `proof:` block (2026-11-24, Ajmal PS, *Night Rig 1124*, Revit 2024) has a family negative on *M_Desk* - `isFamily` true and every part null - but run with no `parameters` and no `breakdowns` (`fill` and `breakdowns` null), so JT2's own half, `sectionsNotRead` 15 with `parameters=Mark` and a breakdown, is not shown on version 5. JT2 to JT28 stay owed. Run by hand.
+
+**Setup:** Revit 2024, a fresh Snowdon copy with its six links beside it and `Family1` open behind it (OWNER: the copy's title as Revit shows it - written `<Snowdon>` below); JT6 a workshared copy (OWNER: which); JT7, JT8, JT15, JT19 a new project from the default template (OWNER: its title). In the Heron folder, `set HERON_CLIENT_ID=heron-pc`; add `--session <pid>` when two Revits are connected. The exact PASS values are in each row above. A `validate` line writes a draft: **never sign it from this block**.
+
+| # | Command or action | PASS / FAIL in one line |
+|---|---|---|
+| JT2 | `python mcp/client/heron_bridge_client.py validate --in "<Snowdon>" --negative-in "Family1" --out brain/proof-drafts/runs/report-model-dashboard-jt2.json --set parameters=Mark --set "breakdowns=ducts-system\|OST_DuctCurves\|@system\|@length" report-model-dashboard` | PASS: the negative reads `Family1`, `isFamily` true, `sectionsNotRead` 15, every other part null (never 0 or `[]`), no Snowdon number. FAIL: any part 0 or `[]` |
+| JT3 | The positive leg of JT2 - read the time on the reply | Recorded |
+| JT4 | Each reader the row names, one by one: `python mcp/client/heron_bridge_client.py fragment read-model-warnings`, `find-views --set placement=unplaced`, then `find-views --set withoutTemplate=true`, `find-sheets`, `list-linked-models`, `find-purgeable-elements`, `select-unenclosed-rooms --set includeRooms=true --set includeSpaces=false`, then the two swapped | PASS: each equals its dashboard part as the row lists. Check each value against the card's contract if one is refused |
+| JT5 | Manage > Warnings, Manage Links, Project Browser Sheets, one level's Properties | PASS: same totals and that level's Elevation = `elevationMm` |
+| JT6 | Workshared copy: one user workset closed, run the base read; all open, run again. Base: `python mcp/client/heron_bridge_client.py fragment report-model-dashboard` | PASS: closed one `open` false, `instances` 0, `elementTotal` lower, finding says so |
+| JT7 | New default-template project, nothing placed; base read | PASS: every part a value (`[]`, 0), `notRead` empty, `worksets` `[]` with no worksets line |
+| JT8 | JT7 project: room placed then deleted; room with walls opened; title-block-only sheet; schedule-only sheet; base read | PASS: `rooms.unplaced` 1, `rooms.notEnclosed` 1, `sheets.empty` counts only the title-block sheet |
+| JT9 | JT2's positive `dashboardJson` through `heron_model_dashboard.dashboard()` (`brain/`) | PASS: reads whole, no *No dashboard was made* |
+| JT10 | By hand in the Snowdon copy: one mechanical equipment Mark `AHU-01`, another's Mark cleared; write both ids down; save | The two ids written in JT10's row |
+| JT11 | JT2's positive leg (it sends `parameters=Mark`) | PASS: the four counts add to each category's `instances`; `AHU-01` populated, the cleared id in `emptyIds`; a filtered schedule agrees |
+| JT12 | `python mcp/client/heron_bridge_client.py validate report-model-dashboard --in "<Snowdon>" --set "parameters=Mark, Heron No Such Parameter"` (as the row) | PASS: every `Heron No Such Parameter` row **absent**, never empty |
+| JT13 | base read with `--set "parameters=  type MARK ,  mark  "` | PASS: `["type MARK", "mark"]` in that order, counts of Type Mark and Mark |
+| JT14 | base read with 13 names; then no `parameters`; then `--set parameters=` | PASS: 13 refused into one `fill:` line naming 12; the other two `"fill": null` with no line |
+| JT15 | JT7 project: shared `Fire Rating` bound to Doors beside the family's own; `--set "parameters=Fire Rating"` | PASS: those doors `doubled`, each door in exactly one count |
+| JT16 | Needs a non-English Revit - NOT ARRANGED, as the row says | Blocked |
+| JT17 | JT2's positive leg; then a Duct schedule grouped by System Type with Length totalled | PASS: each row's `sum` = the schedule's total in m, to the mm |
+| JT18 | Check V/G: no planting in the host. Base read with `--set "breakdowns=ducts-system\|OST_DuctCurves\|@system\|@length;none-here\|OST_Planting\|@type\|;bad-name\|OST_NoSuchCategory\|@type\|"` | PASS: `none-here` rows `[]` (never null), `bad-name` rows null with its one line, `ducts-system` = JT17 |
+| JT19 | JT7 project, rooms on two levels, one not enclosed: `--set "breakdowns=rooms-level\|OST_Rooms\|@level\|@area"` | PASS: `m²`, each level's sum = the Room schedule's Area total |
+| JT20 | `--set "breakdowns=ducts-flow\|OST_DuctCurves\|@system\|RBS_DUCT_FLOW_PARAM;equipment-length\|OST_MechanicalEquipment\|@type\|@length"` | PASS: `ducts-flow` null with its line; `equipment-length` sums null, `noSum` = `count` |
+| JT21 | Nine breakdowns; none; then each board from `heron_model_dashboard.board_request()` | PASS: nine refused into one line naming 8; none gives `"breakdowns": null` with no line; each board read |
+| JT22 | Chat, Companion on: *"show me a model dashboard"*; then **Refresh**, and Refresh twice quickly | PASS: tiles = JT2's positive numbers, reply ends *Nothing was changed*; Refresh moves only the time; the second press is told one is reading |
+| JT23 | On a *Worth a look* row with ids: **Select in Revit**, **Isolate in view**, **Reset isolate** | PASS: status bar count = the row's ids; isolate border; Undo list gains no Heron entry for Select. Write down what Isolate shows |
+| JT24 | *Board: MEP systems*, Refresh, click a bar under *Duct length by system* | PASS: that system's ducts selected, as the System Browser shows |
+| JT25 | Refresh, delete one duct, Refresh; Undo, Refresh | PASS: Model elements and Ducts down by 1, then back up |
+| JT26 | Type `Mark, Fire Rating` in the box, Refresh; Select on *'Mark' empty* | PASS: fill matches JT10's; Select = a schedule's Mark-blank elements |
+| JT27 | Changes ON (Settings), a plan with ducts: type `System Type`, **Colour the view** (Keep if asked), then **Clear colours**; then with Changes off | PASS: one colour per system type, ONE Undo entry per press, Clear leaves category colours; with Changes off refused, nothing changes |
+| JT28 | Open the dashboard, Refresh, draw one duct, wait 2 s; Refresh; switch to another open model; read `%LOCALAPPDATA%\Heron\live\pid-N.json` | PASS: *The model has changed in Revit since this read - press Refresh*, no self-refresh, note gone after Refresh, not shown on the other model; `"changes"` rises by one per change |
