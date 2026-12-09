@@ -1,3 +1,9 @@
+# PART RETIRED 2026-12-09 - DO NOT RUN AS IT STANDS. SELECT_FAMILY_FORMS is
+# DEPRECATED, merged into REPORT_FAMILY_FORMS on 2026-11-01 (its `deprecated:`
+# block), so this file's select-family-forms jobs are REFUSED on a dry run. Only
+# the select-by-material jobs are still a card's own. Kept as the record of what
+# the old card's proof would have run (NEEDS-CHECKING Group CW).
+#
 # The proof of picking a family's forms by id, kind or material - NEEDS-CHECKING
 # Group CW, rows CW1 to CW11, FRAGMENT-ISSUES row 5b-370:
 #

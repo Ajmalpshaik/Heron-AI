@@ -32,7 +32,7 @@ all eight with `tools/api-surface --members`: `Truss.Create(Document, ElementId,
 are present and unchanged 2020-2027. `RevitAPI.xml` 2020 and 2027 give `Truss.Create`'s curve the same
 words - *"must be a line, must not be a vertical line, and must be within the sketch plane"* - and both
 list `TrussType` among the classes a class filter does not find, so the types are collected as family
-types in Structural Trusses. **Nothing here has run in Revit.** The card is DRAFT; its risk is MODIFY -
+types in Structural Trusses. **Nothing here had run in Revit when this was written.** The card was DRAFT when this was written; **it is PROVEN, version 1 now** (signed 2026-11-14, P1102 STR, Revit 2020). No row is struck by this: a card's proof is one recorded run, and each row asks its own. Its risk is MODIFY -
 it adds trusses and one sketch plane and deletes nothing.
 
 **Not known from the assemblies, and recorded here rather than guessed** (KC2 measures them): whether
@@ -85,8 +85,7 @@ Prepared by session J12 in a cloud session with no Revit - nothing here has run,
 
 **No job file is owed.** `create-truss` is PROVEN at version 1 - signed 2026-11-14 on *P1102 STR*, Revit
 2020: level *02 - Floor*, type *M_Howe Flat Truss: Standard*, a 10 m line from 200000,200000 to
-210000,200000 mm. KC2's D-30 pair is that proof; striking KC2 against it is the owner's call. Do not run
-`create-truss-kc-2026-11-01.yaml`: its level and type are placeholder words that `batch-prove` would send.
+210000,200000 mm. KC2's D-30 pair is that proof; striking KC2 against it is the owner's call. `create-truss-kc-2026-11-01.yaml` now reads FILL IN for its level and type, so its dry run says REFUSED until they are typed.
 
 **The chat (KC0, KC1, KC3 to KC6).** Revit 2020, a **scratch copy** of *P1102 STR*, a plan of *02 -
 Floor* in front, nothing selected, Heron Settings **Ask to Keep on**. Note the truss types (Structure >

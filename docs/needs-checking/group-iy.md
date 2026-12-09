@@ -64,7 +64,7 @@ Revit 2025 or 2027 is installed: the scratch copy "IY Snowdon Site 2024" opened,
 
 Dry run 2026-12-09: `1 job(s): 1 WOULD RUN` for each release. PASS: the same answers as on 2024 - resultIds 1
 (toposolid 1264746), the nine others *nothing to simplify*; the walls each *not a toposolid*. The older
-`edit-toposolid-iy-2026-10-23.yaml` is REFUSED now: its setup step `select-by-categories` is retired.
+`edit-toposolid-iy-2026-10-23.yaml` now selects through FILTER_ELEMENTS_BY_CATEGORY too (`select-by-categories` was retired), so it no longer refuses on a retired step.
 
 **DR9** (Group DR) is the same release's chat work - excavate, unexcavate, split, smooth on Revit 2025 - and
 waits with it.

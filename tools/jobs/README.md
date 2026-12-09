@@ -196,7 +196,7 @@ The checks these files cannot settle - a Keep box, Undo, a look in Revit, a prob
 ## The draft night of 2026-12-03 - every DRAFT card that can be arranged, by model
 
 Written in a cloud session with **no Revit** from each card's `tests/cases.yaml`, its NEEDS-CHECKING group and
-the earlier job files above. **NOT RUN.** Each file passes `--dry-run` (WOULD RUN for every job). Each header is
+the earlier job files above. **NOT RUN.** A dry run with no Revit connected cannot see a release, so it says WOULD RUN for a job whose card does not run on the file's release; with that Revit connected `batch-prove` refuses it (row [5b-2191](../../docs/fragment-issues/row-5b-2191.md)). Each header is
 the morning-run note: the scratch model, the Revit release, Ask to Keep off, Publish, and the exact
 `--unattended` command. HELD cards, cards an open pull request of 2026-12-03 was changing, PUBLISH/ADMIN cards
 and `pick-on-screen` are not in them.
@@ -268,7 +268,9 @@ DRAFT is in one of the tables below.
 
 **A value in CAPITALS in a job file** - `"LINE L1'S ID"`, `"THE ACTIVE OPTION'S NAME"`, `LEG-FORM-ID` - is a value
 nobody recorded. Type the model's own value in before the run: the dry run does not catch it - it refuses FILL IN,
-and a name in capitals cannot be told from a real one (row 5b-2155). They are
+and a name in capitals cannot be told from a real one (row 5b-2155). It also refuses an angle-bracket
+blank such as `<you>` in a value (Revit's own `<Not Shared>`, `<Solid fill>` pass) and a key written twice in the file
+(rows 5b-2210, 5b-2211). They are
 all in the list *Values that need the model's own name* below.
 
 ### By release, then file
