@@ -1,0 +1,38 @@
+# NEEDS-CHECKING Group BY, row BY4 on Revit 2020 (issue #977) -
+# DELETE_FAMILY_PARAMETERS (FRG-PAR-033, v2), PROVEN on Revit 2024 only, proved
+# again on 2020 (D-131) on BY1's own arrangement.
+#
+#     python tools/batch-prove.py tools/jobs/delete-family-parameters-by-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/delete-family-parameters-by-revit2020-2026-12-09.yaml --release 2020
+#
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN.
+#
+# REVIT 2020, AN UNSAVED SCRATCH FAMILY - BY1's arrangement made again: a new
+# family from Metric Generic Model (CREATE_FAMILY_DOCUMENT or File > New),
+# four Length TYPE parameters "Heron Del A" 100, "Heron Del B" 200,
+# "Heron Del C" 300, "Heron Del D" with the formula "Heron Del B * 2"; C labels
+# a dimension between two reference planes 300 apart.
+# OWNER: the scratch family's title where OWNER-FILL is written (Revit names a
+# new one Family1, Family2, ...).
+#
+# `write: true`: both legs ROLLED BACK. BY2 (Revit's own dialog) and BY3 (links
+# to a form field, a nested family and a connector) are by hand and chat - the
+# group file's "Ready to run (2026-12-09)" block.
+
+model: an unsaved scratch family from Metric Generic Model with Heron Del A to D (BY1's arrangement), Revit 2020
+
+defaults:
+  # OWNER: the scratch family's window title, e.g. Family1
+  in: "OWNER-FILL-scratch family title"
+  write: true
+
+jobs:
+  - fragment: delete-family-parameters
+    expect: deleted
+    set:
+      parameterNames: "Heron Del A"
+    negative-set:
+      parameterNames: "Heron Del B"
+    note: >
+      Positive: Heron Del A deleted and read back gone. Negative: Heron Del B
+      refused quoting Heron Del D's formula, nothing deleted - as on 2024 (BY1).

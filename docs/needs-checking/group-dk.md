@@ -45,3 +45,19 @@ connected, and `< /dev/null` on every line.
 | **DK6** | A floor whose sketch has one line slightly off; run on the floor's sketch lines | each named in `notStraightened` as a line inside a sketch, nothing changed |
 | **DK7** | DK2 on **Revit 2020** and **2027** | the same answers. Compiled on all eight releases; what Revit DOES was measured on none |
 | ~~**DK8**~~ | The signature, on the owner's word only, after DK2, DK3 and DK4 | `python brain/heron_validate.py accept straighten-off-axis-lines --by "Ajmal PS"` **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `straighten-off-axis-lines` is PROVEN at version 1 and has not moved (proof 2026-10-18, signed; commit 73408ddf). |
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J11, issue #993). Nothing here has been run; no result is claimed.*
+`straighten-off-axis-lines` is PROVEN at version 1 on Revit 2020 (Project1), so every row here is either a
+release proof (D-131) or a look in Revit. Ask to Keep **on** for DK3 to DK6 so Revit shows Keep or Discard.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| DK1 | Make *Heron Off Axis Test* as the header of [`dk-ready-revit2024-2026-12-09.yaml`](../../tools/jobs/dk-ready-revit2024-2026-12-09.yaml) says, on Revit 2024; save it | Manage > Warnings | "slightly off axis" on the two Level 1 walls, nothing on Level 2 | no warning - the walls were drawn on the axis; redraw them |
+| DK2 | `python tools/batch-prove.py tools/jobs/dk-ready-revit2024-2026-12-09.yaml --release 2024 --session <pid>` then `python brain/heron_validate.py review straighten-off-axis-lines@2024` | the report, then Manage > Warnings | `PASS`; positive `straightened` 2; negative 0 with the 30-degree wall in `tooFarOff`; both warnings still listed afterwards | any other verdict, or the warnings gone (rollback failed - BD1) |
+| DK3 | In the chat: *"Show me the slightly off axis warnings in this model."* then *"Straighten those walls onto the axis."* - press **Keep** | Manage > Warnings; each wall's start point in Properties or by a dimension | the two walls gone from Warnings; each start point unchanged to the millimetre | a warning left, or a start point moved |
+| DK4 | Draw a grid, a detail line, a reference plane, a room separation line and an area boundary line, each 0.02 degrees off. Select them and type: *"Straighten the selected lines onto the axis."* - **Keep** | the answer; Manage > Warnings | `straightened` 5; their warnings gone. Write down any kind Revit would not turn | fewer than 5 with no reason named |
+| DK5 | Join a third wall to the end of one Level 1 wall. Select the first wall: *"Straighten this wall onto the axis."* - **Keep** | the joined wall's end | write down whether it followed; the answer says the join may carry it | the joined wall left with a gap and the answer silent about joins |
+| DK6 | A floor whose sketch has one line slightly off. Edit its boundary, select that sketch line, finish, then select the floor: *"Straighten the floor's sketch lines onto the axis."* | the answer; the floor | the line named in `notStraightened` as inside a sketch; nothing changed | the sketch line turned |
+| DK7 | Revit 2027, the same model rebuilt or upgraded: `... --release 2027 --session <pid>` (same file), then `review straighten-off-axis-lines@2027`. Revit 2020 is the proof's own release - nothing to run | the report | the same answers as DK2 | any difference - record it |

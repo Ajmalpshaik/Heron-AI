@@ -71,3 +71,41 @@ written: `CREATE_TEXT_NOTE` reads PROVEN on its card, at version 2 - its `proof`
 2026-10-18, on Heron Safety 2024 (21,569 elements), Revit 2024, session 63712. So where this page calls a card named
 here DRAFT, or says nothing has run in Revit, that was true when it was written and is out of date as a statement
 about the card. Whether HE1 to HE12 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written by J8 in a cloud session with no Revit - nothing here has been run.* Model: **Heron Note List Test**, a new scratch project from the default metric template, saved, with `{3D}` made once (Default 3D View button). Nothing drawn. Changes ON; Ask to Keep OFF except for HE2.
+
+**HE1 and HE10 (Revit 2020, then 2027) - a batch,** the job file already on main (`create-text-note` version 2, the card's current version):
+
+```bash
+python tools/batch-prove.py tools/jobs/create-text-note-lists-2026-10-17.yaml --release 2020 --dry-run
+python tools/batch-prove.py tools/jobs/create-text-note-lists-2026-10-17.yaml --release 2020 --session <pid>
+python tools/batch-prove.py tools/jobs/create-text-note-lists-2026-10-17.yaml --release 2027 --session <pid>
+```
+
+On **Revit 2024** (the proof's release, so a batch says ALREADY) run HE1 by hand with HE1's values and `--out "%TEMP%/heron-work/j8/he1-2024.json"` - the line the dry run prints, with that `--out`.
+
+**HE4, HE5, HE7, HE8 - by hand, rolled back.** Each is the `validate ...` line in its row above, run on Revit 2020 first, then (HE4, HE5, HE7) on 2024 and 2027 for HE10. Every line also takes `--session <pid> --set "view=FloorPlan: Level 1" --set "at=0,0,0" --set "textTypeId=2.5mm Arial"`, the same three as `--negative-set` (HE7's negative `view={3D}` replaces its `view`), `--out "%TEMP%/heron-work/j8/<row>-<release>.json"` and `< /dev/null`. Pass and fail are each row's *Look for*. After every line, look at Level 1: **no note may be left**.
+
+**HE6 - an observation.** HE5's positive line with `listStartNumber=100000`, then with `0`. **Pass:** both refused, nothing made, the refusal prints *"(N to M)"* - write N and M on HE6. **Fail:** a note made.
+
+**HE2 - the kept run (the card is PROVEN, so it goes through the chat, not `try-once`).** Ask to Keep ON, Level 1 open. Type in the chat:
+
+> In Level 1 at 0,0 put a 2.5mm Arial text note with four paragraphs: GENERAL NOTES / ALL DIMENSIONS ARE IN MM / DO NOT SCALE, then a soft line break, FROM THIS DRAWING / SEE DETAIL A. No number on the first paragraph, the other three numbered 1 2 3.
+
+Press **Keep**, then double-click the note. **Pass:** GENERAL NOTES with no number, then 1. 2. 3.; *FROM THIS DRAWING* on its own line inside item 2 with no number; the editor's list button shows Numbers on paragraphs 2-4 and none on 1. **Fail:** a number on the heading, a fourth number, or the soft break shown as a new numbered paragraph.
+
+**HE3 - the read of HE2's note.** Select that note and type:
+
+> read the Text of this note
+
+**Pass:** `noteWording` shows four paragraphs with `\r`, the `\v` inside paragraph 3, and *1 no list, 2-4 ArabicNumbers*. **Fail:** any other list read back.
+
+**HE9 - by hand only.** In Revit's own text editor make a two-paragraph note: Bullets on paragraph 1, then Numbers on paragraph 2. Write down what Revit shows - both numbered, both bulleted, or one of each. One of each means HE1's negative refusal is wrong (row 5b-930). Undo the note.
+
+**HE11 - routing, on the PC.** In the chat type each, and ask only which tool it would use - run nothing:
+
+> Using heron_lookup only, which tool answers "make a numbered note"? Then "put a bulleted note on the plan", "turn this note into a numbered list" and "create a text note with a numbered list".
+
+**Pass:** `CREATE_TEXT_NOTE` first for the first two, `EDIT_TEXT_VALUES` for the third; write down what the fourth reaches.

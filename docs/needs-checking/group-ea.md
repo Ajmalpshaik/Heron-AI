@@ -60,3 +60,21 @@ written: `LIST_SHEET_SETS` reads PROVEN on its card, at version 2 - its `proof` 
 P1102 MEP (21,446 elements), Revit 2020, session 59096. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 EA1 to EA3 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing passed.** `list-sheet-sets` is
+PROVEN at version 2 on Revit 2020. The set holding sheets AND views is Group FA's *HERON FA SET* (A101, A102
+and the Level 1 floor plan), so EA3 is read on FA's scratch project. `HERON_CLIENT_ID=heron-pc` and
+`--session <pid>` on every command line.
+
+- **EA3 on Revit 2024 - a job,** with FA5 in the same file. First make the two scratch projects its header
+  names (*Heron Sheet Sets FA 2024*, *Heron Sheet Sets Empty 2024*), run Group FA's remove file first, then
+  `python tools/batch-prove.py tools/jobs/j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml --release 2024 --session <pid> --replace`
+  ([the file](../../tools/jobs/j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml)).
+  PASS: `list-sheet-sets` reads *HERON FA SET* as 2 sheets and 1 view - A101 and A102 named once, as sheets,
+  never again as views; the plan named as a view. FAIL: a sheet counted twice, or the plan missing.
+- **EA3 on Revit 2020** (the card's own release - a job says ALREADY there), on Group FA's *Heron Sheet
+  Sets FA* with *Heron Sheet Sets Empty* open beside it:
+  `python mcp/client/heron_bridge_client.py validate --in "Heron Sheet Sets FA" --negative-in "Heron Sheet Sets Empty" --out brain/proof-drafts/runs/list-sheet-sets-ea3-2020.json list-sheet-sets`.
+  PASS and FAIL as above; then File - Print - Select... *HERON FA SET*: the same two sheets and one plan ticked.

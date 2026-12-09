@@ -1,0 +1,163 @@
+# J8, 2026-12-09 - NEEDS-CHECKING Group DL, rows DL2, DL8, DL10 (issue #985).
+# Written in a cloud session with NO Revit. NOT RUN.
+#
+# The same eight jobs as gap-fill-annotation-2026-10-12.yaml, which batch-prove
+# now REFUSES: its setup step select-by-categories is DEPRECATED since
+# 2026-11-01, and its `in:` is the placeholder PROJECT-TITLE. Here the
+# selection is filter-elements-by-category + set-selection and `in:` is the
+# name group-dl.md gives the scratch project. Every card is PROVEN, so each
+# release is a D-131 `--release` run: a card whose proof is on that release
+# answers ALREADY and is skipped (2024: edit-text-values, report-keynotes;
+# 2020: all but edit-text-values and report-keynotes). Those legs are run by hand - group-dl.md,
+# "Ready to run (2026-12-09)".
+#
+# MORNING-RUN NOTE
+#   Model        : "Heron Gap Fill Annotation Test" - a NEW scratch project
+#                  from the Architectural template, SAVED, arranged by hand in
+#                  the Level 1 floor plan exactly as DL1 / the old file's
+#                  header says: four text notes (two reading SEE DETAIL A), a
+#                  floor with three spot elevations and one spot coordinate,
+#                  the default keynote file loaded with one wall type keyed
+#                  from it and a second keyed 99 99 99, two keynote tags,
+#                  four grids drawn bottom to top with bubbles at the TOP only,
+#                  five dimensions (~450, 900, 1200, 3000 mm and a 300 + 2400
+#                  string), and "Section 1" through the floor holding nothing.
+#   Revit        : 2024 first (DL2), then 2020 and 2027 (DL8) - the same file.
+#   Ask to Keep  : OFF.  Changes ON.  Publish OFF.
+#   Commands     (one per release, that release's Revit pinned):
+#     python tools/batch-prove.py tools/jobs/j8-dl-gap-fill-annotation-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-dl-gap-fill-annotation-2026-12-09.yaml --release 2024 --session <pid>
+#     python tools/batch-prove.py tools/jobs/j8-dl-gap-fill-annotation-2026-12-09.yaml --release 2020 --session <pid>
+#     python tools/batch-prove.py tools/jobs/j8-dl-gap-fill-annotation-2026-12-09.yaml --release 2027 --session <pid>
+#
+# `write: true` legs run inside a transaction group and are ROLLED BACK. Look
+# at the plan afterwards anyway - rollback has failed on this PC before (BD1).
+
+model: '"Heron Gap Fill Annotation Test" (group-dl.md DL1), Architectural template, Revit 2024 then 2020 and 2027'
+
+defaults:
+  in: "Heron Gap Fill Annotation Test"
+
+jobs:
+  # POSITIVE: replace DETAIL A with DETAIL B in the plan's text notes - two
+  # changed. NEGATIVE: a word no note holds - none changed, all untouched.
+  - fragment: edit-text-values
+    expect: changed
+    write: true
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+      - set-selection
+    setup-set:
+      categoryName: Text Notes
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Text Notes
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      field: Text
+      mode: replace
+      text: DETAIL A
+      replacement: DETAIL B
+    negative-set:
+      field: Text
+      mode: replace
+      text: ZZZNOSUCH
+      replacement: DETAIL B
+
+  # VERSION 2 (2026-10-15, FRAGMENT-ISSUES 5b-483) lists every dimension too,
+  # in `dimensions`: the plan's five, the 300 + 2400 string among them, and
+  # none in the section. NEEDS-CHECKING DL10.
+  - fragment: report-spot-dimensions
+    expect: [spots, dimensions]
+    set:
+      viewName: "FloorPlan: Level 1"
+    negative-set:
+      viewName: "Section: Section 1"
+
+  - fragment: report-keynotes
+    expect: missingFromTable
+    set:
+      viewName: "FloorPlan: Level 1"
+    negative-set:
+      viewName: "Section: Section 1"
+    note: >
+      The values on types are read for the whole model in both legs, so the
+      negative's missingFromTable is NOT empty - read tagCount for the
+      negative instead: 2 then 0.
+
+  # POSITIVE: elbows at the bubble ends - four. NEGATIVE: the bottom ends,
+  # where no bubble shows - none added, four named.
+  - fragment: add-datum-leaders
+    expect: addedOn
+    write: true
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+      - set-selection
+    setup-set:
+      categoryName: Grids
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Grids
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      view: "FloorPlan: Level 1"
+      ends: bubble
+    negative-set:
+      view: "FloorPlan: Level 1"
+      ends: start
+    note: >
+      Which end Revit calls the start depends on how each grid was drawn;
+      draw them bottom to top so the start is the bottom, bubble-less end.
+
+  - fragment: create-line-pattern
+    expect: pattern
+    write: true
+    set:
+      patternName: Heron Centre
+      segmentsMm: "dash 12, space 3, dot, space 3"
+    negative-set:
+      patternName: Heron Centre Bad
+      segmentsMm: "space 3, dash 12"
+
+  - fragment: create-line-style
+    expect: style
+    write: true
+    set:
+      styleName: Heron Setout
+      colour: "0,0,255"
+      weight: 3
+      patternName: Dash
+    negative-set:
+      styleName: Heron Setout Bad
+      colour: "0,0,255"
+      weight: 3
+      patternName: No Such Pattern
+
+  - fragment: create-fill-pattern
+    expect: pattern
+    write: true
+    set:
+      patternName: Heron Tile 600
+      target: model
+      angleDegrees: 0
+      spacingMm: 600
+      crossSpacingMm: 600
+    negative-set:
+      patternName: Heron Tile Bad
+      target: model
+      angleDegrees: 0
+      spacingMm: 0
+      crossSpacingMm: 600
+
+  - fragment: select-dimensions-by-value
+    expect: elements
+    set:
+      viewName: "FloorPlan: Level 1"
+      minMm: 0
+      maxMm: 1000
+    negative-set:
+      viewName: "FloorPlan: Level 1"
+      minMm: 5000
+      maxMm: 0

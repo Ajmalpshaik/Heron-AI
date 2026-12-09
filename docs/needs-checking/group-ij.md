@@ -88,3 +88,21 @@ cards this group names: `COPY_LABELS_FROM_FAMILY` is DEPRECATED, superseded by `
 where this page calls a card named here DRAFT, or says nothing has run in Revit, that was true when it was written and
 is out of date as a statement about the card. Whether IJ0 to IJ15 were what that proof ran is NOT sorted here: for the
 owner.
+
+### Ready to run (2026-12-09)
+
+*Written by J8 in a cloud session with no Revit. Nothing here was run; nothing is struck.* Use the four scratch families in `%TEMP%\heron-work\labels-ij`, never the office's own tags. Set `HERON_CLIENT_ID=heron-pc`. For the chat lines, **Ask to Keep ON**; press **Discard** unless the line says Keep. Since row 5b-2137, `family-labels-ij-2026-10-21.yaml` is not run whole: its copy-labels line is refused.
+
+- **IJ0 - your hands, Revit 2020.** Build the four families as the group says, all open, Heron Label Test in front. Write the Edit Label note for each seed label.
+- **IJ1, IJ2 - command line, Revit 2020.** The card is PROVEN on 2020, so run it by name: `python mcp/client/heron_bridge_client.py validate --in "Heron Label Test" --set labelContains=all --negative-set labelContains=ZZZ_Not_A_Label report-family-labels`. **Pass:** the negative gives `labelCount` 0 with `textElements` 2; the positive gives `labelCount` 1 and `familyCategory` Pipe Tags. Record what `text` and `labelProperties` hold. **Fail:** `labelCount` 0 with `textNotes` 2.
+- **IJ3 and IJ11 - a job file, Revit 2027.** Use copies upgraded into 2027. `python tools/batch-prove.py tools/jobs/j8-ij-labels-revit2027-2026-12-09.yaml --release 2027 --dry-run`, then the real run with `--session <pid>`. **Pass:** IJ3 gives `parameterCount` 3 in order (record the unit format line); IJ11 gives `copied` 1, `kept` 1, or DIFFERS naming the field.
+- **IJ4 - chat.** With a scratch project in front, type *"read the labels in this tag family"*. **Pass:** `notAFamily` true, `labelCount` 0, nothing changed.
+- **IJ5, IJ7 - chat, Discard each.** In Heron Label Test type *"move label &lt;the text note's id&gt; up 10 mm"*. Then *"set the label width to 0.01 mm"*. Then *"change the label layout"* with no setting. **Pass:** the first gives *"is a text note, not a label"*; the second names the width range Revit allows; the third says nothing to change was given. Each says NOTHING WAS CHANGED.
+- **IJ6 - chat, Discard first, then KEEP.** Type *"put the label at 0,5 mm, width 30 mm, left and middle aligned, keep readable on"*. **Pass:** `changed` 1, and readBack *"at 0,5 mm | width 30 mm | Left/Middle | keep readable yes"*. Then *"read the labels in this tag family"* gives the same; one undo entry.
+- **IJ8, IJ10 batch half - a job file, Revit 2020.** `python tools/batch-prove.py tools/jobs/j8-ij-copy-labels-revit2020-2026-12-09.yaml --release 2020 --dry-run`, then the real run. It uses copy-elements-between-documents, which took over copy-labels-from-family. **Pass:** the positive gives `copied` 3; the negative (Duct Tags seed) gives `copied` 0 with Revit's rule quoted.
+- **IJ9 - chat, Discard each.** In Heron Label Target type *"copy the labels from No Such Seed"*. Then *"copy the labels containing ZZZ_Not_A_Label from Heron Label Seed"*. **Pass:** the first names the open documents and copies nothing; the second says no label matched.
+- **IJ10 - chat, KEEP, then your eyes.** In Heron Label Target type *"copy all the labels from Heron Label Seed, the first at 0,5 mm"*. Press **Keep**. Open Edit Label on each copy and compare it field by field with IJ0's note. **Pass:** `copied` 3. Record every field kept and lost.
+- **IJ12 - your hands, then chat, Discard.** Set up the shared parameter and the duplicate type name as the row says, then copy that label. **Pass:** the parameter is found by GUID. Record the duplicate-types box's DialogId, and check nothing stays.
+- **IJ13 - chat, Discard.** In a new Generic Tag type *"set this family's category to Pipe Tags"*. **Pass:** the category reads Pipe Tags (now done by set-family-settings), or the refusal is recorded.
+- **IJ14 - chat.** With a new Generic Tag open, type the row's sentence. **Pass:** as the row says. The chat says first that Revit's API cannot make a label.
+- **IJ15 - command line.** Run the row's sentences through `tools/score-routing.py` on `lexical`, main against the branch, as the row says.

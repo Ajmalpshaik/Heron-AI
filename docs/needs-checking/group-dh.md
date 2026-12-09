@@ -55,6 +55,26 @@ Never on a model the owner works in: a scratch copy, named in each answer. With
 | **DH9** | DH2 and DH4 on **Revit 2024** and **2027** - 64-bit ids, the release where the constructor changed | the same answers. Compiled on all eight releases; what Revit DOES was measured on none **Revit 2024 half held 2026-11-20 on Revit 2024 (build 24.3.60.12, add-in 0.2.0.0), *Rig 1040* - a file copy of `night-1116\rig.rvt` (Heron's DefaultMetric scratch with kept walls, floors, beams) in `%TEMP%\heron-work\issues-1120`, for issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899):** DH2 - `FILTER_ELEMENTS_BY_ID elementIds=352528, 352589, 352591`: `elements` 3, `missing` 0, *"3 element(s): 352528 Floors - \"Floor: Generic 150mm\"; 352589 Structural Framing - \"UB-Universal Beams: UB305x165x40\"; 352591 Structural Framing - ..."*, in the order typed; DH4 - `elementIds=352528, 99999999`: `bad_request_value`, *"1 of the 2 element id(s) typed name no element in 'Rig 1040': 99999999 ... NOTHING WAS BOUND."* Not struck: the 2027 half is owed. |
 | ~~**DH10**~~ | The signature, on the owner's word only, after DH2, DH3 and DH4 | `python brain/heron_validate.py accept filter-elements-by-id --by "Ajmal PS"` **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `filter-elements-by-id` was signed PROVEN at version 2 (proof 2026-10-18, Project2, Revit 2020) and DH3 is struck as passed; the card has not moved since. |
 
+### Ready to run (2026-12-09)
+
+**Written 2026-12-09 in a cloud session with no Revit - nothing below has been run, and no result is claimed.**
+`filter-elements-by-id` (version 2), `place-family-instances` and `rotate-elements` are PROVEN, so no batch job
+applies; every row is by hand or from the chat. `C` is `python mcp/client/heron_bridge_client.py`, from the Heron
+folder, `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are connected. For DH6 set one
+`HERON_CONVERSATION_ID` of your own for both commands, and free the model after with `C release` run with it.
+Revit 2020 for DH1-DH8, a scratch copy of a project; Ask to Keep off.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| DH1 | Chat: *"place three `<type>` units on Level 1 at 0,0, 3000,0 and 6000,0"* - OWNER: name one mechanical equipment type the scratch copy has loaded. Write down the three ids the answer gives (`placed`) | the answer; the plan | three ids, three units where asked | fewer than three ids |
+| DH2 | `C fragment --in "<scratch>" filter-elements-by-id --set "elementIds=<id1>, <id2>, <id3>"`. Then Manage > Select by ID with the same three | `elements`, `missing`, `named` | `elements` 3, `missing` 0, `named` *3 element(s): <id> Mechanical Equipment - "<Family>: <Type>"; ...* in the order typed, matching Properties; Select by ID picks the same three | a missing id; another order |
+| DH4 | `C fragment --in "<scratch>" filter-elements-by-id --set "elementIds=<id1>, 99999999"` | the refusal | refused naming 99999999, "1 of the 2" and the model; NOTHING WAS BOUND | `<id1>` bound alone |
+| DH5 | The same command, each its own call: `elementIds=<id1>, Level 1`; `elementIds=<id1>, <id1>`; then Ctrl+Z the placement of one unit (or delete it in the scratch copy) and ask for its id | each refusal | each refused with its reason, nothing bound; the removed one named as naming nothing | anything bound |
+| DH6 | `C fragment --in "<scratch>" filter-elements-by-id --set "elementIds=<id1>"`; then `C fragment --in "<scratch>" rotate-elements --set angleRadians=1.5708 --write --expect-from "filter-elements-by-id where elementIds=<id2>"` | the second answer; the plan | refused `chain_inputs_differ`; nothing turned | a unit turned |
+| DH7 | Skip unless the owner asks: it needs a throwaway card under a MODIFY contract declaring `elementIds`, made for the session and deleted by name after; nothing production declares it | the refusal | refused naming FILTER_ELEMENTS_BY_ID and expect_from | the write bound typed ids |
+| DH8 | Read a type id (*"list the mechanical equipment types with their ids"*) and a view id (Manage > IDs of Selection on a view in the Project Browser); `C fragment --in "<scratch>" filter-elements-by-id --set "elementIds=<type id>, <view id>"` | `named` | both found; the type named as its family and type; the view by its name and category | either missing |
+| DH9 | Revit 2027 only (the 2024 half is held, above): DH2 and DH4 on a scratch copy | the same fields | the same answers as on 2024 | any difference - the 64-bit id is the point |
+
 **Not built here, and recorded:** `PLACE_FAMILY_INSTANCES` leaves `placed` and `made`, not the
 `created` every other creator leaves, so `expect_from="place-family-instances"` cannot hand its
 units to `ROTATE_ELEMENTS` directly - row 5b-441 says why that was not the fix for this job.

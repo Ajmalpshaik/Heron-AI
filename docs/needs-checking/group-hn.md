@@ -8,7 +8,7 @@
 
 ## Group HN - when the file on disk was last saved: `REPORT_OPEN_DOCUMENTS` version 3 (2026-10-19)
 
-**Tracked as GitHub issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Found on 2026-10-19 building a 40-floor tower through Heron on Revit 2020. The owner pressed Ctrl+S
 twice, but the keys went to the Claude window, so the .rvt on disk stayed from before the build for
@@ -49,7 +49,7 @@ both.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
 
 Revit 2020 first; *Heron Save Time.rvt* and *Heron Save Time.rfa* made, saved, closed and left over 15 minutes, then both opened, as above. `REPORT_OPEN_DOCUMENTS` is DRAFT v3 and takes nothing but the model, so it has **no batch job** (tools/jobs/README.md, *Cards with no batch job*); HN1 and HN2 are one `validate` run with its own pause between the legs:
 

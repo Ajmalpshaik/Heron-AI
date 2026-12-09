@@ -1,0 +1,38 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group KX, check KX5 - REPORT_DUCT_CONDUIT_SIZES on Revit 2026 (or 2027).
+#
+# The card is PROVEN at version 1 on Revit 2020 (P1102 MEP, 2026-11-13). KX5 asks for the same
+# answers on a later release, so this file is run WITH --release (D-131): batch-prove then runs only
+# a PROVEN card not yet proven on that release. Without --release it says ALREADY and sends nothing.
+#
+# MODEL: a NEW scratch project from Revit 2026's own metric Systems template (Mechanical where there
+# is none), saved as "mep-sizes-kx-2026" under %TEMP%\heron-work - never a working model. Before the
+# run, open Manage > MEP Settings > Duct Settings > Round, and write down every round size (KX1's way).
+# Ask to Keep: OFF (a read; nothing is kept). Publish: off.
+#
+#     python tools/batch-prove.py tools/jobs/j14-kx-mep-sizes-revit2026-2026-12-09.yaml --dry-run --release 2026
+#     python tools/batch-prove.py tools/jobs/j14-kx-mep-sizes-revit2026-2026-12-09.yaml --release 2026 --client-id heron-pc
+#
+# On Revit 2027 instead: the same commands with --release 2027 and a project from 2027's template.
+# KX3's second route on that release (every list, show left out) is in group-kx.md's
+# "Ready to run (2026-12-09)" block - one card, one job per file, so a second leg here would replace
+# the first run record.
+
+model: "mep-sizes-kx-2026 - new scratch project from Revit 2026's metric Systems template"
+
+defaults:
+  setup: []
+
+jobs:
+  - fragment: report-duct-conduit-sizes
+    expect: tables
+    set:
+      show: "round"
+    negative-set:
+      show: "conduit"
+      standard: "ZZNOTASTANDARD"
+    note: >
+      KX5 (KX2's pair on Revit 2026/2027). Negative first: tables 0, sizeCount 0, findings "No conduit
+      standard has a name containing \"ZZNOTASTANDARD\". The standards in this model: ..." naming every
+      standard in Conduit Settings > Size. Positive: tables 1, "Round duct sizes (n): ... mm" with every
+      round size the dialog shows, smallest first, and no other list. Same answers as on 2020 = PASS.

@@ -1,0 +1,51 @@
+# NEEDS-CHECKING Group DF, row DF8 (DF2's leg) - ADD_FAMILY_PARAMETERS version 4,
+# createMissing merged in from ADD_FAMILY_SHARED_PARAMETERS (DEPRECATED
+# 2026-11-01), on Revit 2024 and Revit 2027 - SpecUtils.GetAllSpecs, GetDataType.
+# Written 2026-12-09 in a cloud session with NO Revit (J8, issue #983). NOT RUN.
+#
+# The card is ADMIN and PROVEN on Revit 2020. batch-prove sends no ADMIN card:
+# its dry run says WILL NOT RUN IN A BATCH and prints the validate line to run
+# by name. On the PC:
+#
+#     python tools/batch-prove.py tools/jobs/j8-df8-create-shared-revit2024-2027-2026-12-09.yaml --release 2024 --dry-run
+#     (then run the printed validate line, with --session <pid>, in Revit 2024; again in Revit 2027 with --release 2027)
+#
+# BEFORE: Ask to Keep OFF. Changes AND Admin on. Manage > Shared Parameters set
+# to a FRESH scratch file per release, made as DF1: group "Heron Test" holding
+# "Heron Test Tag" (Text), NO group "Refrigerant" - under
+# %TEMP%\heron-work\df\; write down the file set before and set it back by hand
+# after. A new scratch family "Heron Create Shared Test" (Metric Generic Model).
+# A FRESH file each release: the positive WRITES the file and Undo does not
+# take it back - on a reused file `created` comes back empty.
+#
+# POSITIVE: created 2 (Heron Gas Pipe Diameter, Heron Liquid Pipe Diameter,
+# Pipe Size, group Refrigerant) and added 2 with the same GUIDs. NEGATIVE: a
+# name the file holds as Text asked as Length - refused, created empty, the
+# file's bytes unchanged. The family is rolled back; the scratch file keeps
+# what the positive wrote. DF4's same-name replace is by hand: see the Ready to
+# run block in docs/needs-checking/group-df.md.
+
+model: "a scratch family Heron Create Shared Test with a fresh scratch shared parameter file, Revit 2024, then Revit 2027"
+
+defaults:
+  in: "Heron Create Shared Test"
+  write: true
+
+jobs:
+  - fragment: add-family-parameters
+    expect: created
+    set:
+      parameterNames: "Refrigerant: Heron Gas Pipe Diameter [Pipe Size], Refrigerant: Heron Liquid Pipe Diameter [Pipe Size]"
+      kind: "Shared"
+      instance: false
+      parameterGroup: "Mechanical"
+      createMissing: true
+    negative-set:
+      parameterNames: "Identity Data: Heron Test Tag [Length]"
+      kind: "Shared"
+      instance: false
+      parameterGroup: "Mechanical"
+      createMissing: true
+    note: >
+      DF8 (DF2's leg on 2024 and 2027). The file's word for Pipe Size must be
+      the same as 2020's (PIPE_SIZE in the PARAM line).

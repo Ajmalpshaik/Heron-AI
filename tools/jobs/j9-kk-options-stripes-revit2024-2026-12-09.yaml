@@ -1,0 +1,66 @@
+# NEEDS-CHECKING Group KK (GitHub issue #986) - rows KK25 (striped rows, Revit 2021 or later) and KK26 (row
+# height, Revit 2024 or later), with KK24's negative. Written 2026-12-09 in a cloud session with NO Revit.
+# NOT RUN. Nothing here is signed or promoted.
+#
+#   set-schedule-options   SET_SCHEDULE_OPTIONS   FRG-VIEW-155   version 1, PROVEN
+#
+# WHY --release 2024. The card is PROVEN on Revit 2020 only (signed Ajmal PS 2026-11-02, P1102 MEP, session
+# 59096; that run flipped Show Title and Show Headers only). batch-prove says ALREADY for it on 2020, and
+# tools/jobs/schedule-settings-options-scratch-2026-11-01.yaml is REFUSED on 2024 for its retired setup step
+# select-by-category-name. Striped rows and row height exist only from 2021 and 2024, so Revit 2024 is where
+# they can be proved, as a NEW RELEASE (D-131): `--release 2024` writes set-schedule-options@2024 - never the
+# proof's own record. KK23, KK24's positive, KK27 and the 2020 notApplicable case are by-hand lines in
+# group-kk.md's "Ready to run (2026-12-09)" block.
+#
+# MORNING-RUN NOTE
+#   Model         : "Heron Schedules KF Options 2024" - the options rig of
+#                   tools/jobs/schedule-settings-options-scratch-2026-11-01.yaml, built first in Revit 2020 as
+#                   "Heron Schedules KF Options" from the default metric template: four ducts on Level 1, two
+#                   sizes; "HERON KF Duct Schedule" (Family and Type, Width, Height, Length; Show Title, Show
+#                   Headers and Grid lines on); "HERON KF Other Schedule", the same fields; sheet "HERON KF
+#                   Sheet" with HERON KF Duct Schedule placed on it. Then opened in Revit 2024 and SAVED AS
+#                   "Heron Schedules KF Options 2024". Never a working model, never any 4355-* model.
+#   Revit release : 2024 (pin its process id with --session)
+#   Ask to Keep   : OFF or ON - every leg is rolled back.   Publish : OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-kk-options-stripes-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-kk-options-stripes-revit2024-2026-12-09.yaml --release 2024 --session <the Revit 2024 pid>
+#                   python brain/heron_validate.py review set-schedule-options@2024
+#                   (signing - `accept set-schedule-options --release 2024 --by ...` - is the owner's, by hand)
+#
+# THE NEGATIVE IS A VALUE, NOT A SELECTION: the same schedule, a header text type the project has not got
+# (KK24's negative, tests/cases.yaml) - refused, changed 0.
+#
+# WHAT BATCH-PROVE CANNOT JUDGE - READ THE RUN RECORD:
+#   positive: applied reading striped rows "no -> yes", on sheets "no -> yes", the stripe colour
+#     "-> 220,235,250", and "Row height ... -> 8 mm" with the override read back. KK25 settles WHICH ROW the
+#     Appearance tab's swatch is (the card assumes SecondRow); KK26 whether the override had to be All - both
+#     need a KEPT run and a look at the dialog, which is by hand (group-kk.md's block).
+#   negative: refused saying no text type is called 'ZZZ No Such Text', listing the text types; changed 0.
+#   A revision schedule in the sheet's title block, if any, is selected too - read its applied line apart.
+
+model: "Heron Schedules KF Options 2024 (the options scratch rig of 2026-11-01, upgraded from Revit 2020), Revit 2024"
+
+defaults:
+  # OWNER: if the 2024 copy was saved under another title, type that title here.
+  in: "Heron Schedules KF Options 2024"
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: set-schedule-options
+    expect: changed
+    set:
+      categoryName: Schedule Graphics
+      inViewOnly: HERON KF Sheet
+      stripedRows: "yes"
+      stripedRowsOnSheets: "yes"
+      stripedRowColour: "#DCEBFA"
+      rowHeightMm: "8"
+    negative-set:
+      categoryName: Schedule Graphics
+      inViewOnly: HERON KF Sheet
+      headerTextType: "ZZZ No Such Text"
+    note: >
+      KK25 and KK26 on Revit 2024. Positive: striped rows on, on sheets, colour 220,235,250, row height 8 mm,
+      changed above 0. Negative: headerTextType a type the project has not got - refused, changed 0. Rolled
+      back: the schedule's Appearance tab afterwards shows no stripes and the old row height.

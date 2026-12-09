@@ -1,0 +1,46 @@
+# NEEDS-CHECKING Group CM, row CM7 on Revit 2027 (issue #977) -
+# CREATE_FAMILY_DOCUMENT (v4, ADMIN), PROVEN on Revit 2020, proved again on 2027
+# (D-131): CM1's case - a new family from Metric Generic Model saved where asked
+# and opened in a window. CM7's 2020 half is met at card level (the card's proof
+# is Revit 2020).
+#
+#     python tools/batch-prove.py tools/jobs/create-family-document-cm-revit2027-2026-12-09.yaml --release 2027 --dry-run
+#
+# ADMIN (D-106): batch-prove does NOT send it. Its dry run prints the one
+# `heron_bridge_client.py validate --allow-publish ...` command; type that with
+# Admin and Changes on in Heron's Settings in Revit 2027.
+#
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN.
+#
+# REVIT 2027. Run it from a SCRATCH document BEHIND the one in front (CM5's
+# and CM6's lesson: run from the document in front, no window is opened and
+# `created` stays empty). Before the run, make the folder
+# %TEMP%\heron-work\cm7 and put ANY existing file there named
+# HeronNewFam_C.rfa (a copy of the positive's result from a dry hand run, or
+# any scratch .rfa) - the negative must find it there and refuse to overwrite.
+# OWNER: the scratch document's title, and the full %TEMP% path (Windows
+# user name) where OWNER-FILL is written. A savePath is never guessed.
+
+model: a scratch document behind the one in front, Revit 2027
+
+defaults:
+  # OWNER: the title of a scratch document that is NOT the one in front
+  in: "OWNER-FILL-scratch document title"
+  write: true
+
+jobs:
+  - fragment: create-family-document
+    expect: created
+    set:
+      templatePath: "Metric Generic Model"
+      # OWNER: full path, e.g. C:\Users\<you>\AppData\Local\Temp\heron-work\cm7\HeronNewFam_2027.rfa
+      savePath: "OWNER-FILL-%TEMP%\\heron-work\\cm7\\HeronNewFam_2027.rfa"
+    negative-set:
+      templatePath: "Metric Generic Model"
+      # OWNER: full path of the EXISTING file, ...\heron-work\cm7\HeronNewFam_C.rfa
+      savePath: "OWNER-FILL-%TEMP%\\heron-work\\cm7\\HeronNewFam_C.rfa"
+    note: >
+      Positive: HeronNewFam_2027.rfa saved and opened in a Revit 2027 window, the
+      family count up by one (REPORT_OPEN_DOCUMENTS before and after). Negative:
+      refused as an existing file, its time stamp unchanged. LOOK: close the new
+      window without saving afterwards.
