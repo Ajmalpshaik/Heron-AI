@@ -230,3 +230,12 @@ utterances:
   - link an ifc file sent over by the engineers
   - link in the IFC the client sent over
   - link the structural engineer's IFC model
+  # ADDED 2026-12-09 (row 5b-2190, issue #1880): the architect's IFC is
+  # linked the same way as the engineer's. "can you link the architect's
+  # ifc they emailed" reached CHECK_EQUIPMENT_CLEARANCE, a read-only
+  # clearance check; measured with
+  # tests/data/routing-sentences-2026-12-09-b3.yaml and every frozen set,
+  # on top of the three lines above. "link the architect's IFC model" was
+  # tried first and moved "Ping the Revit model." to CREATE_ENERGY_MODEL
+  # in the round-4 set, so it is not used.
+  - link the architect's IFC file

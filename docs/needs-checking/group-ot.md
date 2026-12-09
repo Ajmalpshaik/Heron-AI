@@ -146,3 +146,59 @@ Proved and **signed Ajmal PS** on his word, for a parametric louvre whose blades
 | `LINK_FAMILY_PARAMETER` v6 | a loose blade's `Extrusion Start=Blade_Start; Extrusion End=Blade_End` (formulas `-Test_Width / 2`, `Test_Width / 2`): `changed 2`, *"its sketch plane ... faces +X ... the form now runs X -200 to 200 mm"* | `Extrusion End=No_Such_Parameter`: *"Nothing was changed. No family parameter is called ..."*, `changed 0` |
 
 **Found on the way, not a tool defect:** an arrayed blade whose end faces were LOCKED to width planes (`LOCK_FORM_TO_PLANES`) holds those planes - a width flex was refused: *"the dimension labelled Test_Width reads 400 mm and the parameter holds 800 mm"*. Driving each blade's Extrusion Start/End by width parameters instead of locks is the route the louvre family uses.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit (session J18, issue [#1110](https://github.com/Ajmalpshaik/Heron-AI/issues/1110)). **Nothing here has been run.** The thirteen cards above are all PROVEN now and `batch-prove` sends no PROVEN card (`ALREADY`); the one DRAFT card these rows use, `report-open-documents` (OT30), needs the open documents changed between its legs, which a batch cannot do ([row 77](../fragment-issues/section-5-rows-076-100.md)). So there is **no job file**: every row is the chat building a scratch rig, then one ask, then your eyes. **Before any row:** `python tools/heron-ready.py` on `main`, restart Revit 2020, *Ask to Keep* ON, scratch families from Revit 2020's metric templates saved under `%TEMP%\heron-work\ot` - never a working model. Keep only the rig; **Discard** every checked change after reading it unless the row says KEPT. Write each result into the tables above.
+
+**Family A - `Metric Generic Model.rft`, saved as `ot-a.rfa`** (OT1, OT2, OT4, OT5, OT6, OT7, OT8, OT31, OT13, OT14, OT27).
+- **OT1.** *"make one extrusion whose profile is four rectangles sharing edges, a ring"*; then *"an extrusion of a strip crossing a spine"*. **Pass:** refused before anything is made, naming the row and the two loops, with *"a ring is drawn as an outer loop with an inner loop inside it"*. **Fail:** anything made, or Revit's *"code 1"*.
+- **OT2.** *"make an extrusion of about 700 small square loops in one call"*. **Pass:** refused before Revit is asked, with the count and *"about 300 loops a call"*, no 50-second wait. **Fail:** anything made.
+- **OT4.** Rig: 11 small boxes. *"list the forms in this family"*. **Pass:** all 11 lines, each once, no *"more"* line.
+- **OT5.** Rig: planes *Left* and *Leg End* 300 mm apart, the dimension labelled *Leg Length*, a 20 x 20 extrusion on *Leg End*. *"array that extrusion 3 times, 80 mm up"*, Keep; then *"flex Leg Length to 500"*. **Pass:** the finding names *Leg End* and *Leg Length*; `memberForms` one id per group, same order. **Write down** what the flex found.
+- **OT6.** The same extrusion sketched on *Ref. Level*, *"array it 3 times, 100 mm along Y"*. **Pass:** no plane finding. **Write down** whether the work planes still read *"<not associated>"* after the array.
+- **OT7, then OT31.** Rig: a plate and a void circle; the void arrayed 3 times, 200 mm along X (kept). *"cut the plate with the first copy in that array"*. **Write down** which came: the plate cut with the group's form named, OR the refusal that Revit will not combine a form inside an array's group - either is the answer. Watch for *"group edited outside group edit mode"*. Then OT31: select each copy in Revit by hand and compare with `memberForms` - same form ids or not.
+- **OT8.** *"cut the plate with that group"*, where the group is two model lines grouped by hand. **Pass:** refused, the group holds no form; nothing combined.
+- **OT13.** Rig: reference plane *Port Right* at X 48 facing -X, a thin extrusion on it, Length parameters *Cap Start* 0 and *Cap End* 1. *"link that extrusion's Extrusion Start to Cap Start and Extrusion End to Cap End"*. **Pass:** `linkReport` says *"... runs along -X here ... a positive value goes left"* and *"the form now runs X 47 to 48 mm"*, matching Properties.
+- **OT14.** A Yes/No *Show Cap*: *"link the same extrusion's Visible to Show Cap"*. **Pass:** linked, no *"runs along"* note.
+- **OT27.** Two separate extrusion circles; label both with ONE Length parameter by hand (Revit's radius dimension), flex two sizes, write down whether it holds; then *"label the second circle's radius with that parameter"* - write down the refusal. **Negative:** *"label a circle with <a Length parameter already on a straight dimension>"* - **pass** refused naming that dimension, family unchanged.
+
+**Family B - `Metric Generic Model.rft`, a spring** (OT9, OT10): a nested one-turn family arrayed by *Coils*, ends locked to planes.
+- **OT9.** *"flex this family: Coils 5, then Coils 3 with Top Height 200"*. **Pass:** `restored` true; each trial *"across N solid(s) and M nested families"*, M following Coils.
+- **OT10.** Move one nested family to Z 30, NOT locked to *Pitch*; *"flex Pitch Height to 60"*. **Pass:** NOT HELD, naming that nested family.
+
+**Family C - `Metric Generic Model.rft` with a loaded Work Plane-Based family** whose Offset from Host is -200 mm (OT11, OT12).
+- **OT11.** *"place that family at 0,-1000,0 on Ref. Level"*. **Pass:** placed; `readBack` *"... sits 200 mm below "Ref. Level": the family's own offset"*. **Fail:** a throw naming *0, -1000, -200*.
+- **OT12.** The same at *0,-1000,300*. **Pass:** refused *"300 mm off "Ref. Level""*, nothing placed.
+
+**Family D - `Metric Mass.rft`, a 3000 x 2000 x 2500 box** (OT17, OT18).
+- **OT17.** *"divide the top face, U 20, V 4"*. **Pass:** `divided` *"U rule: Number 20; V rule: Number 4; Revit counts N U-gridlines and M V-gridlines"*, no count beside a rule. **Write down** by eye which rule made which lines (BV21).
+- **OT18.** *"divide the front face, U 3, V every 1000 mm"*, then the same face again. **Pass:** first divided; second refused, already divided.
+
+**Families never saved** (OT19, OT20, OT21, OT23, OT24).
+- **OT19.** New Detail Item family, never saved: *"what template is this family from?"*. **Pass:** *Family "Family1"* and *"Family1" is a detail item* - never *""*.
+- **OT20.** Save it as `Heron Name Test.rfa`, close, open again, ask the same. **Pass:** *"Heron Name Test"* - never *""*, never *.rfa*.
+- **OT21.** New Generic Model, never saved, a Width type parameter: *"write the type catalog for this family"*. **Pass:** `fileName` *Family1.txt*, never *.txt*.
+- **OT23.** A Generic Model family: *"set Work Plane-Based yes and Always Vertical no"*, Keep; then *"Work Plane-Based no, Always Vertical yes"*. **Pass:** changed plus already-as-asked is 2, never 3. **Write down** whether Revit turned Always Vertical on itself and whether that line reads *"(Revit's own change)"* (BS2). Then a never-saved family: *"set Shared yes"* - closing finding *'on the family "Family1"'*.
+- **OT24.** OT23's first ask again. **Pass:** `changed 0`, `alreadySet 2`, no *"(Revit's own change)"*.
+
+**Project E - `DefaultMetric.rte`, saved as `ot-rooms.rvt`** (OT25, OT26, OT28, OT29, OT30).
+- **OT25.** Rig: Room 7 in four walls, two windows in its walls, a door into Room 8. Select them; *"which of these are in Room 7?"*. **Pass:** all three in; `doorsAndWindows` gives each its side (*"its To Room"*), matching Properties' From Room and To Room.
+- **OT26.** A door between Room 8 and Room 9 and a window of Room 8: the same ask. **Pass:** both outside, each saying neither side is Room 7.
+- **OT28.** A host family with a nested handwheel instance; by hand set its Visibility/Graphics Overrides to Coarse only, Medium only, Fine only; after each, *"read Visibility/Graphics Overrides of the selected element"*. **Write down** the value per level. Then the write - `write-element-parameters` is DRAFT (version 9), so the chat will not keep it ([D-117](../decisions/D-117.md)); run it rolled back, the host family in front:
+
+```bash
+export HERON_CLIENT_ID=ot28
+python mcp/client/heron_bridge_client.py validate --out "$TEMP/heron-work/ot/write-element-parameters-ot28.json" --write --set "elements=<OWNER: the nested instance's element id>" --set "parameterName=Visibility/Graphics Overrides" --set "value=<OWNER: one raw value read above>" --negative-set "elements=<OWNER: the same id>" --negative-set "parameterName=Visibility/Graphics Overrides" --negative-set "value=<OWNER: a raw value none of the three gave>" write-element-parameters
+```
+
+  **Pass:** the positive's read-back equals the value asked. **Negative:** refused, or `written` 0 - **fail** if it says written while the value read back is not the one asked.
+- **OT29.** Three instances of a scratch window family; the .rfa changed only by two new materials and a blank-named extra type. *"reload that window family, overwrite values"*, then *"... don't overwrite values"*. **Look at:** whether Heron's *"Heron AI - Delete N elements?"* box (or Revit's own) comes up, its title and its list; press *Don't delete*. Discard or Ctrl+Z any load no box came for.
+- **OT30 - `report-open-documents`, by command line** (the DRAFT card). Open `ot-rooms.rvt` and one NEW family never saved:
+
+```bash
+export HERON_CLIENT_ID=ot30
+python mcp/client/heron_bridge_client.py validate --out "$TEMP/heron-work/ot/report-open-documents.json" report-open-documents
+```
+
+  **Positive:** `familyCount` 1, `familyList` naming the family *NEVER SAVED*, and a finding with Ctrl+S. At the NEGATIVE CASE prompt close the family (answer **No** to save), then press Enter. **Negative:** `familyCount` 0, `familyList` empty, no NEVER SAVED finding. `count` and `documents` still name the project, so the draft will read NEG NOT EMPTY on them - row 77 says this card has no empty case in one session; how it is signed (D-53 tracking or a second document) is the owner's.

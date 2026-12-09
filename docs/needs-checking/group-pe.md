@@ -61,6 +61,76 @@ Every command line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` whe
 | **PE9** | *Row 5b-1364 item 4 - does "has no value" catch a text parameter typed and then CLEARED? LOCAL, Revit 2020.* Three ducts: Comments never typed; Comments typed *X* and then deleted in Properties; Comments *X*. `CREATE_VIEW_FILTER` categoryIds Ducts, parameterName Comments, matchValue *has no value*, applied to a plan with a colour. Discard | **Record** which of the three the filter colours. The first must be caught and the third (**the negative**) must not. The second is the question: caught - Revit holds a cleared text as no value and the card's words are true; not caught - Revit holds it as an empty text, and that is a new row (the card's words promise *"elements whose parameter holds no value"*) |
 | **PE10** | *Row 5b-1364 item 4 - does every release take the has-no-value rule in a filter? LOCAL.* PE9's first and third ducts and the same call, on Revit 2020 and on every later release the owner has installed (2024 at least) | On each release: the filter made, Manage, Filters shows the rule *Comments has no value*, the first duct caught and the third not (**the negative**). **Record** the releases run. **FAIL:** a release that refuses the rule, or shows it as *equals* - a new row |
 
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 by session J20, a cloud session with **no Revit - nothing below has run.** Every card here but
+`report-open-documents` is PROVEN on **Revit 2020**, so the job files run on **Revit 2024** with `--release 2024`
+(D-131). Open Group PE's saved Project1 copy in Revit 2024 **as a copy** (never upgrade the Revit 2020 file),
+*Ask to Keep* off.
+
+**PE0 - the owner's eyes, first.** In the copy, write into PE0's row: one rule-based filter whose categories all
+have Comments (Manage > Filters); the ids of one round duct with both ends open, one rectangular duct, one lighting
+fixture with an electrical connector, and one wall. In the chat: *"What is selected?"* after picking each, gives the id.
+
+**PE1 - Revit 2024, a NEW project from Revit 2024's Systems template** (unsaved, so it is *Project1*). Check Manage >
+Filters lists **Domestic** first - if it does not, the job cannot run as written; say so on PE1's row.
+
+```text
+python tools/batch-prove.py tools/jobs/pe-project1-systems-revit2020-2026-11-21.yaml --release 2024 --only set-view-filter-categories --session <pid>
+```
+
+Pass: negative *"has no value Level 1"* refused *"... "has no value" and "is blank" take nothing after them ..."*,
+`changed` empty; positive `readBack` *"Comments has no value"*. Then the third line in the chat: *"Set the Domestic
+filter's rule to Comments equals has no value"* - pass: readBack *"Comments equals 'has no value'"*; press
+**Discard**. Fail: the second reads as *equals*.
+
+**PE2 - Revit 2024, after PE0.** Type PE0's three ids and the wall's id into
+`tools/jobs/j20-pe2-report-connectors-revit2024-2026-12-09.yaml` in place of the two `FILL IN` (its dry run
+refuses until then), the copy in front:
+
+```text
+python tools/batch-prove.py tools/jobs/j20-pe2-report-connectors-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+```
+
+Pass: as the file's note - the round duct's `diameterMm`, the rectangular duct's `widthMm`/`heightMm`, the fixture
+*"no profile"* with no size, the wall in `noConnectors`; binding note `elements from the selection (3)`. Then click
+one duct and **compare its size with the Properties palette**.
+
+**PE3 - Revit 2024, Group OZ's copy, after Group OZ.** Type one sheet number the copy already has into
+`tools/jobs/j20-pe3-create-sheets-taken-number-revit2024-2026-12-09.yaml` in place of `FILL IN`, then:
+
+```text
+python tools/batch-prove.py tools/jobs/j20-pe3-create-sheets-taken-number-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+```
+
+Pass: the taken number in `numberTaken`, `created` empty, sheet count unchanged; PH-101 and PH-102 created as
+placeholders. Then in the chat: *"Preview making placeholder sheets PH-101 and PH-102 named HERON PLACEHOLDER 1 and
+HERON PLACEHOLDER 2"* - pass: *"PREVIEW - nothing was kept. 2 of 2 number(s) would be made"*. Then the same without
+"Preview", press **Keep**, and **look**: a sheet list schedule shows both; write down where the Project Browser shows
+them (if anywhere); then **Undo** once and check both are gone.
+
+**PE4 - the chat:** *"Apply a view filter to the view Level 1"* (no filter named). Pass: refused, nothing changed.
+**Write down who refused** - Heron's binder naming `filter`, or the card's sentence naming CREATE_VIEW_FILTER and
+*"UPDATE_SAVED_SET with mode create"*. Fail: CREATE_SELECTION_FILTER named, or anything applied.
+
+**PE6 and row 5b-2022 - the chat, Revit 2024.** PE6: open the copy and a new scratch family; with the family in front,
+*"Use this model"*; save and close the family; then *"What models are open?"* Pass: the copy listed, not the family,
+and *"... the model this chat is pinned to is unchanged."* Then *"What are the level elevations?"* - pass: refused
+*"No open model saved at ..."* naming the closed family. 5b-2022: a NEW project (never saved), *"Use this model"*,
+then save it by hand as `heron-j20-renamed`, then *"What models are open?"* - pass: it answers; then *"What are the
+level elevations?"* - pass: refused, **saying the model was renamed**. Fail: the open-models read refused, or the pin
+sliding onto another model.
+
+**PE8 - LOCAL, Revit 2020, the add-in from `main`, in the chat on the copy:** *"Find two views that are not on any
+sheet, then place them on sheet <a sheet number>"* - pass: `placed` holds 2 viewport ids; **Discard**. Then *"Place
+views on sheet <the same number>"* with nothing found first - pass: nothing placed, `noViews` true or a refusal
+naming the views to give. Fail: *"NOTHING WAS BOUND"* naming `views`.
+
+**PE9 and PE10 - LOCAL, the owner's eyes.** Draw three ducts in a plan: Comments never typed; Comments typed *X* then
+deleted; Comments *X*. *"Make a view filter for Ducts where Comments has no value, and colour it red in this view."*
+**Look:** which ducts turn red. Pass: the first red, the third not; write down the second (the question). **Discard.**
+PE10: the same on Revit 2020 and on 2024 - Manage > Filters must show *Comments has no value*, not *equals*.
+
 ### The command lines, by row
 
 Each is ONE line in PowerShell; it is broken here only to be read. Put PE0's names and ids in.
