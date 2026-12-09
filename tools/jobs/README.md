@@ -25,6 +25,19 @@ or by eye. A value marked `# OWNER:` needs the model's own name first.
 | [`du-ready-revit2027-2026-12-09.yaml`](du-ready-revit2027-2026-12-09.yaml) | `--release 2027` | DU6 |
 | [`jm-ready-revit2020-2026-12-09.yaml`](jm-ready-revit2020-2026-12-09.yaml) | `--release 2020` | JM |
 
+## Ready to run on 2026-12-09 - the owed Revit checks of issues #898 to #901
+
+Written by session J1 in a cloud session with **no Revit; NOT RUN**. Each passes `--dry-run` (WOULD RUN for
+every job). Each header is the run note: model, release, commands, and every `# OWNER:` line to settle first.
+The checks these files cannot settle - a Keep box, Undo, a look in Revit, a probe - are the "Ready to run
+(2026-12-09)" blocks at the end of their NEEDS-CHECKING group files.
+
+| File | Revit | Model | What |
+|---|---|---|---|
+| [`j1-connector-fire-protection-revit2020-2026-12-09.yaml`](j1-connector-fire-protection-revit2020-2026-12-09.yaml) | 2020 | RI Connector Scratch 2 | `add-family-connector` v11, Fire Protection Wet - row 5b-297 |
+| [`j1-ids-and-detail-item-revit2027-2026-12-09.yaml`](j1-ids-and-detail-item-revit2027-2026-12-09.yaml) | 2027, `--release 2027` | Rig 1040, Heron NF Generic, Heron NF Project | DH9's 2027 half (row 5b-221); NF2 and NF1's {3D} negative (row 5b-1499) |
+| [`j1-nested-type-parameter-revit2027-2026-12-09.yaml`](j1-nested-type-parameter-revit2027-2026-12-09.yaml) | 2027 | Night MEP Family | `add-family-type-parameter` probe - row 5b-302; its 2020 half is the job in `draft-night-b-...-2026-12-03.yaml` |
+
 ## The draft night of 2026-12-03 - every DRAFT card that can be arranged, by model
 
 Written in a cloud session with **no Revit** from each card's `tests/cases.yaml`, its NEEDS-CHECKING group and

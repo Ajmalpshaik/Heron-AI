@@ -43,3 +43,9 @@ closed for the deploy, and the Claude app restarted so the chat loads the new to
 **What cannot be answered here.** Every row needs a Revit. What was checked without one: the add-in compiles on
 2020 to 2027, and `tests/test_companion.py`, `test_tool_registry.py`, `test_mcp_serves.py` and
 `test_paths.py` pass.
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**BK14** (issue #900): the re-press is the same as [Group HF](group-hf.md)'s HF4 - run the block at the end of that file once; it settles both rows.

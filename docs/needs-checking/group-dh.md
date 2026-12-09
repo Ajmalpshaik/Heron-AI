@@ -78,3 +78,12 @@ Revit 2020 for DH1-DH8, a scratch copy of a project; Ask to Keep off.
 **Not built here, and recorded:** `PLACE_FAMILY_INSTANCES` leaves `placed` and `made`, not the
 `created` every other creator leaves, so `expect_from="place-family-instances"` cannot hand its
 units to `ROTATE_ELEMENTS` directly - row 5b-441 says why that was not the fix for this job.
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**DH9 - the Revit 2027 half** (issue #899, row 5b-221).
+- **DH2 on 2027 is a job file:** [`tools/jobs/j1-ids-and-detail-item-revit2027-2026-12-09.yaml`](../../tools/jobs/j1-ids-and-detail-item-revit2027-2026-12-09.yaml), job 1 - its header has the commands (`--release 2027`).
+- **DH4 on 2027 is a refusal, so it is a chat check.** In the 2027 copy of *Rig 1040*, type in the chat: *"select elements by id: 352528, 99999999"* (`FILTER_ELEMENTS_BY_ID`).
+- **Pass:** `bad_request_value`, naming 99999999, *"1 of the 2"* and the model, and *NOTHING WAS BOUND*. **Fail:** 352528 bound alone, or any fragment ran.
