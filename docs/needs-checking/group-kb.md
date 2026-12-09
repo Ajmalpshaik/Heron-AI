@@ -32,8 +32,8 @@ IList<CurveLoop>, ElementId, ElementId, bool, Line, double)` is present 2022-202
 first under `#if REVIT2020 || REVIT2021` and the second otherwise. `FloorType.IsFoundationSlab`,
 `CompoundStructure.GetWidth`, `Level.ProjectElevation`, `new ElementId(BuiltInCategory)`,
 `OST_StructuralFoundation`, `HOST_AREA_COMPUTED`, `FLOOR_ATTR_THICKNESS_PARAM`,
-`STRUCTURAL_FOUNDATION_THICKNESS` and `SubTransaction` are present 2020-2027. **Nothing here has run in
-Revit.** The card is DRAFT; its risk is MODIFY - it adds one element and deletes nothing.
+`STRUCTURAL_FOUNDATION_THICKNESS` and `SubTransaction` are present 2020-2027. **Nothing here had run in
+Revit when this was written.** The card was DRAFT when this was written; **it is PROVEN, version 1 now** (signed 2026-11-13, P1102 STR, Revit 2020). No row is struck by this: a card's proof is one recorded run, and each row asks its own. Its risk is MODIFY - it adds one element and deletes nothing.
 
 **Not known from the assemblies, and recorded here rather than guessed** (KB3 measures it): whether
 `Floor.Create` with a foundation slab type makes an element in **Structural Foundations**. `RevitAPI.xml`
