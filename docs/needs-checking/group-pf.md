@@ -7,7 +7,7 @@
 
 ## Group PF - job methods and a skill's plan, run where Revit is: a plan that stops at a failed step, no write method beside a question, builders work, general notes and the casework template (2026-11-21)
 
-**Tracked as GitHub issue [#1170](https://github.com/Ajmalpshaik/Heron-AI/issues/1170) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#975](https://github.com/Ajmalpshaik/Heron-AI/issues/975) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** issues [#959](https://github.com/Ajmalpshaik/Heron-AI/issues/959) and
 [#960](https://github.com/Ajmalpshaik/Heron-AI/issues/960) were worked on 2026-11-21 in a cloud container with no
@@ -25,7 +25,7 @@ never named a method that changes the model ([row 5b-650](../fragment-issues/sec
 **The model is a SAVED scratch copy, never a working project.** Every run is rolled back unless the row says it is
 kept. Command lines in PowerShell in the Heron folder, with `--session <process id>` when two Revits are connected.
 
-**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1170).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. Struck: PF2 (run today: `tests/test_brain_reachable.py`, exit 0). PF1 and PF3 to PF6 need Revit and stay owed.
+**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #975).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. Struck: PF2 (run today: `tests/test_brain_reachable.py`, exit 0). PF1 and PF3 to PF6 need Revit and stay owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

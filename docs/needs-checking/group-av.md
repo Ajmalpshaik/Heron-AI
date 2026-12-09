@@ -8,7 +8,7 @@
 
 ## Group AV - `apply-color-fill-scheme`: a plan's colour scheme and its Color Fill Legend (2026-09-27)
 
-**Tracked as GitHub issue [#990](https://github.com/Ajmalpshaik/Heron-AI/issues/990) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Revit 2022 or later, on a TEST COPY.** [`APPLY_COLOR_FILL_SCHEME`](../../brain/fragments/apply-color-fill-scheme/fragment.yaml)
 (FRG-VIEW-110, DRAFT) sets a plan's colour scheme for one category - using a scheme that already
@@ -63,7 +63,7 @@ Whether AV1 to AV7 were what that proof ran is NOT sorted here: for the owner.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `apply-color-fill-scheme` is PROVEN at version 2 on Revit 2024, so `batch-prove` answers ALREADY except with `--release`.
+*Written in a cloud session with no Revit (J10, issue #989). Nothing here was run.* `apply-color-fill-scheme` is PROVEN at version 2 on Revit 2024, so `batch-prove` answers ALREADY except with `--release`.
 
 | Row | Do / type | Pass | Fail |
 |---|---|---|---|

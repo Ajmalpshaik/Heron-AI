@@ -8,7 +8,7 @@
 
 ## Group IF - cinematic camera shots: `FRAME_ELEMENTS_IN_CAMERA` version 3 (2026-10-20)
 
-**Tracked as GitHub issue [#990](https://github.com/Ajmalpshaik/Heron-AI/issues/990) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From [row 5b-1287](../fragment-issues/section-5b-rows-1276-1300.md). On the night of 2026-10-20, with the framing
 camera's version 2 signed ([Group IB](group-ib.md), [row 5b-1281](../fragment-issues/section-5b-rows-1276-1300.md)),
@@ -147,7 +147,7 @@ not above the elements' level**. On `Level 1` (at zero) the two read the same: 1
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* IF13 is a chat run - `frame-elements-in-camera` is PROVEN at version 8, so no job file. Model: *Cinematic ID Test.rvt* (`%TEMP%\heron-work\cinematic-id`, scratch), **Revit 2020**, Ask to Keep **ON**, the building's walls selected. Type, one at a time, Discarding each change after looking:
+*Written in a cloud session with no Revit (J10, issue #989). Nothing here was run.* IF13 is a chat run - `frame-elements-in-camera` is PROVEN at version 8, so no job file. Model: *Cinematic ID Test.rvt* (`%TEMP%\heron-work\cinematic-id`, scratch), **Revit 2020**, Ask to Keep **ON**, the building's walls selected. Type, one at a time, Discarding each change after looking:
 
 1. *"cinematic camera on the left side of this building"*
 2. *"low angle hero shot"*

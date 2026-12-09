@@ -8,7 +8,7 @@
 
 ## Group IX - the floor over the ducts hidden from a picture of them: `revit_view_image` with `elements` in a project (2026-10-23)
 
-**Tracked as GitHub issue [#990](https://github.com/Ajmalpshaik/Heron-AI/issues/990) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From [row 5b-1328](../fragment-issues/section-5b-rows-1326-1350.md). On Revit 2020, in *Heron Capture Test* (a copy
 of Revit 2020's `rme_basic_sample_project.rvt`), ER2's call - the three ducts `392168,392170,392174` - pictured
@@ -52,7 +52,7 @@ hidden in a project, and named.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* `capture_view` is the add-in's own, so every row is a chat run on **Revit 2020**, in *Heron Capture Test.rvt* (`%TEMP%\heron-work\group-ip`, scratch). IX0 uses the live cards: `select-by-categories` is now `filter-elements-by-category` (v7) and `report-bounding-box` is v2, both PROVEN.
+*Written in a cloud session with no Revit (J10, issue #989). Nothing here was run.* `capture_view` is the add-in's own, so every row is a chat run on **Revit 2020**, in *Heron Capture Test.rvt* (`%TEMP%\heron-work\group-ip`, scratch). IX0 uses the live cards: `select-by-categories` is now `filter-elements-by-category` (v7) and `report-bounding-box` is v2, both PROVEN.
 
 **Read this first - IX1 cannot be run as written.** IX1 is the *before* picture, "the add-in deployed now, without this change". The change (`HideCoversAbove` in `RevitCapture.cs`) is on main and in every add-in built since, so today's add-in can only give the *after*. IX3 (a) and IX4 compare *pixel for pixel* against IX1 (c) and (d). **The owner decides:** build an add-in from before the change for IX1, or judge IX3 (a) and IX4 by "no hidden line" alone. Nothing below assumes either.
 

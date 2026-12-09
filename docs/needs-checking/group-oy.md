@@ -7,7 +7,7 @@
 
 ## Group OY - EXTEND_ROOF_TO_ROOF, a roof by extrusion extended to meet another roof by rays: the owner's other way to Join/Unjoin Roof - DRAFT until proved (2026-11-20)
 
-**Tracked as GitHub issue [#1128](https://github.com/Ajmalpshaik/Heron-AI/issues/1128) since 2026-11-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#974](https://github.com/Ajmalpshaik/Heron-AI/issues/974) since 2026-11-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** row [5b-1877](../fragment-issues/row-5b-1877.md), GitHub issue
 [#1087](https://github.com/Ajmalpshaik/Heron-AI/issues/1087), on the owner's answer in
@@ -28,7 +28,7 @@ again until OY2 to OY4 are run again on version 2 and OY6 to OY8 are run.** No a
 [`tools/jobs/extend-roof-to-roof-oy-2026-11-20.yaml`](../../tools/jobs/extend-roof-to-roof-oy-2026-11-20.yaml).
 Every run rolled back unless the row says kept. Any release; the one the owner's runs use first.
 
-**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1128).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. `extend-roof-to-roof` is PROVEN at version 2 (2026-11-27, Revit 2020, *Night OU21*, two roofs by extrusion). That is not this group's pair (an extrusion wing and a footprint main roof), so OY2 to OY4 stay owed on version 2 and OY5 to OY8 stay owed.
+**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #974).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. `extend-roof-to-roof` is PROVEN at version 2 (2026-11-27, Revit 2020, *Night OU21*, two roofs by extrusion). That is not this group's pair (an extrusion wing and a footprint main roof), so OY2 to OY4 stay owed on version 2 and OY5 to OY8 stay owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
