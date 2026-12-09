@@ -5,14 +5,14 @@
 > this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py) reads it back
 > into the register for every tool that reads it, so a row here is seen exactly as it was seen there.
 
-## Group OT - thirteen family-editor tools repaired from issues #944, #945, #1029 and #1051, and five measurements the rows still owe - DRAFT until proved (2026-11-20)
+## Group OT - thirteen family-editor tools repaired from issues #944, #944, #1029 and #1051, and five measurements the rows still owe - DRAFT until proved (2026-11-20)
 
 **Tracked as GitHub issue [#1110](https://github.com/Ajmalpshaik/Heron-AI/issues/1110) since 2026-11-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Matched to the recorded proofs, 2026-12-03 (session R4, a cloud session with no Revit; issue #1110).** Struck: OT3, OT22. Obsolete: OT15, OT16 (replaced by Group PO, as their rows say). Re-run on the card's current version: OT1, OT2, OT4, OT5, OT6, OT11 - OT14, OT17, OT18. Still owed: OT7 - OT10, OT19, OT20, OT21, OT23 - OT31. All thirteen cards are PROVEN now, signed on the night and family runs of 2026-11-23 to 2026-11-30, most on a general case or another family than the case its version was raised for; the proof of each is quoted in its item. Cards that were DRAFT versions 4, 6, 5, 7, 5 and 2 when this group was written are now versions 5, 7, 6, 8, 7 and 3. Each item below was read against the proof block on its card as `main` holds it; nothing was run again and nothing was signed. An item is struck only where a recorded run on a named model ran its own case, positive and negative, on the release it asks.
 
 **Why:** on 2026-11-20 the coordinating session gave one session the family-editor issues that need no Revit -
-[#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944), [#945](https://github.com/Ajmalpshaik/Heron-AI/issues/945),
+[#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944), [#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944),
 [#1029](https://github.com/Ajmalpshaik/Heron-AI/issues/1029), [#1028](https://github.com/Ajmalpshaik/Heron-AI/issues/1028),
 [#1051](https://github.com/Ajmalpshaik/Heron-AI/issues/1051) and [#1044](https://github.com/Ajmalpshaik/Heron-AI/issues/1044) -
 with the owner's standing word that a real defect in a PROVEN tool is fixed even though the tool goes back to DRAFT.

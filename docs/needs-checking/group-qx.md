@@ -7,7 +7,7 @@
 
 ## Group QX - MEASURE_DISTANCE version 3 and MEASURE_AVAILABLE_FALL version 2: the two elements selected in Revit, or two ids typed - DRAFT until proved (2026-11-26)
 
-**Tracked as GitHub issue [#1443](https://github.com/Ajmalpshaik/Heron-AI/issues/1443) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1115](https://github.com/Ajmalpshaik/Heron-AI/issues/1115) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** neither card could be handed two different elements ([row 5b-2006](../fragment-issues/row-5b-2006.md),
 issue [#1308](https://github.com/Ajmalpshaik/Heron-AI/issues/1308)). Each had two single-element needs
@@ -33,7 +33,7 @@ sentence and could not be arranged - QX3 asks the same sentence of version 3.
 run is a read; nothing changes. Every command line with `HERON_CLIENT_ID=heron-pc`, `--session <process id>` when
 two Revits are connected, and `< /dev/null`, in PowerShell in the Heron folder.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1443).** `measure-distance` is PROVEN at version 3 (signed 2026-11-26, Night Rig 1126, Revit 2020): its positive typed two ids over a selection of three and its negative typed one id twice. That answers QX4's typed-ids-decide leg in part and nothing else. `measure-available-fall` is DRAFT version 2 with no proof block, so QX5 to QX7 have no answer. Nothing is struck - all nine items are still owed.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1115).** `measure-distance` is PROVEN at version 3 (signed 2026-11-26, Night Rig 1126, Revit 2020): its positive typed two ids over a selection of three and its negative typed one id twice. That answers QX4's typed-ids-decide leg in part and nothing else. `measure-available-fall` is DRAFT version 2 with no proof block, so QX5 to QX7 have no answer. Nothing is struck - all nine items are still owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

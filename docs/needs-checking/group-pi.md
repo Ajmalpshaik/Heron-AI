@@ -7,7 +7,7 @@
 
 ## Group PI - CREATE_GRIDS version 4: what was made is said in findings, and refused holds a refusal and nothing else - DRAFT until proved (2026-11-21)
 
-**Tracked as GitHub issue [#1200](https://github.com/Ajmalpshaik/Heron-AI/issues/1200) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1036](https://github.com/Ajmalpshaik/Heron-AI/issues/1036) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** on 2026-11-21, on the owner's PC (Revit 2024, the scratch project `roofjoin-oy`), one grid named
 *Wing* drawn between two points and kept came back with `refused` holding *"1 grid line(s) drawn between
@@ -32,7 +32,7 @@ template, on Revit 2024 (where the fault was seen) and then Revit 2020, saved un
 Every run is ROLLED BACK - no check here keeps a grid. While the card is DRAFT, `revit_change` refuses
 it ([D-117](../decisions/D-117.md)): each run goes through the proving client as a rolled-back preview.
 
-**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1200).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. `create-grids` is now version 5 and PROVEN (2026-11-26, Revit 2020). Its proof ran PI2's positive on Revit 2020; PI1, PI3 and PI4 were not run on any version since 4. Re-run on the current version: PI1, PI3, PI4. PI2 stays owed for its Revit 2024 half.
+**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1036).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. `create-grids` is now version 5 and PROVEN (2026-11-26, Revit 2020). Its proof ran PI2's positive on Revit 2020; PI1, PI3 and PI4 were not run on any version since 4. Re-run on the current version: PI1, PI3, PI4. PI2 stays owed for its Revit 2024 half.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

@@ -8,7 +8,7 @@
 
 ## Group SQ - an open that outlasts Heron's minute leaves a run record naming the dialog that stopped it - BUILT, NOT RUN IN REVIT (2026-12-09)
 
-**Tracked as GitHub issue [#1696](https://github.com/Ajmalpshaik/Heron-AI/issues/1696) since 2026-12-09** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-12-09** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-2168](../fragment-issues/row-5b-2168.md) (issue [#1768](https://github.com/Ajmalpshaik/Heron-AI/issues/1768)) - on Revit 2024
 an open of a model saved in Revit 2020 got the answer `still_running` after 60 s, Heron's dialog rule then answered Revit's

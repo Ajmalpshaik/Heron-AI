@@ -8,7 +8,7 @@
 
 ## Group SP - REPORT_FAMILY_CONNECTORS version 3 prints a family connector's Pressure Drop and Loss Coefficient - BUILT, NOT RUN IN REVIT (2026-12-04)
 
-**Tracked as GitHub issue [#1381](https://github.com/Ajmalpshaik/Heron-AI/issues/1381) since 2026-12-04** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-04** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** in the Family Editor no read printed a connector's Pressure Drop or Loss Coefficient
 ([row 5b-2178](../fragment-issues/row-5b-2178.md), issue [#1826](https://github.com/Ajmalpshaik/Heron-AI/issues/1826)).

@@ -7,7 +7,7 @@
 
 ## Group PR - Ask to Delete: the switch off stops Revit's Delete box and a DRAFT's Keep or Discard - BUILT, NOT RUN IN REVIT (2026-11-23)
 
-**Tracked as GitHub issue [#1276](https://github.com/Ajmalpshaik/Heron-AI/issues/1276) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [D-197](../decisions/D-197.md), asked for and accepted by the owner on 2026-11-23. A sixth switch, *Ask to
 Delete*, in Heron's Settings. It is held in Revit's memory and on at every start. Off, Revit shows neither D-142's
@@ -27,7 +27,7 @@ is the owner's step.
 for example a new project from the default template with four walls drawn by hand and saved. The DRAFT for PR5 is
 any MODIFY DRAFT whose version has not been kept once.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1276).** All six items are add-in and client changes, not cards, so no card proof can answer them. Nothing is struck. PR2 and PR5 each note what was seen in passing. PR1 to PR6 are still owed.
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #898).** All six items are add-in and client changes, not cards, so no card proof can answer them. Nothing is struck. PR2 and PR5 each note what was seen in passing. PR1 to PR6 are still owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
@@ -40,7 +40,7 @@ any MODIFY DRAFT whose version has not been kept once.
 
 ## Ready to run (2026-12-09)
 
-*Written 2026-12-09 in a cloud session with no Revit (session J25, issue #1276). Nothing here has run.* All six
+*Written 2026-12-09 in a cloud session with no Revit (session J25, issue #898). Nothing here has run.* All six
 are add-in and client checks - no card, so no job file. Before them: Revit closed, `python tools/heron-ready.py`,
 Revit started. A scratch project in `%TEMP%\heron-work\pr`: new from the default template, four walls drawn by
 hand, saved. Changes ON, Ask to Keep OFF unless a step says otherwise.

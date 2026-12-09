@@ -8,7 +8,7 @@
 
 ## Group SK - CLOSE_TEST_MODEL: a test model Heron made in this chat closed without saving, only after Revit's own box - DRAFT, NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1696](https://github.com/Ajmalpshaik/Heron-AI/issues/1696) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [D-230](../decisions/D-230.md), the owner's answer on issue [#1063](https://github.com/Ajmalpshaik/Heron-AI/issues/1063)
 (2026-12-03): close-without-saving only for a test model Heron made in this chat, named by the modeller, never the window

@@ -10,9 +10,9 @@
 **Tracked as GitHub issue [#1163](https://github.com/Ajmalpshaik/Heron-AI/issues/1163) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** on 2026-11-21 the coordinating session gave one cloud session the family-editor issues
-[#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944), [#945](https://github.com/Ajmalpshaik/Heron-AI/issues/945),
+[#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944), [#944](https://github.com/Ajmalpshaik/Heron-AI/issues/944),
 [#1111](https://github.com/Ajmalpshaik/Heron-AI/issues/1111) and [#1029](https://github.com/Ajmalpshaik/Heron-AI/issues/1029).
-What needed no Revit was #1111's three rows; the rest of #944 and #945, and #1029's fix, already wait on
+What needed no Revit was #1111's three rows; the rest of #944 and #944, and #1029's fix, already wait on
 [Group OT](group-ot.md). With the owner's standing word that a real defect in a PROVEN tool is fixed even
 though the tool goes back to DRAFT, each tool below was changed in its C#, its version raised, and set to
 DRAFT; each keeps its old proof block as the record of what it proved ([D-30](../DECISIONS.md)).
