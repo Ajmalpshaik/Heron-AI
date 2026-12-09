@@ -1,0 +1,43 @@
+# Group NX, row NX4's Revit 2024 leg - report-electrical-settings version 2 (row 5b-1636), PROVEN on
+# Revit 2020 (2026-11-14, P1102 MEP). This is a FURTHER-RELEASE run (D-131), not a re-proof: run it
+# with --release 2024. Written 2026-12-09 in a cloud session with NO Revit - NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/j5-nx-heron-nx-electrical-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j5-nx-heron-nx-electrical-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#     python brain/heron_validate.py review report-electrical-settings@2024
+#     python brain/heron_validate.py accept report-electrical-settings --release 2024 --by "Your Name"
+#
+# WHY A NEW MODEL: the 2026-11-16 try on "Heron Reads Test" was NOT RUN as written - it holds one
+# voltage, "Default" 0 V, so no figure can be set beside the dialog's (group-nx.md line 91). The
+# group asks for a scratch project from Revit 2024's METRIC ELECTRICAL template instead.
+#
+# ARRANGE BEFORE THE RUN (by hand, Revit 2024, never a working project):
+#   1. File > New > Project from Revit 2024's metric electrical template.
+#      # OWNER: the template's file name as Options > File Locations shows it (not recorded here)
+#   2. Save it as %TEMP%\heron-work\nx\Heron NX Electrical.rvt - its title is the `in:` below.
+#   3. Manage > MEP Settings > Electrical Settings > Voltage Definitions and Distribution Systems:
+#      write down every voltage (name, value, min, max) and every distribution system's line to line /
+#      line to ground voltage. That is the second route the positive is read against.
+#      # OWNER: the voltages the dialog shows - the positive must print those same figures
+#   4. Ask to Keep off is not needed: every run here is a read.
+#
+# PASS: each voltage the figure the dialog shows - a figure about 10.76 times smaller is row 5b-1636
+# come back. Negative: voltageTypes 0. Then the owner's-eye half of NX4 (which of the two kVA figures
+# the Demand Factors dialog shows) is in group-nx.md, "Ready to run (2026-12-09)".
+
+model: "Heron NX Electrical (new from the Revit 2024 metric electrical template), Revit 2024"
+
+defaults:
+  in: "Heron NX Electrical"
+  setup: []
+
+jobs:
+  - fragment: report-electrical-settings
+    expect: voltageTypes
+    set: {show: "voltages; distribution"}
+    negative-set: {show: "voltages", nameContains: "ZZZ"}
+    note: >
+      NX4 on Revit 2024, row 5b-1636. Positive: every voltage in volts as Electrical Settings shows
+      it (step 3 of the header), each distribution system "line to line ... line to ground ...";
+      NEVER a figure 10.76 times smaller than the dialog's. Negative (a name no voltage has):
+      voltageTypes 0, and no list printed under a filter that matched nothing.

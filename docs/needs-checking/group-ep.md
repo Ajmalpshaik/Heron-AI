@@ -266,3 +266,24 @@ claude -All` returned nothing, and `%USERPROFILE%\.local\bin\claude.exe` is not 
 - **EP7 - its Python 3.13 half NOT RUN.** EP7 runs outside Claude, so it does not wait on a Claude; it waits
   on a Python 3.13 on a person's PC, and the laptop has none ([the 2026-10-17 run](#the-run-of-2026-10-17-on-the-owners-laptop)).
   `windows.yml` runs 3.13 on a runner, which is not a person's PC. Not tried here.
+
+## Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing here is a result.** Steps are the rows'
+own, above. Owed: EP5 (its new-chat half), EP6, EP7 (Python 3.13), EP9.
+
+- **EP5 - the owed half only.** After the PASS of 2026-10-17, open a **new** Claude chat and type `/mcp`, then in it
+  run `python tools/heron-ready.py --check`. **PASS:** `/mcp` shows heron connected and heron-ready says READY.
+  **FAIL:** heron missing or failed in `/mcp`.
+- **EP6.** **Cannot run on the laptop as it stands** - its Claude is the Store build only (row above). Needs Claude
+  Code from its own installer; then `heron-install` from that Claude's shell. **PASS:** not refused, installs as EP3.
+- **EP7 - Python 3.13 half.** **Cannot run on the laptop as it stands** - no Python 3.13. With one installed:
+  `python -m pip install --user --require-hashes -r requirements-lock.txt` in the unzipped folder, then from a
+  checkout of the same commit `python tests/test_mcp_serves.py`. **PASS:** no source build, no hash refusal, suite
+  exit 0 (exit 3 is not a pass).
+- **EP9.** Build the installer from `main`. (1) Empty Revit 2026 open, open `HeronInstaller.exe`, read the line above
+  the report. (2) Close Revit, Install, read the line again. (3) Install with Revit open, close it during the wait.
+  (4) Two Revits open (2026 and 2020), open the window, read the line, close without installing.
+  **PASS:** (1) *"Revit 2026 is open right now. Close Revit before installing..."*; (2)(3) *"Close Revit before
+  installing..."* naming no Revit; (4) *"Revit 2026 and 2020 are open right now"*. **FAIL:** a stale *is open*
+  after Revit closed, or *is* with two.

@@ -37,3 +37,17 @@ promotes or keeps a change: every run is rolled back as by day.
 
 **Then** the group closes on IW1 to IW4 - there is no card to sign: `--unattended` is a tool's flag, not a
 fragment. A row that fails reopens it; nothing in a row changes to make it pass.
+
+## Ready to run (2026-12-09)
+
+Written in a cloud session with no Revit - nothing here has run. Revit 2020, a saved scratch copy, `--session <pid>` pinned.
+
+- **IW1** - when Revit 2020 shows **"Virtual Memory - High Usage"** on any night, run one job of that night's file:
+  `python tools/batch-prove.py tools/jobs/<night file> --only <one card> --unattended --session <pid> --report "%TEMP%\heron-work\iw\iw1.json"`.
+  **PASS:** it prints *closed Revit's "Virtual Memory - High Usage" warning*, the warning is gone, the next verdict is about the fragment. **FAIL:** *"no ... warning is open"* while it is on screen.
+- **IW2** - open **Manage > Object Styles** and leave it open; run one job the same way.
+  **PASS:** every try prints *nothing was closed* and *left as it is, for a person: "Object Styles"*; Object Styles still open; the job ends `DID NOT RUN` with `(after 25 tries)`. **FAIL:** anything closed - stop using `--unattended`.
+- **IW3** - ask Heron one thing about the scratch model in a chat and do not release it; start one job with `--unattended`; after a minute or two press **Free this model**.
+  **PASS:** *held by another chat, asking again in 30 s*, then a judged verdict with `(after N tries)` in the log.
+- **IW4** - any `--unattended` night with `> "%TEMP%\heron-work\iw\night.txt" 2>&1`.
+  **PASS:** `%LOCALAPPDATA%\Heron\logs\batch-prove.log` has an opening line, one line per job and `finished:`; the report says `"finished": true`; `night.txt` reads as UTF-8 to the end.
