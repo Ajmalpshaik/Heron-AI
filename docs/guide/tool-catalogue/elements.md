@@ -876,7 +876,7 @@ Other ways to ask: *"create parts of the floor layers"* · *"split these walls i
 
 ### Create project reference planes
 
-**Usable in a chat.** Proved on a real model on 2026-11-13 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-13 (Revit 2020, 2024).
 
 **What it does:** add reference planes in a project, set out from a named grid or level - Architecture > Work Plane > Ref Plane - each read back.
 
@@ -889,7 +889,7 @@ Draws reference planes in a project, set out from one grid or level named by the
 | **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**datum** - text; optional<br>**planes** - text; optional<br>**spacing mm** - a number - digits only - 250 or 250.5, not 250mm; optional, left out means *0*<br>**count** - a whole number - digits only - 250, not 250mm; optional, left out means *0* |
 | **You get** | created, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `CREATE_PROJECT_REFERENCE_PLANES` |
 
 **How to use it**
