@@ -286,11 +286,12 @@ utterances:
   # room's name reached a write - "which rooms are called Store" PLACE_ROOMS,
   # "list the rooms that have no name" CENTER_ROOM_TAGS, "what is room 101
   # called" DIMENSION_ROOMS. The name is one of the fields this card reports.
-  # Other wordings of the same questions, not the frozen sentences; measured
+  # Other wordings of the same questions, not the frozen sentences. "what is
+  # this room called" was tried and taken out: it moved "which links have room
+  # bounding on" (r7 set) onto SET_LINK_ROOM_BOUNDING, a write. Measured
   # main against this branch, lexical,
   # tests/data/routing-sentences-2026-12-09-r9.yaml and every frozen set.
   - which rooms are called Lobby
   - what is room 12 called
-  - what is this room called
   - what is the name of room 101
   - show the rooms with no name
