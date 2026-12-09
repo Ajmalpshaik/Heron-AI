@@ -61,3 +61,37 @@ the rig also holds two walls drawn by hand for the rows that need a wall already
 A row that fails stays open; nothing in a row changes to make it pass.
 
 **JJ9, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed - PASSED, one name moved.** The five declared sentences reach `ADD_CURTAIN_GRID_LINES` by identity; the count question reaches `REPORT_CURTAIN_ELEMENTS` by identity. *"add a grid line"* reaches `CREATE_GRIDS` - `CREATE_GRID` is DEPRECATED, superseded-by `CREATE_GRIDS`, so that is the row's want under its current name. *"where are the grid lines on this curtain wall"*: asked with no question flag it lands on `EDIT_CURTAIN_GRID_SEGMENTS` (a write; it no longer lands on this card); with `question=true`, as the host asks a question, on `REPORT_CURTAIN_ELEMENTS` (PROVEN, READ), 2.0 ranks clear.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session (J11) with no Revit - **nothing below has been run.** Owed: JJ0, JJ3 to JJ8.
+`add-curtain-grid-lines` is PROVEN at version 1 on Revit 2020 (P1102 MEP) and has not moved. `try-once` refuses a
+PROVEN card, so JJ5's kept run goes through the chat with **Ask to Keep on**. Every command with
+`HERON_CLIENT_ID=heron-pc` and `--session <pid>` when two Revits are open.
+
+- **JJ0 - by hand.** The rig as the JJ0 row says, saved as *Heron JJ Curtain Grid*. Write the rectangular mullion
+  type's full name here - JJ3 and JJ7 use it.
+- **JJ3 - rolled back, by hand.** Nothing selected. Run the row's `validate` line with `--out "%TEMP%\heron-work\group-jj\jj3.json"`
+  and JJ1's wall values (`--set "level=Level 1" --set "wallType=Curtain Wall: Curtain Wall" --set "points=0,60000,0; 9000,60000,0" --set height=3000 --set structural=false`),
+  once per case the row lists. **Pass:** as [`cases.yaml`](../../brain/fragments/add-curtain-grid-lines/tests/cases.yaml)
+  says - 1 line at 1100 with `mullionsAdded` 1; 2 lines at 900 and 2700; four refusals, each *Nothing was changed*,
+  the last listing the rig's mullion types. **Fail:** a line at another place, or a change kept.
+- **JJ4 - rolled back.** The *HERON JJ 1500* wall selected; `validate --in "Heron JJ Curtain Grid" --write --out "%TEMP%\heron-work\group-jj\jj4.json" --set direction=vertical --set "positions=750, 1500" add-curtain-grid-lines`,
+  then `positions=equal 4`, then `positions=equal 6`. **Pass:** the row's three answers, and Edit Type on HERON JJ
+  1500 still Fixed Distance 1500 after each.
+- **JJ5 - chat, Keep box.** Ask to Keep **on**. Select **W1**, a view showing it in front. Type: *"divide this
+  curtain wall into six panels"*. **Look at:** five vertical lines, six equal panels. **Pass:** Keep; **W2** unchanged
+  (ask *"how many grid lines are on curtain wall W2"* before and after); one Ctrl+Z takes it back. **Fail:** W2
+  changed, or the type's grid changed.
+- **JJ6 - by hand, after JJ5 is kept.** Edit Type on W1, Vertical Grid Layout Fixed Distance 2000, OK. **Look at:**
+  do W1's five added lines stay, move or go? Write which. Then Ctrl+Z. No pass or fail - it is a finding.
+- **JJ7 - rolled back.** Make HERON JJ MULLIONS and its wall by hand as the row says; select the wall;
+  `validate --in "Heron JJ Curtain Grid" --write --out "%TEMP%\heron-work\group-jj\jj7.json" --set direction=horizontal --set positions=1100 add-curtain-grid-lines`,
+  then again with `--set "mullionType=<JJ0's mullion type>"`. Write down the mullions before and after.
+- **JJ8 - Revit 2024, the batch.** Make JJ0's rig in Revit 2024 with the same name; then
+  [`tools/jobs/add-curtain-grid-lines.yaml`](../../tools/jobs/add-curtain-grid-lines.yaml): `python tools/batch-prove.py tools/jobs/add-curtain-grid-lines.yaml --release 2024 --dry-run`
+  and then with `--session <pid>`. Dry run 2026-12-09: *1 job(s): 1 WOULD RUN*. **Pass:** JJ1's and JJ2's answers,
+  and the U-or-V set written down. Sign only with `accept add-curtain-grid-lines --release 2024`.
+- **Where a by-hand `validate` above has no `--negative-set`**, it stops after its first leg and asks you to arrange
+  a negative and press Enter. These rows read the first leg only: press **Ctrl+C** there. `--write` without
+  `--apply` rolls every leg back.

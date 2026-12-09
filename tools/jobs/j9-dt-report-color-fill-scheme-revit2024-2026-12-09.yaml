@@ -1,0 +1,58 @@
+# NEEDS-CHECKING Group DT (GitHub issue #987) - row DT1, its REPORT half: REPORT_COLOR_FILL_SCHEME read on a
+# release that can read a scheme. Written 2026-12-09 in a cloud session with NO Revit. NOT RUN. Nothing
+# here is signed or promoted.
+#
+#   report-color-fill-scheme   REPORT_COLOR_FILL_SCHEME   FRG-VIEW-136   version 1, PROVEN (2026-10-22, Heron
+#                              Capture Test, Revit 2020 - where it says which scheme a view shows cannot be read)
+#
+# WHY. DT1 and DT8 say the report half "never ran on a release that can read a scheme". The card is PROVEN
+# on 2020 only, so batch-prove says ALREADY there; Revit 2024 is a NEW RELEASE (D-131) and runs with
+# `--release 2024`, writing report-color-fill-scheme@2024 - the first record of it reading rows and colours.
+#
+# RUN THIS AFTER DT1's CHAT STEP, which this file cannot do: in group-dt.md's "Ready to run (2026-12-09)"
+# block, the chat duplicates Level 1, names the copy "Level 1 - Colour Test" (the name group-dt.md's 2020
+# run gave it) and colours it Rooms by Name - and the owner presses KEEP. That kept copy is this job's
+# positive. A rolled-back setup step cannot make it: apply-color-fill-scheme names its views `view`,
+# this card `views`, and a value given to a setup step that changes the model is refused (row 5b-917).
+#
+# MORNING-RUN NOTE
+#   Model         : "Rig 1040" - the Revit 2024 scratch refit-room-elevations' v2 proof ran on (a file copy of
+#                   night-1116\rig.rvt in %TEMP%\heron-work\issues-1120; its floor plans Level 1, Level 2,
+#                   Site; room 1 on Level 1). A scratch, never a working model. If another copy is used,
+#                   change `in:` - the job file changes, never the card.
+#   Revit release : 2024
+#   Ask to Keep   : ON for DT1's chat step (the Keep box is the point); this file only reads
+#   Publish       : OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-dt-report-color-fill-scheme-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-dt-report-color-fill-scheme-revit2024-2026-12-09.yaml --release 2024 --session <the Revit 2024 pid>
+#                   Then if PASS: python brain/heron_validate.py review report-color-fill-scheme@2024, and the
+#                   owner's own accept --release line - nobody else signs.
+#
+# A READ: nothing is changed and the undo list gains no entry.
+#
+# WHAT TO READ BEYOND THE VERDICT (DT1's report half; tests/cases.yaml's first positive and negative):
+#   positive "Level 1 - Colour Test": schemes one line - Rooms, the scheme's name, "by Name", its row count,
+#     "1 legend(s)"; legends 1; report lists every row with its RGB - the SAME rows and colours the chat's
+#     apply answer gave in `entries` (write both down side by side)
+#   negative "Level 1", the original plan (DT1: "the original reads as it did before"): schemes empty,
+#     legends 0, report saying the view shows no colour scheme on any category it can colour-fill. If
+#     Level 1 already shows a scheme in this model, the negative is not one - use the {3D} view
+#     (tests/cases.yaml's second negative: "takes no colour scheme at all").
+
+model: '"Rig 1040" (Revit 2024 scratch) with DT1''s kept copy "Level 1 - Colour Test", Revit 2024'
+
+defaults:
+  in: "Rig 1040"   # OWNER: if DT1 ran on another Revit 2024 scratch with two rooms, its title here
+  setup: []
+
+jobs:
+  - fragment: report-color-fill-scheme
+    expect: schemes
+    set:
+      views: "FloorPlan: Level 1 - Colour Test"
+    negative-set:
+      views: "FloorPlan: Level 1"
+    note: >
+      DT1 report half. Positive: the kept copy coloured Rooms by Name in the chat. Negative: the
+      original plan, no scheme. Afterwards DT8 is the chat's (a legend deleted by hand, two rows given
+      one colour, then this card again).

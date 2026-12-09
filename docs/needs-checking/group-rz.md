@@ -8,7 +8,7 @@
 
 ## Group RZ - three family cards changed on the owner's answers on issue #920: a dimension relabelled, a cut solid's volume, a view named by kind or id - BUILT, NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1693](https://github.com/Ajmalpshaik/Heron-AI/issues/1693) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** on 2026-12-03 Ajmal PS accepted every recommendation on GitHub issue
 [#920](https://github.com/Ajmalpshaik/Heron-AI/issues/920) ("Your decision: family tools"). Three moved a PROVEN

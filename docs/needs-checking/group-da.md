@@ -336,3 +336,32 @@ written: `CREATE_FAMILY_FORMS` reads PROVEN on its card, at version 3 - its `pro
 2026-11-02, on P1102 Family, Revit 2020, session 59096. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 DA4 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+**Written in a cloud session, no Revit - nothing here has run.** No job file: both owed items need Keep
+boxes, Undo or a restart of Revit.
+
+**DA4 - the kept half.** The single-form tools it names, `create-family-extrusion` and
+`create-family-revolution`, are DEPRECATED since 2026-11-01 (merged into `CREATE_FAMILY_FORMS`, their
+`deprecated:` blocks), so the commands under *DA4 - the same ten* above can no longer be sent. The second route
+today is the same ten forms as **ten separate `CREATE_FAMILY_FORMS` calls, one row each**. On Revit 2024, two
+scratch families from Metric Generic Model.rft, **Heron Forms Scratch** and **Heron Forms Scratch 2**, saved.
+In Scratch, type once:
+
+> Build these ten forms in one call: <paste the ten rows of tools/jobs/family-forms-ten-2026-10-17.rows.txt>
+
+and press **Keep**. In Scratch 2, type each row as its own request, ten times, pressing **Keep** each time:
+
+> Build this one form: kind=extrusion workPlane=Ref. Level profile=circle 0,0 150 startMm=0 endMm=500 solid=true
+
+(and so on, rows 2 to 10). Then in each family: *"Report every form in this family."* **Pass:** the two reports
+read the same kinds, extents and volumes, ten forms each; Revit's Undo list shows ONE Heron entry in Scratch
+and TEN in Scratch 2. **Fail:** a form missing or a size different between the two - write which row.
+
+**The warm-up OFF against ON, on Revit 2020 and on 2027.** Follow *The fragment warm-up, ON against OFF*
+above, steps 1 to 4, once in each release, each on that release's own Heron Forms Scratch. **Start Revit by
+hand from the Start menu**, not from a chat's shell - the chat's copy of `heron.config` is not the one Revit
+reads then (row 5b-1004). **Pass:** OFF has no `Fragment warm-up` line, ON has the *"compiled and emitted"*
+line, and ON's first `ms` is lower than OFF's. **Fail:** ON shows any other `Fragment warm-up` line, or no gain.
+Record all four times, the release and the PC in the Results above.

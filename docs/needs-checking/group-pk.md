@@ -11,7 +11,7 @@
 
 **Why:** [D-64](../decisions/D-64.md) - a reading tool that goes looking and can drop a candidate declares how many it
 dropped, and says so only on the empty answer. Its worklist is [row 5b-1909](../fragment-issues/row-5b-1909.md),
-work-note item WN-7 of issue [#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005); the list is
+work-note item WN-7 of issue [#935](https://github.com/Ajmalpshaik/Heron-AI/issues/935); the list is
 `python tools/check-revit-gate.py --list reporting`. This change takes the eight DRAFT reading cards on it whose loop
 passed over something without a word and whose empty answer could then say the wrong thing - *"No view in this model
 has a filter on it"* of views it never read. Each card's C# changed, so each is **DRAFT** with its version raised until

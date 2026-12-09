@@ -87,3 +87,22 @@ back. ~~**JV12** - declare each on the card that answers it.~~ **DONE 2026-11-01
 named in the routing tables of both and of `REPORT_PANEL_CIRCUITS`. Each sentence now reaches its card
 by identity (scratch store, `model` backend). All three cards are PROVEN; the edit is outside `impl/`, so
 no fingerprint moved. **On merging main the same day** `CREATE_ELECTRICAL_CIRCUIT` had been merged into `CREATE_MEP_SYSTEM` and retired, so *"circuit these sockets"* and this card's routing row moved to `CREATE_MEP_SYSTEM` (DRAFT); a retired card claims nothing.
+
+### Ready to run (2026-12-09)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. `edit-mep-system` is PROVEN on Revit 2020 (its duct and pipe half), so `edit-electrical-circuit-jv-2026-11-01.yaml` says ALREADY for both jobs; the circuit half is run as single commands. Model: **MEP Night Test**, Revit 2020. Every command with `HERON_CLIENT_ID=heron-pc` set; each `--write` without `--apply` is ROLLED BACK. Read the binding note on every answer: its count must be the selection you made. JV12 is already struck above (DONE 2026-11-01) - nothing to run.
+
+| # | Do | Pass | Fail |
+|---|---|---|---|
+| JV0 | Open MEP Night Test in Revit 2020, in front, nothing selected | Title bar *MEP Night Test* | - |
+| JV1 | `python mcp/client/heron_bridge_client.py fragment report-panel-circuits --set panelName=PP-1B`, then `python mcp/client/heron_bridge_client.py fragment report-panel-circuits` | Circuit 1 on PP-1B with its device count (9 on 2026-10-21), and which other panels have a circuit 1. Use these numbers below | - |
+| JV3 | Negative FIRST: `python mcp/client/heron_bridge_client.py fragment edit-mep-system --write --set edit=disconnect --set circuitNumber=1` | `changed` 0, NOTHING WAS CHANGED, every panel with a circuit 1 named | Any circuit disconnected |
+| JV2 | `python mcp/client/heron_bridge_client.py fragment edit-mep-system --write --set edit=disconnect --set circuitNumber=1 --set circuitPanel=PP-1B` | `changed` 1, "taken off PP-1B. IT IS ON NO PANEL NOW" | `changed` 0 |
+| JV4 | `python mcp/client/heron_bridge_client.py fragment edit-mep-system --write --set "edit=select panel" --set circuitNumber=1 --set circuitPanel=PP-1B --set panel=PP-1A` | `changed` 1, "moved from PP-1B to PP-1A, where it is circuit N" - write N down | `changed` 0 |
+| JV5 | `python mcp/client/heron_bridge_client.py fragment edit-mep-system --write --set "edit=select panel" --set circuitNumber=1 --set circuitPanel=PP-1B --set panel=PP-1B` | `changed` 0, "already on PP-1B", number unchanged | Renumbered |
+| JV6 | In a plan, select two of circuit 1's devices on PP-1B by hand. `python mcp/client/heron_bridge_client.py fragment edit-mep-system --write --set edit=remove` | `changed` 2, devices 9 before, 7 after (or JV1's counts) | Other counts, or the binding note not (2) |
+| JV7 | Select two devices of the same system type on **no** circuit. `python mcp/client/heron_bridge_client.py fragment edit-mep-system --write --set edit=add --set circuitNumber=1 --set circuitPanel=PP-1B` | `changed` 2, counts before and after | `changed` 0 |
+| JV8 | Select one device on a PP-2B circuit. `python mcp/client/heron_bridge_client.py fragment edit-mep-system --write --set edit=add --set circuitNumber=1 --set circuitPanel=PP-1B` | `changed` 0, NOTHING WAS CHANGED, the device named as already on the PP-2B circuit, still on it. Write down both circuits' kinds | "IS NO LONGER ON" - Revit moved it |
+| JV9 | Select ALL of circuit 1's devices on PP-1B. `python mcp/client/heron_bridge_client.py fragment edit-mep-system --write --set edit=remove` | `changed` 0, NOTHING WAS CHANGED, "would leave the circuit empty"; circuit still there | Circuit emptied or deleted |
+| JV10 | Select one device on a PP-2B circuit. `python mcp/client/heron_bridge_client.py fragment edit-mep-system --write --set edit=disconnect --set circuitNumber=1 --set circuitPanel=PP-1B` | `changed` 1, circuit 1 on PP-1B alone; finding says the selection was not used | The PP-2B circuit touched |
+| JV11 | On a saved copy, in the chat: *"disconnect circuit 1 on PP-1B from its panel"* - **Keep** if Revit asks. Open PP-1B's panel schedule; then ask *"what circuits are on PP-1B"* | Schedule without the circuit; the report lists it on no panel | Circuit still on PP-1B |

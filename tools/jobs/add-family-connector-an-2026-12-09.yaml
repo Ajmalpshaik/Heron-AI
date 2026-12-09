@@ -1,0 +1,71 @@
+# NEEDS-CHECKING Group AN, rows AN12, AN13 and AN18 - ADD_FAMILY_CONNECTOR
+# (FRG-MEP-053) on the CARD'S CURRENT VERSION, 11 - DRAFT, listed STALE by
+# tools/check-signatures.py (signed at version 10, 2026-11-30; the code moved
+# with row 5b-2052, #1884). Written 2026-12-09 in a cloud session with NO
+# Revit. NOT RUN. The older file add-family-connector-joined-face-2026-10-11.yaml
+# is the same case written for version 3; this one is for version 11.
+#
+#     python tools/batch-prove.py tools/jobs/add-family-connector-an-2026-12-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/add-family-connector-an-2026-12-09.yaml --session <2020 pid>
+#
+# AN18 asks for Revit 2020 AND 2024. Run it on 2020 first (row 5b-410 was seen
+# there). Once that run is signed and the card is PROVEN, the 2024 half is:
+#
+#     python tools/batch-prove.py tools/jobs/add-family-connector-an-2026-12-09.yaml --release 2024 --session <2024 pid>
+#
+# THE MODEL - A NEW SCRATCH FAMILY, never the owner's Family1 or any saved
+# family of his: CREATE_FAMILY_DOCUMENT from Metric Generic Model, saved in
+# %TEMP%\heron-work\an. The arrangement is group-an.md, "THE ARRANGEMENT", made
+# KEPT once before this runs (this runner rolls everything back):
+#
+#   planes "Port Left" -150 and "Port Right" 150 (left-right), "Box Top" 100 (height)
+#   box A: solid extrusion on Ref. Level, rect -150,-50 -50,50, 0 to 100 mm
+#   box B: solid extrusion on Ref. Level, rect 50,-50 150,50, 0 to 100 mm
+#   a void cylinder on Center (Left/Right), circle 0,50 20, X -160 to 160
+#   COMBINE_FAMILY_FORMS on the three ids - ONE combination
+#   a type length "Port Dia" holding 40
+#
+# (group-an.md's commands name create-family-extrusion, merged into
+# CREATE_FAMILY_FORMS on 2026-11-01 - build the extrusions with that card,
+# kind=extrusion, the same fields.)
+#
+# OWNER: one value - the scratch family's title, in `in:` below. THE DRY RUN
+# DOES NOT CATCH A PLACEHOLDER LEFT IN.
+#
+# POSITIVE (AN12): "Port Left" - a pipe connector, round 40 mm, at X -150, Y 0,
+# Z 50, pointing left; `sizedBy` "connector diameter <- Port Dia"; `connector`
+# names the combination and WHAT REVIT'S REFERENCE TO THE FACE NAMES - write
+# that sentence down whole. If Revit refuses instead, record its words: since
+# version 11 a refusal comes back as a refusal, not a thrown error.
+#
+# NEGATIVE (AN13): "Box Top" - both boxes' tops lie on it, two faces of one
+# combination. Refused with the count, `sizedBy` EMPTY. Only the plane differs.
+#
+# `write: true` runs both legs in a transaction group and ROLLS THEM BACK.
+# LOOK at the family afterwards (AN16): REPORT_FAMILY_CONNECTORS reads no
+# connector - rollback has failed on this PC before (BD1). AN14 and AN15 are by
+# hand, in group-an.md's "Ready to run (2026-12-09)" block.
+
+model: "a scratch family from Metric Generic Model.rft (group-an.md, THE ARRANGEMENT), Revit 2020 first, then 2024"
+
+defaults:
+  # OWNER: the scratch family's title as Revit shows it (no .rfa)
+  in: "OWNER-FILL-scratch family title"
+  # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: add-family-connector
+    expect: sizedBy
+    set:
+      facePlane: "Port Left"
+      system: "Domestic Cold Water"
+      sizeParameters: "Port Dia"
+    negative-set:
+      facePlane: "Box Top"
+      system: "Domestic Cold Water"
+      sizeParameters: "Port Dia"
+    note: >
+      AN12 / AN13. The negative changes only the plane. The verdict is read
+      off `sizedBy` - one tie, or none. The `connector` sentence (what the
+      reference names) is read by eye; no runner judges it.

@@ -8,7 +8,7 @@
 
 ## Group SA - open a model detached or with audit (ACTIVATE_DOCUMENT v4), and a list or key parameter written by its words with every refusal saying why (WRITE_ELEMENT_PARAMETERS v8) - BUILT, NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1696](https://github.com/Ajmalpshaik/Heron-AI/issues/1696) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** issue [#919](https://github.com/Ajmalpshaik/Heron-AI/issues/919), the owner's yes of 2026-12-03 to its
 "Recommendation for Ajmal (Q2)" comment, for two rows. [Row 5b-475](../fragment-issues/section-5b-rows-451-475.md):

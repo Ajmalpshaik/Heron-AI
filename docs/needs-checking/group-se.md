@@ -8,7 +8,7 @@
 
 ## Group SE - COUNT_BY_SPATIAL_CONTAINER names each element's room, and REPORT_FAMILY_FORMS' join line on a family with a real join - NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1703](https://github.com/Ajmalpshaik/Heron-AI/issues/1703) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#995](https://github.com/Ajmalpshaik/Heron-AI/issues/995) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 158](../fragment-issues/section-5-rows-151-175.md), GitHub issue
 [#954](https://github.com/Ajmalpshaik/Heron-AI/issues/954), the owner's choices (a) and (b), answered 2026-12-03

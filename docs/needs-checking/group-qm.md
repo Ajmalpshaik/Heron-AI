@@ -7,7 +7,7 @@
 
 ## Group QM - CREATE_CONCEPTUAL_FORM version 2: a loft Revit refuses says what is in the profiles - DRAFT until proved (2026-11-24)
 
-**Tracked as GitHub issue [#1371](https://github.com/Ajmalpshaik/Heron-AI/issues/1371) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1272](https://github.com/Ajmalpshaik/Heron-AI/issues/1272) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
@@ -36,7 +36,7 @@ owner's step.
 **The model: a scratch mass family, never a working one** - a new *Metric Mass* family saved in
 `%TEMP%\heron-work\qm`. Draw the profiles with `DRAW_FAMILY_POINT_CURVES` (reference lines through points).
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1371).** Read against `main` at `e6d56b1`: `create-conceptual-form` is still DRAFT at version 2 and no run since 2026-11-24 touched it. All three items are still owed; nothing is struck.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1272).** Read against `main` at `e6d56b1`: `create-conceptual-form` is still DRAFT at version 2 and no run since 2026-11-24 touched it. All three items are still owed; nothing is struck.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

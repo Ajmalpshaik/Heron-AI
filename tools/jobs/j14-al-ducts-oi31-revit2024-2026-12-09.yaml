@@ -1,0 +1,50 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group AL (issue #1001) - AL3 on Revit 2024: FIT_MEP_JOINTS
+# (PROVEN v3 on Revit 2020, P1102 MEP, 2026-11-02) proved again on Revit 2024
+# with --release 2024 (D-131). Its run record is fit-mep-joints@2024.
+#
+#     python tools/batch-prove.py tools/jobs/j14-al-ducts-oi31-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j14-al-ducts-oi31-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#     python brain/heron_validate.py review fit-mep-joints@2024
+#
+# THE MODEL is "Ducts OI31", the Revit 2024 scratch project CONVERT_TO_FLEX_DUCT
+# was proved on (2026-11-21, session 35160) - it holds "Rectangular Duct: Radius
+# Elbows / Taps", "Supply Air" and "Level 1", the names this file uses. Never a
+# working model. Ask to Keep OFF on the ribbon. Revit 2024 only; pin --session.
+#
+# The ducts are made INSIDE the rolled-back run by create-mep-runs (setup), at
+# 100000 mm out, clear of what the model holds - the place CONVERT_TO_FLEX_DUCT's
+# own negative drew on. AL1, AL2, AL4 to AL7 are not batch jobs: they are in
+# docs/needs-checking/group-al.md, "Ready to run (2026-12-09)".
+
+model: "Ducts OI31 (scratch, Revit 2024)"
+
+defaults:
+  in: "Ducts OI31"
+  write: true
+
+jobs:
+  - fragment: fit-mep-joints
+    expect: fitted
+    setup: [create-mep-runs]
+    keep-chain: true
+    set:
+      systemType: "Supply Air"
+      ductType: "Rectangular Duct: Radius Elbows / Taps"
+      level: "Level 1"
+      runs: "850x195: 100000,100000,2700; 106000,100000,2700 | 300x300: 106000,100000,2700; 109000,100000,2700 | 300x300: 103000,100000,2700; 103000,103000,2700"
+      toleranceMm: 10
+    negative-set:
+      systemType: "Supply Air"
+      ductType: "Rectangular Duct: Radius Elbows / Taps"
+      level: "Level 1"
+      runs: "850x195: 100000,100000,2700; 106000,100000,2700"
+      toleranceMm: 10
+    note: >
+      AL3 (AL1's two runs sharing a point, 850x195 then 300x300, plus a 300x300
+      branch started on the main's centreline at x 103000). Negative - one run
+      alone, no joint: fitted 0, created empty, freeEnds 2. Positive: fitted 2 -
+      ONE transition, built into the LARGER (850x195) run at x 106000, and ONE
+      tap at x 103000 (the type prefers Taps); freeEnds counts the three ends
+      meeting nothing. Rolled back - for "no open end among what it fitted",
+      look in the transcript's `noOpenEnd` and `gaps`.

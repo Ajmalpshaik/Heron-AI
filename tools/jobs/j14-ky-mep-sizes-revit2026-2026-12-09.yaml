@@ -1,0 +1,38 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# NEEDS-CHECKING Group KY, check KY6 - EDIT_MEP_SIZES (KY2's pair) on Revit 2026 (or 2027).
+#
+# The card is PROVEN at version 1 on Revit 2020 (P1102 MEP, 2026-11-13). KY6 asks for the same
+# answers on a later release, so this file is run WITH --release (D-131). Without it: ALREADY.
+#
+# MODEL: KX5's scratch project, "mep-sizes-kx-2026" (new from Revit 2026's metric Systems template,
+# under %TEMP%\heron-work) - never a working model. By hand first (KY1's way): Duct Settings > Round
+# holds 250 and NOT 315 (delete 315 if the template has it), then save.
+# Ask to Keep: OFF. Every write here is ROLLED BACK - nothing is kept. Publish: off.
+#
+#     python tools/batch-prove.py tools/jobs/j14-ky-mep-sizes-revit2026-2026-12-09.yaml --dry-run --release 2026
+#     python tools/batch-prove.py tools/jobs/j14-ky-mep-sizes-revit2026-2026-12-09.yaml --release 2026 --client-id heron-pc
+#
+# On Revit 2027 instead: --release 2027 and a project from 2027's template.
+
+model: "mep-sizes-kx-2026 - 250 in the round duct sizes and 315 not, Revit 2026"
+
+defaults:
+  write: true
+  setup: []
+
+jobs:
+  - fragment: edit-mep-sizes
+    expect: added
+    set:
+      sizeList: "round"
+      action: "add"
+      sizes: "315"
+    negative-set:
+      sizeList: "round"
+      action: "add"
+      sizes: "250"
+    note: >
+      KY6 (KY2's pair on Revit 2026/2027). Negative first: 250 is already in the round list - added 0,
+      skipped "250 mm is already in the round duct size list - left as it is", before and after the
+      same. Positive: added 1, after holds 315 beside every size before; rectangular and oval untouched.
+      Rolled back, so Duct Settings shows no 315 afterwards.

@@ -7,9 +7,9 @@
 
 ## Group PL - a carried id list naming elements here and not here is refused whole, and a read whose answer was lost says it reached Revit - BUILT, NOT RUN IN REVIT (2026-11-21)
 
-**Tracked as GitHub issue [#1204](https://github.com/Ajmalpshaik/Heron-AI/issues/1204) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Why:** issues [#933](https://github.com/Ajmalpshaik/Heron-AI/issues/933) (row 75, part (2)) and
+**Why:** issues [#932](https://github.com/Ajmalpshaik/Heron-AI/issues/932) (row 75, part (2)) and
 [#932](https://github.com/Ajmalpshaik/Heron-AI/issues/932) (row 5b-1167, part (b)). Built in a cloud container with
 no Revit: the add-in compiles for every release (`tools/check-compile.py`, the .NET 10 SDK), the binder's new rule
 runs in `tests/Heron.BindingNote.TestHost` (`tests/test_binding_note.py`, which also reads `Remember` as text), and
@@ -27,7 +27,7 @@ link loaded - Snowdon-scratch with *Snowdon Towers Sample Architectural.rvt* is 
 never in Heron's folder, and sent one after the other with `python mcp/client/heron_bridge_client.py fragment
 <card> ...` from one terminal, so they share one chain. Read the document name on every reply.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1204).** Both items are add-in or client changes, not cards, so no card proof can answer them. Nothing is struck; PL1 and PL2 are still owed.
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #899).** Both items are add-in or client changes, not cards, so no card proof can answer them. Nothing is struck; PL1 and PL2 are still owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

@@ -1,0 +1,73 @@
+# NEEDS-CHECKING Group IG (GitHub issue #986) - row IG10's Revit 2024 half for IG2 and IG3, re-run on the
+# merged card. Written 2026-12-09 in a cloud session with NO Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   add-schedule-fields   ADD_SCHEDULE_FIELDS   FRG-VIEW-034   version 3, PROVEN
+#
+# WHY THIS CARD. Group IG was written for ADD_SCHEDULE_COMBINED_FIELD, merged into ADD_SCHEDULE_FIELDS on
+# 2026-11-01 and DEPRECATED - batch-prove refuses it (tools/jobs/combined-column-ig-2026-10-21.yaml no longer
+# runs). ADD_SCHEDULE_FIELDS version 3 is PROVEN on Revit 2020 only (signed Ajmal PS 2026-11-02, P1102 MEP,
+# session 59096), and that run had combinedAsked false - the combined-column path has never run on it.
+# batch-prove says ALREADY on 2020, so IG2/IG3 on 2020 are by-hand `validate` lines in group-ig.md's
+# "Ready to run (2026-12-09)" block. On Revit 2024 the card is a NEW RELEASE (D-131): this job runs with
+# `--release 2024` and writes add-schedule-fields@2024 - never the proof's own record.
+#
+# IG10's IG7 (the read, REPORT_SCHEDULE_DEFINITION) on 2024 is NOT here: one run record per card per
+# release, and that card's Revit 2024 record is Group IH's (tools/jobs/j9-ih-filter-rules-revit2024-2026-12-09.yaml,
+# row IH11). IG7 on 2024 is a by-hand line in group-ig.md's block. IG10's Revit 2027 half is not on the
+# owner's PC as recorded on 2026-12-03.
+#
+# MORNING-RUN NOTE
+#   Model         : "Heron Combined Column 2024" - Group IG's scratch rig (group-ig.md, above IG1), built first
+#                   in Revit 2020 as "Heron Combined Column.rvt" from the default metric template: four walls,
+#                   Mark W1-W4 and Comments North, East, South, West; a Wall Schedule with Type, Mark, Comments,
+#                   Length, and BY HAND in its Fields tab one combined column headed "Tag" = Mark and Comments
+#                   with "/" between; placed on a sheet named "Heron Test Sheet"; a plain Door Schedule on a
+#                   second sheet "Heron Test Sheet 2". Then opened in Revit 2024 and SAVED AS
+#                   "Heron Combined Column 2024". Never a working model, never any 4355-* model.
+#   Revit release : 2024 (pin its process id with --session)
+#   Ask to Keep   : OFF or ON - every leg is rolled back.   Publish : OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-ig-combined-edit-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-ig-combined-edit-revit2024-2026-12-09.yaml --release 2024 --session <the Revit 2024 pid>
+#                   python brain/heron_validate.py review add-schedule-fields@2024
+#                   (signing - `accept add-schedule-fields --release 2024 --by ...` - is the owner's, by hand)
+#
+# THE NEGATIVE IS A VALUE, NOT A SELECTION (IG3): the same schedule, the PLAIN column Length - edited 0.
+#
+# WHAT BATCH-PROVE CANNOT JUDGE - READ THE RUN RECORD:
+#   positive (IG2): edited 1, added 0; columnNow "... 'Tag', column 5 of 5: '[Comments]x[Mark]' - was
+#     '[Mark]/[Comments]', same place". FAIL: an x after the last part, or Tag moved or renamed.
+#   negative (IG3): edited 0; refusedWhy "'Length' is a plain column of one parameter, not a combined
+#     column ... Nothing was changed on this schedule."
+#   A revision schedule in the sheet's title block, if any, is selected too and has no Tag: it is named in
+#     refusedWhy for that, and changes nothing.
+
+model: "Heron Combined Column 2024 (Group IG's scratch rig, upgraded from Revit 2020), Revit 2024"
+
+defaults:
+  # OWNER: if the 2024 copy was saved under another title, type that title here.
+  in: "Heron Combined Column 2024"
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: add-schedule-fields
+    expect: [edited, columnNow]
+    set:
+      categoryName: Schedule Graphics
+      inViewOnly: Heron Test Sheet
+      columnName: Tag
+      editExisting: "true"
+      partFields: Comments,Mark
+      partSeparators: x
+    negative-set:
+      categoryName: Schedule Graphics
+      inViewOnly: Heron Test Sheet
+      columnName: Length
+      editExisting: "true"
+      partFields: Comments,Mark
+      partSeparators: x
+    note: >
+      IG10 (IG2 and IG3 on Revit 2024, on the merged card). Positive: Tag rebuilt in place as
+      '[Comments]x[Mark]', edited 1, column 5 of 5, nothing after the last part. Negative: Length, a plain
+      column - edited 0, refusedWhy says nothing was changed. Both rolled back: open Tag's Edit Parameters
+      afterwards - still Mark / Comments.

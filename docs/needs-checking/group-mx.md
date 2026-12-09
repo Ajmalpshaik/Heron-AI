@@ -163,3 +163,51 @@ with `--session <pid>` added when two Revits are open. Changes on at the ribbon.
   Pass: within the row's tolerance at both widths. Fail: either point off - record by how much.
 - **Owner's two questions (row 5b-1481):** the `allOrNothing` default, and whether *"what size are the ducts on
   this cad drawing"* may stay on this card. Answer in a word each on issue #906.
+
+#### The same checks, written separately by J14 (issue #1001)
+
+Written by J14 in a cloud session with no Revit - nothing below has run. Every line with
+`HERON_CLIENT_ID=heron-pc` and `--session <pid>`; Ask to Keep OFF unless a line says Keep. `draw-mep-from-cad` is
+PROVEN v1 on Revit 2024 (S1205 Blank, 2026-12-05), so the Revit 2020 runs go through `--release 2020` and the 2025+
+run through `--release 2025` (or 2026, 2027). The job file on main,
+[`draw-mep-from-cad-mx-2026-11-09.yaml`](../../tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml), is reused as it is:
+its dry run with `--release 2020` and with `--release 2025` says WOULD RUN (2026-12-09). If MX1's names differ from
+MX-TEST.dwg, M-DUCT-SA, M-PIPE-CHWS, change them in that file first. For every one-off command below, start from the
+`validate` line the dry run prints and change only the values named.
+
+- **MX0, MX1 - by hand, Revit 2020.** Open the saved scratch copy of Project1, Changes on; make and link the test DWG
+  as MX1 says; save. PASS: the title bar names the copy; the DWG shows in the Level 1 plan.
+- **MX2 - job file.** In a chat first: *"list the layers in MX-TEST.dwg"* (the survey). Then
+  `python tools/batch-prove.py tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml --release 2020 --dry-run`, then without
+  `--dry-run`. PASS: negative refused naming ZZZ-NO-SUCH-LAYER, nothing drawn; positive two elbows, one tee,
+  `failedJoins` empty, 1 arc skipped. FAIL: anything drawn by the negative, or a fitting missing.
+- **MX3 - command.** The MX2 positive with `--set previewOnly=true`, `fragment` instead of `validate`. PASS: nothing
+  new in the model, `runsFound` listing each run. RECORD the run count.
+- **MX4 - chat.** *"Take a picture of the Level 1 plan and read every duct size tag on it"*, then *"preview the
+  CAD duct drawing with those sizes"*. PASS: every tag read or named unreadable; *"N of N size hint(s) used"*. RECORD
+  the hints line.
+- **MX5 - command.** The MX2 positive with `--set "sizes=<MX4's hints line>"`. PASS: 2 elbows, 1 tee, every duct the
+  size its tag says. FAIL: a size not from its tag and not listed.
+- **MX6 - by hand then command.** Edit a further copy of the DWG as MX6 (a) and (b) say, reload it, run the MX5 line,
+  then (a) with `--set allOrNothing=true`. PASS as MX6 says; RECORD what Revit does in (b).
+- **MX7 - command.** `--set layerNames=M-PIPE-CHWS --set drawAs=pipe --set "systemType=Hydronic Supply" --set runType=Standard --set middleElevationMm=3000 --set defaultSize=d25 --set "sizes=Ø100@<the tagged run's middle from runsFound>"`.
+  PASS: supply and return as two pipes, the tagged run and the run after the arc 100, the rest 25.
+- **MX8 - command, the real background.** A layer with many arcs: `previewOnly=true`, then drawn. RECORD the time and run
+  count; PASS: each straight pair either side of an arc joined by an elbow.
+- **MX9 - chat, KEEP.** Level 1 plan in front: *"draw the ducts from the CAD layer M-DUCT-SA with these sizes:
+  <MX4's hints>"*. Look before Keep. PASS: every duct over its lines, fittings at corners and tee, sizes as tagged; Keep.
+  FAIL: a duct where the drawing has none - Discard.
+- **MX10 - commands.** One rolled-back `fragment` line per refusal MX10 lists. PASS: each refused in its own words,
+  nothing drawn.
+- **MX11, MX12, MX16, MX17, MX18 - commands with `previewOnly=true`** on the further copies each row describes.
+  PASS as each row says; a case the drawing has not got is written NOT COVERED.
+- **MX13 - job file, Revit 2025, 2026 or 2027.** The copy upgraded on a further copy, then
+  `python tools/batch-prove.py tools/jobs/draw-mep-from-cad-mx-2026-11-09.yaml --release 2025 --dry-run` (or the release
+  you have), then without `--dry-run`; MX9's look on a kept copy. PASS: the same as MX2 and MX9 on 2020.
+- **MX14 - chat.** *"understand from the CAD and draw the ducts"*. PASS: it calls the `cad-to-mep` method, lists the
+  CAD, surveys the layers, takes the picture and ASKS which layer is which before drawing anything. FAIL: it draws
+  before asking.
+- **MX15 - command.** The MX5 line with `--set "runType=<OWNER: a Taps duct type in the copy, e.g. Mitered Elbows / Taps>"`,
+  then the Tees type. PASS: Taps - the main one duct, one tap; Tees - the main split, one tee.
+- **MX19 - by hand and chat.** As MX19 says, after `python tools/heron-ready.py` and a restart of Revit and the chat.
+  RECORD each difference in mm; negative: *"take a picture of the {3D} view"* gives *No model position ... not a plan*.
