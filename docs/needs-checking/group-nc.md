@@ -104,3 +104,12 @@ The padlocks were not LOOKED at on screen; they were read back as locks by `REPO
   family, report the 2D lines and filled regions with their ends."** **Pass:** both copies read the shaft (0,0)-(450,0)
   and the head's corners (450,80), (900,0), (450,-80) at 900, and the 300 set the same way. **Fail:** "lines are not
   in a closed loop", or ends that differ between the copies.
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**NC6 - the second route, by hand** (issue #901, row 5b-1493). On a copy of the NC scratch family:
+- Modify > Align: the plane, then the shaft or its end, and close the padlock. Edit Boundary on the region, Align each corner, close each padlock.
+- Flex both copies - Heron's and the hand one - at Length 900, then 300, side by side.
+- **Pass:** the two copies read back the same ends at each length. **Fail:** any end differs - write down which and by how much.

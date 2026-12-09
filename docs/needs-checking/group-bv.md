@@ -134,3 +134,13 @@ Written in a cloud session with no Revit - nothing here has been run. Scratch fa
 12. **BV17 (record).** Load *Heron BV Coil* in a scratch project, pipe both sides - **pass:** one system. Write down whether Revit linked the second end itself.
 13. **BV19 / BV20 / BV22 (record).** Follow each row's sentence; drag point 2 and record what moves. BV22: record one form or several.
 14. **BV21 (record).** Keep the division; write down: did Number 6 give six cells or six lines? Then divide the same face again - **pass:** refused as already divided.
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**BV15 - which column does Revit search?** (issue #901, row 5b-281). By hand, in a scratch family:
+- Make a lookup table whose FIRST column holds row names and whose second holds the key (ND). Import it (Manage Lookup Tables).
+- In a formula: `size_lookup(T, "OD", 1 mm, ND)` - once with an ND that is in the second column, once with an ND only in the first.
+- **Look at:** the value the formula returns each time.
+- **Pass/answer:** write down which column Revit searched. If the ND only in the first column is NOT found, the sources are right and Heron's `write-family-size-table` card is wrong (row 5b-281).

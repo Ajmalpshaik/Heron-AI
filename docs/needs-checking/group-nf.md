@@ -145,3 +145,11 @@ dry-runs 20 ALREADY); these rows are run by hand.* The saved scratch files in
   Visibility Settings on the symbolic line (Coarse only); Subcategory in Properties on each line; Annotate, Radial
   on the arc, labelled "Arc Radius". **Pass:** each copy reads the same as Run 1 above - Owner View, count and
   spacing, ticked levels, subcategory, label and value. **Fail:** any differ.
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**NF2 on a later release, and NF1's own {3D} negative** (issue #901, row 5b-1499).
+- **A job file:** [`tools/jobs/j1-ids-and-detail-item-revit2027-2026-12-09.yaml`](../../tools/jobs/j1-ids-and-detail-item-revit2027-2026-12-09.yaml), job 2, on Revit 2027 with `--release 2027`. Its header says how to upgrade the NF scratch files and make "{3D}" in the project first.
+- **Pass:** the arrow placed in Ref. Level of "Heron NF Generic" (`instanceId` filled), and "{3D}" refused as a 3D view with nothing placed. **A refusal of the positive naming WorkPlaneBased** is 2027 behaving as 2020 did: record Revit's words on row 5b-1499 and sign nothing.
