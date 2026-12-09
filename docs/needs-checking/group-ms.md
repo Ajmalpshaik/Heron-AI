@@ -24,3 +24,15 @@ new tool and writes the runner note. Changes ON in Settings for MS3.
 | **MS3** | Heron connected, Changes ON. Pick *Test Rename*, type a new name, press **Run** | Revit shows the change and asks **Keep or Discard**; Keep, and the panel shows Heron's answer naming the model. One Ctrl+Z takes the whole change back. **Negative:** disconnect Heron and Run again - the panel says this Revit is not connected and the model is unchanged |
 | **MS4** | While a chat is in the middle of a job on the same model, press Run | The panel shows the refusal in words - the model is in use by another chat - and nothing changes. **Negative:** after the chat finishes (or *Free this model*), Run works |
 | **MS5** | The same as MS1 to MS3 in **Revit 2020** and **Revit 2025** | The same answers on .NET Framework and on .NET 8 |
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+
+Revit 2024 first, a scratch model, Heron connected.
+
+- **MS1** - Heron tab > the Heron button's arrow > **Commands**. PASS: a panel *Heron Commands* docks right, saying no commands saved. Press Commands again: it hides.
+- **MS2** - Panel open. Type: *"rename OWNER: <one scratch view> to MS Test"*, keep it; then *"save that as Test Rename, ask me the name each time"*. PASS: *Saved*, and *Test Rename* appears in the panel within about a second with a name box. Negative: *"save a sync with central as a command"* - refused, panel unchanged.
+- **MS3** - Changes ON. Pick *Test Rename*, type a new name, **Run**. PASS: Keep or Discard box; Keep; the panel shows the answer naming the model; one Ctrl+Z takes it back. Negative: disconnect Heron, Run - panel says not connected, model unchanged.
+- **MS4** - While a chat is mid-job on the same model, press Run. PASS: refused in words, model in use by another chat. After *Free this model*, Run works.
+- **MS5** - MS1 to MS3 on Revit 2020 and Revit 2025. PASS: the same answers.

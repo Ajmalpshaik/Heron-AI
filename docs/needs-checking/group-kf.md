@@ -89,3 +89,18 @@ risk-ladder crossing either time; *CLAIMED IN A ROUTING TABLE AND NOT REACHED* 6
 keyword route alone `CREATE_FLOOR`'s *"add a slab here"* went from `CREATE_FOUNDATION_SLAB` answering to
 this card answering; through `find` it reaches `CREATE_FLOOR` by identity on 2020 and 2024 before and
 after. **No claimed sentence moved**, so no row was owed.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 (J13, cloud session, no Revit, nothing run). `place-fabric-sheet` is DRAFT. Model: the
+**rebar-hy** scratch copy, in front in **Revit 2020**, `FloorPlan: Level 1`.
+
+- **Before any command line:** `set HERON_CLIENT_ID=heron-pc` in the same window, add `--session <process id>` if two Revits are connected, end each line with `< NUL`. Hand runs write their record to `%TEMP%\heron-work\j13\`, never over a proof draft. Without `--apply` every `--write` run is rolled back.
+- **KF0 (look):** title bar names the scratch copy; S1, W1 and N2 show in `FloorPlan: Level 1`; nothing selected.
+- **KF1 (command):** `python mcp/client/heron_bridge_client.py validate --out %TEMP%\heron-work\j13\kf1.json --write --setup filter-elements-by-category --setup set-selection --setup-set categoryName=Floors --setup-set "inViewOnly=FloorPlan: Level 1" --negative-setup-set "categoryName=Structural Columns" --negative-setup-set "inViewOnly=FloorPlan: Level 1" --set pointMm=0,0 place-fabric-sheet`. Pass: placed 0, *No fabric sheet type was named - Heron never chooses one*, `sheetTypes` with sizes. Write down one type, a point well inside S1 (x,y mm) and a point on W1's face with its height (x,y,z mm). None loaded: make one sheet type by hand, save, run again.
+- **KF2 (job file):** `python tools/batch-prove.py tools/jobs/j13-hy-kf-rebar-hy-revit2020-2026-12-09.yaml --only place-fabric-sheet --dry-run`. **OWNER blanks (4):** the type and the S1 point from KF1, in both legs. Then run with `--session <pid>`. Pass: negative (columns) placed 0; positive placed 1 in S1 on the point, N2 not structural, `readBackWrong` empty.
+- **KF3 (command + after KF6):** the KF1 line with `--set "fabricSheetType=KF no such sheet"` - pass: refused, loaded types named. N2 alone: select N2 by hand, type *"place one <type> fabric sheet on this slab at <x,y>"* - pass: skipped *not structural*, then **Discard**. Second run: after KF6 is kept, the KF2 job's positive again - pass: placed 0, `alreadyThere`.
+- **KF4 (chat):** select W1, type *"place one <type> fabric sheet on this wall at <x,y,z>, exterior face"*. Pass: placed 1, exterior face, 0 deg from horizontal. **Discard.** Select S1, type *"place one <type> fabric sheet on this slab at <x,y>, major direction 30 degrees"*. Pass: turned 30 degrees in plan, `readBackWrong` empty. A 90-degree turn named = the minor-direction finding. **Discard.**
+- **KF5 (chat):** select S1, the same sentence with a point outside its edge - pass: placed 0, nothing left in S1. Select W1 with only `x,y` - pass: skipped *a wall needs the height too*.
+- **KF6 (chat, Keep box):** saved copy, Detail Level Fine. Select S1, type KF2's sentence, press **Keep** (a DRAFT's one run is always asked). Pass: Revit's own Fabric Sheet tool, same type by hand in S1, matches in size and turn; one Ctrl+Z takes the sheet back.
+- **KF7 (job file, BLOCKED until Revit 2026 or 2027 is on the PC, and until KF2 is signed):** `python tools/batch-prove.py tools/jobs/j13-hy-kf-rebar-hy-revit2026-2026-12-09.yaml --release 2026 --only place-fabric-sheet --dry-run`. **OWNER blanks (4):** KF2's type and point.

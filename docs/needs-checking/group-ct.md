@@ -65,3 +65,32 @@ select C and D by hand and leave REGION out.
 | **CT12** | CT1 on **Revit 2020** and **2027** | the same answers. Compiled on all eight releases; not run there |
 
 **Routing, measured 2026-10-07 on private stores, main at 6aec4773 against this branch, on the trained model and the spelling one - not proof.** The owner's kind of sentence now reaches it: *group these forms in this family*, *group these parts in the family editor*, *make the small parts one group* and *make a model group* by identity; *group the selected extrusions*, *there are lots of small parts in this family, group the related ones*, *group the small parts of this family* and *name the group Bracket parts* by ranking. On main those went to `REPORT_FAMILY_FORMS`, `COMBINE_FAMILY_FORMS`, `SELECT_GROUP_MEMBERS`, `GROUP_BY_ASSEMBLY`, `SELECT_SUBCOMPONENTS`, `FIND_UNUSED_GROUP_TYPES` or `ADD_FAMILY_TYPE_PARAMETER`. Questions about what a group holds - *what is in this group*, *what is inside this group*, *list the members of this group*, *show me what is in the group* - still reach `SELECT_GROUP_MEMBERS`, and *repeat this part many times in the family* still reaches `ARRAY_FAMILY_FORMS`: a first wording of the purpose took that one, and was cut. **Ripples, each between two writers neither of which does the job:** *make a family from these elements* moves from `SET_FAMILY_CATEGORY` to here on the trained model, and *group these by level* from `SET_SCHEDULE_SORT_GROUP` to here on the spelling one. *count these grouped by type* moved the other way, from `SET_SCHEDULE_SORT_GROUP` to the read `GROUP_AND_COUNT`. `check-routing`: the same exit, no routing-table claim lost, *group these* no longer contested; on the words route alone, *what is in this group* - `SELECT_GROUP_MEMBERS`'s own sentence, answered by identity - now has this card first in place of another, and *count these elements by room* is a new contest between two other cards. `check-intrusion`: the same exit, and this card is not among the most intrusive.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`group-elements` is PROVEN at version 2 (Cinematic ID Test, Revit 2020), so `batch-prove` refuses it on 2020
+and no new job file is the route. CT1 to CT9 and CT11 are the table's own lines in a **new scratch family**
+(never Family1 or any saved family), Revit 2020, `HERON_CLIENT_ID=heron-pc`, `--session <pid>`, `< /dev/null`.
+
+1. **Arrange (kept).** The arrangement block above: `CREATE_FAMILY_DOCUMENT` from *Metric Generic Model*, the
+   four `create-family-extrusion` lines, A and B selected by hand, then `group-elements --set "name=Taken name"`.
+   Note the family's title (`OWNER:` it is the `--in` below).
+2. **CT1, CT2.** `python mcp/client/heron_bridge_client.py validate --in "<family>" --write --setup select-in-region --setup set-selection --set "minMm=100,-100,-10" --set "maxMm=600,100,300" --set exact=false --set "categories=Generic Models" --set "name=Bracket parts" --negative-set "minMm=100,-100,-10" --negative-set "maxMm=600,100,300" --negative-set exact=false --negative-set "categories=Generic Models" --negative-set "name=Taken name" group-elements < /dev/null`.
+   **PASS:** positive `grouped` 2 or more, `groupName` "Bracket parts", rolled back; negative `refused` true,
+   "Taken name" named, `groupId` null, `grouped` 0. **FAIL:** a "Group 1" left behind. If `select-in-region`
+   finds no forms, select C and D by hand and leave the four region values out.
+3. **CT3 to CT6.** The CT1 line with `name=` empty, then the region narrowed to C (`maxMm=300,100,300`), then
+   `name=Parts:A`, then `name=taken name`. **PASS/RECORD:** the table's *Look for*, one by one.
+4. **CT7, CT9, CT11 (eyes).** Read the kept "Taken name" run's `grouped` and `findings`, Revit's warnings
+   (no "group changed outside group edit mode"); after CT1 to CT6, Project Browser > Groups shows ONE group,
+   "Taken name"; Edit Group on it shows A and B. **FAIL:** "Bracket parts" or "Group 1" in the browser.
+5. **CT8 (project, test projject, Revit 2024).** The job file
+   `tools/jobs/test-projject-wall-rig-2026-09-13.yaml --only group-elements` is `1 job(s): 1 ALREADY` here (the
+   card is PROVEN), so run its values by hand, rolled back:
+   `python mcp/client/heron_bridge_client.py validate --in "test projject" --write --setup select-in-region --setup set-selection --set "minMm=-1000,-1000,-1000" --set "maxMm=9000,7000,4000" --set exact=false --set categories=Walls --set "name=" --negative-set "minMm=7500,2000,-1000" --negative-set "maxMm=8500,4000,4000" --negative-set exact=false --negative-set categories=Walls --negative-set "name=" group-elements < /dev/null`.
+   **PASS:** grouped 4 / refused false, then grouped 0 / refused true with `refusalReason` *only one element*
+   and `groupName` Revit's own on the positive.
+6. **CT12.** Revit 2020 is CT1 itself. **Revit 2027: BLOCKED** - no Revit 2025 or later on the owner's PC
+   as it stands (tools/jobs/README.md, draft-night-e).

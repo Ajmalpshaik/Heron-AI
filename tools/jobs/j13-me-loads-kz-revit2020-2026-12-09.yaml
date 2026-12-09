@@ -1,0 +1,37 @@
+# J13 - issue #999, NEEDS-CHECKING Group ME, row ME3 - REPORT_STRUCTURAL_LOADS (PROVEN, version 3) on
+# Revit 2020, a release its proof does not hold (proof: 2026-12-05, S1205 Blank, Revit 2024) - D-131.
+# Written 2026-12-09 in a cloud session with no Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch model : loads-kz (Group KZ, KZ1) under %TEMP%\heron-work - load cases DL1 and LL1, and the
+#                   load combination ULS-A = 1.2 x DL1, Ultimate, Combination, made by hand (ME1). Saved.
+#                   Never a working model.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-me-loads-kz-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-me-loads-kz-revit2020-2026-12-09.yaml --release 2020 --session <pid>
+#   Then          : python brain/heron_validate.py review report-structural-loads@2020
+#                   (sign only on the owner's word: accept report-structural-loads --release 2020)
+#
+# A read: nothing to roll back. The card takes no selection for this question, so `setup: []`.
+# The negative is a DIFFERENT VALUE (show "loads"), never an empty one. Group KZ (issue #998) may also
+# run report-structural-loads on 2020: one run record per card and release - run ONE of the two files,
+# or the second needs --replace.
+model: "loads-kz scratch project (metric structural template) with DL1, LL1 and ULS-A = 1.2 x DL1 made by hand, Revit 2020"
+
+defaults:
+  in: "loads-kz"
+
+jobs:
+  - fragment: report-structural-loads
+    expect: combinationCount
+    setup: []
+    set:
+      show: "combinations"
+    negative-set:
+      show: "loads"
+    note: >
+      ME3. Negative FIRST - show "loads": no "Load combinations" section in the report. Positive -
+      show "combinations": "Load combinations (n)" with ULS-A as "Ultimate, Combination: 1.2 x "DL1""
+      and the load usages, and no other section; combinationCount n, the same n as the dialog
+      Analyze > Load Combinations shows (the second route).

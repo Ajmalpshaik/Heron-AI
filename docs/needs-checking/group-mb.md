@@ -59,3 +59,27 @@ model. Every run below is rolled back except MB1's arrangement and MB4's one run
 | ~~**MB2**~~ | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative: changed 0, *no line pattern named "ZZZ No Such Pattern"*, the nearest real names. Positive: changed 1, `after` *projection weight 5*, every other setting as MB1 recorded; Walls' subcategories and Doors unchanged **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** `set-object-style` is PROVEN at version 1 and has not moved (proof 2026-11-13, P1102 MEP, Revit 2020, session 41776): positive Ducts projection weight 5 to 6, `changed 1`; negative category `Zz No Such`, `changed 0`. The values differ from the Walls weight 5 and ZZZ pattern this item names, but it is the card's D-30 pair, run and signed. |
 | **MB3** | *Subcategories, colour, material and the refusals.* `Walls > Hidden Lines` with projectionWeight 1 and pattern `Dash`; `Walls` with colour `red` and cutWeight 4; `Generic Models` with a material the model has; `Generic Annotations` with cutWeight 3, then with a material; `Lines > Thin Lines`; `Wals`; `Walls > No Such Sub`; projectionWeight 17; colour `sky blue`; Walls with nothing else; Walls with the weight it already has | Hidden Lines alone changes, Walls keeps its row. Red reads `255,0,0` with the one-colour finding. Material named back - **record** whether Revit took it. Each refusal by name, nothing changed. The weight it already has: changed 0 |
 | **MB4** | *Kept, through `try-once`, on the modeller's yes.* MB2's positive on the saved project, "Level 1" in front | Keep or Discard. Then Manage > Object Styles shows Walls' projection weight 5: the second route |
+
+### Ready to run (2026-12-09)
+
+Written by J10 in a cloud session with no Revit - **nothing here has been run.** `set-object-style` is
+PROVEN at version 1 (Revit 2020, P1102 MEP), so these are chat checks. Ask to Keep **on**: press **Discard**
+on every MB3 box - only MB4 is kept.
+
+- **MB0 - open.** Any Revit 2020-2027: a new project from the metric Architectural template, Changes on.
+  **Pass:** the title bar names the scratch project.
+- **MB1 - arrange, keep, save.** Draw one wall and one door on Level 1 by hand, save. Type: *"List the object
+  styles of Walls, Doors."* Write every row down.
+- **MB3 - one sentence each, Discard each.** *"Set the Walls > Hidden Lines object style to projection weight
+  1 and pattern Dash."* - *"Set Walls' object style colour to red and cut weight 4."* - *"Set the material of
+  Generic Models in Object Styles to <a material in the model>."* - *"Set Generic Annotations' cut weight to
+  3."* then *"... its material to <the same material>."* - *"Set Lines > Thin Lines projection weight to 2."*
+  - *"Set Wals' projection weight to 2."* - *"Set Walls > No Such Sub projection weight to 2."* - *"Set Walls'
+  projection weight to 17."* - *"Set Walls' colour to sky blue."* - *"Change Walls' object style."* (nothing
+  else) - *"Set Walls' projection weight to <the weight MB1 wrote down>."*
+  **Pass:** Hidden Lines alone changes; red reads 255,0,0; the material named back (write whether Revit took
+  it); Wals, No Such Sub, 17, sky blue and the empty ask each refused by name with nothing changed; the
+  weight it already has: changed 0. **Fail:** a refusal that changes something, or a change to a row not asked.
+- **MB4 - kept.** Level 1 in front: *"Set Walls' projection line weight in Object Styles to 5."* Press
+  **Keep**. **Pass:** Manage > Object Styles shows Walls projection weight 5 - the second route - and one
+  Ctrl+Z puts it back.

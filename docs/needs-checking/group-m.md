@@ -35,3 +35,28 @@ Construction holds the work, and an option set can hold two complete alternative
 same shafts — and *"all ducts"* means something different in each.
 
 ---
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+M1 to M8 are answers of the read-only `revit_phases` tool, not a fragment, so no job file applies. All are
+chat questions on a **scratch copy of a real job file** with Existing and New Construction, one design
+option set with two options, and some demolished elements (`OWNER:` name the copy). Nothing changes the
+model; Ask to Keep does not matter.
+
+1. **M1.** Type: *"what phases does this model have?"* Open Manage > Phasing beside it.
+   **PASS:** every phase listed, in the dialog's order. **FAIL:** missing or reordered.
+2. **M2 and M3.** Type: *"how many elements are created in each phase, and how many have no phase?"*, then
+   *"how many elements are in this model?"* **PASS:** the phase counts plus `withNoPhase` equal
+   `placedElements`, and `placedElements` equals the element count. **FAIL:** either sum off.
+3. **M4 and M5.** Type: *"what design options does this model have, and how many elements are in each?"*
+   **PASS:** both options listed under their set, exactly one `primary`; option counts plus `inMainModel`
+   equal `placedElements`. **FAIL:** a second primary, or the sum off - record which way.
+4. **M6 and M7.** Note the active view's Phase and Phase Filter in Properties. Type: *"what phase is this
+   view on?"* Switch to a view on another phase and ask again. **PASS:** `viewPhase` and `viewPhaseFilter`
+   match Properties; on the second view `viewPhase` changes and the phase counts do not. **FAIL:** the counts
+   move.
+5. **M8.** Type: *"how many elements were demolished, by phase?"* **PASS:** `demolished` non-zero on the phase
+   they were demolished in (check one element's Phase Demolished in Properties). **FAIL:** counted on the
+   phase they were built in.
