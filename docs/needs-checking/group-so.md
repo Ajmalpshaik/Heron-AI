@@ -18,3 +18,9 @@
 | # | Check | Expected |
 |---|---|---|
 | **SO1** | Heron's Settings: **Changes on, Publish off**. In a chat, on a local copy of a scratch central: *"sync with central"*. Then, in the same chat, one ordinary PROVEN change (rename one view), and Undo it. **Negative:** the same sync asked with **Changes off** | The sync is **refused, and the refusal names the Publish switch**; Revit's Synchronize log shows **no** sync from this session; the central's file time is unchanged. The ordinary change then runs and is kept as one undo. With Changes off the sync is refused too, naming Changes. **Fail** if any sync reaches the central |
+
+### Ready to run (2026-12-09)
+
+Written by session J15 in a cloud session with no Revit. **Nothing here has run.** A local copy of a **throwaway** workshared central.
+
+- **SO1 - in a chat.** Settings: **Changes on, Publish off**. Type: *"Sync with central."* **Pass:** refused, naming the Publish switch; Collaborate > Synchronize log shows no sync; the central's file time unchanged. Then: *"Rename the view Level 1 to Level 1 SO test."* - Keep - one Ctrl+Z puts it back. **Negative:** Settings: Changes off, *"Sync with central."* - refused, naming Changes. **Fail:** any sync reaches the central.

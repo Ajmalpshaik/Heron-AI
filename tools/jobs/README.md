@@ -130,6 +130,18 @@ A job that WILL NOT RUN IN A BATCH is an ADMIN card: its dry run prints the `her
 still use with a `--release` flag (`link-family-parameter-fcu-2026-09-28`, `family-constraints-2026-10-01`,
 `family-form-links-2026-10-01`, `family-symbols-arrays-2026-10-01`, `add-family-model-text-2026-10-12`) are
 named in the group blocks.
+## The files of 2026-12-09 - issue #1004's owed checks, ready to run (J15)
+
+Written in a cloud session with **no Revit**. **NOT RUN.** Each value the model alone knows reads `FILL IN` with an
+`# OWNER:` line naming it, so `--dry-run` refuses the job until it is typed (row 5b-2155). The two release files
+run PROVEN cards as a second release ([D-131](../../docs/decisions/D-131.md)). Each group file's "Ready to run
+(2026-12-09)" block says which rows each settles.
+
+| File | Run with | Rows |
+|---|---|---|
+| [`j15-1004-release-2024-2026-12-09.yaml`](j15-1004-release-2024-2026-12-09.yaml) | `--release 2024` | CE1, CE2, CE8, CG1-CG3 |
+| [`j15-1004-release-2027-2026-12-09.yaml`](j15-1004-release-2027-2026-12-09.yaml) | `--release 2027` | CC3, CG1-CG3 |
+| [`j15-1004-import-gbxml-2026-12-09.yaml`](j15-1004-import-gbxml-2026-12-09.yaml) | plain | MM7 |
 ## The files of 2026-12-09 (J7) - owed checks of issues #980, #981 and #982
 
 Written in a cloud session with **no Revit; NOT RUN**. Every card they name is PROVEN, so each runs with

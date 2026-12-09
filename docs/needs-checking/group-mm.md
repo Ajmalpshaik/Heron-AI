@@ -99,6 +99,13 @@ python tools/batch-prove.py tools/jobs/j2-ready-gbxml-insert-views-revit2024-202
 ```
 
 **Look at:** the negative's refusal, then the positive's `imported` and the counts by category. **The answer first:** did Revit run the import inside Heron's transaction at all? A refusal saying it cannot is the result row 5b-1452 waits on (the card is then retired) - write it in MM7, not as a failed job.
+Written by session J15 in a cloud session with no Revit. **Nothing here has run.** Any one release 2020-2027, the scratch files MM0 names.
+
+- **MM0, MM1 - by hand.** As the rows say. Write the three dialogs down by eye before anything runs.
+- **MM2, MM4, MM6 - chat, the cards are PROVEN.** *"Show the duct settings."* - every value = MM1's record (MM2). *"Show the energy settings."* - write the glazing percentage beside the dialog's (MM4, row 5b-1450). *"Create the energy model."* **Keep**, then the same again - write down rebuilt in place, replaced, or a second model (MM6, row 5b-1451).
+- **MM3, MM5 - commands, Admin on in Settings.** Exactly the `validate` lines in the rows (negative first). **Pass:** negatives `changed 0` with the names/choices refused; positives `changed 1`. Record 5 mm, 1.25 kg/m3, 40% glazing as the dialog shows them.
+- **MM7 - job file.** Type the two paths, then `python tools/batch-prove.py tools/jobs/j15-1004-import-gbxml-2026-12-09.yaml --dry-run`, then with `--session <pid>`. (The older `mechanical-energy-gbxml-mm-2026-11-02.yaml` names a user `you` in its paths.) **Pass:** negative refused, positive `imported` by category. Record whether the import ran inside the transaction (5b-1452).
+- **MM8 - by hand.** The four dialogs on copies of the same files; same values and counts; one Ctrl+Z per Heron run.
 
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
 
