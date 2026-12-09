@@ -1,0 +1,40 @@
+# NEEDS-CHECKING Group BR, rows BR1 and BR6 on Revit 2020 (issue #977) -
+# PLACE_FAMILY_INSTANCES (v9, took place-nested-family on 2026-11-01), PROVEN on
+# Revit 2024 only, proved again on 2020 (D-131). BR2 and BR3 are already proven
+# on 2020 by their cards (lock-nested-family-to-planes, link-family-parameter),
+# so a 2020 run of them would be ALREADY - BR6's look at them is by chat, in the
+# group file's "Ready to run (2026-12-09)" block.
+#
+#     python tools/batch-prove.py tools/jobs/nested-family-br-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/nested-family-br-revit2020-2026-12-09.yaml --release 2020
+#
+# Written 2026-12-09 in a cloud session with NO Revit. NOT RUN.
+#
+# REVIT 2020. The same arrangement as the 2024 file, made again in Revit 2020:
+# Group BM's "Heron Family Constraints Test" with the Work Plane-Based
+# "Heron Nested Box" (type "300") LOADED - it need not be placed for this file.
+# `write: true`: both legs ROLLED BACK. LOOK at the family afterwards anyway.
+#
+# BR5 (a LEVEL-BASED nested family, expected REFUSED on 2020) is a record by
+# chat, not a proof - see the group file.
+
+model: Heron Family Constraints Test (Group BM's arrangement + Heron Nested Box loaded), Revit 2020
+
+defaults:
+  in: "Heron Family Constraints Test"
+  write: true
+
+jobs:
+  - fragment: place-family-instances
+    expect: instanceId
+    set:
+      symbol: "Heron Nested Box : 300"
+      points: "0,0,0"
+      level: "Ref. Level"
+    negative-set:
+      symbol: "Heron Nested Box : 300"
+      points: "0,0,300"
+      level: "Ref. Level"
+    note: >
+      Positive: one copy placed at the origin on Ref. Level, its id given back and
+      read back there. Negative (BR1): 300 mm off the plane - refused, nothing placed.
