@@ -5,6 +5,34 @@ the five rules, are in [`.claude/skills/fragment-proving/SKILL.md`](../../.claud
 the runner is [`tools/batch-prove.py`](../batch-prove.py) and the skeleton writer
 [`tools/generate-jobs.py`](../generate-jobs.py) ([`tools/README.md`](../README.md) has both).
 
+## The files of 2026-12-09 (J8) - owed Revit checks of issues #983, #984 and #985
+
+Written in a cloud session with **no Revit; NOT RUN.** Each answers rows of one NEEDS-CHECKING group; that
+group's **"Ready to run (2026-12-09)"** block gives the exact command, the `--release` it needs, and the rows
+that need the chat or the owner's eyes instead. Most cards here are PROVEN on one release, so a file runs as a
+release proof (`--release <year>`) - on the proof's own release it reads `ALREADY`. A value marked `# OWNER:`
+or `FILL IN` is the model's own and is refused until typed in.
+
+| File | Issue | Group (rows) | Card |
+|---|---|---|---|
+| [`j8-hz-write-element-parameters-revit2020-2026-12-09.yaml`](j8-hz-write-element-parameters-revit2020-2026-12-09.yaml) | #983 | HZ (HZ1, HZ2) | `write-element-parameters` |
+| [`j8-hz-set-parameter-values-by-id-release2020-2026-12-09.yaml`](j8-hz-set-parameter-values-by-id-release2020-2026-12-09.yaml) | #983 | HZ (HZ4, HZ6) | `set-parameter-values-by-id` |
+| [`j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml`](j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml) | #983 | DE (DE8) | `add-family-parameters` (ADMIN: prints its `validate` line) |
+| [`j8-df8-create-shared-revit2024-2027-2026-12-09.yaml`](j8-df8-create-shared-revit2024-2027-2026-12-09.yaml) | #983 | DF (DF8) | `add-family-parameters` (ADMIN: prints its `validate` line) |
+| [`j8-ay-offset-tags-revit2024-2026-12-09.yaml`](j8-ay-offset-tags-revit2024-2026-12-09.yaml) | #984 | AY (AY1) | `offset-tags-from-host` |
+| [`j8-dg-copy-tags-revit2024-2027-2026-12-09.yaml`](j8-dg-copy-tags-revit2024-2027-2026-12-09.yaml) | #984 | DG (DG7) | `copy-tags-to-replacements` |
+| [`j8-eg-offset-tags-turn-revit2020-2026-12-09.yaml`](j8-eg-offset-tags-turn-revit2020-2026-12-09.yaml) | #984 | EG (EG1-EG3) | `offset-tags-from-host` |
+| [`j8-ij-copy-labels-revit2020-2026-12-09.yaml`](j8-ij-copy-labels-revit2020-2026-12-09.yaml) | #984 | IJ (IJ8, IJ10) | `copy-elements-between-documents` |
+| [`j8-ij-labels-revit2027-2026-12-09.yaml`](j8-ij-labels-revit2027-2026-12-09.yaml) | #984 | IJ (IJ3, IJ11) | `report-family-labels`, `set-family-label-layout` |
+| [`j8-mc-beam-annotations-revit2024-2026-12-09.yaml`](j8-mc-beam-annotations-revit2024-2026-12-09.yaml) | #984 | MC (MC3) | `add-beam-annotations` |
+| [`j8-fd8-note-format-v10-2026-12-09.yaml`](j8-fd8-note-format-v10-2026-12-09.yaml) | #985 | FD (FD8) | `edit-text-values` |
+| [`j8-dl-gap-fill-annotation-2026-12-09.yaml`](j8-dl-gap-fill-annotation-2026-12-09.yaml) | #985 | DL (DL2, DL8, DL10) | eight annotation cards (`edit-text-values` and others) |
+| [`j8-kt-spot-coordinates-revit2024-2026-12-09.yaml`](j8-kt-spot-coordinates-revit2024-2026-12-09.yaml) | #985 | KT (KT3) | `add-spot-coordinates` |
+| [`j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml`](j8-ef5-linear-dimension-grids-revit2024-2026-12-09.yaml) | #985 | EF (EF5) | `create-linear-dimension` |
+
+Older files these groups reuse are named in each group's block. Eight older files name a retired card and
+are replaced here - [row 5b-2216](../../docs/fragment-issues/row-5b-2216.md), issue #950.
+
 ## The files of 2026-12-09 - owed checks of issues #972 to #975, on another release
 
 Written in a cloud session with **no Revit; NOT RUN**. Every card in them is PROVEN on another release, so
@@ -78,7 +106,6 @@ file under [`docs/needs-checking/`](../../docs/needs-checking/). `--dry-run` on 
 | [`j7-di-same-name-pair-revit2024-2026-12-09.yaml`](j7-di-same-name-pair-revit2024-2026-12-09.yaml) | 2024, 2027 | DI |
 | [`j7-dw-keyed-rooms-revit2027-2026-12-09.yaml`](j7-dw-keyed-rooms-revit2027-2026-12-09.yaml) | 2027 | DW |
 | [`j7-ek-link-ids-revit2024-2026-12-09.yaml`](j7-ek-link-ids-revit2024-2026-12-09.yaml) | 2024, 2027 | EK |
-
 ## The files of 2026-12-09 (session J20) - owed checks on cards already PROVEN
 
 Written in a cloud session with **no Revit; NOT RUN.** Each card is PROVEN on one release, so each file runs on
