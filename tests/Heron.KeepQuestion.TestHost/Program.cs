@@ -568,6 +568,23 @@ namespace Heron.KeepQuestion.TestHost
             Check(HeronDeleteQuestion.Ids(wall).StartsWith("Element ids: 101, 102, 201"),
                   "the ids are in the box's more half");
 
+            // ROW 5b-1831: a preview that would delete names each one, not only a count.
+            var two = new List<string>
+            {
+                HeronDeleteQuestion.OneNamed("Structural Columns", "450mm", "122477"),
+                HeronDeleteQuestion.OneNamed(null, null, "9"),
+            };
+            Check(two[0] == "Structural Columns \"450mm\" (id 122477)" && two[1] == HeronDeleteQuestion.NoCategory + " (id 9)",
+                  "row 5b-1831: one element is named by category, name and id; no name, no quotes");
+            var aheadSays = HeronDeleteQuestion.Ahead(2, "2 Structural Columns", 0, true, HeronDeleteQuestion.AheadNamed(two));
+            Check(aheadSays.Contains("They are: Structural Columns \"450mm\" (id 122477); (no category) (id 9).")
+                  && HeronDeleteQuestion.Ahead(2, "2 Structural Columns", 0, true) == HeronDeleteQuestion.Ahead(2, "2 Structural Columns", 0, true, ""),
+                  "row 5b-1831: the preview's sentence says which elements, and reads as before with none named");
+            var fifty = Enumerable.Range(1, 50).Select(n => HeronDeleteQuestion.OneNamed("Walls", null, n.ToString())).ToList();
+            Check(HeronDeleteQuestion.AheadNamed(fifty).EndsWith("; and 10 elements more")
+                  && HeronDeleteQuestion.AheadNamed(new List<string>()) == "",
+                  "row 5b-1831: above the box's id cap the rest are counted, never dropped");
+
             Console.WriteLine();
             Console.WriteLine("14. the same-set rule: the second run is kept only if it deletes what was shown");
             Check(HeronDeleteQuestion.Differs(new[] { "1", "2", "3" }, new[] { "3", "2", "1" }) == null,

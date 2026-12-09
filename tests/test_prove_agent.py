@@ -436,6 +436,12 @@ def main():
     section_14(tool)
 
     print()
+    print("15. A WHOLE-MODEL AGENT CAN BE TRACKED ON A THIRD MODEL")
+    print("    Row 5b-2195, NEEDS-CHECKING U6: `track --third` runs the same")
+    print("    operation on a third model and reads it against both others.")
+    section_15(tool)
+
+    print()
     if FAILURES:
         print("FAILED - %d check(s):" % len(FAILURES))
         for line in FAILURES:
@@ -708,6 +714,74 @@ def section_14(tool):
         code, said = quiet(tool.cmd_check, None)
         check(code == 1 and "ZZZ-Third.cs" in said,
               "a third file claiming the agent stales it, and is named")
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+
+
+class _Model(object):
+    """One Revit session with one model open, for cmd_track."""
+
+    def __init__(self, pid, document, answer):
+        self.pid, self.document, self.answer = pid, document, answer
+        self.revit_version = "2024"
+
+    def request(self, op, op_args=None, **_kw):
+        if op == "count_elements":
+            return {"ok": True, "document": self.document, "count": 10}
+        return dict(self.answer, ok=True, document=self.document)
+
+
+def track(tool, models, third=True):
+    """Run cmd_track on stub sessions; (exit, draft or None, what it said)."""
+    was = tool.bridges
+    tool.bridges = lambda client_id=None: list(models)
+    try:
+        code, said = quiet(tool.cmd_track, types.SimpleNamespace(
+            agent=AGENT, operation="list_levels", first="1", second="2",
+            third="3" if third else None, arg=[], client_id=None))
+    finally:
+        tool.bridges = was
+    path = tool.draft_path(AGENT)
+    draft = tool.read_yaml(path) if os.path.exists(path) else None
+    if os.path.exists(path):
+        os.remove(path)
+    return code, draft, said
+
+
+def section_15(tool):
+    home = tree(tool)
+    try:
+        three = [_Model("1", "A", {"levelCount": 2}),
+                 _Model("2", "B", {"levelCount": 5}),
+                 _Model("3", "C", {"levelCount": 9})]
+        code, draft, _ = track(tool, three)
+        check(code == 0 and draft is not None, "three models are tracked")
+        draft = draft or {}
+        check("session 3" in str(draft.get("third_model")),
+              "the draft names the third model")
+        check("2 -> 9" in str(draft.get("moved_first_third"))
+              and "5 -> 9" in str(draft.get("moved_second_third")),
+              "and what moved against the first and against the second")
+        check(not any("THIRD MODEL DID NOT MOVE" in g
+                      for g in draft.get("gaps") or []),
+              "an answer that moves on all three carries no third-model gap")
+
+        # NEGATIVE: the third model answers as a copy of the first.
+        copy = [three[0], three[1], _Model("3", "C", {"levelCount": 2})]
+        code, draft, _ = track(tool, copy)
+        check(code == 0 and any("THIRD MODEL DID NOT MOVE" in g
+                                for g in (draft or {}).get("gaps") or []),
+              "a third model answering like the first is a gap, not a pass")
+
+        same = [three[0], three[1], _Model("3", "A", {"levelCount": 9})]
+        code, draft, said = track(tool, same)
+        check(code == 1 and draft is None and "SAME model" in said,
+              "a third session with the first one's model is refused")
+
+        code, draft, _ = track(tool, three[:2], third=False)
+        check(code == 0 and draft is not None
+              and "third_model" not in draft,
+              "without --third, track drafts two models as it did")
     finally:
         shutil.rmtree(home, ignore_errors=True)
 

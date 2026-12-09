@@ -632,6 +632,20 @@ namespace Heron.Revit.Addin
             private static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
         }
 
+        /// <summary>An element's own name, or null. Never throws - row 5b-1831.</summary>
+        private static string NameOf(Document doc, ElementId id)
+        {
+            try
+            {
+                var element = doc.GetElement(id);
+                return element == null ? null : element.Name;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
         /// <summary>Is the element in the model now? Never throws.</summary>
         private static bool InModel(Document doc, ElementId id)
         {
@@ -693,23 +707,29 @@ namespace Heron.Revit.Addin
 
             var byCategory = new SortedDictionary<string, int>(StringComparer.Ordinal);
             var madeAndGone = 0;
+            // ROW 5b-1831: each one by name and id as well, so the preview
+            // says WHICH elements, not only how many of what.
+            var each = new List<string>();
             foreach (var id in ahead)
             {
                 if (!InModel(doc, id)) { madeAndGone++; continue; }
                 var listed = ListedAs(doc, id);
                 int had;
                 byCategory[listed] = byCategory.TryGetValue(listed, out had) ? had + 1 : 1;
+                each.Add(HeronDeleteQuestion.OneNamed(listed, NameOf(doc, id), id.ToString()));
             }
             var parts = byCategory.OrderByDescending(pair => pair.Value)
                                   .Select(pair => pair.Value.ToString("N0", CultureInfo.InvariantCulture)
                                                   + " " + pair.Key)
                                   .ToList();
             var categories = string.Join(", ", parts);
-            var says = HeronDeleteQuestion.Ahead(ahead.Count, categories, madeAndGone, asksInRevit);
+            var named = HeronDeleteQuestion.AheadNamed(each);
+            var says = HeronDeleteQuestion.Ahead(ahead.Count, categories, madeAndGone, asksInRevit, named);
 
             return answer.Substring(0, answer.Length - 1)
                  + "," + Json.Num("deleteAhead", ahead.Count)
                  + "," + Json.Str("deleteAheadByCategory", categories)
+                 + "," + Json.Str("deleteAheadNamed", named)
                  + "," + Json.Num("deleteAheadMadeAndGone", madeAndGone)
                  + "," + Json.Str("deleteAheadSays", says) + "}";
         }
