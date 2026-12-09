@@ -67,7 +67,8 @@ positive:
       a DN100 steel pipe - Diameter 100 mm, Outside Diameter 114.3 mm in
       Properties - with no insulation, crossing one wall, allowanceMm 25
     expect: >
-      one proposal of 164 x 164 mm - 114.3 + 2 x 25 - its line saying "round
+      one proposal of 165 x 165 mm - 114.3 + 2 x 25 = 164.3, rounded UP since
+      version 6 (row 5b-2179; version 4 printed 164) - its line saying "round
       service at its outside diameter". Version 3 proposed 150 x 150. Then
       CHECK_SLEEVE_SIZE on a sleeve that size, annularClearance 25, reads "ok",
       not UNDERSIZED by 14.3
@@ -81,6 +82,17 @@ positive:
       one proposal of its Outside Diameter + 2 x 25, its line saying "round
       service at its outside diameter"; CHECK_SLEEVE_SIZE on a sleeve that
       size, annularClearance 25, reads "ok", not UNDERSIZED
+
+  # VERSION 6, added 2026-12-09 - row 5b-2179, issue #1828. NOT RUN - Group
+  # QY. FAILS on version 5, which printed the size rounded to the nearest mm.
+  - given: >
+      a 2-inch Rigid Metal Conduit - Outside Diameter 60.3 mm - with no
+      insulation, crossing one wall, allowanceMm 25
+    expect: >
+      one proposal of 111 x 111 mm - 60.3 + 2 x 25 = 110.3, rounded UP. Version
+      5 printed 110 x 110. Then CHECK_SLEEVE_SIZE on a 111 mm sleeve round it,
+      annularClearance 25, reads "ok" - a 110 mm sleeve, the old printed size,
+      reads UNDERSIZED by 0.3, which is the defect this case guards
 
 negative:
   - given: a model where no service crosses any host
@@ -180,6 +192,15 @@ negative:
     expect: >
       exactly version 4's sizes - the pipe at its Outside Diameter, the ducts
       unchanged. A pipe's built-in is still read first, and a duct has neither
+
+  # VERSION 6, added 2026-12-09 - row 5b-2179. NOT RUN - Group QY.
+  - given: >
+      the 400 x 250 duct of the first positive case, no insulation, allowanceMm
+      50
+    expect: >
+      500 x 350 mm exactly - NOT 501 x 351. A size that is already a whole
+      millimetre is not pushed up by the feet-to-millimetre conversion; only a
+      fraction rounds up
 
 second_route:
   - >

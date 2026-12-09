@@ -40,62 +40,80 @@ version: 5
 source: OFFICIAL
 risk: READ
 
+# THE LONG PURPOSE, KEPT WORD FOR WORD - moved out of `purpose` on
+# 2026-12-09 (owner's answer to Q-108, issue #1625; issue #1422): the search
+# reads `purpose`, and about 580 words spread this card so thin that the
+# owner's own connector questions reached a write. What the card does and its
+# limits are in the short purpose below; the detail is here, for whoever
+# reads the card.
+#
+# Lists every MEP connector on the given elements - domain and, on a duct or
+# pipe connector, its system classification (Supply Air, Return Air and the
+# rest) or on an electrical one its electrical system type (Power Balanced and
+# the rest), shape, size, where it sits and which way it faces - and, for each
+# one, the elements REALLY joined to it. Read-only.
+#
+# **THE WHOLE LIST ALSO COMES BACK AS ONE LINE OF TEXT**, `connectorSummary`,
+# because a chat is sent only how many entries a dictionary holds: through a
+# chat this answered `connectorFacts 1 entry(ies)` and nothing else (Project1,
+# Revit 2024, 2026-09-23). It stops after 50 connectors, at a whole element,
+# and says how many it left out.
+#
+# **`IsConnected` IS AN INTENT FLAG, NOT A FACT, AND IT HAS BEEN WRONG IN A
+# REAL MODEL.** A connector can report `true` with nothing physically joined to
+# it, and a run traced from that flag comes back complete while the air stops
+# at a gap. So the flag is read and reported, and it is never what decides:
+# the partners come from walking `AllRefs` and keeping only refs owned by
+# ANOTHER element. Where the two disagree the element is named in
+# `flagDisagrees`, which is the finding, not a footnote.
+#
+# **A SYSTEM IS NOT A PARTNER.** `AllRefs` also carries the logical MEP system
+# the connector belongs to. Counting that as a connection makes every connector
+# on a named system look joined, which is the exact failure the flag already
+# causes - so refs owned by an `MEPSystem`, and refs back to the element
+# itself, are dropped before anything is counted.
+#
+# **IT IS THE LOOK BEFORE THE DRAW.** Before a duct can be run off a spigot,
+# four things have to be known and only one of them is in a schedule: is there
+# a connector, what domain and size is it, which way does it face, and is it
+# already taken. That is this fragment, and the direction is why it exists in
+# geometry rather than as a count - a spigot facing into the wall is a
+# different job from one facing the corridor.
+#
+# Positions and sizes are handed on in Revit's internal feet, not millimetres
+# (D-20 keeps the conversion at the edge, where the user is).
+#
+# **VERSION 3 (2026-11-01): EVERY JOINT ON A PLACED FAMILY IS GRADED TOO** -
+# CHECK_EQUIPMENT_CONNECTORS's job, merged here. On each family instance -
+# equipment, terminal, fixture, fitting - every connector is compared with
+# what is really joined to it: the *"the AHU has a 600x400 supply spigot and
+# somebody ran 400x300 off it"* defect, which Revit builds with a transition
+# and nobody sees until the airflow does not arrive. A pipe on a duct spigot
+# is a DOMAIN MISMATCH, its own class - usually the wrong family was placed; a
+# round-to-rectangular joint is a SHAPE CHANGE, said rather than measured;
+# same shape is compared diameter to diameter, or width and height, within
+# `sizeTolerance` in millimetres. `mismatched` names each element with a
+# domain or size mismatch; `unconnectedSpigots` counts the spigots with
+# nothing physically plugged in - usually the bigger finding, a gap no clash
+# test and no connectivity walk flags. Sizes are what the FAMILY declares, and
+# `findings` says so: check the first unit of each type against its datasheet
+# once. The partner is the physical one the description uses - never the
+# logical system, never the flag - which that card's grading did not do.
+#
+# ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
 purpose: >
-  Lists every MEP connector on the given elements - domain and, on a duct or
-  pipe connector, its system classification (Supply Air, Return Air and the
-  rest) or on an electrical one its electrical system type (Power Balanced and
-  the rest), shape, size, where it sits and which way it faces - and, for each
-  one, the elements REALLY joined to it. Read-only.
-
-  **THE WHOLE LIST ALSO COMES BACK AS ONE LINE OF TEXT**, `connectorSummary`,
-  because a chat is sent only how many entries a dictionary holds: through a
-  chat this answered `connectorFacts 1 entry(ies)` and nothing else (Project1,
-  Revit 2024, 2026-09-23). It stops after 50 connectors, at a whole element,
-  and says how many it left out.
-
-  **`IsConnected` IS AN INTENT FLAG, NOT A FACT, AND IT HAS BEEN WRONG IN A
-  REAL MODEL.** A connector can report `true` with nothing physically joined to
-  it, and a run traced from that flag comes back complete while the air stops
-  at a gap. So the flag is read and reported, and it is never what decides:
-  the partners come from walking `AllRefs` and keeping only refs owned by
-  ANOTHER element. Where the two disagree the element is named in
-  `flagDisagrees`, which is the finding, not a footnote.
-
-  **A SYSTEM IS NOT A PARTNER.** `AllRefs` also carries the logical MEP system
-  the connector belongs to. Counting that as a connection makes every connector
-  on a named system look joined, which is the exact failure the flag already
-  causes - so refs owned by an `MEPSystem`, and refs back to the element
-  itself, are dropped before anything is counted.
-
-  **IT IS THE LOOK BEFORE THE DRAW.** Before a duct can be run off a spigot,
-  four things have to be known and only one of them is in a schedule: is there
-  a connector, what domain and size is it, which way does it face, and is it
-  already taken. That is this fragment, and the direction is why it exists in
-  geometry rather than as a count - a spigot facing into the wall is a
-  different job from one facing the corridor.
-
-  Positions and sizes are handed on in Revit's internal feet, not millimetres
-  (D-20 keeps the conversion at the edge, where the user is).
-
-  **VERSION 3 (2026-11-01): EVERY JOINT ON A PLACED FAMILY IS GRADED TOO** -
-  CHECK_EQUIPMENT_CONNECTORS's job, merged here. On each family instance -
-  equipment, terminal, fixture, fitting - every connector is compared with
-  what is really joined to it: the *"the AHU has a 600x400 supply spigot and
-  somebody ran 400x300 off it"* defect, which Revit builds with a transition
-  and nobody sees until the airflow does not arrive. A pipe on a duct spigot
-  is a DOMAIN MISMATCH, its own class - usually the wrong family was placed; a
-  round-to-rectangular joint is a SHAPE CHANGE, said rather than measured;
-  same shape is compared diameter to diameter, or width and height, within
-  `sizeTolerance` in millimetres. `mismatched` names each element with a
-  domain or size mismatch; `unconnectedSpigots` counts the spigots with
-  nothing physically plugged in - usually the bigger finding, a gap no clash
-  test and no connectivity walk flags. Sizes are what the FAMILY declares, and
-  `findings` says so: check the first unit of each type against its datasheet
-  once. The partner is the physical one the description uses - never the
-  logical system, never the flag - which that card's grading did not do.
-
-  ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
-
+  Lists the connectors on the given elements in the model - ducts, pipes,
+  duct accessories, fittings, terminals and equipment: for each one its domain
+  and system (Supply Air, Return Air, Power Balanced and the rest), its shape
+  (round, rectangular or oval), size, where it sits and which way it faces, and
+  what is really plugged into it. Says which are open with nothing joined, and
+  where Revit's own flag disagrees - that flag has been wrong in a real model,
+  so the partners decide, never the flag, and a system is never counted as a
+  partner. It is the look before the draw: before a duct is run off a spigot.
+  On a placed family it grades each joint: a pipe on a duct spigot, a
+  round-to-rectangular change, or a size that does not match its spigot, which
+  nobody sees until the airflow does not arrive - sizes as the family declares
+  them. It only reads.
 contract:
   needs:
     - name: elements
