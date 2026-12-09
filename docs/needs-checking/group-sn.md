@@ -42,6 +42,18 @@ up to `main` first. A result goes in the results table below and on the row it a
 | **SN3** | *Row 5b-1749 on Revit 2024 - which read throws on Glass.* A fresh project from `English\DefaultMetric.rte`, as `ny-scratch` was. Run each line on its own and write down which threw: **(a)** `fragment list-materials --set "namePattern=Glass" --set "withAllTabs=true"` - the row's own call again, to see whether it repeats; **(b)** `--set "namePattern=Glass" --set "withAssets=true"` alone; **(c)** `--set "namePattern=Glass" --set "withTextures=true"` alone; **(d)** `--set "namePattern=Glass, Clear Glazing" --set "withAllTabs=true"`. If (a) threw and Revit is still up, run (a) on `namePattern=Default` too. **Negative:** `--set "namePattern=Glass"` with every flag left out | **(a)** threw again, or did not - a throw that does not repeat is written as such, and the row says the read is not reproducible. If it repeats: **(b)** throws - the physical or thermal parameter read is the line; **(c)** throws - the appearance asset read; **neither** - the Identity, Graphics or Generic diffuse read inside `withAllTabs` alone, by elimination. **(d)** says whether it is the one material. **Negative:** answers 1 material, *Glass* (id 26), no throw, as on 2026-11-16 |
 | **SN4** | *Row 5b-1404 on Revit 2020 - which read throws on the concretes.* *P1102 MEP* (`%TEMP%\heron-work\prove-1102`, a scratch copy of Revit 2020's `rme_advanced_sample_project.rvt`). SN3's lines (a)-(c) with `namePattern=*Concrete*`; then the leg that threw, once per material it listed with `withAllTabs=false`, `namePattern` set to that one material's exact name, until one throws. **Negative:** `--set "namePattern=*Concrete*"`, every flag left out | The leg that throws and the one material it throws on, named. If (a) does not throw again, that is written down and the row says the crash is not reproducible on 2020 either. **Negative:** answers the concretes' count, no throw |
 
+**2026-12-09 (session K17, a cloud session with no Revit) - a guard, NOT RUN IN REVIT.** `LIST_MATERIALS` version 8
+(DRAFT) reads every tab - identity, graphics, appearance, physical, thermal, textures - one material at a time
+under a guard. A read that throws is marked `<tab> NOT READ - Revit threw: ...` on its line and named, material and
+tab, in a finding; after a protected-memory error nothing more is read beyond names, classes and ids, and the
+answer says so. So **SN3 (a) and SN4 (a) alone now name the leg and the material** - the finding line is the
+answer - and the list still arrives. The cause is still not known: the guard is not the repair. Pass for the
+re-proof (SN5): SN3's negative as written, and (a) answering a list with any throw named, not a whole-call throw.
+
+| Row | What to check | Pass when |
+|---|---|---|
+| **SN5** | *`LIST_MATERIALS` v8 re-proof.* Run SN3 (a) on Revit 2024 and SN4 (a) on Revit 2020 as written above, then `--set "namePattern=*" --set "withAllTabs=true"` on *P1102 MEP*. **Negative:** `--set "namePattern=ZZZ*" --set "withAllTabs=true"` | The list arrives every time. A throw, if one repeats, is a finding naming material and tab - write it down here and on rows 5b-1749 / 5b-1404 as the cause's location. No throw anywhere: written as "did not repeat". Revit still answering after. **Negative:** `materialCount` 0, no NOT READ line |
+
 **When it has run:** a result that names the line or the shape is the repair's input, and the repair is a code fix
 that sends `LIST_MATERIALS` (PROVEN) back to DRAFT with its version raised - the owner's standing word (Group OU,
 2026-11-20) is that a real defect in a PROVEN tool is fixed even so.

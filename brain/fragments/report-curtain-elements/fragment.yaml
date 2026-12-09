@@ -322,3 +322,9 @@ utterances:
   # ADDED 2026-12-03, row 5b-2028 (issue #1365). A question listing the
   # curtain systems reached RUN_SYSTEMS_ANALYSIS, a write, on lexical.
   - break down these curtain systems face by face
+  # ADDED 2026-12-09, row 5b-2028 (issue #956), session K10: "count the
+  # panels on the selected curtain system" reached SET_CURTAIN_PANEL_TYPE,
+  # a write - the word "selected" pulled it. Not the frozen sentence; a
+  # count asked of a selection. Measured main against this branch, lexical,
+  # every frozen set: tests/data/routing-sentences-2026-12-09-k10.yaml.
+  - give me a count of the panels on the selected curtain wall

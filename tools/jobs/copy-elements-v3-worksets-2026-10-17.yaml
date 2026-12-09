@@ -6,6 +6,9 @@
 #     python tools/batch-prove.py tools/jobs/copy-elements-v3-worksets-2026-10-17.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/copy-elements-v3-worksets-2026-10-17.yaml
 #
+# SETUP CHAIN MOVED 2026-12-09 (row 5b-2205): select-by-level is retired, so the walls on Level 1 are now
+# chosen by filter-elements-by-category and set-selection, as copy-elements-gp-j12-2026-12-09.yaml does.
+#
 # NOT RUN. Written 2026-10-17 in a cloud session with no Revit: version 3 is
 # compiled for 2020 to 2027 and nothing more. NEVER a working model and never
 # any 4355-* model - two NEW projects, made by hand before the run, in Revit
@@ -55,13 +58,14 @@ jobs:
     write: true
     expect: [copies, onWorksets]
     setup:
-      - select-by-level
+      - filter-elements-by-category
+      - set-selection
     setup-set:
       levelId: "Level 1"
-      categories: "Walls"
+      category: "Walls"
     negative-setup-set:
       levelId: "Level 1"
-      categories: "Walls"
+      category: "Walls"
     set:
       offset: "3000,0,0"
       toLevels: ""

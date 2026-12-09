@@ -2,9 +2,17 @@
 # MEP model - PD1. Written 2026-12-09 (session J21, a cloud session with no
 # Revit). NOT RUN.
 #
-#   check-minimum-clearance   CHECK_MINIMUM_CLEARANCE   v6 (PROVEN on Revit 2024)   PD1
+#   check-minimum-clearance   CHECK_MINIMUM_CLEARANCE   v7 (DRAFT since 2026-12-09)   PD1
 #
-# WHY --release 2020: the card is PROVEN on Revit 2024 (Snowdon Towers,
+# 2026-12-09 (session K17): version 7 is row 106's fix, and the card is DRAFT,
+# so it now runs WITHOUT --release - with it, batch-prove answers NOT PROVEN.
+# The run is then version 7's proof draft as well as PD1's timing. The two
+# commands below are the ones to use; the paragraph after them is version 6's.
+#
+#     python tools/batch-prove.py tools/jobs/pd-clearance-timing-p1102-mep-revit2020-2026-12-09.yaml --dry-run
+#     Measure-Command { python tools/batch-prove.py tools/jobs/pd-clearance-timing-p1102-mep-revit2020-2026-12-09.yaml --session <pid> --log $env:TEMP\heron-work\pd\pd1.log --verbose | Out-Default }
+#
+# WAS, FOR VERSION 6 - WHY --release 2020: the card is PROVEN on Revit 2024 (Snowdon Towers,
 # 2026-12-03), so batch-prove refuses it as ALREADY without --release. Group PD
 # asks for Revit 2020 first, and a PROVEN card runs on another release only
 # under --release (D-131). The run then also leaves a release draft for 2020 -

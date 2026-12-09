@@ -84,7 +84,7 @@ DRAFT: `divide-parts` v4. DEPRECATED, so nothing to prove: `place-areas` (now `P
 `create-area-boundary-lines` (`CREATE_ROOM_SEPARATION_LINES`), `add-toposolid-subdivision`
 (`EDIT_TOPOSOLID`), `report-element-geometry` (`MEASURE_ELEMENT_VOLUME`), `report-embodied-carbon`
 (`REPORT_MATERIAL_TAKEOFF`). `gap-fill-batch-7-2026-10-12.yaml` dry-runs `14 job(s): 9 ALREADY, 5 REFUSED`
-and carries the placeholder PROJECT-TITLE - do not run it.
+and its project title and area-plan points now read FILL IN, so every job is REFUSED until the owner types them.
 
 **DQ1 and DQ2 - Revit 2024, a job file.** Build "Heron Gap Fill Batch 7 Test" as that old file's header
 says; fill the seven `# OWNER:` lines (its title, a beam type, a railing type, the .dwg path), then:

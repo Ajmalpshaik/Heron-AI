@@ -2303,7 +2303,7 @@ Other ways to ask: *"crop the view around these"* · *"set the crop region"*
 
 ### Set view filter categories
 
-**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020, 2024).
 
 **What it does:** rename existing view filters, change their rule, and tick and untick their categories.
 
@@ -2316,7 +2316,7 @@ Edits rule-based view filters already in the project - renames one, changes its 
 | **You say** | **filter names** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**categories** - a list - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""<br>**new name** - text<br>**parameter name** - text<br>**match value** - text |
 | **You get** | changed |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `SET_VIEW_FILTER_CATEGORIES` |
 
 **How to use it**
@@ -2450,7 +2450,7 @@ Other ways to ask: *"set the underlay on this plan"* · *"turn the underlay off"
 
 ### Set view work plane
 
-**Usable in a chat.** Proved on a real model on 2026-11-13 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-13 (Revit 2020, 2024).
 
 **What it does:** set a view's work plane to a named level, reference plane or grid, or show or hide it - Architecture > Work Plane > Set and Show - read back before and after.
 
@@ -2463,7 +2463,7 @@ Sets the work plane of one view - the view named, or the view in front - to a le
 | **You say** | **view** - a view, by name - resolved BY NAME in Revit; a name matching twice is refused; optional<br>**plane** - text; optional<br>**display** - text; optional |
 | **You get** | after, changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `SET_VIEW_WORK_PLANE` |
 
 **How to use it**

@@ -84,6 +84,18 @@ positive:
       it, and `ambiguous` EMPTY - the count must not turn down a name that
       occurs once
 
+  # VERSION 8 (rows 5b-1749, 5b-1404) - every tab's read guarded. Written
+  # 2026-12-09, NOT RUN. NEEDS-CHECKING Group SN, SN5.
+  - given: >
+      a fresh project from DefaultMetric.rte on Revit 2024, namePattern
+      "Glass*" and withAllTabs true - row 5b-1749's own call
+    expect: >
+      the list ARRIVES, both Glass materials on it. If a read throws again,
+      that material's line says "<tab> NOT READ - Revit threw: ..." and a
+      finding names the material and the tab; after a protected-memory error
+      the later reads say "not tried" and a finding says why. Never the whole
+      call lost to one read
+
 negative:
   - given: >
       "Heron Materials Annotation", a family new from Metric Generic

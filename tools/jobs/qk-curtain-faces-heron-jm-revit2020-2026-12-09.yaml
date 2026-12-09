@@ -19,8 +19,9 @@
 #
 # THE RUN RECORD IS KEPT PER CARD: this writes
 # brain/proof-drafts/runs/create-curtain-system@2020.json, as does
-# tools/jobs/create-curtain-system.yaml run with --release 2020 (QK8, then QK5 and QK6,
-# after QK4). Run this one FIRST, keep its --report, then the other with --replace.
+# tools/jobs/create-curtain-system.yaml (QK8) and create-curtain-system-qk5-qk6-fold-2026-12-09.yaml
+# (QK6 and QK5, after QK4), run with --release 2020. Run this one FIRST, keep its --report, then
+# the others with --replace.
 # Which leg is signed is the owner's call (Q-97).
 
 model: "Heron JM Curtain (scratch copy of Project1) with the mass Heron QK Fold, NO curtain system on it yet, Revit 2020"

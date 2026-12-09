@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -34,7 +34,20 @@ capability: CHECK_MINIMUM_CLEARANCE
 # `targets`. Version 5's proof below - PROVEN 2026-11-26 on Night Rig 1126 -
 # is kept as the record; its C# moved, so the card is DRAFT until version 6 is
 # proved on a real model (D-30), NEEDS-CHECKING Group SJ.
-version: 6
+# VERSION 7 (2026-12-09): FRAGMENT-ISSUES row 106, issue #948 - the pair loop
+# was every element against every element, with four calls into Revit and a
+# text key for each pair. Now each box's corners are read ONCE as numbers, each
+# pair is kept once by the order the sources come in rather than by a list of
+# pair keys, and a pair whose real gap is wider than the widest clearance asked
+# is counted as checked and passed before its category is read. It is still
+# every pair - not a spatial index - but each far pair costs arithmetic only.
+# What it reports is meant to be the same: same pairs, same gaps, same
+# `pairsChecked` - shown on 3,000 random cases against a model of version 6's
+# loop (a cloud session, no Revit), never on a model. Version 6's proof below -
+# PROVEN 2026-12-03 - is kept as the record; its C# moved, so the card is DRAFT
+# until version 7 is proved on a real model (D-30), NEEDS-CHECKING Group PD,
+# PD3. NOT RUN IN REVIT.
+version: 7
 source: OFFICIAL
 risk: READ
 

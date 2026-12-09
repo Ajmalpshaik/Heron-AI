@@ -14,10 +14,11 @@
 # evening the owner placed M-104 at (312, 303) mm and the other three were
 # aligned to it. So first, with the test copy in front:
 #
-#     python mcp/client/heron_bridge_client.py validate --setup find-sheets --keep-chain --setup-set "numberOrNameContains=Level 1 -" center-viewports-on-sheets < /dev/null
+#     python mcp/client/heron_bridge_client.py validate --write --setup find-sheets --keep-chain --setup-set "numberOrNameContains=Level 1 -" center-viewports-on-sheets < /dev/null
 #
-# No `--write`, so no transaction is open, Revit refuses every move, and
-# `findings` says where each viewport is - nothing can be kept. If all four
+# With `--write` the moves run inside a transaction group and are ROLLED BACK (a
+# run without `--write` is refused for a MODIFY card since 2026-10-17, row 5b-350), and
+# `findings` says where each viewport is - nothing is kept. If all four
 # are already centred, ARRANGE IT, on the test copy only: open M-101, select
 # the viewport and drag it about 50 mm to the left. Nothing in the library
 # moves a viewport off-centre, which is why that one step is by hand. A

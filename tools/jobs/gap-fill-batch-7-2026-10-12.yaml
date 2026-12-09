@@ -28,7 +28,7 @@
 # NEVER ON A WORKING PROJECT. Two NEW SCRATCH PROJECTS on Revit 2024 first:
 #
 #   "Heron Gap Fill Batch 7 Test", from the Structural template - type its
-#   title where `in:` says PROJECT-TITLE - and in it, by hand:
+#   title where `in:` says FILL IN - and in it, by hand:
 #     - Level 1 and Level 2; two steel columns on Level 1, a beam between
 #       them on Level 2, and a second beam with one end in mid-air
 #     - one stair from Level 1 to Level 2 with no railings
@@ -45,7 +45,7 @@
 # set-family-preview-view and the CAD underlay need a FAMILY in front; they
 # are DQ rows run by hand, not jobs here.
 #
-# THE DRY RUN DOES NOT CATCH A PLACEHOLDER LEFT IN.
+# EVERY PLACEHOLDER READS FILL IN, SO THE DRY RUN SAYS REFUSED UNTIL IT IS TYPED OVER.
 #
 # `write: true` runs each leg inside a transaction group and ROLLS IT BACK.
 # Look at the model afterwards anyway - rollback has failed on this PC before
@@ -54,7 +54,7 @@
 model: two scratch projects, "Heron Gap Fill Batch 7 Test" (Structural template) and "Heron Empty Test", Revit 2024 first, then 2020 and 2027
 
 defaults:
-  in: "PROJECT-TITLE"
+  in: "FILL IN - the open project title"
 
 jobs:
   - fragment: cope-framing
@@ -110,7 +110,7 @@ jobs:
   - fragment: place-areas
     expect: areaIds
     write: true
-    set: {areaPlanName: Area Plan GIA, pointsMm: "PUT-A-POINT-IN-REGION-1; PUT-A-POINT-IN-REGION-2", names: "Office, Store", numbers: "A1, A2"}
+    set: {areaPlanName: Area Plan GIA, pointsMm: "FILL IN - a point in region 1 (mm); FILL IN - a point in region 2 (mm)", names: "Office, Store", numbers: "A1, A2"}
     negative-set: {areaPlanName: No Such Plan, pointsMm: "0,0", names: "", numbers: ""}
     note: Replace the two placeholders with a point inside each region, x,y in mm.
 

@@ -159,6 +159,44 @@ proof:
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   fingerprint: 038a30649561955a
+  releases:
+  - release: '2024'
+    date: '2026-12-09'
+    by: Ajmal PS
+    model: QY Rig 1209, Revit 2024, session 72052 - the count is NOT recorded because 1,783
+      elements was measured on ST Connector 1209, the document in front, and this ran against
+      another one (row 15)
+    positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+      the transaction group ROLLED BACK afterwards. returned count 2, created 2 item(s) [1347383,
+      1347384], culture CultureInfo, datumList Func`1, findings 2 item(s) [Made 2 of 2 reference
+      plane(s) in "Section 1" from level "Le..., Their lines run 10 m either side of the view''s
+      middle; SET_R...], grid (null), grids 1 item(s) [R1], label Func`2, level Level, levels
+      3 item(s) [Level 1, Level 2, DQ Above Walls], mm Func`2, ownName Func`2, problems 0 item(s),
+      refused (null), report Made 2 of 2 reference plane(s) in "Section 1" from level "Level
+      1", each read back: an unnamed plane 600 mm above level "Level 1" (elevation 600 mm) ||
+      an unnamed plane 1200 mm above level "Level 1" (elevation 1200 mm), skipped 0 item(s),
+      spacingMm 600, target ViewSection, tolerance 3.28083989501312E-05, wanted 2 item(s) [[,
+      600], [, 1200]]. inputs came view as given; datum as given; planes not given - "", the
+      card''s own default (optional); spacingMm as given; count as given. on QY Rig 1209'
+    negative_case: 'run with count=2, spacingMm=600, view=Section: Section 1 instead - chosen
+      because it should not contain what this fragment reports - run inside a transaction, and
+      Revit reported the transaction group ROLLED BACK afterwards. returned count 2, created
+      0 item(s), culture CultureInfo, datumList Func`1, findings 1 item(s) [No grid or level
+      was named to set the planes out from, and i...], grid (null), grids 1 item(s) [R1], label
+      Func`2, level (null), levels 3 item(s) [Level 1, Level 2, DQ Above Walls], mm Func`2,
+      ownName Func`2, problems 0 item(s), refused No grid or level was named to set the planes
+      out from, and it is never guessed. NOTHING WAS MADE. Grids in this project: R1. Levels:
+      Level 1, Level 2, DQ Above Walls., report , skipped 0 item(s), spacingMm 600, target ViewSection,
+      tolerance 3.28083989501312E-05, wanted 2 item(s) [[, 600], [, 1200]]. inputs came view
+      as given; datum not given - "", the card''s own default (optional); planes not given -
+      "", the card''s own default (optional); spacingMm as given; count as given. on QY Rig
+      1209'
+    fingerprint: 038a30649561955a
+    built_on:
+      revit_release: '2024'
+      revit_build: 24.3.60.12
+      addin_version: 0.5.0.0
+      addin_hash: 5d9ab12a362000b5
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

@@ -1,3 +1,8 @@
+# STALE 2026-12-09 - written for ADD_FAMILY_CONNECTOR version 3. The card is now
+# version 11 and DRAFT (its C# moved), so this file proves an older card than the
+# one in the library. Do not run it for a proof; the checks of Group AN (AN12 to
+# AN18) are run on the card as it is now - see docs/needs-checking/group-an.md.
+#
 # The proof of ADD_FAMILY_CONNECTOR version 3 - a connector on a face of joined
 # or cut forms - NEEDS-CHECKING Group AN, rows AN12 to AN18, FRAGMENT-ISSUES
 # row 5b-410:

@@ -283,11 +283,38 @@ def _merge(base, extra):
     return merged
 
 
+class _NoDuplicateKeys(yaml.SafeLoader):
+    """safe_load that REFUSES a mapping key written twice, at any depth.
+
+    ROW 5b-2210/2211, ISSUE #1954. PyYAML keeps the LAST of two equal keys
+    without a word: two `defaults:` blocks, and the second silently won - a dry
+    run then sent the stand-in value of the block the author thought was gone.
+    The error names the key and the line, and `read_jobs` turns it into a
+    problem, so no job is read and nothing is sent.
+    """
+
+    def construct_mapping(self, node, deep=False):
+        seen = {}
+        for key_node, value_node in node.value:
+            key = self.construct_object(key_node, deep=True)
+            try:
+                hash(key)
+            except TypeError:
+                continue
+            if key in seen:
+                raise yaml.YAMLError(
+                    "the key `%s` is written twice (line %d and line %d) - "
+                    "the second would silently win; keep one"
+                    % (key, seen[key] + 1, key_node.start_mark.line + 1))
+            seen[key] = key_node.start_mark.line
+        return super(_NoDuplicateKeys, self).construct_mapping(node, deep)
+
+
 def read_jobs(path):
     """Every job in the file, defaults folded in. Returns (jobs, problems)."""
     problems = []
     try:
-        data = yaml.safe_load(io.open(path, encoding="utf-8"))
+        data = yaml.load(io.open(path, encoding="utf-8"), Loader=_NoDuplicateKeys)
     except yaml.YAMLError as exc:
         return [], ["%s is not valid YAML: %s" % (path, str(exc).split("\n")[0])]
     except (IOError, OSError) as exc:
@@ -377,6 +404,30 @@ def retired_words(frag, step=False):
 # FILL_IN). A value still holding them was never filled - row 5b-2155.
 FILL_IN = "FILL IN"
 
+# ROW 5b-2210, ISSUE #1954. `<you>`, `<model name>`, `<id>`: an angle-bracket word
+# is a blank somebody meant to fill. A value is looked at as a whole string, so
+# `a < b` and `x<5` (no letter after the bracket, no closing one) pass.
+ANGLE_PLACEHOLDER = re.compile(r"<[A-Za-z][^<>\n]{0,40}>")
+
+# Revit's OWN names that are written in angle brackets - a real value, not a blank.
+# `<Not Shared>` is a link's location, `<Solid fill>` a fill pattern; the rest are
+# the line styles and the by-category words the model itself shows. Compared
+# without case. A bracket name Revit also uses and not listed here is refused -
+# add it with where Revit shows it.
+REVIT_ANGLE_NAMES = frozenset(name.lower() for name in (
+    "Not Shared", "Solid fill", "By Category", "Invisible lines", "Overhead",
+    "Sketch", "Room Separation", "Space Separation", "Beyond", "Hidden",
+    "Centerline", "Wide Lines", "Medium Lines", "Thin Lines", "Fine Lines",
+    "Coarse Lines", "Dash", "Dot", "Dash Dot", "Hidden Lines"))
+
+
+def has_angle_placeholder(text):
+    """True when `text` holds an angle-bracket blank that is not a Revit name."""
+    for found in ANGLE_PLACEHOLDER.finditer(str(text)):
+        if found.group(0)[1:-1].lower() not in REVIT_ANGLE_NAMES:
+            return True
+    return False
+
 
 def fill_in_refusal(job):
     """The values of this job still reading FILL IN, as one refusal - or None.
@@ -392,6 +443,10 @@ def fill_in_refusal(job):
     NOT CAUGHT: a placeholder in capitals that does not say FILL IN
     (`"LINE L1'S ID"`, `LEG-FORM-ID`) - it cannot be told from a real name.
     """
+    def blank(value):
+        text = str(value)
+        return FILL_IN in text or has_angle_placeholder(text)
+
     found = []
     for key in ("set", "negative-set", "setup-set", "negative-setup-set"):
         values = job.get(key) or {}
@@ -399,16 +454,17 @@ def fill_in_refusal(job):
             continue
         for name in sorted(values, key=str):
             value = values[name]
-            if FILL_IN in str(value):
+            if blank(value):
                 found.append("`%s` %s = %r" % (key, name, str(value)[:70]))
     for key in ("in", "negative-in"):
-        if FILL_IN in str(job.get(key) or ""):
+        if blank(job.get(key) or ""):
             found.append("`%s` = %r" % (key, str(job.get(key))[:70]))
     if not found:
         return None
-    return ("%d value(s) still read %s, so nothing is sent: %s. Type the model's own "
+    return ("%d value(s) in job `%s` still read as a blank (%s or an angle-bracket "
+            "word like <you>), so nothing is sent: %s. Type the model's own "
             "value in, or move the job to a file no run names"
-            % (len(found), FILL_IN, "; ".join(found)))
+            % (len(found), job.get("fragment"), FILL_IN, "; ".join(found)))
 
 
 def job_refusal(job, library, release=None):
@@ -1371,6 +1427,26 @@ ATTEMPTS = 25
 # other window ever is - a Keep or Discard box is a person's question, and so
 # is anything this list does not name.
 MEMORY_WARNING = "Virtual Memory - High Usage"
+
+
+# A LONG RUN FILLS REVIT'S MEMORY - row 5b-1110. About 110 jobs on one Revit
+# 2020 held 28 GB committed; the last five failed "Insufficient memory" and the
+# chat driving them crashed. Only closing Revit freed it, and what holds it is
+# not yet found (RevitFragment.MemoryNote logs it per job). Closing the memory
+# warning above lets a run go on, so the run is told before it starts. The
+# number is the row's own advice - restart every 50 to 60 jobs - not measured
+# here.
+LONG_RUN_JOBS = 50
+
+
+def long_run_advice(count):
+    """One line for a run longer than LONG_RUN_JOBS, else None."""
+    if count <= LONG_RUN_JOBS:
+        return None
+    return ("memory:    %d jobs on one Revit. A long run has filled Revit's memory "
+            "until jobs failed (row 5b-1110): restart Revit - a scratch model needs "
+            "no save - after every %d jobs, or split this job file."
+            % (count, LONG_RUN_JOBS))
 ON_WINDOWS = sys.platform == "win32"
 WM_CLOSE = 0x0010
 GW_OWNER = 4
@@ -1749,6 +1825,9 @@ def main(argv=None):
 
     print("job file:  %s" % args.jobs)
     print("jobs:      %d" % len(jobs))
+    advice = long_run_advice(len(jobs))
+    if advice:
+        print(advice)
     print("client id: %s" % env["HERON_CLIENT_ID"])
     print("session:   %s" % (args.session if args.session else
                              "NOT PINNED - whichever Revit sorts first"))

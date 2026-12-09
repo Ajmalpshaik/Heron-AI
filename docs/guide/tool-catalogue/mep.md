@@ -1600,7 +1600,7 @@ Other ways to ask: *"duct weight takeoff"* · *"what gauge is this duct"*
 
 ### Report electrical settings
 
-**Usable in a chat.** Proved on a real model on 2026-11-14 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-11-14 (Revit 2020, 2024).
 
 **What it does:** which voltages, distribution systems, wire types, load classifications, demand factors, panel schedule templates and circuit naming schemes this model has set up.
 
@@ -1613,7 +1613,7 @@ Lists the electrical settings set up in the project - the voltage types with the
 | **You say** | **show** - text; optional, left out means *all*<br>**name contains** - text; optional, left out means *none* |
 | **You get** | voltage types, distribution systems, wire types, load classifications, demand factors, panel schedule templates, circuit naming schemes, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `REPORT_ELECTRICAL_SETTINGS` |
 
 **How to use it**

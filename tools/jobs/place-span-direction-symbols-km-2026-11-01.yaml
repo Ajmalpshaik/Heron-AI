@@ -21,7 +21,7 @@
 # before the batch. Until then no type answers to the name and the run is
 # refused naming the loaded types - expected, NOT RUN.
 #
-# THE ARRANGEMENT: SELECT_BY_CATEGORY_NAME and SET_SELECTION, as Group KF -
+# THE ARRANGEMENT: FILTER_ELEMENTS_BY_CATEGORY and SET_SELECTION, as Group KF -
 # Floors in "FloorPlan: Level 1" for the positive (S1 and N2), Walls for the
 # negative (W1): a different set, not an empty one. Every write here is ROLLED
 # BACK.
@@ -31,7 +31,7 @@ model: scratch project from the metric structural template (KM1), Revit 2026 or 
 defaults:
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

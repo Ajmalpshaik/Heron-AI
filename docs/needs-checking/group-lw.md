@@ -67,7 +67,7 @@ never a working model. Every write here is ROLLED BACK unless the modeller keeps
 
 Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
 
-`cut-geometry` and `report-geometry-cuts` are PROVEN at version 1 (2026-11-17, *rig*, Revit 2024), so the 2026-11-02 file answers ALREADY on 2024. On **Revit 2020** a D-131 run is allowed - and the old file would say WOULD RUN while its element ids are the placeholders `0000001` to `0000003`, which `batch-prove` does not catch. A new file has those ids as FILL IN (4 values for the owner):
+`cut-geometry` and `report-geometry-cuts` are PROVEN at version 1 (2026-11-17, *rig*, Revit 2024), so the 2026-11-02 file answers ALREADY on 2024. On **Revit 2020** a D-131 run is allowed - and the old file's element ids now read FILL IN, so its dry run says REFUSED until they are typed. A second file has those ids as FILL IN (4 values for the owner):
 
 ```
 python tools/batch-prove.py tools/jobs/cut-geometry-lw-j12-2026-12-09.yaml --dry-run --release 2020

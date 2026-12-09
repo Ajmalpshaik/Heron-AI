@@ -523,3 +523,11 @@ utterances:
   # REPORT_TEXT_TYPES.
   - which location line
   - what function are these walls
+  # ADDED 2026-12-09 (session K12, row 5b-2188, issue #1877): questions about a
+  # wall's Structural Usage reached WRITE_ELEMENT_PARAMETERS or a structural
+  # write. Card words only; measured lexical on 5,815 sentences, origin/main
+  # 3fd458a against the branch, 0 bad. "tell me which function the selected
+  # walls are set to" was tried and dropped - it moved "what is room 101
+  # called" to DIMENSION_ROOMS, a write.
+  - is this wall bearing or non-bearing
+  - show the structural usage of the walls
