@@ -24,44 +24,56 @@ purpose: >
   Gathers the elements on electrical circuits, matched by the circuit's kind -
   power, lighting, data - or by its name, or both. With the kind "none" it
   gathers the opposite: the devices and fixtures with an electrical connector
-  that no circuit carries (version 3).
+  that no circuit carries. A circuit's elements are its loads; the panel that
+  feeds it is reported beside them, not among them, so one receptacle between
+  two panels is a right answer, not a broken one. Asking for neither a kind nor
+  a name is refused. Linked models are read only when asked for, and what they
+  hold is counted, never selected. It changes nothing.
 
-  **This is a separate fragment from SELECT_BY_MEP_SYSTEM on purpose.** A duct
-  or pipe system type is a document element with a name a project can change; an
-  electrical circuit's type is a fixed enumeration in the API. They look like
-  the same question in a modeller's words and they are read in genuinely
-  different ways, so folding them together would mean one of the two reading
-  through a mechanism that does not exist for it.
-
-  **A CIRCUIT'S ELEMENTS ARE ITS LOADS, AND THE PANEL IS NOT AMONG THEM.** This
-  was measured: a circuit plainly involving a receptacle and a panelboard
-  reported ONE element. That is Revit being correct and easy to misread -
-  everything downstream of the panel is on the circuit, the panel FEEDS it. So
-  the panels are reported separately rather than left as an apparent omission,
-  because "1 element on a circuit between two pieces of equipment" reads as a
-  broken filter.
-
-  **Kind and name both narrow, and asking for neither is refused.** Every
-  circuit in a model is a legitimate answer to no filter at all, and it is
-  almost never the question - a refusal costs one more sentence and saves
-  reading a list of everything.
-
-  **The kind is matched as text against the enumeration's own name**, so
-  "power" finds `PowerCircuit`. That is what a modeller types, and the
-  alternative is asking them to know the API's spelling.
-
-  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
-  `includeLinks` absent this answers for this model alone, exactly as
-  version 1 did. With it set, every loaded link's circuits are matched the
-  same way, and `linkedMatches` gives each link's loads, circuits and the
-  panels that feed them - the electrical model is often a link in the
-  mechanical one. `linksSearched` says how many links were read: set and 0
-  means "you asked, and none are loaded". **NOTHING FROM A LINK IS EVER
-  SELECTED OR CARRIED** - `elements` and `panels` stay this model's own;
-  the chain revives ids against this model, and a linked id that happens
-  to be in use here binds an unrelated element (FRAGMENT-ISSUES row 75).
-  Only model elements are read from a link, never its views or sheets.
-  Links nested inside a link are not read, and are counted in the answer.
+# PURPOSE AS IT READ UNTIL 2026-12-09, kept word for word as the record (row
+# 5b-2063, session K13). The purpose is routing text - the search reads every word of it - and these paragraphs read as code notes (the API's enumeration and its spelling). Nothing the card does changed.
+#
+# Gathers the elements on electrical circuits, matched by the circuit's kind -
+# power, lighting, data - or by its name, or both. With the kind "none" it
+# gathers the opposite: the devices and fixtures with an electrical connector
+# that no circuit carries (version 3).
+#
+# **This is a separate fragment from SELECT_BY_MEP_SYSTEM on purpose.** A duct
+# or pipe system type is a document element with a name a project can change; an
+# electrical circuit's type is a fixed enumeration in the API. They look like
+# the same question in a modeller's words and they are read in genuinely
+# different ways, so folding them together would mean one of the two reading
+# through a mechanism that does not exist for it.
+#
+# **A CIRCUIT'S ELEMENTS ARE ITS LOADS, AND THE PANEL IS NOT AMONG THEM.** This
+# was measured: a circuit plainly involving a receptacle and a panelboard
+# reported ONE element. That is Revit being correct and easy to misread -
+# everything downstream of the panel is on the circuit, the panel FEEDS it. So
+# the panels are reported separately rather than left as an apparent omission,
+# because "1 element on a circuit between two pieces of equipment" reads as a
+# broken filter.
+#
+# **Kind and name both narrow, and asking for neither is refused.** Every
+# circuit in a model is a legitimate answer to no filter at all, and it is
+# almost never the question - a refusal costs one more sentence and saves
+# reading a list of everything.
+#
+# **The kind is matched as text against the enumeration's own name**, so
+# "power" finds `PowerCircuit`. That is what a modeller types, and the
+# alternative is asking them to know the API's spelling.
+#
+# **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+# `includeLinks` absent this answers for this model alone, exactly as
+# version 1 did. With it set, every loaded link's circuits are matched the
+# same way, and `linkedMatches` gives each link's loads, circuits and the
+# panels that feed them - the electrical model is often a link in the
+# mechanical one. `linksSearched` says how many links were read: set and 0
+# means "you asked, and none are loaded". **NOTHING FROM A LINK IS EVER
+# SELECTED OR CARRIED** - `elements` and `panels` stay this model's own;
+# the chain revives ids against this model, and a linked id that happens
+# to be in use here binds an unrelated element (FRAGMENT-ISSUES row 75).
+# Only model elements are read from a link, never its views or sheets.
+# Links nested inside a link are not read, and are counted in the answer.
 
 # "none" SELECTS WHAT NO CIRCUIT CARRIES (version 3) - a comment, not
 # `purpose`, because `purpose` is searched, and this paragraph there took

@@ -14,50 +14,62 @@ source: OFFICIAL
 risk: READ
 
 purpose: >
-  Gathers the ducts, pipes and their fittings that belong to one MEP system -
-  either one named run, or every run of one system type - as a set the next
-  fragment can act on.
+  Picks out the ducts, pipes and their fittings on one MEP system - either one
+  named run, such as SA 1 or DXS 2, or every run of one system type, such as
+  Supply Air or Domestic Cold Water - so they can be selected, counted or
+  changed next. The modeller says which: the system name is the one run, the
+  system type is the classification several runs share, and the two answer
+  different questions. A short code matches every run that holds it - DXS finds
+  DXS 1, DXS 2 and DXS 3. Linked models are read only when asked for, and are
+  counted, never selected. It changes nothing.
 
-  **System NAME and system TYPE are different questions, and this fragment
-  makes the caller say which.** The type is the classification: Supply Air,
-  Domestic Cold Water, or whatever short code the project renamed it to. The
-  name is the particular run: `SA 1`, `DXS 2`. Several separately named systems
-  share one type, which is exactly the difference somebody is checking when
-  they ask. Guessing between them would answer a different question than the
-  one asked and look identical - the same decision READ_MEP_SYSTEM makes for a
-  single element, and CREATE_MEP_RUNS makes between tray and conduit.
-
-  **They are read from different parameters, and getting that wrong is silent.**
-  The name is on `RBS_SYSTEM_NAME_PARAM`. The type is an ElementId-valued
-  parameter pointing at the system type element, so it is read through its
-  display name - which is where a project's short code actually lives. Reading
-  the name parameter first and falling back to the type never reaches the
-  fallback, because the name parameter is present on nearly every duct and
-  pipe: the fragment then matches names while reporting types.
-
-  **The four categories are gathered in ONE pass, not united.** Uniting four
-  collectors is the obvious shape and it has a trap in it:
-  `FilteredElementCollector.UnionWith` does not carry each side's own quick
-  filters into the merged result, so an instances-only filter applied per side
-  is silently lost and TYPE elements land in the answer beside real ones -
-  measured at 52 returned where 4 were right, every extra one a type. Taking
-  all four categories in a single multi-category filter cannot have the
-  problem, so the knowledge is kept here and the hazard is not.
-
-  **Matching is a contains, because that is how these are named.** A project
-  types `DXS` and means every `DXS 1`, `DXS 2`, `DXS 3`.
-
-  **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
-  `includeLinks` absent this answers for this model alone, exactly as the
-  proof measured. With it set, every loaded link is read too and
-  `linksSearched` says how many were: set and 0 means "you asked, and none
-  are loaded", which is a different answer from host-only. The same system match runs on each link's
-  own ducts and pipes, and its matches are counted per link in
-  `linkedMatches`.
-  **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
-  revives ids against this model, and a linked id that happens to be in
-  use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
-  nested inside a link are not read, and are counted in the answer.
+# PURPOSE AS IT READ UNTIL 2026-12-09, kept word for word as the record (row
+# 5b-2063, session K13). The purpose is routing text - the search reads every word of it - and these paragraphs read as code notes (collector, parameter and id names). Nothing the card does changed.
+#
+# Gathers the ducts, pipes and their fittings that belong to one MEP system -
+# either one named run, or every run of one system type - as a set the next
+# fragment can act on.
+#
+# **System NAME and system TYPE are different questions, and this fragment
+# makes the caller say which.** The type is the classification: Supply Air,
+# Domestic Cold Water, or whatever short code the project renamed it to. The
+# name is the particular run: `SA 1`, `DXS 2`. Several separately named systems
+# share one type, which is exactly the difference somebody is checking when
+# they ask. Guessing between them would answer a different question than the
+# one asked and look identical - the same decision READ_MEP_SYSTEM makes for a
+# single element, and CREATE_MEP_RUNS makes between tray and conduit.
+#
+# **They are read from different parameters, and getting that wrong is silent.**
+# The name is on `RBS_SYSTEM_NAME_PARAM`. The type is an ElementId-valued
+# parameter pointing at the system type element, so it is read through its
+# display name - which is where a project's short code actually lives. Reading
+# the name parameter first and falling back to the type never reaches the
+# fallback, because the name parameter is present on nearly every duct and
+# pipe: the fragment then matches names while reporting types.
+#
+# **The four categories are gathered in ONE pass, not united.** Uniting four
+# collectors is the obvious shape and it has a trap in it:
+# `FilteredElementCollector.UnionWith` does not carry each side's own quick
+# filters into the merged result, so an instances-only filter applied per side
+# is silently lost and TYPE elements land in the answer beside real ones -
+# measured at 52 returned where 4 were right, every extra one a type. Taking
+# all four categories in a single multi-category filter cannot have the
+# problem, so the knowledge is kept here and the hazard is not.
+#
+# **Matching is a contains, because that is how these are named.** A project
+# types `DXS` and means every `DXS 1`, `DXS 2`, `DXS 3`.
+#
+# **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
+# `includeLinks` absent this answers for this model alone, exactly as the
+# proof measured. With it set, every loaded link is read too and
+# `linksSearched` says how many were: set and 0 means "you asked, and none
+# are loaded", which is a different answer from host-only. The same system match runs on each link's
+# own ducts and pipes, and its matches are counted per link in
+# `linkedMatches`.
+# **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
+# revives ids against this model, and a linked id that happens to be in
+# use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
+# nested inside a link are not read, and are counted in the answer.
 
 contract:
   needs:

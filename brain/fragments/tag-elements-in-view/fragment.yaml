@@ -39,74 +39,87 @@ source: OFFICIAL
 risk: MODIFY
 
 purpose: >
-  Tags a MIXED set of elements in one view - ducts get a duct tag, doors a door
-  tag, walls a wall tag - and reports what it tagged, what was already tagged,
-  and what it could not tag and why.
+  Tags a mixed set of elements in one view, each with its own kind of tag -
+  ducts get a duct tag, pipes a pipe tag, doors a door tag, walls a wall tag,
+  rooms and spaces their own - and says what it tagged, what was already
+  tagged, and what it could not tag and why. The tag family is the one this
+  project uses by default for that category, the same one Tag by Category
+  would place, unless a tag type is named; the answer says which it used. It
+  never tags an element twice: running it again says already tagged instead of
+  stacking a second tag. Tags belong to one view - an element tagged in the
+  ceiling plan is still untagged in the section, and that is correct.
 
-  THREE THINGS IT KNOWS THAT THE API WILL NOT TELL YOU, all of them the reason
-  this is a fragment rather than three lines:
-
-  **1. Which tag category tags what.** For MEP it is a fixed map carried here -
-  nothing in the API derives "a duct is tagged by a duct tag". Every other
-  category takes the tag category Revit's own names give it (OST_Doors to
-  OST_DoorTags). Rooms, spaces and zones take their own kind (version 7).
-
-  **2. The tag family must come from the project's own default, never from the
-  first one loaded.** `GetDefaultFamilyTypeId` on the tag category returns what
-  Revit's own "Tag by Category" would use - the family this project
-  standardised on. Taking the first loaded symbol instead silently produces the
-  wrong tag family on every element, and the drawing looks tagged. The order
-  here is: the caller's hint, then the project default, then first loaded - and
-  the answer SAYS which of the three it used, so a guess is never invisible.
-
-  **3. `IndependentTag.Create` DOES NOT RELIABLY HONOUR THE TYPE PASSED TO IT,
-  and it throws nothing.** Measured where this was re-authored from: 38 tags
-  created with an explicit type id all came out as the document's default type
-  instead. So every tag's type is read back after creation and corrected, and
-  the number of corrections is REPORTED rather than quietly fixed - a silent
-  correction hides an API that is not doing what it was told.
-
-  IT NEVER DOUBLE-TAGS. Existing tags in the view are read first and their
-  targets recorded, so running twice is safe and the second run says "already
-  tagged" instead of stacking a second tag - the failure that makes a drawing
-  look right on screen and print wrong.
-
-  NO DRY-RUN INPUT, DELIBERATELY. Previewing a write is the HOST's job through
-  the Step 6 preview and approval path. A second preview inside the fragment
-  would be a second mechanism that can disagree with the first about what is
-  going to happen, and the one the user approved must be the one that runs.
-
-  TAGS ARE VIEW-SPECIFIC. An element tagged in the ceiling plan is untagged in
-  the section, and that is correct Revit behaviour rather than a miss.
-
-  WHICH VIEW COMES FROM THE REQUEST, NOT FROM A FRAGMENT. The user says "tag
-  everything in THIS view", and turning that into a `View` is the host's job -
-  the same shape as `category` on a filter or the template name on
-  APPLY_VIEW_TEMPLATE. Declaring it fragment-sourced instead made the dependency
-  graph report this action as one nothing could feed, because the graph requires
-  a SINGLE producer to satisfy every fragment-sourced need and no filter
-  provides both `elements` and a `view`. That report was right about the
-  contract and is fixed here by naming the source correctly, not by working
-  around the graph.
-
-  ONE TAG TYPE ON EVERYTHING, WHEN IT IS NAMED (version 6). Given an exact tag
-  type, that type is placed on every element whatever its category - a
-  Multi-Category tag on a mixed set, or one family chosen by hand - and an
-  element is left alone only when it already carries a tag of THAT type in the
-  view. So "tag the ducts again using this tag family" adds the new family to
-  ducts tagged with another, and running it twice stacks nothing. Risers are
-  still skipped.
-
-  **ROOMS, SPACES AND HVAC ZONES ARE TAGGED WITH THEIR OWN TAGS** (version 7,
-  TAG_ROOMS merged in) - a room tag on a room, a space tag on a space, a zone
-  tag on a zone, through Revit's own calls, never an ordinary element tag.
-  The tag type is the one named, which must be of that kind or the element is
-  refused, or the project's default room, space or zone tag; it is never
-  guessed. Only in a plan of their own level: one not placed, not enclosed or
-  on another level is named, and every tag is read back.
-
-  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
-  tagging a whole view is one undo entry.
+# PURPOSE AS IT READ UNTIL 2026-12-09, kept word for word as the record (row
+# 5b-2063, session K13). The purpose is routing text - the search reads every word of it - and these paragraphs read as code notes (API calls, category and method names). Nothing the card does changed.
+#
+# Tags a MIXED set of elements in one view - ducts get a duct tag, doors a door
+# tag, walls a wall tag - and reports what it tagged, what was already tagged,
+# and what it could not tag and why.
+#
+# THREE THINGS IT KNOWS THAT THE API WILL NOT TELL YOU, all of them the reason
+# this is a fragment rather than three lines:
+#
+# **1. Which tag category tags what.** For MEP it is a fixed map carried here -
+# nothing in the API derives "a duct is tagged by a duct tag". Every other
+# category takes the tag category Revit's own names give it (OST_Doors to
+# OST_DoorTags). Rooms, spaces and zones take their own kind (version 7).
+#
+# **2. The tag family must come from the project's own default, never from the
+# first one loaded.** `GetDefaultFamilyTypeId` on the tag category returns what
+# Revit's own "Tag by Category" would use - the family this project
+# standardised on. Taking the first loaded symbol instead silently produces the
+# wrong tag family on every element, and the drawing looks tagged. The order
+# here is: the caller's hint, then the project default, then first loaded - and
+# the answer SAYS which of the three it used, so a guess is never invisible.
+#
+# **3. `IndependentTag.Create` DOES NOT RELIABLY HONOUR THE TYPE PASSED TO IT,
+# and it throws nothing.** Measured where this was re-authored from: 38 tags
+# created with an explicit type id all came out as the document's default type
+# instead. So every tag's type is read back after creation and corrected, and
+# the number of corrections is REPORTED rather than quietly fixed - a silent
+# correction hides an API that is not doing what it was told.
+#
+# IT NEVER DOUBLE-TAGS. Existing tags in the view are read first and their
+# targets recorded, so running twice is safe and the second run says "already
+# tagged" instead of stacking a second tag - the failure that makes a drawing
+# look right on screen and print wrong.
+#
+# NO DRY-RUN INPUT, DELIBERATELY. Previewing a write is the HOST's job through
+# the Step 6 preview and approval path. A second preview inside the fragment
+# would be a second mechanism that can disagree with the first about what is
+# going to happen, and the one the user approved must be the one that runs.
+#
+# TAGS ARE VIEW-SPECIFIC. An element tagged in the ceiling plan is untagged in
+# the section, and that is correct Revit behaviour rather than a miss.
+#
+# WHICH VIEW COMES FROM THE REQUEST, NOT FROM A FRAGMENT. The user says "tag
+# everything in THIS view", and turning that into a `View` is the host's job -
+# the same shape as `category` on a filter or the template name on
+# APPLY_VIEW_TEMPLATE. Declaring it fragment-sourced instead made the dependency
+# graph report this action as one nothing could feed, because the graph requires
+# a SINGLE producer to satisfy every fragment-sourced need and no filter
+# provides both `elements` and a `view`. That report was right about the
+# contract and is fixed here by naming the source correctly, not by working
+# around the graph.
+#
+# ONE TAG TYPE ON EVERYTHING, WHEN IT IS NAMED (version 6). Given an exact tag
+# type, that type is placed on every element whatever its category - a
+# Multi-Category tag on a mixed set, or one family chosen by hand - and an
+# element is left alone only when it already carries a tag of THAT type in the
+# view. So "tag the ducts again using this tag family" adds the new family to
+# ducts tagged with another, and running it twice stacks nothing. Risers are
+# still skipped.
+#
+# **ROOMS, SPACES AND HVAC ZONES ARE TAGGED WITH THEIR OWN TAGS** (version 7,
+# TAG_ROOMS merged in) - a room tag on a room, a space tag on a space, a zone
+# tag on a zone, through Revit's own calls, never an ordinary element tag.
+# The tag type is the one named, which must be of that kind or the element is
+# refused, or the project's default room, space or zone tag; it is never
+# guessed. Only in a plan of their own level: one not placed, not enclosed or
+# on another level is named, and every tag is read back.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
+# tagging a whole view is one undo entry.
 
 contract:
   needs:
