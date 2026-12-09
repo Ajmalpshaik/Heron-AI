@@ -1,0 +1,75 @@
+# NEEDS-CHECKING Group FA (GitHub issue #988) - rows FA1 and FA5 on Revit 2024, the add half of FA7, and
+# Group EA row EA3 (a set holding sheets AND views). Written 2026-12-09 in a cloud session with NO Revit.
+# NOT RUN. Nothing here is signed or promoted.
+#
+#   manage-sheet-sets   MANAGE_SHEET_SETS   FRG-SHT-015   version 5, PROVEN (2026-11-26, Night Rig 1126, Revit 2020)
+#   list-sheet-sets     LIST_SHEET_SETS     FRG-SHT-032   version 2, PROVEN (2026-10-18, Project1, Revit 2020)
+#
+# WHY A NEW FILE. manage-sheet-sets-v2-revit2020-2026-10-17.yaml selects with `list-sheets`, retired on
+# 2026-11-01, and batch-prove REFUSES it. Both cards are PROVEN on Revit 2020, so batch-prove says ALREADY
+# there; Revit 2024 is a NEW RELEASE for both (D-131) and runs with `--release 2024`, writing
+# manage-sheet-sets@2024 and list-sheet-sets@2024 - never the proofs' own records. Version 5's proof ran
+# mode CREATE only; list-sheet-sets' proof read one set of sheets and no pair of same sets. The Revit 2020
+# runs of the same rows are by-hand `validate` lines in group-fa.md's and group-ea.md's
+# "Ready to run (2026-12-09)" blocks.
+#
+# RUN j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml FIRST, then this file WITH --replace: the
+# remove file left a manage-sheet-sets@2024 record, and a real batch stops on it until --replace is given.
+#
+# MORNING-RUN NOTE
+#   Models        : "Heron Sheet Sets FA 2024" - made by hand as j9-fa-manage-sheet-sets-remove-revit2024-2026-12-09.yaml
+#                   says (sheets A101 to A105; HERON FA SET = A101, A102, Level 1 floor plan; HERON FA SHEETS
+#                   and HERON FA SHEETS COPY = A101, A102; Print Range on Current window; HERON FA SET's
+#                   order set by hand and written down - FA7).
+#                   "Heron Sheet Sets Empty 2024" - a NEW project from Revit 2024's default metric template
+#                   with NO View/Sheet Set saved, saved under exactly this title, open beside it. The
+#                   negative of list-sheet-sets (Group EA's "Heron Sheet Sets Empty", made in Revit 2024).
+#   Revit release : 2024 (pin its process id with --session)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Commands      : python tools/batch-prove.py tools/jobs/j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-fa-sheet-sets-add-and-read-revit2024-2026-12-09.yaml --release 2024 --session <the Revit 2024 pid> --replace
+#                   python brain/heron_validate.py review manage-sheet-sets@2024
+#                   python brain/heron_validate.py review list-sheet-sets@2024
+#                   (signing - `accept <card> --release 2024 --by ...` - is the owner's, by hand)
+#
+# WHAT TO READ BEYOND THE VERDICT - BATCH-PROVE CANNOT JUDGE THESE:
+#   FA1 add, positive on "HERON FA SET" (A101, A102, Level 1): changed 3, unchanged the ids of A101 and
+#     A102, memberCount 6, done true, printRange "Print range put back to Current window, as it was before."
+#   FA1 add, negative on "HERON FA NO SUCH SET": done false, changed 0, refused "No sheet set called
+#     'HERON FA NO SUCH SET'." - and File - Print offers NO set of that name afterwards: add never creates.
+#   FA7: after the run, File - Print - Select... "HERON FA SET" is back in the order you set by hand (the
+#     add was rolled back). Where the three added sheets would land is read only on a KEPT add - see the
+#     FA7 entry of the block in group-fa.md.
+#   FA5: "HERON FA SHEETS" and "HERON FA SHEETS COPY" each marked "SAME sheets and views as" the other,
+#     sameSets "HERON FA SHEETS = HERON FA SHEETS COPY", a finding "(2 sheets, 0 views each)"; "HERON FA
+#     SET" NOT in sameSets. Negative: setCount 0, sameSets empty.
+#   EA3: the row for "HERON FA SET" reads 2 sheets AND 1 view, A101 and A102 named as sheets and NOT again
+#     as views, the Level 1 plan named as a view.
+
+model: Heron Sheet Sets FA 2024 and Heron Sheet Sets Empty 2024 (scratch projects, made by hand as above), Revit 2024
+
+defaults:
+  in: "Heron Sheet Sets FA 2024"
+
+jobs:
+  - fragment: manage-sheet-sets
+    write: true
+    setup: [find-sheets]
+    keep-chain: true
+    expect: changed
+    setup-set: {numberOrNameContains: "A10"}
+    negative-setup-set: {numberOrNameContains: "A10"}
+    set: {setName: "HERON FA SET", mode: "add", newName: ""}
+    negative-set: {setName: "HERON FA NO SUCH SET", mode: "add", newName: ""}
+    note: >
+      FA1 on Revit 2024 (FA7's add). Add all five sheets to a set holding two of them and a plan: three go
+      in, two are already there. The negative names a set that does not exist, and must not make one.
+
+  - fragment: list-sheet-sets
+    negative-in: "Heron Sheet Sets Empty 2024"
+    write: false
+    setup: []
+    expect: [setCount, sameSets]
+    note: >
+      FA5 and EA3 on Revit 2024. Two sets holding the same two sheets flagged SAME, the set with the plan
+      as well not flagged and read as 2 sheets and 1 view. The negative is a project with no saved set.

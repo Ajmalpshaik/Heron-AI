@@ -1,0 +1,71 @@
+# NEEDS-CHECKING Group FC (GitHub issue #987) - rows FC1 (the D-30 positive, the legend), FC3 (the D-30
+# negative) and FC8 (FC1 and FC3 on Revit 2020 and on 2027). Written 2026-12-09 in a cloud session with NO
+# Revit. NOT RUN. Nothing here is signed or promoted.
+#
+#   place-view-on-sheet   PLACE_VIEW_ON_SHEET   FRG-VIEW-015   version 5, PROVEN (2026-11-02, Snowdon Towers
+#                         Sample Architectural, Revit 2024) - that proof placed one view with NO oldViewId
+#                         (swapped 0), so no swap has ever run
+#
+# WHY A NEW FILE. place-view-on-sheet-swap-2026-10-17.yaml was written for version 2 and names the card three
+# times (FC9's placing job, FC2's schedule, FC1's legend); a run record is kept per card and release, so
+# its three jobs replace each other, and FC9 is struck. The card is PROVEN on 2024 only, so batch-prove
+# says ALREADY there; Revit 2020 and 2027 are new releases (D-131) and run with `--release`, writing
+# place-view-on-sheet@2020 / @2027. ONE job: FC1 against FC3, the pair FC names as D-30's. The values are
+# the 2026-10-17 file's and group-fc.md's, unchanged; version 5 still takes oldViewId, views, at, and
+# sheetId optional (absent reads "none" - every sheet the old view is on). FC2, FC4 to FC7 and FC10 are
+# in group-fc.md's "Ready to run (2026-12-09)" block.
+#
+# MORNING-RUN NOTE
+#   Model         : "Heron Swap Scratch" - a SCRATCH project, NEVER the real 4355 model, made by hand in
+#                   Revit 2020 as group-fc.md's steps 1 to 7 say: sheets HSW-01 to HSW-04; legend NOTES
+#                   (a text note in it) on HSW-01 and HSW-02 with DIFFERENT viewport types (one titled, one
+#                   No Title), HSW-01's title dragged off its default place and the viewport PINNED;
+#                   AS-BUILT NOTES (Duplicate with Detailing of NOTES, text changed) on NO sheet; HSW
+#                   SCHEDULE A on HSW-03, HSW SCHEDULE B on none; HSW DRAFT A on HSW-04 (detail number 7),
+#                   HSW DRAFT B on HSW-01, HSW DRAFT C on none; saved. Step 7: before the run, snap a
+#                   detail line to the centre of NOTES's viewport on HSW-01 and on HSW-02. For 2027, open
+#                   it in Revit 2027 and Save As under the SAME title (it upgrades).
+#   Revit release : 2020 first, then 2027 (FC8)
+#   Ask to Keep   : OFF          Publish : OFF (nothing here saves)
+#   Commands      : Revit 2020 -
+#                   python tools/batch-prove.py tools/jobs/j9-fc-swap-legend-new-releases-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j9-fc-swap-legend-new-releases-2026-12-09.yaml --release 2020 --session <the Revit 2020 pid>
+#                   Revit 2027 -
+#                   python tools/batch-prove.py tools/jobs/j9-fc-swap-legend-new-releases-2026-12-09.yaml --release 2027 --session <the Revit 2027 pid>
+#                   Then per PASS: python brain/heron_validate.py review place-view-on-sheet@<release>, and
+#                   the owner's own accept --release line - nobody else signs.
+#
+# `write: true` runs both legs inside a transaction group and ROLLS THEM BACK. Afterwards open HSW-01,
+# HSW-02 and HSW-04: NOTES still on both (on the detail lines), DRAFT A still on HSW-04, DRAFT B on HSW-01.
+#
+# WHAT TO READ BEYOND THE VERDICT - batch-prove cannot judge these (FC1):
+#   - the binding note: sheetId not given - "none"
+#   - two lines in swapped, HSW-01 and HSW-02, each "'NOTES' gone, 'AS-BUILT NOTES' in its place - centre
+#     0.0 mm from the old one", each with ITS OWN sheet's viewport type; HSW-01's "pinned as before"
+#   - on 2020: "title where Revit draws a new one"; on 2027: "title position copied"
+#   - placed two ids; notDone and refused empty
+# And FC3, the negative: swapped and placed EMPTY; notDone names HSW-04 - "Revit will not put 'HSW DRAFT B'
+# here - it is on sheet HSW-01" - and "Nothing on this sheet was changed"; refused holds HSW-04's id.
+
+model: '"Heron Swap Scratch" (group-fc.md, made by hand in Revit 2020, upgraded to 2027 for FC8), Revit 2020 and 2027'
+
+defaults:
+  in: "Heron Swap Scratch"
+  write: true
+  setup: []
+
+jobs:
+  - fragment: place-view-on-sheet
+    expect: swapped
+    set:
+      oldViewId: "NOTES"
+      views: "AS-BUILT NOTES"
+      at: "0,0,0"
+    negative-set:
+      oldViewId: "HSW DRAFT A"
+      views: "HSW DRAFT B"
+      at: "0,0,0"
+    note: >
+      FC1 positive (the legend on two sheets) against FC3 negative (DRAFT B is already on HSW-01, so it
+      cannot go where DRAFT A is on HSW-04). If a name is shared with another view, write it "Legend:
+      NOTES" or "Drafting View: HSW DRAFT A" - the 2026-10-17 file's rule.
