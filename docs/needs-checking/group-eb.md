@@ -8,7 +8,7 @@
 
 ## Group EB - a wall's Base Offset read beside its level: `READ_ELEMENT_LEVEL` version 2 (2026-10-14)
 
-**Tracked as GitHub issue [#982](https://github.com/Ajmalpshaik/Heron-AI/issues/982) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Found 2026-10-14 by reading the code while fixing [row 5b-468](../fragment-issues/section-5b-rows-451-475.md),
 and fixed the same day on the owner's word. Version 1 of

@@ -7,7 +7,7 @@
 
 ## Group MW - a duct or pipe system drawn as a single-line schematic on a new drafting view, labelled with Revit's own size, flow and pressure drop: `DRAW_MEP_SCHEMATIC` (2026-11-08)
 
-**Tracked as GitHub issue [#1002](https://github.com/Ajmalpshaik/Heron-AI/issues/1002) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** MW1, MW2 and MW8 are struck: this file records *Run 2026-11-09 - MW1, MW2 and MW8 PASSED, and the card was signed by Ajmal PS* (Revit 2024, session 46948, the copy *Snowdon HVAC - schematic proof*). `draw-mep-schematic` went from version 1 to version 2 on 2026-11-20 and is DRAFT; no row below was run on version 2.
 

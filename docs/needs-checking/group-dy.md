@@ -8,7 +8,7 @@
 
 ## Group DY - a family's own subcategory given a colour, a weight and a pattern: `CREATE_LINE_STYLE` version 2, `familyCategory` (2026-10-14)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `create-line-style` moved from version 2 (when these checks were written) to version 4, PROVEN (proof 2026-11-23, `fp-scratch2`, Revit 2020). That proof made a subcategory under Reference Planes with a negative on a missing parent category; it did not run `familyCategory` on a Generic Annotation family, `updateExisting`, a Generic Model family or Revit 2024 and 2027. Each run below is asked again on version 4; DY1 (arrangement) is unchanged.
 

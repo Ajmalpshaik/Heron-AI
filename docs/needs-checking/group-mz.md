@@ -7,7 +7,7 @@
 
 ## Group MZ - rebar from a spec: the placed bars checked against the spec's confirmed values, each as meets, does not meet or not checked: `CHECK_REBAR_AGAINST_SPEC` and the `reinforce-concrete` method extended (2026-11-09)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903))).** `CHECK_REBAR_AGAINST_SPEC` is PROVEN version 1 now - signed by Ajmal PS on his word (commit fc4ddbda, 2026-11-17); its proof is Revit 2024, *struct-scratch*, session 34788: a general positive (5 checks meet on one 300 x 600 beam) and a negative of a host that is not a rebar host. It ran none of MZ2 to MZ10 - not a bar that does not meet, a layer, a lap, an anchorage, a column, a slab, a refused value, or Revit 2020 or 2025 and later - so **every MZ item is still owed**; row 5b-1489's *"then sign"* is done, its runs are not. MZ11 was re-pointed to the built-in search by D-203.
 

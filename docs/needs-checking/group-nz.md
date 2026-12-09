@@ -7,7 +7,7 @@
 
 ## Group NZ - a symbol legend: one legend component per door, window or fixture type, copied from the one the legend holds, each read back with its name beside it: `PLACE_LEGEND_COMPONENTS` (2026-11-15)
 
-**Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `place-legend-components` is PROVEN at version 1 (2026-11-26, Night Rig 1126, Revit 2020, commit fcc95933) and unchanged since the group was written: positive 3 components placed in a legend with 4 already shown, negative Casework refused (*No placed type of Casework in this model*). That is NZ2's pair in outline, on Revit 2020 and not on the Revit 2024 arrangement named; NZ3 to NZ5 were not run. Nothing is struck: NZ2 asks for Revit 2024 and its own two door types.
 

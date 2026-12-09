@@ -8,7 +8,7 @@
 
 ## Group DF - a shared parameter definition created in the shared parameter file first, then added or replaced (2026-10-12)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 On Revit 2020 the owner asked for an outdoor unit family's refrigerant connector sizes - the family
 parameters **Gas Pipe Diameter** (12.7 mm) and **Liquid Pipe Diameter** (6.35 mm) - to become shared
@@ -113,7 +113,7 @@ DE6 expected it to be allowed. Version 4 makes it work by renaming first.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J8, issue #983). Nothing here has run.* The card is now
+*Written in a cloud session with no Revit (J8, issue #907). Nothing here has run.* The card is now
 `ADD_FAMILY_PARAMETERS` version 4 (PROVEN, ADMIN); `ADD_FAMILY_SHARED_PARAMETERS` is DEPRECATED, so the job file
 named above no longer runs. DF8's is [`j8-df8-create-shared-revit2024-2027-2026-12-09.yaml`](../../tools/jobs/j8-df8-create-shared-revit2024-2027-2026-12-09.yaml).
 A fresh scratch shared parameter file per release (DF1), never the office's; set back by hand after.

@@ -8,7 +8,7 @@
 
 ## Group FA - sheet sets v2: sheets added to and taken out of an existing set, the print range put back, and two sets holding the same sheets flagged: `MANAGE_SHEET_SETS` and `LIST_SHEET_SETS` version 2 (2026-10-17)
 
-**Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `MANAGE_SHEET_SETS` moved from version 2 (when these checks were written, 2026-10-17) to version 5, now PROVEN (signed 2026-11-26, Night Rig 1126, Revit 2020, commit fcc95933). That proof ran `create` mode only - a seven-sheet set made and rolled back, and a negative with no sheets found - so add, remove, print range put back, kept add and Revit 2024 order were not covered. Every run of `manage-sheet-sets` below is asked again on version 5.
 

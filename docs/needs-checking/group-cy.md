@@ -7,7 +7,7 @@
 
 ## Group CY - every distinct date typed on the sheets, all sheets, nothing selected (2026-10-10)
 
-**Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `LIST_DATES_ON_SHEETS` was merged into `FIND_DATES_IN_VIEWS` version 2 on 2026-11-01 (commit d0d7ca68, #777) and is DEPRECATED - it has no capability to run. Its sheets-only reading now lives in `FIND_DATES_IN_VIEWS` (its `sheetsOnly` switch), PROVEN at version 2 on 2026-11-02 (Project2, Revit 2024): that proof's positive ran without `sheetsOnly` and its negative with it, so the sheets-only positive and the two arrangements below were not run on the live card. Every run below is therefore asked again of `FIND_DATES_IN_VIEWS` version 2.
 

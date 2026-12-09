@@ -8,7 +8,7 @@
 
 ## Group SR - CREATE_WORKSET_3D_VIEWS version 2 takes out a view Revit will not name and reports its workset once - BUILT, NOT RUN IN REVIT (2026-12-09)
 
-**Tracked as GitHub issue [#1858](https://github.com/Ajmalpshaik/Heron-AI/issues/1858) since 2026-12-09** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#996](https://github.com/Ajmalpshaik/Heron-AI/issues/996) since 2026-12-09** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** version 1 kept a new 3D view whose name Revit refused, under Revit's default name, and listed its
 workset both as already there and as made ([row 5b-2187](../fragment-issues/row-5b-2187.md), issue

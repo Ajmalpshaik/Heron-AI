@@ -982,7 +982,7 @@ stage.
    too ([R-26](01-requirements.md)).
 3. Publish as a GitHub release with the manifest and every product asset.
 4. **Test on a real locked-down machine**, not a developer PC. A developer PC is the one machine that
-   proves nothing about this. *(Tracked as GitHub issue [#1014](https://github.com/Ajmalpshaik/Heron-AI/issues/1014) since 2026-11-16 (WN-77).)*
+   proves nothing about this. *(Tracked as GitHub issue [#900](https://github.com/Ajmalpshaik/Heron-AI/issues/900) since 2026-11-16 (WN-77).)*
 5. Write the install instructions in the README — one documented command or one documented download.
    **Never "paste this link and let the AI run it"**; `docs/07 §1a` refuses that, and so does
    [Golden Rule 19](../../../14-golden-rules.md).

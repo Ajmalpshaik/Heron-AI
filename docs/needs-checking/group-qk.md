@@ -7,7 +7,7 @@
 
 ## Group QK - CREATE_CURTAIN_SYSTEM version 2: a curtain system on chosen mass faces - sloped, by number, all but some - never over a face already glazed - DRAFT until proved (2026-11-24)
 
-**Tracked as GitHub issue [#1272](https://github.com/Ajmalpshaik/Heron-AI/issues/1272) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#994](https://github.com/Ajmalpshaik/Heron-AI/issues/994) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
@@ -55,7 +55,7 @@ refuses the write until QK10 is signed.
 Revit 2020 first, then 2024. [`tools/jobs/create-curtain-system-qk5-qk6-fold-2026-12-09.yaml`](../../tools/jobs/create-curtain-system-qk5-qk6-fold-2026-12-09.yaml)
 is QK6 and QK5 together, once QK4 is done. The card's `tests/cases.yaml` has every case in full.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1272).** `create-curtain-system` is still DRAFT at version 2 with only version 1's proof on it; no later night run, group or commit has run it. Nothing is struck - all ten items are still owed. QK9's routing half was measured in the cloud and is written in the item; it is not a Revit check and is left for the PC.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #994).** `create-curtain-system` is still DRAFT at version 2 with only version 1's proof on it; no later night run, group or commit has run it. Nothing is struck - all ten items are still owed. QK9's routing half was measured in the cloud and is written in the item; it is not a Revit check and is left for the PC.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

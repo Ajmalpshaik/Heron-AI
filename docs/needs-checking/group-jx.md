@@ -7,7 +7,7 @@
 
 ## Group JX - insulation taken off ducts, pipes and their fittings: `REMOVE_MEP_INSULATION` (2026-11-01)
 
-**Tracked as GitHub issue [#1002](https://github.com/Ajmalpshaik/Heron-AI/issues/1002) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `remove-mep-insulation` is PROVEN at version 1 and has not moved (proof 2026-11-14, Revit 2024). JX2 and JX3 are struck as its D-30 pair; JX0 and JX1 are arrangements and stay. JX11 is already struck on main (the issue list is stale on it).
 

@@ -7,7 +7,7 @@
 
 ## Group NE - a family's 2D linked to a Yes/No by id, and an angle labelled between two planes: `LINK_FAMILY_PARAMETER` version 4 and `LABEL_FAMILY_DIMENSION` version 3 (2026-11-11)
 
-**Tracked as GitHub issue [#979](https://github.com/Ajmalpshaik/Heron-AI/issues/979) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **The versions in the heading are the ones this group was written on (2026-11-11), kept because the group index names the heading: read 2026-12-09, `LINK_FAMILY_PARAMETER` is PROVEN version 7 and `LABEL_FAMILY_DIMENSION` is PROVEN version 4.**
 

@@ -7,7 +7,7 @@
 
 ## Group CD - what the five downloaded skill files left behind: nine fragments and a recipe (2026-10-04)
 
-**Tracked as GitHub issue [#982](https://github.com/Ajmalpshaik/Heron-AI/issues/982) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Built 2026-10-04 from the study in [31 research](../31-research.md). Every one was
 DRAFT before it was touched, is DRAFT now, and compiles on 2020 to 2027. Nothing below has run in
