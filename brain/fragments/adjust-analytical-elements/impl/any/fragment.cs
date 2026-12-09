@@ -48,6 +48,8 @@ Func<XYZ, string> pt = p => p == null ? "?" : "(" + mm(p.X) + ", " + mm(p.Y) + "
 Func<string, string> quoted = n => "\"" + (n ?? "") + "\"";
 Func<Element, string> describe = e => e == null ? "?" : (e.Category == null ? "" : e.Category.Name + " ") + quoted(e.Name) + " (" + e.Id + ")";
 var tolerance = 1.0 / 304.8;
+var refusedByRevit = 0;
+var refusalKinds = new List<string>();
 var lines = new List<string>();
 var ok = true;
 
@@ -195,9 +197,23 @@ if (ok)
         }
         catch (Exception ex)
         {
-            skipped.Add("analytical element " + a.Id + " (of " + owner + ") - Revit would not change it: " + ex.Message);
+            // REVIT'S OWN REASON, NOT ITS WRAPPER (row 5b-2185). On Revit 2024 SetCurve
+            // threw for every member with only "A managed exception was thrown by Revit
+            // or by one of its external applications" - the reason, if Revit gave one,
+            // is in the inner exception, and the kind of error names what Revit checked.
+            var inner = ex.InnerException;
+            var why = (inner != null && !string.IsNullOrWhiteSpace(inner.Message) ? inner.Message : ex.Message);
+            var kind = (inner != null ? inner.GetType().Name : ex.GetType().Name);
+            refusedByRevit++;
+            if (!refusalKinds.Contains(kind)) refusalKinds.Add(kind);
+            skipped.Add("analytical element " + a.Id + " (of " + owner + ") - Revit refused to change its "
+                + (a is AnalyticalMember ? "line" : "outline") + ", and it is where it was. Revit said (" + kind + "): " + why);
         }
     }
+    if (refusedByRevit > 0 && adjusted == 0)
+        findings.Add("Revit refused every analytical line or outline it was asked to change (" + refusedByRevit
+            + ", " + string.Join(", ", refusalKinds) + "), so nothing moved. Heron does not yet know what Revit needs "
+            + "before it lets this line move; move it by hand in Revit for now.");
     if (noAnalytical.Count > 0)
         findings.Add(noAnalytical.Count + " element(s) have no analytical element, so nothing was moved for them: "
             + string.Join(", ", noAnalytical.Select(id => describe(doc.GetElement(id)))) + ".");
