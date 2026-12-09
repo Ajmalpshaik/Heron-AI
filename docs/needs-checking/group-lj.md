@@ -28,7 +28,7 @@ paths a plan has and how long they are is answered here, so none reaches the wri
 **What is done and what is not.** It compiles for all eight releases, 2020 to 2027
 (`tools/check-fragments-compile.py`, 2026-11-02, a Linux container). Read off the shipped assemblies with
 `tools/api-surface --members`: `PathOfTravel` with `GetCurves`, `GetWaypoints`, `PathStart` and `PathEnd` is in
-the 2020 assembly and unchanged to 2027. **Nothing here has run in Revit.** The card is DRAFT. **Only Revit can
+the 2020 assembly and unchanged to 2027. **Nothing here had run in Revit when this was written.** The card was DRAFT when this was written; **it is PROVEN, version 1 now** (signed 2026-11-16, night-scratch, Revit 2024). No row is struck by this: a card's proof is one recorded run, and each row asks its own. **Only Revit can
 settle** whether a path's start and end sit on the level, so the room lookup a foot above them finds the room,
 and whether the length summed from `GetCurves` matches the Length Revit shows - LJ2 and LJ3 check them.
 

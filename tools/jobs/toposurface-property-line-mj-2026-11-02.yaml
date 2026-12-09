@@ -12,7 +12,7 @@
 #                   60000,0 / 60000,40000 / 0,40000 mm, elevation 0 -
 #                   toposurface A. One wall on Level 1 - wall W. Both ids
 #                   written down with Manage > IDs of Selection and typed below
-#                   in place of the placeholders 0000001 (A) and 0000002 (W).
+#                   over the two FILL IN values: A's id and W's id.
 #   "site-mj-2027"  a scratch project from Revit 2027's metric architectural
 #                   template - the first release with a property line in the
 #                   API. Nothing drawn.
@@ -36,11 +36,11 @@ jobs:
     set:
       mode: "subregion"
       pointsMm: "35000,5000; 55000,5000; 55000,20000; 35000,20000"
-      host: "0000001"
+      host: "FILL IN - toposurface A id"
     negative-set:
       mode: "subregion"
       pointsMm: "35000,5000; 55000,5000; 55000,20000; 35000,20000"
-      host: "0000002"
+      host: "FILL IN - wall W id"
     note: >
       MJ2. Negative - THE FIRST CASE TO RUN: wall W's id as the host, so
       resultIds empty and refused "No toposurface has the id ... - the

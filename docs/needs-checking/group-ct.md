@@ -19,9 +19,9 @@ forbids, refused before anything is made; `refusalReason` in plain words, Revit'
 `groupName`; and `findings` saying where it grouped and what Revit added. The group and its name are one
 sub-transaction, so a name Revit refuses takes the group back with it.
 
-Version 1's proof (2026-09-13, test projject, Revit 2024) is in git history; version 2 changes `impl/`, so it
-is DRAFT. **Compiled 2020 to 2027** (`tools/check-fragments-compile.py`, every fragment ok, 2026-10-07).
-**Nothing below has run.** No add-in change - fragment source is live, so no redeploy and no Revit restart
+Version 1's proof (2026-09-13, test projject, Revit 2024) is in git history; version 2 changed `impl/`, so it
+was DRAFT. **`group-elements` is PROVEN at version 2 now** (signed 2026-10-21, Cinematic ID Test, Revit 2020). No row is struck by this: a card's proof is one recorded run, and each row asks its own. **Compiled 2020 to 2027** (`tools/check-fragments-compile.py`, every fragment ok, 2026-10-07).
+**Nothing below had run when this was written.** No add-in change - fragment source is live, so no redeploy and no Revit restart
 for a run from this branch. NEVER on Family1 or any of the owner's saved families: a scratch family made
 for it.
 
