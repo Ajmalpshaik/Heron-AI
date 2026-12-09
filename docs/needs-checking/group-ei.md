@@ -8,9 +8,9 @@
 
 ## Group EI - the families open in the Family Editor, and a value a card may leave out: `REPORT_OPEN_DOCUMENTS` version 2 and `REPORT_FAMILY_FORMS` version 2 (2026-10-16)
 
-**Tracked as GitHub issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)) - re-run on the new version.** EI1, EI2, EI5, EI6 and EI7 were written for `REPORT_OPEN_DOCUMENTS` version 2; the card is DRAFT version 3 on `main` (version 3, 2026-10-19, added `fileTimes` and `staleFileCount` - [Group HN](group-hn.md), the subject of version 3). Run them on version 3, not 2. EI3 and EI4 (the add-in filling in `which` when it is left out) are not covered by the `REPORT_FAMILY_FORMS` proof: that card is PROVEN version 7 (2026-11-23, *fp-scratch*, Revit 2020), but its proof ran with `which` given. Every item here is still owed.
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899)) - re-run on the new version.** EI1, EI2, EI5, EI6 and EI7 were written for `REPORT_OPEN_DOCUMENTS` version 2; the card is DRAFT version 3 on `main` (version 3, 2026-10-19, added `fileTimes` and `staleFileCount` - [Group HN](group-hn.md), the subject of version 3). Run them on version 3, not 2. EI3 and EI4 (the add-in filling in `which` when it is left out) are not covered by the `REPORT_FAMILY_FORMS` proof: that card is PROVEN version 7 (2026-11-23, *fp-scratch*, Revit 2020), but its proof ran with `which` given. Every item here is still owed.
 
 Found on 2026-10-14 building two fixed monitor families on Revit 2020. `REPORT_OPEN_DOCUMENTS` answered
 *"count 0 ... 2 family document(s) are open and are NOT listed above"* while Family1 and Family2 were open
@@ -68,7 +68,7 @@ owner.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+*Written by session J4 (issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
 
 Make the scratch project and two families first, as this group says (Revit 2020 first). After the add-in is rebuilt and deployed for EI3-EI5. `report-open-documents` has no batch job by design ([tools/jobs/README.md](../../tools/jobs/README.md), *Cards with no batch job*): its negative changes the open documents between legs, so `validate`'s own NEGATIVE CASE pause does EI1 and EI2 in one record.
 

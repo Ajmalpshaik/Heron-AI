@@ -7,9 +7,9 @@
 
 ## Group QT - REPORT_ELEMENT_DEPENDENCIES version 2: every dimension in every view that a delete takes or cuts - DRAFT until proved (2026-11-26)
 
-Tracked as GitHub issue [#1670](https://github.com/Ajmalpshaik/Heron-AI/issues/1670) since 2026-12-03: check QT6 - tick it there.
+Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-12-03: check QT6 - tick it there.
 
-Tracked as GitHub issue [#1670](https://github.com/Ajmalpshaik/Heron-AI/issues/1670) since 2026-12-03: check QT7 - tick it there.
+Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-12-03: check QT7 - tick it there.
 
 **Why:** swapping three in-place Mechanical Equipment units on Revit 2020 (project 4355-BHVD-3D-60P00-BL003A,
 2026-11-23), `REPORT_ELEMENT_DEPENDENCIES` version 1 named 36 dependents; the delete took 62 elements and cut 26

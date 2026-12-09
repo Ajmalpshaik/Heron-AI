@@ -38,3 +38,15 @@ whose fingerprint is not the card's.
 | **DX3** | On a scratch model with a duct, a pipe, a ceiling, a roof and a level-based family on one level: `COPY_ELEMENTS` with `toLevels` naming two levels above | each kind's copy reads the level it was given at its original's offset - none of these kinds has been copied onto a level yet **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 6.** `COPY_ELEMENTS` moved on since this check was written. It went from version 2 to version 6 and is PROVEN there (2026-11-26, Revit 2020, a general case); the twist per level and the kinds of element named here were not run. |
 | ~~**DX4**~~ | Revit 2024 or later: the DX1 run — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | the same answer on a release where `ElementId` is 64-bit and the plan-to-plan copy has… |
 | **DX5** | The first use, on the owner's word: a new twisting tower - one storey drawn on Level 1, then `COPY_ELEMENTS` with `toLevels=Level 2..Roof`, `turnDegrees=2.8125`, `turnCentreMm=26000, 20000` | one call where the tower of 2026-10-13 took 69; every level's line says all its copies belong to it **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 6.** `COPY_ELEMENTS` moved on since this check was written. It went from version 2 to version 6 and is PROVEN there (2026-11-26, Revit 2020, a general case); the twist per level and the kinds of element named here were not run. |
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J11, issue #993). Nothing here has been run; no result is claimed.*
+`copy-elements` is PROVEN at version 6 (2026-11-26, Revit 2020), so nothing here is a batch proof: each row is a
+look in Revit or a chat on a scratch copy. Ask to Keep **on**, so Revit shows Keep or Discard.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| DX2 | Open Project2 (or a scratch copy of it) with DX1's kept storeys. Open {3D}, then the floor plans of Levels 5, 6 and 7 | each storey | each Level 1 box turned one more 2.8125 degree step about (5000, 4000) mm, glazing on the north side of each, nothing left at ground level | a storey not turned, turned about another point, or a copy left on Level 1 |
+| DX3 | A scratch model with one duct, one pipe, one ceiling, one roof and one level-based family on Level 1, all selected: *"Copy the selected elements onto Level 2 and Level 3."* - **Keep** | Properties of each copy (Reference Level / Level / Base Level, and its offset) | each kind's copy reads the level it was given at its original's offset; the answer's line for each level says all its copies belong to it | a copy on the wrong level, or an offset that changed |
+| DX5 | **The owner's word first.** A new twisting tower: one storey drawn on Level 1, selected: *"Copy this storey onto every level from Level 2 to Roof, turning 2.8125 degrees per level about 26000, 20000."* - **Keep** | {3D}; the answer | one call; every level's line says all its copies belong to it; the tower twists evenly | a level missing, or a copy not on its level |

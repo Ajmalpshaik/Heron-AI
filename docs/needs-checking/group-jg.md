@@ -55,6 +55,14 @@ id>` when two Revits are connected, and `< /dev/null`. **Order: JG0, JG1, JG2, J
 | ~~**JG5**~~ | Signing. python brain/heron_validate.py draft create-wall --from… — [full row removed 2026-11-24 - in git history](../needs-checking-archive/README.md) | The proof block written - the positive the kept run (D-120), the negative JG4's. |
 | **JG6** | *Then Undo.* Ctrl+Z once in Revit, or leave the scratch project unsaved | The JG2 wall gone. Nothing of the owner's was ever touched **2026-11-20:** JG3's wall is in *House Scratch 2*, which is never saved; it goes when that copy is closed without saving. Strike once it is closed. |
 
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J11, issue #993). Nothing here has been run; no result is claimed.*
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| JG6 | Open the scratch model that still holds the JG2 wall (id 345445 - *TEST MASS*, Desktop\Heron Test, per the results below; or *House Scratch 2* per the 2026-11-20 note). In the chat: *"Select element 345445 and show it."* If the model was never saved after JG2, close it **without saving**. If it was saved, the owner says whether to delete the wall by hand (Heron deletes nothing to tidy up) | the wall in a 3D view; then the model after closing or deleting | the JG2 wall gone from the scratch model, nothing of the owner's touched; then strike JG6 | the wall still there, or anything removed from a working model |
+
 **The job file** [`tools/jobs/create-wall-base-offset-2026-10-28.yaml`](../../tools/jobs/create-wall-base-offset-2026-10-28.yaml)
 runs JG2's wall and JG4's negative, both rolled back (`--dry-run` reads it back and sends nothing). It judges
 only `created` against empty: the read-back line, JG1 and JG3 are read by hand. **Run it only after JG5**: it

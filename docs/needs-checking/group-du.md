@@ -33,3 +33,19 @@ connected, and `< /dev/null` on every line.
 | **DU4** | A duplicated type with walls placed, then a material changed | the finding counts the walls placed, and every one of them shows the new material in a shaded view - it is a TYPE change **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
 | **DU5** | The same layer edited by hand in Edit Assembly on a second copy of the type | both copies read the same in `REPORT_COMPOUND_STRUCTURE` - the second route D-30 asks for where one exists **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
 | **DU6** | DU2 on **Revit 2027** | the same answers. Compiled on every declared release; what Revit DOES was measured on 2020 only **Proof read 2026-12-03 (R3, a cloud session, no Revit) - RE-RUN ON VERSION 3.** `SET_COMPOUND_LAYER_WIDTH` moved on since this check was written. It went from version 2 to version 3 and is PROVEN there (2026-11-07); a layer given a material and a function was not part of that proof. |
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J11, issue #993). Nothing here has been run; no result is claimed.*
+`set-compound-layer-width` is PROVEN at version 3 on Revit 2024, so DU2 to DU5 are looks in Revit through the chat,
+and DU6 is a release proof (D-131) from
+[`du-ready-revit2027-2026-12-09.yaml`](../../tools/jobs/du-ready-revit2027-2026-12-09.yaml), whose header says how to
+make the two floor types. Ask to Keep **on**, on a scratch copy only.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| DU2 | **Revit 2024**, a duplicated floor type of three or more layers whose Finish 1 is not layer 1: *"Set the Finish 1 layer of floor type <name> to material <a material the project holds>."* - **Keep**; then *"Report the compound structure of <name>."* | Edit Type > Edit Assembly; the report (its lines count from 1) | the Finish 1 layer holds the material; no other layer changed | layer 1 changed when it is not Finish 1 |
+| DU3 | *"Set the Finish 1 layer of <a type with two Finish 1 layers> to Glass."*; then *"Set layer 1 of <a curtain wall type> to Glass."* | the answers; Edit Assembly of both | the first refused naming both layer numbers; the second refused as having no layers; nothing changed in either | a layer changed |
+| DU4 | A duplicated wall type with walls placed: *"Set layer 1 of wall type <name> to <material>."* - **Keep** | the answer; a shaded 3D view | the finding counts the walls placed; every one shows the new material - it is a TYPE change | a placed wall not changed, or the count wrong |
+| DU5 | Duplicate the DU2 type again and set the same layer by hand in Edit Assembly. *"Report the compound structure of <first copy> and <second copy>."* | the two reports | both read the same - the second route | any difference |
+| DU6 | Revit 2027: `python tools/batch-prove.py tools/jobs/du-ready-revit2027-2026-12-09.yaml --release 2027 --session <pid>`, then `python brain/heron_validate.py review set-compound-layer-width@2027` | the report | `PASS`: positive the Finish 1 layer (not layer 0) given Glass; negative refused naming both Finish 1 layers | any other verdict |

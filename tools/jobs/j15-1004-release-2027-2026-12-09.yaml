@@ -1,0 +1,71 @@
+# J15, 2026-12-09 - issue #1004, the PROVEN reads it still owes ON REVIT 2027.
+# Written in a cloud session with NO REVIT. NOT RUN. Every value that is not
+# FILL IN comes from the group file or the card's own tests/cases.yaml.
+#
+#   CC3            report-space-envelope v1     (docs/needs-checking/group-cc.md)
+#   CG1, CG2, CG3  report-sprinkler-layout-spaces v1 (docs/needs-checking/group-cg.md)
+#
+# Both cards are PROVEN on Revit 2020 only. These run as a SECOND RELEASE
+# (D-131), which writes <card>@2027 and never the proof:
+#
+#   python tools/batch-prove.py tools/jobs/j15-1004-release-2027-2026-12-09.yaml --release 2027 --dry-run
+#   python tools/batch-prove.py tools/jobs/j15-1004-release-2027-2026-12-09.yaml --release 2027 --session <pid>
+#
+# Until every FILL IN is typed, --dry-run REFUSES the job (row 5b-2155) - on
+# purpose. Each FILL IN carries an OWNER line naming what to type.
+#
+# BOTH JOBS READ ONLY.
+#
+# THE MODELS (the owner names them; never a working project), both opened and
+# saved in Revit 2027 under %TEMP%\heron-work:
+#   - CC3: a scratch copy of "Heron loads test" (Desktop/test/Heron loads
+#     test.rvt, Revit 2024, group-cc.md) upgraded to 2027 - it has windows
+#     whose types carry a U value. Plus ANY family document open beside it for
+#     the negative (`negative-in`): a family has no Spaces.
+#   - CG: the same L-shaped test copy as the 2024 file, upgraded to 2027.
+#
+# WHAT ONLY A PERSON READS:
+#   CC3  2027 removed ANALYTICAL_HEAT_TRANSFER_COEFFICIENT and has
+#        ANALYTICAL_THERMAL_TRANSMITTANCE. In takeoffJson's `types`, one window
+#        type's u_w_m2k must be the number Properties > Analytical Properties
+#        shows for that type in 2027 - NOT null. A null is the finding.
+#   CG   as the 2024 file: outline, hole, ceiling, the store's head; and CG3's
+#        two elevations and the head's z and offset_m, written down.
+
+model: "OWNER - scratch copies saved in Revit 2027: Heron loads test (CC3), the sprinkler layout test copy (CG), and any family (CC3's negative)"
+
+jobs:
+  - fragment: report-space-envelope
+    # OWNER: the upgraded copy's title as Revit's title bar shows it
+    in: "FILL IN - the 2027 copy of Heron loads test"
+    # OWNER: the title of any family document open in the same Revit 2027
+    negative-in: "FILL IN - any family document's title"
+    setup: []
+    expect: spaces
+    set:
+      includeLinks: false
+    negative-set:
+      includeLinks: false
+    note: >
+      CC3. Positive: spaces above 0, and a window type's u_w_m2k in `types`
+      equal to its Analytical Properties U on 2027 - never null. Negative
+      (a family): spaces 0, nothing read. Same shape as the card's proof job
+      in revit2020-scratch-round5-2026-10-18.yaml.
+
+  - fragment: report-sprinkler-layout-spaces
+    # OWNER: the CG test copy's title in Revit 2027
+    in: "FILL IN - the CG test copy's title"
+    setup:
+      - filter-elements-by-id
+      - set-selection
+    setup-set:
+      # OWNER: the office Space's id and the store Space's id, digits only,
+      # comma separated (Manage > IDs of Selection)
+      elementIds: "FILL IN - office Space id, store Space id"
+    set:
+      spaces: "*"
+    negative-set:
+      spaces: "no-such-unique-id"
+    expect: layoutJson
+    note: >
+      CG1, CG2 (first half), CG3 on Revit 2027. As the 2024 file.

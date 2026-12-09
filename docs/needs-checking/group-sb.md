@@ -8,7 +8,7 @@
 
 ## Group SB - LIST_PROJECT_PARAMETERS: a read for "what project parameters are in this model" - DRAFT until proved (2026-12-03)
 
-**Tracked as GitHub issue [#1697](https://github.com/Ajmalpshaik/Heron-AI/issues/1697) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1639](https://github.com/Ajmalpshaik/Heron-AI/issues/1639) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-1448](../fragment-issues/section-5b-rows-1426-1450.md), GitHub issue
 [#929](https://github.com/Ajmalpshaik/Heron-AI/issues/929). On 2026-12-03 the owner said *"what project parameters are

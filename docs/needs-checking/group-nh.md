@@ -65,6 +65,29 @@ view "{3D}" opened once and left with no work plane set; Manage, Snaps, Endpoint
 | **NH13** | *A SLOW SERIES OF CLICKS IS NOT A RUNAWAY JOB* (Q-86) - three calls one after another, each clicked 70 to 90 seconds after its prompt: one end of the line, the other end, the first end again | Three points, the first and third the same and 5000 mm from the second; none of the three answers says "ran out of time", "a loop that never ends" or "still working"; three successful runs in the trail. Then NH9 again on this add-in: about 55 seconds, past the run clock's budget, answers the same |
 | **NH14** | *PAST EVEN THE LONGER WAIT* (Q-86) - the same command; leave the prompt past `revit.operationTimeoutSeconds` plus `revit.askTimeoutSeconds` (six minutes as installed), then press Esc. And once, the change path: Changes on in Heron's Settings, `--write` on the same command (no `--apply`), then Changes off again | **Read from the code, not yet seen:** at about six minutes the command is told `awaiting_click` - Revit is still waiting for the click, Heron has stopped waiting, press Esc and ask again - never Keep or Discard's words; Revit stays in pick mode until the Esc, and the banner comes back when it ends. With `--write`: refused `waits_on_change_path` before anything is asked (with Changes off it is `write_disabled` first, which says nothing about this) - no prompt in Revit, nothing run. Record the words of both |
 
+### Ready to run (2026-12-09)
+
+**Written 2026-12-09 in a cloud session with no Revit - nothing below has been run, and no result is claimed.**
+`pick-on-screen` is PROVEN (signed 2026-12-05 on NH1, NH2, NH3 and part of NH12, above), so `batch-prove` answers
+ALREADY for [`tools/jobs/pick-on-screen-nh-2026-11-11.yaml`](../../tools/jobs/pick-on-screen-nh-2026-11-11.yaml) and
+no batch job applies. NH0, NH1, NH2 and NH3 are owed only as the rows' own words: the 2026-12-05 run held them on
+"S1205 Blank", not "Heron Pick Test" - the owner decides whether that run settles them; if not, run them as written.
+Somebody is at Revit for every row. `C` is `python mcp/client/heron_bridge_client.py`, from the Heron folder,
+`HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are connected. Revit 2024, "Heron Pick Test" as NH0 makes it.
+
+| # | Do | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| NH5 | "{3D}" in front (no work plane set): `C fragment pick-on-screen` | `refused`, `clicked` | Revit's refusal with the advice to set a work plane; `clicked` 0 | Revit takes the click - then RECORD which plane `findings` names |
+| NH5b | Open a second project and leave it in front: `C fragment --in "Heron Pick Test" pick-on-screen` | the reply; Revit's status bar | refused *This model is not the one in front in Revit ...*; no prompt | a prompt in the other model |
+| NH6 | NH3's two points joined with "; ": `C fragment --in "Heron Pick Test" place-family-instances --set "points=<p1>; <p2>" --set "symbol=<a loaded furniture type>" --set "level=Level 1" --write` (OWNER: a furniture type the scratch project has loaded) | `placed` | two instances, one at each end of the line, rolled back; no number re-typed | positions off the line ends |
+| NH7 | Select the line; *"where is this element"* in the chat (`REPORT_LOCATION`); then Measure Between Two References between its two ends | the two ends; the measure | the ends are NH3's two points, to the snap; Measure reads 5000 | another point |
+| NH9 | `C fragment pick-on-screen`; click about 55 s after the prompt | `waitedSeconds`; the reply | the point back, `waitedSeconds` about 55 | told the job ran out of time - RECORD the words |
+| NH10 | Heron chat, "Level 1" in front: *"I will click the point in Revit"*; click. Again, press Esc. Then let one prompt sit 90 s | the chat's words; its progress line | the chat names `PICK_ON_SCREEN`, says Revit waits several minutes, runs it through `revit_show` with Changes off, gives the point. Esc: says cancelled, does not ask again by itself. Waiting: *Waiting for you to click in Revit - N s so far* where the host shows progress | it asks Revit again after Esc |
+| NH11 | NH1 and NH2 on Revit 2020 and on the newest Revit installed: `python tools/batch-prove.py tools/jobs/pick-on-screen-nh-2026-11-11.yaml --release <2020 or the newest> --dry-run`, then with `--session <pid>` (somebody at Revit to click); then `C fragment pick-on-screen` and Esc | the same fields | the same answers as on 2024 | a different answer on another .NET |
+| NH12 | `C fragment pick-on-screen`; click about 90 s after the prompt | `waitedSeconds`; the banner; `audit-YYYYMM.jsonl` | the point, `waitedSeconds` about 90; never *still working* or *ran out of time*; banner off while waiting; one successful `run_fragment_read` in the trail | `still_running` at about 60 s - RECORD the words |
+| NH13 | Three calls, each clicked 70-90 s after its prompt: one end, the other end, the first end again; then NH9 once more | the three points; the trail | first and third the same, 5000 mm from the second; none says *ran out of time*, *a loop that never ends* or *still working*; three successful runs | any of those words |
+| NH14 | `C fragment pick-on-screen`; leave the prompt about six minutes, then Esc. Then Changes ON in Heron's Settings, `C fragment pick-on-screen --write`, then Changes OFF | the replies | at about six minutes `awaiting_click` - never Keep or Discard's words; Revit stays in pick mode until Esc. With `--write`: refused `waits_on_change_path`, no prompt. RECORD both | any prompt on the `--write` run |
+
 **What would make the card PROVEN** ([D-30](../decisions/D-30.md)): NH1 with both legs holding, drafted and
 signed by a person. NH2 to NH7 are the cases a batch cannot judge and are read by eye. NH9 and NH12 to NH14
 measure the wait Q-86 is about and do not hold the proof up.

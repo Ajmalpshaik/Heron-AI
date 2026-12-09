@@ -75,3 +75,14 @@ The add-in was built from this branch (7bb93bca) and deployed to Revit 2020, 202
 | JD8 | **NOT RUN** - needs two of the job's models open beside the target; only one was |
 | JD9 | **PASS.** `sourceDocumentTitle=4355-BHVD-3D-21S10-BL001A.rvt` answered as JD5 |
 | JD10 | **PASS, after a fix found by this run.** The FIRST JD5 run listed nine "open" projects, seven of them the source's LINKED models (`4355-BU3D-21S10-BL001A` ...): the purpose says links are not offered, the code never checked. `IsLinked` is skipped now; re-run, `openTitles` is the two real projects, and the link's exact title is refused *"No open project matching '4355-BU3D-21S10-BL001A' ... open now: 4355-BHVD-3D-21S10-BL001A, Project1."* JD5 was run again on the fixed code and is the record kept |
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session (J8) with no Revit - nothing here has run. Both rows need the owner: JD6 keeps a
+change, and JD8 needs three of the job's models open. `transfer-object-styles-between-documents` is PROVEN
+(version 2, Revit 2020), so the chat runs it.
+
+| # | Type in the chat | What to look at | PASS | FAIL |
+|---|---|---|---|---|
+| JD6 | **Only on the owner's word, one target model at a time.** With 4355-BHVD-3D-21S10-BL001A (source) and the target open, the target in front: *"Copy the Generic Annotations > Signature line style from 4355-BHVD-3D-21S10-BL001A to this model - only Signature."* Keep it. Then *"List the category Generic Annotations > Signature."* | Manage > Object Styles > Annotation Objects > Generic Annotations > Signature | colour 30,80,170, weight 1, Solid; nothing else in Generic Annotations changed; **one** Ctrl+Z puts it back | other subcategories restyled, or more than one undo step |
+| JD8 | With **two** of the job's models whose titles start *4355-BHVD* open beside the target: *"Copy the Signature style from 4355-BHVD to this model."* | the reply | refused, naming both open models and asking for the whole title; nothing changed (Object Styles as before) | anything copied |

@@ -1,0 +1,117 @@
+# J14, 2026-12-09, cloud session, no Revit. NOT RUN.
+# Issue #1003 - the Revit 2026-or-2027 checks of five groups: KU5, KV5, KW5
+# (its KW2 half), LH6 (its LH2 half) and LI6 (its LI2 half). Every card here
+# is PROVEN on another release (KU, KV, KW, LH on Revit 2020; LI on 2024), so
+# this is a second-release proof (D-131): run it WITH --release, or every job
+# says ALREADY. 2027 works the same: write --release 2027 instead.
+#
+#     python tools/batch-prove.py tools/jobs/j14-ku-kv-kw-lh-li-electrical-settings-release2026-2026-12-09.yaml --release 2026 --dry-run
+#     HERON_CLIENT_ID=heron-pc python tools/batch-prove.py tools/jobs/j14-ku-kv-kw-lh-li-electrical-settings-release2026-2026-12-09.yaml --release 2026 --session <pid>
+#
+# REVIT 2026 (or 2027). On 2026-12-03 the owner's PC ran Revit 2020 and 2024
+# only (draft-night-e's header): this file waits for a 2026 or 2027 install.
+# Ask to Keep OFF. Publish OFF. Every write is ROLLED BACK.
+#
+# THE MODEL: "electrical-settings-2026", a new project from Revit 2026's metric
+# Electrical template (Systems where there is none), saved under
+# %TEMP%\heron-work - never a working model. By hand first (KU1, KV1, KW1,
+# LH1 on this release): open Electrical Settings, Load Classifications,
+# Demand Factors, Panel Schedule Templates and Circuit Naming; write every
+# name down; delete any 230 V or 999 V voltage type (KV1); make one circuit
+# naming scheme named "Standard" if the template has none (LI1); save. Then
+# type the three FILL IN values below - batch-prove REFUSES a job while one
+# reads FILL IN, and runs the rest.
+#
+# The cases each check adds beyond the D-30 pair (KW3's demand factor, LH3's
+# apply, LI3's use) are in the group files' "Ready to run (2026-12-09)" blocks.
+model: "electrical-settings-2026 scratch project from Revit 2026's metric Electrical template"
+
+defaults:
+  setup: []
+
+jobs:
+  - fragment: report-electrical-settings
+    expect: voltageTypes
+    set: {}
+    negative-set:
+      nameContains: "ZZNOTASETTING"
+    note: >
+      KU5 (KU3's case on this release: show and nameContains left out).
+      Negative - THE FIRST CASE TO RUN: every count 0 and "Nothing in the
+      lists read has a name containing \"ZZNOTASETTING\"". Positive: every
+      list as KU1 wrote it down - demand factors as percentages (80%, not
+      0.8%) and kVA (not 10,000 kVA); the wire types' material, insulation and
+      temperature rating NAMED (the 2026 ElementId branch), not "none".
+
+  - fragment: add-electrical-distribution
+    expect: added
+    write: true
+    set:
+      add: "voltage"
+      volts: "230"
+    negative-set:
+      add: "distribution"
+      volts: "999"
+      phases: "3"
+      configuration: "wye"
+      wires: "4"
+    note: >
+      KV5 (KV2 on this release). Negative - THE FIRST CASE TO RUN: added 0,
+      refused "No voltage type of 999 V for the line-to-line voltage. The
+      model's voltage types are: ...", distribution systems unchanged.
+      Positive: added 1, after holds "\"230 V\" 230 V (min 230, max 230)".
+
+  - fragment: add-load-classification
+    expect: added
+    write: true
+    set:
+      add: "loadClassification"
+      name: "Kitchen Equipment"
+    negative-set:
+      add: "loadClassification"
+      name: "FILL IN"  # OWNER: a load classification the 2026 template has, exactly as the Load Classifications dialog names it (Lighting on 2020)
+    note: >
+      KW5 (KW2 on this release). Negative - THE FIRST CASE TO RUN: added 0,
+      skipped "A load classification is already named ... - left as it is",
+      its demand factor the same before and after. Positive: added 1,
+      Kitchen Equipment in after beside every name before.
+
+  - fragment: set-panel-schedule-template
+    expect: changed
+    write: true
+    set:
+      action: "make"
+      fromTemplate: "FILL IN"  # OWNER: the 2026 template's branch panel schedule template, exactly as Manage Templates names it (Branch Panel on 2020)
+      templateName: "DB Standard"
+    negative-set:
+      action: "make"
+      fromTemplate: "FILL IN"  # OWNER: the same name as above
+      templateName: "FILL IN"  # OWNER: the same name again - a template name already taken
+    note: >
+      LH6 (LH2 on this release). Negative - THE FIRST CASE TO RUN: a new
+      template named like one already there, so changed 0, skipped "A panel
+      schedule template is already named ... - left as it is, nothing made.",
+      before and after the same. Positive: changed 1, "\"DB Standard\" (branch
+      panel)" in after; opened in Revit it has the source's columns and
+      sections and its own name.
+
+  - fragment: set-circuit-naming-scheme
+    expect: changed
+    write: true
+    set:
+      action: "make"
+      schemeName: "Panel-Circuit"
+      parts: "panel; circuit number"
+      separator: "-"
+    negative-set:
+      action: "make"
+      schemeName: "Standard"
+      parts: "panel; circuit number"
+      separator: "-"
+    note: >
+      LI6 (LI2 on this release, card version 3). Needs a scheme named Standard
+      made by hand first (LI1). Negative - THE FIRST CASE TO RUN: changed 0,
+      skipped "A circuit naming scheme is already named \"Standard\" - left
+      as it is, nothing made." Positive: changed 1, "\"Panel-Circuit\": Panel
+      \"-\" + Circuit Naming Index" in after; the Circuit Naming dialog shows
+      Panel, a dash, then the circuit number - no dash after it.

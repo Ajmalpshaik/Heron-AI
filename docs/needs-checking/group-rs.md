@@ -8,7 +8,7 @@
 
 ## Group RS - LIST_CAD_LAYER_NAMES and LIST_PAPER_SIZES: two new reads for questions that were handed a change - DRAFT until proved (2026-12-03)
 
-**Tracked as GitHub issue [#1642](https://github.com/Ajmalpshaik/Heron-AI/issues/1642) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1639](https://github.com/Ajmalpshaik/Heron-AI/issues/1639) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 158](../fragment-issues/section-5-rows-151-175.md), GitHub issue
 [#954](https://github.com/Ajmalpshaik/Heron-AI/issues/954), worked in a cloud container with no Revit (session S37).

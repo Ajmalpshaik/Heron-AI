@@ -65,3 +65,38 @@ line (ND4) or a nested detail item (ND5), or compares by hand (ND6). The 2024 ru
 work note *(retired 2026-12-04, row 5b-2146 - its findings on the cards it names and in [52](../52-revit-ribbon-coverage.md#the-api-cannot-do-it-or-needs-another-api))* lists "Group ND's lock rows" as
 still owed. "Nothing here has run in Revit" and "back to DRAFT", above, were true on 2026-11-11.
 *Written back 2026-11-12 from the card, in a cloud container (no Revit); nothing was run here.*
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit - nothing here has run. `REPORT_FAMILY_FORMS` is PROVEN v8 (Revit 2020 and
+2024), so `batch-prove` answers ALREADY ([`report-family-2d-nd-2026-11-11.yaml`](../../tools/jobs/report-family-2d-nd-2026-11-11.yaml)
+dry-runs 2 ALREADY); every row is a read run by hand on the card as it is now.* Revit 2020. **Free this model** on
+the ribbon before a command line.
+
+- **ND0 - arrange and keep (chat), in a new metric Detail Item family saved as "Heron 2D Read Test"** under
+  `%TEMP%\heron-work\2d-read`. Type, one at a time, pressing **Keep**: **"Make reference planes Tip at X 600 and
+  Head Top at Y 80."** - **"Draw a detail line path 0,0; 300,0 in Ref. Level, locked to planes."** - **"Draw a
+  filled region 300,80; 600,0; 300,-80 in Ref. Level, Solid Fill - Black."** - **"Draw a detail line path 0,-200;
+  300,-200 in Ref. Level, not locked."** Then by hand: Edit Boundary on the region, Align its tip corner to "Tip",
+  close the padlock, Finish; Save. Ask **"List this family's 2D elements with their ids."** and note the shaft's,
+  the region's and the control's ids. **Pass:** one closed padlock at the tip in Edit Boundary.
+- **ND1 - a wrong id refused:**
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron 2D Read Test" report-family-forms --set "which=2d" --negative-set "which=<SHAFT-ID with its first character changed>" < /dev/null`
+  then the same with `--negative-set "which=<SHAFT-ID>, <Tip's UniqueId>"`. **Pass:** each negative refused - "is
+  not an id in this family", then naming Tip - with elements 0. **Fail:** anything read for a wrong id.
+- **ND3 - "all" hands on forms alone:**
+  `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron 2D Read Test" report-family-forms --set "which=all" --negative-set "which=<ONE REGION EDGE id, from Select by ID in Edit Boundary>" < /dev/null`
+  **Pass:** the three rows in twoDList, elements 0; the edge refused naming the region. **Fail:** elements above 0,
+  or the edge read as a line.
+- **ND4 - version 4 unchanged (new metric Generic Model "Heron 2D Read 3D")**: in chat, Keep: **"Make one solid
+  extrusion rect -300,-300 300,300 on Ref. Level, 0 to 50."** and **"Draw a symbolic line path 0,0; 500,0 on Ref.
+  Level, shown in coarse only."** Then three reads: `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron 2D Read 3D" report-family-forms --set "which=solid" --negative-set "which=nested" < /dev/null`,
+  then `which=symbolic line`, then `which=all`. **Pass:** "solid" formCount 1, twoDCount 0; "symbolic line" one row
+  "shows in coarse"; "all" formCount 1 with elements 1 - the extrusion only.
+- **ND5 - a nested detail item and a link (by hand, then a read):** in "Heron 2D Read 3D", load a detail item and
+  place it in Ref. Level by hand; add a Yes/No "Show Arrow" and associate the item's Visible to it (the small button
+  at the end of the Visible row). Then `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "Heron 2D Read 3D" report-family-forms --set "which=nested" --negative-set "which=solid" < /dev/null`.
+  **Pass:** the nested row names its family and type, "in view Ref. Level", and "Visible yes (linked to Show
+  Arrow)". **Fail:** no owner view, or no link read.
+- **ND6 - second route, by hand:** select each element in both families and read Properties, the padlocks and
+  Visibility Settings. **Pass:** the same views, ends, locks and links as ND1 to ND5 printed. **Fail:** any differ.

@@ -1,0 +1,78 @@
+# J15, 2026-12-09 - issue #1004, the PROVEN reads it still owes ON REVIT 2024.
+# Written in a cloud session with NO REVIT. NOT RUN. Every value that is not
+# FILL IN comes from the group file or the card's own tests/cases.yaml.
+#
+#   CE1, CE2, CE8  report-sprinkler-network v3  (docs/needs-checking/group-ce.md)
+#   CG1, CG2, CG3  report-sprinkler-layout-spaces v1 (docs/needs-checking/group-cg.md)
+#
+# Both cards are PROVEN on Revit 2020 only. A plain run is ALREADY; these run
+# as a SECOND RELEASE (D-131), which writes <card>@2024 and never the proof:
+#
+#   python tools/batch-prove.py tools/jobs/j15-1004-release-2024-2026-12-09.yaml --release 2024 --dry-run
+#   python tools/batch-prove.py tools/jobs/j15-1004-release-2024-2026-12-09.yaml --release 2024 --session <pid>
+#
+# Until every FILL IN is typed, --dry-run REFUSES the job (row 5b-2155) - that
+# is on purpose. Each FILL IN carries an OWNER line naming what to type.
+#
+# BOTH JOBS READ ONLY. Nothing here writes to the model.
+#
+# THE MODELS (the owner names them; never a working project):
+#   - CE: a scratch copy holding ONE wet sprinkler system with its alarm valve
+#     as base equipment, and a domestic water system beside it sharing no pipe.
+#     P1102 MEP held "Fire Protection Wet 1" on Revit 2020 (v3's proof) - an
+#     upgraded copy of it in 2024 is the obvious one.
+#   - CG: a TEST COPY with an L-shaped office Space (room-bounding column,
+#     a ceiling) and a store Space with one sprinkler, both on a level NOT at
+#     zero, project base point moved, one level-based sprinkler family loaded.
+#
+# WHAT ONLY A PERSON READS (the verdict does not settle these):
+#   CE1  elementCount = System Browser's count for the system + base equipment;
+#        one pipe's Inside Diameter and Length in Properties = inner_diameter_m
+#        and length_m; then heron_sprinkler_takeoff.qa() on networkJson.
+#   CE2  the second half - `*` with a pipe of the WET system selected - is a
+#        chat step: see group-ce.md "Ready to run (2026-12-09)".
+#   CE8  spaces listed once each; one outline against the plan; a head over a
+#        corridor with no Space has space_id null.
+#   CG1  outline to the millimetre, holes = the column, the store's head found.
+#   CG3  write down level_elevation_m, level_project_elevation_m, the store
+#        head's z and offset_m - row 5b-340 waits on which elevation gives z.
+
+model: "OWNER - two scratch copies upgraded to Revit 2024: the sprinkler network model (CE) and the sprinkler layout test copy (CG)"
+
+jobs:
+  - fragment: report-sprinkler-network
+    # OWNER: the scratch copy's title as Revit's title bar shows it
+    in: "FILL IN - the CE scratch copy's title"
+    expect: networkJson
+    set:
+      # OWNER: the wet system's name exactly as the System Browser shows it
+      systemName: "FILL IN - the wet sprinkler system's name"
+    negative-set:
+      # OWNER: the domestic water system's name in the SAME model (CE2)
+      systemName: "FILL IN - the domestic water system's name"
+    note: >
+      CE1, CE2 (first half), CE8. Positive: elementCount = System Browser count
+      + base equipment. Negative (domestic water): system null, nothing read,
+      a finding naming it. Then read networkJson's spaces for CE8.
+
+  - fragment: report-sprinkler-layout-spaces
+    # OWNER: the CG test copy's title as Revit's title bar shows it
+    in: "FILL IN - the CG test copy's title"
+    setup:
+      - filter-elements-by-id
+      - set-selection
+    setup-set:
+      # OWNER: the office Space's id and the store Space's id, digits only,
+      # comma separated, as Revit shows them (Manage > IDs of Selection)
+      elementIds: "FILL IN - office Space id, store Space id"
+    set:
+      spaces: "*"
+    negative-set:
+      # CG2: an id that matches nothing - spaceCount 0 and a finding naming it
+      spaces: "no-such-unique-id"
+    expect: layoutJson
+    note: >
+      CG1, CG2 (first half), CG3. Positive: both rooms in layoutJson, the
+      office's outline and its column hole, its ceiling, the store's head in
+      sprinklers. Negative: spaceCount 0, a finding naming the id. CG2's
+      second half (nothing selected, `*`) is a chat step in group-cg.md.

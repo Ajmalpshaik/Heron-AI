@@ -9,7 +9,7 @@
 
 ## Group SH - the installer's audit line - BUILT, NOT RUN ON WINDOWS (2026-12-03)
 
-**Tracked as GitHub issue [#1713](https://github.com/Ajmalpshaik/Heron-AI/issues/1713) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#900](https://github.com/Ajmalpshaik/Heron-AI/issues/900) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** the owner's answer of 2026-12-03 to WN-52 on issue [#1011](https://github.com/Ajmalpshaik/Heron-AI/issues/1011)
 (Q-PE-15, R-27): *"the installer adds one plain line (install, remove or update, the version, the date) to the audit

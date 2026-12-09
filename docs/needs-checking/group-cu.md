@@ -77,3 +77,34 @@ none a crossing. `check-intrusion` printed the same as before but for its uttera
 **Saving the one-turn family before it is loaded** needs `SAVE_DOCUMENT` version 2 (PR #438, merged
 2026-10-07, Group CS): version 1 saved the document Heron's own transaction group is open on, and Revit
 refused. The spring was built with that branch's fragment, run from a scratch copy before it merged.
+
+### Ready to run (2026-12-09)
+
+**Written in a cloud session, no Revit - nothing here has run.** For CU6 and CU8's Revit 2020 half. CU8's
+Revit 2027 half is a job file: `python tools/batch-prove.py tools/jobs/spring-release-cu-2026-12-09.yaml --release 2027`
+(dry run first, its four OWNER-FILL ids typed in).
+
+**CU6 - the look (Revit 2024, the PC where the spring was saved).** Open
+`%TEMP%\heron-work\spring\TRG_Spring_Compression Spring.rfa`, then type in the chat:
+
+> Open View 1 in this family, zoom to fit, set it to Shaded at Fine, and show me a picture of it.
+
+Look at the screen and the picture. **Pass:** every coil clear of the next one, the top and bottom turns sit
+flat, nothing floats off the spring. **Fail:** two coils touch or cross, an end turn tilts, or a turn sits
+apart from the rest - write which, with the picture. If the file is gone (the `%TEMP%` folder was emptied),
+write that here and leave CU6 owed.
+
+**CU8 on Revit 2020 - does a Work Plane-Based turn stay on its plane.** All three cards are already proved on
+2020, so `batch-prove` answers ALREADY; this half is a look. Make `SpringProof` on Revit 2020 with the
+arrangement above, with two changes: the one-turn family `SpringProbe` is first made Work Plane-Based - type
+*"In SpringProbe, set the family to Work Plane-Based"* - and each `place-nested-family` line is now
+`place-family-instances`. Then type, one at a time, pressing **Discard** at each Keep box (or Undo, if no box
+comes):
+
+> Label the swept blend's path radius with the parameter Mean Radius.
+> Array the second SpringProbe copy 3 times up Z, 60 mm to the last one.
+> Lock the last copy of that array's Top to the plane Top Turn Start.
+
+**Pass:** the same answers as CU1, CU4 and CU5 - labelled at 40, three copies up +Z with the last 60 mm on,
+locked - and in an elevation every copy still sits on its plane. **Fail:** a refusal on 2020 that 2024 did
+not give, or a copy that leaves its plane. Write the release, the answers and what you saw here.
