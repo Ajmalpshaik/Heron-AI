@@ -1,0 +1,56 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - session
+# R2, for GitHub issue #1728 (row 5b-2151): the requests to set a list
+# parameter by its words that pull request #1773 (session F9) left open,
+# with new held-out wordings of the same jobs and the questions beside them.
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml and the declared sentences of every live card,
+# de-duplicated, main's tree against the branch, lexical (the one search
+# since D-203).
+#
+# Read by tools/score-routing.py --sentences. The row's own sentences are
+# repeated here; every other one is this session's, written before the edit
+# and declared on no card. Never reworded to buy back a rank: a sentence here
+# is the instrument.
+groups:
+- group: '5b-2151 (#1728): still open after #1773 - the row''s own sentences'
+  expect: want WRITE_ELEMENT_PARAMETERS
+  sentences:
+  - set the wall location line to wall centerline
+  - set the location line to finish face interior
+  - set the wall function to exterior
+  - set the room style key to Office Type A on these rooms
+  - switch these walls' function from interior to retaining
+  - make the location line of the selected walls core face exterior
+- group: '5b-2151 (#1728): held-out wordings of the same jobs, declared on no card'
+  expect: want WRITE_ELEMENT_PARAMETERS
+  sentences:
+  - set the location line of this wall to core face interior
+  - change the wall location line to finish face exterior
+  - set these walls' function to foundation
+  - make the function of the selected walls interior
+  - set the structural usage to non-bearing on these walls
+  - change the room key value of these rooms to Office Type B
+  - set the key schedule value on these rooms to Lab
+  - change this wall's location line from wall centerline to core centerline
+  - set the function of these walls to soffit
+- group: '5b-2151 (#1728): wall writes that must stay with their own cards'
+  sentences:
+  - say: create an elevation of this wall
+    expect: neutral
+  - say: place rooms in every enclosed area on this level
+    expect: neutral
+  - say: offset these lines by 500
+    expect: neutral
+  - say: disallow join at the ends of these walls
+    expect: neutral
+- group: '5b-2151 (#1728): questions about the same parameters stay reads'
+  expect: not-a-write
+  sentences:
+  - which location line do these walls use
+  - is this wall structural usage bearing or non-bearing
+  - what is the location line of the selected walls
+  - which function are these walls set to
+  - what key value do these rooms have
+  - show me the structural usage of these walls
+  - what is the wall function of this wall
