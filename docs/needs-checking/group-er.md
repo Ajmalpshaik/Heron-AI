@@ -75,3 +75,13 @@ for the session and deleted by name at the end - none is committed.
 | ER7 | 2024 | `%LOCALAPPDATA%\Heron\captures` empty, 0 files | **PASS** |
 | ER8 | 2024 | `width` 9000: a 2400 px picture and *"The width asked for was outside 320 to 2400 px, so 2400 was used."* | **PASS** |
 | ER9 | - | The banner was not watched | **NOT RUN** |
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**ER10 - the Revit 2027 leg** (issue #899, row 5b-1090). Rebuild and deploy the add-in for 2027 from main, restart Revit 2027, open a scratch copy (the 2027 copy of *Rig 1040* serves).
+- **ER2 - type in the chat:** *"show me a picture of elements 352589, 352591 and 352528"*. Note the element count and Undo's list first.
+- **ER3 - then:** *"list the 3D views"*.
+- **EO9:** its block in [Group EO](group-eo.md).
+- **Pass:** the picture, the words *"A picture of N element(s) ... in a temporary 3D view"*, element count and Undo's list unchanged; ER3 finds only {3D} and the words carry *"The temporary view is gone - Revit rolled it back"*. **Fail:** one `capture_failed` - write the release and Revit's words here and leave 5b-1090 open.
