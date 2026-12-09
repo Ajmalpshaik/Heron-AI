@@ -1,0 +1,52 @@
+# J7 2026-12-09 - NEEDS-CHECKING Group EK, rows EK5, EK6 (first part) and EK9 (issue #982). Session J7
+# (cloud, no Revit). NOT RUN IN REVIT. Written from group-ek.md and the card report-parameter-inventory
+# (PROVEN v3, signed on Revit 2020). Nothing here is signed or promoted.
+#
+# WHAT IT SETTLES: EK5 - three structural framing ids read INSIDE the placed Structural link with
+# linkName. Negative: the same ids with linkName "ZZZNOTHINGHERE" (EK6's second part) - no link matches,
+# nothing is described. The card is PROVEN on 2020, so this runs with --release: 2024 (where Heron Record
+# WS opens) and 2027 (EK9). EK6's other parts (no linkName; the link unloaded) and EK10 are chat blocks.
+#
+# MORNING-RUN NOTE
+#   Scratch model : Heron Record WS - a copy of Snowdon-scratch_ajmal.al, worksets enabled, its placed
+#                   links LOADED (group-ek.md). Never a working model.
+#   Revit release : 2024, then 2027 (same file, --release 2027, on a 2027 copy - if its title differs,
+#                   change `in:` below to it)
+#   Ask to Keep   : OFF          Publish : OFF (a read; nothing changes)
+#   Command       : python tools/batch-prove.py tools/jobs/j7-ek-link-ids-revit2024-2026-12-09.yaml --release 2024 --dry-run < /dev/null
+#                   python tools/batch-prove.py tools/jobs/j7-ek-link-ids-revit2024-2026-12-09.yaml --release 2024 --session <pid> < /dev/null
+#   Then          : python brain/heron_validate.py review report-parameter-inventory@2024
+#   SAME RECORD   : j7-di-same-name-pair (DI6) also writes report-parameter-inventory@<release>. Run ONE per
+#                   release, or add --replace to the second knowing it replaces the first record.
+#
+# OWNER blanks: 1 - the three framing ids below.
+
+model: "Heron Record WS (copy of Snowdon-scratch_ajmal.al, workshared, Structural link loaded), Revit 2024 / 2027"
+
+defaults:
+  in: "Heron Record WS"
+
+jobs:
+  - fragment: report-parameter-inventory
+    expect: instanceCount
+    set:
+      # OWNER: three Structural Framing ids from INSIDE the link - read them with the linked file opened
+      # alone (Manage > IDs of Selection), comma-separated.
+      elementIds: "OWNER-ID-1,OWNER-ID-2,OWNER-ID-3"
+      linkName: Structural
+      sampleOnly: "false"
+      includeTypeParameters: "false"
+      fullRecord: "true"
+      includeTags: "false"
+    negative-set:
+      elementIds: "OWNER-ID-1,OWNER-ID-2,OWNER-ID-3"
+      linkName: ZZZNOTHINGHERE
+      sampleOnly: "false"
+      includeTypeParameters: "false"
+      fullRecord: "true"
+      includeTags: "false"
+    note: >
+      Positive: "read in '...Structural...' through the link", three framing blocks, each id the link's
+      own, its level from the link, location in the link's coordinates with "in this model's coordinates"
+      beside it, "tags not read", missing empty. Negative: no link matched - the answer names every placed
+      link, nothing described, the three ids in missing.
