@@ -252,6 +252,10 @@ CHANGES = [
      "5b-510: answered RENAME_FAMILY with the re-ranker"),
     ("rename the views to match the new naming", "EDIT_TEXT_VALUES",
      "5b-510: answered SET_VIEW_FILTER_CATEGORIES with the re-ranker after #539"),
+    ("add a pipe connector to the family", "ADD_FAMILY_CONNECTOR",
+     "5b-2076: answered SET_FAMILY_CONNECTOR_ROLES on main 1adf63b, lexical"),
+    ("add a new pipe connector to this family", "ADD_FAMILY_CONNECTOR",
+     "5b-2076: answered REPORT_FAMILY_CONNECTORS, a read, on main 1adf63b"),
 ]
 
 QUESTIONS = [

@@ -498,3 +498,9 @@ utterances:
   - add a duct connector to this family
   - add a pipe connector to the family I am editing
   - put a new connector on this family
+  # ADDED 2026-12-09, row 5b-2076 (issue #1492, session R6): "add a duct
+  # connector to the family" put REPORT_FAMILY_CONNECTORS first again once
+  # that read gained connector questions, and "add a pipe connector to the
+  # family" reached SET_FAMILY_CONNECTOR_ROLES.
+  - add a connector to the family
+  - add duct and pipe connectors to a family
