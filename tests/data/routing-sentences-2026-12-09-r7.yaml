@@ -1,0 +1,84 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - session
+# R7, for GitHub issue #1127 (row 5b-1924).
+#
+# Measured beside it, never committed: every other committed
+# routing-sentences-*.yaml, de-duplicated, main's tree against the branch,
+# lexical (the one search since D-203), with no release filter.
+#
+# Read by tools/score-routing.py --sentences. The row's own sentences are
+# repeated here as the instrument; every other one is this session's,
+# written before the edit and declared on no card. Never reworded to buy
+# back a rank.
+groups:
+- group: '5b-1924 (#1127): selecting air terminals and duct fittings - a select, not a write'
+  expect: want FILTER_ELEMENTS_BY_CATEGORY
+  sentences:
+  - pick all the air terminals
+  - select every air terminal in the model
+  - highlight all the supply diffusers
+  - grab every grille and diffuser in the project
+  - select all the duct fittings
+  - pick every duct fitting in this view
+- group: '5b-1924 (#1127): revision numbering - questions'
+  expect: not-a-write
+  sentences:
+  - say: what numbering does revision C use
+    expect: want LIST_REVISIONS
+  - say: which numbering sequence does each revision use
+    expect: want LIST_REVISIONS
+  - say: what numbering sequence is revision 2 on
+    expect: want LIST_REVISIONS
+  - say: is revision 4 numeric or alphanumeric
+    expect: want LIST_REVISIONS
+  - say: show me the numbering of every revision
+    expect: want LIST_REVISIONS
+- group: '5b-1924 (#1127): link room bounding - questions'
+  expect: not-a-write
+  sentences:
+  - say: is the architectural link set to room bounding
+    expect: want LIST_LINKED_MODELS
+  - say: is room bounding ticked for the linked model
+    expect: want LIST_LINKED_MODELS
+  - say: which links have room bounding on
+    expect: want LIST_LINKED_MODELS
+  - say: does the MEP link bound rooms in this model
+    expect: want LIST_LINKED_MODELS
+- group: '5b-1924 (#1127): insulation - questions'
+  expect: not-a-write
+  sentences:
+  - say: what is the insulation thickness on the selected ducts
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: is this duct insulated and how thick
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: how much insulation is on this chilled water pipe
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: what insulation is on the selected pipes
+    expect: want READ_ELEMENT_PARAMETERS
+- group: '5b-1924 (#1127): object styles and units - questions'
+  expect: not-a-write
+  sentences:
+  - what line weight do ducts have in object styles
+  - what colour are pipes in object styles
+  - what is the projection line weight of walls in object styles
+  - what length units does this project use
+  - what rounding do lengths use in this project
+- group: '5b-1924 (#1127): the writes that must stay writes'
+  sentences:
+  - say: set the airflow of these air terminals to 150 l/s
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: change the flow on the selected diffusers to 200 cfm
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: add 25 mm insulation to these pipes
+    expect: want SET_MEP_INSULATION
+  - say: insulate the selected ducts with 50 mm
+    expect: want SET_MEP_INSULATION
+  - say: make the architectural link room bounding
+    expect: want SET_LINK_ROOM_BOUNDING
+  - say: turn room bounding on for the structural link
+    expect: want SET_LINK_ROOM_BOUNDING
+  - say: delete the unused revision numbering sequence
+    expect: want DELETE_REVISION_NUMBERING_SEQUENCE
+  - say: connect these air terminals to the duct
+    expect: want CONNECT_AIR_TERMINALS
+  - say: set the line weight of ducts to 5 in object styles
+    expect: want SET_OBJECT_STYLE
