@@ -1,0 +1,47 @@
+# J13 - NEEDS-CHECKING Group KM (KM3), issue #998. Written 2026-12-09 in a cloud session with no Revit.
+# NOT RUN. EVERY WRITE IS ROLLED BACK.
+#
+# place-span-direction-symbols is DRAFT, version 1, Revit 2025-2027 only (SpanDirectionSymbol.Create
+# first exists in 2025). This is its D-30 pair - a plain batch-prove run, no --release.
+#
+# MORNING-RUN NOTE
+#   Scratch model : KM1's project - new from Revit's metric STRUCTURAL template in Revit 2026 or 2027,
+#                   under %TEMP%\heron-work: S1 (200 mm structural concrete floor), W1 (200 mm structural
+#                   concrete wall), N2 (architectural floor, Structural clear) on Level 1, S2 (structural
+#                   floor) on Level 2. Any span direction symbol Revit drew deleted. SAVED.
+#   Revit release : 2026 or 2027
+#   Ask to Keep   : OFF          Publish : OFF
+#   FIRST         : KM2 (by hand, see docs/needs-checking/group-km.md "Ready to run") lists the span
+#                   direction types; type the one-way type's name over BOTH "FILL IN" values below.
+#                   batch-prove refuses the file until then.
+#   Command       : python tools/batch-prove.py tools/jobs/j13-km-structural-scratch-revit2026-2026-12-09.yaml --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-km-structural-scratch-revit2026-2026-12-09.yaml --session <pid>
+#
+# Replaces tools/jobs/place-span-direction-symbols-km-2026-11-01.yaml for the run: that file names the
+# retired select-by-category-name and is refused. Same values otherwise.
+
+model: "KM1 scratch project (metric structural template), Revit 2026 or 2027"
+
+defaults:
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: place-span-direction-symbols
+    expect: placed
+    setup-set:
+      categoryName: Floors
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Walls
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      view: "Level 1"
+      symbolType: "FILL IN"  # OWNER: the one-way span direction type KM2 lists in typesLoaded
+    negative-set:
+      view: "Level 1"
+      symbolType: "FILL IN"  # OWNER: the same type name as above
+    note: >
+      KM3. Negative FIRST, the walls: placed 0, newSymbols empty, W1 in notFloors, no symbol anywhere.
+      Positive, the floors of Level 1: placed 1 on S1, newSymbols 1 id, N2 in notStructural, report
+      naming S1's span in degrees; one symbol on S1 at the middle of its top.

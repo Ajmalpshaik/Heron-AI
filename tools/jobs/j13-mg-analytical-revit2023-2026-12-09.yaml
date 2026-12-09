@@ -1,0 +1,38 @@
+# J13 - issue #999, NEEDS-CHECKING Group MG, row MG6 (its MG2 half on Revit 2023) - CREATE_ANALYTICAL_ELEMENTS
+# (PROVEN, version 1; proof 2026-11-14, Heron MG Analytical, Revit 2024) on Revit 2023 - D-131.
+# Written 2026-12-09 in a cloud session with no Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch model : a project made the same way as Heron MG Analytical in Revit 2023 - new from the metric
+#                   structural template under %TEMP%\heron-work, Level 1 and Level 2. Saved, in front.
+#                   Never a working model. `in:` is left out on purpose: the run takes the document in
+#                   front - check the title bar.
+#   Revit release : 2023
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-mg-analytical-revit2023-2026-12-09.yaml --release 2023 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-mg-analytical-revit2023-2026-12-09.yaml --release 2023 --session <pid>
+#
+# No selection: one member from two points. The negative is a DIFFERENT VALUE - a level the model does
+# not have. Every write is ROLLED BACK. MG6's other halves (the kept adjust, Revit 2022's refusal) are in
+# group-mg.md, "Ready to run (2026-12-09)".
+model: "a scratch project made like Heron MG Analytical, Revit 2023"
+
+defaults:
+  write: true
+  setup: []
+
+jobs:
+  - fragment: create-analytical-elements
+    expect: created
+    set:
+      kind: "member"
+      points: "0,0,0; 6000,0,0"
+      level: "Level 2"
+    negative-set:
+      kind: "member"
+      points: "0,0,0; 6000,0,0"
+      level: "Level 9"
+    note: >
+      MG6 (MG2 on 2023). Negative FIRST - Level 9 is not there: created 0, refused listing every level
+      with its elevation. Positive: created 1, a member from (0, 0, <Level 2's elevation>) to
+      (6000, 0, <Level 2's elevation>) mm, 6000 mm long - the same answers as Revit 2024.

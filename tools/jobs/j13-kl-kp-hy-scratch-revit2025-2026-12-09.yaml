@@ -1,0 +1,58 @@
+# J13 - NEEDS-CHECKING Groups KL (KL6) and KP (KP5), issue #998. Written 2026-12-09 in a cloud session
+# with no Revit. NOT RUN. EVERY RUN IS ROLLED BACK OR ONLY READS.
+#
+# Both cards are PROVEN on Revit 2020 (P1102 STR, proofs of 2026-11-14 and 2026-11-13) and have no
+# proof.releases entry. KL6 asks for the same answers on 2024 or later and KP5 on 2025 or later, so
+# both run here, on Revit 2025, as a further release (D-131): `--release 2025`.
+#
+# MORNING-RUN NOTE
+#   Scratch model : a scratch copy of Group HY's rebar-hy project (metric structural template) opened
+#                   in Revit 2025 and saved there (or a new one made the same way): S1 (200 mm structural
+#                   concrete floor), W1 (200 mm structural concrete wall), N2 (architectural floor,
+#                   Structural clear) on Level 1; KL1's straight grid "1" at 30 degrees from the X axis
+#                   and arc grid "R1"; KP1's one span direction symbol on S1, placed by hand. S1 must NOT
+#                   already span along grid 1 (KL2) - turn it to 0 by hand and save if it does.
+#   Revit release : 2025 (2026 or 2027 also answers KL6 and KP5 - change --release to match)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-kl-kp-hy-scratch-revit2025-2026-12-09.yaml --release 2025 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-kl-kp-hy-scratch-revit2025-2026-12-09.yaml --release 2025 --session <pid>
+#   Then          : python brain/heron_validate.py review <card>@2025, and accept --release 2025 only on
+#                   the owner's word (fragment-proving skill).
+#
+# The arrangement: FILTER_ELEMENTS_BY_CATEGORY and SET_SELECTION (select-by-category-name is retired).
+# Floors in "FloorPlan: Level 1" (S1 and N2) for the positive, Walls (W1) for the negative - a different
+# set, not an empty one. Values from tools/jobs/set-floor-span-direction-kl-2026-11-01.yaml and
+# report-floor-span-direction-kp-2026-11-01.yaml, which still name the retired setup step.
+
+model: "rebar-hy scratch copy in Revit 2025 - S1, W1, N2 on Level 1, grids 1 (30 deg) and R1, one span symbol on S1"
+
+defaults:
+  setup: [filter-elements-by-category, set-selection]
+  setup-set:
+    categoryName: Floors
+    inViewOnly: "FloorPlan: Level 1"
+  negative-setup-set:
+    categoryName: Walls
+    inViewOnly: "FloorPlan: Level 1"
+
+jobs:
+  - fragment: report-floor-span-direction
+    expect: read
+    note: >
+      KP5 (KP2 again on 2025). Negative FIRST, the walls: read 0, spans and symbolIds empty, W1 in
+      notFloors. Positive, the floors: read 1 (S1) at the angle its symbol's arrow shows (or that plus
+      180, "the same span as"), symbolIds S1's one symbol with its type and "Level 1", N2 in
+      notStructural. Record the Span Direction parameter's text and whether the angle came back above
+      180 - the same answers as Revit 2020.
+
+  - fragment: set-floor-span-direction
+    write: true
+    expect: changed
+    set:
+      along: "grid 1"
+    negative-set:
+      along: "grid 1"
+    note: >
+      KL6 (KL3 again on 2025). Negative FIRST, the walls: changed 0, W1 in notFloors. Positive, the
+      floors: changed 1 (S1), spanDegrees 30, N2 in notStructural, report "span ... deg -> 30 deg".
+      Record the Span Direction parameter's text and whether the read-back came as 30 or 210.
