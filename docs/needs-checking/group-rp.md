@@ -8,7 +8,7 @@
 
 ## Group RP - a comma inside double quotes stays in one list item - the add-in's binder (2026-12-01)
 
-**Tracked as GitHub issue [#1621](https://github.com/Ajmalpshaik/Heron-AI/issues/1621) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-1364](../fragment-issues/section-5b-rows-1351-1375.md) items 2 and 3, GitHub issue
 [#950](https://github.com/Ajmalpshaik/Heron-AI/issues/950), worked in a cloud container with no Revit. **The add-in's

@@ -9,7 +9,7 @@
 
 ## Group J — the executor's inputs (needs Revit, and something selected)
 
-**Tracked as GitHub issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **SIX OF THE EIGHT ARE DONE, 2026-09-07, and they were run within the hour of the group being written.**
 The executor could supply three names — `doc`, `uidoc`, `app` — so the 328 fragments declaring anything
@@ -48,7 +48,7 @@ properly can use these numbers; they are not the proof.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+*Written by session J4 (issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
 
 | Check | Type or run | Look at | PASS | FAIL |
 |---|---|---|---|---|

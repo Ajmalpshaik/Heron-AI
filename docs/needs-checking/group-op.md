@@ -7,7 +7,7 @@
 
 ## Group OP - the owner's answers of 2026-11-19/20 in code: an empty `absent:` binds, replies carry dictionary entries whole, three one-reason refusals become one string, and a rollback that cannot take a job back says so (2026-11-20)
 
-**Tracked as GitHub issue [#1218](https://github.com/Ajmalpshaik/Heron-AI/issues/1218) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-21** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 The owner answered four rows in their GitHub issues, and one pull request made each change:
 [row 5b-1841](../fragment-issues/row-5b-1841.md) (issue #1041, answer A),
@@ -29,7 +29,7 @@ signs a proof**: OP6 to OP8 are DRAFT cards whose proof is re-taken the usual wa
 [fragment-proving](../../.claude/skills/fragment-proving/SKILL.md) skill), and the five cards of OP1 to
 OP5 stay PROVEN - their C# did not move; each owes one run with the value left out, to see it bind.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1218).** Nothing is struck. The five PROVEN cards of OP1 to OP5 were all signed before the 2026-11-20 binder change and each gave or typed the value this group wants left out; OP6 is still DRAFT with a September proof; OP7 and OP8 are answered in part by the 2026-11-24 proofs of cards that went PROVEN since; OP9 to OP12 are add-in changes no card proof can answer.
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #899).** Nothing is struck. The five PROVEN cards of OP1 to OP5 were all signed before the 2026-11-20 binder change and each gave or typed the value this group wants left out; OP6 is still DRAFT with a September proof; OP7 and OP8 are answered in part by the 2026-11-24 proofs of cards that went PROVEN since; OP9 to OP12 are add-in changes no card proof can answer.
 
 | Row | What to check | Pass when |
 |---|---|---|
@@ -50,7 +50,7 @@ OP5 stay PROVEN - their C# did not move; each owes one run with the value left o
 
 ### Ready to run (2026-12-09)
 
-Written by session J24 in a cloud session with no Revit, for issue [#1218](https://github.com/Ajmalpshaik/Heron-AI/issues/1218). **Nothing here has been run.** All fourteen rows are still owed - OP14 again, on a build with row [5b-2152](../fragment-issues/row-5b-2152.md)'s fix (issue #1729, closed). **First, every time:** bring the Heron folder up to `main`, `python tools/heron-ready.py`, restart Revit - every row here tests the add-in. Scratch copies only, output into `%TEMP%\heron-work\op`. Command lines run in PowerShell in the Heron folder with `HERON_CLIENT_ID=heron-pc`, and `--session <pid>` when two Revits are open.
+Written by session J24 in a cloud session with no Revit, for issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899). **Nothing here has been run.** All fourteen rows are still owed - OP14 again, on a build with row [5b-2152](../fragment-issues/row-5b-2152.md)'s fix (issue #1729, closed). **First, every time:** bring the Heron folder up to `main`, `python tools/heron-ready.py`, restart Revit - every row here tests the add-in. Scratch copies only, output into `%TEMP%\heron-work\op`. Command lines run in PowerShell in the Heron folder with `HERON_CLIENT_ID=heron-pc`, and `--session <pid>` when two Revits are open.
 
 **By job file** (dry-run first; each header says the release, the switches and the signing line):
 
