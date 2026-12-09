@@ -1,0 +1,108 @@
+# J13 - NEEDS-CHECKING Groups HY (HY15) and KF (KF7), GitHub issue #1000: the 2026/2027 route of the rebar
+# cards, on a copy of the rebar-hy scratch project opened in Revit 2026 or 2027. Written 2026-12-09 in a cloud
+# session with no Revit. NOT RUN. EVERY WRITE IS ROLLED BACK.
+# Values from docs/needs-checking/group-hy.md (HY6, HY8, HY9, HY15), group-kf.md (KF7) and
+# tools/jobs/rebar-hy-2026-10-19.yaml, with filter-elements-by-category in place of the retired selector.
+#
+# MORNING-RUN NOTE
+#   BLOCKED ON THE PC AS IT STANDS: on 2026-12-03 the owner's PC ran Revit 2020 and 2024 only. This file needs
+#   Revit 2026 or 2027 installed.
+#   Scratch model : a copy of rebar-hy (%TEMP%\heron-work\rebar-hy) opened and saved in Revit 2026 or 2027.
+#   Revit release : 2026 (use --release 2027 if that is the one installed)
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-hy-kf-rebar-hy-revit2026-2026-12-09.yaml --release 2026 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-hy-kf-rebar-hy-revit2026-2026-12-09.yaml --release 2026 --session <pid>
+#   place-beam-rebar and place-footing-rebar are PROVEN on 2020 (2026-10-22) and run now.
+#   place-column-rebar and place-fabric-sheet are DRAFT: the dry run says NOT PROVEN until HY6 and KF2 are
+#   signed on 2020. Then type KF2's fabric sheet type and point into the FILL IN lines and run them here.
+model: "rebar-hy scratch project copy opened in Revit 2026 or 2027"
+
+defaults:
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: place-beam-rebar
+    expect: placed
+    set:
+      categoryName: Structural Framing
+      inViewOnly: "FloorPlan: Level 2"
+      bottomBars: "3 x 16mm"
+      topBars: "2 x 12mm"
+      stirrups: "8mm @ 200"
+      stirrupHook: "Stirrup/Tie - 135 deg."
+      cover: "30"
+    negative-set:
+      categoryName: Structural Columns
+      inViewOnly: "FloorPlan: Level 1"
+      bottomBars: "3 x 16mm"
+      topBars: "2 x 12mm"
+      stirrups: "8mm @ 200"
+      stirrupHook: "Stirrup/Tie - 135 deg."
+      cover: "30"
+    note: >
+      HY15 (HY8 again). Negative FIRST - the columns: placed 0, each not a beam. Positive - B1, 3 sets, the
+      same read-back as on 2020: bottom bars 30 + stirrup up, hooks into the beam, stirrup hooks into the core.
+      A difference from 2020 is a finding against the REVIT2026_OR_GREATER branch, never a pass.
+
+  - fragment: place-footing-rebar
+    expect: placed
+    set:
+      categoryName: Structural Foundations
+      inViewOnly: "FloorPlan: Level 1"
+      bottomLength: "16mm @ 150"
+      bottomWidth: "16mm @ 150"
+      topLength: none
+      topWidth: none
+      outerLayer: length
+      cover: "75"
+    negative-set:
+      categoryName: Structural Columns
+      inViewOnly: "FloorPlan: Level 1"
+      bottomLength: "16mm @ 150"
+      bottomWidth: "16mm @ 150"
+      topLength: none
+      topWidth: none
+      outerLayer: length
+      cover: "75"
+    note: >
+      HY15 (HY9 again). Negative FIRST - the columns: placed 0. Positive - F1, 2 sets, the bars along the
+      2000 side lowest, 75 mm above the underside, as on 2020.
+
+  - fragment: place-column-rebar
+    expect: placed
+    set:
+      categoryName: Structural Columns
+      inViewOnly: "FloorPlan: Level 1"
+      mainBars: "4 x 16mm"
+      ties: "8mm @ 150"
+      tieHook: "Stirrup/Tie - 135 deg."
+      cover: "40"
+    negative-set:
+      categoryName: Structural Columns
+      inViewOnly: "FloorPlan: Level 1"
+      mainBars: "4 x T16"
+      ties: "8mm @ 150"
+      tieHook: "Stirrup/Tie - 135 deg."
+      cover: "40"
+    note: >
+      HY15 (HY6 again) - only after HY6 is signed on 2020. Negative FIRST - "T16", a type no bar carries:
+      refused naming the loaded types. Positive - 3 sets in C1, tie hooks turned INTO the core as on 2020.
+
+  - fragment: place-fabric-sheet
+    expect: placed
+    setup-set:
+      categoryName: Floors
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Structural Columns
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      fabricSheetType: "FILL IN"  # OWNER: the type KF2 used on 2020
+      pointMm: "FILL IN"  # OWNER: the point KF2 used on 2020
+    negative-set:
+      fabricSheetType: "FILL IN"  # OWNER: the same type
+      pointMm: "FILL IN"  # OWNER: the same point
+    note: >
+      KF7 (KF2 again) - only after KF2 is signed on 2020. Negative FIRST - the columns: placed 0. Positive -
+      the same answer as on 2020.

@@ -61,3 +61,34 @@ keeps it. The job file is
 | **MK4** | *Reload - D-30 positive and negative, THE NEGATIVE FIRST.* The job file's second job, `--write`, rolled back | Negative, `logo.png`: reloaded 0, skipped *"Revit cannot reload it from ... Left as it was."*, and **site.png still RED in Level 1**. Positive, `site.png`: reloaded 1, report *"... reloaded, ... - now Loaded, <w> x <h> px (was ...)"*, the square GREEN **Proof read 2026-12-03 (R3, a cloud session, no Revit) - STILL OWED.** `reload-images` is PROVEN at version 1 and has not moved (2026-11-16, night-scratch, Revit 2024): positive reloaded 1 image, negative a name that is not in the model. This item's negative is an image Revit cannot reload (`logo.png`) and its positive turns a red square green; neither was run. |
 | **MK5** | *Every image and Reload From, by hand with `validate --write`, rolled back.* `names` left out; `names "site.png"`, `fromPath` site-v2.png; `names "site.png; logo.png"` with the same `fromPath`; `names "no such image"`; Revit 2020 with `fromPath` | Every image: reloaded 2, logo.png skipped. Reload From: reloaded 1, the square BLUE, Manage Images' Path site-v2.png. Two names: refused, *"Reload From takes ONE image ..."*. The unknown name listed with the names there are. 2020: refused by name, nothing reloaded. `names` left out never read as an image called "all", `fromPath` left out never as a file called "none" |
 | **MK6** | *The second route.* Insert > Point Cloud, *Auto - Origin to Origin*, and Manage Images > Reload and Reload From, by hand on copies of the same saved files | The same place in a 3D view and the same Point Clouds row; the same colours and Path; one Ctrl+Z takes each run back as one entry |
+
+### Ready to run (2026-12-09)
+
+*Written 2026-12-09 (J10, a cloud session, no Revit; nothing was run).* `link-files` is DRAFT at version 3 - its job is
+in [`stale-reprove-2026-12-03.yaml`](../../tools/jobs/stale-reprove-2026-12-03.yaml) block B2. `reload-images` is
+PROVEN at version 1, so `batch-prove` answers `ALREADY` for it and MK4 and MK5 are chat runs, each Discarded.
+
+- **MK1** - by hand, Revit 2024: make `links-mk` and `images-reload` and their files exactly as *The models* above
+  says, and save each. Pass: Manage Links empty in `links-mk`; Manage Images in `images-reload` lists site.png, the plans
+  page and logo.png, logo.png not found, site.png still RED.
+- **MK2** - `links-mk` in front, Ask to Keep off:
+  `python tools/batch-prove.py tools/jobs/stale-reprove-2026-12-03.yaml --only link-files --session <2024 pid>` -
+  dry run 2026-12-09: *1 job(s): 1 WOULD RUN*. Pass: PASS - negative `linked 0` and *"structure.ifc: an IFC file is
+  not linked here"*; positive `linked 1`, one point cloud. If Revit refuses the engine name `rcp`, copy its words into
+  this row.
+- **MK3** - in a scratch copy of `links-mk`, in a chat: *"Link %TEMP%\heron-work\link-mk\scan.rcp by shared
+  coordinates."* Pass: refused by name, nothing linked. Then *"Link scan.rcp origin to origin"* - Keep; ask the same
+  again - pass: *already linked*, one cloud. Then *"Link every file in the link-mk folder"* with one `.rvt` added there
+  - Discard after reading: only the `.rvt` linked. Then by hand Insert > Point Cloud, Auto - By Shared Coordinates, in a
+  copy whose coordinates are moved 10 m east: write down where Revit puts the scan (row 5b-1441).
+- **MK4** - `images-reload` in front. Type: *"Reload the image logo.png."* Pass: reloaded 0, logo.png skipped *"Revit
+  cannot reload it ... Left as it was"*, site.png still RED. Then *"Reload the image site.png."* Before Keep or Discard
+  look at Level 1: the square is GREEN and the report says *now Loaded*. Then **Discard**.
+- **MK5** - same model: *"Reload all images."* (pass: reloaded 2, logo.png skipped); *"Reload site.png from
+  site-v2.png"* (make `site-v2.png` first, as `reload-images`' tests/cases.yaml says - the same size, blue - beside site.png; pass: the square BLUE,
+  Manage Images' Path site-v2.png); *"Reload site.png and logo.png from site-v2.png"* (pass: refused, *"Reload From
+  takes ONE image"*); *"Reload the image no such image"* (pass: the names there are listed). Discard each. On Revit 2020,
+  Reload From: refused by name.
+- **MK6** - by hand on copies of the same saved files: Insert > Point Cloud, Auto - Origin to Origin; Manage Images >
+  Reload and Reload From. Pass: the same place in 3D and the same Point Clouds row as MK2/MK3; the same colours and Path
+  as MK4/MK5; one Ctrl+Z takes each run back.

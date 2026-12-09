@@ -1,0 +1,67 @@
+# J13 - NEEDS-CHECKING Groups HY (HY12) and KF (KF2), GitHub issue #1000. Two DRAFT cards on the rebar-hy
+# scratch project in Revit 2020. Written 2026-12-09 in a cloud session with no Revit. NOT RUN.
+# Values from docs/needs-checking/group-hy.md (HY12), group-kf.md (KF1, KF2), each card's contract, and the
+# older job files tools/jobs/hy-rebar-hy-revit2020-2026-11-21.yaml and place-fabric-sheet-kf-2026-11-01.yaml
+# (both now replaced by this file: the first carries a value in capitals a dry run cannot catch, the second
+# names the retired select-by-category-name). EVERY WRITE IS ROLLED BACK.
+#
+# MORNING-RUN NOTE
+#   Scratch model : rebar-hy (Group HY "The model"), a FRESH COPY, %TEMP%\heron-work\rebar-hy, saved, in front.
+#                   S1 (structural floor), W1 (structural wall), N2 (architectural floor), C1-C3 columns on Level 1.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   FIRST, by hand : KF1 / HY12's own negative - run the card with no type named (see the group file's
+#                   "Ready to run (2026-12-09)" block). It lists the fabric sheet types loaded. Type one name into
+#                   BOTH FILL IN lines below, and a point well inside S1 (x,y in mm) into both pointMm lines.
+#                   If no sheet type is loaded, make one by hand in the scratch copy and save (KF1).
+#   Command       : python tools/batch-prove.py tools/jobs/j13-hy-kf-rebar-hy-revit2020-2026-12-09.yaml --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-hy-kf-rebar-hy-revit2020-2026-12-09.yaml --session <pid>
+#   Until the FILL IN values are typed, the dry run says REFUSED for both jobs - that is wanted.
+#
+# HY6 (place-column-rebar) is NOT here: tools/jobs/draft-night-c-rigs-revit2020-2026-12-03.yaml already holds it
+# and dry-runs WOULD RUN - run it with  --only place-column-rebar  on this same model.
+model: "rebar-hy scratch project (metric structural template), fresh copy, Revit 2020"
+
+defaults:
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: place-fabric-reinforcement
+    expect: placed
+    set:
+      categoryName: Floors
+      inViewOnly: "FloorPlan: Level 1"
+      fabricSheetType: "FILL IN"  # OWNER: a fabric sheet type rebar-hy has loaded - the negative below, or KF1, lists them
+      majorDirection: x
+      location: bottom
+    negative-set:
+      categoryName: Floors
+      inViewOnly: "FloorPlan: Level 1"
+      fabricSheetType: "HY No Such Fabric Sheet"
+      majorDirection: x
+      location: bottom
+    note: >
+      HY12. Negative FIRST - a sheet type no type has: placed 0, refused naming the fabric sheet types
+      loaded. Positive - placed 1 (S1), sheets above 0, Location Bottom, N2 skipped as not a rebar host.
+      Count Structural Fabric Areas in {3D} before and after. HY12's W1 leg is by hand (group file).
+
+  - fragment: place-fabric-sheet
+    expect: placed
+    setup-set:
+      categoryName: Floors
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Structural Columns
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      fabricSheetType: "FILL IN"  # OWNER: the same fabric sheet type name as above (KF1 lists them)
+      pointMm: "FILL IN"  # OWNER: x,y in mm of a point well inside S1, read off the model (KF1)
+    negative-set:
+      fabricSheetType: "FILL IN"  # OWNER: the same type name
+      pointMm: "FILL IN"  # OWNER: the same point
+    note: >
+      KF2. Negative FIRST - the columns instead of the floors: placed 0, every column "not a floor, a wall,
+      a foundation slab or a Part", "Nothing was placed". Positive - placed 1 in S1, centred on the point,
+      0 deg from the model's x axis; N2 skipped as not structural; readBackWrong empty. Record whether a
+      second placement was needed and which face Revit chose.

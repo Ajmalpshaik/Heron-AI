@@ -1,0 +1,53 @@
+# J7 2026-12-09 - NEEDS-CHECKING Group CH, row CH3 - the floor path (issue #981), on Revit 2024.
+# Session J7 (cloud, no Revit). NOT RUN IN REVIT. EVERY RUN IS ROLLED BACK (batch-prove never keeps).
+# Values from docs/needs-checking/group-ch.md, the card's contract (place-hosted-family, PROVEN v5,
+# proved on Revit 2020 only - so on Revit 2024 it runs only with --release 2024) and the Project2
+# arrangement written in place-hosted-family-v4-2026-10-06.yaml (a floor "Generic 150mm" on Level 1
+# over (-100,-100) to (8100,6100)).
+#
+# MORNING-RUN NOTE
+#   Scratch model : Project2, the scratch project of 2026-10-06 (CH2 says it was kept) - never a
+#                   working project. Loaded into it first: one FLOOR-hosted family - one made from
+#                   "Metric Generic Model floor based.rft", or a manufacturer's. None was in the library
+#                   on 2026-10-06, which is why CH3 was not run.
+#   Revit release : 2024
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j7-ch-revit2024-2026-12-09.yaml --release 2024 --dry-run < /dev/null
+#                   python tools/batch-prove.py tools/jobs/j7-ch-revit2024-2026-12-09.yaml --release 2024 --session <pid> < /dev/null
+#   Fill first    : every "# OWNER:" line. The dry run does not catch a placeholder left in.
+#
+# CH2, CH4 and CH5 are looks and hand runs - group-ch.md, "Ready to run".
+model: "Project2 (scratch), Revit 2024"
+
+defaults:
+  in: "Project2"
+  setup: []
+  write: true
+
+jobs:
+  # CH3 positive: a floor-hosted family over the Level 1 slab. Negative: the same family at a point
+  # off every slab.
+  - fragment: place-hosted-family
+    expect: placed
+    set:
+      symbol:     "FLOOR-HOSTED-FAMILY: TYPE"   # OWNER: the floor-hosted family and type, as loaded
+      level:      "Level 1"
+      points:     "2000,2000,0"
+      toRoomAt:   "2000,2000,0"
+      hingeAt:    "2000,2000,0"
+      sillHeight: ""
+      rotation:   ""
+    negative-set:
+      symbol:     "FLOOR-HOSTED-FAMILY: TYPE"   # OWNER: the same family and type
+      level:      "Level 1"
+      points:     "20000,20000,0"
+      toRoomAt:   "20000,20000,0"
+      hingeAt:    "20000,20000,0"
+      sillHeight: ""
+      rotation:   ""
+    note: >
+      Positive: placed 1; readBack "Host setting read off the family: Floor",
+      the floor 'Generic 150mm' on Level 1, the family at its top face.
+      Negative: placed empty, the point in noHost, naming the levels where a
+      floor IS there. A face-based or level-based family is refused naming
+      the tool that places it - that is the wrong family, not a result.

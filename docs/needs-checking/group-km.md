@@ -60,3 +60,21 @@ KM1's arrangement and KM5's one run. The job file is
 | **KM3** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative: the walls - `placed` 0, W1 in `notFloors`. Positive: `placed` 1 on S1, `newSymbols` 1 id, N2 in `notStructural`, `report` naming S1's span |
 | **KM4** | *The refusals.* KM3's positive with `view` a 3D view; with a structural plan of Level 1, if the template has one; S1 with S2 | 3D refused by name, nothing placed. Structural plan: **record** whether Revit placed it or refused. S2 in `otherLevel` |
 | **KM5** | *Kept, through `try-once`, on the modeller's yes.* KM3's positive on the saved project, "Level 1" in front | Keep or Discard. Then the same run again places nothing - S1 in `alreadyHere` - and Select All Instances > Visible in View on the new symbol counts 1: the second route |
+
+### Ready to run (2026-12-09)
+
+Written by J13 in a cloud session with no Revit; nothing here has run. `place-span-direction-symbols` is DRAFT, version 1, Revit 2025 to 2027 only. Model: KM1's scratch project in Revit 2026 or 2027. Commands run from the Heron folder in Git Bash, `--session <pid>` added when two Revits are open; every `--write` run is rolled back. First paste this line once:
+
+- `F=(--setup filter-elements-by-category --setup set-selection --setup-set categoryName=Floors --setup-set "inViewOnly=FloorPlan: Level 1" --negative-setup-set categoryName=Walls --negative-setup-set "inViewOnly=FloorPlan: Level 1")`
+
+- **KM0** - Revit 2026 or 2027, a new project from the metric structural template, nothing selected, Changes on. Pass: the title bar names the scratch project.
+- **KM1** - by hand: S1 (200 mm structural floor), W1 (200 mm structural wall), N2 (architectural floor, Structural clear) on Level 1, S2 (structural floor) on Level 2. Delete any span direction symbol Revit drew. Save. Pass: "FloorPlan: Level 1" shows S1, W1, N2 and no symbol.
+- **KM2** - read the types: `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate place-span-direction-symbols --write "${F[@]}" --set "view=Level 1" --negative-set "view=Level 1" < /dev/null`. Pass: `placed` 0, *No span direction symbol type was named, and one is never chosen for you*, `typesLoaded` lists the types. Then type the one-way type's name over both `FILL IN` values in `tools/jobs/j13-km-structural-scratch-revit2026-2026-12-09.yaml`. Fail: anything placed.
+- **KM3** - the job file: `python tools/batch-prove.py tools/jobs/j13-km-structural-scratch-revit2026-2026-12-09.yaml --session <pid>` (after KM2 filled it).
+- **KM4** - the refusals, rolled back (`<type>` is KM2's type):
+  - 3D: `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate place-span-direction-symbols --write "${F[@]}" --set "view={3D}" --set "symbolType=<type>" --negative-set "view={3D}" --negative-set "symbolType=<type>" < /dev/null` - pass: refused by name, nothing placed.
+  - Structural plan: the same with `view=<the structural plan of Level 1>` (OWNER: its name in the Project Browser, if the template has one). Write down whether Revit placed it or refused.
+  - S1 with S2: `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate place-span-direction-symbols --write --setup filter-elements-by-category --setup set-selection --setup-set categoryName=Floors --negative-setup-set categoryName=Walls --set "view=Level 1" --set "symbolType=<type>" --negative-set "view=Level 1" --negative-set "symbolType=<type>" < /dev/null` - pass: S1 placed, S2 in `otherLevel`.
+- **KM5** - kept, in the chat. "Level 1" in front, S1 selected. Type: *Add a span direction symbol of type <type> to this floor in this plan.* Press **Keep** when Revit asks. Type it again: pass if nothing is placed and S1 is named *already here*. Then select the new symbol, right-click > Select All Instances > Visible in View: pass if it counts 1. Fail: a second symbol stacked on S1.
+
+OWNER blanks: KM2's type name (into the job file, twice), the structural plan's name for KM4.

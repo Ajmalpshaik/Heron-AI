@@ -90,3 +90,25 @@ until they are made and tied (MG4, MG5). The job file for this model is
 *Heron MG Analytical* holds, kept: C1, C2, B1, S1 and the two walls; no analytical element.
 
 **Signed 2026-11-15, as Ajmal PS, on the owner's word** (*"Yes, sign all ten"*), commit 6c3c49d3 - `create-analytical-elements` PROVEN (MG2).
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit (J13, issue #999). **Nothing here was run.** MG7 is issue #1847 and not here. Model: "Heron MG Analytical" (`%TEMP%\heron-work\mg`, Revit 2024), never a working model. `create-analytical-elements` and `associate-analytical-elements` are PROVEN (Revit 2024); `adjust-analytical-elements` is DRAFT, version 2. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`.
+
+- **MG1 - Revit 2024, read.** Already arranged on 2026-11-14 (C1, C2, B1, S1, A1 kept; no analytical element - Revit 2023 and later make none by themselves). `python mcp/client/heron_bridge_client.py fragment --in "Heron MG Analytical" report-analytical-model`
+  - PASS (as it stands): 0 members, 0 panels - the row's "members for C1, C2 and B1" can only be read after MG5 below. FAIL: members you did not make.
+- **MG4 - the link half, Revit 2024.** First MG5 step 1 (M9). In a 3D view with the analytical model shown, select C1's and C2's analytical nodes at Level 2 (two nodes, nothing else). Then:
+  - `python mcp/client/heron_bridge_client.py validate --in "Heron MG Analytical" --write --set kind=link --set "type=<a type from the list>" --negative-set kind=link create-analytical-elements` - first with the brackets left as they are to see the list in the negative, then with a listed type typed in.
+  - PASS: no type - refused, listing every analytical link type, never one called "none" (row 5b-1432); with a type - `created` 1, the two nodes named. WRITE DOWN whether the nodes you selected passed as nodes. FAIL: a link made with no type.
+- **MG5 - associate, Revit 2024.**
+  - Step 1, kept: in the chat *"draw an analytical member from 0,0,0 to 6000,0,0 on Level 2"*. Keep. That is M9. Save.
+  - Step 2, by hand: select M9 and B1 (two elements). `python mcp/client/heron_bridge_client.py validate --in "Heron MG Analytical" --write --set replace=true --negative-set replace=false associate-analytical-elements`
+  - Step 3: delete a second beam's analytical member in Revit (draw one beam first if needed), select M9 and that beam, same command.
+  - PASS: `replace` false - `associated` 0 if B1 already has a tie, naming it; true - `associated` 1, the old tie named as removed first; the beam with none - `associated` 1. Read each with `report-analytical-model`. FAIL: a tie replaced without `replace`, or anything deleted.
+  - Then KEEP M9 tied to B1 (in the chat: *"associate this analytical member with that beam"*, M9 and B1 selected, Keep) - MG3 needs it.
+- **MG3 - job file, Revit 2024, after MG5.** `python tools/batch-prove.py tools/jobs/j13-mg-heron-mg-analytical-revit2024-2026-12-09.yaml --session <pid>`. If the positive comes back `adjusted` 0 with `skipped` quoting Revit, that is MG7 (#1847): write the words down exactly, do not sign.
+- **MG6 - kept (second route), Revit 2024.** B1 selected, in the chat: *"move the analytical line of this beam 200 mm down"*. Keep. Look at B1 in a 3D view with the analytical model shown.
+  - PASS: the member 200 mm below B1, B1 itself where it was (its Properties). FAIL: B1 moved, or nothing moved. Ctrl+Z after.
+- **MG6 - Revit 2023 and 2027, job files.** On a project made the same way in that release: `python tools/batch-prove.py tools/jobs/j13-mg-analytical-revit2023-2026-12-09.yaml --release 2023 --session <pid>` and `python tools/batch-prove.py tools/jobs/j13-mg-analytical-revit2027-2026-12-09.yaml --release 2027 --session <pid>`.
+- **MG6 - Revit 2022, the refusal.** In the chat on any scratch structural project in Revit 2022: *"add an analytical member between these two points 0,0,0 and 6000,0,0 on Level 2"*.
+  - PASS: Heron says it cannot do this on Revit 2022 (the cards claim 2023-2027) and nothing is drawn. FAIL: anything drawn, or another tool answering as if it did.

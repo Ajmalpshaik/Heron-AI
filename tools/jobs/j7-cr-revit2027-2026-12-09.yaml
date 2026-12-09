@@ -1,0 +1,36 @@
+# J7 2026-12-09 - NEEDS-CHECKING Group CR, rows CR1 and CR2 on Revit 2027 - CR11's 2027 half (issue #981).
+# Session J7 (cloud, no Revit). NOT RUN IN REVIT. EVERY RUN IS ROLLED BACK (batch-prove never keeps).
+# Values from docs/needs-checking/group-cr.md and remove-family-connector-2026-10-07.yaml. The card
+# (remove-family-connector, PROVEN v1) was proved on Revit 2020 (Family4) only - so on 2027 it runs
+# only with --release 2027. CR1/CR2 on Revit 2020 itself: group-cr.md, "Ready to run".
+#
+# MORNING-RUN NOTE
+#   Scratch model : a NEW scratch family from Metric Generic Model, made KEPT once with the seven
+#                   commands in group-cr.md ("THE ARRANGEMENT"): a pipe connector on "Conn A", a duct
+#                   connector on "Conn B". Never Family1, never one of the owner's saved families.
+#   Revit release : 2027
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j7-cr-revit2027-2026-12-09.yaml --release 2027 --dry-run < /dev/null
+#                   python tools/batch-prove.py tools/jobs/j7-cr-revit2027-2026-12-09.yaml --release 2027 --session <pid> < /dev/null
+#   Fill first    : every "# OWNER:" line. The dry run does not catch a placeholder left in.
+#   Afterwards    : REPORT_FAMILY_CONNECTORS lists both connectors still there (CR8) - rollback has
+#                   failed on this PC before (BD1).
+model: "a scratch family from Metric Generic Model.rft, Revit 2027"
+
+defaults:
+  in: "FAMILY-TITLE"   # OWNER: the scratch family's title as Revit shows it
+  setup: []
+  write: true
+
+jobs:
+  - fragment: remove-family-connector
+    expect: removed
+    set:
+      connectors: "Conn A"
+    negative-set:
+      connectors: "Conn Middle"
+    note: >
+      Positive (CR1): removed holds ONE line, the pipe connector on "Conn A";
+      connectorReport lists only the duct connector on "Conn B"; a finding
+      names Conn Dia as staying in the family. Negative (CR2): refused, the
+      family's two connectors listed, removed EMPTY.

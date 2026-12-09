@@ -1,0 +1,50 @@
+# J13 - issue #999, NEEDS-CHECKING Group MG, row MG3 - ADJUST_ANALYTICAL_ELEMENTS (DRAFT, version 2,
+# 2026-12-09: it now says what Revit said when it refuses a move, row 5b-2185). The D-30 pair.
+# Written 2026-12-09 in a cloud session with no Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch model : Heron MG Analytical (%TEMP%\heron-work\mg, Revit 2024 metric structural analysis
+#                   template; C1, C2, B1 on Level 2, S1, walls A1 with Structural off) - Group MG, MG1.
+#                   Never a working model.
+#   Revit release : 2024
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-mg-heron-mg-analytical-revit2024-2026-12-09.yaml --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-mg-heron-mg-analytical-revit2024-2026-12-09.yaml --session <pid>
+#
+# NOT A NIGHT JOB - B1 MUST HAVE AN ANALYTICAL MEMBER TIED TO IT FIRST. On Revit 2024 a beam gets none by
+# itself (the 2026-11-14 night: B1 in noAnalytical, POSITIVE EMPTY). Before the run, in the chat, on
+# this scratch model, KEEP two changes (group-mg.md, "Ready to run (2026-12-09)", MG5 steps 1-2):
+#   1. "draw an analytical member from 0,0,0 to 6000,0,0 on Level 2"  (CREATE_ANALYTICAL_ELEMENTS, M9)
+#   2. M9 and B1 selected: "associate this analytical member with that beam, replace its tie"
+#      (ASSOCIATE_ANALYTICAL_ELEMENTS, replace true if B1 already has one)
+#   Save. Then this file.
+# MG7 (issue #1847, row 5b-2185) says Revit 2024 may refuse SetCurve on such a member: then the positive
+# is adjusted 0 with `skipped` quoting Revit - record the words exactly; that is MG7's evidence, not a pass.
+#
+# THE ARRANGEMENT: Structural Framing (B1) for the positive; Walls (the A1 walls, Structural off, no
+# analytical element) for the negative - a different set, not an empty one. Both over the WHOLE model:
+# the 2026-11-14 night found the Level 2 structural plan does not show the non-structural wall, so the
+# negative was never bound there (rule 3). Every write is ROLLED BACK.
+model: "Heron MG Analytical, Revit 2024 - with M9 kept and tied to B1 first"
+
+defaults:
+  in: "Heron MG Analytical"
+  write: true
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: adjust-analytical-elements
+    expect: adjusted
+    setup-set:
+      categoryName: Structural Framing
+    negative-setup-set:
+      categoryName: Walls
+    set:
+      offset: "0,0,-200"
+    negative-set:
+      offset: "0,0,-200"
+    note: >
+      MG3. Negative FIRST, the walls A1: adjusted 0, noAnalytical names both A1 walls, nothing moved.
+      Positive, B1: adjusted 1, both ends of B1's analytical member 200 mm lower, read back before and
+      after; B1's own Location line unchanged (Properties). If adjusted 0 with skipped quoting Revit,
+      that is MG7 (row 5b-2185) - record the kind and the words, do not sign.

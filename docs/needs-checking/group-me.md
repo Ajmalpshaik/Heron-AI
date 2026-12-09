@@ -69,3 +69,20 @@ ROLLED BACK unless the modeller keeps it. The job file is
 | **ME4** | *The second route.* ME2's positive kept once with `try-once`, then Analyze > Load Combinations | ULS-T1 listed with the state, type, factors and load cases `after` gave; ULS-A unchanged |
 | **ME5** | *Never guessed.* `combinations` "ULS-T2 = 1.4 Dead"; then "ULS-T3 = 1.2 dl1 + 1.6 LL1"; then "ULS-T4 = 1.2 DL1 + 1.6 LL1" with `state` "permanent" | `added` 0 each time - refused lists the load cases and makes no case Dead; names "dl1" as DL1 in other capitals, not taken; names "permanent" and the states this Revit has |
 | **ME6** | *Revit 2026 or later.* `combinations` "SLS-T2 = 1.0 DL1 + 1.0 LL1", `state` "frequent", on a project made the same way in that release; then the same on 2020 | 2026: `added` 1, Serviceability Frequent. 2020: `added` 0, refused says the state is 2026 and later only |
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit (J13, issue #999). **Nothing here was run.** Model: `loads-kz`, never a working model. Every command with `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open, and `< /dev/null`. `create-load-combination` is PROVEN (2026-11-13, Revit 2020); `report-structural-loads` is PROVEN at version 3 (2026-12-05, Revit 2024).
+
+- **ME1 - Revit 2020, by hand.** Open `loads-kz`. Analyze > Load Combinations: add **ULS-A** = 1.2 x DL1, Ultimate, Combination. Save. Write down every combination and every load case.
+  - PASS: DL1 and LL1 among the cases; ULS-A the one combination.
+- **ME3 - Revit 2020, job file.** `python tools/batch-prove.py tools/jobs/j13-me-loads-kz-revit2020-2026-12-09.yaml --release 2020 --session <pid>` - what pass looks like is in its note.
+- **ME4 - Revit 2020, kept (second route).** In the chat type: *"add a load combination ULS-T1 = 1.2 DL1 + 1.6 LL1, ultimate"*. Press **Keep**. Then open Analyze > Load Combinations.
+  - PASS: ULS-T1 listed with the state, type, factors 1.2 and 1.6 and load cases the answer's `after` gave; ULS-A unchanged. FAIL: other factors, another state, or ULS-A changed.
+- **ME5 - Revit 2020, never guessed (three hand runs, each rolled back).**
+  - `python mcp/client/heron_bridge_client.py validate --in "loads-kz" --write --set "combinations=ULS-T2 = 1.4 Dead" --negative-set "combinations=ULS-T3 = 1.2 dl1 + 1.6 LL1" create-load-combination`
+  - `python mcp/client/heron_bridge_client.py validate --in "loads-kz" --write --set "combinations=ULS-T4 = 1.2 DL1 + 1.6 LL1" --set state=permanent --negative-set "combinations=ULS-T4 = 1.2 DL1 + 1.6 LL1" --negative-set state=permanent create-load-combination`
+  - PASS: `added` 0 every time - "Dead" refused with the load cases listed and no case made; "dl1" named as DL1 in other capitals, not taken; "permanent" refused naming the states this Revit has. FAIL: anything added, or a load case made.
+- **ME6 - Revit 2026 (or 2027), job file.** `python tools/batch-prove.py tools/jobs/j13-me-loads-kz-revit2026-2026-12-09.yaml --release 2026 --session <pid>` on a project made like `loads-kz` there.
+- **ME6 - Revit 2020 half, the refusal.** `python mcp/client/heron_bridge_client.py validate --in "loads-kz" --write --set "combinations=SLS-T2 = 1.0 DL1 + 1.0 LL1" --set state=frequent --negative-set "combinations=SLS-T2 = 1.0 DL1 + 1.0 LL1" --negative-set state=frequent create-load-combination`
+  - PASS: `added` 0, refused saying the state is Revit 2026 and later only. FAIL: added, or saved as plain Serviceability.

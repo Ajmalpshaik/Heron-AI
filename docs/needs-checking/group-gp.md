@@ -66,3 +66,32 @@ nothing has run in Revit, that was true when it was written and is out of date a
 GP0 to GP12 were what that proof ran is NOT sorted here: for the owner.
 
 **GP10, run 2026-12-04 night, the owner's laptop (Windows 11, Python 3.12.10), no Revit: `tools/score-routing.py --backend lexical` and `heron_lookup` called directly, on a detached worktree of origin/main at 69d25efb5 with a scratch `HERON_KNOWLEDGE`. Since D-203 lexical is the PC's one search, so this is the run these rows owed - PASSED.** *"copy these and keep them on the same workset"* reaches `COPY_ELEMENTS` by identity.
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+`copy-elements` is PROVEN at version 6 (2026-11-26, Night Rig 1126, Revit 2020) on a case with `toWorkset` left out, so the workset case has no record. On Revit 2020 `batch-prove` answers ALREADY; on **Revit 2024** a D-131 run is allowed. The 2026-10-17 file is refused (its setup step `select-by-level` is retired), so a new file arranges the same case through FILTER_ELEMENTS_BY_CATEGORY:
+
+```
+python tools/batch-prove.py tools/jobs/copy-elements-gp-j12-2026-12-09.yaml --dry-run --release 2024
+python tools/batch-prove.py tools/jobs/copy-elements-gp-j12-2026-12-09.yaml --release 2024 --session <pid>
+```
+
+Dry run 2026-12-09 (J12, no Revit): `1 job(s): 1 WOULD RUN` with `--release 2024`; `1 job(s): 1 ALREADY` without.
+
+**Models:** *Heron Copy Worksets WS* and *Heron Copy Worksets Plain*, made by hand as this group says - once in Revit 2020 for the chat rows, once in Revit 2024 for the job file. Never a working model, never any 4355-* model. Ask to Keep on.
+
+- **GP0** - not a Revit run of this card: it waits on [Group EI](group-ei.md)'s EI3 (the server sending a request with an optional value left out). Run EI3 first; GP0 passes with it.
+- **GP1, GP2** (Revit 2020, through the chat; on 2024 the job file above). *Heron Copy Worksets WS* in front, the four walls on Level 1 selected:
+  1. Type: *"copy these 3000 mm along X and keep each copy on the workset of its original"* - press **Discard** after reading.
+  2. Same in *Heron Copy Worksets Plain* (*"use this model"* first).
+  - PASS GP1: 4 copies; `onWorksets` names the active workset Workset1 and reads *Heron Openings 4*, *4 of 4 copies ... on the workset asked for*. PASS GP2: refused *This model is not workshared ... Nothing was copied*, still four walls. FAIL: copies on Workset1, or anything copied in the plain project.
+- **GP3** - GP1 again, press **Keep**. Select the four copies: Properties > Workset says *Heron Openings* for each; Visibility/Graphics > Worksets, hide Heron Openings - all eight walls disappear. Then Undo.
+- **GP4** - four walls drawn with Workset1 active, selected: *"copy these 3000 mm along X onto the Heron Openings workset"* (Discard), then *"... onto the Heron Nope workset"*. Then close Heron Openings (Collaborate > Worksets) and ask the first again. PASS: *Heron Openings 4*, the status bar still Workset1 after; Heron Nope refused listing both worksets; the closed one refused *is closed in this session*, nothing copied.
+- **GP5** - two Workset1 walls and two Heron Openings walls of one type selected, *"copy these 3000 mm along X and keep each copy on its original's workset"* (Discard). PASS: *Workset1 2, Heron Openings 2*.
+- **GP6** - a Workset1 wall with a door placed while Heron Openings was active, only the wall selected, same sentence (Discard); then a curtain wall on Heron Openings. PASS: the door's copy on Heron Openings, the wall's on Workset1; panels and mullions counted as *follow their host or view and were not set*. Write down what Revit did with them.
+- **GP7** - the four Heron Openings walls: *"copy these to Level 2 and keep them on their own workset"* (Discard). PASS: *4 of 4 belong to Level 2* and *Heron Openings 4*.
+- **GP8** - after GP0: *"copy these 3000 mm along X"* with no workset word (Discard). PASS: copies on Workset1, `onWorksets` empty, the binding note *toWorkset not given - "active", the card's own default*.
+- **GP9** - Revit 2024: the job file above (GP1, GP2), then GP8's sentence in the chat. **Revit 2027 half BLOCKED**: no Revit 2025+ on the owner's PC as it stands.
+- **GP12** - the owner's own job, on a project he chooses, never a 4355-* model: *"copy these openings ... and keep each copy on the workset of its original"*. PASS: every copy on that project's openings workset; no SET_ELEMENT_WORKSET after.

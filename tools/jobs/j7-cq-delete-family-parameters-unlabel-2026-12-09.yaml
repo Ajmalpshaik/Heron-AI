@@ -1,0 +1,35 @@
+# NEEDS-CHECKING Group CQ (issue #980) - CQ8, CQ1/CQ2 of DELETE_FAMILY_PARAMETERS (unlabelFirst) on Revit 2020 and 2027.
+# Written 2026-12-09 by J7, a cloud session with NO Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch     : a NEW family from Metric Generic Model.rft, arranged KEPT with the seven command lines
+#                 in group-cq.md ("THE ARRANGEMENT"), then SAVED as "Heron CQ Unlabel" so its title is
+#                 known. Heron Unl A labels one dimension only; Heron Unl B labels one dimension AND
+#                 Heron Unl C = Heron Unl B / 3 reads it. Never one of the owner's saved families.
+#   Revit       : 2020, then 2027 - the same file, one run per release. The card is PROVEN on 2024.
+#   Ask to Keep : OFF          Changes : ON          Publish : OFF
+#   Command     : python tools/batch-prove.py tools/jobs/j7-cq-delete-family-parameters-unlabel-2026-12-09.yaml --release 2020 --dry-run
+#                 python tools/batch-prove.py tools/jobs/j7-cq-delete-family-parameters-unlabel-2026-12-09.yaml --release 2020 --session <pid>
+#                 (then the same two with --release 2027, in Revit 2027, on the arrangement made again there)
+#
+# THE CASE (CQ1/CQ2). Positive: Heron Unl A with unlabelFirst - deleted holds Heron Unl A, unlabelled one
+# line, "Unl Left" to "Unl Right". Negative: Heron Unl B - refused quoting "Heron Unl C" = Heron Unl B / 3;
+# unlabelled and deleted empty. Both rolled back: afterwards both dimensions still labelled.
+model: "Heron CQ Unlabel (scratch family, group-cq.md arrangement, saved), Revit 2020 and 2027"
+
+defaults:
+  in: "Heron CQ Unlabel"
+  write: true
+  setup: []
+
+jobs:
+  - fragment: delete-family-parameters
+    expect: deleted
+    set:
+      parameterNames: "Heron Unl A"
+      unlabelFirst: true
+    negative-set:
+      parameterNames: "Heron Unl B"
+      unlabelFirst: true
+    note: >
+      After each run, look at the plan: both dimensions still labelled, the planes 300 apart (CQ5's check).

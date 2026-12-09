@@ -41,3 +41,34 @@ written: `FIND_CLASHES` reads PROVEN on its card, at version 4 - its `proof` blo
 on Project2 (5,909 elements), Revit 2024, session 57392. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 BI1 to BI6 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written 2026-12-09 (J10, a cloud session, no Revit; nothing was run).* Every card in this group is PROVEN host-only, so
+`batch-prove` answers `ALREADY` and no job file can carry these rows: the linked half is read **in a chat**, by eye.
+Nothing here changes the model. **Set up once:** Revit 2024, `Snowdon-scratch_ajmal.al` in front (six links - Manage
+Links shows them all *Loaded*), Heron connected. **Negative model:** a Revit 2024 project with no links - `S1205 Blank`,
+the link-free model `check-link-coordinates`' proof used on 2026-12-05 (check Manage Links is empty first). In every
+answer read the binding note first: it must say `includeLinks` given and `true`, and `linksSearched` must be the number
+of link FILES, not placements. **Fail, every row:** a host count that moves when links are added; anything from a link
+selected in Revit; a link line on the link-free model that does not read *"Links asked for, NONE loaded"*.
+
+- **BI1** - select pipes that cross a wall of the architectural link. Type: *"Propose openings for these pipes in the
+  linked walls, 25 mm each side, no host walls."* Pass: no host proposals; each crossing in the linked lines with the
+  wall's type, id in the link, Fire Rating, hole size and a centre that lands on the wall in a section here. Negative: the
+  same without the links is refused - *"Both services and hosts are needed"*. `propose-mep-openings` is DRAFT at version
+  6 (2026-12-09); its own proof is Group QY's, not this row's.
+- **BI2** - select ducts, one through a linked beam. Type: *"Check these ducts for clashes with the linked models."*
+  Pass: the link line reads *1 of N element(s) clash* and names the duct and the beam. Negative: clear ducts read *0 of
+  N*.
+- **BI3** - select air terminals under a ceiling that is only in the link. Type: *"Check these air terminals sit on the
+  ceiling, 5 mm tolerance, including the linked ceilings."* Pass: each terminal's line gives the gap to the linked
+  ceiling. Negative: hide the link in the first 3D view and ask again - every device reads *no ceiling above* and the
+  summary names that view.
+- **BI4** - select this model's spaces. Type: *"Measure the ceiling height in these spaces, including the linked
+  ceilings."* Pass: each space's clear height in mm matches the linked ceiling's Height Offset From Level.
+- **BI5** - select the smoke detectors. Type: *"Check every room has 1 Fire Alarm Device, including the linked rooms."*
+  Pass: the link's counts and each short linked room named - open one in plan. Negative: no rule - *Links NOT read*.
+- **BI6** - select an AHU with a linked column in its front zone. Type: *"Check the clearance in front of this AHU,
+  including the links."* Pass: the AHU's line names the linked column. Negative: a zone overlapping only a linked room
+  gives no line.

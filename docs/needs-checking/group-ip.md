@@ -103,3 +103,15 @@ and upgraded in memory, never saved. The forms' UniqueIds read the same as on 20
 | IP7 | 2027 | Not run: Revit 2027 not open | **NOT RUN** |
 
 Row 5b-1314: IP0 to IP6 on 2020 and IP7 on 2024 pass; IP7 on 2027 is the one row left.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* Only the **Revit 2027 half of IP7** is owed - 2024 held on 2026-11-20. `capture_view` is the add-in's own, so this is a chat run.
+
+On **Revit 2027**: make a scratch family as the 2024 half did - *"Make a new family from Metric Generic Model and add a 400 x 400 x 300 box and a 300 mm cylinder"* - save it under `%TEMP%\heron-work\issues-1120`, then:
+
+1. *"Show me a picture of element `<the box's UniqueId with one hex digit changed>`"* - **pass:** *"1 of the 1 id(s) name no placed element ... Nothing was pictured."* (IP0 a).
+2. *"Show me a picture of element `<the box's UniqueId>`"* - **pass:** a picture of the box alone (IP2).
+3. In a scratch project on 2027 with two ducts: *"Show me a picture of elements `<duct 1's number>`, `<duct 2's UniqueId>`"* - **pass:** *"A picture of 2 element(s)"*, both ducts in frame (IP4).
+
+**Fail:** an id refused that is real, the wrong element pictured, or a 3D view left behind. Write the result as a row `IP7 | 2027 | ...` in the results table above.
