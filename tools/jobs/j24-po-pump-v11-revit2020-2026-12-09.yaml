@@ -1,0 +1,51 @@
+# ISSUE #1231, GROUP PO, READY TO RUN 2026-12-09 - ADD_FAMILY_CONNECTOR version 11 (DRAFT), PO4 then PO1.
+# Session J24 (cloud, no Revit). NOT RUN IN REVIT. EVERY WRITE IS ROLLED BACK.
+#
+# WHY A JOB NOW: the card went back to DRAFT at version 11 today (row 5b-2052, Group ST, issue #1434), so a
+# proof can run again. Every PO item gives `facePlane`, the road version 10 and 11 run exactly as version 9
+# (fragment.yaml), and none has run on versions 8 to 11. This file is ONE D-30 pair from Group PO:
+#   positive - PO4's second call: `at=` the raised face's centre on "Discharge Face" -> one connector;
+#   negative - PO1: "Discharge Flange Top", a face covered by the raised face -> refused, nothing made.
+# The rest of Group PO (PO2's three calls, PO3, PO5 to PO8) is in group-po.md's "Ready to run" block.
+#
+# ONE RECORD PER CARD: if Group ST's run (issue #1434) wrote the card's run record first, this file's real
+# run names it and sends nothing; add --replace only if that record has been read and is not wanted.
+#
+# THE MODEL - HERON BUILDS IT FIRST, in the chat (group-po.md, "Ready to run", step 1): po-pump, a scratch
+# family from Revit 2020's "Metric Pipe Accessory.rft", saved as %TEMP%\heron-work\po\po-pump.rfa - flange
+# disc Z 870 to 882, 200 across; raised face Z 882 to 884, 150 across; Lid Screw box at X 1000, Z 864 to 884;
+# planes "Discharge Face" (Z 884) and "Discharge Flange Top" (Z 882); Length "Discharge Dia" = 150. Saved
+# before this runs - this runner rolls everything back.
+#
+#   Revit        : 2020 (the card's proof release), add-in from main (python tools/heron-ready.py, restart)
+#   Ask to Keep  : OFF      Changes : ON      Publish : OFF
+#   Command      : python tools/batch-prove.py tools/jobs/j24-po-pump-v11-revit2020-2026-12-09.yaml --dry-run
+#                  python tools/batch-prove.py tools/jobs/j24-po-pump-v11-revit2020-2026-12-09.yaml --session <2020 pid>
+#   Never sign here: the owner signs the PASS draft himself (brain/proof-drafts/README.md), and only once
+#   PO1 to PO4 and PO6 to PO8 pass (group-po.md, "Signing").
+model: "po-pump - a scratch Pipe Accessory family built by Heron for Group PO, Revit 2020"
+
+defaults:
+  in: "po-pump"
+  write: true
+  setup: []
+
+jobs:
+  - fragment: add-family-connector
+    expect: connector
+    set:
+      facePlane: "Discharge Face"
+      system: "Domestic Cold Water"
+      sizeParameters: "Discharge Dia"
+      at: "0, 0, 884"
+    negative-set:
+      facePlane: "Discharge Flange Top"
+      system: "Domestic Cold Water"
+      sizeParameters: "Discharge Dia"
+    note: >
+      PO1 (negative) then PO4's second call (positive). Negative: refused, connector and sizedBy empty, the
+      raised face extrusion's id named as covering the flange disc's top at its centre, asking for the
+      plane of its outer face - and never a fragment_threw (version 11). Positive: a round pipe connector
+      150 mm at X 0, Y 0, Z 884, pointing up, sizedBy "connector diameter <- Discharge Dia", and "1 other
+      face(s) lie on "Discharge Face" with their centre more than 1 mm from the point given in at=, and
+      were left out" - the Lid Screw's top. The binding note must say form and facing were left out.
