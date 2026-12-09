@@ -503,5 +503,15 @@ utterances:
   - how thick is the insulation
   - what is the function parameter of these walls
   - which location line is this wall drawn on
-  - is this pipe insulated
+  # ADDED 2026-12-09, row 5b-1924 (issue #1127, session R7): the lagging line
+  # brings insulation questions here; the next two keep held-out "what function
+  # are these walls set to" and "what is written in these text notes" on this
+  # read, which the lagging line alone moved (measured lexical, main vs branch).
   - how much lagging is on these pipes
+  - which function is set on this wall
+  - what does this text note say
+  # ADDED 2026-12-09, row 5b-2151 (issue #1728, session R2): the lines
+  # WRITE_ELEMENT_PARAMETERS gained that day for a wall's Function moved the
+  # held-out question "what function are these walls set to" to that write;
+  # this keeps it a read, measured lexical.
+  - which function is this wall

@@ -520,3 +520,11 @@ utterances:
   - change the wall function parameter
   - set the location line parameter on these walls
   - choose another value from the drop-down for this parameter
+  - set the wall location line to wall centerline
+  - set the location line to finish face interior
+  - set the wall function to exterior
+  - set the room style key to Office Type A on these rooms
+  - change the wall location line to core face exterior or core centerline
+  - set the function of the selected walls to interior, exterior, foundation, retaining or soffit
+  - change the structural usage of these walls to non-bearing
+  - set the key value of these rooms to a row of the key schedule
