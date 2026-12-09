@@ -1,0 +1,53 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, BEFORE ANY CARD WAS EDITED - row
+# 5b-2172 (issue #1797), session R3. Read by tools/score-routing.py
+# --sentences, main against the branch. Never reworded to buy back a rank: a
+# sentence here is the instrument. The three neighbours session J1 left on a
+# write ("which AHU / equipment / fan serves these ..."), their plain-words
+# forms, the system-making and joining requests each could pull, and the
+# pump-and-riser pair that waits on the owner (Q-118), held where main has it.
+groups:
+  - group: which unit serves these - the neighbours left (row 5b-2172)
+    expect: not-a-write
+    sentences:
+      - which AHU serves these grilles
+      - which equipment serves these terminals
+      - which fan serves these grilles
+      - which AHU serves this grille
+      - which fan serves these diffusers
+      - which equipment serves these diffusers
+      - what equipment serves these grilles
+      - which air handling unit serves these grilles
+      - which pump serves this riser
+  - group: already declared - must stay on the trace
+    expect: want TRACE_CONNECTIVITY
+    sentences:
+      - which unit serves these grilles
+      - which FCU serves this diffuser
+      - which unit feeds this
+      - what is this duct connected to
+  - group: the system create must keep its own (writes asked for)
+    expect: want CREATE_MEP_SYSTEM
+    sentences:
+      - make a system from this pump and the riser
+      - make a system from this fan and these grilles
+      - put these grilles on the AHU's system
+      - put these grilles on the fan's system
+      - create a duct system for this equipment
+      - put these terminals on the equipment's system
+      - make a supply air system from these
+      - put these terminals on one system with the FCU as base equipment
+  - group: joining asked for - must stay a write
+    expect: neutral
+    sentences:
+      - join the AHU to these grilles
+      - connect these grilles to the fan
+      - connect these terminals to the equipment
+  - group: words a "serves" declaration could pull
+    expect: neutral
+    sentences:
+      - which rooms does this AHU serve
+      - what does this fan serve
+      - which system is this grille on
+      - list the grilles in this system
+      - which grilles are not connected
+      - which AHU is nearest to these grilles
