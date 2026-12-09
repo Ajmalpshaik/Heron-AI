@@ -38,3 +38,20 @@ CF1 first: a project already at Areas and Volumes cannot show CF2's positive.
 | **CF6** | `Rename Area Scheme=Rentable -> Rentable Heron` and `Area Scheme Description=Gross Building : <text>` | Both read back. **Which parameter holds a scheme's description is a guess** - `ALL_MODEL_DESCRIPTION` - and CF1 says *not read* beside every scheme if the guess is wrong. Fix the one lookup in both fragments before anything else is proved |
 | **CF7** | the Admin switch OFF, then `revit_change` asking for Areas and Volumes | Refused by name - the Admin switch is off - and nothing sent. **The owner's switch, turned by him only** |
 | **CF8** | CF1 and CF2 on **Revit 2020** and **2027** | The same answers. The members were looked up in each release's reference assembly; nothing was run there |
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-336.
+
+- **Spaces and the volume switch (row 5b-336).** The question: do Spaces get a volume with Volume Computations
+  at *Areas only*? `REPORT_ROOM_SPACE_DATA`'s purpose says yes; row 5b-336 says it was measured no. A saved
+  scratch copy of a project with placed, bounded **Spaces** whose Area and Volume Computations reads *Areas
+  only*. OWNER: name the copy and the release (Revit 2020 is where CF2 was proved). In a chat:
+  1. *"Read the area and volume computations of this project."* Write down `volumeComputation` and
+     `spacesWithVolume`.
+  2. By hand: Architecture > Room & Area > Area and Volume Computations, set *Areas and Volumes*, OK.
+  3. Ask the same sentence again. Write down `spacesWithVolume`.
+  4. Undo the setting (Ctrl+Z), and ask once more - it must read *Areas only* again.
+  Pass (the card is right): `spacesWithVolume` above 0 at step 1, the same at step 3. Fail (row 5b-336 is
+  right): 0 at step 1 and above 0 at step 3 - then the card's purpose words (report-room-space-data,
+  *"Spaces compute volume without that switch"*) are corrected by whoever owns the row; the proof stands.

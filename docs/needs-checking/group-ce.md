@@ -53,3 +53,22 @@ Written by session J15 in a cloud session with no Revit. **Nothing here has run.
 - **CE4, CE5 - read the JSON beside the model.** CE4: a branch on a tap - the main has a `curve` connector at the tap, its two parts add up to its length. CE5: one elbow - `at` is its insertion point.
 - **CE6 - in a chat.** *"Run the hydraulics on this sprinkler system."* **Pass:** the Sprinkler panel opens with the 3D view; after the standard, criteria, K-factors and fittings, Suggest then Calculate solves; the sheet writes HTML, CSV and (with Edge) PDF.
 - **CE7, CE9, CE10 - the owner's eyes.** CE7 needs a listed hydraulic program (within 2 %); CE9 Revit's Measure tool against the panel's S and L (within 10 mm), then move one head 1 m toward a wall - only that head FAILs; CE10 a consultant's sheet.
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #906.
+
+Only CE8, which issue #906 owes for row 5b-338 (a head above its Space's top). `report-sprinkler-network` is
+PROVEN v3 on **Revit 2020** (P1102 MEP), so no job file runs this; it is a read in the chat and a look. Model: a
+saved scratch copy of **P1102 MEP, Revit 2020** - on the v3 proof its *Fire Protection Wet 1* heads sit at
+6.25 m in Space *53 EDP II 53* (id 380510) on Level 2.
+
+- **CE8 - arrange.** In the copy, select Space *53 EDP II 53* and lower its Limit Offset until the Space's top is
+  **below 6.25 m** (the heads' height), so the heads are above the Space. Note the old value. Find one head of the
+  system above a corridor with **no Space** under it - write its id (if none, write NOT COVERED for the negative).
+- **CE8 - read.** Type in the chat: *"Which space is each sprinkler in on the Fire Protection Wet 1 system?"*
+  The reply must name `REPORT_SPRINKLER_NETWORK`. Look at `spaces` and each head's `space_id`.
+- **Pass:** the heads above the lowered Space still carry `space_id` 380510 and are listed once under it (the
+  fix of row 5b-338); one Space's `outline` matches its boundary in the plan and `area_m2` its schedule Area; the
+  corridor head has `space_id` null and is in no Space's list.
+- **Fail:** the heads above the Space read `space_id` null or "in no space" - row 5b-338 is back; or the corridor
+  head is put in a Space.
+- Put the Limit Offset back with Ctrl+Z (or close the copy without saving).
