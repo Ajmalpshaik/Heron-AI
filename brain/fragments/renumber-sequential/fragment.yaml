@@ -223,7 +223,7 @@ utterances:
   # ADDED 2026-12-04, row 5b-2143 (issue #1692): a numbered series of room
   # names. Measured with tests/data/routing-sentences-2026-12-04-room-names-tags.yaml.
   - name these rooms Bedroom 1 to Bedroom 4
-  # ADDED 2026-12-09, row 5b-2143 (issue #1692), session K10: a numbered
+  # ADDED 2026-12-09, row 5b-2143 (issue #956), session K10: a numbered
   # series of room names in other words. "Flat" and "Unit" pulled duct
   # and units cards on main. Tried and taken out: "name the selected rooms
   # Shop 1 to Shop 12" and an Office line - each took "set the room name

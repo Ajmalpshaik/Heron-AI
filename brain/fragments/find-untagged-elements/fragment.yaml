@@ -178,7 +178,7 @@ utterances:
   # held-out "list the areas that have no area tag" from TAG_AREAS, a
   # write - and no bad move.
   - are all the areas tagged
-  # ADDED 2026-12-09, row 5b-2143 (issue #1692), session K10: the areas'
+  # ADDED 2026-12-09, row 5b-2143 (issue #956), session K10: the areas'
   # question in other words again. On main the held-out "are any areas in
   # this plan missing their tag" reached TAG_AREAS, a write, and "are there
   # untagged areas on this area plan" REPORT_AREA_VOLUME_COMPUTATIONS. Not
