@@ -1,0 +1,44 @@
+# J13 - NEEDS-CHECKING Group KZ (KZ2), issue #998. Written 2026-12-09 in a cloud session with no Revit.
+# NOT RUN. ONLY READS.
+#
+# report-structural-loads is PROVEN at version 3 on Revit 2024 (S1205 Blank, proof of 2026-12-05,
+# built_on 2024) with no proof.releases entry. KZ2 is the D-30 pair on Group KZ's loads-kz project in
+# Revit 2020 - a further release (D-131): `--release 2020`.
+#
+# MORNING-RUN NOTE
+#   Scratch model : loads-kz under %TEMP%\heron-work - new from the metric STRUCTURAL template in
+#                   Revit 2020, arranged by hand in KZ1: steel beam B1 between concrete columns C1 and C2,
+#                   structural floor S1, structural wall W1, architectural wall A1 (Structural clear);
+#                   load cases DL1 (Dead), LL1 (Live); a 5 kN/m line load down on B1 in DL1, a 10 kN
+#                   point load at C1's top in LL1, a 2.5 kPa area load on S1 in DL1; a Pinned point
+#                   boundary condition at C1's base. SAVED.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j13-kz-loads-kz-revit2020-2026-12-09.yaml --release 2020 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j13-kz-loads-kz-revit2020-2026-12-09.yaml --release 2020 --session <pid>
+#
+# Replaces tools/jobs/report-structural-loads-kz-2026-11-01.yaml for the run: that file names the
+# retired select-by-category-name. Same values otherwise.
+
+model: "loads-kz scratch project (KZ1), Revit 2020"
+
+defaults:
+  setup: [filter-elements-by-category, set-selection]
+
+jobs:
+  - fragment: report-structural-loads
+    expect: loadCount
+    setup-set:
+      categoryName: Structural Framing
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Walls
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      show: "loads"
+    negative-set:
+      show: "loads"
+    note: >
+      KZ2. Negative FIRST, the walls (W1, A1): loadCount 0, noAnalytical names A1 only, findings "No load
+      is hosted on the analytical element(s) of what was handed in". Positive, B1: loadCount 1 - B1's
+      line load, uniform (0, 0, -5) kN/m, load case DL1, on Structural Framing ... (B1).
