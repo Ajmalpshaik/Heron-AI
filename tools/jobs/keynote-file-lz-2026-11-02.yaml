@@ -56,9 +56,11 @@ jobs:
     in: "keynote-lz"
     expect: loadedFile
     set:
+      # OWNER: type the Windows user name in place of YOU (the full path of keynotes-b.txt on the PC that runs Revit)
       filePath: "C:\\Users\\YOU\\AppData\\Local\\Temp\\heron-work\\keynotes-b.txt"
       pathType: ""
     negative-set:
+      # OWNER: the same user name in place of YOU - this file must NOT exist
       filePath: "C:\\Users\\YOU\\AppData\\Local\\Temp\\heron-work\\keynotes-missing.txt"
       pathType: ""
     note: >

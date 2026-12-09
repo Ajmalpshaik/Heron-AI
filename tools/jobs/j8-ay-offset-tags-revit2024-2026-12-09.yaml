@@ -1,0 +1,65 @@
+# J8, 2026-12-09 - Group AY row AY1 (issue #984): offset-tags-from-host on REVIT 2024.
+# Written in a cloud session with NO Revit. NOT RUN. Nothing here is signed.
+#
+# WHY A NEW FILE. offset-tags-from-host is PROVEN at version 2 on Revit 2020 (Project1). AY1 asks
+# Revit 2024 and the 90 air terminal tags, so this is a proof on ANOTHER release (D-131, --release).
+# The older file offset-tags-from-host-heron-ai-bulding-2026-09-27.yaml picks the tags with
+# select-by-category-name, which is DEPRECATED (merged into filter-elements-by-category 2026-11-01),
+# so batch-prove refuses it. This file is the same arrangement with the tags picked by
+# filter-elements-by-category.
+#
+# MORNING-RUN NOTE
+#   Scratch model : a TEST COPY of Project1 "heron ai bulding" - never the working file. In front.
+#   Revit release : 2024
+#   Ask to Keep   : OFF          Publish : OFF (nothing here saves)
+#   Commands      : (HERON_CLIENT_ID=heron-pc set)
+#     python tools/batch-prove.py tools/jobs/j8-ay-offset-tags-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-ay-offset-tags-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#     python brain/heron_validate.py review offset-tags-from-host@2024
+#   Sign (owner only, after reading the draft):
+#     python brain/heron_validate.py accept offset-tags-from-host --release 2024 --by "Ajmal PS"
+#
+# THE TEST COPY HAS THE TAGS AT 8 AND 6 mm (the kept chat run of 2026-09-27), so the positive asks
+# 10 and 4 - every tag must move. The negative hands the SAME 90 tags in with tagCategories Duct
+# Tags: moved 0, otherCategory 90.
+#
+# PASS looks like: positive moved 90, leadersOn 90, report "every moved head within 0 mm";
+# negative moved 0, otherCategory 90; viewportKept the same before and after on both legs (M-104's
+# box centre about 311.78, 303.18 mm). Afterwards look at the plan: tags back at 8 and 6 - both legs
+# are rolled back; rollback has failed on this PC before.
+#
+# NOTE: offset-tags-from-host has ONE @2024 record. Group EG's turning cases must not also be run
+# with --release 2024, or this run is replaced (row 5b-1978 stops it without --replace).
+
+model: Project1 "heron ai bulding" (a test copy), Revit 2024 - FloorPlan "Level 1 - Air Terminal Layout", 90 air terminal tags
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: offset-tags-from-host
+    expect: moved
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      categoryName: Air Terminal Tags
+      inViewOnly: "FloorPlan: Level 1 - Air Terminal Layout"
+    negative-setup-set:
+      categoryName: Air Terminal Tags
+      inViewOnly: "FloorPlan: Level 1 - Air Terminal Layout"
+    set:
+      view: "FloorPlan: Level 1 - Air Terminal Layout"
+      tagCategories: Air Terminal Tags
+      offsetRightMm: 10
+      offsetUpMm: 4
+      addLeader: "true"
+    negative-set:
+      view: "FloorPlan: Level 1 - Air Terminal Layout"
+      tagCategories: Duct Tags
+      offsetRightMm: 10
+      offsetUpMm: 4
+      addLeader: "true"
+    note: >
+      AY1 on Revit 2024. Positive moved 90, leadersOn 90. Negative - the same
+      90 tags with tagCategories Duct Tags - moved 0, otherCategory 90.

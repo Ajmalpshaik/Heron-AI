@@ -41,8 +41,8 @@ add-in code changed, so nothing needs rebuilding.
 | ~~**PA3**~~ | *Not a check of this card - whether `FILTER_ELEMENTS_BY_CATEGORY` v7 has the same gap.* The same scratch copy, nothing changed: `category=Sprinklers` with `levelId` = *Level 2*'s id. It asks five level parameters and not the schedule-only level this card added | The six heads of PA1 come back on *Level 2*. **Six missing, or counted under "no level found", is a finding, not this card's FAIL**: that card misses a face-hosted head's level the way this one did - a new 5b row and its issue (`heron-issue-recorder`), and the schedule-only level added there. Write down which happened either way, since it says which Schedule Level parameter the head carries |
 
 **Not here:** rows that need a Revit run BEFORE any fix can be written - 106 (the clearance checks'
-speed on a real MEP model), 1121 and 1441 (links, issue [#946](https://github.com/Ajmalpshaik/Heron-AI/issues/946)),
-1831 (issue [#948](https://github.com/Ajmalpshaik/Heron-AI/issues/948)) - are in their own rows and issues,
+speed on a real MEP model), 1121 and 1441 (links, issue [#935](https://github.com/Ajmalpshaik/Heron-AI/issues/935)),
+1831 (issue [#935](https://github.com/Ajmalpshaik/Heron-AI/issues/935)) - are in their own rows and issues,
 untouched.
 
 ### Results, 2026-11-26 - Revit 2020, session 32484, add-in 0.3.0.0 (file `df0d401c52ca05f4`), main `02780d9a4`

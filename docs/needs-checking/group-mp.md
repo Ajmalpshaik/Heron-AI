@@ -61,3 +61,33 @@ Revit had rebuilt it - and held after the fix. MP5's issued case: Revit refused 
 signable negative ran in a blank family, as version 1's did. **All four signed by Ajmal PS and PROVEN the same day.** On Revit
 2024 only; Revit 2020, the owner's release for this job, is not run (MP0) - a `--release 2020` run, D-131. **MP7 is not run** -
 the owner's.
+
+### Ready to run (2026-12-09)
+
+Written in a cloud session with **no Revit - NOT RUN, nothing signed.** All four cards are PROVEN on **Revit 2024** only
+(Test for Issue), so this group's runs are on **Revit 2020**: the job file reads `4 ALREADY` as it stands and `4 WOULD
+RUN` with `--release 2020` (dry run, 2026-12-09). `try-once` no longer applies to MP7 - it refuses a PROVEN card
+(`mcp/client/heron_bridge_client.py`, `cmd_try_once`) - so MP7 goes through the chat. Set `$env:HERON_CLIENT_ID =
+"heron-pc"` in PowerShell, in the Heron folder.
+
+- **MP0 - open, then a job (C, then J).** Revit 2020, *Changes* on. A saved test copy made in Revit 2020 (a 2024 file
+  will not open in 2020) - never the job model. **Name it `Test for Issue`** and make the blank family
+  `mp-negative-blank` (File > New > Family > Metric Generic Model, saved under `%TEMP%\heron-work`): the job file
+  pins `list-revisions` to those two titles. Arrange MP1, then
+  `python tools/batch-prove.py tools/jobs/revision-clouds-test-copy-2026-11-07.yaml --release 2020 --dry-run`, then
+  the same with `--release 2020 --session <2020 pid>` in place of `--dry-run`. **PASS:** `4 PASS`, each reading as
+  MP2 to MP5 did on 2024 (S4's cloud never listed or moved; S3 counted, S1 and S2 in `cloudDriven`). Then
+  `python brain/heron_validate.py review <card>@2020` for each, and `accept <card> --release 2020` only on your word.
+  **FAIL:** any other verdict - read its line before anything else.
+- **MP1 - arrange and KEEP (your hands).** On the 2020 copy: two revisions with descriptions *Revision 1* and
+  *Revision 2* (Seq. 1 and Seq. 2 - the job file names them so); sheets **S1 to S5**; S1 with Seq. 1 ticked AND one
+  Seq. 1 cloud in a plan placed on S1, with Comments, Mark and a cloud tag; S2 with one Seq. 1 cloud drawn on the
+  sheet only; S3 with Seq. 1 ticked only; S4 with one Seq. 1 cloud of its own; S5 with neither. Save. **PASS:**
+  Sheet Issues/Revisions shows both; S1 to S4's revision blocks show Seq. 1; S5's none.
+- **MP7 - your whole job, in a chat (C).** On the 2020 copy, *Ask to Keep* ON, one sentence at a time:
+  *"which sheets do not end on Seq. 2"*; *"swap Seq. 1 for Seq. 2 on sheets S1, S2 and S3"*; *"move the Seq. 1
+  revision clouds on S1 and S2 to Seq. 2"*; *"which sheets do not end on Seq. 2"* again. Press **Keep** on each
+  change. **PASS:** S1, S2 and S3 end on Seq. 2 and no longer print Seq. 1; S4 still ends on Seq. 1 with its cloud
+  untouched; each change asked Keep or Discard and is ONE entry in Revit's Undo list; the last answer lists only S4
+  and S5. **FAIL:** S4's cloud moved, a sheet among S1 to S3 still printing Seq. 1, or a change that took more than
+  one Undo.

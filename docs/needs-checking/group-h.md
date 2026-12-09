@@ -9,7 +9,7 @@
 
 ## Group H — the lease (needs TWO chats and one Revit)
 
-**Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Changes behaviour proven in Step 1, so it is the group most likely to surprise you.
 
@@ -34,7 +34,7 @@ button releasing it, and two Revits not interfering.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check above is still owed; this block only says what to type and what to look at. Write each result in its row above, as the register says.*
+*Written by session J4 (a cloud session, no Revit) for issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899). Nothing here was run. Every check above is still owed; this block only says what to type and what to look at. Write each result in its row above, as the register says.*
 
 **Setup for H1-H10:** one Revit with a scratch copy open, Heron connected; two Claude chats opened in the Heron folder. H5 and H8 need a second Revit (H8: 2020 and 2024). Do [A4](group-a.md) first, as the group says.
 

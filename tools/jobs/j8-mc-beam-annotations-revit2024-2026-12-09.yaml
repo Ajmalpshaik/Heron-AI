@@ -1,0 +1,50 @@
+# J8, 2026-12-09 - Group MC row MC3 (issue #984): add-beam-annotations on REVIT 2024.
+# Written in a cloud session with NO Revit. NOT RUN. Nothing here is signed.
+#
+# WHY A NEW FILE. add-beam-annotations is PROVEN at version 1 on Revit 2020 (P1102 STR), where Revit
+# handed back no value for a spot. MC3 asks Revit 2024 - a proof on another release (D-131,
+# --release). add-beam-annotations-mc-2026-11-02.yaml has the same arrangement but selects with
+# select-by-category-name, DEPRECATED since 2026-11-01, so batch-prove refuses it. Values unchanged;
+# the beams and columns are picked by filter-elements-by-category, then set-selection.
+#
+# MORNING-RUN NOTE
+#   Scratch model : MC1's scratch project from the metric structural template - steel columns C1, C2
+#                   6 m apart (Level 1 to Level 2), W-shape beams B1 between their tops and B2 parallel
+#                   3 m away; structural plan "Level 2" shows all four with no tag or spot. SAVED, in front.
+#   Revit release : 2024
+#   Ask to Keep   : OFF          Publish : OFF
+#   Commands      : (HERON_CLIENT_ID=heron-pc set)
+#     python tools/batch-prove.py tools/jobs/j8-mc-beam-annotations-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-mc-beam-annotations-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#     python brain/heron_validate.py review add-beam-annotations@2024
+#   Sign (owner only): python brain/heron_validate.py accept add-beam-annotations --release 2024 --by "Ajmal PS"
+#
+# PASS: negative (C1, C2) tagged 0, newTags and newSpots empty, both columns in notAnnotated "not
+# structural framing". Positive tagged 2 at the middle, newSpots 4, findings naming both default types,
+# report quoting each spot's level - RECORD whether 2024 gives the level (2020 gave none). Afterwards
+# the plan has no tag or spot - both legs roll back.
+
+model: "MC1 scratch project from the metric structural template, Revit 2024 - EngineeringPlan Level 2, beams B1, B2 and columns C1, C2"
+
+defaults:
+  write: true
+  setup:
+    - filter-elements-by-category
+    - set-selection
+
+jobs:
+  - fragment: add-beam-annotations
+    expect: newSpots
+    setup-set:
+      categoryName: Structural Framing
+      inViewOnly: "EngineeringPlan: Level 2"
+    negative-setup-set:
+      categoryName: Structural Columns
+      inViewOnly: "EngineeringPlan: Level 2"
+    set:
+      view: "EngineeringPlan: Level 2"
+    negative-set:
+      view: "EngineeringPlan: Level 2"
+    note: >
+      MC3 on Revit 2024. Negative first in the reading: the columns, tagged 0.
+      Positive: tagged 2, newSpots 4.

@@ -1,0 +1,58 @@
+# J8, 2026-12-09 - NEEDS-CHECKING Group KT, row KT3 (issue #985). Written in a
+# cloud session with NO Revit. NOT RUN.
+#
+#   add-spot-coordinates (v1, PROVEN on Revit 2020, P1102 MEP)
+#
+# Replaces add-spot-coordinates-kt-2026-11-01.yaml for KT3: its setup step
+# select-by-category-name is DEPRECATED since 2026-11-01 and batch-prove
+# REFUSES it. Same arrangement; the selection is now
+# filter-elements-by-category + set-selection. The card is PROVEN on 2020, so
+# KT3 on Revit 2024 is a D-131 `--release 2024` run.
+#
+# MORNING-RUN NOTE
+#   Model        : the KT1 scratch project - a NEW project from the metric
+#                  ARCHITECTURAL template in Revit 2024, SAVED: F1 (200 mm
+#                  rectangular floor), C1 (400 x 400 concrete column on F1),
+#                  grids A, B, 1, 2 crossing over F1, one text note T1, all in
+#                  "FloorPlan: Level 1", no spot coordinate there.
+#   First        : KT2 (by hand, group-kt.md "Ready to run") reads the spot
+#                  coordinate types the template has. Type one into BOTH
+#                  `spotType` lines below. Until then the dry run REFUSES the
+#                  FILL IN - expected.
+#   Revit        : 2024.  Ask to Keep OFF.  Changes ON.  Publish OFF.
+#   Commands     :
+#     python tools/batch-prove.py tools/jobs/j8-kt-spot-coordinates-revit2024-2026-12-09.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-kt-spot-coordinates-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+#   Then         : python brain/heron_validate.py review add-spot-coordinates@2024
+#
+# Positive F1 (Floors), negative T1 (Text Notes): a different set, not an
+# empty one, with no face to put a spot on. Both legs ROLLED BACK.
+
+model: KT1 scratch project, metric architectural template, Revit 2024
+
+defaults:
+  write: true
+  setup:
+    - filter-elements-by-category
+    - set-selection
+
+jobs:
+  - fragment: add-spot-coordinates
+    expect: placed
+    setup-set:
+      categoryName: Floors
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Text Notes
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      view: "Level 1"
+      spotType: "FILL IN"   # OWNER: a spot coordinate type name KT2 listed in typesLoaded
+    negative-set:
+      view: "Level 1"
+      spotType: "FILL IN"   # OWNER: the same type name as the positive
+    note: >
+      KT3. Binding note: elements (1) positive, (1) negative. Positive -
+      placed 1 on F1, newSpots 1 id, report quoting the spot's text or saying
+      Revit gave none (record which). Negative - placed 0, T1 in notPlaced
+      "no face of it looks at the viewer".
