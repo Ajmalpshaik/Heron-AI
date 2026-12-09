@@ -1,0 +1,70 @@
+# READY TO RUN 2026-12-09 - issues #899 (row 5b-221, DH9) and #901 (row 5b-1499, NF2 and NF1's own
+# negative). Two PROVEN cards proved again on REVIT 2027 (D-131, `--release`). Session J1 (cloud,
+# no Revit). NOT RUN IN REVIT.
+#
+# MORNING-RUN NOTE
+#   Revit release : 2027 - the add-in rebuilt and deployed for 2027 from main first.
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j1-ids-and-detail-item-revit2027-2026-12-09.yaml --release 2027 --dry-run
+#                   python tools/batch-prove.py tools/jobs/j1-ids-and-detail-item-revit2027-2026-12-09.yaml --release 2027 --session <2027 pid>
+#                   then, for each card that PASSES: python brain/heron_validate.py review <card>@2027
+#                   and the owner signs: python brain/heron_validate.py accept <card> --release 2027 --by "Your Name"
+#   Rolled back   : every run. Nothing is kept.
+#   Models        : SCRATCH COPIES ONLY, upgraded into Revit 2027 and saved under %TEMP%\heron-work\j1-2027:
+#     - "Rig 1040"          the file copy Group DH's 2024 half ran on (group-dh.md DH9)
+#     - "Heron NF Generic"  and "Heron NF Project" - Group NF's scratch files (group-nf.md, Run 1),
+#                           with "Heron NF Arrow" loaded in both, as on 2020.
+#     # OWNER: open each 2020/2024 file in Revit 2027, let it upgrade, and SAVE it under the same name
+#     # (the title is what `in:` matches). Heron NF Project has NO 3D view (group-nf.md Run 1): press
+#     # View > 3D View once in the 2027 copy and save, so "{3D}" exists for NF1's negative.
+#
+# JOB 1 - filter-elements-by-id, DH9's 2027 half (DH2 on 64-bit ids). The ids are the ones DH9's 2024
+#   half typed in Rig 1040 (group-dh.md:55): 352528 the floor, 352589 and 352591 two beams. An upgrade
+#   keeps element ids.
+#   # OWNER: confirm the three ids in the 2027 copy (Manage > IDs of Selection) before the real run.
+#   The negative is the proof's own: an empty id list. DH4 - one real id and 99999999 - is a REFUSAL,
+#   not an empty answer, so it is a chat check (group-dh.md, "Ready to run (2026-12-09)").
+#   PASS: elements 3, missing 0, named in the order typed; negative bound nothing.
+#
+# JOB 2 - place-detail-components, NF2 on a later release and NF1's own negative.
+#   Positive IN THE FAMILY: the arrow in "Heron NF Generic", view "FloorPlan: Ref. Level", 0,300,0
+#   (group-nf.md NF2). On 2020 Revit reported the nested arrow WorkPlaneBased and the card refuses it
+#   up front (row 5b-1573) - so on 2027 this is the probe: EITHER placed (instanceId filled; NF2 holds
+#   on 2027 - write it on row 5b-1499) OR refused up front with what Revit reports - then the verdict
+#   is POSITIVE EMPTY and that is the finding for 2027, not a broken job. Do NOT sign a refusal.
+#   Negative IN THE PROJECT: view "{3D}" in "Heron NF Project" - NF1's own negative, never run on
+#   version 2 (group-nf.md NF1). PASS: refused as a 3D view, nothing placed.
+
+model: "Revit 2027 scratch copies: Rig 1040, Heron NF Generic, Heron NF Project"
+
+defaults:
+  setup: []
+
+jobs:
+  - fragment: filter-elements-by-id
+    in: "Rig 1040"
+    expect: elements
+    set: {elementIds: "352528, 352589, 352591"}
+    negative-set: {elementIds: ""}
+    note: >
+      DH9, Revit 2027 half (issue #899, row 5b-221). Read the binding note: the ids came as typed, not
+      from the selection - if it says "from the selection" the run is about something else.
+
+  - fragment: place-detail-components
+    in: "Heron NF Generic"
+    negative-in: "Heron NF Project"
+    write: true
+    expect: instanceId
+    set:
+      view: "FloorPlan: Ref. Level"
+      symbol: "Heron NF Arrow: Heron NF Arrow"
+      points: "0,300,0"
+      rotationDegrees: 0
+    negative-set:
+      view: "{3D}"
+      symbol: "Heron NF Arrow: Heron NF Arrow"
+      points: "1000,2000,0"
+      rotationDegrees: 0
+    note: >
+      NF2 on 2027 and NF1's {3D} negative (issue #901, row 5b-1499). A refusal on the positive naming
+      WorkPlaneBased is a FINDING for 2027 - record Revit's words on row 5b-1499, sign nothing.
