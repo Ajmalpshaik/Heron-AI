@@ -92,7 +92,20 @@ python tools/check-compile.py          # 2020 through 2027, all four projects, 0
 
 **A18, run 2026-12-04 night on the owner's laptop (Windows 11, Python 3.12.10) - PASSED.** Every suite under `tests/` was run by `tools/check-gaps.py` (its TESTS section, serial) from a worktree at 909a0f88e: none failing. *Corrected the same night:* that worktree was being written to while the run went, so it was run again on a still, detached worktree of origin/main at c013e7987 with a scratch `HERON_KNOWLEDGE`: 300 suites `ok`, 1 waiting (`test_bridge_roundtrip.py`, skipped because it needs a built .NET test host), none failing. `test_builder.py` no longer exists; `test_instructions.py` is `ok`.
 
-### Ready to run (2026-12-09)
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**A16b - one rename ten times, then one move ten times** (issue #898, row 19).
+- **The rename** is [Group EO](group-eo.md)'s EO10 - run its block there ten times and record each.
+- **The move**, the same ten times. In a scratch copy, select 3 ducts by hand and read their *Offset* in Properties. Then from a terminal in the Heron folder:
+  `HERON_CLIENT_ID=j1-a16b python mcp/client/heron_bridge_client.py fragment align-elements --write --set edge=top --set targetZ=<OWNER: a height in mm the ducts are not at>` - **`--write`, no `--apply`**, so nothing is kept.
+- Look at: the 3 ducts' *Offset* in Properties after each run (never the element count - A16b moved nothing in the count), and the reply's verdict.
+- **Pass:** every run reads the same *Offset* as before and the verdict says it held. **Fail:** any duct moved while the verdict says it held - write the run number and the values. Record whether failures cluster or scatter.
+
+### Ready to run (2026-12-09, J4)
+
+*A second block for the same rows, written in parallel by session J4 (issue-side links point here). Session J1's block above is the other; where they differ, the row itself decides.*
 
 *Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
 

@@ -134,7 +134,28 @@ backup in `%APPDATA%\Heron\backup`, since there was none.
 
 HF8 is not about D-135. It is here because [Q-61](../open-questions/tier-2.md), which asked which setting a modeller's chat should run, pointed at this group when the office PC was retired (HF5). The owner answered it on 2026-11-16 - *"go with you suggetions"* - with a recommendation that is not yet timed, and HF8 is the timing it owes.
 
-### Ready to run (2026-12-09)
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+These rows are for the owner's **Microsoft Store Claude laptop** (issue #900).
+
+**HF4 and BK14 - press Companion on the new folder** (rows 5b-1100, 5b-416).
+- **First:** rebuild and deploy the add-in from main for each release used. Start Revit **yourself** (from the Start menu, never from Claude's shell).
+- **Type in the chat:** *"open the Heron Companion"* - its page opens. Then press **Companion** on the Heron tab in Revit.
+- **Look at:** the browser; then in your own terminal `dir %TEMP%\Heron\companion` - it holds the chat's `chat-<pid>.json`.
+- **Pass:** the chat's page opens from the button; no `Heron\companion` appears under Revit's own GUID-named temp folder. **Negative:** close every chat, press **Companion** again - *"No Claude chat with Heron is running on this PC"*, nothing opens. **Fail:** the message while a chat is running.
+
+**HF3 - the half not run: a loads report.**
+- **Type in the chat:** *"make a loads report for this project"* (with no folder chosen).
+- **Look at, in your own terminal:** a new run under `%USERPROFILE%\.heron\knowledge\projects`; open the report from Explorer.
+- **Pass:** it is there and opens from Explorer; the app copy's `Heron\knowledge` and `Heron\audit` (under `%LOCALAPPDATA%\Packages\AnthropicPBC.Claude_*\LocalCache`) unchanged in count and size. **Fail:** the new run lands in the copy.
+
+**HF6 - the owner's choice, not a check.** Once HF3 passes, say in the chat whether to delete the old copies in the app's `LocalCache` (`Heron\knowledge`, `Heron\audit`). Nothing is deleted without that word.
+
+### Ready to run (2026-12-09, J4)
+
+*A second block for the same rows, written in parallel by session J4 (issue-side links point here). Session J1's block above is the other; where they differ, the row itself decides.*
 
 *Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check below is still owed; write each result in its row above.*
 

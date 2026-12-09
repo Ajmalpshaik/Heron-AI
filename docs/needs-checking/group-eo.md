@@ -140,7 +140,31 @@ copy, never a working model - EO10 may leave it renamed, which is what A16b did.
 | EO12 | **NOT RUN - no workshared scratch model on this PC**; every .rvt under `%TEMP%\heron-work` reads *"Worksharing: Not enabled"*. Making one is his yes and his hands |
 | EO13 | **NOT RUN** - Revit 2020 and Revit 2027 each started, one at a time; his hands |
 
-### Ready to run (2026-12-09)
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**EO10 - A16b again** (issue #898, rows 10 and 19). Scratch copy with floor plans named `L...`; note each plan's name first. From a terminal, ten times:
+`HERON_CLIENT_ID=j1-eo10 python mcp/client/heron_bridge_client.py validate edit-text-values --write --setup find-views --keep-chain --set viewType=FloorPlan --set nameContains= --set field=Name --set mode=replace --set text=L --set replacement=HERONL` - no `--apply`.
+After each, in the chat: *"list the floor plan views"* - and compare with the Project Browser.
+- **Pass:** names back as before, `rolledBack` true, `changedStanding` 0 - or, if any reads `HERON...`, the verdict says *THE ROLLBACK DID NOT HOLD* and `changedStanding` equals that count. **Fail:** the verdict says it held while a name reads `HERON...`, or says it did not hold while every name is back.
+
+**EO11 - the same rename, Discarded.** *Ask to Keep* ON. Select the `L...` floor plans in the Project Browser. In the chat: *"in the selected views, replace L with HERONL in the name"*. Press **Discard**.
+- Look at: the Discard words and the Project Browser names. **Pass:** names back, and if any stood, the sentence *"... still hold the change (Views: Name reads ..."*. Write down whether `changed` was 0 (the Browser selection did not reach Heron).
+
+**EO12 - a clean rollback on a workshared model must not cry wolf.** Needs a local copy of a workshared **scratch** model - making one is the owner's yes and hands. Select 3 ducts; from a terminal:
+`HERON_CLIENT_ID=j1-eo12 python mcp/client/heron_bridge_client.py fragment write-element-parameters --write --set parameterName=Comments --set value=X` - no `--apply`. (`write-element-parameters` is DRAFT; this run is about the rollback, not the card.)
+- **Pass:** `rolledBack` true, `changedStanding` 0, no *"did not hold"*. Then read *Edited by* on the 3 ducts and write it down.
+
+**EO13 - EO10 once on Revit 2020 and once on Revit 2027.** The same command and the same pass/fail as EO10, one run on each release.
+
+**EO9 - a picture after a kept job.** *Ask to Keep* OFF. In the chat: *"make wall A"* as EO1 says, then *"show me a picture of those two walls"* (`revit_view_image` with the two walls' ids).
+- Look at: the picture; Project Browser > 3D Views (no new temporary view); the chat's last words.
+- **Pass:** the words end *"The temporary view is gone - Revit rolled it back. Nothing was changed."*, `keptLost` 0, `rolledBack` true. Then keep A again, press **Ctrl+Z**, and *"picture the Level 1 floor plan"* - the words carry *"The last kept job ('create-wall') was undone in Revit before this run started"*. **Fail:** `capture_failed` (row 5b-1090), or a 3D view left behind. Do this on Revit 2020, 2024 and 2027 ([Group ER](group-er.md) ER10).
+
+### Ready to run (2026-12-09, J4)
+
+*A second block for the same rows, written in parallel by session J4 (issue-side links point here). Session J1's block above is the other; where they differ, the row itself decides.*
 
 *Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. Scratch copies only. "Keep A" and "preview B" are EO1's: A a kept `create-wall` of two walls, B a preview (rolled back) of another wall build - the full row is in git history ([archive](../needs-checking-archive/README.md)). Read each reply's `rollbackCheck`, `keptChecked`, `keptLost`, `rolledBack`. No card is proved here: EO10, EO12 and EO13 run PROVEN cards through the command line, so no job file.
 

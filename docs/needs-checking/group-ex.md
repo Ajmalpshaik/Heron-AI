@@ -183,7 +183,19 @@ and never committed, as above.
 | **EX16** | **`REPORT_FAMILY_TABLES_IN_PROJECT` (READ, PROVEN) through the chat** - `revit_read`, `nameContains=M_WSHP` - on 2024, then on 2020. **The negative**: a scratch READ probe that calls `doc.EditFamily` on the same family and `SaveAs` to the scratch folder | The tables summary as the fragment's proof answered, no `run_guard`, no `guardRefusedDocuments` - not the *"started a new document - '(unnamed)'"* x3 of the run above; afterwards `REPORT_OPEN_DOCUMENTS` familyCount 0. **Then once with `exportFolder` a scratch folder**, and write down whether the CSVs arrive or a `Run guard cancelled Export` line comes: the fragment's proof ran with no folder, so whether `ExportSizeTable` raises `FileExporting` has never been seen, and under a read the guard would cancel it - a row of its own if so. **The negative**: `run_guard`, *"Stopped before it happened: a Save As of '<family>.rfa'"*, no file in the folder - a read never writes the project's family out |
 | **EX17** | **EX10 again - it must still be refused** - on 2024, then on 2020: `NewFamilyDocument` on the Generic Model template and `SaveAs` to a scratch path. Then once with the same probe calling `doc.EditFamily` on a loaded family first | `run_guard` naming *Family1* and the Admin switch, the Save As cancelled, no file, *"Run guard closed 'Family1' unsaved"*, as on 2026-10-18. The second: refused the same way, and the EditFamily family refused as a new document too - its code names a starter, so neither is taken as EditFamily's, and no "took" line appears in the log |
 
-### Ready to run (2026-12-09)
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**EX13 to EX17 - the run guard on Revit 2024, then Revit 2020** (issue #898, rows 5b-1091 and 5b-1092).
+- **First:** rebuild and deploy the add-in from main for 2024 and 2020, restart Revit. Two scratch projects open, "Heron Guard A" in front and "Heron Guard B" behind, as EX's own set-up says. The probes are scratch fragments made on the PC and **never committed**, as above.
+- **Type in the chat, one row at a time:** *"Read docs/needs-checking/group-ex.md and run EX13 on this Revit, scratch models only, using a probe fragment in your scratch folder; show me the reply word for word."* Then EX14, EX15, EX16, EX17.
+- **Look at, for each:** the reply's error code (`run_guard`, `changed_other_model`, `fragment_threw`), the audit line's `blocked` count, the add-in log lines the row quotes, and Window > Switch Windows (no family window left behind).
+- **Pass/fail:** exactly the row's *Look for* column. EX13's extra on 2020: write down whether Revit commits *Store dependencies* at all. EX14's extra on 2020: which log line came - *"took"* or *"saw ... open"*.
+
+### Ready to run (2026-12-09, J4)
+
+*A second block for the same rows, written in parallel by session J4 (issue-side links point here). Session J1's block above is the other; where they differ, the row itself decides.*
 
 *Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above. **Before any row:** *Heron Guard A.rvt*, *Heron Guard B.rvt* (default metric template) and *Heron Guard Probe.rfa* (Metric Generic Model) in one scratch folder; the add-in rebuilt and deployed for the release, Revit restarted. The probes (`guard-probe-save`, `guard-probe-export` and the READ probes) are scratch fragment folders made on the PC under `brain/fragments/` from each row's words, **never committed**, deleted after the row - none exists in the repository. Read every result off the add-in log's `Run guard ...` lines and the audit line (`blocked`, `closed`); the command line prints only the refusal code. No library card is proved here, so no job file.
 
