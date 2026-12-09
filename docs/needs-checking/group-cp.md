@@ -22,6 +22,17 @@ before and after each run.
 | **CP3** | A family holding two bodies far apart, each `Visible` linked to its own Yes/No, nested in a host with one switched off; `report-bounding-box` on the nested instance | **Record whether the box covers the hidden body.** On 2026-10-07 the C-channel read 200 x 1075 x 1100 mm with its horizontal and upright bodies both counted ([row 5b-352](../fragment-issues/section-5b-rows-351-375.md)) |
 | **CP4** | A work-plane-based Generic Model with a body longer in its own Z, nested by `place-nested-family` on a VERTICAL reference plane in the host | **Record which way the body points.** On 2026-10-06 nested work-plane-based parts came in upright - the family's Z along the world's Z - so the pipe support's orientations were built as switchable bodies instead ([43 §9](../43-building-revit-families.md)). Whether that is Revit's rule or the fragment's choice of the plane's in-plane direction (`across` in `place-nested-family`) is not established **Proof read 2026-12-03 (R2, a cloud session, no Revit) - RE-RUN ON THE MERGED CARD. place-nested-family was merged into place-family-instances on 2026-11-01 (DEPRECATED), so this row's call cannot be made as written; if the case is still wanted it runs on place-family-instances.** |
 
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run.
+
+Revit 2024, a NEW scratch Generic Model family per row, never a `GM_PipeSupport_*` file. Before and after each row, in the chat: *"How many elements are in this family?"* - write both numbers down.
+
+| # | Type in the chat | Pass | Fail |
+|---|---|---|---|
+| CP1 | **Not ready from a chat.** Steps (1) to (4) send a MODIFY card down the read path from a script on purpose; the same kind of step was refused by the session's safety check on 2026-10-18 (above). It needs the owner to say he wants it run that way, by hand, and on which scratch family - and it runs on `place-family-instances` now, not the retired `place-nested-family` | - | - |
+| CP2 | *"Add three Yes/No family parameters: Flag, Derived and Plain. Give Derived the formula not(Flag)."* (**Keep**). *"Set Flag to Yes."* (Keep), then *"Report the family parameters."*; *"Set Flag to No."* (Keep), report again | every Yes/No reads Yes or No - Derived the opposite of Flag each time | any `<blank>` - write down whether Plain was blank too |
+| CP3 | Make a family with two boxes 1 m apart, each box's Visible tied to its own Yes/No (*Show A*, *Show B*); save it, nest it in a second scratch family, set *Show B* to No on the placed one (Keep). Then: *"Report the bounding box of the nested family."* | write down the box size: does it cover the hidden box or only the shown one? Either is an answer for row 5b-352 | no reply, or an error |
+| CP4 | Make a Work Plane-Based Generic Model with a box 50 x 50 x 500 mm tall (along its own Z), save it. In a host scratch family draw a VERTICAL reference plane *CP Vertical*, then: *"Place the family <name> on the reference plane CP Vertical."* (**Keep**) | write down which way the 500 mm runs in a 3D view: across the plane (the family's Z along the plane's normal) or upright (world Z) | the placement refused - write down the words |
+
 The negative half of the lookup-table question - an ND that sits only in the first column - is **BV15**'s,
 in [Group BV](group-bv.md), and is not repeated here.
 

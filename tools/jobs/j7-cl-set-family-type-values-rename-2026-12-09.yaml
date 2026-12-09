@@ -1,0 +1,37 @@
+# NEEDS-CHECKING Group CL (issue #980) - CL11, SET_FAMILY_TYPE_VALUES rename (CL1/CL2's case) on Revit 2027.
+# Written 2026-12-09 by J7, a cloud session with NO Revit. NOT RUN.
+#
+# MORNING-RUN NOTE
+#   Scratch     : "Heron CL Types 2" made again ON REVIT 2027 the way the 2020 half was (group-cl.md CL11):
+#                 a new family from Metric Generic Model.rft, saved under that name, two types
+#                 "Standard" and "T2" made by this card and KEPT. Never a GM_PipeSupport_* file.
+#   Revit       : 2027. (The card is PROVEN on 2020 with a 2024 entry, so --release 2020 and 2024 read ALREADY.)
+#   Ask to Keep : OFF          Changes : ON          Publish : OFF
+#   Command     : python tools/batch-prove.py tools/jobs/j7-cl-set-family-type-values-rename-2026-12-09.yaml --release 2027 --dry-run
+#                 python tools/batch-prove.py tools/jobs/j7-cl-set-family-type-values-rename-2026-12-09.yaml --release 2027 --session <pid>
+#
+# THE CASE (CL1/CL2 word for word, as the 2020 half ran it). Positive: rename "Standard" to "Test - A" -
+# typeUsed "Test - A", typesNow "T2", "Test - A". Negative: "Type Name=t2" - refused, Revit does not tell
+# type names apart by case; nothing written. Both rolled back.
+# CI6 shares this card's 2027 record (set-family-type-values@2027), so CI6's material case on 2027 is a
+# hand line in group-ci.md "Ready to run", not a second job here.
+model: "Heron CL Types 2 (scratch family, types Standard and T2, kept), Revit 2027"
+
+defaults:
+  in: "Heron CL Types 2"
+  write: true
+  setup: []
+
+jobs:
+  - fragment: set-family-type-values
+    expect: typeUsed
+    set:
+      typeName: Standard
+      values: "Type Name=Test - A"
+      deleteType: false
+    negative-set:
+      typeName: Standard
+      values: "Type Name=t2"
+      deleteType: false
+    note: >
+      If typeUsed is not a result on this version the dry run says so - then judge typesNow instead.
