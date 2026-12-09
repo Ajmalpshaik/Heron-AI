@@ -1,0 +1,47 @@
+# J7 2026-12-09 - NEEDS-CHECKING Group FP, rows FP2 and FP5 (issue #981), on Revit 2020.
+# Session J7 (cloud, no Revit). NOT RUN IN REVIT. EVERY RUN IS ROLLED BACK (batch-prove never keeps).
+# Values from docs/needs-checking/group-fp.md and the card's contract (place-family-instances, PROVEN v9,
+# proved on Revit 2024 only - so on Revit 2020 it runs only with --release 2020).
+#
+# MORNING-RUN NOTE
+#   Scratch model : a NEW scratch project from the default metric template - never a 4355 model.
+#                   Levels: the template's own Level 1 at 0 and Level 2 at 4000 mm (read them off first).
+#                   Loaded into it: TRG_GEN_CutOut_Rectangular_HVAC saved out of the real project
+#                   (Edit Family, Save As - nothing in the project changes), and Revit's own
+#                   M_Supply Diffuser - Circular - Round Neck - Ceiling Mounted.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j7-fp-revit2020-2026-12-09.yaml --release 2020 --dry-run < /dev/null
+#                   python tools/batch-prove.py tools/jobs/j7-fp-revit2020-2026-12-09.yaml --release 2020 --session <pid> < /dev/null
+#   Fill first    : every "# OWNER:" line. The dry run does not catch a placeholder left in.
+#
+# A POINT'S Z IS ITS HEIGHT IN THE MODEL (the card's rule): 2152 mm above Level 2 at 4000 is z 6152.
+# FP3 (the second route, kept) and FP4 (Revit 2024) are not here - see group-fp.md, "Ready to run".
+model: "a new scratch project from the default metric template, Revit 2020"
+
+defaults:
+  in: "FP-SCRATCH-TITLE"   # OWNER: the scratch project's title as Revit shows it
+  setup: []
+  write: true
+
+jobs:
+  # FP2 positive: the real cut-out, two points 2152 and 2127 mm above Level 2.
+  # FP5 as the negative: a ceiling diffuser that carries no Offset from Host on a level's plane.
+  - fragment: place-family-instances
+    expect: placed
+    set:
+      symbol: "TRG_GEN_CutOut_Rectangular_HVAC: 12.5mm Cutout Buffer"
+      level: "Level 2"
+      points: "2000,2000,6152; 4000,2000,6127"   # OWNER: if Level 2 is not at 4000 mm, z = its elevation + 2152 / + 2127
+    negative-set:
+      symbol: "M_Supply Diffuser - Circular - Round Neck - Ceiling Mounted: TYPE"   # OWNER: the diffuser type name as loaded
+      level: "Level 1"
+      points: "2000,2000,3000"
+    note: >
+      Positive (FP2): placed 2, readBack "standing 2152 mm above it - ...
+      Elevation from Level 2152 mm, its insertion point N mm below that",
+      N half the cut-out's height (137.5 for Object Height 250). A refusal is
+      the FAIL - write down which height it gives. Negative (FP5): refused,
+      placed 0, in version 2's words "... carries no Offset from Host on a
+      level's plane, so it cannot stand 3000 mm above 'Level 1'". Placed is
+      the FAIL.

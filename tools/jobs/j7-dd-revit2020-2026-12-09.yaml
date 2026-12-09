@@ -1,0 +1,42 @@
+# J7 2026-12-09 - NEEDS-CHECKING Group DD, row DD2 (issue #981), on Revit 2020.
+# Session J7 (cloud, no Revit). NOT RUN IN REVIT. EVERY RUN IS ROLLED BACK (batch-prove never keeps).
+# The jobs of set-family-connector-electrical-2026-10-12.yaml with the family named from group-dd.md DD1
+# ("Heron Connector Load Test") instead of a FAMILY-TITLE placeholder. The card
+# (set-family-connector-roles, PROVEN v10) was proved on Revit 2024 only - so on 2020 it runs only with
+# --release 2020. DD9 (2024 and 2027) and the hand rows: group-dd.md, "Ready to run".
+#
+# MORNING-RUN NOTE
+#   Scratch model : Heron Connector Load Test - DD1's family, made KEPT once on Revit 2020 (File, New,
+#                   Family, Metric Electrical Equipment.rft; the four Heron calls DD1 lists): one box,
+#                   one Power Balanced connector on "Box Top", a Length type parameter "Width".
+#                   Never one of the owner's own families.
+#   Revit release : 2020
+#   Ask to Keep   : OFF          Publish : OFF
+#   Command       : python tools/batch-prove.py tools/jobs/j7-dd-revit2020-2026-12-09.yaml --release 2020 --dry-run < /dev/null
+#                   python tools/batch-prove.py tools/jobs/j7-dd-revit2020-2026-12-09.yaml --release 2020 --session <pid> < /dev/null
+#   Afterwards    : select the connector - Revit's defaults back (rollback has failed on this PC before, BD1).
+model: "Heron Connector Load Test (scratch family from Metric Electrical Equipment.rft), Revit 2020"
+
+defaults:
+  in: "Heron Connector Load Test"
+  setup: []
+  write: true
+
+jobs:
+  - fragment: set-family-connector-roles
+    expect: changed
+    set:
+      connectors: "Box Top"
+      settings: "voltage=400 V; poles=3; apparentLoad=1.5 kVA; powerFactor=0.85"
+      primary: ""
+      links: ""
+    negative-set:
+      connectors: "Box Top"
+      settings: "voltage=400 V [Width]"
+      primary: ""
+      links: ""
+    note: >
+      Positive: changed four entries; connectorReport 400 V, 3 pole(s),
+      1500 VA, power factor 0.85; four findings quoting what Revit shows -
+      record them whole. 37.16 V or 4305.56 V is the unit factor wrong.
+      Negative: refused naming both kinds, changed empty, no parameter made.

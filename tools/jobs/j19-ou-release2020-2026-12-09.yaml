@@ -1,0 +1,93 @@
+# NEEDS-CHECKING Group OU, issue #1128 - the owed checks on Revit 2020 whose card is now PROVEN on
+# Revit 2024 only, so batch-prove runs them with --release 2020 (D-131). Written 2026-12-09 in a cloud
+# session (J19) with NO Revit. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/j19-ou-release2020-2026-12-09.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/j19-ou-release2020-2026-12-09.yaml --release 2020 --session <pid>
+#
+# Revit 2020, Ask to Keep off. Every run ROLLED BACK. Scratch copies in %TEMP%\heron-work\or, never a
+# working model. Each job names its own model in `in:`.
+#
+# A value reading "FILL IN" is a model fact nobody recorded - the line under it starts `# OWNER:` and
+# says what to type. batch-prove REFUSES a job while one is left (row 5b-2155), so this file cannot send
+# the words to Revit. Type the value from the model (Properties palette, or a PROVEN Heron read in the
+# chat), then dry-run again.
+#
+# Cards and why --release 2020 (proof release read from each card's `proof:` on main fae671a):
+#   check-link-coordinates v2   PROVEN 2026-12-05 on Revit 2024        OU4
+#   set-element-level v4        PROVEN 2026-11-24 on Revit 2024        OU11
+#   create-from-room-boundaries v3  PROVEN 2026-12-05 on Revit 2024    OU16 (its Revit 2020 leg)
+# NOT in this file, with the command instead (the job file on main already holds the row's values):
+#   OU1 + OU3(a)  python tools/batch-prove.py tools/jobs/ou-house-scratch-2-revit2020-2026-11-21.yaml --release 2020
+#   OU12          python tools/batch-prove.py tools/jobs/ou2-diffuser-scratch-revit2020-2026-11-21.yaml --release 2020
+#   OU15 (part)   python tools/batch-prove.py tools/jobs/ou2-p1102-str-revit2020-2026-11-21.yaml --release 2020
+# OU17 (read-room-geometry) is not here: it is proved by tracking (D-53) and cannot come back empty, so it
+# is a hand command in docs/needs-checking/group-ou.md, "Ready to run (2026-12-09)".
+model: "several Revit 2020 scratch models - each job names its own in `in:`"
+
+defaults:
+  setup: []
+
+jobs:
+  # ---- OU4 - CHECK_LINK_COORDINATES v2 ---------------------------------------------------------------
+  - fragment: check-link-coordinates
+    in: "FILL IN"
+    # OWNER: the title of a Revit 2020 scratch project holding TWO Revit links - one loaded and placed by
+    # shared coordinates, one UNLOADED in Manage Links (OU4's positive). Title as Revit's title bar shows it.
+    negative-in: "FILL IN"
+    # OWNER: the title of a scratch COPY of that project with BOTH links unloaded in Manage Links (OU4's
+    # negative). Both models open in the same Revit 2020.
+    expect: coordinates
+    set: {toleranceMm: 0}
+    negative-set: {toleranceMm: 0}
+    note: >
+      OU4. Positive: coordinates holds ONE line, the loaded link's "agrees within 1 mm"; notChecked
+      names the other "not loaded - NOT CHECKED"; agreeing 1; findings "1 link(s) NOT CHECKED, and not
+      counted as agreeing". Negative: coordinates EMPTY, agreeing 0, mismatched empty, both links in
+      notChecked, findings begin "NO LINK WAS CHECKED". A run that puts a not-loaded line in
+      coordinates fails (row 5b-1122).
+
+  # ---- OU11 - SET_ELEMENT_LEVEL v4 -------------------------------------------------------------------
+  - fragment: set-element-level
+    in: "FILL IN"
+    # OWNER: the title of the OU11-OU14 diffuser scratch model (Revit 2020; Level 1, Level 2 3000 mm above,
+    # ONE level-based mechanical equipment family on Level 1 at 1200 mm, three ceiling diffusers on
+    # Level 1's plane) - the same model ou2-diffuser-scratch-revit2020-2026-11-21.yaml describes.
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: moved
+    set: {category: "Mechanical Equipment", newLevel: "Level 2"}
+    negative-set: {category: "Air Terminals", newLevel: "Level 2"}
+    note: >
+      OU11. FIRST read one diffuser's Properties palette and write down its level and offset
+      parameters. Positive (the one mechanical equipment item): moved 1, heightChanged empty, Level 2
+      with -1800 mm, the same place in a section. Negative (the ceiling diffusers, only a Schedule
+      Level): every one in refused, moved 0, nothing on them changed - Schedule Level and offset as
+      written down. A binding count other than 1 on the positive means more mechanical equipment is
+      in the model - say so on the row.
+
+  # ---- OU16 - CREATE_FROM_ROOM_BOUNDARIES v3, the Revit 2020 leg --------------------------------------
+  - fragment: create-from-room-boundaries
+    in: "FILL IN"
+    # OWNER: the title of a Revit 2020 scratch project with TWO rooms on one level - one wrapping a shaft
+    # (a 4-line room-separation box inside it), one plain rectangle.
+    write: true
+    setup: [filter-elements-by-id]
+    keep-chain: true
+    expect: created
+    setup-set: {elementIds: "FILL IN"}
+    # OWNER: both room ids, comma separated (the shaft room and the plain room).
+    negative-setup-set: {elementIds: "FILL IN"}
+    # OWNER: the shaft room's id alone.
+    set: {hostType: "FILL IN", heightAboveLevel: 0}
+    # OWNER: a floor type of that model, as "Floor: <type name>" (Properties palette > type selector).
+    # heightAboveLevel is for wall finishes; floors do not read it (the card's contract).
+    negative-set: {hostType: "FILL IN", heightAboveLevel: 0}
+    # OWNER: the same floor type.
+    note: >
+      OU16, Revit 2020 leg. Positive (both rooms): the plain room's floor built and in created; the
+      shaft room in withHoles, NOT in created, nothing built for it, refused "...it has 1 hole ...
+      before Revit 2022 a floor is made from its outline alone - so NOTHING was built for this room...".
+      Negative (the shaft room alone): created empty, the same refused line. By eye: a section through
+      the shaft shows no slab. The Revit 2024 legs (the shaft room, the round column) are in
+      group-ou.md, "Ready to run (2026-12-09)".

@@ -80,3 +80,20 @@ now ranked second behind another card that is not this one, and each still reach
 identity on 2020 and 2024. **No claimed sentence moved**, so no row was owed. `PLACE_COLUMN_REBAR`'s
 routing table gained one comment row naming this card for the column-bar sentence; its `impl/` is
 untouched.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 (J13, cloud session, no Revit, nothing run). `place-rebar-couplers` is PROVEN on Revit 2020
+(proof 2026-11-14, P1102 STR, positive and negative recorded) - **KE2 is settled by that proof's `positive_case`
+and `negative_case`**; it was a `barEnd` start run, so it did not show which end *top* is. Model for KE0-KE6: the
+**rebar-hy** scratch copy with HY6 kept, in front in **Revit 2020**.
+
+- **Before any command line:** `set HERON_CLIENT_ID=heron-pc` in the same window, add `--session <process id>` if two Revits are connected, end each line with `< NUL`. Hand runs write their record to `%TEMP%\heron-work\j13\`, never over a proof draft. Without `--apply` every `--write` run is rolled back.
+- **KE0 (look):** the title bar names the scratch copy; C1's bars show in `FloorPlan: Level 1`; nothing selected.
+- **KE1 (command):** `python mcp/client/heron_bridge_client.py validate --out %TEMP%\heron-work\j13\ke1.json --write --setup filter-elements-by-category --setup set-selection --setup-set "categoryName=Structural Rebar" --setup-set "inViewOnly=FloorPlan: Level 1" --negative-setup-set "categoryName=Structural Columns" --negative-setup-set "inViewOnly=FloorPlan: Level 1" --set barEnd=top place-rebar-couplers`. Pass: placed 0, *No coupler type was named - Heron never chooses one*, `couplerTypes` listed. **Write the type name down** - KE3 to KE6 use it. None loaded: load one coupler family by hand, save, run again.
+- **KE2 top-end look (optional):** the line above with `--set "couplerType=<the type>"` added. Pass: placed 2, a section through C1 shows the couplers at the **upper** ends. Lower ends = end 0 is the wrong way round: a finding.
+- **KE3 (command):** the KE1 line with `--set "couplerType=KE no such coupler"`. Pass: refused, the loaded types named. The second-run leg: after KE6 is kept, run the KE2 line again - pass is placed 0, both main sets in `alreadyCoupled`.
+- **KE4 (chat):** select one bar with a hook at its start, type *"put a <type> coupler on the start end of this bar"*. Pass: that end skipped - *this bar end has a hook*. Other words from Revit: write them down. **Discard.**
+- **KE5 (chat, arrange by hand):** draw two straight bars end to end in one host, select both, type *"join these two bars with a <type> coupler"*. Pass: placed 1, read back on both ends. **Discard.** Move one bar 100 mm, same sentence: pass is placed 0, *no other selected bar meets it end to end*.
+- **KE6 (chat, Keep box):** Ask to Keep ON, saved copy, a section through C1 in front. Select C1's bars, type *"add <type> couplers to the top end of these bars"*. Press **Keep**. Pass: Revit's own Rebar Coupler placed by hand on another bar end looks the same; one Ctrl+Z takes every coupler back.
+- **KE7 (job file, BLOCKED until Revit 2026 or 2027 is on the PC):** a copy of P1102 STR opened and saved there, `python tools/batch-prove.py tools/jobs/j13-ke-p1102-str-revit2026-2026-12-09.yaml --release 2026 --dry-run`, then with `--session <pid>`. Pass: as the 2020 proof - bar 157002, coupler CPL13M at its Start.

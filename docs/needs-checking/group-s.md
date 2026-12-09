@@ -48,3 +48,35 @@ of the same type is `S9`. Both would have been easy to guess at and a wrong numb
 like a right one — [D-52](../DECISIONS.md).
 
 ---
+
+### Ready to run (2026-12-09)
+
+Prepared by session J12 in a cloud session with no Revit - nothing here has run, nothing is struck.
+
+S1 to S11 are answers of the read-only `revit_groups` tool, not a fragment, so no job file applies. Run on a
+**scratch copy** of a model that uses groups. S4, S6, S7, S8 and S9 need content made by hand in that copy
+first (Revit's own Create Group, Pin and Create Assembly) - those edits are the arrangement, kept in the
+copy, never a working model. The questions themselves change nothing.
+
+1. **S1, S2, S3.** Type: *"list the groups in this model"*. Compare with Project Browser > Groups and Edit
+   Group on one. **PASS:** every type listed with the browser's names; `placements` matches a count by hand;
+   `members` equals what Edit Group shows; a type placed nowhere reads `placements` 0 and has no `members`
+   (absent, not zero). **FAIL:** a group Revit shows and Heron does not, or `members` 0 for an unplaced type.
+2. **S4.** Group two ducts, place the group 12 times. Type: *"which ducts are in groups?"* **PASS:**
+   `mostPlacements` 12, the ducts listed with their group type. Then move one grouped duct by chat (*"move
+   the selected duct 500 mm east"*, **Discard**) - its answer says it is in a group, agreeing with this one.
+3. **S5.** Type: *"which pipes are in groups?"* on a category with none grouped. **PASS:** said in words that
+   an edit reaches exactly one place. **FAIL:** a bare empty list.
+4. **S6.** Pin one duct, group another, ask the S4 question. **PASS:** two rows, `pinned` true on one,
+   `inAGroup` true on the other.
+5. **S7.** Nest a group with a duct inside another group. Ask the S4 question. **PASS:** `nested` true, `chain`
+   two entries innermost first, each with `placements`. **RECORD** how many places an edit really reaches,
+   counted by hand.
+6. **S8.** A detail group and a model group. Type: *"list the groups in this model"*. **PASS:** `kind` tells
+   them apart in Revit's category names.
+7. **S9.** An assembly with members, two instances of one type. Ask the S1 question. **PASS:** listed under
+   `assemblies` with a member count. **RECORD** whether editing a member of one changes the other.
+8. **S10.** A category of several thousand elements across a few group types. **PASS:** an answer in a few
+   seconds. **FAIL:** it hangs.
+9. **S11.** Two projects open; ask once, switch Revit's active window to the other project, ask again.
+   **PASS:** refused, nothing read. **FAIL:** an answer from the other project.

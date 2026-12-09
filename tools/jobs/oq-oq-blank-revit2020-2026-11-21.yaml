@@ -1,3 +1,10 @@
+# 2026-12-09 (session J17, no Revit): the card is PROVEN at version 3 since
+# 2026-11-24 on Revit 2024, on a general case - so without `--release 2020`
+# this file answers ALREADY and sends nothing. Run OQ13 with:
+#     python tools/batch-prove.py tools/jobs/oq-oq-blank-revit2020-2026-11-21.yaml --release 2020 --dry-run
+#     python tools/batch-prove.py tools/jobs/oq-oq-blank-revit2020-2026-11-21.yaml --release 2020 --session <pid>
+# The record is edit-revision-numbering-sequence@2020; it signs nothing.
+#
 # NEEDS-CHECKING Group OQ - EDIT_REVISION_NUMBERING_SEQUENCE version 3 (DRAFT,
 # was PROVEN v2): a settings change is refused only when an ISSUED revision's
 # printed number would really change (row 5b-414, issue #926). Built

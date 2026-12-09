@@ -127,3 +127,36 @@ listed once in a new `materials` with its shading colour (`Material.Color`) and 
 again**; `format` stays 1. It compiles on all eight releases, 2020 to 2027 (`tools/check-fragments-compile.py`,
 2026-11-07). **Nothing of version 3 has run in Revit** - rows JU18 to JU22 above are owed, with JU1 to JU3 and
 JU15 run again on the new code.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check above is still owed; write each result in its row above.*
+
+**No batch job.** `REPORT_MODEL_GEOMETRY` is PROVEN version 3, so `python tools/batch-prove.py tools/jobs/report-model-geometry-2026-11-01.yaml --dry-run` reports `1 ALREADY`. Its `proof:` block (2026-11-14, Ajmal PS, *P1102 STR*, Revit 2020) holds one whole-model positive with `maxTriangles` 2000 and one negative with `categories=OST_Furniture`, both with `rooms` false. It does not show the section-box negative (JU2), an active `{3D}` (JU3, JU5, JU6, JU8, JU10, JU12), the clock (JU15-JU17) or rooms and materials (JU18-JU22), so every row stays owed. Run each row by hand.
+
+**Setup:** Revit 2024, a fresh Snowdon copy with its six links beside it (OWNER: the copy's path), JU0 arranged and saved. Every line: in the Heron folder, `set HERON_CLIENT_ID=heron-pc`, then the command; add `--session <pid>` when two Revits are connected. Bring the view named to the front first. Base command: `python mcp/client/heron_bridge_client.py fragment report-model-geometry`. The exact PASS values are in each row above.
+
+| # | Arrange | Add to the base command | PASS / FAIL in one line |
+|---|---|---|---|
+| JU0 | Duplicate `{3D}` as `Heron empty box`, Section Box on, drag it wholly clear of the building, leave it active, **save** | - | PASS: the view in the Browser, box empty on screen. Write down that the box was ticked and clear - JU2 is judged on it |
+| JU2 | `Heron empty box` active | `--set wholeModel=false` | PASS: `triangles` 0, `elements` `[]`, `categories` `[]`, `stopped` `null`. FAIL: any element (a FRAGMENT-ISSUES row) |
+| JU3 | `{3D}` active, untouched | nothing | PASS: `triangles` > 0, scope `active 3D view '{3D}'`, the four MEP categories, a `links:` line, no link ids; one air terminal's `v`+`offset` matches its Properties. Record the *"Read in"* line |
+| JU4 | JU3, then | `--set wholeModel=true` | Recorded, not judged: both times and *"Read in"* seconds |
+| JU5 | `{3D}` | `--set maxTriangles=2000` | PASS: `triangles` 1-2000, `leftOut` > 0, `stopped` `"triangles"`, one `capped` line |
+| JU6 | `{3D}` at Coarse | nothing | PASS: ducts with triangles and the *only lines at the view's detail level* finding. Else record what came back |
+| JU7 | A floor plan in front | nothing | PASS: scope `"whole model"`, first `notRead` line names the plan as not 3D |
+| JU8 | `{3D}` | `--set categories=ost_ductcurves` | PASS: `categories` `["Ducts"]` only |
+| JU9 | any | `--set categories=OST_Wals`; then `--set maxTriangles=600000` | PASS: both refused before reading, naming the category spelling and 500000 |
+| JU10 | `{3D}`, Ducts unticked in V/G | `--set categories=OST_DuctCurves` | PASS: `triangles` 0 and the finding naming Ducts. Tick Ducts back on |
+| JU11 | `{3D}`; a Walls schedule in the host shows none | `--set categories=OST_DuctTags`; then `--set wholeModel=true --set categories=OST_Walls` | PASS: Duct Tags answered, not refused, *not a model category*; Walls `triangles` 0 |
+| JU12 | `{3D}` with a section box cutting a duct run; then one air terminal Temporary Hide | nothing | Recorded: duct whole or cut at the box; hidden terminal's id absent or present |
+| JU13 | After JU3: `python mcp/client/heron_bridge_client.py fragment filter-elements-by-category --set categoryName=Ducts --set "inViewOnly=ThreeD: {3D}"`, then `fragment report-bounding-box` on JU3's elements | - | PASS: ducts selected = drawn + their `noGeometry` and `leftOut`; box middle = `offset` within a few mm. A disagreement is a FRAGMENT-ISSUES row |
+| JU14 | JU3's `geometryJson` text saved to a file | no command line: the module has none - pass the text to `heron_model_view.view()` (`brain/heron_model_view.py`) from a Python prompt in `brain/` | PASS: reads whole, `notRead`/`capped` shown |
+| JU15 | A plan or `{3D}` | `--set wholeModel=true --set maxTriangles=500000 --set timeLimitSeconds=5` | PASS: `stopped` `"time"`, `leftOut` > 0, the `time:` capped line, an answer - never *rolled back* |
+| JU16 | any | `--set timeLimitSeconds=4`; then `--set timeLimitSeconds=56` | PASS: both refused naming 5 and 55 |
+| JU17 | the largest model to hand (OWNER: which) | `--set wholeModel=true --set maxTriangles=500000 --set timeLimitSeconds=55` | Recorded: which stop came first |
+| JU18 | An architectural copy with placed rooms (OWNER: which - the row names `rac_basic_sample_project` or the owner's own), `{3D}` | `--set rooms=true` | PASS: Rooms in `categories` and `volumes`, `m` `-1`, unplaced/unenclosed rooms in `noGeometry`; the Companion's *Rooms and spaces as volumes* draws them see-through |
+| JU19 | the same view | nothing | PASS: no Rooms, `volumes` `[]`, the *rooms and spaces:* `notRead` line |
+| JU20 | JU18's run, a wall, a door and a window beside the Material Browser | (JU18's reply) | PASS: `materials` once each with colour and transparency; glass transparent; Companion *Colour by Material* matches a Shaded view |
+| JU21 | `Heron empty box` active | `--set rooms=true` | PASS: `triangles` 0; `elements`, `volumes`, `materials` all `[]` |
+| JU22 | as JU4 | `--set wholeModel=true --set rooms=true` | Recorded beside JU4 |

@@ -196,3 +196,18 @@ unusable for a single check while it stays listed - short of editing the add-in,
 stopping Revit mid-answer, none of which is a fair arrangement on the owner's own Revit while he works in it.
 `tests/test_mcp_serves.py` holds the sentence *"Ask to Keep: Heron could not read which way the switch is set
 from this Revit just now"* against a stand-in, as the row says.
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 (issue [#968](https://github.com/Ajmalpshaik/Heron-AI/issues/968)), a cloud session with no Revit - nothing was run and nothing here is a result. Each line is taken from its row above; the row wins where they differ. Write each result in the row's own place, never here.*
+
+| Check | Type or run | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| NP3 | Two Revits: one on the new add-in, one on an add-in from before 2026-11-12. Ask *is Heron connected?* | each Revit's Ask to Keep line | older: *Ask to Keep: this Revit's Heron does not say which way the switch is set*, add-in older; newer: its true state. Write both releases and add-in versions | the older one saying ON or off |
+| NP8 | New add-in; make one answer unusable (say how), ask *is Heron connected?* | that Revit's line | *Ask to Keep: Heron could not read which way the switch is set from this Revit just now*, not called older. No way found = NOT RUN, said so | it is called older |
+| NP9 | A Revit the owner started, new add-in; Settings: Changes on, Admin and Publish off. *is Heron connected?*; then Changes off and ask again | the lines under that Revit, the rollup | *Changes ON, Admin off, Publish off in this Revit right now.*; rollup *Changes is ON in Revit <release>, session <pid>, as that Revit has it*; then `Changes off`, no write-gate warning. Record whether the NP10 line showed and its path | a switch reported wrongly |
+| NP10 | Read the app copy's `write.askBeforeKeeping` from outside the app; set Ask to Keep in Revit the opposite; *is Heron connected?* | one extra line | *This chat's own copy of the settings file differs from this Revit's ... they disagree on Ask to Keep (this Revit: .., this chat's: ..)* (or both files named if `LocalCache`) | no such line, or one naming Changes, Admin or Publish |
+| NP11 | Close that Revit; start Revit from the chat's shell, press the Heron button, Ask to Keep on; *is Heron connected?* | lines under it; the copy from outside | no settings line; copy reads `write.askBeforeKeeping = true`. Cannot start from the shell = NOT RUN | a line naming a settings file |
+| NP12 | A Revit on the add-in from before this change; *is Heron connected?* | lines under it | *Settings file: this Revit's Heron does not report its settings file*, add-in older, no file named (pre-D-166: D-166's line too) | a file named for it, or the chat's copy used |
+| NP13 | Straight after NP9, Changes on: *why can't you create a level?*; Changes off, `revit_health` once, ask again; and in a fresh chat with no `revit_health` | the `switches` line | *Changes on, Admin off, Publish off - as Revit <release> (session <pid>) said it holds them ...*, reason not Changes; then reason is Changes, Revit's word; fresh chat: *assumed, not said*. Each ends *Nothing was sent to Revit.* | the reason is Changes while it is on |
+| NP14 | Note the Modified time of Revit's `heron.config` and the app's copy; ask *is Heron connected?* three times | both times and texts | unchanged | either file moved |

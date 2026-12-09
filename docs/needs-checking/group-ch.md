@@ -33,6 +33,15 @@ is the skylight's, the one to sign.
 | **CH4** | **The second route, by hand** - Revit's own Architecture > Window with M_Skylight-Flat, in a roof plan, clicked into the same roof beside one this placed | Both read the roof as their host, both cut the roof by the same opening - its Volume drops the same for each - and both move with the roof's edge. Compare their Level: this tool's reads the roof's own level |
 | **CH5** | **A sloped roof** - a skylight over a pitched roof, rotation blank and then 90 | Hosted in the roof where the vertical line meets its sloped face. Whether a turn about the vertical line behaves on a slope is not measured |
 
+**Ready to run (2026-12-09)** - J7, a cloud session, no Revit; nothing here was run. Revit 2024, Project2 (scratch). Ask to Keep off unless a row says Keep.
+
+| # | Type in the chat, or run | Look at - pass | Fail |
+|---|---|---|---|
+| CH2 | *"Select the skylight, the two windows and the troffer light Heron placed in Project2, and tell me each one's host."* Then look in Revit | Properties names the roof, the wall, the ceiling for each. A section through the skylight shows it cutting the roof. Each window's flip arrows on the outside. Ctrl+Z takes one placement back at a time | a host missing, a window facing in, or the skylight not cutting |
+| CH3 | Load a floor-hosted family, fill the two `# OWNER:` lines, then `python tools/batch-prove.py tools/jobs/j7-ch-revit2024-2026-12-09.yaml --release 2024 --session <pid> < /dev/null` | Positive placed 1 in the Level 1 floor at its top face; negative placed empty, the point in `noHost` | placed off the slab, or the positive refused |
+| CH4 | By hand: Architecture > Window, M_Skylight-Flat, in a roof plan, click into the same roof beside the one Heron placed | Both name the roof as host; the roof's Volume drops the same for each; both move with the roof edge. Write down each one's Level | the two read different hosts or cut differently |
+| CH5 | On a scratch pitched roof: *"Place one M_Skylight-Flat 1200 x 1200mm into the sloped roof at <x>,<y>, rotation blank."* Then the same with rotation 90. Press **Discard** each time after looking | Hosted in the sloped face where the vertical line meets it; with 90 it is turned in plan. Write down how the turn looks on the slope | not hosted, or hosted on another roof |
+
 **Nothing to put right in "Heron loads test":** the eight windows version 3 turned inside-out there
 were turned back by hand with FLIP_ELEMENTS and read back facing out (row 5b-325). No add-in deploy
 and no Revit restart are needed for version 4 - it is fragment code, read from disk on every call;

@@ -105,3 +105,32 @@ two NEW, unsaved projects from Revit 2020's Systems template opened for it - not
 - **BC5**: `enabled` BLANK ran on a real 2020 - applied, *"No Enable Filter tick in this release"* -
   and the report's headings say *"Revit 2020 has no Enable Filter tick"*. **Still open: `enabled=true`
   on 2020** (the refusal), **BC1** by eye and **BC2**, the parser half.
+
+### Ready to run (2026-12-09)
+
+Written by J10 in a cloud session with no Revit - **nothing here has been run.** `apply-view-filter`
+(version 4) and `report-view-filters` (version 6) are PROVEN on Revit 2020, so `batch-prove` would say
+`ALREADY`; these two are a look and five rolled-back calls.
+
+- **BC1 - a look.** Working model "heron ai bulding". Open `Level 1 - Air Terminal Layout`, then `{3D}`:
+  Visibility/Graphics > Filters tab. **Pass:** Supply Air, Return Air, Exhaust Air each with Enable Filter
+  and Visibility ticked; Projection/Surface Lines and Patterns (Solid fill) in the company colour; Cut cells
+  greyed out; on the plan the ducts and terminals solid blue, magenta and brown. **Fail:** any cell
+  different - write which on BC1.
+- **BC2 - the `overrides=` parser, rolled back.** No Keep box: each runs inside a transaction group and is
+  rolled back. Command line in the Heron folder, `HERON_CLIENT_ID=heron-pc` set, the working model in front,
+  `<pid>` from `python mcp/client/heron_bridge_client.py list`:
+
+  ```bash
+  python mcp/client/heron_bridge_client.py fragment --session <pid> --write --set "view={3D}" --set "filter=Supply Air" --set "overrides=surface-foreground-pattern=solid; surface-foreground-colour=0,0,255" apply-view-filter
+  python mcp/client/heron_bridge_client.py fragment --session <pid> --write --set "view={3D}" --set "filter=Supply Air" --set "overrides=surface-foreground-pattern=NoSuchPattern" apply-view-filter
+  python mcp/client/heron_bridge_client.py fragment --session <pid> --write --set "view={3D}" --set "filter=Supply Air" --set "overrides=surface-foreground-pattern=<a MODEL pattern's name>" apply-view-filter
+  python mcp/client/heron_bridge_client.py fragment --session <pid> --write --set "view={3D}" --set "filter=Supply Air" --set "overrides=enable-filter=false" apply-view-filter
+  python mcp/client/heron_bridge_client.py fragment --session <pid> --write --set "view={3D}" --set "filter=Supply Air" --set "overrides=none" apply-view-filter
+  ```
+
+  The third needs a model fill pattern's name from Manage > Additional Settings > Fill Patterns, Model.
+  **Pass:** 1 *NOTHING CHANGED*; 2 refused, *No drafting fill pattern called "NoSuchPattern"*, drafting
+  patterns listed; 3 refused as *a MODEL pattern*; 4 refused, pointing at `enabled`; 5 runs, NOTHING
+  CHANGED. **Fail:** any of them changes something, or a refusal names the wrong reason. Write the add-in
+  version the reply's binding note shows.

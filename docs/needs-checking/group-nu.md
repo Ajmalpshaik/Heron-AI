@@ -80,3 +80,61 @@ except where a row says otherwise.
 | **NU38** | **A check from the other chat.** After NU34's keep, ask chat B *"could you undo that?"* (`check_only`), then ask chat A the same | Chat B: *"No - Undo would not be sent now. Heron's last change ... was made in another chat ..."*, nothing sent. Chat A: *"Yes - Undo would be sent now, for ..."*, nothing sent |
 | **NU39** | **A chat opened BEFORE this change, with the updated add-in.** Leave a chat open from before the update - it keeps the Heron it started with. Deploy the updated add-in and restart Revit. In that old chat keep a change, then ask it to undo, and to check | **Refused both times, nothing sent - its own change too:** *"This chat runs an older Heron than the add-in in this Revit, and it does not say which chat made the change it asks to undo ... Ctrl+Z in Revit still undoes the last change, whoever made it."* With Changes off the same sentence, not *Changes are off*. Revit's Undo arrow unchanged. *The negative:* a new chat keeps and undoes its own - NU35 |
 | **NU40** | **An updated chat with an add-in built before this change** - NU29's shape, one step on. Leave one Revit on the add-in as it was before Q-88 was built (it knows `undo_guarded`), use an updated chat, keep a change and ask to undo, and to check | *"The Heron add-in in Revit ..., session ... is older than this chat's Heron and cannot safely send Undo for Heron's last change. Nothing was sent to Revit ..."*, and the check *"... cannot check this"*. Nothing undone: Revit's Undo arrow still shows `Heron: ...` on top. *The negative:* update that add-in and ask again - Undo is sent |
+
+### Ready to run (2026-12-09)
+
+*Written by session J4 for issue [#969](https://github.com/Ajmalpshaik/Heron-AI/issues/969) - a cloud session, no Revit, nothing run, nothing struck.* Taken from the rows above; the row decides. A saved scratch project copy, Changes ON unless a row says. After EVERY row read the add-in log's `Undo guard: undo [...]` lines (*Heron > AI Bridge > Status* names the log folder) and Revit's Undo and Redo arrows. "Keep a rename" means: *"rename view <name> to <name> X"*, kept. "Ask to undo" means: *"undo your last change"*; "check" means *"could you undo that?"*. No card is proved here, so no job file.
+
+**One chat, one model - the guard (NU1 to NU10, NU14 to NU16, NU20, NU22 to NU26, NU31 to NU33)**
+
+- **NU1** - Keep a rename, ask to undo. PASS: Undo SENT; old name back; `Heron: <name>` gone from Undo, on Redo.
+- **NU2** - Keep a rename, move a wall yourself, ask to undo. PASS: refused naming what came after; nothing undone.
+- **NU3** - After NU1, ask again. PASS: refused, already undone.
+- **NU4** - Keep, Ctrl+Z yourself, ask. PASS: refused, already undone. Write down how many guard lines one Ctrl+Z gave.
+- **NU5** - Keep, then a dry run of another change, ask. PASS: Undo sent for the KEPT change.
+- **NU6** - Keep, then *"temporarily isolate these"* through Heron, ask. PASS: refused (isolate after it). Note if Revit's list shows no isolate entry.
+- **NU7** - Keep in model A, bring B to the front, ask. PASS: refused, not the model on screen; nothing undone in either.
+- **NU9 and NU10** - Move a wall yourself, then *"open view <name>"* through `revit_change`, ask (NU9); keep a rename, then the same open-view, ask (NU10). PASS: refused - *"... 'open-view' at ..., changed nothing in this model that Revit counted"*; NU9's kept reply ended *"Nothing to take back"*. Write down whether Revit's list showed an entry.
+- **NU14** - Keep rename X1, move a wall, keep the same rename capability (X2); Ctrl+Z x3, Ctrl+Y x1; ask. PASS: refused. Ctrl+Y twice more, ask: Undo sent for X2 with X2's time.
+- **NU15** - After NU1, Ctrl+Y, ask. PASS: Undo sent again. Negative: after NU1 move a wall, Ctrl+Y, ask - refused.
+- **NU16** - Keep, Revit's own Temporary Hide/Isolate (sunglasses), ask. Write down which: refused naming it, or Undo sent - then what it took. If it took the isolate: a defect to record.
+- **NU20** - Keep, start sketching a floor (do not finish), ask. PASS: refused or *"Revit is busy"*; nothing undone. If SENT, finish the sketch and record what Undo took. Negative: cancel the sketch, ask - sent.
+- **NU22** - Keep, turn Changes OFF in Settings, ask; then check. PASS: refused (Changes off); the check answers. Changes ON, ask - sent.
+- **NU23** - Keep, start Revit's Move on a wall and leave it waiting, ask. PASS: *"Revit is busy"* or refused, never an Undo inside the Move. Esc, ask - sent.
+- **NU24** - In one message: *"undo your last change and rename view <other> to <name>"*. PASS: undo SENT; the rename runs after (log `undo [...]` before its commit) or is held once and works when asked again. FAIL: the rename undone and the first change standing.
+- **NU25** - Keep, check; move a wall, check. PASS: *"Yes - Undo would be sent now, for ..."* and nothing undone; then *"No - ..."* with the reason. Both with Changes off too.
+- **NU26** - Keep a rename; keep an open-view. PASS: rename's reply ends *"To take this back: revit_undo_last ..."*; open-view's *"Nothing to take back ..."*. Negative: a dry run and a Discarded change end on neither.
+- **NU31** - *"create a stair between Level 1 and Level 2"* (`CREATE_STAIRS`), kept; Ctrl+Z yourself; read the log's `Undo guard: undo [...]` names; ask. PASS: refused either way; write down the names. Negative: keep and ask at once - sent.
+- **NU32** - Keep the same rename twice; Ctrl+Z x2, Ctrl+Y x1, ask; Ctrl+Y, ask. PASS: refused both - *"two of Heron's changes ... carry the name ..."*; write down the undo/redo line counts per press.
+- **NU33** - NU24 with one more change in the same message. Read the log for *"job(s) were queued behind an Undo ..."*. PASS: ends `Accepted` or `Pending` and the jobs run or are held and say so; on `Denied`/`TimedOut` never a job that ran unanswered.
+
+**Saves, syncs, reloads (NU8, NU17 to NU19, NU27)** - OWNER: a workshared scratch central for NU8, NU17 and NU27.
+
+- **NU8** - Keep, Sync with Central, ask. PASS: refused, synchronized.
+- **NU17** - Revit 2021+: keep, Reload Latest, ask. PASS: refused, *"was followed by Reload Latest ..."*. On 2020: write down the chat's answer, and what Revit did if Undo was sent.
+- **NU18** - New never-saved project; keep; save it; look at the Undo arrow; ask. PASS: refused, *"saved under a new name since"*; write down whether the entry was still on the list.
+- **NU19** - Save As a saved project under a new name: as NU18. Negative: Ctrl+S (same name) after a keep, ask - sent; if Save cleared the list, record a defect.
+- **NU27** - Publish ON: keep a job that syncs (or saves) through Heron, ask. PASS: refused. If SENT, write down what Revit undid. Negative: keep a rename right after, ask - sent.
+
+**Two models, families, Revit 2020 (NU11 to NU13, NU21, NU30)**
+
+- **NU11** - Project1 and Project2 from one template, both saved. In a chat on Project1 keep a rename; bring Project2 to the front, move a wall there, ask. PASS: refused, nothing sent, *"This chat works on "Project1", and the model on screen in Revit now is "Project2""*. Project1 in front, ask - sent.
+- **NU12** - As NU11, neither saved. PASS: refused with Project2 in front; same titles: *"two open models share its name"*.
+- **NU13** - Keep in a project; open a family for editing; ask. PASS: refused naming the family. Close it unsaved, ask - sent.
+- **NU21** - NU1 and NU2 on Revit 2020. PASS: as NU1 and NU2.
+- **NU30** - Open a family, *"use this model"*, keep *"add a parameter <name>"*, ask. PASS: sent, taken back; write down what the reply names. Negative: a project in front, ask - refused.
+
+**Two chats (NU34 to NU38)** - two chats on one Revit. To free the model: *"release this model"* (`revit_release`), *Free this model* on the ribbon, or three quiet minutes.
+
+- **NU34** - Chat A keeps a rename; free it; chat B *"use this model"*, ask. PASS: refused, nothing sent, *"... was made in another chat, not this one ..."*; rename stands; log's keep line ends `chat ` and A's first eight characters.
+- **NU35** - Free from B; chat A asks. PASS: sent, rename taken back; Ctrl+Y puts it back.
+- **NU36** - NU34 to B's refusal, then Ctrl+Z yourself. PASS: Revit undoes it; chat A asks - refused, already undone.
+- **NU37** - A keeps a rename, free; B keeps a second, free; A asks, then B. PASS: A refused naming B's job and time; B sent for its own.
+- **NU38** - After NU34's keep: B checks, A checks. PASS: B *"No - ... another chat ..."*, A *"Yes - ..."*; nothing sent.
+
+**Older Heron on one side (NU28, NU29, NU39, NU40)** - OWNER: which older add-in builds are to hand.
+
+- **NU28** - Needs an Undo SENT that does not run (try NU20). Wait over half a minute, keep another change, read its last line, ask. PASS: ends *"Heron cannot take this back itself: ... an Undo Heron sent earlier has not been seen to run ..."*; refused. Leave the blocking state and write down whether the first Undo runs late and what it takes.
+- **NU29** - One Revit on the add-in as merged in pull request 861, today's chat; keep, ask. PASS: *"The Heron add-in in Revit ... is older than this chat's Heron ..."*, nothing undone. Update the add-in, ask - sent.
+- **NU39** - A chat open from before the update; deploy the updated add-in, restart Revit; in that chat keep, ask, and check. PASS: refused both times, *"This chat runs an older Heron than the add-in ..."*; same sentence with Changes off.
+- **NU40** - One Revit on the add-in from before Q-88 was built, an updated chat; keep, ask, check. PASS: *"... is older than this chat's Heron ..."* and *"... cannot check this"*; nothing undone. Update, ask - sent.

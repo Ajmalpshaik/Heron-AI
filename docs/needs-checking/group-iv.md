@@ -105,3 +105,14 @@ is the add-in's own. **Seen beside the rows, not a new row:** IV5 (b)'s picture 
 with empty space above and left - that call's box reaches the slab over the ducts (5b-1328), and a project is
 pictured by code this change never reaches, so it is that row's, not this one's; no earlier picture of the same
 call was kept to compare it with.
+
+### Ready to run (2026-12-09)
+
+*Written in a cloud session with no Revit (J10, issue #990). Nothing here was run.* IV7 - *not needed to close the row.* Chat runs; `capture_view` is the add-in's own.
+
+On **Revit 2024**, then **2027**: open a scratch COPY of `IO7 scratch - CCTV Monitor 24 Inch.rfa` (`%TEMP%\heron-work\group-ip`) - opening it upgrades it; never the 2020 original. Read the screen's and one connector's ids with Manage > IDs of Selection (they may differ from 2713 and 7571 after the upgrade). Then:
+
+1. *"Show me a picture of element `<the screen's id>`"* (IV2) - **pass:** the screen fills the frame, no green circle or blue marker anywhere.
+2. *"Show me a picture of element `<a connector's id>`"* (IV4 a) - **pass:** never an empty picture: the connector framed with its symbol, or left out with words saying why.
+
+**Fail:** connector circles over the screen, or an empty picture. Write each as a row `IV7 | 2024` / `IV7 | 2027` in the results table above.

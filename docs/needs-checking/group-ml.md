@@ -78,6 +78,27 @@ column. Every write here is ROLLED BACK unless the modeller keeps it. The job fi
 
 ### Ready to run (2026-12-09)
 
+Written by J13 in a cloud session with no Revit; nothing here has run. `set-framing-justification` and `report-framing-justification` are PROVEN at version 1 on Revit 2020; `place-stair-tread-numbers` and `remove-project-parameter` (ADMIN) on Revit 2024. Models: `framing-ml`, `stairs-ml`, `params-ml`, Revit 2024. Commands from the Heron folder in Git Bash, `--session <pid>` added when two Revits are open; each `--write` run is rolled back. `<B1>`, `<B2>`, `<S1 run>` and the like are the ids ML1 writes down (OWNER).
+
+- **ML1** - make the three projects as the row says, write every id down (Manage > IDs of Selection), and type B1's and C1's ids over the four `FILL IN` values in `tools/jobs/j13-ml-framing-ml-revit2024-2026-12-09.yaml`. Save each. Pass: B1's Properties read yz Justification Uniform, y Center, z Top, offsets 0.
+- **ML2** - a job file: `python tools/batch-prove.py tools/jobs/j13-ml-framing-ml-revit2024-2026-12-09.yaml --release 2024 --session <pid>` (its first job). Record the word Revit shows for bottom.
+- **ML3** - on `framing-ml`, rolled back; `B=(--setup filter-elements-by-id --setup-set elementIds=<B1> --negative-setup-set elementIds=<C1>)` pasted first:
+  - `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate set-framing-justification --write --keep-chain "${B[@]}" --set yzJustification=independent --set whichEnd=start --set zOffsetMm=-100 --negative-set yzJustification=independent --negative-set whichEnd=start --negative-set zOffsetMm=-100 < /dev/null` - pass: Independent, then Start z Offset -100 mm read back.
+  - `... --set startLevelOffsetMm=300 --set endLevelOffsetMm=300` (both legs) - pass: both offsets 300 mm.
+  - `... --set zJustification=bottom --set whichEnd=start` (both legs) - pass: refused, naming `yzJustification independent`.
+  - `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate set-framing-justification --write --keep-chain "${B[@]}" < /dev/null` - nothing given; pass: refused.
+  - On B2 (`elementIds=<B2>`), `whichEnd=end` with `yJustification` each of origin, left, center, right - write down the four words Revit shows.
+  - The read is the second job of the same job file; then read B2 in the chat: select B2, *What is the justification of this beam?* Pass: the words match Properties, with Start and End values.
+- **ML4** - the D-30 pair on 2024 is already in the card's proof (`proof.positive_case` and `negative_case`, 2026-11-16, `built_on` 2024). Nothing to run for the pair.
+- **ML5** - on `stairs-ml`, rolled back, `T=(--setup filter-elements-by-id --setup-set elementIds=<S1 run> --negative-setup-set elementIds=<S1 railing>)`:
+  - `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate place-stair-tread-numbers --write --keep-chain --setup filter-elements-by-id --setup-set elementIds=<S2> --negative-setup-set elementIds=<S1 railing> --set "view=Level 1" --set numbers=riser --set reference=left --set displayRule=odd --negative-set "view=Level 1" < /dev/null` - pass: two runs numbered as risers, odd only, on the left. If refused, write down the Tag Type words.
+  - `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate place-stair-tread-numbers --write --keep-chain "${T[@]}" --set "view=Level 1" --set startNumber=5 --negative-set "view=Level 1" < /dev/null` - on 2024, then on 2027: pass: the numbers start at 5. On 2027 write down which start Revit used and whether the stair's own value changed.
+  - The same with `view=<a section through S1>` (OWNER: the section's name) - write down placed or Revit's refusal; with `view={3D}` - pass: refused by name.
+  - Kept once in the chat on a scratch copy (select S1's run, *Add tread numbers to this stair run in Level 1*, **Keep**), then the `T` line again - pass: *already numbered ... left alone*.
+  - A multistorey copy of S1 (Modify > Multistory Stairs > Connect Levels, Level 3): the `T` line with its run id, in `view=Level 1` and in `view=Level 2` - pass: numbered on the level the plan cuts.
+- **ML6** - ADMIN: use session J3's lines below. The row's own command, fragment name first, is refused by the client (*"Which fragment?"*, J3, 2026-12-09).
+- **ML7** - by hand on copies of the saved files: Modify > Justification on B1, Annotate > Tread Number on S1's run in Level 1, Manage > Project Parameters > Remove on `HERON_ML_KEEP`. Pass: the same section, numbers and list as Heron gave, and one Ctrl+Z takes each back as one entry. Fail: any difference.
+
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1447.
 `REMOVE_PROJECT_PARAMETER` is PROVEN at version 1 (2026-12-05, *S1205 Blank*, Revit 2024) on other cases, and it
 is ADMIN, so no batch sends it. Revit 2024, *params-ml* - the saved scratch project of "The models" above
