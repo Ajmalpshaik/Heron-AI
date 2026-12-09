@@ -7,13 +7,13 @@
 
 ## Group QO - seven reading tools count what they pass over, WN-7 batch 2 (D-64) - DRAFT until proved (2026-11-24)
 
-**Tracked as GitHub issue [#1376](https://github.com/Ajmalpshaik/Heron-AI/issues/1376) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1202](https://github.com/Ajmalpshaik/Heron-AI/issues/1202) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
 **Why:** [D-64](../decisions/D-64.md) - a reading tool that goes looking and can drop a candidate declares how many it
 dropped. Its worklist is [row 5b-1909](../fragment-issues/row-5b-1909.md), work-note item WN-7 of issue
-[#1005](https://github.com/Ajmalpshaik/Heron-AI/issues/1005); batch 1 is [Group QH](group-qh.md). This is batch 2: each
+[#935](https://github.com/Ajmalpshaik/Heron-AI/issues/935); batch 1 is [Group QH](group-qh.md). This is batch 2: each
 card below passed over a candidate whose read Revit refused without a word. In some cards that made a failed read
 look like a "no" - *"an orphan tag pointing at nothing"*, *"every view and sheet shows"*, *"unconstrained"*. Each card
 now counts it as an accounting output. Where the card has a `findings` list, it says the count in one sentence
@@ -64,7 +64,7 @@ Dry runs on 2026-11-24: 6 WOULD RUN (2024) and 1 WOULD RUN (2020). `REPORT_CONST
 `REPORT_BROWSER_ORGANIZATION` cannot come back empty, and their version 1 proofs were by D-53 tracking. So a batch
 reads their negative as NEG NOT EMPTY - that is how the card works, not a failure.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1376).** Each item was read against the proof block on its card as `main` (`e6d56b1`) holds it. Struck, three: **QO2**, **QO4** and **QO7** - their cards are PROVEN at version 2, signed by Ajmal PS on the nights of 2026-11-24 and 2026-11-26, with a positive and a negative that carry the new count (0) and show the new sentence absent, on the release each item asks. They ran on Night Rig scratch copies and on walls and fittings rather than the models and ducts the items name; the items' pass lines do not depend on either. **QO1** moved to version 3 and is re-run there. **QO3** (the card's proof is Revit 2020, the item asks 2024), **QO5** (DRAFT, no version 2 proof) and **QO6** (the columns half never ran) stay owed.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1202).** Each item was read against the proof block on its card as `main` (`e6d56b1`) holds it. Struck, three: **QO2**, **QO4** and **QO7** - their cards are PROVEN at version 2, signed by Ajmal PS on the nights of 2026-11-24 and 2026-11-26, with a positive and a negative that carry the new count (0) and show the new sentence absent, on the release each item asks. They ran on Night Rig scratch copies and on walls and fittings rather than the models and ducts the items name; the items' pass lines do not depend on either. **QO1** moved to version 3 and is re-run there. **QO3** (the card's proof is Revit 2020, the item asks 2024), **QO5** (DRAFT, no version 2 proof) and **QO6** (the columns half never ran) stay owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

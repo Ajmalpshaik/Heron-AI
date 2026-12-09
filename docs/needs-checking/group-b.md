@@ -9,9 +9,9 @@
 
 ## Group B — does Revit still load
 
-**Tracked as GitHub issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971)) - listed settled, not struck.** [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971) listed B1, B4 as *already settled, not yet struck*, but this file holds no result for them (read 2026-12-03), and no other document in `docs/` records one. They are left open until a run is written back or the owner says they were seen.
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899)) - listed settled, not struck.** [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) listed B1, B4 as *already settled, not yet struck*, but this file holds no result for them (read 2026-12-03), and no other document in `docs/` records one. They are left open until a run is written back or the owner says they were seen.
 
 The panel was rebuilt: Heron and Bridge Status are now one split button, and a ribbon that throws
 during `OnStartup` costs the whole add-in. If Heron disappears entirely, this is why.
@@ -352,7 +352,7 @@ than running. Fixed and compiling on all eight releases; **unproven**.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 (a cloud session, no Revit) for issue [#971](https://github.com/Ajmalpshaik/Heron-AI/issues/971). Nothing here was run. Every check below is still owed; write each result in its row above. B1 and B4 were listed settled in the issue, but this file holds no result for them - run them.*
+*Written by session J4 (a cloud session, no Revit) for issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899). Nothing here was run. Every check below is still owed; write each result in its row above. B1 and B4 were listed settled in the issue, but this file holds no result for them - run them.*
 
 | # | Do | Look at | PASS / FAIL |
 |---|---|---|---|
