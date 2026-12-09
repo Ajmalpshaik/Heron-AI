@@ -785,7 +785,7 @@ purpose: |
        - and name the connector by that end plane: a ring face is measured by
        its opening and the port centred in it.
   3. Place connectors on appropriate faces where possible.
-     -> ADD_FAMILY_CONNECTOR (PROVEN): form= the id of the form whose face
+     -> ADD_FAMILY_CONNECTOR (DRAFT, version 11): form= the id of the form whose face
         takes it and facing= the way it points (up, down, left, right, front,
         back), with facePlane LEFT OUT - the form's outermost flat face that
         way is the one (version 10) - or facePlane the plane its face lies
@@ -814,7 +814,7 @@ purpose: |
      -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), shape=Round, Rectangular or
         Oval on a duct connector - in the same call as its sizeParameters.
   6. Set connector dimensions.
-     -> ADD_FAMILY_CONNECTOR (PROVEN), sizeParameters: two for a rectangular
+     -> ADD_FAMILY_CONNECTOR (DRAFT, version 11), sizeParameters: two for a rectangular
         duct port (width first, then height), one for a round duct or a pipe.
      * Each is a Length parameter, or a Duct Size parameter for a duct port
        and a Pipe Size one for a pipe port - no extra Length parameter made
@@ -824,7 +824,7 @@ purpose: |
        centred; on a whole face never - a port that will not fit is refused
        and nothing is kept.
   7. Set system classification.
-     -> ADD_FAMILY_CONNECTOR (PROVEN) system=; SET_FAMILY_CONNECTOR_ROLES
+     -> ADD_FAMILY_CONNECTOR (DRAFT, version 11) system=; SET_FAMILY_CONNECTOR_ROLES
         (DRAFT, version 9) system= to change it.
   8. Set flow direction.
   9. Set flow configuration where applicable.
@@ -849,7 +849,7 @@ purpose: |
         SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9) flip=true turns one round.
   14. Associate connector dimensions with family parameters where
       appropriate.
-     -> ADD_FAMILY_CONNECTOR (PROVEN) ties them as it makes the connector and
+     -> ADD_FAMILY_CONNECTOR (DRAFT, version 11) ties them as it makes the connector and
         reads the size back; SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9)
         sizeParameters changes them.
   15. Configure connector relationships where required.
@@ -1329,7 +1329,7 @@ purpose: |
   10. Add nested components if required.
      -> Stage 8.
   11. Add MEP connectors if applicable.
-     -> ADD_FAMILY_CONNECTOR (PROVEN), with form= the spigot's id and
+     -> ADD_FAMILY_CONNECTOR (DRAFT, version 11), with form= the spigot's id and
         facing= the way it points, facePlane left out (Stage 7 items 2 and
         3); an electrical connector's sizeParameters
         given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9): flow direction,

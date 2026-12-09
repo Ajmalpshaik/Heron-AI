@@ -2,6 +2,12 @@
 // `form`, `facing` and `at` are in scope; leaves `connector`, `sizedBy`,
 // `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 11 (2026-12-09, row 5b-2052) - REVIT'S OWN REFUSAL OF THE CONNECTOR,
+// A FACE WITH TWO OPENINGS ROUND ITS CENTRE, A RING NOT ROUND ITS OPENING AND
+// A TIE REVIT WILL NOT MAKE ARE REFUSED, NOT THROWN - rolled back in the
+// SubTransaction, which now spans the ties too. See the note at the
+// SubTransaction below. Read in the code, never run in Revit.
+//
 // VERSION 10 (2026-11-29, the owner's preference) - THE FACE MAY BE TAKEN FROM
 // THE FORM ITSELF, NO PLANE NEEDED. Seen on Revit 2020 the same day building a
 // pump and an AC outdoor unit family: every connector - the suction and
@@ -1108,6 +1114,18 @@ if (refused == null)
     // normally - version 8 threw them, and a thrown negative is no proof. Any
     // other failure in this stretch rolls the SubTransaction back before it
     // throws, so the host never unwinds over one still open.
+    //
+    // VERSION 11 (2026-12-09, row 5b-2052): THE OTHER REFUSALS IN THIS STRETCH
+    // ARE REFUSALS TOO. Revit refusing the Create...Connector call on the face,
+    // a face with two openings round the connector's centre, and a ring not
+    // centred on its opening threw after the rollback, so each reached the
+    // host as `fragment_threw`. Now each sets `refused` and the SubTransaction
+    // is rolled back. The ties to the size parameters moved inside it as well,
+    // before it commits, so a tie Revit will not make is rolled back with the
+    // connector and refused, not thrown with the connector already made.
+    // What would mean Revit misbehaved - no connector and no reason, a size
+    // read back wrong - still throws.
+    var findingsBeforeTrial = findings.Count;
     var trial = new SubTransaction(doc);
     trial.Start();
     try
@@ -1128,10 +1146,10 @@ if (refused == null)
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Revit refused the " + spaced(chosen.Item2) + " connector on the "
-                + "face lying on \"" + faceName + "\": " + ex.Message + refusedHere);
+            refused = "Revit refused the " + spaced(chosen.Item2) + " connector on the "
+                + "face lying on \"" + faceName + "\": " + ex.Message + refusedHere;
         }
-        if (made == null)
+        if (refused == null && made == null)
             throw new InvalidOperationException("Revit made no " + spaced(chosen.Item2) + " connector on the face lying "
                 + "on \"" + faceName + "\", and gave no reason." + refusedHere);
 
@@ -1152,7 +1170,7 @@ if (refused == null)
         // connector must sit at its centre (measured on Revit 2020: a ring face takes
         // the connector at its centre and the connector follows the plane the ring
         // is sketched on). A face of one loop is measured whole, exactly as before.
-        if ((chosen.Item1 == "duct" || chosen.Item1 == "cable tray") && !round)
+        if (refused == null && (chosen.Item1 == "duct" || chosen.Item1 == "cable tray") && !round)
         {
             var frame = made.CoordinateSystem;
             var boxes = new List<double[]>();
@@ -1171,11 +1189,11 @@ if (refused == null)
             var openings = boxes.Where(b => b != outline && b[0] < centreX && centreX < b[1]
                 && b[2] < centreY && centreY < b[3]).ToList();
             if (openings.Count > 1)
-                throw new InvalidOperationException("The face on \"" + faceName + "\" has " + openings.Count + " openings "
+                refused = "The face on \"" + faceName + "\" has " + openings.Count + " openings "
                     + "round the connector's centre, so which one is the port is not clear. NOTHING from this call "
-                    + "was kept." + joinedNote);
+                    + "was kept." + joinedNote;
             var measured = outline;
-            if (openings.Count == 1)
+            if (refused == null && openings.Count == 1)
             {
                 measured = openings[0];
                 ringOpening = true;
@@ -1183,9 +1201,9 @@ if (refused == null)
                 var offX = (measured[0] + measured[1]) / 2 - centreX;
                 var offY = (measured[2] + measured[3]) / 2 - centreY;
                 if (Math.Abs(offX) > halfMillimetre || Math.Abs(offY) > halfMillimetre)
-                    throw new InvalidOperationException("Revit put the connector " + mm(Math.Sqrt(offX * offX + offY * offY))
+                    refused = "Revit put the connector " + mm(Math.Sqrt(offX * offX + offY * offY))
                         + " mm off the centre of the ring face's opening on \"" + faceName + "\" - a ring that is not "
-                        + "even round its opening. NOTHING from this call was kept." + joinedNote);
+                        + "even round its opening. NOTHING from this call was kept." + joinedNote;
             }
             faceAlongX = measured[1] - measured[0];
             faceAlongY = measured[3] - measured[2];
@@ -1210,7 +1228,8 @@ if (refused == null)
 
             // VERSION 9 (row 5b-2051): A PORT THAT WILL NOT FIT IS REFUSED, NOT
             // THROWN - the connector made to measure it is rolled back below.
-            if (!asGiven && !turned && !fitsAsGiven && !fitsTurned)
+            if (refused != null) { }
+            else if (!asGiven && !turned && !fitsAsGiven && !fitsTurned)
                 refused = faceWord + mm(faceAlongX) + " x "
                     + mm(faceAlongY) + " mm, and \"" + sizes[0].Definition.Name + "\" and \"" + sizes[1].Definition.Name
                     + "\" hold " + (first.HasValue ? mm(first.Value) : "nothing") + " and "
@@ -1239,8 +1258,49 @@ if (refused == null)
             }
         }
 
+        // VERSION 11: THE TIES RUN HERE, BEFORE THE SubTransaction COMMITS, so a
+        // tie Revit will not make is rolled back with the connector and refused.
+        // Version 10 tied after the commit and threw. Each gives back its
+        // refusal, or null once tied.
+        Func<BuiltInParameter, FamilyParameter, string, string> tie = (own, driver, role) =>
+        {
+            var ownParameter = made.get_Parameter(own);
+            if (ownParameter == null || !fm.CanElementParameterBeAssociated(ownParameter))
+                return "The connector's " + role + " cannot be tied to \""
+                    + driver.Definition.Name + "\" in this Revit, so it would have stayed at one foot. NOTHING "
+                    + "from this call was kept." + joinedNote;
+            try
+            {
+                fm.AssociateElementParameterToFamilyParameter(ownParameter, driver);
+            }
+            catch (Exception ex)
+            {
+                return "Revit would not tie the connector's " + role + " to \""
+                    + driver.Definition.Name + "\": " + ex.Message + " NOTHING from this call was kept." + joinedNote;
+            }
+            sizedBy.Add("connector " + role + " <- " + driver.Definition.Name);
+            return null;
+        };
+
+        if (refused == null && chosen.Item1 != "electrical")
+        {
+            if (round) refused = tie(BuiltInParameter.CONNECTOR_DIAMETER, sizes[0], "diameter");
+            else
+            {
+                refused = tie(BuiltInParameter.CONNECTOR_WIDTH, swapped ? sizes[1] : sizes[0], "width");
+                if (refused == null)
+                    refused = tie(BuiltInParameter.CONNECTOR_HEIGHT, swapped ? sizes[0] : sizes[1], "height");
+            }
+        }
+
         if (refused == null) trial.Commit();
-        else trial.RollBack();
+        else
+        {
+            trial.RollBack();
+            // Nothing was kept, so nothing tied and nothing measured is said.
+            sizedBy.Clear();
+            while (findings.Count > findingsBeforeTrial) findings.RemoveAt(findings.Count - 1);
+        }
     }
     catch (Exception)
     {
@@ -1248,38 +1308,9 @@ if (refused == null)
         throw;
     }
 
-    // The ties and the read-back run only for a port that fits (version 9).
+    // The read-back runs only for a port that fits and is tied (versions 9 and 11).
     if (refused == null)
     {
-        Action<BuiltInParameter, FamilyParameter, string> tie = (own, driver, role) =>
-        {
-            var ownParameter = made.get_Parameter(own);
-            if (ownParameter == null || !fm.CanElementParameterBeAssociated(ownParameter))
-                throw new InvalidOperationException("The connector's " + role + " cannot be tied to \""
-                    + driver.Definition.Name + "\" in this Revit, so it would have stayed at one foot. NOTHING "
-                    + "from this call was kept." + joinedNote);
-            try
-            {
-                fm.AssociateElementParameterToFamilyParameter(ownParameter, driver);
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException("Revit would not tie the connector's " + role + " to \""
-                    + driver.Definition.Name + "\": " + ex.Message + " NOTHING from this call was kept." + joinedNote);
-            }
-            sizedBy.Add("connector " + role + " <- " + driver.Definition.Name);
-        };
-
-        if (chosen.Item1 != "electrical")
-        {
-            if (round) tie(BuiltInParameter.CONNECTOR_DIAMETER, sizes[0], "diameter");
-            else
-            {
-                tie(BuiltInParameter.CONNECTOR_WIDTH, swapped ? sizes[1] : sizes[0], "width");
-                tie(BuiltInParameter.CONNECTOR_HEIGHT, swapped ? sizes[0] : sizes[1], "height");
-            }
-        }
-
         doc.Regenerate();
 
         // READ BACK - and a connector that does not read what it was tied to, or
