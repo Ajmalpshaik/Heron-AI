@@ -72,3 +72,33 @@ second job is QK6 and QK5 together, once QK4 is done. The card's `tests/cases.ya
 
 **Closing:** the card goes back to PROVEN only with its positive, its negative and a person's name (D-30); its rows
 here are struck with the release, model and date.
+
+### Ready to run (2026-12-09)
+
+Prepared 2026-12-09 in a cloud session with no Revit (J31) - **NOT RUN, nothing here is a result.** The rig is
+Group JM's *Heron JM Curtain* on Revit 2020 with *Heron QK Fold* added (table above). Write each result into its
+row above with the release, the model and the date. **Order matters: QK1 to QK3 and QK7 BEFORE QK4.**
+
+1. **QK1 and QK7 (a)** - job file, rolled back, Fold still bare:
+   `python tools/batch-prove.py tools/jobs/qk-curtain-faces-heron-jm-revit2020-2026-12-09.yaml --release 2020 --session <2020 pid> --report <json>`.
+   Write down every face number the findings list.
+2. **QK2, QK3, QK7 (b) and (c)** - in the chat, Ask to Keep ON, press **Discard** every time:
+
+| Check | Type in the chat | Pass | Fail |
+|---|---|---|---|
+| QK2 | *"Put a Heron JM 1500 curtain system on Heron QK Fold, all faces but top and underside."* | `facesAsked` 5, `facesTaken` 5, `alreadyGlazed` 0 | Any other count |
+| QK3 | *"Put a Heron JM 1500 curtain system on Heron QK Fold, faces N and M."* - N the sloped face's number, M the x = 72000 face's, both from step 1 | `facesAsked` 2; every face numbered as in step 1 | Another count, or the numbers moved |
+| QK7 (b) | *"Put a Heron JM 1500 curtain system on Heron QK Fold, face 20."* | Refused: *"has 7 face(s), numbered 1 to 7 - face 20 is not one of them"*; nothing made, no Keep box | Anything made |
+| QK7 (c) | Select *Heron JM Tower* and *Heron QK Fold*: *"Put a Heron JM 1500 curtain system on faces 1 and 2 of the selected masses."* | Refused: *"Face numbers name the faces of ONE mass"*; nothing made | Anything made |
+
+3. **QK4** - by hand, KEPT: Massing & Site > Model by Face > Curtain System, type *Heron JM 1500*, click the Fold's
+   four upright faces, Create System; save. Select it and write its id here.
+4. **QK8, then QK6 and QK5** - the existing job file, rolled back:
+   `python tools/batch-prove.py tools/jobs/create-curtain-system.yaml --release 2020 --replace --session <2020 pid> --report <json>`.
+   Its two jobs write one run record, so the second replaces the first: read job 1 (QK8) in the `--report` JSON.
+   Pass: QK8 - version 1's answers with the tower's 6 faces numbered, `alreadyGlazed` 0; QK6 - `created` 1,
+   `alreadyNear` 1, the four upright faces *"carries curtain system <QK4's id>"*; QK5 - `created` empty,
+   `alreadyGlazed` 4, *NOTHING WAS MADE*, still ONE curtain system on the Fold.
+5. **QK9** - in a chat on the PC, ask Heron (no model needed): *"put a curtain system on the sloped faces of this
+   mass"* and *"which faces of this mass already have a curtain system?"*. Pass: the first lands on
+   `CREATE_CURTAIN_SYSTEM`. RECORD where the second lands - a write there is row 5b-2028's finding, not a pass.

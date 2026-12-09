@@ -56,3 +56,20 @@ python mcp/client/heron_bridge_client.py fragment report-category-overrides --se
 ### Results
 
 Nothing run yet.
+
+### Ready to run (2026-12-09)
+
+Written by session J24 in a cloud session with no Revit, for issue [#1221](https://github.com/Ajmalpshaik/Heron-AI/issues/1221). **Nothing here has been run.** PN1 and PN2 are both owed. **No job file:** `report-category-overrides` is PROVEN at version 6 on Revit 2024, so `batch-prove` refuses it (`ALREADY`) without `--release`; and with `allCategories` true its `modelCategoryList` is filled on every view, so the negative can never come back empty (`NEG NOT EMPTY`) - this is a by-hand reading, as PK7 is. It is a read: nothing in the model changes.
+
+**Revit 2020, add-in from `main`** (`python tools/heron-ready.py`, restart Revit). PowerShell in the Heron folder, `HERON_CLIENT_ID=heron-pc`, `--session <pid>` when two Revits are open. Read the document name on every reply.
+
+1. **PN1 - negative first.** Open the scratch copy of P1102 MEP in `%TEMP%\heron-work\pk` (PK7's). Pick a floor plan with **no view template** and nothing changed in Visibility/Graphics (PK7's plan, before its halftone). Run:
+   `python mcp/client/heron_bridge_client.py fragment --in "<the copy's title>" report-category-overrides --set "view=<that plan>" --set "allCategories=true"`
+   - **Look at:** `modelCategoryList`, `subCategoryList`, `annotationCategoryList`, `elementOverrideList`; then open Visibility/Graphics, Model Categories, and check three of the listed rows.
+   - **Pass:** each listed category *"V/G: no override"* and plain in the dialog; sub-category and annotation lists 0; *"No element in '<plan>' carries its own override"*; **no "NOT READ" and no "would not give all of their Visibility/Graphics" sentence.** **Fail:** a row NOT READ with no Revit words beside it, or an override the dialog does not show.
+2. **PN2 - positive.** A **scratch copy** of the project Group ED read (its *Ground Floor HVAC Airducts* plan: 77 of 85 model categories overridden for the linked architecture) - never the working file. Run:
+   `python mcp/client/heron_bridge_client.py fragment --in "<the scratch copy's title>" report-category-overrides --set "view=<the Ground Floor HVAC Airducts plan's name>" --set "allCategories=true"`
+   - **Look at:** the totals (Group ED counted 85 rows, 12 hidden, 77 overridden), and **every row that says NOT READ**.
+   - **Pass:** the rows as version 5 gave them, and **the number of NOT READ rows written down** (zero expected). For each one: Revit's words, the category checked in Visibility/Graphics, and the sentence after the section's first line counting exactly those rows. **A zero leaves the NOT READ path itself not run** - say so in the proof's words. **Fail:** a total counting a row Revit would not give, or NOT READ on a row the dialog reads plainly.
+
+Then ask the chat: *"Write the PN1 and PN2 results into docs/needs-checking/group-pn.md, the register's way."* Never sign - the card is already PROVEN at version 6; a 2020 record is `accept --release 2020` by the owner, from a `--release 2020` run, not from these reads.

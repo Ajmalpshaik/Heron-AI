@@ -1,0 +1,65 @@
+# ISSUE #1218, GROUP OP, READY TO RUN 2026-12-09 - OP2 and OP5 as a proof on ONE MORE RELEASE (D-131).
+# Session J24 (cloud, no Revit). NOT RUN IN REVIT. EVERY WRITE IS ROLLED BACK.
+#
+# WHY --release 2024: create-project-reference-planes and set-view-work-plane are PROVEN on Revit 2020
+# only (2026-11-13, P1102 MEP), so a plain run is refused ALREADY. On 2024 neither has a record, so
+# `--release 2024` runs them, and the run is the group's check as well - the value LEFT OUT, never typed:
+#   OP2 - `planes` left out in both legs: the binding note names it the card's own default.
+#   OP5 - `display` left out in both legs; the negative leaves `plane` out as well (the row's negative).
+#
+# THE MODEL: night-scratch, Revit 2024 - Group OI's scratch project (night-revit2024-oi-2026-11-16.yaml:
+# "FloorPlan: Level 1", Level 1 and Level 2). One value needs the model and is a FILL IN below:
+# batch-prove refuses a FILL IN (row 5b-2155), so the OP2 job runs only once it is typed.
+#
+# ONE CHANGE FROM THE ROW, ON PURPOSE: OP5 says `plane=Level 1` on the Level 1 plan. That plane is
+# usually Level 1 already, so `changed` would read 0 and the positive would be POSITIVE EMPTY (rule 2,
+# ask for what the model can fill). The job asks for Level 2, as the 2020 proof's arrangement did
+# (set-view-work-plane-lm-2026-11-02.yaml). What OP5 checks - `display` left out binds - is unchanged.
+#
+# BEFORE THE RUN (group-op.md): bring the Heron folder up to main, `python tools/heron-ready.py`, restart
+# Revit 2024 - the binder is the add-in's.
+#   Ask to Keep  : OFF      Changes : ON      Publish : OFF
+#   Command      : python tools/batch-prove.py tools/jobs/j24-op-release2024-night-scratch-2026-12-09.yaml --release 2024 --dry-run
+#                  python tools/batch-prove.py tools/jobs/j24-op-release2024-night-scratch-2026-12-09.yaml --release 2024 --session <2024 pid>
+#   Then         : python brain/heron_validate.py review <fragment>@2024, and the owner signs each
+#                  himself: python brain/heron_validate.py accept <fragment> --release 2024 --by "Ajmal PS"
+model: "night-scratch - Group OI's scratch project, Revit 2024"
+
+defaults:
+  in: "night-scratch"
+  write: true
+  setup: []
+
+jobs:
+  # OP2. Two planes 600 and 1200 mm above Level 1, drawn in a section. Negative: datum left out too -
+  # nothing made, the grids and levels LISTED (the card's own words for no datum), not a refusal.
+  - fragment: create-project-reference-planes
+    expect: created
+    set:
+      # OWNER: a section view in night-scratch that cuts Level 1, as "Section: <name>" (draw one by hand and save if there is none)
+      view: "FILL IN - a section in night-scratch that cuts Level 1"
+      datum: "Level 1"
+      spacingMm: 600
+      count: 2
+    negative-set:
+      # OWNER: the same section as above
+      view: "FILL IN - a section in night-scratch that cuts Level 1"
+      spacingMm: 600
+      count: 2
+    note: >
+      OP2. Positive: created 2, at 600 and 1200 mm above Level 1, the binding note naming planes "not
+      given - \"\", the card's own default (optional)". Negative: created empty, and the report LISTS the
+      grids and levels - never "a value the CALLER supplies" for datum or planes.
+
+  # OP5. The Level 1 plan's work plane set to Level 2; display never given.
+  - fragment: set-view-work-plane
+    expect: changed
+    set:
+      view: "FloorPlan: Level 1"
+      plane: "Level 2"
+    negative-set:
+      view: "FloorPlan: Level 1"
+    note: >
+      OP5. Positive: changed 1, after naming Level 2, Show Work Plane as it was, the binding note naming
+      display as the card's own default. Negative: plane and display both left out - it runs, changed 0,
+      and says nothing was asked; the work plane and its display as they were.

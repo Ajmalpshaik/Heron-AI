@@ -193,7 +193,7 @@ purpose: |
 
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7, unchanged, where it applies: ADD_FAMILY_CONNECTOR
-  (PROVEN); an electrical connector's sizeParameters given EMPTY.
+  (DRAFT, version 11); an electrical connector's sizeParameters given EMPTY.
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A door adds:

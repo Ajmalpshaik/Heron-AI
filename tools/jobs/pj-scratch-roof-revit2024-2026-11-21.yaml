@@ -1,3 +1,19 @@
+# READY TO RUN, 2026-12-09 (session J22, no Revit; issue #1201). STILL THE
+# FILE FOR PJ1 ON REVIT 2024: copy-elements is version 6, the version this
+# file was written for, and since 2026-11-26 PROVEN on Revit 2020 with the
+# hold lifted. So it now runs as D-131's proof on one more release - add
+# --release 2024 to both lines below, or batch-prove reports ALREADY:
+#
+#     python tools/batch-prove.py tools/jobs/pj-scratch-roof-revit2024-2026-11-21.yaml --release 2024 --dry-run
+#     python tools/batch-prove.py tools/jobs/pj-scratch-roof-revit2024-2026-11-21.yaml --release 2024 --session <pid>
+#
+# The run record of that run carries the reply's inputs line, which the
+# 2026-11-26 command line did not print - read it for PJ1. OWNER: the scratch
+# project's title, as `in:` under `defaults:` (not recorded; not guessed).
+# The KEPT run below is no longer `try-once`: the card is PROVEN, so the chat
+# runs it and Revit asks Keep or Discard - the "Ready to run (2026-12-09)"
+# block under PJ1 in docs/needs-checking/group-pj.md has the words to type.
+#
 # NEEDS-CHECKING Group PJ - COPY_ELEMENTS version 6 (DRAFT, `proof-held`): a
 # copy by an offset asked with the offset alone, toLevels, turnDegrees and
 # turnCentreMm left out (row 5b-1949, issue #1175; the group is issue #1201).

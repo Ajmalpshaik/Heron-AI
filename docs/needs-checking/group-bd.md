@@ -129,3 +129,12 @@ written: `LINK_FAMILY_PARAMETER` reads PROVEN on its card, at version 4 - its `p
 2024 (2026-11-12, Ajmal PS). So where this page calls a card named here DRAFT, or says nothing has run in Revit, that
 was true when it was written and is out of date as a statement about the card. Whether BD3 to BD6 were what that proof
 ran is NOT sorted here: for the owner.
+
+## Ready to run (2026-12-09)
+
+*Written by session J1, a cloud session with no Revit, from this file's rows and the cards - **nothing here was run**. Scratch copies only, never a live project. Record each result in this file's own row, as the row says; tick nothing here.*
+
+**BD5 - measure a connector's size link** (issue #901, row 5b-260). Revit **2024**, the fan coil family open in the Family Editor from "heron ai bulding" - a scratch copy.
+- **(a) From a terminal** - the row's own command, unchanged: `HERON_CLIENT_ID=heron-pc python mcp/client/heron_bridge_client.py validate --in "TRG_MECH_EQP_Fan Coil Unit_FCU_R0" link-family-parameter --write --out <a scratch file> --set "category=Duct Connector" --set "system=Supply Air" --set "links=Width=Unit_Length" --negative-set "category=Duct Connector" --negative-set "system=Supply Air" --negative-set "links=Flow=Unit_Length" < /dev/null` (`Diameter` for `Width` if that connector is round).
+- **(b) By hand:** select the supply duct connector, press the button at the end of *Width* in Properties, read which parameters the Associate Family Parameter dialog offers, **Cancel**.
+- **Answer:** (a) refused naming Width's kind beside "(Length)", or reached Revit and rolled back. **If (b) offers `Unit_Length`,** Heron's refusal is untrue here - record it on row 5b-260. **If (b) does not offer it,** the refusal is right.

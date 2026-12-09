@@ -43,3 +43,22 @@ it ([D-117](../decisions/D-117.md)): each run goes through the proving client as
 
 **Signing, once PI1 to PI4 pass:** the proof is written by `tools/batch-prove.py` with the owner, and
 `heron-status` set to PROVEN in the same change - never by a session, and never on a working model.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 by session J22 in a cloud session with **no Revit** - nothing here has run. For `create-grids`
+**version 5** (PROVEN 2026-11-26 on Revit 2020), on **Revit 2024**, as D-131's proof on one more release. A new
+project from Revit 2024's default template, saved under `%TEMP%\heron-work\pi` - **not** `roofjoin-oy`, which
+holds the kept grid *Wing*. Ask to Keep off. Every run is rolled back.
+
+1. **PI1 and PI4** - job file [`tools/jobs/pi-create-grids-v5-revit2024-2026-12-09.yaml`](../../tools/jobs/pi-create-grids-v5-revit2024-2026-12-09.yaml)
+   (fill `in:` with the project's title - marked `OWNER:` in its header):
+   `python tools/batch-prove.py tools/jobs/pi-create-grids-v5-revit2024-2026-12-09.yaml --release 2024 --dry-run`, then the same with
+   `--session <pid>` in place of `--dry-run`. *Look at* the run record's `refused`, `findings` and `skipped` on both phases, not only
+   the verdict. *Pass:* PI1 `created` 1, `namedAs` [Wing], `refused` 0, `skipped` 0, `findings` the one *"1 grid line(s) drawn
+   between the points given, each one level"*; PI4 refused naming 500 mm, `created` 0, `findings` 0. *Fail:* that line in
+   `refused`, or anything in PI4's `findings`.
+2. **PI2** (its Revit 2024 half) and **PI3** - the two rolled-back `fragment` lines in that file's header, one after the other.
+   *Pass* is in each item above. For PI3 **record** whether `radialNotes` comes as a list of its own and how many times the
+   spoke's line is printed.
+3. On a PASS of step 1, the owner signs: `python brain/heron_validate.py accept create-grids --release 2024 --by "Ajmal PS"`.

@@ -1942,3 +1942,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SS - changes sent back-to-back while a Keep or Discard box is open: one box at a time - BUILT, NOT RUN IN REVIT (2026-12-09)
 
 **Its own file:** [`needs-checking/group-ss.md`](needs-checking/group-ss.md)
+
+## Group ST - ADD_FAMILY_CONNECTOR version 11 refuses, not throws, Revit's own refusal, two openings, an off-centre ring and a tie Revit will not make - BUILT, NOT RUN IN REVIT (2026-12-09)
+
+**Its own file:** [`needs-checking/group-st.md`](needs-checking/group-st.md)
