@@ -11,7 +11,7 @@
 
 **Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** BP3 names `create-family-revolution` (now `CREATE_FAMILY_FORMS`) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
+**Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** BP3 names `create-family-revolution` (now `CREATE_FAMILY_FORMS`), and BP1 and BP2 run `link-family-form-parameter` (now `LINK_FAMILY_PARAMETER`, `forms=`; its job file `tools/jobs/link-family-form-parameter-2026-10-20.yaml` is retired and a dry run refuses it) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
 
 **The owner's PC, Revit 2024 first, then 2020.** Two new tools, added the same day as Groups BL to BO,
 because the `family-creation` skill's own NOT YET line named Is Reference, and a part that some types
