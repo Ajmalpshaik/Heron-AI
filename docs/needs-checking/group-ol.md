@@ -53,3 +53,26 @@ with nothing unsaved, for `ol-family` - and must say `leftBehindWritten false`. 
 `brain/proof-drafts/activate-document.yaml`, and the findings it quotes - the runner cannot read a
 sentence - then sign on the owner's word only:
 `python brain/heron_validate.py accept activate-document --by "Ajmal PS"`. The second route is Revit's own title bar, and `REPORT_OPEN_DOCUMENTS` (DRAFT) for the document in front.
+
+### Ready to run (2026-12-09) - OL0, OL2 to OL6, in the chat
+
+Written by session J16 in a cloud session with no Revit, for issue [#1035](https://github.com/Ajmalpshaik/Heron-AI/issues/1035). **Nothing here has been run.** No job file: `activate-document` is PROVEN at version 4, so `batch-prove` refuses it (`ALREADY`), and every pass below is a file time read in Explorer - your eyes, not a runner's. Revit 2020; Changes and Admin on in Heron Settings; Ask to Keep off; scratch files only.
+
+1. **OL0 - arrange.** First write down *Options > General > Save reminder interval*. Then type:
+   - *"Make a new project from DefaultMetric.rte and save it as %TEMP%\heron-work\ol\ol-host.rvt."*
+   - *"Make a new Generic Model family from its template and save it as %TEMP%\heron-work\ol\ol-family.rfa."*
+   - *"Bring ol-host to the front."* then *"Bring ol-family to the front."*
+   - **Pass:** both files in the folder in Explorer; both open in a window (View > Switch Windows lists both). **Fail:** either file missing, or a refusal - write its words down.
+2. **OL2 - to a window already open.** In `ol-family`, draw one reference plane by hand. Do **not** save. Write down `ol-family.rfa`'s *Date modified* in Explorer. Type: *"Switch to ol-host."*
+   - **Look at:** the reply's `leftBehindWritten` and its line about `ol-family`; Explorer's time for `ol-family.rfa`; any new `ol-family.0001.rfa`.
+   - **Pass:** the reply agrees with Explorer - `true` and *"WAS WRITTEN TO ITS FILE"* when the time moved, or `false` with *"still had unsaved changes ... Heron saved nothing"* when it did not. **Write down which.** **Fail:** the reply and Explorer disagree.
+3. **OL3 - to a file not open.** Close `ol-host` (it is saved). Bring `ol-family` to the front; if OL2 wrote it, draw another reference plane, do not save. Note the time. Type: *"Open and switch to %TEMP%\heron-work\ol\ol-host.rvt."*
+   - **Pass:** as OL2, and the not-written line WITHOUT the "already open in a window" caution. **Fail:** reply and Explorer disagree.
+4. **OL4 - nothing unsaved.** `ol-host` open in a window and saved. `ol-family` in front, Ctrl+S, draw nothing. Note the time. Type: *"Switch to ol-host."*
+   - **Pass:** `leftBehindWritten false`, no line about `ol-family`, its time unchanged. **Fail:** any line saying it was written, or the time moved.
+5. **OL5 - no switch.** `ol-family` in front with an unsaved reference plane. Type: *"Switch to C:\nope\missing.rfa."*
+   - **Pass:** `activated false`, *"NOT activated"*, *"There is no file at"*, no line about the document behind, its time unchanged. **Fail:** anything switched, or a line about `ol-family`.
+6. **OL6 - two minutes later.** After OL2 and OL3, touch nothing for two minutes, then read both left-behind file times again.
+   - **Pass:** the times the replies left. **Fail (the answer to row 5b-1851):** a time that moved after a reply that said `false` - then copy the Revit 2020 journal lines at that second.
+
+Then ask the chat: *"Write the OL0 to OL6 results into docs/needs-checking/group-ol.md and row 5b-1851, the register's way."* Do not undo with a second change - Revit's Undo only.
