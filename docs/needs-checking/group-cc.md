@@ -60,3 +60,14 @@ write: run it on a rolled-back setup and undo it.
 **Then sign.** CC5 and CC6 are the positive case and CC7 the negative for D-30; CC1 to CC4 and the
 Space schedule's own Area and Volume are the second look. The fragment moves to PROVEN only with
 Ajmal PS's signature on that evidence.
+
+### Ready to run (2026-12-09)
+
+Written by session J15 in a cloud session with no Revit. **Nothing here has run.** Scratch copies of *Heron loads test* only, never the file itself.
+
+- **CC3, Revit 2027 - job file.** Upgrade a copy into 2027, open any family beside it, type the FILL IN titles, then `python tools/batch-prove.py tools/jobs/j15-1004-release-2027-2026-12-09.yaml --release 2027 --only report-space-envelope --dry-run`, then with `--session <pid>`. **Pass:** one window type's `u_w_m2k` in `takeoffJson` = Properties > Analytical Properties > Thermal Transmittance (U). **Fail:** `null`.
+- **CC4 - in a chat, Admin on.** On a scratch copy: *"Set True North to 30 degrees East."* (Keep), then *"Run the building loads."* **Pass:** `project_to_true_north_deg` 30; a wall facing project north reads 330 in the take-off and the facing column; the compass leans 30 deg toward project east. Then Ctrl+Z the True North.
+- **CC8, CC13, CC22, CC24 - re-run on the repaired brain, in a chat, Revit 2024.** *"Run the building loads on this model."* then Finalize from the Loads panel with **Keep**. **Pass:** CC8 curtain faces net to glass, Office 103 and the Meeting Room calculate; CC22 each Space only its own panels, no "openings larger than the face"; CC13 the three diffusers get their Space's flow split (not 125 L/s); CC24 Revit's own undo list shows the entries the row names. **Fail:** any Space refused for 5b-330, or a diffuser left at 125 L/s.
+- **CC11, CC12 - in a chat.** CC11: Finalize, Keep - the Space values, schedule and diffusers are ONE undo entry; negative - edit one Space's Design Cooling Load by hand between the read and Finalize: `setup_refused`, nothing written. CC12: Manage > Project Units set to Btu/h and CFM on a copy, then the loads and Finalize - write down the exact symbols `units` reads.
+- **CC9, CC10, CC15, CC20, CC21, CC26, CC27, CC28 - in a chat on the copy each row names.** Type: *"Run the building loads on this model."* (CC15 and CC10 with *"and read the linked models"* and without). Read the item's own "Look for".
+- **CC14, CC17, CC23 - the owner's eyes.** CC14: a section-box 3D view beside the Companion's of the same office. CC17: the facing colours. CC23: set the site back to Boston (template) on a copy, run loads with `doha-0.4` - a FAIL naming the distance to Doha.

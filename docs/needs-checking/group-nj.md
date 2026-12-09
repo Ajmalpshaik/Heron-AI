@@ -67,6 +67,29 @@ DRAFT until NJ10 has been watched end to end.
 
 ### Ready to run (2026-12-09)
 
+*Written in a cloud session with no Revit (J8, issue #983). Nothing here has run.* No batch job: every row
+edits a file in Excel or Notepad between calls, or needs **Keep**, Undo or a look in Properties. Revit 2024 first,
+a SAVED scratch copy of a sample model with walls and doors, *Ask to Keep* ON (off for NJ12 only), Changes and
+Publish on, files in `%TEMP%\heron-work\nj\`. `SET_PARAMETER_VALUES_BY_ID` reads PROVEN at version 11 today - the
+rows were written for version 10; a different answer is a finding, written down word for word. Type in the chat:
+
+| # | Type in the chat (after the hand steps the row names) | Look at | PASS | FAIL |
+|---|---|---|---|---|
+| NJ1 | *"Export Comments and Mark of the three selected walls to %TEMP%\heron-work\nj\walls.csv"* - edit in Excel, select a fourth wall - *"Bring walls.csv back into the model, skip blank cells"* - press **Keep** | Properties of all four walls; Revit's Undo list | `written 3`, the three walls carry NJ-A/B/C, the fourth untouched, ONE Undo entry | any other count, the fourth wall changed, or two Undo entries |
+| NJ2 | *"Bring walls.csv back, skip blank cells"* (with the 999999999 row), then again with the wrong UniqueId | Properties of the three walls | `written 0` each time, `stale` naming the row | anything written |
+| NJ3 | *"Export Comments and Type Comments of the three walls to type.csv"*, then *"bring type.csv back, skip blank cells"*; then the one-row file, **Keep**, Undo | Type Properties | unedited: nothing written, each row named as a TYPE value; one-row file: `written 1` | a type value written from an instance row |
+| NJ4 | *"Export Comments and Area of the three walls to area.csv"*, *"bring it back, skip blank cells"*, then without the Area column | the answer | unedited: nothing written, Area named read-only; without it: `written 3` | Area accepted, or a partial write |
+| NJ5 | *"Export Comments and Sill Height of the two doors and the wall to mixed.csv"*, *"bring it back, skip blank cells"* - press **Discard** | the answer | `written 5`, `blankCellsSkipped 1`, `stale` empty | refused naming the wall's Sill Height (an old add-in - run `python tools/heron-ready.py`) |
+| NJ6 | as the row, (a) and (b); **Keep**, then Undo each | first wall's Comments; the wall's height after rounding back | (a) Comments back to NJ-A with no warning; (b) height 2560 - the row's prediction confirmed | (b) 2555 - correct row 5b-1525 (b) |
+| NJ7 | *"Export the Comments of this wall to accent.csv"*, then *"bring accent.csv back, skip blank cells"* for (ii), (iii), (iv) | Properties | (ii) a wrong character, (iii) `Café 2` exactly, (iv) refused | (ii) reads `Café 2` - correct row 5b-1528 |
+| NJ8 | *"Bring walls.csv back"* with no blank rule, then with skip, then with clear (**Keep**, Undo), (iv), (v) | the answer each time | each answer as the row's Look for column | any blank cell written when skip was asked |
+| NJ9 | only with a workshared scratch central and a second user | both users' screens | write down what each says | - (not predicted) |
+| NJ10 | new chat: *"export the parameters to Excel, edit them and bring them back"* | the chat's steps | every step of the row asked, nothing assumed | a step skipped or a value assumed |
+| NJ11 | *"Export Mark and No Such Parameter of the three selected walls to blank.csv"* | the answer | both columns named empty; Mark wrongly called missing (row 5b-1551 confirmed) | Mark not named - correct row 5b-1551 |
+| NJ12 | *Ask to Keep* OFF; *"bring walls.csv back, skip blank cells"*; Undo once | Undo list; the answer's words | no box, KEPT, `written 3`, one Undo takes all three back | a box opens, or two Undo entries |
+| NJ13 | the compare command in PowerShell, then *"bring <the small file> back, skip blank cells"* - **Keep**, Undo | three walls' Comments and Mark; (ii) the height | (i) `written 1`, the third Mark still NJ-M3; (ii) 2555 | anything else written |
+| NJ14 | the compare, then *"bring <the small file> back, skip blank cells"* (i) **Keep**, Undo; (ii) clear; (iii) and (iv) | the three elements in Properties | (i) `written 2`, `blankCellsSkipped 2`; (ii) nothing; (iii) `written 1`; (iv) nothing | any other count |
+
 Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #907, row 5b-1527.
 `SET_PARAMETER_VALUES_BY_ID` is PROVEN at version 11 now (Night Rig 1124, Revit 2024) - this group was written
 for version 10; the file route is the same. No job file: the card is PROVEN (a batch says ALREADY) and these

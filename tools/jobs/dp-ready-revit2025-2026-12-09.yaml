@@ -1,0 +1,176 @@
+# NEEDS-CHECKING Group DP, rows DP2 and DP7 - the modelling batch of the gap
+# fill on other releases (D-131). Written 2026-12-09 in a cloud session with
+# no Revit (J11, issue #993). NOT RUN. Copied from
+# gap-fill-modelling-2026-10-12.yaml with the title filled, the retired setup
+# step (select-by-categories) replaced by filter-elements-by-category, and the
+# retired create-radial-grids replaced by create-grids' radial input.
+#
+# Every card here is PROVEN - six on Revit 2020, attach-walls on Revit 2026,
+# create-grids version 5 on Revit 2020 - so this file is run with --release:
+#
+#     python tools/batch-prove.py tools/jobs/dp-ready-revit2025-2026-12-09.yaml --release 2025 --dry-run
+#     python tools/batch-prove.py tools/jobs/dp-ready-revit2025-2026-12-09.yaml --release 2025 --session <pid>
+#     python tools/batch-prove.py tools/jobs/dp-ready-revit2025-2026-12-09.yaml --release 2027 --session <pid>
+#     python brain/heron_validate.py review <fragment>@2025     (and @2027)
+#
+# On --release 2020 every card but attach-walls reads ALREADY (proved there)
+# and attach-walls is 2025 on, so DP7's Revit 2020 half has nothing to run.
+#
+# THE MODEL (DP1, docs/needs-checking/group-dp.md) - never a working project.
+# A NEW scratch project from the Architectural template, saved under
+# %TEMP%\heron-work as "Heron Gap Fill Modelling Test", by hand:
+#   - Level 1: four walls round a room, one with a window and one with a
+#     door, their tops below a hip roof on Level 2 (roof by footprint over
+#     the four walls)
+#   - Level 2: two walls with nothing above them
+#   - one floor on Level 1
+#   - an in-place mass 12 m tall over Levels 1 to 4 (four levels needed)
+#   - three reference planes in Level 1's plan, 3, 7 and 11 m long
+#   - nothing within 12 m of 0,0 that a grid would clash with
+# The wall sweep type "Wall Sweep" and slab edge type "Slab Edge" and the
+# material "Glass" are the template's own names.
+# OWNER: if the template names its wall sweep or slab edge type otherwise,
+# type the name it shows under Type Properties into sweepTypeName / typeName.
+#
+# Every leg ROLLS BACK. Look at the model afterwards anyway - rollback has
+# failed on this PC before (BD1).
+
+model: '"Heron Gap Fill Modelling Test" scratch project (Architectural template), Revit 2025, then 2027'
+
+defaults:
+  in: "Heron Gap Fill Modelling Test"
+  write: true
+
+jobs:
+  - fragment: attach-walls
+    expect: attachedIds
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Walls
+      levelId: Level 1
+    negative-setup-set:
+      category: Walls
+      levelId: Level 2
+    set:
+      where: top
+    negative-set:
+      where: top
+
+  - fragment: paint-faces
+    expect: elementsTouched
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Walls
+      levelId: Level 1
+    negative-setup-set:
+      category: Walls
+      levelId: Level 2
+    set:
+      material: Glass
+      faces: reveals
+    negative-set:
+      material: Glass
+      faces: reveals
+    note: >
+      The Level 1 walls carry a window and a door, so their reveals paint;
+      the Level 2 walls have no openings, so painted 0. Any material the
+      template holds will do - Glass is in the default template.
+
+  - fragment: create-mass-floors
+    expect: added
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Mass
+      levelId: Level 1
+    negative-setup-set:
+      category: Walls
+      levelId: Level 1
+    set:
+      levelNames: ""
+    negative-set:
+      levelNames: ""
+
+  - fragment: place-wall-sweeps
+    expect: sweepIds
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Walls
+      levelId: Level 1
+    negative-setup-set:
+      category: Floors
+      levelId: Level 1
+    set:
+      sweepTypeName: "Wall Sweep"
+      side: interior
+      heightMm: 0
+    negative-set:
+      sweepTypeName: "Wall Sweep"
+      side: interior
+      heightMm: 0
+    note: >
+      Use the name of a wall sweep type the template holds; the negative hands
+      in a floor, which is not a wall - made 0.
+
+  - fragment: create-edge-sweeps
+    expect: sweepIds
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      category: Floors
+      levelId: Level 1
+    negative-setup-set:
+      category: Walls
+      levelId: Level 1
+    set:
+      kind: slab edge
+      typeName: "Slab Edge"
+    negative-set:
+      kind: slab edge
+      typeName: "Slab Edge"
+    note: >
+      Use the name of the template's slab edge type. A fascia run on the roof
+      by hand is DP6.
+
+  - fragment: set-reference-plane-length
+    expect: changed
+    keep-chain: true
+    setup:
+      - filter-elements-by-category
+    setup-set:
+      categoryName: Reference Planes
+      inViewOnly: "FloorPlan: Level 1"
+    negative-setup-set:
+      categoryName: Walls
+      inViewOnly: "FloorPlan: Level 1"
+    set:
+      lengthMm: 5000
+    negative-set:
+      lengthMm: 5000
+
+  - fragment: create-grids
+    expect: created
+    set:
+      centreMm: "0,0"
+      radiiMm: "6000, 12000"
+      spokeAnglesDegrees: "0, 30, 60, 90"
+      startDegrees: "0"
+      endDegrees: "90"
+    negative-set:
+      centreMm: "0,0"
+      radiiMm: ""
+      spokeAnglesDegrees: "0, 90"
+      startDegrees: "0"
+      endDegrees: "90"
+    note: >
+      The radial half of DP (create-radial-grids was merged into create-grids
+      on 2026-11-01). PASS: positive created 6 - two arcs and four spokes,
+      named by Revit; negative refused, spokes with no radius, created 0.

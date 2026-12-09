@@ -44,3 +44,61 @@ connected, and `< /dev/null` on every line.
 | **DN9** | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each of the ten **Proof read 2026-12-03 (D4, a cloud session, no Revit) - still owed.** Narrowed. Signed PROVEN by Ajmal PS: the six named at DN2. set-view-camera and report-view-cut-planes are DEPRECATED, so there is nothing to sign. Still to sign, on the owner's word only: report-browser-organization (DRAFT at version 2) and report-linked-view-usage (DRAFT, no proof). |
 
 **Deep reconciliation 2026-12-03 (D4, a cloud session, no Revit; issue #987; nothing was run and nothing signed).** Each owed item was read against the card's current version and the proof block on it as `main` holds it (model, release, positive and negative), and against DEPRECATED merges. An item is struck only where a recorded run on a named model covers its own case, negative included. Struck as OBSOLETE: DN3 (`set-view-camera` is DEPRECATED, merged into `frame-elements-in-camera`; the text is kept). Re-run on a new version: DN5 and DN7 (version 2). Still owed: DN1, DN2, DN4, DN6, DN8, DN9. Six of the ten cards this group names are PROVEN by runs of their own; two are DEPRECATED; `report-browser-organization` (version 2) and `report-linked-view-usage` (version 2, Group PK) are the two not proved.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing passed.** What the cards read on
+`main` today: move-view-cut-plane v1, compare-view-templates v1, report-viewport-types v1 and create-assembly
+v2 PROVEN on Revit 2020; refit-room-elevations v2, set-viewport-title-line v1 and **report-browser-organization
+v2 PROVEN on Revit 2024** - the last signed 2026-12-03 (Snowdon Towers Sample Architectural, by tracking), after
+the reconciliation above called it DRAFT; **report-linked-view-usage v2 is the one card still DRAFT.** No card
+here has a `proof.releases` entry. `HERON_CLIENT_ID=heron-pc` and `--session <pid>` on every line; never a
+working project. Revit 2027 lines run only if Revit 2027 is on the PC (draft-night-e's header of 2026-12-03 says
+2020 and 2024 only) - look first.
+
+- **DN1 - arrange, by hand.** (a) "Heron Gap Fill Views Test", built in **Revit 2020** from the metric
+  Architectural template, exactly as [the new job file's header](../../tools/jobs/j9-dn-views-new-releases-2026-12-09.yaml)
+  says (Section 1; room 101 with four interior elevations, then one wall moved out 1000 mm; templates Heron A
+  and Heron B at 1:50; sheets A101 and A102 with a "Title w Line" viewport each; three pipes and two fittings on
+  Level 1), saved; for 2027, Save As in Revit 2027 under the same title. (b) For report-linked-view-usage, the
+  PK file's model: "Snowdon-scratch_ajmal.al" (Revit 2024, six links) with one plan's Revit Links tab set By
+  Linked View by hand, and "Project1" with no link. PASS: both saved and open. Nothing to judge.
+- **DN2 - a job, reused (Revit 2024).** `python tools/batch-prove.py tools/jobs/pk-snowdon-scratch-revit2024-2026-11-21.yaml --only report-linked-view-usage --session <pid>`
+  ([the file](../../tools/jobs/pk-snowdon-scratch-revit2024-2026-11-21.yaml), Group PK's PK1 job; dry run on
+  2026-12-09: `1 job(s): 1 WOULD RUN`). PASS: `PASS`; negative `linkCount` 0 and the one finding *No link's
+  name starts "No Such Link".*; positive lists the plan set By Linked View. FAIL: `POSITIVE EMPTY` (no plan set
+  By Linked View - the arrangement) or `NEG NOT EMPTY`. Then look at the model: nothing changed. The other cards
+  DN2 named are DN8's.
+- **DN4 - in the chat, kept (Revit 2020, "Heron Gap Fill Views Test", Ask to Keep ON).** Type: *"move the cut
+  plane of Section 1 500 mm further on"*. Press **Keep**. Open the Level 1 plan. PASS: the answer says `movedMm`
+  500, and the section line in plan sits 500 mm further on in the direction it looks. FAIL: the line did not
+  move, moved another distance, or the other way. Then **Ctrl+Z** once - it goes back.
+- **DN5 - in the chat, kept (the same model; the wall already moved out 1000 mm).** Type: *"refit the interior
+  elevations of room 101"*. Press **Keep**. Open the four elevations. PASS: each crop sits on the room as it is
+  now, and the one facing the moved wall reaches about 1000 mm deeper than its opposite. FAIL: a crop still on
+  the old wall, or cutting the room. Then **Ctrl+Z**. (The rolled-back reading is also in the DN8 job.)
+- **DN6 - a job on Revit 2027, a look, and a refusal on 2020.** Revit 2027: in the DN8 2027 command below,
+  `set-viewport-title-line` sets 80 mm on A101 and A102 (rolled back). Then in the chat, Ask to Keep ON: *"set
+  the viewport title lines on sheets A101 and A102 to 80 mm"*, **Keep**, open both sheets. PASS: each title
+  line 80 mm long on the sheet. FAIL: another length. **Ctrl+Z.** Revit 2020: type the same sentence. PASS:
+  Heron says it cannot be done on Revit 2020 (the card is 2022 on). FAIL: it tries. **Revit 2022: cannot be made
+  ready** - no Revit 2022 is recorded on the PC.
+- **DN7 - in the chat, kept, then again (Revit 2020, the same model).** Type: *"make an assembly called Spool 01
+  from the pipes on Level 1"*. Press **Keep**. Look in the Project Browser under Assemblies. PASS: Spool 01 is
+  there with the pipes in it. Type the same sentence again. PASS: refused, every pipe already in an assembly
+  (`alreadyInOne`), nothing made. FAIL: a second assembly. Then **Ctrl+Z** back to before the first.
+- **DN8 - jobs on new releases, and one tracking line.** Revit 2027:
+  `python tools/batch-prove.py tools/jobs/j9-dn-views-new-releases-2026-12-09.yaml --release 2027 --session <pid>`
+  (six cards; dry run on 2026-12-09: `6 job(s): 6 WOULD RUN`). Revit 2020, the one card proved on 2024 that
+  2020 can run:
+  `python tools/batch-prove.py tools/jobs/j9-dn-views-new-releases-2026-12-09.yaml --release 2020 --only refit-room-elevations --session <pid>`
+  (`1 job(s): 1 WOULD RUN`). PASS: `PASS` on each, the answers as each job's `note:` says. FAIL: any other
+  verdict - write it here. report-browser-organization cannot come back empty, so it is tracked by hand, on
+  2020 and again on 2027 (the v2 proof's own arrangement):
+  `python mcp/client/heron_bridge_client.py validate --session <pid> --in "Heron Gap Fill Views Test" --out brain/proof-drafts/runs/report-browser-organization@2020.json --write --setup create-sheets --set titleBlockName=none --vary "numbers=HZ-T1|HZ-T1,HZ-T2|HZ-T1,HZ-T2,HZ-T3" --vary-field organization report-browser-organization`
+  (`@2027` on 2027), then `python brain/heron_validate.py draft report-browser-organization --release 2020 --from brain/proof-drafts/runs/report-browser-organization@2020.json`.
+  PASS: the Sheets line reads 1, then 2, then 3 more shown. FAIL: the same count three times.
+- **DN9 - the owner's signatures only.** After DN2's PASS, read the draft and, if it holds:
+  `python brain/heron_validate.py accept report-linked-view-usage --by "Ajmal PS"`. After each DN8 PASS:
+  `python brain/heron_validate.py review <card>@<release>`, then `python brain/heron_validate.py accept <card> --release <release> --by "Ajmal PS"`.
+  Nobody else types these.

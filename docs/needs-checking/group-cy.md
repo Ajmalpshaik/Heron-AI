@@ -109,3 +109,36 @@ the host calls - gained two lines, *the date is typed in a text note* (this card
 rank or a few (*what are these* by 71); every one of them is a declared sentence, and the eight asked
 through `find` - both new lines among them - reach their own cards by exact match, before and after
 alike. `check-intrusion` does not put this card in its top 12.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with no Revit - **NOT RUN, nothing passed.** The card is now
+`find-dates-in-views` (version 2, PROVEN on Revit 2024); `list-dates-on-sheets` and `extract-dates-from-text`
+are DEPRECATED and have no run name. `HERON_CLIENT_ID=heron-pc` and `--session <pid>` on every command line.
+
+- **CY1, CY2 - make the two scratch projects, by hand, in Revit 2020** (and again in Revit 2024 for the CY3
+  line below). Exactly as the rows say, saved as *Heron Sheet Dates* and *Heron Sheet Dates Empty*, both open.
+  PASS: eight notes on the four sheets of the first, one inside the plan; six on the sheets of the second.
+- **CY3 and CY8 (Revit 2020) - a job.**
+  `python tools/batch-prove.py tools/jobs/j9-cy-find-dates-sheets-only-revit2020-2026-12-09.yaml --release 2020 --session <pid>`
+  ([the file](../../tools/jobs/j9-cy-find-dates-sheets-only-revit2020-2026-12-09.yaml) says what to read).
+  PASS: `PASS`, and the positive's `dateList` exactly the three dates of CY3 with **no 01-JAN-2026**; the
+  negative `uniqueDateCount` 0. FAIL: 01-JAN-2026 in the list, or any date in the negative.
+- **CY3 on Revit 2024** (the card's own release - a job says ALREADY there), with the 2024-made projects:
+  `python mcp/client/heron_bridge_client.py validate --in "Heron Sheet Dates" --negative-in "Heron Sheet Dates Empty" --out brain/proof-drafts/runs/find-dates-in-views-cy3-2024.json --set sheetsOnly=true --set onlySheetsGiven=false --negative-set sheetsOnly=true --negative-set onlySheetsGiven=false find-dates-in-views`.
+  PASS and FAIL as the Revit 2020 line.
+- **CY4 - the same answer another way.** The PROVEN card it named is retired, so: in *Heron Sheet Dates*
+  select S-01 to S-04 in the Project Browser, then
+  `python mcp/client/heron_bridge_client.py fragment --in "Heron Sheet Dates" find-dates-in-views --set sheetsOnly=false --set onlySheetsGiven=true`.
+  PASS: `uniqueDateCount` 3, `sheetsRead` 4, `sheetsWithNoDate` S-04 - the same three dates as CY3. Then open
+  each sheet and read its notes by eye: the same three dates. FAIL: a fourth date, or a sheet missing.
+- **CY5 - the selection is not an input.** Select S-01 only, then
+  `python mcp/client/heron_bridge_client.py fragment --in "Heron Sheet Dates" find-dates-in-views --set sheetsOnly=true --set onlySheetsGiven=false`.
+  PASS: the same answer as CY3's positive, `sheetsRead` 4. FAIL: `sheetsRead` 1, or fewer dates.
+- **CY6 - in the chat, on 4355-BHVD-3D-50C10-BL001A, Revit 2020 (read only).** Type: *"list every date
+  typed on the sheets, all sheets, only notes typed on the sheet itself, unique dates"*. Look: the answer
+  came from FIND_DATES_IN_VIEWS with the sheets-only switch, and nothing changed in the model. PASS:
+  `sheetsRead` 19, and every date in `dateList` is one of the seven found there on 2026-10-10. FAIL: a date
+  that is not one of the seven (write it on this page - a finding), or a reply that reads every view.
+- **CY8 on Revit 2027 - cannot be made ready (X):** the owner's PC ran Revit 2020 and 2024 only as recorded
+  on 2026-12-03 ([draft night E](../../tools/jobs/draft-night-e-revit2025plus-2026-12-03.yaml)).

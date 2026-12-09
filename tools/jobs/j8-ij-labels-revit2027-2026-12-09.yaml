@@ -1,0 +1,57 @@
+# J8, 2026-12-09 - Group IJ rows IJ3 and IJ11 (issue #984): labels on REVIT 2027.
+# Written in a cloud session with NO Revit. NOT RUN. Nothing here is signed.
+#
+# WHY A NEW FILE. report-family-labels is PROVEN at version 1 on Revit 2020; only 2027 can read what a
+# label shows (IJ3). copy-elements-between-documents is PROVEN at version 4 on Revit 2024, never in
+# label mode (IJ11). Both are proofs on another release (D-131, --release 2027).
+#
+# MORNING-RUN NOTE
+#   Scratch families: COPIES of Group IJ's four families upgraded into Revit 2027 (open each copy in 2027,
+#                   save it), all open in one Revit 2027, Heron Label Test in front. Never the 2020 originals.
+#   Revit release : 2027
+#   Ask to Keep   : OFF          Publish : OFF
+#   Commands      : (HERON_CLIENT_ID=heron-pc set)
+#     python tools/batch-prove.py tools/jobs/j8-ij-labels-revit2027-2026-12-09.yaml --release 2027 --dry-run
+#     python tools/batch-prove.py tools/jobs/j8-ij-labels-revit2027-2026-12-09.yaml --release 2027 --session <pid>
+#     python brain/heron_validate.py review report-family-labels@2027
+#     python brain/heron_validate.py review copy-elements-between-documents@2027
+#
+# PASS, IJ3: canReadParameters true, parameterCount 3, parameterList in the label's order - System
+# Abbreviation, Diameter with prefix Ø, Bottom Elevation with prefix "BOP " - each with its sample value.
+# RECORD Bottom Elevation's unit format line against Edit Label (mm, + sign = the label's own
+# override; "Use project settings" = it is not read). Negative: labelCount 0, textElements still 2.
+# PASS, IJ11: copied 1, kept 1 - or DIFFERS naming the field Revit did not carry. Negative from the
+# Duct Tags seed: copied 0, NOTHING WAS COPIED. Both roll back.
+
+model: "Revit 2027 copies of IJ0's scratch families - Heron Label Test, Heron Label Seed, Heron Label Target, Heron Duct Seed"
+
+jobs:
+  - fragment: report-family-labels
+    in: "Heron Label Test"
+    write: false
+    set:
+      labelContains: "all"
+    negative-set:
+      labelContains: "ZZZ_Not_A_Label"
+    expect: labelCount
+    note: >
+      IJ3. labelCount 1, parameterCount 3 on 2027. Negative: labelCount 0,
+      textElements 2 - the family was read.
+  - fragment: copy-elements-between-documents
+    in: "Heron Label Target"
+    write: true
+    set:
+      sourceDocumentTitle: "Heron Label Seed"
+      labels: true
+      labelContains: "Bottom Elevation"
+      placeAtMm: "0,5"
+    negative-in: "Heron Label Target"
+    negative-set:
+      sourceDocumentTitle: "Heron Duct Seed"
+      labels: true
+      labelContains: "all"
+      placeAtMm: "0,5"
+    expect: [copied, kept]
+    note: >
+      IJ11. copied 1, kept 1, parameter by parameter on 2027. Negative from the
+      Duct Tags seed: copied 0.

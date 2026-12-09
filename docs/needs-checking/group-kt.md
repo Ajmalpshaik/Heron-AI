@@ -54,3 +54,34 @@ model. Every run below is rolled back except KT1's arrangement and KT5's one run
 | **KT3** | *The D-30 positive, and its negative - THE NEGATIVE FIRST.* The job file | Negative: the text note - `placed` 0, T1 in `notPlaced`. Positive: `placed` 1 on F1, `newSpots` 1 id, `report` quoting the text the spot shows - **record** whether it gave back text at all **Proof read 2026-12-03 (D2, a cloud session, no Revit; issue [#985](https://github.com/Ajmalpshaik/Heron-AI/issues/985)) - STILL OWED.** **Part answered, not enough to strike.** `add-spot-coordinates` is PROVEN at version 1 (signed 2026-11-13, *P1102 MEP*, Revit 2020, session 41776, rolled back). Positive: `placed` 10 on ducts in a callout, and it **records that the spots gave back no text through the API** - this item's *record whether it gave back text at all*. Negative: an unknown type name, `placed` 0. Not run: this item's negative (the text note T1 in `notPlaced`), the one floor F1, and Revit 2024. The owner may take the proof's pair as this item's; that is his call. |
 | **KT4** | *Corners, grids and the refusals.* C1 alone with `at` corners; the four grids with F1; F1 with `view` an unlocked 3D view, then a schedule; F1 with `spotType` a spot elevation type; F1 in a section and an elevation of Level 1 | C1: `placed` 4 - **record** whether Revit took the column's top face in a plan that cuts it. Grids: `placed` 4, *grid A/1* and its like. 3D and schedule refused by name. Spot elevation type refused as one. Section and elevation: **record** whether Revit placed it or refused **Proof read 2026-12-03 (D2, a cloud session, no Revit; issue [#985](https://github.com/Ajmalpshaik/Heron-AI/issues/985)) - STILL OWED.** No recorded run of corners, grid intersections, a 3D view or schedule, a spot elevation type, a section or an elevation. The proof placed spots at the middle of faces of ducts only, so whether Revit takes a column's top face is still unrecorded. |
 | **KT5** | *Kept, through `try-once`, on the modeller's yes.* KT3's positive on the saved project, "Level 1" in front | Keep or Discard. Then the same run again places nothing - *a spot coordinate is already there* - and REPORT_SPOT_DIMENSIONS on Level 1 lists the spot with the same text: the second route **Proof read 2026-12-03 (D2, a cloud session, no Revit; issue [#985](https://github.com/Ajmalpshaik/Heron-AI/issues/985)) - STILL OWED.** The kept run: nothing recorded. The proof is rolled back. |
+
+### Ready to run (2026-12-09)
+
+*Written by J8 in a cloud session with no Revit - nothing here has been run.* `tools/jobs/add-spot-coordinates-kt-2026-11-01.yaml` is NOT used: its setup step `select-by-category-name` is retired and batch-prove refuses it. Revit 2024; Changes ON; Ask to Keep OFF except KT5.
+
+**KT0 and KT1 - by hand.** A new project from the metric **architectural** template; on Level 1: F1, C1, grids A, B, 1, 2 over F1, one text note T1, as KT1 says. Save. **Pass:** the plan shows them and no spot coordinate.
+
+**KT2 - by hand, rolled back.** Select F1 only, then:
+
+```bash
+python mcp/client/heron_bridge_client.py validate --session <pid> --write --set "view=Level 1" --negative-set "view=Level 1" --negative-set "spotType=Zz No Such Spot" --out "%TEMP%/heron-work/j8/kt2.json" add-spot-coordinates < /dev/null
+```
+
+**Pass:** positive `placed` 0, *No spot coordinate type was named, and one is never chosen for you*, `typesLoaded` lists the types. **Write one type name into both `spotType` lines** of `tools/jobs/j8-kt-spot-coordinates-revit2024-2026-12-09.yaml` (they read FILL IN, so the dry run refuses until then). **Fail:** anything placed.
+
+**KT3 - a batch:**
+
+```bash
+python tools/batch-prove.py tools/jobs/j8-kt-spot-coordinates-revit2024-2026-12-09.yaml --release 2024 --dry-run
+python tools/batch-prove.py tools/jobs/j8-kt-spot-coordinates-revit2024-2026-12-09.yaml --release 2024 --session <pid>
+```
+
+**Pass:** positive `placed` 1 on F1, `newSpots` 1 id, `report` quoting the spot's text - write down whether Revit gave any text; negative `placed` 0, T1 in `notPlaced`. **Fail:** binding note not 1 element, or a spot left on the plan.
+
+**KT4 - by hand, each rolled back** (the same `validate` line as KT2 with `--set "spotType=<KT2's type>"` in both legs and the negative `--negative-set "spotType=Zz No Such Spot"`): select C1 and add `--set at=corners`; select the four grids and F1; select F1 with `view` an unlocked `{3D}`, then a schedule; F1 with `spotType` a spot ELEVATION type; F1 with `view` a section, then an elevation. **Pass:** C1 4 (write down whether Revit took the top face in the cut plan); grids 4 named *grid A/1* and the like; 3D and schedule refused by name; spot elevation type refused; section and elevation - write down placed or refused.
+
+**KT5 - kept, on the owner's yes** (PROVEN, so the chat, not `try-once`). Ask to Keep ON, Level 1 in front, select F1 and type:
+
+> add a spot coordinate of type <KT2's type> to this floor in Level 1
+
+Press **Keep**. Then the same sentence again, then: *"list the spot dimensions in Level 1"*. **Pass:** one spot kept; the second run places nothing - *a spot coordinate is already there*; the list shows that spot with the same text. **Fail:** a second spot stacked on the first.
