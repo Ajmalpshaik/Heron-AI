@@ -1930,3 +1930,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SP - REPORT_FAMILY_CONNECTORS version 3 prints a family connector's Pressure Drop and Loss Coefficient - BUILT, NOT RUN IN REVIT (2026-12-04)
 
 **Its own file:** [`needs-checking/group-sp.md`](needs-checking/group-sp.md)
+
+## Group SQ - an open that outlasts Heron's minute leaves a run record naming the dialog that stopped it - BUILT, NOT RUN IN REVIT (2026-12-09)
+
+**Its own file:** [`needs-checking/group-sq.md`](needs-checking/group-sq.md)
