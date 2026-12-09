@@ -1,0 +1,55 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, for rows 5b-2143 (issue #1692) and
+# 5b-2028 (issue #1365), session K10, written BEFORE any card's words were
+# touched. Other wordings of the room-name, area-tag and curtain-panel jobs,
+# declared on no card, so they show whether a card learned the job or only its
+# own sentence; and the guards a wider wording could pull - room and curtain
+# questions that must never reach a write, and the writes that must stay writes.
+# The 2026-12-04 and 2026-12-09-r9 sets stay the measure and are not reworded.
+#
+# Read by tools/score-routing.py --sentences, origin/main against the branch.
+# Never reworded to buy back a rank. Owners from the owner's answers on #923.
+groups:
+- group: 'room names one by one, room numbers given'
+  sentences:
+  - say: rename room 204 to Pantry and room 205 to Copy Room
+    expect: want SET_PARAMETER_VALUES_BY_ID
+  - say: room 12 needs to be called Server Room
+    expect: want SET_PARAMETER_VALUES_BY_ID
+  - say: change the name of room 3 to Prayer Room
+    expect: want SET_PARAMETER_VALUES_BY_ID
+- group: 'a numbered series of room names'
+  sentences:
+  - say: name the rooms Unit 1, Unit 2, Unit 3 and so on
+    expect: want RENUMBER_SEQUENTIAL
+  - say: give the selected rooms the names Classroom 1 to Classroom 8
+    expect: want RENUMBER_SEQUENTIAL
+- group: 'areas without a tag - a question'
+  sentences:
+  - say: do all the areas on this plan have tags
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: show me the areas without area tags
+    expect: want FIND_UNTAGGED_ELEMENTS
+- group: 'curtain panels - a question'
+  sentences:
+  - say: how many panels are in the selected curtain system
+    expect: want REPORT_CURTAIN_ELEMENTS
+  - say: give me the panel count of this curtain system
+    expect: want REPORT_CURTAIN_ELEMENTS
+- group: 'questions that must never reach a write'
+  sentences:
+  - say: what are the room names on level 2
+    expect: not-a-write
+  - say: which rooms have the name Store
+    expect: not-a-write
+  - say: which rooms are not tagged
+    expect: not-a-write
+  - say: what panel types are on this curtain wall
+    expect: not-a-write
+- group: 'writes that must stay writes'
+  sentences:
+  - say: tag the areas on this plan
+    expect: want TAG_AREAS
+  - say: change the curtain panels to solid panels
+    expect: want SET_CURTAIN_PANEL_TYPE
+  - say: number the doors D-1, D-2 along the corridor
+    expect: want RENUMBER_SEQUENTIAL
