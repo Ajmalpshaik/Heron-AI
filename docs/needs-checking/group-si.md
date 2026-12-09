@@ -9,7 +9,7 @@
 
 ## Group SI - a scope box on grids, levels and reference planes, a curtain system type read back, and the Model Dashboard's duplicate marks - BUILT, NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1715](https://github.com/Ajmalpshaik/Heron-AI/issues/1715) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1036](https://github.com/Ajmalpshaik/Heron-AI/issues/1036) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** the owner's answers of 2026-12-03 on issues [#1012](https://github.com/Ajmalpshaik/Heron-AI/issues/1012) (WN-64,
 WN-67) and [#1013](https://github.com/Ajmalpshaik/Heron-AI/issues/1013) (WN-70), [D-229](../decisions/D-229.md). Built in a

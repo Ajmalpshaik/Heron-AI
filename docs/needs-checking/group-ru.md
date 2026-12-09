@@ -11,7 +11,7 @@
 **Tracked as GitHub issue [#1671](https://github.com/Ajmalpshaik/Heron-AI/issues/1671) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [D-217](../decisions/D-217.md), the owner's answer (a) to [Q-111](../open-questions/tier-3.md) - [row 75](../fragment-issues/section-5-rows-051-075.md)
-part (3), issue [#933](https://github.com/Ajmalpshaik/Heron-AI/issues/933). Built in a cloud container with no Revit
+part (3), issue [#932](https://github.com/Ajmalpshaik/Heron-AI/issues/932). Built in a cloud container with no Revit
 (session S46): the chain now keeps which link placement a list of one linked model's elements was read through, and the
 binder looks those ids up in that link's own model for a need whose card says `linked: read`, on a read only. The first
 and only card to say so is [`count-elements`](../../brain/fragments/count-elements/fragment.yaml) (`COUNT_ELEMENTS`,

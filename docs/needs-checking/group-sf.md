@@ -8,7 +8,7 @@
 
 ## Group SF - D-228, how the add-in guards changes: a move takes the selection first, Revit's own deletions listed apart, Duplicate Types keeps this project's types, and the guard on a card's status - BUILT, NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1705](https://github.com/Ajmalpshaik/Heron-AI/issues/1705) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [D-228](../decisions/D-228.md), the owner's answers on issue [#910](https://github.com/Ajmalpshaik/Heron-AI/issues/910)
 (rows 5b-1155, 5b-666, 5b-1579, 5b-1700, 5b-1429, 5b-2075). Built in a cloud container with no Revit (session B1): the add-in

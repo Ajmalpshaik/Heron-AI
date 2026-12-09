@@ -7,7 +7,7 @@
 
 ## Group QV - a delete whose count is not the one the yes named stops before anything goes: `DELETE_ELEMENTS` version 4 - DRAFT until proved (2026-11-26)
 
-**Tracked as GitHub issue [#1432](https://github.com/Ajmalpshaik/Heron-AI/issues/1432) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
@@ -48,7 +48,7 @@ fix.
 Generic Model or Mechanical Equipment family), one tag on A, and one dimension A to B. **Ask to Delete** on in
 Settings. Every run that keeps a change is Undone after.
 
-**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #1432).** `delete-elements` is PROVEN at version 5, signed 2026-11-26 on the 78 rooms of `on-mep` (the group's own note says what that left owed). Nothing is struck: the signed run is a rooms case, not the A-tag-dimension rig these items name. QV1 and QV6 use `report-element-dependencies`, which moved on to version 4 (DRAFT) and are re-run on it.
+**Matched to the recorded proofs, 2026-12-03 (session R8, a cloud session with no Revit; issue #898).** `delete-elements` is PROVEN at version 5, signed 2026-11-26 on the 78 rooms of `on-mep` (the group's own note says what that left owed). Nothing is struck: the signed run is a rooms case, not the A-tag-dimension rig these items name. QV1 and QV6 use `report-element-dependencies`, which moved on to version 4 (DRAFT) and are re-run on it.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

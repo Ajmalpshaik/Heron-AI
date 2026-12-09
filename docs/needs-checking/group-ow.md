@@ -7,7 +7,7 @@
 
 ## Group OW - what the add-in fixes of 2026-11-20 left behind, issue #1102: the bridge keeps listening when every pipe is in use, two models of one title are told apart, and the chat reads the run id, the rollback and the count the add-in now sends - BUILT, NOT RUN IN REVIT (2026-11-20)
 
-**Tracked as GitHub issue [#1136](https://github.com/Ajmalpshaik/Heron-AI/issues/1136) since 2026-11-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#899](https://github.com/Ajmalpshaik/Heron-AI/issues/899) since 2026-11-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** issue [#1102](https://github.com/Ajmalpshaik/Heron-AI/issues/1102) holds what the change for
 issues #932 to #934 and #1057 left: the bridge's listener gave up after a minute with every pipe instance
@@ -37,7 +37,7 @@ saved under one file name that Group OS's OS9 uses, `%TEMP%\heron-work\or\a\Twin
 `%TEMP%\heron-work\or\b\Twin.rvt`; for OW4 to OW6 any scratch model, as Group OS's OS4 to OS6 say. Read
 the document name on every reply.
 
-**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #1136).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. None of these items has a card, and no run of any of them is on record. All stay owed.
+**Matched to the recorded proofs, 2026-12-03 (session R5, a cloud session with no Revit; issue #899).** Each item below was read against its card as `main` (e6d56b1) holds it, and is struck only where a recorded run did the item's own case - positive and negative - or where the item says it is answered another way. Nothing was run on a model; no card, no proof and no signature was changed. None of these items has a card, and no run of any of them is on record. All stay owed.
 
 | ID | Do this | Pass looks like |
 |---|---|---|

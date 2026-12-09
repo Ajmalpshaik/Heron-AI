@@ -8,9 +8,9 @@
 
 ## Group HG - the Ask to Keep switch, and one Keep per job: D-138 (2026-10-18)
 
-**Tracked as GitHub issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970)) - re-run on the new version.** HG1 to HG3 name the *Ask to Keep* button on the ribbon and its padlock picture; [D-150](../decisions/D-150.md) moved the switch into Heron's Settings window on 2026-11-07, and [D-197](../decisions/D-197.md) (2026-11-23) added an *Ask to Delete* switch that changes when a box is shown. Run the rows from Settings and read the box's new wording. Nothing recorded since the group was written; every item is still owed.
+**Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898)) - re-run on the new version.** HG1 to HG3 name the *Ask to Keep* button on the ribbon and its padlock picture; [D-150](../decisions/D-150.md) moved the switch into Heron's Settings window on 2026-11-07, and [D-197](../decisions/D-197.md) (2026-11-23) added an *Ask to Delete* switch that changes when a box is shown. Run the rows from Settings and read the box's new wording. Nothing recorded since the group was written; every item is still owed.
 
 [D-138](../decisions/D-138.md) (accepted by the owner 2026-10-18, by asking for it) supersedes
 [D-126](../decisions/D-126.md) item 5 in part, from [row 5b-1101](../fragment-issues/section-5b-rows-1101-1125.md).
@@ -50,7 +50,7 @@ same chat"* - [Group HK](group-hk.md) says what that leaves.
 
 ### Ready to run (2026-12-09)
 
-*Written by session J4 for issue [#970](https://github.com/Ajmalpshaik/Heron-AI/issues/970) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
+*Written by session J4 for issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) - a cloud session, no Revit, nothing run, nothing struck. Every step is taken from the row above it; where a value needs the model it reads `OWNER:`. The switches are turned on and off only in Heron's Settings window (Heron > AI Bridge > Settings, [D-150](../decisions/D-150.md)); they are off at every Revit start and a line in Heron's settings file never turns one on ([D-166](../decisions/D-166.md)).*
 
 These rows were written for the ribbon button; since D-150 Ask to Keep is a row in Heron's Settings window - press it there and read its state there. A scratch model, Changes ON in Settings. A model is held by one chat at a time (the note above), so HG5 frees chat A's model first.
 

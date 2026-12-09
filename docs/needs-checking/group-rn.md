@@ -8,7 +8,7 @@
 
 ## Group RN - CONVERT_CAD_TO_DIRECTSHAPE version 2: each skip counted for its own reason, and no empty direct shape left - DRAFT until proved (2026-12-01)
 
-**Tracked as GitHub issue [#1608](https://github.com/Ajmalpshaik/Heron-AI/issues/1608) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1303](https://github.com/Ajmalpshaik/Heron-AI/issues/1303) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-2073](../fragment-issues/row-5b-2073.md), issue [#1483](https://github.com/Ajmalpshaik/Heron-AI/issues/1483).
 On 2026-11-27, on Revit 2020, [`convert-cad-to-directshape`](../../brain/fragments/convert-cad-to-directshape/fragment.yaml)

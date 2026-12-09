@@ -7,7 +7,7 @@
 
 ## Group PS - a kept delete names what went: every deleted id's category and name, read before it went, and a form's own sketches counted together: `DELETE_ELEMENTS` version 3 - BUILT, NOT RUN IN REVIT (2026-11-23)
 
-**Tracked as GitHub issue [#1283](https://github.com/Ajmalpshaik/Heron-AI/issues/1283) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [row 5b-1996](../fragment-issues/row-5b-1996.md). On 2026-11-23 (Revit 2020, add-in 0.3.0.0, family documents)
 the owner pressed Delete in Revit's box several times while the reply could not say what the extra elements were:
@@ -29,9 +29,9 @@ Generic Model family with 3 extrusions drawn by hand, and one nested family load
 scratch project with 4 ducts drawn on their own and one floor. Ask to Delete ON, so Revit's Delete box comes up -
 its own count and category list is the second source every check compares against.
 
-**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #1283).** The card has moved on from version 3 to version 5 and is PROVEN there, but that proof deleted rooms, not the forms, type, ducts or floor these checks use. Every item is marked to re-run on version 5; none is struck. Nothing was run again.
+**Matched to the recorded proofs, 2026-12-03 (session R6, a cloud session with no Revit; issue #898).** The card has moved on from version 3 to version 5 and is PROVEN there, but that proof deleted rooms, not the forms, type, ducts or floor these checks use. Every item is marked to re-run on version 5; none is struck. Nothing was run again.
 
-**Audited 2026-12-09 (session A21, a cloud session with no Revit; issue #1283).** The card is now version 6, PROVEN 2026-12-05 on Revit 2024 (`brain/fragments/delete-elements/fragment.yaml`, `version: 6` and its `proof:` block). That proof deleted 10 Air Terminals - no form, family type, duct or floor - so it answers none of PS1 to PS4. Read *version 5* in the items below as the card's current version; every item is still owed, none is struck.
+**Audited 2026-12-09 (session A21, a cloud session with no Revit; issue #898).** The card is now version 6, PROVEN 2026-12-05 on Revit 2024 (`brain/fragments/delete-elements/fragment.yaml`, `version: 6` and its `proof:` block). That proof deleted 10 Air Terminals - no form, family type, duct or floor - so it answers none of PS1 to PS4. Read *version 5* in the items below as the card's current version; every item is still owed, none is struck.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
