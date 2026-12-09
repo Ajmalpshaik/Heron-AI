@@ -70,7 +70,7 @@ The checks these files cannot settle - a Keep box, Undo, a look in Revit, a prob
 ## The draft night of 2026-12-03 - every DRAFT card that can be arranged, by model
 
 Written in a cloud session with **no Revit** from each card's `tests/cases.yaml`, its NEEDS-CHECKING group and
-the earlier job files above. **NOT RUN.** Each file passes `--dry-run` (WOULD RUN for every job). Each header is
+the earlier job files above. **NOT RUN.** A dry run with no Revit connected cannot see a release, so it says WOULD RUN for a job whose card does not run on the file's release; with that Revit connected `batch-prove` refuses it (row [5b-2191](../../docs/fragment-issues/row-5b-2191.md)). Each header is
 the morning-run note: the scratch model, the Revit release, Ask to Keep off, Publish, and the exact
 `--unattended` command. HELD cards, cards an open pull request of 2026-12-03 was changing, PUBLISH/ADMIN cards
 and `pick-on-screen` are not in them.
