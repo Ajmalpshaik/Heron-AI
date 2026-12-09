@@ -56,3 +56,35 @@ sorted here: for the owner.
 - **Each row, twice:** the row's sentence *with* "**including linked models**" (e.g. *"select the walls of this type including linked models"*), then the same without it. **Pass:** the host answer (`elements` and its counts) **the same both times**, and with links a `linkedMatches` line per link as the row says. **Fail:** a linked element selected or carried, or the host answer changed.
 - **The negative:** the same sentence in a model with no links (checked in Manage Links). **Pass:** no `linkedMatches` line, `linksSearched` 0.
 - **Record** each link's line word for word in the row, beside what the link itself shows (its schedule, tab-picked element or plan dimension).
+
+*Written 2026-12-09 (J10, a cloud session, no Revit; nothing was run).* Every card in this group is PROVEN host-only, so
+`batch-prove` answers `ALREADY` and no job file can carry these rows: the linked half is read **in a chat**, by eye.
+Nothing here changes the model. **Set up once:** Revit 2024, `Snowdon-scratch_ajmal.al` in front (six links - Manage
+Links shows them all *Loaded*), Heron connected. **Negative model:** a Revit 2024 project with no links - `S1205 Blank`,
+the link-free model `check-link-coordinates`' proof used on 2026-12-05 (check Manage Links is empty first). In every
+answer read the binding note first: it must say `includeLinks` given and `true`, and `linksSearched` must be the number
+of link FILES, not placements. **Fail, every row:** a host count that moves when links are added; anything from a link
+selected in Revit; a link line on the link-free model that does not read *"Links asked for, NONE loaded"*.
+
+- **BG1** - select one host door whose type the architectural link also uses, then type: *"Select every element of this
+  type, including the links."* Pass: the link line reads *N of '<family> : <type>'*, N matching that type in a schedule
+  opened in the link; a type the link does not use reads 0.
+- **BG2** - type: *"Select elements whose family name contains Door, including the links."* Pass: host unchanged; the
+  link line gives its count and the families it hit.
+- **BG3** - type: *"Select the walls on Level 1, including the links."* Pass: the link line reads *N on a level named
+  'Level 1'*. Negative: a level name only the host has gives 0 on that line.
+- **BG4** - type: *"Select the ducts on system type Supply Air, including the links."* (a system type an MEP link uses).
+  Pass: each link's *N of M match*; a link with no ducts or pipes reads *0 of 0*.
+- **BG5** - type: *"Select the insulated ducts, including the links."* Pass: each link's insulated count matches a Duct
+  Insulation Schedule opened in that link.
+- **BG6** - find a wall material that is only in the architectural link (Manage > Materials in the link). Type:
+  *"Select walls with material <that name>, including the links."* Pass: the host says no material has that name; the
+  link line gives its count; a link without it reads *no material called '<name>'*.
+- **BG7** - type: *"List the grids, including the linked models."* Pass: host grids as before, then each link's grids in
+  the same order; one direction checked against the plan.
+- **BG8** - type: *"Select walls created in phase <a phase the link has>, including the links."* Pass: the link's count.
+  Negative: a phase only the host has - the link line says it has no such phase and lists its own.
+- **BG9** - type: *"Select walls and doors that have no level, including the links."* Pass: each link's *N of M have no
+  level*.
+- **BG10** - type: *"Select the openings, including the links."* then again *"in the plan <a plan>"*. Pass: each link's
+  openings per kind; with the view, fewer.

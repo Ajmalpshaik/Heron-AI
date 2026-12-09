@@ -28,3 +28,24 @@ Use a real job file: one with an architectural or structural link, and ideally o
 | **L7** | Check the path shown | It matches what Manage Links shows — including the `RSN://` or BIM 360 form for a server model, not a raw internal path |
 
 ---
+
+### Ready to run (2026-12-09)
+
+*Written 2026-12-09 (J10, a cloud session, no Revit; nothing was run).* This group reads Heron's own links tool, not a
+fragment card, so there is no job file - every row is a chat question and a look at Manage Links. Read only. Use a
+SCRATCH copy of a model that links something - `Snowdon-scratch_ajmal.al` (Revit 2024, six links) - and, for L3 and L4,
+a copy you can break.
+
+- **L1** - type: *"What links does this model have?"* Look at Manage Links beside it. Pass: every row there is in the
+  answer with the same name. Fail: a link Revit shows that Heron does not.
+- **L2** - then type: *"How many elements are in this model?"* Pass: the same number as the links answer's
+  `hostElements`.
+- **L3** - in Manage Links, Unload one link. Ask L1's question again. Pass: that link reads *unloaded* and its count
+  *not known*, never 0; Manage Links still shows it unloaded afterwards.
+- **L4** - close the copy, rename one linked file on disk, reopen, ask again. Pass: that link reads *not found*.
+- **L5** - copy one link instance (Ctrl+C, Paste) so one link is placed twice. Ask again. Pass: `linkTypes` 1 and
+  `placements` 2 for it. Ctrl+Z after.
+- **L6** - needs a link that holds a link of its own (Attachment) - OWNER: name a model that has one. Pass: the nested
+  link is listed and marked *[nested]*.
+- **L7** - compare each path shown with Manage Links' Saved Path column. Pass: the same text; a server model shows its
+  `RSN://` or cloud form.

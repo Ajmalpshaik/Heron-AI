@@ -59,3 +59,33 @@ card. Whether BH1 to BH7 were what that proof ran is NOT sorted here: for the ow
 - **Each row, twice:** the row's sentence *with* "**including linked models**" (e.g. *"audit these MEP openings including linked models"*), then the same without it. **Pass:** the host answer (`elements` and its counts) **the same both times**, and with links a `linkedMatches` line per link as the row says. **Fail:** a linked element selected or carried, or the host answer changed.
 - **The negative:** the same sentence in a model with no links (checked in Manage Links). **Pass:** no `linkedMatches` line, `linksSearched` 0.
 - **Record** each link's line word for word in the row, beside what the link itself shows (its schedule, tab-picked element or plan dimension).
+
+*Written 2026-12-09 (J10, a cloud session, no Revit; nothing was run).* Every card in this group is PROVEN host-only, so
+`batch-prove` answers `ALREADY` and no job file can carry these rows: the linked half is read **in a chat**, by eye.
+Nothing here changes the model. **Set up once:** Revit 2024, `Snowdon-scratch_ajmal.al` in front (six links - Manage
+Links shows them all *Loaded*), Heron connected. **Negative model:** a Revit 2024 project with no links - `S1205 Blank`,
+the link-free model `check-link-coordinates`' proof used on 2026-12-05 (check Manage Links is empty first). In every
+answer read the binding note first: it must say `includeLinks` given and `true`, and `linksSearched` must be the number
+of link FILES, not placements. **Fail, every row:** a host count that moves when links are added; anything from a link
+selected in Revit; a link line on the link-free model that does not read *"Links asked for, NONE loaded"*.
+
+- **BH1** - select openings, at least one through a wall of the architectural link. Type: *"Audit these openings,
+  including the linked walls."* Pass: that opening's line reads *inside <link> - Walls '<type>' (id N in the link), Fire
+  Rating <value>*; Tab-pick the wall in the link and compare id and rating. Negative: an opening in open space reads
+  *inside nothing in any link*.
+- **BH2** - select sleeves through a linked wall whose type has a Fire Rating. Type: *"Check these sleeve sizes,
+  including the linked walls."* Pass: each sleeve's line names the wall and its rating; a wall type with no rating reads
+  *Fire Rating not set*. (`check-sleeve-size` is version 4 now.)
+- **BH3** - select ONE pipe that runs through a linked wall. Type: *"What does this pipe pass through in the linked walls?
+  Include the links."* Pass: nothing selected from the link; the link line names the pipe and the wall, its id in the
+  link and its Fire Rating. Negative: a pipe clear of everything reads *0 overlap*. Write down how long it took.
+- **BH4** - needs the electrical model linked. Type: *"Select the power circuits, including the links."* Pass: the link
+  line's loads, circuits and panel names match a panel schedule opened in the link.
+- **BH5** - needs a plumbing or mechanical link with a fully connected system. Type: *"Report the pressure drop, including
+  the linked systems."* Pass: the link line gives calculated and UNCALCULATED counts; the connected system's critical
+  path matches its own properties in the link.
+- **BH6** - type: *"Compare the levels with the linked models."* Positive already held 2026-11-20 on Revit 2020 (row
+  above). Still owed: the negative - a link with a level name this model lacks reads *NO level of that name in this
+  model*. Snowdon's links have their own level names: check one there.
+- **BH7** - type: *"Find elements named Door that are not in the Doors category, including the links."* Pass: the link
+  line gives wrong, right and scanned counts; the right count matches a Door Schedule opened in the link.

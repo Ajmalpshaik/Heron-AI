@@ -56,3 +56,43 @@ written: `FIND_CLASHES` reads PROVEN on its card, at version 4 - its `proof` blo
 on Project2 (5,909 elements), Revit 2024, session 57392. So where this page calls a card named here DRAFT, or says
 nothing has run in Revit, that was true when it was written and is out of date as a statement about the card. Whether
 GH1 to GH12 were what that proof ran is NOT sorted here: for the owner.
+
+### Ready to run (2026-12-09)
+
+*Written 2026-12-09 (J10, a cloud session, no Revit; nothing was run).* `find-clashes` is PROVEN at version 4
+(host only), so `batch-prove` answers `ALREADY` and the old job file
+[`find-clashes-v3-link-2026-10-17.yaml`](../../tools/jobs/find-clashes-v3-link-2026-10-17.yaml) no longer runs as a
+proof. Every row below is read **in a chat**, by eye, and changes nothing. **Set up once:** make the two models exactly
+as that job file's header says (`HeronClashLink.rvt` saved with the 200 mm wall and the door at 0,3000; an unsaved
+Mechanical host linking it origin to origin, with ducts D1, D2 and D3). Never a 4355 model, except GH10, which is a read.
+In every answer read the binding note first: the ducts handed in, `includeLinks` true. **Fail, every row:** anything
+from the link selected in Revit; a line that names the wrong wall thickness.
+
+- **GH1** - select D1 and D2. Type: *"What do these ducts pass through in the link? Compare their Width with the wall
+  thickness, walls only, including the links."* Pass: D1 differs - *"Width 300 mm - 100 mm MORE than HeronClashLink ...
+  wall 200 mm thick, centre 1000 mm to the wall's ... side"*; D2 agrees; the comparison reads *1 element(s) differ, 1
+  agree*. Fail: D2 counted as agreeing while its line names another thickness.
+- **GH2** - by hand, no chat: Tape Measure across the linked wall's two faces in the host plan (Tab into the link), and
+  D1's Width in Properties; then the wall's flip arrows in the link. Pass: 200 mm and 300 mm, and the side GH1 named
+  agrees with the flip arrows.
+- **GH3** - draw a fourth duct through the door at 0,3000 first. Select it, type: *"What does this duct pass through in
+  the link? All categories."* Then again without *"All categories"*. Pass: with all, its line names the Doors element
+  and *N mm deep along the element's run*; without, the door is not named.
+- **GH4** - select D1, type: *"What does this duct pass through in the link? Categories Wals, Doors."* Pass: *"NOTHING
+  WAS LOOKED FOR ... 'Wals' is not a category this model knows"*, `linksSearched 0`, nothing compared.
+- **GH6** - select D1, type: *"Compare its Comments with the wall it passes through in the link."* then the same with
+  *Mark*. Pass: *"'Comments' not a length on 1 element(s)"*, nothing compared, nothing mismatched.
+- **GH7** - add a project parameter *Width* (Length, instance) to Ducts by hand first. Then GH1's sentence. Pass:
+  *"'Width' NOT READ - 2 parameters share that name"*, never either value. Remove the parameter afterwards (Ctrl+Z).
+- **GH8** - place a generic model family that is only a void so its box takes in the linked wall. Select it, type:
+  *"What does this pass through in the link?"* Write down which: its hits read *(box)*, or it is named as not tested.
+- **GH9** - load `TRG_GEN_CutOut_Rectangular_HVAC` from the company library (OWNER: its path), place it in the linked
+  wall, Wall Width 255. Select it, type: *"Compare its Wall Width with the linked wall's thickness, walls only."* Pass:
+  *"Wall Width 255 mm - 55 mm MORE than ... wall 200 mm thick"* and a side matching where it was placed.
+- **GH10** - a READ on `4355-BHVD-3D-21P60-ST001I`, not a proof. Select the 18 openings, type: *"What do these openings
+  pass through in the links - walls, air terminals and electrical fixtures? Compare Wall Width with the thickness."*
+  Pass: the 30 mm `WL T0010` walls, `HVAC_VERTICAL_LOUVER` 305 mm deep at the louvres, the actuators named, every Wall
+  Width of 255 or 260 listed as differing. Anything else is a finding for this row. Discard nothing - nothing changes.
+- **GH11** - select D3, type: *"Check this duct for clashes with the linked model."* (no categories, no compare).
+  Pass: answers as version 2 did; comparison reads *"No parameter named - nothing compared"*.
+- **GH12** - GH1 again on a later Revit (2024 is on the PC; the host and link made again there). Pass: as GH1.
