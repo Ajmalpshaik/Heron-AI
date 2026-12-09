@@ -118,3 +118,39 @@ gap is *"no second route was run"*.
   the two original columns selected, a new view `Heron Frame v2 Look`. The owner pressed Keep: `framed` 2, window
   X -10 to 13, Y -17 to 16 mm at -40 mm. The exported picture shows the two columns standing over the full height
   of the view. Negative `{3D}`, refused. **Signed by Ajmal PS on his word - PROVEN at version 2.**
+
+### Ready to run (2026-12-09)
+
+Prepared in a cloud session with no Revit (session J3); nothing below has been run. Issue #908.
+
+- **IB3 - the Rendering dialog's words, by eye.** This group's model: the saved scratch copy of *Project1* under
+  `%TEMP%\heron-work\rendering-ib`, Revit 2020. Open the 3D view `Heron Frame - Heater`, click the teapot on the
+  View Control Bar (Show Rendering Dialog). Nothing is run and nothing is changed.
+  Look at: the Quality > Setting list, and the Output Settings > Printer list.
+  Pass: the list holds **Best** where the API says VeryHigh (Heron writes it as Best), and the Printer list offers
+  150 and 300 DPI (both written on 2026-10-20). Write down every word in both lists either way. Fail: no Best (the
+  word is something else), or no 150 or 300 - then Heron's words are wrong; the dialog's words go on this row.
+- **IB12 (optional) - Ray Trace on a second release.** A saved scratch project on Revit 2024 (or 2027) with its default
+  `{3D}` view. In a Heron chat, `{3D}` in front, type: "set the visual style of the {3D} view to Ray Trace".
+  Look at: the answer, and the View Control Bar's visual style afterwards.
+  Pass: refused with Revit's reason ("Revit does not let a tool set a view to Ray Trace ..."), nothing changed,
+  the style as before. Fail: the view goes to Ray Trace, or a change is reported.
+- **Row 5b-1850 - `frame-elements-in-camera` v8 on the tower and the house (Revit 2020).** The card is PROVEN v8
+  (Night Rig 1126), so `batch-prove` says ALREADY; each case is one hand `validate --write`, rolled back, its record
+  written to a scratch file, not signed. From the Heron folder with `HERON_CLIENT_ID=heron-pc` and `< /dev/null`.
+  1. *Tower, low angle.* A saved scratch copy of *Heron Tower - First Build* in front:
+     `python mcp/client/heron_bridge_client.py validate frame-elements-in-camera --write --setup filter-elements-by-category --setup set-selection --setup-set categoryName=Walls --negative-setup-set categoryName=Walls --set shot=low-angle --set side=front-left --set aspect=16:9 --negative-set shot=low-angle --negative-set "viewName={3D}" --out "%TEMP%\heron-work\j3\frame-tower-low.json"`
+     Pass: framed 114 of 114 (or every wall), readBack "eye 450 mm above 'Level 1'", Revit's Eye Elevation 450 mm;
+     negative refused "'{3D}' is an isometric 3D view ... NOTHING WAS CHANGED", framed 0. Fail: the eye measured from 'Roof' or any upper level.
+  2. *Tower, version 2's road.* The same, with `--set shot=none --set direction=150 --set lookDownDeg=-25 --set distanceMm=130000 --set lensMm=18`
+     in place of the three shot values (negative: the same values plus `viewName={3D}`), `--out` `...\frame-tower-road.json`.
+     Pass: readBack "eye 11060 mm above 'Level 1'" - a positive height. Fail: a negative height, or 'Roof'.
+  3. *House, eye level (row 5b-1301 / 5b-1870).* A fresh saved scratch copy of Revit 2020's
+     `Samples\rac_basic_sample_project.rvt` in front: the tower command with `--set shot=eye-level` in place of the
+     three shot values (negative: `shot=eye-level` and `viewName={3D}`), `--out` `...\frame-house.json`.
+     Pass: readBack "eye 1600 mm above 'Level 1'", and a finding naming 'Foundation' and 'Level 1 Living Rm.' as passed
+     over. Fail: "above 'Foundation'" (v6's answer) or no finding.
+  4. Look at each picture once: keep one run through the chat ("frame these walls in a low angle camera from the
+     front left, 16:9"), press Keep, look at the view, then Undo. Pass: the building whole from the ground up.
+  **The owner's choice, owed with it:** keep "the lowest level, passing over a stray few" (v8), or take the plain
+  lowest level. Say which; nothing is changed until then.

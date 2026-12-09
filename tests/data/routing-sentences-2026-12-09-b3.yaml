@@ -1,0 +1,39 @@
+# ROUTING SENTENCES FROZEN 2026-12-09, for row 5b-2190 (issue #1880): "can
+# you link the architect's ifc they emailed" reached CHECK_EQUIPMENT_CLEARANCE,
+# a read-only clearance check, and not LINK_FILES (5th).
+#
+# Read by tools/score-routing.py --sentences, origin/main against the branch.
+# Written before the measurement and before any card was edited, never
+# reworded to buy back a rank. The first group is the row's sentence and this
+# session's held-out paraphrases, declared on no card when written; the
+# second is the clearance check's own job, the third the IFC export's, and
+# both must keep their answers.
+groups:
+- group: 'an IFC the architect emailed, to be linked'
+  sentences:
+  - say: can you link the architect's ifc they emailed
+    expect: want LINK_FILES
+  - say: please link the ifc the architect emailed over
+    expect: want LINK_FILES
+  - say: could you link in the IFC file the architect mailed us
+    expect: want LINK_FILES
+  - say: the architect emailed their IFC, can you link it
+    expect: want LINK_FILES
+  - say: link the emailed architectural ifc into my model
+    expect: want LINK_FILES
+- group: 'clearance round equipment, which stays the check'
+  sentences:
+  - say: can you check the service space in front of the AHU
+    expect: want CHECK_EQUIPMENT_CLEARANCE
+  - say: is there room to open the panel door on this unit
+    expect: want CHECK_EQUIPMENT_CLEARANCE
+  - say: can the pump be maintained with the pipes round it
+    expect: want CHECK_EQUIPMENT_CLEARANCE
+- group: 'an IFC written out, which stays the export'
+  sentences:
+  - say: can you export an ifc for the architect
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: email the architect an IFC of this model
+    expect: want EXPORT_MODEL_TO_IFC
+  - say: save this model as an ifc to send
+    expect: want EXPORT_MODEL_TO_IFC

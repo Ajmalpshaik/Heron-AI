@@ -79,3 +79,31 @@ PX4's Revit 2022-or-later half is still owed - no such Revit was open.
 **Signed 2026-11-26 by Ajmal PS** (his word in chat, "6 sing"; signature put on by the session): `set-family-formula` version 4, card PROVEN - `accept` signed the set path on `formulaSet`, which is PX7's pass.
 
 **Struck 2026-11-26** (bookkeeping): PX1 and PX2 passed on 2026-11-24 (Results above). PX5's length half passed on 2026-11-24 and its negative - `Neck Top + 10 mm` refused, never thrown - is the case PX6 ran and passed on version 4 on 2026-11-26. **Still owed:** PX3 (its quoted-name negative and the by-hand Height change are not recorded) and PX4 on Revit 2022 or later.
+
+### Ready to run (2026-12-09)
+
+Written 2026-12-09 in a cloud session with **no Revit** (J26). **NOT RUN.** Model: *PX Box* in `%TEMP%\heron-work\px`
+(made 2026-11-24; the arrangement is at the top of this group). Never a job model.
+
+**PX4, Revit 2024 - the job file.** `set-family-formula` is PROVEN on Revit 2020, so this is a proof on another
+release (D-131): [`px4-set-family-formula-yesno-release2024-2026-12-09.yaml`](../../tools/jobs/px4-set-family-formula-yesno-release2024-2026-12-09.yaml).
+Its header names the two **OWNER** steps (open *PX Box* in Revit 2024 and save it; name the scratch project for the
+negative) and the four commands, from `--dry-run` to `accept --release 2024`. Then, in the chat, with *PX Box* in front
+in Revit 2024 - the half a batch cannot judge:
+
+- *"In this family set the formula of Show Blades to Height > 200 mm."* Keep if Revit asks. Open Family Types. **Pass:** reply
+  `valueNow` **Yes**, Show Blades ticked. Then *"Set the formula of Show Blades to Height > 300 mm."* Keep if Revit asks. **Pass:**
+  `valueNow` **No**, the box clear (Height 250). **Fail:** a blank `valueNow`, or Yes/No the other way round.
+- Ctrl+Z twice to leave *PX Box* as it was. Record Revit 2024, the session pid and the add-in version.
+
+**PX3 - the chat, any release (Revit 2020 is where its positive ran).** *PX Box* in front:
+
+1. *"In this family set the formula of Blade Count to rounddown((Height - 36 mm) / 45 mm)."* Keep if Revit asks. **Pass:** `valueNow`
+   **4** and *"... it gives 4."*; Family Types shows Blade Count 4.
+2. In Family Types, by hand, Height = **400**, Apply. **Pass:** Blade Count shows **8**. Set Height back to 250.
+3. *"Set the formula of Blade Count to rounddown((\"Height\" - 36 mm) / 45 mm)."* **Pass:** refused *"The formula puts
+   "Height" in quotes. Parameter names are written BARE ..."*, no Keep box, `formulaNow` still the step-1 formula,
+   `valueNow` still 4. **Fail:** Revit's own *invalid formula* message, a Keep box, or the formula changed.
+4. Ctrl+Z to undo step 1.
+
+Write each result here under a dated Results heading and strike PX3 / PX4 only when both halves held.
