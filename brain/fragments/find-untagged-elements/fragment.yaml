@@ -172,3 +172,9 @@ utterances:
   # TAG_AREAS, a write, with this card second. Measured main against this
   # branch, lexical: tests/data/routing-sentences-2026-12-04-room-names-tags.yaml.
   - which areas in this area plan are not tagged
+  # ADDED 2026-12-09, row 5b-2143 (issue #1692), session R9: the areas'
+  # question in other words, as "are all the rooms tagged" above. Measured
+  # main against this branch, lexical, every frozen set: one want - the
+  # held-out "list the areas that have no area tag" from TAG_AREAS, a
+  # write - and no bad move.
+  - are all the areas tagged
