@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc` and `namePrefix` are in scope, and leaves
-// `created`, `alreadyExisted` and `refused` behind.
+// `created`, `alreadyExisted`, `notMade` and `refused` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -19,9 +19,20 @@
 //
 // Both produce no views. One is a file that cannot have user worksets at all
 // and one is a job where nobody has made any - and the fix is different.
+//
+// A VIEW REVIT WILL NOT NAME IS TAKEN OUT AGAIN, AND SAID ONCE, AS NOT MADE.
+//
+// The view is made first and named second, so a name Revit refuses - a prefix
+// with a character Revit does not allow in a view name, or a name the
+// collector did not see - left a view under Revit's default name. Until
+// version 2 it stayed in the model and its workset was listed both as already
+// there and as made (row 5b-2187). It is deleted in this same change now, and
+// the workset goes to `notMade` with Revit's reason - never to
+// `alreadyExisted`, which is for a view that really was there before.
 
 var created = new Dictionary<string, ElementId>();
 var alreadyExisted = new List<string>();
+var notMade = new List<string>();
 string refused = "";
 
 if (!doc.IsWorkshared)
@@ -71,15 +82,42 @@ else
 
             View3D view = null;
             try { view = View3D.CreateIsometric(doc, threeDType.Id); }
-            catch { continue; }
-            if (view == null) continue;
-
-            try { view.Name = name; }
-            catch
+            catch (Exception failure)
             {
-                // The name was taken by something the collector did not see.
-                // The view exists either way and is reported under the workset.
-                alreadyExisted.Add(name);
+                notMade.Add(workset.Name + ": Revit would not make the 3D view - " + failure.Message);
+                continue;
+            }
+            if (view == null)
+            {
+                notMade.Add(workset.Name + ": Revit would not make the 3D view.");
+                continue;
+            }
+
+            string nameRefusal = null;
+            try { view.Name = name; }
+            catch (Exception failure) { nameRefusal = failure.Message; }
+
+            if (nameRefusal != null)
+            {
+                // The new view is this change's own, so taking it out again
+                // removes nothing the modeller had.
+                string defaultName = "";
+                try { defaultName = view.Name; } catch (Exception) { }
+                try
+                {
+                    doc.Delete(view.Id);
+                    notMade.Add(workset.Name + ": no view made - Revit would not name a view \"" + name
+                              + "\" (" + nameRefusal + "). Use a prefix Revit accepts in a view name and "
+                              + "run it again.");
+                }
+                catch (Exception deleteFailure)
+                {
+                    notMade.Add(workset.Name + ": Revit would not name a view \"" + name + "\" ("
+                              + nameRefusal + "), and the view could not be taken out again ("
+                              + deleteFailure.Message + "). It is still in the model as \"" + defaultName
+                              + "\", showing every workset - Undo takes it back.");
+                }
+                continue;
             }
 
             foreach (var other in worksets)
