@@ -137,7 +137,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS: THE POWER
   family-creation Stage 7 holds. A light adds:
   1. The power connector, on the face the supply enters by.
-     -> ADD_FAMILY_CONNECTOR (DRAFT, version 11), a power system ("Power Balanced", as
+     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11), a power system ("Power Balanced", as
         Revit names it), its sizeParameters given EMPTY.
   2. Its Voltage, Load Classification and Apparent Load, so the types carry
      them.
