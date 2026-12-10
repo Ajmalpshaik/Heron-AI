@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -35,6 +35,14 @@ risk: MODIFY
 # Ajmal PS on his word in the local proving session ("You can make it
 # proven"). ST3 and ST4 refused as written with no throw. It is held, not
 # promoted, because Group ST is not all run - see `proof-held:`.
+# PROMOTED 2026-12-10 ON THE OWNER'S WORD: Group ST had run on Revit 2024 by
+# then (ST1, ST3, ST4 PASS; ST2 not reachable - Revit 2024 refused none of
+# the connectors tried; ST5 the earlier refusal, the tie refusal needing a
+# reporting Length parameter no Heron tool makes). Ajmal PS, building fire
+# fitting families on Revit 2024 and refused this card: "If it is not proven,
+# you can prove it" and "While you are doing anything to not proven you can
+# make it proven". The 2024 ST runs stand as the release's checks; Revit 2020
+# stays owed (D-131), as Group ST records. `proof-held:` removed.
 #
 # VERSION 10 (2026-11-29) - THE FACE MAY BE TAKEN FROM THE FORM ITSELF, NO
 # PLANE NEEDED. The owner's preference, 2026-11-29: a connector belongs on the
@@ -360,13 +368,6 @@ contract:
     - name: findings
       type: IList<string>
 
-proof-held: >
-  version 11's proof below (2026-12-09, Revit 2024) is ST1 alone; this card
-  waits on NEEDS-CHECKING Group ST, and ST2 could not be reached on Revit
-  2024, ST5 reached only the card's earlier refusal (not the new
-  SubTransaction refusals version 11 is about), and no ST row has run on
-  Revit 2020. Promote it onto this proof once ST2 and ST5 have run, or on
-  the owner's word that they cannot be arranged.
 proof:
   date: '2026-12-09'
   by: Ajmal PS
