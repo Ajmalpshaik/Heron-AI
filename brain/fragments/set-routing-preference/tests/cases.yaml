@@ -46,6 +46,58 @@ positive:
       the same part found - rulesChanged = 1 again where the case above was
       rolled back, `alreadyCorrect` where it was kept
 
+  - given: >
+      version 3 (5b-2228), Group SU. TRG_PFT_Fire Fittings Test, pipe type
+      FF - Steel Sch40 Threaded-Grooved, whose Elbows rule 0 points at
+      TRG_PFT_Elbow_Grooved for every size; mode size, group Elbows,
+      ruleIndex 0, minSize 65, maxSize 300, partName left empty
+    expect: >
+      rulesChanged = 1, a finding "'FF - Steel Sch40 Threaded-Grooved' Elbows
+      rule 0, 'TRG_PFT_Elbow_Grooved: ...': size range All -> 65 - 300 mm", and
+      the Routing Preferences dialog showing the grooved elbow with 65 and 300
+      in that row - the same part, one rule as before
+
+  - given: >
+      version 3 (5b-2227), Group SU, after the case above was KEPT. mode add,
+      group Elbows, partName "TRG_PFT_Elbow_Threaded: Standard", ruleIndex 0,
+      minSize 15, maxSize 50
+    expect: >
+      rulesChanged = 1, a finding "added 'TRG_PFT_Elbow_Threaded: Standard' at
+      position 0 for 15 - 50 mm; the group now holds 2 rule(s)", and the
+      dialog showing the threaded elbow ABOVE the grooved one. A DN25 run of
+      that type gets threaded elbows, a DN100 run grooved ones
+
+  - given: >
+      version 3, the same add with allowOverlap true, run while the grooved
+      rule still covers every size - the batch proof's positive, which is
+      rolled back and so cannot lean on the size change above
+    expect: >
+      rulesChanged = 1 and the group holding one rule more, the new one at
+      position 0 with 15 - 50 mm. allowOverlap is what lets it in: without it
+      this is the negative below
+
+  - given: >
+      version 3 (5b-2228), Group SU. The same pipe type's Segments rule 0,
+      6 - 200 mm since the swap the row describes; mode size, maxSize 300,
+      minSize left empty
+    expect: >
+      rulesChanged = 1 and "size range 6 - 200 mm -> 6 - 300 mm" - the minimum
+      KEPT from the rule, not reset to 0 or to All. DN250 and DN300 pipes of
+      that type then get a segment
+
+  - given: >
+      version 3 (5b-2227), Group SU. A pipe type whose Flange row is EMPTY;
+      mode add, group Flange, a flange part that is loaded, ruleIndex 0,
+      minSize All
+    expect: >
+      rulesChanged = 1 and the group holding 1 rule covering All. Every answer
+      says Flange, never MechanicalJoints (row 5b-2237's half for this card)
+
+  - given: version 3, the same mode add run a second time, nothing else changed
+    expect: >
+      rulesChanged = 0 and the rule named in `alreadyCorrect` - no second copy
+      of the same rule, and no overlap refusal either (D-52)
+
 negative:
   - given: >
       version 2 (5b-1120), THE CASE THE ROW IS ABOUT, Group NL. The same
@@ -122,6 +174,42 @@ negative:
       5b-1549 case above is the one that can - a family type that is not an
       elbow.)
 
+  - given: >
+      version 3 (5b-2227), Group SU, THE NEGATIVE THE PROOF SIGNS. The batch
+      positive above with allowOverlap left out: TRG_PFT_Elbow_Threaded 15 - 50
+      added at position 0 while the grooved rule still covers every size
+    expect: >
+      rulesChanged = 0, typesTouched 1, a finding "Elbows: rule 0,
+      'TRG_PFT_Elbow_Grooved: ...', covers All, and 15 - 50 mm overlaps it.
+      Nothing was changed for this type", and the dialog unchanged - one rule
+
+  - given: >
+      version 3, mode add with only minSize 15 - no maxSize
+    expect: >
+      rulesChanged = 0, nothing touched, and "A new rule needs its size range"
+      - a range is never made up
+
+  - given: >
+      version 3, mode size, minSize 300, maxSize 65
+    expect: >
+      rulesChanged = 0 and "its minimum, 300 mm, is larger than its maximum,
+      65 mm". With one side kept from the rule - maxSize 5 on a 6 - 200 mm
+      segment rule - the same refusal, naming the range the side was kept from
+
+  - given: >
+      version 3, mode add, ruleIndex 3 in a group holding 1 rule
+    expect: >
+      rulesChanged = 0 and "a new rule can go at position 0 (the top) to 1
+      (below the last), and 3 is not one of them". Never added at the end
+      instead
+
+  - given: >
+      version 3, mode size with a partName, or a minSize of "fifty", or mode
+      "change"
+    expect: >
+      each refused before anything is touched, saying which input is wrong
+      and what it takes
+
 second_route:
   - open the type's Routing Preferences dialog in Revit and read the segment and the size window
   - draw a pipe of that type and check the material it reports
@@ -131,3 +219,8 @@ second_route:
     version 2 - after a REFUSED swap, the same two: the dialog and
     REPORT_ROUTING_PREFERENCES must both read what they read before the run,
     whatever `unverified` says
+  - >
+    version 3 - after an add or a size change, the Routing Preferences dialog
+    and REPORT_ROUTING_PREFERENCES: the rule at the position with the part and
+    the range asked for, and every other rule of the group as it was. Then a
+    DN25 and a DN100 run of the type drawn, to see which elbow each gets
