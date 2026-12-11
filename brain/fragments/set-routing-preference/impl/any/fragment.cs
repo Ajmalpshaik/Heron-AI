@@ -655,6 +655,31 @@ foreach (var type in typesToChange)
     double[] newRange = null;
     if (sizesGiven)
     {
+        // SEVERAL SIZE WINDOWS ARE NEVER MERGED QUIETLY. The rule takes ONE
+        // range, so a side kept from a rule of two windows would fill the gap
+        // between them - refused. Both sides given replace them, and it says so.
+        var windowsSeen = 0;
+        if (!adds && old != null)
+        {
+            try
+            {
+                for (var c = 0; c < old.NumberOfCriteria; c++)
+                    if (old.GetCriterion(c) is PrimarySizeCriterion) windowsSeen++;
+            }
+            catch (Exception) { }
+        }
+        if (windowsSeen > 1 && (double.IsNaN(minAsked) || double.IsNaN(maxAsked)))
+        {
+            findings.Add(string.Format("'{0}' {1} rule {2} covers {3} separate size windows, and a side "
+                + "left empty would join them into one and fill the gap between them. Give both sizes. "
+                + "Nothing was changed for this type.", type.Name, wantedGroupName, ruleIndex, windowsSeen));
+            continue;
+        }
+        if (windowsSeen > 1)
+        {
+            findings.Add(string.Format("'{0}' {1} rule {2} covered {3} separate size windows; they are "
+                + "replaced by the one range asked for.", type.Name, wantedGroupName, ruleIndex, windowsSeen));
+        }
         if (!adds && oldRange == null && (double.IsNaN(minAsked) || double.IsNaN(maxAsked)))
         {
             findings.Add(string.Format("'{0}' {1} rule {2} has no size range that can be read, so the "
@@ -769,7 +794,9 @@ foreach (var type in typesToChange)
     }
 
     // A CRITERION THAT IS NOT A SIZE CANNOT BE COPIED, and saying so is the
-    // difference between a carried rule and a quietly narrowed one.
+    // difference between a carried rule and a quietly narrowed one. An add
+    // rebuilds no rule, so it says nothing about the rule it pushes down -
+    // the count is still read, the put-back check below compares it.
     var sizeCriteriaSeen = 0;
     if (old != null)
     {
@@ -780,7 +807,7 @@ foreach (var type in typesToChange)
         }
         catch (Exception) { }
     }
-    if (criteriaSeen > sizeCriteriaSeen)
+    if (!adds && criteriaSeen > sizeCriteriaSeen)
     {
         findings.Add(string.Format("'{0}' {1} rule {2} had {3} criterion(s) that are not size "
             + "windows and could NOT be carried across - check the rule in Revit",
@@ -804,9 +831,12 @@ foreach (var type in typesToChange)
         {
             swap.Start();
             if (!adds) manager.RemoveRule(wantedGroup, ruleIndex);
-            // BELOW THE LAST, THE TWO-ARGUMENT CALL, which appends. Whether
-            // the three-argument call takes an index equal to the number of
-            // rules is not measured, and this does not lean on it.
+            // BELOW THE LAST, THE TWO-ARGUMENT CALL, which appends. An ADD
+            // never hands the three-argument call an index equal to the number
+            // of rules. A swap or size change of the LAST rule does - after
+            // RemoveRule the count is one less - as version 2 did. Whether its
+            // proof touched a last rule is not recorded; Group SU's SU2 and
+            // SU11, each on rule 0 of a one-rule group, measure it.
             if (!adds || ruleIndex < ruleCount) manager.AddRule(wantedGroup, rebuilt, ruleIndex);
             else manager.AddRule(wantedGroup, rebuilt);
 
@@ -828,7 +858,9 @@ foreach (var type in typesToChange)
 
             if (swapHeld(rulesWanted, rulesAfter, readsAsAsked))
             {
-                swap.Commit();
+                var kept = swap.Commit();
+                if (kept != TransactionStatus.Committed)
+                    notSwapped = "was not kept - Revit answered " + kept + " to the commit";
             }
             else
             {

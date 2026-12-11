@@ -98,6 +98,13 @@ positive:
       rulesChanged = 0 and the rule named in `alreadyCorrect` - no second copy
       of the same rule, and no overlap refusal either (D-52)
 
+  - given: >
+      version 3, mode add at position 0 of a group whose rule 0 already holds
+      a size window - the add pushes that rule down and rebuilds nothing
+    expect: >
+      the add's findings say nothing about criteria that "could NOT be carried
+      across" - that warning is about a rebuilt rule, and an add rebuilds none
+
 negative:
   - given: >
       version 2 (5b-1120), THE CASE THE ROW IS ABOUT, Group NL. The same
@@ -176,11 +183,12 @@ negative:
 
   - given: >
       version 3 (5b-2227), Group SU, THE NEGATIVE THE PROOF SIGNS. The batch
-      positive above with allowOverlap left out: TRG_PFT_Elbow_Threaded 15 - 50
-      added at position 0 while the grooved rule still covers every size
+      positive above with allowOverlap left out and the range 15 - 80:
+      TRG_PFT_Elbow_Threaded added at position 0 while the grooved rule covers
+      every size, or 65 - 300 - it overlaps either
     expect: >
       rulesChanged = 0, typesTouched 1, a finding "Elbows: rule 0,
-      'TRG_PFT_Elbow_Grooved: ...', covers All, and 15 - 50 mm overlaps it.
+      'TRG_PFT_Elbow_Grooved: ...', covers All, and 15 - 80 mm overlaps it.
       Nothing was changed for this type", and the dialog unchanged - one rule
 
   - given: >
@@ -209,6 +217,15 @@ negative:
     expect: >
       each refused before anything is touched, saying which input is wrong
       and what it takes
+
+  - given: >
+      version 3, mode size with only maxSize, on a rule that holds TWO size
+      windows (15 - 50 and 100 - 150, say)
+    expect: >
+      rulesChanged = 0 and "covers 2 separate size windows, and a side left
+      empty would join them into one and fill the gap between them. Give both
+      sizes". With both sizes given the rule takes the one range, and a
+      finding says the two windows were replaced
 
 second_route:
   - open the type's Routing Preferences dialog in Revit and read the segment and the size window

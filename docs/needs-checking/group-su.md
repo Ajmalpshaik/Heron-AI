@@ -63,7 +63,7 @@ $C "TRG_PFT_Fire Fittings Test" select-types --set "categories=Pipe Fittings" --
 python mcp/client/heron_bridge_client.py release
 ```
 
-**SU2 to SU4, rolled back, one at a time** - each writes its own record, so SU1's is not overwritten. `S` is
+**SU2 to SU4 and SU11, rolled back, one at a time** - each writes its own record, so SU1's is not overwritten. `S` is
 the same arrangement as the job file's.
 
 ```bash
@@ -87,6 +87,9 @@ eval $V $S --set mode=add --set group=Elbows --set "partName=TRG_PFT_Elbow_Threa
   --negative-set mode=add --negative-set group=Elbows --negative-set "partName=TRG_PFT_Elbow_Threaded: Standard" --negative-set ruleIndex=3 --negative-set minSize=15 --negative-set maxSize=50 --negative-set allowOverlap=true \
   --out "$TEMP/heron-work/su/su4.json" set-routing-preference < /dev/null
 
+# SU11 - the swap as version 2 did it, no mode and no sizes; negative: only a part of a name
+eval $V $S --set group=Elbows --set ruleIndex=0 --set "partName=TRG_PFT_Elbow_Threaded: Standard" \n  --negative-set group=Elbows --negative-set ruleIndex=0 --negative-set partName=TRG_PFT_Elbow \n  --out "$TEMP/heron-work/su/su11.json" set-routing-preference < /dev/null
+
 python mcp/client/heron_bridge_client.py release
 ```
 
@@ -95,14 +98,15 @@ python mcp/client/heron_bridge_client.py release
 | ID | Do this | Pass looks like |
 |---|---|---|
 | **SU0** | *The reads first - the names the job file assumes.* SU0's lines above | One pipe type found for *Pipe Types / Threaded-Grooved*. The routing preferences read for it: Elbows, Unions and Caps each one rule pointing at a `TRG_PFT_..._Grooved` part, covering every size; Segments one rule, *Steel, Carbon - Schedule 40*, 6 - 200 mm (as row 5b-2228 says). The threaded parts listed as `TRG_PFT_Elbow_Threaded : Standard`, `TRG_PFT_Coupling_Threaded : ...`, `TRG_PFT_Cap_Threaded : ...`. **Any name that differs: type what Revit shows into the job file and Part B before going on** |
-| **SU1** | **The proof.** The job file above: add the threaded elbow at position 0 for 15 - 50 mm with `allowOverlap=true`; negative, the same without it | Positive: `rulesChanged` 1, *"added 'TRG_PFT_Elbow_Threaded: Standard' at position 0 for 15 - 50 mm; the group now holds 2 rule(s)"*. Negative: `rulesChanged` 0, *"rule 0, 'TRG_PFT_Elbow_Grooved: ...', covers ... and 15 - 50 mm overlaps it. Nothing was changed for this type"*. Both rolled back - the dialog still shows one Elbows rule. Draft written: `python brain/heron_validate.py draft set-routing-preference`. **Ajmal signs it, nobody else** |
+| **SU1** | **The proof.** The job file above: add the threaded elbow at position 0 for 15 - 50 mm with `allowOverlap=true`; negative, 15 - 80 without it - it overlaps the grooved rule whether that covers every size or 65 - 300 | Positive: `rulesChanged` 1, *"added 'TRG_PFT_Elbow_Threaded: Standard' at position 0 for 15 - 50 mm; the group now holds 2 rule(s)"*. Negative: `rulesChanged` 0, *"rule 0, 'TRG_PFT_Elbow_Grooved: ...', covers ... and 15 - 80 mm overlaps it. Nothing was changed for this type"*. Both rolled back - the dialog still shows one Elbows rule. Draft written: `python brain/heron_validate.py draft set-routing-preference`. **Ajmal signs it, nobody else** |
 | **SU2** | Segments rule 0, maximum 300, minimum left empty; negative maximum 5 | Positive: *"size range 6 - 200 mm -> 6 - 300 mm"* - the minimum kept. Negative: refused, *"with the side kept from its range (6 - 200 mm), its minimum, 6 mm, is larger than its maximum, 5 mm"*, nothing changed |
 | **SU3** | Elbows rule 0, 65 - 300; negative 300 - 65 | Positive: *"size range All -> 65 - 300 mm"* - **record how the old range is written**: *All* if Revit's rule was All, else the numbers Revit holds. Negative: refused before any type is touched, *"its minimum, 300 mm, is larger than its maximum, 65 mm"* |
+| **SU11** | **The swap, as version 2 did it** - no `mode`, no sizes: Elbows rule 0 to `TRG_PFT_Elbow_Threaded: Standard`; negative, `partName` *TRG_PFT_Elbow* (only a part of a name) | Positive: `rulesChanged` 1, the rule pointing at the threaded elbow with the range it had **carried, not changed** - the finding says the old part and the new, and no size. Negative: refused, *"No Elbows part is called 'TRG_PFT_Elbow' in this project. N name(s) came close"*, the close names listed, nothing changed. **This is the proof that version 3 did not break version 2's job** |
 | **SU4** | An add at position 1 (below the last, the two-argument `AddRule`), then position 3 | Positive: *"added ... at position 1 ... the group now holds 2 rule(s)"*, the threaded rule BELOW the grooved one. Negative: *"a new rule can go at position 0 (the top) to 1 (below the last), and 3 is not one of them"* |
 
 ### Part B - the owner's changes, kept - only after the card is PROVEN
 
-Once SU1's draft is signed, a session promotes the card in a small pull request, the owner merges it and the
+**Promotion waits on SU1 to SU4 and SU11 all holding** - SU1 alone proves only the add; the size and the swap jobs would be made usable in a chat on it. Once they hold and SU1's draft is signed, a session promotes the card in a small pull request, the owner merges it and the
 Heron folder is brought up to date ([D-213](../decisions/D-213.md)'s checks first). Revit can stay open. Then,
 in a chat, one sentence at a time, **in this order** - the grooved rule is narrowed BEFORE the threaded rule is
 added above it, so no step overlaps another and none needs `allowOverlap`:

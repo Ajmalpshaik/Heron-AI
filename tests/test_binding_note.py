@@ -101,6 +101,21 @@ on the code as it stood both rules are missing and the section's checks fail
 rather than the build. That RevitFragment.cs asks both, where, is
 tests/test_chain_expectation.py's to read; none of it has run in Revit
 (NEEDS-CHECKING Group NT).
+
+SET_ROUTING_PREFERENCE VERSION 3, 2026-12-11 - rows 5b-2227 and 5b-2228. The
+card adds a rule and sets a rule's size range. Its rules for what is typed -
+the job, the group word (Flange for MechanicalJoints), a size in mm or All, a
+range whose minimum is above its maximum, two ranges that overlap, a position
+that is there, the count a group should hold after an add - sit in the same
+marked block, and the host's RoutingRules section asks each with the field
+build's values (15 - 50 against 65 - 300). They are missing from version 2's
+block, so on that code the section fails rather than the build (measured
+2026-12-11). `routing_part` reads that every rule change - remove, insert,
+append - sits between the SubTransaction's Start and Commit, that an add
+removes nothing first, that Commit stands under the count AND the range read
+back and its own answer is checked, and that an add with no range and an
+overlap are refused before anything is changed. None of it has run in Revit
+(NEEDS-CHECKING Group SU).
 """
 
 import io
@@ -661,9 +676,12 @@ def routing_part(block):
                   is not None
                   and re.search(r"var readsAsAsked = pointsAtWanted && rangeAsAsked;", code)
                   is not None
+                  # version 3 keeps Commit's answer, to refuse a commit that
+                  # did not commit (second reading, 2026-12-11)
                   and re.search(r"if \(swapHeld\(rulesWanted, rulesAfter, readsAsAsked\)\)\s*\{"
-                                r"\s*swap\.Commit\(\);", code) is not None
-                  and code.count("swap.Commit();") == 1,
+                                r"\s*var kept = swap\.Commit\(\);\s*"
+                                r"if \(kept != TransactionStatus\.Committed\)", code) is not None
+                  and code.count("swap.Commit()") == 1,
                   "it is kept only when the group holds as many rules as it should - one more "
                   "after an add - AND the rule points at the part, with the range asked for "
                   "(rows 5b-1549, 5b-2228)"))

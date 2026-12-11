@@ -30,7 +30,9 @@
 # first - it still covers every size when this runs. The positive therefore
 # asks for the overlap in words; the negative is the same call without it, and
 # must be refused for the overlap (row 5b-2227's "refuse an overlapping range
-# unless asked"). The real order - grooved to 65 - 300, then threaded added
+# unless asked"). The negative asks 15 - 80, not 15 - 50: it overlaps the
+# grooved rule whether that rule still covers every size or was already set
+# to 65 - 300 by hand, so it is refused either way. The real order - grooved to 65 - 300, then threaded added
 # above it, with no overlap at all - is Group SU's Part B, kept, once the card
 # is PROVEN.
 #
@@ -54,12 +56,12 @@ jobs:
     setup-set: {categories: "Pipes", familyNameContains: "Pipe Types", typeNameContains: "Threaded-Grooved"}
     negative-setup-set: {categories: "Pipes", familyNameContains: "Pipe Types", typeNameContains: "Threaded-Grooved"}
     set: {mode: "add", group: "Elbows", partName: "TRG_PFT_Elbow_Threaded: Standard", ruleIndex: 0, minSize: "15", maxSize: "50", allowOverlap: "true"}
-    negative-set: {mode: "add", group: "Elbows", partName: "TRG_PFT_Elbow_Threaded: Standard", ruleIndex: 0, minSize: "15", maxSize: "50", allowOverlap: "false"}
+    negative-set: {mode: "add", group: "Elbows", partName: "TRG_PFT_Elbow_Threaded: Standard", ruleIndex: 0, minSize: "15", maxSize: "80", allowOverlap: "false"}
     note: >
       READ THE BINDING NOTE: "elements from set-selection (1)" - one pipe type.
       Positive: rulesChanged 1, "added 'TRG_PFT_Elbow_Threaded: Standard' at
       position 0 for 15 - 50 mm; the group now holds 2 rule(s)". Negative:
       rulesChanged 0, a finding "rule 0, 'TRG_PFT_Elbow_Grooved: ...', covers
-      ... and 15 - 50 mm overlaps it. Nothing was changed for this type".
+      ... and 15 - 80 mm overlaps it. Nothing was changed for this type".
       If the negative comes back with a different refusal - the part not
       found, the type not found - the arrangement is wrong, not the card.
