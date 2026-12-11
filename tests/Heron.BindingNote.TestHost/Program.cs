@@ -909,6 +909,9 @@ namespace Heron.BindingNote.TestHost
             var overlap = rule("Overlap");
             var position = rule("PositionFits");
             var expected = rule("Expected");
+            var junction = rule("Junction");
+            Check(junction != null,
+                  "the fragment's own rule for the junction type - Tee or Tap - was handed over too");
             Check(mode != null && groupKey != null && groupLabel != null && size != null
                   && rangeProblem != null && overlap != null && position != null && expected != null,
                   "the fragment's own rules for the job, the group, a size, a range, an overlap, "
@@ -928,8 +931,10 @@ namespace Heron.BindingNote.TestHost
                 overlap != null && (bool)overlap.Invoke(null, new object[] { lowA, highA, lowB, highB });
             Func<string, int, int, bool> fits = (job, at, count) =>
                 position != null && (bool)position.Invoke(null, new object[] { job, at, count });
-            Func<int, bool, int> rulesAfter = (before, adds) =>
-                expected == null ? -2 : (int)expected.Invoke(null, new object[] { before, adds });
+            Func<int, string, int> rulesAfter = (before, job) =>
+                expected == null ? -2 : (int)expected.Invoke(null, new object[] { before, job });
+            Func<string, string> junctionOf = said =>
+                junction == null ? "<missing>" : (string)junction.Invoke(null, new object[] { said });
 
             // THE JOB. Empty is version 2's swap, so every caller that never
             // says `mode` gets exactly what it got before.
@@ -939,9 +944,16 @@ namespace Heron.BindingNote.TestHost
                   "add, in any capitals and spacing, is add");
             Check(modeOf("size") == "size" && modeOf("range") == "size" && modeOf("Size Range") == "size",
                   "size and range are the size job");
-            Check(modeOf("change") == null && modeOf("delete") == null,
+            Check(modeOf("change") == null && modeOf("edit") == null,
                   "a word that could mean the part or the range - change - is refused, as is one "
-                  + "this does not do");
+                  + "that names no job");
+            Check(modeOf("remove") == "remove" && modeOf("Delete") == "remove",
+                  "remove and delete are the remove job");
+            Check(modeOf("move") == "move" && modeOf("reorder") == "move",
+                  "move and reorder are the move job");
+            Check(modeOf("junction") == "junction" && modeOf("Junction Type") == "junction"
+                  && modeOf("preferred junction type") == "junction",
+                  "the dialog's Preferred Junction Type is the junction job");
 
             // THE GROUP, IN THE MODELLER'S WORDS (row 5b-2237's half for this card).
             Check(keyOf("") == "Segments" && keyOf("Pipe Segments") == "Segments",
@@ -1002,10 +1014,22 @@ namespace Heron.BindingNote.TestHost
                   + "never in an empty group");
 
             // THE COUNT A CHANGE IS KEPT ON.
-            Check(rulesAfter(1, true) == 2 && rulesAfter(0, true) == 1,
+            Check(rulesAfter(1, "add") == 2 && rulesAfter(0, "add") == 1,
                   "after an add the group should hold one rule more");
-            Check(rulesAfter(3, false) == 3,
-                  "after a swap or a size change, as many as before");
+            Check(rulesAfter(3, "swap") == 3 && rulesAfter(3, "size") == 3 && rulesAfter(3, "move") == 3,
+                  "after a swap, a size change or a move, as many as before");
+            Check(rulesAfter(2, "remove") == 1,
+                  "after a remove, one rule fewer");
+
+            // A MOVE'S DESTINATION is a rule that is there, as a swap's is.
+            Check(fits("move", 1, 2) && !fits("move", 2, 2) && fits("remove", 0, 1) && !fits("remove", 0, 0),
+                  "a move goes to a position that is there, and a remove takes a rule that is there");
+
+            // THE JUNCTION TYPE, as the dialog lists it.
+            Check(junctionOf("Tee") == "Tee" && junctionOf("tee") == "Tee" && junctionOf(" TAP ") == "Tap",
+                  "Tee and Tap, in any capitals, are the two junction types");
+            Check(junctionOf("") == null && junctionOf("Wye") == null && junctionOf("T") == null,
+                  "nothing, or a word that is neither, is refused rather than guessed");
         }
 
         /// <summary>

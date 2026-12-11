@@ -105,6 +105,24 @@ positive:
       the add's findings say nothing about criteria that "could NOT be carried
       across" - that warning is about a rebuilt rule, and an add rebuilds none
 
+  - given: >
+      version 3, Group SU. mode remove, group Elbows, ruleIndex 0, on a type
+      whose Elbows group holds two rules
+    expect: >
+      rulesChanged = 1, "removed rule 0, '...' (...); the group now holds 1
+      rule(s)", and the rule that was rule 1 now rule 0
+
+  - given: >
+      version 3, Group SU. mode move, group Elbows, ruleIndex 1, toIndex 0
+    expect: >
+      rulesChanged = 1, "moved '...' (15 - 50 mm) from position 1 to 0" - the
+      part and its range carried, the group still the same number of rules
+
+  - given: version 3, Group SU. mode junction, junctionType Tap, on a type that prefers Tee
+    expect: >
+      rulesChanged = 1 and "preferred junction type Tee -> Tap"; the type's
+      Routing Preferences dialog showing Tap. Run again: alreadyCorrect, nothing changed
+
 negative:
   - given: >
       version 2 (5b-1120), THE CASE THE ROW IS ABOUT, Group NL. The same
@@ -227,6 +245,22 @@ negative:
       sizes". With both sizes given the rule takes the one range, and a
       finding says the two windows were replaced
 
+  - given: version 3, mode remove on the ONLY Segments rule of a type
+    expect: >
+      rulesChanged = 0 and "a type with none cannot be drawn. Nothing was
+      removed" - the last segment is never removed
+
+  - given: version 3, mode move with toIndex 5 in a group of 2, or with no toIndex
+    expect: refused, naming the positions there are, or that toIndex is needed - nothing moved
+
+  - given: version 3, mode junction with junctionType Wye, or mode remove with a partName or a size
+    expect: refused before anything is touched, saying what the job takes
+
+  - given: version 3, mode swap with no ruleIndex
+    expect: >
+      refused - "needs ruleIndex" - never taken as rule 0 (ruleIndex is
+      optional only for mode junction)
+
 second_route:
   - open the type's Routing Preferences dialog in Revit and read the segment and the size window
   - draw a pipe of that type and check the material it reports
@@ -241,3 +275,7 @@ second_route:
     and REPORT_ROUTING_PREFERENCES: the rule at the position with the part and
     the range asked for, and every other rule of the group as it was. Then a
     DN25 and a DN100 run of the type drawn, to see which elbow each gets
+  - >
+    version 3 - REPORT_ROUTING_PREFERENCES version 2 after each remove, move or
+    junction change: the rules numbered as ruleIndex counts, and the junction
+    type read

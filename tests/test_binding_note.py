@@ -528,7 +528,8 @@ VERSION_3_RULES = [
     ("Overlap", "bool Overlap(double a, double b, double c, double d)", "rangesOverlap",
      "rangesOverlap(a, b, c, d)"),
     ("PositionFits", "bool PositionFits(string a, int b, int c)", "positionFits", "positionFits(a, b, c)"),
-    ("Expected", "int Expected(int a, bool b)", "rulesExpected", "rulesExpected(a, b)"),
+    ("Expected", "int Expected(int a, string b)", "rulesExpected", "rulesExpected(a, b)"),
+    ("Junction", "string Junction(string a)", "junctionOf", "junctionOf(a)"),
 ]
 
 
@@ -672,7 +673,7 @@ def routing_part(block):
     # and nowhere else.
     found.append((re.search(r"rulesAfter = manager\.GetNumberOfRules\(wantedGroup\);", code)
                   is not None
-                  and re.search(r"var rulesWanted = rulesExpected\(ruleCount, adds\);", code)
+                  and re.search(r"var rulesWanted = rulesExpected\(ruleCount, wantedMode\);", code)
                   is not None
                   and re.search(r"var readsAsAsked = pointsAtWanted && rangeAsAsked;", code)
                   is not None

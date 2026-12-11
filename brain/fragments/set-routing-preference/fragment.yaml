@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-MEP-046
-semantic-identity: "point, add or resize a pipe or duct type's routing rule - the segment or fitting it uses and the sizes it covers"
+semantic-identity: "edit a pipe or duct type's routing preferences - add, remove, move, point or resize a rule, or set the preferred junction type"
 kind: action
 domain: revit.mep
 capability: SET_ROUTING_PREFERENCE
@@ -30,10 +30,16 @@ risk: MODIFY
 # range that covers a size another rule in the group covers is refused unless
 # `allowOverlap` is true. The group Revit's dialog calls Flange is taken by
 # that name and called Flange in the answers (row 5b-2237's half for this
-# card; REPORT_ROUTING_PREFERENCES is not changed). All three jobs change the
-# rules in ONE SubTransaction - add removes nothing first - read back on the
-# part, the count (one more after an add) and the range, and put back and read
-# again when refused, as version 2. The rules for what is asked - the job, the
+# card; REPORT_ROUTING_PREFERENCES version 2 says Flange too). Then, on the
+# owner's word through the fire-fittings session ("update that tool to make it
+# capable, all kind of things"), the rest of the dialog the API can reach:
+# `mode: remove` (RemoveRule - the last Segments rule is never removed), `mode:
+# move` (to `toIndex`, part and sizes carried) and `mode: junction` (the
+# Preferred Junction Type, Tee or Tap). Every rule job changes the rules in ONE
+# SubTransaction - add removes nothing first, remove adds nothing back - read
+# back on the part, the count (one more after an add, one fewer after a
+# remove) and the range, and put back and read again when refused, as version
+# 2. The junction type has a SubTransaction of its own, read back the same way. The rules for what is asked - the job, the
 # group word, a size, a range, an overlap, a position - sit in the PART NAMES
 # block, so tests/test_binding_note.py compiles them and asks them with no
 # Revit. Nothing of version 3 has run in Revit.
@@ -143,6 +149,18 @@ purpose: >
   Preferences dialog calls the API's MechanicalJoints group Flange; either
   name is taken, and every answer says Flange.
 
+  **THE REST OF THE DIALOG** (version 3, issue #1995). **remove** takes rule
+  `ruleIndex` out of its group; the last Segments rule is refused - a type with
+  no segment cannot be drawn - and a fitting group left empty is said. **move**
+  takes rule `ruleIndex` to position `toIndex`, its part and sizes carried, as
+  the dialog's up and down arrows do; order matters because Revit takes the
+  upper of two rules that cover a size. **junction** sets the type's Preferred
+  Junction Type to Tee or Tap (`junctionType`) - not a rule, so no group or
+  rule is named. A part or a size given to remove, move or junction is refused,
+  not ignored. `ruleIndex` is optional only because junction names no rule:
+  every rule job refuses a call without it. REPORT_ROUTING_PREFERENCES version 2
+  numbers every rule as `ruleIndex` counts, so a change can be read back.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
   changing several types is one undo entry.
 
@@ -180,11 +198,16 @@ contract:
     # covering different size bands, and changing the wrong one is silent.
     # For add (version 3), the position the new rule takes: 0 is the top, the
     # number of rules puts it below the last.
+    # Version 3: optional, absent -1, because mode junction names no rule.
+    # Every rule job refuses a call that does not give it - it is never taken
+    # as rule 0.
     - name: ruleIndex
       type: int
       source: request
-    # Version 3 - the job: swap (empty means swap, version 2's job), add or
-    # size. Any other word is refused, never guessed.
+      optional: true
+      absent: "-1"
+    # Version 3 - the job: swap (empty means swap, version 2's job), add,
+    # size, remove, move or junction. Any other word is refused, never guessed.
     - name: mode
       type: string
       source: request
@@ -210,6 +233,19 @@ contract:
       source: request
       optional: true
       absent: "false"
+    # Version 3 - mode move only: the position the rule goes to, 0 the top.
+    - name: toIndex
+      type: int
+      source: request
+      optional: true
+      absent: "-1"
+    # Version 3 - mode junction only: Tee or Tap, the dialog's Preferred
+    # Junction Type, a setting of the type and not a rule.
+    - name: junctionType
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
     - name: rulesChanged
       # Rules that read back as asked AND left their group with as many rules
@@ -332,6 +368,8 @@ compatibility-note: >
 #   "make this pipe type copper"         -> here, group=Segments
 #   "add a routing rule", "set the size
 #    range of a routing rule"            -> here, mode add / size (version 3)
+#   "remove / move a routing rule",
+#    "preferred junction tap"            -> here, mode remove / move / junction
 #   "which fitting will this type place" -> REPORT_ROUTING_PREFERENCES. That
 #                                           reads; this writes
 #   "change these pipes to another type" -> CHANGE_ELEMENT_TYPE. That swaps the
@@ -348,8 +386,8 @@ compatibility-note: >
 #     named. "make this pipe type copper" is only reachable here. See the
 #     same block on that card. Both PROVEN that day; this card is DRAFT
 #     again since version 2 (2026-11-11, rows 5b-1120 and 5b-1549).
-#   - Version 3 (2026-12-11) adds one rule, or sets one rule's range, here -
-#     still ONE rule at a time. That copies every rule of a group, and still
+#   - Version 3 (2026-12-11) adds, removes, moves or resizes one rule, or sets
+#     the type's junction type, here - still ONE rule at a time. That copies every rule of a group, and still
 #     shares no input with this card.
 
 utterances:
@@ -363,3 +401,6 @@ utterances:
   - add a routing preference rule for the threaded elbow
   - set the size range of a routing preference rule
   - change the routing preference size range to all
+  - remove a rule from the routing preferences
+  - move the routing preference rule to the top
+  - set the preferred junction type to tap

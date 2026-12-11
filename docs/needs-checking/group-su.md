@@ -27,13 +27,19 @@ reads as in numbers, whether the three-argument `AddRule` would take an index eq
 (the card does not lean on it), and whether Revit itself counts a range's ends as inside it are not known from
 the code - record what comes back.
 
-**Where:** Revit 2024, the owner's test project *TRG_PFT_Fire Fittings Test* (in his family library,
-`03_Fire_Fighting\02_Pipe_Fittings_Threaded_Grooved\03_Test_Model`), saved, open and in front. The add-in from
+**Where:** Revit 2024, **a scratch copy, never the owner's test project itself** - that one is open
+with his unsaved work (his word through the fire-fittings session, 2026-12-11). Copy the SAVED file
+*TRG_PFT_Fire Fittings Test.rvt* (his family library, `03_Fire_Fighting\02_Pipe_Fittings_Threaded_Grooved\03_Test_Model`)
+on disk to `%TEMP%\heron-work\su\SU Routing Scratch.rvt` - a file copy, which does not touch the open
+project - and open the copy, in front. It holds what he last saved, so SU0 first reads whether the pipe
+type and the fittings are in it; if the type is not, duplicate any steel pipe type there as
+*FF - Steel Sch40 Threaded-Grooved* and point its Elbows, Unions and Caps rules at the grooved parts
+by hand before the run. The add-in from
 `main` **after** the pull request that brings version 3 has merged - and pull request
 [#1996](https://github.com/Ajmalpshaik/Heron-AI/pull/1996), which it sits on, before it - with
 `python tools/heron-ready.py`. Changes ON in Heron's Settings. Every line with `HERON_CLIENT_ID=heron-pc`,
 `--session <process id>` when two Revits are connected, and `< /dev/null`. **Part A rolls everything back;
-Part B keeps the changes the owner wants in his test project, and can only run once the card is PROVEN
+Part B is the owner's changes, kept in his test project by the fire-fittings session, and can only run once the card is PROVEN
 ([D-117](../decisions/D-117.md)) - `revit_change` refuses a DRAFT's kept change.**
 
 **One job file for the proof:** [`tools/jobs/routing-rule-add-and-size-su-2026-12-11.yaml`](../../tools/jobs/routing-rule-add-and-size-su-2026-12-11.yaml).
@@ -54,11 +60,11 @@ export HERON_CLIENT_ID=heron-pc HERON_CONVERSATION_ID=su0
 C="python mcp/client/heron_bridge_client.py fragment --in"
 
 # the one pipe type the job names, and what each of its rules points at now
-$C "TRG_PFT_Fire Fittings Test" select-types --set categories=Pipes --set "familyNameContains=Pipe Types" --set typeNameContains=Threaded-Grooved
-$C "TRG_PFT_Fire Fittings Test" report-routing-preferences --expect-from select-types
+$C "SU Routing Scratch" select-types --set categories=Pipes --set "familyNameContains=Pipe Types" --set typeNameContains=Threaded-Grooved
+$C "SU Routing Scratch" report-routing-preferences --expect-from select-types
 
 # every loaded pipe fitting, as "Family : Type" - the threaded and grooved names
-$C "TRG_PFT_Fire Fittings Test" select-types --set "categories=Pipe Fittings" --set familyNameContains=TRG_PFT --set typeNameContains=
+$C "SU Routing Scratch" select-types --set "categories=Pipe Fittings" --set familyNameContains=TRG_PFT --set typeNameContains=
 
 python mcp/client/heron_bridge_client.py release
 ```
@@ -69,7 +75,7 @@ the same arrangement as the job file's.
 ```bash
 export HERON_CLIENT_ID=heron-pc HERON_CONVERSATION_ID=su
 mkdir -p "$TEMP/heron-work/su"
-V="python mcp/client/heron_bridge_client.py validate --in TRG_PFT_Fire\ Fittings\ Test --write --setup select-types --setup set-selection"
+V="python mcp/client/heron_bridge_client.py validate --in SU\ Routing\ Scratch --write --setup select-types --setup set-selection"
 S='--setup-set categories=Pipes --setup-set "familyNameContains=Pipe Types" --setup-set typeNameContains=Threaded-Grooved --negative-setup-set categories=Pipes --negative-setup-set "familyNameContains=Pipe Types" --negative-setup-set typeNameContains=Threaded-Grooved'
 
 # SU2 - Segments maximum to 300, the minimum kept; negative: a maximum below the kept minimum
@@ -90,6 +96,21 @@ eval $V $S --set mode=add --set group=Elbows --set "partName=TRG_PFT_Elbow_Threa
 # SU11 - the swap as version 2 did it, no mode and no sizes; negative: only a part of a name
 eval $V $S --set group=Elbows --set ruleIndex=0 --set "partName=TRG_PFT_Elbow_Threaded: Standard" \n  --negative-set group=Elbows --negative-set ruleIndex=0 --negative-set partName=TRG_PFT_Elbow \n  --out "$TEMP/heron-work/su/su11.json" set-routing-preference < /dev/null
 
+# SU12 - remove; negative: the only Segments rule
+eval $V $S --set mode=remove --set group=Elbows --set ruleIndex=0 \
+  --negative-set mode=remove --negative-set group=Segments --negative-set ruleIndex=0 \
+  --out "$TEMP/heron-work/su/su12.json" set-routing-preference < /dev/null
+
+# SU13 - move, in a group SU0 shows holding two rules (Junctions here); negative: a position not there
+eval $V $S --set mode=move --set group=Junctions --set ruleIndex=1 --set toIndex=0 \
+  --negative-set mode=move --negative-set group=Junctions --negative-set ruleIndex=0 --negative-set toIndex=5 \
+  --out "$TEMP/heron-work/su/su13.json" set-routing-preference < /dev/null
+
+# SU14 - the preferred junction type; negative: a word that is neither
+eval $V $S --set mode=junction --set junctionType=Tap \
+  --negative-set mode=junction --negative-set junctionType=Wye \
+  --out "$TEMP/heron-work/su/su14.json" set-routing-preference < /dev/null
+
 python mcp/client/heron_bridge_client.py release
 ```
 
@@ -102,11 +123,15 @@ python mcp/client/heron_bridge_client.py release
 | **SU2** | Segments rule 0, maximum 300, minimum left empty; negative maximum 5 | Positive: *"size range 6 - 200 mm -> 6 - 300 mm"* - the minimum kept. Negative: refused, *"with the side kept from its range (6 - 200 mm), its minimum, 6 mm, is larger than its maximum, 5 mm"*, nothing changed |
 | **SU3** | Elbows rule 0, 65 - 300; negative 300 - 65 | Positive: *"size range All -> 65 - 300 mm"* - **record how the old range is written**: *All* if Revit's rule was All, else the numbers Revit holds. Negative: refused before any type is touched, *"its minimum, 300 mm, is larger than its maximum, 65 mm"* |
 | **SU11** | **The swap, as version 2 did it** - no `mode`, no sizes: Elbows rule 0 to `TRG_PFT_Elbow_Threaded: Standard`; negative, `partName` *TRG_PFT_Elbow* (only a part of a name) | Positive: `rulesChanged` 1, the rule pointing at the threaded elbow with the range it had **carried, not changed** - the finding says the old part and the new, and no size. Negative: refused, *"No Elbows part is called 'TRG_PFT_Elbow' in this project. N name(s) came close"*, the close names listed, nothing changed. **This is the proof that version 3 did not break version 2's job** |
+| **SU12** | **remove** Elbows rule 0; negative, the only Segments rule | Positive: *"removed rule 0, '...'; the group now holds 0 rule(s)"* and the warning that the type places no Elbows - rolled back. Negative: *"a type with none cannot be drawn. Nothing was removed"* |
+| **SU13** | **move** Junctions rule 1 to 0 (two Junctions rules needed - SU0 says; if it holds one, any group SU0 shows with two); negative, `toIndex` 5 | Positive: *"moved '...' from position 1 to 0"*, its range carried. Negative: refused, naming the positions there are |
+| **SU14** | **junction** Tap; negative, *Wye* | Positive: *"preferred junction type Tee -> Tap"* (alreadyCorrect if it already prefers Tap - then ask Tee). Negative: refused, Tee or Tap only |
+| **SU15** | **REPORT_ROUTING_PREFERENCES version 2** on the type, read only | Every rule numbered from 0, as `ruleIndex` counts; *Preferred junction type:* read; Flange where version 1 wrote MechanicalJoints; the dialog agrees row for row. A READ, so it runs as a DRAFT |
 | **SU4** | An add at position 1 (below the last, the two-argument `AddRule`), then position 3 | Positive: *"added ... at position 1 ... the group now holds 2 rule(s)"*, the threaded rule BELOW the grooved one. Negative: *"a new rule can go at position 0 (the top) to 1 (below the last), and 3 is not one of them"* |
 
 ### Part B - the owner's changes, kept - only after the card is PROVEN
 
-**Promotion waits on SU1 to SU4 and SU11 all holding** - SU1 alone proves only the add; the size and the swap jobs would be made usable in a chat on it. Once they hold and SU1's draft is signed, a session promotes the card in a small pull request, the owner merges it and the
+**Promotion waits on SU1 to SU4 and SU11 to SU15 all holding** - SU1 alone proves only the add; the size, swap, remove, move and junction jobs would be made usable in a chat on it. Once they hold and SU1's draft is signed, a session promotes the card in a small pull request, the owner merges it and the
 Heron folder is brought up to date ([D-213](../decisions/D-213.md)'s checks first). Revit can stay open. Then,
 in a chat, one sentence at a time, **in this order** - the grooved rule is narrowed BEFORE the threaded rule is
 added above it, so no step overlaps another and none needs `allowOverlap`:

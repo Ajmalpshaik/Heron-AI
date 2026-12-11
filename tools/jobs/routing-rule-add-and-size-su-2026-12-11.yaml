@@ -10,10 +10,12 @@
 # connected to this session: the card compiles on every release it declares,
 # and a compile is not a proof.
 #
-# THE MODEL IS THE OWNER'S OWN TEST PROJECT from the fire-fighting family build
-# (Revit 2024): TRG_PFT_Fire Fittings Test.rvt, in his family library's
-# 03_Fire_Fighting\02_Pipe_Fittings_Threaded_Grooved\03_Test_Model folder.
-# A test model, not a job - and this job only ever rolls back.
+# THE MODEL IS A SCRATCH COPY, NEVER THE OWNER'S TEST PROJECT ITSELF - that is
+# open with his unsaved work. Copy the SAVED TRG_PFT_Fire Fittings Test.rvt (his
+# family library, 03_Fire_Fighting\02_Pipe_Fittings_Threaded_Grooved\
+# 03_Test_Model) on disk to %TEMP%\heron-work\su\SU Routing Scratch.rvt, and
+# open the copy. Group SU's "Where" says what to do if the pipe type is not in
+# the saved file. This job only ever rolls back.
 #
 # TWO VALUES BELOW ARE MY READING OF THE FIELD NOTE, not of the model. Read
 # both before the run with SU0's reads (Group SU), and type what Revit shows.
@@ -40,10 +42,10 @@
 # Look at the Routing Preferences dialog afterwards anyway - rollback has
 # failed on this PC before (BD1).
 
-model: "TRG_PFT_Fire Fittings Test (the owner's fire-fitting test project), Revit 2024"
+model: "SU Routing Scratch (a copy of the owner's saved fire-fitting test project), Revit 2024"
 
 defaults:
-  in: "TRG_PFT_Fire Fittings Test"
+  in: "SU Routing Scratch"
   write: true
 
 jobs:

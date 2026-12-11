@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `group`, `partName`,
-// `ruleIndex`, `mode`, `minSize`, `maxSize` and `allowOverlap` are in scope;
+// `ruleIndex`, `mode`, `minSize`, `maxSize`, `allowOverlap`, `toIndex` and
+// `junctionType` are in scope;
 // leaves `rulesChanged`, `typesTouched`, `alreadyCorrect`, `nearMisses`,
 // `notRoutable`, `unverified` and `findings` behind.
 //
@@ -118,8 +119,21 @@
 // THE MODELLER'S NAMES, NOT THE API'S. Revit's Routing Preferences dialog
 // calls the group the API names MechanicalJoints "Flange"; it is taken by
 // either name and called Flange in every answer (row 5b-2237, issue #1994 -
-// REPORT_ROUTING_PREFERENCES still prints the API's name, and is not changed
-// here).
+// REPORT_ROUTING_PREFERENCES version 2 says Flange too).
+//
+// THE REST OF THE DIALOG, on the owner's word (issue #1995):
+//   remove   - RemoveRule on rule `ruleIndex`, alone in the SubTransaction.
+//              Read back by the count (one fewer) and by the rule that was
+//              below now standing at the index. The last Segments rule is
+//              never removed - a type with no segment cannot be drawn.
+//   move     - rule `ruleIndex` rebuilt with its part and criteria, as a swap
+//              is, and put back at `toIndex`. Read back at `toIndex`.
+//   junction - the Preferred Junction Type, Tee or Tap: a property of the
+//              manager, not a rule, set in a SubTransaction of its own and
+//              read back; a refusal is read again, and throws if it moved.
+// Every rule job appends with the two-argument AddRule when the place is
+// below the last, so the three-argument call is never handed an index equal
+// to the number of rules.
 
 var findings = new List<string>();
 var rulesChanged = 0;
@@ -194,9 +208,12 @@ Func<int, int, bool, bool> swapHeld = (rulesBefore, rulesAfter, pointsAtWanted) 
     rulesAfter == rulesBefore && pointsAtWanted;
 
 // VERSION 3 - how many rules the group should hold afterwards: one more after
-// an add, as many as before after a swap or a size change.
-Func<int, bool, int> rulesExpected = (rulesBeforeChange, addsOne) =>
-    addsOne ? rulesBeforeChange + 1 : rulesBeforeChange;
+// an add, one fewer after a remove, as many as before after a swap, a size
+// change or a move.
+Func<int, string, int> rulesExpected = (rulesBeforeChange, jobDone) =>
+    jobDone == "add" ? rulesBeforeChange + 1
+    : jobDone == "remove" ? rulesBeforeChange - 1
+    : rulesBeforeChange;
 
 // VERSION 3 - WHICH JOB. Empty is swap, the job version 2 did, so a caller
 // that never says `mode` gets exactly what it got before. Anything else is
@@ -208,6 +225,21 @@ Func<string, string> modeOf = said =>
     if (word == "add" || word == "insert" || word == "add rule" || word == "new rule") return "add";
     if (word == "size" || word == "sizes" || word == "range" || word == "size range"
         || word == "resize") return "size";
+    if (word == "remove" || word == "delete" || word == "remove rule" || word == "delete rule")
+        return "remove";
+    if (word == "move" || word == "reorder" || word == "move rule") return "move";
+    if (word == "junction" || word == "junction type" || word == "preferred junction"
+        || word == "preferred junction type") return "junction";
+    return null;
+};
+
+// VERSION 3 - THE PREFERRED JUNCTION TYPE, as the dialog lists it: Tee or
+// Tap, capitals aside. Anything else is null - refused, never guessed.
+Func<string, string> junctionOf = said =>
+{
+    var word = (said ?? "").Trim().ToLowerInvariant();
+    if (word == "tee") return "Tee";
+    if (word == "tap") return "Tap";
     return null;
 };
 
@@ -293,13 +325,61 @@ Func<string, int, int, bool> positionFits = (jobWord, position, rulesNow) =>
 var wantedMode = modeOf(mode);
 if (wantedMode == null)
 {
-    findings.Add(string.Format("'{0}' is not one of the three things this does: swap (point a rule "
-        + "at another part - the default), add (a new rule with its size range) or size (a rule's "
-        + "size range). Nothing was changed.", (mode ?? "").Trim()));
+    findings.Add(string.Format("'{0}' is not one of the things this does: swap (point a rule at "
+        + "another part - the default), add (a new rule with its size range), size (a rule's size "
+        + "range), remove (a rule), move (a rule to another position) or junction (the preferred "
+        + "junction type, Tee or Tap). Nothing was changed.", (mode ?? "").Trim()));
     proceed = false;
     wantedMode = "swap";
 }
 var adds = wantedMode == "add";
+var removes = wantedMode == "remove";
+var moves = wantedMode == "move";
+var setsJunction = wantedMode == "junction";
+
+// WHAT EACH JOB TAKES, AND WHAT IT DOES NOT. A value given to a job that does
+// not use it is refused, not ignored: a modeller who typed a part for a
+// remove meant something this would not do.
+var wantedJunctionName = junctionOf(junctionType);
+if (proceed && setsJunction && wantedJunctionName == null)
+{
+    findings.Add(string.Format("The preferred junction type is Tee or Tap, as the Routing Preferences "
+        + "dialog lists it, and '{0}' is neither. Nothing was changed.", (junctionType ?? "").Trim()));
+    proceed = false;
+}
+if (proceed && !setsJunction && (junctionType ?? "").Trim().Length > 0)
+{
+    findings.Add("junctionType is only for mode junction - it sets the type's preferred junction "
+        + "type, not a rule. Nothing was changed.");
+    proceed = false;
+}
+if (proceed && moves && toIndex < 0)
+{
+    findings.Add("mode move needs toIndex - the position the rule goes to, 0 being the top. Nothing "
+        + "was changed.");
+    proceed = false;
+}
+if (proceed && !setsJunction && ruleIndex < 0)
+{
+    findings.Add(string.Format("mode {0} needs ruleIndex - which rule, 0 being the top of the group{1}. "
+        + "Nothing was changed.", wantedMode, adds ? " (the number of rules puts it below the last)" : ""));
+    proceed = false;
+}
+if (proceed && !moves && toIndex >= 0)
+{
+    findings.Add("toIndex is only for mode move. Nothing was changed.");
+    proceed = false;
+}
+if (proceed && (removes || moves || setsJunction)
+    && ((partName ?? "").Trim().Length > 0 || (minSize ?? "").Trim().Length > 0
+        || (maxSize ?? "").Trim().Length > 0))
+{
+    findings.Add(string.Format("mode {0} takes no part and no size - {1}. Nothing was changed.",
+        wantedMode, setsJunction ? "it sets only the preferred junction type"
+            : removes ? "it removes the rule at ruleIndex as it is"
+            : "it moves the rule at ruleIndex as it is, part and sizes kept"));
+    proceed = false;
+}
 
 // WHICH GROUP. Empty means Segments, because the material question is what
 // this was first for and a caller who names no group means the one the type
@@ -307,7 +387,8 @@ var adds = wantedMode == "add";
 var wantedGroupKey = groupKeyOf(group);
 var wantedGroupName = wantedGroupKey == null ? (group ?? "").Trim() : groupLabelOf(wantedGroupKey);
 var wantedGroup = RoutingPreferenceRuleGroupType.Segments;
-if (proceed && (wantedGroupKey == null || !groupsByName.TryGetValue(wantedGroupKey, out wantedGroup)))
+if (proceed && !setsJunction
+    && (wantedGroupKey == null || !groupsByName.TryGetValue(wantedGroupKey, out wantedGroup)))
 {
     findings.Add(string.Format("'{0}' is not a routing preference group. It is one of: Segments, "
         + "Elbows, Junctions, Crosses, Transitions, Unions, Flange, Caps", (group ?? "").Trim()));
@@ -315,7 +396,7 @@ if (proceed && (wantedGroupKey == null || !groupsByName.TryGetValue(wantedGroupK
 }
 
 var wantedName = (partName ?? "").Trim();
-if (proceed && wantedMode != "size" && wantedName.Length == 0)
+if (proceed && (wantedMode == "swap" || adds) && wantedName.Length == 0)
 {
     findings.Add(adds
         ? "No part was named. A new rule needs the segment or fitting it is for - 'Family: Type' for "
@@ -590,6 +671,73 @@ foreach (var type in typesToChange)
         continue;
     }
 
+    // THE PREFERRED JUNCTION TYPE (version 3) - a setting of the type, not a
+    // rule. Read, set, read back; a set that does not read back is taken back
+    // in its own SubTransaction and read again, as a rule is below.
+    if (setsJunction)
+    {
+        typesTouched++;
+        var junctionWanted = wantedJunctionName == "Tap" ? PreferredJunctionType.Tap : PreferredJunctionType.Tee;
+        PreferredJunctionType junctionBefore;
+        try { junctionBefore = manager.PreferredJunctionType; }
+        catch (Exception)
+        {
+            unverified.Add(string.Format("'{0}': its preferred junction type could not be read, so it "
+                + "was not changed", type.Name));
+            continue;
+        }
+        if (junctionBefore == junctionWanted)
+        {
+            alreadyCorrect.Add(string.Format("'{0}' already prefers {1}", type.Name, wantedJunctionName));
+            continue;
+        }
+        string junctionNotSet = null;
+        using (var junctionSet = new SubTransaction(doc))
+        {
+            try
+            {
+                junctionSet.Start();
+                manager.PreferredJunctionType = junctionWanted;
+                var junctionAfter = type.RoutingPreferenceManager.PreferredJunctionType;
+                if (junctionAfter == junctionWanted)
+                {
+                    var junctionKept = junctionSet.Commit();
+                    if (junctionKept != TransactionStatus.Committed)
+                        junctionNotSet = "was not kept - Revit answered " + junctionKept + " to the commit";
+                }
+                else
+                {
+                    junctionSet.RollBack();
+                    junctionNotSet = "read back as " + junctionAfter + " - Revit took the call and did "
+                        + "not change it";
+                }
+            }
+            catch (Exception error)
+            {
+                if (junctionSet.HasStarted() && !junctionSet.HasEnded()) junctionSet.RollBack();
+                junctionNotSet = "could not be set: " + error.Message;
+            }
+        }
+        if (junctionNotSet != null)
+        {
+            var junctionNow = type.RoutingPreferenceManager.PreferredJunctionType;
+            if (junctionNow != junctionBefore)
+            {
+                throw new InvalidOperationException(string.Format("'{0}': the preferred junction type "
+                    + "{1}, and after that was taken back it reads {2} where it was {3}. Heron stopped "
+                    + "here so that the whole job is rolled back.", type.Name, junctionNotSet,
+                    junctionNow, junctionBefore));
+            }
+            unverified.Add(string.Format("'{0}': the preferred junction type {1}. Read again: {2}, as "
+                + "before.", type.Name, junctionNotSet, junctionNow));
+            continue;
+        }
+        rulesChanged++;
+        findings.Add(string.Format("'{0}': preferred junction type {1} -> {2}", type.Name,
+            junctionBefore, wantedJunctionName));
+        continue;
+    }
+
     var ruleCount = 0;
     try { ruleCount = manager.GetNumberOfRules(wantedGroup); }
     catch (Exception) { ruleCount = 0; }
@@ -602,7 +750,8 @@ foreach (var type in typesToChange)
     {
         findings.Add(string.Format("'{0}' has NO {1} rule, so there is nothing to {2}. A rule has to "
             + "exist before it can be changed - mode add makes one.", type.Name, wantedGroupName,
-            wantedMode == "size" ? "resize" : "point elsewhere"));
+            wantedMode == "size" ? "resize" : removes ? "remove" : moves ? "move"
+                : "point elsewhere"));
         continue;
     }
 
@@ -614,6 +763,22 @@ foreach (var type in typesToChange)
                 wantedGroupName, ruleIndex)
             : string.Format("'{0}' has {1} {2} rule(s), so rule {3} is not one of them",
                 type.Name, ruleCount, wantedGroupName, ruleIndex));
+        continue;
+    }
+    if (moves && !positionFits(wantedMode, toIndex, ruleCount))
+    {
+        findings.Add(string.Format("'{0}' has {1} {2} rule(s), so a rule can move to position 0 "
+            + "(the top) to {3} (the bottom), and {4} is not one of them", type.Name, ruleCount,
+            wantedGroupName, ruleCount - 1, toIndex));
+        continue;
+    }
+    // THE LAST SEGMENT IS NEVER REMOVED. A pipe or duct type with no segment
+    // rule cannot be drawn at all; point it at another segment instead.
+    if (removes && ruleCount == 1 && wantedGroup == RoutingPreferenceRuleGroupType.Segments)
+    {
+        findings.Add(string.Format("'{0}' has one Segments rule, and a type with none cannot be "
+            + "drawn. Nothing was removed - point it at another segment (mode swap) instead.",
+            type.Name));
         continue;
     }
 
@@ -725,7 +890,13 @@ foreach (var type in typesToChange)
             continue;
         }
     }
-    else if (old.MEPPartId != null && old.MEPPartId.Equals(partWanted)
+    else if (moves && toIndex == ruleIndex)
+    {
+        alreadyCorrect.Add(string.Format("'{0}' {1} rule {2}, '{3}', is already at position {2}",
+            type.Name, wantedGroupName, ruleIndex, oldName));
+        continue;
+    }
+    else if (!removes && !moves && old.MEPPartId != null && old.MEPPartId.Equals(partWanted)
         && (newRange == null || (oldRange != null && sameSize(oldRange[0], newRange[0])
             && sameSize(oldRange[1], newRange[1]))))
     {
@@ -807,11 +978,20 @@ foreach (var type in typesToChange)
         }
         catch (Exception) { }
     }
-    if (!adds && criteriaSeen > sizeCriteriaSeen)
+    if (!adds && !removes && criteriaSeen > sizeCriteriaSeen)
     {
         findings.Add(string.Format("'{0}' {1} rule {2} had {3} criterion(s) that are not size "
             + "windows and could NOT be carried across - check the rule in Revit",
             type.Name, wantedGroupName, ruleIndex, criteriaSeen - sizeCriteriaSeen));
+    }
+
+    // A REMOVE READS BACK BY WHAT MOVES UP: the rule below the one removed
+    // should then stand at its index. None below, and the count alone says it.
+    var partBelowId = ElementId.InvalidElementId;
+    if (removes && ruleIndex + 1 < ruleCount)
+    {
+        try { partBelowId = manager.GetRule(wantedGroup, ruleIndex + 1).MEPPartId; }
+        catch (Exception) { partBelowId = ElementId.InvalidElementId; }
     }
 
     var rebuilt = new RoutingPreferenceRule(partWanted, old != null && !adds ? old.Description : "");
@@ -820,10 +1000,17 @@ foreach (var type in typesToChange)
     // THE CHANGE, IN A SUBTRANSACTION OF ITS OWN. See the header - a refusal
     // after RemoveRule must not leave the rule removed, and a refused add
     // must not leave a rule behind. An add removes nothing first.
-    var rulesWanted = rulesExpected(ruleCount, adds);
+    var rulesWanted = rulesExpected(ruleCount, wantedMode);
     var doing = adds
         ? string.Format("a new rule for '{0}' at position {1}", partWantedName, ruleIndex)
+        : removes ? string.Format("removing rule {0}", ruleIndex)
+        : moves ? string.Format("moving rule {0} to position {1}", ruleIndex, toIndex)
         : string.Format("rule {0}", ruleIndex);
+    // Where the rule stands afterwards, and how many rules sit in the group
+    // between the remove and the add - the number below which the
+    // three-argument AddRule is handed an index.
+    var placeAt = moves ? toIndex : ruleIndex;
+    var rulesBetween = adds ? ruleCount : ruleCount - 1;
     string notSwapped = null;
     using (var swap = new SubTransaction(doc))
     {
@@ -831,29 +1018,40 @@ foreach (var type in typesToChange)
         {
             swap.Start();
             if (!adds) manager.RemoveRule(wantedGroup, ruleIndex);
-            // BELOW THE LAST, THE TWO-ARGUMENT CALL, which appends. An ADD
-            // never hands the three-argument call an index equal to the number
-            // of rules. A swap or size change of the LAST rule does - after
-            // RemoveRule the count is one less - as version 2 did. Whether its
-            // proof touched a last rule is not recorded; Group SU's SU2 and
-            // SU11, each on rule 0 of a one-rule group, measure it.
-            if (!adds || ruleIndex < ruleCount) manager.AddRule(wantedGroup, rebuilt, ruleIndex);
-            else manager.AddRule(wantedGroup, rebuilt);
+            // BELOW THE LAST, THE TWO-ARGUMENT CALL, which appends - for every
+            // job, so the three-argument call is never handed an index equal
+            // to the number of rules, which nothing here has measured. (Version
+            // 2 did hand it that, rebuilding a group's last rule.) A remove adds
+            // nothing back.
+            if (!removes)
+            {
+                if (placeAt < rulesBetween) manager.AddRule(wantedGroup, rebuilt, placeAt);
+                else manager.AddRule(wantedGroup, rebuilt);
+            }
 
             // READ BACK, BEFORE IT IS KEPT: the part at the index, how many
             // rules the group holds, and the range when one was asked for.
             RoutingPreferenceRule after = null;
-            try { after = manager.GetRule(wantedGroup, ruleIndex); }
-            catch (Exception) { after = null; }
+            if (!removes || ruleIndex < ruleCount - 1)
+            {
+                try { after = manager.GetRule(wantedGroup, placeAt); }
+                catch (Exception) { after = null; }
+            }
             var rulesAfter = -1;
             try { rulesAfter = manager.GetNumberOfRules(wantedGroup); }
             catch (Exception) { rulesAfter = -1; }
-            var pointsAtWanted = after != null && after.MEPPartId != null
-                && after.MEPPartId.Equals(partWanted);
+            // A remove: what was below now stands at the index, or nothing
+            // was below. Everything else: the part asked for, at its place.
+            var pointsAtWanted = removes
+                ? (ruleIndex >= ruleCount - 1
+                    || (after != null && after.MEPPartId != null && after.MEPPartId.Equals(partBelowId)))
+                : after != null && after.MEPPartId != null && after.MEPPartId.Equals(partWanted);
             var rangeAfter = after == null ? null : rangeOf(after);
-            var rangeAsAsked = newRange == null
-                || (rangeAfter != null && sameSize(rangeAfter[0], newRange[0])
-                    && sameSize(rangeAfter[1], newRange[1]));
+            // A move carries the rule's range, and is read for it.
+            var rangeKept = moves ? oldRange : newRange;
+            var rangeAsAsked = removes || rangeKept == null
+                || (rangeAfter != null && sameSize(rangeAfter[0], rangeKept[0])
+                    && sameSize(rangeAfter[1], rangeKept[1]));
             var readsAsAsked = pointsAtWanted && rangeAsAsked;
 
             if (swapHeld(rulesWanted, rulesAfter, readsAsAsked))
@@ -872,13 +1070,14 @@ foreach (var type in typesToChange)
                         ? string.Format("did not read back as '{0}' - Revit took the call without "
                             + "complaint and the rule did not point there", partWantedName)
                         : string.Format("read back with the size range {0} where {1} was asked for",
-                            rangeText(rangeAfter), rangeText(newRange));
+                            rangeText(rangeAfter), rangeText(rangeKept));
             }
         }
         catch (Exception error)
         {
             if (swap.HasStarted() && !swap.HasEnded()) swap.RollBack();
-            notSwapped = (adds ? "could not be added: " : "could not be rebuilt: ") + error.Message;
+            notSwapped = (adds ? "could not be added: " : removes ? "could not be removed: "
+                : "could not be rebuilt: ") + error.Message;
         }
     }
 
@@ -934,7 +1133,22 @@ foreach (var type in typesToChange)
 
     rulesChanged++;
     if (newRange != null) rangesSet++;
-    if (adds)
+    if (removes)
+    {
+        findings.Add(string.Format("'{0}' {1}: removed rule {2}, '{3}' ({4}); the group now holds {5} "
+            + "rule(s)", type.Name, wantedGroupName, ruleIndex, oldName, rangeText(oldRange), rulesWanted));
+        if (rulesWanted == 0)
+        {
+            findings.Add(string.Format("'{0}' now has NO {1} rule, so that type will place no {1} part "
+                + "at all.", type.Name, wantedGroupName));
+        }
+    }
+    else if (moves)
+    {
+        findings.Add(string.Format("'{0}' {1}: moved '{2}' ({3}) from position {4} to {5}", type.Name,
+            wantedGroupName, oldName, rangeText(oldRange), ruleIndex, toIndex));
+    }
+    else if (adds)
     {
         findings.Add(string.Format("'{0}' {1}: added '{2}' at position {3} for {4}; the group now "
             + "holds {5} rule(s)", type.Name, wantedGroupName, partWantedName, ruleIndex,
@@ -961,7 +1175,8 @@ foreach (var type in typesToChange)
 
 findings.Insert(0, string.Format("{0} rule(s) {1} across {2} type(s) examined; {3} already "
     + "correct, {4} unverified, {5} thing(s) with no routing preferences",
-    rulesChanged, adds ? "added" : "changed", typesTouched, alreadyCorrect.Count, unverified.Count,
+    rulesChanged, adds ? "added" : removes ? "removed" : moves ? "moved"
+        : setsJunction ? "set" : "changed", typesTouched, alreadyCorrect.Count, unverified.Count,
     notRoutable.Count));
 
 if (rulesChanged > 0)
