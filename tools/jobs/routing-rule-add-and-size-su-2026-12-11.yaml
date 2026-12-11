@@ -30,11 +30,15 @@
 # WHY allowOverlap IS IN THE POSITIVE AND NOT THE NEGATIVE. Each leg is rolled
 # back, so the positive cannot lean on the grooved elbow being set to 65 - 300
 # first - it still covers every size when this runs. The positive therefore
-# asks for the overlap in words; the negative is the same call without it, and
-# must be refused for the overlap (row 5b-2227's "refuse an overlapping range
-# unless asked"). The negative asks 15 - 80, not 15 - 50: it overlaps the
-# grooved rule whether that rule still covers every size or was already set
-# to 65 - 300 by hand, so it is refused either way. The real order - grooved to 65 - 300, then threaded added
+# asks for the overlap in words.
+#
+# THE NEGATIVE IS A RANGE THAT IS NOT ONE - 80 to 15 (run 2026-12-11). It was
+# 15 - 80 without allowOverlap, refused for the overlap; that refusal held, but
+# it is reached only after the type is examined, so the negative came back
+# typesTouched 1 and batch-prove called it NEG NOT EMPTY. A minimum above the
+# maximum is refused before any type is read - typesTouched 0, rulesChanged 0.
+# The overlap refusal stays proved by the same run's record, kept beside it
+# (Group SU, SU1). The real order - grooved to 65 - 300, then threaded added
 # above it, with no overlap at all - is Group SU's Part B, kept, once the card
 # is PROVEN.
 #
@@ -50,20 +54,21 @@ defaults:
 
 jobs:
   # SU1 - THE PROOF. Add the threaded elbow at the top of the Elbows group of
-  # the one pipe type, 15 - 50 mm. Negative: the same without allowOverlap,
-  # refused because the grooved rule already covers those sizes.
+  # the one pipe type, 15 - 50 mm. Negative: the same with 80 to 15, refused
+  # before any type is examined - a range that covers no size.
   - fragment: set-routing-preference
     setup: [select-types, set-selection]
     expect: rulesChanged
     setup-set: {categories: "Pipes", familyNameContains: "Pipe Types", typeNameContains: "Threaded-Grooved"}
     negative-setup-set: {categories: "Pipes", familyNameContains: "Pipe Types", typeNameContains: "Threaded-Grooved"}
     set: {mode: "add", group: "Elbows", partName: "TRG_PFT_Elbow_Threaded: Standard", ruleIndex: 0, minSize: "15", maxSize: "50", allowOverlap: "true"}
-    negative-set: {mode: "add", group: "Elbows", partName: "TRG_PFT_Elbow_Threaded: Standard", ruleIndex: 0, minSize: "15", maxSize: "80", allowOverlap: "false"}
+    negative-set: {mode: "add", group: "Elbows", partName: "TRG_PFT_Elbow_Threaded: Standard", ruleIndex: 0, minSize: "80", maxSize: "15", allowOverlap: "false"}
     note: >
       READ THE BINDING NOTE: "elements from set-selection (1)" - one pipe type.
       Positive: rulesChanged 1, "added 'TRG_PFT_Elbow_Threaded: Standard' at
-      position 0 for 15 - 50 mm; the group now holds 2 rule(s)". Negative:
-      rulesChanged 0, a finding "rule 0, 'TRG_PFT_Elbow_Grooved: ...', covers
-      ... and 15 - 80 mm overlaps it. Nothing was changed for this type".
+      position 0 for 15 - 50 mm; the group now holds 3 rule(s)" (the saved
+      copy already holds threaded 15 - 65 below grooved 65 - 600). Negative:
+      rulesChanged 0, typesTouched 0, "The size range asked for is not one:
+      its minimum, 80 mm, is larger than its maximum, 15 mm".
       If the negative comes back with a different refusal - the part not
       found, the type not found - the arrangement is wrong, not the card.
