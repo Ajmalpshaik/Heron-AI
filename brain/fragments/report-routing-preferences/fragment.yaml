@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,11 +9,23 @@ semantic-identity: "which fitting this pipe or duct type will insert, and at whi
 kind: action
 domain: revit.mep
 capability: REPORT_ROUTING_PREFERENCES
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
 
 purpose: >
+  **VERSION 2 (2026-12-11, issue #1995, row 5b-2237 - DRAFT, NOT RUN IN
+  REVIT).** So that every change SET_ROUTING_PREFERENCE version 3 makes can be
+  read back: each rule is numbered as that card's `ruleIndex` counts (0 is the
+  top row); a rule with several size windows shows them all, where version 1
+  showed only the last; the type's Preferred Junction Type (Tee or Tap) is
+  read; a gap between two rules' ranges is named, as the range outside them
+  was; and MechanicalJoints is called Flange, as the Routing Preferences
+  dialog calls it (row 5b-2237, issue #1994). Still READ - it opens no
+  transaction - so as a DRAFT it still runs. Version 1's proof below is the
+  record of the code before; its summary line read `MechanicalJoints=` where
+  this writes `Flange=`. NEEDS-CHECKING Group SU owes the run.
+
   Reads the routing preferences table off a pipe or duct TYPE - which elbow,
   tee, cross, transition, union and cap Revit will insert, and at which sizes.
   The answer to *"why did it put THAT fitting in"*. It changes nothing.

@@ -1946,3 +1946,7 @@ Step 6 is finished, and not before. At that point:
 ## Group ST - ADD_FAMILY_CONNECTOR version 11 refuses, not throws, Revit's own refusal, two openings, an off-centre ring and a tie Revit will not make - BUILT, NOT RUN IN REVIT (2026-12-09)
 
 **Its own file:** [`needs-checking/group-st.md`](needs-checking/group-st.md)
+
+## Group SU - SET_ROUTING_PREFERENCE version 3 adds a rule and sets a rule's size range - BUILT, NOT RUN IN REVIT (2026-12-11)
+
+**Its own file:** [`needs-checking/group-su.md`](needs-checking/group-su.md)

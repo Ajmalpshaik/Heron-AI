@@ -101,6 +101,21 @@ on the code as it stood both rules are missing and the section's checks fail
 rather than the build. That RevitFragment.cs asks both, where, is
 tests/test_chain_expectation.py's to read; none of it has run in Revit
 (NEEDS-CHECKING Group NT).
+
+SET_ROUTING_PREFERENCE VERSION 3, 2026-12-11 - rows 5b-2227 and 5b-2228. The
+card adds a rule and sets a rule's size range. Its rules for what is typed -
+the job, the group word (Flange for MechanicalJoints), a size in mm or All, a
+range whose minimum is above its maximum, two ranges that overlap, a position
+that is there, the count a group should hold after an add - sit in the same
+marked block, and the host's RoutingRules section asks each with the field
+build's values (15 - 50 against 65 - 300). They are missing from version 2's
+block, so on that code the section fails rather than the build (measured
+2026-12-11). `routing_part` reads that every rule change - remove, insert,
+append - sits between the SubTransaction's Start and Commit, that an add
+removes nothing first, that Commit stands under the count AND the range read
+back and its own answer is checked, and that an add with no range and an
+overlap are refused before anything is changed. None of it has run in Revit
+(NEEDS-CHECKING Group SU).
 """
 
 import io
@@ -499,6 +514,25 @@ PART_NAMES_START = "// ---- PART NAMES"
 PART_NAMES_END = "// ---- END PART NAMES"
 
 
+# SET_ROUTING_PREFERENCE version 3 (rows 5b-2227 and 5b-2228): the rules for
+# what a modeller types, each handed to the host as one method when the block
+# declares its lambda. (method, its signature, the lambda, the call.) The
+# parameters are a, b, c and d, as above, so they never meet a name the
+# block declares.
+VERSION_3_RULES = [
+    ("Mode", "string Mode(string a)", "modeOf", "modeOf(a)"),
+    ("GroupKey", "string GroupKey(string a)", "groupKeyOf", "groupKeyOf(a)"),
+    ("GroupLabel", "string GroupLabel(string a)", "groupLabelOf", "groupLabelOf(a)"),
+    ("Size", "double Size(string a)", "sizeOf", "sizeOf(a)"),
+    ("RangeProblem", "string RangeProblem(double a, double b)", "rangeProblem", "rangeProblem(a, b)"),
+    ("Overlap", "bool Overlap(double a, double b, double c, double d)", "rangesOverlap",
+     "rangesOverlap(a, b, c, d)"),
+    ("PositionFits", "bool PositionFits(string a, int b, int c)", "positionFits", "positionFits(a, b, c)"),
+    ("Expected", "int Expected(int a, string b)", "rulesExpected", "rulesExpected(a, b)"),
+    ("Junction", "string Junction(string a)", "junctionOf", "junctionOf(a)"),
+]
+
+
 def part_names_block():
     """The fragment's own lines between its two PART NAMES markers, or None.
 
@@ -535,6 +569,17 @@ def part_names_source(folder, block):
                 + block + "\n"
                 "            return swapHeld(a, b, c);\n"
                 "        }\n")
+    # VERSION 3'S RULES ONLY WHERE THE BLOCK HAS THEM (rows 5b-2227, 5b-2228),
+    # for the same reason: a block from version 2 still builds, and the host
+    # fails the version 3 checks one by one.
+    for wrapper, signature, lambda_name, call in VERSION_3_RULES:
+        if re.search(r"\b%s\s*=" % lambda_name, block):
+            held += ("\n"
+                     "        internal static %s\n"
+                     "        {\n" % signature
+                     + block + "\n"
+                     "            return %s;\n"
+                     "        }\n" % call)
     path = os.path.join(folder, "FragmentPartNames.cs")
     with io.open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(
@@ -610,8 +655,17 @@ def routing_part(block):
     found.append((min(order) >= 0 and order == sorted(order),
                   "the rule is removed and added again INSIDE a SubTransaction, "
                   "kept after both (row 5b-1549) - positions %s" % order))
-    found.append((code.count("manager.RemoveRule(") == 1 and code.count("manager.AddRule(") == 1,
-                  "and nowhere outside it"))
+    # VERSION 3 (rows 5b-2227, 5b-2228): ONE place still changes the rules,
+    # for all three jobs. An add removes nothing first, and appends with the
+    # two-argument AddRule below the last - so AddRule is written twice, and
+    # both, with the one RemoveRule, must sit between Start and Commit.
+    calls = [m.start() for m in re.finditer(r"manager\.(?:RemoveRule|AddRule)\(", code)]
+    found.append((code.count("manager.RemoveRule(") == 1 and code.count("manager.AddRule(") == 2
+                  and min(order) >= 0 and all(started < at < kept for at in calls),
+                  "and nowhere outside it - one RemoveRule and the two AddRule calls, all inside"))
+    found.append((re.search(r"if \(!adds\) manager\.RemoveRule\(wantedGroup, ruleIndex\);", code)
+                  is not None,
+                  "an add removes no rule first (row 5b-2227)"))
     found.append((re.search(r"else\s*\{\s*swap\.RollBack\(\);", code) is not None,
                   "a swap that does not read back as asked is rolled back"))
     # The review's point: the part at the index alone is not
@@ -619,11 +673,19 @@ def routing_part(block):
     # and nowhere else.
     found.append((re.search(r"rulesAfter = manager\.GetNumberOfRules\(wantedGroup\);", code)
                   is not None
-                  and re.search(r"if \(swapHeld\(ruleCount, rulesAfter, pointsAtWanted\)\)\s*\{"
-                                r"\s*swap\.Commit\(\);", code) is not None
-                  and code.count("swap.Commit();") == 1,
-                  "it is kept only when the group holds as many rules as before AND the "
-                  "rule points at the part (row 5b-1549)"))
+                  and re.search(r"var rulesWanted = rulesExpected\(ruleCount, wantedMode\);", code)
+                  is not None
+                  and re.search(r"var readsAsAsked = pointsAtWanted && rangeAsAsked;", code)
+                  is not None
+                  # version 3 keeps Commit's answer, to refuse a commit that
+                  # did not commit (second reading, 2026-12-11)
+                  and re.search(r"if \(swapHeld\(rulesWanted, rulesAfter, readsAsAsked\)\)\s*\{"
+                                r"\s*var kept = swap\.Commit\(\);\s*"
+                                r"if \(kept != TransactionStatus\.Committed\)", code) is not None
+                  and code.count("swap.Commit()") == 1,
+                  "it is kept only when the group holds as many rules as it should - one more "
+                  "after an add - AND the rule points at the part, with the range asked for "
+                  "(rows 5b-1549, 5b-2228)"))
     # "Put back" is read: after the rollback the rule is read again, a
     # mismatch throws - outside every try, so it leaves the fragment - and
     # only then is the type named as put back.
@@ -642,6 +704,19 @@ def routing_part(block):
                             r"if \(swap\.HasStarted\(\) && !swap\.HasEnded\(\)\) "
                             r"swap\.RollBack\(\);", code) is not None,
                   "and so is one Revit refuses by throwing"))
+
+    # VERSION 3's refusals come BEFORE anything is changed: a new rule with no
+    # range, and a range another rule already covers unless allowOverlap.
+    no_range = code.find("A new rule needs its size range")
+    loop_at = code.find("foreach (var type in typesToChange)")
+    found.append((no_range >= 0 and loop_at >= 0 and no_range < loop_at,
+                  "an add with no size range is refused before any type is touched (row 5b-2227)"))
+    overlap_at = code.find("if (newRange != null && !allowOverlap)")
+    found.append((overlap_at >= 0 and opened >= 0 and overlap_at < opened
+                  and re.search(r"if \(overlapSaid != null\)\s*\{.*?continue;\s*\}", code, re.S)
+                  is not None,
+                  "a range that overlaps another rule is refused before the SubTransaction, "
+                  "unless allowOverlap"))
     return found
 
 

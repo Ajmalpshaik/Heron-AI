@@ -20,6 +20,11 @@
 // THE SIZE WINDOW COMES FROM GetCriterion(i), NOT FROM A GetCriteria()
 // COLLECTION - that method exists on no release.
 //
+// VERSION 2 (2026-12-11, issue #1995, row 5b-2237). Each rule numbered as
+// SET_ROUTING_PREFERENCE's ruleIndex counts, 0 the top; every size window of a
+// rule, not the last alone; the type's Preferred Junction Type; a gap between
+// two rules' ranges; and Flange, the dialog's name, for MechanicalJoints.
+//
 // SIZES ARE INTERNAL FEET, MULTIPLIED BY 304.8. Plain arithmetic at the edge,
 // never a units API - that is the call that breaks at Revit 2021.
 
@@ -85,25 +90,38 @@ foreach (var type in typesToReport)
     findings.Add(string.Format("TYPE '{0}':", type.Name));
     var groupParts = new List<string>();
 
+    // THE PREFERRED JUNCTION TYPE (version 2) - Tee or Tap, a setting of the
+    // type that decides which of the Junctions rules Revit reaches for first.
+    var junctionSaid = "could not be read";
+    try { junctionSaid = manager.PreferredJunctionType.ToString(); }
+    catch (Exception) { junctionSaid = "could not be read"; }
+    findings.Add(string.Format("    Preferred junction type: {0}", junctionSaid));
+
     foreach (var group in groups)
     {
+        // THE DIALOG'S NAME (version 2, row 5b-2237): Revit's Routing
+        // Preferences dialog calls MechanicalJoints "Flange", and so does this.
+        var groupName = group == RoutingPreferenceRuleGroupType.MechanicalJoints ? "Flange" : group.ToString();
+
         var ruleCount = 0;
         try { ruleCount = manager.GetNumberOfRules(group); }
         catch (Exception) { ruleCount = 0; }
 
         if (ruleCount == 0)
         {
-            emptyGroups.Add(string.Format("'{0}' has NO {1} rule", type.Name, group));
+            emptyGroups.Add(string.Format("'{0}' has NO {1} rule", type.Name, groupName));
             findings.Add(string.Format("    {0,-22} NO RULE - this type cannot place a {1} at all",
-                group, group));
+                groupName, groupName));
             continue;
         }
 
         var lowestMm = double.MaxValue;
         var highestMm = double.MinValue;
         var sawSize = false;
+        var coversEverySize = false;
+        var windowsMm = new List<double[]>();
 
-        findings.Add(string.Format("    {0,-22} {1} rule(s):", group, ruleCount));
+        findings.Add(string.Format("    {0,-22} {1} rule(s):", groupName, ruleCount));
 
         for (var i = 0; i < ruleCount; i++)
         {
@@ -119,7 +137,7 @@ foreach (var type in typesToReport)
             {
                 partName = "<FAMILY NOT LOADED - the rule is fine, the family is gone>";
                 missingFamilies.Add(string.Format("'{0}' / {1} rule {2} points at a family that is "
-                    + "not in this project", type.Name, group, i + 1));
+                    + "not in this project", type.Name, groupName, i));
             }
             else
             {
@@ -128,8 +146,10 @@ foreach (var type in typesToReport)
                     : string.Format("{0}: {1}", partType.FamilyName, partType.Name);
             }
 
-            // The size window, through GetCriterion. See the header.
-            var window = "any size";
+            // EVERY size window, through GetCriterion (version 2 - version 1
+            // kept only the last of several). See the header. A rule with no
+            // size criterion covers every size.
+            var windows = new List<string>();
             try
             {
                 for (var c = 0; c < rule.NumberOfCriteria; c++)
@@ -139,7 +159,8 @@ foreach (var type in typesToReport)
 
                     var minMm = size.MinimumSize * 304.8;
                     var maxMm = size.MaximumSize * 304.8;
-                    window = string.Format("{0:0.#} to {1:0.#} mm", minMm, maxMm);
+                    windows.Add(string.Format("{0:0.#} to {1:0.#} mm", minMm, maxMm));
+                    windowsMm.Add(new[] { minMm, maxMm });
 
                     if (minMm < lowestMm) lowestMm = minMm;
                     if (maxMm > highestMm) highestMm = maxMm;
@@ -147,17 +168,37 @@ foreach (var type in typesToReport)
                 }
             }
             catch (Exception) { }
+            if (windows.Count == 0) coversEverySize = true;
+            var window = windows.Count == 0 ? "any size" : string.Join(" + ", windows.ToArray());
 
-            findings.Add(string.Format("        {0,-28} {1}", window, partName));
-            groupParts.Add(string.Format("{0}={1}", group, partName));
+            // THE POSITION IS SET_ROUTING_PREFERENCE'S ruleIndex (version 2):
+            // 0 is the top row, as the card that changes it counts.
+            findings.Add(string.Format("        rule {0}: {1,-28} {2}", i, window, partName));
+            groupParts.Add(string.Format("{0}={1}", groupName, partName));
         }
 
-        if (ruleCount == 0) groupParts.Add(string.Format("{0}=NONE", group));
+        if (ruleCount == 0) groupParts.Add(string.Format("{0}=NONE", groupName));
 
-        if (sawSize)
+        if (sawSize && !coversEverySize)
         {
             findings.Add(string.Format("        covered {0:0.#} to {1:0.#} mm - OUTSIDE this range "
                 + "Revit inserts NOTHING, with no warning", lowestMm, highestMm));
+
+            // A GAP BETWEEN TWO RULES is the same silence inside the range
+            // (version 2): a size no rule covers gets no part. The windows are
+            // walked in order of their minimum; half a millimetre is rounding.
+            windowsMm.Sort((a, b) => a[0].CompareTo(b[0]));
+            var reach = windowsMm[0][1];
+            for (var w = 1; w < windowsMm.Count; w++)
+            {
+                if (windowsMm[w][0] > reach + 0.5)
+                {
+                    findings.Add(string.Format("        GAP: no {0} rule covers {1:0.#} to {2:0.#} mm - "
+                        + "a size between gets no part. Fine where no pipe or duct comes in those "
+                        + "sizes; check the segment's size list", groupName, reach, windowsMm[w][0]));
+                }
+                if (windowsMm[w][1] > reach) reach = windowsMm[w][1];
+            }
         }
     }
 

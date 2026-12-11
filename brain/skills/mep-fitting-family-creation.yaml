@@ -384,14 +384,16 @@ purpose: |
   1. Load it into a scratch test project.
      -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
   2. Put it in the pipe or duct type's routing preferences.
-     -> REPORT_ROUTING_PREFERENCES (PROVEN) on the type FIRST: find the
-        rule in the fitting's group whose size window covers the table's
-        sizes - a size outside every rule gets no fitting, silently. Then
-        SET_ROUTING_PREFERENCE (PROVEN) points that EXISTING rule at the
-        fitting. It keeps that rule's size window as it was and never sets a
-        new one (row 5b-1550).
-     -> no Heron tool yet: when no rule's window covers the table's sizes,
-        the modeller sets the window by hand in Routing Preferences
+     -> REPORT_ROUTING_PREFERENCES (DRAFT, version 2 - a READ, so it runs)
+        on the type FIRST: find the rule in the fitting's group whose size
+        window covers the table's sizes - a size outside every rule gets no
+        fitting, silently. Each rule is numbered as ruleIndex counts.
+     -> SET_ROUTING_PREFERENCE (DRAFT, version 3 until NEEDS-CHECKING group
+        SU is run - refused in a chat until then, D-117) points that
+        EXISTING rule at the fitting (no mode), keeping its size window; or
+        adds a rule for the fitting with its own range (mode add), or sets a
+        rule's range (mode size) - rows 5b-2227, 5b-2228. Until it is
+        PROVEN, the modeller does these by hand in Routing Preferences
         (Edit Type), and REPORT_ROUTING_PREFERENCES reads it back.
      * Name the fitting "Family: Type": its type name alone is refused when
        two loaded families have a type of that name (version 2, rows 5b-1120

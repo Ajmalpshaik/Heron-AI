@@ -286,6 +286,7 @@ namespace Heron.BindingNote.TestHost
             NamedList();
             CommaList();
             Parts();
+            RoutingRules();
             TakenBack();
             StoppedPartWay();
             SetupFirst();
@@ -870,6 +871,165 @@ namespace Heron.BindingNote.TestHost
                   "a count that could not be read is not a count that held");
             Check(!held(3, 3, false),
                   "and the right count with the wrong part is still not kept");
+        }
+
+        /// <summary>
+        /// FRAGMENT-ISSUES rows 5b-2227 and 5b-2228, issue #1995:
+        /// SET_ROUTING_PREFERENCE version 3 adds a rule and sets a rule's size
+        /// range. What a modeller TYPES - the job, the group, a size, a range,
+        /// a position - is decided by plain-text rules in the fragment's PART
+        /// NAMES block, handed over the same way as the name rule above, and
+        /// asked here with the field build's own values: threaded 15 - 50 mm
+        /// above grooved 65 - 300 mm, the empty Flange row, a segment rule
+        /// taken to 300 mm.
+        ///
+        /// BY REFLECTION, for Parts' reason: built from a fragment with no
+        /// such rules - version 2 has none - the first check of each fails and
+        /// the rest fail as checks, never as a build error.
+        ///
+        /// WHAT THIS CANNOT SEE: what Revit does with the rule. That a rule is
+        /// added at the position, that its range reads back, and whether Revit
+        /// itself refuses an overlap, need a Revit - NEEDS-CHECKING Group SU.
+        /// </summary>
+        private static void RoutingRules()
+        {
+            Console.WriteLine();
+            Console.WriteLine("SET_ROUTING_PREFERENCE version 3 reads what is asked (rows 5b-2227, 5b-2228)");
+
+            var handed = Type.GetType("Heron.BindingNote.TestHost.FragmentPartNames");
+            Func<string, MethodInfo> rule = name => handed == null
+                ? null
+                : handed.GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static);
+
+            var mode = rule("Mode");
+            var groupKey = rule("GroupKey");
+            var groupLabel = rule("GroupLabel");
+            var size = rule("Size");
+            var rangeProblem = rule("RangeProblem");
+            var overlap = rule("Overlap");
+            var position = rule("PositionFits");
+            var expected = rule("Expected");
+            var junction = rule("Junction");
+            Check(junction != null,
+                  "the fragment's own rule for the junction type - Tee or Tap - was handed over too");
+            Check(mode != null && groupKey != null && groupLabel != null && size != null
+                  && rangeProblem != null && overlap != null && position != null && expected != null,
+                  "the fragment's own rules for the job, the group, a size, a range, an overlap, "
+                  + "a position and the rule count were handed over and compiled in");
+
+            Func<string, string> modeOf = said =>
+                mode == null ? "<missing>" : (string)mode.Invoke(null, new object[] { said });
+            Func<string, string> keyOf = said =>
+                groupKey == null ? "<missing>" : (string)groupKey.Invoke(null, new object[] { said });
+            Func<string, string> labelOf = key =>
+                groupLabel == null ? "<missing>" : (string)groupLabel.Invoke(null, new object[] { key });
+            Func<string, double> sizeOf = said =>
+                size == null ? -2 : (double)size.Invoke(null, new object[] { said });
+            Func<double, double, string> problemOf = (low, high) =>
+                rangeProblem == null ? "<missing>" : (string)rangeProblem.Invoke(null, new object[] { low, high });
+            Func<double, double, double, double, bool> overlaps = (lowA, highA, lowB, highB) =>
+                overlap != null && (bool)overlap.Invoke(null, new object[] { lowA, highA, lowB, highB });
+            Func<string, int, int, bool> fits = (job, at, count) =>
+                position != null && (bool)position.Invoke(null, new object[] { job, at, count });
+            Func<int, string, int> rulesAfter = (before, job) =>
+                expected == null ? -2 : (int)expected.Invoke(null, new object[] { before, job });
+            Func<string, string> junctionOf = said =>
+                junction == null ? "<missing>" : (string)junction.Invoke(null, new object[] { said });
+
+            // THE JOB. Empty is version 2's swap, so every caller that never
+            // says `mode` gets exactly what it got before.
+            Check(modeOf("") == "swap" && modeOf(null) == "swap" && modeOf("swap") == "swap",
+                  "no mode is swap - version 2's job, unchanged for every caller that never says one");
+            Check(modeOf("add") == "add" && modeOf(" Add ") == "add" && modeOf("insert") == "add",
+                  "add, in any capitals and spacing, is add");
+            Check(modeOf("size") == "size" && modeOf("range") == "size" && modeOf("Size Range") == "size",
+                  "size and range are the size job");
+            Check(modeOf("change") == null && modeOf("edit") == null,
+                  "a word that could mean the part or the range - change - is refused, as is one "
+                  + "that names no job");
+            Check(modeOf("remove") == "remove" && modeOf("Delete") == "remove",
+                  "remove and delete are the remove job");
+            Check(modeOf("move") == "move" && modeOf("reorder") == "move",
+                  "move and reorder are the move job");
+            Check(modeOf("junction") == "junction" && modeOf("Junction Type") == "junction"
+                  && modeOf("preferred junction type") == "junction",
+                  "the dialog's Preferred Junction Type is the junction job");
+
+            // THE GROUP, IN THE MODELLER'S WORDS (row 5b-2237's half for this card).
+            Check(keyOf("") == "Segments" && keyOf("Pipe Segments") == "Segments",
+                  "no group is Segments, as before, and the dialog's Pipe Segments is too");
+            Check(keyOf("Flange") == "MechanicalJoints" && keyOf("flanges") == "MechanicalJoints"
+                  && keyOf("MechanicalJoints") == "MechanicalJoints"
+                  && keyOf("Mechanical Joints") == "MechanicalJoints",
+                  "Flange, as Revit's dialog writes it, is the API's MechanicalJoints - and the API's "
+                  + "name still works");
+            Check(keyOf("Elbow") == "Elbows" && keyOf("unions") == "Unions" && keyOf("Cap") == "Caps",
+                  "singular or plural, capitals aside");
+            Check(keyOf("Tees") == null && keyOf("Undefined") == null,
+                  "a word that names no group, and Revit's placeholder, name nothing");
+            Check(labelOf("MechanicalJoints") == "Flange" && labelOf("Elbows") == "Elbows",
+                  "an answer calls that group Flange, and every other by its own name");
+
+            // A SIZE, AS TYPED.
+            Check(sizeOf("65") == 65 && sizeOf("65 mm") == 65 && sizeOf("65mm") == 65
+                  && sizeOf("DN65") == 65 && sizeOf(" dn 65 ") == 65,
+                  "65, 65 mm, 65mm and DN65 are all 65 millimetres");
+            Check(sizeOf("12.5") == 12.5,
+                  "a decimal point is read as one");
+            Check(double.IsNaN(sizeOf("")) && double.IsNaN(sizeOf(null)) && double.IsNaN(sizeOf("  ")),
+                  "nothing typed is not a size of 0 - it is a side not given");
+            Check(double.IsPositiveInfinity(sizeOf("All")) && double.IsPositiveInfinity(sizeOf("all")),
+                  "All is Revit's own range end, kept apart from any number");
+            Check(sizeOf("-50") == -1 && sizeOf("fifty") == -1 && sizeOf("50,5") == -1
+                  && sizeOf("1e3") == -1,
+                  "a negative number, a word, a comma and an exponent are refused as not sizes");
+
+            // A RANGE.
+            Check(problemOf(15, 50) == null && problemOf(65, 300) == null && problemOf(50, 50) == null,
+                  "15 - 50, 65 - 300 and a one-size 50 - 50 are ranges");
+            var backwards = problemOf(300, 65);
+            Check(backwards != null && backwards.IndexOf("300", StringComparison.Ordinal) >= 0
+                  && backwards.IndexOf("65", StringComparison.Ordinal) >= 0,
+                  "a minimum above its maximum is refused, naming both - got '" + backwards + "'");
+
+            // AN OVERLAP - the field build's own values.
+            Check(!overlaps(15, 50, 65, 300) && !overlaps(65, 300, 15, 50),
+                  "threaded 15 - 50 beside grooved 65 - 300 do not overlap, whichever is asked first");
+            Check(overlaps(15, 80, 65, 300) && overlaps(65, 300, 15, 80),
+                  "15 - 80 beside 65 - 300 overlaps, both ways round");
+            Check(overlaps(15, 50, 50, 65),
+                  "ranges that only touch overlap - both take 50 mm");
+            Check(overlaps(20, 40, 15, 300) && overlaps(15, 300, 20, 40),
+                  "a range inside another overlaps it");
+            Check(overlaps(15, 50, 15, 50),
+                  "and so does the same range twice");
+
+            // A POSITION.
+            Check(fits("add", 0, 0),
+                  "an empty group - the empty Flange row - takes a new rule at position 0");
+            Check(fits("add", 0, 1) && fits("add", 1, 1) && !fits("add", 2, 1) && !fits("add", -1, 1),
+                  "with one rule, an add goes above it (0) or below it (1), and nowhere else");
+            Check(fits("swap", 0, 1) && !fits("swap", 1, 1) && !fits("size", 1, 1) && !fits("size", 0, 0),
+                  "a swap or a size change takes only a rule that is there - never one past the last, "
+                  + "never in an empty group");
+
+            // THE COUNT A CHANGE IS KEPT ON.
+            Check(rulesAfter(1, "add") == 2 && rulesAfter(0, "add") == 1,
+                  "after an add the group should hold one rule more");
+            Check(rulesAfter(3, "swap") == 3 && rulesAfter(3, "size") == 3 && rulesAfter(3, "move") == 3,
+                  "after a swap, a size change or a move, as many as before");
+            Check(rulesAfter(2, "remove") == 1,
+                  "after a remove, one rule fewer");
+
+            // A MOVE'S DESTINATION is a rule that is there, as a swap's is.
+            Check(fits("move", 1, 2) && !fits("move", 2, 2) && fits("remove", 0, 1) && !fits("remove", 0, 0),
+                  "a move goes to a position that is there, and a remove takes a rule that is there");
+
+            // THE JUNCTION TYPE, as the dialog lists it.
+            Check(junctionOf("Tee") == "Tee" && junctionOf("tee") == "Tee" && junctionOf(" TAP ") == "Tap",
+                  "Tee and Tap, in any capitals, are the two junction types");
+            Check(junctionOf("") == null && junctionOf("Wye") == null && junctionOf("T") == null,
+                  "nothing, or a word that is neither, is refused rather than guessed");
         }
 
         /// <summary>
