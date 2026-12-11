@@ -1947,6 +1947,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-st.md`](needs-checking/group-st.md)
 
-## Group SU - SET_ROUTING_PREFERENCE version 3 adds a rule and sets a rule's size range - BUILT, NOT RUN IN REVIT (2026-12-11)
+## Group SU - SET_ROUTING_PREFERENCE version 3 adds a rule and sets a rule's size range - PART A RUN IN REVIT 2024 (2026-12-11), DRAFT until signed
 
 **Its own file:** [`needs-checking/group-su.md`](needs-checking/group-su.md)

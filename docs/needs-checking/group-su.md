@@ -6,7 +6,7 @@
 > reads it back into the register for every tool that reads the register, so a row here is seen
 > exactly as it was seen there.
 
-## Group SU - SET_ROUTING_PREFERENCE version 3 adds a rule and sets a rule's size range - BUILT, NOT RUN IN REVIT (2026-12-11)
+## Group SU - SET_ROUTING_PREFERENCE version 3 adds a rule and sets a rule's size range - PART A RUN IN REVIT 2024 (2026-12-11), DRAFT until signed
 
 **Tracked as GitHub issue [#1997](https://github.com/Ajmalpshaik/Heron-AI/issues/1997) since 2026-12-11** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -129,7 +129,37 @@ python mcp/client/heron_bridge_client.py release
 | **SU15** | **REPORT_ROUTING_PREFERENCES version 2** on the type, read only | Every rule numbered from 0, as `ruleIndex` counts; *Preferred junction type:* read; Flange where version 1 wrote MechanicalJoints; the dialog agrees row for row. A READ, so it runs as a DRAFT |
 | **SU4** | An add at position 1 (below the last, the two-argument `AddRule`), then position 3 | Positive: *"added ... at position 1 ... the group now holds 2 rule(s)"*, the threaded rule BELOW the grooved one. Negative: *"a new rule can go at position 0 (the top) to 1 (below the last), and 3 is not one of them"* |
 
+### The run - 2026-12-11, Revit 2024 session 30004, add-in 0.5.0.0, on `SU Routing Scratch`
+
+Part A was run on the scratch copy, opened by ACTIVATE_DOCUMENT while the owner's test project stayed open
+behind it with unsaved changes. Its file time, 10:30:06, was read before, after the switch and after the
+switch back: **unchanged** (row 5b-1851 not seen). Every leg was rolled back, and a REPORT afterwards read the
+copy exactly as SU0 did. Run records under `%TEMP%\heron-work\su\` (`su2.json` ... `su16.json`).
+
+**SU0 found the saved copy not as assumed above:** Segments one rule, 15 - 200 mm (not 6 - 200); Elbows
+**two** rules - grooved 65 - 600 at 0, threaded 15 - 65 at 1, set by hand already; Junctions, Crosses,
+Transitions, Unions and Caps one rule each at All; no Flange rule; preferred junction type Tee.
+
+| ID | What ran | Came back |
+|---|---|---|
+| SU1 | job file; add threaded elbow at 0, 15 - 50, allowOverlap. Negative first run: 15 - 80, no allowOverlap | added at 0, group holds 3 rules; negative refused for the overlap with grooved 65 - 600 - but typesTouched 1, so batch-prove said NEG NOT EMPTY |
+| SU1 again | the same positive; negative 80 to 15 (the job file now) | **PASS**: negative refused before any type, typesTouched 0 - the draft's only gap is "no second route", as version 2's signed proof |
+| SU2 | Segments max 300; neg. max 5 | 15 - 200 -> 15 - 300; neg. refused, min 15 > max 5 |
+| SU3 | Elbows rule 0 to 65 - 300; neg. 300 - 65 | **refused** for the overlap: threaded rule 1 ends at 65, the grooved would start at 65 - one size covered by both. Run again with allowOverlap: 65 - 600 -> 65 - 300; neg. refused |
+| SU4 | add at 1; neg. at 3 | added at 1, 3 rules; neg. refused, "position 0 (the top) to 2 (below the last)" |
+| SU11 | v2 swap rule 0 to threaded; neg. `TRG_PFT_Elbow` | swapped, 1 window carried; neg. "3 name(s) came close" |
+| SU12 | remove Elbows rule 0; neg. the only Segments rule | removed, 1 rule left; neg. refused |
+| SU13 | **move Elbows 1 -> 0** (Junctions holds one rule here); neg. toIndex 5 | moved, range carried; neg. "position 0 (the top) to 1 (the bottom)" |
+| SU14 | junction Tap; neg. Wye | Tee -> Tap; neg. "Tee or Tap" |
+| SU15 | REPORT version 2 | numbering, Flange, junction type right - but **an All rule printed as -3048...e29 to 3048...e29 mm** with a false "OUTSIDE this range" warning. Fixed in the pull request after #1998 (still version 2); SU15 is read again on it |
+| SU16 | *added*: Unions rule 0, All -> 65 - 300 (what Part B keeps); neg. rule 1 | All -> 65 - 300; neg. "1 Unions rule(s)" |
+
 ### Part B - the owner's changes, kept - only after the card is PROVEN
+
+**Read REPORT_ROUTING_PREFERENCES on the open test project first** - it holds changes the saved copy does
+not, so its rules may differ from SU0's. On the saved copy, Elbows already has threaded 15 - 65 at rule 1, so
+SU6 there is three steps and adds nothing: *size* rule 1 to max 50 (15 - 50), *size* rule 0 to 65 - 300, then
+*move* rule 1 to 0. Unions and Caps are All: narrow the grooved rule first, or the add is refused for the overlap.
 
 **Promotion waits on SU1 to SU4 and SU11 to SU15 all holding** - SU1 alone proves only the add; the size, swap, remove, move and junction jobs would be made usable in a chat on it. Once they hold and SU1's draft is signed, a session promotes the card in a small pull request, the owner merges it and the
 Heron folder is brought up to date ([D-213](../decisions/D-213.md)'s checks first). Revit can stay open. Then,

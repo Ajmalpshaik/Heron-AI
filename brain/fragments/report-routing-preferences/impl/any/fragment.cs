@@ -24,6 +24,8 @@
 // SET_ROUTING_PREFERENCE's ruleIndex counts, 0 the top; every size window of a
 // rule, not the last alone; the type's Preferred Junction Type; a gap between
 // two rules' ranges; and Flange, the dialog's name, for MechanicalJoints.
+// Still version 2, before any proof (the Group SU run, 2026-12-11): a rule at
+// Revit's own All reads "All", not +/-3048...e29 mm, and is not warned about.
 //
 // SIZES ARE INTERNAL FEET, MULTIPLIED BY 304.8. Plain arithmetic at the edge,
 // never a units API - that is the call that breaks at Revit 2021.
@@ -53,6 +55,18 @@ var groups = new List<RoutingPreferenceRuleGroupType>
     RoutingPreferenceRuleGroupType.MechanicalJoints,
     RoutingPreferenceRuleGroupType.Caps,
 };
+
+// REVIT'S OWN "ALL" (version 2, the Group SU run on 2026-12-11). A rule set to
+// All in the dialog holds Revit's bottom and top sizes, about 10^30 feet each
+// way, so it printed as -304800000000000000000000000000000 to 3048... mm with an
+// "OUTSIDE this range" warning that was never true. A side that is All's own is
+// written "All" - or "up to"/"and up" when only one side is - and a rule that is
+// All both ways covers every size. Read once; not readable, the numbers stand.
+PrimarySizeCriterion allSizes = null;
+try { allSizes = PrimarySizeCriterion.All(); }
+catch (Exception) { allSizes = null; }
+Func<double, double, bool> isAllSide = (sideFeet, allFeet) =>
+    Math.Abs(allFeet) > 1e6 && Math.Abs(sideFeet - allFeet) <= Math.Abs(allFeet) * 1e-6;
 
 // Dedupe to types: an instance resolves to its type, a type is used as-is.
 var seenTypes = new HashSet<ElementId>();
@@ -159,7 +173,17 @@ foreach (var type in typesToReport)
 
                     var minMm = size.MinimumSize * 304.8;
                     var maxMm = size.MaximumSize * 304.8;
-                    windows.Add(string.Format("{0:0.#} to {1:0.#} mm", minMm, maxMm));
+                    var lowIsAll = allSizes != null && isAllSide(size.MinimumSize, allSizes.MinimumSize);
+                    var highIsAll = allSizes != null && isAllSide(size.MaximumSize, allSizes.MaximumSize);
+                    if (lowIsAll && highIsAll)
+                    {
+                        windows.Add("All");
+                        coversEverySize = true;
+                        continue;
+                    }
+                    if (lowIsAll) windows.Add(string.Format("up to {0:0.#} mm", maxMm));
+                    else if (highIsAll) windows.Add(string.Format("{0:0.#} mm and up", minMm));
+                    else windows.Add(string.Format("{0:0.#} to {1:0.#} mm", minMm, maxMm));
                     windowsMm.Add(new[] { minMm, maxMm });
 
                     if (minMm < lowestMm) lowestMm = minMm;
@@ -179,10 +203,23 @@ foreach (var type in typesToReport)
 
         if (ruleCount == 0) groupParts.Add(string.Format("{0}=NONE", groupName));
 
+        // A side at All's own reaches every size that way - nothing is left
+        // outside on that side, so only the side that stops is named.
+        var lowestIsAll = allSizes != null && isAllSide(lowestMm / 304.8, allSizes.MinimumSize);
+        var highestIsAll = allSizes != null && isAllSide(highestMm / 304.8, allSizes.MaximumSize);
+        if (lowestIsAll && highestIsAll) coversEverySize = true;
+
         if (sawSize && !coversEverySize)
         {
-            findings.Add(string.Format("        covered {0:0.#} to {1:0.#} mm - OUTSIDE this range "
-                + "Revit inserts NOTHING, with no warning", lowestMm, highestMm));
+            if (lowestIsAll)
+                findings.Add(string.Format("        covered up to {0:0.#} mm - ABOVE this Revit inserts "
+                    + "NOTHING, with no warning", highestMm));
+            else if (highestIsAll)
+                findings.Add(string.Format("        covered from {0:0.#} mm up - BELOW this Revit inserts "
+                    + "NOTHING, with no warning", lowestMm));
+            else
+                findings.Add(string.Format("        covered {0:0.#} to {1:0.#} mm - OUTSIDE this range "
+                    + "Revit inserts NOTHING, with no warning", lowestMm, highestMm));
 
             // A GAP BETWEEN TWO RULES is the same silence inside the range
             // (version 2): a size no rule covers gets no part. The windows are
