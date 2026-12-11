@@ -1,7 +1,7 @@
-// NOT STANDALONE. Assumes `doc`, `elements`, `group`, `partName` and
-// `ruleIndex` are in scope; leaves `rulesChanged`, `typesTouched`,
-// `alreadyCorrect`, `nearMisses`, `notRoutable`, `unverified` and `findings`
-// behind.
+// NOT STANDALONE. Assumes `doc`, `elements`, `group`, `partName`,
+// `ruleIndex`, `mode`, `minSize`, `maxSize` and `allowOverlap` are in scope;
+// leaves `rulesChanged`, `typesTouched`, `alreadyCorrect`, `nearMisses`,
+// `notRoutable`, `unverified` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
 // changing several types is one undo entry.
@@ -18,9 +18,11 @@
 // with no error and no warning. Every criterion is read off the old rule
 // before it is removed, put back on the new one, and the count is reported.
 //
-// SIZES ARE NEVER CONVERTED. A criterion is read in Revit's internal feet and
-// handed straight back in internal feet, so no units call is made - which is
-// what keeps this clear of the 2021 units move.
+// A CARRIED SIZE IS NEVER CONVERTED. A criterion copied off the old rule is
+// read in Revit's internal feet and handed straight back in internal feet.
+// Version 3 adds sizes the CALLER types: those are millimetres, divided by
+// 304.8 once at the edge (D-20) - plain arithmetic, never a units call, so
+// the 2021 units move is still never touched.
 //
 // READ BACK, NEVER TRUST THE CALL. AddRule returns nothing. This said "and
 // throws nothing when the part is wrong for the group" until 2026-11-11; that
@@ -72,6 +74,52 @@
 // and each duct in CONVERT_TO_FLEX_DUCT: a type whose swap is refused is put
 // back and named, and the types already changed STAY changed. It is still one
 // Undo entry. Only a put-back that does not read as before stops everything.
+//
+// ===========================================================================
+// VERSION 3 (FRAGMENT-ISSUES 5b-2227 and 5b-2228, issue #1995).
+// ===========================================================================
+//
+// TWO MORE JOBS ON THE SAME RULES, chosen by `mode`:
+//   swap (or empty) - as before: point rule `ruleIndex` at `partName`. Sizes
+//                     may now be given with it; without them the old window
+//                     is carried, exactly as version 2 did.
+//   add             - a NEW rule for `partName` at position `ruleIndex`
+//                     (0 is the top; the number of rules puts it below the
+//                     last), with the size range `minSize` to `maxSize`. An
+//                     empty group takes one too - the empty Flange row of
+//                     row 5b-2227.
+//   size            - rule `ruleIndex` keeps its part and takes a new size
+//                     range. A side left empty keeps what the rule has, so
+//                     "maximum 300" on a 6 - 200 mm segment rule gives
+//                     6 - 300 mm (row 5b-2228).
+//
+// A SIZE IS MILLIMETRES - "65", "65 mm", "DN65" - OR THE WORD All. All on one
+// side is Revit's own bottom or top (PrimarySizeCriterion.All()); All on one
+// side with the other left empty is the whole range. What Revit's All()
+// reads as in numbers is not measured here, and nothing below depends on it.
+//
+// A NEW RULE'S RANGE IS NEVER GUESSED. Add needs both sides, or All: a rule
+// whose range Heron made up is the quiet failure in the header, inverted.
+//
+// TWO RULES IN ONE GROUP THAT COVER THE SAME SIZE ARE REFUSED unless
+// `allowOverlap` is true. Revit takes the upper rule where two cover a size,
+// so an overlap is sometimes meant - a narrow rule above an All rule - and
+// more often a range that was not thought about. Both ends count as inside
+// a range here, so 15 - 50 beside 50 - 65 is an overlap (both take 50 mm);
+// whether Revit counts the ends the same way is not measured. A rule with no
+// size criterion covers every size, so it overlaps anything.
+//
+// ONE PLACE CHANGES THE RULES, FOR ALL THREE JOBS. Add is the same
+// SubTransaction with no RemoveRule before the AddRule; size is a swap whose
+// part is the part the rule already has. The read-back asks for one rule MORE
+// after an add and as many as before otherwise, the part, and - when sizes
+// were given - the range. A refusal is put back and read again, as version 2.
+//
+// THE MODELLER'S NAMES, NOT THE API'S. Revit's Routing Preferences dialog
+// calls the group the API names MechanicalJoints "Flange"; it is taken by
+// either name and called Flange in every answer (row 5b-2237, issue #1994 -
+// REPORT_ROUTING_PREFERENCES still prints the API's name, and is not changed
+// here).
 
 var findings = new List<string>();
 var rulesChanged = 0;
@@ -81,8 +129,9 @@ var nearMisses = new List<string>();
 var notRoutable = new List<string>();
 var unverified = new List<string>();
 
-// WHICH GROUP. The caller says the word. Undefined is Revit's own placeholder
-// and is deliberately not offered - it names no rule anybody can mean.
+// WHICH GROUP. Undefined is Revit's own placeholder and is deliberately not
+// offered - it names no rule anybody can mean. The keys are the names
+// groupKeyOf answers with (version 3); the caller's word goes through it.
 var groupsByName = new Dictionary<string, RoutingPreferenceRuleGroupType>(
     StringComparer.OrdinalIgnoreCase)
 {
@@ -98,28 +147,6 @@ var groupsByName = new Dictionary<string, RoutingPreferenceRuleGroupType>(
 
 var proceed = true;
 
-// EMPTY MEANS SEGMENTS, because the material question is what this is for and
-// a caller who names no group means the one the type is made of.
-var wantedGroupName = (group ?? "").Trim();
-if (wantedGroupName.Length == 0) wantedGroupName = "Segments";
-
-var wantedGroup = RoutingPreferenceRuleGroupType.Segments;
-if (!groupsByName.TryGetValue(wantedGroupName, out wantedGroup))
-{
-    findings.Add(string.Format("'{0}' is not a routing preference group. It is one of: {1}",
-        wantedGroupName, string.Join(", ", groupsByName.Keys.ToArray())));
-    proceed = false;
-}
-
-var wantedName = (partName ?? "").Trim();
-if (proceed && wantedName.Length == 0)
-{
-    findings.Add("No part was named. This needs the segment or fitting to point the rule at - "
-        + "'Copper', 'Copper - K', an elbow family type - because there is no sensible default "
-        + "for what a type should be made of.");
-    proceed = false;
-}
-
 // THE PART, BY NAME. Segments are Segment elements; every other group points
 // at a loaded family symbol, and looking in the wrong collection is how a
 // perfectly real name comes back missing.
@@ -128,7 +155,9 @@ if (proceed && wantedName.Length == 0)
 // tests/test_binding_note.py compiles everything between this marker line and
 // END PART NAMES into Heron.BindingNote.TestHost and asks it row 5b-1120's own
 // names, beside the binder's rule - so the matching is tested with no Revit.
-// The rule for keeping a swap sits here too, for the same reason (5b-1549).
+// The rule for keeping a swap sits here too, for the same reason (5b-1549),
+// and since version 3 the rules for what is asked - the job, the group, a
+// size, a range, an overlap and a position (5b-2227, 5b-2228).
 // Keep both marker lines, and keep every Revit type out from between them.
 //
 // A name fits a part when it is the part's own name, or "Family: Type" for a
@@ -155,13 +184,240 @@ Func<IList<string>, IList<string>, string, List<int>> partsNamed = (families, na
     return fits;
 };
 
-// A swap is kept only when the group holds as many rules as before AND the
-// rule at the index points at the part asked for. The count is what catches a
-// rule that was removed and never added again while its neighbour happened to
-// point at the same part.
+// A change is kept only when the group holds as many rules as it should AND
+// the rule at the index reads as asked. The count is what catches a rule that
+// was removed and never added again while its neighbour happened to point at
+// the same part. Version 3 hands in the count it SHOULD hold - one more after
+// an add (rulesExpected) - and "reads as asked" takes the range as well when
+// one was given.
 Func<int, int, bool, bool> swapHeld = (rulesBefore, rulesAfter, pointsAtWanted) =>
     rulesAfter == rulesBefore && pointsAtWanted;
+
+// VERSION 3 - how many rules the group should hold afterwards: one more after
+// an add, as many as before after a swap or a size change.
+Func<int, bool, int> rulesExpected = (rulesBeforeChange, addsOne) =>
+    addsOne ? rulesBeforeChange + 1 : rulesBeforeChange;
+
+// VERSION 3 - WHICH JOB. Empty is swap, the job version 2 did, so a caller
+// that never says `mode` gets exactly what it got before. Anything else is
+// refused rather than guessed: "change" could mean the part or the range.
+Func<string, string> modeOf = said =>
+{
+    var word = (said ?? "").Trim().ToLowerInvariant();
+    if (word.Length == 0 || word == "swap" || word == "replace") return "swap";
+    if (word == "add" || word == "insert" || word == "add rule" || word == "new rule") return "add";
+    if (word == "size" || word == "sizes" || word == "range" || word == "size range"
+        || word == "resize") return "size";
+    return null;
+};
+
+// VERSION 3 - WHICH GROUP, in the modeller's words as well as the API's.
+// Spaces, dashes, underscores and capitals do not count; singular and plural
+// are both taken; Flange is MechanicalJoints (row 5b-2237). Empty means
+// Segments, as it always did. Null is a word that names no group.
+Func<string, string> groupKeyOf = said =>
+{
+    var squeezed = new string((said ?? "")
+        .Where(ch => !char.IsWhiteSpace(ch) && ch != '-' && ch != '_').ToArray()).ToLowerInvariant();
+    switch (squeezed)
+    {
+        case "": case "segments": case "segment": case "pipesegments": case "pipesegment":
+            return "Segments";
+        case "elbows": case "elbow": return "Elbows";
+        case "junctions": case "junction": return "Junctions";
+        case "crosses": case "cross": return "Crosses";
+        case "transitions": case "transition": return "Transitions";
+        case "unions": case "union": return "Unions";
+        case "flange": case "flanges": case "mechanicaljoints": case "mechanicaljoint":
+            return "MechanicalJoints";
+        case "caps": case "cap": return "Caps";
+        default: return null;
+    }
+};
+
+// The name an answer gives a group: the dialog's Flange for MechanicalJoints,
+// the group's own name for the rest.
+Func<string, string> groupLabelOf = key => key == "MechanicalJoints" ? "Flange" : key;
+
+// VERSION 3 - ONE SIDE OF A SIZE RANGE, AS TYPED, IN MILLIMETRES.
+// NaN: nothing typed. PositiveInfinity: the word All. -1: not a size - a
+// word, a negative number, a sum. "65", "65 mm", "65mm" and "DN65" are 65.
+// Numbers are read with a point for the decimal on every PC, never a comma.
+Func<string, double> sizeOf = said =>
+{
+    var text = (said ?? "").Trim();
+    if (text.Length == 0) return double.NaN;
+    if (string.Equals(text, "all", StringComparison.OrdinalIgnoreCase)) return double.PositiveInfinity;
+    if (text.StartsWith("DN", StringComparison.OrdinalIgnoreCase)) text = text.Substring(2).Trim();
+    if (text.EndsWith("mm", StringComparison.OrdinalIgnoreCase)) text = text.Substring(0, text.Length - 2).Trim();
+    double typedMm;
+    if (!double.TryParse(text, System.Globalization.NumberStyles.AllowDecimalPoint,
+            System.Globalization.CultureInfo.InvariantCulture, out typedMm)) return -1;
+    if (double.IsNaN(typedMm) || double.IsInfinity(typedMm) || typedMm < 0) return -1;
+    return typedMm;
+};
+
+// A size an answer can show: millimetres to one decimal, the point always a
+// point.
+Func<double, string> mmText = sizeMm =>
+    Math.Round(sizeMm, 1).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+// Two sizes that are the same once Revit has stored them. Both are read back
+// in the units they were written in, so the slack is for rounding alone.
+Func<double, double, bool> sameSize = (oneSize, otherSize) =>
+    Math.Abs(oneSize - otherSize)
+        <= 1e-6 * Math.Max(1.0, Math.Max(Math.Abs(oneSize), Math.Abs(otherSize)));
+
+// A range whose minimum is above its maximum covers no size at all. Null
+// when the range is sound, else what is wrong with it, in words.
+Func<double, double, string> rangeProblem = (lowMm, highMm) =>
+    lowMm > highMm && !sameSize(lowMm, highMm)
+        ? string.Format("its minimum, {0} mm, is larger than its maximum, {1} mm, so it would "
+            + "cover no size at all", mmText(lowMm), mmText(highMm))
+        : null;
+
+// Two ranges overlap when one size is inside both. Both ends count as inside
+// - see the header - so ranges that only touch overlap too.
+Func<double, double, double, double, bool> rangesOverlap = (firstLow, firstHigh, secondLow, secondHigh) =>
+    (firstLow < secondHigh || sameSize(firstLow, secondHigh))
+    && (secondLow < firstHigh || sameSize(secondLow, firstHigh));
+
+// Where a rule can be: an existing one, 0 to one less than the number of
+// rules, for a swap or a size change; for an add, 0 (the top) to the number
+// of rules (below the last).
+Func<string, int, int, bool> positionFits = (jobWord, position, rulesNow) =>
+    position >= 0 && (jobWord == "add" ? position <= rulesNow : position < rulesNow);
 // ---- END PART NAMES ---------------------------------------------------------
+
+// WHICH JOB (version 3).
+var wantedMode = modeOf(mode);
+if (wantedMode == null)
+{
+    findings.Add(string.Format("'{0}' is not one of the three things this does: swap (point a rule "
+        + "at another part - the default), add (a new rule with its size range) or size (a rule's "
+        + "size range). Nothing was changed.", (mode ?? "").Trim()));
+    proceed = false;
+    wantedMode = "swap";
+}
+var adds = wantedMode == "add";
+
+// WHICH GROUP. Empty means Segments, because the material question is what
+// this was first for and a caller who names no group means the one the type
+// is made of.
+var wantedGroupKey = groupKeyOf(group);
+var wantedGroupName = wantedGroupKey == null ? (group ?? "").Trim() : groupLabelOf(wantedGroupKey);
+var wantedGroup = RoutingPreferenceRuleGroupType.Segments;
+if (proceed && (wantedGroupKey == null || !groupsByName.TryGetValue(wantedGroupKey, out wantedGroup)))
+{
+    findings.Add(string.Format("'{0}' is not a routing preference group. It is one of: Segments, "
+        + "Elbows, Junctions, Crosses, Transitions, Unions, Flange, Caps", (group ?? "").Trim()));
+    proceed = false;
+}
+
+var wantedName = (partName ?? "").Trim();
+if (proceed && wantedMode != "size" && wantedName.Length == 0)
+{
+    findings.Add(adds
+        ? "No part was named. A new rule needs the segment or fitting it is for - 'Family: Type' for "
+            + "a fitting, the name alone for a segment."
+        : "No part was named. This needs the segment or fitting to point the rule at - "
+            + "'Copper', 'Copper - K', an elbow family type - because there is no sensible default "
+            + "for what a type should be made of.");
+    proceed = false;
+}
+if (proceed && wantedMode == "size" && wantedName.Length > 0)
+{
+    findings.Add(string.Format("mode size changes only a rule's size range and keeps its part, and "
+        + "'{0}' was named as well. Nothing was changed. To change the part and the range together, "
+        + "use mode swap with the sizes.", wantedName));
+    proceed = false;
+}
+
+// THE SIZES ASKED FOR (version 3), as typed - NaN for a side not given.
+var minAsked = sizeOf(minSize);
+var maxAsked = sizeOf(maxSize);
+if (proceed && (minAsked == -1 || maxAsked == -1))
+{
+    findings.Add(string.Format("'{0}' is not a size. A size is millimetres - 65, 65 mm or DN65 - or "
+        + "the word All. Nothing was changed.", minAsked == -1 ? (minSize ?? "").Trim() : (maxSize ?? "").Trim()));
+    proceed = false;
+}
+// All on one side and nothing on the other is the whole range.
+if (double.IsPositiveInfinity(minAsked) && double.IsNaN(maxAsked)) maxAsked = double.PositiveInfinity;
+if (double.IsPositiveInfinity(maxAsked) && double.IsNaN(minAsked)) minAsked = double.PositiveInfinity;
+var sizesGiven = !double.IsNaN(minAsked) || !double.IsNaN(maxAsked);
+
+if (proceed && adds && (double.IsNaN(minAsked) || double.IsNaN(maxAsked)))
+{
+    findings.Add("A new rule needs its size range: minSize and maxSize in millimetres, or All. Heron "
+        + "does not make one up - a size outside every rule's range gets no fitting at all, with no "
+        + "warning. Nothing was added.");
+    proceed = false;
+}
+if (proceed && wantedMode == "size" && !sizesGiven)
+{
+    findings.Add("mode size needs a size - minSize, maxSize or both, in millimetres, or All. A side "
+        + "left empty keeps what the rule has. Nothing was changed.");
+    proceed = false;
+}
+if (proceed && !double.IsNaN(minAsked) && !double.IsNaN(maxAsked)
+    && !double.IsInfinity(minAsked) && !double.IsInfinity(maxAsked))
+{
+    var typedProblem = rangeProblem(minAsked, maxAsked);
+    if (typedProblem != null)
+    {
+        findings.Add(string.Format("The size range asked for is not one: {0}. Nothing was changed.",
+            typedProblem));
+        proceed = false;
+    }
+}
+
+// REVIT'S OWN "ALL", read once, only where a side said All or a rule has no
+// size criterion and must be compared. Not readable is said, never guessed.
+PrimarySizeCriterion allSizes = null;
+try { allSizes = PrimarySizeCriterion.All(); }
+catch (Exception) { allSizes = null; }
+if (proceed && allSizes == null
+    && (double.IsPositiveInfinity(minAsked) || double.IsPositiveInfinity(maxAsked)))
+{
+    findings.Add("Revit's own 'All' size range could not be read, so a range with All in it cannot be "
+        + "written. Give both sizes in millimetres. Nothing was changed.");
+    proceed = false;
+}
+
+// A rule's range in internal feet: the span of its size criteria, or All's
+// when it has none - a rule with no size criterion covers every size. Null
+// only when it has none AND All cannot be read.
+Func<RoutingPreferenceRule, double[]> rangeOf = rule =>
+{
+    var found = false;
+    var low = 0.0;
+    var high = 0.0;
+    try
+    {
+        for (var c = 0; c < rule.NumberOfCriteria; c++)
+        {
+            var size = rule.GetCriterion(c) as PrimarySizeCriterion;
+            if (size == null) continue;
+            if (!found || size.MinimumSize < low) low = size.MinimumSize;
+            if (!found || size.MaximumSize > high) high = size.MaximumSize;
+            found = true;
+        }
+    }
+    catch (Exception) { }
+    if (found) return new[] { low, high };
+    return allSizes == null ? null : new[] { allSizes.MinimumSize, allSizes.MaximumSize };
+};
+
+// A range as an answer writes it: "All" where it is Revit's All, else
+// "15 - 50 mm". Feet in, millimetres out.
+Func<double[], string> rangeText = feet =>
+{
+    if (feet == null) return "an unreadable range";
+    if (allSizes != null && sameSize(feet[0], allSizes.MinimumSize) && sameSize(feet[1], allSizes.MaximumSize))
+        return "All";
+    return string.Format("{0} - {1} mm", mmText(feet[0] * 304.8), mmText(feet[1] * 304.8));
+};
 
 // A part the way Revit's type selector writes it: "Family: Type" for a
 // fitting, the name alone for a segment.
@@ -210,7 +466,7 @@ Func<int, string> leftOff = more => more == 0
         listLimit, more);
 
 Element wantedPart = null;
-if (proceed)
+if (proceed && wantedName.Length > 0)
 {
     var candidates = new List<Element>();
     try
@@ -287,7 +543,7 @@ if (proceed)
         var closeUnlisted = listParts(close);
 
         findings.Add(string.Format("No {0} part is called '{1}' in this project. {2}",
-            wantedGroup, wantedName,
+            wantedGroupName, wantedName,
             close.Count == 0
                 ? "Nothing came close either, so check the name in Manage > MEP Settings."
                 : string.Format("{0} name(s) came close. {1} - say which one is meant.",
@@ -321,6 +577,7 @@ if (proceed)
     }
 }
 
+var rangesSet = 0;
 foreach (var type in typesToChange)
 {
     RoutingPreferenceManager manager = null;
@@ -337,89 +594,224 @@ foreach (var type in typesToChange)
     try { ruleCount = manager.GetNumberOfRules(wantedGroup); }
     catch (Exception) { ruleCount = 0; }
 
-    // AN EMPTY GROUP IS NOT A RULE TO CHANGE. Adding one here would be
-    // inventing a rule nobody asked for, with a size window this fragment
-    // would have to guess - and guessing that window is the failure in the
-    // header.
-    if (ruleCount == 0)
+    // AN EMPTY GROUP IS NOT A RULE TO CHANGE. Pointing it elsewhere, or
+    // resizing it, would mean inventing a rule nobody asked for, with a size
+    // window this would have to guess. An ADD is asked for, with its range,
+    // and an empty group takes it (version 3).
+    if (ruleCount == 0 && !adds)
     {
-        findings.Add(string.Format("'{0}' has NO {1} rule, so there is nothing to point "
-            + "elsewhere. A rule has to exist before it can be changed.", type.Name, wantedGroup));
+        findings.Add(string.Format("'{0}' has NO {1} rule, so there is nothing to {2}. A rule has to "
+            + "exist before it can be changed - mode add makes one.", type.Name, wantedGroupName,
+            wantedMode == "size" ? "resize" : "point elsewhere"));
         continue;
     }
 
-    if (ruleIndex < 0 || ruleIndex >= ruleCount)
+    if (!positionFits(wantedMode, ruleIndex, ruleCount))
     {
-        findings.Add(string.Format("'{0}' has {1} {2} rule(s), so rule {3} is not one of them",
-            type.Name, ruleCount, wantedGroup, ruleIndex));
+        findings.Add(adds
+            ? string.Format("'{0}' has {1} {2} rule(s), so a new rule can go at position 0 (the top) "
+                + "to {1} (below the last), and {3} is not one of them", type.Name, ruleCount,
+                wantedGroupName, ruleIndex)
+            : string.Format("'{0}' has {1} {2} rule(s), so rule {3} is not one of them",
+                type.Name, ruleCount, wantedGroupName, ruleIndex));
         continue;
     }
 
+    // THE RULE AT THE INDEX, AS IT IS - the one a swap or a size change
+    // rebuilds, or the one an add pushes down. An add below the last has none.
     RoutingPreferenceRule old = null;
-    try { old = manager.GetRule(wantedGroup, ruleIndex); }
-    catch (Exception) { old = null; }
-
-    if (old == null)
+    if (ruleIndex < ruleCount)
     {
-        unverified.Add(string.Format("'{0}' {1} rule {2} could not be read at all",
-            type.Name, wantedGroup, ruleIndex));
-        continue;
+        try { old = manager.GetRule(wantedGroup, ruleIndex); }
+        catch (Exception) { old = null; }
+
+        if (old == null)
+        {
+            unverified.Add(string.Format("'{0}' {1} rule {2} could not be read at all",
+                type.Name, wantedGroupName, ruleIndex));
+            continue;
+        }
     }
 
     typesTouched++;
 
-    // ALREADY POINTING THERE IS NOT A CHANGE, and not a failure either (D-52).
-    if (old.MEPPartId != null && old.MEPPartId.Equals(wantedPart.Id))
+    var oldPartId = old != null ? old.MEPPartId : ElementId.InvalidElementId;
+    var oldName = old != null ? partLabel(doc.GetElement(oldPartId)) : "";
+    var oldRange = old != null ? rangeOf(old) : null;
+    var criteriaSeen = 0;
+    if (old != null)
     {
-        alreadyCorrect.Add(string.Format("'{0}' {1} rule {2} already uses '{3}'",
-            type.Name, wantedGroup, ruleIndex, partLabel(wantedPart)));
+        try { criteriaSeen = old.NumberOfCriteria; }
+        catch (Exception) { criteriaSeen = 0; }
+    }
+
+    // WHICH PART THE RULE WILL POINT AT. A size change keeps the rule's own.
+    var partWanted = wantedPart != null ? wantedPart.Id : oldPartId;
+    var partWantedName = wantedPart != null ? partLabel(wantedPart) : oldName;
+
+    // THE RANGE IT WILL COVER, in internal feet - only when sizes were given.
+    // A side left empty keeps the rule's own (a size change, or a swap with
+    // one side); a side that said All takes Revit's All.
+    double[] newRange = null;
+    if (sizesGiven)
+    {
+        if (!adds && oldRange == null && (double.IsNaN(minAsked) || double.IsNaN(maxAsked)))
+        {
+            findings.Add(string.Format("'{0}' {1} rule {2} has no size range that can be read, so the "
+                + "side left empty has nothing to keep. Give both sizes. Nothing was changed for this "
+                + "type.", type.Name, wantedGroupName, ruleIndex));
+            continue;
+        }
+        var low = double.IsNaN(minAsked) ? oldRange[0]
+            : double.IsPositiveInfinity(minAsked) ? allSizes.MinimumSize : minAsked / 304.8;
+        var high = double.IsNaN(maxAsked) ? oldRange[1]
+            : double.IsPositiveInfinity(maxAsked) ? allSizes.MaximumSize : maxAsked / 304.8;
+        var keptProblem = rangeProblem(low * 304.8, high * 304.8);
+        if (keptProblem != null)
+        {
+            findings.Add(string.Format("'{0}' {1} rule {2}: with the side kept from its range ({3}), "
+                + "{4}. Nothing was changed for this type.", type.Name, wantedGroupName, ruleIndex,
+                rangeText(oldRange), keptProblem));
+            continue;
+        }
+        newRange = new[] { low, high };
+    }
+
+    // ALREADY SO IS NOT A CHANGE, and not a failure either (D-52).
+    if (adds)
+    {
+        var sameRuleAt = -1;
+        for (var r = 0; r < ruleCount && sameRuleAt < 0; r++)
+        {
+            RoutingPreferenceRule existing = null;
+            try { existing = manager.GetRule(wantedGroup, r); }
+            catch (Exception) { existing = null; }
+            if (existing == null || existing.MEPPartId == null || !existing.MEPPartId.Equals(partWanted)) continue;
+            var existingRange = rangeOf(existing);
+            if (existingRange != null && sameSize(existingRange[0], newRange[0])
+                && sameSize(existingRange[1], newRange[1]))
+                sameRuleAt = r;
+        }
+        if (sameRuleAt >= 0)
+        {
+            alreadyCorrect.Add(string.Format("'{0}' {1} rule {2} already uses '{3}' for {4}, so no "
+                + "rule was added", type.Name, wantedGroupName, sameRuleAt, partWantedName,
+                rangeText(newRange)));
+            continue;
+        }
+    }
+    else if (old.MEPPartId != null && old.MEPPartId.Equals(partWanted)
+        && (newRange == null || (oldRange != null && sameSize(oldRange[0], newRange[0])
+            && sameSize(oldRange[1], newRange[1]))))
+    {
+        alreadyCorrect.Add(newRange == null
+            ? string.Format("'{0}' {1} rule {2} already uses '{3}'", type.Name, wantedGroupName,
+                ruleIndex, partWantedName)
+            : string.Format("'{0}' {1} rule {2} already uses '{3}' for {4}", type.Name,
+                wantedGroupName, ruleIndex, partWantedName, rangeText(newRange)));
         continue;
     }
 
-    var oldPartId = old.MEPPartId;
-    var oldName = partLabel(doc.GetElement(oldPartId));
-
-    // THE CRITERIA COME OFF FIRST. See the header - this is the whole reason
-    // the rule is rebuilt rather than replaced outright.
-    var criteria = new List<PrimarySizeCriterion>();
-    var criteriaSeen = 0;
-    try
+    // TWO RULES FOR ONE SIZE ARE REFUSED unless asked for (version 3). Every
+    // other rule in the group is compared - every rule, for an add.
+    if (newRange != null && !allowOverlap)
     {
-        criteriaSeen = old.NumberOfCriteria;
-        for (var c = 0; c < criteriaSeen; c++)
+        string overlapSaid = null;
+        for (var r = 0; r < ruleCount && overlapSaid == null; r++)
         {
-            var size = old.GetCriterion(c) as PrimarySizeCriterion;
-            if (size == null) continue;
-            criteria.Add(new PrimarySizeCriterion(size.MinimumSize, size.MaximumSize));
+            if (!adds && r == ruleIndex) continue;
+            RoutingPreferenceRule other = null;
+            try { other = manager.GetRule(wantedGroup, r); }
+            catch (Exception) { other = null; }
+            var otherRange = other == null ? null : rangeOf(other);
+            if (otherRange == null)
+            {
+                overlapSaid = string.Format("rule {0}'s size range could not be read, so whether it "
+                    + "covers the same sizes is not known", r);
+                continue;
+            }
+            if (rangesOverlap(newRange[0] * 304.8, newRange[1] * 304.8,
+                    otherRange[0] * 304.8, otherRange[1] * 304.8))
+                overlapSaid = string.Format("rule {0}, '{1}', covers {2}, and {3} overlaps it", r,
+                    partLabel(doc.GetElement(other.MEPPartId)), rangeText(otherRange),
+                    rangeText(newRange));
+        }
+        if (overlapSaid != null)
+        {
+            findings.Add(string.Format("'{0}' {1}: {2}. Nothing was changed for this type. Narrow one "
+                + "of the two ranges first, or say allowOverlap=true if two rules for those sizes are "
+                + "meant - Revit takes the upper rule where two cover a size.", type.Name,
+                wantedGroupName, overlapSaid));
+            continue;
         }
     }
-    catch (Exception) { }
+
+    // THE CRITERIA. With sizes given, the rule takes the ONE range asked for.
+    // Without, every criterion comes off the old rule first - see the header,
+    // this is the whole reason the rule is rebuilt rather than replaced.
+    var criteria = new List<PrimarySizeCriterion>();
+    if (newRange != null)
+    {
+        criteria.Add(new PrimarySizeCriterion(newRange[0], newRange[1]));
+    }
+    else
+    {
+        try
+        {
+            for (var c = 0; c < criteriaSeen; c++)
+            {
+                var size = old.GetCriterion(c) as PrimarySizeCriterion;
+                if (size == null) continue;
+                criteria.Add(new PrimarySizeCriterion(size.MinimumSize, size.MaximumSize));
+            }
+        }
+        catch (Exception) { }
+    }
 
     // A CRITERION THAT IS NOT A SIZE CANNOT BE COPIED, and saying so is the
     // difference between a carried rule and a quietly narrowed one.
-    if (criteriaSeen > criteria.Count)
+    var sizeCriteriaSeen = 0;
+    if (old != null)
+    {
+        try
+        {
+            for (var c = 0; c < criteriaSeen; c++)
+                if (old.GetCriterion(c) is PrimarySizeCriterion) sizeCriteriaSeen++;
+        }
+        catch (Exception) { }
+    }
+    if (criteriaSeen > sizeCriteriaSeen)
     {
         findings.Add(string.Format("'{0}' {1} rule {2} had {3} criterion(s) that are not size "
             + "windows and could NOT be carried across - check the rule in Revit",
-            type.Name, wantedGroup, ruleIndex, criteriaSeen - criteria.Count));
+            type.Name, wantedGroupName, ruleIndex, criteriaSeen - sizeCriteriaSeen));
     }
 
-    var rebuilt = new RoutingPreferenceRule(wantedPart.Id, old.Description);
+    var rebuilt = new RoutingPreferenceRule(partWanted, old != null && !adds ? old.Description : "");
     foreach (var criterion in criteria) rebuilt.AddCriterion(criterion);
 
-    // THE SWAP, IN A SUBTRANSACTION OF ITS OWN. See the header - a refusal
-    // after RemoveRule must not leave the rule removed.
+    // THE CHANGE, IN A SUBTRANSACTION OF ITS OWN. See the header - a refusal
+    // after RemoveRule must not leave the rule removed, and a refused add
+    // must not leave a rule behind. An add removes nothing first.
+    var rulesWanted = rulesExpected(ruleCount, adds);
+    var doing = adds
+        ? string.Format("a new rule for '{0}' at position {1}", partWantedName, ruleIndex)
+        : string.Format("rule {0}", ruleIndex);
     string notSwapped = null;
     using (var swap = new SubTransaction(doc))
     {
         try
         {
             swap.Start();
-            manager.RemoveRule(wantedGroup, ruleIndex);
-            manager.AddRule(wantedGroup, rebuilt, ruleIndex);
+            if (!adds) manager.RemoveRule(wantedGroup, ruleIndex);
+            // BELOW THE LAST, THE TWO-ARGUMENT CALL, which appends. Whether
+            // the three-argument call takes an index equal to the number of
+            // rules is not measured, and this does not lean on it.
+            if (!adds || ruleIndex < ruleCount) manager.AddRule(wantedGroup, rebuilt, ruleIndex);
+            else manager.AddRule(wantedGroup, rebuilt);
 
-            // READ BACK, BEFORE IT IS KEPT: the part at the index AND how many
-            // rules the group holds. See the header.
+            // READ BACK, BEFORE IT IS KEPT: the part at the index, how many
+            // rules the group holds, and the range when one was asked for.
             RoutingPreferenceRule after = null;
             try { after = manager.GetRule(wantedGroup, ruleIndex); }
             catch (Exception) { after = null; }
@@ -427,33 +819,43 @@ foreach (var type in typesToChange)
             try { rulesAfter = manager.GetNumberOfRules(wantedGroup); }
             catch (Exception) { rulesAfter = -1; }
             var pointsAtWanted = after != null && after.MEPPartId != null
-                && after.MEPPartId.Equals(wantedPart.Id);
+                && after.MEPPartId.Equals(partWanted);
+            var rangeAfter = after == null ? null : rangeOf(after);
+            var rangeAsAsked = newRange == null
+                || (rangeAfter != null && sameSize(rangeAfter[0], newRange[0])
+                    && sameSize(rangeAfter[1], newRange[1]));
+            var readsAsAsked = pointsAtWanted && rangeAsAsked;
 
-            if (swapHeld(ruleCount, rulesAfter, pointsAtWanted))
+            if (swapHeld(rulesWanted, rulesAfter, readsAsAsked))
             {
                 swap.Commit();
             }
             else
             {
                 swap.RollBack();
-                notSwapped = pointsAtWanted
-                    ? string.Format("left the group with {0} rule(s) where it had {1}",
-                        rulesAfter < 0 ? "an unreadable number of" : rulesAfter.ToString(), ruleCount)
-                    : string.Format("did not read back as '{0}' - Revit took the call without "
-                        + "complaint and the rule did not point there", partLabel(wantedPart));
+                notSwapped = rulesAfter != rulesWanted
+                    ? string.Format("left the group with {0} rule(s) where it should have had {1}",
+                        rulesAfter < 0 ? "an unreadable number of" : rulesAfter.ToString(), rulesWanted)
+                    : !pointsAtWanted
+                        ? string.Format("did not read back as '{0}' - Revit took the call without "
+                            + "complaint and the rule did not point there", partWantedName)
+                        : string.Format("read back with the size range {0} where {1} was asked for",
+                            rangeText(rangeAfter), rangeText(newRange));
             }
         }
         catch (Exception error)
         {
             if (swap.HasStarted() && !swap.HasEnded()) swap.RollBack();
-            notSwapped = "could not be rebuilt: " + error.Message;
+            notSwapped = (adds ? "could not be added: " : "could not be rebuilt: ") + error.Message;
         }
     }
 
     if (notSwapped != null)
     {
         // PUT BACK IS READ, NOT SAID ON TRUST. See the header. Outside every
-        // try on purpose: what is thrown here has to leave the fragment.
+        // try on purpose: what is thrown here has to leave the fragment. An
+        // add below the last had no rule at the index, so only the count is
+        // compared there.
         var rulesNow = -1;
         var partNow = ElementId.InvalidElementId;
         var criteriaNow = -1;
@@ -461,48 +863,88 @@ foreach (var type in typesToChange)
         {
             var managerNow = type.RoutingPreferenceManager;
             rulesNow = managerNow.GetNumberOfRules(wantedGroup);
-            var ruleNow = managerNow.GetRule(wantedGroup, ruleIndex);
-            partNow = ruleNow.MEPPartId;
-            criteriaNow = ruleNow.NumberOfCriteria;
+            if (ruleIndex < ruleCount)
+            {
+                var ruleNow = managerNow.GetRule(wantedGroup, ruleIndex);
+                partNow = ruleNow.MEPPartId;
+                criteriaNow = ruleNow.NumberOfCriteria;
+            }
         }
         catch (Exception) { }
 
-        var asBefore = rulesNow == ruleCount && partNow != null && partNow.Equals(oldPartId)
-            && criteriaNow == criteriaSeen;
+        var asBefore = rulesNow == ruleCount
+            && (ruleIndex >= ruleCount
+                || (partNow != null && partNow.Equals(oldPartId) && criteriaNow == criteriaSeen));
         if (!asBefore)
         {
-            throw new InvalidOperationException(string.Format("'{0}' {1} rule {2} {3}, and after "
-                + "that was taken back the rule does NOT read as it did before: {4} rule(s) where "
-                + "there were {5}, {6} criterion(s) where there were {7}, and it {8} '{9}'. Heron "
-                + "stopped here so that the whole job is rolled back - check the type's Routing "
-                + "Preferences in Revit before anything else is done to it.",
-                type.Name, wantedGroup, ruleIndex, notSwapped,
+            throw new InvalidOperationException(string.Format("'{0}' {1}: {2} {3}, and after that "
+                + "was taken back the group does NOT read as it did before: {4} rule(s) where there "
+                + "were {5}{6}. Heron stopped here so that the whole job is rolled back - check the "
+                + "type's Routing Preferences in Revit before anything else is done to it.",
+                type.Name, wantedGroupName, doing, notSwapped,
                 rulesNow < 0 ? "an unreadable number of" : rulesNow.ToString(), ruleCount,
-                criteriaNow < 0 ? "an unreadable number of" : criteriaNow.ToString(), criteriaSeen,
-                partNow != null && partNow.Equals(oldPartId) ? "still points at" : "no longer points at",
-                oldName));
+                ruleIndex >= ruleCount ? "" : string.Format(", and rule {0} has {1} criterion(s) where "
+                    + "it had {2} and {3} '{4}'", ruleIndex,
+                    criteriaNow < 0 ? "an unreadable number of" : criteriaNow.ToString(), criteriaSeen,
+                    partNow != null && partNow.Equals(oldPartId) ? "still points at" : "no longer points at",
+                    oldName)));
         }
 
-        unverified.Add(string.Format("'{0}' {1} rule {2} {3}. The rule was put back and read "
-            + "again: {4} rule(s), {5} size window(s), still pointing at '{6}', as before.",
-            type.Name, wantedGroup, ruleIndex, notSwapped, rulesNow, criteriaNow, oldName));
+        unverified.Add(ruleIndex < ruleCount
+            ? string.Format("'{0}' {1}: {2} {3}. The rule was put back and read again: {4} rule(s), "
+                + "{5} size window(s), still pointing at '{6}', as before.",
+                type.Name, wantedGroupName, doing, notSwapped, rulesNow, criteriaNow, oldName)
+            : string.Format("'{0}' {1}: {2} {3}. Nothing was left behind - the group was read again "
+                + "and holds {4} rule(s), as before.", type.Name, wantedGroupName, doing, notSwapped,
+                rulesNow));
         continue;
     }
 
     rulesChanged++;
-    findings.Add(string.Format("'{0}' {1} rule {2}: '{3}' -> '{4}', {5} size window(s) "
-        + "carried across", type.Name, wantedGroup, ruleIndex, oldName, partLabel(wantedPart),
-        criteria.Count));
+    if (newRange != null) rangesSet++;
+    if (adds)
+    {
+        findings.Add(string.Format("'{0}' {1}: added '{2}' at position {3} for {4}; the group now "
+            + "holds {5} rule(s)", type.Name, wantedGroupName, partWantedName, ruleIndex,
+            rangeText(newRange), rulesWanted));
+    }
+    else if (wantedMode == "size")
+    {
+        findings.Add(string.Format("'{0}' {1} rule {2}, '{3}': size range {4} -> {5}", type.Name,
+            wantedGroupName, ruleIndex, oldName, rangeText(oldRange), rangeText(newRange)));
+    }
+    else if (newRange != null)
+    {
+        findings.Add(string.Format("'{0}' {1} rule {2}: '{3}' -> '{4}', size range {5} -> {6}",
+            type.Name, wantedGroupName, ruleIndex, oldName, partWantedName, rangeText(oldRange),
+            rangeText(newRange)));
+    }
+    else
+    {
+        findings.Add(string.Format("'{0}' {1} rule {2}: '{3}' -> '{4}', {5} size window(s) "
+            + "carried across", type.Name, wantedGroupName, ruleIndex, oldName, partWantedName,
+            criteria.Count));
+    }
 }
 
-findings.Insert(0, string.Format("{0} rule(s) changed across {1} type(s) examined; {2} already "
-    + "correct, {3} unverified, {4} thing(s) with no routing preferences",
-    rulesChanged, typesTouched, alreadyCorrect.Count, unverified.Count, notRoutable.Count));
+findings.Insert(0, string.Format("{0} rule(s) {1} across {2} type(s) examined; {3} already "
+    + "correct, {4} unverified, {5} thing(s) with no routing preferences",
+    rulesChanged, adds ? "added" : "changed", typesTouched, alreadyCorrect.Count, unverified.Count,
+    notRoutable.Count));
 
 if (rulesChanged > 0)
 {
     findings.Add("Editing a type changes EVERY element of that type, not only the ones handed "
         + "in. One Ctrl+Z puts all of this back in a single step.");
+}
+
+// A NEW RANGE CAN OPEN A GAP. Sizes outside every rule's range get no part at
+// all, and nothing here looks for them - that is REPORT_ROUTING_PREFERENCES.
+if (rangesSet > 0)
+{
+    findings.Add("A size outside every rule's range gets no part at all, with no warning. "
+        + "REPORT_ROUTING_PREFERENCES on the same type shows each rule's range, to check none was "
+        + "left uncovered.");
 }
 
 // NOT ALL-OR-NOTHING, SAID. See the header.
