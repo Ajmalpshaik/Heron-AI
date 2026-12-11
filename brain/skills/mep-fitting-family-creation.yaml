@@ -388,13 +388,12 @@ purpose: |
         on the type FIRST: find the rule in the fitting's group whose size
         window covers the table's sizes - a size outside every rule gets no
         fitting, silently. Each rule is numbered as ruleIndex counts.
-     -> SET_ROUTING_PREFERENCE (DRAFT, version 3 until NEEDS-CHECKING group
-        SU is run - refused in a chat until then, D-117) points that
-        EXISTING rule at the fitting (no mode), keeping its size window; or
-        adds a rule for the fitting with its own range (mode add), or sets a
-        rule's range (mode size) - rows 5b-2227, 5b-2228. Until it is
-        PROVEN, the modeller does these by hand in Routing Preferences
-        (Edit Type), and REPORT_ROUTING_PREFERENCES reads it back.
+     -> SET_ROUTING_PREFERENCE (PROVEN, version 3, Group SU on Revit 2024)
+        points that EXISTING rule at the fitting (no mode), keeping its size
+        window; or adds a rule for the fitting with its own range (mode add),
+        or sets a rule's range (mode size) - rows 5b-2227, 5b-2228. Narrow
+        the rule already there first, or the add is refused for the overlap;
+        REPORT_ROUTING_PREFERENCES reads the result back.
      * Name the fitting "Family: Type": its type name alone is refused when
        two loaded families have a type of that name (version 2, rows 5b-1120
        and 5b-1549).

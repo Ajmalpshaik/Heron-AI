@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -13,6 +13,15 @@ version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# PROMOTED 2026-12-11 ON THE OWNER'S WORD, typed in the proving session:
+# "You can use my name no problem. You can use my signature." Group SU's
+# Part A ran on Revit 2024 (session 30004, add-in 0.5.0.0) on SU Routing
+# Scratch, a disk copy of his saved fire-fitting test project, every leg
+# rolled back: SU1 (the proof below - add, negative 80 to 15 refused before
+# any type), SU2, SU3 (with allowOverlap), SU4, SU11, SU12, SU13 on Elbows,
+# SU14 and SU16 (an All rule resized) all held. Version 2's Revit 2020 proof
+# of 2026-11-13 is in git history. Still owed: Revit 2020 (D-131), and SU15,
+# the report's own, read again on pull request #1999's fix.
 # VERSION 3 (2026-12-11) - ADD A RULE, SET A RULE'S SIZE RANGE, and back to
 # DRAFT. Version 2 was PROVEN on 2026-11-13 (the proof block below, kept as the
 # record of what it proved - an Elbows rule swapped by "Family: Type" and the
@@ -290,43 +299,66 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-13'
+  date: '2026-12-11'
   by: Ajmal PS
-  model: P1102 MEP (21,446 elements), Revit 2020, session 4504
+  model: SU Routing Scratch, Revit 2024, session 30004 - the count is NOT recorded because
+    3,495 elements was measured on TRG_PFT_Fire Fittings Test, the document in front, and
+    this ran against another one (row 15)
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
     select-types, set-selection with this phase''s own values - run inside a transaction,
-    and Revit reported the transaction group ROLLED BACK afterwards. returned alreadyCorrect
-    0 item(s), ductFittings 1 item(s) [id -2008010], findings 3 item(s) [1 rule(s) changed
-    across 1 type(s) examined; 0 already corre..., ''Mitered Elbows / Tees'' Elbows rule 0:
-    ''M_Rectangular Duct E..., Editing a type changes EVERY element of that type, not only
-    ...], groupsByName 8 entry(ies), isFitting Func`2, leftOff Func`2, listLimit 12, listParts
-    Func`2, namesPart Func`4, nearMisses 0 item(s), notRoutable 0 item(s), partLabel Func`2,
-    partsNamed Func`4, pipeFittings 1 item(s) [id -2008049], proceed true, ruleIndex 0, rulesChanged
-    1, seenTypes HashSet`1, swapHeld Func`4, typesToChange 1 item(s) [Mitered Elbows / Tees],
-    typesTouched 1, unverified 0 item(s), wantedGroup RoutingPreferenceRuleGroupType, wantedGroupName
-    Elbows, wantedName M_Rectangular Elbow - Radius: 1.5 W, wantedPart FamilySymbol. inputs
-    came elements from the selection (1); group as given; partName as given; ruleIndex as
-    given. on P1102 MEP'
-  negative_case: 'run with group=Elbows, partName=Standard, ruleIndex=0 arranged with categories=Ducts,
-    familyNameContains=Rectangular Duct, typeNameContains=Mitered Elbows / Tees instead -
-    chosen because it should not contain what this fragment reports - the arrangement was
-    re-made first by running select-types, set-selection with this phase''s own values - run
-    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
-    returned alreadyCorrect 0 item(s), ductFittings 1 item(s) [id -2008010], findings 2 item(s)
-    [0 rule(s) changed across 0 type(s) examined; 0 already corre..., ''Standard'' is the
-    type name of 84 loaded families, so it doe...], groupsByName 8 entry(ies), isFitting Func`2,
-    leftOff Func`2, listLimit 12, listParts Func`2, namesPart Func`4, nearMisses 12 item(s)
-    [M_Bend - PVC - Sch 40 - DWV: Standard, M_Cap - Generic: Standard, M_Coupling - Generic:
-    Standard, ...], notRoutable 0 item(s), partLabel Func`2, partsNamed Func`4, pipeFittings
-    1 item(s) [id -2008049], proceed false, ruleIndex 0, rulesChanged 0, seenTypes HashSet`1,
-    swapHeld Func`4, typesToChange 0 item(s), typesTouched 0, unverified 0 item(s), wantedGroup
-    RoutingPreferenceRuleGroupType, wantedGroupName Elbows, wantedName Standard, wantedPart
-    (null). inputs came elements from the selection (1); group as given; partName as given;
-    ruleIndex as given. on P1102 MEP'
+    and Revit reported the transaction group ROLLED BACK afterwards. returned adds true, allSizes
+    PrimarySizeCriterion, allowOverlap true, alreadyCorrect 0 item(s), ductFittings 1 item(s)
+    [id -2008010], findings 4 item(s) [1 rule(s) added across 1 type(s) examined; 0 already
+    correct..., ''FF - Steel Sch40 Threaded-Grooved'' Elbows: added ''TRG_PFT_E..., Editing
+    a type changes EVERY element of that type, not only ..., ...], groupKeyOf Func`2, groupLabelOf
+    Func`2, groupsByName 8 entry(ies), isFitting Func`2, junctionOf Func`2, leftOff Func`2,
+    listLimit 12, listParts Func`2, maxAsked 50, minAsked 15, mmText Func`2, modeOf Func`2,
+    moves false, namesPart Func`4, nearMisses 0 item(s), notRoutable 0 item(s), partLabel
+    Func`2, partsNamed Func`4, pipeFittings 1 item(s) [id -2008049], positionFits Func`4,
+    proceed true, rangeOf Func`2, rangeProblem Func`3, rangeText Func`2, rangesOverlap Func`5,
+    rangesSet 1, removes false, ruleIndex 0, rulesChanged 1, rulesExpected Func`3, sameSize
+    Func`3, seenTypes HashSet`1, setsJunction false, sizeOf Func`2, sizesGiven true, swapHeld
+    Func`4, toIndex -1, typesToChange 1 item(s) [FF - Steel Sch40 Threaded-Grooved], typesTouched
+    1, unverified 0 item(s), wantedGroup RoutingPreferenceRuleGroupType, wantedGroupKey Elbows,
+    wantedGroupName Elbows, wantedJunctionName (null), wantedMode add, wantedName TRG_PFT_Elbow_Threaded:
+    Standard, wantedPart FamilySymbol. inputs came elements from the selection (1); group
+    as given; partName as given; ruleIndex as given; mode as given; minSize as given; maxSize
+    as given; allowOverlap as given; toIndex not given - "-1", the card''s own default (optional);
+    junctionType not given - "", the card''s own default (optional). on SU Routing Scratch'
+  negative_case: 'run with allowOverlap=false, group=Elbows, maxSize=15, minSize=80, mode=add,
+    partName=TRG_PFT_Elbow_Threaded: Standard, ruleIndex=0 arranged with categories=Pipes,
+    familyNameContains=Pipe Types, typeNameContains=Threaded-Grooved instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running select-types, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned adds true, allSizes
+    PrimarySizeCriterion, allowOverlap false, alreadyCorrect 0 item(s), ductFittings 1 item(s)
+    [id -2008010], findings 2 item(s) [0 rule(s) added across 0 type(s) examined; 0 already
+    correct..., The size range asked for is not one: its minimum, 80 mm, is ...], groupKeyOf
+    Func`2, groupLabelOf Func`2, groupsByName 8 entry(ies), isFitting Func`2, junctionOf Func`2,
+    leftOff Func`2, listLimit 12, listParts Func`2, maxAsked 15, minAsked 80, mmText Func`2,
+    modeOf Func`2, moves false, namesPart Func`4, nearMisses 0 item(s), notRoutable 0 item(s),
+    partLabel Func`2, partsNamed Func`4, pipeFittings 1 item(s) [id -2008049], positionFits
+    Func`4, proceed false, rangeOf Func`2, rangeProblem Func`3, rangeText Func`2, rangesOverlap
+    Func`5, rangesSet 0, removes false, ruleIndex 0, rulesChanged 0, rulesExpected Func`3,
+    sameSize Func`3, seenTypes HashSet`1, setsJunction false, sizeOf Func`2, sizesGiven true,
+    swapHeld Func`4, toIndex -1, typesToChange 0 item(s), typesTouched 0, unverified 0 item(s),
+    wantedGroup RoutingPreferenceRuleGroupType, wantedGroupKey Elbows, wantedGroupName Elbows,
+    wantedJunctionName (null), wantedMode add, wantedName TRG_PFT_Elbow_Threaded: Standard,
+    wantedPart (null). inputs came elements from the selection (1); group as given; partName
+    as given; ruleIndex as given; mode as given; minSize as given; maxSize as given; allowOverlap
+    as given; toIndex not given - "-1", the card''s own default (optional); junctionType not
+    given - "", the card''s own default (optional). on SU Routing Scratch'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: c38324d745fc332d
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 2dcf99da4e1b0966
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
