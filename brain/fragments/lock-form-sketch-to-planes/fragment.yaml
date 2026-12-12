@@ -1,15 +1,45 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
 heron-status: PROVEN
+# PROMOTED 2026-12-12 ON THE OWNER'S WORD, typed in this session: "make it
+# proven and merge", then "yes" to raising it. Signed Ajmal PS. Group SV ran
+# on Revit 2024 (session 9524, add-in 0.5.0.0), every proof leg rolled back,
+# on the C# as it stands: the proof below is a ring revolve's axis locked to
+# "SV Axis", the negative "SV Axis Off" 10 mm away refused; a drum got both
+# its locks (SV5); version 1's three Group NA jobs passed again (SV6); on a
+# copy of his elbow the axis locked to "Bend Center" and no other form moved
+# at DN15, 25 and 50 (SV1-SV4). Version 1's Revit 2020 proof (2026-11-10,
+# Group NA) is in git history. Still owed: Revit 2020 (D-131).
 heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-GEO-082
-semantic-identity: "align and lock the lines and circle centres of a family form's sketch - a sweep's path, an extrusion's circle - to the named planes they lie on"
+semantic-identity: "align and lock the lines, circle centres and revolve axis of a family form's sketch - a sweep's path, an extrusion's circle, a revolve's axis line - to the named planes they lie on"
 kind: action
 domain: revit.families
 capability: LOCK_FORM_SKETCH_TO_PLANES
-version: 1
+# VERSION 2 (2026-12-12, row 5b-2255) - A REVOLVE'S AXIS LINE TOO, and back to
+# DRAFT. Version 1 was PROVEN on 2026-11-10 (the proof block below, kept as the
+# record of what it proved - a sweep's path lines and a circle's centre); its
+# C# moved, so it is DRAFT again until NEEDS-CHECKING Group SV is run (D-30,
+# D-117). Asked for by Ajmal PS on 2026-12-12 while building a threaded
+# fire-fighting elbow on Revit 2024: the bend is a revolve whose axis must sit
+# on the plane "Bend Center", labelled by Bend Radius, and no tool tied it -
+# version 1 looked only at the sketch's profile curves and answered "Nothing
+# in the form's sketch lies on Bend Center"; LOCK_FORM_TO_PLANES locks flat
+# faces only; LABEL_FAMILY_RADIUS holds its ring route back (row 5b-1333).
+# Widened rather than a new card, by the owner's standing rule that a job one
+# card already does is never made twice: the axis is a line of the revolve's
+# own sketch. The axis is locked as a profile line is - both ends on the
+# plane, in the view facing the sketch - through the reference
+# LABEL_FAMILY_RADIUS has aligned to a plane since its version 2 - accepted by
+# Revit's alignment call on Revit 2020 (NEEDS-CHECKING Group IS, IS1, the
+# whole call rolled back) and 2024, never read back there after a regenerate.
+# Also new in version 2, for every form: no OTHER form of the family may move
+# during the locks, and a dimension Revit adds beside them is said - a guard
+# that the lock itself moves nothing. Row 5b-1333's movement came when a SIZE
+# changed; only changing it and reading every form back can see that.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -31,7 +61,12 @@ purpose: >
   **WHAT IS LOCKED, FOR EACH PLANE NAMED**: every straight sketch line lying
   in it, both ends on it; and every circle or arc whose centre lies on it, once
   per centre - Revit keeps a sketch circle as two half-arcs, and one half's
-  centre carries the circle. The sketch is an extrusion's or revolve's own, a
+  centre carries the circle. And a REVOLVE'S AXIS LINE lying in it, both ends
+  on it (version 2) - Edit Revolve > Align, the plane, the Axis Line, the
+  padlock - so an elbow's bend follows "Bend Center" when the bend radius
+  changes. The axis moves with its plane; the profile moves only where it is
+  locked itself, so the revolve's radius is what changes. The sketch is an
+  extrusion's or revolve's own, a
   sweep's or swept blend's PATH, a blend's base and top; a sweep's profile is
   not touched. An arc whose centre gives no reference is given "Center Mark
   Visible" first, as by hand, and that is said.
@@ -55,9 +90,15 @@ purpose: >
 
   **ALL OR NOTHING, READ BACK.** Every lock reads back locked, and the form
   must still be a solid that has not moved; any refusal from Revit fails the
-  call with nothing kept. Locks already on the form's own faces are counted
-  and said, never removed. Locked is not yet proved to FOLLOW: FLEX_FAMILY
-  moves the planes and reads the form back.
+  call with nothing kept. From version 2 NO OTHER FORM of the family may
+  move either - each one's extent is read before and after, and one that
+  moved fails the call, named - and a dimension Revit adds beside the locks is
+  said. That guards the lock itself only: on Revit 2020 a plane made for a
+  revolve carried three unlabelled forms 200 mm with it when a SIZE changed,
+  through sketch dimensions already there (row 5b-1333). Locks already
+  on the form's own faces are counted and said, never removed. Locked is not
+  yet proved to FOLLOW: change the size and read every form back
+  (REPORT_FAMILY_FORMS) - FLEX_FAMILY reads the family as one box.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -93,44 +134,50 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-10'
+  date: '2026-12-12'
   by: Ajmal PS
-  model: Heron Sketch Lock Test (1,529 elements), Revit 2020, session 9912
+  model: SV Sketch Lock Test (1,767 elements), Revit 2024, session 9524
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned at Func`2, datums 9 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    the transaction group ROLLED BACK afterwards. returned at Func`2, datums 12 item(s) [(Autodesk.Revit.DB.ReferencePlane,
     Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
     (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], exactly 9.84251968503937E-10,
-    findings 2 item(s) [Locked 2 sketch line(s) and centre(s): the path line from (-..., Locked
-    is not yet PROVED to follow the planes. FLEX_FAMILY c...], fineMm Func`2, halfMillimetre
-    0.00164041994750656, invariant CultureInfo, jobs 2 item(s) [((Autodesk.Revit.DB.ReferencePlane,
-    Autodesk.Revit.DB.Refere..., ((Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Refere...],
-    locked 2 item(s) [the path line from (-300, -300, 0) mm to (300, -300, 0) mm t..., the
-    path line from (300, 300, 0) mm to (-300, 300, 0) mm to ...], mm Func`2, noView 0 item(s),
-    notAFamily false, off Func`3, ownName Func`2, problems 0 item(s), refused (null), sketches
-    1 item(s) [(path, Autodesk.Revit.DB.Sketch)], square 1E-06, target Sweep, wantedPlanes
-    2 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
-    Autodesk.Revit.DB.Referen...]. inputs came form as given; planes as given (2). on Heron
-    Sketch Lock Test'
-  negative_case: run with form=e2d6d37d-af18-4a28-8c7d-7d0ed26016a2-00000a81, planes=Ref.
-    Level instead - chosen because it should not contain what this fragment reports - run
-    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
-    returned at Func`2, datums 9 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    findings 3 item(s) [Locked 1 sketch line(s), axis and centre(s): the revolve''s a...,
+    The revolve''s axis now moves with its plane; its profile mov..., Locked is not yet PROVED
+    to follow the planes: change the si...], fineMm Func`2, halfMillimetre 0.00164041994750656,
+    invariant CultureInfo, jobs 1 item(s) [((Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Refere...],
+    locked 1 item(s) [the revolve''s axis from (200, -600, 0) mm to (200, -400, 0) ...], mm
+    Func`2, noView 0 item(s), notAFamily false, off Func`3, ownName Func`2, problems 0 item(s),
+    refused (null), sketches 1 item(s) [(sketch, Autodesk.Revit.DB.Sketch)], square 1E-06,
+    target Revolution, wantedPlanes 1 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...].
+    inputs came form as given; planes as given (1). on SV Sketch Lock Test'
+  negative_case: 'run with form=6fe692b1-a676-4cba-bfc4-1caf6ef08ed5-00000b94, planes=SV Axis
+    Off instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    at Func`2, datums 12 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
     (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
     Autodesk.Revit.DB.Referen..., ...], exactly 9.84251968503937E-10, findings 1 item(s) [Nothing
-    was locked. "Ref. Level" does not stand square to th...], fineMm Func`2, halfMillimetre
+    was locked. Nothing in the form''s sketch lies on "SV...], fineMm Func`2, halfMillimetre
     0.00164041994750656, invariant CultureInfo, jobs 0 item(s), locked 0 item(s), mm Func`2,
-    noView 0 item(s), notAFamily false, off Func`3, ownName Func`2, problems 1 item(s) ["Ref.
-    Level" does not stand square to the form's path, so no...], refused Nothing was locked.
-    "Ref. Level" does not stand square to the form's path, so nothing drawn in it can be aligned
-    to it. A sweep's ends follow its path; lock the path's lines to the planes they lie on
-    instead., sketches 1 item(s) [(path, Autodesk.Revit.DB.Sketch)], square 1E-06, target
-    Sweep, wantedPlanes 1 item(s) [(Autodesk.Revit.DB.Level, Autodesk.Revit.DB.Reference,
-    Autod...]. inputs came form as given; planes as given (1). on Heron Sketch Lock Test
+    noView 0 item(s), notAFamily false, off Func`3, ownName Func`2, problems 1 item(s) [Nothing
+    in the form''s sketch lies on "SV Axis Off" - no stra...], refused Nothing was locked.
+    Nothing in the form''s sketch lies on "SV Axis Off" - no straight line in it, no circle''s
+    centre on it, not the revolve''s axis. Nearest: a sketch line 10 mm off; the revolve''s
+    axis 10 mm off; a sketch line 50 mm off. A lock never moves what it locks - move the plane,
+    or the sketch, onto the other first., sketches 1 item(s) [(sketch, Autodesk.Revit.DB.Sketch)],
+    square 1E-06, target Revolution, wantedPlanes 1 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen...]. inputs came form as given; planes as given (1). on SV Sketch
+    Lock Test'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 77af06dc201b7c96
-
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: ae0ec82b595299c2
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -142,9 +189,12 @@ compatibility-note: >
   `TopSketch`, `CurveElement.CenterPointReference`,
   `Reference.ConvertToStableRepresentation` / `ParseFromStableRepresentation`
   and `BuiltInParameter.ARC_CENTER_MARK` read the same 2020 through 2027
-  (tools/api-surface, read 2026-11-10). Run and proved on Revit 2020 only
-  (NEEDS-CHECKING Group NA, 2026-11-10); every later release is compiled, not
-  run.
+  (tools/api-surface, read 2026-11-10). Version 1 run and proved on Revit 2020
+  only (NEEDS-CHECKING Group NA, 2026-11-10). Version 2 adds
+  `Revolution.Axis` (a ModelCurve; its `GeometryCurve.Reference`, as
+  LABEL_FAMILY_RADIUS takes it), `Element.get_BoundingBox` and
+  `FilteredElementCollector.ToElementIds` - compiled for 2020 to 2027, run
+  nowhere yet (NEEDS-CHECKING Group SV, Revit 2024 first).
 
 # VERSION 1, 2026-11-10 (row 5b-1491). Written for two jobs that day on Revit
 # 2020 (session 9912): a square diffuser's cone rings as sweeps, whose face
@@ -174,6 +224,7 @@ compatibility-note: >
 #
 #   "lock the sweep path to the planes"            -> here
 #   "lock the circle centre to the center planes"  -> here
+#   "lock the revolve's axis to Bend Center"       -> here (version 2)
 #   "lock the cylinder's top to Body Top"          -> LOCK_FORM_TO_PLANES, a
 #                                                     face
 #   "tie the circle's diameter to Neck Size"       -> LABEL_FAMILY_RADIUS, the
@@ -190,3 +241,5 @@ utterances:
   - lock the circle centre to the center reference planes
   - keep the spigot circle centred on the reference planes
   - lock the path lines of this sweep to the reference planes
+  - lock the revolve's axis line to the reference plane
+  - align and lock the axis of revolution to the reference plane it lies on

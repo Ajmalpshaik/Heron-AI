@@ -29,6 +29,25 @@ positive:
       nothing new locked and nothing refused - each of the four said as
       already locked and left as it was
 
+  - given: >
+      VERSION 2 - A REVOLVE'S AXIS. A copy of the owner's threaded elbow
+      family (Revit 2024, NEEDS-CHECKING Group SV), never the file itself: the
+      bend revolve, whose axis line lies on the plane "Bend Center" that
+      "Bend Radius" moves; form = the revolve's id, planes "Bend Center"
+    expect: >
+      one lock - the revolve's axis to "Bend Center", in the elevation facing
+      the revolve's sketch - and no OTHER form moved; then Nominal Diameter at
+      15, 25 and 50 with the lock and without it: every form but the revolve
+      reads the same both ways at each size (row 5b-1333), and the revolve's
+      bend follows Bend Radius only with the lock
+
+  - given: >
+      a revolve whose profile has a line lying on its axis (a drum), and a
+      plane through the axis; form = its id, planes = that plane
+    expect: >
+      two locks in one call - the profile line and the revolve's axis - and a
+      second run says both are already locked, nothing new
+
 negative:
   - given: >
       ALL OR NOTHING - the sweep, planes "Ring Left, Spigot Y": "Ring Left"
@@ -45,6 +64,14 @@ negative:
     expect: >
       refused as not standing square to the path, saying a sweep's ends follow
       its path - NOT naming LOCK_FORM_TO_PLANES - and nothing locked
+
+  - given: >
+      the elbow's revolve, planes "SV Off Axis" - a plane parallel to "Bend
+      Center" and 10 mm from it, with nothing of the sketch on it
+    expect: >
+      refused - "no straight line in it, no circle's centre on it, not the
+      revolve's axis" - naming the revolve's axis 10 mm off, and nothing
+      locked
 
   - given: form = the id of a reference plane rather than a form
     expect: refused as not a form, and nothing locked
