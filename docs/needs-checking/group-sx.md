@@ -41,10 +41,10 @@ template, *SX Angle* = 90 and *SX Length* = 200 in type *SX*, the reference line
 
 | ID | Result | What came back |
 |---|---|---|
-| **SX0** | PASS | The line read back with both labels; *SX Part* loaded |
-| **SX1** | PASS | `try-once` on *"Reference Line ...b65 End"* at 0,200,0: placed 1 (id 3730), *"faces (0, 1, 0), its X along (1, 0, 0), hosted on the reference line ...b65"*. REPORT_LOCATION and REPORT_BOUNDING_BOX on 3730: at 90, AT (0, 200, 0), box 100 x 10 x 20 from (0, 200, -10); *SX Angle* 45, AT (141, 141, 0) - 200 cos 45 - box 78 x 78 x 20 from (141, 71, -10), the 100 x 10 part turned exactly 45 degrees; *SX Angle* 90, AT (0, 200, 0), box 100 x 10 x 20 again. REPORT_LOCATION's own *"turned"* (90, then 98.4) is Revit's Rotation about the model's Z and means nothing for a copy standing on an upright plane - the point and the box are the evidence |
-| **SX2** | PASS | [`tools/jobs/place-on-line-sx-2026-12-12.yaml`](../../tools/jobs/place-on-line-sx-2026-12-12.yaml), rolled back. Positive on *"... Flat"* at 0,100,0: placed 1, *"faces (0, 0, 1), its X along (0, 1, 0), hosted on the reference line"* - along the line. Negative *"Reference Line 2928 End"* (the part's family element): refused *"Nothing was placed. "2928" is not a reference line of this family"* |
-| **SX3** | NOT RUN | Left out: a part is placed while the angle is square, as the elbow's are; SX1 shows a placed copy turning with the line |
-| **SX4** | NOT RUN | Revit 2020 still owed (D-131) |
+| SX0 | **PASS** | The line read back with both labels; *SX Part* loaded |
+| SX1 | **PASS** | `try-once` on *"Reference Line ...b65 End"* at 0,200,0: placed 1 (id 3730), *"faces (0, 1, 0), its X along (1, 0, 0), hosted on the reference line ...b65"*. REPORT_LOCATION and REPORT_BOUNDING_BOX on 3730: at 90, AT (0, 200, 0), box 100 x 10 x 20 from (0, 200, -10); *SX Angle* 45, AT (141, 141, 0) - 200 cos 45 - box 78 x 78 x 20 from (141, 71, -10), the 100 x 10 part turned exactly 45 degrees; *SX Angle* 90, AT (0, 200, 0), box 100 x 10 x 20 again. REPORT_LOCATION's own *"turned"* (90, then 98.4) is Revit's Rotation about the model's Z and means nothing for a copy standing on an upright plane - the point and the box are the evidence |
+| SX2 | **PASS** | [`tools/jobs/place-on-line-sx-2026-12-12.yaml`](../../tools/jobs/place-on-line-sx-2026-12-12.yaml), rolled back. Positive on *"... Flat"* at 0,100,0: placed 1, *"faces (0, 0, 1), its X along (0, 1, 0), hosted on the reference line"* - along the line. Negative *"Reference Line 2928 End"* (the part's family element): refused *"Nothing was placed. "2928" is not a reference line of this family"* |
+| SX3 | **NOT RUN** | Left out: a part is placed while the angle is square, as the elbow's are; SX1 shows a placed copy turning with the line |
+| SX4 | **NOT RUN** | Revit 2020 still owed (D-131) |
 
 The scratch files stay saved in `%TEMP%\heron-work\sx` and open in Revit; the owner's elbow was not touched.
