@@ -182,3 +182,5 @@ utterances:
   - reference line for the second end of the elbow fitting
   - create an angled reference line locked to the center planes with an angle label
   - draw a reference line and label its angle and length with parameters
+  # MOVED 2026-12-12 from DRAW_FAMILY_DETAIL_LINES, which never made one.
+  - draw some reference lines

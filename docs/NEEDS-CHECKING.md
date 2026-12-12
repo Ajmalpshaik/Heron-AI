@@ -1954,3 +1954,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SV - LOCK_FORM_SKETCH_TO_PLANES version 2 locks a revolve's axis line to the plane it lies on - BUILT, NOT RUN IN REVIT (2026-12-12)
 
 **Its own file:** [`needs-checking/group-sv.md`](needs-checking/group-sv.md)
+
+## Group SW - CREATE_FAMILY_REFERENCE_LINE version 1 turns an elbow's end on a reference line, and CREATE_FAMILY_FORMS version 6 sketches on its planes - RUN IN REVIT 2024 (2026-12-12), DRAFT until signed
+
+**Its own file:** [`needs-checking/group-sw.md`](needs-checking/group-sw.md)

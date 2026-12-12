@@ -269,6 +269,8 @@ utterances:
   - draw a line between these points
   - put a setting out line on this plan
   - add a model line
-  - draw some reference lines
+  # "draw some reference lines" MOVED 2026-12-12 to CREATE_FAMILY_REFERENCE_LINE
+  # (row 5b-2256): this card draws detail and symbolic lines, never a
+  # reference line. Words only - impl/ did not move.
   # ...and CREATE_LINE's semantic identity, which nothing else declares:
   - draw plain model or detail lines between points
