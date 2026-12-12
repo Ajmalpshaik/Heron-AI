@@ -45,6 +45,17 @@ negative:
   - given: a project in front
     expect: notAFamily true and nothing made anywhere
 
+  # THE TIE (review of row 5b-2256, run 2026-12-12 on Revit 2024, Group SW7):
+  # a line square to its plane is 90 degrees from both sides; the side must
+  # not come from the template's plane normal.
+  - given: >
+      angleDegrees 90, anglePlane "Center (Front/Back)", an Angle parameter
+      holding 90; then angleDegrees 0, anglePlane "Center (Left/Right)"
+    expect: >
+      the first labelled "measured from its +X side - a smaller value turns
+      the line toward +X"; the second "measured from its +Y side"; both made
+      and read back, nothing refused
+
 second_route:
   - >
       By hand on a copy: Create > Reference Line in Ref. Level from the

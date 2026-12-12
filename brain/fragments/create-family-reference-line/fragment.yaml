@@ -131,10 +131,15 @@ contract:
       role: result
       type: IList<string>
     - name: labelled
-      # Each lock and label made, read back.
+      # Each lock and label made, read back. The angle's names the side it is
+      # measured from - "+X": a smaller value turns the line toward +X. At a
+      # tie (the line square to the plane, the common 90) that is always the
+      # plane's +X side, or +Y for a plane running along Y - never the
+      # template's hidden plane normal (review of row 5b-2256).
       role: result
       type: IList<string>
     - name: notAFamily
+      # true when the model in front is a project, not a family - nothing done.
       role: accounting
       type: bool
     - name: refused
@@ -182,5 +187,3 @@ utterances:
   - reference line for the second end of the elbow fitting
   - create an angled reference line locked to the center planes with an angle label
   - draw a reference line and label its angle and length with parameters
-  # MOVED 2026-12-12 from DRAW_FAMILY_DETAIL_LINES, which never made one.
-  - draw some reference lines

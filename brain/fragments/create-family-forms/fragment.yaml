@@ -163,7 +163,12 @@ contract:
     # profile is Y,Z and they run along X toward +X; on a named left-right
     # plane at X=a a revolve's profile is Y,Z in the model's own Y. Both
     # Center planes lie at 0 - on a plane elsewhere startMm/endMm count from
-    # that plane by the code, not yet measured. VERSION 6: workPlane may be a
+    # that plane by the code, not yet measured. VERSION 6 (offsets measured
+    # 2026-12-12, Group SW5, the line at 90 running +Y): on a reference line's
+    # planes startMm/endMm run along the model's positive axis the plane faces,
+    # as on every plane - End at Y 28.5 with -5..0 gave Y 23.5..28.5, Start at
+    # Y 0 with 0..5 gave Y 0..5, though the line card's workPlanes reply prints
+    # Start as facing (0, -1, 0). Flat runs up, Upright along +X. VERSION 6: workPlane may be a
     # reference line's plane, "Reference Line <id> End" (or Start, Flat,
     # Upright), as CREATE_FAMILY_REFERENCE_LINE names it - written the same
     # way, in the model's coordinates while it faces an axis. OR the full path of a text file in the

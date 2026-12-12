@@ -370,8 +370,22 @@ else
         {
             var holds = fm.CurrentType.AsDouble(angleLabel);
             angleHeld = holds.HasValue ? holds.Value / degree : double.NaN;
-            if (Math.Abs(angleHeld - between) < 0.01) measuredFrom = alongPlane;
-            else if (Math.Abs(angleHeld - (180.0 - between)) < 0.01) measuredFrom = alongPlane.Negate();
+            var onThisSide = Math.Abs(angleHeld - between) < 0.01;
+            var onOtherSide = Math.Abs(angleHeld - (180.0 - between)) < 0.01;
+            // A TIE - the line square to the plane, both sides 90 degrees, and the
+            // common case: an elbow's end is built at 90. Which side the angle is
+            // measured from decides which way the line turns when the parameter
+            // drops - to 60 one side, to 120 the other - and the plane's own normal,
+            // which the template set and nobody sees, must not choose it (review of
+            // row 5b-2256). The angle is measured from the plane's +X side, or its
+            // +Y side for a plane running along Y; said in `labelled`.
+            if (onThisSide && onOtherSide)
+            {
+                var plusX = Math.Abs(alongPlane.X) > 1e-6 ? alongPlane.X > 0 : alongPlane.Y > 0;
+                measuredFrom = plusX ? alongPlane : alongPlane.Negate();
+            }
+            else if (onThisSide) measuredFrom = alongPlane;
+            else if (onOtherSide) measuredFrom = alongPlane.Negate();
             else
                 problems.Add("The line makes " + plain(between) + " degrees with \"" + angleName + "\" (or "
                     + plain(180 - between) + " on the other side) and \"" + angleName2 + "\" holds "
@@ -497,7 +511,9 @@ if (refused == null)
             + (angleDimension.FamilyLabel == null ? "by nothing" : "\"" + angleDimension.FamilyLabel.Definition.Name + "\"")
             + ", not " + plain(angleHeld) + " labelled \"" + angleLabel.Definition.Name + "\". NOTHING from this call "
             + "was kept.");
-    labelled.Add("angle " + plain(angleHeld) + " degrees from \"" + ownName(angleFrom) + "\" labelled \""
+    var fromSide = Math.Abs(measuredFrom.X) > 1e-6 ? (measuredFrom.X > 0 ? "+X" : "-X") : (measuredFrom.Y > 0 ? "+Y" : "-Y");
+    labelled.Add("angle " + plain(angleHeld) + " degrees from \"" + ownName(angleFrom) + "\", measured from its "
+        + fromSide + " side - a smaller value turns the line toward " + fromSide + ", labelled \""
         + angleLabel.Definition.Name + "\"");
 
     // THE LENGTH, when asked: an aligned dimension end to end beside the line.
@@ -536,7 +552,9 @@ if (refused == null)
     foreach (var pair in before)
     {
         BoundingBoxXYZ now;
-        if (!after.TryGetValue(pair.Key, out now)) continue;
+        if (!after.TryGetValue(pair.Key, out now))
+            throw new InvalidOperationException("Making the reference line took away a form of the family (id "
+                + pair.Key + "). NOTHING from this call was kept.");
         if (now.Min.DistanceTo(pair.Value.Min) > fine || now.Max.DistanceTo(pair.Value.Max) > fine)
             throw new InvalidOperationException("Making the reference line moved a form of the family (id " + pair.Key
                 + "): it spanned " + at(pair.Value.Min) + " to " + at(pair.Value.Max) + " and now " + at(now.Min) + " to "
