@@ -556,8 +556,16 @@ jobs:
           # the sweep hands its lists back in the order it found the suites
           # whatever order they finish in - so the answer read below is the
           # one a run of one at a time gives, sooner.
+          #
+          # AND 1200 SECONDS A SUITE, NOT THE SWEEP'S OWN 600. Four at a time
+          # share four cores, so a heavy suite runs slower than it does alone:
+          # test_docs_guard.py takes about 305 s on its own and passed 600
+          # beside three others on this pull request's first run, which hung
+          # nothing and failed nothing else. 1200 is four times its time
+          # alone, and a suite that really hangs is still named well inside
+          # the job's 60 minutes.
           code=0
-          python brain/heron_unit_test.py --jobs 4 --json > "$RUNNER_TEMP/sweep.json" || code=$?
+          python brain/heron_unit_test.py --jobs 4 --timeout 1200 --json > "$RUNNER_TEMP/sweep.json" || code=$?
 
           if [ "$code" -eq 2 ]; then
             echo "::error::The sweep refused to run at all. That is not a test failure."
